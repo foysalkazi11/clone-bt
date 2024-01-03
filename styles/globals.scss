@@ -1,0 +1,222 @@
+@import "./main";
+// @import url("https://fonts.googleapis.com/css2?family=Proxima Nova:wght@200;300;400;500;600;700&display=swap");
+
+body {
+  padding: 0;
+  margin: 0;
+  // font-family: "Segoe UI", sans-serif;
+  font-size: 16px;
+  background-color: #f8f8f8;
+  // background-color: #fafbf9;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+}
+label {
+  font-size: 1.5rem;
+}
+*,
+::after,
+::before {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 60px;
+  font-family: "Segoe UI", sans-serif;
+
+  // font-family: "Segoe UI", sans-serif;
+  font-size: 10px;
+  // font-size: 62.5%; //1 rem = 10px; 10px/16px = 62.5%
+
+  // @media screen and (min-width: 900px) {
+  //   // width < 900?
+  //   font-size: 50%; //1 rem = 8px, 8/16 = 50%
+  // }
+
+  // @media screen and (min-width: 1200px) {
+  //   // width < 1200?
+  //   font-size: 56.25%; //1 rem = 9px, 9/16 = 50%
+  // }
+
+  // @media screen and (min-width: 1800px) {
+  //   font-size: 75%; //1rem = 12, 12/16
+  // }
+}
+.hidden {
+  display: none;
+}
+.show__hidden {
+  display: block !important;
+}
+
+// react-slick start
+// .slick-list {
+//   padding: 0 20% 0 0 !important;
+// }
+
+.slick-slider {
+  margin: 0 !important;
+}
+.slick-arrow.slick-prev,
+.slick-arrow.slick-next {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  z-index: 1;
+  background-color: #d6d6d6;
+  color: #f4f4f4 !important;
+  transition: all ease 0.3s;
+  &:hover {
+    background-color: #fe5d1f !important;
+  }
+}
+
+.slickArrowSize_md {
+  width: 30px !important;
+  height: 30px !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+.slickArrowSize_sm {
+  width: 24px !important;
+  height: 24px !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+.slick-next {
+  right: -1rem !important;
+}
+
+.slick-prev {
+  left: -1rem !important;
+}
+.slick-next:before,
+.slick-prev:before {
+  display: none !important;
+}
+
+.slick-disabled {
+  display: none !important;
+  pointer-events: none !important;
+}
+// .slick-track {
+//   margin-left: 0 !important;
+//   margin-right: 0 !important;
+// }
+// .slick-slider .slick-track {
+//   -webkit-transform: translate3d(0px, 0px, 0px);
+//   transform: translate3d(0px, 0px, 0px) !important;
+// }
+
+// slick-slider end
+
+.Toastify {
+  font-size: 15px !important;
+  z-index: 9999999999999 !important;
+}
+.Toastify__toast-container {
+  z-index: 9999999999999 !important;
+}
+
+.y-scroll {
+  overflow-y: scroll;
+}
+.x-scroll {
+  overflow-y: scroll;
+}
+
+.x-scroll::-webkit-scrollbar-track,
+.y-scroll::-webkit-scrollbar-track {
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.1);
+  -webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.1);
+  background-color: transparent;
+  border-radius: 8px;
+  -webkit-border-radius: 8px;
+  -moz-border-radius: 8px;
+  -ms-border-radius: 8px;
+  -o-border-radius: 8px;
+}
+
+.x-scroll::-webkit-scrollbar,
+.y-scroll::-webkit-scrollbar {
+  width: 6px;
+  background-color: transparent;
+  height: 6px;
+}
+
+.x-scroll::-webkit-scrollbar-thumb,
+.y-scroll::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background-color: transparent;
+  // background-image: -webkit-linear-gradient(top, #fe5e1f2a 0%, #fe5e1fdc 50%, #fe5e1fe5 51%, #fe5d1f 100%);
+}
+
+.x-scroll:hover::-webkit-scrollbar-thumb,
+.y-scroll:hover::-webkit-scrollbar-thumb {
+  background-image: -webkit-linear-gradient(top, #fe5e1f2a 0%, #fe5e1fdc 50%, #fe5e1fe5 51%, #fe5d1f 100%);
+}
+
+/* Pop */
+@-webkit-keyframes hvr-pop {
+  50% {
+    -webkit-transform: scale(1.2);
+    transform: scale(1.2);
+  }
+}
+@keyframes hvr-pop {
+  50% {
+    -webkit-transform: scale(1.2);
+    transform: scale(1.2);
+  }
+}
+.hvr-pop {
+  display: inline-block;
+  vertical-align: middle;
+  -webkit-transform: perspective(1px) translateZ(0);
+  transform: perspective(1px) translateZ(0);
+  box-shadow: 0 0 1px rgba(0, 0, 0, 0);
+}
+.hvr-pop:hover,
+.hvr-pop:focus,
+.hvr-pop:active {
+  -webkit-animation-name: hvr-pop;
+  animation-name: hvr-pop;
+  -webkit-animation-duration: 0.3s;
+  animation-duration: 0.3s;
+  -webkit-animation-timing-function: linear;
+  animation-timing-function: linear;
+  -webkit-animation-iteration-count: 1;
+  animation-iteration-count: 1;
+}
+
+// [data-rbd-drag-handle-context-id] {
+//   top: auto !important;
+//   left: auto !important;
+// }
+.sticky_top {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 60px;
+}
+// to hide an element visually without hiding it from screen readers:
+.sr_only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}

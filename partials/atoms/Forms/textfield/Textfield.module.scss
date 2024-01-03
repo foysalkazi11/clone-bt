@@ -1,0 +1,41 @@
+@import "variables";
+
+.field {
+  position: relative;
+  label {
+    position: absolute;
+    font-size: 1.4rem;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: white;
+    color: gray;
+    padding: 0 0.3rem;
+    margin: 0 1.5rem;
+    transition: 0.1s ease-out;
+    transform-origin: left top;
+    pointer-events: none;
+  }
+  input {
+    font-size: 1.6rem;
+    outline: none;
+    border: 1px solid #d6d6d6;
+    border-radius: 5px;
+    padding: 1rem 1.5rem;
+    color: gray;
+    width: 100%;
+    transition: 0.1s ease-out;
+  }
+  input:focus {
+    border-color: $primaryColor;
+  }
+  input:focus + label {
+    color: $primaryColor;
+    top: 0;
+    transform: translateY(-50%) scale(0.9);
+  }
+  input:not(:placeholder-shown) + label {
+    top: 0;
+    transform: translateY(-50%) scale(0.9);
+  }
+}

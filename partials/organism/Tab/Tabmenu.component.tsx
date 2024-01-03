@@ -1,0 +1,111 @@
+import React from "react";
+import styles from "./Tabmenu.module.scss";
+
+interface TabmenuProps {
+  id?: string;
+  menus: string[];
+  value: string;
+  setTabValue: any;
+  variant?: "contained" | "outlined";
+  size?: "small" | "large" | "normal";
+  maxWidth?: number | string;
+  className?: string;
+  rounded?: boolean;
+  endAdornment?: React.ReactNode;
+  children: React.ReactNode;
+  /** For availing the width of the container */
+  fluid?: boolean;
+}
+
+export const TabMenu: React.FC<TabmenuProps> = (props) => {
+  const { id, children, menus, value, variant, setTabValue, size, rounded, className, endAdornment, maxWidth, fluid } =
+    props;
+  let sizeClass = "";
+  switch (size) {
+    case "large":
+      sizeClass = styles["custom-tabs__links--large"];
+      break;
+    case "small":
+      sizeClass = styles["custom-tabs__links--small"];
+      break;
+    default:
+      break;
+  }
+  return (
+    <div className={`${className ? className : ""}`}>
+      <div className={`${endAdornment ? styles.adornment : ""}`}>
+        <div
+          className={`${styles["custom-tabs__links"]} ${
+            variant === "outlined" ? styles["custom-tabs__links--border"] : ""
+          } ${sizeClass} ${rounded ? styles["custom-tabs__links--rounded"] : ""}`}
+          style={{
+            maxWidth: typeof maxWidth === "string" ? maxWidth : `${maxWidth}px` || "",
+            margin: "auto",
+          }}
+        >
+          {menus.map((menu) => (
+            <Tab
+              key={menu}
+              id={menu.toLowerCase()}
+              tabId={id}
+              value={value}
+              fluid={fluid}
+              changeHandler={() => {
+                setTabValue(menu.toLowerCase());
+              }}
+            >
+              {menu}
+            </Tab>
+          ))}
+        </div>
+        {endAdornment}
+      </div>
+      <div className={`${styles["custom-tabs__content"]} mt-30`}>{children}</div>
+    </div>
+  );
+};
+TabMenu.defaultProps = {
+  variant: "contained",
+  size: "normal",
+};
+
+interface TabProps {
+  tabId?: string;
+  id: string;
+  value: string;
+  children: React.ReactNode;
+  fluid: boolean;
+  changeHandler: () => any;
+}
+export const Tab: React.FC<TabProps> = (props) => {
+  const { children, id, tabId, value, fluid, changeHandler } = props;
+  return (
+    <a
+      style={{ flex: fluid ? 1 : "inherit" }}
+      className={id + tabId === value + tabId ? styles.active : ""}
+      onClick={changeHandler}
+    >
+      {children}
+    </a>
+  );
+};
+
+interface TabContentProps {
+  id: string;
+  tabId?: string;
+  value: string;
+  className?: string;
+  children: React.ReactNode;
+}
+export const TabContent: React.FC<TabContentProps> = (props) => {
+  const { id, tabId, value, className, children } = props;
+  return (
+    <div id={id} className={className} style={{ display: id + tabId === value + tabId ? "block" : "none" }}>
+      {children}
+    </div>
+  );
+};
+
+TabContent.defaultProps = {
+  tabId: "",
+};

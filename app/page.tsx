@@ -1,95 +1,79 @@
-import Image from 'next/image'
-import styles from './page.module.css'
+import { useQuery } from "@apollo/client";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
+import EventCard from "@atomic/organism/Cards/EventCard/Event.component";
+import { faSearch, faSliders, faUser } from "@fortawesome/pro-regular-svg-icons";
+import { GET_GLOBAL_EVENTS } from "@graphql/event.graphql";
+import { GET_ALL_SPACES } from "@graphql/space.graphql";
+import styles from "./page.module.scss";
+import Link from "next/link";
+import React from "react";
+import routes from "routes";
 
-export default function Home() {
+const Space = () => {
+  // const { data: spaces } = useQuery(GET_ALL_SPACES);
+  // const { data: events } = useQuery(GET_GLOBAL_EVENTS);
+  const spaces: any = {},
+    events: any = {};
   return (
-    <main className={styles.main}>
-      <div className={styles.description}>
-        <p>
-          Get started by editing&nbsp;
-          <code className={styles.code}>app/page.tsx</code>
-        </p>
-        <div>
-          <a
-            href="https://vercel.com?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            By{' '}
-            <Image
-              src="/vercel.svg"
-              alt="Vercel Logo"
-              className={styles.vercelLogo}
-              width={100}
-              height={24}
-              priority
-            />
-          </a>
+    <div className="mb-30">
+      <div className={styles.hero}>
+        <div className={styles.hero__box}>
+          <h2>Blending101 Spaces</h2>
+          <p>Where you learn to blend life into your lifestyle</p>
         </div>
       </div>
-
-      <div className={styles.center}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js Logo"
-          width={180}
-          height={37}
-          priority
-        />
+      <div className={styles.wrapper}>
+        <div className={styles.wrapper__data}>
+          <div className={styles.menu}>
+            <div className={styles.menu__filter}>
+              <button className={styles.menu__button}>
+                <Icon icon={faSliders} size={16} /> Filter
+              </button>
+              <button className={styles.menu__search}>
+                <Icon icon={faSearch} size={16} />
+              </button>
+            </div>
+            <Link href={routes.spaces.joined} className={styles.menu__button}>
+              <Icon icon={faUser} size={16} /> My Spaces
+            </Link>
+          </div>
+          <div className={styles.discovery}>
+            <div>
+              <h3 className={styles.headline}>Featured Communities</h3>
+              <div className="row">
+                {spaces?.getAllSpaces?.map((space) => {
+                  const { _id, name, members, facilitators } = space;
+                  const users = members.length + facilitators.length;
+                  return (
+                    <div key={_id} className="col-3">
+                      <CommunityCard id={_id} name={name} members={users} />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="mt-30 mb-30">
+              <h3 className={styles.headline}>Upcoming Events</h3>
+              <div className="row">
+                {events?.getAllSpaceEventSuggestions?.map((event) => (
+                  <div key={event._id} className="col-3">
+                    <EventCard {...event} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
+    </div>
+  );
+};
 
-      <div className={styles.grid}>
-        <a
-          href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          className={styles.card}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <h2>
-            Docs <span>-&gt;</span>
-          </h2>
-          <p>Find in-depth information about Next.js features and API.</p>
-        </a>
+export default Space;
 
-        <a
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          className={styles.card}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <h2>
-            Learn <span>-&gt;</span>
-          </h2>
-          <p>Learn about Next.js in an interactive course with&nbsp;quizzes!</p>
-        </a>
-
-        <a
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          className={styles.card}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <h2>
-            Templates <span>-&gt;</span>
-          </h2>
-          <p>Explore starter templates for Next.js.</p>
-        </a>
-
-        <a
-          href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          className={styles.card}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <h2>
-            Deploy <span>-&gt;</span>
-          </h2>
-          <p>
-            Instantly deploy your Next.js site to a shareable URL with Vercel.
-          </p>
-        </a>
-      </div>
-    </main>
-  )
-}
+Space.meta = {
+  sidebar: true,
+  title: "Space",
+  icon: "/icons/home.svg",
+};

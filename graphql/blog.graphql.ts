@@ -1,0 +1,59 @@
+import { gql } from "@type";
+
+export const SPACE_BLOG = gql(`
+  fragment SpaceBlog on SpaceBlog {
+    _id
+    slug
+    title
+    body
+    description
+    author {
+      displayName
+      image
+    }
+  }
+`);
+
+export const CREATE_SPACE_BLOG = gql(`
+  mutation CreateBlog(
+  $space: ID!
+  $archive: ID!
+  $title: String!
+  $body: String
+  $description: String
+  ) {
+    createNewSpaceBlog(
+      input: {
+        spaceId: $space
+        title: $title
+        body: $body
+        description: $description
+        archiveId: $archive
+      }
+    ) {
+      ...SpaceBlog
+    }
+  }
+`);
+
+export const EDIT_SPACE_BLOG = gql(`
+  mutation EditBlog($blog: String!, $archive: String, $data: CreateEditSpaceBlog!) {
+    editASpaceBlog(input: { editId: $blog, archiveId: $archive, editableObject: $data }) {
+      ...SpaceBlog
+    }
+  }
+`);
+
+export const DELETE_SPACE_BLOG = gql(`
+  mutation DeleteSpaceBlog($id: ID!) {
+    deleteSpaceBlog(spaceBlogId: $id)
+  }
+`);
+
+export const GET_SPACE_BLOGS = gql(`
+  query SpaceBlogs($spaceId: ID!) {
+    getAllSpaceBlogs(spaceId: $spaceId) {
+      ...SpaceBlog
+    }
+  }
+`);

@@ -1,0 +1,42 @@
+@import "variables";
+
+.field {
+  position: relative;
+  label {
+    position: absolute;
+    font-size: 1.4rem;
+    left: 0;
+    top: 12px;
+    // transform: translateY(-50%);
+    background-color: white;
+    color: gray;
+    padding: 0 0.3rem;
+    margin: 0 1.5rem;
+    transition: 0.1s ease-out;
+    transform-origin: left top;
+    pointer-events: none;
+  }
+  textarea {
+    font-size: 1.6rem;
+    outline: none;
+    border: 1px solid #d6d6d6;
+    border-radius: 9px;
+    padding: 12px 15px;
+    transition: 0.1s ease-out;
+    width: 100%;
+    min-height: 15rem;
+    color: gray;
+  }
+  textarea:focus {
+    border-color: $primaryColor;
+  }
+  textarea:focus + label {
+    color: $primaryColor;
+    top: 0;
+    transform: translateY(-50%) scale(0.8);
+  }
+  textarea:not(:placeholder-shown) + label {
+    top: 0;
+    transform: translateY(-50%) scale(0.8);
+  }
+}
