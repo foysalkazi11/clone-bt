@@ -43,7 +43,7 @@ const CommunityCard: React.FC<CommunityProps> = (props) => {
   };
 
   return (
-    <Link href={join ? `/spaces/${id}/meetups` : ""}>
+    <Link href={join ? `/${id}/meetups` : ""}>
       <div className={styles.community}>
         <div className={styles.community__hero}>
           <img src={image?.url || "/background/smoothies.jpg"} alt="Card" />

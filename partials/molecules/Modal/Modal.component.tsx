@@ -2,8 +2,8 @@ import { faTimes } from "@fortawesome/pro-solid-svg-icons";
 import React, { Fragment } from "react";
 import ReactDOM from "react-dom";
 
-import IconButton from "../IconButton/IconButton.component";
 import styles from "./Modal.module.scss";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 
 interface ModalProps {
   show?: boolean;

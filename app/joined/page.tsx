@@ -1,3 +1,4 @@
+"use client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
 import Meetups from "@atomic/templates/Meetups/Meetups.component";
@@ -7,13 +8,11 @@ import styles from "./page.module.scss";
 import Link from "next/link";
 import React from "react";
 import routes from "routes";
+import { useQuery } from "@apollo/client";
+import { GET_MY_SPACES } from "@graphql/space.graphql";
 
 const Space = () => {
-  // const { data } = useQuery(GET_MY_SPACES);
-  const data = {
-    getMySpaces: [],
-  };
-
+  const { data } = useQuery(GET_MY_SPACES);
   return (
     <div className="row">
       <div className="col-2"></div>

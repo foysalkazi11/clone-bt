@@ -1,9 +1,10 @@
 import React from "react";
 
 import styles from "./Event.module.scss";
-import { SimpleSpaceEvent } from "@type/graphql";
+import { EventsQuery } from "@type/graphql";
 
-const EventCard = (props: SimpleSpaceEvent) => {
+type Event = EventsQuery["getAllSpaceEventSuggestions"][0];
+const EventCard = (props: Event) => {
   const { name } = props;
   return (
     <div className={styles.event}>

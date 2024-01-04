@@ -1,0 +1,107 @@
+@import "variables";
+@import "mixins";
+
+@mixin button {
+  border: none;
+  background-color: transparent;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 100;
+  cursor: pointer;
+  border: 1px solid #dddddd;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-family: inherit;
+  @include flex(c);
+  > svg {
+    margin-right: 5px;
+    color: $primaryColor;
+  }
+  &:hover {
+    border: 1px solid $primaryColor;
+  }
+}
+
+@mixin search {
+  border: 1px solid #dddddd;
+  padding: 7px;
+  border-radius: 50%;
+  background-color: transparent;
+  cursor: pointer;
+  > svg {
+    color: $primaryColor;
+  }
+  &:hover {
+    border: 1px solid $primaryColor;
+  }
+}
+
+$header: 5rem;
+$menu: 7rem;
+$editor: 14rem;
+
+.feed {
+  background-color: white;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  width: 100%;
+  height: 100%;
+  max-height: 100vh;
+  position: relative;
+  &__content {
+    overflow: auto;
+    padding: 0 3rem;
+    @include autoScrollbar(5px);
+  }
+  &__posts {
+    margin: 2rem 2rem 4rem;
+  }
+  &__editor {
+    width: 100%;
+    padding: 1.5rem;
+    box-shadow: 0 -7px 7px -1px rgba(0, 0, 0, 0.04);
+  }
+}
+
+.menu {
+  // margin-bottom: 3rem;
+  padding: 1.5rem 2rem 1.25rem;
+  // box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+
+  @include flex(between);
+  &__button {
+    @include button;
+  }
+  &__search {
+    @include search;
+    margin-left: 2rem;
+  }
+}
+
+.tabMenu {
+  @include flex(c);
+  transform: translateX(5rem);
+  > a {
+    padding: 5px 10px;
+    font-size: 14px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    &:first-child {
+      border: 1px solid #d5d5d5;
+      border-radius: 6px 0px 0px 6px;
+      color: $primaryColor;
+      > svg {
+        margin-right: 5px;
+        color: $primaryColor;
+      }
+    }
+    &:last-child {
+      border: 1px solid #d5d5d5;
+      border-radius: 0px 6px 6px 0px;
+      > svg {
+        margin-left: 5px;
+      }
+    }
+  }
+}

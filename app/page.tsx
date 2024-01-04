@@ -1,3 +1,5 @@
+"use client";
+
 import { useQuery } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
@@ -11,10 +13,8 @@ import React from "react";
 import routes from "routes";
 
 const Space = () => {
-  // const { data: spaces } = useQuery(GET_ALL_SPACES);
-  // const { data: events } = useQuery(GET_GLOBAL_EVENTS);
-  const spaces: any = {},
-    events: any = {};
+  const { data: spaces } = useQuery(GET_ALL_SPACES);
+  const { data: events } = useQuery(GET_GLOBAL_EVENTS);
   return (
     <div className="mb-30">
       <div className={styles.hero}>
