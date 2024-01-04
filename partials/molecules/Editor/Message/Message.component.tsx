@@ -55,7 +55,7 @@ const MessageForm = (props: DocumentEditorProps) => {
     content: ``,
   });
 
-  if (!editor) return <Fragment />;
+  // if (!editor) return <Fragment />;
 
   const onEnterPress = (e) => {
     /**
@@ -92,41 +92,45 @@ const MessageForm = (props: DocumentEditorProps) => {
       <EditorContent
         data-testid="editor"
         editor={editor}
+        // Adjusting the height of the editor based on if there are images or not
+        style={{ maxHeight: imageBlobs.length > 0 ? "calc(25rem - 60px)" : "25rem" }}
         className={styles.editor__field}
         onClick={() => !editor.isFocused && editor.chain().focus()}
         onKeyDown={onEnterPress}
       />
 
-      <section className={styles.images}>
-        {imageBlobs.map((image, idx) => {
-          return (
-            <figure key={idx} className={styles.images__figure}>
-              <img src={image.blob} alt="" />
-              <IconButton
-                variant="white"
-                icon={faTimes}
-                size={20}
-                iconSize={12}
-                className={styles.images__icon}
-                onClick={() => onRemoveImage(image.file as File)}
-              />
-            </figure>
-          );
-        })}
-      </section>
+      {imageBlobs.length > 0 ? (
+        <section className={styles.images}>
+          {imageBlobs.map((image, idx) => {
+            return (
+              <figure key={idx} className={styles.images__figure}>
+                <img src={image.blob} alt="" />
+                <IconButton
+                  variant="white"
+                  icon={faTimes}
+                  size={20}
+                  iconSize={12}
+                  className={styles.images__icon}
+                  onClick={() => onRemoveImage(image.file as File)}
+                />
+              </figure>
+            );
+          })}
+        </section>
+      ) : null}
       <div className={styles.toolbar}>
         <div className={styles.toolbar__btns}>
           <button className={getBtnClass()} onClick={() => editor.commands.enter()}>
             <Icon icon={faArrowTurnDownRight} size={13} />
           </button>
           <button
-            className={getBtnClass(editor.isActive("bold"))}
+            className={getBtnClass(editor?.isActive("bold"))}
             onClick={() => editor.chain().focus().toggleBold().run()}
           >
             <Icon icon={faBold} size={13} />
           </button>
           <button
-            className={getBtnClass(editor.isActive("italic"))}
+            className={getBtnClass(editor?.isActive("italic"))}
             onClick={() => editor.chain().focus().toggleItalic().run()}
           >
             <Icon icon={faItalic} size={13} />
@@ -135,7 +139,7 @@ const MessageForm = (props: DocumentEditorProps) => {
             <Icon icon={faStrikethrough} size={13} />
           </button>
           <button
-            className={getBtnClass(editor.isActive("blockquote"))}
+            className={getBtnClass(editor?.isActive("blockquote"))}
             onClick={() => editor.chain().focus().toggleBlockquote().run()}
           >
             <Icon icon={faQuoteRight} size={13} />
@@ -162,10 +166,10 @@ const LinkTool = ({ editor }: { editor: Editor }) => {
   const [link, setLink] = useState("");
 
   useEffect(() => {
-    if (editor.isFocused) {
+    if (editor?.isFocused) {
       setOpen(false);
     }
-  }, [editor.isFocused]);
+  }, [editor?.isFocused]);
 
   const onLinkOpen = () => {
     const previousUrl = editor.getAttributes("link").href;
@@ -192,7 +196,7 @@ const LinkTool = ({ editor }: { editor: Editor }) => {
 
   return (
     <div className={styles.link}>
-      <button className={getBtnClass(editor.isActive("link"), styles.align__active)} onClick={onLinkOpen}>
+      <button className={getBtnClass(editor?.isActive("link"), styles.align__active)} onClick={onLinkOpen}>
         <Icon icon={faLink} size={13} />
       </button>
       {open && (

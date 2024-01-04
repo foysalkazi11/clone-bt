@@ -2,7 +2,7 @@ import { faCalendarDay, faEllipsisV } from "@fortawesome/pro-light-svg-icons";
 import { Editor } from "@tiptap/react";
 import { useAWSMutation, useAWSQuery } from "context/Apollo.context";
 import { useUser } from "context/Auth.context";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { Fragment, useCallback, useEffect, useRef, useState } from "react";
 
 import styles from "./SpaceThread.module.scss";
 import { GET_SPACE_MESSAGES, POST_SPACE_MESSAGE, SUBCRIBE_SPACE_MESSAGE } from "@graphql/aws/Space.graphql";
@@ -19,12 +19,8 @@ const SpaceThread = ({ spaceId }) => {
   const { space } = useSpace();
   const { name, email, image } = useUser();
 
-  const [height, setHeight] = useState(153);
-
   const hasScrolled = useRef(false);
-  const chatbox = useRef<HTMLDivElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
-  // console.log(bottom);
 
   const { data, loading, fetchMore, subscribeToMore } = useAWSQuery<GetSpaceMessagesQuery>(GET_SPACE_MESSAGES, {
     variables: { spaceId, nextToken: "" },
@@ -52,9 +48,9 @@ const SpaceThread = ({ spaceId }) => {
   });
 
   const handleResize = () => {
-    if (chatbox.current.clientHeight === height) return;
-    setHeight(chatbox.current.clientHeight);
-    bottom?.current?.scrollIntoView();
+    // if (chatbox.current.clientHeight === height) return;
+    // setHeight(chatbox.current.clientHeight);
+    // bottom?.current?.scrollIntoView();
   };
 
   const handleFetch = useCallback(async () => {
@@ -129,25 +125,25 @@ const SpaceThread = ({ spaceId }) => {
   };
 
   return (
-    <div className={styles.feed}>
-      <div className={styles.feed__header}>
-        <h3>
-          <Icon icon={faCalendarDay} size={20} color="#fd5109" /> {space?.name}
-        </h3>
-        <IconButton icon={faEllipsisV} variant="fade" />
+    <Fragment>
+      <div className={styles.feed}>
+        <div className={styles.feed__header}>
+          <h3>
+            <Icon icon={faCalendarDay} size={20} color="#fd5109" /> {space?.name}
+          </h3>
+          <IconButton icon={faEllipsisV} variant="fade" />
+        </div>
+        <div className={styles.feed__content}>
+          <img src="/background/banner.png" alt="Hero Image" className={styles.feed__hero} />
+          {loading && <div style={{ height: 50 }}>Loading............</div>}
+          <Posts posts={data?.listMessagesForSpace?.items} fetchMore={handleFetch} subscribe={handleSubscription} />
+          <div ref={bottom} />
+        </div>
+        <div className={styles.feed__editor}>
+          <MessageForm onClick={handlePost} onResize={handleResize} />
+        </div>
       </div>
-      <div style={{ height: `calc(100% - ${height}px)` }} className={styles.feed__content}>
-        <img src="/background/banner.png" alt="Hero Image" className={styles.feed__hero} />
-        {loading && <div style={{ height: 50 }}>Loading............</div>}
-        {/* <div style={{ height: 50 }}>Loading............</div> */}
-
-        <Posts posts={data?.listMessagesForSpace?.items} fetchMore={handleFetch} subscribe={handleSubscription} />
-        <div ref={bottom} />
-      </div>
-      <div ref={chatbox} className={styles.feed__editor}>
-        <MessageForm onClick={handlePost} onResize={handleResize} />
-      </div>
-    </div>
+    </Fragment>
   );
 };
 

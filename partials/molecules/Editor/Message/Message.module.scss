@@ -51,10 +51,11 @@
   background-color: #f8f8f8;
   overflow: hidden;
   &__field {
+    // When the editor hook has not run yet
+    min-height: 6rem;
     border-radius: 9px;
     background-color: #fff;
     padding: 2rem 2rem;
-    max-height: 30rem;
     overflow: auto;
     @include scrollbar(4px);
     &::-webkit-scrollbar-thumb {
@@ -179,7 +180,7 @@
 
 .images {
   background-color: #fff;
-  padding: 0rem 2rem 1rem;
+  padding: 1rem 2rem 1rem;
   display: flex;
   gap: 15px;
   &__figure {

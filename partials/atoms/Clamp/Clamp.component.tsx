@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { Fragment, useEffect, useRef, useState } from "react";
 
 import styles from "./Clamp.module.scss";
 
@@ -47,7 +47,7 @@ const Clamp: React.FC<ClampProps> = (props) => {
   // }, [containerRef]);
 
   return (
-    <>
+    <Fragment>
       <div ref={containerRef} style={{ WebkitLineClamp: noOfLines }} className={clamped ? styles.content : ""}>
         {children}
       </div>
@@ -56,7 +56,7 @@ const Clamp: React.FC<ClampProps> = (props) => {
           Read {clamped ? "more" : "less"}
         </button>
       )}
-    </>
+    </Fragment>
   );
 };
 
