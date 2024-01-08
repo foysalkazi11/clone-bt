@@ -6,7 +6,6 @@ import React, { Fragment, useCallback, useEffect, useRef, useState } from "react
 
 import styles from "./SpaceThread.module.scss";
 import { GET_SPACE_MESSAGES, POST_SPACE_MESSAGE, SUBCRIBE_SPACE_MESSAGE } from "@graphql/aws/Space.graphql";
-import { useSpace } from "app/[space]/layout";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import Post from "@atomic/molecules/Post/Post.component";
 import Modal from "@atomic/molecules/Modal/Modal.component";
@@ -14,6 +13,7 @@ import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { GetSpaceMessagesQuery } from "@type/aws/graphql";
+import { useSpace } from "hooks/useSpace";
 
 const SpaceThread = ({ spaceId }) => {
   const { space } = useSpace();

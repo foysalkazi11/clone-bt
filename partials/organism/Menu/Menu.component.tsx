@@ -15,7 +15,6 @@ import {
 import { faCircleArrowDown, faCircleArrowUp, faPlus } from "@fortawesome/pro-solid-svg-icons";
 import Publish from "utils/publish";
 import Link from "next/link";
-import { useRouter } from "next/router";
 import React, { Fragment, useMemo, useState } from "react";
 
 import styles from "./Menu.module.scss";
@@ -27,7 +26,7 @@ import { GET_ARCHIVES, CREATE_ARCHIVE } from "@graphql/archive.graphql";
 import { GET_SPACE_BLOGS } from "@graphql/blog.graphql";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import { useParams, usePathname } from "next/navigation";
-import { useSpace } from "app/[space]/layout";
+import { useSpace } from "hooks/useSpace";
 
 type TMenuType = "library" | "settings";
 type TMenuLinks = typeof LIBRARY_MENU;
@@ -36,7 +35,7 @@ interface MenuProps {
   isGlobal?: boolean;
 }
 const Menu: React.FC<MenuProps> = (props) => {
-  const { isGlobal } = props;
+  const { isGlobal = false } = props;
   const { id: spaceId } = useSpace();
   const pathname = usePathname();
   const activeMenu = pathname?.split(`${spaceId}/`)[1]?.replace("/", "") || "";
@@ -104,10 +103,6 @@ const Menu: React.FC<MenuProps> = (props) => {
       </div>
     </Fragment>
   );
-};
-
-Menu.defaultProps = {
-  isGlobal: false,
 };
 
 const ArchiveModal = ({ show, spaceId }) => {

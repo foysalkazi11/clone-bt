@@ -10,7 +10,7 @@ const panelWidth = "320px";
 interface PanelProps {
   open?: boolean;
   onOpen?: () => void;
-  onClose?: () => void;
+  onToggle?: () => void;
   /** Direction from which the drawer should open */
   direction?: "left" | "right";
   /** To make the drawer button visible always */
@@ -22,11 +22,11 @@ interface PanelProps {
 }
 
 const Panel: React.FC<PanelProps> = (props) => {
-  const { children, open, onOpen, onClose, always, direction, icon, width } = props;
+  const { children, open, onOpen, onToggle, always, direction, icon, width } = props;
 
   return (
     <div className={`${styles.tray} ${styles[direction]} ${open ? styles.open : styles.close}`}>
-      <div className={styles.image} onClick={onClose}>
+      <div className={styles.image} onClick={onToggle}>
         {!open && !always ? null : (
           <div className={styles.button} onClick={onOpen}>
             {typeof icon === "string" ? <img src={icon} alt="icon" /> : <Icon icon={icon} size={20} />}
@@ -40,7 +40,6 @@ const Panel: React.FC<PanelProps> = (props) => {
 
 Panel.defaultProps = {
   open: false,
-  onClose: () => {},
   direction: "left",
   always: true,
   icon: faGrid2,

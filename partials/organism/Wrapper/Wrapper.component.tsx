@@ -1,0 +1,57 @@
+"use client";
+import Panel from "@atomic/molecules/Panel/Panel.component";
+import React, { Fragment, useMemo } from "react";
+import styles from "../../../app/[space]/layout.module.scss";
+import SpaceThread from "../Threads/Space/SpaceThread.component";
+import { useSpace, useSpaceDispatch } from "hooks/useSpace";
+
+const SpaceWrapper = ({ children }) => {
+  const { panel } = useSpace();
+  const { left, right } = panel;
+
+  const dispatch = useSpaceDispatch();
+
+  const [CenterPanel, RightPanel] = useMemo(() => {
+    if (React.Children.count(children) === 1) {
+      return [<SpaceThread key="Thread" spaceId={"Hello"} />, children];
+    } else {
+      return [children[0], children.slice(1)];
+    }
+  }, [children]);
+
+  return (
+    <Fragment>
+      <div style={getCenterWidth(left, right)}>
+        <div className={styles.container__center}>{CenterPanel}</div>
+      </div>
+      <Panel
+        width={right ? "33%" : "0%"}
+        always
+        direction="right"
+        open={right}
+        onToggle={() =>
+          dispatch({
+            type: "TOGGLE_PANEL",
+            payload: "right",
+          })
+        }
+      >
+        <div className="mb-50">{RightPanel}</div>
+      </Panel>
+    </Fragment>
+  );
+};
+
+export default SpaceWrapper;
+
+const getCenterWidth = (menu: boolean, settings: boolean) => {
+  if (menu && settings) {
+    return { width: "50%" };
+  } else if (menu && !settings) {
+    return { width: "83%" };
+  } else if (!menu && settings) {
+    return { width: "67%" };
+  } else {
+    return { width: "100%" };
+  }
+};

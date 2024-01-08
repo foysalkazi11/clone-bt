@@ -2,7 +2,7 @@ import { faCalendarDay, faEllipsisV, faUserPlus } from "@fortawesome/pro-light-s
 import { Editor } from "@tiptap/react";
 import { useAWSMutation, useAWSQuery } from "context/Apollo.context";
 import { useUser } from "context/Auth.context";
-import { useRouter } from "next/router";
+import { useParams } from "next/navigation";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
 import styles from "./RoomThread.module.scss";
@@ -24,10 +24,11 @@ import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 const RoomThreadPG = () => {
   // const roomId = "6544d078ea4bbc6600a83e0d";
   // const spaceId = "6541fb2b6bb5c182179337d6";
-  const router = useRouter();
 
-  const roomId = (router.query?.room as string) || "";
-  const spaceId = (router.query?.space as string) || "";
+  const params = useParams();
+
+  const roomId = (params?.room as string) || "";
+  const spaceId = (params?.space as string) || "";
   const { name, email, image } = useUser();
 
   const [height, setHeight] = useState(143);

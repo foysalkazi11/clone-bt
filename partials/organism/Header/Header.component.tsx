@@ -2,25 +2,17 @@ import { faChevronRight } from "@fortawesome/pro-light-svg-icons";
 import { faUser } from "@fortawesome/pro-light-svg-icons";
 import { faTableCellsLarge } from "@fortawesome/pro-regular-svg-icons";
 import { useUser } from "context/Auth.context";
-import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 import routes from "routes";
 
 import styles from "./Header.module.scss";
-import { useSpace } from "app/[space]/layout";
 import Icon from "@atomic/atoms/Icon/Icon.component";
+import { useSpace } from "hooks/useSpace";
 
-export type TBreadcrumb = { label: string; url: string };
-
-interface HeaderProps {
-  links?: TBreadcrumb[];
-}
-
-const Header = (props: HeaderProps) => {
-  const { links = [] } = props;
+const Header = () => {
   const user = useUser();
-  const { space } = useSpace();
+  const { space, breadcrumbs } = useSpace();
 
   return (
     <header className={styles.header}>
@@ -35,7 +27,7 @@ const Header = (props: HeaderProps) => {
             <Icon icon={faChevronRight} size={16} />
             {space?.name}
           </Link>
-          {links.map((link) => (
+          {breadcrumbs.map((link) => (
             <Link key={link.label} href={link.url}>
               <Icon icon={faChevronRight} size={16} />
               {link.label}

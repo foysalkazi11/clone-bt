@@ -1,0 +1,65 @@
+import { SpaceQuery } from "@type/graphql";
+
+type TBreadcrumb = { label: string; url: string };
+type TSpaceData = SpaceQuery["getSpaceById"];
+
+interface TPanel {
+  left?: boolean;
+  center?: boolean;
+  right?: boolean;
+}
+
+export type TSpaceAction =
+  | {
+      type: "TOGGLE_PANEL";
+      payload: keyof TPanel;
+    }
+  | {
+      type: "SET_SPACE";
+      payload: TSpaceData;
+    };
+
+export type TSpace = {
+  id: string;
+  breadcrumbs: TBreadcrumb[];
+  panel: TPanel;
+  space: TSpaceData;
+};
+
+export function reducer(state: TSpace, action: TSpaceAction) {
+  const { type, payload } = action;
+  switch (type) {
+    case "TOGGLE_PANEL":
+      return {
+        ...state,
+        panel: {
+          ...state.panel,
+          [payload]: !state.panel[payload],
+        },
+      };
+    case "SET_SPACE":
+      return {
+        ...state,
+        space: payload,
+      };
+  }
+}
+
+export const space: TSpace = {
+  id: "",
+  breadcrumbs: [],
+  panel: {
+    left: true,
+    center: true,
+    right: true,
+  },
+  space: {
+    _id: "",
+    facilitators: [],
+    members: [],
+    name: "",
+    isEnabledJoin: false,
+    isPublishedToDiscovery: false,
+    spaceImage: null,
+  },
+};
