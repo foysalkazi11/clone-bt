@@ -1,0 +1,16 @@
+@import "variables";
+
+.node {
+  margin-bottom: 5px !important;
+  &__title {
+    margin-left: 10px;
+    display: flex;
+    align-items: center;
+  }
+  &__icon {
+    border: 1px solid $primaryColor;
+    border-radius: 50%;
+    padding: 3px;
+    color: $primaryColor;
+  }
+}

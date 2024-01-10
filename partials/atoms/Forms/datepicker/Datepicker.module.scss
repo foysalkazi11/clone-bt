@@ -1,0 +1,15 @@
+.date {
+  position: relative;
+  cursor: pointer;
+  & input {
+    cursor: pointer;
+    background-color: white;
+  }
+  &__icon {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #aaa;
+  }
+}

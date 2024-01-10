@@ -1,6 +1,7 @@
 import React, { InputHTMLAttributes } from "react";
 
 import styles from "./Textarea.module.scss";
+import { FieldError, useFormContext } from "react-hook-form";
 
 interface TextareaProps extends InputHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
@@ -17,11 +18,20 @@ interface TextareaProps extends InputHTMLAttributes<HTMLTextAreaElement> {
  */
 
 const Textarea: React.FC<TextareaProps> = (props) => {
-  const { label, className, ...textareaProps } = props;
+  const { name = "", label = "Label", className, ...textareaProps } = props;
+
+  const {
+    formState: { errors },
+    register = () => {},
+  } = useFormContext<any>();
+
+  const error = errors[name] as FieldError;
+
   return (
     <div className={`${styles.field} ${className}`}>
-      <textarea placeholder="" {...textareaProps} />
+      <textarea placeholder="" {...textareaProps} {...register(name || "")} />
       <label>{label}</label>
+      <p>{error?.message}</p>
     </div>
   );
 };

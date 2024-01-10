@@ -17,7 +17,7 @@ import Publish from "utils/publish";
 import Link from "next/link";
 import React, { Fragment, useMemo, useState } from "react";
 
-import styles from "./Menu.module.scss";
+import styles from "./Sidemenu.module.scss";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -34,7 +34,7 @@ type TMenuLinks = typeof LIBRARY_MENU;
 interface MenuProps {
   isGlobal?: boolean;
 }
-const Menu: React.FC<MenuProps> = (props) => {
+const Sidemenu: React.FC<MenuProps> = (props) => {
   const { isGlobal = false } = props;
   const { id: spaceId } = useSpace();
   const pathname = usePathname();
@@ -83,7 +83,7 @@ const Menu: React.FC<MenuProps> = (props) => {
             return (
               <Link
                 key={menu.link}
-                href={`/spaces/${spaceId}/${menu.link}`}
+                href={`/${spaceId}/${menu.link}`}
                 className={`${styles.menu__item} ${menu.link === activeMenu ? styles["menu__item--active"] : ""} `}
               >
                 <div className={styles.menu__link}>
@@ -172,7 +172,7 @@ const SETTINGS_MENU = [
   { link: "streams", title: "Streams", font: faFolderOpen },
   { link: "meetups", title: "Meetups", font: faCameraWeb },
   { link: "rooms", title: "Rooms", font: faCircleUser },
-  { link: "settings/events", title: "Events", font: faCircleUser },
+  { link: "events", title: "Events", font: faCircleUser },
 ];
 
 const GLOBAL_LIBRARY_MENU = [
@@ -185,4 +185,4 @@ const GLOBAL_LIBRARY_MENU = [
   { link: "content", title: "Content", font: faLayerGroup },
 ];
 
-export default Menu;
+export default Sidemenu;

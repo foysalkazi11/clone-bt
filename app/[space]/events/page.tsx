@@ -1,33 +1,16 @@
 "use client";
-import RoomThreadPG from "@atomic/organism/Threads/Room/RoomThread.component";
-import Wrapper from "@atomic/organism/Wrapper/Wrapper.component";
-import React, { Fragment } from "react";
+import React, { useState } from "react";
+import EventList from "./partials/eventlist/List.component";
+import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
+import EventForm from "./partials/form/Form.component";
 
-const EventsPage = () => {
+const Events = () => {
+  const [formView, setFormView] = useState(false);
   return (
-    <Wrapper>
-      {/* <RoomThreadPG /> */}
-      <div>
-        <h1>Events</h1>
-        <h2>Wahid</h2>
-        <p>
-          Lorem ipsum dolor sit amet consectetur adipisicing elit. Earum, delectus neque in numquam corrupti cumque
-          saepe quibusdam, temporibus repellat aperiam maiores aliquam totam sequi hic officiis ut facere blanditiis sed
-        </p>
-      </div>
-    </Wrapper>
+    <SpaceWrapper>
+      {formView ? <EventForm hideForm={() => setFormView(false)} /> : <EventList showForm={() => setFormView(true)} />}
+    </SpaceWrapper>
   );
 };
 
-const EventLayout = ({ children }: { children: React.ReactNode }) => {
-  // console.log("Hello");
-  console.log(React.Children.map(children, (child) => child));
-  return (
-    <div>
-      <div style={{ height: 100, background: "red" }}>{children[1]}</div>
-      <div style={{ height: 100, background: "green" }}>{children[0]}</div>
-    </div>
-  );
-};
-
-export default EventsPage;
+export default Events;

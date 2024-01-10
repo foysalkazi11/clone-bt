@@ -1,7 +1,7 @@
 "use client";
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import Header from "@atomic/organism/Header/Header.component";
-import Menu from "@atomic/organism/Menu/Menu.component";
+import Menu from "@atomic/organism/Sidemenu/Sidemenu.component";
 import { faBooks } from "@fortawesome/pro-light-svg-icons";
 import styles from "./layout.module.scss";
 import { useReducer, createContext } from "react";

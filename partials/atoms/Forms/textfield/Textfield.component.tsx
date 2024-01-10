@@ -1,6 +1,7 @@
 import React, { InputHTMLAttributes } from "react";
 
 import styles from "./Textfield.module.scss";
+import { FieldError, useFormContext } from "react-hook-form";
 
 interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   /** Optional label for the text field. */
@@ -8,18 +9,22 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 const Textfield: React.FC<TextFieldProps> = (props) => {
-  const { label, className, ...textfieldProps } = props;
+  const { name = "", label = "Label", className, ...textfieldProps } = props;
+
+  const {
+    formState: { errors },
+    register = () => {},
+  } = useFormContext<any>();
+
+  const error = errors[name] as FieldError;
 
   return (
     <div className={`${styles.field} ${className}`}>
-      <input placeholder="" type="text" {...textfieldProps} />
+      <input placeholder="" type="text" {...textfieldProps} {...register(name || label)} />
       <label>{label}</label>
+      <p>{error?.message}</p>
     </div>
   );
-};
-
-Textfield.defaultProps = {
-  label: "Textfield Label",
 };
 
 export default Textfield;
