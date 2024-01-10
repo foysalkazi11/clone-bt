@@ -8,10 +8,10 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { TabContent } from "@atomic/molecules/Tab/Tabmenu.component";
 import Tree from "@atomic/molecules/Tree/Tree.component";
-import { ACTIONS } from "../Form.reducer";
 import { FormProvider, SubmitHandler, useForm, useFormContext } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { TTicket, ticketSchema, ticketDefault } from "../Form.schema";
 
 interface TicketsProps {
   active: string;
@@ -72,22 +72,6 @@ const TicketList = ({ onDelete }: any) => {
       ))}
     </ul>
   );
-};
-
-export const ticketSchema = z.object({
-  name: z.string().max(5),
-  price: z.coerce.number().min(1),
-  quantity: z.coerce.number().min(1),
-  rooms: z.array(z.string()),
-});
-
-type TTicket = z.infer<typeof ticketSchema>;
-
-const ticketDefault: TTicket = {
-  name: "",
-  price: 0,
-  quantity: 0,
-  rooms: [],
 };
 
 const TicketForm = ({ onClose }: any) => {

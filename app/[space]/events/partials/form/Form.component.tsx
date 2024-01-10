@@ -10,35 +10,18 @@ import { faSave } from "@fortawesome/pro-light-svg-icons";
 import { faTimes } from "@fortawesome/pro-regular-svg-icons";
 import { eventState, eventReducer } from "./Form.reducer";
 import About from "./about/About.component";
-import { z } from "zod";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Tickets from "./tickets/Ticket.component";
+import { TEvent, eventSchema, eventDefault } from "./Form.schema";
+import FormBuilder from "./formbuilder/FormBuilder.component";
+import Test from "./test/Test.component";
 
-const eventSchema = z.object({
-  name: z.string().max(5),
-  description: z.string().min(1),
-  duration: z.coerce.number().min(1),
-  createdAtStringType: z.date(),
-  tickets: z.array(
-    z.object({
-      name: z.string().max(5),
-      price: z.coerce.number().min(1),
-      quantity: z.coerce.number().min(1),
-    }),
-  ),
-});
-type TEvent = z.infer<typeof eventSchema>;
+interface EventFormProps {
+  hideForm: () => void;
+}
 
-const eventDefault: TEvent = {
-  name: "",
-  description: "",
-  duration: 0,
-  createdAtStringType: new Date(),
-  tickets: [],
-};
-
-const EventForm = ({ hideForm }: any) => {
+const EventForm = ({ hideForm }: EventFormProps) => {
   const [state, dispatch] = useReducer(eventReducer, eventState);
   const [tabValue, setTabValue] = useState("about");
 
@@ -80,8 +63,8 @@ const EventForm = ({ hideForm }: any) => {
       >
         <About active={tabValue} />
         <Tickets active={tabValue} />
-        {/* <Test active={tabValue} /> */}
         {/* <FormBuilder active={tabValue} dispatch={dispatch} forms={state.forms} /> */}
+        <Test active={tabValue} />
       </TabMenu>
     </FormProvider>
   );
