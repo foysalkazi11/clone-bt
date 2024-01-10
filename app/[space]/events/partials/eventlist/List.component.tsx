@@ -53,23 +53,26 @@ const EventList = ({ showForm }: EventListProps) => {
 
 type TEvent = SpaceEventsQuery["getAllSpaceEventsForASpace"][0];
 const Event = (props: TEvent) => {
-  const { _id, name, description, tickets, createdAtStringType, duration } = props;
+  const { _id, name, description, tickets = [], createdAtStringType, duration } = props;
 
   const { id } = useSpace();
   const ticketRange = useMemo(() => {
     let lowest = Number.MAX_VALUE,
       highest = 0;
 
-    tickets.forEach((ticket) => {
-      if (ticket.price > highest) highest = ticket.price;
-      if (ticket.price <= lowest) lowest = ticket.price;
-    });
+    tickets &&
+      tickets !== null &&
+      tickets.forEach((ticket) => {
+        if (!ticket.price) return;
+        if (ticket.price > highest) highest = ticket.price;
+        if (ticket.price <= lowest) lowest = ticket.price;
+      });
 
     return lowest === highest ? `$${lowest}` : `$${lowest}-$${highest}`;
   }, [tickets]);
 
   const date = useMemo(() => {
-    const eventDate = new Date(createdAtStringType);
+    const eventDate = new Date(createdAtStringType!);
     const today = new Date();
 
     return formatDistance(eventDate, today, { addSuffix: true });
