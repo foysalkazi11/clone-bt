@@ -58,6 +58,7 @@ interface AuthProviderProps {
   children: React.ReactNode;
 }
 
+// NEED TO REMOVE ALL THE ANY OPERATORS
 const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   const { children } = props;
   const router = useRouter();
@@ -68,7 +69,7 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   const getUser = useAuth();
 
   const sessionHandler = useCallback(
-    async (session) => {
+    async (session: any) => {
       if (!session) return;
       setSession(session);
       try {
@@ -146,7 +147,12 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionHandler]);
 
-  const signIn = async (email: string, password: string, onSuccess = (user) => {}, onError = (error) => {}) => {
+  const signIn = async (
+    email: string,
+    password: string,
+    onSuccess = (user: any) => {},
+    onError = (error: any) => {},
+  ) => {
     Auth.signIn(email, password)
       .then(async (user) => await sessionHandler(user))
       .then(async (user) => await onSuccess(user))
@@ -156,7 +162,7 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
       });
   };
 
-  const oAuthSignIn = async (provider: TProvider, onSuccess = (user) => {}, onError = (error) => {}) => {
+  const oAuthSignIn = async (provider: TProvider, onSuccess = (user: any) => {}, onError = (error: any) => {}) => {
     Auth.federatedSignIn({
       provider: CognitoHostedUIIdentityProvider[provider],
     })
@@ -177,7 +183,7 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
 
       // We should remove the cookie when the user logs out
       // document.cookie = "";
-    } catch (error) {
+    } catch (error: any) {
       notification("error", error?.message);
     }
   };

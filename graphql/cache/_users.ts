@@ -1,7 +1,7 @@
 const fields = {
   fields: {
     displayName: {
-      read(name: string, { readField }) {
+      read(name: string, { readField }: any) {
         if (name) return name;
 
         const firstName = readField("firstName");

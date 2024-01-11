@@ -6,6 +6,7 @@ import {
   HttpLink,
   MutationHookOptions,
   NormalizedCacheObject,
+  OperationVariables,
   QueryHookOptions,
   from,
   useMutation,
@@ -17,19 +18,17 @@ import client, { CHAT_CONFIG } from "library/apollo";
 import cache from "graphql/cache";
 import React, { createContext, useContext } from "react";
 
-import { useSession } from "./Auth.context";
-
 interface IApolloContext {
-  client: ApolloClient<NormalizedCacheObject>;
+  client: ApolloClient<NormalizedCacheObject> | undefined;
 }
 
 const ApolloContext = createContext<IApolloContext>({
-  client: null,
+  client: undefined,
 });
 
 const TOKEN = process.env.NEXT_PUBLIC_TOKEN;
 
-const ApolloProvider = ({ children }) => {
+const ApolloProvider = ({ children }: { children: React.ReactNode }) => {
   const config = {
     ...CHAT_CONFIG,
     auth: {
@@ -53,14 +52,13 @@ const ApolloProvider = ({ children }) => {
   );
 };
 
-interface AWSQueryOptions<TData, TVariables> extends QueryHookOptions<TData, TVariables> {}
+interface AWSQueryOptions<TData, TVariables extends OperationVariables> extends QueryHookOptions<TData, TVariables> {}
 
-export const useAWSQuery = <TData = any, TVariables = any>(
+export const useAWSQuery = <TData = any, TVariables extends OperationVariables = any>(
   query: DocumentNode,
   options?: AWSQueryOptions<TData, TVariables>,
 ) => {
   const { client } = useContext(ApolloContext);
-
   return useQuery<TData, TVariables>(query, { ...options, client });
 };
 

@@ -74,7 +74,7 @@ interface TabProps {
   id: string;
   value: string;
   children: React.ReactNode;
-  fluid: boolean;
+  fluid?: boolean;
   changeHandler: () => any;
 }
 export const Tab: React.FC<TabProps> = (props) => {

@@ -46,7 +46,7 @@ const Space = () => {
               const users = members.length + facilitators.length;
               return (
                 <div key={_id} className="col-4">
-                  <CommunityCard id={_id} name={name} members={users} image={spaceImage} join />
+                  <CommunityCard id={_id} name={name} members={users} image={spaceImage as Image} join />
                 </div>
               );
             })}

@@ -25,7 +25,7 @@ const Panel: React.FC<PanelProps> = (props) => {
   const { children, open, onOpen, onToggle, always, direction, icon, width } = props;
 
   return (
-    <div className={`${styles.tray} ${styles[direction]} ${open ? styles.open : styles.close}`}>
+    <div className={`${styles.tray} ${styles[direction!]} ${open ? styles.open : styles.close}`}>
       <div className={styles.image} onClick={onToggle}>
         {!open && !always ? null : (
           <div className={styles.button} onClick={onOpen}>

@@ -10,7 +10,7 @@ const useAuth = () => {
    * To get user information from mongoDB database
    * THIS METHOD IS GETTING INVOKED TWICE. NEED TO FIX IT
    */
-  const getUser = useCallback(async (user) => {
+  const getUser = useCallback(async (user: any) => {
     try {
       // Extracting required data from session
       if (!user) return;
@@ -47,7 +47,7 @@ const useAuth = () => {
       } else {
         throw new Error("Email or provider not found");
       }
-    } catch (err) {
+    } catch (err: any) {
       throw new Error(err);
     }
   }, []);

@@ -16,7 +16,16 @@ import Link from "@tiptap/extension-link";
 import TextAlign from "@tiptap/extension-text-align";
 import { Editor, EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import React, { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  ChangeEvent,
+  ChangeEventHandler,
+  Fragment,
+  KeyboardEventHandler,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import styles from "./Message.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -28,7 +37,7 @@ const getBtnClass = (isActive?: boolean, customClass?: string) => {
 };
 
 interface DocumentEditorProps {
-  onClick?: (editor: Editor, images: string[], saveImages: () => void) => void;
+  onClick: (editor: Editor, images: string[], saveImages: () => void) => void;
   onResize?: () => void;
 }
 
@@ -55,22 +64,21 @@ const MessageForm = (props: DocumentEditorProps) => {
     content: ``,
   });
 
-  // if (!editor) return <Fragment />;
-
-  const onEnterPress = (e) => {
+  const onEnterPress = (e: React.KeyboardEvent<HTMLDivElement>) => {
     /**
      * Enter was pressed
      * Editor is focused
      * Enter + Shift was not pressed together
      */
-    if (e.keyCode === 13 && editor.isFocused && !e.shiftKey) {
+    if (e.keyCode === 13 && editor?.isFocused && !e.shiftKey) {
       onSubmit();
     } else {
-      onResize();
+      if (onResize) onResize();
     }
   };
 
   const onSubmit = async () => {
+    if (!editor) return;
     // const images = await postImages();
     onClick(
       editor,
@@ -82,10 +90,16 @@ const MessageForm = (props: DocumentEditorProps) => {
 
   const onRemoveImage = (image: File) => {
     const newImages = images.filter(
-      (img: File) => img.name !== image.name && img.lastModified !== image.lastModified && image.size !== img.size,
+      (img) =>
+        (img as File).name !== image.name &&
+        (img as File).lastModified !== image.lastModified &&
+        image.size !== (img as File).size,
     );
+
     setImages(newImages);
   };
+
+  if (!editor) return <Fragment />;
 
   return (
     <div className={styles.editor}>
@@ -177,7 +191,7 @@ const LinkTool = ({ editor }: { editor: Editor }) => {
     setOpen((prev) => !prev);
   };
 
-  const onLinkSave = (level) => {
+  const onLinkSave = () => {
     // cancelled
     if (link === null) {
       return setOpen(false);
@@ -211,16 +225,22 @@ const LinkTool = ({ editor }: { editor: Editor }) => {
   );
 };
 
-const ImageTool = ({ setImages, onResize }) => {
-  const fileRef = useRef(null);
-  const onUpload = (e) => {
-    onResize();
+interface ImageToolProps {
+  setImages: Dispatch<(File | Image)[]>;
+  onResize?: () => void;
+}
+const ImageTool = (props: ImageToolProps) => {
+  const { setImages, onResize } = props;
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const onUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    if (onResize) onResize();
     const files = e.target.files;
+    if (!files) return;
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
       setImages((images) => images.concat(file));
     }
-    fileRef.current.value = "";
+    if (fileRef.current) fileRef.current.value = "";
   };
 
   return (

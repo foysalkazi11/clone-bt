@@ -105,7 +105,12 @@ const Sidemenu: React.FC<MenuProps> = (props) => {
   );
 };
 
-const ArchiveModal = ({ show, spaceId }) => {
+interface ArchiveModalProps {
+  show?: boolean;
+  spaceId: string;
+}
+const ArchiveModal = (props: ArchiveModalProps) => {
+  const { show, spaceId } = props;
   const [name, setName] = useState("");
   const [posts, setPosts] = useState<string[]>([]);
 
@@ -113,7 +118,7 @@ const ArchiveModal = ({ show, spaceId }) => {
 
   const [createArchive, createState] = useMutation(CREATE_ARCHIVE);
 
-  const onPostSelect = (e, id) => {
+  const onPostSelect = (id: string) => {
     if (posts.includes(id)) {
       const newPosts = posts.filter((postId) => postId !== id);
       setPosts(newPosts);
@@ -142,7 +147,7 @@ const ArchiveModal = ({ show, spaceId }) => {
           <label>Posts</label>
           {data?.getAllSpaceBlogs.map((blog) => (
             <div key={blog._id} className={styles.archive__post}>
-              <Checkbox onChange={(e) => onPostSelect(e, blog._id)} />
+              <Checkbox onChange={() => onPostSelect(blog._id)} />
               <span>{blog.title}</span>
             </div>
           ))}

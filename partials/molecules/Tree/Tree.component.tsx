@@ -10,7 +10,7 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { GET_ALL_ROOMS } from "@graphql/room.graphql";
 import { useSpace } from "hooks/useSpace";
 
-const Title = ({ type, name }) => {
+const Title = ({ type, name }: { type: string; name: string }) => {
   let icon;
   if (type === "space") {
     icon = faHome;
@@ -27,7 +27,7 @@ const Title = ({ type, name }) => {
   );
 };
 
-const Tree = ({ keys, onChange }) => {
+const Tree = ({ keys, onChange }: { keys: any; onChange: any }) => {
   const { id } = useSpace();
   const { data, loading } = useQuery(GET_ALL_ROOMS, { variables: { spaceId: id }, skip: id === "" });
 

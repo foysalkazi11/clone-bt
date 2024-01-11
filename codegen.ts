@@ -11,6 +11,7 @@ const config: CodegenConfig = {
       schema: [
         {
           "https://jqti5ncaczglfkfdwxctqcf774.appsync-api.us-east-1.amazonaws.com/graphql": {
+            // @ts-ignore
             headers: {
               Accept: "application/json",
               "Content-Type": "application/json",
@@ -31,6 +32,7 @@ const config: CodegenConfig = {
       schema: [
         {
           "https://o3lllnub7bec7ijumsxih7frsm.appsync-api.us-east-1.amazonaws.com/graphql": {
+            // @ts-ignore
             headers: {
               Authorization: TOKEN,
             },

@@ -1,7 +1,7 @@
 import { theme } from "configs/themes";
 
 /** To get the hexa color code for a named color */
-function getColor(color: string) {
+function getColor(color?: string) {
   switch (color) {
     case "primary":
       return theme.color.primary;

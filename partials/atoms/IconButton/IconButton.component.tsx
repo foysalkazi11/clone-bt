@@ -52,7 +52,7 @@ function IconButton(props: IconButtonProps): JSX.Element {
     children,
   } = props;
 
-  let variantClass: string;
+  let variantClass: string = "";
   switch (variant) {
     case "hover":
       variantClass = [styles["btn-icon-hover"], styles[`btn-icon-hover--${color}`]].join(" ");
@@ -92,7 +92,7 @@ function IconButton(props: IconButtonProps): JSX.Element {
         children
       ) : (
         <FontAwesomeIcon
-          icon={icon}
+          icon={icon!}
           color={getColor(iconColor)}
           style={{
             width: iconSize,

@@ -10,7 +10,7 @@ import React, { useMemo } from "react";
 import styles from "./Post.module.scss";
 
 interface PostProps {
-  postRef?: (node: HTMLDivElement) => void;
+  postRef?: (node: HTMLDivElement) => void | null;
   id: string;
   space?: string;
   picture: string;
@@ -24,9 +24,21 @@ interface PostProps {
 }
 
 const Post: React.FC<PostProps> = (props) => {
-  const { postRef, id, space, timestamp, name, message, attachment, picture, images, onShowImage } = props;
+  const {
+    postRef,
+    id,
+    space,
+    timestamp = "12:45 PM",
+    name = "Gabriel Braun",
+    message = "",
+    attachment,
+    images,
+    picture = "https://blending-spaces.netlify.app/img/Gabriel.png",
+    onShowImage,
+  } = props;
 
   const output = useMemo(() => {
+    if (!message) return "";
     try {
       const result = JSON.parse(message);
       return generateHTML(result, [StarterKit, TextAlign, Link, Image]);
@@ -47,7 +59,7 @@ const Post: React.FC<PostProps> = (props) => {
         <div className={styles.post__message} dangerouslySetInnerHTML={{ __html: output }} />
         <div className={styles.post__images}>
           {images?.map((image) => (
-            <button key={image.url} className={styles.post__image} onClick={() => onShowImage(image.url)}>
+            <button key={image.url} className={styles.post__image} onClick={() => onShowImage!(image.url!)}>
               <img src={image.url} alt="attachment" />
             </button>
           ))}
@@ -55,13 +67,6 @@ const Post: React.FC<PostProps> = (props) => {
       </div>
     </div>
   );
-};
-
-Post.defaultProps = {
-  name: "Gabriel Braun",
-  picture: "https://blending-spaces.netlify.app/img/Gabriel.png",
-  timestamp: "12:45 PM",
-  message: null,
 };
 
 export default Post;

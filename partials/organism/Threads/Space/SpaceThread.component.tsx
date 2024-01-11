@@ -15,18 +15,19 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { GetSpaceMessagesQuery } from "@type/aws/graphql";
 import { useSpace } from "hooks/useSpace";
 
-const SpaceThread = ({ spaceId }) => {
-  const { space } = useSpace();
+const SpaceThread = () => {
+  const { id: spaceId, space } = useSpace();
   const { name, email, image } = useUser();
 
   const hasScrolled = useRef(false);
-  const bottom = useRef<HTMLDivElement>(null);
+  const bottom = useRef<HTMLDivElement | null>(null);
 
   const { data, loading, fetchMore, subscribeToMore } = useAWSQuery<GetSpaceMessagesQuery>(GET_SPACE_MESSAGES, {
     variables: { spaceId, nextToken: "" },
     notifyOnNetworkStatusChange: true,
     onCompleted(data) {
-      if (data.listMessagesForSpace.items.length > 0 && !hasScrolled.current && bottom.current?.scrollIntoView) {
+      if (!data?.listMessagesForSpace) return;
+      if (data?.listMessagesForSpace?.items!?.length > 0 && !hasScrolled.current && bottom.current?.scrollIntoView) {
         bottom?.current?.scrollIntoView();
         hasScrolled.current = true;
       }
@@ -36,6 +37,7 @@ const SpaceThread = ({ spaceId }) => {
   const [postMessage] = useAWSMutation(POST_SPACE_MESSAGE, {
     update(cache, { data }) {
       const cacheId = cache.identify(data.createMessage);
+      if (!cacheId) return;
       cache.modify({
         fields: {
           listMessagesForSpace: (prevMessages = [], { toReference }) => ({
@@ -94,7 +96,7 @@ const SpaceThread = ({ spaceId }) => {
           },
         },
       });
-      bottom.current.scrollIntoView({ behavior: "smooth", block: "end" });
+      bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     },
     [email, image, name, postMessage, spaceId],
   );
@@ -108,14 +110,15 @@ const SpaceThread = ({ spaceId }) => {
         const message = subscriptionData.data?.onCreateMessageBySpaceId;
 
         // If the current user sends message in that case to cache update event occurs. One is onCreate another one is this. We are skipping if the current user sends message
-        const alreadyExist = prev.listMessagesForSpace.items?.some((data) => data?._id === message?._id);
+        const alreadyExist = prev.listMessagesForSpace?.items?.some((data) => data?._id === message?._id);
         if (alreadyExist) return prev;
 
         const newCache: GetSpaceMessagesQuery = {
           ...prev,
           listMessagesForSpace: {
             ...prev?.listMessagesForSpace,
-            items: [...prev?.listMessagesForSpace.items, message],
+            //@ts-ignore
+            items: [...prev?.listMessagesForSpace?.items, message],
           },
         };
 
@@ -148,6 +151,7 @@ const SpaceThread = ({ spaceId }) => {
 };
 
 interface PostsProps {
+  //@ts-ignore
   posts: GetSpaceMessagesQuery["listMessagesForSpace"]["items"];
   fetchMore: () => void;
   subscribe: any;
@@ -180,11 +184,12 @@ const Posts = ({ posts, fetchMore, subscribe }: PostsProps) => {
       <Modal show={showImage} hideModal={() => setShowImage(false)}>
         <img src={image} alt="" />
       </Modal>
-      {posts?.map((post, index) => {
+      {posts?.map((post: any, index: any) => {
         return (
           <Post
             key={post._id}
-            postRef={index === 0 ? observer : null}
+            //@ts-ignore
+            postRef={index === 0 ? observer! : null}
             id={post._id}
             name={post?.owner?.displayName}
             picture={post.owner?.image}

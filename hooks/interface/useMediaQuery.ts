@@ -30,14 +30,14 @@ export function useMediaQuery(media: IQuery): boolean {
     return false;
   };
 
-  const [matches, setMatches] = useState<boolean>(getMatches(query));
+  const [matches, setMatches] = useState<boolean>(getMatches(query!));
 
   function handleChange() {
-    setMatches(getMatches(query));
+    setMatches(getMatches(query!));
   }
 
   useEffect(() => {
-    const matchMedia = window.matchMedia(query);
+    const matchMedia = window.matchMedia(query!);
 
     // Triggered at the first client-side load and if query changes
     handleChange();

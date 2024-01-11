@@ -5,13 +5,10 @@ import imageCompression from "browser-image-compression";
 
 const useImage = (initState: any[] = []) => {
   const [images, setImages] = useState<(Image | File)[]>(initState);
-  const imageUrls = useRef([]);
+  const imageUrls = useRef<Image[]>([]);
 
   const postImages = useCallback(
-    async (
-      newImages: (Image | File)[] = [],
-      folderName: string = "first_folder",
-    ): Promise<{ url: string; hash: string }[]> => {
+    async (newImages: (Image | File)[] = [], folderName: string = "first_folder"): Promise<Image[]> => {
       const loading = toast.loading("Uploading Image", {
         position: toast.POSITION.TOP_RIGHT,
       });

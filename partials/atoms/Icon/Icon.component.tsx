@@ -44,6 +44,7 @@ function Icon(props: IconProps): JSX.Element {
   if (icon) {
     return (
       <FontAwesomeIcon
+        {...(others as unknown as FontAwesomeIconProps)}
         title={title}
         aria-labelledby={title}
         data-testid={title}
@@ -55,7 +56,6 @@ function Icon(props: IconProps): JSX.Element {
           ...style,
         }}
         color={getColor(color)}
-        {...(others as unknown as FontAwesomeIconProps)}
       />
     );
   }

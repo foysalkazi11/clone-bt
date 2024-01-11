@@ -1,5 +1,5 @@
 import { useQuery } from "@apollo/client";
-import { faCheck } from "@fortawesome/pro-light-svg-icons";
+import { IconDefinition, faCheck } from "@fortawesome/pro-light-svg-icons";
 import {
   faAlignCenter,
   faAlignJustify,
@@ -21,9 +21,10 @@ import {
   faStrikethrough,
 } from "@fortawesome/pro-regular-svg-icons";
 import { Editor, EditorContent, useEditor } from "@tiptap/react";
+import { Level } from "@tiptap/extension-heading";
 import axios from "axios";
 import { useRouter } from "next/router";
-import React, { Fragment, useEffect, useState } from "react";
+import React, { ChangeEvent, Fragment, useEffect, useState } from "react";
 
 import styles from "./index.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -124,7 +125,7 @@ const AlignTool = ({ editor }: { editor: Editor }) => {
     }
   }, [editor.isFocused]);
 
-  const onOptionChoose = (item) => {
+  const onOptionChoose = (item: string) => {
     editor.commands.setTextAlign(item);
     setOpen(false);
   };
@@ -138,13 +139,13 @@ const AlignTool = ({ editor }: { editor: Editor }) => {
       </button>
       {open && (
         <div className={styles.align__options}>
-          {Object.keys(Aligns).map((item) => (
+          {Object.keys(Aligns).map((item: string) => (
             <button
               key={item}
               onClick={() => onOptionChoose(item)}
               className={getBtnClass(editor.isActive({ textAlign: item }))}
             >
-              <Icon icon={Aligns[item]} size={15} />
+              <Icon icon={Aligns[item as TAligns]} size={15} />
             </button>
           ))}
         </div>
@@ -153,8 +154,10 @@ const AlignTool = ({ editor }: { editor: Editor }) => {
   );
 };
 
-type THeaders = keyof typeof Headers;
-const Headers = {
+type HeadersType = {
+  [key: number]: IconDefinition;
+};
+const Headers: HeadersType = {
   1: faH1,
   2: faH2,
   3: faH3,
@@ -172,12 +175,12 @@ const HeaderTool = ({ editor }: { editor: Editor }) => {
     }
   }, [editor.isFocused]);
 
-  const onOptionChoose = (level) => {
+  const onOptionChoose = (level: Level) => {
     editor.chain().focus().toggleHeading({ level }).run();
     setOpen(false);
   };
 
-  const header = Object.keys(Headers).find((key) => editor.isActive("heading", { level: +key })) || 1;
+  const header = Object.keys(Headers).find((key) => editor.isActive("heading", { level: +key })) || "1";
 
   return (
     <div className={styles.align}>
@@ -185,17 +188,17 @@ const HeaderTool = ({ editor }: { editor: Editor }) => {
         className={getBtnClass(editor.isActive("heading"), styles.align__active)}
         onClick={() => setOpen((prev) => !prev)}
       >
-        <Icon icon={Headers[header]} size={15} />
+        <Icon icon={Headers[+header]} size={15} />
       </button>
       {open && (
         <div className={styles.align__options}>
-          {Object.keys(Headers).map((item) => (
+          {Object.keys(Headers).map((item: string) => (
             <button
               key={item}
-              onClick={() => onOptionChoose(+item)}
+              onClick={() => onOptionChoose(+item as Level)}
               className={getBtnClass(editor.isActive("heading", { level: +item }))}
             >
-              <Icon icon={Headers[item]} size={15} />
+              <Icon icon={Headers[+item]} size={15} />
             </button>
           ))}
         </div>
@@ -220,7 +223,7 @@ const LinkTool = ({ editor }: { editor: Editor }) => {
     setOpen((prev) => !prev);
   };
 
-  const onLinkSave = (level) => {
+  const onLinkSave = () => {
     // cancelled
     if (link === null) {
       return setOpen(false);
@@ -255,8 +258,8 @@ const LinkTool = ({ editor }: { editor: Editor }) => {
 };
 
 const ImageTool = ({ editor }: { editor: Editor }) => {
-  const onUpload = async (e) => {
-    const file = e.target.files[0] as File;
+  const onUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] as File;
     const fileName = file.name;
     const folderName = "space_blogs";
     axios({

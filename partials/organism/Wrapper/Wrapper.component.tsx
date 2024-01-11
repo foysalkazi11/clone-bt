@@ -1,19 +1,20 @@
 "use client";
 import Panel from "@atomic/molecules/Panel/Panel.component";
-import React, { Fragment, useMemo } from "react";
+import React, { Fragment, ReactNode, useMemo } from "react";
 import styles from "../../../app/[space]/layout.module.scss";
 import SpaceThread from "../Threads/Space/SpaceThread.component";
 import { useSpace, useSpaceDispatch } from "hooks/useSpace";
 
-const SpaceWrapper = ({ children }) => {
+const SpaceWrapper = ({ children }: { children: ReactNode | ReactNode[] }) => {
   const { panel } = useSpace();
-  const { left, right } = panel;
+  const { left = true, right = true } = panel;
 
   const dispatch = useSpaceDispatch();
 
   const [CenterPanel, RightPanel] = useMemo(() => {
+    if (!children || !Array.isArray(children)) return [null, null];
     if (React.Children.count(children) === 1) {
-      return [<SpaceThread key="Thread" spaceId={"Hello"} />, children];
+      return [<SpaceThread key="Thread" />, children];
     } else {
       return [children[0], children.slice(1)];
     }
