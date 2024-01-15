@@ -1,5 +1,4 @@
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { LIBRARY_MENU, SETTINGS_MENU, TLink } from "data/Menu";
 import { useSpace } from "hooks/useSpace";
 import React, { Fragment } from "react";
 
@@ -9,6 +8,7 @@ import { useQuery } from "@apollo/client";
 import { faFolders, faHome, faUsers } from "@fortawesome/pro-light-svg-icons";
 import { GET_MY_SPACES } from "@graphql/space.graphql";
 import Link from "next/link";
+import { LIBRARY_MENU, SETTINGS_MENU, TLink } from "routes";
 
 interface MenuLinkProps {
   activeMenu: string;

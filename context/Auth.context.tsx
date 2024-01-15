@@ -138,7 +138,7 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
               isChecking: false,
               isLogin: false,
             });
-            router.push(routes.login);
+            router.push(routes.auth.login);
           }
         }, 2000);
       });

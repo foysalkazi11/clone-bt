@@ -1,23 +1,63 @@
+import {
+  IconDefinition,
+  faAt,
+  faCameraWeb,
+  faCircleUser,
+  faDoorClosed,
+  faFolderOpen,
+  faLayerGroup,
+  faMessageDots,
+  faMessagePen,
+  faRocket,
+  faThumbTack,
+} from "@fortawesome/pro-light-svg-icons";
+
 const routes = Object.freeze({
-  login: "/login",
-  signup: "/auth/signup",
+  discovery: "/",
   auth: {
+    login: "/login",
+    signup: "/auth/signup",
     verification: "/auth/verification",
   },
-  spaces: {
-    discovery: "/",
-    joined: "/home/meetups",
-    feed: "/home/meetups",
-    feeds: "/spaces/feed/meetups",
-    details: "/spaces/space/id/page",
-    rooms: {
-      home: "",
-      details() {
-        return `http://localhost:4000/spaces/6541fb2b6bb5c182179337d6/rooms/?room=65671349d2c28d34edbd9c78`;
-      },
-    },
+  library: {
+    meetups: "/meetups",
+    rooms: "/rooms",
+    participants: "/participants",
+    saved: "/saved",
+    mentions: "/mentions",
+    messages: "/messages",
+    apps: "/apps",
+    content: "/content",
+    blogs: "/blogs",
+  },
+  settings: {
+    access: "/settings/access",
+    events: "/settings/events",
   },
 });
+
+export type TLink = {
+  link: string;
+  title: string;
+  icon: IconDefinition;
+};
+
+export const LIBRARY_MENU: TLink[] = [
+  { link: routes.library.meetups, title: "Meetups", icon: faCameraWeb },
+  { link: routes.library.participants, title: "Participants", icon: faCircleUser },
+  { link: routes.library.rooms, title: "Rooms", icon: faDoorClosed },
+  { link: routes.library.saved, title: "Saved Items", icon: faThumbTack },
+  { link: routes.library.mentions, title: "Mentions", icon: faAt },
+  { link: routes.library.messages, title: "Direct Messages", icon: faMessageDots },
+  { link: routes.library.apps, title: "Apps", icon: faRocket },
+  { link: routes.library.content, title: "Content", icon: faLayerGroup },
+  { link: routes.library.blogs, title: "Blogs", icon: faMessagePen },
+];
+
+export const SETTINGS_MENU: TLink[] = [
+  { link: routes.settings.access, title: "Space Access", icon: faFolderOpen },
+  { link: routes.settings.events, title: "Events", icon: faCircleUser },
+];
 
 export const PUBLIC_ROUTES = Object.freeze([
   "/login",

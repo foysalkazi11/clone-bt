@@ -13,13 +13,12 @@ import { useSpace } from "hooks/useSpace";
 const Header = () => {
   const user = useUser();
   const { space, breadcrumbs } = useSpace();
-
   return (
     <header className={styles.header}>
       <div className={styles.header__wrapper}>
         <img className={styles.header__logo} src="/logo_small.svg" alt="Blending101 Logo" />
         <div className={styles.header__breadcrumbs}>
-          <Link href={routes.spaces.joined}>
+          <Link href={"/"}>
             <Icon icon={faTableCellsLarge} size={18} />
             Spaces
           </Link>
