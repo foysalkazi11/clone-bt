@@ -2,29 +2,13 @@
 @import "mixins";
 
 .menu {
-  position: relative;
   height: calc(100vh - 5rem);
   width: 100%;
+  display: flex;
+  flex-direction: column;
   &__header,
   &__footer {
-    padding: 1rem 1.25rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    > h3 {
-      font-size: 1.8rem;
-      font-weight: 600;
-      color: $primaryColor;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      > svg {
-        margin-right: 1rem;
-        transform: translateY(2px);
-      }
-    }
     > button {
-      border: 1px solid #ddd;
       box-shadow: none;
       &:hover {
         background-color: transparent;
@@ -35,17 +19,32 @@
     }
   }
   &__header {
+    padding: 1rem 1.25rem;
     border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
   &__footer {
-    border-top: 1px solid #e2e8f0;
-    width: 100%;
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    cursor: pointer;
-    > h3,
-    > h3 > svg {
+    > button {
+      padding: 1rem 1.25rem;
+      box-shadow: none;
+      border-top: 1px solid #e2e8f0;
+      &:hover {
+        background-color: transparent;
+        > svg {
+          color: $primaryColor;
+        }
+      }
+    }
+
+    > button {
+      display: block;
+      width: 100%;
+      text-align: left;
+    }
+    > button,
+    > button > svg {
       color: #707070;
       font-weight: 500;
     }
@@ -53,7 +52,9 @@
 
   &__list {
     margin-top: 1rem;
+    flex-grow: 1;
   }
+
   &__item {
     display: flex;
     align-items: center;
@@ -66,6 +67,18 @@
     &--active,
     &--active:hover {
       background-color: rgb(252, 81, 8, 0.34);
+    }
+  }
+  &__title {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: $primaryColor;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    > svg {
+      margin-right: 1rem;
+      transform: translateY(2px);
     }
   }
   &__link {
@@ -84,36 +97,5 @@
     border-radius: 10px;
     color: #fff;
     font-size: 1.2rem;
-  }
-}
-
-.archive {
-  padding: 2rem;
-  &__posts {
-    margin-top: 2rem;
-    > label {
-      display: block;
-      margin-bottom: 2rem;
-    }
-  }
-  &__post {
-    display: flex;
-    align-items: center;
-    &:not(:last-child) {
-      margin-bottom: 1rem;
-    }
-    > span {
-      font-size: 1.4rem;
-      transform: translateY(-2px);
-      color: #707070;
-    }
-  }
-  &__btn {
-    display: block;
-    margin: 2rem auto 0;
-    background-color: $primaryColor;
-    color: white;
-    padding: 1rem 2rem;
-    border-radius: 9px;
   }
 }

@@ -1,5 +1,4 @@
-import { faSave } from "@fortawesome/pro-light-svg-icons";
-import { faPlus, faSearch, faTimes } from "@fortawesome/pro-regular-svg-icons";
+import { faSearch } from "@fortawesome/pro-regular-svg-icons";
 import React from "react";
 
 import styles from "./Actionbar.module.scss";

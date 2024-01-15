@@ -4,24 +4,10 @@ const routes = Object.freeze({
   auth: {
     verification: "/auth/verification",
   },
-  recipe: {
-    recipeDiscovery: "/recipe/recipeDiscovery",
-    recipeAdd: "/recipe/add_recipe",
-    recipeCompare: "/recipe/add_recipe",
-    recipeDetails: "/recipe/recipe_details",
-    recipeEdit: "/recipe/edit_recipe",
-  },
-  user: {
-    profile: "/user/profile",
-  },
-  plan: {
-    discovery: "/planner",
-    myPlan: "/planner/plan",
-    details: "",
-  },
   spaces: {
     discovery: "/",
-    joined: "/joined",
+    joined: "/home/meetups",
+    feed: "/home/meetups",
     feeds: "/spaces/feed/meetups",
     details: "/spaces/space/id/page",
     rooms: {

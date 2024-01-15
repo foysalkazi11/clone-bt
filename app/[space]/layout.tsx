@@ -1,8 +1,6 @@
 "use client";
-import Panel from "@atomic/molecules/Panel/Panel.component";
 import Header from "@atomic/organism/Header/Header.component";
 import Menu from "@atomic/organism/Sidemenu/Sidemenu.component";
-import { faBooks } from "@fortawesome/pro-light-svg-icons";
 import styles from "./layout.module.scss";
 import { useReducer, createContext } from "react";
 import { TSpace, TSpaceAction, reducer, space } from "./layout.reducer";
@@ -17,7 +15,7 @@ interface SpaceLayoutProps {
 }
 function SpaceLayout({ children, params }: SpaceLayoutProps) {
   const spaceId = params.space;
-  const [state, dispatch] = useReducer(reducer, { ...space, id: spaceId });
+  const [state, dispatch] = useReducer(reducer, { ...space, id: spaceId, isHome: spaceId === "home" });
 
   useQuery(GET_SPACE_BY_ID, {
     variables: {
@@ -36,20 +34,7 @@ function SpaceLayout({ children, params }: SpaceLayoutProps) {
     <SpaceContext.Provider value={{ state, dispatch }}>
       <div className={styles.container}>
         <Header />
-        <Panel
-          always
-          width="17%"
-          icon={faBooks}
-          open={state.panel.left}
-          onToggle={() =>
-            dispatch({
-              type: "TOGGLE_PANEL",
-              payload: "left",
-            })
-          }
-        >
-          <Menu isGlobal={false} />
-        </Panel>
+        <Menu isGlobal={false} />
         {children}
       </div>
     </SpaceContext.Provider>

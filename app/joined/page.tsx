@@ -31,7 +31,7 @@ const Space = () => {
               <Link href={routes.spaces.feeds}>
                 <Icon icon={faPager} size={16} /> Feed
               </Link>
-              <Link href={routes.spaces.joined}>
+              <Link href={routes.spaces.feed}>
                 Card <Icon icon={faTableCellsLarge} size={16} />
               </Link>
             </div>
