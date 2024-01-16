@@ -1,0 +1,94 @@
+@import "mixins";
+@import "variables";
+
+.member {
+  // min-width: 33%;
+  background-color: #f7fafc;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  border-radius: 9px;
+  overflow: hidden;
+  &__main {
+    img {
+      width: 100%;
+      height: 14rem;
+      min-height: 14rem;
+      object-fit: cover;
+    }
+  }
+  &__content {
+    text-align: center;
+    padding: 5px;
+    h3 {
+      font-weight: 500;
+      font-size: 1.4rem;
+      margin-bottom: 2px;
+      @include flex(center);
+      transform: translateX(-1.5rem);
+    }
+    p {
+      font-size: 1.2rem;
+      color: #777;
+    }
+  }
+  &__action {
+    @include flex(between);
+    background-color: white;
+    padding: 0.75rem 2rem;
+  }
+}
+
+.list {
+  flex-direction: column;
+  & > li {
+    &:not(:last-child) {
+      margin-bottom: 2rem;
+    }
+  }
+  &__card {
+    @include flex(between);
+    box-shadow: 0 0px 3px 1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    padding: 0 1rem;
+    border-radius: 1rem;
+  }
+  &__image {
+    height: 4rem;
+    width: 4rem;
+    overflow: hidden;
+    border-radius: 50%;
+    display: block;
+  }
+  &__content {
+    flex-grow: 1;
+    padding: 1rem 2rem;
+    h3 {
+      font-weight: 500;
+      font-size: 1.4rem;
+      @include flex(center);
+    }
+    p {
+      font-size: 1.2rem;
+      color: #777;
+    }
+  }
+  &__header {
+    @include flex(between);
+  }
+  &__menu {
+    @include flex(center);
+    margin: auto;
+    & > button:not(:last-child) {
+      margin-right: 1rem;
+    }
+  }
+}
+
+.status {
+  height: 1.5rem;
+  width: 1.5rem;
+  background-color: #28c397;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 1rem;
+  position: relative;
+  border: 3px solid #c6f6d5;
+}

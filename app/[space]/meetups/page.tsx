@@ -1,6 +1,5 @@
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
-import Meetups from "@atomic/templates/Meetups/Meetups.component";
-import { useSpace } from "hooks/useSpace";
+import Meetups from "app/[space]/meetups/partials/meetups/Meetups.component";
 import React from "react";
 
 const MeetupsPage = () => {

@@ -1,29 +1,8 @@
-"use client";
-import NumberField from "@atomic/atoms/Forms/numberfield/NumberField.component";
-import React from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { Fragment } from "react";
 
-const schema = z.object({
-  count: z.number().min(1).max(100),
-});
-type FormData = z.infer<typeof schema>;
-
-const BlogsPage = () => {
-  const {
-    handleSubmit,
-    register,
-    formState: { errors },
-  } = useForm<FormData>({
-    resolver: zodResolver(schema),
-  });
-
-  return (
-    <div>
-      <NumberField />
-    </div>
-  );
+const Blogs = () => {
+  // The common thing will be going from layout page so thats why we are returning fragment
+  return <Fragment />;
 };
 
-export default BlogsPage;
+export default Blogs;

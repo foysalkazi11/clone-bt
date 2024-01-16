@@ -1,0 +1,54 @@
+@import "mixins";
+@import "variables";
+
+.wrapper {
+  padding: 3rem;
+}
+
+.container {
+  // overflow: auto;
+  // @include autoScrollbar(6px);
+}
+
+.actions {
+  @include flex(between);
+  color: #2d3748;
+  margin-bottom: 3rem;
+  & > button {
+    color: #2d3748;
+    > svg {
+      color: #2d3748;
+      margin-right: 5px;
+    }
+  }
+}
+
+.toggle {
+  display: flex;
+  li {
+    transition: 0.3s color;
+    &:not(:last-child) {
+      margin-right: 1rem;
+    }
+    &.active svg,
+    &:hover svg {
+      color: $primaryColor;
+    }
+  }
+}
+
+.participants {
+  display: grid;
+  gap: 2rem;
+  // To much verbose
+  // grid-template-columns: 1fr 1fr 1fr;
+
+  // Cleaner Code
+  // grid-template-columns: repeat(3, 1fr);
+
+  // Better sizing, But overflows
+  grid-template-columns: repeat(3, minmax(150px, 1fr));
+
+  // Better sizing, But overflows
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}

@@ -2193,7 +2193,7 @@ export type MutationEditSpaceArchiveNameOrIconArgs = {
 
 
 export type MutationEditUserByIdArgs = {
-  input: EditUser;
+  input: CreateEditUser;
 };
 
 
@@ -3632,8 +3632,11 @@ export type Space = {
   __typename?: 'Space';
   _id: Scalars['ID']['output'];
   createdAt: Scalars['AWSDateTime']['output'];
+  createdAtDateType?: Maybe<Scalars['AWSDateTime']['output']>;
+  createdAtStringType?: Maybe<Scalars['String']['output']>;
   createdBy?: Maybe<Admin>;
   description: Scalars['String']['output'];
+  duration?: Maybe<Scalars['Float']['output']>;
   facilitators: Array<UserFacilitator>;
   guests: Array<GuestFacilitator>;
   isEnabledJoin?: Maybe<Scalars['Boolean']['output']>;
@@ -3641,7 +3644,10 @@ export type Space = {
   meetupSolutions: MeetupSolutions;
   members: Array<MemberFacilitator>;
   name: Scalars['String']['output'];
+  slug: Scalars['String']['output'];
   spaceImage?: Maybe<ImageWithHash>;
+  spaceType: SpaceType;
+  tickets?: Maybe<Array<EventTicketType>>;
 };
 
 export type SpaceBlog = {
@@ -3708,6 +3714,13 @@ export type SpaceRoom = {
   spaceId: Scalars['ID']['output'];
   updatedAt: Scalars['AWSDateTime']['output'];
 };
+
+export enum SpaceType {
+  Community = 'COMMUNITY',
+  Event = 'EVENT',
+  Provider = 'PROVIDER',
+  Work = 'WORK'
+}
 
 export type TestGetIngredientsStatsInput = {
   currentDate: Scalars['String']['input'];

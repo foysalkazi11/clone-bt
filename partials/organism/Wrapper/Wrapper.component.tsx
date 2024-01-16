@@ -12,9 +12,11 @@ const SpaceWrapper = ({ children }: { children: ReactNode | ReactNode[] }) => {
   const dispatch = useSpaceDispatch();
 
   const [CenterPanel, RightPanel] = useMemo(() => {
+    const withFeed = [<SpaceThread key="Thread" />, children];
     if (React.Children.count(children) === 1) {
-      return [<SpaceThread key="Thread" />, children];
+      return withFeed;
     } else {
+      if (!children[0]) return withFeed;
       return [(children as ReactNode[])[0], (children as ReactNode[]).slice(1)];
     }
   }, [children]);
@@ -22,7 +24,7 @@ const SpaceWrapper = ({ children }: { children: ReactNode | ReactNode[] }) => {
   return (
     <Fragment>
       <div style={getCenterWidth(left, right)}>
-        <div className={styles.container__center}>{CenterPanel}</div>
+        <div className={styles.container__center}> {CenterPanel}</div>
       </div>
       <Panel
         width={right ? "33%" : "0%"}

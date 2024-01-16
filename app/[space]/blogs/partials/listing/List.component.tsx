@@ -1,0 +1,86 @@
+import { useMutation } from "@apollo/client";
+import { faArrowDownArrowUp, faEllipsisV, faPen, faTrash, faUserPlus } from "@fortawesome/pro-light-svg-icons";
+import Link from "next/link";
+import React, { Fragment } from "react";
+
+import styles from "./List.module.scss";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import Menu from "@atomic/atoms/Menu/Menu.component";
+import { DELETE_SPACE_BLOG, GET_SPACE_BLOGS } from "@graphql/blog.graphql";
+import { useSpace } from "hooks/useSpace";
+
+const BlogList = ({ blogs }) => {
+  return (
+    <Fragment>
+      <div className={styles.wrapper}>
+        <div className={styles.actions}>
+          <span>{blogs?.length || 0} Results</span>
+          <button>
+            <Icon icon={faArrowDownArrowUp} size={15} /> Sort
+          </button>
+        </div>
+        {blogs?.map((blog) => (
+          <Blog key={blog?._id} {...blog} />
+        ))}
+      </div>
+    </Fragment>
+  );
+};
+
+const Blog = (props) => {
+  const { id } = useSpace();
+  const { __typename, _id, slug, title, description } = props;
+
+  const [deleteBlog] = useMutation(DELETE_SPACE_BLOG, {
+    update(cache) {
+      cache.updateQuery({ query: GET_SPACE_BLOGS, variables: { spaceId: id } }, (prevCache) => {
+        cache.evict({ id: `${__typename}:${_id}` });
+        return {
+          getAllSpaceBlogs: prevCache.getAllSpaceBlogs.filter((blog) => {
+            return blog._id !== _id;
+          }),
+        };
+      });
+    },
+  });
+
+  const onDeleteBlog = () => {
+    deleteBlog({
+      variables: {
+        id: _id,
+      },
+    });
+  };
+
+  return (
+    <article className={styles.blog}>
+      <div className={styles.blog__content}>
+        <Link href={`/spaces/${id}/blogs?blog=${slug}`}>{title}</Link>
+        <p>{description}</p>
+        <div className={styles.blog__details}>
+          <img src="/user-profile.png" alt="Author Picture" />
+          <span>Today</span>
+        </div>
+      </div>
+      <Menu
+        items={[
+          {
+            icon: faPen,
+            title: "Edit",
+            url: `/spaces/${id}/blogs?blog=${slug}&mode=edit`,
+          },
+          {
+            icon: faTrash,
+            title: "Delete",
+            handler: onDeleteBlog,
+          },
+        ]}
+      >
+        <IconButton icon={faEllipsisV} variant="fade" size={25} iconSize={18} />
+      </Menu>
+    </article>
+  );
+};
+
+export default BlogList;

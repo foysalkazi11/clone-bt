@@ -1,0 +1,53 @@
+@import "variables";
+@import "mixins";
+
+.wrapper {
+  padding: 2rem 3rem;
+}
+
+.actions {
+  @include flex(between);
+  color: #2d3748;
+  margin-bottom: 3rem;
+  & > button {
+    color: #2d3748;
+    > svg {
+      color: #2d3748;
+      margin-right: 5px;
+    }
+  }
+}
+
+.blog {
+  @include flex(between);
+  &:not(:last-child) {
+    margin-bottom: 2.5rem;
+  }
+  &__content {
+    > a {
+      color: $primaryColor;
+      margin-bottom: 1rem;
+      font-size: 1.6rem;
+      text-decoration: underline;
+      display: block;
+    }
+    > p {
+      margin-bottom: 1rem;
+      font-size: 1.4rem;
+    }
+  }
+  &__details {
+    display: flex;
+    align-items: center;
+    > img {
+      height: 2rem;
+      width: 2rem;
+      border-radius: 50%;
+      margin-right: 2rem;
+    }
+    > span {
+      font-size: 1.2rem;
+      color: #666;
+    }
+  }
+}

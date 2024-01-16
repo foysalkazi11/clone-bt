@@ -28,25 +28,25 @@ const config: CodegenConfig = {
         fragmentMasking: false,
       },
     },
-    "./types/server/aws/": {
-      schema: [
-        {
-          "https://o3lllnub7bec7ijumsxih7frsm.appsync-api.us-east-1.amazonaws.com/graphql": {
-            // @ts-ignore
-            headers: {
-              Authorization: TOKEN,
-            },
-          },
-        },
-      ],
-      documents: ["./graphql/aws/**/*.{ts,tsx}"],
-      preset: "client",
-      plugins: [],
-      presetConfig: {
-        gqlTagName: "gql",
-        fragmentMasking: false,
-      },
-    },
+    // "./types/server/aws/": {
+    //   schema: [
+    //     {
+    //       "https://o3lllnub7bec7ijumsxih7frsm.appsync-api.us-east-1.amazonaws.com/graphql": {
+    //         // @ts-ignore
+    //         headers: {
+    //           Authorization: TOKEN,
+    //         },
+    //       },
+    //     },
+    //   ],
+    //   documents: ["./graphql/aws/**/*.{ts,tsx}"],
+    //   preset: "client",
+    //   plugins: [],
+    //   presetConfig: {
+    //     gqlTagName: "gql",
+    //     fragmentMasking: false,
+    //   },
+    // },
   },
   ignoreNoDocuments: true,
 };

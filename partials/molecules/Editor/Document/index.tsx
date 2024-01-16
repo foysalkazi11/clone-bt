@@ -23,12 +23,13 @@ import {
 import { Editor, EditorContent, useEditor } from "@tiptap/react";
 import { Level } from "@tiptap/extension-heading";
 import axios from "axios";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import React, { ChangeEvent, Fragment, useEffect, useState } from "react";
 
 import styles from "./index.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { GET_ARCHIVES } from "@graphql/archive.graphql";
+import { useSpace } from "hooks/useSpace";
 
 const getBtnClass = (isActive?: boolean, customClass?: string) => {
   return `${styles.toolbar__btn} ${isActive ? styles["toolbar__btn--active"] : ""} ${customClass || ""}`;
@@ -43,9 +44,7 @@ const DocumentEditor = (props: DocumentEditorProps) => {
   const { editor, archiveState } = props;
   const [archive, setArchive] = archiveState;
 
-  const router = useRouter();
-  const spaceId = router?.query?.space as string;
-
+  const { id: spaceId } = useSpace();
   const { data } = useQuery(GET_ARCHIVES, { variables: { spaceId } });
 
   return (
@@ -54,31 +53,31 @@ const DocumentEditor = (props: DocumentEditorProps) => {
         <div className={styles.toolbar__btns}>
           <HeaderTool editor={editor} />
           <button
-            className={getBtnClass(editor.isActive("bold"))}
-            onClick={() => editor.chain().focus().toggleBold().run()}
+            className={getBtnClass(editor?.isActive("bold"))}
+            onClick={() => editor?.chain().focus().toggleBold().run()}
           >
             <Icon icon={faBold} size={15} />
           </button>
           <button
-            className={getBtnClass(editor.isActive("italic"))}
-            onClick={() => editor.chain().focus().toggleItalic().run()}
+            className={getBtnClass(editor?.isActive("italic"))}
+            onClick={() => editor?.chain().focus().toggleItalic().run()}
           >
             <Icon icon={faItalic} size={15} />
           </button>
-          <button className={getBtnClass()} onClick={() => editor.chain().focus().toggleStrike().run()}>
+          <button className={getBtnClass()} onClick={() => editor?.chain().focus().toggleStrike().run()}>
             <Icon icon={faStrikethrough} size={15} />
           </button>
           <button
-            className={getBtnClass(editor.isActive("blockquote"))}
-            onClick={() => editor.chain().focus().toggleBlockquote().run()}
+            className={getBtnClass(editor?.isActive("blockquote"))}
+            onClick={() => editor?.chain().focus().toggleBlockquote().run()}
           >
             <Icon icon={faQuoteRight} size={15} />
           </button>
           <AlignTool editor={editor} />
-          <button className={getBtnClass()} onClick={() => editor.chain().focus().toggleOrderedList().run()}>
+          <button className={getBtnClass()} onClick={() => editor?.chain().focus().toggleOrderedList().run()}>
             <Icon icon={faListOl} size={15} />
           </button>
-          <button className={getBtnClass()} onClick={() => editor.chain().focus().toggleBulletList().run()}>
+          <button className={getBtnClass()} onClick={() => editor?.chain().focus().toggleBulletList().run()}>
             <Icon icon={faListUl} size={15} />
           </button>
           <LinkTool editor={editor} />
@@ -103,7 +102,7 @@ const DocumentEditor = (props: DocumentEditorProps) => {
       <EditorContent
         editor={editor}
         className={styles.editor__field}
-        onClick={() => !editor.isFocused && editor.chain().focus()}
+        onClick={() => !editor?.isFocused && editor?.chain().focus()}
       />
     </div>
   );
@@ -120,17 +119,17 @@ const AlignTool = ({ editor }: { editor: Editor }) => {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (editor.isFocused) {
+    if (editor?.isFocused) {
       setOpen(false);
     }
-  }, [editor.isFocused]);
+  }, [editor?.isFocused]);
 
   const onOptionChoose = (item: string) => {
-    editor.commands.setTextAlign(item);
+    editor?.commands.setTextAlign(item);
     setOpen(false);
   };
 
-  const align = Object.keys(Aligns).find((key) => editor.isActive({ textAlign: key })) as TAligns;
+  const align = Object.keys(Aligns).find((key) => editor?.isActive({ textAlign: key })) as TAligns;
 
   return (
     <div className={styles.align}>
@@ -143,7 +142,7 @@ const AlignTool = ({ editor }: { editor: Editor }) => {
             <button
               key={item}
               onClick={() => onOptionChoose(item)}
-              className={getBtnClass(editor.isActive({ textAlign: item }))}
+              className={getBtnClass(editor?.isActive({ textAlign: item }))}
             >
               <Icon icon={Aligns[item as TAligns]} size={15} />
             </button>
@@ -170,22 +169,22 @@ const HeaderTool = ({ editor }: { editor: Editor }) => {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (editor.isFocused) {
+    if (editor?.isFocused) {
       setOpen(false);
     }
-  }, [editor.isFocused]);
+  }, [editor?.isFocused]);
 
   const onOptionChoose = (level: Level) => {
-    editor.chain().focus().toggleHeading({ level }).run();
+    editor?.chain().focus().toggleHeading({ level }).run();
     setOpen(false);
   };
 
-  const header = Object.keys(Headers).find((key) => editor.isActive("heading", { level: +key })) || "1";
+  const header = Object.keys(Headers).find((key) => editor?.isActive("heading", { level: +key })) || "1";
 
   return (
     <div className={styles.align}>
       <button
-        className={getBtnClass(editor.isActive("heading"), styles.align__active)}
+        className={getBtnClass(editor?.isActive("heading"), styles.align__active)}
         onClick={() => setOpen((prev) => !prev)}
       >
         <Icon icon={Headers[+header]} size={15} />
@@ -196,7 +195,7 @@ const HeaderTool = ({ editor }: { editor: Editor }) => {
             <button
               key={item}
               onClick={() => onOptionChoose(+item as Level)}
-              className={getBtnClass(editor.isActive("heading", { level: +item }))}
+              className={getBtnClass(editor?.isActive("heading", { level: +item }))}
             >
               <Icon icon={Headers[+item]} size={15} />
             </button>
@@ -212,13 +211,13 @@ const LinkTool = ({ editor }: { editor: Editor }) => {
   const [link, setLink] = useState("");
 
   useEffect(() => {
-    if (editor.isFocused) {
+    if (editor?.isFocused) {
       setOpen(false);
     }
-  }, [editor.isFocused]);
+  }, [editor?.isFocused]);
 
   const onLinkOpen = () => {
-    const previousUrl = editor.getAttributes("link").href;
+    const previousUrl = editor?.getAttributes("link").href;
     setLink(previousUrl);
     setOpen((prev) => !prev);
   };
@@ -231,18 +230,18 @@ const LinkTool = ({ editor }: { editor: Editor }) => {
 
     // empty
     if (link === "") {
-      editor.chain().focus().extendMarkRange("link").unsetLink().run();
+      editor?.chain().focus().extendMarkRange("link").unsetLink().run();
 
       return setOpen(false);
     }
 
-    editor.chain().focus().extendMarkRange("link").setLink({ href: link }).run();
+    editor?.chain().focus().extendMarkRange("link").setLink({ href: link }).run();
     setOpen(false);
   };
 
   return (
     <div className={styles.link}>
-      <button className={getBtnClass(editor.isActive("link"), styles.align__active)} onClick={onLinkOpen}>
+      <button className={getBtnClass(editor?.isActive("link"), styles.align__active)} onClick={onLinkOpen}>
         <Icon icon={faLink} size={15} />
       </button>
       {open && (
@@ -272,7 +271,7 @@ const ImageTool = ({ editor }: { editor: Editor }) => {
     }).then((res) => {
       const url = res.data?.data?.file_url;
       if (url) {
-        editor.chain().focus().setImage({ src: url }).run();
+        editor?.chain().focus().setImage({ src: url }).run();
       }
     });
   };

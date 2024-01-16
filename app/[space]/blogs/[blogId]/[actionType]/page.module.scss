@@ -1,0 +1,45 @@
+@import "mixins";
+
+.editor {
+  padding: 2rem;
+  background-color: white;
+  height: 100%;
+  &__menu {
+    @include flex(between);
+  }
+  &__title {
+    width: 100%;
+    margin: 2rem 0;
+    font-size: 2.4rem;
+    padding: 1rem 0;
+    &,
+    &:focus {
+      border: none;
+      outline: none;
+    }
+  }
+  &__info {
+    display: flex;
+    align-items: center;
+    margin-bottom: 3rem;
+    > img {
+      height: 3rem;
+      width: 3rem;
+      border-radius: 50%;
+      margin-right: 2rem;
+    }
+    > span {
+      font-size: 1.4rem;
+      color: #666;
+    }
+  }
+  &__action {
+    background: rgb(141, 141, 141);
+    color: white;
+    padding: 1.5rem 2rem;
+    border-radius: 5px;
+    font-size: 1.6rem;
+    display: block;
+    margin-top: 3rem;
+  }
+}
