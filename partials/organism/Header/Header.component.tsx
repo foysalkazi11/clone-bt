@@ -4,7 +4,6 @@ import { faTableCellsLarge } from "@fortawesome/pro-regular-svg-icons";
 import { useUser } from "context/Auth.context";
 import Link from "next/link";
 import React from "react";
-import routes from "routes";
 
 import styles from "./Header.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
