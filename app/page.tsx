@@ -34,7 +34,7 @@ const Space = () => {
                 <Icon icon={faSearch} size={16} />
               </button>
             </div>
-            <Link href={`/home${routes.library.meetups}`} className={styles.menu__button}>
+            <Link href={`/home/${routes.library.meetups}`} className={styles.menu__button}>
               <Icon icon={faUser} size={16} /> My Spaces
             </Link>
           </div>

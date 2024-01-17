@@ -1,6 +1,7 @@
+"use client";
 import { CognitoHostedUIIdentityProvider } from "@aws-amplify/auth/lib/types";
 import { Amplify, Auth } from "aws-amplify";
-import { useRouter } from "next/router";
+import { usePathname, useRouter } from "next/navigation";
 import React, { Dispatch, Fragment, createContext, useCallback, useContext, useEffect, useState } from "react";
 import routes, { PUBLIC_ROUTES } from "routes";
 
@@ -20,6 +21,7 @@ type DEFAULT_USER_TYPE = {
   recipeCompareLength: number;
   ingredientCompareLength: number;
 };
+
 const DEFAULT_USER: DEFAULT_USER_TYPE = {
   id: "",
   name: "",
@@ -61,91 +63,96 @@ interface AuthProviderProps {
 // NEED TO REMOVE ALL THE ANY OPERATORS
 const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   const { children } = props;
+
   const router = useRouter();
+  const pathname = usePathname();
 
   const [state, setState] = useState(DEFAULT_LOGIN_STATE);
   const [user, setUser] = useState(DEFAULT_USER);
   const [session, setSession] = useState<any>(null);
   const getUser = useAuth();
 
+  const isPublicRoute = PUBLIC_ROUTES.includes(pathname);
+
+  // useEffect(() => {
+  //   // Skipping auth checking if the URL is public
+  //   if (isPublicRoute) {
+  //     return setState({
+  //       isChecking: false,
+  //       isLogin: true, // To stop showing loader
+  //     });
+  //   }
+
+  //   Auth.currentAuthenticatedUser()
+  //     .then(sessionHandler)
+  //     .catch((error) => {
+  //       // Persisting the previous URL to redirect back to it after auth success
+  //       sessionStorage.setItem("prevURL", router.asPath);
+  //       // To show loader for some extra time
+  //       setTimeout(() => {
+  //         if (router.pathname.includes("/extension")) {
+  //           setState({
+  //             isChecking: false,
+  //             isLogin: true,
+  //           });
+  //         } else {
+  //           setState({
+  //             isChecking: false,
+  //             isLogin: false,
+  //           });
+  //           router.push(routes.auth.login);
+  //         }
+  //       }, 2000);
+  //     });
+
+  //   // Skipping router property
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [sessionHandler]);
+
   const sessionHandler = useCallback(
-    async (session: any) => {
+    async (session) => {
       if (!session) return;
       setSession(session);
-      try {
-        const profile = await getUser(session);
 
-        setUser({
-          id: profile?._id,
-          name: profile?.displayName,
-          email: profile?.email,
-          image: profile?.image,
-          ingredientCompareLength: profile?.wikiCompareCount,
-          recipeCompareLength: profile?.compareLength,
-        });
+      console.log(session);
+      // try {
+      //   const profile = await getUser(session);
 
-        setState({
-          isChecking: false,
-          isLogin: true,
-        });
+      //   setUser({
+      //     id: profile?._id,
+      //     name: profile?.displayName,
+      //     email: profile?.email,
+      //     image: profile?.image,
+      //     ingredientCompareLength: profile?.wikiCompareCount,
+      //     recipeCompareLength: profile?.compareLength,
+      //   });
 
-        // Getting the pageUrl from which redirection happened
-        const redirectURL = profile?.isCreated ? sessionStorage.getItem("prevURL") || "/" : "/user/profile";
-
-        // Clearing the session
-        sessionStorage.removeItem("prevURL");
-
-        // Redirect should happen only for login page
-        if (router.asPath.includes("/login")) router.push(redirectURL);
-
-        // Storing in the cookies to make it accessible in the www.blending101.com
-        const oneMonthInSeconds = 30 * 24 * 60 * 60;
-        document.cookie = `isLoggedIn=true; domain=.blending101.com; max-age=${oneMonthInSeconds}; SameSite=Strict; path=/`;
-
-        return profile;
-      } catch (error) {
-        console.log(error);
-        throw new Error("Failed to login");
-      }
-    },
-    [getUser, router],
-  );
-
-  const isPublicRoute = PUBLIC_ROUTES.includes(router.pathname);
-  useEffect(() => {
-    // Skipping auth checking if the URL is public
-    if (isPublicRoute) {
-      return setState({
+      setState({
         isChecking: false,
-        isLogin: true, // To stop showing loader
-      });
-    }
-
-    Auth.currentAuthenticatedUser()
-      .then(sessionHandler)
-      .catch((error) => {
-        // Persisting the previous URL to redirect back to it after auth success
-        sessionStorage.setItem("prevURL", router.asPath);
-        // To show loader for some extra time
-        setTimeout(() => {
-          if (router.pathname.includes("/extension")) {
-            setState({
-              isChecking: false,
-              isLogin: true,
-            });
-          } else {
-            setState({
-              isChecking: false,
-              isLogin: false,
-            });
-            router.push(routes.auth.login);
-          }
-        }, 2000);
+        isLogin: true,
       });
 
-    // Skipping router property
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionHandler]);
+      //   // Getting the pageUrl from which redirection happened
+      //   const redirectURL = profile?.isCreated ? sessionStorage.getItem("prevURL") || "/" : "/user/profile";
+
+      //   // Clearing the session
+      //   sessionStorage.removeItem("prevURL");
+
+      // Redirect should happen only for login page
+      if (pathname.includes("/login")) router.push(`home/${routes.library.meetups}`);
+
+      //   // Storing in the cookies to make it accessible in the www.blending101.com
+      //   const oneMonthInSeconds = 30 * 24 * 60 * 60;
+      //   document.cookie = `isLoggedIn=true; domain=.blending101.com; max-age=${oneMonthInSeconds}; SameSite=Strict; path=/`;
+
+      //   return profile;
+      // } catch (error) {
+      //   console.log(error);
+      //   throw new Error("Failed to login");
+      // }
+    },
+    [pathname, router],
+  );
 
   const signIn = async (
     email: string,
@@ -215,7 +222,7 @@ export const useUser = () => {
   return user;
 };
 
-export const useUserHandler = () => {
+export const useAuthMethod = () => {
   const { user, session, ...methods } = useContext(AuthContext);
   return methods;
 };

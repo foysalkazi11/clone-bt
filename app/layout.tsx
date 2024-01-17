@@ -1,9 +1,7 @@
 import ApolloProvider from "context/Apollo.context";
+import AuthProvider from "context/Auth.context";
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "styles/globals.scss";
-
-// const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Home - Space",
@@ -14,7 +12,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <ApolloProvider>{children}</ApolloProvider>
+        <AuthProvider>
+          <ApolloProvider>{children}</ApolloProvider>
+        </AuthProvider>
       </body>
     </html>
   );
