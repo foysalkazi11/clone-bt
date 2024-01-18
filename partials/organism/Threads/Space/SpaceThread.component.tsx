@@ -65,41 +65,39 @@ const SpaceThread = () => {
     }
   }, [data, fetchMore]);
 
-  const handlePost = useCallback(
-    async (editor: Editor, images: string[], saveImages: () => void) => {
-      const post = editor.getJSON();
-      const message = JSON.stringify(post);
-      // const files = images.map((img) => img.url);
-      editor.commands.clearContent();
-      postMessage({
-        variables: {
-          spaceId,
-          message: message,
-          email,
-          images: await saveImages(),
-        },
-        optimisticResponse: {
-          createMessage: {
-            _id: "TEMP_ID",
-            content: message,
-            createdAt: "2023-11-23T10:38:59.321Z",
-            files: images,
-            ownerEmail: email,
-            spaceId: "6541fb2b6bb5c182179337d6",
-            owner: {
-              displayName: name,
-              firstName: "",
-              image: image,
-              lastName: "",
-            },
-            __typename: "Message",
-          },
-        },
-      });
-      bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-    },
-    [email, image, name, postMessage, spaceId],
-  );
+  const handlePost = useCallback(async (editor: Editor, images: string[], saveImages: () => void) => {
+    const post = editor.getJSON();
+    console.log(post);
+    const message = JSON.stringify(post);
+    // const files = images.map((img) => img.url);
+    editor.commands.clearContent();
+    // postMessage({
+    //   variables: {
+    //     spaceId,
+    //     message: message,
+    //     email,
+    //     images: await saveImages(),
+    //   },
+    //   optimisticResponse: {
+    //     createMessage: {
+    //       _id: "TEMP_ID",
+    //       content: message,
+    //       createdAt: "2023-11-23T10:38:59.321Z",
+    //       files: images,
+    //       ownerEmail: email,
+    //       spaceId: "6541fb2b6bb5c182179337d6",
+    //       owner: {
+    //         displayName: name,
+    //         firstName: "",
+    //         image: image,
+    //         lastName: "",
+    //       },
+    //       __typename: "Message",
+    //     },
+    //   },
+    // });
+    bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, []);
 
   const handleSubscription = () => {
     subscribeToMore({

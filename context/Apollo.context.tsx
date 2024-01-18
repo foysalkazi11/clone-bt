@@ -1,7 +1,7 @@
 "use client";
 import {
   ApolloClient,
-  ApolloProvider as ApolloWrapper,
+  ApolloProvider as ApolloContext,
   DocumentNode,
   HttpLink,
   MutationHookOptions,
@@ -18,14 +18,6 @@ import client, { CHAT_CONFIG } from "library/apollo";
 import cache from "graphql/cache";
 import React, { createContext, useContext } from "react";
 
-interface IApolloContext {
-  client: ApolloClient<NormalizedCacheObject> | undefined;
-}
-
-const ApolloContext = createContext<IApolloContext>({
-  client: undefined,
-});
-
 const TOKEN = process.env.NEXT_PUBLIC_TOKEN;
 
 const ApolloProvider = ({ children }: { children: React.ReactNode }) => {
@@ -38,39 +30,17 @@ const ApolloProvider = ({ children }: { children: React.ReactNode }) => {
     },
   };
 
-  const chatClient = new ApolloClient({
+  const client = new ApolloClient({
     link: from([createAuthLink(config), createSubscriptionHandshakeLink(config, new HttpLink({ uri: config.url }))]),
     cache,
     ssrMode: false,
     connectToDevTools: true,
   });
 
-  return (
-    <ApolloWrapper client={client}>
-      <ApolloContext.Provider value={{ client: chatClient }}>{children}</ApolloContext.Provider>
-    </ApolloWrapper>
-  );
+  return <ApolloContext client={client}>{children} </ApolloContext>;
 };
 
-interface AWSQueryOptions<TData, TVariables extends OperationVariables> extends QueryHookOptions<TData, TVariables> {}
-
-export const useAWSQuery = <TData = any, TVariables extends OperationVariables = any>(
-  query: DocumentNode,
-  options?: AWSQueryOptions<TData, TVariables>,
-) => {
-  const { client } = useContext(ApolloContext);
-  return useQuery<TData, TVariables>(query, { ...options, client });
-};
-
-interface AWSMutationOptions<TData = any, TVariables = any> extends MutationHookOptions<TData, TVariables> {}
-
-export const useAWSMutation = <TData = any, TVariables = any>(
-  mutation: DocumentNode,
-  options?: AWSMutationOptions<TData, TVariables>,
-) => {
-  const { client } = useContext(ApolloContext);
-
-  return useMutation<TData, TVariables>(mutation, { ...options, client });
-};
+export const useAWSQuery = (query: DocumentNode, options?: any) => useQuery(query, options);
+export const useAWSMutation = useMutation;
 
 export default ApolloProvider;

@@ -209,7 +209,6 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
         setUser,
       }}
     >
-      {!isPublicRoute && state.isChecking && <Loader />}
       {children}
     </AuthContext.Provider>
   );

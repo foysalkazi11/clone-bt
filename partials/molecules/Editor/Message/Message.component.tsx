@@ -1,10 +1,8 @@
-import { faCheck, faTimes } from "@fortawesome/pro-light-svg-icons";
+import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import {
   faArrowTurnDownRight,
   faBold,
-  faImage,
   faItalic,
-  faLink,
   faListOl,
   faListUl,
   faQuoteRight,
@@ -13,28 +11,20 @@ import {
 } from "@fortawesome/pro-regular-svg-icons";
 import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
+import Mention from "@tiptap/extension-mention";
 import TextAlign from "@tiptap/extension-text-align";
 import { Editor, EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import React, {
-  ChangeEvent,
-  ChangeEventHandler,
-  Fragment,
-  KeyboardEventHandler,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { Fragment, useCallback, useMemo, useState } from "react";
 
 import styles from "./Message.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import useImage from "hooks/utils/useImage";
-
-const getBtnClass = (isActive?: boolean, customClass?: string) => {
-  return `${styles.toolbar__btn} ${isActive ? styles["toolbar__btn--active"] : ""} ${customClass || ""}`;
-};
+import suggestion from "./partials/Mentions";
+import getBtnClass from "./utils/getBtnClass";
+import ImageTool from "./partials/Image";
+import LinkTool from "./partials/Link";
 
 interface DocumentEditorProps {
   onClick: (editor: Editor, images: string[], saveImages: () => void) => void;
@@ -44,10 +34,22 @@ interface DocumentEditorProps {
 const MessageForm = (props: DocumentEditorProps) => {
   const { onClick, onResize } = props;
 
+  const [mentions, setMentions] = useState([]);
   const { images, setImages, postImages } = useImage([]);
   const imageBlobs = useMemo(() => {
     return images.map((image) => ({ file: image, blob: URL.createObjectURL(image as File) }));
   }, [images]);
+
+  const handleMentions = useCallback(
+    (mention) => {
+      if (!mentions.includes(mention.id)) {
+        setMentions((mentions) => [...mentions, mention.id]);
+      }
+    },
+    [mentions],
+  );
+
+  console.log(mentions);
 
   const editor = useEditor({
     extensions: [
@@ -57,6 +59,16 @@ const MessageForm = (props: DocumentEditorProps) => {
       }),
       Link.configure({
         openOnClick: false,
+      }),
+      Mention.configure({
+        HTMLAttributes: {
+          class: styles.mention,
+        },
+        suggestion: suggestion(handleMentions),
+        // renderLabel({ options, node }) {
+        //   console.log(options, node);
+        //   return `Hello WOreld`;
+        // },
       }),
       Image,
     ],
@@ -175,82 +187,7 @@ const MessageForm = (props: DocumentEditorProps) => {
   );
 };
 
-const LinkTool = ({ editor }: { editor: Editor }) => {
-  const [open, setOpen] = useState(false);
-  const [link, setLink] = useState("");
-
-  useEffect(() => {
-    if (editor?.isFocused) {
-      setOpen(false);
-    }
-  }, [editor?.isFocused]);
-
-  const onLinkOpen = () => {
-    const previousUrl = editor.getAttributes("link").href;
-    setLink(previousUrl);
-    setOpen((prev) => !prev);
-  };
-
-  const onLinkSave = () => {
-    // cancelled
-    if (link === null) {
-      return setOpen(false);
-    }
-
-    // empty
-    if (link === "") {
-      editor.chain().focus().extendMarkRange("link").unsetLink().run();
-
-      return setOpen(false);
-    }
-
-    editor.chain().focus().extendMarkRange("link").setLink({ href: link }).run();
-    setOpen(false);
-  };
-
-  return (
-    <div className={styles.link}>
-      <button className={getBtnClass(editor?.isActive("link"), styles.align__active)} onClick={onLinkOpen}>
-        <Icon icon={faLink} size={13} />
-      </button>
-      {open && (
-        <div className={styles.link__options}>
-          <input type="text" value={link} onChange={(e) => setLink(e.target.value)} className={styles.link__field} />
-          <button className={getBtnClass(true)} onClick={onLinkSave}>
-            <Icon icon={faCheck} size={13} />
-          </button>
-        </div>
-      )}
-    </div>
-  );
-};
-
-interface ImageToolProps {
-  setImages: Dispatch<(File | Image)[]>;
-  onResize?: () => void;
-}
-const ImageTool = (props: ImageToolProps) => {
-  const { setImages, onResize } = props;
-  const fileRef = useRef<HTMLInputElement | null>(null);
-  const onUpload = (e: ChangeEvent<HTMLInputElement>) => {
-    if (onResize) onResize();
-    const files = e.target.files;
-    if (!files) return;
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      setImages((images) => images.concat(file));
-    }
-    if (fileRef.current) fileRef.current.value = "";
-  };
-
-  return (
-    <div className={styles.upload}>
-      <label htmlFor="file-upload" className={getBtnClass()}>
-        <Icon icon={faImage} size={13} />
-      </label>
-      <input ref={fileRef} type="file" id="file-upload" onChange={onUpload} />
-    </div>
-  );
-};
-
 export default MessageForm;
+
+// https://github.com/ueberdosis/tiptap/discussions/990
+// https://github.com/ueberdosis/tiptap/discussions/2569#discussioncomment-2235356
