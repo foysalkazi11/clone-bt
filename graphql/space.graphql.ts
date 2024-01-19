@@ -6,9 +6,7 @@ gql(`
     name
     members {
       email
-    }
-    facilitators {
-      email
+      roleType
     }
     spaceImage {
       hash

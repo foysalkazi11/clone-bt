@@ -10,7 +10,7 @@ const config: CodegenConfig = {
     "./types/server/": {
       schema: [
         {
-          "https://jqti5ncaczglfkfdwxctqcf774.appsync-api.us-east-1.amazonaws.com/graphql": {
+          "https://o3lllnub7bec7ijumsxih7frsm.appsync-api.us-east-1.amazonaws.com/graphql": {
             // @ts-ignore
             headers: {
               Accept: "application/json",

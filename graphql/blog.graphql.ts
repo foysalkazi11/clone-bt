@@ -9,22 +9,25 @@ export const SPACE_BLOG = gql(`
     description
     author {
       displayName
-      image
+      image{
+        hash
+        url
+      }
     }
   }
 `);
 
 export const CREATE_SPACE_BLOG = gql(`
   mutation CreateBlog(
-  $space: ID!
-  $archive: ID!
-  $title: String!
-  $body: String
-  $description: String
+    $space: String!
+    $archive: ID!
+    $title: String!
+    $body: String
+    $description: String
   ) {
     createNewSpaceBlog(
       input: {
-        spaceId: $space
+        spaceSlug: $space
         title: $title
         body: $body
         description: $description

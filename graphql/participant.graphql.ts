@@ -9,7 +9,10 @@ export const GET_SPACE_MEMBERS = gql(`
     getAllMembersOfASpace(input:{spaceId: $spaceId, page: $page, limit:5}) {
       users {
         _id
-        image
+        image{
+          url
+          hash
+        }
         firstName
         lastName
         email

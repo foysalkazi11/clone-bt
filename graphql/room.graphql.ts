@@ -34,7 +34,10 @@ export const INVITE_TO_ROOM = gql(`
       user {
         _id
         displayName
-        image
+        image {
+          hash
+          url
+        }
         firstName
         lastName
         email
@@ -51,7 +54,10 @@ export const GET_ROOM_INVITES = gql(`
         user {
           _id
           displayName
-          image
+          image {
+            hash
+            url
+          }
           firstName
           lastName
           email
