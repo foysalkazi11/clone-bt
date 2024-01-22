@@ -19,7 +19,7 @@ gql(`
 `);
 
 export const GET_SPACE_BY_ID = gql(`
-  query Space($spaceId: ID!) {
+  query Space($spaceId: String!) {
     getSpaceById(spaceId: $spaceId) {
       ...Space
     }
@@ -51,13 +51,13 @@ export const GET_MY_SPACES = gql(`
 `);
 
 export const JOIN_SPACE = gql(`
-  mutation JoinSpace($spaceId: ID!) {
+  mutation JoinSpace($spaceId: String!) {
     joinASpace(spaceId: $spaceId)
   }
 `);
 
 export const SPACE_EMBED_INFO = gql(`
-  query GetSpaceEmbed($spaceId: ID!) {
+  query GetSpaceEmbed($spaceId: String!) {
     getSpaceById(spaceId: $spaceId) {
       _id
       name

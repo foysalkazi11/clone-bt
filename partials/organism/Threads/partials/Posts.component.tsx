@@ -3,10 +3,10 @@ import Post from "@atomic/molecules/Post/Post.component";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import { useState, useRef, useEffect } from "react";
 import styles from "./Posts.module.scss";
-import { GetSpaceMessagesQuery } from "@type/aws/graphql";
+import { Message } from "@type/graphql";
 
 interface PostsProps {
-  posts: GetSpaceMessagesQuery["listMessagesForSpace"]["items"];
+  posts: Message[];
   onFetchMore: () => void;
   onSubscribe: () => void;
 }
@@ -35,7 +35,7 @@ const Posts = ({ posts, onFetchMore, onSubscribe }: PostsProps) => {
   };
 
   return (
-    <div className={styles.feed__posts}>
+    <div className={styles.posts}>
       <Modal show={showImage} hideModal={() => setShowImage(false)}>
         <img src={image} alt="" />
       </Modal>

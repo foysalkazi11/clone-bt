@@ -10,7 +10,7 @@ export const ROOM_FRAGMENT = gql(`
 `);
 
 export const GET_ALL_ROOMS = gql(`
-  query GetAllRooms($spaceId: ID!) {
+  query GetAllRooms($spaceId: String!) {
     getAllSpaceRooms(spaceId: $spaceId) {
       ...Room
     }
