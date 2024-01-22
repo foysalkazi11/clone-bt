@@ -35,6 +35,8 @@ const documents = {
     "\n  query GetMySpaces {\n    getMySpaces {\n      ...Space\n    }\n  }\n": types.GetMySpacesDocument,
     "\n  mutation JoinSpace($spaceId: ID!) {\n    joinASpace(spaceId: $spaceId)\n  }\n": types.JoinSpaceDocument,
     "\n  query GetSpaceEmbed($spaceId: ID!) {\n    getSpaceById(spaceId: $spaceId) {\n      _id\n      name\n    }\n  }\n": types.GetSpaceEmbedDocument,
+    "\n  fragment Message on Message {\n    _id: _sk\n    content\n    createdAt\n    senderId\n    spaceId\n    senderProfile {\n      displayName\n      firstName\n      image\n      lastName\n    }\n    images {\n      hash\n      url\n    }\n  }\n": types.MessageFragmentDoc,
+    "\n  query DirectMessages($input: UserQueryMessageInput) {\n    listMessagesForUser(input: $input) {\n      items {\n        ...Message\n      }\n    }\n  }\n": types.DirectMessagesDocument,
 };
 
 /**
@@ -139,6 +141,14 @@ export function gql(source: "\n  mutation JoinSpace($spaceId: ID!) {\n    joinAS
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(source: "\n  query GetSpaceEmbed($spaceId: ID!) {\n    getSpaceById(spaceId: $spaceId) {\n      _id\n      name\n    }\n  }\n"): (typeof documents)["\n  query GetSpaceEmbed($spaceId: ID!) {\n    getSpaceById(spaceId: $spaceId) {\n      _id\n      name\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  fragment Message on Message {\n    _id: _sk\n    content\n    createdAt\n    senderId\n    spaceId\n    senderProfile {\n      displayName\n      firstName\n      image\n      lastName\n    }\n    images {\n      hash\n      url\n    }\n  }\n"): (typeof documents)["\n  fragment Message on Message {\n    _id: _sk\n    content\n    createdAt\n    senderId\n    spaceId\n    senderProfile {\n      displayName\n      firstName\n      image\n      lastName\n    }\n    images {\n      hash\n      url\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query DirectMessages($input: UserQueryMessageInput) {\n    listMessagesForUser(input: $input) {\n      items {\n        ...Message\n      }\n    }\n  }\n"): (typeof documents)["\n  query DirectMessages($input: UserQueryMessageInput) {\n    listMessagesForUser(input: $input) {\n      items {\n        ...Message\n      }\n    }\n  }\n"];
 
 export function gql(source: string) {
   return (documents as any)[source] ?? {};

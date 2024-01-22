@@ -3,6 +3,8 @@ import styles from "./View.module.scss";
 import { GetAllMembersQuery } from "@type/graphql";
 import { faArrowDownArrowUp, faCameraWeb, faCommentLines, faUsers } from "@fortawesome/pro-regular-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import Link from "next/link";
+import { useSpace } from "hooks/useSpace";
 
 type TParticipant = GetAllMembersQuery["getAllMembersOfASpace"]["users"][number]["member"];
 
@@ -12,6 +14,7 @@ interface IParticipants extends TParticipant {
 
 export const Grid = (props: IParticipants) => {
   const { ref, ...member } = props;
+  const { id } = useSpace();
   return (
     <article ref={ref} className={styles.member}>
       <figure className={styles.member__main}>
@@ -25,7 +28,9 @@ export const Grid = (props: IParticipants) => {
         </figcaption>
       </figure>
       <menu className={styles.member__action}>
-        <IconButton size={30} variant="white" icon={faCommentLines} />
+        <Link href={`/${id}/messages/${member._id}`}>
+          <IconButton size={30} variant="white" icon={faCommentLines} />
+        </Link>
         <IconButton size={30} variant="white" icon={faCameraWeb} />
         <IconButton size={30} variant="white" icon={faUsers} />
       </menu>
