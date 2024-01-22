@@ -15,28 +15,25 @@ import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/
 const documents = {
     "\n  mutation CreateArchive($data: CreateNewSpaceArchive!) {\n    createNewSpaceArchive(input: $data) {\n      _id\n    }\n  }\n": types.CreateArchiveDocument,
     "\n  query GetArchives($spaceId: String!) {\n    getAllSpaceArchives(spaceId: $spaceId) {\n      _id\n      archiveName\n    }\n  }\n": types.GetArchivesDocument,
-    "\n  query GetArchive($archiveId: ID!) {\n    getASpaceArchiveById(spaceArchiveId: $archiveId) {\n      archiveName\n      spaceBlogs {\n        ...SpaceBlog\n      }\n    }\n  }\n": types.GetArchiveDocument,
-    "\n  fragment SpaceBlog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    author {\n      displayName\n      image\n    }\n  }\n": types.SpaceBlogFragmentDoc,
-    "\n  mutation CreateBlog(\n  $space: ID!\n  $archive: ID!\n  $title: String!\n  $body: String\n  $description: String\n  ) {\n    createNewSpaceBlog(\n      input: {\n        spaceId: $space\n        title: $title\n        body: $body\n        description: $description\n        archiveId: $archive\n      }\n    ) {\n      ...SpaceBlog\n    }\n  }\n": types.CreateBlogDocument,
-    "\n  mutation EditBlog($blog: String!, $archive: String, $data: CreateEditSpaceBlog!) {\n    editASpaceBlog(input: { editId: $blog, archiveId: $archive, editableObject: $data }) {\n      ...SpaceBlog\n    }\n  }\n": types.EditBlogDocument,
+    "\n  query GetArchive($archiveId: ID!) {\n    getASpaceArchiveById(spaceArchiveId: $archiveId) {\n      archiveName\n      spaceBlogs {\n        ...Blog\n      }\n    }\n  }\n": types.GetArchiveDocument,
+    "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    author {\n      displayName\n      image{\n        hash\n        url\n      }\n    }\n  }\n": types.BlogFragmentDoc,
+    "\n  mutation CreateBlog(\n    $space: String!\n    $archive: ID!\n    $title: String!\n    $body: String\n    $description: String\n  ) {\n    createNewSpaceBlog(\n      input: {\n        spaceSlug: $space\n        title: $title\n        body: $body\n        description: $description\n        archiveId: $archive\n      }\n    ) {\n      ...Blog\n    }\n  }\n": types.CreateBlogDocument,
+    "\n  mutation EditBlog($blog: String!, $archive: String, $data: CreateEditSpaceBlog!) {\n    editASpaceBlog(input: { editId: $blog, archiveId: $archive, editableObject: $data }) {\n      ...Blog\n    }\n  }\n": types.EditBlogDocument,
     "\n  mutation DeleteSpaceBlog($id: ID!) {\n    deleteSpaceBlog(spaceBlogId: $id)\n  }\n": types.DeleteSpaceBlogDocument,
-    "\n  query SpaceBlogs($spaceId: ID!) {\n    getAllSpaceBlogs(spaceId: $spaceId) {\n      ...SpaceBlog\n    }\n  }\n": types.SpaceBlogsDocument,
-    "\n  fragment Event on SimpleSpaceEvent {\n    _id\n    name\n    description\n    createdAtStringType\n    tickets {\n      price\n    }\n    duration\n  }\n": types.EventFragmentDoc,
-    "\n  mutation CreateEvent($data: CreateSpaceEvent!) {\n    createNewSpaceEvent(input: $data) {\n      _id\n      name\n      description\n      spaceId\n      createdAtStringType\n      createdAtDateType\n      duration\n      tickets {\n        _id\n        name\n      }\n      createdBy\n    }\n  }\n": types.CreateEventDocument,
-    "\n  query Events {\n    getAllSpaceEventSuggestions {\n      ...Event\n    }\n  }\n": types.EventsDocument,
-    "\n  query SpaceEvents($spaceId: ID!) {\n    getAllSpaceEventsForASpace(spaceId: $spaceId) {\n      ...Event\n    }\n  }\n": types.SpaceEventsDocument,
-    "\n  query GetAllMembers($spaceId: String!, $page: Float!) {\n    getAllMembersOfASpace(input:{spaceId: $spaceId, page: $page, limit:5}) {\n      users {\n        _id\n        image\n        firstName\n        lastName\n        email\n        displayName\n      }\n      total\n    }\n  }\n": types.GetAllMembersDocument,
-    "\n  fragment Room on SpaceRoom {\n    _id\n    name\n    description\n  }\n": types.RoomFragmentDoc,
-    "\n  query GetAllRooms($spaceId: ID!) {\n    getAllSpaceRooms(spaceId: $spaceId) {\n      _id\n      name\n      description\n    }\n  }\n": types.GetAllRoomsDocument,
+    "\n  query SpaceBlogs($spaceId: ID!) {\n    getAllSpaceBlogs(spaceId: $spaceId) {\n      ...Blog\n    }\n  }\n": types.SpaceBlogsDocument,
+    "\n  query GetASpaceBlogById($spaceBlogId: String!) {\n    getASpaceBlogById(spaceBlogId: $spaceBlogId) {\n      ...Blog\n    }\n  }\n": types.GetASpaceBlogByIdDocument,
+    "\n  query GetAllMembers($spaceId: ID!, $page: Float!) {\n    getAllMembersOfASpace(input: { spaceId: $spaceId, page: $page, limit: 5 }) {\n      users {\n        member: userId {\n          _id\n          image {\n            url\n            hash\n          }\n          firstName\n          lastName\n          email\n          displayName\n        }\n      }\n      total\n    }\n  }\n": types.GetAllMembersDocument,
+    "\n  fragment Room on SpaceRoom {\n    _id\n    slug\n    name\n    description\n  }\n": types.RoomFragmentDoc,
+    "\n  query GetAllRooms($spaceId: ID!) {\n    getAllSpaceRooms(spaceId: $spaceId) {\n      ...Room\n    }\n  }\n": types.GetAllRoomsDocument,
     "\n  mutation CreateRoom($data: CreateNewSpaceRoom!) {\n    createNewSpaceRoom(input: $data) {\n      _id\n    }\n  }\n": types.CreateRoomDocument,
-    "\n  mutation InviteRoom($data: SpaceInviteInput!) {\n    createSpaceInvite(input: $data) {\n      user {\n        _id\n        displayName\n        image\n        firstName\n        lastName\n        email\n      }\n      hasAccepted\n    }\n  }\n": types.InviteRoomDocument,
-    "\n  query GetRoomInvites($room: ID!) {\n    getSpaceInviteInfo(spaceRoomId: $room) {\n      inviteTo {\n        user {\n          _id\n          displayName\n          image\n          firstName\n          lastName\n          email\n        }\n        hasAccepted\n      }\n      _id\n    }\n  }\n": types.GetRoomInvitesDocument,
-    "\n  fragment Space on Space {\n    _id\n    name\n    members {\n      email\n    }\n    facilitators {\n      email\n    }\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n  }\n": types.SpaceFragmentDoc,
+    "\n  mutation InviteRoom($data: SpaceInviteInput!) {\n    createSpaceInvite(input: $data) {\n      user {\n        _id\n        displayName\n        image {\n          hash\n          url\n        }\n        firstName\n        lastName\n        email\n      }\n      hasAccepted\n    }\n  }\n": types.InviteRoomDocument,
+    "\n  query GetRoomInvites($room: ID!) {\n    getSpaceInviteInfo(spaceRoomId: $room) {\n      inviteTo {\n        user {\n          _id\n          displayName\n          image {\n            hash\n            url\n          }\n          firstName\n          lastName\n          email\n        }\n        hasAccepted\n      }\n      _id\n    }\n  }\n": types.GetRoomInvitesDocument,
+    "\n  fragment Space on Space {\n    _id\n    name\n    slug\n    members {\n      email\n      roleType\n    }\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n  }\n": types.SpaceFragmentDoc,
     "\n  query Space($spaceId: ID!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n    }\n  }\n": types.SpaceDocument,
     "\n  mutation EditSpace($data: EditSpace!) {\n    editASpace(input: $data) {\n      ...Space\n    }\n  }\n": types.EditSpaceDocument,
     "\n  query GetAllSpaces {\n    getAllSpaces {\n      ...Space\n    }\n  }\n": types.GetAllSpacesDocument,
     "\n  query GetMySpaces {\n    getMySpaces {\n      ...Space\n    }\n  }\n": types.GetMySpacesDocument,
-    "\n  mutation JoinSpace($spaceId: ID!) {\n    joinASpace(input: { spaceId: $spaceId })\n  }\n": types.JoinSpaceDocument,
+    "\n  mutation JoinSpace($spaceId: ID!) {\n    joinASpace(spaceId: $spaceId)\n  }\n": types.JoinSpaceDocument,
     "\n  query GetSpaceEmbed($spaceId: ID!) {\n    getSpaceById(spaceId: $spaceId) {\n      _id\n      name\n    }\n  }\n": types.GetSpaceEmbedDocument,
 };
 
@@ -65,19 +62,19 @@ export function gql(source: "\n  query GetArchives($spaceId: String!) {\n    get
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query GetArchive($archiveId: ID!) {\n    getASpaceArchiveById(spaceArchiveId: $archiveId) {\n      archiveName\n      spaceBlogs {\n        ...SpaceBlog\n      }\n    }\n  }\n"): (typeof documents)["\n  query GetArchive($archiveId: ID!) {\n    getASpaceArchiveById(spaceArchiveId: $archiveId) {\n      archiveName\n      spaceBlogs {\n        ...SpaceBlog\n      }\n    }\n  }\n"];
+export function gql(source: "\n  query GetArchive($archiveId: ID!) {\n    getASpaceArchiveById(spaceArchiveId: $archiveId) {\n      archiveName\n      spaceBlogs {\n        ...Blog\n      }\n    }\n  }\n"): (typeof documents)["\n  query GetArchive($archiveId: ID!) {\n    getASpaceArchiveById(spaceArchiveId: $archiveId) {\n      archiveName\n      spaceBlogs {\n        ...Blog\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  fragment SpaceBlog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    author {\n      displayName\n      image\n    }\n  }\n"): (typeof documents)["\n  fragment SpaceBlog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    author {\n      displayName\n      image\n    }\n  }\n"];
+export function gql(source: "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    author {\n      displayName\n      image{\n        hash\n        url\n      }\n    }\n  }\n"): (typeof documents)["\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    author {\n      displayName\n      image{\n        hash\n        url\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  mutation CreateBlog(\n  $space: ID!\n  $archive: ID!\n  $title: String!\n  $body: String\n  $description: String\n  ) {\n    createNewSpaceBlog(\n      input: {\n        spaceId: $space\n        title: $title\n        body: $body\n        description: $description\n        archiveId: $archive\n      }\n    ) {\n      ...SpaceBlog\n    }\n  }\n"): (typeof documents)["\n  mutation CreateBlog(\n  $space: ID!\n  $archive: ID!\n  $title: String!\n  $body: String\n  $description: String\n  ) {\n    createNewSpaceBlog(\n      input: {\n        spaceId: $space\n        title: $title\n        body: $body\n        description: $description\n        archiveId: $archive\n      }\n    ) {\n      ...SpaceBlog\n    }\n  }\n"];
+export function gql(source: "\n  mutation CreateBlog(\n    $space: String!\n    $archive: ID!\n    $title: String!\n    $body: String\n    $description: String\n  ) {\n    createNewSpaceBlog(\n      input: {\n        spaceSlug: $space\n        title: $title\n        body: $body\n        description: $description\n        archiveId: $archive\n      }\n    ) {\n      ...Blog\n    }\n  }\n"): (typeof documents)["\n  mutation CreateBlog(\n    $space: String!\n    $archive: ID!\n    $title: String!\n    $body: String\n    $description: String\n  ) {\n    createNewSpaceBlog(\n      input: {\n        spaceSlug: $space\n        title: $title\n        body: $body\n        description: $description\n        archiveId: $archive\n      }\n    ) {\n      ...Blog\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  mutation EditBlog($blog: String!, $archive: String, $data: CreateEditSpaceBlog!) {\n    editASpaceBlog(input: { editId: $blog, archiveId: $archive, editableObject: $data }) {\n      ...SpaceBlog\n    }\n  }\n"): (typeof documents)["\n  mutation EditBlog($blog: String!, $archive: String, $data: CreateEditSpaceBlog!) {\n    editASpaceBlog(input: { editId: $blog, archiveId: $archive, editableObject: $data }) {\n      ...SpaceBlog\n    }\n  }\n"];
+export function gql(source: "\n  mutation EditBlog($blog: String!, $archive: String, $data: CreateEditSpaceBlog!) {\n    editASpaceBlog(input: { editId: $blog, archiveId: $archive, editableObject: $data }) {\n      ...Blog\n    }\n  }\n"): (typeof documents)["\n  mutation EditBlog($blog: String!, $archive: String, $data: CreateEditSpaceBlog!) {\n    editASpaceBlog(input: { editId: $blog, archiveId: $archive, editableObject: $data }) {\n      ...Blog\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -85,35 +82,23 @@ export function gql(source: "\n  mutation DeleteSpaceBlog($id: ID!) {\n    delet
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query SpaceBlogs($spaceId: ID!) {\n    getAllSpaceBlogs(spaceId: $spaceId) {\n      ...SpaceBlog\n    }\n  }\n"): (typeof documents)["\n  query SpaceBlogs($spaceId: ID!) {\n    getAllSpaceBlogs(spaceId: $spaceId) {\n      ...SpaceBlog\n    }\n  }\n"];
+export function gql(source: "\n  query SpaceBlogs($spaceId: ID!) {\n    getAllSpaceBlogs(spaceId: $spaceId) {\n      ...Blog\n    }\n  }\n"): (typeof documents)["\n  query SpaceBlogs($spaceId: ID!) {\n    getAllSpaceBlogs(spaceId: $spaceId) {\n      ...Blog\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  fragment Event on SimpleSpaceEvent {\n    _id\n    name\n    description\n    createdAtStringType\n    tickets {\n      price\n    }\n    duration\n  }\n"): (typeof documents)["\n  fragment Event on SimpleSpaceEvent {\n    _id\n    name\n    description\n    createdAtStringType\n    tickets {\n      price\n    }\n    duration\n  }\n"];
+export function gql(source: "\n  query GetASpaceBlogById($spaceBlogId: String!) {\n    getASpaceBlogById(spaceBlogId: $spaceBlogId) {\n      ...Blog\n    }\n  }\n"): (typeof documents)["\n  query GetASpaceBlogById($spaceBlogId: String!) {\n    getASpaceBlogById(spaceBlogId: $spaceBlogId) {\n      ...Blog\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  mutation CreateEvent($data: CreateSpaceEvent!) {\n    createNewSpaceEvent(input: $data) {\n      _id\n      name\n      description\n      spaceId\n      createdAtStringType\n      createdAtDateType\n      duration\n      tickets {\n        _id\n        name\n      }\n      createdBy\n    }\n  }\n"): (typeof documents)["\n  mutation CreateEvent($data: CreateSpaceEvent!) {\n    createNewSpaceEvent(input: $data) {\n      _id\n      name\n      description\n      spaceId\n      createdAtStringType\n      createdAtDateType\n      duration\n      tickets {\n        _id\n        name\n      }\n      createdBy\n    }\n  }\n"];
+export function gql(source: "\n  query GetAllMembers($spaceId: ID!, $page: Float!) {\n    getAllMembersOfASpace(input: { spaceId: $spaceId, page: $page, limit: 5 }) {\n      users {\n        member: userId {\n          _id\n          image {\n            url\n            hash\n          }\n          firstName\n          lastName\n          email\n          displayName\n        }\n      }\n      total\n    }\n  }\n"): (typeof documents)["\n  query GetAllMembers($spaceId: ID!, $page: Float!) {\n    getAllMembersOfASpace(input: { spaceId: $spaceId, page: $page, limit: 5 }) {\n      users {\n        member: userId {\n          _id\n          image {\n            url\n            hash\n          }\n          firstName\n          lastName\n          email\n          displayName\n        }\n      }\n      total\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query Events {\n    getAllSpaceEventSuggestions {\n      ...Event\n    }\n  }\n"): (typeof documents)["\n  query Events {\n    getAllSpaceEventSuggestions {\n      ...Event\n    }\n  }\n"];
+export function gql(source: "\n  fragment Room on SpaceRoom {\n    _id\n    slug\n    name\n    description\n  }\n"): (typeof documents)["\n  fragment Room on SpaceRoom {\n    _id\n    slug\n    name\n    description\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query SpaceEvents($spaceId: ID!) {\n    getAllSpaceEventsForASpace(spaceId: $spaceId) {\n      ...Event\n    }\n  }\n"): (typeof documents)["\n  query SpaceEvents($spaceId: ID!) {\n    getAllSpaceEventsForASpace(spaceId: $spaceId) {\n      ...Event\n    }\n  }\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(source: "\n  query GetAllMembers($spaceId: String!, $page: Float!) {\n    getAllMembersOfASpace(input:{spaceId: $spaceId, page: $page, limit:5}) {\n      users {\n        _id\n        image\n        firstName\n        lastName\n        email\n        displayName\n      }\n      total\n    }\n  }\n"): (typeof documents)["\n  query GetAllMembers($spaceId: String!, $page: Float!) {\n    getAllMembersOfASpace(input:{spaceId: $spaceId, page: $page, limit:5}) {\n      users {\n        _id\n        image\n        firstName\n        lastName\n        email\n        displayName\n      }\n      total\n    }\n  }\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(source: "\n  fragment Room on SpaceRoom {\n    _id\n    name\n    description\n  }\n"): (typeof documents)["\n  fragment Room on SpaceRoom {\n    _id\n    name\n    description\n  }\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(source: "\n  query GetAllRooms($spaceId: ID!) {\n    getAllSpaceRooms(spaceId: $spaceId) {\n      _id\n      name\n      description\n    }\n  }\n"): (typeof documents)["\n  query GetAllRooms($spaceId: ID!) {\n    getAllSpaceRooms(spaceId: $spaceId) {\n      _id\n      name\n      description\n    }\n  }\n"];
+export function gql(source: "\n  query GetAllRooms($spaceId: ID!) {\n    getAllSpaceRooms(spaceId: $spaceId) {\n      ...Room\n    }\n  }\n"): (typeof documents)["\n  query GetAllRooms($spaceId: ID!) {\n    getAllSpaceRooms(spaceId: $spaceId) {\n      ...Room\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -121,15 +106,15 @@ export function gql(source: "\n  mutation CreateRoom($data: CreateNewSpaceRoom!)
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  mutation InviteRoom($data: SpaceInviteInput!) {\n    createSpaceInvite(input: $data) {\n      user {\n        _id\n        displayName\n        image\n        firstName\n        lastName\n        email\n      }\n      hasAccepted\n    }\n  }\n"): (typeof documents)["\n  mutation InviteRoom($data: SpaceInviteInput!) {\n    createSpaceInvite(input: $data) {\n      user {\n        _id\n        displayName\n        image\n        firstName\n        lastName\n        email\n      }\n      hasAccepted\n    }\n  }\n"];
+export function gql(source: "\n  mutation InviteRoom($data: SpaceInviteInput!) {\n    createSpaceInvite(input: $data) {\n      user {\n        _id\n        displayName\n        image {\n          hash\n          url\n        }\n        firstName\n        lastName\n        email\n      }\n      hasAccepted\n    }\n  }\n"): (typeof documents)["\n  mutation InviteRoom($data: SpaceInviteInput!) {\n    createSpaceInvite(input: $data) {\n      user {\n        _id\n        displayName\n        image {\n          hash\n          url\n        }\n        firstName\n        lastName\n        email\n      }\n      hasAccepted\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query GetRoomInvites($room: ID!) {\n    getSpaceInviteInfo(spaceRoomId: $room) {\n      inviteTo {\n        user {\n          _id\n          displayName\n          image\n          firstName\n          lastName\n          email\n        }\n        hasAccepted\n      }\n      _id\n    }\n  }\n"): (typeof documents)["\n  query GetRoomInvites($room: ID!) {\n    getSpaceInviteInfo(spaceRoomId: $room) {\n      inviteTo {\n        user {\n          _id\n          displayName\n          image\n          firstName\n          lastName\n          email\n        }\n        hasAccepted\n      }\n      _id\n    }\n  }\n"];
+export function gql(source: "\n  query GetRoomInvites($room: ID!) {\n    getSpaceInviteInfo(spaceRoomId: $room) {\n      inviteTo {\n        user {\n          _id\n          displayName\n          image {\n            hash\n            url\n          }\n          firstName\n          lastName\n          email\n        }\n        hasAccepted\n      }\n      _id\n    }\n  }\n"): (typeof documents)["\n  query GetRoomInvites($room: ID!) {\n    getSpaceInviteInfo(spaceRoomId: $room) {\n      inviteTo {\n        user {\n          _id\n          displayName\n          image {\n            hash\n            url\n          }\n          firstName\n          lastName\n          email\n        }\n        hasAccepted\n      }\n      _id\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  fragment Space on Space {\n    _id\n    name\n    members {\n      email\n    }\n    facilitators {\n      email\n    }\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n  }\n"): (typeof documents)["\n  fragment Space on Space {\n    _id\n    name\n    members {\n      email\n    }\n    facilitators {\n      email\n    }\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n  }\n"];
+export function gql(source: "\n  fragment Space on Space {\n    _id\n    name\n    slug\n    members {\n      email\n      roleType\n    }\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n  }\n"): (typeof documents)["\n  fragment Space on Space {\n    _id\n    name\n    slug\n    members {\n      email\n      roleType\n    }\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -149,7 +134,7 @@ export function gql(source: "\n  query GetMySpaces {\n    getMySpaces {\n      .
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  mutation JoinSpace($spaceId: ID!) {\n    joinASpace(input: { spaceId: $spaceId })\n  }\n"): (typeof documents)["\n  mutation JoinSpace($spaceId: ID!) {\n    joinASpace(input: { spaceId: $spaceId })\n  }\n"];
+export function gql(source: "\n  mutation JoinSpace($spaceId: ID!) {\n    joinASpace(spaceId: $spaceId)\n  }\n"): (typeof documents)["\n  mutation JoinSpace($spaceId: ID!) {\n    joinASpace(spaceId: $spaceId)\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

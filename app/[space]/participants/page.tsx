@@ -73,7 +73,7 @@ const ParticipantsPage = () => {
         <section className={styles.container}>
           {showList ? (
             <ul className={styles.list}>
-              {data?.getAllMembersOfASpace?.users.map((member, index) => (
+              {data?.getAllMembersOfASpace?.users.map(({ member }, index) => (
                 <li
                   key={member._id}
                   ref={index + 1 === data?.getAllMembersOfASpace?.users.length ? lastParticipantRef : null}
@@ -84,7 +84,7 @@ const ParticipantsPage = () => {
             </ul>
           ) : (
             <ul className={styles.participants}>
-              {data?.getAllMembersOfASpace?.users.map((member, index) => (
+              {data?.getAllMembersOfASpace?.users.map(({ member }, index) => (
                 <li
                   key={member._id}
                   ref={index + 1 === data?.getAllMembersOfASpace?.users.length ? lastParticipantRef : null}

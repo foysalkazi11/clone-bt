@@ -5,7 +5,7 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
 import EventCard from "@atomic/organism/Cards/EventCard/Event.component";
 import { faSearch, faSliders, faUser } from "@fortawesome/pro-regular-svg-icons";
-import { GET_GLOBAL_EVENTS } from "@graphql/event.graphql";
+// import { GET_GLOBAL_EVENTS } from "@graphql/event.graphql";
 import { GET_ALL_SPACES } from "@graphql/space.graphql";
 import styles from "./page.module.scss";
 import Link from "next/link";
@@ -14,7 +14,7 @@ import routes from "routes";
 
 const Space = () => {
   const { data: spaces } = useQuery(GET_ALL_SPACES);
-  const { data: events } = useQuery(GET_GLOBAL_EVENTS);
+  // const { data: events } = useQuery(GET_GLOBAL_EVENTS);
   return (
     <div className="mb-30">
       <div className={styles.hero}>
@@ -43,11 +43,10 @@ const Space = () => {
               <h3 className={styles.headline}>Featured Communities</h3>
               <div className="row">
                 {spaces?.getAllSpaces?.map((space) => {
-                  const { _id, name, members, facilitators } = space;
-                  const users = members.length + facilitators.length;
+                  const { _id, name, members } = space;
                   return (
                     <div key={_id} className="col-3">
-                      <CommunityCard id={_id} name={name} members={users} />
+                      <CommunityCard id={_id} name={name} members={members.length} />
                     </div>
                   );
                 })}
@@ -56,11 +55,11 @@ const Space = () => {
             <div className="mt-30 mb-30">
               <h3 className={styles.headline}>Upcoming Events</h3>
               <div className="row">
-                {events?.getAllSpaceEventSuggestions?.map((event) => (
+                {/* {events?.getAllSpaceEventSuggestions?.map((event) => (
                   <div key={event._id} className="col-3">
                     <EventCard {...event} />
                   </div>
-                ))}
+                ))} */}
               </div>
             </div>
           </div>

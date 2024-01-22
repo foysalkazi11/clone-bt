@@ -14,6 +14,7 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { GetSpaceMessagesQuery } from "@type/aws/graphql";
 import { useSpace } from "hooks/useSpace";
+import { useQuery } from "@apollo/client";
 
 const SpaceThread = () => {
   const { id: spaceId, space } = useSpace();
@@ -22,7 +23,7 @@ const SpaceThread = () => {
   const hasScrolled = useRef(false);
   const bottom = useRef<HTMLDivElement | null>(null);
 
-  const { data, loading, fetchMore, subscribeToMore } = useAWSQuery<GetSpaceMessagesQuery>(GET_SPACE_MESSAGES, {
+  const { data, loading, fetchMore, subscribeToMore } = useQuery(GET_SPACE_MESSAGES, {
     variables: { spaceId, nextToken: "" },
     notifyOnNetworkStatusChange: true,
     onCompleted(data) {

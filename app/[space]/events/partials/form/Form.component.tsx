@@ -2,7 +2,6 @@ import { useMutation } from "@apollo/client";
 import React, { useState } from "react";
 
 import { TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
-import { CREATE_SPACE_EVENT } from "@graphql/event.graphql";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faSave } from "@fortawesome/pro-light-svg-icons";
@@ -25,8 +24,6 @@ const EventForm = ({ hideForm }: EventFormProps) => {
     resolver: zodResolver(eventSchema),
     defaultValues: eventDefault,
   });
-
-  const [createEvent] = useMutation(CREATE_SPACE_EVENT);
 
   const onCreateEvent: SubmitHandler<TEvent> = (data) => {
     console.log(data);

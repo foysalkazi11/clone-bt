@@ -1,5 +1,5 @@
 "use client";
-import { useMutation } from "@apollo/client";
+import { useLazyQuery, useMutation, useQuery } from "@apollo/client";
 import { faChevronLeft, faChevronRight, faTimes } from "@fortawesome/pro-light-svg-icons";
 import { Editor, useEditor } from "@tiptap/react";
 import { useUser } from "context/Auth.context";
@@ -9,18 +9,28 @@ import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { GET_ARCHIVES } from "@graphql/archive.graphql";
-import { CREATE_SPACE_BLOG, GET_SPACE_BLOGS, EDIT_SPACE_BLOG } from "@graphql/blog.graphql";
+import { CREATE_SPACE_BLOG, GET_SPACE_BLOGS, EDIT_SPACE_BLOG, GET_BLOG } from "@graphql/blog.graphql";
 import { useSpace } from "hooks/useSpace";
 import publish from "utils/publish";
 import DocumentEditor from "@atomic/molecules/Editor/Document";
 
 import TextAlign from "@tiptap/extension-text-align";
 import StarterKit from "@tiptap/starter-kit";
-import Link from "@tiptap/extension-link";
+import TiptapLink from "@tiptap/extension-link";
 import Image from "@tiptap/extension-image";
+import Link from "next/link";
 
-const BlogEditor = () => {
-  const blog = { _id: 1, title: "title", description: "description", content: "content" };
+interface BlogDetailsProps {
+  params: {
+    blogId: string;
+    actionType: "edit" | "create";
+  };
+}
+
+const BlogEditor = (props: BlogDetailsProps) => {
+  const { params } = props;
+  const { blogId, actionType } = params;
+
   const { id: space } = useSpace();
   const { id: user, name, image } = useUser();
 
@@ -34,13 +44,28 @@ const BlogEditor = () => {
       TextAlign.configure({
         types: ["heading", "paragraph"],
       }),
-      Link.configure({
+      TiptapLink.configure({
         openOnClick: false,
       }),
       Image,
     ],
     autofocus: true,
     content: ``,
+  });
+
+  useQuery(GET_BLOG, {
+    variables: {
+      spaceBlogId: blogId,
+    },
+    skip: !blogId || !editor || actionType !== "edit",
+    onCompleted(data) {
+      const blog = data.getASpaceBlogById;
+
+      setTitle(blog?.title);
+      setIsEditMode(true);
+      const content = JSON.parse(blog.body);
+      editor.commands.setContent(content);
+    },
   });
 
   const [createBlog, createState] = useMutation(CREATE_SPACE_BLOG, {
@@ -83,23 +108,6 @@ const BlogEditor = () => {
     },
   });
 
-  // Setting the form in Edit mode
-  // useEffect(() => {
-  //   // Resetting the state for edit
-  //   if (blog) {
-  //     setTitle(blog?.title);
-  //     setIsEditMode(true);
-  //     const content = JSON.parse(blog.body);
-  //     editor.commands.setContent(content);
-  //   }
-  //   // Resetting the state for add
-  //   else {
-  //     setTitle("");
-  //     setIsEditMode(false);
-  //     editor.commands.clearContent();
-  //   }
-  // }, [blog, editor]);
-
   const onReset = () => {
     setTitle("");
     setIsEditMode(false);
@@ -118,7 +126,7 @@ const BlogEditor = () => {
         mutate: editBlog,
         state: editState,
         variables: {
-          blog: blog?._id,
+          blog: blogId,
           archive,
           data: { title, description, body },
         },
@@ -150,7 +158,9 @@ const BlogEditor = () => {
         <span>
           <Icon icon={faChevronLeft} size={15} />1 of 1<Icon icon={faChevronRight} size={15} />
         </span>
-        <IconButton icon={faTimes} onClick={onReset} />
+        <Link href={`/${space}/blogs/`}>
+          <IconButton icon={faTimes} />
+        </Link>
       </div>
       <input
         className={styles.editor__title}

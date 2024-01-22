@@ -22,12 +22,12 @@ export const SpaceMenu = () => {
       <MenuHref title="Spaces Home" link="meetups" slug="home" icon={faHome} active={isHome} />
       {spaces?.getMySpaces?.map((space) => (
         <MenuHref
-          key={space._id}
-          slug={space._id}
+          key={space.slug}
+          slug={space.slug}
           title={space.name}
           link="meetups"
           icon={faUsers}
-          active={id === space._id}
+          active={id === space.slug}
         />
       ))}
     </Fragment>

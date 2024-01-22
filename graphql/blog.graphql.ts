@@ -1,7 +1,7 @@
 import { gql } from "@type";
 
 export const SPACE_BLOG = gql(`
-  fragment SpaceBlog on SpaceBlog {
+  fragment Blog on SpaceBlog {
     _id
     slug
     title
@@ -34,7 +34,7 @@ export const CREATE_SPACE_BLOG = gql(`
         archiveId: $archive
       }
     ) {
-      ...SpaceBlog
+      ...Blog
     }
   }
 `);
@@ -42,7 +42,7 @@ export const CREATE_SPACE_BLOG = gql(`
 export const EDIT_SPACE_BLOG = gql(`
   mutation EditBlog($blog: String!, $archive: String, $data: CreateEditSpaceBlog!) {
     editASpaceBlog(input: { editId: $blog, archiveId: $archive, editableObject: $data }) {
-      ...SpaceBlog
+      ...Blog
     }
   }
 `);
@@ -56,7 +56,15 @@ export const DELETE_SPACE_BLOG = gql(`
 export const GET_SPACE_BLOGS = gql(`
   query SpaceBlogs($spaceId: ID!) {
     getAllSpaceBlogs(spaceId: $spaceId) {
-      ...SpaceBlog
+      ...Blog
+    }
+  }
+`);
+
+export const GET_BLOG = gql(`
+  query GetASpaceBlogById($spaceBlogId: String!) {
+    getASpaceBlogById(spaceBlogId: $spaceBlogId) {
+      ...Blog
     }
   }
 `);

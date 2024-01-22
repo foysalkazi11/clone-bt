@@ -9,11 +9,14 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useSpace } from "hooks/useSpace";
 
 import { useParams } from "next/navigation";
+import { useQuery } from "@apollo/client";
+import { GET_SPACE_BLOGS } from "@graphql/blog.graphql";
 
 const BlogsLayout = ({ children }: { children: React.ReactNode }) => {
-  const blogs = [];
   const { id } = useSpace();
+  const { data } = useQuery(GET_SPACE_BLOGS, { variables: { spaceId: id } });
   const params = useParams<{ blogId: string }>();
+
   return (
     <SpaceWrapper>
       {params.blogId && children}
@@ -23,7 +26,7 @@ const BlogsLayout = ({ children }: { children: React.ReactNode }) => {
             <Icon icon={faPlus} />
           </Link>
         </Actionbar>
-        <BlogList blogs={blogs} />
+        <BlogList blogs={data?.getAllSpaceBlogs ?? []} />
       </Fragment>
     </SpaceWrapper>
   );

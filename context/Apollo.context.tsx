@@ -14,7 +14,7 @@ import {
 } from "@apollo/client";
 import { createAuthLink } from "aws-appsync-auth-link";
 import { createSubscriptionHandshakeLink } from "aws-appsync-subscription-link";
-import client, { CHAT_CONFIG } from "library/apollo";
+import { CHAT_CONFIG, authLink } from "library/apollo";
 import cache from "graphql/cache";
 import React, { createContext, useContext } from "react";
 
@@ -31,7 +31,11 @@ const ApolloProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const client = new ApolloClient({
-    link: from([createAuthLink(config), createSubscriptionHandshakeLink(config, new HttpLink({ uri: config.url }))]),
+    link: from([
+      authLink,
+      createAuthLink(config),
+      createSubscriptionHandshakeLink(config, new HttpLink({ uri: config.url })),
+    ]),
     cache,
     ssrMode: false,
     connectToDevTools: true,

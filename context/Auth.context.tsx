@@ -26,7 +26,7 @@ const DEFAULT_USER: DEFAULT_USER_TYPE = {
   id: "",
   name: "",
   email: "",
-  image: "",
+  image: "https://avatars.githubusercontent.com/u/49331249?v=4",
   ingredientCompareLength: 0,
   recipeCompareLength: 0,
 };

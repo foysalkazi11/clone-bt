@@ -6,7 +6,7 @@ import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faSearch } from "@fortawesome/pro-regular-svg-icons";
 
-const MessagePage = () => {
+const MessagesPage = () => {
   return (
     <SpaceWrapper>
       <div>
@@ -23,4 +23,4 @@ const MessagePage = () => {
   );
 };
 
-export default MessagePage;
+export default MessagesPage;

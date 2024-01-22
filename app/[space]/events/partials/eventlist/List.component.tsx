@@ -1,5 +1,4 @@
 import { useQuery } from "@apollo/client";
-import { SpaceEventsQuery } from "@type/graphql";
 import { formatDistance } from "date-fns";
 import Link from "next/link";
 import React, { Fragment, useMemo, useState } from "react";
@@ -7,7 +6,6 @@ import React, { Fragment, useMemo, useState } from "react";
 import styles from "./List.module.scss";
 import { useSpace } from "hooks/useSpace";
 import Options from "@atomic/molecules/Options.component";
-import { GET_SPACE_EVENTS } from "@graphql/event.graphql";
 import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faPlus } from "@fortawesome/pro-regular-svg-icons";
@@ -19,11 +17,12 @@ interface EventListProps {
 
 const EventList = ({ showForm }: EventListProps) => {
   const { id } = useSpace();
-  const { data } = useQuery(GET_SPACE_EVENTS, {
-    variables: {
-      spaceId: id,
-    },
-  });
+  // const { data } = useQuery(GET_SPACE_EVENTS, {
+  //   variables: {
+  //     spaceId: id,
+  //   },
+  // });
+  const data: any = {};
 
   const [toggler, setToggler] = useState(true);
 
@@ -51,7 +50,7 @@ const EventList = ({ showForm }: EventListProps) => {
   );
 };
 
-type TEvent = SpaceEventsQuery["getAllSpaceEventsForASpace"][0];
+type TEvent = any;
 const Event = (props: TEvent) => {
   const { _id, name, description, tickets = [], createdAtStringType, duration } = props;
 

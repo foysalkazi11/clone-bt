@@ -57,11 +57,11 @@ export const space: TSpace = {
   },
   space: {
     _id: "",
-    facilitators: [],
     members: [],
     name: "",
     isEnabledJoin: false,
     isPublishedToDiscovery: false,
     spaceImage: null,
+    slug: "",
   },
 };

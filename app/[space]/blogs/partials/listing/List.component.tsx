@@ -9,6 +9,7 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import { DELETE_SPACE_BLOG, GET_SPACE_BLOGS } from "@graphql/blog.graphql";
 import { useSpace } from "hooks/useSpace";
+import routes from "routes";
 
 const BlogList = ({ blogs }) => {
   return (
@@ -31,6 +32,8 @@ const BlogList = ({ blogs }) => {
 const Blog = (props) => {
   const { id } = useSpace();
   const { __typename, _id, slug, title, description } = props;
+
+  const blogRoute = `/${id}/${routes.library.blogs}/${slug}`;
 
   const [deleteBlog] = useMutation(DELETE_SPACE_BLOG, {
     update(cache) {
@@ -56,7 +59,7 @@ const Blog = (props) => {
   return (
     <article className={styles.blog}>
       <div className={styles.blog__content}>
-        <Link href={`/spaces/${id}/blogs?blog=${slug}`}>{title}</Link>
+        <Link href={blogRoute}>{title}</Link>
         <p>{description}</p>
         <div className={styles.blog__details}>
           <img src="/user-profile.png" alt="Author Picture" />
@@ -68,7 +71,7 @@ const Blog = (props) => {
           {
             icon: faPen,
             title: "Edit",
-            url: `/spaces/${id}/blogs?blog=${slug}&mode=edit`,
+            url: `${blogRoute}/edit`,
           },
           {
             icon: faTrash,

@@ -22,7 +22,7 @@ export const GET_ARCHIVE = gql(`
     getASpaceArchiveById(spaceArchiveId: $archiveId) {
       archiveName
       spaceBlogs {
-        ...SpaceBlog
+        ...Blog
       }
     }
   }

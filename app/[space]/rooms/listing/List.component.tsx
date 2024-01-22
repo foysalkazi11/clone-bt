@@ -9,11 +9,20 @@ import { useSpace } from "hooks/useSpace";
 import Header from "@atomic/organism/Header/Header.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import Link from "next/link";
+import { GetAllRoomsQuery } from "@type/graphql";
 
-const RoomList = ({ rooms, showForm }) => {
+type TRoom = GetAllRoomsQuery["getAllSpaceRooms"][number];
+
+interface RoomListProps {
+  rooms: TRoom[];
+  showForm: () => void;
+}
+
+const RoomList = ({ rooms, showForm }: RoomListProps) => {
   return (
     <Fragment>
-      <Actionbar title="Events" onSearch={() => {}}>
+      <Actionbar title="Rooms" onSearch={() => {}}>
         <IconButton icon={faPlus} size={30} onClick={showForm} />
       </Actionbar>
       <div className={styles.wrapper}>
@@ -34,11 +43,9 @@ const RoomList = ({ rooms, showForm }) => {
   );
 };
 
-const Room = (props) => {
-  const { _id: roomId, name, description } = props;
-  const { id: spaceId } = useSpace();
-  const router = useRouter();
-
+const Room = (props: TRoom) => {
+  const { id } = useSpace();
+  const { slug, name, description } = props;
   return (
     <div className={styles.room}>
       <h3>{name}</h3>
@@ -47,20 +54,10 @@ const Room = (props) => {
         <span>
           Meetup <i>3</i>
         </span>
-        <button
-          onClick={() => {
-            // router.push({
-            //   pathname: router.pathname,
-            //   query: {
-            //     room: roomId,
-            //     space: spaceId,
-            //   },
-            // });
-          }}
-        >
+        <Link href={`/${id}/rooms/${slug}`}>
           Enter
           <Icon icon={faChevronRight} size={15} />
-        </button>
+        </Link>
       </div>
     </div>
   );

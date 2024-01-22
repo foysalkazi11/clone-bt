@@ -3,6 +3,7 @@ import { gql } from "@type";
 export const ROOM_FRAGMENT = gql(`
   fragment Room on SpaceRoom {
     _id
+    slug
     name
     description
   }
@@ -11,9 +12,7 @@ export const ROOM_FRAGMENT = gql(`
 export const GET_ALL_ROOMS = gql(`
   query GetAllRooms($spaceId: ID!) {
     getAllSpaceRooms(spaceId: $spaceId) {
-      _id
-      name
-      description
+      ...Room
     }
   }
 `);

@@ -37,7 +37,7 @@ const RoomForm = ({ spaceId, onClose }) => {
       variables: {
         data: {
           createdBy: id,
-          spaceId,
+          spaceSlug: spaceId,
           isActive,
           ...data,
         },

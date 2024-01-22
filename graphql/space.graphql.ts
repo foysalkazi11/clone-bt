@@ -4,6 +4,7 @@ gql(`
   fragment Space on Space {
     _id
     name
+    slug
     members {
       email
       roleType
@@ -51,7 +52,7 @@ export const GET_MY_SPACES = gql(`
 
 export const JOIN_SPACE = gql(`
   mutation JoinSpace($spaceId: ID!) {
-    joinASpace(input: { spaceId: $spaceId })
+    joinASpace(spaceId: $spaceId)
   }
 `);
 

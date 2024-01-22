@@ -1,4 +1,5 @@
 @import "variables";
+@import "../../../../styles/components/editor/document.scss";
 
 .blog {
   &__details {
@@ -28,13 +29,6 @@
     }
   }
   &__content {
-    * {
-      color: black !important;
-      line-height: 2rem;
-    }
-    strong {
-      font-weight: 600;
-      display: block;
-    }
+    @include editor();
   }
 }
