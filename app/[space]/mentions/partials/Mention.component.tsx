@@ -2,6 +2,7 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import React from "react";
 
 import styles from "./Mention.module.scss";
+import Status from "@atomic/atoms/Status/Status.component";
 
 const Mention = () => {
   return (
@@ -12,7 +13,9 @@ const Mention = () => {
       />
       <div className={styles.message__content}>
         <header className={styles.message__title}>
-          <h3>Gabriel Da Costa</h3>
+          <h3>
+            <Status online={Math.random() > 0.5} /> Gabriel Da Costa
+          </h3>
           <span>4 hours ago</span>
         </header>
         <p className={styles.message__text}>

@@ -8,6 +8,7 @@ import React from "react";
 import styles from "./Header.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useSpace } from "hooks/useSpace";
+import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 
 const Header = () => {
   const user = useUser();
@@ -33,7 +34,8 @@ const Header = () => {
           ))}
         </div>
       </div>
-      {user ? (
+      <Avatar size="3.5rem" src={user?.image} />
+      {/* {user ? (
         <button className={styles.user}>
           {user?.image ? (
             <img className={styles.header__logo} src={user?.image} alt="Blending101 Logo" />
@@ -41,7 +43,7 @@ const Header = () => {
             <Icon icon={faUser} size={20} />
           )}
         </button>
-      ) : null}
+      ) : null} */}
     </header>
   );
 };
