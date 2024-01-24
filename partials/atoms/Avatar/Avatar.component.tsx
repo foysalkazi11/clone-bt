@@ -10,13 +10,13 @@ interface AvatarProps {
   status?: "hidden" | "online" | "offline";
 }
 const Avatar = (props: AvatarProps) => {
-  const { src, size = "4rem", status = "hidden" } = props;
+  const { src, size = "4rem", status = "hidden", className } = props;
   return (
     <figure
-      className={`${styles.avatar} ${status !== "hidden" ? styles[status] : ""}`}
-      style={{ height: size, minWidth: size }}
+      className={`${styles.avatar} ${status !== "hidden" ? styles[status] : ""} ${className ?? ""}`}
+      style={{ height: size, width: size, minWidth: size }}
     >
-      {src ? <img className={styles.avatar__img} src={src} alt="Blending101 Logo" /> : <Icon icon={faUser} size={20} />}
+      <img className={styles.avatar__img} src={src && src !== "" ? src : "/default-user.jpg"} alt="Blending101 Logo" />
     </figure>
   );
 };
