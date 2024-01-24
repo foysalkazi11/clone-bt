@@ -8,6 +8,7 @@ import { format, parseISO } from "date-fns";
 import React, { useMemo } from "react";
 
 import styles from "./Post.module.scss";
+import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 
 interface PostProps {
   postRef?: (node: HTMLDivElement) => void | null;
@@ -29,11 +30,10 @@ const Post: React.FC<PostProps> = (props) => {
     id,
     space,
     timestamp = "12:45 PM",
-    name = "Gabriel Braun",
+    name = "Unknown",
     message = "",
-    attachment,
     images,
-    picture = "https://blending-spaces.netlify.app/img/Gabriel.png",
+    picture,
     onShowImage,
   } = props;
 
@@ -48,15 +48,15 @@ const Post: React.FC<PostProps> = (props) => {
   }, [message]);
 
   return (
-    <div ref={postRef} className={styles.post}>
-      <img className={styles.post__profile} src={picture} alt="Profile Picture" />
+    <article ref={postRef} className={styles.post}>
+      <Avatar size="4rem" src={picture} className="mr-20" />
       <div className={styles.post__content}>
         {space && <h3 className={styles.post__space}>{space}</h3>}
         <div className={styles.post__info}>
           <h4>{name}</h4>
           <span>{format(parseISO(timestamp), "h:mm a")}</span>
         </div>
-        <div className={styles.post__message} dangerouslySetInnerHTML={{ __html: output }} />
+        <p className={styles.post__message} dangerouslySetInnerHTML={{ __html: output }} />
         <div className={styles.post__images}>
           {images?.map((image) => (
             <button key={image.url} className={styles.post__image} onClick={() => onShowImage!(image.url!)}>
@@ -65,7 +65,7 @@ const Post: React.FC<PostProps> = (props) => {
           ))}
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 

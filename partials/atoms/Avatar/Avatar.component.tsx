@@ -15,13 +15,9 @@ const Avatar = (props: AvatarProps) => {
   return (
     <figure
       className={`${styles.avatar} ${status !== "hidden" ? styles[status] : ""} ${className ?? ""}`}
-      style={{ height: size, minWidth: size }}
+      style={{ height: size, width: size, minWidth: size }}
     >
-      {src ? (
-        <img className={styles.avatar__img} src={src} alt="Blending101 Logo" />
-      ) : (
-        <Icon icon={faUser} size={size} />
-      )}
+      <img className={styles.avatar__img} src={src && src !== "" ? src : "/default-user.jpg"} alt="Blending101 Logo" />
     </figure>
   );
 };

@@ -43,7 +43,7 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
       if (!cacheId) return;
       cache.modify({
         fields: {
-          listMessagesForSpace: (prevMessages = [], { toReference }) => ({
+          listMessagesForUser: (prevMessages = [], { toReference }) => ({
             ...prevMessages,
             items: [...prevMessages.items, toReference(cacheId)],
           }),
@@ -71,23 +71,24 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
         variables: {
           input: { space, content: message, receiverId },
         },
-        // optimisticResponse: {
-        //   createMessage: {
-        //     _id: "TEMP_ID",
-        //     content: message,
-        //     createdAt: "2023-11-23T10:38:59.321Z",
-        //     files: images,
-        //     ownerEmail: email,
-        //     spaceId: "6541fb2b6bb5c182179337d6",
-        //     owner: {
-        //       displayName: name,
-        //       firstName: "",
-        //       image: image,
-        //       lastName: "",
-        //     },
-        //     __typename: "Message",
-        //   },
-        // },
+        optimisticResponse: {
+          createUserMessage: {
+            _id: "TEMP_ID",
+            content: message,
+            createdAt: "2024-01-24T16:45:17.774Z",
+            senderId: "65ac7e596192856279e252a4",
+            senderProfile: {
+              displayName: "Wahid Hoque",
+              firstName: "Wahid",
+              image: "{}",
+              lastName: "Hoque",
+              __typename: "UserProfile",
+            },
+            images: [],
+            space: "professional",
+            __typename: "Message",
+          },
+        },
       });
       bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     },
@@ -109,7 +110,6 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
           ...prev,
           listMessagesForUser: {
             ...prev?.listMessagesForUser,
-            //@ts-ignore
             items: [...prev?.listMessagesForUser?.items, message],
           },
         };

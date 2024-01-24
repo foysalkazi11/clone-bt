@@ -8,6 +8,7 @@ import { faSearch } from "@fortawesome/pro-regular-svg-icons";
 import { useParams } from "next/navigation";
 import { useQuery } from "@apollo/client";
 import { GET_CONVERSATION } from "@graphql/threads.graphql";
+import Link from "next/link";
 
 const MessagesLayout = ({ children }: { children: React.ReactNode }) => {
   const params = useParams<{ space: string; receiverId: string }>();
@@ -23,7 +24,9 @@ const MessagesLayout = ({ children }: { children: React.ReactNode }) => {
         </Actionbar>
         <section className="mt-10">
           {data?.listChatsUsers.participants.map((conversation, i) => (
-            <Message key={i} {...conversation} />
+            <Link href={`/${params.space}/messages/${conversation.message.receiverId}`} key={i}>
+              <Message key={i} {...conversation} />
+            </Link>
           ))}
         </section>
       </div>
