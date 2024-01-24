@@ -2,14 +2,18 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import React from "react";
 
 import styles from "./Message.module.scss";
+import { ConversationsQuery } from "@type/graphql";
 
-const Message = () => {
+type TMessage = ConversationsQuery["listChatsUsers"]["participants"][number];
+const Message = (props: TMessage) => {
+  const { message, user } = props;
+
   return (
     <article className={styles.message}>
       <Avatar size="4.5rem" src="/background/smoothies.jpg" />
       <div className={styles.message__content}>
         <header className={styles.message__title}>
-          <h3>John Doe</h3>
+          <h3>{user.displayName}</h3>
           <span>2 hours ago</span>
         </header>
         <p className={styles.message__text}>

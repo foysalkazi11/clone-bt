@@ -21,13 +21,12 @@ interface MessagePageProps {
   };
 }
 
-const SPACEID = "65a9fa1dd9632d57db4a89ba";
 const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
   const hasScrolled = useRef(false);
   const bottom = useRef<HTMLDivElement | null>(null);
 
   const { data, fetchMore, subscribeToMore } = useQuery(GET_DIRECT_MESSAGES, {
-    variables: { input: { spaceId: SPACEID, receiverId, limit: 50, nextToken: "" } },
+    variables: { input: { space, receiverId, limit: 50, nextToken: "" } },
     notifyOnNetworkStatusChange: true,
     onCompleted(data) {
       if (!data?.listMessagesForUser) return;
@@ -70,7 +69,7 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
       editor.commands.clearContent();
       postMessage({
         variables: {
-          input: { spaceId: SPACEID, content: message, receiverId },
+          input: { space, content: message, receiverId },
         },
         // optimisticResponse: {
         //   createMessage: {
@@ -92,13 +91,13 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
       });
       bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     },
-    [postMessage, receiverId],
+    [postMessage, receiverId, space],
   );
 
   const handleSubscription = () => {
     subscribeToMore({
       document: SUBSCRIBE_DIRECT_MESSAGE,
-      variables: { spaceId: SPACEID, senderId: "65ac7e596192856279e252a4", receiverId },
+      variables: { space, senderId: "65ac7e596192856279e252a4", receiverId },
       updateQuery: (prev, { subscriptionData }) => {
         if (!subscriptionData.data) return prev;
         const message = subscriptionData.data?.onCreateUserMessage;
