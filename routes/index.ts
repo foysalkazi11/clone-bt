@@ -27,7 +27,7 @@ const routes = Object.freeze({
     mentions: "mentions",
     messages: "messages",
     apps: "apps",
-    content: "content",
+    files: "files",
     blogs: "blogs",
   },
   settings: {
@@ -50,7 +50,7 @@ export const LIBRARY_MENU: TLink[] = [
   { link: routes.library.mentions, title: "Mentions", icon: faAt },
   { link: routes.library.messages, title: "Direct Messages", icon: faMessageDots },
   { link: routes.library.apps, title: "Apps", icon: faRocket },
-  { link: routes.library.content, title: "Content", icon: faLayerGroup },
+  { link: routes.library.files, title: "Files", icon: faLayerGroup },
   { link: routes.library.blogs, title: "Blogs", icon: faMessagePen },
 ];
 
