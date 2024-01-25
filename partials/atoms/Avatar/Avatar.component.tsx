@@ -1,7 +1,5 @@
 import React from "react";
 import styles from "./Avatar.module.scss";
-import Icon from "../Icon/Icon.component";
-import { faUser } from "@fortawesome/pro-regular-svg-icons";
 
 interface AvatarProps {
   src: string;
