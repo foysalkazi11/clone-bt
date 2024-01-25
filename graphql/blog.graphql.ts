@@ -9,10 +9,7 @@ export const SPACE_BLOG = gql(`
     description
     author {
       displayName
-      image{
-        hash
-        url
-      }
+      image
     }
   }
 `);

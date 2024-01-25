@@ -16,19 +16,24 @@ const documents = {
     "\n  mutation CreateArchive($data: CreateNewSpaceArchive!) {\n    createNewSpaceArchive(input: $data) {\n      _id\n    }\n  }\n": types.CreateArchiveDocument,
     "\n  query GetArchives($spaceId: String!) {\n    getAllSpaceArchives(spaceId: $spaceId) {\n      _id\n      archiveName\n    }\n  }\n": types.GetArchivesDocument,
     "\n  query GetArchive($archiveId: ID!) {\n    getASpaceArchiveById(spaceArchiveId: $archiveId) {\n      archiveName\n      spaceBlogs {\n        ...Blog\n      }\n    }\n  }\n": types.GetArchiveDocument,
-    "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    author {\n      displayName\n      image{\n        hash\n        url\n      }\n    }\n  }\n": types.BlogFragmentDoc,
+    "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    author {\n      displayName\n      image\n    }\n  }\n": types.BlogFragmentDoc,
     "\n  mutation CreateBlog(\n    $space: String!\n    $archive: ID!\n    $title: String!\n    $body: String\n    $description: String\n  ) {\n    createNewSpaceBlog(\n      input: {\n        spaceSlug: $space\n        title: $title\n        body: $body\n        description: $description\n        archiveId: $archive\n      }\n    ) {\n      ...Blog\n    }\n  }\n": types.CreateBlogDocument,
     "\n  mutation EditBlog($blog: String!, $archive: String, $data: CreateEditSpaceBlog!) {\n    editASpaceBlog(input: { editId: $blog, archiveId: $archive, editableObject: $data }) {\n      ...Blog\n    }\n  }\n": types.EditBlogDocument,
     "\n  mutation DeleteSpaceBlog($id: ID!) {\n    deleteSpaceBlog(spaceBlogId: $id)\n  }\n": types.DeleteSpaceBlogDocument,
     "\n   query SpaceBlogs($spaceId: String) {\n    getAllSpaceBlogs(spaceId: $spaceId) {\n      ...Blog\n    }\n  }\n": types.SpaceBlogsDocument,
     "\n  query GetASpaceBlogById($spaceBlogId: String!) {\n    getASpaceBlogById(spaceBlogId: $spaceBlogId) {\n      ...Blog\n    }\n  }\n": types.GetASpaceBlogByIdDocument,
     "\n  query Files($input: UserImagesInput!) {\n    listUserImages(input: $input) {\n      images {\n        hash\n        url\n      }\n      nextToken\n    }\n  }\n": types.FilesDocument,
-    "\n  query GetAllMembers($spaceId: String!, $page: Float!) {\n    getAllMembersOfASpace(input: { spaceId: $spaceId, page: $page, limit: 5 }) {\n      users {\n        member: userId {\n          _id\n          image {\n            url\n            hash\n          }\n          firstName\n          lastName\n          email\n          displayName\n        }\n      }\n      total\n    }\n  }\n": types.GetAllMembersDocument,
+    "\n  fragment Message on Message {\n    _id\n    content\n    createdAt\n    senderId\n    senderProfile {\n      displayName\n      firstName\n      image\n      lastName\n    }\n    images {\n      hash\n      url\n    }\n    space\n  }\n": types.MessageFragmentDoc,
+    "\n  query DirectMessages($input: UserQueryMessageInput) {\n    listMessagesForUser(input: $input) {\n      items {\n        ...Message\n      }\n      nextToken\n    }\n  }\n": types.DirectMessagesDocument,
+    "\n  mutation PostDirectMessage($input: UserMessageInput) {\n    createUserMessage(input: $input) {\n      ...Message\n    }\n  }\n": types.PostDirectMessageDocument,
+    "\n  subscription SubscribeDirectMessage($senderId: String, $receiverId: String, $space: String) {\n    onCreateUserMessage(senderId: $senderId, receiverId: $receiverId, space: $space) {\n      ...Message\n    }\n  }\n": types.SubscribeDirectMessageDocument,
+    "\n  query Conversations {\n    listChatsUsers(input: { space: \"professional\", limit: 10, nextToken: \"\" }) {\n      nextToken\n      participants {\n        message {\n          content\n          createdAt\n          receiverId\n          senderId\n        }\n        user: userProfile {\n          _id\n          displayName\n          firstName\n          image\n          lastName\n        }\n      }\n    }\n  }\n": types.ConversationsDocument,
+    "\n  query GetAllMembers($spaceId: String!, $page: Float!) {\n    getAllMembersOfASpace(input: { spaceId: $spaceId, page: $page, limit: 5 }) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n        }\n      }\n      total\n    }\n  }\n": types.GetAllMembersDocument,
     "\n  fragment Room on SpaceRoom {\n    _id\n    slug\n    name\n    description\n  }\n": types.RoomFragmentDoc,
     "\n  query GetAllRooms($spaceId: String!) {\n    getAllSpaceRooms(spaceId: $spaceId) {\n      ...Room\n    }\n  }\n": types.GetAllRoomsDocument,
     "\n  mutation CreateRoom($data: CreateNewSpaceRoom!) {\n    createNewSpaceRoom(input: $data) {\n      _id\n    }\n  }\n": types.CreateRoomDocument,
-    "\n  mutation InviteRoom($data: SpaceInviteInput!) {\n    createSpaceInvite(input: $data) {\n      user {\n        _id\n        displayName\n        image {\n          hash\n          url\n        }\n        firstName\n        lastName\n        email\n      }\n      hasAccepted\n    }\n  }\n": types.InviteRoomDocument,
-    "\n  query GetRoomInvites($room: ID!) {\n    getSpaceInviteInfo(spaceRoomId: $room) {\n      inviteTo {\n        user {\n          _id\n          displayName\n          image {\n            hash\n            url\n          }\n          firstName\n          lastName\n          email\n        }\n        hasAccepted\n      }\n      _id\n    }\n  }\n": types.GetRoomInvitesDocument,
+    "\n  mutation InviteRoom($data: SpaceInviteInput!) {\n    createSpaceInvite(input: $data) {\n      user {\n        _id\n        displayName\n        image\n        firstName\n        lastName\n        email\n      }\n      hasAccepted\n    }\n  }\n": types.InviteRoomDocument,
+    "\n  query GetRoomInvites($room: ID!) {\n    getSpaceInviteInfo(spaceRoomId: $room) {\n      inviteTo {\n        user {\n          _id\n          displayName\n          image\n          firstName\n          lastName\n          email\n        }\n        hasAccepted\n      }\n      _id\n    }\n  }\n": types.GetRoomInvitesDocument,
     "\n  fragment Space on Space {\n    _id\n    name\n    slug\n    members {\n      email\n      roleType\n    }\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n  }\n": types.SpaceFragmentDoc,
     "\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n    }\n  }\n": types.SpaceDocument,
     "\n  mutation EditSpace($data: EditSpace!) {\n    editASpace(input: $data) {\n      ...Space\n    }\n  }\n": types.EditSpaceDocument,
@@ -36,11 +41,9 @@ const documents = {
     "\n  query GetMySpaces {\n    getMySpaces {\n      ...Space\n    }\n  }\n": types.GetMySpacesDocument,
     "\n  mutation JoinSpace($spaceId: String!) {\n    joinASpace(spaceId: $spaceId)\n  }\n": types.JoinSpaceDocument,
     "\n  query GetSpaceEmbed($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      _id\n      name\n    }\n  }\n": types.GetSpaceEmbedDocument,
-    "\n  fragment Message on Message {\n    _id\n    content\n    createdAt\n    senderId\n    senderProfile {\n      displayName\n      firstName\n      image\n      lastName\n    }\n    images {\n      hash\n      url\n    }\n    space\n  }\n": types.MessageFragmentDoc,
-    "\n  query DirectMessages($input: UserQueryMessageInput) {\n    listMessagesForUser(input: $input) {\n      items {\n        ...Message\n      }\n      nextToken\n    }\n  }\n": types.DirectMessagesDocument,
-    "\n  mutation PostDirectMessage($input: UserMessageInput) {\n    createUserMessage(input: $input) {\n      ...Message\n    }\n  }\n": types.PostDirectMessageDocument,
-    "\n  subscription SubscribeDirectMessage($senderId: String, $receiverId: String, $space: String) {\n    onCreateUserMessage(senderId: $senderId, receiverId: $receiverId, space: $space) {\n      ...Message\n    }\n  }\n": types.SubscribeDirectMessageDocument,
-    "\n  query Conversations {\n    listChatsUsers(input: { space: \"professional\", limit: 10, nextToken: \"\" }) {\n      nextToken\n      participants {\n        message {\n          content\n          createdAt\n          receiverId\n          senderId\n        }\n        user: userProfile {\n          _id\n          displayName\n          firstName\n          image\n          lastName\n        }\n      }\n    }\n  }\n": types.ConversationsDocument,
+    "\n  query SpaceMessage($spaceId: String!, $nextToken: String!) {\n    listMessagesForSpace(input: {limit: 25, space: $spaceId, nextToken: $nextToken}) {\n      items {\n        ...Message\n      }\n      nextToken\n    }\n  }\n": types.SpaceMessageDocument,
+    "\n  subscription SubscribeSpaceMessage($spaceId: String!) {\n    onCreateMessageBySpaceId(space: $spaceId) {\n      ...Message\n    }\n  }\n": types.SubscribeSpaceMessageDocument,
+    "\n  mutation PostSpaceMessage($input: MessageInput) {\n    createMessage(input: $input) {\n      ...Message\n    }\n  }\n": types.PostSpaceMessageDocument,
 };
 
 /**
@@ -72,7 +75,7 @@ export function gql(source: "\n  query GetArchive($archiveId: ID!) {\n    getASp
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    author {\n      displayName\n      image{\n        hash\n        url\n      }\n    }\n  }\n"): (typeof documents)["\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    author {\n      displayName\n      image{\n        hash\n        url\n      }\n    }\n  }\n"];
+export function gql(source: "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    author {\n      displayName\n      image\n    }\n  }\n"): (typeof documents)["\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    author {\n      displayName\n      image\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -100,7 +103,27 @@ export function gql(source: "\n  query Files($input: UserImagesInput!) {\n    li
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query GetAllMembers($spaceId: String!, $page: Float!) {\n    getAllMembersOfASpace(input: { spaceId: $spaceId, page: $page, limit: 5 }) {\n      users {\n        member: userId {\n          _id\n          image {\n            url\n            hash\n          }\n          firstName\n          lastName\n          email\n          displayName\n        }\n      }\n      total\n    }\n  }\n"): (typeof documents)["\n  query GetAllMembers($spaceId: String!, $page: Float!) {\n    getAllMembersOfASpace(input: { spaceId: $spaceId, page: $page, limit: 5 }) {\n      users {\n        member: userId {\n          _id\n          image {\n            url\n            hash\n          }\n          firstName\n          lastName\n          email\n          displayName\n        }\n      }\n      total\n    }\n  }\n"];
+export function gql(source: "\n  fragment Message on Message {\n    _id\n    content\n    createdAt\n    senderId\n    senderProfile {\n      displayName\n      firstName\n      image\n      lastName\n    }\n    images {\n      hash\n      url\n    }\n    space\n  }\n"): (typeof documents)["\n  fragment Message on Message {\n    _id\n    content\n    createdAt\n    senderId\n    senderProfile {\n      displayName\n      firstName\n      image\n      lastName\n    }\n    images {\n      hash\n      url\n    }\n    space\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query DirectMessages($input: UserQueryMessageInput) {\n    listMessagesForUser(input: $input) {\n      items {\n        ...Message\n      }\n      nextToken\n    }\n  }\n"): (typeof documents)["\n  query DirectMessages($input: UserQueryMessageInput) {\n    listMessagesForUser(input: $input) {\n      items {\n        ...Message\n      }\n      nextToken\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation PostDirectMessage($input: UserMessageInput) {\n    createUserMessage(input: $input) {\n      ...Message\n    }\n  }\n"): (typeof documents)["\n  mutation PostDirectMessage($input: UserMessageInput) {\n    createUserMessage(input: $input) {\n      ...Message\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  subscription SubscribeDirectMessage($senderId: String, $receiverId: String, $space: String) {\n    onCreateUserMessage(senderId: $senderId, receiverId: $receiverId, space: $space) {\n      ...Message\n    }\n  }\n"): (typeof documents)["\n  subscription SubscribeDirectMessage($senderId: String, $receiverId: String, $space: String) {\n    onCreateUserMessage(senderId: $senderId, receiverId: $receiverId, space: $space) {\n      ...Message\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query Conversations {\n    listChatsUsers(input: { space: \"professional\", limit: 10, nextToken: \"\" }) {\n      nextToken\n      participants {\n        message {\n          content\n          createdAt\n          receiverId\n          senderId\n        }\n        user: userProfile {\n          _id\n          displayName\n          firstName\n          image\n          lastName\n        }\n      }\n    }\n  }\n"): (typeof documents)["\n  query Conversations {\n    listChatsUsers(input: { space: \"professional\", limit: 10, nextToken: \"\" }) {\n      nextToken\n      participants {\n        message {\n          content\n          createdAt\n          receiverId\n          senderId\n        }\n        user: userProfile {\n          _id\n          displayName\n          firstName\n          image\n          lastName\n        }\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query GetAllMembers($spaceId: String!, $page: Float!) {\n    getAllMembersOfASpace(input: { spaceId: $spaceId, page: $page, limit: 5 }) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n        }\n      }\n      total\n    }\n  }\n"): (typeof documents)["\n  query GetAllMembers($spaceId: String!, $page: Float!) {\n    getAllMembersOfASpace(input: { spaceId: $spaceId, page: $page, limit: 5 }) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n        }\n      }\n      total\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -116,11 +139,11 @@ export function gql(source: "\n  mutation CreateRoom($data: CreateNewSpaceRoom!)
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  mutation InviteRoom($data: SpaceInviteInput!) {\n    createSpaceInvite(input: $data) {\n      user {\n        _id\n        displayName\n        image {\n          hash\n          url\n        }\n        firstName\n        lastName\n        email\n      }\n      hasAccepted\n    }\n  }\n"): (typeof documents)["\n  mutation InviteRoom($data: SpaceInviteInput!) {\n    createSpaceInvite(input: $data) {\n      user {\n        _id\n        displayName\n        image {\n          hash\n          url\n        }\n        firstName\n        lastName\n        email\n      }\n      hasAccepted\n    }\n  }\n"];
+export function gql(source: "\n  mutation InviteRoom($data: SpaceInviteInput!) {\n    createSpaceInvite(input: $data) {\n      user {\n        _id\n        displayName\n        image\n        firstName\n        lastName\n        email\n      }\n      hasAccepted\n    }\n  }\n"): (typeof documents)["\n  mutation InviteRoom($data: SpaceInviteInput!) {\n    createSpaceInvite(input: $data) {\n      user {\n        _id\n        displayName\n        image\n        firstName\n        lastName\n        email\n      }\n      hasAccepted\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query GetRoomInvites($room: ID!) {\n    getSpaceInviteInfo(spaceRoomId: $room) {\n      inviteTo {\n        user {\n          _id\n          displayName\n          image {\n            hash\n            url\n          }\n          firstName\n          lastName\n          email\n        }\n        hasAccepted\n      }\n      _id\n    }\n  }\n"): (typeof documents)["\n  query GetRoomInvites($room: ID!) {\n    getSpaceInviteInfo(spaceRoomId: $room) {\n      inviteTo {\n        user {\n          _id\n          displayName\n          image {\n            hash\n            url\n          }\n          firstName\n          lastName\n          email\n        }\n        hasAccepted\n      }\n      _id\n    }\n  }\n"];
+export function gql(source: "\n  query GetRoomInvites($room: ID!) {\n    getSpaceInviteInfo(spaceRoomId: $room) {\n      inviteTo {\n        user {\n          _id\n          displayName\n          image\n          firstName\n          lastName\n          email\n        }\n        hasAccepted\n      }\n      _id\n    }\n  }\n"): (typeof documents)["\n  query GetRoomInvites($room: ID!) {\n    getSpaceInviteInfo(spaceRoomId: $room) {\n      inviteTo {\n        user {\n          _id\n          displayName\n          image\n          firstName\n          lastName\n          email\n        }\n        hasAccepted\n      }\n      _id\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -152,23 +175,15 @@ export function gql(source: "\n  query GetSpaceEmbed($spaceId: String!) {\n    g
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  fragment Message on Message {\n    _id\n    content\n    createdAt\n    senderId\n    senderProfile {\n      displayName\n      firstName\n      image\n      lastName\n    }\n    images {\n      hash\n      url\n    }\n    space\n  }\n"): (typeof documents)["\n  fragment Message on Message {\n    _id\n    content\n    createdAt\n    senderId\n    senderProfile {\n      displayName\n      firstName\n      image\n      lastName\n    }\n    images {\n      hash\n      url\n    }\n    space\n  }\n"];
+export function gql(source: "\n  query SpaceMessage($spaceId: String!, $nextToken: String!) {\n    listMessagesForSpace(input: {limit: 25, space: $spaceId, nextToken: $nextToken}) {\n      items {\n        ...Message\n      }\n      nextToken\n    }\n  }\n"): (typeof documents)["\n  query SpaceMessage($spaceId: String!, $nextToken: String!) {\n    listMessagesForSpace(input: {limit: 25, space: $spaceId, nextToken: $nextToken}) {\n      items {\n        ...Message\n      }\n      nextToken\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query DirectMessages($input: UserQueryMessageInput) {\n    listMessagesForUser(input: $input) {\n      items {\n        ...Message\n      }\n      nextToken\n    }\n  }\n"): (typeof documents)["\n  query DirectMessages($input: UserQueryMessageInput) {\n    listMessagesForUser(input: $input) {\n      items {\n        ...Message\n      }\n      nextToken\n    }\n  }\n"];
+export function gql(source: "\n  subscription SubscribeSpaceMessage($spaceId: String!) {\n    onCreateMessageBySpaceId(space: $spaceId) {\n      ...Message\n    }\n  }\n"): (typeof documents)["\n  subscription SubscribeSpaceMessage($spaceId: String!) {\n    onCreateMessageBySpaceId(space: $spaceId) {\n      ...Message\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  mutation PostDirectMessage($input: UserMessageInput) {\n    createUserMessage(input: $input) {\n      ...Message\n    }\n  }\n"): (typeof documents)["\n  mutation PostDirectMessage($input: UserMessageInput) {\n    createUserMessage(input: $input) {\n      ...Message\n    }\n  }\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(source: "\n  subscription SubscribeDirectMessage($senderId: String, $receiverId: String, $space: String) {\n    onCreateUserMessage(senderId: $senderId, receiverId: $receiverId, space: $space) {\n      ...Message\n    }\n  }\n"): (typeof documents)["\n  subscription SubscribeDirectMessage($senderId: String, $receiverId: String, $space: String) {\n    onCreateUserMessage(senderId: $senderId, receiverId: $receiverId, space: $space) {\n      ...Message\n    }\n  }\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(source: "\n  query Conversations {\n    listChatsUsers(input: { space: \"professional\", limit: 10, nextToken: \"\" }) {\n      nextToken\n      participants {\n        message {\n          content\n          createdAt\n          receiverId\n          senderId\n        }\n        user: userProfile {\n          _id\n          displayName\n          firstName\n          image\n          lastName\n        }\n      }\n    }\n  }\n"): (typeof documents)["\n  query Conversations {\n    listChatsUsers(input: { space: \"professional\", limit: 10, nextToken: \"\" }) {\n      nextToken\n      participants {\n        message {\n          content\n          createdAt\n          receiverId\n          senderId\n        }\n        user: userProfile {\n          _id\n          displayName\n          firstName\n          image\n          lastName\n        }\n      }\n    }\n  }\n"];
+export function gql(source: "\n  mutation PostSpaceMessage($input: MessageInput) {\n    createMessage(input: $input) {\n      ...Message\n    }\n  }\n"): (typeof documents)["\n  mutation PostSpaceMessage($input: MessageInput) {\n    createMessage(input: $input) {\n      ...Message\n    }\n  }\n"];
 
 export function gql(source: string) {
   return (documents as any)[source] ?? {};

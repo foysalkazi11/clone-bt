@@ -7,7 +7,7 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faSearch } from "@fortawesome/pro-regular-svg-icons";
 import { useParams } from "next/navigation";
 import { useQuery } from "@apollo/client";
-import { GET_CONVERSATION } from "@graphql/threads.graphql";
+import { GET_CONVERSATION } from "@graphql/message.graphql";
 import Link from "next/link";
 
 const MessagesLayout = ({ children }: { children: React.ReactNode }) => {

@@ -3,16 +3,14 @@
 import { Editor } from "@tiptap/react";
 import React, { useCallback, useRef } from "react";
 
-import styles from "./page.module.scss";
-import { GET_SPACE_MESSAGES, POST_SPACE_MESSAGE, SUBCRIBE_SPACE_MESSAGE } from "@graphql/aws/Space.graphql";
 import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
-import { GetSpaceMessagesQuery } from "@type/aws/graphql";
-import { useSpace } from "hooks/useSpace";
 import { useMutation, useQuery } from "@apollo/client";
 import Posts from "@atomic/organism/Threads/partials/Posts.component";
 import ThreadHeader from "@atomic/organism/Threads/partials/ThreadHeader.component";
-import { GET_DIRECT_MESSAGES, POST_DIRECT_MESSAGE, SUBSCRIBE_DIRECT_MESSAGE } from "@graphql/threads.graphql";
-import { DirectMessagesQuery, Message } from "@type/graphql";
+import { GET_DIRECT_MESSAGES, POST_DIRECT_MESSAGE, SUBSCRIBE_DIRECT_MESSAGE } from "@graphql/message.graphql";
+import { DirectMessagesQuery } from "@type/graphql";
+
+import styles from "./page.module.scss";
 
 interface MessagePageProps {
   params: {

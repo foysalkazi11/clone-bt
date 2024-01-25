@@ -31,7 +31,7 @@ const BlogDetails = () => {
       <div className={styles.blog}>
         <h3 className={styles.blog__title}>{blog?.title}</h3>
         <div className={styles.blog__info}>
-          <img src={blog?.author?.image?.url} alt="Author" />
+          <img src={blog?.author?.image} alt="Author" />
           <span>10 days ago</span>
         </div>
         <div className={styles.blog__content} dangerouslySetInnerHTML={{ __html: markup }} />

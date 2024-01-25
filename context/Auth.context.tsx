@@ -139,7 +139,7 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
       //   sessionStorage.removeItem("prevURL");
 
       // Redirect should happen only for login page
-      if (pathname.includes("/login")) router.push(`home/${routes.library.meetups}`);
+      if (pathname.includes("/login")) router.push(`/blending/home/${routes.library.meetups}`);
 
       //   // Storing in the cookies to make it accessible in the www.blending101.com
       //   const oneMonthInSeconds = 30 * 24 * 60 * 60;

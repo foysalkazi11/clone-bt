@@ -1,24 +1,5 @@
 import { gql } from "@type/gql";
-
-gql(`
-  fragment Message on Message {
-    _id
-    content
-    createdAt
-    senderId
-    senderProfile {
-      displayName
-      firstName
-      image
-      lastName
-    }
-    images {
-      hash
-      url
-    }
-    space
-  }
-`);
+import "./fragments/message.fragment";
 
 export const GET_DIRECT_MESSAGES = gql(`
   query DirectMessages($input: UserQueryMessageInput) {

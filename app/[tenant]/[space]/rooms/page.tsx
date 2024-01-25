@@ -2,11 +2,10 @@
 import { useQuery } from "@apollo/client";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
 import { GET_ALL_ROOMS } from "@graphql/room.graphql";
-import Meetups from "app/[space]/meetups/partials/meetups/Meetups.component";
 import { useSpace } from "hooks/useSpace";
 import React, { useState } from "react";
-import RoomList from "./listing/List.component";
-import RoomForm from "./form/Form.component";
+import RoomList from "./partials/listing/List.component";
+import RoomForm from "./partials/form/Form.component";
 
 const MeetupsPage = () => {
   const { id: spaceId } = useSpace();

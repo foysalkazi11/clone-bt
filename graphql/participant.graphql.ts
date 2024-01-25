@@ -10,10 +10,7 @@ export const GET_SPACE_MEMBERS = gql(`
       users {
         member: userId {
           _id
-          image {
-            url
-            hash
-          }
+          image
           firstName
           lastName
           email
