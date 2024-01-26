@@ -24,6 +24,7 @@ const documents = {
     "\n  query GetASpaceBlogById($spaceBlogId: String!) {\n    getASpaceBlogById(spaceBlogId: $spaceBlogId) {\n      ...Blog\n    }\n  }\n": types.GetASpaceBlogByIdDocument,
     "\n  query Files($input: UserImagesInput!) {\n    listUserImages(input: $input) {\n      images {\n        hash\n        url\n      }\n      nextToken\n    }\n  }\n": types.FilesDocument,
     "\n  fragment Message on Message {\n    _id\n    content\n    createdAt\n    senderId\n    senderProfile {\n      displayName\n      firstName\n      image\n      lastName\n    }\n    images {\n      hash\n      url\n    }\n    space\n  }\n": types.MessageFragmentDoc,
+    "\n  query Mentions($input: MentionsQueryInput) {\n    listMentions(input: $input) {\n      items {\n        _id\n        content\n        roomInfo {\n          _id\n          name\n        }\n        senderInfo {\n          _id\n          displayName\n          image\n        }\n      }\n    }\n  }\n": types.MentionsDocument,
     "\n  query DirectMessages($input: UserQueryMessageInput) {\n    listMessagesForUser(input: $input) {\n      items {\n        ...Message\n      }\n      nextToken\n    }\n  }\n": types.DirectMessagesDocument,
     "\n  mutation PostDirectMessage($input: UserMessageInput) {\n    createUserMessage(input: $input) {\n      ...Message\n    }\n  }\n": types.PostDirectMessageDocument,
     "\n  subscription SubscribeDirectMessage($senderId: String, $receiverId: String, $space: String) {\n    onCreateUserMessage(senderId: $senderId, receiverId: $receiverId, space: $space) {\n      ...Message\n    }\n  }\n": types.SubscribeDirectMessageDocument,
@@ -104,6 +105,10 @@ export function gql(source: "\n  query Files($input: UserImagesInput!) {\n    li
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(source: "\n  fragment Message on Message {\n    _id\n    content\n    createdAt\n    senderId\n    senderProfile {\n      displayName\n      firstName\n      image\n      lastName\n    }\n    images {\n      hash\n      url\n    }\n    space\n  }\n"): (typeof documents)["\n  fragment Message on Message {\n    _id\n    content\n    createdAt\n    senderId\n    senderProfile {\n      displayName\n      firstName\n      image\n      lastName\n    }\n    images {\n      hash\n      url\n    }\n    space\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  query Mentions($input: MentionsQueryInput) {\n    listMentions(input: $input) {\n      items {\n        _id\n        content\n        roomInfo {\n          _id\n          name\n        }\n        senderInfo {\n          _id\n          displayName\n          image\n        }\n      }\n    }\n  }\n"): (typeof documents)["\n  query Mentions($input: MentionsQueryInput) {\n    listMentions(input: $input) {\n      items {\n        _id\n        content\n        roomInfo {\n          _id\n          name\n        }\n        senderInfo {\n          _id\n          displayName\n          image\n        }\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

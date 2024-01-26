@@ -3,25 +3,24 @@ import React from "react";
 
 import styles from "./Mention.module.scss";
 import Status from "@atomic/atoms/Status/Status.component";
+import { MentionsQuery } from "@type/graphql";
+import useEditorContent from "hooks/utils/useEditorContent";
 
-const Mention = () => {
+type Mention = MentionsQuery["listMentions"]["items"][number];
+const Mention = (props: Mention) => {
+  const { senderInfo, content } = props;
+  const output = useEditorContent(content);
   return (
-    <article className={styles.message}>
-      <Avatar
-        size="4.5rem"
-        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLe5PABjXc17cjIMOibECLM7ppDwMmiDg6Dw&usqp=CAU"
-      />
-      <div className={styles.message__content}>
-        <header className={styles.message__title}>
+    <article className={styles.mention}>
+      <Avatar size="4.5rem" src={senderInfo.image} />
+      <div className={styles.mention__content}>
+        <header className={styles.mention__title}>
           <h3>
-            <Status online={Math.random() > 0.5} /> Gabriel Da Costa
+            <Status online={Math.random() > 0.5} /> {senderInfo.displayName}
           </h3>
           <span>4 hours ago</span>
         </header>
-        <p className={styles.message__text}>
-          This is a browser extension which provides a ton of useful tools <strong>@React</strong> developers can use to
-          inspect and debug their applications. Head over to your browser web store and download the extension.
-        </p>
+        <p className={styles.mention__text} dangerouslySetInnerHTML={{ __html: output }} />
       </div>
     </article>
   );

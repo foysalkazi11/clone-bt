@@ -3,29 +3,12 @@ import React, { useMemo } from "react";
 
 import styles from "./Message.module.scss";
 import { ConversationsQuery } from "@type/graphql";
-import { generateHTML } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
-import TextAlign from "@tiptap/extension-text-align";
-import Image from "@tiptap/extension-image";
-import Link from "@tiptap/extension-link";
+import useEditorContent from "hooks/utils/useEditorContent";
 
 type TMessage = ConversationsQuery["listChatsUsers"]["participants"][number];
 const Message = (props: TMessage) => {
-  const {
-    message: { content },
-    user,
-  } = props;
-
-  const output = useMemo(() => {
-    if (!content) return "";
-    try {
-      const result = JSON.parse(content);
-      return generateHTML(result, [StarterKit, TextAlign, Link, Image]);
-    } catch (e) {
-      return content;
-    }
-  }, [content]);
-
+  const { message, user } = props;
+  const output = useEditorContent(message.content);
   return (
     <article className={styles.message}>
       <Avatar size="4.5rem" src={null} />

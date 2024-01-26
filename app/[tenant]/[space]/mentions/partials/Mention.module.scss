@@ -1,7 +1,7 @@
 @import "mixins";
 @import "variables";
 
-.message {
+.mention {
   @include flex(center);
   padding: 1.5rem 3rem;
   cursor: pointer;

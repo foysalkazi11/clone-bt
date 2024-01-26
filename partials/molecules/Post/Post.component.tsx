@@ -12,6 +12,7 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faEllipsisV, faFaceSmile, faThumbTack, faReply } from "@fortawesome/pro-regular-svg-icons";
 import Mention from "@tiptap/extension-mention";
+import useEditorContent from "hooks/utils/useEditorContent";
 
 interface PostProps {
   postRef?: (node: HTMLDivElement) => void | null;
@@ -41,26 +42,7 @@ const Post: React.FC<PostProps> = (props) => {
     onShowImage,
   } = props;
 
-  const output = useMemo(() => {
-    if (!message) return "";
-    try {
-      const result = JSON.parse(message);
-      return generateHTML(result, [
-        StarterKit,
-        TextAlign,
-        Link,
-        Image,
-        Mention.configure({
-          HTMLAttributes: {
-            class: styles.post__mention,
-          },
-        }),
-      ]);
-    } catch (e) {
-      return message;
-    }
-  }, [message]);
-
+  const output = useEditorContent(message);
   return (
     <article ref={postRef} className={styles.post}>
       <Avatar size="4rem" src={picture} className="mr-20" />
