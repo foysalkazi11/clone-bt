@@ -3,8 +3,8 @@
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
-import { faSearch } from "@fortawesome/pro-light-svg-icons";
-import React, { Fragment } from "react";
+import { faCommentLines, faInfo, faSearch } from "@fortawesome/pro-light-svg-icons";
+import React from "react";
 
 import styles from "./page.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
@@ -12,6 +12,8 @@ import { useQuery } from "@apollo/client";
 import { GET_FILES } from "@graphql/files.graphql";
 import { useSpace } from "hooks/useSpace";
 import { ImageWithHash } from "@type/graphql";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { faImage } from "@fortawesome/pro-solid-svg-icons";
 
 const Files = () => {
   const { id } = useSpace();
@@ -30,9 +32,6 @@ const Files = () => {
           <IconButton icon={faSearch} />
         </Actionbar>
         <section className={styles.files}>
-          {[...new Array(15)].map((file, index) => (
-            <File key={index} />
-          ))}
           {data?.listUserImages.images.map((image) => (
             <File key={image.hash} {...image} />
           ))}
@@ -45,12 +44,16 @@ const Files = () => {
 const File = (props: ImageWithHash) => {
   return (
     <figure className={styles.file}>
+      <IconButton variant="white" icon={faInfo} className={styles.file__info} size={20} iconSize={14} />
       <img src={props.url ?? "/background/background.jpg"} alt="" />
       <figcaption>
-        <h4>Recipe.jpg</h4>
         <span>
           <Avatar src="" size="1.6rem" className="mr-10" />
           45m ago
+        </span>
+        <span>
+          <IconButton variant="white" className="mr-5" icon={faCommentLines} size={25} iconSize={16} />
+          <Icon icon={faImage} size={16} color="#D93227" />
         </span>
       </figcaption>
     </figure>
