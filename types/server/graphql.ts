@@ -28,14 +28,14 @@ export type AddNewMemberToASpaceInput = {
   spaceId: Scalars['String']['input'];
 };
 
+export type AddNewMemberToASpaceRoomInput = {
+  memberInfo: FacilitatorInput;
+  spaceRoomId: Scalars['String']['input'];
+};
+
 export type AddOrRemoveBlogsToASpaceArchiveInput = {
   archiveId: Scalars['String']['input'];
   spaceBlogIds: Array<Scalars['String']['input']>;
-};
-
-export type AllSpaceMessageInput = {
-  limit: Scalars['Int']['input'];
-  nextToken?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type BasicRoom = {
@@ -52,6 +52,28 @@ export type BasicSpace = {
   name?: Maybe<Scalars['String']['output']>;
   slug?: Maybe<Scalars['String']['output']>;
   updatedAt?: Maybe<Scalars['AWSDateTime']['output']>;
+};
+
+export type ChatList = {
+  __typename?: 'ChatList';
+  nextToken?: Maybe<Scalars['String']['output']>;
+  participants?: Maybe<Array<Maybe<ChatParticipant>>>;
+  roomInfo?: Maybe<BasicRoom>;
+  spaceInfo?: Maybe<BasicSpace>;
+  tenantId?: Maybe<Scalars['String']['output']>;
+};
+
+export type ChatParticipant = {
+  __typename?: 'ChatParticipant';
+  message?: Maybe<LastMessage>;
+  userId?: Maybe<Scalars['String']['output']>;
+  userProfile?: Maybe<UserProfile>;
+};
+
+export type ChatUsersQueryInput = {
+  limit: Scalars['Int']['input'];
+  nextToken?: InputMaybe<Scalars['String']['input']>;
+  space: Scalars['String']['input'];
 };
 
 export type CreateEditSpace = {
@@ -95,7 +117,16 @@ export type CreateEditSpaceEvent = {
 export type CreateEditSpaceRoom = {
   description?: InputMaybe<Scalars['String']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  members?: InputMaybe<Array<FacilitatorInput>>;
   name?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type CreateEditUser = {
+  displayName?: InputMaybe<Scalars['String']['input']>;
+  firstName?: InputMaybe<Scalars['String']['input']>;
+  image?: InputMaybe<Scalars['String']['input']>;
+  lastName?: InputMaybe<Scalars['String']['input']>;
+  role?: InputMaybe<RoleType>;
 };
 
 export type CreateNewSpace = {
@@ -147,6 +178,8 @@ export type CreateNewSpaceRoom = {
   createdBy?: InputMaybe<Scalars['ID']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  isPrivate?: InputMaybe<Scalars['Boolean']['input']>;
+  members?: InputMaybe<Array<FacilitatorInput>>;
   name: Scalars['String']['input'];
   slug?: InputMaybe<Scalars['String']['input']>;
   spaceId?: InputMaybe<Scalars['ID']['input']>;
@@ -155,7 +188,15 @@ export type CreateNewSpaceRoom = {
 };
 
 export type CreateNewTenantInput = {
+  appClientId?: InputMaybe<Scalars['String']['input']>;
+  gqlHostURI?: InputMaybe<Scalars['String']['input']>;
+  isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  tenantAddress?: InputMaybe<Scalars['String']['input']>;
+  tenantEmail?: InputMaybe<Scalars['String']['input']>;
   tenantId: Scalars['String']['input'];
+  tenantName?: InputMaybe<Scalars['String']['input']>;
+  tenantPackage?: InputMaybe<Scalars['String']['input']>;
+  userPoolId?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type CreateUserChatInput = {
@@ -167,7 +208,7 @@ export type CreateUserInput = {
   displayName?: InputMaybe<Scalars['String']['input']>;
   email: Scalars['String']['input'];
   firstName?: InputMaybe<Scalars['String']['input']>;
-  image?: InputMaybe<ImageInput>;
+  image?: InputMaybe<Scalars['String']['input']>;
   lastName?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -202,6 +243,11 @@ export type EditSpaceRoom = {
   editableObject: CreateEditSpaceRoom;
 };
 
+export type EditUser = {
+  editId: Scalars['ID']['input'];
+  editableObject: CreateEditUser;
+};
+
 export type EventTicket = {
   meetups?: InputMaybe<Array<Scalars['String']['input']>>;
   name: Scalars['String']['input'];
@@ -222,9 +268,11 @@ export type EventTicketType = {
 
 export type FacilitatorInput = {
   email?: InputMaybe<Scalars['String']['input']>;
+  hasAccepted?: InputMaybe<Scalars['Boolean']['input']>;
   invitedBy?: InputMaybe<Scalars['ID']['input']>;
-  message: Scalars['String']['input'];
+  message?: InputMaybe<Scalars['String']['input']>;
   roleType: RoleType;
+  spaceId?: InputMaybe<Scalars['ID']['input']>;
   userId?: InputMaybe<Scalars['ID']['input']>;
 };
 
@@ -243,13 +291,13 @@ export type GuestFacilitator = {
 };
 
 export type ICommonMessage = {
-  _sk?: Maybe<Scalars['String']['output']>;
+  _id?: Maybe<Scalars['String']['output']>;
   content?: Maybe<Scalars['String']['output']>;
   createdAt?: Maybe<Scalars['String']['output']>;
   images?: Maybe<Array<Maybe<ImageWithHash>>>;
   senderId?: Maybe<Scalars['String']['output']>;
   senderProfile?: Maybe<UserProfile>;
-  spaceId?: Maybe<Scalars['ID']['output']>;
+  space?: Maybe<Scalars['String']['output']>;
 };
 
 export type ImageInput = {
@@ -269,6 +317,15 @@ export type InviteToSpaceUser = {
   user: Member;
 };
 
+export type LastMessage = {
+  __typename?: 'LastMessage';
+  content?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  images?: Maybe<Array<Maybe<ImageWithHash>>>;
+  receiverId?: Maybe<Scalars['String']['output']>;
+  senderId?: Maybe<Scalars['String']['output']>;
+};
+
 export type MeetupSolutions = {
   __typename?: 'MeetupSolutions';
   broadCast: Scalars['Boolean']['output'];
@@ -285,13 +342,18 @@ export type MeetupSolutionsInput = {
 };
 
 /**
- *   type MessageConnectionSpace {
- *    space: BasicSpace
+ *   type UserMessageConnection {
+ *    spaceInfo: BasicSpace
+ *    items: [UserMessage]
+ *    nextToken: String
+ *  }
+ *  type MessageConnectionSpace {
+ *    spaceInfo: BasicSpace
  *    items: [SpaceMessage]
  *    nextToken: String
  *  }
  *  type MessageConnectionRoom {
- *    space: BasicSpace
+ *    spaceInfo: BasicSpace
  *    room: Room
  *    items: [RoomMessage]
  *    nextToken: String
@@ -305,7 +367,7 @@ export type Member = {
   email: Scalars['String']['output'];
   facilitatorsAccess?: Maybe<Array<Scalars['ID']['output']>>;
   firstName?: Maybe<Scalars['String']['output']>;
-  image?: Maybe<ImageWithHash>;
+  image?: Maybe<Scalars['String']['output']>;
   lastName?: Maybe<Scalars['String']['output']>;
   userReferenceIds?: Maybe<Array<Maybe<Scalars['ID']['output']>>>;
   userType?: Maybe<Scalars['String']['output']>;
@@ -320,18 +382,45 @@ export type MemberFacilitator = {
   userId?: Maybe<Member>;
 };
 
+export type MentionedMessages = {
+  __typename?: 'MentionedMessages';
+  _id?: Maybe<Scalars['String']['output']>;
+  content?: Maybe<Scalars['String']['output']>;
+  roomInfo?: Maybe<BasicRoom>;
+  senderInfo?: Maybe<UserProfile>;
+};
+
+export type MentionedMessagesList = {
+  __typename?: 'MentionedMessagesList';
+  items?: Maybe<Array<Maybe<MentionedMessages>>>;
+  nextToken?: Maybe<Scalars['String']['output']>;
+  spaceInfo?: Maybe<BasicSpace>;
+  tenantId?: Maybe<Scalars['String']['output']>;
+};
+
+export type MentionsQueryInput = {
+  limit: Scalars['Int']['input'];
+  nextToken?: InputMaybe<Scalars['String']['input']>;
+  space: Scalars['String']['input'];
+};
+
 export type Message = ICommonMessage & {
   __typename?: 'Message';
-  _sk?: Maybe<Scalars['String']['output']>;
+  _id: Scalars['String']['output'];
   content?: Maybe<Scalars['String']['output']>;
   createdAt?: Maybe<Scalars['String']['output']>;
   images?: Maybe<Array<Maybe<ImageWithHash>>>;
-  room?: Maybe<BasicRoom>;
-  roomId?: Maybe<Scalars['ID']['output']>;
+  mentions?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
+  parentId?: Maybe<Scalars['String']['output']>;
+  receiverId?: Maybe<Scalars['String']['output']>;
+  receiverProfile?: Maybe<UserProfile>;
+  replies?: Maybe<Array<Maybe<Message>>>;
+  room?: Maybe<Scalars['String']['output']>;
+  roomInfo?: Maybe<BasicRoom>;
   senderId?: Maybe<Scalars['String']['output']>;
   senderProfile?: Maybe<UserProfile>;
-  space?: Maybe<BasicSpace>;
-  spaceId?: Maybe<Scalars['ID']['output']>;
+  space?: Maybe<Scalars['String']['output']>;
+  spaceInfo?: Maybe<BasicSpace>;
   tenantId?: Maybe<Scalars['String']['output']>;
 };
 
@@ -339,15 +428,17 @@ export type MessageConnection = {
   __typename?: 'MessageConnection';
   items?: Maybe<Array<Maybe<Message>>>;
   nextToken?: Maybe<Scalars['String']['output']>;
-  room?: Maybe<BasicRoom>;
-  space?: Maybe<BasicSpace>;
+  roomInfo?: Maybe<BasicRoom>;
+  spaceInfo?: Maybe<BasicSpace>;
 };
 
 export type MessageInput = {
   content: Scalars['String']['input'];
   images?: InputMaybe<Array<InputMaybe<ImageInput>>>;
-  roomId?: InputMaybe<Scalars['ID']['input']>;
-  spaceId: Scalars['ID']['input'];
+  mentions?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  parentId?: InputMaybe<Scalars['String']['input']>;
+  room?: InputMaybe<Scalars['String']['input']>;
+  space: Scalars['String']['input'];
 };
 
 export enum MessageType {
@@ -365,17 +456,18 @@ export type Mutation = {
   __typename?: 'Mutation';
   addNewBlogToSpaceArchive: Scalars['String']['output'];
   addNewMemberToASpace: Scalars['String']['output'];
+  addNewMemberToASpaceRoom: Scalars['String']['output'];
   addOrRemoveBlogsToASpaceArchive: Scalars['String']['output'];
   /**   dynamo lambda resolver */
   createMessage?: Maybe<Message>;
-  /**   Space */
+  /**
+   *   mongodb lambda resolver
+   *  Space
+   */
   createNewSpace: Scalars['String']['output'];
   /**   SpaceArchive */
   createNewSpaceArchive: SimpleSpaceArchive;
-  /**
-   *   mongodb lambda resolver
-   *  SpaceBlog
-   */
+  /**   SpaceBlog */
   createNewSpaceBlog: SpaceBlog;
   /**   SpaceRoom */
   createNewSpaceRoom: SimpleSpaceRoom;
@@ -389,7 +481,7 @@ export type Mutation = {
   createNewUserReference: Scalars['String']['output'];
   /**   Space Invite */
   createSpaceInvite: Array<InviteToSpaceUser>;
-  createUserMessage?: Maybe<UserMessage>;
+  createUserMessage?: Maybe<Message>;
   deleteMessagesBySpaceId?: Maybe<Scalars['Boolean']['output']>;
   deleteSpaceArchive: Scalars['String']['output'];
   deleteSpaceBlog: Scalars['String']['output'];
@@ -403,6 +495,8 @@ export type Mutation = {
   joinASpace: Scalars['String']['output'];
   removeASpace: Scalars['String']['output'];
   removeMemberFromASpace: Scalars['String']['output'];
+  removeMemberFromASpaceRoom: Scalars['String']['output'];
+  updateUser: Scalars['String']['output'];
 };
 
 
@@ -413,6 +507,11 @@ export type MutationAddNewBlogToSpaceArchiveArgs = {
 
 export type MutationAddNewMemberToASpaceArgs = {
   input: AddNewMemberToASpaceInput;
+};
+
+
+export type MutationAddNewMemberToASpaceRoomArgs = {
+  input: AddNewMemberToASpaceRoomInput;
 };
 
 
@@ -540,6 +639,16 @@ export type MutationRemoveMemberFromASpaceArgs = {
   spaceId: Scalars['String']['input'];
 };
 
+
+export type MutationRemoveMemberFromASpaceRoomArgs = {
+  spaceRoomId: Scalars['String']['input'];
+};
+
+
+export type MutationUpdateUserArgs = {
+  input: EditUser;
+};
+
 export type PopulatedSpaceArchive = {
   __typename?: 'PopulatedSpaceArchive';
   _id: Scalars['ID']['output'];
@@ -557,6 +666,8 @@ export type Query = {
   getASpaceArchiveById: PopulatedSpaceArchive;
   getASpaceBlogById: SpaceBlog;
   getASpaceEvent: SpaceEvent;
+  /**   Tenant */
+  getATenantByTenantId: Tenant;
   /**   User Chat */
   getAUserChat: UserChat;
   getAllData?: Maybe<Scalars['String']['output']>;
@@ -585,6 +696,8 @@ export type Query = {
   getSpaceRoomById: SpaceRoom;
   /**   User */
   getUserInfo: UserReference;
+  listChatsUsers?: Maybe<ChatList>;
+  listMentions?: Maybe<MentionedMessagesList>;
   /**   dynamodb lambda resolver */
   listMessagesForAllSpace?: Maybe<MessageConnection>;
   listMessagesForRoom?: Maybe<MessageConnection>;
@@ -611,6 +724,11 @@ export type QueryGetASpaceBlogByIdArgs = {
 
 export type QueryGetASpaceEventArgs = {
   spaceEventId: Scalars['ID']['input'];
+};
+
+
+export type QueryGetATenantByTenantIdArgs = {
+  tenantId: Scalars['String']['input'];
 };
 
 
@@ -669,8 +787,18 @@ export type QueryGetSpaceRoomByIdArgs = {
 };
 
 
+export type QueryListChatsUsersArgs = {
+  input?: InputMaybe<ChatUsersQueryInput>;
+};
+
+
+export type QueryListMentionsArgs = {
+  input?: InputMaybe<MentionsQueryInput>;
+};
+
+
 export type QueryListMessagesForAllSpaceArgs = {
-  input: AllSpaceMessageInput;
+  input: QueryInput;
 };
 
 
@@ -693,6 +821,12 @@ export type QueryListUserImagesArgs = {
   input: UserImagesInput;
 };
 
+/**   Dynamo lambda */
+export type QueryInput = {
+  limit: Scalars['Int']['input'];
+  nextToken?: InputMaybe<Scalars['String']['input']>;
+};
+
 export enum RoleType {
   Admin = 'ADMIN',
   Facilitator = 'FACILITATOR',
@@ -706,8 +840,8 @@ export enum RoleType {
 export type RoomMessageInput = {
   limit: Scalars['Int']['input'];
   nextToken?: InputMaybe<Scalars['String']['input']>;
-  roomId: Scalars['ID']['input'];
-  spaceId: Scalars['ID']['input'];
+  room: Scalars['String']['input'];
+  space: Scalars['String']['input'];
 };
 
 export type SimpleEventTicket = {
@@ -831,7 +965,7 @@ export type SpaceInviteInput = {
 export type SpaceMessageInput = {
   limit: Scalars['Int']['input'];
   nextToken?: InputMaybe<Scalars['String']['input']>;
-  spaceId: Scalars['ID']['input'];
+  space: Scalars['String']['input'];
 };
 
 export type SpaceRoom = {
@@ -841,6 +975,8 @@ export type SpaceRoom = {
   createdBy?: Maybe<Member>;
   description?: Maybe<Scalars['String']['output']>;
   isActive?: Maybe<Scalars['Boolean']['output']>;
+  isPrivate?: Maybe<Scalars['Boolean']['output']>;
+  members?: Maybe<Array<MemberFacilitator>>;
   name: Scalars['String']['output'];
   slug: Scalars['String']['output'];
   spaceId: Scalars['ID']['output'];
@@ -860,32 +996,40 @@ export type Subscription = {
   onCreateMessageByAllSpace?: Maybe<Message>;
   onCreateMessageByRoom?: Maybe<Message>;
   onCreateMessageBySpaceId?: Maybe<Message>;
-  onCreateUserMessage?: Maybe<UserMessage>;
+  onCreateUserMessage?: Maybe<Message>;
 };
 
 
 export type SubscriptionOnCreateMessageByRoomArgs = {
-  roomId?: InputMaybe<Scalars['ID']['input']>;
-  spaceId?: InputMaybe<Scalars['ID']['input']>;
+  room?: InputMaybe<Scalars['String']['input']>;
+  space?: InputMaybe<Scalars['String']['input']>;
 };
 
 
 export type SubscriptionOnCreateMessageBySpaceIdArgs = {
-  spaceId?: InputMaybe<Scalars['ID']['input']>;
+  space?: InputMaybe<Scalars['String']['input']>;
 };
 
 
 export type SubscriptionOnCreateUserMessageArgs = {
   receiverId?: InputMaybe<Scalars['String']['input']>;
   senderId?: InputMaybe<Scalars['String']['input']>;
-  spaceId?: InputMaybe<Scalars['ID']['input']>;
+  space?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type Tenant = {
   __typename?: 'Tenant';
   _id: Scalars['ID']['output'];
+  appClientId?: Maybe<Scalars['String']['output']>;
+  gqlHostURI?: Maybe<Scalars['String']['output']>;
+  isActive?: Maybe<Scalars['Boolean']['output']>;
   ownerInfo?: Maybe<Member>;
+  tenantAddress?: Maybe<Scalars['String']['output']>;
+  tenantEmail?: Maybe<Scalars['String']['output']>;
   tenantId: Scalars['String']['output'];
+  tenantName?: Maybe<Scalars['String']['output']>;
+  tenantPackage?: Maybe<Scalars['String']['output']>;
+  userPoolId?: Maybe<Scalars['String']['output']>;
 };
 
 export type UserChat = {
@@ -912,37 +1056,16 @@ export type UserImages = {
 export type UserImagesInput = {
   limit: Scalars['Int']['input'];
   nextToken?: InputMaybe<Scalars['String']['input']>;
-  roomId?: InputMaybe<Scalars['ID']['input']>;
-  spaceId: Scalars['ID']['input'];
-};
-
-export type UserMessage = ICommonMessage & {
-  __typename?: 'UserMessage';
-  _sk?: Maybe<Scalars['String']['output']>;
-  content?: Maybe<Scalars['String']['output']>;
-  createdAt?: Maybe<Scalars['String']['output']>;
-  images?: Maybe<Array<Maybe<ImageWithHash>>>;
-  receiverId?: Maybe<Scalars['String']['output']>;
-  receiverProfile?: Maybe<UserProfile>;
-  senderId?: Maybe<Scalars['String']['output']>;
-  senderProfile?: Maybe<UserProfile>;
-  space?: Maybe<BasicSpace>;
-  spaceId?: Maybe<Scalars['ID']['output']>;
-  tenantId?: Maybe<Scalars['String']['output']>;
-};
-
-export type UserMessageConnection = {
-  __typename?: 'UserMessageConnection';
-  items?: Maybe<Array<Maybe<UserMessage>>>;
-  nextToken?: Maybe<Scalars['String']['output']>;
-  space?: Maybe<BasicSpace>;
+  room?: InputMaybe<Scalars['String']['input']>;
+  space: Scalars['String']['input'];
 };
 
 export type UserMessageInput = {
   content: Scalars['String']['input'];
   images?: InputMaybe<Array<InputMaybe<ImageInput>>>;
+  mentions?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   receiverId: Scalars['ID']['input'];
-  spaceId: Scalars['ID']['input'];
+  space: Scalars['String']['input'];
 };
 
 export type UserProfile = {
@@ -958,7 +1081,7 @@ export type UserQueryMessageInput = {
   limit: Scalars['Int']['input'];
   nextToken?: InputMaybe<Scalars['String']['input']>;
   receiverId: Scalars['ID']['input'];
-  spaceId: Scalars['ID']['input'];
+  space: Scalars['String']['input'];
 };
 
 export type UserReference = {
@@ -994,9 +1117,9 @@ export type GetArchiveQueryVariables = Exact<{
 }>;
 
 
-export type GetArchiveQuery = { __typename?: 'Query', getASpaceArchiveById: { __typename?: 'PopulatedSpaceArchive', archiveName: string, spaceBlogs?: Array<{ __typename?: 'SpaceBlog', _id: string, slug: string, title: string, body?: string | null, description?: string | null, author: { __typename?: 'Member', displayName?: string | null, image?: { __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null } }> | null } };
+export type GetArchiveQuery = { __typename?: 'Query', getASpaceArchiveById: { __typename?: 'PopulatedSpaceArchive', archiveName: string, spaceBlogs?: Array<{ __typename?: 'SpaceBlog', _id: string, slug: string, title: string, body?: string | null, description?: string | null, author: { __typename?: 'Member', displayName?: string | null, image?: string | null } }> | null } };
 
-export type BlogFragment = { __typename?: 'SpaceBlog', _id: string, slug: string, title: string, body?: string | null, description?: string | null, author: { __typename?: 'Member', displayName?: string | null, image?: { __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null } };
+export type BlogFragment = { __typename?: 'SpaceBlog', _id: string, slug: string, title: string, body?: string | null, description?: string | null, author: { __typename?: 'Member', displayName?: string | null, image?: string | null } };
 
 export type CreateBlogMutationVariables = Exact<{
   space: Scalars['String']['input'];
@@ -1007,7 +1130,7 @@ export type CreateBlogMutationVariables = Exact<{
 }>;
 
 
-export type CreateBlogMutation = { __typename?: 'Mutation', createNewSpaceBlog: { __typename?: 'SpaceBlog', _id: string, slug: string, title: string, body?: string | null, description?: string | null, author: { __typename?: 'Member', displayName?: string | null, image?: { __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null } } };
+export type CreateBlogMutation = { __typename?: 'Mutation', createNewSpaceBlog: { __typename?: 'SpaceBlog', _id: string, slug: string, title: string, body?: string | null, description?: string | null, author: { __typename?: 'Member', displayName?: string | null, image?: string | null } } };
 
 export type EditBlogMutationVariables = Exact<{
   blog: Scalars['String']['input'];
@@ -1016,7 +1139,7 @@ export type EditBlogMutationVariables = Exact<{
 }>;
 
 
-export type EditBlogMutation = { __typename?: 'Mutation', editASpaceBlog: { __typename?: 'SpaceBlog', _id: string, slug: string, title: string, body?: string | null, description?: string | null, author: { __typename?: 'Member', displayName?: string | null, image?: { __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null } } };
+export type EditBlogMutation = { __typename?: 'Mutation', editASpaceBlog: { __typename?: 'SpaceBlog', _id: string, slug: string, title: string, body?: string | null, description?: string | null, author: { __typename?: 'Member', displayName?: string | null, image?: string | null } } };
 
 export type DeleteSpaceBlogMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -1030,14 +1153,51 @@ export type SpaceBlogsQueryVariables = Exact<{
 }>;
 
 
-export type SpaceBlogsQuery = { __typename?: 'Query', getAllSpaceBlogs: Array<{ __typename?: 'SpaceBlog', _id: string, slug: string, title: string, body?: string | null, description?: string | null, author: { __typename?: 'Member', displayName?: string | null, image?: { __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null } }> };
+export type SpaceBlogsQuery = { __typename?: 'Query', getAllSpaceBlogs: Array<{ __typename?: 'SpaceBlog', _id: string, slug: string, title: string, body?: string | null, description?: string | null, author: { __typename?: 'Member', displayName?: string | null, image?: string | null } }> };
 
 export type GetASpaceBlogByIdQueryVariables = Exact<{
   spaceBlogId: Scalars['String']['input'];
 }>;
 
 
-export type GetASpaceBlogByIdQuery = { __typename?: 'Query', getASpaceBlogById: { __typename?: 'SpaceBlog', _id: string, slug: string, title: string, body?: string | null, description?: string | null, author: { __typename?: 'Member', displayName?: string | null, image?: { __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null } } };
+export type GetASpaceBlogByIdQuery = { __typename?: 'Query', getASpaceBlogById: { __typename?: 'SpaceBlog', _id: string, slug: string, title: string, body?: string | null, description?: string | null, author: { __typename?: 'Member', displayName?: string | null, image?: string | null } } };
+
+export type FilesQueryVariables = Exact<{
+  input: UserImagesInput;
+}>;
+
+
+export type FilesQuery = { __typename?: 'Query', listUserImages?: { __typename?: 'UserImages', nextToken?: string | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null }> | null } | null };
+
+export type MessageFragment = { __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, senderId?: string | null, space?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null };
+
+export type DirectMessagesQueryVariables = Exact<{
+  input?: InputMaybe<UserQueryMessageInput>;
+}>;
+
+
+export type DirectMessagesQuery = { __typename?: 'Query', listMessagesForUser?: { __typename?: 'MessageConnection', nextToken?: string | null, items?: Array<{ __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, senderId?: string | null, space?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null } | null> | null } | null };
+
+export type PostDirectMessageMutationVariables = Exact<{
+  input?: InputMaybe<UserMessageInput>;
+}>;
+
+
+export type PostDirectMessageMutation = { __typename?: 'Mutation', createUserMessage?: { __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, senderId?: string | null, space?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null } | null };
+
+export type SubscribeDirectMessageSubscriptionVariables = Exact<{
+  senderId?: InputMaybe<Scalars['String']['input']>;
+  receiverId?: InputMaybe<Scalars['String']['input']>;
+  space?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type SubscribeDirectMessageSubscription = { __typename?: 'Subscription', onCreateUserMessage?: { __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, senderId?: string | null, space?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null } | null };
+
+export type ConversationsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type ConversationsQuery = { __typename?: 'Query', listChatsUsers?: { __typename?: 'ChatList', nextToken?: string | null, participants?: Array<{ __typename?: 'ChatParticipant', message?: { __typename?: 'LastMessage', content?: string | null, createdAt?: string | null, receiverId?: string | null, senderId?: string | null } | null, user?: { __typename?: 'UserProfile', _id?: string | null, displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null } | null> | null } | null };
 
 export type GetAllMembersQueryVariables = Exact<{
   spaceId: Scalars['String']['input'];
@@ -1045,7 +1205,7 @@ export type GetAllMembersQueryVariables = Exact<{
 }>;
 
 
-export type GetAllMembersQuery = { __typename?: 'Query', getAllMembersOfASpace: { __typename?: 'UsersWithPagination', total: number, users: Array<{ __typename?: 'MemberFacilitator', member?: { __typename?: 'Member', _id: string, firstName?: string | null, lastName?: string | null, email: string, displayName?: string | null, image?: { __typename?: 'ImageWithHash', url?: string | null, hash?: string | null } | null } | null }> } };
+export type GetAllMembersQuery = { __typename?: 'Query', getAllMembersOfASpace: { __typename?: 'UsersWithPagination', total: number, users: Array<{ __typename?: 'MemberFacilitator', member?: { __typename?: 'Member', _id: string, image?: string | null, firstName?: string | null, lastName?: string | null, email: string, displayName?: string | null } | null }> } };
 
 export type RoomFragment = { __typename?: 'SpaceRoom', _id: string, slug: string, name: string, description?: string | null };
 
@@ -1068,14 +1228,14 @@ export type InviteRoomMutationVariables = Exact<{
 }>;
 
 
-export type InviteRoomMutation = { __typename?: 'Mutation', createSpaceInvite: Array<{ __typename?: 'InviteToSpaceUser', hasAccepted?: boolean | null, user: { __typename?: 'Member', _id: string, displayName?: string | null, firstName?: string | null, lastName?: string | null, email: string, image?: { __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null } }> };
+export type InviteRoomMutation = { __typename?: 'Mutation', createSpaceInvite: Array<{ __typename?: 'InviteToSpaceUser', hasAccepted?: boolean | null, user: { __typename?: 'Member', _id: string, displayName?: string | null, image?: string | null, firstName?: string | null, lastName?: string | null, email: string } }> };
 
 export type GetRoomInvitesQueryVariables = Exact<{
   room: Scalars['ID']['input'];
 }>;
 
 
-export type GetRoomInvitesQuery = { __typename?: 'Query', getSpaceInviteInfo: { __typename?: 'SpaceInvite', _id: string, inviteTo: Array<{ __typename?: 'InviteToSpaceUser', hasAccepted?: boolean | null, user: { __typename?: 'Member', _id: string, displayName?: string | null, firstName?: string | null, lastName?: string | null, email: string, image?: { __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null } }> } };
+export type GetRoomInvitesQuery = { __typename?: 'Query', getSpaceInviteInfo: { __typename?: 'SpaceInvite', _id: string, inviteTo: Array<{ __typename?: 'InviteToSpaceUser', hasAccepted?: boolean | null, user: { __typename?: 'Member', _id: string, displayName?: string | null, image?: string | null, firstName?: string | null, lastName?: string | null, email: string } }> } };
 
 export type SpaceFragment = { __typename?: 'Space', _id: string, name: string, slug: string, isEnabledJoin?: boolean | null, isPublishedToDiscovery?: boolean | null, members: Array<{ __typename?: 'MemberFacilitator', email?: string | null, roleType: RoleType }>, spaceImage?: { __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null };
 
@@ -1117,57 +1277,56 @@ export type GetSpaceEmbedQueryVariables = Exact<{
 
 export type GetSpaceEmbedQuery = { __typename?: 'Query', getSpaceById: { __typename?: 'Space', _id: string, name: string } };
 
-export type MessageFragment = { __typename?: 'Message', content?: string | null, createdAt?: string | null, senderId?: string | null, spaceId?: string | null, _id?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null };
-
-export type UserMessageFragment = { __typename?: 'UserMessage', content?: string | null, createdAt?: string | null, senderId?: string | null, spaceId?: string | null, _id?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null };
-
-export type DirectMessagesQueryVariables = Exact<{
-  input?: InputMaybe<UserQueryMessageInput>;
+export type SpaceMessageQueryVariables = Exact<{
+  spaceId: Scalars['String']['input'];
+  nextToken: Scalars['String']['input'];
 }>;
 
 
-export type DirectMessagesQuery = { __typename?: 'Query', listMessagesForUser?: { __typename?: 'MessageConnection', nextToken?: string | null, items?: Array<{ __typename?: 'Message', content?: string | null, createdAt?: string | null, senderId?: string | null, spaceId?: string | null, _id?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null } | null> | null } | null };
+export type SpaceMessageQuery = { __typename?: 'Query', listMessagesForSpace?: { __typename?: 'MessageConnection', nextToken?: string | null, items?: Array<{ __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, senderId?: string | null, space?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null } | null> | null } | null };
 
-export type PostDirectMessageMutationVariables = Exact<{
-  input?: InputMaybe<UserMessageInput>;
+export type SubscribeSpaceMessageSubscriptionVariables = Exact<{
+  spaceId: Scalars['String']['input'];
 }>;
 
 
-export type PostDirectMessageMutation = { __typename?: 'Mutation', createUserMessage?: { __typename?: 'UserMessage', content?: string | null, createdAt?: string | null, senderId?: string | null, spaceId?: string | null, _id?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null } | null };
+export type SubscribeSpaceMessageSubscription = { __typename?: 'Subscription', onCreateMessageBySpaceId?: { __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, senderId?: string | null, space?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null } | null };
 
-export type SubscribeDirectMessageSubscriptionVariables = Exact<{
-  spaceId?: InputMaybe<Scalars['ID']['input']>;
-  senderId?: InputMaybe<Scalars['String']['input']>;
-  receiverId?: InputMaybe<Scalars['String']['input']>;
+export type PostSpaceMessageMutationVariables = Exact<{
+  input?: InputMaybe<MessageInput>;
 }>;
 
 
-export type SubscribeDirectMessageSubscription = { __typename?: 'Subscription', onCreateUserMessage?: { __typename?: 'UserMessage', content?: string | null, createdAt?: string | null, senderId?: string | null, spaceId?: string | null, _id?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null } | null };
+export type PostSpaceMessageMutation = { __typename?: 'Mutation', createMessage?: { __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, senderId?: string | null, space?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null } | null };
 
-export const BlogFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Blog"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpaceBlog"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"author"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}}]}}]}}]} as unknown as DocumentNode<BlogFragment, unknown>;
+export const BlogFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Blog"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpaceBlog"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"author"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}}]}}]}}]} as unknown as DocumentNode<BlogFragment, unknown>;
+export const MessageFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Message"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Message"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"content"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"senderId"}},{"kind":"Field","name":{"kind":"Name","value":"senderProfile"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"firstName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}},{"kind":"Field","name":{"kind":"Name","value":"lastName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"images"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"space"}}]}}]} as unknown as DocumentNode<MessageFragment, unknown>;
 export const RoomFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Room"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpaceRoom"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}}]}}]} as unknown as DocumentNode<RoomFragment, unknown>;
 export const SpaceFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Space"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Space"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"members"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"roleType"}}]}},{"kind":"Field","name":{"kind":"Name","value":"spaceImage"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"isEnabledJoin"}},{"kind":"Field","name":{"kind":"Name","value":"isPublishedToDiscovery"}}]}}]} as unknown as DocumentNode<SpaceFragment, unknown>;
-export const MessageFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Message"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Message"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","alias":{"kind":"Name","value":"_id"},"name":{"kind":"Name","value":"_sk"}},{"kind":"Field","name":{"kind":"Name","value":"content"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"senderId"}},{"kind":"Field","name":{"kind":"Name","value":"spaceId"}},{"kind":"Field","name":{"kind":"Name","value":"senderProfile"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"firstName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}},{"kind":"Field","name":{"kind":"Name","value":"lastName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"images"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}}]}}]} as unknown as DocumentNode<MessageFragment, unknown>;
-export const UserMessageFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"UserMessage"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"UserMessage"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","alias":{"kind":"Name","value":"_id"},"name":{"kind":"Name","value":"_sk"}},{"kind":"Field","name":{"kind":"Name","value":"content"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"senderId"}},{"kind":"Field","name":{"kind":"Name","value":"spaceId"}},{"kind":"Field","name":{"kind":"Name","value":"senderProfile"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"firstName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}},{"kind":"Field","name":{"kind":"Name","value":"lastName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"images"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}}]}}]} as unknown as DocumentNode<UserMessageFragment, unknown>;
 export const CreateArchiveDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"CreateArchive"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"data"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreateNewSpaceArchive"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createNewSpaceArchive"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"data"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}}]}}]}}]} as unknown as DocumentNode<CreateArchiveMutation, CreateArchiveMutationVariables>;
 export const GetArchivesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetArchives"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getAllSpaceArchives"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"spaceId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"archiveName"}}]}}]}}]} as unknown as DocumentNode<GetArchivesQuery, GetArchivesQueryVariables>;
-export const GetArchiveDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetArchive"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"archiveId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getASpaceArchiveById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"spaceArchiveId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"archiveId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"archiveName"}},{"kind":"Field","name":{"kind":"Name","value":"spaceBlogs"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Blog"}}]}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Blog"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpaceBlog"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"author"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}}]}}]}}]} as unknown as DocumentNode<GetArchiveQuery, GetArchiveQueryVariables>;
-export const CreateBlogDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"CreateBlog"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"space"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"archive"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"title"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"body"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"description"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createNewSpaceBlog"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"spaceSlug"},"value":{"kind":"Variable","name":{"kind":"Name","value":"space"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"title"},"value":{"kind":"Variable","name":{"kind":"Name","value":"title"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"body"},"value":{"kind":"Variable","name":{"kind":"Name","value":"body"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"description"},"value":{"kind":"Variable","name":{"kind":"Name","value":"description"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"archiveId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"archive"}}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Blog"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Blog"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpaceBlog"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"author"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}}]}}]}}]} as unknown as DocumentNode<CreateBlogMutation, CreateBlogMutationVariables>;
-export const EditBlogDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"EditBlog"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"blog"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"archive"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"data"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreateEditSpaceBlog"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"editASpaceBlog"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"editId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"blog"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"archiveId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"archive"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"editableObject"},"value":{"kind":"Variable","name":{"kind":"Name","value":"data"}}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Blog"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Blog"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpaceBlog"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"author"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}}]}}]}}]} as unknown as DocumentNode<EditBlogMutation, EditBlogMutationVariables>;
+export const GetArchiveDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetArchive"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"archiveId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getASpaceArchiveById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"spaceArchiveId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"archiveId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"archiveName"}},{"kind":"Field","name":{"kind":"Name","value":"spaceBlogs"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Blog"}}]}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Blog"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpaceBlog"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"author"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}}]}}]}}]} as unknown as DocumentNode<GetArchiveQuery, GetArchiveQueryVariables>;
+export const CreateBlogDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"CreateBlog"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"space"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"archive"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"title"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"body"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"description"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createNewSpaceBlog"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"spaceSlug"},"value":{"kind":"Variable","name":{"kind":"Name","value":"space"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"title"},"value":{"kind":"Variable","name":{"kind":"Name","value":"title"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"body"},"value":{"kind":"Variable","name":{"kind":"Name","value":"body"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"description"},"value":{"kind":"Variable","name":{"kind":"Name","value":"description"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"archiveId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"archive"}}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Blog"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Blog"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpaceBlog"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"author"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}}]}}]}}]} as unknown as DocumentNode<CreateBlogMutation, CreateBlogMutationVariables>;
+export const EditBlogDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"EditBlog"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"blog"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"archive"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"data"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreateEditSpaceBlog"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"editASpaceBlog"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"editId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"blog"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"archiveId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"archive"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"editableObject"},"value":{"kind":"Variable","name":{"kind":"Name","value":"data"}}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Blog"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Blog"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpaceBlog"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"author"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}}]}}]}}]} as unknown as DocumentNode<EditBlogMutation, EditBlogMutationVariables>;
 export const DeleteSpaceBlogDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"DeleteSpaceBlog"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"deleteSpaceBlog"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"spaceBlogId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}]}]}}]} as unknown as DocumentNode<DeleteSpaceBlogMutation, DeleteSpaceBlogMutationVariables>;
-export const SpaceBlogsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"SpaceBlogs"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getAllSpaceBlogs"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"spaceId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Blog"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Blog"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpaceBlog"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"author"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}}]}}]}}]} as unknown as DocumentNode<SpaceBlogsQuery, SpaceBlogsQueryVariables>;
-export const GetASpaceBlogByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetASpaceBlogById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"spaceBlogId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getASpaceBlogById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"spaceBlogId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"spaceBlogId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Blog"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Blog"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpaceBlog"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"author"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}}]}}]}}]} as unknown as DocumentNode<GetASpaceBlogByIdQuery, GetASpaceBlogByIdQueryVariables>;
-export const GetAllMembersDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetAllMembers"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Float"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getAllMembersOfASpace"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"spaceId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"limit"},"value":{"kind":"IntValue","value":"5"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"users"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","alias":{"kind":"Name","value":"member"},"name":{"kind":"Name","value":"userId"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"image"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"url"}},{"kind":"Field","name":{"kind":"Name","value":"hash"}}]}},{"kind":"Field","name":{"kind":"Name","value":"firstName"}},{"kind":"Field","name":{"kind":"Name","value":"lastName"}},{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"total"}}]}}]}}]} as unknown as DocumentNode<GetAllMembersQuery, GetAllMembersQueryVariables>;
+export const SpaceBlogsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"SpaceBlogs"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getAllSpaceBlogs"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"spaceId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Blog"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Blog"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpaceBlog"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"author"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}}]}}]}}]} as unknown as DocumentNode<SpaceBlogsQuery, SpaceBlogsQueryVariables>;
+export const GetASpaceBlogByIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetASpaceBlogById"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"spaceBlogId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getASpaceBlogById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"spaceBlogId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"spaceBlogId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Blog"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Blog"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpaceBlog"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"author"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}}]}}]}}]} as unknown as DocumentNode<GetASpaceBlogByIdQuery, GetASpaceBlogByIdQueryVariables>;
+export const FilesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"Files"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UserImagesInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"listUserImages"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"images"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"nextToken"}}]}}]}}]} as unknown as DocumentNode<FilesQuery, FilesQueryVariables>;
+export const DirectMessagesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"DirectMessages"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"UserQueryMessageInput"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"listMessagesForUser"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Message"}}]}},{"kind":"Field","name":{"kind":"Name","value":"nextToken"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Message"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Message"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"content"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"senderId"}},{"kind":"Field","name":{"kind":"Name","value":"senderProfile"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"firstName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}},{"kind":"Field","name":{"kind":"Name","value":"lastName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"images"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"space"}}]}}]} as unknown as DocumentNode<DirectMessagesQuery, DirectMessagesQueryVariables>;
+export const PostDirectMessageDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"PostDirectMessage"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"UserMessageInput"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createUserMessage"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Message"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Message"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Message"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"content"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"senderId"}},{"kind":"Field","name":{"kind":"Name","value":"senderProfile"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"firstName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}},{"kind":"Field","name":{"kind":"Name","value":"lastName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"images"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"space"}}]}}]} as unknown as DocumentNode<PostDirectMessageMutation, PostDirectMessageMutationVariables>;
+export const SubscribeDirectMessageDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"subscription","name":{"kind":"Name","value":"SubscribeDirectMessage"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"senderId"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"receiverId"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"space"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"onCreateUserMessage"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"senderId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"senderId"}}},{"kind":"Argument","name":{"kind":"Name","value":"receiverId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"receiverId"}}},{"kind":"Argument","name":{"kind":"Name","value":"space"},"value":{"kind":"Variable","name":{"kind":"Name","value":"space"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Message"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Message"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Message"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"content"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"senderId"}},{"kind":"Field","name":{"kind":"Name","value":"senderProfile"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"firstName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}},{"kind":"Field","name":{"kind":"Name","value":"lastName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"images"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"space"}}]}}]} as unknown as DocumentNode<SubscribeDirectMessageSubscription, SubscribeDirectMessageSubscriptionVariables>;
+export const ConversationsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"Conversations"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"listChatsUsers"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"space"},"value":{"kind":"StringValue","value":"professional","block":false}},{"kind":"ObjectField","name":{"kind":"Name","value":"limit"},"value":{"kind":"IntValue","value":"10"}},{"kind":"ObjectField","name":{"kind":"Name","value":"nextToken"},"value":{"kind":"StringValue","value":"","block":false}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"nextToken"}},{"kind":"Field","name":{"kind":"Name","value":"participants"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"message"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"content"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"receiverId"}},{"kind":"Field","name":{"kind":"Name","value":"senderId"}}]}},{"kind":"Field","alias":{"kind":"Name","value":"user"},"name":{"kind":"Name","value":"userProfile"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"firstName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}},{"kind":"Field","name":{"kind":"Name","value":"lastName"}}]}}]}}]}}]}}]} as unknown as DocumentNode<ConversationsQuery, ConversationsQueryVariables>;
+export const GetAllMembersDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetAllMembers"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"page"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Float"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getAllMembersOfASpace"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"spaceId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"page"},"value":{"kind":"Variable","name":{"kind":"Name","value":"page"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"limit"},"value":{"kind":"IntValue","value":"5"}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"users"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","alias":{"kind":"Name","value":"member"},"name":{"kind":"Name","value":"userId"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"image"}},{"kind":"Field","name":{"kind":"Name","value":"firstName"}},{"kind":"Field","name":{"kind":"Name","value":"lastName"}},{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"total"}}]}}]}}]} as unknown as DocumentNode<GetAllMembersQuery, GetAllMembersQueryVariables>;
 export const GetAllRoomsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetAllRooms"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getAllSpaceRooms"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"spaceId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Room"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Room"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpaceRoom"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}}]}}]} as unknown as DocumentNode<GetAllRoomsQuery, GetAllRoomsQueryVariables>;
 export const CreateRoomDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"CreateRoom"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"data"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreateNewSpaceRoom"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createNewSpaceRoom"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"data"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}}]}}]}}]} as unknown as DocumentNode<CreateRoomMutation, CreateRoomMutationVariables>;
-export const InviteRoomDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"InviteRoom"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"data"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"SpaceInviteInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createSpaceInvite"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"data"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"user"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"firstName"}},{"kind":"Field","name":{"kind":"Name","value":"lastName"}},{"kind":"Field","name":{"kind":"Name","value":"email"}}]}},{"kind":"Field","name":{"kind":"Name","value":"hasAccepted"}}]}}]}}]} as unknown as DocumentNode<InviteRoomMutation, InviteRoomMutationVariables>;
-export const GetRoomInvitesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetRoomInvites"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"room"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getSpaceInviteInfo"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"spaceRoomId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"room"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"inviteTo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"user"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"firstName"}},{"kind":"Field","name":{"kind":"Name","value":"lastName"}},{"kind":"Field","name":{"kind":"Name","value":"email"}}]}},{"kind":"Field","name":{"kind":"Name","value":"hasAccepted"}}]}},{"kind":"Field","name":{"kind":"Name","value":"_id"}}]}}]}}]} as unknown as DocumentNode<GetRoomInvitesQuery, GetRoomInvitesQueryVariables>;
+export const InviteRoomDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"InviteRoom"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"data"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"SpaceInviteInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createSpaceInvite"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"data"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"user"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}},{"kind":"Field","name":{"kind":"Name","value":"firstName"}},{"kind":"Field","name":{"kind":"Name","value":"lastName"}},{"kind":"Field","name":{"kind":"Name","value":"email"}}]}},{"kind":"Field","name":{"kind":"Name","value":"hasAccepted"}}]}}]}}]} as unknown as DocumentNode<InviteRoomMutation, InviteRoomMutationVariables>;
+export const GetRoomInvitesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetRoomInvites"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"room"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getSpaceInviteInfo"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"spaceRoomId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"room"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"inviteTo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"user"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}},{"kind":"Field","name":{"kind":"Name","value":"firstName"}},{"kind":"Field","name":{"kind":"Name","value":"lastName"}},{"kind":"Field","name":{"kind":"Name","value":"email"}}]}},{"kind":"Field","name":{"kind":"Name","value":"hasAccepted"}}]}},{"kind":"Field","name":{"kind":"Name","value":"_id"}}]}}]}}]} as unknown as DocumentNode<GetRoomInvitesQuery, GetRoomInvitesQueryVariables>;
 export const SpaceDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"Space"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getSpaceById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"spaceId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Space"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Space"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Space"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"members"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"roleType"}}]}},{"kind":"Field","name":{"kind":"Name","value":"spaceImage"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"isEnabledJoin"}},{"kind":"Field","name":{"kind":"Name","value":"isPublishedToDiscovery"}}]}}]} as unknown as DocumentNode<SpaceQuery, SpaceQueryVariables>;
 export const EditSpaceDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"EditSpace"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"data"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"EditSpace"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"editASpace"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"data"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Space"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Space"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Space"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"members"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"roleType"}}]}},{"kind":"Field","name":{"kind":"Name","value":"spaceImage"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"isEnabledJoin"}},{"kind":"Field","name":{"kind":"Name","value":"isPublishedToDiscovery"}}]}}]} as unknown as DocumentNode<EditSpaceMutation, EditSpaceMutationVariables>;
 export const GetAllSpacesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetAllSpaces"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getAllSpaces"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Space"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Space"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Space"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"members"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"roleType"}}]}},{"kind":"Field","name":{"kind":"Name","value":"spaceImage"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"isEnabledJoin"}},{"kind":"Field","name":{"kind":"Name","value":"isPublishedToDiscovery"}}]}}]} as unknown as DocumentNode<GetAllSpacesQuery, GetAllSpacesQueryVariables>;
 export const GetMySpacesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetMySpaces"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getMySpaces"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Space"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Space"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Space"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"members"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"email"}},{"kind":"Field","name":{"kind":"Name","value":"roleType"}}]}},{"kind":"Field","name":{"kind":"Name","value":"spaceImage"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"isEnabledJoin"}},{"kind":"Field","name":{"kind":"Name","value":"isPublishedToDiscovery"}}]}}]} as unknown as DocumentNode<GetMySpacesQuery, GetMySpacesQueryVariables>;
 export const JoinSpaceDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"JoinSpace"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"joinASpace"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"spaceId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}}}]}]}}]} as unknown as DocumentNode<JoinSpaceMutation, JoinSpaceMutationVariables>;
 export const GetSpaceEmbedDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetSpaceEmbed"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getSpaceById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"spaceId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}}]} as unknown as DocumentNode<GetSpaceEmbedQuery, GetSpaceEmbedQueryVariables>;
-export const DirectMessagesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"DirectMessages"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"UserQueryMessageInput"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"listMessagesForUser"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Message"}}]}},{"kind":"Field","name":{"kind":"Name","value":"nextToken"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Message"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Message"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","alias":{"kind":"Name","value":"_id"},"name":{"kind":"Name","value":"_sk"}},{"kind":"Field","name":{"kind":"Name","value":"content"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"senderId"}},{"kind":"Field","name":{"kind":"Name","value":"spaceId"}},{"kind":"Field","name":{"kind":"Name","value":"senderProfile"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"firstName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}},{"kind":"Field","name":{"kind":"Name","value":"lastName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"images"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}}]}}]} as unknown as DocumentNode<DirectMessagesQuery, DirectMessagesQueryVariables>;
-export const PostDirectMessageDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"PostDirectMessage"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"UserMessageInput"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createUserMessage"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"UserMessage"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"UserMessage"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"UserMessage"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","alias":{"kind":"Name","value":"_id"},"name":{"kind":"Name","value":"_sk"}},{"kind":"Field","name":{"kind":"Name","value":"content"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"senderId"}},{"kind":"Field","name":{"kind":"Name","value":"spaceId"}},{"kind":"Field","name":{"kind":"Name","value":"senderProfile"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"firstName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}},{"kind":"Field","name":{"kind":"Name","value":"lastName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"images"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}}]}}]} as unknown as DocumentNode<PostDirectMessageMutation, PostDirectMessageMutationVariables>;
-export const SubscribeDirectMessageDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"subscription","name":{"kind":"Name","value":"SubscribeDirectMessage"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"senderId"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"receiverId"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"onCreateUserMessage"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"spaceId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}}},{"kind":"Argument","name":{"kind":"Name","value":"senderId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"senderId"}}},{"kind":"Argument","name":{"kind":"Name","value":"receiverId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"receiverId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"UserMessage"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"UserMessage"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"UserMessage"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","alias":{"kind":"Name","value":"_id"},"name":{"kind":"Name","value":"_sk"}},{"kind":"Field","name":{"kind":"Name","value":"content"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"senderId"}},{"kind":"Field","name":{"kind":"Name","value":"spaceId"}},{"kind":"Field","name":{"kind":"Name","value":"senderProfile"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"firstName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}},{"kind":"Field","name":{"kind":"Name","value":"lastName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"images"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}}]}}]} as unknown as DocumentNode<SubscribeDirectMessageSubscription, SubscribeDirectMessageSubscriptionVariables>;
+export const SpaceMessageDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"SpaceMessage"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"nextToken"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"listMessagesForSpace"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"limit"},"value":{"kind":"IntValue","value":"25"}},{"kind":"ObjectField","name":{"kind":"Name","value":"space"},"value":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"nextToken"},"value":{"kind":"Variable","name":{"kind":"Name","value":"nextToken"}}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Message"}}]}},{"kind":"Field","name":{"kind":"Name","value":"nextToken"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Message"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Message"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"content"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"senderId"}},{"kind":"Field","name":{"kind":"Name","value":"senderProfile"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"firstName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}},{"kind":"Field","name":{"kind":"Name","value":"lastName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"images"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"space"}}]}}]} as unknown as DocumentNode<SpaceMessageQuery, SpaceMessageQueryVariables>;
+export const SubscribeSpaceMessageDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"subscription","name":{"kind":"Name","value":"SubscribeSpaceMessage"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"onCreateMessageBySpaceId"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"space"},"value":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Message"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Message"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Message"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"content"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"senderId"}},{"kind":"Field","name":{"kind":"Name","value":"senderProfile"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"firstName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}},{"kind":"Field","name":{"kind":"Name","value":"lastName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"images"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"space"}}]}}]} as unknown as DocumentNode<SubscribeSpaceMessageSubscription, SubscribeSpaceMessageSubscriptionVariables>;
+export const PostSpaceMessageDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"PostSpaceMessage"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"MessageInput"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createMessage"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Message"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Message"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Message"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"content"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"senderId"}},{"kind":"Field","name":{"kind":"Name","value":"senderProfile"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"firstName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}},{"kind":"Field","name":{"kind":"Name","value":"lastName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"images"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"space"}}]}}]} as unknown as DocumentNode<PostSpaceMessageMutation, PostSpaceMessageMutationVariables>;

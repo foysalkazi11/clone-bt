@@ -18,7 +18,7 @@ export const Grid = (props: IParticipants) => {
   return (
     <article ref={ref} className={styles.member}>
       <figure className={styles.member__main}>
-        <img src={member.image?.url} alt={member.displayName} />
+        <img src={member.image} alt={member.displayName} />
         <figcaption className={styles.member__content}>
           <h3>
             <span className={styles.status} />
@@ -42,7 +42,7 @@ export const List = (props: IParticipants) => {
   const { ref, ...member } = props;
   return (
     <article ref={ref} className={styles.list__card}>
-      <img className={styles.list__image} src={member.image?.url} alt={member.displayName} />
+      <img className={styles.list__image} src={member.image} alt={member.displayName} />
       <div className={styles.list__content}>
         <header className={styles.list__header}>
           <h3>

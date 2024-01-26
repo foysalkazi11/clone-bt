@@ -5,7 +5,7 @@ declare global {
   type Ref<T> = React.MutableRefObject<T>;
   type Size = number | `${number}${"px" | "rem" | "%"}`;
   interface Image {
-    __typename?: string;
+    __typename?: any;
     hash?: string;
     url?: string;
   }

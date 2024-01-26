@@ -39,18 +39,19 @@ const Posts = ({ posts, onFetchMore, onSubscribe }: PostsProps) => {
       <Modal show={showImage} hideModal={() => setShowImage(false)}>
         <img src={image} alt="" />
       </Modal>
-      {posts?.map((post: any, index: any) => {
+      {posts?.map((post, index: any) => {
         return (
           <Post
             key={post._id}
             postRef={index === 0 ? observer! : null}
             id={post._id}
-            name={post?.owner?.displayName}
-            picture={post.owner?.image}
+            name={post?.senderProfile.displayName}
+            picture={post?.senderProfile.image}
             timestamp={post?.createdAt}
             message={post.content}
             images={post.images as Image[]}
             onShowImage={openImage}
+            replies={false}
           />
         );
       })}

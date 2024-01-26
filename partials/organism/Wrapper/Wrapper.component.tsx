@@ -1,7 +1,7 @@
 "use client";
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import React, { Fragment, ReactNode, useMemo } from "react";
-import styles from "../../../app/[space]/layout.module.scss";
+import styles from "../../../app/[tenant]/[space]/layout.module.scss";
 import SpaceThread from "../Threads/Space/SpaceThread.component";
 import { useSpace, useSpaceDispatch } from "hooks/useSpace";
 

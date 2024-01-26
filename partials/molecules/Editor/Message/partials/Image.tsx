@@ -5,19 +5,23 @@ import { faImage } from "@fortawesome/pro-regular-svg-icons";
 import getBtnClass from "../utils/getBtnClass";
 
 interface ImageToolProps {
-  setImages: Dispatch<(File | Image)[]>;
-  onResize?: () => void;
+  setImages: Dispatch<Image[]>;
 }
 const ImageTool = (props: ImageToolProps) => {
-  const { setImages, onResize } = props;
+  const { setImages } = props;
+
   const fileRef = useRef<HTMLInputElement | null>(null);
-  const onUpload = (e: ChangeEvent<HTMLInputElement>) => {
-    if (onResize) onResize();
+  const onUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files) return;
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
-      setImages((images) => images.concat(file));
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = function () {
+        const image = reader.result as string;
+        setImages((images) => [...images, { hash: "", url: image }]);
+      };
     }
     if (fileRef.current) fileRef.current.value = "";
   };
@@ -31,4 +35,5 @@ const ImageTool = (props: ImageToolProps) => {
     </div>
   );
 };
+
 export default ImageTool;

@@ -15,41 +15,24 @@ import Mention from "@tiptap/extension-mention";
 import TextAlign from "@tiptap/extension-text-align";
 import { Editor, EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import React, { Fragment, useCallback, useMemo, useState } from "react";
+import React, { Fragment, useCallback, useState } from "react";
 
 import styles from "./Message.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import useImage from "hooks/utils/useImage";
 import suggestion from "./partials/Mentions";
 import getBtnClass from "./utils/getBtnClass";
 import ImageTool from "./partials/Image";
 import LinkTool from "./partials/Link";
 
 interface DocumentEditorProps {
-  onClick: (editor: Editor, images: string[], saveImages: () => void) => void;
-  onResize?: () => void;
+  onClick: (editor: Editor, images: Image[]) => void;
 }
 
 const MessageForm = (props: DocumentEditorProps) => {
-  const { onClick, onResize } = props;
+  const { onClick } = props;
 
-  const [mentions, setMentions] = useState([]);
-  const { images, setImages, postImages } = useImage([]);
-  const imageBlobs = useMemo(() => {
-    return images.map((image) => ({ file: image, blob: URL.createObjectURL(image as File) }));
-  }, [images]);
-
-  const handleMentions = useCallback(
-    (mention) => {
-      if (!mentions.includes(mention.id)) {
-        setMentions((mentions) => [...mentions, mention.id]);
-      }
-    },
-    [mentions],
-  );
-
-  console.log(mentions);
+  const [images, setImages] = useState<Image[]>([]);
 
   const editor = useEditor({
     extensions: [
@@ -64,11 +47,7 @@ const MessageForm = (props: DocumentEditorProps) => {
         HTMLAttributes: {
           class: styles.mention,
         },
-        suggestion: suggestion(handleMentions),
-        // renderLabel({ options, node }) {
-        //   console.log(options, node);
-        //   return `Hello WOreld`;
-        // },
+        suggestion,
       }),
       Image,
     ],
@@ -84,30 +63,17 @@ const MessageForm = (props: DocumentEditorProps) => {
      */
     if (e.keyCode === 13 && editor?.isFocused && !e.shiftKey) {
       onSubmit();
-    } else {
-      if (onResize) onResize();
     }
   };
 
   const onSubmit = async () => {
     if (!editor) return;
-    // const images = await postImages();
-    onClick(
-      editor,
-      imageBlobs.map((image) => image.blob),
-      postImages,
-    );
+    onClick(editor, images);
     setImages([]);
   };
 
-  const onRemoveImage = (image: File) => {
-    const newImages = images.filter(
-      (img) =>
-        (img as File).name !== image.name &&
-        (img as File).lastModified !== image.lastModified &&
-        image.size !== (img as File).size,
-    );
-
+  const onRemoveImage = (image: string) => {
+    const newImages = images.filter((img) => img.url !== image);
     setImages(newImages);
   };
 
@@ -118,26 +84,26 @@ const MessageForm = (props: DocumentEditorProps) => {
       <EditorContent
         data-testid="editor"
         editor={editor}
-        // Adjusting the height of the editor based on if there are images or not
-        style={{ maxHeight: imageBlobs.length > 0 ? "calc(25rem - 60px)" : "25rem" }}
+        // Adjusting the height of the editor
+        style={{ maxHeight: images.length > 0 ? "calc(25rem - 60px)" : "25rem" }}
         className={styles.editor__field}
         onClick={() => !editor.isFocused && editor.chain().focus()}
         onKeyDown={onEnterPress}
       />
 
-      {imageBlobs.length > 0 ? (
+      {images.length > 0 ? (
         <section className={styles.images}>
-          {imageBlobs.map((image, idx) => {
+          {images.map((image, idx) => {
             return (
               <figure key={idx} className={styles.images__figure}>
-                <img src={image.blob} alt="" />
+                <img src={image.url} alt="" />
                 <IconButton
                   variant="white"
                   icon={faTimes}
                   size={20}
                   iconSize={12}
                   className={styles.images__icon}
-                  onClick={() => onRemoveImage(image.file as File)}
+                  onClick={() => onRemoveImage(image.url)}
                 />
               </figure>
             );
@@ -177,7 +143,7 @@ const MessageForm = (props: DocumentEditorProps) => {
             <Icon icon={faListUl} size={13} />
           </button>
           <LinkTool editor={editor} />
-          <ImageTool setImages={setImages} onResize={onResize} />
+          <ImageTool setImages={setImages} />
         </div>
         <button aria-label="Submit" className={styles.toolbar__send} onClick={onSubmit}>
           <Icon size={13} icon={faSend} />
@@ -188,6 +154,3 @@ const MessageForm = (props: DocumentEditorProps) => {
 };
 
 export default MessageForm;
-
-// https://github.com/ueberdosis/tiptap/discussions/990
-// https://github.com/ueberdosis/tiptap/discussions/2569#discussioncomment-2235356

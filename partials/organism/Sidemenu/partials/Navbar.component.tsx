@@ -81,7 +81,7 @@ const MenuHref = (props: MenuHrefProps) => {
   const { id } = useSpace();
   return (
     <Link
-      href={`/${slug || id}/${link}`}
+      href={`/blending/${slug || id}/${link}`}
       className={`${styles.menu__item} ${active ? styles["menu__item--active"] : ""} `}
     >
       <div className={styles.menu__link}>

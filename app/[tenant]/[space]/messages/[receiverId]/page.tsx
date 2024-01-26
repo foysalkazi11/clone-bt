@@ -3,16 +3,14 @@
 import { Editor } from "@tiptap/react";
 import React, { useCallback, useRef } from "react";
 
-import styles from "./page.module.scss";
-import { GET_SPACE_MESSAGES, POST_SPACE_MESSAGE, SUBCRIBE_SPACE_MESSAGE } from "@graphql/aws/Space.graphql";
 import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
-import { GetSpaceMessagesQuery } from "@type/aws/graphql";
-import { useSpace } from "hooks/useSpace";
 import { useMutation, useQuery } from "@apollo/client";
 import Posts from "@atomic/organism/Threads/partials/Posts.component";
 import ThreadHeader from "@atomic/organism/Threads/partials/ThreadHeader.component";
-import { GET_DIRECT_MESSAGES, POST_DIRECT_MESSAGE, SUBSCRIBE_DIRECT_MESSAGE } from "@graphql/threads.graphql";
-import { DirectMessagesQuery, Message } from "@type/graphql";
+import { GET_DIRECT_MESSAGES, POST_DIRECT_MESSAGE, SUBSCRIBE_DIRECT_MESSAGE } from "@graphql/message.graphql";
+import { DirectMessagesQuery } from "@type/graphql";
+
+import styles from "./page.module.scss";
 
 interface MessagePageProps {
   params: {
@@ -21,13 +19,12 @@ interface MessagePageProps {
   };
 }
 
-const SPACEID = "65a9fa1dd9632d57db4a89ba";
 const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
   const hasScrolled = useRef(false);
   const bottom = useRef<HTMLDivElement | null>(null);
 
   const { data, fetchMore, subscribeToMore } = useQuery(GET_DIRECT_MESSAGES, {
-    variables: { input: { spaceId: SPACEID, receiverId, limit: 50, nextToken: "" } },
+    variables: { input: { space, receiverId, limit: 50, nextToken: "" } },
     notifyOnNetworkStatusChange: true,
     onCompleted(data) {
       if (!data?.listMessagesForUser) return;
@@ -44,7 +41,7 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
       if (!cacheId) return;
       cache.modify({
         fields: {
-          listMessagesForSpace: (prevMessages = [], { toReference }) => ({
+          listMessagesForUser: (prevMessages = [], { toReference }) => ({
             ...prevMessages,
             items: [...prevMessages.items, toReference(cacheId)],
           }),
@@ -64,41 +61,42 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
   }, [data, fetchMore]);
 
   const handlePost = useCallback(
-    async (editor: Editor, images: string[], saveImages: () => void) => {
+    async (editor: Editor, images: Image[]) => {
       const post = editor.getJSON();
       const message = JSON.stringify(post);
       editor.commands.clearContent();
       postMessage({
         variables: {
-          input: { spaceId: SPACEID, content: message, receiverId },
+          input: { space, content: message, receiverId },
         },
-        // optimisticResponse: {
-        //   createMessage: {
-        //     _id: "TEMP_ID",
-        //     content: message,
-        //     createdAt: "2023-11-23T10:38:59.321Z",
-        //     files: images,
-        //     ownerEmail: email,
-        //     spaceId: "6541fb2b6bb5c182179337d6",
-        //     owner: {
-        //       displayName: name,
-        //       firstName: "",
-        //       image: image,
-        //       lastName: "",
-        //     },
-        //     __typename: "Message",
-        //   },
-        // },
+        optimisticResponse: {
+          createUserMessage: {
+            _id: "TEMP_ID",
+            content: message,
+            createdAt: "2024-01-24T16:45:17.774Z",
+            senderId: "65ac7e596192856279e252a4",
+            senderProfile: {
+              displayName: "Wahid Hoque",
+              firstName: "Wahid",
+              image: "{}",
+              lastName: "Hoque",
+              __typename: "UserProfile",
+            },
+            images: [],
+            space: "professional",
+            __typename: "Message",
+          },
+        },
       });
       bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     },
-    [postMessage, receiverId],
+    [postMessage, receiverId, space],
   );
 
   const handleSubscription = () => {
     subscribeToMore({
       document: SUBSCRIBE_DIRECT_MESSAGE,
-      variables: { spaceId: SPACEID, senderId: "65ac7e596192856279e252a4", receiverId },
+      variables: { space, senderId: "65ac7e596192856279e252a4", receiverId },
       updateQuery: (prev, { subscriptionData }) => {
         if (!subscriptionData.data) return prev;
         const message = subscriptionData.data?.onCreateUserMessage;
@@ -110,7 +108,6 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
           ...prev,
           listMessagesForUser: {
             ...prev?.listMessagesForUser,
-            //@ts-ignore
             items: [...prev?.listMessagesForUser?.items, message],
           },
         };
