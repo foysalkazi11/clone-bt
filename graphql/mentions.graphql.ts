@@ -19,3 +19,12 @@ export const GET_MENTIONS = gql(`
     }
   }
 `);
+
+export const GET_MENTION_SUGGESTION = gql(`
+  query GetUserMentionList($input: MentionListFilter!) {
+    getUserMentionList(input: $input) {
+      _id
+      displayName
+    }
+  }
+`);

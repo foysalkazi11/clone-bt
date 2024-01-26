@@ -5,10 +5,25 @@ import { ReactRenderer } from "@tiptap/react";
 import tippy from "tippy.js";
 
 import USERS from "data/users";
+import { LazyQueryExecFunction } from "@apollo/client";
+import { GetUserMentionListQuery, Exact, MentionListFilter } from "@type/graphql";
 
-const suggestion = {
-  items: ({ query }) => {
-    return USERS;
+type TGetSuggestion = LazyQueryExecFunction<
+  GetUserMentionListQuery,
+  Exact<{
+    input: MentionListFilter;
+  }>
+>;
+const suggestion = (getSuggestion: TGetSuggestion) => ({
+  items: async ({ query }) => {
+    const suggestion = await getSuggestion({
+      variables: {
+        input: {
+          searchTerm: query,
+        },
+      },
+    });
+    return suggestion.data.getUserMentionList;
   },
 
   render: () => {
@@ -66,7 +81,7 @@ const suggestion = {
       },
     };
   },
-};
+});
 
 export default suggestion;
 

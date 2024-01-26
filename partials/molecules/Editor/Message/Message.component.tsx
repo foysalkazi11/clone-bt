@@ -24,6 +24,9 @@ import suggestion from "./partials/Mentions";
 import getBtnClass from "./utils/getBtnClass";
 import ImageTool from "./partials/Image";
 import LinkTool from "./partials/Link";
+import { useLazyQuery } from "@apollo/client";
+import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
+import { useSpace } from "hooks/useSpace";
 
 interface DocumentEditorProps {
   onClick: (editor: Editor, images: Image[]) => void;
@@ -31,8 +34,19 @@ interface DocumentEditorProps {
 
 const MessageForm = (props: DocumentEditorProps) => {
   const { onClick } = props;
+  const { id: space } = useSpace();
 
   const [images, setImages] = useState<Image[]>([]);
+
+  const [getSuggestion, { data }] = useLazyQuery(GET_MENTION_SUGGESTION, {
+    variables: {
+      input: {
+        limit: 5,
+        roomId: "",
+        spaceId: space,
+      },
+    },
+  });
 
   const editor = useEditor({
     extensions: [
@@ -47,7 +61,7 @@ const MessageForm = (props: DocumentEditorProps) => {
         HTMLAttributes: {
           class: styles.mention,
         },
-        suggestion,
+        suggestion: suggestion(getSuggestion),
       }),
       Image,
     ],
