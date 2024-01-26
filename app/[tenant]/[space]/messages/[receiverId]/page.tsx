@@ -61,7 +61,7 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
   }, [data, fetchMore]);
 
   const handlePost = useCallback(
-    async (editor: Editor, images: string[], saveImages: () => void) => {
+    async (editor: Editor, images: Image[]) => {
       const post = editor.getJSON();
       const message = JSON.stringify(post);
       editor.commands.clearContent();

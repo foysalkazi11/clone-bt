@@ -55,7 +55,7 @@ const SpaceThread = () => {
   }, [data, fetchMore]);
 
   const handlePost = useCallback(
-    async (editor: Editor, images: string[], saveImages: () => void) => {
+    async (editor: Editor, images: Image[]) => {
       const post = editor.getJSON();
       const message = JSON.stringify(post);
 
@@ -66,7 +66,7 @@ const SpaceThread = () => {
           input: {
             space: spaceId,
             content: message,
-            images: [],
+            images: images,
           },
         },
         optimisticResponse: {

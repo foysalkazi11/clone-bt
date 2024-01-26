@@ -51,6 +51,7 @@ const Posts = ({ posts, onFetchMore, onSubscribe }: PostsProps) => {
             message={post.content}
             images={post.images as Image[]}
             onShowImage={openImage}
+            replies={false}
           />
         );
       })}
