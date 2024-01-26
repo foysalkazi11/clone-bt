@@ -33,24 +33,6 @@ const MessageForm = (props: DocumentEditorProps) => {
   const { onClick } = props;
 
   const [images, setImages] = useState<Image[]>([]);
-  const [mentions, setMentions] = useState<string[]>([]);
-
-  // const imageBlobs = [];
-
-  // const imageBlobs = useMemo(() => {
-  //   return images.map((image) => ({ file: image, blob: URL.createObjectURL(image as File) }));
-  // }, [images]);
-
-  const handleMentions = useCallback(
-    (mention) => {
-      if (!mentions.includes(mention.id)) {
-        setMentions((mentions) => [...mentions, mention.id]);
-      }
-    },
-    [mentions],
-  );
-
-  console.log(mentions);
 
   const editor = useEditor({
     extensions: [
@@ -65,11 +47,7 @@ const MessageForm = (props: DocumentEditorProps) => {
         HTMLAttributes: {
           class: styles.mention,
         },
-        suggestion: suggestion(handleMentions),
-        // renderLabel({ options, node }) {
-        //   console.log(options, node);
-        //   return `Hello WOreld`;
-        // },
+        suggestion,
       }),
       Image,
     ],

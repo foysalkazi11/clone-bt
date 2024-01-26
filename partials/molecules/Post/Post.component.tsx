@@ -11,6 +11,7 @@ import styles from "./Post.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faEllipsisV, faFaceSmile, faThumbTack, faReply } from "@fortawesome/pro-regular-svg-icons";
+import Mention from "@tiptap/extension-mention";
 
 interface PostProps {
   postRef?: (node: HTMLDivElement) => void | null;
@@ -44,7 +45,17 @@ const Post: React.FC<PostProps> = (props) => {
     if (!message) return "";
     try {
       const result = JSON.parse(message);
-      return generateHTML(result, [StarterKit, TextAlign, Link, Image]);
+      return generateHTML(result, [
+        StarterKit,
+        TextAlign,
+        Link,
+        Image,
+        Mention.configure({
+          HTMLAttributes: {
+            class: styles.post__mention,
+          },
+        }),
+      ]);
     } catch (e) {
       return message;
     }
@@ -58,7 +69,7 @@ const Post: React.FC<PostProps> = (props) => {
         <header className={styles.post__header}>
           <div className={styles.post__info}>
             <h4>{name}</h4>
-            <span>{format(parseISO(timestamp), "h:mm a")}</span>
+            {/* <span>{format(parseISO(+timestamp), "h:mm a")}</span> */}
           </div>
           <div className={styles.post__action}>
             <IconButton icon={faThumbTack} size={25} iconSize={15} />

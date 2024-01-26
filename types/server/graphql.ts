@@ -58,6 +58,7 @@ export type ChatList = {
   __typename?: 'ChatList';
   nextToken?: Maybe<Scalars['String']['output']>;
   participants?: Maybe<Array<Maybe<ChatParticipant>>>;
+  roomInfo?: Maybe<BasicRoom>;
   spaceInfo?: Maybe<BasicSpace>;
   tenantId?: Maybe<Scalars['String']['output']>;
 };
@@ -381,14 +382,39 @@ export type MemberFacilitator = {
   userId?: Maybe<Member>;
 };
 
+export type MentionedMessages = {
+  __typename?: 'MentionedMessages';
+  _id?: Maybe<Scalars['String']['output']>;
+  content?: Maybe<Scalars['String']['output']>;
+  roomInfo?: Maybe<BasicRoom>;
+  senderInfo?: Maybe<UserProfile>;
+};
+
+export type MentionedMessagesList = {
+  __typename?: 'MentionedMessagesList';
+  items?: Maybe<Array<Maybe<MentionedMessages>>>;
+  nextToken?: Maybe<Scalars['String']['output']>;
+  spaceInfo?: Maybe<BasicSpace>;
+  tenantId?: Maybe<Scalars['String']['output']>;
+};
+
+export type MentionsQueryInput = {
+  limit: Scalars['Int']['input'];
+  nextToken?: InputMaybe<Scalars['String']['input']>;
+  space: Scalars['String']['input'];
+};
+
 export type Message = ICommonMessage & {
   __typename?: 'Message';
-  _id?: Maybe<Scalars['String']['output']>;
+  _id: Scalars['String']['output'];
   content?: Maybe<Scalars['String']['output']>;
   createdAt?: Maybe<Scalars['String']['output']>;
   images?: Maybe<Array<Maybe<ImageWithHash>>>;
+  mentions?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
+  parentId?: Maybe<Scalars['String']['output']>;
   receiverId?: Maybe<Scalars['String']['output']>;
   receiverProfile?: Maybe<UserProfile>;
+  replies?: Maybe<Array<Maybe<Message>>>;
   room?: Maybe<Scalars['String']['output']>;
   roomInfo?: Maybe<BasicRoom>;
   senderId?: Maybe<Scalars['String']['output']>;
@@ -409,6 +435,8 @@ export type MessageConnection = {
 export type MessageInput = {
   content: Scalars['String']['input'];
   images?: InputMaybe<Array<InputMaybe<ImageInput>>>;
+  mentions?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  parentId?: InputMaybe<Scalars['String']['input']>;
   room?: InputMaybe<Scalars['String']['input']>;
   space: Scalars['String']['input'];
 };
@@ -669,6 +697,7 @@ export type Query = {
   /**   User */
   getUserInfo: UserReference;
   listChatsUsers?: Maybe<ChatList>;
+  listMentions?: Maybe<MentionedMessagesList>;
   /**   dynamodb lambda resolver */
   listMessagesForAllSpace?: Maybe<MessageConnection>;
   listMessagesForRoom?: Maybe<MessageConnection>;
@@ -760,6 +789,11 @@ export type QueryGetSpaceRoomByIdArgs = {
 
 export type QueryListChatsUsersArgs = {
   input?: InputMaybe<ChatUsersQueryInput>;
+};
+
+
+export type QueryListMentionsArgs = {
+  input?: InputMaybe<MentionsQueryInput>;
 };
 
 
@@ -1029,6 +1063,7 @@ export type UserImagesInput = {
 export type UserMessageInput = {
   content: Scalars['String']['input'];
   images?: InputMaybe<Array<InputMaybe<ImageInput>>>;
+  mentions?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   receiverId: Scalars['ID']['input'];
   space: Scalars['String']['input'];
 };
@@ -1134,21 +1169,21 @@ export type FilesQueryVariables = Exact<{
 
 export type FilesQuery = { __typename?: 'Query', listUserImages?: { __typename?: 'UserImages', nextToken?: string | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null }> | null } | null };
 
-export type MessageFragment = { __typename?: 'Message', _id?: string | null, content?: string | null, createdAt?: string | null, senderId?: string | null, space?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null };
+export type MessageFragment = { __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, senderId?: string | null, space?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null };
 
 export type DirectMessagesQueryVariables = Exact<{
   input?: InputMaybe<UserQueryMessageInput>;
 }>;
 
 
-export type DirectMessagesQuery = { __typename?: 'Query', listMessagesForUser?: { __typename?: 'MessageConnection', nextToken?: string | null, items?: Array<{ __typename?: 'Message', _id?: string | null, content?: string | null, createdAt?: string | null, senderId?: string | null, space?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null } | null> | null } | null };
+export type DirectMessagesQuery = { __typename?: 'Query', listMessagesForUser?: { __typename?: 'MessageConnection', nextToken?: string | null, items?: Array<{ __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, senderId?: string | null, space?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null } | null> | null } | null };
 
 export type PostDirectMessageMutationVariables = Exact<{
   input?: InputMaybe<UserMessageInput>;
 }>;
 
 
-export type PostDirectMessageMutation = { __typename?: 'Mutation', createUserMessage?: { __typename?: 'Message', _id?: string | null, content?: string | null, createdAt?: string | null, senderId?: string | null, space?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null } | null };
+export type PostDirectMessageMutation = { __typename?: 'Mutation', createUserMessage?: { __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, senderId?: string | null, space?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null } | null };
 
 export type SubscribeDirectMessageSubscriptionVariables = Exact<{
   senderId?: InputMaybe<Scalars['String']['input']>;
@@ -1157,7 +1192,7 @@ export type SubscribeDirectMessageSubscriptionVariables = Exact<{
 }>;
 
 
-export type SubscribeDirectMessageSubscription = { __typename?: 'Subscription', onCreateUserMessage?: { __typename?: 'Message', _id?: string | null, content?: string | null, createdAt?: string | null, senderId?: string | null, space?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null } | null };
+export type SubscribeDirectMessageSubscription = { __typename?: 'Subscription', onCreateUserMessage?: { __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, senderId?: string | null, space?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null } | null };
 
 export type ConversationsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -1248,21 +1283,21 @@ export type SpaceMessageQueryVariables = Exact<{
 }>;
 
 
-export type SpaceMessageQuery = { __typename?: 'Query', listMessagesForSpace?: { __typename?: 'MessageConnection', nextToken?: string | null, items?: Array<{ __typename?: 'Message', _id?: string | null, content?: string | null, createdAt?: string | null, senderId?: string | null, space?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null } | null> | null } | null };
+export type SpaceMessageQuery = { __typename?: 'Query', listMessagesForSpace?: { __typename?: 'MessageConnection', nextToken?: string | null, items?: Array<{ __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, senderId?: string | null, space?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null } | null> | null } | null };
 
 export type SubscribeSpaceMessageSubscriptionVariables = Exact<{
   spaceId: Scalars['String']['input'];
 }>;
 
 
-export type SubscribeSpaceMessageSubscription = { __typename?: 'Subscription', onCreateMessageBySpaceId?: { __typename?: 'Message', _id?: string | null, content?: string | null, createdAt?: string | null, senderId?: string | null, space?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null } | null };
+export type SubscribeSpaceMessageSubscription = { __typename?: 'Subscription', onCreateMessageBySpaceId?: { __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, senderId?: string | null, space?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null } | null };
 
 export type PostSpaceMessageMutationVariables = Exact<{
   input?: InputMaybe<MessageInput>;
 }>;
 
 
-export type PostSpaceMessageMutation = { __typename?: 'Mutation', createMessage?: { __typename?: 'Message', _id?: string | null, content?: string | null, createdAt?: string | null, senderId?: string | null, space?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null } | null };
+export type PostSpaceMessageMutation = { __typename?: 'Mutation', createMessage?: { __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, senderId?: string | null, space?: string | null, senderProfile?: { __typename?: 'UserProfile', displayName?: string | null, firstName?: string | null, image?: string | null, lastName?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null } | null> | null } | null };
 
 export const BlogFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Blog"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpaceBlog"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"author"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}}]}}]}}]} as unknown as DocumentNode<BlogFragment, unknown>;
 export const MessageFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Message"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Message"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"content"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"senderId"}},{"kind":"Field","name":{"kind":"Name","value":"senderProfile"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"firstName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}},{"kind":"Field","name":{"kind":"Name","value":"lastName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"images"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"space"}}]}}]} as unknown as DocumentNode<MessageFragment, unknown>;

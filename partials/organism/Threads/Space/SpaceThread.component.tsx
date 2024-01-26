@@ -10,6 +10,7 @@ import { useSpace } from "hooks/useSpace";
 import { GET_SPACE_MESSAGES, POST_SPACE_MESSAGE, SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
 
 import styles from "./SpaceThread.module.scss";
+import parseMentions from "utils/message/parseMentions";
 
 const SpaceThread = () => {
   const { id: spaceId, space } = useSpace();
@@ -58,6 +59,8 @@ const SpaceThread = () => {
     async (editor: Editor, images: Image[]) => {
       const post = editor.getJSON();
       const message = JSON.stringify(post);
+      const mentions = parseMentions(post);
+      console.log(mentions);
 
       editor.commands.clearContent();
 
@@ -66,7 +69,8 @@ const SpaceThread = () => {
           input: {
             space: spaceId,
             content: message,
-            images: images,
+            images,
+            mentions,
           },
         },
         optimisticResponse: {
@@ -82,7 +86,7 @@ const SpaceThread = () => {
               lastName: "Hoque",
               __typename: "UserProfile",
             },
-            images: [],
+            images: images,
             space: "professional",
             __typename: "Message",
           },

@@ -6,7 +6,7 @@ import tippy from "tippy.js";
 
 import USERS from "data/users";
 
-const suggestion = (onMention) => ({
+const suggestion = {
   items: ({ query }) => {
     return USERS;
   },
@@ -23,7 +23,6 @@ const suggestion = (onMention) => ({
         reactRenderer = new ReactRenderer(MentionList, {
           props: {
             ...props,
-            onMention,
           },
           editor: props.editor,
         });
@@ -40,7 +39,6 @@ const suggestion = (onMention) => ({
       },
 
       onUpdate(props) {
-        console.log(props);
         reactRenderer.updateProps(props);
 
         if (!props.clientRect) {
@@ -68,7 +66,7 @@ const suggestion = (onMention) => ({
       },
     };
   },
-});
+};
 
 export default suggestion;
 
@@ -87,7 +85,6 @@ const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
     if (item) {
       const mention = { id: item._id, label: item.displayName };
       props.command(mention);
-      props.onMention(mention);
     }
   };
 
