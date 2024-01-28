@@ -4,7 +4,7 @@ import { Amplify, Auth } from "aws-amplify";
 import { usePathname, useRouter } from "next/navigation";
 import React, { Dispatch, Fragment, createContext, useCallback, useContext, useEffect, useState } from "react";
 import routes, { PUBLIC_ROUTES } from "routes";
-
+import { CognitoUser } from "@aws-amplify/auth";
 import AmplifyConfig from "library/amplify";
 import notification from "@atomic/atoms/Notification.component";
 import Loader from "@atomic/atoms/Loader/Loader.component";
@@ -18,8 +18,10 @@ type DEFAULT_USER_TYPE = {
   name: string;
   email: string;
   image: string;
-  recipeCompareLength: number;
-  ingredientCompareLength: number;
+  role: {
+    [key: string]: "ADMIN" | "USER";
+  };
+  loggedIn: boolean;
 };
 
 const DEFAULT_USER: DEFAULT_USER_TYPE = {
@@ -27,9 +29,10 @@ const DEFAULT_USER: DEFAULT_USER_TYPE = {
   name: "",
   email: "",
   image: "https://avatars.githubusercontent.com/u/49331249?v=4",
-  ingredientCompareLength: 0,
-  recipeCompareLength: 0,
+  role: {},
+  loggedIn: false,
 };
+
 const DEFAULT_LOGIN_STATE = { isChecking: true, isLogin: false };
 
 interface IAuthContext {
@@ -67,92 +70,46 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   const router = useRouter();
   const pathname = usePathname();
 
-  const [state, setState] = useState(DEFAULT_LOGIN_STATE);
+  const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(DEFAULT_USER);
   const [session, setSession] = useState<any>(null);
-  const getUser = useAuth();
 
   const isPublicRoute = PUBLIC_ROUTES.includes(pathname);
-
-  // useEffect(() => {
-  //   // Skipping auth checking if the URL is public
-  //   if (isPublicRoute) {
-  //     return setState({
-  //       isChecking: false,
-  //       isLogin: true, // To stop showing loader
-  //     });
-  //   }
-
-  //   Auth.currentAuthenticatedUser()
-  //     .then(sessionHandler)
-  //     .catch((error) => {
-  //       // Persisting the previous URL to redirect back to it after auth success
-  //       sessionStorage.setItem("prevURL", router.asPath);
-  //       // To show loader for some extra time
-  //       setTimeout(() => {
-  //         if (router.pathname.includes("/extension")) {
-  //           setState({
-  //             isChecking: false,
-  //             isLogin: true,
-  //           });
-  //         } else {
-  //           setState({
-  //             isChecking: false,
-  //             isLogin: false,
-  //           });
-  //           router.push(routes.auth.login);
-  //         }
-  //       }, 2000);
-  //     });
-
-  //   // Skipping router property
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, [sessionHandler]);
 
   const sessionHandler = useCallback(
     async (session) => {
       if (!session) return;
+
       setSession(session);
-
-      console.log(session);
-      // try {
-      //   const profile = await getUser(session);
-
-      //   setUser({
-      //     id: profile?._id,
-      //     name: profile?.displayName,
-      //     email: profile?.email,
-      //     image: profile?.image,
-      //     ingredientCompareLength: profile?.wikiCompareCount,
-      //     recipeCompareLength: profile?.compareLength,
-      //   });
-
-      setState({
-        isChecking: false,
-        isLogin: true,
+      setLoading(false);
+      setUser({
+        id: session.attributes["custom:_id"],
+        name: session.attributes.name,
+        email: session.attributes?.email,
+        image: "",
+        role: JSON.parse(session.attributes["custom:userRole"]),
+        loggedIn: true,
       });
-
-      //   // Getting the pageUrl from which redirection happened
-      //   const redirectURL = profile?.isCreated ? sessionStorage.getItem("prevURL") || "/" : "/user/profile";
-
-      //   // Clearing the session
-      //   sessionStorage.removeItem("prevURL");
 
       // Redirect should happen only for login page
       if (pathname.includes("/login")) router.push(`/blending/home/${routes.library.meetups}`);
-
-      //   // Storing in the cookies to make it accessible in the www.blending101.com
-      //   const oneMonthInSeconds = 30 * 24 * 60 * 60;
-      //   document.cookie = `isLoggedIn=true; domain=.blending101.com; max-age=${oneMonthInSeconds}; SameSite=Strict; path=/`;
-
-      //   return profile;
-      // } catch (error) {
-      //   console.log(error);
-      //   throw new Error("Failed to login");
-      // }
     },
     [pathname, router],
   );
+
+  useEffect(() => {
+    // Skipping auth checking if the URL is public
+    if (isPublicRoute) {
+      return setLoading(false);
+    }
+
+    Auth.currentAuthenticatedUser()
+      .then(sessionHandler)
+      .catch((error) => {
+        setLoading(false);
+        setUser(DEFAULT_USER);
+      });
+  }, [isPublicRoute, router, sessionHandler]);
 
   const signIn = async (
     email: string,
@@ -187,16 +144,10 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
       await Auth.signOut();
       setUser(DEFAULT_USER);
       router.push("/login");
-
-      // We should remove the cookie when the user logs out
-      // document.cookie = "";
     } catch (error: any) {
       notification("error", error?.message);
     }
   };
-
-  // if (!isPublicRoute && state.isChecking) return <Loader />;
-  // if (!state.isChecking && !state.isLogin) return <Fragment />;
 
   return (
     <AuthContext.Provider
@@ -209,6 +160,7 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
         setUser,
       }}
     >
+      {loading ? <Loader /> : null}
       {children}
     </AuthContext.Provider>
   );
