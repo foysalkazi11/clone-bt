@@ -60,12 +60,10 @@ export const SETTINGS_MENU: TLink[] = [
 ];
 
 export const PUBLIC_ROUTES = Object.freeze([
-  "/login",
-  "/signup",
+  routes.auth.login,
+  routes.auth.signup,
   routes.auth.verification,
-  "/forget_password",
-  "/privacy_policy",
-  "/terms_and_conditions",
+  routes.discovery,
 ]);
 
 export default routes;

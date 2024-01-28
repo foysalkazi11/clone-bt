@@ -1,7 +1,7 @@
 "use client";
 import { CognitoHostedUIIdentityProvider } from "@aws-amplify/auth/lib/types";
 import { Amplify, Auth } from "aws-amplify";
-import { usePathname, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import React, { Dispatch, Fragment, createContext, useCallback, useContext, useEffect, useState } from "react";
 import routes, { PUBLIC_ROUTES } from "routes";
 import { CognitoUser } from "@aws-amplify/auth";
@@ -54,12 +54,8 @@ const AuthContext = createContext<IAuthContext>({
   setUser: () => {},
 });
 
-// CONTEXT WRAPPER: PROVIDES AUTH
 interface AuthProviderProps {
-  activeUser?: {
-    name: string;
-    expiresIn?: number;
-  };
+  // tenant: string;
   children: React.ReactNode;
 }
 
@@ -69,12 +65,14 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
 
   const router = useRouter();
   const pathname = usePathname();
+  const params = useParams<{ tenant: string }>();
+  const tenant = params.tenant;
 
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(DEFAULT_USER);
   const [session, setSession] = useState<any>(null);
 
-  const isPublicRoute = PUBLIC_ROUTES.includes(pathname);
+  const isPublicRoute = PUBLIC_ROUTES.includes(pathname) || pathname === `/${tenant}`;
 
   const sessionHandler = useCallback(
     async (session) => {
@@ -92,9 +90,9 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
       });
 
       // Redirect should happen only for login page
-      if (pathname.includes("/login")) router.push(`/blending/home/${routes.library.meetups}`);
+      if (pathname.includes("/login")) router.push(`/${tenant}/home/${routes.library.meetups}`);
     },
-    [pathname, router],
+    [pathname, router, tenant],
   );
 
   useEffect(() => {
@@ -106,10 +104,11 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
     Auth.currentAuthenticatedUser()
       .then(sessionHandler)
       .catch((error) => {
+        router.push(`/${tenant}/${routes.auth.login}`);
         setLoading(false);
         setUser(DEFAULT_USER);
       });
-  }, [isPublicRoute, router, sessionHandler]);
+  }, [isPublicRoute, router, sessionHandler, tenant]);
 
   const signIn = async (
     email: string,

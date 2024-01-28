@@ -1,3 +1,6 @@
+import AuthProvider from "context/Auth.context";
+import ApolloProvider from "context/Apollo.context";
+
 import type { Metadata } from "next";
 import "styles/globals.scss";
 
@@ -9,7 +12,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <AuthProvider>
+          <ApolloProvider>{children}</ApolloProvider>
+        </AuthProvider>
+      </body>
     </html>
   );
 }

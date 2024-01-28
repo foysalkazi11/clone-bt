@@ -16,7 +16,7 @@ const Header = () => {
   return (
     <header className={styles.header}>
       <div className={styles.header__wrapper}>
-        <img className={styles.header__logo} src="/logo_small.svg" alt="Blending101 Logo" />
+        <img className={styles.header__logo} src="https://bigtopa.com/assets/img/bigtop.png" alt="Bigtopa Logo" />
         <div className={styles.header__breadcrumbs}>
           <Link href={"/"}>
             <Icon icon={faTableCellsLarge} size={18} />

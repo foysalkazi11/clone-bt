@@ -3,18 +3,15 @@
 import { useQuery } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
-import EventCard from "@atomic/organism/Cards/EventCard/Event.component";
 import { faSearch, faSliders, faUser } from "@fortawesome/pro-regular-svg-icons";
-// import { GET_GLOBAL_EVENTS } from "@graphql/event.graphql";
 import { GET_ALL_SPACES } from "@graphql/space.graphql";
 import styles from "./page.module.scss";
 import Link from "next/link";
 import React from "react";
 import routes from "routes";
 
-const Space = () => {
+const Space = ({ params }) => {
   const { data: spaces } = useQuery(GET_ALL_SPACES);
-  // const { data: events } = useQuery(GET_GLOBAL_EVENTS);
   return (
     <div className="mb-30">
       <div className={styles.hero}>
@@ -34,7 +31,7 @@ const Space = () => {
                 <Icon icon={faSearch} size={16} />
               </button>
             </div>
-            <Link href={`/home/${routes.library.meetups}`} className={styles.menu__button}>
+            <Link href={`${params.tenant}/home/${routes.library.meetups}`} className={styles.menu__button}>
               <Icon icon={faUser} size={16} /> My Spaces
             </Link>
           </div>
