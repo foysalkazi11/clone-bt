@@ -159,8 +159,7 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
         setUser,
       }}
     >
-      {loading ? <Loader /> : null}
-      {children}
+      {loading ? <Loader /> : children}
     </AuthContext.Provider>
   );
 };
