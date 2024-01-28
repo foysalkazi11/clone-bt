@@ -1,4 +1,4 @@
-import React, { Fragment, useCallback, useRef } from "react";
+import React, { Fragment, useCallback, useRef, useState } from "react";
 import { useMutation, useQuery } from "@apollo/client";
 import { Editor } from "@tiptap/react";
 
@@ -17,6 +17,8 @@ const SpaceThread = () => {
 
   const hasScrolled = useRef(false);
   const bottom = useRef<HTMLDivElement | null>(null);
+
+  const [replyId, setReplyId] = useState("");
 
   const { data, fetchMore, subscribeToMore } = useQuery(GET_SPACE_MESSAGES, {
     variables: { spaceId, nextToken: "" },
@@ -60,7 +62,6 @@ const SpaceThread = () => {
       const post = editor.getJSON();
       const message = JSON.stringify(post);
       const mentions = parseMentions(post);
-      console.log(mentions);
 
       editor.commands.clearContent();
 
@@ -71,6 +72,7 @@ const SpaceThread = () => {
             content: message,
             images,
             mentions,
+            parentId: replyId,
           },
         },
         optimisticResponse: {
@@ -91,10 +93,12 @@ const SpaceThread = () => {
             __typename: "Message",
           },
         },
+      }).then(() => {
+        setReplyId("");
       });
       bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     },
-    [postMessage, spaceId],
+    [postMessage, replyId, spaceId],
   );
 
   const handleSubscription = () => {
@@ -127,7 +131,13 @@ const SpaceThread = () => {
         <ThreadHeader title={space.name} />
         <div className={styles.feed__content}>
           <img src="/background/banner.png" alt="Hero Image" className={styles.feed__hero} />
-          <Posts posts={data?.listMessagesForSpace?.items} onFetchMore={handleFetch} onSubscribe={handleSubscription} />
+          <Posts
+            replyId={replyId}
+            posts={data?.listMessagesForSpace?.items}
+            onReply={(id) => setReplyId(id)}
+            onFetchMore={handleFetch}
+            onSubscribe={handleSubscription}
+          />
           <div ref={bottom} />
         </div>
         <div className={styles.feed__editor}>

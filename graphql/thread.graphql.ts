@@ -1,25 +1,5 @@
 import { gql } from "@type";
-// import "./fragments/message.fragment";
-
-gql(`
-  fragment Message on Message {
-    _id
-    content
-    createdAt
-    senderId
-    senderProfile {
-      displayName
-      firstName
-      image
-      lastName
-    }
-    images {
-      hash
-      url
-    }
-    space
-  }
-`);
+import "./fragments/message.fragment";
 
 export const GET_SPACE_MESSAGES = gql(`
   query SpaceMessage($spaceId: String!, $nextToken: String!) {

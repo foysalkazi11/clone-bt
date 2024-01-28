@@ -3,7 +3,7 @@
 
 .post {
   display: flex;
-  margin-bottom: 2rem;
+  padding: 1rem 2rem;
   &:hover &__action {
     opacity: 1;
     visibility: visible;

@@ -11,7 +11,7 @@ import { format } from "date-fns";
 
 const ApolloProvider = ({ children }: { children: React.ReactNode }) => {
   const session = useSession();
-  const token = session?.signInUserSession.accessToken.jwtToken;
+  const token = session?.signInUserSession.idToken.jwtToken;
 
   const config = {
     ...CHAT_CONFIG,
