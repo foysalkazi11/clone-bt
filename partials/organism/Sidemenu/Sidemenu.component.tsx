@@ -1,8 +1,6 @@
-import { useQuery } from "@apollo/client";
-import { faBooks, faFolders } from "@fortawesome/pro-light-svg-icons";
+import { faBooks } from "@fortawesome/pro-light-svg-icons";
 import { faCircleArrowDown, faCircleArrowUp, faPlus } from "@fortawesome/pro-solid-svg-icons";
-import Link from "next/link";
-import React, { Fragment, useMemo, useState } from "react";
+import React, { useState } from "react";
 
 import styles from "./Sidemenu.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -12,7 +10,6 @@ import { useSpace, useSpaceDispatch } from "hooks/useSpace";
 import ArchiveModal from "./partials/ArchiveForm.component";
 import { SettingsMenu, SpaceMenu } from "./partials/Navbar.component";
 import Panel from "@atomic/molecules/Panel/Panel.component";
-import { GET_MY_SPACES } from "@graphql/space.graphql";
 import LibraryMenu from "./partials/Navbar.component";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
@@ -23,7 +20,6 @@ interface MenuProps {
 }
 
 const Sidemenu: React.FC<MenuProps> = (props) => {
-  const { isGlobal = false } = props;
   const { id: spaceId, panel, isHome } = useSpace();
   const dispatch = useSpaceDispatch();
   const pathname = usePathname();
@@ -45,7 +41,7 @@ const Sidemenu: React.FC<MenuProps> = (props) => {
         })
       }
     >
-      <ArchiveModal show={modal} spaceId={spaceId} />
+      <ArchiveModal spaceId={spaceId} show={modal} hideModal={() => setModal(false)} />
       <div className={styles.menu}>
         <div className={styles.menu__header}>
           <h3 className={styles.menu__title}>
