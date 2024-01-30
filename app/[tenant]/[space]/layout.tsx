@@ -21,7 +21,7 @@ function SpaceLayout({ children, params }: SpaceLayoutProps) {
     variables: {
       spaceId,
     },
-    skip: !spaceId,
+    skip: !spaceId || spaceId === "home",
     onCompleted(data) {
       dispatch({
         type: "SET_SPACE",

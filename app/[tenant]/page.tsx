@@ -39,7 +39,7 @@ const Space = ({ params }) => {
             <div>
               <h3 className={styles.headline}>Featured Communities</h3>
               <div className="row">
-                {spaces?.getAllSpaces?.map((space) => {
+                {spaces?.getAllSpacesGlobal?.map((space) => {
                   const { _id, name, members } = space;
                   return (
                     <div key={_id} className="col-3">

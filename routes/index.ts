@@ -54,6 +54,18 @@ export const LIBRARY_MENU: TLink[] = [
   { link: routes.library.blogs, title: "Blogs", icon: faMessagePen },
 ];
 
+// export const LIBRARY_MENU: TLink[] = [
+//   { link: routes.library.meetups, title: "Meetups", icon: faCameraWeb },
+//   { link: routes.library.participants, title: "Participants", icon: faCircleUser },
+//   { link: routes.library.rooms, title: "Rooms", icon: faDoorClosed },
+//   { link: routes.library.saved, title: "Saved Items", icon: faThumbTack },
+//   { link: routes.library.mentions, title: "Mentions", icon: faAt },
+//   { link: routes.library.messages, title: "Direct Messages", icon: faMessageDots },
+//   { link: routes.library.apps, title: "Apps", icon: faRocket },
+//   { link: routes.library.files, title: "Files", icon: faLayerGroup },
+//   { link: routes.library.blogs, title: "Blogs", icon: faMessagePen },
+// ];
+
 export const SETTINGS_MENU: TLink[] = [
   { link: routes.settings.access, title: "Space Access", icon: faFolderOpen },
   { link: routes.settings.events, title: "Events", icon: faCircleUser },

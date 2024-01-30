@@ -11,7 +11,7 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useQuery } from "@apollo/client";
 import { GET_FILES } from "@graphql/files.graphql";
 import { useSpace } from "hooks/useSpace";
-import { ImageWithHash } from "@type/graphql";
+import { FilesQuery, ImageWithHash } from "@type/graphql";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faImage } from "@fortawesome/pro-solid-svg-icons";
 
@@ -32,8 +32,8 @@ const Files = () => {
           <IconButton icon={faSearch} />
         </Actionbar>
         <section className={styles.files}>
-          {data?.listUserImages.images.map((image) => (
-            <File key={image.hash} {...image} />
+          {data?.listUserImages.images.map((file) => (
+            <File key={file.image.hash} {...file} />
           ))}
         </section>
       </div>
@@ -41,11 +41,12 @@ const Files = () => {
   );
 };
 
-const File = (props: ImageWithHash) => {
+type TFile = FilesQuery["listUserImages"]["images"][number];
+const File = (props: TFile) => {
   return (
     <figure className={styles.file}>
       <IconButton variant="white" icon={faInfo} className={styles.file__info} size={20} iconSize={14} />
-      <img src={props.url ?? "/background/background.jpg"} alt="" />
+      <img src={props.image.url ?? "/background/background.jpg"} alt="" />
       <figcaption>
         <span>
           <Avatar src="" size="1.6rem" className="mr-10" />

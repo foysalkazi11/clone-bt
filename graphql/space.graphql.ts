@@ -36,7 +36,7 @@ export const EDIT_SPACE = gql(`
 
 export const GET_ALL_SPACES = gql(`
   query GetAllSpaces {
-    getAllSpaces {
+    getAllSpacesGlobal {
       ...Space
     }
   }

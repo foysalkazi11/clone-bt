@@ -24,12 +24,12 @@ interface MenuProps {
 
 const Sidemenu: React.FC<MenuProps> = (props) => {
   const { isGlobal = false } = props;
-  const { id: spaceId, panel } = useSpace();
+  const { id: spaceId, panel, isHome } = useSpace();
   const dispatch = useSpaceDispatch();
   const pathname = usePathname();
   const activeMenu = pathname?.split(`${spaceId}/`)[1]?.replace("/", "") || "";
 
-  const [open, setOpen] = useState<TMenuType>("Library");
+  const [open, setOpen] = useState<TMenuType>(isHome ? "Spaces" : "Library");
   const [modal, setModal] = useState(false);
   const isLibrary = open === "Library";
   return (
