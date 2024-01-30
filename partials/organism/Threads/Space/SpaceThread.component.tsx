@@ -36,14 +36,29 @@ const SpaceThread = () => {
     update(cache, { data }) {
       const cacheId = cache.identify(data.createMessage);
       if (!cacheId) return;
-      cache.modify({
-        fields: {
-          listMessagesForSpace: (prevMessages = [], { toReference }) => ({
-            ...prevMessages,
-            items: [...prevMessages.items, toReference(cacheId)],
-          }),
-        },
-      });
+
+      if (data.createMessage.parentId === "") {
+        // Updating the cache for direct posts
+        cache.modify({
+          fields: {
+            listMessagesForSpace: (prevMessages = [], { toReference }) => ({
+              ...prevMessages,
+              items: [...prevMessages.items, toReference(cacheId)],
+            }),
+          },
+        });
+      } else {
+        // Updating the cache for replies
+        cache.modify({
+          id: `${data.createMessage.__typename}:${data.createMessage.parentId}`,
+          fields: {
+            replies(prevReplies = [], { toReference }) {
+              console.log(prevReplies);
+              return [...prevReplies, toReference(cacheId)];
+            },
+          },
+        });
+      }
     },
   });
 
@@ -79,7 +94,7 @@ const SpaceThread = () => {
           createMessage: {
             _id: "TEMP_ID",
             content: message,
-            createdAt: "2023-11-23T10:38:59.321Z",
+            createdAt: "1706591339539",
             senderId: "65ac7e596192856279e252a4",
             senderProfile: {
               displayName: "Wahid Hoque",
@@ -90,6 +105,8 @@ const SpaceThread = () => {
             },
             images: images,
             space: "professional",
+            parentId: replyId,
+            replies: [],
             __typename: "Message",
           },
         },
