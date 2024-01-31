@@ -43,7 +43,13 @@ const LibraryMenu = (props: MenuLinkProps) => {
   return (
     <Fragment>
       {archives?.getAllSpaceArchives?.map((archive) => (
-        <MenuHref key={archive._id} title={archive.archiveName} link={archive._id} icon={faFolders} active={false} />
+        <MenuHref
+          key={archive._id}
+          title={archive.archiveName}
+          link={`archive/${archive._id}`}
+          icon={faFolders}
+          active={false}
+        />
       ))}
       {LIBRARY_MENU.map((menu) => (
         <MenuHref
