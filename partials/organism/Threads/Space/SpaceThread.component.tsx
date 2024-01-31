@@ -7,13 +7,13 @@ import Posts from "../partials/Posts.component";
 import ThreadHeader from "../partials/ThreadHeader.component";
 
 import { useSpace } from "hooks/useSpace";
-import { GET_SPACE_MESSAGES, POST_SPACE_MESSAGE, SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
+import { GET_SPACE_MESSAGES, POST_THREAD, SUBCRIBE_SPACE_MESSAGE, optCreateMessage } from "@graphql/thread.graphql";
 
 import styles from "./SpaceThread.module.scss";
 import parseMentions from "utils/message/parseMentions";
 
 const SpaceThread = () => {
-  const { id: spaceId, space } = useSpace();
+  const { id: spaceId, space, isHome } = useSpace();
 
   const hasScrolled = useRef(false);
   const bottom = useRef<HTMLDivElement | null>(null);
@@ -32,7 +32,7 @@ const SpaceThread = () => {
     },
   });
 
-  const [postMessage] = useMutation(POST_SPACE_MESSAGE, {
+  const [postMessage] = useMutation(POST_THREAD, {
     update(cache, { data }) {
       const cacheId = cache.identify(data.createMessage);
       if (!cacheId) return;
@@ -91,24 +91,11 @@ const SpaceThread = () => {
           },
         },
         optimisticResponse: {
-          createMessage: {
-            _id: "TEMP_ID",
+          createMessage: optCreateMessage({
             content: message,
-            createdAt: "1706591339539",
-            senderId: "65ac7e596192856279e252a4",
-            senderProfile: {
-              displayName: "Wahid Hoque",
-              firstName: "Wahid",
-              image: "",
-              lastName: "Hoque",
-              __typename: "UserProfile",
-            },
             images: images,
-            space: "professional",
             parentId: replyId,
-            replies: [],
-            __typename: "Message",
-          },
+          }),
         },
       }).then(() => {
         setReplyId("");
@@ -145,7 +132,7 @@ const SpaceThread = () => {
   return (
     <Fragment>
       <div className={styles.feed}>
-        <ThreadHeader title={space.name} />
+        <ThreadHeader title={isHome ? "Space Hub" : space.name} />
         <div className={styles.feed__content}>
           <img src="/background/banner.png" alt="Hero Image" className={styles.feed__hero} />
           <Posts
@@ -157,9 +144,11 @@ const SpaceThread = () => {
           />
           <div ref={bottom} />
         </div>
-        <div className={styles.feed__editor}>
-          <MessageForm onClick={handlePost} />
-        </div>
+        {!isHome && (
+          <div className={styles.feed__editor}>
+            <MessageForm onClick={handlePost} />
+          </div>
+        )}
       </div>
     </Fragment>
   );

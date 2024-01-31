@@ -11,6 +11,7 @@ import { GET_DIRECT_MESSAGES, POST_DIRECT_MESSAGE, SUBSCRIBE_DIRECT_MESSAGE } fr
 import { DirectMessagesQuery } from "@type/graphql";
 
 import styles from "./page.module.scss";
+import { optCreateMessage } from "@graphql/thread.graphql";
 
 interface MessagePageProps {
   params: {
@@ -70,22 +71,10 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
           input: { space, content: message, receiverId },
         },
         optimisticResponse: {
-          createUserMessage: {
-            _id: "TEMP_ID",
+          createUserMessage: optCreateMessage({
             content: message,
-            createdAt: "2024-01-24T16:45:17.774Z",
-            senderId: "65ac7e596192856279e252a4",
-            senderProfile: {
-              displayName: "Wahid Hoque",
-              firstName: "Wahid",
-              image: "{}",
-              lastName: "Hoque",
-              __typename: "UserProfile",
-            },
-            images: [],
-            space: "professional",
-            __typename: "Message",
-          },
+            images: images,
+          }),
         },
       });
       bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });

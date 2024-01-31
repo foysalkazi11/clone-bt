@@ -1,27 +1,8 @@
-"use client";
-import { useQuery } from "@apollo/client";
-import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
-import { GET_ALL_ROOMS } from "@graphql/room.graphql";
-import { useSpace } from "hooks/useSpace";
-import React, { useState } from "react";
-import RoomList from "./partials/listing/List.component";
-import RoomForm from "./partials/form/Form.component";
+import { Fragment } from "react";
 
-const MeetupsPage = () => {
-  const { id: spaceId } = useSpace();
-  const [showForm, setShowForm] = useState(false);
-
-  const { data } = useQuery(GET_ALL_ROOMS, { variables: { spaceId } });
-
-  return (
-    <SpaceWrapper>
-      {showForm ? (
-        <RoomForm spaceId={spaceId} onClose={() => setShowForm(false)} />
-      ) : (
-        <RoomList rooms={data?.getAllSpaceRooms || []} showForm={() => setShowForm(true)} />
-      )}
-    </SpaceWrapper>
-  );
+const RoomsPage = () => {
+  // The common thing will be going from layout page so thats why we are returning fragment
+  return <Fragment />;
 };
 
-export default MeetupsPage;
+export default RoomsPage;

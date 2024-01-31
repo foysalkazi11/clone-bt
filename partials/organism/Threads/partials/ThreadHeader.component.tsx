@@ -16,7 +16,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   return (
     <div className={styles.header}>
       <h3>
-        <Icon icon={faCalendarDay} size={20} color="#fd5109" /> {isHome ? "Space Home" : title}
+        <Icon icon={faCalendarDay} size={20} color="#fd5109" /> {title}
       </h3>
       <Menu items={[{ title: "Archive", icon: faHome }]}>
         <IconButton icon={faEllipsisV} variant="fade" />

@@ -5,35 +5,32 @@ export const MESSAGE_FRAGMENT = gql(`
     _id
     content
     createdAt
-    senderId
     senderProfile {
+      _id
       displayName
-      firstName
       image
-      lastName
     }
     images {
       hash
       url
     }
-    space
+    spaceInfo {
+      name
+    }
     parentId
     replies {
       _id
       content
       createdAt
-      senderId
       senderProfile {
+        _id
         displayName
-        firstName
         image
-        lastName
       }
       images {
         hash
         url
       }
-      space
       parentId
     }
   }
