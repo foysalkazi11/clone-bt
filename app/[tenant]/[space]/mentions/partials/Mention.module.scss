@@ -2,7 +2,8 @@
 @import "variables";
 
 .mention {
-  @include flex(center);
+  display: flex;
+  align-items: center;
   padding: 1.5rem 3rem;
   cursor: pointer;
   &:hover {

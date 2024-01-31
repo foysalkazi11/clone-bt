@@ -5,8 +5,8 @@ import styles from "../auth.module.scss";
 import Link from "next/link";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";
+import { SubmitHandler, useForm } from "react-hook-form";
 import { useAuthMethod } from "context/Auth.context";
 
 const loginSchema = z.object({

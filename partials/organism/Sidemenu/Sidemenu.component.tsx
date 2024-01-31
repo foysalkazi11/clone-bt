@@ -11,16 +11,13 @@ import ArchiveModal from "./partials/ArchiveForm.component";
 import { SettingsMenu, SpaceMenu } from "./partials/Navbar.component";
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import LibraryMenu from "./partials/Navbar.component";
+import Link from "next/link";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
 
-interface MenuProps {
-  isGlobal?: boolean;
-}
-
-const Sidemenu: React.FC<MenuProps> = (props) => {
-  const { id: spaceId, panel, isHome } = useSpace();
+const Sidemenu: React.FC = () => {
+  const { tenant, id: spaceId, panel, isHome } = useSpace();
   const dispatch = useSpaceDispatch();
   const pathname = usePathname();
   const activeMenu = pathname?.split(`${spaceId}/`)[1]?.replace("/", "") || "";
@@ -47,7 +44,14 @@ const Sidemenu: React.FC<MenuProps> = (props) => {
           <h3 className={styles.menu__title}>
             <Icon icon={faCircleArrowDown} size={20} color="#fd5109" /> {open}
           </h3>
-          {isLibrary ? <IconButton icon={faPlus} variant="white" size={30} onClick={() => setModal(true)} /> : null}
+          {isLibrary ? (
+            <IconButton icon={faPlus} variant="white" size={30} iconColor="primary" onClick={() => setModal(true)} />
+          ) : null}
+          {open === "Spaces" ? (
+            <Link href={`/${tenant}/home/create-space`}>
+              <IconButton icon={faPlus} variant="white" iconColor="primary" size={30} />
+            </Link>
+          ) : null}
         </div>
         <nav className={styles.menu__list}>
           {open == "Library" ? <LibraryMenu activeMenu={activeMenu} /> : null}

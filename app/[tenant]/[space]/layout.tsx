@@ -9,13 +9,19 @@ import { GET_SPACE_BY_ID } from "@graphql/space.graphql";
 
 interface SpaceLayoutProps {
   params: {
+    tenant: string;
     space: string;
   };
   children: React.ReactNode;
 }
 function SpaceLayout({ children, params }: SpaceLayoutProps) {
   const spaceId = params.space;
-  const [state, dispatch] = useReducer(reducer, { ...space, id: spaceId, isHome: spaceId === "home" });
+  const [state, dispatch] = useReducer(reducer, {
+    ...space,
+    id: spaceId,
+    isHome: spaceId === "home",
+    tenant: params.tenant,
+  });
 
   useQuery(GET_SPACE_BY_ID, {
     variables: {
@@ -34,7 +40,7 @@ function SpaceLayout({ children, params }: SpaceLayoutProps) {
     <SpaceContext.Provider value={{ state, dispatch }}>
       <div className={styles.container}>
         <Header />
-        <Menu isGlobal={false} />
+        <Menu />
         {children}
       </div>
     </SpaceContext.Provider>

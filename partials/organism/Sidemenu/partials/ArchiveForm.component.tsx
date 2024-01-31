@@ -51,7 +51,7 @@ const ArchiveForm = (props: ArchiveFormProps) => {
       mutate: createArchive,
       state: createState,
       variables: {
-        data: { spaceId, archiveName: data.name, spaceBlogs: posts },
+        data: { archiveName: data.name, spaceBlogs: posts, spaceSlug: spaceId },
       },
       success: "Created Archive",
       onSuccess: () => {},

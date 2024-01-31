@@ -11,7 +11,14 @@ import React from "react";
 import routes from "routes";
 
 const Space = ({ params }) => {
-  const { data: spaces } = useQuery(GET_ALL_SPACES);
+  const { data: spaces } = useQuery(GET_ALL_SPACES, {
+    context: {
+      headers: {
+        Authorization:
+          "eyJraWQiOiIrNjlNbkpmQmNVTTRkZlwvbU1KenYreVhQcjdocFVnamFoZzl4MjdDOHh3OD0iLCJhbGciOiJSUzI1NiJ9.eyJzdWIiOiI4NDdkMmM1ZC0wZjE5LTRiYTItYjUzOC00NzM4NjI2MzE1ZDciLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwiaXNzIjoiaHR0cHM6XC9cL2NvZ25pdG8taWRwLnVzLWVhc3QtMS5hbWF6b25hd3MuY29tXC91cy1lYXN0LTFfYlE4VFI4bW5TIiwiY29nbml0bzp1c2VybmFtZSI6Ijg0N2QyYzVkLTBmMTktNGJhMi1iNTM4LTQ3Mzg2MjYzMTVkNyIsInByZWZlcnJlZF91c2VybmFtZSI6IjY1YTlmMTA0N2QzMmJjNGFhM2ZkYWVlOSIsImdpdmVuX25hbWUiOiJXYWhpZCIsIm9yaWdpbl9qdGkiOiI1ZDYxNmYzYS03MDk1LTQ4NmUtOTBmZi1jNmEwNWE4NDFhNTciLCJjdXN0b206dGVuYW50SWQiOiJibGVuZGluZyIsImF1ZCI6IjQ5cDRtYm03NjBqMzNoNG5oY2x0ODlpZjlwIiwiZXZlbnRfaWQiOiJlMDFhNjYyNS1kMTA3LTQ2M2ItYjlhYy02YTIzY2Q2MWMyODgiLCJjdXN0b206dXNlclJvbGUiOiJ7XCJibGVuZGluZ1wiOlwiQURNSU5cIn0iLCJ0b2tlbl91c2UiOiJpZCIsImF1dGhfdGltZSI6MTcwNjQ2Mzg5NywibmFtZSI6IldhaGlkIEhvcXVlIiwiY3VzdG9tOl9pZCI6IjY1YWM3ZTU5NjE5Mjg1NjI3OWUyNTJhNCIsImV4cCI6MTcwNjc3MDM3NSwiaWF0IjoxNzA2NjgzOTc1LCJmYW1pbHlfbmFtZSI6IkhvcXVlIiwianRpIjoiNTVmZWY4NmEtNGI2Mi00MDMzLWI4YjktMjNlYjM3ODUxNWNiIiwiZW1haWwiOiJ3YWhpZGhvcXVlZUBnbWFpbC5jb20ifQ.J_bzmsC2CypiKOc-CLOfsVjPwcaitlYgf4wNQouI6bK7xYlcnPt7x8iTIryWaFa4dTju7kLr6cJEYGW3rCs_zfzxS2TBwYJzz7qy6NbZ-wgzOQmOKrHO8fM3xhRvwYlz3kMtsZR-U7YsJJABOQPCNSXpYP-_g9nuNfySa2d8iceeVnv10YdKhUMGB3A19CdX-Y8NH1ob5oMXzM7WNcREg_rbe_mxW5TlrZdb98Th7NRnQ0skGxIYhfUCpBTg7t66eeux9-qyLBY5VB53Ij7Lbn3vHFBeA1f0bHN7HQn4nZIwj7g_co3OEPLMdENS3z5wwx9-o-78aCMqejvhh9-vJA",
+      },
+    },
+  });
   return (
     <div className="mb-30">
       <div className={styles.hero}>

@@ -15,14 +15,15 @@ import { GET_SPACE_BLOGS } from "@graphql/blog.graphql";
 const BlogsLayout = ({ children }: { children: React.ReactNode }) => {
   const { id } = useSpace();
   const { data } = useQuery(GET_SPACE_BLOGS, { variables: { spaceId: id } });
-  const params = useParams<{ blogId: string }>();
+  const params = useParams<{ tenant: string; blogId: string }>();
+  console.log(params);
 
   return (
     <SpaceWrapper>
       {params.blogId && children}
       <Fragment>
         <Actionbar title="Blogs">
-          <Link href={`/${id}/blogs/blog/create`}>
+          <Link href={`/${params.tenant}/${id}/blogs/blog/create`}>
             <Icon icon={faPlus} />
           </Link>
         </Actionbar>

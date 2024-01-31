@@ -20,6 +20,7 @@ export type TSpaceAction =
     };
 
 export type TSpace = {
+  tenant: string;
   id: string;
   isHome: boolean;
   breadcrumbs: TBreadcrumb[];
@@ -48,6 +49,7 @@ export function reducer(state: TSpace, action: TSpaceAction) {
 
 export const space: TSpace = {
   id: "",
+  tenant: "",
   isHome: true,
   breadcrumbs: [],
   panel: {

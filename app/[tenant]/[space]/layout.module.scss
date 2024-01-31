@@ -4,12 +4,10 @@
 .container {
   display: flex;
   position: relative;
-  & > div {
+  & > div,
+  main {
     max-height: 100vh;
     padding-top: 5rem;
-    // > div:last-child {
-    //   padding-top: 5rem;
-    // }
   }
   &__center {
     min-width: 50%;

@@ -14,6 +14,10 @@ import { useSpace } from "hooks/useSpace";
 import { FilesQuery, ImageWithHash } from "@type/graphql";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faImage } from "@fortawesome/pro-solid-svg-icons";
+import Link from "next/link";
+import routes from "routes";
+import getDateDistance from "utils/date/getDateDistance";
+import Tooltip from "@atomic/atoms/Tooltip/Tooltip.component";
 
 const Files = () => {
   const { id } = useSpace();
@@ -43,17 +47,28 @@ const Files = () => {
 
 type TFile = FilesQuery["listUserImages"]["images"][number];
 const File = (props: TFile) => {
+  const { image, senderInfo, roomInfo, spaceInfo, createdAt } = props;
+  const { tenant } = useSpace();
   return (
     <figure className={styles.file}>
-      <IconButton variant="white" icon={faInfo} className={styles.file__info} size={20} iconSize={14} />
-      <img src={props.image.url ?? "/background/background.jpg"} alt="" />
+      <IconButton
+        variant="white"
+        icon={faInfo}
+        className={styles.file__info}
+        size={20}
+        iconSize={14}
+        title={spaceInfo.name}
+      />
+      <img src={image.url ?? "/background/background.jpg"} alt="" />
       <figcaption>
         <span>
-          <Avatar src="" size="1.6rem" className="mr-10" />
-          45m ago
+          <Avatar src={senderInfo.image} size="1.6rem" className="mr-10" />
+          {getDateDistance(+createdAt)}
         </span>
         <span>
-          <IconButton variant="white" className="mr-5" icon={faCommentLines} size={25} iconSize={16} />
+          <Link href={`/${tenant}/${spaceInfo.slug}${roomInfo ? "/" + roomInfo.slug : ""}/${routes.library.meetups}`}>
+            <IconButton variant="white" className="mr-5" icon={faCommentLines} size={25} iconSize={16} />
+          </Link>
           <Icon icon={faImage} size={16} color="#D93227" />
         </span>
       </figcaption>

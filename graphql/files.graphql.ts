@@ -10,8 +10,17 @@ export const GET_FILES = gql(`
           hash
           url
         }
-        room
-        space
+        spaceInfo{
+          slug
+          name
+        }
+        roomInfo {
+          slug
+        }
+        senderInfo{
+          image
+        }
+        createdAt
       }
       nextToken
     }

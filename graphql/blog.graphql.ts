@@ -45,13 +45,13 @@ export const EDIT_SPACE_BLOG = gql(`
 `);
 
 export const DELETE_SPACE_BLOG = gql(`
-  mutation DeleteSpaceBlog($id: ID!) {
+  mutation DeleteBlog($id: ID!) {
     deleteSpaceBlog(spaceBlogId: $id)
   }
 `);
 
 export const GET_SPACE_BLOGS = gql(`
-   query SpaceBlogs($spaceId: String) {
+   query Blogs($spaceId: String) {
     getAllSpaceBlogs(spaceId: $spaceId) {
       ...Blog
     }
@@ -59,7 +59,7 @@ export const GET_SPACE_BLOGS = gql(`
 `);
 
 export const GET_BLOG = gql(`
-  query GetASpaceBlogById($spaceBlogId: String!) {
+  query Blog($spaceBlogId: String!) {
     getASpaceBlogById(spaceBlogId: $spaceBlogId) {
       ...Blog
     }
