@@ -99,10 +99,10 @@
 
 .btn-tertiary {
   @extend %btn;
-  background: $orange;
+  background: $tertiaryColor;
   color: white;
   &:hover {
-    background-color: lighten($color: $orange, $amount: 5);
+    background-color: lighten($color: $tertiaryColor, $amount: 5);
   }
 }
 

@@ -2,13 +2,11 @@
 import { CognitoHostedUIIdentityProvider } from "@aws-amplify/auth/lib/types";
 import { Amplify, Auth } from "aws-amplify";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import React, { Dispatch, Fragment, createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, { Dispatch, createContext, useCallback, useContext, useEffect, useState } from "react";
 import routes, { PUBLIC_ROUTES } from "routes";
-import { CognitoUser } from "@aws-amplify/auth";
 import AmplifyConfig from "library/amplify";
 import notification from "@atomic/atoms/Notification.component";
 import Loader from "@atomic/atoms/Loader/Loader.component";
-import useAuth from "hooks/api/useAuth";
 
 type TProvider = "Amazon" | "Google" | "Facebook" | "Apple" | "Cognito";
 Amplify.configure(AmplifyConfig);
@@ -84,7 +82,7 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
         id: session.attributes["custom:_id"],
         name: session.attributes.name,
         email: session.attributes?.email,
-        image: "",
+        image: "https://avatars.githubusercontent.com/u/49331249?v=4",
         role: JSON.parse(session.attributes["custom:userRole"]),
         loggedIn: true,
       });
