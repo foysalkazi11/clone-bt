@@ -5,13 +5,17 @@ import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
+import { FormProvider, useForm } from "react-hook-form";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Button from "@atomic/atoms/Button/Button.component";
 import { faPlus } from "@fortawesome/pro-light-svg-icons";
 import Chips from "@atomic/molecules/Chips/Chips.component";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
-import FaciliatorForm from "./faciliator/FaciliatorForm.component";
+import FaciliatorForm from "./partials/FaciliatorForm.component";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { faSave } from "@fortawesome/pro-regular-svg-icons";
+import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
+import { SPACE_TYPE } from "data/Space";
 
 type IMember = { id: string; email: string };
 
@@ -48,11 +52,15 @@ const CreateSpace = () => {
 
   return (
     <main className={styles.spaceform}>
-      <h1 className={styles.spaceform__heading}>Create Space</h1>
+      <header className="flex ai-center jc-between">
+        <h1 className={styles.spaceform__heading}>Create Space</h1>
+        <IconButton icon={faSave} variant="secondary" />
+      </header>
       <FormProvider {...methods}>
         <div className="row">
-          <div className="col-5">
+          <div className="col-6">
             <h2 className={styles.spaceform__title}>About Space</h2>
+            <RadioButton options={Object.keys(SPACE_TYPE)} name="visibility" className="mt-30 mb-30" />
             <Textfield name="name" label="Name" className="mb-30" />
             <Textarea name="description" label="Description" className="mb-30" />
             <div className="flex ai-center jc-between">
@@ -60,7 +68,7 @@ const CreateSpace = () => {
                 <h2 className={styles.spaceform__title}>Space Organizers</h2>
                 <p className={styles.spaceform__subtitle}>Invite users to setup and manage spaces</p>
               </header>
-              <Button onClick={() => setOpen(true)}>
+              <Button color="tertiary" onClick={() => setOpen(true)}>
                 <Icon icon={faPlus} className="mr-10" />
                 Invite
               </Button>
@@ -70,7 +78,7 @@ const CreateSpace = () => {
             </div>
           </div>
           <div className="col-1"></div>
-          <div className="col-6">
+          <div className="col-5">
             <h2 className={styles.spaceform__title}>Meetup Solutions</h2>
             <p className={styles.spaceform__subtitle}>Enable Conferencing Type</p>
             <ul className={styles.spaceform__meetups}>

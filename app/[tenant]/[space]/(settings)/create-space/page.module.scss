@@ -1,10 +1,12 @@
+@import "variables";
+
 .spaceform {
   margin-left: 4rem;
   background-color: white;
   width: 100%;
-  padding: 10rem 5rem !important;
+  padding: 10rem 20rem 10rem 5rem !important;
   &__heading {
-    color: #599718;
+    color: $tertiaryColor;
     font-size: 2.4rem;
     margin-bottom: 3rem;
   }
