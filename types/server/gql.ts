@@ -47,6 +47,7 @@ const documents = {
     "\n  query SpaceMessage($spaceId: String!, $nextToken: String!) {\n    listMessagesForSpace(input: {limit: 25, space: $spaceId, nextToken: $nextToken}) {\n      items {\n        ...Message\n      }\n      nextToken\n    }\n  }\n": types.SpaceMessageDocument,
     "\n  subscription SubscribeSpaceMessage($spaceId: String!) {\n    onCreateMessageBySpaceId(space: $spaceId) {\n      ...Message\n    }\n  }\n": types.SubscribeSpaceMessageDocument,
     "\n  mutation PostSpaceMessage($input: MessageInput) {\n    createMessage(input: $input) {\n      ...Message\n    }\n  }\n": types.PostSpaceMessageDocument,
+    "\n  mutation CreateUser($input: CreateUserInput!) {\n    createNewUser(input: $input)\n  }\n": types.CreateUserDocument,
 };
 
 /**
@@ -199,6 +200,10 @@ export function gql(source: "\n  subscription SubscribeSpaceMessage($spaceId: St
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(source: "\n  mutation PostSpaceMessage($input: MessageInput) {\n    createMessage(input: $input) {\n      ...Message\n    }\n  }\n"): (typeof documents)["\n  mutation PostSpaceMessage($input: MessageInput) {\n    createMessage(input: $input) {\n      ...Message\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation CreateUser($input: CreateUserInput!) {\n    createNewUser(input: $input)\n  }\n"): (typeof documents)["\n  mutation CreateUser($input: CreateUserInput!) {\n    createNewUser(input: $input)\n  }\n"];
 
 export function gql(source: string) {
   return (documents as any)[source] ?? {};

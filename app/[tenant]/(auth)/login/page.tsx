@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import styles from "../auth.module.scss";
+import styles from "../layout.module.scss";
 import Link from "next/link";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,7 +19,7 @@ const loginDefault: TLogin = {
   password: "",
 };
 
-const LoginPage = () => {
+const LoginPage = ({ params }: { params: { tenant: string } }) => {
   const { signIn } = useAuthMethod();
   const { register, handleSubmit } = useForm<TLogin>({
     resolver: zodResolver(loginSchema),
@@ -40,7 +40,8 @@ const LoginPage = () => {
   return (
     <section className={styles.auth}>
       <aside className={styles.auth__aside}>
-        <h1>Login</h1>
+        <img src="/logo.png" alt="Tenant Logo" />
+        <p>Welcome back to the Blending 101. We hope you continue to blend lif into your lifestyle!</p>
       </aside>
       <main className={styles.auth__main}>
         <h1 className={styles.auth__title}>Log In</h1>
@@ -65,7 +66,7 @@ const LoginPage = () => {
           </IconButton>
         </div>
         <p className={styles.auth__suggestion}>
-          Don&apos;t already have an account? <Link href="/register">Sign Up</Link>
+          Don&apos;t already have an account? <Link href={`/${params.tenant}/signup`}>Sign Up</Link>
         </p>
       </main>
     </section>

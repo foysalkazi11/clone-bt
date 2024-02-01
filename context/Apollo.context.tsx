@@ -6,12 +6,15 @@ import { CHAT_CONFIG } from "library/apollo";
 import cache from "graphql/cache";
 import React, { useMemo } from "react";
 import { fetchAuthSession } from "aws-amplify/auth";
+import { useUser } from "./Auth.context";
 
 const ApolloProvider = ({ children }: { children: React.ReactNode }) => {
+  const { id } = useUser();
   const token = useMemo(async () => {
     const { tokens } = await fetchAuthSession();
     return tokens?.idToken;
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
 
   const config = {
     ...CHAT_CONFIG,

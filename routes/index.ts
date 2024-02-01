@@ -16,8 +16,8 @@ const routes = Object.freeze({
   discovery: "/",
   auth: {
     login: "/login",
-    signup: "/auth/signup",
-    verification: "/auth/verification",
+    signup: "/signup",
+    verification: "/signup/verification",
   },
   library: {
     meetups: "meetups",

@@ -10,6 +10,18 @@
   }
   &__aside {
     background-color: #f8f8f8;
+    @include flex(center);
+    flex-direction: column;
+    img {
+      width: 27rem;
+    }
+    p {
+      width: 40rem;
+      text-align: center;
+      color: #777;
+      margin-top: 1rem;
+      line-height: 2rem;
+    }
   }
   &__main {
     @include flex(center);
@@ -19,7 +31,10 @@
   &__title {
     font-size: 4rem;
     font-weight: 600;
-    margin-bottom: 5rem;
+  }
+  &__subtitle {
+    font-size: 1.6rem;
+    margin: 2rem 0 0;
   }
   &__divider {
     margin: 5rem;
@@ -60,6 +75,7 @@
 }
 
 .form {
+  margin-top: 5rem;
   display: flex;
   flex-direction: column;
   width: 50rem;

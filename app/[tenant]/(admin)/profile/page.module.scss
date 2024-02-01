@@ -1,0 +1,127 @@
+// @import "./components/button";
+@import "variables";
+@import "mixins";
+
+$offsetX: 30rem;
+@mixin button {
+  border: none;
+  background-color: transparent;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 100;
+  cursor: pointer;
+  border: 1px solid #dddddd;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-family: inherit;
+  @include flex(c);
+  > svg {
+    margin-right: 5px;
+    color: $primaryColor;
+  }
+  &:hover {
+    border: 1px solid $primaryColor;
+  }
+}
+@mixin search {
+  border: 1px solid #dddddd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 3rem;
+  width: 3rem;
+  border-radius: 50%;
+  background-color: transparent;
+  cursor: pointer;
+  > svg {
+    color: $primaryColor;
+  }
+  &:hover {
+    border: 1px solid $primaryColor;
+  }
+}
+
+.hero {
+  background-image: url("/background/space-cover.png");
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  height: 26rem;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  &__box {
+    height: 17rem;
+    width: 50%;
+    background: #ffffff 0% 0% no-repeat padding-box;
+    border-radius: 29px;
+    opacity: 0.76;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    h2 {
+      font-size: 45px;
+      color: #fd5109;
+      font-weight: 400;
+      margin-bottom: 1rem;
+    }
+    p {
+      font-size: 45px;
+      color: #fd5109;
+      font-weight: 200;
+    }
+  }
+}
+
+.headline {
+  color: #303030;
+  font-size: 1.8rem;
+  font-weight: 500;
+  padding: 1.5rem 0.5rem;
+  width: 60%;
+  border-bottom: 1px solid #ddd;
+  position: relative;
+  margin-bottom: 3rem;
+  &::before {
+    content: "";
+    position: absolute;
+    bottom: -2.5px;
+    left: 0;
+    height: 4px;
+    width: 20rem;
+    border-radius: 5px;
+    background-color: #28c397;
+  }
+}
+
+.wrapper {
+  margin: 0 $offsetX;
+  display: flex;
+  &__data {
+    width: 100%;
+    margin: 5rem 0rem;
+  }
+  &__meetings {
+    margin-left: 8rem;
+    width: 35%;
+    max-height: 80rem;
+    background-color: white;
+  }
+}
+
+.menu {
+  margin-bottom: 3rem;
+  @include flex(between);
+  &__filter {
+    @include flex(c);
+  }
+  &__button {
+    @include button;
+  }
+  &__search {
+    @include search;
+    margin-left: 2rem;
+  }
+}
