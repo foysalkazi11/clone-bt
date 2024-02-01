@@ -1,17 +1,17 @@
 "use client";
-import { ApolloClient, ApolloProvider as ApolloContext, ApolloLink, HttpLink, from } from "@apollo/client";
+import { ApolloClient, ApolloProvider as ApolloContext, HttpLink, from } from "@apollo/client";
 import { createAuthLink } from "aws-appsync-auth-link";
 import { createSubscriptionHandshakeLink } from "aws-appsync-subscription-link";
 import { CHAT_CONFIG } from "library/apollo";
 import cache from "graphql/cache";
-import React from "react";
-import { useSession } from "./Auth.context";
-import { setContext } from "@apollo/client/link/context";
-import { format } from "date-fns";
+import React, { useMemo } from "react";
+import { fetchAuthSession } from "aws-amplify/auth";
 
 const ApolloProvider = ({ children }: { children: React.ReactNode }) => {
-  const session = useSession();
-  const token = session?.signInUserSession.accessToken.jwtToken;
+  const token = useMemo(async () => {
+    const { tokens } = await fetchAuthSession();
+    return tokens?.idToken;
+  }, []);
 
   const config = {
     ...CHAT_CONFIG,
@@ -21,20 +21,6 @@ const ApolloProvider = ({ children }: { children: React.ReactNode }) => {
       jwtToken: token,
     },
   };
-
-  const authLink = setContext((_, { headers }) => {
-    if (!token) return;
-    return {
-      headers: {
-        ...headers,
-        Accept: "application/json",
-        "Content-Type": "application/json",
-        Authorization: token,
-        tenantId: "blending",
-        CustomDate: format(new Date(), "yyyy-MM-dd"),
-      },
-    };
-  });
 
   const client = new ApolloClient({
     link: from([createAuthLink(config), createSubscriptionHandshakeLink(config, new HttpLink({ uri: config.url }))]),
