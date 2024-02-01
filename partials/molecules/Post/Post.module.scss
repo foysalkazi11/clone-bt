@@ -3,8 +3,8 @@
 
 .post {
   display: flex;
-  margin-bottom: 2rem;
-  &:hover &__action {
+  padding: 1rem 2rem;
+  &__content_main:hover &__action {
     opacity: 1;
     visibility: visible;
   }
@@ -110,7 +110,7 @@
     border-top: 1px dashed #ddd;
     position: relative;
     width: 20rem;
-    margin: 1rem auto 2rem;
+    margin: 1rem auto;
     display: block;
     span {
       display: block;

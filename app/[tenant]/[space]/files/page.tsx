@@ -11,9 +11,13 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useQuery } from "@apollo/client";
 import { GET_FILES } from "@graphql/files.graphql";
 import { useSpace } from "hooks/useSpace";
-import { ImageWithHash } from "@type/graphql";
+import { FilesQuery, ImageWithHash } from "@type/graphql";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faImage } from "@fortawesome/pro-solid-svg-icons";
+import Link from "next/link";
+import routes from "routes";
+import getDateDistance from "utils/date/getDateDistance";
+import Tooltip from "@atomic/atoms/Tooltip/Tooltip.component";
 
 const Files = () => {
   const { id } = useSpace();
@@ -32,8 +36,8 @@ const Files = () => {
           <IconButton icon={faSearch} />
         </Actionbar>
         <section className={styles.files}>
-          {data?.listUserImages.images.map((image) => (
-            <File key={image.hash} {...image} />
+          {data?.listUserImages.images.map((file) => (
+            <File key={file.image.hash} {...file} />
           ))}
         </section>
       </div>
@@ -41,18 +45,30 @@ const Files = () => {
   );
 };
 
-const File = (props: ImageWithHash) => {
+type TFile = FilesQuery["listUserImages"]["images"][number];
+const File = (props: TFile) => {
+  const { image, senderInfo, roomInfo, spaceInfo, createdAt } = props;
+  const { tenant } = useSpace();
   return (
     <figure className={styles.file}>
-      <IconButton variant="white" icon={faInfo} className={styles.file__info} size={20} iconSize={14} />
-      <img src={props.url ?? "/background/background.jpg"} alt="" />
+      <IconButton
+        variant="white"
+        icon={faInfo}
+        className={styles.file__info}
+        size={20}
+        iconSize={14}
+        title={spaceInfo.name}
+      />
+      <img src={image.url ?? "/background/background.jpg"} alt="" />
       <figcaption>
         <span>
-          <Avatar src="" size="1.6rem" className="mr-10" />
-          45m ago
+          <Avatar src={senderInfo.image} size="1.6rem" className="mr-10" />
+          {getDateDistance(+createdAt)}
         </span>
         <span>
-          <IconButton variant="white" className="mr-5" icon={faCommentLines} size={25} iconSize={16} />
+          <Link href={`/${tenant}/${spaceInfo.slug}${roomInfo ? "/" + roomInfo.slug : ""}/${routes.library.meetups}`}>
+            <IconButton variant="white" className="mr-5" icon={faCommentLines} size={25} iconSize={16} />
+          </Link>
           <Icon icon={faImage} size={16} color="#D93227" />
         </span>
       </figcaption>

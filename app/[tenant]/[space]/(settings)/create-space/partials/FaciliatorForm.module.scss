@@ -1,0 +1,15 @@
+.modal {
+  padding: 2rem;
+  .organizers {
+    min-height: 10rem;
+    border-radius: 10px;
+    margin: 0;
+  }
+  .wrapper {
+    margin: 2.5rem 0 2rem;
+    label {
+      margin-bottom: 0.8rem;
+      display: block;
+    }
+  }
+}

@@ -1,13 +1,167 @@
-import SpaceThread from "@atomic/organism/Threads/Space/SpaceThread.component";
-import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
-import React from "react";
+"use client";
+import React, { Fragment, useCallback, useRef, useState } from "react";
+import { useMutation, useQuery } from "@apollo/client";
+import { Editor } from "@tiptap/react";
 
-const RoomThreadPage = () => {
+import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
+
+import { useSpace } from "hooks/useSpace";
+import { GET_SPACE_MESSAGES, POST_THREAD, SUBCRIBE_SPACE_MESSAGE, optCreateMessage } from "@graphql/thread.graphql";
+
+import styles from "./page.module.scss";
+import parseMentions from "utils/message/parseMentions";
+import Posts from "@atomic/organism/Threads/partials/Posts.component";
+import ThreadHeader from "@atomic/organism/Threads/partials/ThreadHeader.component";
+import { GET_ROOM_THREAD } from "@graphql/room.graphql";
+
+type RoomThreadProps = { params: { space: string; roomId: string } };
+
+const SpaceThread = (props: RoomThreadProps) => {
+  const {
+    params: { space: spaceId, roomId },
+  } = props;
+  const hasScrolled = useRef(false);
+  const bottom = useRef<HTMLDivElement | null>(null);
+
+  const [replyId, setReplyId] = useState("");
+
+  const { data, fetchMore, subscribeToMore } = useQuery(GET_ROOM_THREAD, {
+    variables: {
+      input: {
+        space: spaceId,
+        room: roomId,
+        limit: 50,
+        nextToken: "",
+      },
+    },
+    notifyOnNetworkStatusChange: true,
+    onCompleted(data) {
+      if (!data?.listMessagesForRoom) return;
+      if (data?.listMessagesForRoom?.items!?.length > 0 && !hasScrolled.current && bottom.current?.scrollIntoView) {
+        bottom?.current?.scrollIntoView();
+        hasScrolled.current = true;
+      }
+    },
+  });
+
+  const [postMessage] = useMutation(POST_THREAD, {
+    update(cache, { data }) {
+      const cacheId = cache.identify(data.createMessage);
+      if (!cacheId) return;
+
+      if (data.createMessage.parentId === "") {
+        // Updating the cache for direct posts
+        cache.modify({
+          fields: {
+            listMessagesForRoom: (prevMessages = [], { toReference }) => ({
+              ...prevMessages,
+              items: [...prevMessages.items, toReference(cacheId)],
+            }),
+          },
+        });
+      } else {
+        // Updating the cache for replies
+        cache.modify({
+          id: `${data.createMessage.__typename}:${data.createMessage.parentId}`,
+          fields: {
+            replies(prevReplies = [], { toReference }) {
+              console.log(prevReplies);
+              return [...prevReplies, toReference(cacheId)];
+            },
+          },
+        });
+      }
+    },
+  });
+
+  const handleFetch = useCallback(async () => {
+    if (data?.listMessagesForRoom?.nextToken !== "") {
+      fetchMore({
+        variables: {
+          nextToken: data?.listMessagesForRoom?.nextToken,
+        },
+      });
+    }
+  }, [data, fetchMore]);
+
+  const handlePost = useCallback(
+    async (editor: Editor, images: Image[]) => {
+      const post = editor.getJSON();
+      const message = JSON.stringify(post);
+      const mentions = parseMentions(post);
+
+      editor.commands.clearContent();
+
+      postMessage({
+        variables: {
+          input: {
+            space: spaceId,
+            content: message,
+            images,
+            mentions,
+            parentId: replyId,
+            room: roomId,
+          },
+        },
+        optimisticResponse: {
+          createMessage: optCreateMessage({
+            content: message,
+            images: images,
+            parentId: replyId,
+          }),
+        },
+      }).then(() => {
+        setReplyId("");
+      });
+      bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    },
+    [postMessage, replyId, roomId, spaceId],
+  );
+
+  const handleSubscription = () => {
+    subscribeToMore({
+      document: SUBCRIBE_SPACE_MESSAGE,
+      variables: { spaceId },
+      updateQuery: (prev, { subscriptionData }) => {
+        if (!subscriptionData.data) return prev;
+        const message = subscriptionData.data?.onCreateMessageBySpaceId;
+
+        const alreadyExist = prev.listMessagesForRoom?.items?.some((data) => data?._id === message?._id);
+        if (alreadyExist) return prev;
+
+        const newCache = {
+          ...prev,
+          listMessagesForRoom: {
+            ...prev?.listMessagesForRoom,
+            items: [...prev?.listMessagesForRoom?.items, message],
+          },
+        };
+
+        return newCache;
+      },
+    });
+  };
+
   return (
-    <SpaceWrapper>
-      <h1>Hello</h1>
-    </SpaceWrapper>
+    <Fragment>
+      <div className={styles.feed}>
+        <ThreadHeader title={data?.listMessagesForRoom?.roomInfo?.name} />
+        <div className={styles.feed__content}>
+          <Posts
+            replyId={replyId}
+            posts={data?.listMessagesForRoom?.items}
+            onReply={(id) => setReplyId(id)}
+            onFetchMore={handleFetch}
+            onSubscribe={handleSubscription}
+          />
+          <div ref={bottom} />
+        </div>
+        <div className={styles.feed__editor}>
+          <MessageForm onClick={handlePost} />
+        </div>
+      </div>
+    </Fragment>
   );
 };
 
-export default RoomThreadPage;
+export default SpaceThread;

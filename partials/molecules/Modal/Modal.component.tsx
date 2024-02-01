@@ -5,17 +5,27 @@ import ReactDOM from "react-dom";
 import styles from "./Modal.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 
-interface ModalProps {
+export interface ModalProps {
+  /** To show modal */
   show?: boolean;
+  /** To set modal title */
   title?: string;
-  hideModal?: () => any;
+  /** To set modal height */
   height?: number | string;
+  /** To set modal width */
   width?: number | string;
+  /** To show overlay */
   overlay?: boolean;
+  /** To customize overlay */
   overlayClass?: string;
+  /** To show close button */
   close?: boolean;
+  /** To customize close button */
   closeClass?: string;
+  /** To set modal content */
   children?: React.ReactNode;
+  /** Handler for closing modal */
+  hideModal?: () => any;
 }
 
 const Modal: React.FC<ModalProps> = (props) => {

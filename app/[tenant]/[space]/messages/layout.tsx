@@ -13,7 +13,10 @@ import Link from "next/link";
 const MessagesLayout = ({ children }: { children: React.ReactNode }) => {
   const params = useParams<{ space: string; receiverId: string }>();
   const { data } = useQuery(GET_CONVERSATION, {
-    variables: {},
+    variables: {
+      space: params.space,
+      nextToken: "",
+    },
   });
   return (
     <SpaceWrapper>

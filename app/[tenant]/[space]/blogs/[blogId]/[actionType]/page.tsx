@@ -19,6 +19,7 @@ import StarterKit from "@tiptap/starter-kit";
 import TiptapLink from "@tiptap/extension-link";
 import Image from "@tiptap/extension-image";
 import Link from "next/link";
+import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 
 interface BlogDetailsProps {
   params: {
@@ -171,7 +172,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
         onChange={(e) => setTitle(e.target.value)}
       />
       <div className={styles.editor__info}>
-        <img src={image || "/user-profile.png"} alt="Author Picture" />
+        <Avatar src={image} size="2.5rem" className="mr-20" />
         <span>{name}</span>
       </div>
       <DocumentEditor editor={editor} archiveState={[archive, setArchive]} />

@@ -44,8 +44,8 @@ const RoomList = ({ rooms, showForm }: RoomListProps) => {
 };
 
 const Room = (props: TRoom) => {
-  const { id } = useSpace();
-  const { slug, name, description } = props;
+  const { id, tenant } = useSpace();
+  const { slug, name, description, spaceId } = props;
   return (
     <div className={styles.room}>
       <h3>{name}</h3>
@@ -54,7 +54,7 @@ const Room = (props: TRoom) => {
         <span>
           Meetup <i>3</i>
         </span>
-        <Link href={`/${id}/rooms/${slug}`}>
+        <Link href={`/${tenant}/${spaceId?.slug}/rooms/${slug}`}>
           Enter
           <Icon icon={faChevronRight} size={15} />
         </Link>

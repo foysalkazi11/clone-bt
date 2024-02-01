@@ -1,4 +1,5 @@
 import { gql } from "@type";
+import "./fragments/message.fragment";
 
 export const ROOM_FRAGMENT = gql(`
   fragment Room on SpaceRoom {
@@ -12,10 +13,17 @@ export const ROOM_FRAGMENT = gql(`
 export const GET_ALL_ROOMS = gql(`
   query GetAllRooms($spaceId: String!) {
     getAllSpaceRooms(spaceId: $spaceId) {
-      ...Room
+      spaceId {
+        slug
+      }
+      _id
+      slug
+      name
+      description
     }
   }
 `);
+
 export const CREATE_ROOM = gql(`
   mutation CreateRoom($data: CreateNewSpaceRoom!) {
     createNewSpaceRoom(input: $data) {
@@ -60,4 +68,18 @@ export const GET_ROOM_INVITES = gql(`
       _id
     }
   }
+`);
+
+export const GET_ROOM_THREAD = gql(`
+  query ListMessagesForRoom($input: RoomMessageInput) {
+  listMessagesForRoom(input: $input) {
+    roomInfo {
+      name
+    }
+    items {
+      ...Message
+    }
+    nextToken
+  }
+}
 `);

@@ -3,7 +3,7 @@ import { Amplify } from "aws-amplify";
 import { signIn, fetchUserAttributes } from "aws-amplify/auth";
 
 import { useParams, usePathname, useRouter } from "next/navigation";
-import React, { Dispatch, Fragment, createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, { Dispatch, createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import routes, { PUBLIC_ROUTES } from "routes";
 import AmplifyConfig from "library/amplify";
 import notification from "@atomic/atoms/Notification.component";

@@ -46,7 +46,7 @@ const LibraryMenu = (props: MenuLinkProps) => {
         <MenuHref
           key={archive._id}
           title={archive.archiveName}
-          link={archive.archiveName}
+          link={`archive/${archive._id}`}
           icon={faFolders}
           active={false}
         />

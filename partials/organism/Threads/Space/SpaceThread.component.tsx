@@ -1,4 +1,4 @@
-import React, { Fragment, useCallback, useRef } from "react";
+import React, { Fragment, useCallback, useRef, useState } from "react";
 import { useMutation, useQuery } from "@apollo/client";
 import { Editor } from "@tiptap/react";
 
@@ -7,16 +7,18 @@ import Posts from "../partials/Posts.component";
 import ThreadHeader from "../partials/ThreadHeader.component";
 
 import { useSpace } from "hooks/useSpace";
-import { GET_SPACE_MESSAGES, POST_SPACE_MESSAGE, SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
+import { GET_SPACE_MESSAGES, POST_THREAD, SUBCRIBE_SPACE_MESSAGE, optCreateMessage } from "@graphql/thread.graphql";
 
 import styles from "./SpaceThread.module.scss";
 import parseMentions from "utils/message/parseMentions";
 
 const SpaceThread = () => {
-  const { id: spaceId, space } = useSpace();
+  const { id: spaceId, space, isHome } = useSpace();
 
   const hasScrolled = useRef(false);
   const bottom = useRef<HTMLDivElement | null>(null);
+
+  const [replyId, setReplyId] = useState("");
 
   const { data, fetchMore, subscribeToMore } = useQuery(GET_SPACE_MESSAGES, {
     variables: { spaceId, nextToken: "" },
@@ -30,18 +32,33 @@ const SpaceThread = () => {
     },
   });
 
-  const [postMessage] = useMutation(POST_SPACE_MESSAGE, {
+  const [postMessage] = useMutation(POST_THREAD, {
     update(cache, { data }) {
       const cacheId = cache.identify(data.createMessage);
       if (!cacheId) return;
-      cache.modify({
-        fields: {
-          listMessagesForSpace: (prevMessages = [], { toReference }) => ({
-            ...prevMessages,
-            items: [...prevMessages.items, toReference(cacheId)],
-          }),
-        },
-      });
+
+      if (data.createMessage.parentId === "") {
+        // Updating the cache for direct posts
+        cache.modify({
+          fields: {
+            listMessagesForSpace: (prevMessages = [], { toReference }) => ({
+              ...prevMessages,
+              items: [...prevMessages.items, toReference(cacheId)],
+            }),
+          },
+        });
+      } else {
+        // Updating the cache for replies
+        cache.modify({
+          id: `${data.createMessage.__typename}:${data.createMessage.parentId}`,
+          fields: {
+            replies(prevReplies = [], { toReference }) {
+              console.log(prevReplies);
+              return [...prevReplies, toReference(cacheId)];
+            },
+          },
+        });
+      }
     },
   });
 
@@ -60,7 +77,6 @@ const SpaceThread = () => {
       const post = editor.getJSON();
       const message = JSON.stringify(post);
       const mentions = parseMentions(post);
-      console.log(mentions);
 
       editor.commands.clearContent();
 
@@ -71,30 +87,22 @@ const SpaceThread = () => {
             content: message,
             images,
             mentions,
+            parentId: replyId,
           },
         },
         optimisticResponse: {
-          createMessage: {
-            _id: "TEMP_ID",
+          createMessage: optCreateMessage({
             content: message,
-            createdAt: "2023-11-23T10:38:59.321Z",
-            senderId: "65ac7e596192856279e252a4",
-            senderProfile: {
-              displayName: "Wahid Hoque",
-              firstName: "Wahid",
-              image: "",
-              lastName: "Hoque",
-              __typename: "UserProfile",
-            },
             images: images,
-            space: "professional",
-            __typename: "Message",
-          },
+            parentId: replyId,
+          }),
         },
+      }).then(() => {
+        setReplyId("");
       });
       bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     },
-    [postMessage, spaceId],
+    [postMessage, replyId, spaceId],
   );
 
   const handleSubscription = () => {
@@ -124,15 +132,23 @@ const SpaceThread = () => {
   return (
     <Fragment>
       <div className={styles.feed}>
-        <ThreadHeader title={space.name} />
+        <ThreadHeader title={isHome ? "Space Hub" : space.name} />
         <div className={styles.feed__content}>
           <img src="/background/banner.png" alt="Hero Image" className={styles.feed__hero} />
-          <Posts posts={data?.listMessagesForSpace?.items} onFetchMore={handleFetch} onSubscribe={handleSubscription} />
+          <Posts
+            replyId={replyId}
+            posts={data?.listMessagesForSpace?.items}
+            onReply={(id) => setReplyId(id)}
+            onFetchMore={handleFetch}
+            onSubscribe={handleSubscription}
+          />
           <div ref={bottom} />
         </div>
-        <div className={styles.feed__editor}>
-          <MessageForm onClick={handlePost} />
-        </div>
+        {!isHome && (
+          <div className={styles.feed__editor}>
+            <MessageForm onClick={handlePost} />
+          </div>
+        )}
       </div>
     </Fragment>
   );

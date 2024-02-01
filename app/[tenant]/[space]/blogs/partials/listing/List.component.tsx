@@ -10,8 +10,11 @@ import Menu from "@atomic/atoms/Menu/Menu.component";
 import { DELETE_SPACE_BLOG, GET_SPACE_BLOGS } from "@graphql/blog.graphql";
 import { useSpace } from "hooks/useSpace";
 import routes from "routes";
+import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import { BlogsQuery } from "@type/graphql";
 
-const BlogList = ({ blogs }) => {
+type Blogs = BlogsQuery["getAllSpaceBlogs"];
+const BlogList = ({ blogs }: { blogs: Blogs }) => {
   return (
     <Fragment>
       <div className={styles.wrapper}>
@@ -29,11 +32,11 @@ const BlogList = ({ blogs }) => {
   );
 };
 
-const Blog = (props) => {
+const Blog = (props: Blogs[number]) => {
   const { id } = useSpace();
-  const { __typename, _id, slug, title, description } = props;
+  const { __typename, _id, slug, title, description, author } = props;
 
-  const blogRoute = `/${id}/${routes.library.blogs}/${slug}`;
+  const blogRoute = `/blending/${id}/${routes.library.blogs}/${slug}`;
 
   const [deleteBlog] = useMutation(DELETE_SPACE_BLOG, {
     update(cache) {
@@ -62,7 +65,7 @@ const Blog = (props) => {
         <Link href={blogRoute}>{title}</Link>
         <p>{description}</p>
         <div className={styles.blog__details}>
-          <img src="/user-profile.png" alt="Author Picture" />
+          <Avatar src={author.image} size="2rem" className="mr-10" />
           <span>Today</span>
         </div>
       </div>

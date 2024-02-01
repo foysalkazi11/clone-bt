@@ -16,6 +16,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AuthProvider>
           <ApolloProvider>{children}</ApolloProvider>
         </AuthProvider>
+        <div id="modal-portal" />
+        <div id="tooltip-portal" />
       </body>
     </html>
   );
