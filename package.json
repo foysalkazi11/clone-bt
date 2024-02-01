@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@apollo/client": "^3.8.8",
+    "@aws-amplify/adapter-nextjs": "^1.0.13",
     "@fortawesome/fontawesome-pro": "^6.5.1",
     "@fortawesome/fontawesome-svg-core": "^6.5.1",
     "@fortawesome/pro-light-svg-icons": "^6.5.1",
@@ -33,7 +34,7 @@
     "@tiptap/starter-kit": "^2.1.13",
     "@tiptap/suggestion": "^2.1.16",
     "@types/react-datepicker": "^4.19.5",
-    "aws-amplify": "4.3.10",
+    "aws-amplify": "^6.0.13",
     "aws-appsync-auth-link": "^3.0.7",
     "aws-appsync-subscription-link": "^3.1.2",
     "aws-crt": "^1.20.1",

@@ -1,10 +1,10 @@
 "use client";
-import { CognitoHostedUIIdentityProvider } from "@aws-amplify/auth/lib/types";
-import { Amplify, Auth } from "aws-amplify";
+import { Amplify } from "aws-amplify";
+import { signIn, getCurrentUser, fetchUserAttributes } from "aws-amplify/auth";
+
 import { useParams, usePathname, useRouter } from "next/navigation";
-import React, { Dispatch, Fragment, createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, { Dispatch, Fragment, createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import routes, { PUBLIC_ROUTES } from "routes";
-import { CognitoUser } from "@aws-amplify/auth";
 import AmplifyConfig from "library/amplify";
 import notification from "@atomic/atoms/Notification.component";
 import Loader from "@atomic/atoms/Loader/Loader.component";
@@ -68,11 +68,15 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   const params = useParams<{ tenant: string }>();
   const tenant = params.tenant;
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [user, setUser] = useState(DEFAULT_USER);
   const [session, setSession] = useState<any>(null);
 
-  const isPublicRoute = PUBLIC_ROUTES.includes(pathname) || pathname === `/${tenant}`;
+  const isPublicRoute = useMemo(() => {
+    const tenantUrl = `/${tenant}`;
+    const url = pathname.replace(tenantUrl, "");
+    return PUBLIC_ROUTES.includes(url) || pathname === tenantUrl;
+  }, [pathname, tenant]);
 
   const sessionHandler = useCallback(
     async (session) => {
@@ -95,65 +99,56 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
     [pathname, router, tenant],
   );
 
+  const authenticationHandler = useCallback(async () => {
+    try {
+      const attributes = await fetchUserAttributes();
+      setUser({
+        id: attributes["custom:_id"],
+        name: attributes.name,
+        email: attributes?.email,
+        image: "",
+        role: JSON.parse(attributes["custom:userRole"]),
+        loggedIn: true,
+      });
+    } catch (err) {
+      router.push(`/${tenant}/${routes.auth.login}`);
+      setLoading(false);
+      setUser(DEFAULT_USER);
+    }
+  }, [router, tenant]);
+
   useEffect(() => {
+    console.log({ PUBLIC_ROUTES, pathname, isPublicRoute });
     // Skipping auth checking if the URL is public
     if (isPublicRoute) {
       return setLoading(false);
     }
+    console.log(isPublicRoute);
+    authenticationHandler();
+  }, [authenticationHandler, isPublicRoute, pathname]);
 
-    Auth.currentAuthenticatedUser()
-      .then(sessionHandler)
-      .catch((error) => {
-        router.push(`/${tenant}/${routes.auth.login}`);
-        setLoading(false);
-        setUser(DEFAULT_USER);
-      });
-  }, [isPublicRoute, router, sessionHandler, tenant]);
-
-  const signIn = async (
-    email: string,
-    password: string,
-    onSuccess = (user: any) => {},
-    onError = (error: any) => {},
-  ) => {
-    Auth.signIn(email, password)
-      .then(async (user) => await sessionHandler(user))
-      .then(async (user) => await onSuccess(user))
-      .catch((error) => {
-        notification("error", error?.message);
-        onError(error);
-      });
-  };
-
-  const oAuthSignIn = async (provider: TProvider, onSuccess = (user: any) => {}, onError = (error: any) => {}) => {
-    Auth.federatedSignIn({
-      provider: CognitoHostedUIIdentityProvider[provider],
-    })
-      .then(async (user) => await sessionHandler(user))
-      .then(async (user) => await onSuccess(user))
-      .catch((error) => {
-        console.log(error);
-        notification("error", error?.message);
-        onError(error);
-      });
-  };
-
-  const signOut = async () => {
+  const handleSignIn = async (email: string, password: string, onSuccess: (user) => void, onError: (error) => void) => {
     try {
-      await Auth.signOut();
-      setUser(DEFAULT_USER);
-      router.push("/login");
-    } catch (error: any) {
+      const { isSignedIn } = await signIn({ username: email, password });
+      await authenticationHandler();
+
+      if (onSuccess) await onSuccess(user);
+      if (isSignedIn) router.push(`/${tenant}/home/${routes.library.meetups}`);
+    } catch (error) {
       notification("error", error?.message);
+      if (onError) onError(error);
     }
   };
+
+  const oAuthSignIn = async (provider: TProvider, onSuccess = (user: any) => {}, onError = (error: any) => {}) => {};
+  const signOut = async () => {};
 
   return (
     <AuthContext.Provider
       value={{
         session,
         user,
-        signIn,
+        signIn: handleSignIn,
         oAuthSignIn,
         signOut,
         setUser,

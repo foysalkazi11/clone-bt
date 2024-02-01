@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import styles from "../auth.module.scss";
 import Link from "next/link";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -26,8 +26,15 @@ const LoginPage = () => {
     defaultValues: loginDefault,
   });
 
-  const onSubmit: SubmitHandler<TLogin> = (data) => {
-    signIn(data.email, data.password);
+  const [signingIn, setSigningIn] = useState(false);
+
+  const onError = () => {
+    setSigningIn(false);
+  };
+
+  const onSubmit: SubmitHandler<TLogin> = async (data) => {
+    setSigningIn(true);
+    await signIn(data.email, data.password, null, onError);
   };
 
   return (
@@ -40,7 +47,7 @@ const LoginPage = () => {
         <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
           <input placeholder="Your email" type="email" {...register("email")} />
           <input placeholder="Password" type="password" {...register("password")} />
-          <button type="submit">Log In</button>
+          <button type="submit">{signingIn ? "Logging In" : "Log In"}</button>
         </form>
         <p className={styles.auth__divider}>or</p>
         <div className={styles.auth__social}>
