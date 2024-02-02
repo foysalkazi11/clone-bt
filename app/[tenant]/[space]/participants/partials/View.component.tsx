@@ -1,7 +1,7 @@
 import React from "react";
 import styles from "./View.module.scss";
 import { GetAllMembersQuery } from "@type/graphql";
-import { faArrowDownArrowUp, faCameraWeb, faCommentLines, faUsers } from "@fortawesome/pro-regular-svg-icons";
+import { faArrowDownArrowUp, faCameraWeb, faCommentLines, faUsers } from "@fortawesome/pro-light-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Link from "next/link";
 import { useSpace } from "hooks/useSpace";
@@ -14,7 +14,7 @@ interface IParticipants extends TParticipant {
 
 export const Grid = (props: IParticipants) => {
   const { ref, ...member } = props;
-  const { id } = useSpace();
+  const { id, tenant } = useSpace();
   return (
     <article ref={ref} className={styles.member}>
       <figure className={styles.member__main}>
@@ -28,11 +28,13 @@ export const Grid = (props: IParticipants) => {
         </figcaption>
       </figure>
       <menu className={styles.member__action}>
-        <Link href={`/${id}/messages/${member._id}`}>
-          <IconButton size={30} variant="white" icon={faCommentLines} />
+        <Link href={`/${tenant}/${id}/messages/${member._id}`}>
+          <IconButton size={20} icon={faCommentLines} />
         </Link>
-        <IconButton size={30} variant="white" icon={faCameraWeb} />
-        <IconButton size={30} variant="white" icon={faUsers} />
+        <IconButton size={20} icon={faCameraWeb} />
+        <Link className={styles.member__badge} href={`/${tenant}/${id}/messages/${member._id}`}>
+          13
+        </Link>
       </menu>
     </article>
   );
@@ -40,6 +42,7 @@ export const Grid = (props: IParticipants) => {
 
 export const List = (props: IParticipants) => {
   const { ref, ...member } = props;
+  const { id, tenant } = useSpace();
   return (
     <article ref={ref} className={styles.list__card}>
       <img className={styles.list__image} src={member.image} alt={member.displayName} />
@@ -52,9 +55,13 @@ export const List = (props: IParticipants) => {
           <p>Austin, TX</p>
         </header>
         <menu className={styles.list__menu}>
-          <IconButton size={30} variant="white" icon={faCommentLines} />
-          <IconButton size={30} variant="white" icon={faCameraWeb} />
-          <IconButton size={30} variant="white" icon={faUsers} />
+          <Link href={`/${tenant}/${id}/messages/${member._id}`}>
+            <IconButton size={20} icon={faCommentLines} />
+          </Link>
+          <IconButton size={20} icon={faCameraWeb} />
+          <Link className={styles.list__badge} href={`/${tenant}/${id}/messages/${member._id}`}>
+            13
+          </Link>
         </menu>
       </div>
     </article>

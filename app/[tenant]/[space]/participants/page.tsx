@@ -28,7 +28,7 @@ const ParticipantsPage = () => {
       // If no HTML element passed
       if (!node) return;
 
-      // // Disabling the previous observer as we would be installing new observer
+      // Disabling the previous observer as we would be installing new observer
       if (observer.current) observer.current.disconnect();
 
       observer.current = new IntersectionObserver((entries) => {
