@@ -28,7 +28,7 @@ const DEFAULT_USER: TUser = {
   id: "",
   name: "",
   email: "",
-  image: "https://avatars.githubusercontent.com/u/49331249?v=4",
+  image: "",
   role: {},
   loggedIn: false,
 };
@@ -84,7 +84,7 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
         id: attributes["custom:_id"],
         name: attributes.name,
         email: attributes?.email,
-        image: "",
+        image: attributes.picture,
         role: JSON.parse(attributes["custom:userRole"]),
         loggedIn: true,
       });
@@ -96,7 +96,6 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   }, [router, tenant]);
 
   useEffect(() => {
-    console.log({ PUBLIC_ROUTES, pathname, isPublicRoute });
     // Skipping auth checking if the URL is public
     if (isPublicRoute) {
       // We should redirect to home page if the user is signed in still he visited the login page

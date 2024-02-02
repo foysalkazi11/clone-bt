@@ -1,17 +1,81 @@
 "use client";
 
-import { useQuery } from "@apollo/client";
-import Icon from "@atomic/atoms/Icon/Icon.component";
-import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
-import { faSearch, faSliders, faUser } from "@fortawesome/pro-regular-svg-icons";
-import { GET_ALL_SPACES } from "@graphql/space.graphql";
-import styles from "./page.module.scss";
-import Link from "next/link";
-import React from "react";
-import routes from "routes";
+import React, { useState } from "react";
+import { FormProvider, SubmitHandler, useForm, useFormContext } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { faCamera } from "@fortawesome/pro-regular-svg-icons";
 
-const Space = ({ params }) => {
-  const { data: spaces } = useQuery(GET_ALL_SPACES);
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
+
+import { useMutation, useQuery } from "@apollo/client";
+import { GET_USER, UPDATE_USER } from "@graphql/user.graphql";
+import { UserQuery } from "@type/graphql";
+
+import styles from "./page.module.scss";
+import uploadImage from "utils/image/uploadImage";
+import { useUser } from "context/Auth.context";
+
+const userSchema = z.object({
+  displayName: z.string(),
+  firstName: z.string(),
+  image: z.any(),
+  lastName: z.string(),
+  role: z.string(),
+  email: z.string().email(),
+  location: z.string(),
+});
+type TUser = z.infer<typeof userSchema>;
+const userDefault: TUser = {
+  displayName: "",
+  firstName: "",
+  lastName: "",
+  image: "",
+  role: "",
+  email: "",
+  location: "",
+};
+
+const UserProfile = ({ params }: { params: { tenant: string } }) => {
+  const { id, image } = useUser();
+  const methods = useForm({
+    defaultValues: userDefault,
+    resolver: zodResolver(userSchema),
+  });
+  const { data } = useQuery(GET_USER, {
+    onCompleted(data) {
+      const user = data?.getUserInfo?.userId;
+      methods.reset({
+        ...user,
+        role: data?.getUserInfo?.roleType,
+      });
+    },
+  });
+  const [updateUser] = useMutation(UPDATE_USER);
+
+  const onUserUpdate: SubmitHandler<TUser> = async (data) => {
+    let image = data.image;
+    if (image instanceof File) {
+      const response = await uploadImage(image, params.tenant, {
+        maxWidthOrHeight: 600,
+      });
+      image = response?.data?.data?.file_url;
+    }
+    updateUser({
+      variables: {
+        input: {
+          editableObject: {
+            displayName: data.displayName,
+            firstName: data.firstName,
+            image,
+            lastName: data.lastName,
+          },
+        },
+      },
+    });
+  };
+
   return (
     <div className="mb-30">
       <div className={styles.hero}>
@@ -20,14 +84,107 @@ const Space = ({ params }) => {
           <p>Where you learn to blend life into your lifestyle</p>
         </div>
       </div>
+      <div className="container">
+        <FormProvider {...methods}>
+          <div className="row">
+            <div className="col-4">
+              <Summary {...data?.getUserInfo?.userId} />
+            </div>
+            <div className="col-8">
+              <Profile onSubmit={onUserUpdate} />
+            </div>
+          </div>
+        </FormProvider>
+      </div>
     </div>
   );
 };
 
-export default Space;
+const Summary = (props: UserQuery["getUserInfo"]["userId"]) => {
+  const { watch, setValue } = useFormContext<TUser>();
+  const picture = watch("image");
+  const image = picture instanceof File ? URL.createObjectURL(picture) : props?.image || "/default-user.jpg";
 
-Space.meta = {
-  sidebar: true,
-  title: "Space",
-  icon: "/icons/home.svg",
+  const onImageUpload = (e) => {
+    const file = e.target.files[0];
+    setValue("image", file);
+  };
+
+  return (
+    <div className={styles.summary}>
+      <figure className={styles.summary__image}>
+        <img src={image} alt="Profile Image" />
+        <span className={styles.summary__upload}>
+          <input id="profilePicture" type="file" onChange={onImageUpload} />
+          <label htmlFor="profilePicture">
+            <Icon icon={faCamera} size={16} />
+          </label>
+        </span>
+      </figure>
+      <div className={styles.summary__info}>
+        <h2>{props?.displayName}</h2>
+        <p>{props?.email}</p>
+      </div>
+      <div className={styles.summary__about}>
+        <h3>About Me</h3>
+        <textarea />
+      </div>
+    </div>
+  );
 };
+
+const Menu = ["About", "Membership", "Notification"] as const;
+const Profile = ({ onSubmit }) => {
+  const [tabValue, setTabValue] = useState<(typeof Menu)[number]>("About");
+
+  const { register, handleSubmit } = useFormContext<TUser>();
+
+  return (
+    <div className={styles.profile}>
+      <TabMenu
+        fluid
+        className="mt-20 ml-20 mr-20"
+        variant="outlined"
+        size="large"
+        menus={Menu}
+        value={tabValue}
+        setTabValue={setTabValue}
+      >
+        <TabContent id="About" value={tabValue} className="mt-50">
+          <form className="row" onSubmit={handleSubmit(onSubmit)}>
+            <fieldset className={`col-6 ${styles.profile__field}`}>
+              <label>First Name</label>
+              <input type="text" {...register("firstName")} />
+            </fieldset>
+            <fieldset className={`col-6 ${styles.profile__field}`}>
+              <label>Last Name</label>
+              <input type="text" {...register("lastName")} />
+            </fieldset>
+            <fieldset className={`col-6 ${styles.profile__field}`}>
+              <label>Display Name</label>
+              <input type="text" {...register("displayName")} />
+            </fieldset>
+            <fieldset className={`col-6 ${styles.profile__field}`}>
+              <label>Role</label>
+              <input type="text" {...register("role")} disabled />
+            </fieldset>
+            <fieldset className={`col-6 ${styles.profile__field}`}>
+              <label>Email</label>
+              <input type="email" {...register("email")} disabled />
+            </fieldset>
+            <fieldset className={`col-6 ${styles.profile__field}`}>
+              <label>Location</label>
+              <input type="text" {...register("location")} value="Role" />
+            </fieldset>
+            <fieldset className="col-12">
+              <button type="submit" className={styles.profile__submit}>
+                Update Profile
+              </button>
+            </fieldset>
+          </form>
+        </TabContent>
+      </TabMenu>
+    </div>
+  );
+};
+export default UserProfile;

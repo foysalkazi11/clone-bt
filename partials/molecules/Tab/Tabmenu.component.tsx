@@ -3,7 +3,7 @@ import styles from "./Tabmenu.module.scss";
 
 interface TabmenuProps {
   id?: string;
-  menus: string[];
+  menus: readonly string[];
   value: string;
   setTabValue: any;
   variant?: "contained" | "outlined";
@@ -46,12 +46,12 @@ export const TabMenu: React.FC<TabmenuProps> = (props) => {
           {menus.map((menu) => (
             <Tab
               key={menu}
-              id={menu.toLowerCase()}
+              id={menu}
               tabId={id}
               value={value}
               fluid={fluid}
               changeHandler={() => {
-                setTabValue(menu.toLowerCase());
+                setTabValue(menu);
               }}
             >
               {menu}

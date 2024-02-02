@@ -18,6 +18,7 @@ interface EventFormProps {
 }
 
 const EventForm = ({ hideForm }: EventFormProps) => {
+  //THIS TABMENU WILL HAVE PROBLEM BECAUSE OF VALUE CAPITALIZATION
   const [tabValue, setTabValue] = useState("about");
 
   const methods = useForm<TEvent>({

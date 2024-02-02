@@ -12,7 +12,7 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 
 const Header = () => {
   const user = useUser();
-  const { space, breadcrumbs } = useSpace();
+  const { tenant, space, breadcrumbs } = useSpace();
   return (
     <header className={styles.header}>
       <div className={styles.header__wrapper}>
@@ -34,16 +34,9 @@ const Header = () => {
           ))}
         </div>
       </div>
-      <Avatar size="3.5rem" src={user?.image} />
-      {/* {user ? (
-        <button className={styles.user}>
-          {user?.image ? (
-            <img className={styles.header__logo} src={user?.image} alt="Blending101 Logo" />
-          ) : (
-            <Icon icon={faUser} size={20} />
-          )}
-        </button>
-      ) : null} */}
+      <Link href={`/${tenant}/profile`}>
+        <Avatar size="3.5rem" src={user?.image} />
+      </Link>
     </header>
   );
 };

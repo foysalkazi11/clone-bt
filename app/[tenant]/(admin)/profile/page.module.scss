@@ -2,57 +2,18 @@
 @import "variables";
 @import "mixins";
 
-$offsetX: 30rem;
-@mixin button {
-  border: none;
-  background-color: transparent;
-  font-size: 16px;
-  line-height: 20px;
-  font-weight: 100;
-  cursor: pointer;
-  border: 1px solid #dddddd;
-  padding: 5px 10px;
-  border-radius: 5px;
-  font-family: inherit;
-  @include flex(c);
-  > svg {
-    margin-right: 5px;
-    color: $primaryColor;
-  }
-  &:hover {
-    border: 1px solid $primaryColor;
-  }
-}
-@mixin search {
-  border: 1px solid #dddddd;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 3rem;
-  width: 3rem;
-  border-radius: 50%;
-  background-color: transparent;
-  cursor: pointer;
-  > svg {
-    color: $primaryColor;
-  }
-  &:hover {
-    border: 1px solid $primaryColor;
-  }
-}
-
 .hero {
   background-image: url("/background/space-cover.png");
   background-size: cover;
   background-repeat: no-repeat;
   background-position: center;
-  height: 26rem;
+  height: 30rem;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   &__box {
-    height: 17rem;
+    height: 15rem;
     width: 50%;
     background: #ffffff 0% 0% no-repeat padding-box;
     border-radius: 29px;
@@ -63,65 +24,125 @@ $offsetX: 30rem;
     justify-content: center;
     h2 {
       font-size: 45px;
-      color: #fd5109;
+      color: $primaryColor;
       font-weight: 400;
       margin-bottom: 1rem;
     }
     p {
       font-size: 45px;
-      color: #fd5109;
+      color: $primaryColor;
       font-weight: 200;
     }
   }
 }
 
-.headline {
-  color: #303030;
-  font-size: 1.8rem;
-  font-weight: 500;
-  padding: 1.5rem 0.5rem;
-  width: 60%;
-  border-bottom: 1px solid #ddd;
-  position: relative;
-  margin-bottom: 3rem;
-  &::before {
-    content: "";
+.summary,
+.profile {
+  background-color: #fff;
+  border-radius: 20px;
+  padding: 2rem;
+  margin-top: -4rem;
+}
+
+.summary {
+  @include flex(center);
+  flex-direction: column;
+  padding: 7rem 0;
+  &__image {
+    position: relative;
+    display: inline-block;
+    img {
+      height: 10rem;
+      width: 10rem;
+      border-radius: 50%;
+      border: 5px double $secondaryColor;
+      object-fit: cover;
+    }
+  }
+  &__upload {
     position: absolute;
-    bottom: -2.5px;
-    left: 0;
-    height: 4px;
-    width: 20rem;
-    border-radius: 5px;
-    background-color: #28c397;
+    bottom: 12px;
+    right: -4px;
+    label {
+      @include flex(center);
+      background-color: $secondaryColor;
+      height: 26px;
+      width: 26px;
+      border-radius: 50%;
+      svg {
+        color: #fff;
+      }
+    }
+    input {
+      display: none;
+    }
   }
-}
 
-.wrapper {
-  margin: 0 $offsetX;
-  display: flex;
-  &__data {
+  &__info {
+    margin: 2rem 0 5rem;
+    text-align: center;
+    h2 {
+      font-weight: 700;
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+    p {
+      font-size: 1.6rem;
+      color: #777;
+    }
+  }
+  &__about {
     width: 100%;
-    margin: 5rem 0rem;
-  }
-  &__meetings {
-    margin-left: 8rem;
-    width: 35%;
-    max-height: 80rem;
-    background-color: white;
+    text-align: center;
+    h3 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-bottom: 2rem;
+    }
+    textarea {
+      width: 90%;
+      min-height: 12rem;
+      border-radius: 1rem;
+      border: 1px solid #ddd;
+      font-size: 1.4rem;
+      padding: 1rem;
+      &:focus {
+        outline: 1px solid $secondaryColor;
+      }
+    }
   }
 }
-
-.menu {
-  margin-bottom: 3rem;
-  @include flex(between);
-  &__filter {
-    @include flex(c);
+.profile {
+  &__field {
+    margin-bottom: 1rem;
+    label {
+      display: block;
+      font-size: 1.4rem;
+      color: gray;
+      margin-bottom: 1rem;
+    }
+    input {
+      font-size: 1.4rem;
+      outline: none;
+      border: 1px solid #d6d6d6;
+      border-radius: 5px;
+      padding: 1rem 1.5rem;
+      color: gray;
+      width: 100%;
+      transition: 0.1s ease-out;
+    }
+    input:focus {
+      border-color: $secondaryColor;
+    }
   }
-  &__button {
-    @include button;
-  }
-  &__search {
-    @include search;
-    margin-left: 2rem;
+  &__submit {
+    background-color: $secondaryColor;
+    padding: 1.5rem;
+    color: white;
+    font-size: 1.6rem;
+    width: 20rem;
+    border-radius: 10rem;
+    margin: 2rem auto 2rem;
+    display: block;
   }
 }
