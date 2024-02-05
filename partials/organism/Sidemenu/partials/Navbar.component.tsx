@@ -25,7 +25,7 @@ export const SpaceMenu = () => {
           key={space.slug}
           slug={space.slug}
           title={space.name}
-          link="meetups"
+          link="participants"
           icon={faUsers}
           active={id === space.slug}
         />

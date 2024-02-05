@@ -15,7 +15,6 @@ import { UserQuery } from "@type/graphql";
 
 import styles from "./page.module.scss";
 import uploadImage from "utils/image/uploadImage";
-import { useUser } from "context/Auth.context";
 
 const userSchema = z.object({
   displayName: z.string(),
@@ -38,7 +37,6 @@ const userDefault: TUser = {
 };
 
 const UserProfile = ({ params }: { params: { tenant: string } }) => {
-  const { id, image } = useUser();
   const methods = useForm({
     defaultValues: userDefault,
     resolver: zodResolver(userSchema),
@@ -188,3 +186,74 @@ const Profile = ({ onSubmit }) => {
   );
 };
 export default UserProfile;
+
+const DATA = [
+  {
+    spaceId: {
+      slug: "professional",
+      __typename: "SimpleSpace",
+    },
+    _id: "65aa22802d43b1aba66db7b3",
+    slug: "Room-1",
+    name: "Room 1",
+    description:
+      "We've combined the power of the Following feed with the For you feed so there’s one place to discover content on GitHub. There’s improved filtering so you can customize your feed exactly how you like it, and a shiny new visual design. ✨",
+    __typename: "SpaceRoomPopulated",
+  },
+  {
+    spaceId: {
+      slug: "professional",
+      __typename: "SimpleSpace",
+    },
+    _id: "65aa22cc2d43b1aba66db7be",
+    slug: "Room-2",
+    name: "Room 2",
+    description:
+      "We've combined the power of the Following feed with the For you feed so there’s one place to discover content on GitHub. There’s improved filtering so you can customize your feed exactly how you like it, and a shiny new visual design. ✨",
+    __typename: "SpaceRoomPopulated",
+  },
+  {
+    spaceId: {
+      slug: "educational-group",
+      __typename: "SimpleSpace",
+    },
+    _id: "65b0adb59ff2225e36eadc60",
+    slug: "new-era",
+    name: "New Era",
+    description: "This is a sample",
+    __typename: "SpaceRoomPopulated",
+  },
+  {
+    spaceId: {
+      slug: "educational-group",
+      __typename: "SimpleSpace",
+    },
+    _id: "65b0af4e812e568be66a70e1",
+    slug: "ice-domain",
+    name: "Ice Domain",
+    description: "This is a sample Description of a Space Room",
+    __typename: "SpaceRoomPopulated",
+  },
+  {
+    spaceId: {
+      slug: "potential-individual",
+      __typename: "SimpleSpace",
+    },
+    _id: "65b0afc3812e568be66a70e8",
+    slug: "waterfalls-expert",
+    name: "Waterfalls Expert",
+    description: "This is a sample Description of a Space Room",
+    __typename: "SpaceRoomPopulated",
+  },
+  {
+    spaceId: {
+      slug: "potential-individual",
+      __typename: "SimpleSpace",
+    },
+    _id: "65b0afe7812e568be66a70ee",
+    slug: "around-the-peak",
+    name: "Around The Peak",
+    description: "This is a sample Description of a Space Room",
+    __typename: "SpaceRoomPopulated",
+  },
+];
