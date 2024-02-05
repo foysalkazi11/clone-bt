@@ -8,7 +8,7 @@ const cache = new InMemoryCache({
     Query: {
       fields: {
         getAllMembersOfASpace: {
-          keyArgs: false,
+          keyArgs: (args) => args.input.spaceId,
           merge(existing, incoming) {
             const users = existing?.users || [];
             return { ...incoming, users: [...users, ...incoming.users] };

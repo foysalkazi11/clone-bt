@@ -9,6 +9,7 @@ import { faTableCellsLarge, faBars, faArrowDownArrowUp } from "@fortawesome/pro-
 import { GET_SPACE_MEMBERS } from "@graphql/participant.graphql";
 import { useSpace } from "hooks/useSpace";
 import { List, Grid } from "./partials/View.component";
+import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 
 const ParticipantsPage = () => {
   const { id } = useSpace();
@@ -22,32 +23,21 @@ const ParticipantsPage = () => {
     },
   });
 
-  const observer = useRef<IntersectionObserver>();
-  const lastParticipantRef = useCallback(
-    (node: HTMLLIElement) => {
-      // If no HTML element passed
-      if (!node) return;
-
-      // Disabling the previous observer as we would be installing new observer
-      if (observer.current) observer.current.disconnect();
-
-      observer.current = new IntersectionObserver((entries) => {
-        const firstEl = entries[0];
-        const hasFetchedAll = data?.getAllMembersOfASpace?.users.length === data?.getAllMembersOfASpace?.total;
-
-        if (firstEl.isIntersecting && !hasFetchedAll) {
-          fetchMore({ variables: { page: page + 1 } }).then(() => {
-            setPage((prev) => prev + 1);
-          });
-        }
+  const onFetchMore = () => {
+    const fetched = data?.getAllMembersOfASpace?.users.length;
+    const total = data?.getAllMembersOfASpace?.total;
+    const hasMoreData = fetched <= total;
+    console.log({ fetched, total, hasMoreData });
+    if (hasMoreData) {
+      fetchMore({ variables: { page: page + 1 } }).then(() => {
+        setPage((prev) => prev + 1);
       });
+    }
+  };
 
-      // Observing the oldest message
-      observer.current.observe(node);
-    },
-    [data, fetchMore, page],
-  );
+  const observer = useIntersectionObserver(onFetchMore);
 
+  console.log(data);
   return (
     <SpaceWrapper>
       <div className={styles.wrapper}>
@@ -74,10 +64,7 @@ const ParticipantsPage = () => {
           {showList ? (
             <ul className={styles.list}>
               {data?.getAllMembersOfASpace?.users.map(({ member }, index) => (
-                <li
-                  key={member._id}
-                  ref={index + 1 === data?.getAllMembersOfASpace?.users.length ? lastParticipantRef : null}
-                >
+                <li key={member._id} ref={index + 1 === data?.getAllMembersOfASpace?.users.length ? observer : null}>
                   <List {...member} />
                 </li>
               ))}
@@ -85,10 +72,7 @@ const ParticipantsPage = () => {
           ) : (
             <ul className={styles.participants}>
               {data?.getAllMembersOfASpace?.users.map(({ member }, index) => (
-                <li
-                  key={member._id}
-                  ref={index + 1 === data?.getAllMembersOfASpace?.users.length ? lastParticipantRef : null}
-                >
+                <li key={member._id} ref={index + 1 === data?.getAllMembersOfASpace?.users.length ? observer : null}>
                   <Grid {...member} />
                 </li>
               ))}

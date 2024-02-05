@@ -5,6 +5,7 @@ import { faArrowDownArrowUp, faCameraWeb, faCommentLines, faUsers } from "@forta
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Link from "next/link";
 import { useSpace } from "hooks/useSpace";
+import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 
 type TParticipant = GetAllMembersQuery["getAllMembersOfASpace"]["users"][number]["member"];
 
@@ -45,7 +46,7 @@ export const List = (props: IParticipants) => {
   const { id, tenant } = useSpace();
   return (
     <article ref={ref} className={styles.list__card}>
-      <img className={styles.list__image} src={member.image} alt={member.displayName} />
+      <Avatar src={member.image} />
       <div className={styles.list__content}>
         <header className={styles.list__header}>
           <h3>

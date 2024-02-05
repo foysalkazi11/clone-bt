@@ -4,7 +4,7 @@ const useIntersectionObserver = (handler: (el: HTMLDivElement) => void) => {
   const observer = useRef<IntersectionObserver | null>(null);
 
   const lastMessageRef = useCallback(
-    (node: HTMLDivElement) => {
+    (node: any) => {
       // If no HTML element passed
       if (!node) return;
 
