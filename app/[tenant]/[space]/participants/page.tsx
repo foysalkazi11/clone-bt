@@ -16,7 +16,7 @@ const ParticipantsPage = () => {
   const [showList, setShowList] = useState(false);
   const [page, setPage] = useState(1);
 
-  const { data, fetchMore } = useQuery(GET_SPACE_MEMBERS, {
+  const { data, loading, fetchMore } = useQuery(GET_SPACE_MEMBERS, {
     variables: {
       page: page,
       spaceId: id,
@@ -24,9 +24,10 @@ const ParticipantsPage = () => {
   });
 
   const onFetchMore = () => {
+    if (loading) return;
     const fetched = data?.getAllMembersOfASpace?.users.length;
     const total = data?.getAllMembersOfASpace?.total;
-    const hasMoreData = fetched <= total;
+    const hasMoreData = fetched !== total && fetched <= total;
     console.log({ fetched, total, hasMoreData });
     if (hasMoreData) {
       fetchMore({ variables: { page: page + 1 } }).then(() => {
