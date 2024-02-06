@@ -10,8 +10,12 @@ const cache = new InMemoryCache({
         getAllMembersOfASpace: {
           keyArgs: (args) => args.input.spaceId,
           merge(existing, incoming) {
-            const users = existing?.users || [];
-            return { ...incoming, users: [...users, ...incoming.users] };
+            const users = [...(existing?.users || [])];
+            incoming?.users.forEach((incoming) => {
+              const isExisting = users.some((user) => user.userId.__ref === incoming.userId.__ref);
+              if (!isExisting) users.push(incoming);
+            });
+            return { ...incoming, users };
           },
         },
         listMessagesForSpace: {
