@@ -38,8 +38,8 @@ interface IAuthContext {
   signIn: (
     email: string,
     password: string,
-    onSuccess?: (user: TUser) => void,
-    onError?: (error: TUser) => void,
+    onSuccess?: ((user: TUser) => void) | null,
+    onError?: ((error: TUser) => void) | null,
   ) => void;
   oAuthSignIn: (provider: TProvider, onSuccess?: (user: TUser) => void, onError?: (error: TUser) => void) => void;
   signOut: () => void;
@@ -81,11 +81,11 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
     try {
       const attributes = await fetchUserAttributes();
       setUser({
-        id: attributes["custom:_id"],
-        name: attributes.name,
-        email: attributes?.email,
-        image: attributes.picture,
-        role: JSON.parse(attributes["custom:userRole"]),
+        id: attributes["custom:_id"]!,
+        name: attributes.name!,
+        email: attributes?.email!,
+        image: attributes.picture!,
+        role: JSON.parse(attributes["custom:userRole"]!),
         loggedIn: true,
       });
     } catch (err) {
@@ -107,8 +107,8 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   const handleSignIn = async (
     email: string,
     password: string,
-    onSuccess: (user: TUser) => void,
-    onError: (error) => void,
+    onSuccess?: ((user: TUser) => void) | null,
+    onError?: ((error: TUser) => void) | null,
   ) => {
     try {
       const { isSignedIn } = await signIn({ username: email, password });
@@ -116,13 +116,17 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
 
       if (onSuccess) await onSuccess(user);
       if (isSignedIn) router.push(`/${tenant}/home/${routes.library.meetups}`);
-    } catch (error) {
+    } catch (error: any) {
       notification("error", error?.message);
       if (onError) onError(error);
     }
   };
 
-  const oAuthSignIn = async (provider: TProvider, onSuccess: (user: TUser) => void, onError: (error) => void) => {};
+  const oAuthSignIn = async (
+    provider: TProvider,
+    onSuccess?: ((user: TUser) => void) | null,
+    onError?: ((error: TUser) => void) | null,
+  ) => {};
   const signOut = async () => {};
 
   return (

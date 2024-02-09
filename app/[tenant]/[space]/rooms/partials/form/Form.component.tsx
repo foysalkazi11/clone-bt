@@ -19,7 +19,7 @@ const defaultRoom = {
   description: "",
 };
 
-const RoomForm = ({ spaceId, onClose }) => {
+const RoomForm = ({ spaceId, onClose }: { spaceId: string; onClose: () => void }) => {
   const { id } = useUser();
   const methods = useForm({
     defaultValues: useMemo(() => defaultRoom, []),
@@ -30,7 +30,7 @@ const RoomForm = ({ spaceId, onClose }) => {
 
   const [createRoom, createState] = useMutation(CREATE_ROOM);
 
-  const onSubmit = async (data) => {
+  const onSubmit = async (data: any) => {
     await publish({
       mutate: createRoom,
       state: createState,

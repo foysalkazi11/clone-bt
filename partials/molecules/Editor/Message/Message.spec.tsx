@@ -51,7 +51,7 @@ describe("Message", () => {
       const onClick = vi.fn();
       const onResize = vi.fn();
 
-      render(<MessageForm onClick={onClick} onResize={onResize} />);
+      render(<MessageForm onClick={onClick} />);
 
       const editor = screen.getByTestId("editor");
       const btn = screen.getByRole("button", { name: /submit/i });

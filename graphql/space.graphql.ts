@@ -26,14 +26,6 @@ export const GET_SPACE_BY_ID = gql(`
   }
 `);
 
-export const EDIT_SPACE = gql(`
-  mutation EditSpace($data: EditSpace!) {
-    editASpace(input: $data) {
-      ...Space
-    }
-  }
-`);
-
 export const GET_ALL_SPACES = gql(`
   query GetAllSpaces {
     getAllSpacesGlobal {
@@ -47,6 +39,28 @@ export const GET_MY_SPACES = gql(`
     getMySpaces {
       ...Space
     }
+  }
+`);
+
+export const CREATE_SPACE = gql(`
+  mutation CreateSpace($data: CreateNewSpace!) {
+    createNewSpace(input: $data){
+      ...Space
+    }
+  }
+`);
+
+export const EDIT_SPACE = gql(`
+  mutation EditSpace($data: EditSpace!) {
+    editASpace(input: $data) {
+      ...Space
+    }
+  }
+`);
+
+export const DELETE_SPACE = gql(`
+  mutation RemoveSpace($spaceId: String!) {
+    removeASpace(spaceId: $spaceId)
   }
 `);
 

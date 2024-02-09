@@ -3,14 +3,15 @@
 import React, { useState } from "react";
 import styles from "../layout.module.scss";
 import Link from "next/link";
-import { signUp } from "aws-amplify/auth";
+import { sendUserAttributeVerificationCode } from "aws-amplify/auth";
 
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { SubmitHandler, useForm } from "react-hook-form";
-import { useAuthMethod } from "context/Auth.context";
 import { useRouter } from "next/navigation";
+import { useLazyQuery } from "@apollo/client";
+import { CHECK_USER_EXISTENCE } from "@graphql/user.graphql";
 
 const signUpSchema = z.object({
   email: z.string().email(),
@@ -24,7 +25,6 @@ const signUpDefault: TSignup = {
 
 const SignupPage = ({ params }: { params: { tenant: string } }) => {
   const tenant = params.tenant;
-  const router = useRouter();
   const { register, handleSubmit } = useForm<TSignup>({
     resolver: zodResolver(signUpSchema),
     defaultValues: signUpDefault,
@@ -32,16 +32,23 @@ const SignupPage = ({ params }: { params: { tenant: string } }) => {
 
   const [loading, setLoading] = useState(false);
 
+  const [checkUser] = useLazyQuery(CHECK_USER_EXISTENCE);
+
   const onSubmit: SubmitHandler<TSignup> = async (data) => {
     if (!tenant) return;
     try {
       setLoading(true);
-      const { isSignUpComplete, nextStep } = await signUp({
-        username: data.email,
-        password: data.password,
+      const result = await checkUser({
+        variables: {
+          email: data.email,
+        },
       });
-      if (!isSignUpComplete && nextStep.signUpStep === "CONFIRM_SIGN_UP") {
-        router.push(`/${tenant}/signup/verification?email=${data.email}`);
+      if (!result.data) return;
+      const isExisting = result.data.checkUserExistence.length > 0;
+      if (isExisting) {
+        await sendUserAttributeVerificationCode({
+          userAttributeKey: "email",
+        });
       }
     } catch (error) {
       console.log("error signing up:", error);
@@ -85,16 +92,3 @@ const SignupPage = ({ params }: { params: { tenant: string } }) => {
 };
 
 export default SignupPage;
-
-const singup = {
-  isSignUpComplete: false,
-  userId: "73cee713-8bcf-46aa-be8c-357645cebec0",
-  nextStep: {
-    signUpStep: "CONFIRM_SIGN_UP",
-    codeDeliveryDetails: {
-      deliveryMedium: "EMAIL",
-      destination: "f***@i***",
-      attributeName: "email",
-    },
-  },
-};

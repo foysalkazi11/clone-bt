@@ -5,23 +5,26 @@ import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FormProvider, useForm } from "react-hook-form";
+import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faSave } from "@fortawesome/pro-regular-svg-icons";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
+import { useMutation } from "@apollo/client";
+import { CREATE_SPACE } from "@graphql/space.graphql";
+import { SpaceType } from "@type/graphql";
 import { SPACE_TYPE } from "data/Space";
-
-type IMember = { id: string; email: string };
 
 const spaceSchema = z.object({
   name: z.string(),
   description: z.string(),
+  spaceType: z.nativeEnum(SpaceType),
 });
 type TSpace = z.infer<typeof spaceSchema>;
 const spaceDefault: TSpace = {
-  name: "",
+  name: "Hello",
   description: "",
+  spaceType: SpaceType.Community,
 };
 
 const defaultSolutions = {
@@ -39,17 +42,59 @@ const CreateSpace = () => {
 
   const [solutions, setSolutions] = useState(defaultSolutions);
 
+  const [createSpace] = useMutation(CREATE_SPACE, {
+    update(cache, { data }) {
+      if (!data) return;
+      const cacheId = cache.identify(data.createNewSpace);
+      if (!cacheId) return;
+
+      cache.modify({
+        fields: {
+          getMySpaces: (prevSpaces = [], { toReference }) => {
+            return [...prevSpaces, toReference(cacheId)];
+          },
+        },
+      });
+    },
+  });
+
+  const onSpaceCreate: SubmitHandler<TSpace> = async (data) => {
+    await createSpace({
+      variables: {
+        data: {
+          ...data,
+          meetupSolutions: solutions,
+        },
+      },
+      optimisticResponse: {
+        createNewSpace: {
+          _id: "TEMP_SPACE",
+          name: data.name,
+          slug: "blending-workspace",
+          members: [],
+          spaceImage: null,
+          isEnabledJoin: true,
+          isPublishedToDiscovery: true,
+          __typename: "Space",
+        },
+      },
+    });
+  };
+
   return (
-    <main className={styles.spaceform}>
-      <header className="flex ai-center jc-between">
-        <h1 className={styles.spaceform__heading}>Create Space</h1>
-        <IconButton icon={faSave} variant="secondary" />
-      </header>
-      <FormProvider {...methods}>
+    <FormProvider {...methods}>
+      <form className={styles.spaceform} onSubmit={methods.handleSubmit(onSpaceCreate)}>
+        <header className="flex ai-center jc-between">
+          <h1 className={styles.spaceform__heading}>Create Space</h1>
+          <IconButton icon={faSave} variant="secondary" type="submit" />
+        </header>
         <div className="row">
           <div className="col-6">
             <h2 className={styles.spaceform__title}>About Space</h2>
-            <RadioButton options={Object.keys(SPACE_TYPE)} name="visibility" className="mt-30 mb-30" />
+            <fieldset className={styles.spaceform__type}>
+              <label>Type: </label>
+              <RadioButton options={SPACE_TYPE} name="spaceType" />
+            </fieldset>
             <Textfield name="name" label="Name" className="mb-30" />
             <Textarea name="description" label="Description" className="mb-30" />
             <h2 className={styles.spaceform__title}>Meetup Solutions</h2>
@@ -59,7 +104,7 @@ const CreateSpace = () => {
                 <li key={solution.id}>
                   <Checkbox
                     className="mr-10"
-                    checked={solutions[solution.id]}
+                    checked={solutions[solution.id as keyof typeof solutions]}
                     onChange={(e) =>
                       setSolutions((prev) => ({
                         ...prev,
@@ -76,8 +121,8 @@ const CreateSpace = () => {
             </ul>
           </div>
         </div>
-      </FormProvider>
-    </main>
+      </form>
+    </FormProvider>
   );
 };
 

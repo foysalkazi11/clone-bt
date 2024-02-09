@@ -2,11 +2,6 @@ import React, { CSSProperties, InputHTMLAttributes } from "react";
 import { useFormContext } from "react-hook-form";
 import styles from "./RadioButton.module.scss";
 
-type Option = {
-  value: string;
-  id: string;
-};
-
 interface RadioButtonProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   name?: string;
@@ -29,6 +24,8 @@ const RadioButton = (props: RadioButtonProps) => {
 
   const isObj = options.length > 0 && typeof options[0] === "object";
 
+  console.log(formContext.getValues(name!));
+
   return (
     <div className={`${styles.field} ${className}`}>
       {label && <h5>{label}</h5>}
@@ -37,20 +34,10 @@ const RadioButton = (props: RadioButtonProps) => {
           options.map((option) => {
             const id = isObj ? (option as Option).id : (option as string);
             const value = isObj ? (option as Option).value : (option as string);
+            console.log(value);
             return (
               <label key={value} htmlFor={id} className={`${styles.custom_radio} mr-20`}>
-                <input
-                  type="radio"
-                  id={id}
-                  name={name}
-                  {...register(name, {
-                    required: {
-                      value: required as boolean,
-                      message: `Please fill the value of ${label} field`,
-                    },
-                  })}
-                  {...InputProps}
-                />
+                <input type="radio" id={id} name={name} value={value} {...register(name)} {...InputProps} />
                 <div className={styles.custom_radio_content}>
                   <h5>{id}</h5>
                 </div>

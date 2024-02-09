@@ -1,5 +1,5 @@
 import React, { Fragment, useCallback, useRef, useState } from "react";
-import { useMutation, useQuery } from "@apollo/client";
+import { useApolloClient, useLazyQuery, useMutation, useQuery } from "@apollo/client";
 import { Editor } from "@tiptap/react";
 
 import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
@@ -7,7 +7,13 @@ import Posts from "../partials/Posts.component";
 import ThreadHeader from "../partials/ThreadHeader.component";
 
 import { useSpace } from "hooks/useSpace";
-import { GET_SPACE_MESSAGES, POST_THREAD, SUBCRIBE_SPACE_MESSAGE, optCreateMessage } from "@graphql/thread.graphql";
+import {
+  GET_REPLIES,
+  GET_SPACE_MESSAGES,
+  POST_THREAD,
+  SUBCRIBE_SPACE_MESSAGE,
+  optCreateMessage,
+} from "@graphql/thread.graphql";
 
 import styles from "./SpaceThread.module.scss";
 import parseMentions from "utils/message/parseMentions";
@@ -20,6 +26,9 @@ const SpaceThread = () => {
 
   const [replyId, setReplyId] = useState("");
 
+  const { cache } = useApolloClient();
+
+  const [getReplies] = useLazyQuery(GET_REPLIES);
   const { data, fetchMore, subscribeToMore } = useQuery(GET_SPACE_MESSAGES, {
     variables: { spaceId, nextToken: "" },
     notifyOnNetworkStatusChange: true,
@@ -34,6 +43,7 @@ const SpaceThread = () => {
 
   const [postMessage] = useMutation(POST_THREAD, {
     update(cache, { data }) {
+      if (!data || !data?.createMessage) return;
       const cacheId = cache.identify(data.createMessage);
       if (!cacheId) return;
 
@@ -53,7 +63,6 @@ const SpaceThread = () => {
           id: `${data.createMessage.__typename}:${data.createMessage.parentId}`,
           fields: {
             replies(prevReplies = [], { toReference }) {
-              console.log(prevReplies);
               return [...prevReplies, toReference(cacheId)];
             },
           },
@@ -110,6 +119,7 @@ const SpaceThread = () => {
       document: SUBCRIBE_SPACE_MESSAGE,
       variables: { spaceId },
       updateQuery: (prev, { subscriptionData }) => {
+        if (!subscriptionData) return prev;
         if (!subscriptionData.data) return prev;
         const message = subscriptionData.data?.onCreateMessageBySpaceId;
 
@@ -129,6 +139,28 @@ const SpaceThread = () => {
     });
   };
 
+  const handleAllReply = (parentId: string) => {
+    getReplies({
+      variables: {
+        input: {
+          parentId,
+          space: spaceId,
+          limit: 100,
+          nextToken: "",
+        },
+      },
+    }).then(({ data }) => {
+      cache.modify({
+        id: `Message:${parentId}`,
+        fields: {
+          replies(prevReplies = []) {
+            return data?.listReplyMessages ?? [];
+          },
+        },
+      });
+    });
+  };
+
   return (
     <Fragment>
       <div className={styles.feed}>
@@ -137,8 +169,9 @@ const SpaceThread = () => {
           <img src="/background/banner.png" alt="Hero Image" className={styles.feed__hero} />
           <Posts
             replyId={replyId}
-            posts={data?.listMessagesForSpace?.items}
+            posts={data?.listMessagesForSpace?.items ?? []}
             onReply={(id) => setReplyId(id)}
+            onViewReply={handleAllReply}
             onFetchMore={handleFetch}
             onSubscribe={handleSubscription}
           />

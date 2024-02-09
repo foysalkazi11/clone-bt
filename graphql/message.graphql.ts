@@ -1,8 +1,43 @@
 import { gql } from "@type/gql";
-import "./fragments/message.fragment";
+// import "./fragments/message.fragment";
+
+gql(`
+  fragment Message on Message {
+    _id
+    content
+    createdAt
+    senderProfile {
+      _id
+      displayName
+      image
+    }
+    images {
+      hash
+      url
+    }
+    parentId
+    isPinned
+    totalReplies
+    replies {
+      _id
+      content
+      createdAt
+      senderProfile {
+        _id
+        displayName
+        image
+      }
+      images {
+        hash
+        url
+      }
+      parentId
+    }
+  }
+`);
 
 export const GET_DIRECT_MESSAGES = gql(`
-  query DirectMessages($input: UserQueryMessageInput) {
+  query DirectMessages($input: UserQueryMessageInput!) {
     listMessagesForUser(input: $input) {
       items {
         ...Message
@@ -21,7 +56,7 @@ export const POST_DIRECT_MESSAGE = gql(`
 `);
 
 export const SUBSCRIBE_DIRECT_MESSAGE = gql(`
-  subscription SubscribeDirectMessage($senderId: String, $receiverId: String, $space: String) {
+  subscription SubscribeDirectMessage($senderId: String!, $receiverId: String!, $space: String!) {
     onCreateUserMessage(senderId: $senderId, receiverId: $receiverId, space: $space) {
       ...Message
     }

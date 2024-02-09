@@ -1,0 +1,42 @@
+@import "mixins";
+@import "variables";
+
+.mention {
+  display: flex;
+  align-items: center;
+  padding: 1.5rem 3rem;
+  cursor: pointer;
+  &:hover {
+    background: #eee;
+    transition: all 0.3s ease-in-out;
+  }
+  &__content {
+    margin-left: 1.5rem;
+  }
+  &__title {
+    @include flex(between);
+    margin-bottom: 5px;
+    h3 {
+      @include flex(center);
+      font-weight: 600;
+      font-size: 1.6rem;
+      span {
+        margin-right: 1rem;
+      }
+    }
+    > span {
+      font-weight: 300;
+      font-size: 1.4rem;
+      margin-left: 1rem;
+    }
+  }
+  &__text {
+    font-size: 1.4rem;
+    font-weight: 300;
+    line-height: 2rem;
+    strong {
+      font-weight: 600;
+      color: $primaryColor;
+    }
+  }
+}

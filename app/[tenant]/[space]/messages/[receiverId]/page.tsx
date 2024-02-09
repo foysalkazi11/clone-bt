@@ -8,7 +8,7 @@ import { useMutation, useQuery } from "@apollo/client";
 import Posts from "@atomic/organism/Threads/partials/Posts.component";
 import ThreadHeader from "@atomic/organism/Threads/partials/ThreadHeader.component";
 import { GET_DIRECT_MESSAGES, POST_DIRECT_MESSAGE, SUBSCRIBE_DIRECT_MESSAGE } from "@graphql/message.graphql";
-import { DirectMessagesQuery } from "@type/graphql";
+import { DirectMessagesQuery, Message } from "@type/graphql";
 
 import styles from "./page.module.scss";
 import { optCreateMessage } from "@graphql/thread.graphql";
@@ -38,6 +38,7 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
 
   const [postMessage] = useMutation(POST_DIRECT_MESSAGE, {
     update(cache, { data }) {
+      if (!data || !data?.createUserMessage) return;
       const cacheId = cache.identify(data.createUserMessage);
       if (!cacheId) return;
       cache.modify({
@@ -89,6 +90,7 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
       updateQuery: (prev, { subscriptionData }) => {
         if (!subscriptionData.data) return prev;
         const message = subscriptionData.data?.onCreateUserMessage;
+        if (!message) return prev;
         // If the current user sends message in that case to cache update event occurs. One is onCreate another one is this. We are skipping if the current user sends message
         const alreadyExist = prev.listMessagesForUser?.items?.some((data) => data?._id === message?._id);
         if (alreadyExist) return prev;
@@ -105,11 +107,12 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
     });
   };
 
+  if (!data) return;
   return (
     <div className={styles.feed}>
       <ThreadHeader />
       <div className={styles.feed__content}>
-        <Posts posts={data?.listMessagesForUser?.items} onFetchMore={handleFetch} onSubscribe={handleSubscription} />
+        <Posts posts={data.listMessagesForUser.items} onFetchMore={handleFetch} onSubscribe={handleSubscription} />
         <div ref={bottom} />
       </div>
       <div className={styles.feed__editor}>

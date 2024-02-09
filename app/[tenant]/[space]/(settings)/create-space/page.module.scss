@@ -28,6 +28,16 @@
     margin-top: 2rem;
     margin-bottom: 2rem;
   }
+  &__type {
+    display: flex;
+    align-items: center;
+    margin: 4rem 0 4rem;
+    label {
+      margin-right: 2rem;
+      font-weight: 600;
+      color: #707070;
+    }
+  }
   &__meetups {
     margin-top: 2rem;
     li {

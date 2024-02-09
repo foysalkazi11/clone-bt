@@ -13,6 +13,7 @@ import parseMentions from "utils/message/parseMentions";
 import Posts from "@atomic/organism/Threads/partials/Posts.component";
 import ThreadHeader from "@atomic/organism/Threads/partials/ThreadHeader.component";
 import { GET_ROOM_THREAD } from "@graphql/room.graphql";
+import { ListMessagesForRoomQuery } from "@type/graphql";
 
 type RoomThreadProps = { params: { space: string; roomId: string } };
 
@@ -46,6 +47,7 @@ const SpaceThread = (props: RoomThreadProps) => {
 
   const [postMessage] = useMutation(POST_THREAD, {
     update(cache, { data }) {
+      if (!data || !data?.createMessage) return;
       const cacheId = cache.identify(data.createMessage);
       if (!cacheId) return;
 
@@ -125,19 +127,17 @@ const SpaceThread = (props: RoomThreadProps) => {
       updateQuery: (prev, { subscriptionData }) => {
         if (!subscriptionData.data) return prev;
         const message = subscriptionData.data?.onCreateMessageBySpaceId;
-
         const alreadyExist = prev.listMessagesForRoom?.items?.some((data) => data?._id === message?._id);
         if (alreadyExist) return prev;
-
-        const newCache = {
+        const newCache: ListMessagesForRoomQuery = {
           ...prev,
           listMessagesForRoom: {
             ...prev?.listMessagesForRoom,
             items: [...prev?.listMessagesForRoom?.items, message],
           },
         };
-
-        return newCache;
+        // return newCache;
+        return prev;
       },
     });
   };
@@ -149,7 +149,7 @@ const SpaceThread = (props: RoomThreadProps) => {
         <div className={styles.feed__content}>
           <Posts
             replyId={replyId}
-            posts={data?.listMessagesForRoom?.items}
+            posts={data?.listMessagesForRoom?.items ?? []}
             onReply={(id) => setReplyId(id)}
             onFetchMore={handleFetch}
             onSubscribe={handleSubscription}

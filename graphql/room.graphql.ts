@@ -35,43 +35,43 @@ export const CREATE_ROOM = gql(`
 /****************
  * Invite Page *
  ******************/
-export const INVITE_TO_ROOM = gql(`
-  mutation InviteRoom($data: SpaceInviteInput!) {
-    createSpaceInvite(input: $data) {
-      user {
-        _id
-        displayName
-        image
-        firstName
-        lastName
-        email
-      }
-      hasAccepted
-    }
-  }
-`);
+// export const INVITE_TO_ROOM = gql(`
+//   mutation InviteRoom($data: SpaceInviteInput!) {
+//     createSpaceInvite(input: $data) {
+//       user {
+//         _id
+//         displayName
+//         image
+//         firstName
+//         lastName
+//         email
+//       }
+//       hasAccepted
+//     }
+//   }
+// `);
 
-export const GET_ROOM_INVITES = gql(`
-  query GetRoomInvites($room: ID!) {
-    getSpaceInviteInfo(spaceRoomId: $room) {
-      inviteTo {
-        user {
-          _id
-          displayName
-          image
-          firstName
-          lastName
-          email
-        }
-        hasAccepted
-      }
-      _id
-    }
-  }
-`);
+// export const GET_ROOM_INVITES = gql(`
+//   query GetRoomInvites($room: ID!) {
+//     getSpaceInviteInfo(spaceRoomId: $room) {
+//       inviteTo {
+//         user {
+//           _id
+//           displayName
+//           image
+//           firstName
+//           lastName
+//           email
+//         }
+//         hasAccepted
+//       }
+//       _id
+//     }
+//   }
+// `);
 
 export const GET_ROOM_THREAD = gql(`
-  query ListMessagesForRoom($input: RoomMessageInput) {
+  query ListMessagesForRoom($input: RoomMessageInput!) {
   listMessagesForRoom(input: $input) {
     roomInfo {
       name

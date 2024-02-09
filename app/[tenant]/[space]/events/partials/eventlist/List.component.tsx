@@ -42,7 +42,7 @@ const EventList = ({ showForm }: EventListProps) => {
         }}
       />
       <section className={styles.events}>
-        {data?.getAllSpaceEventsForASpace.map((event) => (
+        {data?.getAllSpaceEventsForASpace.map((event: any) => (
           <Event key={event._id} {...event} />
         ))}
       </section>
@@ -61,7 +61,7 @@ const Event = (props: TEvent) => {
 
     tickets &&
       tickets !== null &&
-      tickets.forEach((ticket) => {
+      tickets.forEach((ticket: any) => {
         if (!ticket.price) return;
         if (ticket.price > highest) highest = ticket.price;
         if (ticket.price <= lowest) lowest = ticket.price;

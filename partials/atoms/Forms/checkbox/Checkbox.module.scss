@@ -40,19 +40,18 @@
       position: absolute;
       width: 2rem;
       height: 2rem;
-      border: 1px solid $darkGrey;
+      border: 1px solid $secondaryColor;
       background-color: white;
-      border-radius: 5px;
       left: 0;
       top: 0;
     }
 
     &:after {
-      background: $secondaryColor url(/images/checkmark.svg) no-repeat center;
-      background-size: 50%;
+      background: $secondaryColor;
       border-color: $secondaryColor;
       opacity: 0;
       transition: 0.3s;
+      transform: scale(0.6);
     }
     &.content-header {
       &::after {

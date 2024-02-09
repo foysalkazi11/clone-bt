@@ -3,18 +3,19 @@ import Post from "@atomic/molecules/Post/Post.component";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import { useState, useRef, useEffect } from "react";
 import styles from "./Posts.module.scss";
-import { Message } from "@type/graphql";
+import { ICommonMessage, Message } from "@type/graphql";
 
 interface PostsProps {
-  posts: Message[];
+  posts: Array<Message>;
   replyId?: string;
   onReply?: (id: string) => void;
+  onViewReply?: (id: string) => void;
   onFetchMore: () => void;
   onSubscribe: () => void;
 }
 
 const Posts = (props: PostsProps) => {
-  const { posts, replyId, onFetchMore, onSubscribe, onReply } = props;
+  const { posts, replyId, onFetchMore, onSubscribe, onReply, onViewReply } = props;
   const [showImage, setShowImage] = useState(false);
   const [image, setImage] = useState("");
 
@@ -45,7 +46,13 @@ const Posts = (props: PostsProps) => {
       {posts?.map((post, index: any) => {
         return (
           <div key={post._id} style={{ backgroundColor: post._id === replyId ? "#fff8f6" : "" }}>
-            <Post {...post} postRef={index === 0 ? observer! : null} onShowImage={openImage} onReply={onReply} />
+            <Post
+              {...post}
+              postRef={index === 0 ? observer! : null}
+              onShowImage={openImage}
+              onReply={onReply}
+              onViewReply={onViewReply}
+            />
           </div>
         );
       })}

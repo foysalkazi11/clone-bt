@@ -12,7 +12,6 @@ interface ThreadHeaderProps {
 }
 const ThreadHeader = (props: ThreadHeaderProps) => {
   const { title = "Unknown" } = props;
-  const { isHome } = useSpace();
   return (
     <div className={styles.header}>
       <h3>

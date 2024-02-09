@@ -6,7 +6,7 @@ import Link from "@tiptap/extension-link";
 import React, { useMemo } from "react";
 import Mention from "@tiptap/extension-mention";
 
-const useEditorContent = (content: string) => {
+const useEditorContent = (content: string | null | undefined) => {
   const output = useMemo(() => {
     if (!content) return "";
     try {

@@ -16,6 +16,17 @@ export const GET_USER = gql(`
   }
 `);
 
+export const CHECK_USER_EXISTENCE = gql(`
+  query CheckUser($email: String!) {
+    checkUserExistence(email: $email) {
+      _id
+      tenantId {
+        tenantId
+      }
+    }
+  }
+`);
+
 export const UPDATE_USER = gql(`
   mutation UpdateUser($input: EditUser!) {
     updateUser(input: $input)

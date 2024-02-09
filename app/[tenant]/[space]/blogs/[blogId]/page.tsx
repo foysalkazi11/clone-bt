@@ -20,7 +20,7 @@ const BlogDetails = () => {
 
   const blog = data?.getASpaceBlogById ?? null;
   const markup = useMemo(() => {
-    if (!blog) return;
+    if (!blog || !blog.body) return;
 
     const content = JSON.parse(blog.body);
     return generateHTML(content, [StarterKit, Link, TextAlign]);
@@ -31,10 +31,10 @@ const BlogDetails = () => {
       <div className={styles.blog}>
         <h3 className={styles.blog__title}>{blog?.title}</h3>
         <div className={styles.blog__info}>
-          <img src={blog?.author?.image} alt="Author" />
+          <img src={blog?.author?.image!} alt="Author" />
           <span>10 days ago</span>
         </div>
-        <div className={styles.blog__content} dangerouslySetInnerHTML={{ __html: markup }} />
+        <div className={styles.blog__content} dangerouslySetInnerHTML={{ __html: markup! }} />
       </div>
     </div>
   );

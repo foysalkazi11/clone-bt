@@ -17,7 +17,6 @@ import { faImage } from "@fortawesome/pro-solid-svg-icons";
 import Link from "next/link";
 import routes from "routes";
 import getDateDistance from "utils/date/getDateDistance";
-import Tooltip from "@atomic/atoms/Tooltip/Tooltip.component";
 
 const Files = () => {
   const { id } = useSpace();
@@ -36,9 +35,9 @@ const Files = () => {
           <IconButton icon={faSearch} />
         </Actionbar>
         <section className={styles.files}>
-          {data?.listUserImages.images.map((file) => (
-            <File key={file.image.hash} {...file} />
-          ))}
+          {data?.listUserImages &&
+            data?.listUserImages.images &&
+            data?.listUserImages.images.map((file) => <File key={file.image?.hash} {...file} />)}
         </section>
       </div>
     </SpaceWrapper>
@@ -57,16 +56,16 @@ const File = (props: TFile) => {
         className={styles.file__info}
         size={20}
         iconSize={14}
-        title={spaceInfo.name}
+        title={spaceInfo?.name!}
       />
-      <img src={image.url ?? "/background/background.jpg"} alt="" />
+      <img src={image?.url ?? "/background/background.jpg"} alt="" />
       <figcaption>
         <span>
-          <Avatar src={senderInfo.image} size="1.6rem" className="mr-10" />
-          {getDateDistance(+createdAt)}
+          <Avatar src={senderInfo?.image} size="1.6rem" className="mr-10" />
+          {createdAt && getDateDistance(+createdAt)}
         </span>
         <span>
-          <Link href={`/${tenant}/${spaceInfo.slug}${roomInfo ? "/" + roomInfo.slug : ""}/${routes.library.meetups}`}>
+          <Link href={`/${tenant}/${spaceInfo!.slug}${roomInfo ? "/" + roomInfo.slug : ""}/${routes.library.meetups}`}>
             <IconButton variant="white" className="mr-5" icon={faCommentLines} size={25} iconSize={16} />
           </Link>
           <Icon icon={faImage} size={16} color="#D93227" />

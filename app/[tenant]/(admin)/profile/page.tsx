@@ -17,10 +17,10 @@ import styles from "./page.module.scss";
 import uploadImage from "utils/image/uploadImage";
 
 const userSchema = z.object({
-  displayName: z.string(),
-  firstName: z.string(),
+  displayName: z.string().nullable(),
+  firstName: z.string().nullable(),
+  lastName: z.string().nullable(),
   image: z.any(),
-  lastName: z.string(),
   role: z.string(),
   email: z.string().email(),
   location: z.string(),
@@ -43,10 +43,16 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
   });
   const { data } = useQuery(GET_USER, {
     onCompleted(data) {
+      if (!data?.getUserInfo) return;
       const user = data?.getUserInfo?.userId;
       methods.reset({
-        ...user,
+        displayName: user?.displayName,
+        firstName: user?.firstName,
+        lastName: user?.lastName,
+        image: user?.image,
         role: data?.getUserInfo?.roleType,
+        email: user?.email,
+        location: "",
       });
     },
   });
@@ -86,7 +92,7 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
         <FormProvider {...methods}>
           <div className="row">
             <div className="col-4">
-              <Summary {...data?.getUserInfo?.userId} />
+              <Summary {...data?.getUserInfo?.userId!} />
             </div>
             <div className="col-8">
               <Profile onSubmit={onUserUpdate} />
@@ -103,7 +109,8 @@ const Summary = (props: UserQuery["getUserInfo"]["userId"]) => {
   const picture = watch("image");
   const image = picture instanceof File ? URL.createObjectURL(picture) : props?.image || "/default-user.jpg";
 
-  const onImageUpload = (e) => {
+  const onImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files) return;
     const file = e.target.files[0];
     setValue("image", file);
   };
@@ -132,7 +139,7 @@ const Summary = (props: UserQuery["getUserInfo"]["userId"]) => {
 };
 
 const Menu = ["About", "Membership", "Notification"] as const;
-const Profile = ({ onSubmit }) => {
+const Profile = ({ onSubmit }: { onSubmit: SubmitHandler<TUser> }) => {
   const [tabValue, setTabValue] = useState<(typeof Menu)[number]>("About");
 
   const { register, handleSubmit } = useFormContext<TUser>();

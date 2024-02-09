@@ -20,6 +20,10 @@ declare global {
     label?: string;
     icon?: string;
   }
+  type Option = {
+    id: string;
+    value: string;
+  };
 }
 
 export {};

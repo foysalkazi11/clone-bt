@@ -1,18 +1,22 @@
 "use client";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
-import React, { useCallback, useRef, useState } from "react";
+import React, { Fragment, useCallback, useRef, useState } from "react";
 
 import styles from "./page.module.scss";
 import { useQuery } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { faTableCellsLarge, faBars, faArrowDownArrowUp } from "@fortawesome/pro-light-svg-icons";
+import { faTableCellsLarge, faBars, faArrowDownArrowUp, faTimes, faUserGear } from "@fortawesome/pro-light-svg-icons";
 import { GET_SPACE_MEMBERS } from "@graphql/participant.graphql";
 import { useSpace } from "hooks/useSpace";
 import { List, Grid } from "./partials/View.component";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
+import Link from "next/link";
+import { Member } from "@type/graphql";
 
 const ParticipantsPage = () => {
-  const { id } = useSpace();
+  const { id, tenant } = useSpace();
   const [showList, setShowList] = useState(false);
   const [page, setPage] = useState(1);
 
@@ -24,7 +28,7 @@ const ParticipantsPage = () => {
   });
 
   const onFetchMore = () => {
-    if (loading) return;
+    if (loading || !data) return;
     const fetched = data?.getAllMembersOfASpace?.users.length;
     const total = data?.getAllMembersOfASpace?.total;
     const hasMoreData = fetched !== total && fetched <= total;
@@ -38,49 +42,56 @@ const ParticipantsPage = () => {
 
   const observer = useIntersectionObserver(onFetchMore);
 
-  console.log(data);
   return (
     <SpaceWrapper>
-      <div className={styles.wrapper}>
-        <header className={styles.actions}>
-          <span>{data?.getAllMembersOfASpace?.total || 0} Results</span>
-          <menu className={styles.toggle}>
-            <li className={showList ? "" : styles.active}>
-              <button onClick={() => setShowList(false)}>
-                <Icon icon={faTableCellsLarge} size={16} />
-              </button>
-            </li>
-            <li className={!showList ? "" : styles.active}>
-              <button onClick={() => setShowList(true)}>
-                <Icon icon={faBars} />
-              </button>
-            </li>
-          </menu>
-          <button>
-            <Icon icon={faArrowDownArrowUp} size={15} /> Sort
-          </button>
-        </header>
+      <Fragment>
+        <Actionbar title="Events" onSearch={() => {}}>
+          <Link href={`/${tenant}/${id}/participants/admin`}>
+            <IconButton icon={faUserGear} size={30} />
+          </Link>
+        </Actionbar>
 
-        <section className={styles.container}>
-          {showList ? (
-            <ul className={styles.list}>
-              {data?.getAllMembersOfASpace?.users.map(({ member }, index) => (
-                <li key={member._id} ref={index + 1 === data?.getAllMembersOfASpace?.users.length ? observer : null}>
-                  <List {...member} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <ul className={styles.participants}>
-              {data?.getAllMembersOfASpace?.users.map(({ member }, index) => (
-                <li key={member._id} ref={index + 1 === data?.getAllMembersOfASpace?.users.length ? observer : null}>
-                  <Grid {...member} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
+        <div className={styles.wrapper}>
+          <header className={styles.actions}>
+            <span>{data?.getAllMembersOfASpace?.total || 0} Results</span>
+            <menu className={styles.toggle}>
+              <li className={showList ? "" : styles.active}>
+                <button onClick={() => setShowList(false)}>
+                  <Icon icon={faTableCellsLarge} size={16} />
+                </button>
+              </li>
+              <li className={!showList ? "" : styles.active}>
+                <button onClick={() => setShowList(true)}>
+                  <Icon icon={faBars} />
+                </button>
+              </li>
+            </menu>
+            <button>
+              <Icon icon={faArrowDownArrowUp} size={15} /> Sort
+            </button>
+          </header>
+
+          <section className={styles.container}>
+            {showList ? (
+              <ul className={styles.list}>
+                {data?.getAllMembersOfASpace?.users.map(({ member }, index) => (
+                  <li key={member!._id} ref={index + 1 === data?.getAllMembersOfASpace?.users.length ? observer : null}>
+                    <List {...(member as Member)} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ul className={styles.participants}>
+                {data?.getAllMembersOfASpace?.users.map(({ member }, index) => (
+                  <li key={member!._id} ref={index + 1 === data?.getAllMembersOfASpace?.users.length ? observer : null}>
+                    <Grid {...(member as Member)} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      </Fragment>
     </SpaceWrapper>
   );
 };

@@ -1,13 +1,20 @@
-export enum SpaceType {
-  WORK = "Work",
-  PROVIDER = "Provider",
-  COMMUNITY = "Community",
-  EVENT = "Event",
-}
+import { SpaceType } from "@type/graphql";
 
-export const SPACE_TYPE = {
-  [SpaceType.WORK]: "Work",
-  [SpaceType.PROVIDER]: "Provider",
-  [SpaceType.COMMUNITY]: "Community",
-  [SpaceType.EVENT]: "Event",
-};
+export const SPACE_TYPE: Option[] = [
+  {
+    id: "Community",
+    value: SpaceType.Community,
+  },
+  {
+    id: "Event",
+    value: SpaceType.Event,
+  },
+  {
+    id: "Work",
+    value: SpaceType.Work,
+  },
+  {
+    id: "Provider",
+    value: SpaceType.Provider,
+  },
+];

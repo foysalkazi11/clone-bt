@@ -14,10 +14,9 @@ export const MESSAGE_FRAGMENT = gql(`
       hash
       url
     }
-    spaceInfo {
-      name
-    }
     parentId
+    isPinned
+    totalReplies
     replies {
       _id
       content

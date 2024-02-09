@@ -13,6 +13,14 @@ export const GET_SPACE_MESSAGES = gql(`
   }
 `);
 
+export const GET_REPLIES = gql(`
+  query Replies($input: ReplyMessageInput!) {
+    listReplyMessages(input: $input) {
+      ...Message
+    }
+  }
+`);
+
 export const SUBCRIBE_SPACE_MESSAGE = gql(`
   subscription SubscribeSpaceMessage($spaceId: String!) {
     onCreateMessageBySpaceId(space: $spaceId) {

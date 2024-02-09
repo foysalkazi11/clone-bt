@@ -1,11 +1,11 @@
-import React, { InputHTMLAttributes } from 'react';
-import { useFormContext } from 'react-hook-form';
-import styles from './Checkbox.module.scss';
+import React, { InputHTMLAttributes } from "react";
+import { useFormContext } from "react-hook-form";
+import styles from "./Checkbox.module.scss";
 
 interface CheckboxProps extends InputHTMLAttributes<HTMLInputElement> {
   name?: string;
   label?: string;
-  variant?: 'empty';
+  variant?: "empty";
   className?: string;
 }
 const Checkbox = (props: CheckboxProps) => {
@@ -21,21 +21,9 @@ const Checkbox = (props: CheckboxProps) => {
     <label
       data-wsf-tooltip={others.title}
       htmlFor={name}
-      className={`${styles['custom-checkbox']} ${
-        variant === 'empty' ? styles.empty : ''
-      } ${className}`}
+      className={`${styles["custom-checkbox"]} ${variant === "empty" ? styles.empty : ""} ${className}`}
     >
-      <input
-        type="checkbox"
-        id={name}
-        {...register(name, {
-          required: {
-            value: required as boolean,
-            message: `Please fill the value of ${label} field`,
-          },
-        })}
-        {...others}
-      />
+      <input type="checkbox" id={name} {...register(name)} {...others} />
       <div className={styles.content}>{label}</div>
     </label>
   );

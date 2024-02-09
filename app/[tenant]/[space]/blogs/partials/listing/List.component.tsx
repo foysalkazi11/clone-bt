@@ -41,6 +41,7 @@ const Blog = (props: Blogs[number]) => {
   const [deleteBlog] = useMutation(DELETE_SPACE_BLOG, {
     update(cache) {
       cache.updateQuery({ query: GET_SPACE_BLOGS, variables: { spaceId: id } }, (prevCache) => {
+        if (!prevCache) return;
         cache.evict({ id: `${__typename}:${_id}` });
         return {
           getAllSpaceBlogs: prevCache.getAllSpaceBlogs.filter((blog) => {
@@ -65,7 +66,7 @@ const Blog = (props: Blogs[number]) => {
         <Link href={blogRoute}>{title}</Link>
         <p>{description}</p>
         <div className={styles.blog__details}>
-          <Avatar src={author.image} size="2rem" className="mr-10" />
+          <Avatar src={author.image!} size="2rem" className="mr-10" />
           <span>Today</span>
         </div>
       </div>

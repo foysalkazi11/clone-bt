@@ -9,14 +9,14 @@ import useEditorContent from "hooks/utils/useEditorContent";
 type Mention = MentionsQuery["listMentions"]["items"][number];
 const Mention = (props: Mention) => {
   const { senderInfo, content } = props;
-  const output = useEditorContent(content);
+  const output = useEditorContent(content!);
   return (
     <article className={styles.mention}>
-      <Avatar size="4.5rem" src={senderInfo.image} />
+      <Avatar size="4.5rem" src={senderInfo?.image} />
       <div className={styles.mention__content}>
         <header className={styles.mention__title}>
           <h3>
-            <Status online={Math.random() > 0.5} /> {senderInfo.displayName}
+            <Status online={Math.random() > 0.5} /> {senderInfo?.displayName}
           </h3>
           <span>4 hours ago</span>
         </header>

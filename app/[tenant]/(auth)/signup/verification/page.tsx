@@ -30,6 +30,7 @@ const VerificationPage = ({ params }: { params: { tenant: string } }) => {
   const [loading, setLoading] = useState(false);
 
   const onSubmit: SubmitHandler<TToken> = async (data) => {
+    if (!email) return;
     setLoading(true);
     try {
       const { isSignUpComplete, nextStep } = await confirmSignUp({

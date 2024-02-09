@@ -10,7 +10,12 @@ import Link from "next/link";
 import React from "react";
 import routes from "routes";
 
-const Space = ({ params }) => {
+interface SpaceProps {
+  params: {
+    tenant: string;
+  };
+}
+const Space = ({ params }: SpaceProps) => {
   const { data: spaces } = useQuery(GET_ALL_SPACES, {
     context: {
       headers: {

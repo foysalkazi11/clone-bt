@@ -1,6 +1,7 @@
 import { InMemoryCache } from "@apollo/client";
 
 import USER_POLICIES from "./_users";
+import { SpaceMessageInput } from "@type/graphql";
 
 const cache = new InMemoryCache({
   typePolicies: {
@@ -8,10 +9,10 @@ const cache = new InMemoryCache({
     Query: {
       fields: {
         getAllMembersOfASpace: {
-          keyArgs: (args) => args.input.spaceId,
+          keyArgs: (args) => args?.input.spaceId,
           merge(existing, incoming) {
             const users = [...(existing?.users || [])];
-            incoming?.users.forEach((incoming) => {
+            incoming?.users.forEach((incoming: any) => {
               const isExisting = users.some((user) => user.userId.__ref === incoming.userId.__ref);
               if (!isExisting) users.push(incoming);
             });
@@ -19,7 +20,7 @@ const cache = new InMemoryCache({
           },
         },
         listMessagesForSpace: {
-          keyArgs: (args) => args.input.space,
+          keyArgs: (args) => args?.input.space,
           merge(existing, incoming) {
             const items = existing?.items || [];
             const newItems = { ...incoming, items: [...incoming.items, ...items] };

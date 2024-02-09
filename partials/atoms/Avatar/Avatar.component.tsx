@@ -2,7 +2,7 @@ import React from "react";
 import styles from "./Avatar.module.scss";
 
 interface AvatarProps {
-  src: string;
+  src: string | null | undefined;
   size?: Size;
   className?: string;
   status?: "hidden" | "online" | "offline";

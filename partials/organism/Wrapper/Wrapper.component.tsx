@@ -1,7 +1,8 @@
 "use client";
 import Panel from "@atomic/molecules/Panel/Panel.component";
-import React, { Fragment, ReactNode, useMemo } from "react";
+import React, { CSSProperties, Fragment, ReactNode, useMemo } from "react";
 import styles from "../../../app/[tenant]/[space]/layout.module.scss";
+import classes from "./Wrapper.module.scss";
 import SpaceThread from "../Threads/Space/SpaceThread.component";
 import { useSpace, useSpaceDispatch } from "hooks/useSpace";
 
@@ -16,6 +17,7 @@ const SpaceWrapper = ({ children }: { children: ReactNode | ReactNode[] }) => {
     if (React.Children.count(children) === 1) {
       return withFeed;
     } else {
+      // @ts-ignore
       if (!children[0]) return withFeed;
       return [(children as ReactNode[])[0], (children as ReactNode[]).slice(1)];
     }
@@ -56,4 +58,19 @@ const getCenterWidth = (menu: boolean, settings: boolean) => {
   } else {
     return { width: "100%" };
   }
+};
+
+interface AdminWrapperProps extends React.HTMLAttributes<HTMLDivElement> {
+  children: ReactNode | ReactNode[];
+  padding?: CSSProperties["padding"];
+}
+export const AdminWrapper = (props: AdminWrapperProps) => {
+  const { children, padding } = props;
+  return (
+    <div>
+      <div className={classes.wrapper} style={{ padding }}>
+        {children}
+      </div>
+    </div>
+  );
 };

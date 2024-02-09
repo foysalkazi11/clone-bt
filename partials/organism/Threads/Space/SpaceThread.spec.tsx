@@ -1,11 +1,11 @@
 import { MockedProvider } from "@apollo/client/testing";
-import { GET_SPACE_MESSAGES, POST_SPACE_MESSAGE, SUBCRIBE_SPACE_MESSAGE } from "@graphql/spaces/aws/Space.graphql";
 import { render, screen, waitFor, waitForElementToBeRemoved } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import Feed from "./SpaceThread.component";
+import { GET_SPACE_MESSAGES, POST_THREAD, SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
 
 window.HTMLElement.prototype.scrollIntoView = function () {};
 document.createRange = () => {
@@ -35,15 +35,15 @@ describe("Space Thread", () => {
   beforeEach(async () => {
     render(
       <MockedProvider mocks={mocks} addTypename={false}>
-        <Feed spaceId={spaceId} />
+        <Feed />
       </MockedProvider>,
     );
   });
 
   describe("Fetching Data", () => {
     it("should show the loading message", async () => {
-      const text = screen.queryByText(/Loading/);
-
+      const text = screen.queryByText(/Loading/)!;
+      //@ts-ignore
       expect(text).toBeInTheDocument();
       await waitForElementToBeRemoved(text);
     });
@@ -52,10 +52,12 @@ describe("Space Thread", () => {
       await waitFor(() => screen.getByText(/Foysal/i));
 
       const text = screen.queryByText(/Loading/i);
+      //@ts-ignore
       expect(text).not.toBeInTheDocument();
     });
 
     it("should render without error", async () => {
+      //@ts-ignore
       expect(await screen.findByText(/Foysal/i)).toBeInTheDocument();
     });
 
@@ -149,7 +151,7 @@ const mocks = [
   },
   {
     request: {
-      query: POST_SPACE_MESSAGE,
+      query: POST_THREAD,
       variables: {
         spaceId,
         message: message,

@@ -1,7 +1,7 @@
 import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import getColor from "utils/colors/getColor";
-import React, { CSSProperties } from "react";
+import React, { CSSProperties, InputHTMLAttributes } from "react";
 
 import styles from "./IconButton.module.scss";
 
@@ -12,6 +12,8 @@ interface IconButtonProps {
   variant?: (typeof IconButtonVariants)[number];
   /** Background color for the button; Must be in hexa code. i.e #eee | #333 */
   color?: "primary" | "secondary" | "white" | "gray" | `#{string}`;
+  /** Type of button i.e "button" | "submit" | "reset" */
+  type?: "button" | "submit" | "reset";
   /** Size for the button. i.e "2rem"|"20px"|20 */
   size?: Size;
   /** Fontawesome icon */
@@ -50,6 +52,7 @@ function IconButton(props: IconButtonProps): JSX.Element {
     active,
     disabled,
     children,
+    type,
   } = props;
 
   let variantClass: string = "";
@@ -73,7 +76,7 @@ function IconButton(props: IconButtonProps): JSX.Element {
 
   return (
     <button
-      type="button"
+      type={type}
       aria-label={title}
       title={title}
       className={`${variantClass} ${className} ${active ? styles["btn-icon-active"] : ""} ${

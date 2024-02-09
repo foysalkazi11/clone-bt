@@ -60,17 +60,21 @@ const BlogEditor = (props: BlogDetailsProps) => {
     },
     skip: !blogId || !editor || actionType !== "edit",
     onCompleted(data) {
+      if (!data) return;
       const blog = data.getASpaceBlogById;
 
       setTitle(blog?.title);
       setIsEditMode(true);
-      const content = JSON.parse(blog.body);
-      editor.commands.setContent(content);
+
+      const content = JSON.parse(blog.body!);
+      editor!.commands.setContent(content);
     },
   });
 
   const [createBlog, createState] = useMutation(CREATE_SPACE_BLOG, {
-    update(cache, { data: { createNewSpaceBlog } }) {
+    update(cache, { data }) {
+      if (!data) return;
+      const createNewSpaceBlog = data.createNewSpaceBlog;
       cache.updateQuery(
         {
           query: GET_SPACE_BLOGS,
@@ -80,7 +84,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
         },
         (prevCache) => {
           return {
-            getAllSpaceBlogs: [...prevCache.getAllSpaceBlogs, createNewSpaceBlog],
+            getAllSpaceBlogs: [...prevCache!.getAllSpaceBlogs, createNewSpaceBlog],
           };
         },
       );
@@ -89,7 +93,9 @@ const BlogEditor = (props: BlogDetailsProps) => {
 
   const [editBlog, editState] = useMutation(EDIT_SPACE_BLOG, {
     refetchQueries: [GET_ARCHIVES],
-    update(cache, { data: { editASpaceBlog } }) {
+    update(cache, { data }) {
+      if (!data) return;
+      const editASpaceBlog = data.editASpaceBlog;
       cache.updateQuery(
         {
           query: GET_SPACE_BLOGS,
@@ -99,7 +105,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
         },
         (prevCache) => {
           return {
-            getAllSpaceBlogs: prevCache.getAllSpaceBlogs.map((blog) => {
+            getAllSpaceBlogs: prevCache!.getAllSpaceBlogs.map((blog) => {
               if (blog._id === editASpaceBlog._id) return editASpaceBlog;
               else return blog;
             }),
@@ -112,15 +118,15 @@ const BlogEditor = (props: BlogDetailsProps) => {
   const onReset = () => {
     setTitle("");
     setIsEditMode(false);
-    editor.commands.clearContent();
+    editor!.commands.clearContent();
     // if (onClose) onClose();
   };
 
   const onSubmit = async () => {
     if (!title) return;
-    const text = editor.getText();
+    const text = editor!.getText();
     const description = text.length > 200 ? text.slice(0, 200) + "..." : text;
-    const body = JSON.stringify(editor.getJSON());
+    const body = JSON.stringify(editor!.getJSON());
 
     if (isEditMode) {
       await publish({

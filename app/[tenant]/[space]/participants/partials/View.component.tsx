@@ -1,15 +1,13 @@
 import React from "react";
 import styles from "./View.module.scss";
-import { GetAllMembersQuery } from "@type/graphql";
-import { faArrowDownArrowUp, faCameraWeb, faCommentLines, faUsers } from "@fortawesome/pro-light-svg-icons";
+import { GetAllMembersQuery, Member } from "@type/graphql";
+import { faCameraWeb, faCommentLines } from "@fortawesome/pro-light-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Link from "next/link";
 import { useSpace } from "hooks/useSpace";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 
-type TParticipant = GetAllMembersQuery["getAllMembersOfASpace"]["users"][number]["member"];
-
-interface IParticipants extends TParticipant {
+interface IParticipants extends Member {
   ref?: (node: HTMLLIElement) => void;
 }
 
@@ -19,7 +17,7 @@ export const Grid = (props: IParticipants) => {
   return (
     <article ref={ref} className={styles.member}>
       <figure className={styles.member__main}>
-        <img src={member.image} alt={member.displayName} />
+        <img src={member.image!} alt={member.displayName!} />
         <figcaption className={styles.member__content}>
           <h3>
             <span className={styles.status} />

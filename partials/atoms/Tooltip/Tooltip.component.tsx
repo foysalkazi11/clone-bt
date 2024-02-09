@@ -21,12 +21,12 @@ const Tooltip: React.FC<ToolTipProps> = (props) => {
     top: 0,
   });
 
-  let Timeout;
+  let timeout: NodeJS.Timeout;
 
-  const showTip = (e) => {
-    Timeout = setTimeout(() => {
+  const showTip = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
+    timeout = setTimeout(() => {
       const TOOLTIP_HEIGHT = 26;
-      const element: HTMLElement = e.target;
+      const element: any = e.target;
       const rect = element.getBoundingClientRect();
       setCoords({
         left: rect.x + rect.width / 2,
@@ -37,7 +37,7 @@ const Tooltip: React.FC<ToolTipProps> = (props) => {
   };
 
   const hideTip = () => {
-    clearInterval(Timeout);
+    clearInterval(timeout);
     setActive(false);
   };
 
@@ -55,12 +55,13 @@ const Tooltip: React.FC<ToolTipProps> = (props) => {
   );
 };
 
-const Portal = ({ children }) => {
+const Portal = ({ children }: { children: React.ReactNode }) => {
   const mount = document.getElementById("tooltip-portal");
   const el = document.createElement("div");
 
   //@ts-ignore
   useEffect(() => {
+    if (!mount) return;
     mount.appendChild(el);
     return () => mount.removeChild(el);
   }, [el, mount]);

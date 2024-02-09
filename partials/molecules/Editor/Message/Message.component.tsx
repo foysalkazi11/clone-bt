@@ -117,7 +117,7 @@ const MessageForm = (props: DocumentEditorProps) => {
                   size={20}
                   iconSize={12}
                   className={styles.images__icon}
-                  onClick={() => onRemoveImage(image.url)}
+                  onClick={() => onRemoveImage(image.url!)}
                 />
               </figure>
             );

@@ -27,7 +27,7 @@ const MessagesLayout = ({ children }: { children: React.ReactNode }) => {
         </Actionbar>
         <section className="mt-10">
           {data?.listChatsUsers.participants.map((conversation, i) => (
-            <Link href={`/${params.space}/messages/${conversation.message.receiverId}`} key={i}>
+            <Link href={`/${params.space}/messages/${conversation?.message?.receiverId}`} key={i}>
               <Message key={i} {...conversation} />
             </Link>
           ))}

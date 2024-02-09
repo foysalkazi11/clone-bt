@@ -1,12 +1,20 @@
 import styles from "../Message.module.scss";
 
-import React, { forwardRef, useEffect, useImperativeHandle, useState } from "react";
+import React, {
+  KeyboardEvent,
+  KeyboardEventHandler,
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useState,
+} from "react";
 import { ReactRenderer } from "@tiptap/react";
-import tippy from "tippy.js";
+import tippy, { Instance, Props } from "tippy.js";
 
 import USERS from "data/users";
 import { LazyQueryExecFunction } from "@apollo/client";
 import { GetUserMentionListQuery, Exact, MentionListFilter } from "@type/graphql";
+import { SuggestionOptions } from "@tiptap/suggestion";
 
 type TGetSuggestion = LazyQueryExecFunction<
   GetUserMentionListQuery,
@@ -14,8 +22,8 @@ type TGetSuggestion = LazyQueryExecFunction<
     input: MentionListFilter;
   }>
 >;
-const suggestion = (getSuggestion: TGetSuggestion) => ({
-  items: async ({ query }) => {
+const suggestion = (getSuggestion: TGetSuggestion): Omit<SuggestionOptions<any>, "editor"> => ({
+  items: async ({ query }: { query: string }) => {
     const suggestion = await getSuggestion({
       variables: {
         input: {
@@ -23,12 +31,12 @@ const suggestion = (getSuggestion: TGetSuggestion) => ({
         },
       },
     });
-    return suggestion.data.getUserMentionList;
+    return suggestion.data?.getUserMentionList ?? [];
   },
 
   render: () => {
-    let reactRenderer;
-    let popup;
+    let reactRenderer: ReactRenderer<any>;
+    let popup: any;
 
     return {
       onStart: (props) => {
@@ -42,8 +50,8 @@ const suggestion = (getSuggestion: TGetSuggestion) => ({
           editor: props.editor,
         });
 
-        popup = tippy("body", {
-          getReferenceClientRect: props.clientRect,
+        popup = tippy("body" as unknown as Element, {
+          getReferenceClientRect: props.clientRect as unknown as () => DOMRect,
           appendTo: () => document.body,
           content: reactRenderer.element,
           showOnCreate: true,
@@ -95,7 +103,7 @@ interface MentionListProps {
 const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
 
-  const selectItem = (index) => {
+  const selectItem = (index: number) => {
     const item = props.items[index];
     if (item) {
       const mention = { id: item._id, label: item.displayName };
@@ -118,7 +126,7 @@ const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
   useEffect(() => setSelectedIndex(0), [props.items]);
 
   useImperativeHandle(ref, () => ({
-    onKeyDown: ({ event }) => {
+    onKeyDown: ({ event }: { event: KeyboardEvent }) => {
       if (event.key === "ArrowUp") {
         upHandler();
         return true;
