@@ -1,0 +1,34 @@
+@import "variables";
+@import "mixins";
+$background: #e5f8f3;
+
+.pagination {
+  display: inline-flex;
+  background: $background;
+  padding: 5px;
+  border-radius: 50px;
+  li {
+    &:not(:last-child) {
+      margin-right: 5px;
+    }
+  }
+  button {
+    height: 3.5rem;
+    width: 3.5rem;
+    border-radius: 50%;
+    @include flex(center);
+    padding: 1rem;
+    color: #70778b;
+    font-weight: 600;
+    &:hover {
+      background-color: lighten($secondaryColor, 10%);
+      color: white;
+    }
+  }
+  &_active {
+    button {
+      background: $secondaryColor;
+      color: white;
+    }
+  }
+}

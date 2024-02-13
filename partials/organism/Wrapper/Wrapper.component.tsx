@@ -67,7 +67,7 @@ interface AdminWrapperProps extends React.HTMLAttributes<HTMLDivElement> {
 export const AdminWrapper = (props: AdminWrapperProps) => {
   const { children, padding } = props;
   return (
-    <div>
+    <div style={{ width: "100%" }}>
       <div className={classes.wrapper} style={{ padding }}>
         {children}
       </div>

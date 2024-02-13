@@ -1,3 +1,4 @@
+export const USER_TYPE = ["Admin", "Organizer", "User"];
 const USERS = [
   {
     _id: "61ed7f01ef5676642dfbe96d",

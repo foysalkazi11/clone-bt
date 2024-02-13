@@ -1,0 +1,12 @@
+@import "mixins";
+
+.headline {
+  display: flex;
+  align-items: center;
+  h1 {
+    color: #fd5109;
+    font-size: 2.4rem;
+    font-weight: 400;
+    margin-left: 2.2rem;
+  }
+}

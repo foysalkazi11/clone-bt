@@ -24,8 +24,6 @@ const RadioButton = (props: RadioButtonProps) => {
 
   const isObj = options.length > 0 && typeof options[0] === "object";
 
-  console.log(formContext.getValues(name!));
-
   return (
     <div className={`${styles.field} ${className}`}>
       {label && <h5>{label}</h5>}

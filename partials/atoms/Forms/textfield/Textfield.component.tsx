@@ -19,11 +19,11 @@ const Textfield: React.FC<TextFieldProps> = (props) => {
   const error = errors[name] as FieldError;
 
   return (
-    <div className={`${styles.field} ${className}`}>
+    <fieldset className={`${styles.field} ${className}`}>
       <input placeholder="" type="text" {...textfieldProps} {...register(name || label)} />
       <label>{label}</label>
       <p>{error?.message}</p>
-    </div>
+    </fieldset>
   );
 };
 

@@ -1,48 +1,37 @@
-import React, { InputHTMLAttributes } from 'react';
-import styles from './Button.module.scss';
+import React, { InputHTMLAttributes } from "react";
+import styles from "./Button.module.scss";
 
 interface ButtonProps extends InputHTMLAttributes<HTMLButtonElement> {
-  variant?: 'text' | 'contained' | 'outlined';
-  color?: 'primary' | 'secondary' | 'tertiary';
-  // size?: 'small' | 'medium' | 'large';
+  variant?: "text" | "contained" | "outlined";
+  color?: "primary" | "secondary" | "tertiary";
   fullWidth?: boolean;
-  width?: number;
+  width?: Size;
+  align?: "center" | "left" | "right";
   children: React.ReactNode;
 }
 
 const Button: React.FC<ButtonProps> = (props) => {
-  let {
-    variant,
-    color,
-    fullWidth,
-    className,
-    children,
-    type,
-    disabled,
-    ...buttonProps
-  } = props;
+  let { variant, color, width, fullWidth, className, children, type, disabled, align, ...buttonProps } = props;
 
   let variantClass: string;
   switch (variant) {
-    case 'contained':
-      variantClass = '';
+    case "contained":
+      variantClass = "";
       break;
-    case 'outlined':
-      variantClass = '-outline';
+    case "outlined":
+      variantClass = "-outline";
       break;
     default:
-      variantClass = '';
+      variantClass = "";
       break;
   }
   return (
-    // @ts-ignore
     <button
-      type="button"
-      // @ts-ignore
-      className={`${styles[`btn${variantClass}-${color}`]} ${
-        fullWidth ? styles.fullWidth : ''
-      } ${disabled ? styles.disabled : ''} ${className ? className : ''}`}
+      className={`${styles[`btn${variantClass}-${color}`]} ${fullWidth ? styles.fullWidth : ""} ${
+        disabled ? styles.disabled : ""
+      } ${className ? className : ""}`}
       {...buttonProps}
+      style={{ width, textAlign: align }}
     >
       {children}
     </button>
@@ -50,17 +39,17 @@ const Button: React.FC<ButtonProps> = (props) => {
 };
 
 Button.defaultProps = {
-  variant: 'contained',
-  color: 'primary',
-  className: '',
+  variant: "contained",
+  color: "primary",
+  className: "",
 };
 
 export default Button;
 
 export const ButtonGroup = ({ children }: { children: React.ReactNode }) => (
-  <div className={styles['btn-group']}>{children}</div>
+  <div className={styles["btn-group"]}>{children}</div>
 );
 
 export const ButtonTabs = ({ children }: { children: React.ReactNode }) => (
-  <div className={styles['btn-tabs']}>{children}</div>
+  <div className={styles["btn-tabs"]}>{children}</div>
 );

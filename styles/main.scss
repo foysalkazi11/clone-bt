@@ -8,16 +8,4 @@
 @import "./icons";
 @import "./test";
 
-.wc {
-  h1 {
-    font-size: 24px;
-    margin-bottom: 20px;
-  }
-  &_card {
-    height: 200px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: #eee;
-  }
-}
+$background: #e5f8f3;

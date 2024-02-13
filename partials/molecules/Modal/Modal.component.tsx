@@ -26,6 +26,8 @@ export interface ModalProps {
   children?: React.ReactNode;
   /** Handler for closing modal */
   hideModal?: () => any;
+  /** Custom classname for styling */
+  className?: string;
 }
 
 const Modal: React.FC<ModalProps> = (props) => {
@@ -36,34 +38,18 @@ const Modal: React.FC<ModalProps> = (props) => {
 };
 
 const ModalBody: React.FC<ModalProps> = (props) => {
-  const { children, title, hideModal, height, width, overlay, overlayClass, close, closeClass } = props;
+  const { children, hideModal, height, width, overlay, overlayClass, className } = props;
   return (
     <Fragment>
       {overlay && <div className={`${styles.overlay} ${overlayClass || ""}`} onClick={hideModal} />}
       <div
-        className={styles.modal}
+        className={`${styles.modal} ${className}`}
         style={{
           minHeight: typeof height === "number" ? `${height}px` : height,
-          minWidth: typeof width === "number" ? `${width}px` : width,
+          width: typeof width === "number" ? `${width}px` : width,
         }}
       >
-        {title && (
-          <Fragment>
-            {typeof title === "string" ? <h3 className={styles.modal__title}>{title}</h3> : title}
-            <hr style={{ border: "1px solid #e7e7e7" }} />
-          </Fragment>
-        )}
         {children}
-        {close && (
-          <IconButton
-            icon={faTimes}
-            iconColor="#fff"
-            size={30}
-            variant="primary"
-            className={`${styles.modal__close} ${closeClass}`}
-            onClick={hideModal}
-          />
-        )}
       </div>
     </Fragment>
   );

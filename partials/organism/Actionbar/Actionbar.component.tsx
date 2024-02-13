@@ -20,8 +20,8 @@ const Actionbar = (props: ActionbarProps) => {
     <header className={styles.header}>
       <h2>{title}</h2>
       <div>
-        {onSearch && <IconButton icon={faSearch} size={30} className="mr-10" onClick={onSearch} />}
         {children}
+        {onSearch && <IconButton icon={faSearch} size={30} className="ml-10" onClick={onSearch} />}
       </div>
     </header>
   );

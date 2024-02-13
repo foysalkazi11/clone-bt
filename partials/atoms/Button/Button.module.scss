@@ -90,10 +90,10 @@
 
 .btn-secondary {
   @extend %btn;
-  background: $darkBlue;
+  background: $secondaryColor;
   color: white;
   &:hover {
-    background-color: lighten($color: $darkBlue, $amount: 5);
+    background-color: lighten($color: $secondaryColor, $amount: 5);
   }
 }
 

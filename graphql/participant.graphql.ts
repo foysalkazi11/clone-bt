@@ -16,6 +16,7 @@ export const GET_SPACE_MEMBERS = gql(`
           email
           displayName
         }
+        roleType
       }
       total
     }
