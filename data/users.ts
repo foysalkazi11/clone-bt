@@ -1,4 +1,19 @@
-export const USER_TYPE = ["Admin", "Organizer", "User"];
+import { RoleType } from "@type/graphql";
+
+export const USER_TYPE = [
+  {
+    id: "Admin",
+    value: RoleType.Admin,
+  },
+  {
+    id: "Organizer",
+    value: RoleType.Organizer,
+  },
+  {
+    id: "User",
+    value: RoleType.User,
+  },
+];
 const USERS = [
   {
     _id: "61ed7f01ef5676642dfbe96d",

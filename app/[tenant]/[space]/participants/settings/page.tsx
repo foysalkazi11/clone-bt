@@ -4,7 +4,7 @@ import Table from "@atomic/molecules/Table/Table.component";
 import React, { useEffect, useState } from "react";
 import { columns } from "./table/User.table";
 import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
-import { useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
 import { GET_SPACE_MEMBERS } from "@graphql/participant.graphql";
 import Headline from "@atomic/molecules/Headline/Headline.component";
 import { faTimes, faUserGear } from "@fortawesome/pro-light-svg-icons";
@@ -16,11 +16,15 @@ import Switchmenu from "@atomic/molecules/Switchmenu/Switchmenu.component";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
 import { USER_TYPE } from "data/users";
-import { FormProvider, useForm } from "react-hook-form";
+import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import Button from "@atomic/atoms/Button/Button.component";
 import { PaginationState } from "@tanstack/react-table";
+import { z } from "zod";
+import { InviteType, RoleType, SpaceType } from "@type/graphql";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { INVITE_USER } from "@graphql/user.graphql";
 
 const AdminParticipant = ({ params }: { params: { space: string } }) => {
   const [inviteModal, setInviteModal] = useState(false);
@@ -73,27 +77,55 @@ const AdminParticipant = ({ params }: { params: { space: string } }) => {
   );
 };
 
+const inviteSchema = z.object({
+  // firstName: z.string(),
+  // lastName: z.string(),
+  email: z.string().email(),
+  message: z.string(),
+  role: z.nativeEnum(RoleType),
+});
+type TInvite = z.infer<typeof inviteSchema>;
+const inviteDefault: TInvite = {
+  // firstName: "",
+  // lastName: "",
+  email: "",
+  message: "",
+  role: RoleType.User,
+};
 const InviteModal = ({ show, onHide }: { show: boolean; onHide: () => void }) => {
   const methods = useForm({
-    defaultValues: {},
+    defaultValues: inviteDefault,
+    resolver: zodResolver(inviteSchema),
   });
+
+  const [inviteUser] = useMutation(INVITE_USER);
+
+  console.log(methods.formState.errors);
+  const onSubmit: SubmitHandler<TInvite> = (data) => {
+    console.log(data);
+    inviteUser({
+      variables: {
+        input: [{ ...data, inviteType: InviteType.Tenant }],
+      },
+    });
+  };
   return (
     <Modal show={show} width="60rem" hideModal={onHide}>
       <div className={styles.modal}>
         <IconButton icon={faTimes} size={24} iconSize={18} className={styles.modal__close} onClick={onHide} />
         <Headline title="Invite User" icon={faUserGear} className="mb-30" />
         <FormProvider {...methods}>
-          <form className="row">
-            <fieldset className="col-12 flex ai-center">
+          <form className="row" onSubmit={methods.handleSubmit(onSubmit)}>
+            <fieldset className="col-12 flex ai-center mb-20">
               <label className="mr-20">Role: </label>
-              <RadioButton options={USER_TYPE} name="spaceType" />
+              <RadioButton options={USER_TYPE} name="role" />
             </fieldset>
-            <fieldset className="col-6">
+            {/* <fieldset className="col-6">
               <Textfield name="firstName" label="First Name" />
             </fieldset>
             <fieldset className="col-6">
               <Textfield name="lastName" label="Last Name" />
-            </fieldset>
+            </fieldset> */}
             <fieldset className="col-12">
               <Textfield name="email" label="Email Address" />
             </fieldset>

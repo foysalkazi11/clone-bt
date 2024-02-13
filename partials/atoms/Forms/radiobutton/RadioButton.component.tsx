@@ -32,7 +32,6 @@ const RadioButton = (props: RadioButtonProps) => {
           options.map((option) => {
             const id = isObj ? (option as Option).id : (option as string);
             const value = isObj ? (option as Option).value : (option as string);
-            console.log(value);
             return (
               <label key={value} htmlFor={id} className={`${styles.custom_radio} mr-20`}>
                 <input type="radio" id={id} name={name} value={value} {...register(name)} {...InputProps} />

@@ -53,6 +53,7 @@ const documents = {
     "\n  query User {\n    getUserInfo {\n      userId {\n        _id\n        displayName\n        email\n        firstName\n        image\n        lastName\n      }\n      roleType\n    }\n  }\n": types.UserDocument,
     "\n  query CheckUser($email: String!) {\n    checkUserExistence(email: $email) {\n      _id\n      tenantId {\n        tenantId\n      }\n    }\n  }\n": types.CheckUserDocument,
     "\n  mutation UpdateUser($input: EditUser!) {\n    updateUser(input: $input)\n  }\n": types.UpdateUserDocument,
+    "\n  mutation createInviteForTenant($input: [InviteInput!]!) {\n    createInvite(input: $input)\n  }\n": types.CreateInviteForTenantDocument,
 };
 
 /**
@@ -229,6 +230,10 @@ export function gql(source: "\n  query CheckUser($email: String!) {\n    checkUs
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(source: "\n  mutation UpdateUser($input: EditUser!) {\n    updateUser(input: $input)\n  }\n"): (typeof documents)["\n  mutation UpdateUser($input: EditUser!) {\n    updateUser(input: $input)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation createInviteForTenant($input: [InviteInput!]!) {\n    createInvite(input: $input)\n  }\n"): (typeof documents)["\n  mutation createInviteForTenant($input: [InviteInput!]!) {\n    createInvite(input: $input)\n  }\n"];
 
 export function gql(source: string) {
   return (documents as any)[source] ?? {};
