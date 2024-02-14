@@ -8,6 +8,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";
 import { useAuthMethod } from "context/Auth.context";
+import { useSearchParams } from "next/navigation";
+import { sendUserAttributeVerificationCode, updateUserAttributes } from "aws-amplify/auth";
+import { useRouter } from "next/navigation";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -20,7 +23,10 @@ const loginDefault: TLogin = {
 };
 
 const LoginPage = ({ params }: { params: { tenant: string } }) => {
+  const router = useRouter();
   const { signIn } = useAuthMethod();
+  const searchParams = useSearchParams();
+
   const { register, handleSubmit } = useForm<TLogin>({
     resolver: zodResolver(loginSchema),
     defaultValues: loginDefault,
@@ -28,13 +34,32 @@ const LoginPage = ({ params }: { params: { tenant: string } }) => {
 
   const [signingIn, setSigningIn] = useState(false);
 
+  const onSuccess = async () => {
+    const existingUser = searchParams.get("member") === "existing";
+    if (!existingUser) return;
+
+    /** If the user already exists in the bigtopa cognito pool */
+    // Send verification code
+    await sendUserAttributeVerificationCode({
+      userAttributeKey: "email",
+    });
+    // Redirect to verification page
+    router.push(`/${params.tenant}/login/verification`);
+
+    // const attributes = await updateUserAttributes({
+    //   userAttributes: {
+    //     gender: "Female",
+    //   },
+    // });
+  };
+
   const onError = () => {
     setSigningIn(false);
   };
 
   const onSubmit: SubmitHandler<TLogin> = async (data) => {
     setSigningIn(true);
-    await signIn(data.email, data.password, null, onError);
+    await signIn(data.email, data.password, onSuccess, onError);
   };
 
   return (

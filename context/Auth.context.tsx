@@ -80,6 +80,7 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   const authenticationHandler = useCallback(async () => {
     try {
       const attributes = await fetchUserAttributes();
+      console.log(attributes);
       setUser({
         id: attributes["custom:_id"]!,
         name: attributes.name!,

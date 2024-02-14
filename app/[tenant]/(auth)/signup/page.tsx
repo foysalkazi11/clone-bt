@@ -25,15 +25,18 @@ const signUpDefault: TSignup = {
 
 const SignupPage = ({ params }: { params: { tenant: string } }) => {
   const tenant = params.tenant;
-  const { register, handleSubmit } = useForm<TSignup>({
+  const { register, handleSubmit, formState } = useForm<TSignup>({
     resolver: zodResolver(signUpSchema),
     defaultValues: signUpDefault,
   });
+
+  const router = useRouter();
 
   const [loading, setLoading] = useState(false);
 
   const [checkUser] = useLazyQuery(CHECK_USER_EXISTENCE);
 
+  console.log(formState);
   const onSubmit: SubmitHandler<TSignup> = async (data) => {
     if (!tenant) return;
     try {
@@ -46,9 +49,8 @@ const SignupPage = ({ params }: { params: { tenant: string } }) => {
       if (!result.data) return;
       const isExisting = result.data.checkUserExistence.length > 0;
       if (isExisting) {
-        await sendUserAttributeVerificationCode({
-          userAttributeKey: "email",
-        });
+        alert("User already exists");
+        router.push(`/${tenant}/login?member=existing`);
       }
     } catch (error) {
       console.log("error signing up:", error);
