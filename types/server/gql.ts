@@ -52,6 +52,7 @@ const documents = {
     "\n  mutation PostSpaceMessage($input: MessageInput) {\n    createMessage(input: $input) {\n      ...Message\n    }\n  }\n": types.PostSpaceMessageDocument,
     "\n  query User {\n    getUserInfo {\n      userId {\n        _id\n        displayName\n        email\n        firstName\n        image\n        lastName\n      }\n      roleType\n    }\n  }\n": types.UserDocument,
     "\n  query CheckUser($email: String!) {\n    checkUserExistence(email: $email) {\n      _id\n      tenantId {\n        tenantId\n      }\n    }\n  }\n": types.CheckUserDocument,
+    "\n  mutation createNewTenantUser($input: CreateNewTenantUserInput!) {\n    createNewTenantUser(input: $input)\n  }\n": types.CreateNewTenantUserDocument,
     "\n  mutation UpdateUser($input: EditUser!) {\n    updateUser(input: $input)\n  }\n": types.UpdateUserDocument,
     "\n  mutation createInviteForTenant($input: [InviteInput!]!) {\n    createInvite(input: $input)\n  }\n": types.CreateInviteForTenantDocument,
 };
@@ -226,6 +227,10 @@ export function gql(source: "\n  query User {\n    getUserInfo {\n      userId {
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(source: "\n  query CheckUser($email: String!) {\n    checkUserExistence(email: $email) {\n      _id\n      tenantId {\n        tenantId\n      }\n    }\n  }\n"): (typeof documents)["\n  query CheckUser($email: String!) {\n    checkUserExistence(email: $email) {\n      _id\n      tenantId {\n        tenantId\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation createNewTenantUser($input: CreateNewTenantUserInput!) {\n    createNewTenantUser(input: $input)\n  }\n"): (typeof documents)["\n  mutation createNewTenantUser($input: CreateNewTenantUserInput!) {\n    createNewTenantUser(input: $input)\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

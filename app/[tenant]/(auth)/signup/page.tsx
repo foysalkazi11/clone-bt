@@ -50,6 +50,7 @@ const SignupPage = ({ params }: { params: { tenant: string } }) => {
       const isExisting = result.data.checkUserExistence.length > 0;
       if (isExisting) {
         alert("User already exists");
+        localStorage.clear();
         router.push(`/${tenant}/login?member=existing`);
       }
     } catch (error) {

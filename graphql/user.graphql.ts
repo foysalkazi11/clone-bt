@@ -27,6 +27,12 @@ export const CHECK_USER_EXISTENCE = gql(`
   }
 `);
 
+export const ADD_USER_TO_TENANT = gql(`
+  mutation createNewTenantUser($input: CreateNewTenantUserInput!) {
+    createNewTenantUser(input: $input)
+  }
+`);
+
 export const UPDATE_USER = gql(`
   mutation UpdateUser($input: EditUser!) {
     updateUser(input: $input)

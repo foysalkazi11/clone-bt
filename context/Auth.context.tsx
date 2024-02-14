@@ -116,7 +116,7 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
       await authenticationHandler();
 
       if (onSuccess) await onSuccess(user);
-      if (isSignedIn) router.push(`/${tenant}/home/${routes.library.meetups}`);
+      // if (isSignedIn) router.push(`/${tenant}/home/${routes.library.meetups}`);
     } catch (error: any) {
       notification("error", error?.message);
       if (onError) onError(error);

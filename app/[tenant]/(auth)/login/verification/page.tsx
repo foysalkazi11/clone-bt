@@ -1,5 +1,5 @@
 "use client";
-import { confirmSignUp } from "aws-amplify/auth";
+import { confirmSignUp, confirmUserAttribute, updateUserAttributes } from "aws-amplify/auth";
 
 import React, { useState } from "react";
 import styles from "../../layout.module.scss";
@@ -8,6 +8,11 @@ import { z } from "zod";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
+import { useMutation } from "@apollo/client";
+import { ADD_USER_TO_TENANT } from "@graphql/user.graphql";
+import { RoleType } from "@type/graphql";
+import { toastError } from "utils/toast";
+import routes from "routes";
 
 const tokenSchema = z.object({
   token: z.string(),
@@ -17,32 +22,33 @@ const tokenDefault: TToken = {
   token: "",
 };
 
-const VerificationPage = ({ params }: { params: { tenant: string } }) => {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const email = searchParams.get("email");
-
+const VerificationPage = ({ params: { tenant } }: { params: { tenant: string } }) => {
   const { register, handleSubmit } = useForm<TToken>({
     resolver: zodResolver(tokenSchema),
     defaultValues: tokenDefault,
   });
 
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
 
+  const [addUserToTenant] = useMutation(ADD_USER_TO_TENANT);
+
   const onSubmit: SubmitHandler<TToken> = async (data) => {
-    if (!email) return;
     setLoading(true);
     try {
-      const { isSignUpComplete, nextStep } = await confirmSignUp({
-        username: email,
-        confirmationCode: data.token,
+      await confirmUserAttribute({ userAttributeKey: "email", confirmationCode: data.token });
+      await addUserToTenant({
+        variables: {
+          input: {
+            role: RoleType["Member"],
+            tenantId: tenant,
+          },
+        },
       });
-
-      if (isSignUpComplete && nextStep.signUpStep === "DONE") {
-        router.push(`/${params.tenant}/login`);
-      }
-    } catch (error) {
-      console.log("error confirming sign up", error);
+      router.push(`/${tenant}/home/${routes.library.meetups}`);
+    } catch (error: any) {
+      toastError(error.message);
+      setLoading(false);
     }
   };
 

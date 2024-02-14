@@ -1,8 +1,10 @@
 import AuthProvider from "context/Auth.context";
 import ApolloProvider from "context/Apollo.context";
+import "react-toastify/dist/ReactToastify.css";
 
 import type { Metadata } from "next";
 import "styles/globals.scss";
+import { ToastContainer } from "react-toastify";
 
 export const metadata: Metadata = {
   title: "Home - Space",
@@ -16,6 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AuthProvider>
           <ApolloProvider>{children}</ApolloProvider>
         </AuthProvider>
+        <ToastContainer />
         <div id="modal-portal" />
         <div id="tooltip-portal" />
       </body>

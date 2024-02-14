@@ -11,6 +11,8 @@ import { useAuthMethod } from "context/Auth.context";
 import { useSearchParams } from "next/navigation";
 import { sendUserAttributeVerificationCode, updateUserAttributes } from "aws-amplify/auth";
 import { useRouter } from "next/navigation";
+import { toast, Bounce } from "react-toastify";
+import { toastError } from "utils/toast";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -38,19 +40,17 @@ const LoginPage = ({ params }: { params: { tenant: string } }) => {
     const existingUser = searchParams.get("member") === "existing";
     if (!existingUser) return;
 
-    /** If the user already exists in the bigtopa cognito pool */
-    // Send verification code
-    await sendUserAttributeVerificationCode({
-      userAttributeKey: "email",
-    });
-    // Redirect to verification page
-    router.push(`/${params.tenant}/login/verification`);
-
-    // const attributes = await updateUserAttributes({
-    //   userAttributes: {
-    //     gender: "Female",
-    //   },
-    // });
+    try {
+      /** If the user already exists in the bigtopa cognito pool */
+      // Send verification code
+      await sendUserAttributeVerificationCode({
+        userAttributeKey: "email",
+      });
+      // Redirect to verification page
+      router.push(`/${params.tenant}/login/verification`);
+    } catch (err: any) {
+      toastError(err.message);
+    }
   };
 
   const onError = () => {
