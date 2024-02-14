@@ -97,6 +97,16 @@
   }
 }
 
+.btn-icon-outline {
+  @extend .btn-icon;
+  color: $textColor;
+  background-color: white;
+  border: 1px solid #909090;
+  &:hover {
+    box-shadow: 1px 1px 6px #d8d8d8;
+  }
+}
+
 .btn-icon-primary {
   @extend .btn-icon;
   border-color: $primaryColor;

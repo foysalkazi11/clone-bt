@@ -5,7 +5,7 @@ import React, { CSSProperties, InputHTMLAttributes } from "react";
 
 import styles from "./IconButton.module.scss";
 
-export const IconButtonVariants = ["hover", "fade", "white", "primary", "secondary"] as const;
+export const IconButtonVariants = ["outline", "fade", "white", "primary", "secondary"] as const;
 
 interface IconButtonProps {
   /** Different icon style for different variant */
@@ -57,8 +57,8 @@ function IconButton(props: IconButtonProps): JSX.Element {
 
   let variantClass: string = "";
   switch (variant) {
-    case "hover":
-      variantClass = [styles["btn-icon-hover"], styles[`btn-icon-hover--${color}`]].join(" ");
+    case "outline":
+      variantClass = styles["btn-icon-outline"];
       break;
     case "fade":
       variantClass = styles["btn-icon-fade"];

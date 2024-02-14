@@ -8,7 +8,7 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faTableCellsLarge, faBars, faArrowDownArrowUp, faTimes, faUserGear } from "@fortawesome/pro-light-svg-icons";
 import { GET_SPACE_MEMBERS } from "@graphql/participant.graphql";
 import { useSpace } from "hooks/useSpace";
-import { List, Grid } from "./partials/View.component";
+import { List, Grid } from "./partials/listing/View.component";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";

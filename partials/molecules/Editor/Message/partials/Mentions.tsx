@@ -11,10 +11,10 @@ import React, {
 import { ReactRenderer } from "@tiptap/react";
 import tippy, { Instance, Props } from "tippy.js";
 
-import USERS from "data/users";
 import { LazyQueryExecFunction } from "@apollo/client";
 import { GetUserMentionListQuery, Exact, MentionListFilter } from "@type/graphql";
 import { SuggestionOptions } from "@tiptap/suggestion";
+import { User } from "app/[tenant]/[space]/participants/partials/table/User.table";
 
 type TGetSuggestion = LazyQueryExecFunction<
   GetUserMentionListQuery,
@@ -93,9 +93,8 @@ const suggestion = (getSuggestion: TGetSuggestion): Omit<SuggestionOptions<any>,
 
 export default suggestion;
 
-type User = (typeof USERS)[number];
 interface MentionListProps {
-  items: User[];
+  items: User["member"][];
   command: (props: any) => void;
   onMention: any;
 }
@@ -157,7 +156,7 @@ const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
             key={index}
             onClick={() => selectItem(index)}
           >
-            {item.displayName}
+            {item?.displayName}
           </button>
         ))
       ) : (
