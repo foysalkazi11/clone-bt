@@ -40,7 +40,6 @@ const VerificationPage = ({ params: { tenant } }: { params: { tenant: string } }
       await addUserToTenant({
         variables: {
           input: {
-            role: RoleType["Member"],
             tenantId: tenant,
           },
         },

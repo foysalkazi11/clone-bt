@@ -44,13 +44,13 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
   const { data } = useQuery(GET_USER, {
     onCompleted(data) {
       if (!data?.getUserInfo) return;
-      const user = data?.getUserInfo?.userId;
+      const user = data?.getUserInfo;
       methods.reset({
         displayName: user?.displayName,
         firstName: user?.firstName,
         lastName: user?.lastName,
         image: user?.image,
-        role: data?.getUserInfo?.roleType,
+        role: user?.role!,
         email: user?.email,
         location: "",
       });
@@ -92,7 +92,7 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
         <FormProvider {...methods}>
           <div className="row">
             <div className="col-4">
-              <Summary {...data?.getUserInfo?.userId!} />
+              <Summary {...data?.getUserInfo!} />
             </div>
             <div className="col-8">
               <Profile onSubmit={onUserUpdate} />
@@ -104,7 +104,7 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
   );
 };
 
-const Summary = (props: UserQuery["getUserInfo"]["userId"]) => {
+const Summary = (props: UserQuery["getUserInfo"]) => {
   const { watch, setValue } = useFormContext<TUser>();
   const picture = watch("image");
   const image = picture instanceof File ? URL.createObjectURL(picture) : props?.image || "/default-user.jpg";
