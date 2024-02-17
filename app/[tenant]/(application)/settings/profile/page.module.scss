@@ -1,10 +1,9 @@
 @import "variables";
 
 .spaceform {
-  margin-left: 4rem;
   background-color: white;
+  margin-top: 5rem;
   width: 100%;
-  padding: 10rem 50rem 10rem 5rem !important;
   &__heading {
     color: $tertiaryColor;
     font-size: 2.4rem;
@@ -14,7 +13,7 @@
     font-size: 1.8rem;
     font-weight: 700;
     color: #1c1c1c;
-    margin-bottom: 1rem;
+    margin-bottom: 2rem;
   }
   &__subtitle {
     font-size: 1.4rem;
@@ -64,44 +63,44 @@
   }
 }
 
-.color {
-  position: relative;
-  border: 1px solid #d6d6d6;
-  border-radius: 5px;
-  padding: 7px 1.5rem;
-  display: flex;
-  align-items: center;
-  label {
+.upload {
+  h5 {
     font-size: 1.4rem;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    background-color: white;
-    color: gray;
-    // padding: 0 0.3rem;
-    // margin: 0 1.5rem;
-    transition: 0.1s ease-out;
-    transform-origin: left top;
-    pointer-events: none;
+    color: #111111;
+    margin-top: 1.5rem;
   }
-  input {
-    font: inherit;
-    font-size: 1.6rem;
-    outline: none;
-    color: gray;
-    transition: 0.1s ease-out;
-    border: none;
-    background: none;
+  p {
+    font-size: 1.2rem;
+    color: #70778b;
+    margin: 5px 0;
+  }
+  label {
+    border: 1px dashed #28c397;
+    background-color: #efefef;
+    height: 11.2rem;
+    width: 100%;
     display: block;
-    width: 30px;
-    &::-webkit-color-swatch {
-      transform: translateY(-4px);
-      height: 25px;
-      border: none;
-      border-radius: 5px;
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    input {
+      display: none;
+    }
+    p {
+      text-align: center;
+      font-size: 1.4rem;
+      line-height: 2rem;
+      i {
+        color: #28c397;
+      }
     }
   }
-  span {
-    margin-left: 1rem;
+  &__preview {
+    margin-top: 1rem;
+    height: 7rem;
+    width: 100%;
+    object-fit: contain;
   }
 }

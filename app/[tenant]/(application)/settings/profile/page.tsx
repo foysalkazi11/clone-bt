@@ -6,86 +6,77 @@ import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
-import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import { faSave } from "@fortawesome/pro-regular-svg-icons";
-import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
-import { useMutation } from "@apollo/client";
-import { CREATE_SPACE } from "@graphql/space.graphql";
+import { faBuilding, faSave } from "@fortawesome/pro-regular-svg-icons";
 import { SpaceType } from "@type/graphql";
-import { SPACE_TYPE } from "data/Space";
 import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
+import Headline from "@atomic/molecules/Headline/Headline.component";
+import ColorPicker from "@atomic/atoms/Forms/colorpicker/ColorPicker.component";
+import getImage from "utils/image/getImage";
+import { useMutation } from "@apollo/client";
+import { EDIT_TENANT } from "@graphql/tenant.graphql";
+import uploadImage from "utils/image/uploadImage";
 
-const spaceSchema = z.object({
-  name: z.string(),
+const tenantSchema = z.object({
+  tenantName: z.string(),
   description: z.string(),
-  spaceType: z.nativeEnum(SpaceType),
+  logo: z.string(),
+  banner: z.string(),
+  replyToEmail: z.string().email(),
+  primaryColor: z.string(),
+  secondaryColor: z.string(),
 });
-type TSpace = z.infer<typeof spaceSchema>;
-const spaceDefault: TSpace = {
-  name: "",
+type TTenant = z.infer<typeof tenantSchema>;
+const tenantDefault: TTenant = {
+  tenantName: "",
   description: "",
-  spaceType: SpaceType.Community,
+  logo: "",
+  banner: "",
+  replyToEmail: "",
+  primaryColor: "",
+  secondaryColor: "",
 };
 
-const defaultSolutions = {
-  meet: false,
-  meetings: false,
-  webinars: false,
-  broadCast: false,
-};
-
-const CreateSpace = () => {
-  const methods = useForm<TSpace>({
-    resolver: zodResolver(spaceSchema),
-    defaultValues: spaceDefault,
+const TenantProfile = ({ params }: { params: { tenant: string } }) => {
+  const methods = useForm<TTenant>({
+    resolver: zodResolver(tenantSchema),
+    defaultValues: tenantDefault,
   });
 
-  const [solutions, setSolutions] = useState(defaultSolutions);
+  const [logo, setLogo] = useState<File | string>("");
+  const [banner, setBanner] = useState<File | string>("");
 
-  const [createSpace] = useMutation(CREATE_SPACE, {
-    update(cache, { data }) {
-      if (!data) return;
-      const cacheId = cache.identify(data.createNewSpace);
-      if (!cacheId) return;
+  const [editTenant] = useMutation(EDIT_TENANT);
 
-      cache.modify({
-        fields: {
-          getMySpaces: (prevSpaces = [], { toReference }) => {
-            return [...prevSpaces, toReference(cacheId)];
-          },
-        },
-      });
-    },
-  });
-
-  const onSpaceCreate: SubmitHandler<TSpace> = async (data) => {
-    await createSpace({
+  const onEditTenant: SubmitHandler<TTenant> = async (data) => {
+    let logoUrl, bannerUrl;
+    if (logo instanceof File) {
+      const { data } = await uploadImage(logo, params.tenant);
+      logoUrl = data?.data?.file_url;
+    }
+    if (banner instanceof File) {
+      const { data } = await uploadImage(banner, params.tenant);
+      bannerUrl = data?.data?.file_url;
+    }
+    await editTenant({
       variables: {
-        data: {
-          ...data,
-          meetupSolutions: solutions,
-        },
-      },
-      optimisticResponse: {
-        createNewSpace: {
-          _id: "TEMP_SPACE",
-          name: data.name,
-          slug: "blending-workspace",
-          members: [],
-          spaceImage: null,
-          isEnabledJoin: true,
-          isPublishedToDiscovery: true,
-          __typename: "Space",
+        input: {
+          editId: params.tenant,
+          editableObject: {
+            ...data,
+            logo: logoUrl,
+            banner: bannerUrl,
+          },
         },
       },
     });
   };
 
   return (
-    <AdminWrapper>
+    <AdminWrapper padding="2rem 40rem 2rem 6rem">
+      <Headline title="Profile Settings" icon={faBuilding} />
       <FormProvider {...methods}>
-        <form className={styles.spaceform} onSubmit={methods.handleSubmit(onSpaceCreate)}>
+        <form className={styles.spaceform} onSubmit={methods.handleSubmit(onEditTenant)}>
           <header className="flex ai-center jc-between">
             <h1 className={styles.spaceform__heading}>Profile Settings</h1>
             <IconButton icon={faSave} variant="secondary" type="submit" />
@@ -93,18 +84,46 @@ const CreateSpace = () => {
           <div className="row">
             <div className="col-6">
               <h2 className={styles.spaceform__title}>Details</h2>
-              <Textfield name="name" label="Community Name" className="mb-30" />
+              <Textfield name="tenantName" label="Community Name" className="mb-30" />
               <Textarea name="description" label="Description" className="mb-30" />
-              <Textfield name="name" label="Reply to Email" className="mb-30" />
+              <Textfield name="replyToEmail" label="Reply to Email" className="mb-30" />
             </div>
             <div className="col-6">
               <h2 className={styles.spaceform__title}>Branding</h2>
               <div className="row">
                 <div className="col-6">
-                  <ColorPicker />
+                  <ColorPicker name="primaryColor" label="Primary Color" />
                 </div>
                 <div className="col-6">
-                  <Textfield name="name" label="Community Name" className="mb-30" />
+                  <ColorPicker name="secondaryColor" label="Secondary Color" />
+                </div>
+              </div>
+              <div className="row">
+                <div className="col-6">
+                  <fieldset className={styles.upload}>
+                    <h5>Logo</h5>
+                    <p>Recommended 48x48</p>
+                    <label>
+                      <p>
+                        Drag and drop file here or <i>browse</i> to choose file
+                      </p>
+                      <input type="file" onChange={(e) => setLogo(e.target.files?.[0]!)} />
+                    </label>
+                    {logo && <img className={styles.upload__preview} src={getImage(logo)} alt="" />}
+                  </fieldset>
+                </div>
+                <div className="col-6">
+                  <fieldset className={styles.upload}>
+                    <h5>Banner</h5>
+                    <p>Recommended 1200x280</p>
+                    <label>
+                      <p>
+                        Drag and drop file here or <i>browse</i> to choose file
+                      </p>
+                      <input type="file" onChange={(e) => setBanner(e.target.files?.[0]!)} />
+                    </label>
+                    {banner && <img className={styles.upload__preview} src={getImage(banner)} alt="" />}
+                  </fieldset>
                 </div>
               </div>
             </div>
@@ -115,16 +134,4 @@ const CreateSpace = () => {
   );
 };
 
-const ColorPicker = () => {
-  const [picker, setPicker] = useState("#000");
-  return (
-    <fieldset className={styles.color}>
-      <label htmlFor="color">
-        <input id="color" name="name" type="color" />
-      </label>
-      <span>{picker}</span>
-    </fieldset>
-  );
-};
-
-export default CreateSpace;
+export default TenantProfile;
