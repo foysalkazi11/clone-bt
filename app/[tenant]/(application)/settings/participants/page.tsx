@@ -2,7 +2,7 @@
 
 import Table from "@atomic/molecules/Table/Table.component";
 import React, { useEffect, useState } from "react";
-import { columns } from "../partials/table/User.table";
+import { columns } from "./partials/table/User.table";
 import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
 import { useQuery } from "@apollo/client";
 import { GET_SPACE_MEMBERS } from "@graphql/participant.graphql";
@@ -14,7 +14,7 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faPlus } from "@fortawesome/pro-regular-svg-icons";
 import Switchmenu from "@atomic/molecules/Switchmenu/Switchmenu.component";
 import { PaginationState } from "@tanstack/react-table";
-import InviteModal from "../partials/invite/Invite.component";
+import InviteModal from "./partials/invite/Invite.component";
 
 const AdminParticipant = ({ params }: { params: { space: string } }) => {
   const [inviteModal, setInviteModal] = useState(false);

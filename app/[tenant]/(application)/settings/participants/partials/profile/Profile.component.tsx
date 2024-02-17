@@ -4,7 +4,6 @@ import { faPen, faTimes, faUser } from "@fortawesome/pro-light-svg-icons";
 import React, { useState } from "react";
 
 import styles from "./Profile.module.scss";
-import { User } from "../table/User.table";
 import Summary from "./partials/Summary";
 import EditUser from "./partials/Edit";
 import Headline from "@atomic/molecules/Headline/Headline.component";

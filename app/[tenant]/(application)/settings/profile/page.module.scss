@@ -1,0 +1,107 @@
+@import "variables";
+
+.spaceform {
+  margin-left: 4rem;
+  background-color: white;
+  width: 100%;
+  padding: 10rem 50rem 10rem 5rem !important;
+  &__heading {
+    color: $tertiaryColor;
+    font-size: 2.4rem;
+    margin-bottom: 3rem;
+  }
+  &__title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #1c1c1c;
+    margin-bottom: 1rem;
+  }
+  &__subtitle {
+    font-size: 1.4rem;
+    color: #707070;
+  }
+  &__organizers {
+    padding: 1rem;
+    border: 1px solid #ddd;
+    border-radius: 1rem;
+    min-height: 15rem;
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+  }
+  &__type {
+    display: flex;
+    align-items: center;
+    margin: 4rem 0 4rem;
+    label {
+      margin-right: 2rem;
+      font-weight: 600;
+      color: #707070;
+    }
+  }
+  &__meetups {
+    margin-top: 2rem;
+    li {
+      display: flex;
+      align-items: center;
+    }
+    & > li {
+      margin-bottom: 25px;
+      & > div {
+        margin-left: 10px;
+      }
+      h6 {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: #333;
+      }
+      p {
+        font-size: 14px;
+        font-weight: 200;
+        color: #777;
+      }
+    }
+  }
+}
+
+.color {
+  position: relative;
+  border: 1px solid #d6d6d6;
+  border-radius: 5px;
+  padding: 7px 1.5rem;
+  display: flex;
+  align-items: center;
+  label {
+    font-size: 1.4rem;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: white;
+    color: gray;
+    // padding: 0 0.3rem;
+    // margin: 0 1.5rem;
+    transition: 0.1s ease-out;
+    transform-origin: left top;
+    pointer-events: none;
+  }
+  input {
+    font: inherit;
+    font-size: 1.6rem;
+    outline: none;
+    color: gray;
+    transition: 0.1s ease-out;
+    border: none;
+    background: none;
+    display: block;
+    width: 30px;
+    &::-webkit-color-swatch {
+      transform: translateY(-4px);
+      height: 25px;
+      border: none;
+      border-radius: 5px;
+    }
+  }
+  span {
+    margin-left: 1rem;
+  }
+}

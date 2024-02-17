@@ -1,5 +1,4 @@
 import { createColumnHelper } from "@tanstack/react-table";
-import { GetAllMembersQuery } from "@type/graphql";
 
 import styles from "./User.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
@@ -7,8 +6,6 @@ import { Fragment, useState } from "react";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faEllipsisH } from "@fortawesome/pro-regular-svg-icons";
 import UserProfile from "../profile/Profile.component";
-
-export type User = GetAllMembersQuery["getAllMembersOfASpace"]["users"][number];
 
 const columnHelper = createColumnHelper<User>();
 export const columns = [

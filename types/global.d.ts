@@ -15,11 +15,6 @@ declare global {
     hash?: string;
     url?: string;
   }
-  interface TopIngredient {
-    quantity?: number;
-    label?: string;
-    icon?: string;
-  }
   type Option = {
     id: string;
     value: string;

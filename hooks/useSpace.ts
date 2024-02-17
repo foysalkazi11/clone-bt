@@ -1,4 +1,4 @@
-import { SpaceContext } from "app/[tenant]/[space]/layout";
+import SpaceContext from "context/Space.context";
 import { useContext } from "react";
 
 export const useSpace = () => {

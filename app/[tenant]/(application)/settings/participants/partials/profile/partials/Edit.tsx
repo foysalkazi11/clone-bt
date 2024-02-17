@@ -3,7 +3,6 @@ import { RoleType } from "@type/graphql";
 import React, { useEffect } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { z } from "zod";
-import { User } from "../../table/User.table";
 import Button from "@atomic/atoms/Button/Button.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 

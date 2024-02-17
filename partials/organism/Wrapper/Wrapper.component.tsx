@@ -1,8 +1,7 @@
 "use client";
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import React, { CSSProperties, Fragment, ReactNode, useMemo } from "react";
-import styles from "../../../app/[tenant]/[space]/layout.module.scss";
-import classes from "./Wrapper.module.scss";
+import styles from "./Wrapper.module.scss";
 import SpaceThread from "../Threads/Space/SpaceThread.component";
 import { useSpace, useSpaceDispatch } from "hooks/useSpace";
 
@@ -26,7 +25,7 @@ const SpaceWrapper = ({ children }: { children: ReactNode | ReactNode[] }) => {
   return (
     <Fragment>
       <div style={getCenterWidth(left, right)}>
-        <div className={styles.container__center}> {CenterPanel}</div>
+        <div className={styles.centerpanel}> {CenterPanel}</div>
       </div>
       <Panel
         width={right ? "33%" : "0%"}
@@ -68,7 +67,7 @@ export const AdminWrapper = (props: AdminWrapperProps) => {
   const { children, padding } = props;
   return (
     <div style={{ width: "100%" }}>
-      <div className={classes.wrapper} style={{ padding }}>
+      <div className={styles.wrapper} style={{ padding }}>
         {children}
       </div>
     </div>

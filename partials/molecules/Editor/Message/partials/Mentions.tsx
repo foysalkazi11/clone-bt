@@ -14,7 +14,6 @@ import tippy, { Instance, Props } from "tippy.js";
 import { LazyQueryExecFunction } from "@apollo/client";
 import { GetUserMentionListQuery, Exact, MentionListFilter } from "@type/graphql";
 import { SuggestionOptions } from "@tiptap/suggestion";
-import { User } from "app/[tenant]/[space]/participants/partials/table/User.table";
 
 type TGetSuggestion = LazyQueryExecFunction<
   GetUserMentionListQuery,

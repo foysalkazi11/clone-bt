@@ -2,10 +2,11 @@
 import Header from "@atomic/organism/Header/Header.component";
 import Menu from "@atomic/organism/Sidemenu/Sidemenu.component";
 import styles from "./layout.module.scss";
-import { useReducer, createContext } from "react";
-import { TSpace, TSpaceAction, reducer, space } from "./layout.reducer";
+import { useReducer } from "react";
+import { reducer, space } from "./layout.reducer";
 import { useQuery } from "@apollo/client";
 import { GET_SPACE_BY_ID } from "@graphql/space.graphql";
+import SpaceContext from "context/Space.context";
 
 interface SpaceLayoutProps {
   params: {
@@ -48,9 +49,3 @@ function SpaceLayout({ children, params }: SpaceLayoutProps) {
 }
 
 export default SpaceLayout;
-
-interface ISpaceContext {
-  state: TSpace;
-  dispatch: React.Dispatch<TSpaceAction>;
-}
-export const SpaceContext = createContext<ISpaceContext>({ state: space, dispatch: () => {} });
