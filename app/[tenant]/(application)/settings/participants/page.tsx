@@ -16,7 +16,7 @@ import Switchmenu from "@atomic/molecules/Switchmenu/Switchmenu.component";
 import { PaginationState } from "@tanstack/react-table";
 import InviteModal from "./partials/invite/Invite.component";
 
-const AdminParticipant = ({ params }: { params: { space: string } }) => {
+const AdminParticipant = () => {
   const [inviteModal, setInviteModal] = useState(false);
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 0,
@@ -26,7 +26,7 @@ const AdminParticipant = ({ params }: { params: { space: string } }) => {
   const { data, fetchMore } = useQuery(GET_SPACE_MEMBERS, {
     variables: {
       page: pageIndex + 1,
-      spaceId: params.space,
+      spaceId: "home",
     },
   });
 

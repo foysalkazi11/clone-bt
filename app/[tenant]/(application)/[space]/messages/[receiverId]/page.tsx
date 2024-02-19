@@ -99,7 +99,7 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
           ...prev,
           listMessagesForUser: {
             ...prev?.listMessagesForUser,
-            items: [...prev?.listMessagesForUser?.items, message],
+            items: [...prev?.listMessagesForUser?.items!, message],
           },
         };
         return newCache;
@@ -112,7 +112,7 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
     <div className={styles.feed}>
       <ThreadHeader />
       <div className={styles.feed__content}>
-        <Posts posts={data.listMessagesForUser.items} onFetchMore={handleFetch} onSubscribe={handleSubscription} />
+        <Posts posts={data.listMessagesForUser.items!} onFetchMore={handleFetch} onSubscribe={handleSubscription} />
         <div ref={bottom} />
       </div>
       <div className={styles.feed__editor}>

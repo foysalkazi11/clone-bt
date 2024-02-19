@@ -130,7 +130,7 @@ const SpaceThread = () => {
           ...prev,
           listMessagesForSpace: {
             ...prev?.listMessagesForSpace,
-            items: [...prev?.listMessagesForSpace?.items, message],
+            items: [...prev?.listMessagesForSpace?.items!, message],
           },
         };
 

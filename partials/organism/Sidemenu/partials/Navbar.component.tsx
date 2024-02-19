@@ -19,13 +19,12 @@ export const SpaceMenu = () => {
   const { data: spaces } = useQuery(GET_MY_SPACES);
   return (
     <Fragment>
-      <MenuHref title="Spaces Home" link="meetups" slug="home" icon={faHome} active={isHome} />
+      <MenuHref title="Spaces Home" link={`home/participants`} icon={faHome} active={isHome} />
       {spaces?.getMySpaces?.map((space) => (
         <MenuHref
           key={space.slug}
-          slug={space.slug}
           title={space.name}
-          link="participants"
+          link={`${space.slug}/participants`}
           icon={faUsers}
           active={id === space.slug}
         />
@@ -38,6 +37,7 @@ const LibraryMenu = (props: MenuLinkProps) => {
   const { activeMenu } = props;
 
   const { id } = useSpace();
+  console.log(id);
   const { data: archives } = useQuery(GET_ARCHIVES, { variables: { spaceId: id }, skip: !id });
 
   return (
@@ -46,7 +46,7 @@ const LibraryMenu = (props: MenuLinkProps) => {
         <MenuHref
           key={archive._id}
           title={archive.archiveName}
-          link={`archive/${archive._id}`}
+          link={`${id}/archive/${archive._id}`}
           icon={faFolders}
           active={false}
         />
@@ -55,7 +55,7 @@ const LibraryMenu = (props: MenuLinkProps) => {
         <MenuHref
           key={menu.link}
           title={menu.title}
-          link={menu.link}
+          link={`${id}/${menu.link}`}
           icon={menu.icon}
           active={menu.link === activeMenu}
           notification={2}
@@ -78,13 +78,8 @@ interface MenuHrefProps extends TLink {
 }
 const MenuHref = (props: MenuHrefProps) => {
   const { title, link, slug, icon, active, notification } = props;
-  const { id } = useSpace();
-  console.log(id);
   return (
-    <Link
-      href={`/blending/${slug || id}/${link}`}
-      className={`${styles.menu__item} ${active ? styles["menu__item--active"] : ""} `}
-    >
+    <Link href={`/blending/${link}`} className={`${styles.menu__item} ${active ? styles["menu__item--active"] : ""} `}>
       <div className={styles.menu__link}>
         <Icon icon={icon} size={20} color="#fd5109" />
         {title}

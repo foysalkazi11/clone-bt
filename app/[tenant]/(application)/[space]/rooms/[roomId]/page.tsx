@@ -133,7 +133,7 @@ const SpaceThread = (props: RoomThreadProps) => {
           ...prev,
           listMessagesForRoom: {
             ...prev?.listMessagesForRoom,
-            items: [...prev?.listMessagesForRoom?.items, message],
+            items: [...prev?.listMessagesForRoom?.items!, message],
           },
         };
         // return newCache;

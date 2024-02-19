@@ -228,6 +228,7 @@ export type CreateNewTenantInput = {
   appClientId?: InputMaybe<Scalars['String']['input']>;
   banner?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
+  displayName?: InputMaybe<Scalars['String']['input']>;
   gqlHostURI?: InputMaybe<Scalars['String']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
   logo?: InputMaybe<Scalars['String']['input']>;
@@ -519,6 +520,7 @@ export type Message = ICommonMessage & {
   replies?: Maybe<Array<Message>>;
   room?: Maybe<Scalars['String']['output']>;
   roomInfo?: Maybe<BasicRoom>;
+  seenBy?: Maybe<Array<Scalars['String']['output']>>;
   senderId?: Maybe<Scalars['String']['output']>;
   senderProfile?: Maybe<UserProfile>;
   space?: Maybe<Scalars['String']['output']>;
@@ -529,7 +531,7 @@ export type Message = ICommonMessage & {
 
 export type MessageConnection = {
   __typename?: 'MessageConnection';
-  items: Array<Message>;
+  items?: Maybe<Array<Message>>;
   nextToken?: Maybe<Scalars['String']['output']>;
   roomInfo?: Maybe<BasicRoom>;
   spaceInfo?: Maybe<BasicSpace>;
@@ -567,6 +569,8 @@ export type Mutation = {
   createInvite: Scalars['String']['output'];
   /**   dynamo lambda resolver */
   createMessage?: Maybe<Message>;
+  /**   notification resolver */
+  createMessageNotification?: Maybe<Notification>;
   /**
    *   mongodb lambda resolver
    *  Space
@@ -650,6 +654,14 @@ export type MutationCreateMessageArgs = {
 };
 
 
+export type MutationCreateMessageNotificationArgs = {
+  room?: InputMaybe<Scalars['String']['input']>;
+  space: Scalars['String']['input'];
+  type: NotificationType;
+  userId?: InputMaybe<Scalars['String']['input']>;
+};
+
+
 export type MutationCreateNewSpaceArgs = {
   input: CreateNewSpace;
 };
@@ -706,7 +718,7 @@ export type MutationCreateUserMessageArgs = {
 
 
 export type MutationDeleteMessagesBySpaceIdArgs = {
-  spaceId: Scalars['ID']['input'];
+  spaceId: Scalars['String']['input'];
 };
 
 
@@ -783,6 +795,33 @@ export type MutationRemoveMemberFromASpaceRoomArgs = {
 export type MutationUpdateUserArgs = {
   input: EditUser;
 };
+
+export type Notification = {
+  __typename?: 'Notification';
+  apps?: Maybe<Scalars['Int']['output']>;
+  blogs?: Maybe<Scalars['Int']['output']>;
+  files?: Maybe<Scalars['Int']['output']>;
+  meetups?: Maybe<Scalars['Int']['output']>;
+  mentions?: Maybe<Scalars['Int']['output']>;
+  messages?: Maybe<Scalars['Int']['output']>;
+  participants?: Maybe<Scalars['Int']['output']>;
+  room?: Maybe<Scalars['String']['output']>;
+  rooms?: Maybe<Scalars['Int']['output']>;
+  saved?: Maybe<Scalars['Int']['output']>;
+  space?: Maybe<Scalars['String']['output']>;
+  type?: Maybe<NotificationType>;
+  userId?: Maybe<Scalars['String']['output']>;
+};
+
+export type NotificationInput = {
+  space: Scalars['String']['input'];
+};
+
+export enum NotificationType {
+  DirectMessage = 'DIRECT_MESSAGE',
+  Mention = 'MENTION',
+  Room = 'ROOM'
+}
 
 export type PinListQueryInput = {
   limit: Scalars['Int']['input'];
@@ -881,6 +920,7 @@ export type Query = {
   listMessagesForRoom: MessageConnection;
   listMessagesForSpace: MessageConnection;
   listMessagesForUser: MessageConnection;
+  listNotification: Array<Notification>;
   listPinMessages: PinMessageList;
   listReplyMessages: Array<Message>;
   listUserImages: UserImages;
@@ -1018,6 +1058,11 @@ export type QueryListMessagesForSpaceArgs = {
 
 export type QueryListMessagesForUserArgs = {
   input: UserQueryMessageInput;
+};
+
+
+export type QueryListNotificationArgs = {
+  input: NotificationInput;
 };
 
 
@@ -1239,6 +1284,7 @@ export type Subscription = {
   onCreateMessageByAllSpace: Message;
   onCreateMessageByRoom: Message;
   onCreateMessageBySpaceId: Message;
+  onCreateMessageNotification: Notification;
   onCreateUserMessage: Message;
 };
 
@@ -1254,6 +1300,14 @@ export type SubscriptionOnCreateMessageBySpaceIdArgs = {
 };
 
 
+export type SubscriptionOnCreateMessageNotificationArgs = {
+  room?: InputMaybe<Scalars['String']['input']>;
+  space: Scalars['String']['input'];
+  type: NotificationType;
+  userId?: InputMaybe<Scalars['String']['input']>;
+};
+
+
 export type SubscriptionOnCreateUserMessageArgs = {
   receiverId: Scalars['String']['input'];
   senderId: Scalars['String']['input'];
@@ -1264,14 +1318,22 @@ export type Tenant = {
   __typename?: 'Tenant';
   _id: Scalars['ID']['output'];
   appClientId?: Maybe<Scalars['String']['output']>;
+  banner?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['AWSDateTime']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
   gqlHostURI?: Maybe<Scalars['String']['output']>;
   isActive?: Maybe<Scalars['Boolean']['output']>;
+  logo?: Maybe<Scalars['String']['output']>;
   ownerInfo?: Maybe<Member>;
+  primaryColor?: Maybe<Scalars['String']['output']>;
+  replyToEmail?: Maybe<Scalars['String']['output']>;
+  secondaryColor?: Maybe<Scalars['String']['output']>;
   tenantAddress?: Maybe<Scalars['String']['output']>;
-  tenantEmail?: Maybe<Scalars['String']['output']>;
+  tenantEmail: Scalars['String']['output'];
   tenantId: Scalars['String']['output'];
   tenantName?: Maybe<Scalars['String']['output']>;
   tenantPackage?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['AWSDateTime']['output']>;
   userPoolId?: Maybe<Scalars['String']['output']>;
 };
 
@@ -1453,7 +1515,7 @@ export type DirectMessagesQueryVariables = Exact<{
 }>;
 
 
-export type DirectMessagesQuery = { __typename?: 'Query', listMessagesForUser: { __typename?: 'MessageConnection', nextToken?: string | null, items: Array<{ __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, parentId?: string | null, isPinned?: boolean | null, totalReplies?: number | null, senderProfile?: { __typename?: 'UserProfile', _id: string, displayName?: string | null, image?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null }> | null, replies?: Array<{ __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, parentId?: string | null, senderProfile?: { __typename?: 'UserProfile', _id: string, displayName?: string | null, image?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null }> | null }> | null }> } };
+export type DirectMessagesQuery = { __typename?: 'Query', listMessagesForUser: { __typename?: 'MessageConnection', nextToken?: string | null, items?: Array<{ __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, parentId?: string | null, isPinned?: boolean | null, totalReplies?: number | null, senderProfile?: { __typename?: 'UserProfile', _id: string, displayName?: string | null, image?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null }> | null, replies?: Array<{ __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, parentId?: string | null, senderProfile?: { __typename?: 'UserProfile', _id: string, displayName?: string | null, image?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null }> | null }> | null }> | null } };
 
 export type PostDirectMessageMutationVariables = Exact<{
   input?: InputMaybe<UserMessageInput>;
@@ -1508,7 +1570,7 @@ export type ListMessagesForRoomQueryVariables = Exact<{
 }>;
 
 
-export type ListMessagesForRoomQuery = { __typename?: 'Query', listMessagesForRoom: { __typename?: 'MessageConnection', nextToken?: string | null, roomInfo?: { __typename?: 'BasicRoom', name: string } | null, items: Array<{ __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, parentId?: string | null, isPinned?: boolean | null, totalReplies?: number | null, senderProfile?: { __typename?: 'UserProfile', _id: string, displayName?: string | null, image?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null }> | null, replies?: Array<{ __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, parentId?: string | null, senderProfile?: { __typename?: 'UserProfile', _id: string, displayName?: string | null, image?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null }> | null }> | null }> } };
+export type ListMessagesForRoomQuery = { __typename?: 'Query', listMessagesForRoom: { __typename?: 'MessageConnection', nextToken?: string | null, roomInfo?: { __typename?: 'BasicRoom', name: string } | null, items?: Array<{ __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, parentId?: string | null, isPinned?: boolean | null, totalReplies?: number | null, senderProfile?: { __typename?: 'UserProfile', _id: string, displayName?: string | null, image?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null }> | null, replies?: Array<{ __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, parentId?: string | null, senderProfile?: { __typename?: 'UserProfile', _id: string, displayName?: string | null, image?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null }> | null }> | null }> | null } };
 
 export type SaveMessageMutationVariables = Exact<{
   input?: InputMaybe<PinMessageInput>;
@@ -1578,6 +1640,13 @@ export type GetSpaceEmbedQueryVariables = Exact<{
 
 export type GetSpaceEmbedQuery = { __typename?: 'Query', getSpaceById: { __typename?: 'Space', _id: string, name: string } };
 
+export type GetATenantByTenantIdQueryVariables = Exact<{
+  tenantId: Scalars['String']['input'];
+}>;
+
+
+export type GetATenantByTenantIdQuery = { __typename?: 'Query', getATenantByTenantId: { __typename?: 'Tenant', tenantName?: string | null, tenantId: string, description?: string | null, logo?: string | null, primaryColor?: string | null, secondaryColor?: string | null, replyToEmail?: string | null, banner?: string | null } };
+
 export type EditATenantMutationVariables = Exact<{
   input: EditTenant;
 }>;
@@ -1591,7 +1660,7 @@ export type SpaceMessageQueryVariables = Exact<{
 }>;
 
 
-export type SpaceMessageQuery = { __typename?: 'Query', listMessagesForSpace: { __typename?: 'MessageConnection', nextToken?: string | null, items: Array<{ __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, parentId?: string | null, isPinned?: boolean | null, totalReplies?: number | null, senderProfile?: { __typename?: 'UserProfile', _id: string, displayName?: string | null, image?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null }> | null, replies?: Array<{ __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, parentId?: string | null, senderProfile?: { __typename?: 'UserProfile', _id: string, displayName?: string | null, image?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null }> | null }> | null }> } };
+export type SpaceMessageQuery = { __typename?: 'Query', listMessagesForSpace: { __typename?: 'MessageConnection', nextToken?: string | null, items?: Array<{ __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, parentId?: string | null, isPinned?: boolean | null, totalReplies?: number | null, senderProfile?: { __typename?: 'UserProfile', _id: string, displayName?: string | null, image?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null }> | null, replies?: Array<{ __typename?: 'Message', _id: string, content?: string | null, createdAt?: string | null, parentId?: string | null, senderProfile?: { __typename?: 'UserProfile', _id: string, displayName?: string | null, image?: string | null } | null, images?: Array<{ __typename?: 'ImageWithHash', hash?: string | null, url?: string | null }> | null }> | null }> | null } };
 
 export type RepliesQueryVariables = Exact<{
   input: ReplyMessageInput;
@@ -1680,6 +1749,7 @@ export const EditSpaceDocument = {"kind":"Document","definitions":[{"kind":"Oper
 export const RemoveSpaceDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"RemoveSpace"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"removeASpace"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"spaceId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}}}]}]}}]} as unknown as DocumentNode<RemoveSpaceMutation, RemoveSpaceMutationVariables>;
 export const JoinSpaceDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"JoinSpace"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"joinASpace"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"spaceId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}}}]}]}}]} as unknown as DocumentNode<JoinSpaceMutation, JoinSpaceMutationVariables>;
 export const GetSpaceEmbedDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetSpaceEmbed"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getSpaceById"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"spaceId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}}]} as unknown as DocumentNode<GetSpaceEmbedQuery, GetSpaceEmbedQueryVariables>;
+export const GetATenantByTenantIdDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetATenantByTenantId"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"tenantId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getATenantByTenantId"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"tenantId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"tenantId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"tenantName"}},{"kind":"Field","name":{"kind":"Name","value":"tenantId"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"logo"}},{"kind":"Field","name":{"kind":"Name","value":"primaryColor"}},{"kind":"Field","name":{"kind":"Name","value":"secondaryColor"}},{"kind":"Field","name":{"kind":"Name","value":"replyToEmail"}},{"kind":"Field","name":{"kind":"Name","value":"banner"}}]}}]}}]} as unknown as DocumentNode<GetATenantByTenantIdQuery, GetATenantByTenantIdQueryVariables>;
 export const EditATenantDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"EditATenant"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"EditTenant"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"editATenant"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}}]}}]}}]} as unknown as DocumentNode<EditATenantMutation, EditATenantMutationVariables>;
 export const SpaceMessageDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"SpaceMessage"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"nextToken"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"listMessagesForSpace"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"limit"},"value":{"kind":"IntValue","value":"25"}},{"kind":"ObjectField","name":{"kind":"Name","value":"space"},"value":{"kind":"Variable","name":{"kind":"Name","value":"spaceId"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"nextToken"},"value":{"kind":"Variable","name":{"kind":"Name","value":"nextToken"}}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Message"}}]}},{"kind":"Field","name":{"kind":"Name","value":"nextToken"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Message"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Message"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"content"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"senderProfile"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}}]}},{"kind":"Field","name":{"kind":"Name","value":"images"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"parentId"}},{"kind":"Field","name":{"kind":"Name","value":"isPinned"}},{"kind":"Field","name":{"kind":"Name","value":"totalReplies"}},{"kind":"Field","name":{"kind":"Name","value":"replies"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"content"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"senderProfile"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}}]}},{"kind":"Field","name":{"kind":"Name","value":"images"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"parentId"}}]}}]}}]} as unknown as DocumentNode<SpaceMessageQuery, SpaceMessageQueryVariables>;
 export const RepliesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"Replies"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ReplyMessageInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"listReplyMessages"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"Message"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Message"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Message"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"content"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"senderProfile"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}}]}},{"kind":"Field","name":{"kind":"Name","value":"images"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"parentId"}},{"kind":"Field","name":{"kind":"Name","value":"isPinned"}},{"kind":"Field","name":{"kind":"Name","value":"totalReplies"}},{"kind":"Field","name":{"kind":"Name","value":"replies"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"content"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"senderProfile"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}}]}},{"kind":"Field","name":{"kind":"Name","value":"images"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"parentId"}}]}}]}}]} as unknown as DocumentNode<RepliesQuery, RepliesQueryVariables>;

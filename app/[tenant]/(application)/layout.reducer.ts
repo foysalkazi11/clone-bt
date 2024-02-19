@@ -48,7 +48,7 @@ export function reducer(state: TSpace, action: TSpaceAction) {
 }
 
 export const space: TSpace = {
-  id: "",
+  id: "home",
   tenant: "",
   isHome: true,
   breadcrumbs: [],
@@ -58,7 +58,7 @@ export const space: TSpace = {
     right: true,
   },
   space: {
-    _id: "",
+    _id: "home",
     members: [],
     name: "",
     isEnabledJoin: false,
