@@ -1,0 +1,86 @@
+.page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  width: 100%;
+  &__wrapper {
+    background-color: white;
+    width: 35rem;
+    height: 46.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    > h2 {
+      margin-bottom: 4rem;
+    }
+    p {
+      color: #9a9a9a;
+      font-size: 1.4rem;
+      margin-bottom: 5px;
+    }
+  }
+}
+
+.form {
+  background-color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  &__title {
+    font-weight: 700;
+    font-size: 3.2rem;
+    color: #231d1b;
+    margin-bottom: 2rem;
+  }
+  &__main {
+    width: 80%;
+    > input {
+      margin-bottom: 2rem;
+    }
+  }
+  &__checkbox {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9b9a9a;
+    input {
+      margin-right: 1rem;
+      accent-color: #fd5109;
+    }
+  }
+  &__button {
+    display: block;
+    color: white;
+    text-transform: uppercase;
+    font-size: 1.4rem;
+    padding: 1rem 5rem;
+    border-radius: 3rem;
+    margin: 2rem auto;
+    background-color: #fd5109;
+  }
+}
+
+.field {
+  display: block;
+  margin-bottom: 1rem;
+  width: 100%;
+  border: none;
+  background-color: #eee;
+  padding: 1rem 2rem;
+  font-size: 1.6rem;
+  color: #231d1b;
+  border-radius: 5px;
+  &:focus {
+    outline: none;
+  }
+}
+
+.resendbtn {
+  color: #fd5109;
+  font-weight: 500;
+  display: block;
+  margin: auto;
+}

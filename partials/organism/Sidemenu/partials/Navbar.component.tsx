@@ -79,6 +79,7 @@ interface MenuHrefProps extends TLink {
 const MenuHref = (props: MenuHrefProps) => {
   const { title, link, slug, icon, active, notification } = props;
   const { id } = useSpace();
+  console.log(id);
   return (
     <Link
       href={`/blending/${slug || id}/${link}`}

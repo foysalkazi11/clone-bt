@@ -66,7 +66,7 @@ const LoginPage = ({ params }: { params: { tenant: string } }) => {
     <section className={styles.auth}>
       <aside className={styles.auth__aside}>
         <img src="/logo.png" alt="Tenant Logo" />
-        <p>Welcome back to the Blending 101. We hope you continue to blend lif into your lifestyle!</p>
+        <p>Welcome back to the Blending 101. We hope you continue to blend life into your lifestyle!</p>
       </aside>
       <main className={styles.auth__main}>
         <h1 className={styles.auth__title}>Log In</h1>
