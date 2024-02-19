@@ -1,5 +1,5 @@
-@import '../../../styles/variables';
-@import '../../../styles/mixins';
+@import "../../../styles/variables";
+@import "../../../styles/mixins";
 
 .chips {
   display: flex;
@@ -21,35 +21,40 @@
   text-align: center;
   display: inline-flex;
   position: relative;
-  // border: 1px solid #ddd;
-  box-shadow: 1px 2px 4px $shadowGrey;
-  border: 1px solid $lightBgGrey;
+  border: 1px solid #d6d6d6;
   justify-content: center;
-  &:hover .chip__remove {
-    opacity: 1;
-    visibility: visible;
-  }
-}
-.options {
   cursor: pointer;
-  transition: border 0.5s;
-  margin-left: 0 !important;
-  margin-right: 1rem !important;
-  &--selected {
-    border: 1px solid $primaryColor !important;
-    & button {
-      background-color: $primaryColor !important;
-      color: white !important;
-    }
-  }
   &:hover {
-    border: 1px solid $darkGrey;
-    & button {
-      background-color: $darkGrey;
-      color: $primaryColor;
+    color: white;
+    background-color: lighten($color: $primaryColor, $amount: 0.5);
+    .chip__remove {
+      opacity: 1;
+      visibility: visible;
     }
   }
 }
+// .options {
+//   cursor: pointer;
+//   transition: border 0.5s;
+//   margin-left: 0 !important;
+//   margin-right: 1rem !important;
+//   &--selected {
+//     border: 1px solid $primaryColor !important;
+//     & button {
+//       background-color: $primaryColor !important;
+//       color: white !important;
+//     }
+//   }
+//   &:hover {
+//     color: red;
+//     // background-color: lighten($primaryColor, 50%);
+//     border: 1px solid $darkGrey;
+//     & button {
+//       background-color: $darkGrey;
+//       color: $primaryColor;
+//     }
+//   }
+// }
 
 .chip__title {
   font-size: 1.4rem;

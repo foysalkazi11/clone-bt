@@ -10,12 +10,8 @@ interface ColorPickerProps {
 }
 const ColorPicker = (props: ColorPickerProps) => {
   const { label = "Label", className, name } = props;
-  const [picker, setPicker] = useState("#000");
 
-  const {
-    formState: { errors },
-    register = () => {},
-  } = useFormContext<any>();
+  const { watch, formState, register = () => {} } = useFormContext<any>();
 
   return (
     <fieldset className={`${className} ${styles.color}`}>
@@ -23,7 +19,7 @@ const ColorPicker = (props: ColorPickerProps) => {
         <span>{label}</span>
         <input id="color" name="name" type="color" {...register(name || label)} />
       </label>
-      <p>{picker}</p>
+      <p>{watch(name)}</p>
     </fieldset>
   );
 };

@@ -22,7 +22,7 @@ const AdminParticipant = () => {
     pageIndex: 0,
     pageSize: 2,
   });
-  console.log({ pageIndex, pageSize });
+
   const { data, fetchMore } = useQuery(GET_SPACE_MEMBERS, {
     variables: {
       page: pageIndex + 1,

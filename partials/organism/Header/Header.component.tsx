@@ -9,6 +9,7 @@ import styles from "./Header.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useSpace } from "hooks/useSpace";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import routes from "routes";
 
 const Header = () => {
   const user = useUser();
@@ -34,7 +35,7 @@ const Header = () => {
           ))}
         </div>
       </div>
-      <Link href={`/${tenant}/profile`}>
+      <Link href={`/${tenant}/${routes.userProfile}`}>
         <Avatar size="3.5rem" src={user?.image} />
       </Link>
     </header>

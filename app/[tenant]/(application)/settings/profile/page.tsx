@@ -13,15 +13,15 @@ import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
 import Headline from "@atomic/molecules/Headline/Headline.component";
 import ColorPicker from "@atomic/atoms/Forms/colorpicker/ColorPicker.component";
 import getImage from "utils/image/getImage";
-import { useMutation } from "@apollo/client";
-import { EDIT_TENANT } from "@graphql/tenant.graphql";
+import { useMutation, useQuery } from "@apollo/client";
+import { EDIT_TENANT, GET_TENANT } from "@graphql/tenant.graphql";
 import uploadImage from "utils/image/uploadImage";
 
 const tenantSchema = z.object({
   tenantName: z.string(),
   description: z.string(),
-  logo: z.string(),
-  banner: z.string(),
+  logo: z.string().optional(),
+  banner: z.string().optional(),
   replyToEmail: z.string().email(),
   primaryColor: z.string(),
   secondaryColor: z.string(),
@@ -33,8 +33,8 @@ const tenantDefault: TTenant = {
   logo: "",
   banner: "",
   replyToEmail: "",
-  primaryColor: "",
-  secondaryColor: "",
+  primaryColor: "#fe5d1f",
+  secondaryColor: "#28c397",
 };
 
 const TenantProfile = ({ params }: { params: { tenant: string } }) => {
@@ -43,10 +43,26 @@ const TenantProfile = ({ params }: { params: { tenant: string } }) => {
     defaultValues: tenantDefault,
   });
 
+  useQuery(GET_TENANT, {
+    variables: { tenantId: params.tenant },
+    onCompleted: (data) => {
+      const tenant = data.getATenantByTenantId;
+      if (!tenant) return;
+      methods.reset({
+        tenantName: tenant?.tenantName!,
+        description: tenant?.description!,
+        replyToEmail: tenant?.replyToEmail!,
+        primaryColor: tenant?.primaryColor!,
+        secondaryColor: tenant?.secondaryColor!,
+      });
+      setLogo(tenant?.logo!);
+      setBanner(tenant?.banner!);
+    },
+  });
+  const [editTenant] = useMutation(EDIT_TENANT);
+
   const [logo, setLogo] = useState<File | string>("");
   const [banner, setBanner] = useState<File | string>("");
-
-  const [editTenant] = useMutation(EDIT_TENANT);
 
   const onEditTenant: SubmitHandler<TTenant> = async (data) => {
     let logoUrl, bannerUrl;
@@ -84,7 +100,7 @@ const TenantProfile = ({ params }: { params: { tenant: string } }) => {
           <div className="row">
             <div className="col-6">
               <h2 className={styles.spaceform__title}>Details</h2>
-              <Textfield name="tenantName" label="Community Name" className="mb-30" />
+              <Textfield name="tenantName" disabled label="Community Name" className="mb-30" />
               <Textarea name="description" label="Description" className="mb-30" />
               <Textfield name="replyToEmail" label="Reply to Email" className="mb-30" />
             </div>

@@ -1,0 +1,29 @@
+@import "variables";
+
+.close {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 2rem;
+}
+
+.settings {
+  max-width: 114rem;
+  margin-top: 2rem;
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  &__button {
+    border: 1px solid #d6d6d6;
+    padding: 1rem 2rem;
+    border-radius: 5px;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #1c1c1c;
+    svg {
+      color: $secondaryColor;
+    }
+  }
+}

@@ -41,6 +41,7 @@ const routes = Object.freeze({
     monetize: "settings/monetize",
     market: "settings/market",
   },
+  userProfile: "user/profile",
 });
 
 export type TLink = {
