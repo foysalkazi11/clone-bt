@@ -1,10 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { RoleType } from "@type/graphql";
 import React, { useEffect } from "react";
-import { FormProvider, useForm } from "react-hook-form";
+import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";
 import Button from "@atomic/atoms/Button/Button.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
+import { useMutation } from "@apollo/client";
+import { UPDATE_USER } from "@graphql/user.graphql";
 
 const userSchema = z.object({
   firstName: z.string().optional().nullable(),
@@ -12,8 +14,8 @@ const userSchema = z.object({
   displayName: z.string().optional(),
   email: z.string().email(),
   role: z.nativeEnum(RoleType),
-  phone: z.string().optional(),
-  country: z.string().optional(),
+  phoneNumber: z.string().optional().nullable(),
+  location: z.string().optional().nullable(),
 });
 type TUser = z.infer<typeof userSchema>;
 const userDefault: TUser = {
@@ -22,7 +24,8 @@ const userDefault: TUser = {
   email: "",
   role: RoleType.User,
   displayName: "",
-  phone: "",
+  phoneNumber: "",
+  location: "",
 };
 
 const Edituser = (member: User["member"]) => {
@@ -31,17 +34,38 @@ const Edituser = (member: User["member"]) => {
     defaultValues: userDefault,
   });
 
+  const [updateUser] = useMutation(UPDATE_USER);
+
   useEffect(() => {
     if (!member) return;
     methods.reset({
       firstName: member.firstName,
       lastName: member.lastName,
+      displayName: member.displayName!,
+      role: member.role!,
+      phoneNumber: member.phoneNumber,
+      location: member.location,
       email: member.email,
     });
   }, [member, methods]);
 
-  const onHide = () => {};
-  const onSubmit = () => {};
+  const onSubmit: SubmitHandler<TUser> = (data) => {
+    updateUser({
+      variables: {
+        input: {
+          editId: member?._id,
+          editableObject: {
+            firstName: data.firstName,
+            lastName: data.lastName,
+            displayName: data.displayName,
+            role: data.role,
+            phoneNumber: data.phoneNumber,
+            location: data.location,
+          },
+        },
+      },
+    });
+  };
 
   return (
     <FormProvider {...methods}>
@@ -62,10 +86,10 @@ const Edituser = (member: User["member"]) => {
           <Textfield name="email" label="Email Address" />
         </fieldset>
         <fieldset className="col-6">
-          <Textfield name="phone" label="Phone" />
+          <Textfield name="phoneNumber" label="Phone" />
         </fieldset>
         <fieldset className="col-6">
-          <Textfield name="country" label="Country" />
+          <Textfield name="location" label="Country" />
         </fieldset>
         <fieldset className="col-12 flex jc-center">
           <Button type="submit" align="center" variant="contained" color="secondary" width={200}>

@@ -1,7 +1,7 @@
-import { GetAllMembersQuery } from "@type/graphql";
+import { GetAllMembersQuery, MembersQuery } from "@type/graphql";
 
 declare global {
-  type User = GetAllMembersQuery["getAllMembersOfASpace"]["users"][number];
+  type User = MembersQuery["getAllUsers"]["users"][number];
 }
 
 export {};

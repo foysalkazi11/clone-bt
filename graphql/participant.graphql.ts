@@ -22,3 +22,25 @@ export const GET_SPACE_MEMBERS = gql(`
     }
   }
 `);
+
+export const GET_ALL_MEMBERS = gql(`
+  query Members($input: GetAllMembersOfASpaceInput!) {
+    getAllUsers:getAllMembersOfASpace(input: $input) {
+      users {
+        member: userId {
+          _id
+          image
+          firstName
+          lastName
+          email
+          displayName
+          location
+          phoneNumber
+          createdAt
+          role
+        }
+      }
+      total
+    }
+  }
+`);

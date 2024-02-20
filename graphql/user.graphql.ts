@@ -15,13 +15,8 @@ export const GET_USER = gql(`
 `);
 
 export const CHECK_USER_EXISTENCE = gql(`
-  query CheckUser($email: String!) {
-    checkUserExistence(email: $email) {
-      _id
-      tenantId {
-        tenantId
-      }
-    }
+  query Query($input: CheckUserExistenceInput!) {
+    checkUserExistence(input: $input)
   }
 `);
 

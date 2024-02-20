@@ -33,7 +33,7 @@ const UserProfile = (props: UserProfileProps) => {
             <IconButton icon={faPen} variant="outline" size={36} iconSize={20} onClick={() => setShowEdit(true)} />
           )}
         </div>
-        {showEdit ? <EditUser {...member!} /> : <Summary />}
+        {member && showEdit ? <EditUser {...member} /> : <Summary {...member!} />}
       </div>
     </Modal>
   );

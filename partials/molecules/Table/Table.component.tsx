@@ -1,61 +1,43 @@
-import React, { Fragment, useMemo, useState } from "react";
-import {
-  ColumnDef,
-  PaginationState,
-  flexRender,
-  getCoreRowModel,
-  getPaginationRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+import React from "react";
+import { flexRender, Table as TableType } from "@tanstack/react-table";
 
 import styles from "./Table.module.scss";
 import Pagination from "../Pagination/Pagination.component";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { faCaretUp, faCaretDown } from "@fortawesome/pro-solid-svg-icons";
 
 interface TableProps {
-  pageIndex: number;
-  pageSize: number;
-  setPagination: Dispatch<PaginationState>;
-  data: any[];
-  columns: ColumnDef<any, any>[];
+  table: TableType<any>;
+  pagination?: boolean;
 }
 
 const Table = (props: TableProps) => {
-  const { data, columns, pageIndex, pageSize, setPagination } = props;
-  const pagination = {
-    pageIndex,
-    pageSize,
-  };
-  // const pagination = useMemo(
-  //   () => ({
-  //     pageIndex,
-  //     pageSize,
-  //   }),
-  //   [pageIndex, pageSize],
-  // );
-
-  const table = useReactTable({
-    data: data,
-    columns: columns,
-    getCoreRowModel: getCoreRowModel(),
-    manualPagination: true,
-    state: {
-      pagination,
-    },
-    pageCount: 5,
-    onPaginationChange: setPagination,
-  });
-
+  const { table, pagination = false } = props;
   return (
     <div className={styles.table__wrapper}>
       <table className={styles.table}>
         <thead>
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
-              {headerGroup.headers.map((header) => (
-                <th key={header.id} style={{ width: header.getSize() }}>
-                  {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
-                </th>
-              ))}
+              {headerGroup.headers.map((header) => {
+                const sortable = header.column.getCanSort();
+                const sortType = header.column.getIsSorted();
+                return (
+                  <th
+                    key={header.id}
+                    className={sortable ? styles.sort__enable : styles.sort__disable}
+                    /** For setting the column size */
+                    style={{ width: header.getSize() }}
+                    /** For sorting by column */
+                    onClick={header.column.getToggleSortingHandler()}
+                  >
+                    {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                    {sortable && sortType && (
+                      <Icon className="ml-10" icon={sortType === "asc" ? faCaretUp : faCaretDown} />
+                    )}
+                  </th>
+                );
+              })}
             </tr>
           ))}
         </thead>
@@ -69,9 +51,11 @@ const Table = (props: TableProps) => {
           ))}
         </tbody>
       </table>
-      <div className={styles.table__pagination}>
-        <Pagination table={table} />
-      </div>
+      {pagination && (
+        <div className={styles.table__pagination}>
+          <Pagination table={table} />
+        </div>
+      )}
     </div>
   );
 };

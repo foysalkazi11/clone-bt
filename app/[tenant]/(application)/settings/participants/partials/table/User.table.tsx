@@ -2,14 +2,41 @@ import { createColumnHelper } from "@tanstack/react-table";
 
 import styles from "./User.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
-import { Fragment, useState } from "react";
+import { Fragment, HTMLProps, useEffect, useRef, useState } from "react";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faEllipsisH } from "@fortawesome/pro-regular-svg-icons";
 import UserProfile from "../profile/Profile.component";
+import { format, parseISO } from "date-fns";
 
 const columnHelper = createColumnHelper<User>();
 export const columns = [
   columnHelper.accessor("member", {
+    enableSorting: false,
+    header: ({ table }) => (
+      <IndeterminateCheckbox
+        {...{
+          checked: table.getIsAllRowsSelected(),
+          indeterminate: table.getIsSomeRowsSelected(),
+          onChange: table.getToggleAllRowsSelectedHandler(),
+        }}
+      />
+    ),
+    cell: ({ row }) => (
+      <div className="px-1">
+        <IndeterminateCheckbox
+          {...{
+            checked: row.getIsSelected(),
+            disabled: !row.getCanSelect(),
+            indeterminate: row.getIsSomeSelected(),
+            onChange: row.getToggleSelectedHandler(),
+          }}
+        />
+      </div>
+    ),
+    size: 70,
+  }),
+  columnHelper.accessor("member", {
+    enableSorting: false,
     cell: (info) => {
       const member = info.getValue();
       return (
@@ -22,15 +49,19 @@ export const columns = [
     header: () => "Full Name",
   }),
   columnHelper.accessor("member", {
-    cell: (info) => "03.24.20 at 8:47 am",
+    cell: (info) => {
+      const inputDate = parseISO(info.getValue()?.createdAt);
+      const date = format(inputDate, "MM.dd.yy 'at' h:mm a");
+      return date;
+    },
     header: () => "Member Date",
   }),
   columnHelper.accessor("member", {
-    cell: (info) => "Jacksonville, FL",
+    cell: (info) => info.getValue()?.location,
     header: () => "Location",
   }),
-  columnHelper.accessor("roleType", {
-    cell: (info) => info.getValue(),
+  columnHelper.accessor("member", {
+    cell: (info) => info.getValue()?.role,
     header: () => "Member Type",
   }),
   columnHelper.accessor("member", {
@@ -39,11 +70,12 @@ export const columns = [
     size: 200,
   }),
   columnHelper.accessor("member", {
-    cell: (info) => "(710) 416-8613",
+    cell: (info) => info.getValue()?.phoneNumber,
     header: () => "Phone",
     size: 100,
   }),
   columnHelper.accessor("member", {
+    enableSorting: false,
     cell: (info) => {
       // eslint-disable-next-line react-hooks/rules-of-hooks
       const [show, setShow] = useState(false);
@@ -57,6 +89,22 @@ export const columns = [
       );
     },
     header: () => "",
-    size: 40,
+    size: 50,
   }),
 ];
+
+function IndeterminateCheckbox({
+  indeterminate,
+  className = "",
+  ...rest
+}: { indeterminate?: boolean } & HTMLProps<HTMLInputElement>) {
+  const ref = useRef<HTMLInputElement>(null!);
+
+  useEffect(() => {
+    if (typeof indeterminate === "boolean") {
+      ref.current.indeterminate = !rest.checked && indeterminate;
+    }
+  }, [ref, indeterminate]);
+
+  return <input type="checkbox" ref={ref} className={className + " cursor-pointer"} {...rest} />;
+}

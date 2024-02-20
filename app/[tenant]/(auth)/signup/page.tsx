@@ -43,7 +43,10 @@ const SignupPage = ({ params }: { params: { tenant: string } }) => {
       setLoading(true);
       const result = await checkUser({
         variables: {
-          email: data.email,
+          input: {
+            email: data.email,
+            tenantId: tenant,
+          },
         },
       });
       if (!result.data) return;

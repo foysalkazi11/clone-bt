@@ -6,32 +6,36 @@ import Table from "@atomic/molecules/TableX/Table.component";
 import { useReactTable, getCoreRowModel, createColumnHelper } from "@tanstack/react-table";
 
 import styles from "../Profile.module.scss";
+import { format, parseISO } from "date-fns";
 
-const Summary = () => {
+const Summary = (member: User["member"]) => {
   const table = useReactTable({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
   });
 
+  const inputDate = parseISO(member?.createdAt);
+  const date = format(inputDate, "MM.dd.yy 'at' h:mm a");
+
   return (
     <Fragment>
       <div className={styles.profile}>
         <div>
-          <h3>June Cha</h3>
-          <span>wahidhouqe@gmail.com</span>
+          <h3>{member?.displayName}</h3>
+          <span>{member?.email}</span>
         </div>
         <div className="flex">
           <Icon icon={faLocationDot} />
           <p>
-            1234 W Peachtree St. Atlanta, GA 32223
+            {member?.location ?? "Unknown Location"}
             <br />
-            (678) 464-5404
+            {member?.phoneNumber ?? "Unknown Number"}
           </p>
         </div>
         <div className="flex">
           <Icon icon={faClock} />
-          <p>4.19.20 at 8:45 pm</p>
+          <p>{date}</p>
         </div>
       </div>
       <Table table={table} className="mt-30" />
