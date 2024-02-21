@@ -13,6 +13,7 @@ import { sendUserAttributeVerificationCode, updateUserAttributes } from "aws-amp
 import { useRouter } from "next/navigation";
 import { toast, Bounce } from "react-toastify";
 import { toastError } from "utils/toast";
+import routes from "routes";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -38,7 +39,7 @@ const LoginPage = ({ params }: { params: { tenant: string } }) => {
 
   const onSuccess = async () => {
     const existingUser = searchParams.get("member") === "existing";
-    if (!existingUser) return;
+    if (!existingUser) return router.push(`/${params.tenant}/${routes.discovery}`);
 
     try {
       /** If the user already exists in the bigtopa cognito pool */

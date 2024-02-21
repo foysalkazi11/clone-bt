@@ -3,15 +3,17 @@
 import React, { useState } from "react";
 import styles from "../layout.module.scss";
 import Link from "next/link";
-import { sendUserAttributeVerificationCode } from "aws-amplify/auth";
 
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
-import { useLazyQuery } from "@apollo/client";
-import { CHECK_USER_EXISTENCE } from "@graphql/user.graphql";
+import { useLazyQuery, useMutation } from "@apollo/client";
+import { CHECK_USER_EXISTENCE, CREATE_USER } from "@graphql/user.graphql";
+import { StatusType } from "@type/graphql";
+import { toastError } from "utils/toast";
+import { signUp } from "aws-amplify/auth";
 
 const signUpSchema = z.object({
   email: z.string().email(),
@@ -35,8 +37,6 @@ const SignupPage = ({ params }: { params: { tenant: string } }) => {
   const [loading, setLoading] = useState(false);
 
   const [checkUser] = useLazyQuery(CHECK_USER_EXISTENCE);
-
-  console.log(formState);
   const onSubmit: SubmitHandler<TSignup> = async (data) => {
     if (!tenant) return;
     try {
@@ -49,15 +49,26 @@ const SignupPage = ({ params }: { params: { tenant: string } }) => {
           },
         },
       });
-      if (!result.data) return;
-      const isExisting = result.data.checkUserExistence.length > 0;
-      if (isExisting) {
-        alert("User already exists");
+      if (!result || !result.data) return;
+      const existence = result.data.checkUserExistence;
+      if (existence === StatusType.CurrentTenantExist) {
+        toastError("User already exists in this tenant");
+      } else if (existence === StatusType.DifferentTenantExist) {
+        toastError("User already exists in this platform under different tenant");
         localStorage.clear();
         router.push(`/${tenant}/login?member=existing`);
+      } else {
+        const { isSignUpComplete, nextStep } = await signUp({
+          username: data.email,
+          password: data.password,
+        });
+        if (!isSignUpComplete && nextStep.signUpStep === "CONFIRM_SIGN_UP") {
+          router.push(`/${tenant}/signup/verification?email=${data.email}`);
+        }
       }
-    } catch (error) {
-      console.log("error signing up:", error);
+      setLoading(false);
+    } catch (error: any) {
+      toastError(error.message);
     }
   };
 

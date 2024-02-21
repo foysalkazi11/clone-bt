@@ -74,7 +74,7 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   const isPublicRoute = useMemo(() => {
     const tenantUrl = `/${tenant}`;
     const url = pathname.replace(tenantUrl, "");
-    return PUBLIC_ROUTES.includes(url) || pathname === tenantUrl;
+    return PUBLIC_ROUTES.includes(url);
   }, [pathname, tenant]);
 
   const authenticationHandler = useCallback(async () => {
@@ -90,11 +90,11 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
         loggedIn: true,
       });
     } catch (err) {
-      router.push(`/${tenant}/${routes.auth.login}`);
+      if (pathname !== `/${tenant}`) router.push(`/${tenant}/${routes.auth.login}`);
       setLoading(false);
       setUser(DEFAULT_USER);
     }
-  }, [router, tenant]);
+  }, [pathname, router, tenant]);
 
   useEffect(() => {
     // Skipping auth checking if the URL is public
@@ -116,7 +116,6 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
       await authenticationHandler();
 
       if (onSuccess) await onSuccess(user);
-      // if (isSignedIn) router.push(`/${tenant}/home/${routes.library.meetups}`);
     } catch (error: any) {
       notification("error", error?.message);
       if (onError) onError(error);

@@ -9,7 +9,7 @@ import { SubmitHandler, useForm } from "react-hook-form";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@apollo/client";
-import { ADD_USER_TO_TENANT } from "@graphql/user.graphql";
+import { ADD_USER_TO_TENANT, CREATE_USER } from "@graphql/user.graphql";
 import { RoleType } from "@type/graphql";
 import { toastError } from "utils/toast";
 import routes from "routes";
@@ -31,15 +31,16 @@ const VerificationPage = ({ params: { tenant } }: { params: { tenant: string } }
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
-  const [addUserToTenant] = useMutation(ADD_USER_TO_TENANT);
+  const [createUser] = useMutation(CREATE_USER);
 
   const onSubmit: SubmitHandler<TToken> = async (data) => {
     setLoading(true);
     try {
       await confirmUserAttribute({ userAttributeKey: "email", confirmationCode: data.token });
-      await addUserToTenant({
+      await createUser({
         variables: {
           input: {
+            email: "motor93796@lendfash.com",
             tenantId: tenant,
           },
         },

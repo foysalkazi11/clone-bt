@@ -98,7 +98,7 @@ export type ChatUsersQueryInput = {
 
 export type CheckUserExistenceInput = {
   email: Scalars['String']['input'];
-  tenantId: Scalars['String']['input'];
+  tenantId?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type CreateEditSpace = {
@@ -476,7 +476,7 @@ export type MemberFacilitator = {
   invitedBy?: Maybe<Member>;
   message?: Maybe<Scalars['String']['output']>;
   roleType: RoleType;
-  userId?: Maybe<Member>;
+  userId: Member;
 };
 
 export type MentionListFilter = {
@@ -1556,14 +1556,14 @@ export type GetAllMembersQueryVariables = Exact<{
 }>;
 
 
-export type GetAllMembersQuery = { __typename?: 'Query', getAllMembersOfASpace: { __typename?: 'UsersWithPagination', total: number, users: Array<{ __typename?: 'MemberFacilitator', roleType: RoleType, member?: { __typename?: 'Member', _id: string, image?: string | null, firstName?: string | null, lastName?: string | null, email: string, displayName?: string | null } | null }> } };
+export type GetAllMembersQuery = { __typename?: 'Query', getAllMembersOfASpace: { __typename?: 'UsersWithPagination', total: number, users: Array<{ __typename?: 'MemberFacilitator', roleType: RoleType, member: { __typename?: 'Member', _id: string, image?: string | null, firstName?: string | null, lastName?: string | null, email: string, displayName?: string | null } }> } };
 
 export type MembersQueryVariables = Exact<{
   input: GetAllMembersOfASpaceInput;
 }>;
 
 
-export type MembersQuery = { __typename?: 'Query', getAllUsers: { __typename?: 'UsersWithPagination', total: number, users: Array<{ __typename?: 'MemberFacilitator', member?: { __typename?: 'Member', _id: string, image?: string | null, firstName?: string | null, lastName?: string | null, email: string, displayName?: string | null, location?: string | null, phoneNumber?: string | null, createdAt?: any | null, role?: RoleType | null } | null }> } };
+export type MembersQuery = { __typename?: 'Query', getAllUsers: { __typename?: 'UsersWithPagination', total: number, users: Array<{ __typename?: 'MemberFacilitator', member: { __typename?: 'Member', _id: string, image?: string | null, firstName?: string | null, lastName?: string | null, email: string, displayName?: string | null, location?: string | null, phoneNumber?: string | null, createdAt?: any | null, role?: RoleType | null } }> } };
 
 export type RoomFragment = { __typename?: 'SpaceRoom', _id: string, slug: string, name: string, description?: string | null };
 
@@ -1732,6 +1732,13 @@ export type CreateInviteForTenantMutationVariables = Exact<{
 
 export type CreateInviteForTenantMutation = { __typename?: 'Mutation', createInvite: string };
 
+export type CreateTenantUserMutationVariables = Exact<{
+  input: CreateUserInput;
+}>;
+
+
+export type CreateTenantUserMutation = { __typename?: 'Mutation', createNewUser: string };
+
 export const BlogFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Blog"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpaceBlog"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"body"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"author"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}}]}}]}}]} as unknown as DocumentNode<BlogFragment, unknown>;
 export const MessageFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Message"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Message"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"content"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"senderProfile"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}}]}},{"kind":"Field","name":{"kind":"Name","value":"images"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"parentId"}},{"kind":"Field","name":{"kind":"Name","value":"isPinned"}},{"kind":"Field","name":{"kind":"Name","value":"totalReplies"}},{"kind":"Field","name":{"kind":"Name","value":"replies"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"content"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"senderProfile"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"displayName"}},{"kind":"Field","name":{"kind":"Name","value":"image"}}]}},{"kind":"Field","name":{"kind":"Name","value":"images"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"hash"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"parentId"}}]}}]}}]} as unknown as DocumentNode<MessageFragment, unknown>;
 export const RoomFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"Room"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SpaceRoom"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}}]}}]} as unknown as DocumentNode<RoomFragment, unknown>;
@@ -1777,3 +1784,4 @@ export const QueryDocument = {"kind":"Document","definitions":[{"kind":"Operatio
 export const CreateNewTenantUserDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createNewTenantUser"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreateNewTenantUserInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createNewTenantUser"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}]}]}}]} as unknown as DocumentNode<CreateNewTenantUserMutation, CreateNewTenantUserMutationVariables>;
 export const UpdateUserDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UpdateUser"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"EditUser"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updateUser"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}]}]}}]} as unknown as DocumentNode<UpdateUserMutation, UpdateUserMutationVariables>;
 export const CreateInviteForTenantDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"createInviteForTenant"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"InviteInput"}}}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createInvite"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}]}]}}]} as unknown as DocumentNode<CreateInviteForTenantMutation, CreateInviteForTenantMutationVariables>;
+export const CreateTenantUserDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"CreateTenantUser"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"CreateUserInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createNewUser"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}]}]}}]} as unknown as DocumentNode<CreateTenantUserMutation, CreateTenantUserMutationVariables>;

@@ -10,27 +10,28 @@ import React from "react";
 import styles from "./Community.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { JOIN_SPACE } from "@graphql/space.graphql";
+import { useParams, useRouter } from "next/navigation";
+import { useSpace } from "hooks/useSpace";
 
 interface CommunityProps {
   id: string;
   name?: string;
   members?: number;
   image?: Image;
-
-  /** To show join button */
-  join?: boolean;
   /** For embed version the height and width will be 100% of the screen */
   embed?: boolean;
 }
 const CommunityCard: React.FC<CommunityProps> = (props) => {
   const { id: userId } = useUser();
-  const { id, name, members, join, image } = props;
+  const { id, name, members, image } = props;
 
-  //@ts-ignore
+  const router = useRouter();
+  const params = useParams<{ tenant: string }>();
+
   const [joinSpace, joinState] = useMutation(JOIN_SPACE);
 
   const onJoin = async () => {
-    // Should update the member number after joining
+    if (!userId) return router.push(`/${params.tenant}/login`);
     await Publish({
       mutate: joinSpace,
       state: joinState,
@@ -43,29 +44,20 @@ const CommunityCard: React.FC<CommunityProps> = (props) => {
   };
 
   return (
-    <Link href={join ? `/${id}/meetups` : ""}>
-      <div className={styles.community}>
-        <div className={styles.community__hero}>
-          <img src={image?.url || "/background/smoothies.jpg"} alt="Card" />
-          {!join && (
-            <button className={styles.action__join} onClick={onJoin}>
-              Join
-            </button>
-          )}
-          <IconButton className={styles.action__share} icon={faShareNodes} variant="white" size={30} />
-        </div>
-        <div className={styles.community__content}>
-          <span>{members} Members</span>
-          <h5>{name}</h5>
-        </div>
+    <article className={styles.community}>
+      <div className={styles.community__hero}>
+        <img src={image?.url || "/background/smoothies.jpg"} alt="Card" />
+        <button className={styles.action__join} onClick={onJoin}>
+          Join
+        </button>
+        <IconButton className={styles.action__share} icon={faShareNodes} variant="white" size={30} />
       </div>
-    </Link>
+      <div className={styles.community__content}>
+        <span>{members} Members</span>
+        <h5>{name}</h5>
+      </div>
+    </article>
   );
-};
-CommunityCard.defaultProps = {
-  name: "30 Days Blending Challenge",
-  members: 0,
-  join: false,
 };
 
 export default CommunityCard;

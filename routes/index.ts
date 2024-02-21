@@ -75,7 +75,7 @@ export const PUBLIC_ROUTES = Object.freeze([
   routes.auth.login,
   routes.auth.signup,
   routes.auth.verification,
-  routes.discovery,
+  // routes.discovery,
 ]);
 
 export default routes;

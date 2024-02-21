@@ -2,12 +2,15 @@
 import { confirmSignUp } from "aws-amplify/auth";
 
 import React, { useState } from "react";
-import styles from "../../layout.module.scss";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
+import { useMutation } from "@apollo/client";
+import { CREATE_USER } from "@graphql/user.graphql";
+
+import styles from "../../layout.module.scss";
 
 const tokenSchema = z.object({
   token: z.string(),
@@ -29,6 +32,8 @@ const VerificationPage = ({ params }: { params: { tenant: string } }) => {
 
   const [loading, setLoading] = useState(false);
 
+  const [createUser] = useMutation(CREATE_USER);
+
   const onSubmit: SubmitHandler<TToken> = async (data) => {
     if (!email) return;
     setLoading(true);
@@ -39,6 +44,14 @@ const VerificationPage = ({ params }: { params: { tenant: string } }) => {
       });
 
       if (isSignUpComplete && nextStep.signUpStep === "DONE") {
+        await createUser({
+          variables: {
+            input: {
+              email: email,
+              tenantId: params.tenant,
+            },
+          },
+        });
         router.push(`/${params.tenant}/login`);
       }
     } catch (error) {

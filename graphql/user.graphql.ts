@@ -37,3 +37,9 @@ export const INVITE_USER = gql(`
     createInvite(input: $input)
   }
 `);
+
+export const CREATE_USER = gql(`
+  mutation CreateTenantUser($input: CreateUserInput!) {
+    createNewUser(input: $input)
+  }
+`);

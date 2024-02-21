@@ -45,7 +45,7 @@ const ParticipantsPage = () => {
   return (
     <SpaceWrapper>
       <Fragment>
-        <Actionbar title="Events" onSearch={() => {}}>
+        <Actionbar title="Participants" onSearch={() => {}}>
           <Link href={`/${tenant}/${id}/participants/settings`}>
             <IconButton icon={faUserGear} size={30} iconSize={23} />
           </Link>
