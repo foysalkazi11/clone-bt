@@ -24,7 +24,7 @@ const ApolloProvider = ({ children }: { children: React.ReactNode }) => {
     return {
       headers: {
         ...headers,
-        tenantId: params.tenant,
+        tenant_id: params.tenant,
         CustomDate: format(new Date(), "yyyy-MM-dd"),
       },
     };
