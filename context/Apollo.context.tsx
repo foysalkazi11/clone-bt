@@ -7,14 +7,28 @@ import cache from "graphql/cache";
 import React, { useMemo } from "react";
 import { fetchAuthSession } from "aws-amplify/auth";
 import { useUser } from "./Auth.context";
+import { setContext } from "@apollo/client/link/context";
+import { format } from "date-fns";
+import { useParams } from "next/navigation";
 
 const ApolloProvider = ({ children }: { children: React.ReactNode }) => {
   const { id } = useUser();
+  const params = useParams<{ tenant: string }>();
   const token = useMemo(async () => {
     const { tokens } = await fetchAuthSession();
     return tokens?.idToken;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  const authLink = setContext((_, { headers }) => {
+    return {
+      headers: {
+        ...headers,
+        tenantId: params.tenant,
+        CustomDate: format(new Date(), "yyyy-MM-dd"),
+      },
+    };
+  });
 
   const config = {
     ...CHAT_CONFIG,
@@ -26,7 +40,11 @@ const ApolloProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const client = new ApolloClient({
-    link: from([createAuthLink(config), createSubscriptionHandshakeLink(config, new HttpLink({ uri: config.url }))]),
+    link: from([
+      authLink,
+      createAuthLink(config),
+      createSubscriptionHandshakeLink(config, new HttpLink({ uri: config.url })),
+    ]),
     cache,
     ssrMode: false,
     connectToDevTools: true,
