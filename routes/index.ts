@@ -37,6 +37,7 @@ const routes = Object.freeze({
     dashboard: "settings/dashboard",
     profile: "settings/profile",
     spaces: "settings/spaces",
+    createSpace: "settings/spaces/create-space",
     participants: "settings/participants",
     monetize: "settings/monetize",
     market: "settings/market",

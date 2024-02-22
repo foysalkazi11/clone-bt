@@ -77,9 +77,10 @@ interface MenuHrefProps extends TLink {
   slug?: string;
 }
 const MenuHref = (props: MenuHrefProps) => {
-  const { title, link, slug, icon, active, notification } = props;
+  const { tenant } = useSpace();
+  const { title, link, icon, active, notification } = props;
   return (
-    <Link href={`/blending/${link}`} className={`${styles.menu__item} ${active ? styles["menu__item--active"] : ""} `}>
+    <Link href={`/${tenant}/${link}`} className={`${styles.menu__item} ${active ? styles["menu__item--active"] : ""} `}>
       <div className={styles.menu__link}>
         <Icon icon={icon} size={20} color="#fd5109" />
         {title}

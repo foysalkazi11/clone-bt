@@ -49,6 +49,6 @@
   // Better sizing, But overflows
   grid-template-columns: repeat(3, minmax(150px, 1fr));
 
-  // Better sizing, But overflows
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  // // Better sizing, But overflows
+  // grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
 }

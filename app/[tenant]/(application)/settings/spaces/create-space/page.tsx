@@ -26,7 +26,7 @@ const spaceSchema = z.object({
 });
 type TSpace = z.infer<typeof spaceSchema>;
 const spaceDefault: TSpace = {
-  name: "Hello",
+  name: "",
   description: "",
   spaceType: SpaceType.Community,
 };

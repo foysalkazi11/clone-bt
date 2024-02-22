@@ -12,6 +12,7 @@ import { SettingsMenu, SpaceMenu } from "./partials/Navbar.component";
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import LibraryMenu from "./partials/Navbar.component";
 import Link from "next/link";
+import routes from "routes";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
@@ -48,7 +49,7 @@ const Sidemenu: React.FC = () => {
             <IconButton icon={faPlus} variant="white" size={30} iconColor="primary" onClick={() => setModal(true)} />
           ) : null}
           {open === "Spaces" ? (
-            <Link href={`/${tenant}/home/create-space`}>
+            <Link href={`/${tenant}/${routes.settings.createSpace}`}>
               <IconButton icon={faPlus} variant="white" iconColor="primary" size={30} />
             </Link>
           ) : null}
