@@ -37,7 +37,6 @@ const LibraryMenu = (props: MenuLinkProps) => {
   const { activeMenu } = props;
 
   const { id } = useSpace();
-  console.log(id);
   const { data: archives } = useQuery(GET_ARCHIVES, { variables: { spaceId: id }, skip: !id });
 
   return (

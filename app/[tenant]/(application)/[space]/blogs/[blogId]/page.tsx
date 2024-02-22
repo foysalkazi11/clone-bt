@@ -12,7 +12,7 @@ import { useParams } from "next/navigation";
 
 const BlogDetails = () => {
   const { space, blogId } = useParams<{ space: string; blogId: string }>();
-  const { data } = useQuery(GET_BLOG, {
+  const { data, loading } = useQuery(GET_BLOG, {
     variables: {
       input: {
         spaceId: space,
@@ -31,14 +31,16 @@ const BlogDetails = () => {
 
   return (
     <div className={styles.blog__details}>
-      <div className={styles.blog}>
-        <h3 className={styles.blog__title}>{blog?.title}</h3>
-        <div className={styles.blog__info}>
-          <img src={blog?.author?.image!} alt="Author" />
-          <span>10 days ago</span>
+      {!loading && (
+        <div className={styles.blog}>
+          <h3 className={styles.blog__title}>{blog?.title}</h3>
+          <div className={styles.blog__info}>
+            <img src={blog?.author?.image!} alt="Author" />
+            <span>10 days ago</span>
+          </div>
+          <div className={styles.blog__content} dangerouslySetInnerHTML={{ __html: markup! }} />
         </div>
-        <div className={styles.blog__content} dangerouslySetInnerHTML={{ __html: markup! }} />
-      </div>
+      )}
     </div>
   );
 };

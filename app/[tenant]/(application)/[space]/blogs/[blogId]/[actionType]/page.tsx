@@ -130,15 +130,21 @@ const BlogEditor = (props: BlogDetailsProps) => {
     const text = editor!.getText();
     const description = text.length > 200 ? text.slice(0, 200) + "..." : text;
     const body = JSON.stringify(editor!.getJSON());
-
     if (isEditMode) {
       await publish({
         mutate: editBlog,
         state: editState,
         variables: {
-          blog: blogId,
-          archive,
-          data: { title, description, body },
+          input: {
+            archiveId: archive,
+            spaceId: space,
+            editId: blogId,
+            editableObject: {
+              title,
+              description,
+              body,
+            },
+          },
         },
         success: "Edited a new blog post",
         onSuccess: onReset,
