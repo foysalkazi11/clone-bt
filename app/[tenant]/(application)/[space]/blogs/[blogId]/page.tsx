@@ -11,10 +11,13 @@ import TextAlign from "@tiptap/extension-text-align";
 import { useParams } from "next/navigation";
 
 const BlogDetails = () => {
-  const { blogId } = useParams<{ blogId: string }>();
+  const { space, blogId } = useParams<{ space: string; blogId: string }>();
   const { data } = useQuery(GET_BLOG, {
     variables: {
-      spaceBlogId: blogId,
+      input: {
+        spaceId: space,
+        spaceBlogId: blogId,
+      },
     },
   });
 

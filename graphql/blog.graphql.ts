@@ -37,16 +37,16 @@ export const CREATE_SPACE_BLOG = gql(`
 `);
 
 export const EDIT_SPACE_BLOG = gql(`
-  mutation EditBlog($blog: String!, $archive: String, $data: CreateEditSpaceBlog!) {
-    editASpaceBlog(input: { editId: $blog, archiveId: $archive, editableObject: $data }) {
+  mutation EditBlog($input: EditSpaceBlog!) {
+    editASpaceBlog(input: $input) {
       ...Blog
     }
   }
 `);
 
 export const DELETE_SPACE_BLOG = gql(`
-  mutation DeleteBlog($id: ID!) {
-    deleteSpaceBlog(spaceBlogId: $id)
+  mutation DeleteBlog($input: GetASpaceBlogById!) {
+    deleteSpaceBlog(input: $input)
   }
 `);
 
@@ -59,8 +59,8 @@ export const GET_SPACE_BLOGS = gql(`
 `);
 
 export const GET_BLOG = gql(`
-  query Blog($spaceBlogId: String!) {
-    getASpaceBlogById(spaceBlogId: $spaceBlogId) {
+  query GetASpaceBlogById($input: GetASpaceBlogById!) {
+    getASpaceBlogById(input: $input) {
       ...Blog
     }
   }

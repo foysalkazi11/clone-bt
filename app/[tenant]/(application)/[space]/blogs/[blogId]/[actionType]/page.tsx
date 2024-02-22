@@ -56,7 +56,10 @@ const BlogEditor = (props: BlogDetailsProps) => {
 
   useQuery(GET_BLOG, {
     variables: {
-      spaceBlogId: blogId,
+      input: {
+        spaceId: space,
+        spaceBlogId: blogId,
+      },
     },
     skip: !blogId || !editor || actionType !== "edit",
     onCompleted(data) {

@@ -55,7 +55,10 @@ const Blog = (props: Blogs[number]) => {
   const onDeleteBlog = () => {
     deleteBlog({
       variables: {
-        id: _id,
+        input: {
+          spaceId: id,
+          spaceBlogId: _id,
+        },
       },
     });
   };
