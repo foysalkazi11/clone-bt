@@ -19,7 +19,8 @@ import styles from "./SpaceThread.module.scss";
 import parseMentions from "utils/message/parseMentions";
 
 const SpaceThread = () => {
-  const { id: spaceId, space, isHome } = useSpace();
+  const { space, isHome } = useSpace();
+  const spaceId = space.slug;
 
   const hasScrolled = useRef(false);
   const bottom = useRef<HTMLDivElement | null>(null);

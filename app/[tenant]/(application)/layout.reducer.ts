@@ -17,6 +17,10 @@ export type TSpaceAction =
   | {
       type: "SET_SPACE";
       payload: TSpaceData;
+    }
+  | {
+      type: "SET_SPACE_INFO";
+      payload: Partial<TSpace>;
     };
 
 export type TSpace = {
@@ -44,10 +48,15 @@ export function reducer(state: TSpace, action: TSpaceAction) {
         ...state,
         space: payload,
       };
+    case "SET_SPACE_INFO":
+      return {
+        ...state,
+        ...payload,
+      };
   }
 }
 
-export const space: TSpace = {
+export const DefaultSpace: TSpace = {
   id: "home",
   tenant: "",
   isHome: true,
