@@ -11,7 +11,7 @@ import styles from "./Community.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { JOIN_SPACE } from "@graphql/space.graphql";
 import { useParams, useRouter } from "next/navigation";
-import { useSpace } from "hooks/useSpace";
+import routes from "routes";
 
 interface CommunityProps {
   id: string;
@@ -40,6 +40,9 @@ const CommunityCard: React.FC<CommunityProps> = (props) => {
         spaceId: id,
       },
       success: `Joined ${name} successfully`,
+      onSuccess: () => {
+        router.push(`/${params.tenant}/${id}/${routes.library.participants}`);
+      },
     });
   };
 

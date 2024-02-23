@@ -1,4 +1,4 @@
-import { TSpace, TSpaceAction, space } from "app/[tenant]/(application)/layout.reducer";
+import { TSpace, TSpaceAction, DefaultSpace } from "app/[tenant]/(application)/layout.reducer";
 import { createContext } from "react";
 
 interface ISpaceContext {
@@ -6,6 +6,6 @@ interface ISpaceContext {
   dispatch: React.Dispatch<TSpaceAction>;
 }
 
-const SpaceContext = createContext<ISpaceContext>({ state: space, dispatch: () => {} });
+const SpaceContext = createContext<ISpaceContext>({ state: DefaultSpace, dispatch: () => {} });
 
 export default SpaceContext;
