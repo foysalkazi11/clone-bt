@@ -1,8 +1,7 @@
 import { gql } from "@type/gql";
-// import "./fragments/message.fragment";
 
 gql(`
-  fragment Message on Message {
+  fragment DirectMessage on Message {
     _id
     content
     createdAt
@@ -15,24 +14,7 @@ gql(`
       hash
       url
     }
-    parentId
     isPinned
-    totalReplies
-    replies {
-      _id
-      content
-      createdAt
-      senderProfile {
-        _id
-        displayName
-        image
-      }
-      images {
-        hash
-        url
-      }
-      parentId
-    }
   }
 `);
 
@@ -40,7 +22,7 @@ export const GET_DIRECT_MESSAGES = gql(`
   query DirectMessages($input: UserQueryMessageInput!) {
     listMessagesForUser(input: $input) {
       items {
-        ...Message
+        ...DirectMessage
       }
       nextToken
     }
@@ -50,7 +32,7 @@ export const GET_DIRECT_MESSAGES = gql(`
 export const POST_DIRECT_MESSAGE = gql(`
   mutation PostDirectMessage($input: UserMessageInput) {
     createUserMessage(input: $input) {
-      ...Message
+      ...DirectMessage
     }
   }
 `);
@@ -58,7 +40,7 @@ export const POST_DIRECT_MESSAGE = gql(`
 export const SUBSCRIBE_DIRECT_MESSAGE = gql(`
   subscription SubscribeDirectMessage($senderId: String!, $receiverId: String!, $space: String!) {
     onCreateUserMessage(senderId: $senderId, receiverId: $receiverId, space: $space) {
-      ...Message
+      ...DirectMessage
     }
   }
 `);

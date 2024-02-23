@@ -8,6 +8,7 @@ import { useQuery } from "@apollo/client";
 import { GET_SPACE_BY_ID } from "@graphql/space.graphql";
 import SpaceContext from "context/Space.context";
 import { useParams } from "next/navigation";
+import useNotification from "hooks/api/useNotification";
 
 interface SpaceLayoutProps {
   params: {
@@ -36,6 +37,8 @@ function SpaceLayout({ children, params }: SpaceLayoutProps) {
       });
     },
   });
+
+  useNotification(spaceId);
 
   return (
     <SpaceContext.Provider value={{ state, dispatch }}>

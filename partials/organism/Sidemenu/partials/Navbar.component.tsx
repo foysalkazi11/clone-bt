@@ -9,6 +9,8 @@ import { faFolders, faHome, faUsers } from "@fortawesome/pro-light-svg-icons";
 import { GET_MY_SPACES } from "@graphql/space.graphql";
 import Link from "next/link";
 import { LIBRARY_MENU, SETTINGS_MENU, TLink } from "routes";
+import { NOTIFICATIONS } from "@graphql/notification.graphql";
+import { NotificationsQuery } from "@type/graphql";
 
 interface MenuLinkProps {
   activeMenu: string;
@@ -33,12 +35,19 @@ export const SpaceMenu = () => {
   );
 };
 
+type TMenuKey = keyof NotificationsQuery["listNotification"];
 const LibraryMenu = (props: MenuLinkProps) => {
   const { activeMenu } = props;
 
   const { id } = useSpace();
   const { data: archives } = useQuery(GET_ARCHIVES, { variables: { spaceId: id }, skip: !id });
-
+  const { data: notification } = useQuery(NOTIFICATIONS, {
+    variables: {
+      input: {
+        space: id,
+      },
+    },
+  });
   return (
     <Fragment>
       {archives?.getAllSpaceArchives?.map((archive) => (
@@ -57,7 +66,7 @@ const LibraryMenu = (props: MenuLinkProps) => {
           link={`${id}/${menu.link}`}
           icon={menu.icon}
           active={menu.link === activeMenu}
-          notification={2}
+          notification={notification?.listNotification ? notification?.listNotification[menu.link as TMenuKey] : 0}
         />
       ))}
     </Fragment>
@@ -70,7 +79,7 @@ export const SettingsMenu = ({ activeMenu }: MenuLinkProps) =>
   ));
 
 interface MenuHrefProps extends TLink {
-  notification?: number;
+  notification?: any;
   active: boolean;
   /** Slug for specific space details */
   slug?: string;
@@ -84,7 +93,7 @@ const MenuHref = (props: MenuHrefProps) => {
         <Icon icon={icon} size={20} color="#fd5109" />
         {title}
       </div>
-      {notification && <span className={styles.menu__notification}>{notification}</span>}
+      {notification && +notification !== 0 ? <span className={styles.menu__notification}>{notification}</span> : ""}
     </Link>
   );
 };

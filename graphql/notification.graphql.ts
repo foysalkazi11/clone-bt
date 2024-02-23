@@ -1,20 +1,34 @@
 import { gql } from "@type/gql";
 
+gql(`
+  fragment Notification on Notification {
+    space
+    userId
+    type
+    meetups
+    rooms
+    participants
+    saved
+    mentions
+    messages
+    apps
+    files
+    blogs
+  }
+`);
+
 export const NOTIFICATIONS = gql(`
-  subscription Notification($space: String!, $type: NotificationType!, $userId: String) {
+  query Notifications($input: NotificationInput!) {
+    listNotification(input: $input) {
+      ...Notification
+    }
+  }
+`);
+
+export const ON_NOTIFICATION = gql(`
+  subscription OnNotification($space: String!, $type: NotificationType!, $userId: String) {
     onCreateMessageNotification(space: $space, type: $type, userId: $userId) {
-      space
-      userId
-      type
-      meetups
-      rooms
-      participants
-      saved
-      mentions
-      messages
-      apps
-      files
-      blogs
+      ...Notification
     }
   }
 `);
