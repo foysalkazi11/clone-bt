@@ -10,7 +10,7 @@ import { faThumbTack as faThumbTackSolid } from "@fortawesome/pro-solid-svg-icon
 import useEditorContent from "hooks/utils/useEditorContent";
 import { Maybe, Message } from "@type/graphql";
 import { useSpace } from "hooks/useSpace";
-import { useMutation } from "@apollo/client";
+import { useApolloClient, useMutation } from "@apollo/client";
 import { SAVE_MESSAGE } from "@graphql/saved.graphql";
 
 interface PostProps extends Message {
@@ -47,6 +47,7 @@ const Post: React.FC<PostProps> = (props) => {
     isHome,
     space: { slug },
   } = useSpace();
+  const { cache } = useApolloClient();
   const output = useEditorContent(content!);
 
   const [saveMessage] = useMutation(SAVE_MESSAGE);
@@ -59,6 +60,15 @@ const Post: React.FC<PostProps> = (props) => {
           space: slug,
         },
       },
+    }).then(() => {
+      cache.modify({
+        id: `Message:${_id}`,
+        fields: {
+          isPinned() {
+            return true;
+          },
+        },
+      });
     });
   };
 

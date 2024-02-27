@@ -17,8 +17,13 @@ import {
 
 import styles from "./SpaceThread.module.scss";
 import parseMentions from "utils/message/parseMentions";
+import { useSearchParams } from "next/navigation";
 
-const SpaceThread = () => {
+interface SpaceThreadProps {
+  user?: string;
+}
+const SpaceThread = (props: SpaceThreadProps) => {
+  const { user } = props;
   const { space, isHome } = useSpace();
   const spaceId = space.slug;
 
@@ -31,7 +36,7 @@ const SpaceThread = () => {
 
   const [getReplies] = useLazyQuery(GET_REPLIES);
   const { data, fetchMore, subscribeToMore } = useQuery(GET_SPACE_MESSAGES, {
-    variables: { spaceId, nextToken: "" },
+    variables: { input: { limit: 50, nextToken: "", space: spaceId, userId: user } },
     notifyOnNetworkStatusChange: true,
     onCompleted(data) {
       if (!data?.listMessagesForSpace) return;
@@ -154,8 +159,13 @@ const SpaceThread = () => {
       cache.modify({
         id: `Message:${parentId}`,
         fields: {
-          replies(prevReplies = []) {
-            return data?.listReplyMessages ?? [];
+          replies(latestReplies = [], { toReference }) {
+            if (!data || !data?.listReplyMessages) return latestReplies;
+            // console.log(prevReplies, data?.listReplyMessages, toReference(data?.listReplyMessages[0]!));
+            // return data?.listReplyMessages ?? [];
+            const prevReplies = data.listReplyMessages.map((message) => toReference(message));
+            console.log(prevReplies);
+            return [...prevReplies, ...latestReplies];
           },
         },
       });

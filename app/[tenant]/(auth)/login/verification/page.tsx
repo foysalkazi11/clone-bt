@@ -45,7 +45,7 @@ const VerificationPage = ({ params: { tenant } }: { params: { tenant: string } }
           },
         },
       });
-      router.push(`/${tenant}/home/${routes.library.meetups}`);
+      router.push(`/${tenant}/home/${routes.discovery}`);
     } catch (error: any) {
       toastError(error.message);
       setLoading(false);

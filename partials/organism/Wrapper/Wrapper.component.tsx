@@ -5,14 +5,19 @@ import styles from "./Wrapper.module.scss";
 import SpaceThread from "../Threads/Space/SpaceThread.component";
 import { useSpace, useSpaceDispatch } from "hooks/useSpace";
 
-const SpaceWrapper = ({ children }: { children: ReactNode | ReactNode[] }) => {
-  const { id, panel } = useSpace();
+interface SpaceWrapperProps {
+  user?: string;
+  children: ReactNode | ReactNode[];
+}
+const SpaceWrapper = (props: SpaceWrapperProps) => {
+  const { user, children } = props;
+  const { panel } = useSpace();
   const { left = true, right = true } = panel;
 
   const dispatch = useSpaceDispatch();
 
   const [CenterPanel, RightPanel] = useMemo(() => {
-    const withFeed = [<SpaceThread key="Thread" />, children];
+    const withFeed = [<SpaceThread key="Thread" user={user} />, children];
     if (React.Children.count(children) === 1) {
       return withFeed;
     } else {
@@ -20,7 +25,7 @@ const SpaceWrapper = ({ children }: { children: ReactNode | ReactNode[] }) => {
       if (!children[0]) return withFeed;
       return [(children as ReactNode[])[0], (children as ReactNode[]).slice(1)];
     }
-  }, [children]);
+  }, [children, user]);
 
   return (
     <Fragment>
