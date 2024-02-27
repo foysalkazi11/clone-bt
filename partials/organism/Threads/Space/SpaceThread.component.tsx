@@ -24,8 +24,7 @@ interface SpaceThreadProps {
 }
 const SpaceThread = (props: SpaceThreadProps) => {
   const { user } = props;
-  const { space, isHome } = useSpace();
-  const spaceId = space.slug;
+  const { id: spaceId, space, isHome } = useSpace();
 
   const hasScrolled = useRef(false);
   const bottom = useRef<HTMLDivElement | null>(null);

@@ -7,16 +7,17 @@ import { reducer, DefaultSpace } from "./layout.reducer";
 import { useQuery } from "@apollo/client";
 import { GET_SPACE_BY_ID } from "@graphql/space.graphql";
 import SpaceContext from "context/Space.context";
-import { useParams } from "next/navigation";
 
 interface SpaceLayoutProps {
   params: {
     tenant: string;
+    space: string;
   };
   children: React.ReactNode;
 }
 function SpaceLayout({ children, params }: SpaceLayoutProps) {
-  const { space } = useParams<{ space: string }>();
+  console.log(params);
+  const { space, tenant } = params;
   const [state, dispatch] = useReducer(reducer, DefaultSpace);
 
   useEffect(() => {
@@ -25,10 +26,10 @@ function SpaceLayout({ children, params }: SpaceLayoutProps) {
       payload: {
         id: space,
         isHome: space === "home",
-        tenant: params.tenant,
+        tenant: tenant,
       },
     });
-  }, [params.tenant, space]);
+  }, [space, tenant]);
 
   useQuery(GET_SPACE_BY_ID, {
     variables: {
