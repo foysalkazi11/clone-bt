@@ -1,7 +1,6 @@
 import { InMemoryCache } from "@apollo/client";
 
 import USER_POLICIES from "./_users";
-import { SpaceMessageInput } from "@type/graphql";
 
 const cache = new InMemoryCache({
   typePolicies: {
@@ -20,7 +19,8 @@ const cache = new InMemoryCache({
           },
         },
         listMessagesForSpace: {
-          keyArgs: (args) => args?.input.space,
+          keyArgs: (args) =>
+            args?.input.space ? args?.input.space : "" + args?.input?.userId ? args?.input?.userId : "",
           merge(existing, incoming) {
             const items = existing?.items || [];
             const newItems = { ...incoming, items: [...incoming.items, ...items] };

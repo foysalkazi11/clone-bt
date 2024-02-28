@@ -31,7 +31,7 @@ export const Grid = (props: IParticipants) => {
           <IconButton size={20} icon={faCommentLines} />
         </Link>
         <IconButton size={20} icon={faCameraWeb} />
-        <Link className={styles.member__badge} href={`/${tenant}/${id}/messages/${member._id}`}>
+        <Link className={styles.list__badge} href={`/${tenant}/${id}/participants/${member._id}`}>
           13
         </Link>
       </menu>
@@ -58,7 +58,7 @@ export const List = (props: IParticipants) => {
             <IconButton size={20} icon={faCommentLines} />
           </Link>
           <IconButton size={20} icon={faCameraWeb} />
-          <Link className={styles.list__badge} href={`/${tenant}/${id}/messages/${member._id}`}>
+          <Link className={styles.list__badge} href={`/${tenant}/${id}/participants/${member._id}`}>
             13
           </Link>
         </menu>

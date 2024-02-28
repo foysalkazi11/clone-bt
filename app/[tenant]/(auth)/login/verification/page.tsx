@@ -9,7 +9,7 @@ import { SubmitHandler, useForm } from "react-hook-form";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@apollo/client";
-import { ADD_USER_TO_TENANT, CREATE_USER } from "@graphql/user.graphql";
+import { CREATE_USER } from "@graphql/user.graphql";
 import { RoleType } from "@type/graphql";
 import { toastError } from "utils/toast";
 import routes from "routes";
@@ -45,7 +45,7 @@ const VerificationPage = ({ params: { tenant } }: { params: { tenant: string } }
           },
         },
       });
-      router.push(`/${tenant}/home/${routes.library.meetups}`);
+      router.push(`/${tenant}/home/${routes.discovery}`);
     } catch (error: any) {
       toastError(error.message);
       setLoading(false);

@@ -43,12 +43,12 @@ $offsetX: 30rem;
 
 .header {
   box-shadow: 0px 3px 6px 0px #00000029;
-  padding: 0.5rem 4rem;
+  padding: 1rem 4rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
   &__logo {
-    height: 4.5rem;
+    height: 4rem;
   }
   &__navigation {
     display: flex;
@@ -100,7 +100,7 @@ $offsetX: 30rem;
 
 .hero {
   margin-top: 2px;
-  background-image: url("/background/space-cover.png");
+
   background-size: cover;
   background-repeat: no-repeat;
   background-position: center;

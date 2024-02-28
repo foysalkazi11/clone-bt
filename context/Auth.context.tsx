@@ -90,11 +90,11 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
         loggedIn: true,
       });
     } catch (err) {
-      if (pathname !== `/${tenant}`) router.push(`/${tenant}/${routes.auth.login}`);
+      // if (pathname !== `/${tenant}`) router.push(`/${tenant}/${routes.auth.login}`);
       setLoading(false);
       setUser(DEFAULT_USER);
     }
-  }, [pathname, router, tenant]);
+  }, []);
 
   useEffect(() => {
     // Skipping auth checking if the URL is public
@@ -112,7 +112,7 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
     onError?: ((error: TUser) => void) | null,
   ) => {
     try {
-      const { isSignedIn } = await signIn({ username: email, password });
+      await signIn({ username: email, password });
       await authenticationHandler();
 
       if (onSuccess) await onSuccess(user);

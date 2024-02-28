@@ -12,6 +12,7 @@ import { DirectMessagesQuery, Message } from "@type/graphql";
 
 import styles from "./page.module.scss";
 import { optCreateMessage } from "@graphql/thread.graphql";
+import useDirectMessages from "../hooks/useDirectMessages";
 
 interface MessagePageProps {
   params: {
@@ -21,19 +22,10 @@ interface MessagePageProps {
 }
 
 const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
-  const hasScrolled = useRef(false);
-  const bottom = useRef<HTMLDivElement | null>(null);
-
-  const { data, fetchMore, subscribeToMore } = useQuery(GET_DIRECT_MESSAGES, {
-    variables: { input: { space, receiverId, limit: 50, nextToken: "" } },
-    notifyOnNetworkStatusChange: true,
-    onCompleted(data) {
-      if (!data?.listMessagesForUser) return;
-      if (data?.listMessagesForUser?.items!?.length > 0 && !hasScrolled.current && bottom.current?.scrollIntoView) {
-        bottom?.current?.scrollIntoView();
-        hasScrolled.current = true;
-      }
-    },
+  const { data, fetchMore, subscribeToMore, lastMessage } = useDirectMessages({
+    limit: 50,
+    space,
+    receiverId,
   });
 
   const [postMessage] = useMutation(POST_DIRECT_MESSAGE, {
@@ -52,16 +44,6 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
     },
   });
 
-  const handleFetch = useCallback(async () => {
-    if (data?.listMessagesForUser?.nextToken !== "") {
-      fetchMore({
-        variables: {
-          nextToken: data?.listMessagesForUser?.nextToken,
-        },
-      });
-    }
-  }, [data, fetchMore]);
-
   const handlePost = useCallback(
     async (editor: Editor, images: Image[]) => {
       const post = editor.getJSON();
@@ -78,42 +60,18 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
           }),
         },
       });
-      bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+      lastMessage.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     },
-    [postMessage, receiverId, space],
+    [lastMessage, postMessage, receiverId, space],
   );
-
-  const handleSubscription = () => {
-    subscribeToMore({
-      document: SUBSCRIBE_DIRECT_MESSAGE,
-      variables: { space, senderId: "65ac7e596192856279e252a4", receiverId },
-      updateQuery: (prev, { subscriptionData }) => {
-        if (!subscriptionData.data) return prev;
-        const message = subscriptionData.data?.onCreateUserMessage;
-        if (!message) return prev;
-        // If the current user sends message in that case to cache update event occurs. One is onCreate another one is this. We are skipping if the current user sends message
-        const alreadyExist = prev.listMessagesForUser?.items?.some((data) => data?._id === message?._id);
-        if (alreadyExist) return prev;
-
-        const newCache: DirectMessagesQuery = {
-          ...prev,
-          listMessagesForUser: {
-            ...prev?.listMessagesForUser,
-            items: [...prev?.listMessagesForUser?.items!, message],
-          },
-        };
-        return newCache;
-      },
-    });
-  };
 
   if (!data) return;
   return (
     <div className={styles.feed}>
       <ThreadHeader />
       <div className={styles.feed__content}>
-        <Posts posts={data.listMessagesForUser.items!} onFetchMore={handleFetch} onSubscribe={handleSubscription} />
-        <div ref={bottom} />
+        <Posts posts={data.listMessagesForUser.items!} onFetchMore={fetchMore} onSubscribe={subscribeToMore} />
+        <div ref={lastMessage} />
       </div>
       <div className={styles.feed__editor}>
         <MessageForm onClick={handlePost} />
