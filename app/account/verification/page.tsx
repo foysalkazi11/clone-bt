@@ -1,32 +1,66 @@
-import React from "react";
-import styles from "../account.module.scss";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import { z } from "zod";
+"use client";
 
-const signUpSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(5),
+import React, { useState } from "react";
+import styles from "../account.module.scss";
+import { z } from "zod";
+import { useRouter, useSearchParams } from "next/navigation";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { SubmitHandler, useForm } from "react-hook-form";
+import { autoSignIn, confirmSignUp } from "aws-amplify/auth";
+import { toastError } from "utils/toast";
+
+const tokenSchema = z.object({
+  token: z.string(),
 });
-type TSignup = z.infer<typeof signUpSchema>;
-const signUpDefault: TSignup = {
-  email: "",
-  password: "",
+type TToken = z.infer<typeof tokenSchema>;
+const tokenDefault: TToken = {
+  token: "",
 };
 
 const Verification = () => {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const email = searchParams.get("email");
+
+  const { register, handleSubmit } = useForm<TToken>({
+    resolver: zodResolver(tokenSchema),
+    defaultValues: tokenDefault,
+  });
+
+  const [loading, setLoading] = useState(false);
+
+  const onSubmit: SubmitHandler<TToken> = async (data) => {
+    if (!email) return;
+    setLoading(true);
+    try {
+      await confirmSignUp({
+        username: email,
+        confirmationCode: data.token,
+      });
+      const { isSignedIn, nextStep } = await autoSignIn();
+      if (isSignedIn && nextStep.signInStep === "DONE") {
+        router.push(`/account/complete-profile`);
+      }
+    } catch (error: any) {
+      toastError(error.message);
+    }
+  };
+
   return (
     <div className={styles.page}>
       <main className={styles.page__wrapper}>
         <h2 className={styles.form__title}>Verify Code</h2>
         <p>Please enter the code we just send to email</p>
-        <strong>wahidhoquee@gmail.com</strong>
-        <form className={styles.form__main}>
-          <input type="text" placeholder="Code" className={styles.field} />
+        <strong>{email}</strong>
+        <form className={styles.form__main} onSubmit={handleSubmit(onSubmit)}>
+          <input type="tel" placeholder="Code" className={styles.field} {...register("token")} />
           <div>
             <p>Didn&apos;t receive code?</p>
             <button className={styles.resendbtn}>Resend Code</button>
           </div>
-          <button className={styles.form__button}>Verify</button>
+          <button type="submit" className={styles.form__button}>
+            Verify
+          </button>
         </form>
       </main>
     </div>

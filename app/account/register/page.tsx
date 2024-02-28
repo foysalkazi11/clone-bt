@@ -1,7 +1,21 @@
-import React from "react";
-import styles from "../account.module.scss";
+"use client";
+
+import React, { useState } from "react";
+import styles from "./page.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { z } from "zod";
+import Link from "next/link";
+import { faEye, faEyeSlash } from "@fortawesome/pro-light-svg-icons";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { SubmitHandler, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useLazyQuery } from "@apollo/client";
+import { CHECK_USER_EXISTENCE } from "@graphql/user.graphql";
+import { StatusType } from "@type/graphql";
+import { useRouter } from "next/navigation";
+import { toastError } from "utils/toast";
+import { headers } from "next/headers";
+import { signUp } from "aws-amplify/auth";
 
 const signUpSchema = z.object({
   email: z.string().email(),
@@ -13,7 +27,58 @@ const signUpDefault: TSignup = {
   password: "",
 };
 
-const Register = () => {
+const RegisterBigtopa = () => {
+  const router = useRouter();
+  const { register, handleSubmit, formState } = useForm<TSignup>({
+    resolver: zodResolver(signUpSchema),
+    defaultValues: signUpDefault,
+  });
+
+  const [checkUser] = useLazyQuery(CHECK_USER_EXISTENCE, {
+    context: {
+      headers: {
+        Authorization: process.env.NEXT_PUBLIC_TOKEN,
+      },
+    },
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  const onSubmit: SubmitHandler<TSignup> = async (data) => {
+    try {
+      const result = await checkUser({
+        variables: {
+          input: {
+            email: data.email,
+          },
+        },
+      });
+      if (!result || !result.data) return;
+      const existence = result.data.checkUserExistence;
+      // USER EXISTS
+      if (existence !== StatusType.UserNotExist) {
+        toastError("User already exists in this platform under different tenant");
+        return router.push("/account/join");
+      } else {
+        // USER DOESN'T EXIST
+        const { isSignUpComplete, nextStep } = await signUp({
+          username: data.email,
+          password: data.password,
+          options: {
+            userAttributes: {
+              email: data.email,
+            },
+            autoSignIn: true,
+          },
+        });
+        if (!isSignUpComplete && nextStep.signUpStep === "CONFIRM_SIGN_UP") {
+          router.push(`/account/verification?email=${data.email}`);
+        }
+      }
+      setLoading(false);
+    } catch (error) {}
+  };
   return (
     <div className={styles.page}>
       <main className={styles.page__main}>
@@ -21,7 +86,7 @@ const Register = () => {
           <img src="/logo_white.svg" alt="logo" />
           <h2 className={styles.cover__title}>Sign In</h2>
           <p>Welcome back to the Big Top</p>
-          <button>Sign In</button>
+          <Link href="/account/join">Sign in</Link>
         </div>
         <div className={styles.form}>
           <h2 className={styles.form__title}>Sign Up</h2>
@@ -39,14 +104,38 @@ const Register = () => {
               <img src="/social/apple.svg" alt="Icons" height="25px" />
             </IconButton>
           </div>
-          <form className={styles.form__main}>
-            <input type="text" placeholder="Email" className={styles.field} />
-            <input type="password" placeholder="Password" className={styles.field} />
+          <form className={styles.form__main} onSubmit={handleSubmit(onSubmit)}>
+            <label>
+              <input
+                type="text"
+                placeholder="Email"
+                className={styles.field}
+                autoComplete="false"
+                autoSave="false"
+                {...register("email")}
+              />
+            </label>
+            <label>
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Password"
+                className={styles.field}
+                autoComplete="false"
+                {...register("password")}
+              />
+              <Icon
+                icon={showPassword ? faEye : faEyeSlash}
+                size={20}
+                onClick={() => setShowPassword((prev) => !prev)}
+              />
+            </label>
             <label className={styles.form__checkbox}>
               <input type="checkbox" />
               Remember me
             </label>
-            <button className={styles.form__button}>Sign Up</button>
+            <button type="submit" className={styles.form__button}>
+              Sign Up
+            </button>
           </form>
         </div>
       </main>
@@ -54,4 +143,4 @@ const Register = () => {
   );
 };
 
-export default Register;
+export default RegisterBigtopa;

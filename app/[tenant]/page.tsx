@@ -12,6 +12,7 @@ import routes from "routes";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { useUser } from "context/Auth.context";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import { useTenant } from "context/Tenant.context";
 
 interface SpaceProps {
   params: {
@@ -20,11 +21,12 @@ interface SpaceProps {
 }
 const Space = ({ params }: SpaceProps) => {
   const { id, image } = useUser();
+  const { name, logo, banner } = useTenant();
   const { data: spaces } = useQuery(GET_ALL_SPACES);
   return (
     <Fragment>
       <header className={styles.header}>
-        <img className={styles.header__logo} src="/logo.png" alt="Header" />
+        <img className={styles.header__logo} src={logo} alt="Header" />
         <nav className={styles.header__navigation}>
           <div className={styles.header__social}>
             <IconButton variant="white" size={30}>
@@ -59,9 +61,9 @@ const Space = ({ params }: SpaceProps) => {
           )}
         </nav>
       </header>
-      <div className={styles.hero}>
+      <div className={styles.hero} style={{ backgroundImage: `url(${banner})` }}>
         <div className={styles.hero__box}>
-          <h2>Blending101 Spaces</h2>
+          <h2>{name} Spaces</h2>
           <p>Where you learn to blend life into your lifestyle</p>
         </div>
       </div>

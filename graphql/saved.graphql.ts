@@ -2,7 +2,7 @@ import { gql } from "@type";
 
 export const SAVE_MESSAGE = gql(`
   mutation SaveMessage($input: PinMessageInput) {
-    createPinMessage(input: $input)
+    togglePinMessage(input: $input)
   }
 `);
 

@@ -16,7 +16,6 @@ interface SpaceLayoutProps {
   children: React.ReactNode;
 }
 function SpaceLayout({ children, params }: SpaceLayoutProps) {
-  console.log(params);
   const { space, tenant } = params;
   const [state, dispatch] = useReducer(reducer, DefaultSpace);
 

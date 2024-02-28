@@ -1,9 +1,35 @@
-import React from "react";
-import styles from "../account.module.scss";
+"use client";
+import React, { useState } from "react";
+import styles from "./page.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { faEye, faEyeSlash } from "@fortawesome/pro-light-svg-icons";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
 import { useAuthMethod } from "context/Auth.context";
+import Link from "next/link";
 
-const Register = () => {
+const loginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(5),
+});
+type TLogin = z.infer<typeof loginSchema>;
+const loginDefault: TLogin = {
+  email: "",
+  password: "",
+};
+
+const JoinBigtopa = () => {
+  const { signIn } = useAuthMethod();
+
+  const { register, handleSubmit } = useForm<TLogin>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: loginDefault,
+  });
+
+  const [signingIn, setSigningIn] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   return (
     <div className={styles.page}>
       <main className={styles.page__main}>
@@ -23,9 +49,23 @@ const Register = () => {
               <img src="/social/apple.svg" alt="Icons" height="25px" />
             </IconButton>
           </div>
-          <form className={styles.form__main}>
-            <input type="text" placeholder="Email" className={styles.field} />
-            <input type="password" placeholder="Password" className={styles.field} />
+          <form autoComplete="off" className={styles.form__main}>
+            <label>
+              <input type="text" placeholder="Email" className={styles.field} autoComplete="false" autoSave="false" />
+            </label>
+            <label>
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Password"
+                className={styles.field}
+                autoComplete="false"
+              />
+              <Icon
+                icon={showPassword ? faEye : faEyeSlash}
+                size={20}
+                onClick={() => setShowPassword((prev) => !prev)}
+              />
+            </label>
             <label className={styles.form__checkbox}>
               <input type="checkbox" />
               Remember me
@@ -37,11 +77,11 @@ const Register = () => {
           <img src="/logo_white.svg" alt="logo" />
           <h2 className={styles.cover__title}>Sign Up</h2>
           <p>Start your journey under the Big Top!</p>
-          <button>Sign Up</button>
+          <Link href="/account/register">Sign Up</Link>
         </div>
       </main>
     </div>
   );
 };
 
-export default Register;
+export default JoinBigtopa;

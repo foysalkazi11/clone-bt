@@ -100,7 +100,7 @@ const TenantProfile = ({ params }: { params: { tenant: string } }) => {
           <div className="row">
             <div className="col-6">
               <h2 className={styles.spaceform__title}>Details</h2>
-              <Textfield name="tenantName" disabled label="Community Name" className="mb-30" />
+              <Textfield name="tenantName" label="Community Name" className="mb-30" />
               <Textarea name="description" label="Description" className="mb-30" />
               <Textfield name="replyToEmail" label="Reply to Email" className="mb-30" />
             </div>

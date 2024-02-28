@@ -1,5 +1,33 @@
 import { gql } from "@type/gql";
 
+export const CREATE_TENANT = gql(`
+  mutation CreateTenant($input: CreateNewTenantInput!) {
+    createNewTenant(input: $input) {
+      _id
+    }
+  }
+`);
+
+export const CREATE_TENANT_USER = gql(`
+  mutation CreateNewTenantUser($input: CreateNewTenantUserInput!) {
+  createNewTenantUser(input: $input)
+}
+`);
+
+export const GET_TENANT_INFO = gql(`
+  query Tenant($tenantId: String!) {
+    getATenantByTenantIdGlobal(tenantId: $tenantId) {
+      _id
+      tenantId
+      tenantName
+      logo
+      banner
+      primaryColor
+      secondaryColor
+    }
+  }
+`);
+
 export const GET_TENANT = gql(`
   query GetATenantByTenantId($tenantId: String!) {
     getATenantByTenantId(tenantId: $tenantId) {
