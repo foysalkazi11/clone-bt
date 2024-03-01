@@ -27,10 +27,12 @@ const documents = {
     "\n  query Mentions($input: MentionsQueryInput!) {\n    listMentions(input: $input) {\n      items {\n        _id\n        content\n        roomInfo {\n          _id\n          name\n        }\n        senderInfo {\n          _id\n          displayName\n          image\n        }\n      }\n    }\n  }\n": types.MentionsDocument,
     "\n  query GetUserMentionList($input: MentionListFilter!) {\n    getUserMentionList(input: $input) {\n      _id\n      displayName\n    }\n  }\n": types.GetUserMentionListDocument,
     "\n  fragment DirectMessage on Message {\n    _id\n    content\n    createdAt\n    senderProfile {\n      _id\n      displayName\n      image\n    }\n    images {\n      hash\n      url\n    }\n    isPinned\n  }\n": types.DirectMessageFragmentDoc,
+    "\n  fragment Participant on ChatParticipant {\n    message {\n      content\n      createdAt\n      receiverId\n      senderId\n    }\n    user: userProfile {\n      _id\n      displayName\n      firstName\n      image\n      lastName\n    }\n  }\n": types.ParticipantFragmentDoc,
     "\n  query DirectMessages($input: UserQueryMessageInput!) {\n    listMessagesForUser(input: $input) {\n      items {\n        ...DirectMessage\n      }\n      nextToken\n    }\n  }\n": types.DirectMessagesDocument,
     "\n  mutation PostDirectMessage($input: UserMessageInput) {\n    createUserMessage(input: $input) {\n      ...DirectMessage\n    }\n  }\n": types.PostDirectMessageDocument,
     "\n  subscription SubscribeDirectMessage($senderId: String!, $receiverId: String!, $space: String!) {\n    onCreateUserMessage(senderId: $senderId, receiverId: $receiverId, space: $space) {\n      ...DirectMessage\n    }\n  }\n": types.SubscribeDirectMessageDocument,
-    "\n  query Conversations($space: String!, $nextToken: String!) {\n    listChatsUsers(input: { space: $space, limit: 10, nextToken: $nextToken }) {\n      nextToken\n      participants {\n        message {\n          content\n          createdAt\n          receiverId\n          senderId\n        }\n        user: userProfile {\n          _id\n          displayName\n          firstName\n          image\n          lastName\n        }\n      }\n    }\n  }\n": types.ConversationsDocument,
+    "\n  query Conversations($space: String!, $nextToken: String!) {\n    listChatsUsers(input: { space: $space, limit: 10, nextToken: $nextToken }) {\n      nextToken\n      participants {\n        ...Participant\n      }\n    }\n  }\n": types.ConversationsDocument,
+    "\n  subscription MySubscription($space: String!, $targetUserId: String!) {\n    onUserMessageCreatedByParticipant(space: $space, targetUserId: $targetUserId) {\n      ...Participant\n    }\n  }\n": types.MySubscriptionDocument,
     "\n  fragment Notification on Notification {\n    space\n    userId\n    type\n    meetups\n    rooms\n    participants\n    saved\n    mentions\n    messages\n    apps\n    files\n    blogs\n  }\n": types.NotificationFragmentDoc,
     "\n  query Notifications($input: NotificationInput!) {\n    listNotification(input: $input) {\n      ...Notification\n    }\n  }\n": types.NotificationsDocument,
     "\n  subscription OnNotification($space: String!, $type: NotificationType!, $userId: String) {\n    onCreateMessageNotification(space: $space, type: $type, userId: $userId) {\n      ...Notification\n    }\n  }\n": types.OnNotificationDocument,
@@ -140,6 +142,10 @@ export function gql(source: "\n  fragment DirectMessage on Message {\n    _id\n 
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function gql(source: "\n  fragment Participant on ChatParticipant {\n    message {\n      content\n      createdAt\n      receiverId\n      senderId\n    }\n    user: userProfile {\n      _id\n      displayName\n      firstName\n      image\n      lastName\n    }\n  }\n"): (typeof documents)["\n  fragment Participant on ChatParticipant {\n    message {\n      content\n      createdAt\n      receiverId\n      senderId\n    }\n    user: userProfile {\n      _id\n      displayName\n      firstName\n      image\n      lastName\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function gql(source: "\n  query DirectMessages($input: UserQueryMessageInput!) {\n    listMessagesForUser(input: $input) {\n      items {\n        ...DirectMessage\n      }\n      nextToken\n    }\n  }\n"): (typeof documents)["\n  query DirectMessages($input: UserQueryMessageInput!) {\n    listMessagesForUser(input: $input) {\n      items {\n        ...DirectMessage\n      }\n      nextToken\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -152,7 +158,11 @@ export function gql(source: "\n  subscription SubscribeDirectMessage($senderId: 
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query Conversations($space: String!, $nextToken: String!) {\n    listChatsUsers(input: { space: $space, limit: 10, nextToken: $nextToken }) {\n      nextToken\n      participants {\n        message {\n          content\n          createdAt\n          receiverId\n          senderId\n        }\n        user: userProfile {\n          _id\n          displayName\n          firstName\n          image\n          lastName\n        }\n      }\n    }\n  }\n"): (typeof documents)["\n  query Conversations($space: String!, $nextToken: String!) {\n    listChatsUsers(input: { space: $space, limit: 10, nextToken: $nextToken }) {\n      nextToken\n      participants {\n        message {\n          content\n          createdAt\n          receiverId\n          senderId\n        }\n        user: userProfile {\n          _id\n          displayName\n          firstName\n          image\n          lastName\n        }\n      }\n    }\n  }\n"];
+export function gql(source: "\n  query Conversations($space: String!, $nextToken: String!) {\n    listChatsUsers(input: { space: $space, limit: 10, nextToken: $nextToken }) {\n      nextToken\n      participants {\n        ...Participant\n      }\n    }\n  }\n"): (typeof documents)["\n  query Conversations($space: String!, $nextToken: String!) {\n    listChatsUsers(input: { space: $space, limit: 10, nextToken: $nextToken }) {\n      nextToken\n      participants {\n        ...Participant\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  subscription MySubscription($space: String!, $targetUserId: String!) {\n    onUserMessageCreatedByParticipant(space: $space, targetUserId: $targetUserId) {\n      ...Participant\n    }\n  }\n"): (typeof documents)["\n  subscription MySubscription($space: String!, $targetUserId: String!) {\n    onUserMessageCreatedByParticipant(space: $space, targetUserId: $targetUserId) {\n      ...Participant\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

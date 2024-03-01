@@ -21,12 +21,13 @@ type TGetSuggestion = LazyQueryExecFunction<
     input: MentionListFilter;
   }>
 >;
-const suggestion = (getSuggestion: TGetSuggestion): Omit<SuggestionOptions<any>, "editor"> => ({
+const suggestion = (getSuggestion: TGetSuggestion, space: string): Omit<SuggestionOptions<any>, "editor"> => ({
   items: async ({ query }: { query: string }) => {
     const suggestion = await getSuggestion({
       variables: {
         input: {
           searchTerm: query,
+          spaceId: space,
         },
       },
     });

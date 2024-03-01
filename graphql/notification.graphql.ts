@@ -25,7 +25,7 @@ export const NOTIFICATIONS = gql(`
   }
 `);
 
-export const ON_NOTIFICATION = gql(`
+export const MENTION_NOTIFICATION = gql(`
   subscription OnNotification($space: String!, $type: NotificationType!, $userId: String) {
     onCreateMessageNotification(space: $space, type: $type, userId: $userId) {
       ...Notification

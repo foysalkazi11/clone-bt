@@ -18,6 +18,24 @@ gql(`
   }
 `);
 
+gql(`
+  fragment Participant on ChatParticipant {
+    message {
+      content
+      createdAt
+      receiverId
+      senderId
+    }
+    user: userProfile {
+      _id
+      displayName
+      firstName
+      image
+      lastName
+    }
+  }
+`);
+
 export const GET_DIRECT_MESSAGES = gql(`
   query DirectMessages($input: UserQueryMessageInput!) {
     listMessagesForUser(input: $input) {
@@ -50,20 +68,16 @@ export const GET_CONVERSATION = gql(`
     listChatsUsers(input: { space: $space, limit: 10, nextToken: $nextToken }) {
       nextToken
       participants {
-        message {
-          content
-          createdAt
-          receiverId
-          senderId
-        }
-        user: userProfile {
-          _id
-          displayName
-          firstName
-          image
-          lastName
-        }
+        ...Participant
       }
+    }
+  }
+`);
+
+export const SUBSCRIBE_CONVERSATION = gql(`
+  subscription MySubscription($space: String!, $targetUserId: String!) {
+    onUserMessageCreatedByParticipant(space: $space, targetUserId: $targetUserId) {
+      ...Participant
     }
   }
 `);
