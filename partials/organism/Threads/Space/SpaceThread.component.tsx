@@ -17,14 +17,11 @@ import {
 
 import styles from "./SpaceThread.module.scss";
 import parseMentions from "utils/message/parseMentions";
+import { useSearchParams } from "next/navigation";
 
-interface SpaceThreadProps {
-  user?: string;
-}
-const SpaceThread = (props: SpaceThreadProps) => {
-  const { user } = props;
+const SpaceThread = () => {
   const { id: spaceId, space, isHome } = useSpace();
-
+  const searchParams = useSearchParams();
   const hasScrolled = useRef(false);
   const bottom = useRef<HTMLDivElement | null>(null);
 
@@ -34,7 +31,7 @@ const SpaceThread = (props: SpaceThreadProps) => {
 
   const [getReplies] = useLazyQuery(GET_REPLIES);
   const { data, fetchMore, subscribeToMore } = useQuery(GET_SPACE_MESSAGES, {
-    variables: { input: { limit: 50, nextToken: "", space: spaceId, userId: user } },
+    variables: { nextToken: "", space: spaceId, user: searchParams.get("user") },
     notifyOnNetworkStatusChange: true,
     onCompleted(data) {
       if (!data?.listMessagesForSpace) return;

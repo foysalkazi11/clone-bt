@@ -47,28 +47,30 @@ const Post: React.FC<PostProps> = (props) => {
     isHome,
     space: { slug },
   } = useSpace();
-  const { cache } = useApolloClient();
   const output = useEditorContent(content!);
 
-  const [saveMessage] = useMutation(SAVE_MESSAGE);
+  const [saveMessage] = useMutation(SAVE_MESSAGE, {
+    update(cache, { data }) {
+      cache.modify({
+        id: `Message:${_id}`,
+        fields: {
+          isPinned: () => data?.togglePinMessage ?? !isPinned,
+        },
+      });
+    },
+  });
 
   const onPinMessage = () => {
     saveMessage({
       variables: {
         input: {
-          _id,
+          _id: _id!,
           space: slug,
         },
       },
-    }).then(() => {
-      cache.modify({
-        id: `Message:${_id}`,
-        fields: {
-          isPinned() {
-            return true;
-          },
-        },
-      });
+      optimisticResponse: {
+        togglePinMessage: !isPinned,
+      },
     });
   };
 
@@ -91,7 +93,7 @@ const Post: React.FC<PostProps> = (props) => {
                 onClick={onPinMessage}
               />
               <IconButton icon={faFaceSmile} size={25} iconSize={15} />
-              {isReply ? null : <IconButton icon={faReply} size={25} iconSize={15} onClick={() => onReply!(_id)} />}
+              {isReply ? null : <IconButton icon={faReply} size={25} iconSize={15} onClick={() => onReply!(_id!)} />}
               <IconButton icon={faEllipsisV} size={25} iconSize={15} />
             </div>
           </header>
@@ -99,7 +101,7 @@ const Post: React.FC<PostProps> = (props) => {
         </div>
         {images && images.length > 0 ? <Images images={images as Image[]} onShowImage={onShowImage} /> : null}
         {replies && replies.length > 0 ? (
-          <Replies replies={replies} onShowImage={onShowImage!} onViewReply={() => onViewReply!(_id)} />
+          <Replies replies={replies} onShowImage={onShowImage!} onViewReply={() => onViewReply!(_id!)} />
         ) : null}
       </div>
     </article>

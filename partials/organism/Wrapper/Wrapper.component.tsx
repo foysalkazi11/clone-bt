@@ -6,18 +6,17 @@ import SpaceThread from "../Threads/Space/SpaceThread.component";
 import { useSpace, useSpaceDispatch } from "hooks/useSpace";
 
 interface SpaceWrapperProps {
-  user?: string;
   children: ReactNode | ReactNode[];
 }
 const SpaceWrapper = (props: SpaceWrapperProps) => {
-  const { user, children } = props;
+  const { children } = props;
   const { panel } = useSpace();
   const { left = true, right = true } = panel;
 
   const dispatch = useSpaceDispatch();
 
   const [CenterPanel, RightPanel] = useMemo(() => {
-    const withFeed = [<SpaceThread key="Thread" user={user} />, children];
+    const withFeed = [<SpaceThread key="Thread" />, children];
     if (React.Children.count(children) === 1) {
       return withFeed;
     } else {
@@ -25,7 +24,7 @@ const SpaceWrapper = (props: SpaceWrapperProps) => {
       if (!children[0]) return withFeed;
       return [(children as ReactNode[])[0], (children as ReactNode[]).slice(1)];
     }
-  }, [children, user]);
+  }, [children]);
 
   return (
     <Fragment>

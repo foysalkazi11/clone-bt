@@ -1,6 +1,6 @@
 import React from "react";
 import styles from "./View.module.scss";
-import { GetAllMembersQuery, Member } from "@type/graphql";
+import { Member } from "@type/graphql";
 import { faCameraWeb, faCommentLines } from "@fortawesome/pro-light-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Link from "next/link";
@@ -31,7 +31,7 @@ export const Grid = (props: IParticipants) => {
           <IconButton size={20} icon={faCommentLines} />
         </Link>
         <IconButton size={20} icon={faCameraWeb} />
-        <Link className={styles.list__badge} href={`/${tenant}/${id}/participants/${member._id}`}>
+        <Link className={styles.list__badge} href={`/${tenant}/${id}/participants/?user=${member._id}`}>
           13
         </Link>
       </menu>

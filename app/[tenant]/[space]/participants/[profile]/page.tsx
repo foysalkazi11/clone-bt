@@ -5,7 +5,7 @@ import React from "react";
 const ProfileFeed = ({ params }: { params: { profile: string } }) => {
   console.log(params);
   return (
-    <SpaceWrapper user={params.profile}>
+    <SpaceWrapper>
       <h1>Profile</h1>
     </SpaceWrapper>
   );

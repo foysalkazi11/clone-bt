@@ -29,6 +29,7 @@ const config: CodegenConfig = {
       },
     },
   },
+  hooks: { afterAllFileWrite: ["prettier --write", "eslint --fix"] },
   ignoreNoDocuments: true,
 };
 

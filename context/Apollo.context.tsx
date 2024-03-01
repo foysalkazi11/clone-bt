@@ -2,23 +2,21 @@
 import { ApolloClient, ApolloProvider as ApolloContext, HttpLink, from } from "@apollo/client";
 import { createAuthLink } from "aws-appsync-auth-link";
 import { createSubscriptionHandshakeLink } from "aws-appsync-subscription-link";
-import { CHAT_CONFIG } from "library/apollo";
 import cache from "graphql/cache";
 import React, { useMemo } from "react";
-import { fetchAuthSession } from "aws-amplify/auth";
-import { useUser } from "./Auth.context";
 import { setContext } from "@apollo/client/link/context";
 import { format } from "date-fns";
 import { useParams } from "next/navigation";
+import getCognitoKey from "utils/getCognitoKey";
 
 const ApolloProvider = ({ children }: { children: React.ReactNode }) => {
-  const { id } = useUser();
   const params = useParams<{ tenant: string }>();
-  const token = useMemo(async () => {
-    const { tokens } = await fetchAuthSession();
-    return tokens?.idToken;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  const token = useMemo(() => {
+    if (typeof window !== "undefined") {
+      return getCognitoKey("idToken");
+    }
+    return "";
+  }, []);
 
   const authLink = setContext((_, { headers }) => {
     return {
@@ -30,8 +28,9 @@ const ApolloProvider = ({ children }: { children: React.ReactNode }) => {
     };
   });
 
-  const config = {
-    ...CHAT_CONFIG,
+  const config: any = {
+    url: "https://o3lllnub7bec7ijumsxih7frsm.appsync-api.us-east-1.amazonaws.com/graphql",
+    region: "us-east-1",
     auth: {
       type: "AMAZON_COGNITO_USER_POOLS",
       apiKey: "da2-6zuo7fy3arbmvhwidpqywpxbgq",

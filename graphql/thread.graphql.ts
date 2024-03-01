@@ -3,8 +3,8 @@ import "./fragments/message.fragment";
 import { Message } from "@type/graphql";
 
 export const GET_SPACE_MESSAGES = gql(`
-  query SpaceMessage($input: SpaceMessageInput!) {
-    listMessagesForSpace(input: $input) {
+  query SpaceMessage($space: String!, $user: String, $nextToken: String) {
+    listMessagesForSpace(input: { limit: 50, space: $space, userId: $user, nextToken: $nextToken }) {
       nextToken
       items {
         ...Message

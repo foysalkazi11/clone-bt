@@ -1,6 +1,7 @@
 "use client";
 import { Amplify } from "aws-amplify";
-import { signIn, fetchUserAttributes } from "aws-amplify/auth";
+import { signIn, fetchUserAttributes, fetchAuthSession, getCurrentUser } from "aws-amplify/auth";
+import { cognitoUserPoolsTokenProvider } from "aws-amplify/auth/cognito";
 
 import { useParams, usePathname, useRouter } from "next/navigation";
 import React, { Dispatch, createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
@@ -15,6 +16,7 @@ Amplify.configure(AmplifyConfig);
 
 type TUser = {
   id: string;
+  token: any;
   name: string;
   email: string;
   image: string;
@@ -26,6 +28,7 @@ type TUser = {
 
 const DEFAULT_USER: TUser = {
   id: "",
+  token: "",
   name: "",
   email: "",
   image: "",
@@ -80,9 +83,9 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   const authenticationHandler = useCallback(async () => {
     try {
       const attributes = await fetchUserAttributes();
-      console.log(attributes);
       setUser({
         id: attributes["custom:_id"]!,
+        token: "",
         name: attributes.name!,
         email: attributes?.email!,
         image: attributes.picture!,
