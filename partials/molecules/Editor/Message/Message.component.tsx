@@ -29,13 +29,12 @@ import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
 import { useSpace } from "hooks/useSpace";
 
 interface DocumentEditorProps {
-  onClick: (editor: Editor, images: Image[]) => void;
+  onClick: (editor: Editor, images: Image[], link: string) => void;
 }
 
 const MessageForm = (props: DocumentEditorProps) => {
   const { onClick } = props;
   const { id: space } = useSpace();
-
   const [images, setImages] = useState<Image[]>([]);
 
   const [getSuggestion, { data }] = useLazyQuery(GET_MENTION_SUGGESTION, {
@@ -43,7 +42,6 @@ const MessageForm = (props: DocumentEditorProps) => {
       input: {
         limit: 5,
         roomId: "",
-        spaceId: space,
       },
     },
   });
@@ -61,13 +59,18 @@ const MessageForm = (props: DocumentEditorProps) => {
         HTMLAttributes: {
           class: styles.mention,
         },
-        suggestion: suggestion(getSuggestion),
+        suggestion: suggestion(getSuggestion, space),
       }),
       Image,
     ],
     autofocus: true,
     content: ``,
   });
+
+  // editor?.on("update", ({ editor }) => {
+  //   console.log(editor.getAttributes("link")?.href);
+  //   console.log(editor.getHTML());
+  // });
 
   const onEnterPress = (e: React.KeyboardEvent<HTMLDivElement>) => {
     /**
@@ -82,7 +85,7 @@ const MessageForm = (props: DocumentEditorProps) => {
 
   const onSubmit = async () => {
     if (!editor) return;
-    onClick(editor, images);
+    onClick(editor, images, editor.getAttributes("link")?.href);
     setImages([]);
   };
 

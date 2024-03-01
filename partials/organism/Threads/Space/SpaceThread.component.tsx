@@ -17,7 +17,6 @@ import {
 
 import styles from "./SpaceThread.module.scss";
 import parseMentions from "utils/message/parseMentions";
-import { useSearchParams } from "next/navigation";
 
 interface SpaceThreadProps {
   user?: string;
@@ -87,13 +86,11 @@ const SpaceThread = (props: SpaceThreadProps) => {
   }, [data, fetchMore]);
 
   const handlePost = useCallback(
-    async (editor: Editor, images: Image[]) => {
+    async (editor: Editor, images: Image[], link: string) => {
       const post = editor.getJSON();
       const message = JSON.stringify(post);
       const mentions = parseMentions(post);
-
       editor.commands.clearContent();
-
       postMessage({
         variables: {
           input: {
