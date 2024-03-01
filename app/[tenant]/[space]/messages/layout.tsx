@@ -9,8 +9,10 @@ import { useParams } from "next/navigation";
 import { useQuery } from "@apollo/client";
 import { GET_CONVERSATION } from "@graphql/message.graphql";
 import Link from "next/link";
+import { useTenant } from "context/Tenant.context";
 
 const MessagesLayout = ({ children }: { children: React.ReactNode }) => {
+  const { id } = useTenant();
   const params = useParams<{ space: string; receiverId: string }>();
   const { data } = useQuery(GET_CONVERSATION, {
     variables: {
@@ -27,7 +29,10 @@ const MessagesLayout = ({ children }: { children: React.ReactNode }) => {
         </Actionbar>
         <section className="mt-10">
           {data?.listChatsUsers.participants.map((conversation, i) => (
-            <Link href={`/${params.space}/messages/${conversation?.message?.receiverId}`} key={i}>
+            <Link
+              href={`/${id}/${params.space}/messages/${conversation?.user?._id}?user=${conversation?.user?.displayName}`}
+              key={i}
+            >
               <Message key={i} {...conversation} />
             </Link>
           ))}

@@ -27,7 +27,7 @@ export const Grid = (props: IParticipants) => {
         </figcaption>
       </figure>
       <menu className={styles.member__action}>
-        <Link href={`/${tenant}/${id}/messages/${member._id}`}>
+        <Link href={`/${tenant}/${id}/messages/${member._id}?user=${member.displayName}`}>
           <IconButton size={20} icon={faCommentLines} />
         </Link>
         <IconButton size={20} icon={faCameraWeb} />
@@ -54,7 +54,7 @@ export const List = (props: IParticipants) => {
           <p>Austin, TX</p>
         </header>
         <menu className={styles.list__menu}>
-          <Link href={`/${tenant}/${id}/messages/${member._id}`}>
+          <Link href={`/${tenant}/${id}/messages/${member._id}?user=${member.displayName}`}>
             <IconButton size={20} icon={faCommentLines} />
           </Link>
           <IconButton size={20} icon={faCameraWeb} />

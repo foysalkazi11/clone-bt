@@ -1,18 +1,19 @@
 "use client";
 
 import { Editor } from "@tiptap/react";
-import React, { useCallback, useRef } from "react";
+import React, { useCallback } from "react";
 
 import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
-import { useMutation, useQuery } from "@apollo/client";
+import { useMutation } from "@apollo/client";
 import Posts from "@atomic/organism/Threads/partials/Posts.component";
 import ThreadHeader from "@atomic/organism/Threads/partials/ThreadHeader.component";
-import { GET_DIRECT_MESSAGES, POST_DIRECT_MESSAGE, SUBSCRIBE_DIRECT_MESSAGE } from "@graphql/message.graphql";
-import { DirectMessagesQuery, Message } from "@type/graphql";
+import { POST_DIRECT_MESSAGE } from "@graphql/message.graphql";
 
 import styles from "./page.module.scss";
 import { optCreateMessage } from "@graphql/thread.graphql";
 import useDirectMessages from "../hooks/useDirectMessages";
+import { useSearchParams } from "next/navigation";
+import parseMentions from "utils/message/parseMentions";
 
 interface MessagePageProps {
   params: {
@@ -22,6 +23,7 @@ interface MessagePageProps {
 }
 
 const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
+  const searchParams = useSearchParams();
   const { data, fetchMore, subscribeToMore, lastMessage } = useDirectMessages({
     limit: 50,
     space,
@@ -48,6 +50,10 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
     async (editor: Editor, images: Image[]) => {
       const post = editor.getJSON();
       const message = JSON.stringify(post);
+
+      console.log(editor.getAttributes("link"));
+      const mentions = parseMentions(post);
+
       editor.commands.clearContent();
       postMessage({
         variables: {
@@ -68,7 +74,7 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
   if (!data) return;
   return (
     <div className={styles.feed}>
-      <ThreadHeader />
+      <ThreadHeader title={searchParams.get("user") ?? "Unknown"} />
       <div className={styles.feed__content}>
         <Posts posts={data.listMessagesForUser.items!} onFetchMore={fetchMore} onSubscribe={subscribeToMore} />
         <div ref={lastMessage} />
