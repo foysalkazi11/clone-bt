@@ -10,6 +10,11 @@ gql(`
       displayName
       image
     }
+    receiverProfile {
+      _id
+      displayName
+      image
+    }
     images {
       hash
       url
@@ -32,9 +37,7 @@ gql(`
     user: userProfile {
       _id
       displayName
-      firstName
       image
-      lastName
     }
     space
     targetUserId

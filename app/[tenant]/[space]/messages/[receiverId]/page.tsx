@@ -10,12 +10,12 @@ import ThreadHeader from "@atomic/organism/Threads/partials/ThreadHeader.compone
 import { POST_DIRECT_MESSAGE } from "@graphql/message.graphql";
 
 import styles from "./page.module.scss";
-import { optCreateMessage } from "@graphql/thread.graphql";
 import useDirectMessages from "../hooks/useDirectMessages";
 import { useSearchParams } from "next/navigation";
 import parseMentions from "utils/message/parseMentions";
 import { addConversation } from "@graphql/cache/_message";
 import { useUser } from "context/Auth.context";
+import getTimestamp from "utils/date/getTimestamp";
 
 interface MessagePageProps {
   params: {
@@ -26,7 +26,8 @@ interface MessagePageProps {
 
 const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
   const searchParams = useSearchParams();
-  const { id } = useUser();
+  const receiverName = searchParams.get("user") ?? "Unknown";
+  const { id, name, image } = useUser();
   const { data, fetchMore, subscribeToMore, lastMessage } = useDirectMessages({
     limit: 50,
     space,
@@ -35,9 +36,12 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
 
   const [postMessage] = useMutation(POST_DIRECT_MESSAGE, {
     update(cache, { data }) {
+      // lastMessage.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+
       if (!data || !data?.createUserMessage) return;
       const cacheId = cache.identify(data.createUserMessage);
       if (!cacheId) return;
+
       cache.modify({
         fields: {
           listMessagesForUser: (prevMessages = [], { toReference }) => ({
@@ -47,11 +51,16 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
         },
       });
 
+      const chat = data?.createUserMessage;
       addConversation(cache, space, {
-        message: {},
-        user: {
-          _id: receiverId,
+        message: {
+          __typename: "Message",
+          content: chat.content,
+          createdAt: chat.createdAt,
+          receiverId: chat.receiverId,
+          senderId: chat.senderId,
         },
+        user: chat.receiverProfile,
         targetUserId: id,
         space,
       });
@@ -61,32 +70,50 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
   const handlePost = useCallback(
     async (editor: Editor, images: Image[]) => {
       const post = editor.getJSON();
+      const createdAt = getTimestamp();
       const message = JSON.stringify(post);
 
-      console.log(editor.getAttributes("link"));
-      const mentions = parseMentions(post);
-
       editor.commands.clearContent();
-      postMessage({
+      await postMessage({
         variables: {
           input: { space, content: message, receiverId },
         },
         optimisticResponse: {
-          createUserMessage: optCreateMessage({
+          createUserMessage: {
+            _id: "UNKNOWN" + createdAt,
             content: message,
+            createdAt,
+            senderProfile: {
+              _id: id,
+              displayName: name,
+              image: image,
+              __typename: "UserProfile",
+            },
+            receiverProfile: {
+              _id: receiverId,
+              displayName: receiverName,
+              image: "",
+              __typename: "UserProfile",
+            },
             images: images,
-          }),
+            isPinned: false,
+            space: space,
+            receiverId: receiverId,
+            senderId: id,
+            __typename: "Message",
+          },
         },
+
+        onCompleted() {},
       });
-      lastMessage.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     },
-    [lastMessage, postMessage, receiverId, space],
+    [id, image, name, postMessage, receiverId, receiverName, space],
   );
 
   if (!data) return;
   return (
     <div className={styles.feed}>
-      <ThreadHeader title={searchParams.get("user") ?? "Unknown"} />
+      <ThreadHeader title={receiverName} />
       <div className={styles.feed__content}>
         <Posts posts={data.listMessagesForUser.items!} onFetchMore={fetchMore} onSubscribe={subscribeToMore} />
         <div ref={lastMessage} />

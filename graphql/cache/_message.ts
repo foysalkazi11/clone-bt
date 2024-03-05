@@ -17,11 +17,13 @@ export const addConversation = (cache: ApolloCache<object>, space: string, conve
   const modifiedChats = conversations.listChatsUsers?.participants?.map((member) => {
     if (member?.user?._id === conversation.user?._id) {
       isExisting = true;
-      return conversation;
+      return { ...member, ...conversation };
     } else {
       return member;
     }
   });
+  console.log(modifiedChats);
+
   cache.writeQuery({
     query: GET_CONVERSATION,
     variables: {

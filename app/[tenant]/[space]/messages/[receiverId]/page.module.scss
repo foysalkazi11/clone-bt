@@ -21,6 +21,7 @@ $editor: 14rem;
     flex-grow: 1;
     overflow: auto;
     @include autoScrollbar(5px);
+    overflow-anchor: none;
   }
   &__editor {
     width: 100%;

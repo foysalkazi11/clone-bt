@@ -6,7 +6,6 @@ import { useCallback, useRef } from "react";
 
 const useDirectMessages = (variables: UserQueryMessageInput) => {
   const { id } = useUser();
-  console.log(id);
   const hasScrolled = useRef(false);
   const bottom = useRef<HTMLDivElement | null>(null);
 

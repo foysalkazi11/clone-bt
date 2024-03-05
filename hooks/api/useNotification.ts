@@ -10,7 +10,7 @@ const useNotification = (space: string) => {
   useQuery(NOTIFICATIONS, {
     variables: {
       input: {
-        space: id,
+        space,
       },
     },
   });

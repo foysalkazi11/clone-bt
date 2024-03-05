@@ -1880,6 +1880,12 @@ export type DirectMessageFragment = {
     displayName?: string | null;
     image?: string | null;
   } | null;
+  receiverProfile?: {
+    __typename?: "UserProfile";
+    _id: string;
+    displayName?: string | null;
+    image?: string | null;
+  } | null;
   images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
 };
 
@@ -1894,14 +1900,7 @@ export type ParticipantFragment = {
     receiverId?: string | null;
     senderId?: string | null;
   } | null;
-  user?: {
-    __typename?: "UserProfile";
-    _id: string;
-    displayName?: string | null;
-    firstName?: string | null;
-    image?: string | null;
-    lastName?: string | null;
-  } | null;
+  user?: { __typename?: "UserProfile"; _id: string; displayName?: string | null; image?: string | null } | null;
 };
 
 export type DirectMessagesQueryVariables = Exact<{
@@ -1928,6 +1927,12 @@ export type DirectMessagesQuery = {
         displayName?: string | null;
         image?: string | null;
       } | null;
+      receiverProfile?: {
+        __typename?: "UserProfile";
+        _id: string;
+        displayName?: string | null;
+        image?: string | null;
+      } | null;
       images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
     }>;
   };
@@ -1949,6 +1954,12 @@ export type PostDirectMessageMutation = {
     receiverId?: string | null;
     senderId?: string | null;
     senderProfile?: {
+      __typename?: "UserProfile";
+      _id: string;
+      displayName?: string | null;
+      image?: string | null;
+    } | null;
+    receiverProfile?: {
       __typename?: "UserProfile";
       _id: string;
       displayName?: string | null;
@@ -1981,6 +1992,12 @@ export type OnDirectMessageListSubscription = {
       displayName?: string | null;
       image?: string | null;
     } | null;
+    receiverProfile?: {
+      __typename?: "UserProfile";
+      _id: string;
+      displayName?: string | null;
+      image?: string | null;
+    } | null;
     images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
   };
 };
@@ -2006,14 +2023,7 @@ export type ConversationsQuery = {
         receiverId?: string | null;
         senderId?: string | null;
       } | null;
-      user?: {
-        __typename?: "UserProfile";
-        _id: string;
-        displayName?: string | null;
-        firstName?: string | null;
-        image?: string | null;
-        lastName?: string | null;
-      } | null;
+      user?: { __typename?: "UserProfile"; _id: string; displayName?: string | null; image?: string | null } | null;
     }>;
   };
 };
@@ -2036,14 +2046,7 @@ export type OnDirectMessageSubscription = {
       receiverId?: string | null;
       senderId?: string | null;
     } | null;
-    user?: {
-      __typename?: "UserProfile";
-      _id: string;
-      displayName?: string | null;
-      firstName?: string | null;
-      image?: string | null;
-      lastName?: string | null;
-    } | null;
+    user?: { __typename?: "UserProfile"; _id: string; displayName?: string | null; image?: string | null } | null;
   };
 };
 
@@ -2804,6 +2807,18 @@ export const DirectMessageFragmentDoc = {
           },
           {
             kind: "Field",
+            name: { kind: "Name", value: "receiverProfile" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
             name: { kind: "Name", value: "images" },
             selectionSet: {
               kind: "SelectionSet",
@@ -2854,9 +2869,7 @@ export const ParticipantFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
-                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -3822,6 +3835,18 @@ export const DirectMessagesDocument = {
           },
           {
             kind: "Field",
+            name: { kind: "Name", value: "receiverProfile" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
             name: { kind: "Name", value: "images" },
             selectionSet: {
               kind: "SelectionSet",
@@ -3888,6 +3913,18 @@ export const PostDirectMessageDocument = {
           {
             kind: "Field",
             name: { kind: "Name", value: "senderProfile" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "receiverProfile" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -3985,6 +4022,18 @@ export const OnDirectMessageListDocument = {
           {
             kind: "Field",
             name: { kind: "Name", value: "senderProfile" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "receiverProfile" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -4112,9 +4161,7 @@ export const ConversationsDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
-                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -4199,9 +4246,7 @@ export const OnDirectMessageDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
-                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
