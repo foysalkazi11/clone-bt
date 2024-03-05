@@ -4,9 +4,7 @@ import { useMutation, useQuery } from "@apollo/client";
 import { Editor } from "@tiptap/react";
 
 import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
-
-import { useSpace } from "hooks/useSpace";
-import { GET_SPACE_MESSAGES, POST_THREAD, SUBCRIBE_SPACE_MESSAGE, optCreateMessage } from "@graphql/thread.graphql";
+import { POST_THREAD, SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
 
 import styles from "./page.module.scss";
 import parseMentions from "utils/message/parseMentions";
@@ -105,13 +103,13 @@ const SpaceThread = (props: RoomThreadProps) => {
             room: roomId,
           },
         },
-        optimisticResponse: {
-          createMessage: optCreateMessage({
-            content: message,
-            images: images,
-            parentId: replyId,
-          }),
-        },
+        // optimisticResponse: {
+        //   createMessage: optCreateMessage({
+        //     content: message,
+        //     images: images,
+        //     parentId: replyId,
+        //   }),
+        // },
       }).then(() => {
         setReplyId("");
       });
