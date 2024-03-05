@@ -1,9 +1,12 @@
 import { useQuery } from "@apollo/client";
 import { GET_DIRECT_MESSAGES, SUBSCRIBE_DIRECT_MESSAGE } from "@graphql/message.graphql";
 import { DirectMessagesQuery, UserQueryMessageInput } from "@type/graphql";
+import { useUser } from "context/Auth.context";
 import { useCallback, useRef } from "react";
 
 const useDirectMessages = (variables: UserQueryMessageInput) => {
+  const { id } = useUser();
+  console.log(id);
   const hasScrolled = useRef(false);
   const bottom = useRef<HTMLDivElement | null>(null);
 
@@ -32,7 +35,8 @@ const useDirectMessages = (variables: UserQueryMessageInput) => {
   const handleSubscription = () => {
     subscribeToMore({
       document: SUBSCRIBE_DIRECT_MESSAGE,
-      variables: { space: variables.space, senderId: "65ac7e596192856279e252a4", receiverId: variables.receiverId },
+      // FOR ONE TO ONE CONVERSATION SENDERID AND RECEIVERID SHOULD BE INTERCHANGED
+      variables: { space: variables.space, senderId: variables.receiverId, receiverId: id },
       updateQuery: (prev, { subscriptionData }) => {
         if (!subscriptionData.data) return prev;
         const message = subscriptionData.data?.onCreateUserMessage;

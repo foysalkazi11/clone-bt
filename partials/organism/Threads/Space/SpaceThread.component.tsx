@@ -17,10 +17,12 @@ import {
 
 import styles from "./SpaceThread.module.scss";
 import parseMentions from "utils/message/parseMentions";
-import { useSearchParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 
 const SpaceThread = () => {
-  const { id: spaceId, space, isHome } = useSpace();
+  const { space, isHome } = useSpace();
+  const params = useParams<{ space: string }>();
+  const spaceId = params.space;
   const searchParams = useSearchParams();
   const hasScrolled = useRef(false);
   const bottom = useRef<HTMLDivElement | null>(null);
@@ -98,13 +100,13 @@ const SpaceThread = () => {
             parentId: replyId,
           },
         },
-        optimisticResponse: {
-          createMessage: optCreateMessage({
-            content: message,
-            images: images,
-            parentId: replyId,
-          }),
-        },
+        // optimisticResponse: {
+        //   createMessage: optCreateMessage({
+        //     content: message,
+        //     images: images,
+        //     parentId: replyId,
+        //   }),
+        // },
       }).then(() => {
         setReplyId("");
       });
@@ -116,25 +118,25 @@ const SpaceThread = () => {
   const handleSubscription = () => {
     subscribeToMore({
       document: SUBCRIBE_SPACE_MESSAGE,
-      variables: { spaceId },
-      updateQuery: (prev, { subscriptionData }) => {
-        if (!subscriptionData) return prev;
-        if (!subscriptionData.data) return prev;
-        const message = subscriptionData.data?.onCreateMessageBySpaceId;
+      variables: { space: spaceId },
+      // updateQuery: (prev, { subscriptionData }) => {
+      //   if (!subscriptionData) return prev;
+      //   if (!subscriptionData.data) return prev;
+      //   const message = subscriptionData.data?.onCreateMessageBySpaceId;
 
-        const alreadyExist = prev.listMessagesForSpace?.items?.some((data) => data?._id === message?._id);
-        if (alreadyExist) return prev;
+      //   const alreadyExist = prev.listMessagesForSpace?.items?.some((data) => data?._id === message?._id);
+      //   if (alreadyExist) return prev;
 
-        const newCache = {
-          ...prev,
-          listMessagesForSpace: {
-            ...prev?.listMessagesForSpace,
-            items: [...prev?.listMessagesForSpace?.items!, message],
-          },
-        };
+      //   const newCache = {
+      //     ...prev,
+      //     listMessagesForSpace: {
+      //       ...prev?.listMessagesForSpace,
+      //       items: [...prev?.listMessagesForSpace?.items!, message],
+      //     },
+      //   };
 
-        return newCache;
-      },
+      //   return newCache;
+      // },
     });
   };
 

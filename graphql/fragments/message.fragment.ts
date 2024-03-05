@@ -3,6 +3,7 @@ import { gql } from "@type";
 export const MESSAGE_FRAGMENT = gql(`
   fragment Message on Message {
     _id
+    space
     content
     createdAt
     senderProfile {

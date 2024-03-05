@@ -1,20 +1,28 @@
 import { gql } from "@type";
 
+gql(`
+  fragment Mention on MentionedMessages {
+    _id
+    content
+    roomInfo {
+      _id
+      name
+    }
+    senderInfo {
+      _id
+      displayName
+      image
+    }
+    space
+    targetUserId
+  }
+`);
+
 export const GET_MENTIONS = gql(`
   query Mentions($input: MentionsQueryInput!) {
     listMentions(input: $input) {
       items {
-        _id
-        content
-        roomInfo {
-          _id
-          name
-        }
-        senderInfo {
-          _id
-          displayName
-          image
-        }
+        ...Mention
       }
     }
   }
@@ -25,6 +33,14 @@ export const GET_MENTION_SUGGESTION = gql(`
     getUserMentionList(input: $input) {
       _id
       displayName
+    }
+  }
+`);
+
+export const SUBSCRIBE_MENTION = gql(`
+  subscription OnMention($space: String!, $targetUserId: String!) {
+    onCreateMessageMentioned(space: $space, targetUserId: $targetUserId) {
+      ...Mention
     }
   }
 `);

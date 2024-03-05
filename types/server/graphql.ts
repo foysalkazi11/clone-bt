@@ -602,6 +602,7 @@ export type Message = ICommonMessage & {
   hasReply?: Maybe<Scalars["Boolean"]["output"]>;
   images?: Maybe<Array<ImageWithHash>>;
   isPinned?: Maybe<Scalars["Boolean"]["output"]>;
+  link?: Maybe<UrlMetaData>;
   mentions?: Maybe<Array<Scalars["String"]["output"]>>;
   parentId?: Maybe<Scalars["String"]["output"]>;
   pinnedBy?: Maybe<Array<Scalars["String"]["output"]>>;
@@ -630,6 +631,7 @@ export type MessageConnection = {
 export type MessageInput = {
   content: Scalars["String"]["input"];
   images?: InputMaybe<Array<InputMaybe<ImageInput>>>;
+  link?: InputMaybe<Scalars["String"]["input"]>;
   mentions?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
   parentId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
@@ -986,6 +988,12 @@ export type PinQueryInput = {
   receiverId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
+};
+
+export type Platform = {
+  __typename?: "Platform";
+  favicon?: Maybe<Scalars["String"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type PopulatedSpaceArchive = {
@@ -1456,7 +1464,7 @@ export type SubscriptionOnCreateMessageByRoomArgs = {
 };
 
 export type SubscriptionOnCreateMessageBySpaceIdArgs = {
-  space: Scalars["String"]["input"];
+  space?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type SubscriptionOnCreateMessageMentionedArgs = {
@@ -1525,6 +1533,15 @@ export type TenantInvite = {
   message?: Maybe<Scalars["String"]["output"]>;
   role?: Maybe<Scalars["String"]["output"]>;
   tenantId?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type UrlMetaData = {
+  __typename?: "UrlMetaData";
+  description?: Maybe<Scalars["String"]["output"]>;
+  image?: Maybe<Scalars["String"]["output"]>;
+  link?: Maybe<Scalars["String"]["output"]>;
+  platform?: Maybe<Platform>;
+  title?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type UserChat = {
@@ -1754,6 +1771,7 @@ export type FilesQuery = {
 export type MessageFragment = {
   __typename?: "Message";
   _id?: string | null;
+  space?: string | null;
   content?: string | null;
   createdAt?: string | null;
   parentId?: string | null;
@@ -1782,6 +1800,16 @@ export type MessageFragment = {
   }> | null;
 };
 
+export type MentionFragment = {
+  __typename?: "MentionedMessages";
+  _id?: string | null;
+  content?: string | null;
+  space?: string | null;
+  targetUserId?: string | null;
+  roomInfo?: { __typename?: "BasicRoom"; _id?: string | null; name: string } | null;
+  senderInfo?: { __typename?: "UserProfile"; _id: string; displayName?: string | null; image?: string | null } | null;
+};
+
 export type MentionsQueryVariables = Exact<{
   input: MentionsQueryInput;
 }>;
@@ -1794,6 +1822,8 @@ export type MentionsQuery = {
       __typename?: "MentionedMessages";
       _id?: string | null;
       content?: string | null;
+      space?: string | null;
+      targetUserId?: string | null;
       roomInfo?: { __typename?: "BasicRoom"; _id?: string | null; name: string } | null;
       senderInfo?: {
         __typename?: "UserProfile";
@@ -1814,12 +1844,33 @@ export type GetUserMentionListQuery = {
   getUserMentionList: Array<{ __typename?: "UserProfile"; _id: string; displayName?: string | null }>;
 };
 
+export type OnMentionSubscriptionVariables = Exact<{
+  space: Scalars["String"]["input"];
+  targetUserId: Scalars["String"]["input"];
+}>;
+
+export type OnMentionSubscription = {
+  __typename?: "Subscription";
+  onCreateMessageMentioned: {
+    __typename?: "MentionedMessages";
+    _id?: string | null;
+    content?: string | null;
+    space?: string | null;
+    targetUserId?: string | null;
+    roomInfo?: { __typename?: "BasicRoom"; _id?: string | null; name: string } | null;
+    senderInfo?: { __typename?: "UserProfile"; _id: string; displayName?: string | null; image?: string | null } | null;
+  };
+};
+
 export type DirectMessageFragment = {
   __typename?: "Message";
   _id?: string | null;
   content?: string | null;
   createdAt?: string | null;
   isPinned?: boolean | null;
+  space?: string | null;
+  receiverId?: string | null;
+  senderId?: string | null;
   senderProfile?: {
     __typename?: "UserProfile";
     _id: string;
@@ -1831,6 +1882,8 @@ export type DirectMessageFragment = {
 
 export type ParticipantFragment = {
   __typename?: "ChatParticipant";
+  space?: string | null;
+  targetUserId?: string | null;
   message?: {
     __typename?: "Message";
     content?: string | null;
@@ -1863,6 +1916,9 @@ export type DirectMessagesQuery = {
       content?: string | null;
       createdAt?: string | null;
       isPinned?: boolean | null;
+      space?: string | null;
+      receiverId?: string | null;
+      senderId?: string | null;
       senderProfile?: {
         __typename?: "UserProfile";
         _id: string;
@@ -1886,6 +1942,9 @@ export type PostDirectMessageMutation = {
     content?: string | null;
     createdAt?: string | null;
     isPinned?: boolean | null;
+    space?: string | null;
+    receiverId?: string | null;
+    senderId?: string | null;
     senderProfile?: {
       __typename?: "UserProfile";
       _id: string;
@@ -1896,13 +1955,13 @@ export type PostDirectMessageMutation = {
   } | null;
 };
 
-export type SubscribeDirectMessageSubscriptionVariables = Exact<{
+export type OnDirectMessageListSubscriptionVariables = Exact<{
   senderId: Scalars["String"]["input"];
   receiverId: Scalars["String"]["input"];
   space: Scalars["String"]["input"];
 }>;
 
-export type SubscribeDirectMessageSubscription = {
+export type OnDirectMessageListSubscription = {
   __typename?: "Subscription";
   onCreateUserMessage: {
     __typename?: "Message";
@@ -1910,6 +1969,9 @@ export type SubscribeDirectMessageSubscription = {
     content?: string | null;
     createdAt?: string | null;
     isPinned?: boolean | null;
+    space?: string | null;
+    receiverId?: string | null;
+    senderId?: string | null;
     senderProfile?: {
       __typename?: "UserProfile";
       _id: string;
@@ -1932,6 +1994,8 @@ export type ConversationsQuery = {
     nextToken?: string | null;
     participants: Array<{
       __typename?: "ChatParticipant";
+      space?: string | null;
+      targetUserId?: string | null;
       message?: {
         __typename?: "Message";
         content?: string | null;
@@ -1951,15 +2015,17 @@ export type ConversationsQuery = {
   };
 };
 
-export type MySubscriptionSubscriptionVariables = Exact<{
+export type OnDirectMessageSubscriptionVariables = Exact<{
   space: Scalars["String"]["input"];
   targetUserId: Scalars["String"]["input"];
 }>;
 
-export type MySubscriptionSubscription = {
+export type OnDirectMessageSubscription = {
   __typename?: "Subscription";
   onUserMessageCreatedByParticipant: {
     __typename?: "ChatParticipant";
+    space?: string | null;
+    targetUserId?: string | null;
     message?: {
       __typename?: "Message";
       content?: string | null;
@@ -2142,6 +2208,7 @@ export type ListMessagesForRoomQuery = {
     items: Array<{
       __typename?: "Message";
       _id?: string | null;
+      space?: string | null;
       content?: string | null;
       createdAt?: string | null;
       parentId?: string | null;
@@ -2389,6 +2456,7 @@ export type SpaceMessageQuery = {
     items: Array<{
       __typename?: "Message";
       _id?: string | null;
+      space?: string | null;
       content?: string | null;
       createdAt?: string | null;
       parentId?: string | null;
@@ -2428,6 +2496,7 @@ export type RepliesQuery = {
   listReplyMessages: Array<{
     __typename?: "Message";
     _id?: string | null;
+    space?: string | null;
     content?: string | null;
     createdAt?: string | null;
     parentId?: string | null;
@@ -2457,41 +2526,18 @@ export type RepliesQuery = {
   }>;
 };
 
-export type SubscribeSpaceMessageSubscriptionVariables = Exact<{
-  spaceId: Scalars["String"]["input"];
+export type OnSpaceMessageSubscriptionVariables = Exact<{
+  space: Scalars["String"]["input"];
 }>;
 
-export type SubscribeSpaceMessageSubscription = {
+export type OnSpaceMessageSubscription = {
   __typename?: "Subscription";
   onCreateMessageBySpaceId: {
     __typename?: "Message";
     _id?: string | null;
     content?: string | null;
     createdAt?: string | null;
-    parentId?: string | null;
-    isPinned?: boolean | null;
-    totalReplies?: number | null;
-    senderProfile?: {
-      __typename?: "UserProfile";
-      _id: string;
-      displayName?: string | null;
-      image?: string | null;
-    } | null;
-    images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
-    replies?: Array<{
-      __typename?: "Message";
-      _id?: string | null;
-      content?: string | null;
-      createdAt?: string | null;
-      parentId?: string | null;
-      senderProfile?: {
-        __typename?: "UserProfile";
-        _id: string;
-        displayName?: string | null;
-        image?: string | null;
-      } | null;
-      images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
-    }> | null;
+    hasReply?: boolean | null;
   };
 };
 
@@ -2504,6 +2550,7 @@ export type PostSpaceMessageMutation = {
   createMessage?: {
     __typename?: "Message";
     _id?: string | null;
+    space?: string | null;
     content?: string | null;
     createdAt?: string | null;
     parentId?: string | null;
@@ -2615,6 +2662,7 @@ export const MessageFragmentDoc = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "space" } },
           { kind: "Field", name: { kind: "Name", value: "content" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           {
@@ -2684,6 +2732,48 @@ export const MessageFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<MessageFragment, unknown>;
+export const MentionFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Mention" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "MentionedMessages" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "content" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "senderInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "space" } },
+          { kind: "Field", name: { kind: "Name", value: "targetUserId" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<MentionFragment, unknown>;
 export const DirectMessageFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -2721,6 +2811,9 @@ export const DirectMessageFragmentDoc = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "isPinned" } },
+          { kind: "Field", name: { kind: "Name", value: "space" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
+          { kind: "Field", name: { kind: "Name", value: "senderId" } },
         ],
       },
     },
@@ -2764,6 +2857,8 @@ export const ParticipantFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "space" } },
+          { kind: "Field", name: { kind: "Name", value: "targetUserId" } },
         ],
       },
     },
@@ -3477,38 +3572,49 @@ export const MentionsDocument = {
                   name: { kind: "Name", value: "items" },
                   selectionSet: {
                     kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
-                      { kind: "Field", name: { kind: "Name", value: "content" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "roomInfo" },
-                        selectionSet: {
-                          kind: "SelectionSet",
-                          selections: [
-                            { kind: "Field", name: { kind: "Name", value: "_id" } },
-                            { kind: "Field", name: { kind: "Name", value: "name" } },
-                          ],
-                        },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "senderInfo" },
-                        selectionSet: {
-                          kind: "SelectionSet",
-                          selections: [
-                            { kind: "Field", name: { kind: "Name", value: "_id" } },
-                            { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                            { kind: "Field", name: { kind: "Name", value: "image" } },
-                          ],
-                        },
-                      },
-                    ],
+                    selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "Mention" } }],
                   },
                 },
               ],
             },
           },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Mention" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "MentionedMessages" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "content" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "senderInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "space" } },
+          { kind: "Field", name: { kind: "Name", value: "targetUserId" } },
         ],
       },
     },
@@ -3557,6 +3663,90 @@ export const GetUserMentionListDocument = {
     },
   ],
 } as unknown as DocumentNode<GetUserMentionListQuery, GetUserMentionListQueryVariables>;
+export const OnMentionDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "subscription",
+      name: { kind: "Name", value: "OnMention" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "space" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "String" } } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "targetUserId" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "String" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "onCreateMessageMentioned" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "space" },
+                value: { kind: "Variable", name: { kind: "Name", value: "space" } },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "targetUserId" },
+                value: { kind: "Variable", name: { kind: "Name", value: "targetUserId" } },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "Mention" } }],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Mention" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "MentionedMessages" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "content" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "senderInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "space" } },
+          { kind: "Field", name: { kind: "Name", value: "targetUserId" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<OnMentionSubscription, OnMentionSubscriptionVariables>;
 export const DirectMessagesDocument = {
   kind: "Document",
   definitions: [
@@ -3639,6 +3829,9 @@ export const DirectMessagesDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "isPinned" } },
+          { kind: "Field", name: { kind: "Name", value: "space" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
+          { kind: "Field", name: { kind: "Name", value: "senderId" } },
         ],
       },
     },
@@ -3713,18 +3906,21 @@ export const PostDirectMessageDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "isPinned" } },
+          { kind: "Field", name: { kind: "Name", value: "space" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
+          { kind: "Field", name: { kind: "Name", value: "senderId" } },
         ],
       },
     },
   ],
 } as unknown as DocumentNode<PostDirectMessageMutation, PostDirectMessageMutationVariables>;
-export const SubscribeDirectMessageDocument = {
+export const OnDirectMessageListDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "subscription",
-      name: { kind: "Name", value: "SubscribeDirectMessage" },
+      name: { kind: "Name", value: "OnDirectMessageList" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
@@ -3807,11 +4003,14 @@ export const SubscribeDirectMessageDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "isPinned" } },
+          { kind: "Field", name: { kind: "Name", value: "space" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
+          { kind: "Field", name: { kind: "Name", value: "senderId" } },
         ],
       },
     },
   ],
-} as unknown as DocumentNode<SubscribeDirectMessageSubscription, SubscribeDirectMessageSubscriptionVariables>;
+} as unknown as DocumentNode<OnDirectMessageListSubscription, OnDirectMessageListSubscriptionVariables>;
 export const ConversationsDocument = {
   kind: "Document",
   definitions: [
@@ -3916,18 +4115,20 @@ export const ConversationsDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "space" } },
+          { kind: "Field", name: { kind: "Name", value: "targetUserId" } },
         ],
       },
     },
   ],
 } as unknown as DocumentNode<ConversationsQuery, ConversationsQueryVariables>;
-export const MySubscriptionDocument = {
+export const OnDirectMessageDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "subscription",
-      name: { kind: "Name", value: "MySubscription" },
+      name: { kind: "Name", value: "OnDirectMessage" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
@@ -4001,11 +4202,13 @@ export const MySubscriptionDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "space" } },
+          { kind: "Field", name: { kind: "Name", value: "targetUserId" } },
         ],
       },
     },
   ],
-} as unknown as DocumentNode<MySubscriptionSubscription, MySubscriptionSubscriptionVariables>;
+} as unknown as DocumentNode<OnDirectMessageSubscription, OnDirectMessageSubscriptionVariables>;
 export const NotificationsDocument = {
   kind: "Document",
   definitions: [
@@ -4459,6 +4662,7 @@ export const ListMessagesForRoomDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "space" } },
           { kind: "Field", name: { kind: "Name", value: "content" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           {
@@ -5373,6 +5577,7 @@ export const SpaceMessageDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "space" } },
           { kind: "Field", name: { kind: "Name", value: "content" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           {
@@ -5488,6 +5693,7 @@ export const RepliesDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "space" } },
           { kind: "Field", name: { kind: "Name", value: "content" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           {
@@ -5557,17 +5763,17 @@ export const RepliesDocument = {
     },
   ],
 } as unknown as DocumentNode<RepliesQuery, RepliesQueryVariables>;
-export const SubscribeSpaceMessageDocument = {
+export const OnSpaceMessageDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "subscription",
-      name: { kind: "Name", value: "SubscribeSpaceMessage" },
+      name: { kind: "Name", value: "OnSpaceMessage" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "spaceId" } },
+          variable: { kind: "Variable", name: { kind: "Name", value: "space" } },
           type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "String" } } },
         },
       ],
@@ -5581,86 +5787,16 @@ export const SubscribeSpaceMessageDocument = {
               {
                 kind: "Argument",
                 name: { kind: "Name", value: "space" },
-                value: { kind: "Variable", name: { kind: "Name", value: "spaceId" } },
+                value: { kind: "Variable", name: { kind: "Name", value: "space" } },
               },
             ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "Message" } }],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "Message" },
-      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Message" } },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "content" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "senderProfile" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "image" } },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "images" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "hash" } },
-                { kind: "Field", name: { kind: "Name", value: "url" } },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "parentId" } },
-          { kind: "Field", name: { kind: "Name", value: "isPinned" } },
-          { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "replies" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "content" } },
                 { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "senderProfile" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
-                      { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                      { kind: "Field", name: { kind: "Name", value: "image" } },
-                    ],
-                  },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "images" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "hash" } },
-                      { kind: "Field", name: { kind: "Name", value: "url" } },
-                    ],
-                  },
-                },
-                { kind: "Field", name: { kind: "Name", value: "parentId" } },
+                { kind: "Field", name: { kind: "Name", value: "hasReply" } },
               ],
             },
           },
@@ -5668,7 +5804,7 @@ export const SubscribeSpaceMessageDocument = {
       },
     },
   ],
-} as unknown as DocumentNode<SubscribeSpaceMessageSubscription, SubscribeSpaceMessageSubscriptionVariables>;
+} as unknown as DocumentNode<OnSpaceMessageSubscription, OnSpaceMessageSubscriptionVariables>;
 export const PostSpaceMessageDocument = {
   kind: "Document",
   definitions: [
@@ -5712,6 +5848,7 @@ export const PostSpaceMessageDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "space" } },
           { kind: "Field", name: { kind: "Name", value: "content" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           {

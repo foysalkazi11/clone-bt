@@ -15,6 +15,9 @@ gql(`
       url
     }
     isPinned
+    space
+    receiverId
+    senderId
   }
 `);
 
@@ -33,6 +36,8 @@ gql(`
       image
       lastName
     }
+    space
+    targetUserId
   }
 `);
 
@@ -56,7 +61,7 @@ export const POST_DIRECT_MESSAGE = gql(`
 `);
 
 export const SUBSCRIBE_DIRECT_MESSAGE = gql(`
-  subscription SubscribeDirectMessage($senderId: String!, $receiverId: String!, $space: String!) {
+  subscription OnDirectMessageList($senderId: String!, $receiverId: String!, $space: String!) {
     onCreateUserMessage(senderId: $senderId, receiverId: $receiverId, space: $space) {
       ...DirectMessage
     }
@@ -75,7 +80,7 @@ export const GET_CONVERSATION = gql(`
 `);
 
 export const SUBSCRIBE_CONVERSATION = gql(`
-  subscription MySubscription($space: String!, $targetUserId: String!) {
+  subscription OnDirectMessage($space: String!, $targetUserId: String!) {
     onUserMessageCreatedByParticipant(space: $space, targetUserId: $targetUserId) {
       ...Participant
     }

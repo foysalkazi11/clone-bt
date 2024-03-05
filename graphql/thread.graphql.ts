@@ -1,6 +1,6 @@
 import { gql } from "@type";
 import "./fragments/message.fragment";
-import { Message } from "@type/graphql";
+import { Message as MessageType } from "@type/graphql";
 
 export const GET_SPACE_MESSAGES = gql(`
   query SpaceMessage($space: String!, $user: String, $nextToken: String) {
@@ -22,9 +22,12 @@ export const GET_REPLIES = gql(`
 `);
 
 export const SUBCRIBE_SPACE_MESSAGE = gql(`
-  subscription SubscribeSpaceMessage($spaceId: String!) {
-    onCreateMessageBySpaceId(space: $spaceId) {
-      ...Message
+  subscription OnSpaceMessage($space: String!) {
+    onCreateMessageBySpaceId(space: $space) {
+      _id
+      content
+      createdAt
+      hasReply
     }
   }
 `);
@@ -36,7 +39,8 @@ export const POST_THREAD = gql(`
     }
   }
 `);
-export const optCreateMessage = (message: Partial<Message>) => {
+
+export const optCreateMessage = (message: Partial<MessageType>) => {
   return {
     _id: "SPACE^^1706702329205^^000000207696c54d2647393d",
     content: "",
@@ -56,25 +60,5 @@ export const optCreateMessage = (message: Partial<Message>) => {
     replies: [],
     __typename: "Message",
     ...message,
-  } as Message;
-};
-
-const a = {
-  _id: "SPACE^^1706702329205^^000000207696c54d2647393d",
-  content: "",
-  createdAt: "1706702329205",
-  senderProfile: {
-    _id: "UNKNOWN_ID",
-    displayName: "Unknown",
-    image: "",
-    __typename: "UserProfile",
-  },
-  images: [],
-  spaceInfo: {
-    name: "Unknown Space",
-    __typename: "BasicSpace",
-  },
-  parentId: "",
-  replies: [],
-  __typename: "Message",
+  } as MessageType;
 };

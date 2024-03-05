@@ -123,7 +123,7 @@ const SpaceThread = (props: RoomThreadProps) => {
   const handleSubscription = () => {
     subscribeToMore({
       document: SUBCRIBE_SPACE_MESSAGE,
-      variables: { spaceId },
+      variables: { space: spaceId },
       updateQuery: (prev, { subscriptionData }) => {
         if (!subscriptionData.data) return prev;
         const message = subscriptionData.data?.onCreateMessageBySpaceId;

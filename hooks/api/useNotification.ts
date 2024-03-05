@@ -1,4 +1,5 @@
-import { useQuery, useSubscription } from "@apollo/client";
+import { useSubscription } from "@apollo/client";
+import { SUBSCRIBE_MENTION } from "@graphql/mentions.graphql";
 import { SUBSCRIBE_CONVERSATION } from "@graphql/message.graphql";
 import { useUser } from "context/Auth.context";
 
@@ -10,7 +11,14 @@ const useNotification = (space: string) => {
       targetUserId: id,
     },
   });
-  console.log(data, error);
+  const { data: mention } = useSubscription(SUBSCRIBE_MENTION, {
+    variables: {
+      space,
+      targetUserId: id,
+    },
+  });
+
+  console.log(data, mention);
 };
 
 export default useNotification;
