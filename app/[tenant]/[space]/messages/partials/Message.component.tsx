@@ -1,23 +1,25 @@
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
-import React, { useMemo } from "react";
+import React from "react";
 
 import styles from "./Message.module.scss";
 import { ConversationsQuery } from "@type/graphql";
 import useEditorContent from "hooks/utils/useEditorContent";
+import getDateDistance from "utils/date/getDateDistance";
 
 type TMessage = ConversationsQuery["listChatsUsers"]["participants"][number];
 const Message = (props: TMessage) => {
   const { message, user } = props;
+  const date = getDateDistance(message?.createdAt!);
   const output = useEditorContent(message?.content);
   return (
     <article className={styles.message}>
-      <Avatar size="4.5rem" src={null} />
+      <Avatar size="4.5rem" src={user?.image} />
       <div className={styles.message__content}>
         <header className={styles.message__title}>
           <h3>{user?.displayName}</h3>
-          <span>2 hours ago</span>
+          <span>{date}</span>
         </header>
-        <p className={styles.message__text} dangerouslySetInnerHTML={{ __html: output }} />
+        <p className={styles.message__text} dangerouslySetInnerHTML={{ __html: output }}></p>
       </div>
     </article>
   );

@@ -7,13 +7,7 @@ import Posts from "../partials/Posts.component";
 import ThreadHeader from "../partials/ThreadHeader.component";
 
 import { useSpace } from "hooks/useSpace";
-import {
-  GET_REPLIES,
-  GET_SPACE_MESSAGES,
-  POST_THREAD,
-  SUBCRIBE_SPACE_MESSAGE,
-  optCreateMessage,
-} from "@graphql/thread.graphql";
+import { GET_REPLIES, GET_SPACE_MESSAGES, POST_THREAD, SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
 
 import styles from "./SpaceThread.module.scss";
 import parseMentions from "utils/message/parseMentions";
