@@ -41,13 +41,6 @@ const LibraryMenu = (props: MenuLinkProps) => {
 
   const { id } = useSpace();
   const { data: archives } = useQuery(GET_ARCHIVES, { variables: { spaceId: id }, skip: !id });
-  const { data: notification } = useQuery(NOTIFICATIONS, {
-    variables: {
-      input: {
-        space: id,
-      },
-    },
-  });
   return (
     <Fragment>
       {archives?.getAllSpaceArchives?.map((archive) => (
@@ -66,7 +59,7 @@ const LibraryMenu = (props: MenuLinkProps) => {
           link={`${id}/${menu.link}`}
           icon={menu.icon}
           active={menu.link === activeMenu}
-          notification={notification?.listNotification ? notification?.listNotification[menu.link as TMenuKey] : 0}
+          // notification={notification?.listNotification ? notification?.listNotification[menu.link as TMenuKey] : 0}
         />
       ))}
     </Fragment>

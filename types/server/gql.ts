@@ -53,7 +53,7 @@ const documents = {
     types.PostDirectMessageDocument,
   "\n  subscription OnDirectMessageList($senderId: String!, $receiverId: String!, $space: String!) {\n    onCreateUserMessage(senderId: $senderId, receiverId: $receiverId, space: $space) {\n      ...DirectMessage\n    }\n  }\n":
     types.OnDirectMessageListDocument,
-  "\n  query Conversations($space: String!, $nextToken: String!) {\n    listChatsUsers(input: { space: $space, limit: 10, nextToken: $nextToken }) {\n      nextToken\n      participants {\n        ...Participant\n      }\n    }\n  }\n":
+  "\n  query Conversations($space: String!, $nextToken: String) {\n    listChatsUsers(input: { space: $space, limit: 10, nextToken: $nextToken }) {\n      nextToken\n      participants {\n        ...Participant\n      }\n    }\n  }\n":
     types.ConversationsDocument,
   "\n  subscription OnDirectMessage($space: String!, $targetUserId: String!) {\n    onUserMessageCreatedByParticipant(space: $space, targetUserId: $targetUserId) {\n      ...Participant\n    }\n  }\n":
     types.OnDirectMessageDocument,
@@ -260,8 +260,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query Conversations($space: String!, $nextToken: String!) {\n    listChatsUsers(input: { space: $space, limit: 10, nextToken: $nextToken }) {\n      nextToken\n      participants {\n        ...Participant\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query Conversations($space: String!, $nextToken: String!) {\n    listChatsUsers(input: { space: $space, limit: 10, nextToken: $nextToken }) {\n      nextToken\n      participants {\n        ...Participant\n      }\n    }\n  }\n"];
+  source: "\n  query Conversations($space: String!, $nextToken: String) {\n    listChatsUsers(input: { space: $space, limit: 10, nextToken: $nextToken }) {\n      nextToken\n      participants {\n        ...Participant\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query Conversations($space: String!, $nextToken: String) {\n    listChatsUsers(input: { space: $space, limit: 10, nextToken: $nextToken }) {\n      nextToken\n      participants {\n        ...Participant\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -602,18 +602,20 @@ export type Message = ICommonMessage & {
   hasReply?: Maybe<Scalars["Boolean"]["output"]>;
   images?: Maybe<Array<ImageWithHash>>;
   isPinned?: Maybe<Scalars["Boolean"]["output"]>;
-  link?: Maybe<UrlMetaData>;
+  links?: Maybe<Array<Maybe<UrlMetaData>>>;
   mentions?: Maybe<Array<Scalars["String"]["output"]>>;
   parentId?: Maybe<Scalars["String"]["output"]>;
   pinnedBy?: Maybe<Array<Scalars["String"]["output"]>>;
   receiverId?: Maybe<Scalars["String"]["output"]>;
   receiverProfile?: Maybe<UserProfile>;
   replies?: Maybe<Array<Message>>;
+  replySiblingId?: Maybe<Scalars["String"]["output"]>;
   room?: Maybe<Scalars["String"]["output"]>;
   roomInfo?: Maybe<BasicRoom>;
   seenBy?: Maybe<Array<Scalars["String"]["output"]>>;
   senderId?: Maybe<Scalars["String"]["output"]>;
   senderProfile?: Maybe<UserProfile>;
+  siblingMessage?: Maybe<Message>;
   space?: Maybe<Scalars["String"]["output"]>;
   spaceInfo?: Maybe<BasicSpace>;
   tenantId?: Maybe<Scalars["String"]["output"]>;
@@ -631,9 +633,10 @@ export type MessageConnection = {
 export type MessageInput = {
   content: Scalars["String"]["input"];
   images?: InputMaybe<Array<InputMaybe<ImageInput>>>;
-  link?: InputMaybe<Scalars["String"]["input"]>;
+  links?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
   mentions?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
   parentId?: InputMaybe<Scalars["String"]["input"]>;
+  replySiblingId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
 };
@@ -1464,7 +1467,7 @@ export type SubscriptionOnCreateMessageByRoomArgs = {
 };
 
 export type SubscriptionOnCreateMessageBySpaceIdArgs = {
-  space?: InputMaybe<Scalars["String"]["input"]>;
+  space: Scalars["String"]["input"];
 };
 
 export type SubscriptionOnCreateMessageMentionedArgs = {
@@ -1984,7 +1987,7 @@ export type OnDirectMessageListSubscription = {
 
 export type ConversationsQueryVariables = Exact<{
   space: Scalars["String"]["input"];
-  nextToken: Scalars["String"]["input"];
+  nextToken?: InputMaybe<Scalars["String"]["input"]>;
 }>;
 
 export type ConversationsQuery = {
@@ -4027,7 +4030,7 @@ export const ConversationsDocument = {
         {
           kind: "VariableDefinition",
           variable: { kind: "Variable", name: { kind: "Name", value: "nextToken" } },
-          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "String" } } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
       ],
       selectionSet: {

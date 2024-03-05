@@ -69,7 +69,7 @@ export const SUBSCRIBE_DIRECT_MESSAGE = gql(`
 `);
 
 export const GET_CONVERSATION = gql(`
-  query Conversations($space: String!, $nextToken: String!) {
+  query Conversations($space: String!, $nextToken: String) {
     listChatsUsers(input: { space: $space, limit: 10, nextToken: $nextToken }) {
       nextToken
       participants {

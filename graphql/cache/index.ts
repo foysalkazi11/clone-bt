@@ -5,6 +5,9 @@ import USER_POLICIES from "./_users";
 const cache = new InMemoryCache({
   typePolicies: {
     ...USER_POLICIES,
+    ChatParticipant: {
+      keyFields: ["user", ["_id"]],
+    },
     Query: {
       fields: {
         getAllMembersOfASpace: {
@@ -35,6 +38,9 @@ const cache = new InMemoryCache({
 
             return newItems;
           },
+        },
+        listChatsUsers: {
+          keyArgs: ["space"],
         },
       },
     },

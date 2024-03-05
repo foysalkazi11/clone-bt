@@ -14,6 +14,8 @@ import { optCreateMessage } from "@graphql/thread.graphql";
 import useDirectMessages from "../hooks/useDirectMessages";
 import { useSearchParams } from "next/navigation";
 import parseMentions from "utils/message/parseMentions";
+import { addConversation } from "@graphql/cache/_message";
+import { useUser } from "context/Auth.context";
 
 interface MessagePageProps {
   params: {
@@ -24,6 +26,7 @@ interface MessagePageProps {
 
 const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
   const searchParams = useSearchParams();
+  const { id } = useUser();
   const { data, fetchMore, subscribeToMore, lastMessage } = useDirectMessages({
     limit: 50,
     space,
@@ -42,6 +45,15 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
             items: [...prevMessages.items, toReference(cacheId)],
           }),
         },
+      });
+
+      addConversation(cache, space, {
+        message: {},
+        user: {
+          _id: receiverId,
+        },
+        targetUserId: id,
+        space,
       });
     },
   });
