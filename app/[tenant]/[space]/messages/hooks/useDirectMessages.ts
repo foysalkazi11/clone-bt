@@ -6,30 +6,24 @@ import { useCallback, useRef } from "react";
 
 const useDirectMessages = (variables: UserQueryMessageInput) => {
   const { id } = useUser();
-  const hasScrolled = useRef(false);
-  const bottom = useRef<HTMLDivElement | null>(null);
+  // const hasScrolled = useRef(false);
+  // const bottom = useRef<HTMLDivElement | null>(null);
 
   const { data, fetchMore, subscribeToMore } = useQuery(GET_DIRECT_MESSAGES, {
-    variables: { input: variables },
+    variables,
     notifyOnNetworkStatusChange: true,
-    onCompleted(data) {
-      if (!data?.listMessagesForUser) return;
-      if (data?.listMessagesForUser?.items!?.length > 0 && !hasScrolled.current && bottom.current?.scrollIntoView) {
-        bottom?.current?.scrollIntoView();
-        hasScrolled.current = true;
-      }
-    },
   });
 
   const handleFetch = useCallback(async () => {
     if (data?.listMessagesForUser?.nextToken !== "") {
       fetchMore({
         variables: {
+          ...variables,
           nextToken: data?.listMessagesForUser?.nextToken,
         },
       });
     }
-  }, [data, fetchMore]);
+  }, [data?.listMessagesForUser, fetchMore, variables]);
 
   const handleSubscription = () => {
     subscribeToMore({
@@ -56,7 +50,7 @@ const useDirectMessages = (variables: UserQueryMessageInput) => {
     });
   };
 
-  return { data, fetchMore: handleFetch, subscribeToMore: handleSubscription, lastMessage: bottom };
+  return { data, fetchMore: handleFetch, subscribeToMore: handleSubscription };
 };
 
 export default useDirectMessages;

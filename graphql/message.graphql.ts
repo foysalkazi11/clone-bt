@@ -45,8 +45,8 @@ gql(`
 `);
 
 export const GET_DIRECT_MESSAGES = gql(`
-  query DirectMessages($input: UserQueryMessageInput!) {
-    listMessagesForUser(input: $input) {
+  query DirectMessages($limit: Int!, $space: String!, $receiverId: ID!, $nextToken: String) {
+    listMessagesForUser(input: { limit: $limit, space: $space, receiverId: $receiverId, nextToken: $nextToken }) {
       items {
         ...DirectMessage
       }

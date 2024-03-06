@@ -1,6 +1,7 @@
 import { InMemoryCache } from "@apollo/client";
 
 import USER_POLICIES from "./_users";
+import { QUERY_POLICIES } from "./_message";
 
 const cache = new InMemoryCache({
   typePolicies: {
@@ -10,6 +11,7 @@ const cache = new InMemoryCache({
     },
     Query: {
       fields: {
+        ...QUERY_POLICIES,
         getAllMembersOfASpace: {
           keyArgs: (args) => args?.input.spaceId,
           merge(existing, incoming) {
@@ -38,9 +40,6 @@ const cache = new InMemoryCache({
 
             return newItems;
           },
-        },
-        listChatsUsers: {
-          keyArgs: ["space"],
         },
       },
     },

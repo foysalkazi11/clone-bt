@@ -1,7 +1,7 @@
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import Post from "@atomic/molecules/Post/Post.component";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, Fragment } from "react";
 import styles from "./Posts.module.scss";
 import { ICommonMessage, Message } from "@type/graphql";
 
@@ -39,16 +39,16 @@ const Posts = (props: PostsProps) => {
   };
 
   return (
-    <div className={styles.posts}>
+    <Fragment>
       <Modal show={showImage} hideModal={() => setShowImage(false)}>
         <img src={image} alt="" />
       </Modal>
-      {posts?.map((post, index: any) => {
+      {posts?.map((post, index) => {
         return (
           <div key={post._id} style={{ backgroundColor: post._id === replyId ? "#fff8f6" : "" }}>
             <Post
               {...post}
-              postRef={index === 0 ? observer! : null}
+              postRef={index === posts.length - 1 ? observer! : null}
               onShowImage={openImage}
               onReply={onReply}
               onViewReply={onViewReply}
@@ -56,7 +56,7 @@ const Posts = (props: PostsProps) => {
           </div>
         );
       })}
-    </div>
+    </Fragment>
   );
 };
 

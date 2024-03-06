@@ -27,8 +27,8 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
   const searchParams = useSearchParams();
   const receiverName = searchParams.get("user") ?? "Unknown";
   const { id, name, image } = useUser();
-  const { data, fetchMore, subscribeToMore, lastMessage } = useDirectMessages({
-    limit: 50,
+  const { data, fetchMore, subscribeToMore } = useDirectMessages({
+    limit: 20,
     space,
     receiverId,
   });
@@ -44,7 +44,7 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
         fields: {
           listMessagesForUser: (prevMessages = [], { toReference }) => ({
             ...prevMessages,
-            items: [...prevMessages.items, toReference(cacheId)],
+            items: [toReference(cacheId), ...prevMessages.items],
           }),
         },
       });
@@ -112,7 +112,7 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
       <ThreadHeader title={receiverName} />
       <div className={styles.feed__content}>
         <Posts posts={data?.listMessagesForUser?.items ?? []} onFetchMore={fetchMore} onSubscribe={subscribeToMore} />
-        <div ref={lastMessage} />
+        {/* <div ref={lastMessage} /> */}
       </div>
       <div className={styles.feed__editor}>
         <MessageForm onClick={handlePost} />

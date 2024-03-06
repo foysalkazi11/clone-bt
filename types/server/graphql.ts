@@ -558,6 +558,7 @@ export type MemberFacilitator = {
   email?: Maybe<Scalars["String"]["output"]>;
   invitedBy?: Maybe<Member>;
   message?: Maybe<Scalars["String"]["output"]>;
+  postCount?: Maybe<Scalars["Float"]["output"]>;
   roleType: RoleType;
   userId: Member;
 };
@@ -1904,7 +1905,10 @@ export type ParticipantFragment = {
 };
 
 export type DirectMessagesQueryVariables = Exact<{
-  input: UserQueryMessageInput;
+  limit: Scalars["Int"]["input"];
+  space: Scalars["String"]["input"];
+  receiverId: Scalars["ID"]["input"];
+  nextToken?: InputMaybe<Scalars["String"]["input"]>;
 }>;
 
 export type DirectMessagesQuery = {
@@ -3773,11 +3777,23 @@ export const DirectMessagesDocument = {
       variableDefinitions: [
         {
           kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "UserQueryMessageInput" } },
-          },
+          variable: { kind: "Variable", name: { kind: "Name", value: "limit" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "Int" } } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "space" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "String" } } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "receiverId" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "ID" } } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "nextToken" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
       ],
       selectionSet: {
@@ -3790,7 +3806,31 @@ export const DirectMessagesDocument = {
               {
                 kind: "Argument",
                 name: { kind: "Name", value: "input" },
-                value: { kind: "Variable", name: { kind: "Name", value: "input" } },
+                value: {
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "limit" },
+                      value: { kind: "Variable", name: { kind: "Name", value: "limit" } },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "space" },
+                      value: { kind: "Variable", name: { kind: "Name", value: "space" } },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "receiverId" },
+                      value: { kind: "Variable", name: { kind: "Name", value: "receiverId" } },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "nextToken" },
+                      value: { kind: "Variable", name: { kind: "Name", value: "nextToken" } },
+                    },
+                  ],
+                },
               },
             ],
             selectionSet: {

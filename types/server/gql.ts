@@ -47,7 +47,7 @@ const documents = {
     types.DirectMessageFragmentDoc,
   "\n  fragment Participant on ChatParticipant {\n    message {\n      content\n      createdAt\n      receiverId\n      senderId\n    }\n    user: userProfile {\n      _id\n      displayName\n      image\n    }\n    space\n    targetUserId\n  }\n":
     types.ParticipantFragmentDoc,
-  "\n  query DirectMessages($input: UserQueryMessageInput!) {\n    listMessagesForUser(input: $input) {\n      items {\n        ...DirectMessage\n      }\n      nextToken\n    }\n  }\n":
+  "\n  query DirectMessages($limit: Int!, $space: String!, $receiverId: ID!, $nextToken: String) {\n    listMessagesForUser(input: { limit: $limit, space: $space, receiverId: $receiverId, nextToken: $nextToken }) {\n      items {\n        ...DirectMessage\n      }\n      nextToken\n    }\n  }\n":
     types.DirectMessagesDocument,
   "\n  mutation PostDirectMessage($input: UserMessageInput) {\n    createUserMessage(input: $input) {\n      ...DirectMessage\n    }\n  }\n":
     types.PostDirectMessageDocument,
@@ -242,8 +242,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query DirectMessages($input: UserQueryMessageInput!) {\n    listMessagesForUser(input: $input) {\n      items {\n        ...DirectMessage\n      }\n      nextToken\n    }\n  }\n",
-): (typeof documents)["\n  query DirectMessages($input: UserQueryMessageInput!) {\n    listMessagesForUser(input: $input) {\n      items {\n        ...DirectMessage\n      }\n      nextToken\n    }\n  }\n"];
+  source: "\n  query DirectMessages($limit: Int!, $space: String!, $receiverId: ID!, $nextToken: String) {\n    listMessagesForUser(input: { limit: $limit, space: $space, receiverId: $receiverId, nextToken: $nextToken }) {\n      items {\n        ...DirectMessage\n      }\n      nextToken\n    }\n  }\n",
+): (typeof documents)["\n  query DirectMessages($limit: Int!, $space: String!, $receiverId: ID!, $nextToken: String) {\n    listMessagesForUser(input: { limit: $limit, space: $space, receiverId: $receiverId, nextToken: $nextToken }) {\n      items {\n        ...DirectMessage\n      }\n      nextToken\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
