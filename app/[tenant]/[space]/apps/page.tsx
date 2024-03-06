@@ -1,25 +1,28 @@
 "use client";
-
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
-import { faUserGear } from "@fortawesome/pro-light-svg-icons";
-import { id } from "date-fns/locale";
 import { useSpace } from "hooks/useSpace";
-import Link from "next/link";
-import React from "react";
+import React, { Fragment, useState } from "react";
+import styles from "./page.module.scss";
 
 const AppsPage = () => {
   const { id, tenant } = useSpace();
-
+  const [items, setItems] = useState([...new Array(100)].map((_, index) => index));
   return (
-    <SpaceWrapper>
-      <Actionbar title="Apps" onSearch={() => {}}>
-        <Link href={`/${tenant}/${id}/participants/settings`}>
-          <IconButton icon={faUserGear} size={30} iconSize={23} />
-        </Link>
-      </Actionbar>
-    </SpaceWrapper>
+    <Fragment>
+      <div>
+        <button
+          onClick={() => {
+            setItems((prev) => [Math.random(), ...prev]);
+          }}
+        >
+          Add
+        </button>
+      </div>
+      <div className={styles.app}>
+        {items.map((number, index) => {
+          return <h3 key={index}>{number}</h3>;
+        })}
+      </div>
+    </Fragment>
   );
 };
 

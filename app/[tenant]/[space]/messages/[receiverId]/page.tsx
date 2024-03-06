@@ -12,7 +12,6 @@ import { POST_DIRECT_MESSAGE } from "@graphql/message.graphql";
 import styles from "./page.module.scss";
 import useDirectMessages from "../hooks/useDirectMessages";
 import { useSearchParams } from "next/navigation";
-import parseMentions from "utils/message/parseMentions";
 import { addConversation } from "@graphql/cache/_message";
 import { useUser } from "context/Auth.context";
 import getTimestamp from "utils/date/getTimestamp";
@@ -36,9 +35,8 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
 
   const [postMessage] = useMutation(POST_DIRECT_MESSAGE, {
     update(cache, { data }) {
-      // lastMessage.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-
       if (!data || !data?.createUserMessage) return;
+
       const cacheId = cache.identify(data.createUserMessage);
       if (!cacheId) return;
 
@@ -103,19 +101,17 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
             __typename: "Message",
           },
         },
-
         onCompleted() {},
       });
     },
     [id, image, name, postMessage, receiverId, receiverName, space],
   );
 
-  if (!data) return;
   return (
     <div className={styles.feed}>
       <ThreadHeader title={receiverName} />
       <div className={styles.feed__content}>
-        <Posts posts={data.listMessagesForUser.items!} onFetchMore={fetchMore} onSubscribe={subscribeToMore} />
+        <Posts posts={data?.listMessagesForUser?.items ?? []} onFetchMore={fetchMore} onSubscribe={subscribeToMore} />
         <div ref={lastMessage} />
       </div>
       <div className={styles.feed__editor}>

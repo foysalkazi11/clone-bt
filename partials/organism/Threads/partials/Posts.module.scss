@@ -1,4 +1,6 @@
 .posts {
   margin: 2rem 0rem;
   overflow-anchor: none;
+  display: flex;
+  flex-direction: column-reverse;
 }
