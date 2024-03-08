@@ -7,9 +7,6 @@ export const GET_SPACE_MESSAGES = gql(`
       nextToken
       items {
         ...Message
-        replies {
-          ...Message
-        }
       }
     }
   }

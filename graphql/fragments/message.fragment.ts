@@ -27,6 +27,11 @@ export const MESSAGE_FRAGMENT = gql(`
         favicon
       }
     }
+    siblingMessage{
+			senderProfile{
+				displayName
+			}
+		}
   }
   fragment Message on Message {
     ...MessageFragment

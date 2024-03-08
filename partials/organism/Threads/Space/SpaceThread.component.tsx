@@ -43,7 +43,7 @@ const SpaceThread = () => {
           fields: {
             listMessagesForSpace: (prevMessages = [], { toReference }) => ({
               ...prevMessages,
-              items: [...prevMessages.items, toReference(cacheId)],
+              items: [toReference(cacheId), ...prevMessages.items],
             }),
           },
         });
@@ -77,7 +77,7 @@ const SpaceThread = () => {
       const message = JSON.stringify(post);
       const mentions = parseMentions(post);
       editor.commands.clearContent();
-      postMessage({
+      await postMessage({
         variables: {
           input: {
             space: spaceId,
@@ -88,9 +88,8 @@ const SpaceThread = () => {
             ...replyId,
           },
         },
-      }).then(() => {
-        setReplyId({ parentId: "", replySiblingId: "" });
       });
+      setReplyId({ parentId: "", replySiblingId: "" });
     },
     [postMessage, replyId, spaceId],
   );
@@ -152,7 +151,7 @@ const SpaceThread = () => {
       <div className={styles.feed}>
         <ThreadHeader title={isHome ? "Space Hub" : space.name} />
         <div className={styles.feed__content}>
-          <img src="/background/banner.png" alt="Hero Image" className={styles.feed__hero} />
+          {/* <img src="/background/banner.png" alt="Hero Image" className={styles.feed__hero} /> */}
           <Posts
             posts={data?.listMessagesForSpace?.items ?? []}
             reply={replyId}

@@ -23,8 +23,8 @@ $editor: 14rem;
     display: flex;
     flex-direction: column-reverse;
     padding-bottom: 2rem;
-    @include autoScrollbar(5px);
     overflow-anchor: none;
+    @include autoScrollbar(5px);
   }
   &__editor {
     width: 100%;

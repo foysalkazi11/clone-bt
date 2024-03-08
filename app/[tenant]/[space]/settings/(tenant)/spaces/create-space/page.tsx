@@ -72,14 +72,37 @@ const CreateSpace = () => {
       },
       optimisticResponse: {
         createNewSpace: {
-          _id: "TEMP_SPACE",
-          name: data.name,
-          slug: "blending-workspace",
-          members: [],
-          spaceImage: null,
-          isEnabledJoin: true,
-          isPublishedToDiscovery: true,
-          __typename: "Space",
+          _id: "REPLY_SPACE^^SPACE^^1709883883709^^000000204e2f089c849a7964^^1709883899193^^000000204e2f089c849a7966",
+          space: "educational-group",
+          content:
+            '{"type":"doc","content":[{"type":"paragraph","attrs":{"textAlign":"left"},"content":[{"type":"text","text":"cc"}]},{"type":"paragraph","attrs":{"textAlign":"left"}}]}',
+          createdAt: "1709883899193",
+          senderProfile: {
+            _id: "65ac7e596192856279e252a4",
+            displayName: "Wahid Hoque",
+            image:
+              "https://dakuaid34b.execute-api.us-east-1.amazonaws.com/prod/img/blending/WhatsApp_Image_2023-12-22_at_1.05.09_AM(1).jpeg.webp",
+            __typename: "UserProfile",
+          },
+          images: [],
+          parentId: "SPACE^^1709883883709^^000000204e2f089c849a7964",
+          isPinned: null,
+          totalReplies: 0,
+          link: {
+            title: "Understanding useImperativeHandle: A Powerful Hook for React Development",
+            image: "https://miro.medium.com/v2/resize:fit:850/1*HjNyw6cVqxqz5RDFafK2mA.jpeg",
+            description:
+              "The useImperativeHandle hook in React allows a child component to expose certain functions or properties to its parent component, giving…",
+            platform: {
+              name: "",
+              favicon: "https://miro.medium.com/v2/1*m-R_BkNf1Qjr1YbyOIJY2w.png",
+              __typename: "Platform",
+            },
+            __typename: "UrlMetaData",
+          },
+          siblingMessage: null,
+          __typename: "Message",
+          replies: [],
         },
       },
     });
