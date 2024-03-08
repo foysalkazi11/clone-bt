@@ -2,7 +2,7 @@ import React, { Fragment, useCallback, useRef, useState } from "react";
 import { useApolloClient, useLazyQuery, useMutation, useQuery } from "@apollo/client";
 import { Editor } from "@tiptap/react";
 
-import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
+import MessageForm, { MessageContent } from "@atomic/molecules/Editor/Message/Message.component";
 import Posts from "../partials/Posts.component";
 import ThreadHeader from "../partials/ThreadHeader.component";
 
@@ -10,8 +10,9 @@ import { useSpace } from "hooks/useSpace";
 import { GET_REPLIES, GET_SPACE_MESSAGES, POST_THREAD, SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
 
 import styles from "./SpaceThread.module.scss";
-import parseMentions from "utils/message/parseMentions";
+import parseMentions from "@atomic/molecules/Editor/Message/utils/parseMentions";
 import { useParams, useSearchParams } from "next/navigation";
+import parseLink from "@atomic/molecules/Editor/Message/utils/parseLink";
 
 const SpaceThread = () => {
   const { space, isHome } = useSpace();
@@ -72,24 +73,16 @@ const SpaceThread = () => {
   }, [data?.listMessagesForSpace?.nextToken, fetchMore]);
 
   const handlePost = useCallback(
-    async (editor: Editor, images: Image[], link: string) => {
-      const post = editor.getJSON();
-      const message = JSON.stringify(post);
-      const mentions = parseMentions(post);
-      console.log({ post, message, link });
-      editor.commands.clearContent();
-      // await postMessage({
-      //   variables: {
-      //     input: {
-      //       space: spaceId,
-      //       content: message,
-      //       images,
-      //       mentions,
-      //       link: "https://medium.com/@nadeem.ahmad.na/understanding-useimperativehandle-a-powerful-hook-for-react-development-46063e44e52a",
-      //       ...replyId,
-      //     },
-      //   },
-      // });
+    async (content: MessageContent) => {
+      await postMessage({
+        variables: {
+          input: {
+            space: spaceId,
+            ...content,
+            ...replyId,
+          },
+        },
+      });
       setReplyId({ parentId: "", replySiblingId: "" });
     },
     [postMessage, replyId, spaceId],

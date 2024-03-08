@@ -7,7 +7,7 @@ import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
 import { POST_THREAD, SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
 
 import styles from "./page.module.scss";
-import parseMentions from "utils/message/parseMentions";
+import parseMentions from "@atomic/molecules/Editor/Message/utils/parseMentions";
 import Posts from "@atomic/organism/Threads/partials/Posts.component";
 import ThreadHeader from "@atomic/organism/Threads/partials/ThreadHeader.component";
 import { GET_ROOM_THREAD } from "@graphql/room.graphql";

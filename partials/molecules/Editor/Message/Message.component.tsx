@@ -27,9 +27,17 @@ import LinkTool from "./partials/Link";
 import { useLazyQuery } from "@apollo/client";
 import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
 import { useSpace } from "hooks/useSpace";
+import parseLink from "./utils/parseLink";
+import parseMentions from "./utils/parseMentions";
 
+export interface MessageContent {
+  content: string;
+  images: Image[];
+  link: string;
+  mentions: string[];
+}
 interface DocumentEditorProps {
-  onClick: (editor: Editor, images: Image[], link: string) => void;
+  onClick: (content: MessageContent, editor: Editor) => void;
 }
 
 const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
@@ -86,8 +94,18 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
 
   const onSubmit = async () => {
     if (!editor) return;
-    console.log(editor.getAttributes("link")?.href);
-    onClick(editor, images, editor.getAttributes("link")?.href);
+    const content = editor.getJSON();
+    onClick(
+      {
+        content: JSON.stringify(content),
+        link: parseLink(editor),
+        images,
+        mentions: parseMentions(content),
+      },
+      editor,
+    );
+
+    editor.commands.clearContent();
     setImages([]);
   };
 
