@@ -1945,6 +1945,14 @@ export type DirectMessageFragment = {
     image?: string | null;
   } | null;
   images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+  link?: {
+    __typename?: "UrlMetaData";
+    title?: string | null;
+    image?: string | null;
+    description?: string | null;
+    link?: string | null;
+    platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
+  } | null;
 };
 
 export type ParticipantFragment = {
@@ -1995,6 +2003,14 @@ export type DirectMessagesQuery = {
         image?: string | null;
       } | null;
       images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+      link?: {
+        __typename?: "UrlMetaData";
+        title?: string | null;
+        image?: string | null;
+        description?: string | null;
+        link?: string | null;
+        platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
+      } | null;
     }>;
   };
 };
@@ -2027,6 +2043,14 @@ export type PostDirectMessageMutation = {
       image?: string | null;
     } | null;
     images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+    link?: {
+      __typename?: "UrlMetaData";
+      title?: string | null;
+      image?: string | null;
+      description?: string | null;
+      link?: string | null;
+      platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
+    } | null;
   } | null;
 };
 
@@ -2060,6 +2084,14 @@ export type OnDirectMessageListSubscription = {
       image?: string | null;
     } | null;
     images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+    link?: {
+      __typename?: "UrlMetaData";
+      title?: string | null;
+      image?: string | null;
+      description?: string | null;
+      link?: string | null;
+      platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
+    } | null;
   };
 };
 
@@ -3158,6 +3190,30 @@ export const DirectMessageFragmentDoc = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "link" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      { kind: "Field", name: { kind: "Name", value: "favicon" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "isPinned" } },
           { kind: "Field", name: { kind: "Name", value: "space" } },
           { kind: "Field", name: { kind: "Name", value: "receiverId" } },
@@ -4222,6 +4278,30 @@ export const DirectMessagesDocument = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "link" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      { kind: "Field", name: { kind: "Name", value: "favicon" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "isPinned" } },
           { kind: "Field", name: { kind: "Name", value: "space" } },
           { kind: "Field", name: { kind: "Name", value: "receiverId" } },
@@ -4308,6 +4388,30 @@ export const PostDirectMessageDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "hash" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "link" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      { kind: "Field", name: { kind: "Name", value: "favicon" } },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -4417,6 +4521,30 @@ export const OnDirectMessageListDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "hash" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "link" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      { kind: "Field", name: { kind: "Name", value: "favicon" } },
+                    ],
+                  },
+                },
               ],
             },
           },

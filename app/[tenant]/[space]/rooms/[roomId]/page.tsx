@@ -3,7 +3,7 @@ import React, { Fragment, useCallback, useRef, useState } from "react";
 import { useMutation, useQuery } from "@apollo/client";
 import { Editor } from "@tiptap/react";
 
-import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
+import MessageForm, { MessageContent } from "@atomic/molecules/Editor/Message/Message.component";
 import { POST_THREAD, SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
 
 import styles from "./page.module.scss";
@@ -85,22 +85,14 @@ const SpaceThread = (props: RoomThreadProps) => {
   }, [data, fetchMore]);
 
   const handlePost = useCallback(
-    async (editor: Editor, images: Image[]) => {
-      const post = editor.getJSON();
-      const message = JSON.stringify(post);
-      const mentions = parseMentions(post);
-
-      editor.commands.clearContent();
-
+    async (content: MessageContent) => {
       postMessage({
         variables: {
           input: {
             space: spaceId,
-            content: message,
-            images,
-            mentions,
             room: roomId,
             ...replyId,
+            ...content,
           },
         },
         // optimisticResponse: {

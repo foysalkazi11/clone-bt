@@ -3,7 +3,7 @@
 import { Editor } from "@tiptap/react";
 import React, { useCallback } from "react";
 
-import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
+import MessageForm, { MessageContent } from "@atomic/molecules/Editor/Message/Message.component";
 import { useMutation } from "@apollo/client";
 import Posts from "@atomic/organism/Threads/partials/Posts.component";
 import ThreadHeader from "@atomic/organism/Threads/partials/ThreadHeader.component";
@@ -66,21 +66,19 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
   });
 
   const handlePost = useCallback(
-    async (editor: Editor, images: Image[]) => {
-      const post = editor.getJSON();
+    async (content: MessageContent) => {
       const createdAt = getTimestamp();
-      const message = JSON.stringify(post);
-
-      editor.commands.clearContent();
       await postMessage({
         variables: {
-          input: { space, content: message, receiverId },
+          input: { space, receiverId, ...content },
         },
         optimisticResponse: {
           createUserMessage: {
-            _id: "UNKNOWN" + createdAt,
-            content: message,
             createdAt,
+            _id: "UNKNOWN" + createdAt,
+            content: content.content,
+            images: content.images,
+            link: null,
             senderProfile: {
               _id: id,
               displayName: name,
@@ -93,7 +91,6 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
               image: "",
               __typename: "UserProfile",
             },
-            images: images,
             isPinned: false,
             space: space,
             receiverId: receiverId,
@@ -101,7 +98,6 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
             __typename: "Message",
           },
         },
-        onCompleted() {},
       });
     },
     [id, image, name, postMessage, receiverId, receiverName, space],

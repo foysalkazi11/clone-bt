@@ -19,6 +19,16 @@ gql(`
       hash
       url
     }
+    link {
+      title
+      image
+      description
+      link
+      platform {
+        name
+        favicon
+      }
+    }
     isPinned
     space
     receiverId

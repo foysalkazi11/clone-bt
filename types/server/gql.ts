@@ -43,7 +43,7 @@ const documents = {
     types.GetUserMentionListDocument,
   "\n  subscription OnMention($space: String!, $targetUserId: String!) {\n    onCreateMessageMentioned(space: $space, targetUserId: $targetUserId) {\n      ...Mention\n    }\n  }\n":
     types.OnMentionDocument,
-  "\n  fragment DirectMessage on Message {\n    _id\n    content\n    createdAt\n    senderProfile {\n      _id\n      displayName\n      image\n    }\n    receiverProfile {\n      _id\n      displayName\n      image\n    }\n    images {\n      hash\n      url\n    }\n    isPinned\n    space\n    receiverId\n    senderId\n  }\n":
+  "\n  fragment DirectMessage on Message {\n    _id\n    content\n    createdAt\n    senderProfile {\n      _id\n      displayName\n      image\n    }\n    receiverProfile {\n      _id\n      displayName\n      image\n    }\n    images {\n      hash\n      url\n    }\n    link {\n      title\n      image\n      description\n      link\n      platform {\n        name\n        favicon\n      }\n    }\n    isPinned\n    space\n    receiverId\n    senderId\n  }\n":
     types.DirectMessageFragmentDoc,
   "\n  fragment Participant on ChatParticipant {\n    message {\n      content\n      createdAt\n      receiverId\n      senderId\n    }\n    user: userProfile {\n      _id\n      displayName\n      image\n    }\n    space\n    targetUserId\n  }\n":
     types.ParticipantFragmentDoc,
@@ -230,8 +230,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment DirectMessage on Message {\n    _id\n    content\n    createdAt\n    senderProfile {\n      _id\n      displayName\n      image\n    }\n    receiverProfile {\n      _id\n      displayName\n      image\n    }\n    images {\n      hash\n      url\n    }\n    isPinned\n    space\n    receiverId\n    senderId\n  }\n",
-): (typeof documents)["\n  fragment DirectMessage on Message {\n    _id\n    content\n    createdAt\n    senderProfile {\n      _id\n      displayName\n      image\n    }\n    receiverProfile {\n      _id\n      displayName\n      image\n    }\n    images {\n      hash\n      url\n    }\n    isPinned\n    space\n    receiverId\n    senderId\n  }\n"];
+  source: "\n  fragment DirectMessage on Message {\n    _id\n    content\n    createdAt\n    senderProfile {\n      _id\n      displayName\n      image\n    }\n    receiverProfile {\n      _id\n      displayName\n      image\n    }\n    images {\n      hash\n      url\n    }\n    link {\n      title\n      image\n      description\n      link\n      platform {\n        name\n        favicon\n      }\n    }\n    isPinned\n    space\n    receiverId\n    senderId\n  }\n",
+): (typeof documents)["\n  fragment DirectMessage on Message {\n    _id\n    content\n    createdAt\n    senderProfile {\n      _id\n      displayName\n      image\n    }\n    receiverProfile {\n      _id\n      displayName\n      image\n    }\n    images {\n      hash\n      url\n    }\n    link {\n      title\n      image\n      description\n      link\n      platform {\n        name\n        favicon\n      }\n    }\n    isPinned\n    space\n    receiverId\n    senderId\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

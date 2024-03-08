@@ -10,9 +10,12 @@ import { GET_REPLIES, GET_SPACE_MESSAGES, POST_THREAD, SUBCRIBE_SPACE_MESSAGE } 
 
 import styles from "./SpaceThread.module.scss";
 import { useParams, useSearchParams } from "next/navigation";
+import getTimestamp from "utils/date/getTimestamp";
+import { useUser } from "context/Auth.context";
 
 const SpaceThread = () => {
   const { space, isHome } = useSpace();
+  const { id, name, image } = useUser();
 
   const params = useParams<{ space: string }>();
   const searchParams = useSearchParams();
@@ -70,7 +73,8 @@ const SpaceThread = () => {
 
   const handlePost = useCallback(
     async (content: MessageContent) => {
-      await postMessage({
+      const createdAt = getTimestamp();
+      postMessage({
         variables: {
           input: {
             space: spaceId,
@@ -81,23 +85,22 @@ const SpaceThread = () => {
         optimisticResponse(vars) {
           return {
             createMessage: {
-              _id: "REPLY_SPACE^^SPACE^^1709892376310^^000000200242be8e919e1ffe^^1709895015017^^00000020c9ed87cdf156fc73",
-              space: "potential-individual",
-              content:
-                '{"type":"doc","content":[{"type":"paragraph","attrs":{"textAlign":"left"},"content":[{"type":"text","text":"13"}]},{"type":"paragraph","attrs":{"textAlign":"left"}}]}',
-              createdAt: "1709895015017",
+              createdAt,
+              _id: "UNKNOWN" + createdAt,
+              space: spaceId,
+              content: content.content,
+              images: content.images,
+              link: null,
               senderProfile: {
-                _id: "65ac7e596192856279e252a4",
-                displayName: "Wahid Hoque",
-                image:
-                  "https://dakuaid34b.execute-api.us-east-1.amazonaws.com/prod/img/blending/WhatsApp_Image_2023-12-22_at_1.05.09_AM(1).jpeg.webp",
+                _id: id,
+                displayName: name,
+                image: image,
                 __typename: "UserProfile",
               },
-              images: [],
-              parentId: "SPACE^^1709892376310^^000000200242be8e919e1ffe",
+              parentId: replyId.parentId,
+              // These things need to be adjusted with more real value
               isPinned: null,
               totalReplies: 3,
-              link: null,
               siblingMessage: null,
               __typename: "Message",
               replies: [],
@@ -107,7 +110,7 @@ const SpaceThread = () => {
       });
       setReplyId({ parentId: "", replySiblingId: "" });
     },
-    [postMessage, replyId, spaceId],
+    [id, image, name, postMessage, replyId, spaceId],
   );
 
   const handleSubscription = () => {
