@@ -76,19 +76,20 @@ const SpaceThread = () => {
       const post = editor.getJSON();
       const message = JSON.stringify(post);
       const mentions = parseMentions(post);
+      console.log({ post, message, link });
       editor.commands.clearContent();
-      await postMessage({
-        variables: {
-          input: {
-            space: spaceId,
-            content: message,
-            images,
-            mentions,
-            link: "https://medium.com/@nadeem.ahmad.na/understanding-useimperativehandle-a-powerful-hook-for-react-development-46063e44e52a",
-            ...replyId,
-          },
-        },
-      });
+      // await postMessage({
+      //   variables: {
+      //     input: {
+      //       space: spaceId,
+      //       content: message,
+      //       images,
+      //       mentions,
+      //       link: "https://medium.com/@nadeem.ahmad.na/understanding-useimperativehandle-a-powerful-hook-for-react-development-46063e44e52a",
+      //       ...replyId,
+      //     },
+      //   },
+      // });
       setReplyId({ parentId: "", replySiblingId: "" });
     },
     [postMessage, replyId, spaceId],

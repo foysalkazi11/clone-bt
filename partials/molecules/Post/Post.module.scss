@@ -104,3 +104,36 @@
     border-radius: 10px;
   }
 }
+
+.link {
+  margin-top: 2rem;
+  padding-left: 2rem;
+  border-left: 2px solid #d6d6d6;
+  &__platform {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+    font-weight: 600;
+    font-size: 1.5rem;
+    img {
+      height: 2rem;
+      width: 2rem;
+      margin-right: 5px;
+    }
+  }
+  &__title {
+    text-decoration: underline;
+    color: $primaryColor;
+    font-weight: 600;
+  }
+  &__description {
+    font-weight: 200;
+    font-size: 1.5rem;
+    line-height: 1.8rem;
+    margin: 1rem 0;
+  }
+  &__preview {
+    max-height: 10rem;
+    border-radius: 10px;
+  }
+}

@@ -11,6 +11,8 @@ import useEditorContent from "hooks/utils/useEditorContent";
 import { useSpace } from "hooks/useSpace";
 import { useApolloClient, useMutation } from "@apollo/client";
 import { SAVE_MESSAGE } from "@graphql/saved.graphql";
+import Images from "./partials/Image";
+import Link from "./partials/Link";
 
 interface PostProps extends Message {
   /** If the post is a reply */
@@ -36,6 +38,7 @@ const Post: React.FC<PostProps> = (props) => {
     content,
     isPinned,
     parentId,
+    link,
     onShowImage,
     onReply,
   } = props;
@@ -108,25 +111,10 @@ const Post: React.FC<PostProps> = (props) => {
           </header>
           <p className={styles.post__message} dangerouslySetInnerHTML={{ __html: output }} />
         </div>
+        {link ? <Link {...link} /> : null}
         {images && images.length > 0 ? <Images images={images as Image[]} onShowImage={onShowImage} /> : null}
       </div>
     </article>
-  );
-};
-
-interface ImagesProps {
-  images?: Image[];
-  onShowImage?: (image: string) => void;
-}
-const Images = ({ images, onShowImage }: ImagesProps) => {
-  return (
-    <div className={styles.image_list}>
-      {images?.map((image) => (
-        <button key={image.url} className={styles.image} onClick={() => onShowImage!(image.url!)}>
-          <img src={image.url} alt="attachment" />
-        </button>
-      ))}
-    </div>
   );
 };
 

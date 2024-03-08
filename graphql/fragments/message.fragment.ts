@@ -22,6 +22,7 @@ export const MESSAGE_FRAGMENT = gql(`
       title
       image
       description
+      link
       platform {
         name
         favicon

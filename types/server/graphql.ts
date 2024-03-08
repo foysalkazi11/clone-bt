@@ -1793,6 +1793,7 @@ export type MessageFragmentFragment = {
     title?: string | null;
     image?: string | null;
     description?: string | null;
+    link?: string | null;
     platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
   } | null;
   siblingMessage?: {
@@ -1831,6 +1832,7 @@ export type MessageFragment = {
       title?: string | null;
       image?: string | null;
       description?: string | null;
+      link?: string | null;
       platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
     } | null;
     siblingMessage?: {
@@ -1850,6 +1852,7 @@ export type MessageFragment = {
     title?: string | null;
     image?: string | null;
     description?: string | null;
+    link?: string | null;
     platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
   } | null;
   siblingMessage?: {
@@ -2299,6 +2302,7 @@ export type ListMessagesForRoomQuery = {
           title?: string | null;
           image?: string | null;
           description?: string | null;
+          link?: string | null;
           platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
         } | null;
         siblingMessage?: {
@@ -2318,6 +2322,7 @@ export type ListMessagesForRoomQuery = {
         title?: string | null;
         image?: string | null;
         description?: string | null;
+        link?: string | null;
         platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
       } | null;
       siblingMessage?: {
@@ -2572,6 +2577,7 @@ export type SpaceMessageQuery = {
           title?: string | null;
           image?: string | null;
           description?: string | null;
+          link?: string | null;
           platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
         } | null;
         siblingMessage?: {
@@ -2591,6 +2597,7 @@ export type SpaceMessageQuery = {
         title?: string | null;
         image?: string | null;
         description?: string | null;
+        link?: string | null;
         platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
       } | null;
       siblingMessage?: {
@@ -2637,6 +2644,7 @@ export type RepliesQuery = {
         title?: string | null;
         image?: string | null;
         description?: string | null;
+        link?: string | null;
         platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
       } | null;
       siblingMessage?: {
@@ -2656,6 +2664,7 @@ export type RepliesQuery = {
       title?: string | null;
       image?: string | null;
       description?: string | null;
+      link?: string | null;
       platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
     } | null;
     siblingMessage?: {
@@ -2701,6 +2710,7 @@ export type OnSpaceMessageSubscription = {
         title?: string | null;
         image?: string | null;
         description?: string | null;
+        link?: string | null;
         platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
       } | null;
       siblingMessage?: {
@@ -2720,6 +2730,7 @@ export type OnSpaceMessageSubscription = {
       title?: string | null;
       image?: string | null;
       description?: string | null;
+      link?: string | null;
       platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
     } | null;
     siblingMessage?: {
@@ -2765,6 +2776,7 @@ export type PostSpaceMessageMutation = {
         title?: string | null;
         image?: string | null;
         description?: string | null;
+        link?: string | null;
         platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
       } | null;
       siblingMessage?: {
@@ -2784,6 +2796,7 @@ export type PostSpaceMessageMutation = {
       title?: string | null;
       image?: string | null;
       description?: string | null;
+      link?: string | null;
       platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
     } | null;
     siblingMessage?: {
@@ -2913,6 +2926,7 @@ export const MessageFragmentFragmentDoc = {
                 { kind: "Field", name: { kind: "Name", value: "title" } },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "platform" },
@@ -3017,6 +3031,7 @@ export const MessageFragmentDoc = {
                 { kind: "Field", name: { kind: "Name", value: "title" } },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "platform" },
@@ -5099,6 +5114,7 @@ export const ListMessagesForRoomDocument = {
                 { kind: "Field", name: { kind: "Name", value: "title" } },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "platform" },
@@ -6037,6 +6053,7 @@ export const SpaceMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "title" } },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "platform" },
@@ -6176,6 +6193,7 @@ export const RepliesDocument = {
                 { kind: "Field", name: { kind: "Name", value: "title" } },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "platform" },
@@ -6312,6 +6330,7 @@ export const OnSpaceMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "title" } },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "platform" },
@@ -6448,6 +6467,7 @@ export const PostSpaceMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "title" } },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "platform" },
