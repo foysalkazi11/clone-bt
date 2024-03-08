@@ -1,6 +1,6 @@
 /* eslint-disable react/no-unescaped-entities */
 import { format } from "date-fns";
-import React, { Fragment } from "react";
+import React, { Fragment, useState } from "react";
 
 import styles from "./Post.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
@@ -8,7 +8,6 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faEllipsisV, faFaceSmile, faThumbTack, faReply } from "@fortawesome/pro-regular-svg-icons";
 import { faThumbTack as faThumbTackSolid } from "@fortawesome/pro-solid-svg-icons";
 import useEditorContent from "hooks/utils/useEditorContent";
-import { Maybe, Message } from "@type/graphql";
 import { useSpace } from "hooks/useSpace";
 import { useApolloClient, useMutation } from "@apollo/client";
 import { SAVE_MESSAGE } from "@graphql/saved.graphql";
@@ -18,12 +17,10 @@ interface PostProps extends Message {
   isReply?: boolean;
   /** Reference to the post */
   postRef?: any;
-  /** Handler for viewing all replies */
-  onViewReply?: (id: string) => void;
   /** Handler for displaying image in modal screen */
   onShowImage?: (image: string) => void;
   /** Handler for replying to a post */
-  onReply?: (id: string) => void;
+  onReply?: (id: { parentId: string; replySiblingId: string }) => void;
 }
 
 const Post: React.FC<PostProps> = (props) => {
@@ -31,16 +28,16 @@ const Post: React.FC<PostProps> = (props) => {
     postRef,
     _id,
     senderProfile,
+    siblingMessage,
     isReply,
     space,
     images,
     createdAt,
     content,
-    replies,
     isPinned,
+    parentId,
     onShowImage,
     onReply,
-    onViewReply,
   } = props;
 
   const {
@@ -75,7 +72,7 @@ const Post: React.FC<PostProps> = (props) => {
   };
 
   return (
-    <article ref={postRef} style={isReply ? { padding: "1rem 0" } : {}} className={styles.post}>
+    <article ref={postRef} className={styles.post} style={isReply ? { padding: "1rem 2rem 1rem 8rem" } : {}}>
       <Avatar size="4rem" src={senderProfile?.image} className="mr-20" />
       <div className={styles.post__content}>
         <div className={styles.post__content_main}>
@@ -83,7 +80,10 @@ const Post: React.FC<PostProps> = (props) => {
           <header className={styles.post__header}>
             <div className={styles.post__info}>
               <h4>{senderProfile?.displayName}</h4>
-              <span>{createdAt ? format(new Date(+createdAt), "h:mm a") : ""}</span>
+              <span className="ml-10 mr-10">{createdAt ? format(new Date(+createdAt), "h:mm a") : ""}</span>
+              {siblingMessage?.senderProfile?.displayName && (
+                <span>(@{siblingMessage?.senderProfile?.displayName})</span>
+              )}
             </div>
             <div className={styles.post__action}>
               <IconButton
@@ -93,16 +93,22 @@ const Post: React.FC<PostProps> = (props) => {
                 onClick={onPinMessage}
               />
               <IconButton icon={faFaceSmile} size={25} iconSize={15} />
-              {isReply ? null : <IconButton icon={faReply} size={25} iconSize={15} onClick={() => onReply!(_id!)} />}
+              <IconButton
+                icon={faReply}
+                size={25}
+                iconSize={15}
+                onClick={() =>
+                  onReply!(
+                    isReply ? { parentId: parentId!, replySiblingId: _id! } : { parentId: _id!, replySiblingId: "" },
+                  )
+                }
+              />
               <IconButton icon={faEllipsisV} size={25} iconSize={15} />
             </div>
           </header>
           <p className={styles.post__message} dangerouslySetInnerHTML={{ __html: output }} />
         </div>
         {images && images.length > 0 ? <Images images={images as Image[]} onShowImage={onShowImage} /> : null}
-        {replies && replies.length > 0 ? (
-          <Replies replies={replies} onShowImage={onShowImage!} onViewReply={() => onViewReply!(_id!)} />
-        ) : null}
       </div>
     </article>
   );
@@ -121,25 +127,6 @@ const Images = ({ images, onShowImage }: ImagesProps) => {
         </button>
       ))}
     </div>
-  );
-};
-
-interface RepliesProps {
-  replies: Message[];
-  onShowImage: (image: string) => void;
-  onViewReply?: any;
-}
-const Replies = (props: RepliesProps) => {
-  const { replies, onShowImage, onViewReply } = props;
-  return (
-    <Fragment>
-      <button className={styles.replies__all} onClick={onViewReply}>
-        <span>{replies.length}</span>
-      </button>
-      {replies.map((reply) => (
-        <Post key={reply._id} isReply {...reply} onShowImage={onShowImage} />
-      ))}
-    </Fragment>
   );
 };
 

@@ -15,27 +15,21 @@ import { useParams, useSearchParams } from "next/navigation";
 
 const SpaceThread = () => {
   const { space, isHome } = useSpace();
-  const params = useParams<{ space: string }>();
-  const spaceId = params.space;
-  const searchParams = useSearchParams();
-  const hasScrolled = useRef(false);
-  const bottom = useRef<HTMLDivElement | null>(null);
 
-  const [replyId, setReplyId] = useState("");
+  const params = useParams<{ space: string }>();
+  const searchParams = useSearchParams();
+  const spaceId = params.space;
+  const user = searchParams.get("user") ?? "";
+
+  const editorRef = useRef<{ focus: () => void }>();
+  const [replyId, setReplyId] = useState({ parentId: "", replySiblingId: "" });
 
   const { cache } = useApolloClient();
-
   const [getReplies] = useLazyQuery(GET_REPLIES);
   const { data, fetchMore, subscribeToMore } = useQuery(GET_SPACE_MESSAGES, {
-    variables: { nextToken: "", space: spaceId, user: searchParams.get("user") },
+    variables: { nextToken: "", space: spaceId, user },
     notifyOnNetworkStatusChange: true,
-    onCompleted(data) {
-      if (!data?.listMessagesForSpace) return;
-      if (data?.listMessagesForSpace?.items!?.length > 0 && !hasScrolled.current && bottom.current?.scrollIntoView) {
-        bottom?.current?.scrollIntoView();
-        hasScrolled.current = true;
-      }
-    },
+    fetchPolicy: "cache-and-network",
   });
 
   const [postMessage] = useMutation(POST_THREAD, {
@@ -43,7 +37,6 @@ const SpaceThread = () => {
       if (!data || !data?.createMessage) return;
       const cacheId = cache.identify(data.createMessage);
       if (!cacheId) return;
-
       if (data.createMessage.parentId === "") {
         // Updating the cache for direct posts
         cache.modify({
@@ -76,7 +69,7 @@ const SpaceThread = () => {
         },
       });
     }
-  }, [data, fetchMore]);
+  }, [data?.listMessagesForSpace?.nextToken, fetchMore]);
 
   const handlePost = useCallback(
     async (editor: Editor, images: Image[], link: string) => {
@@ -91,20 +84,13 @@ const SpaceThread = () => {
             content: message,
             images,
             mentions,
-            parentId: replyId,
+            link: "https://medium.com/@nadeem.ahmad.na/understanding-useimperativehandle-a-powerful-hook-for-react-development-46063e44e52a",
+            ...replyId,
           },
         },
-        // optimisticResponse: {
-        //   createMessage: optCreateMessage({
-        //     content: message,
-        //     images: images,
-        //     parentId: replyId,
-        //   }),
-        // },
       }).then(() => {
-        setReplyId("");
+        setReplyId({ parentId: "", replySiblingId: "" });
       });
-      bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     },
     [postMessage, replyId, spaceId],
   );
@@ -113,25 +99,27 @@ const SpaceThread = () => {
     subscribeToMore({
       document: SUBCRIBE_SPACE_MESSAGE,
       variables: { space: spaceId },
-      // updateQuery: (prev, { subscriptionData }) => {
-      //   if (!subscriptionData) return prev;
-      //   if (!subscriptionData.data) return prev;
-      //   const message = subscriptionData.data?.onCreateMessageBySpaceId;
-
-      //   const alreadyExist = prev.listMessagesForSpace?.items?.some((data) => data?._id === message?._id);
-      //   if (alreadyExist) return prev;
-
-      //   const newCache = {
-      //     ...prev,
-      //     listMessagesForSpace: {
-      //       ...prev?.listMessagesForSpace,
-      //       items: [...prev?.listMessagesForSpace?.items!, message],
-      //     },
-      //   };
-
-      //   return newCache;
-      // },
+      updateQuery: (prev, { subscriptionData }) => {
+        if (!subscriptionData) return prev;
+        if (!subscriptionData.data) return prev;
+        const message = subscriptionData.data?.onCreateMessageBySpaceId;
+        const alreadyExist = prev.listMessagesForSpace?.items?.some((data) => data?._id === message?._id);
+        if (alreadyExist) return prev;
+        const newCache = {
+          ...prev,
+          listMessagesForSpace: {
+            ...prev?.listMessagesForSpace,
+            items: [...prev?.listMessagesForSpace?.items!, message],
+          },
+        };
+        return newCache;
+      },
     });
+  };
+
+  const handleReply = (id: { parentId: string; replySiblingId: string }) => {
+    setReplyId(id);
+    editorRef.current?.focus();
   };
 
   const handleAllReply = (parentId: string) => {
@@ -150,10 +138,8 @@ const SpaceThread = () => {
         fields: {
           replies(latestReplies = [], { toReference }) {
             if (!data || !data?.listReplyMessages) return latestReplies;
-            // console.log(prevReplies, data?.listReplyMessages, toReference(data?.listReplyMessages[0]!));
-            // return data?.listReplyMessages ?? [];
+
             const prevReplies = data.listReplyMessages.map((message) => toReference(message));
-            console.log(prevReplies);
             return [...prevReplies, ...latestReplies];
           },
         },
@@ -168,18 +154,17 @@ const SpaceThread = () => {
         <div className={styles.feed__content}>
           <img src="/background/banner.png" alt="Hero Image" className={styles.feed__hero} />
           <Posts
-            replyId={replyId}
             posts={data?.listMessagesForSpace?.items ?? []}
-            onReply={(id) => setReplyId(id)}
+            reply={replyId}
+            onReply={handleReply}
             onViewReply={handleAllReply}
             onFetchMore={handleFetch}
             onSubscribe={handleSubscription}
           />
-          <div ref={bottom} />
         </div>
         {!isHome && (
           <div className={styles.feed__editor}>
-            <MessageForm onClick={handlePost} />
+            <MessageForm ref={editorRef} onClick={handlePost} />
           </div>
         )}
       </div>

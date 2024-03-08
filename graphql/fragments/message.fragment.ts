@@ -1,7 +1,7 @@
 import { gql } from "@type";
 
 export const MESSAGE_FRAGMENT = gql(`
-  fragment Message on Message {
+  fragment MessageFragment on Message {
     _id
     space
     content
@@ -18,20 +18,20 @@ export const MESSAGE_FRAGMENT = gql(`
     parentId
     isPinned
     totalReplies
+    link {
+      title
+      image
+      description
+      platform {
+        name
+        favicon
+      }
+    }
+  }
+  fragment Message on Message {
+    ...MessageFragment
     replies {
-      _id
-      content
-      createdAt
-      senderProfile {
-        _id
-        displayName
-        image
-      }
-      images {
-        hash
-        url
-      }
-      parentId
+      ...MessageFragment
     }
   }
 `);

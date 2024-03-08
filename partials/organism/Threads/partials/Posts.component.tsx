@@ -3,19 +3,18 @@ import Post from "@atomic/molecules/Post/Post.component";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import { useState, useRef, useEffect, Fragment } from "react";
 import styles from "./Posts.module.scss";
-import { ICommonMessage, Message } from "@type/graphql";
 
 interface PostsProps {
   posts: Array<Message>;
-  replyId?: string;
-  onReply?: (id: string) => void;
+  reply?: { parentId: string; replySiblingId: string };
+  onReply?: (id: { parentId: string; replySiblingId: string }) => void;
   onViewReply?: (id: string) => void;
   onFetchMore: () => void;
   onSubscribe: () => void;
 }
 
 const Posts = (props: PostsProps) => {
-  const { posts, replyId, onFetchMore, onSubscribe, onReply, onViewReply } = props;
+  const { posts, reply, onFetchMore, onSubscribe, onReply, onViewReply } = props;
   const [showImage, setShowImage] = useState(false);
   const [image, setImage] = useState("");
 
@@ -33,7 +32,7 @@ const Posts = (props: PostsProps) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const openImage = (image: string) => {
+  const onShowImage = (image: string) => {
     setImage(image);
     setShowImage(true);
   };
@@ -44,15 +43,45 @@ const Posts = (props: PostsProps) => {
         <img src={image} alt="" />
       </Modal>
       {posts?.map((post, index) => {
+        const { _id, replies, totalReplies } = post;
         return (
-          <div key={post._id} style={{ backgroundColor: post._id === replyId ? "#fff8f6" : "" }}>
+          <div
+            key={post._id}
+            style={{ background: reply?.replySiblingId === "" && post._id === reply?.parentId ? "#fff8f6" : "none" }}
+          >
             <Post
               {...post}
               postRef={index === posts.length - 1 ? observer! : null}
-              onShowImage={openImage}
+              onShowImage={onShowImage}
               onReply={onReply}
-              onViewReply={onViewReply}
             />
+            {/* To view all reply */}
+            {totalReplies! > 0 && (
+              <button className={styles.replies__all} onClick={() => onViewReply!(_id!)}>
+                <span>{totalReplies}</span>
+              </button>
+            )}
+            {/* To render replies */}
+            {replies &&
+              replies.length > 0 &&
+              replies.map((item) => (
+                <div
+                  key={item._id}
+                  style={{
+                    background: item._id === reply?.replySiblingId ? "#fff8f6" : "none",
+                  }}
+                >
+                  <Post
+                    {...item}
+                    key={item._id}
+                    isReply
+                    onShowImage={onShowImage}
+                    onReply={(id) => {
+                      onReply!(id);
+                    }}
+                  />
+                </div>
+              ))}
           </div>
         );
       })}

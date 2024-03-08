@@ -22,7 +22,7 @@ const SpaceThread = (props: RoomThreadProps) => {
   const hasScrolled = useRef(false);
   const bottom = useRef<HTMLDivElement | null>(null);
 
-  const [replyId, setReplyId] = useState("");
+  const [replyId, setReplyId] = useState({ parentId: "", replySiblingId: "" });
 
   const { data, fetchMore, subscribeToMore } = useQuery(GET_ROOM_THREAD, {
     variables: {
@@ -99,8 +99,8 @@ const SpaceThread = (props: RoomThreadProps) => {
             content: message,
             images,
             mentions,
-            parentId: replyId,
             room: roomId,
+            ...replyId,
           },
         },
         // optimisticResponse: {
@@ -111,7 +111,7 @@ const SpaceThread = (props: RoomThreadProps) => {
         //   }),
         // },
       }).then(() => {
-        setReplyId("");
+        setReplyId({ parentId: "", replySiblingId: "" });
       });
       bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     },
@@ -140,15 +140,19 @@ const SpaceThread = (props: RoomThreadProps) => {
     });
   };
 
+  const handleReply = (id: { parentId: string; replySiblingId: string }) => {
+    setReplyId(id);
+  };
+
   return (
     <Fragment>
       <div className={styles.feed}>
         <ThreadHeader title={data?.listMessagesForRoom?.roomInfo?.name} />
         <div className={styles.feed__content}>
           <Posts
-            replyId={replyId}
             posts={data?.listMessagesForRoom?.items ?? []}
-            onReply={(id) => setReplyId(id)}
+            reply={replyId}
+            onReply={handleReply}
             onFetchMore={handleFetch}
             onSubscribe={handleSubscription}
           />

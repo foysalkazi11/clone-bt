@@ -7,6 +7,9 @@ export const GET_SPACE_MESSAGES = gql(`
       nextToken
       items {
         ...Message
+        replies {
+          ...Message
+        }
       }
     }
   }
@@ -23,10 +26,7 @@ export const GET_REPLIES = gql(`
 export const SUBCRIBE_SPACE_MESSAGE = gql(`
   subscription OnSpaceMessage($space: String!) {
     onCreateMessageBySpaceId(space: $space) {
-      _id
-      content
-      createdAt
-      hasReply
+      ...Message
     }
   }
 `);

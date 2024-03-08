@@ -15,7 +15,7 @@ import Mention from "@tiptap/extension-mention";
 import TextAlign from "@tiptap/extension-text-align";
 import { Editor, EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import React, { Fragment, useCallback, useState } from "react";
+import React, { Fragment, forwardRef, useCallback, useImperativeHandle, useState } from "react";
 
 import styles from "./Message.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -32,7 +32,7 @@ interface DocumentEditorProps {
   onClick: (editor: Editor, images: Image[], link: string) => void;
 }
 
-const MessageForm = (props: DocumentEditorProps) => {
+const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
   const { onClick } = props;
   const { id: space } = useSpace();
   const [images, setImages] = useState<Image[]>([]);
@@ -67,10 +67,11 @@ const MessageForm = (props: DocumentEditorProps) => {
     content: ``,
   });
 
-  // editor?.on("update", ({ editor }) => {
-  //   console.log(editor.getAttributes("link")?.href);
-  //   console.log(editor.getHTML());
-  // });
+  useImperativeHandle(ref, () => ({
+    focus() {
+      editor?.commands.focus();
+    },
+  }));
 
   const onEnterPress = (e: React.KeyboardEvent<HTMLDivElement>) => {
     /**
@@ -85,6 +86,7 @@ const MessageForm = (props: DocumentEditorProps) => {
 
   const onSubmit = async () => {
     if (!editor) return;
+    console.log(editor.getAttributes("link")?.href);
     onClick(editor, images, editor.getAttributes("link")?.href);
     setImages([]);
   };
@@ -101,7 +103,7 @@ const MessageForm = (props: DocumentEditorProps) => {
       <EditorContent
         data-testid="editor"
         editor={editor}
-        // Adjusting the height of the editor
+        // Adjusting the height based on the availability of images
         style={{ maxHeight: images.length > 0 ? "calc(25rem - 60px)" : "25rem" }}
         className={styles.editor__field}
         onClick={() => !editor.isFocused && editor.chain().focus()}
@@ -168,6 +170,8 @@ const MessageForm = (props: DocumentEditorProps) => {
       </div>
     </div>
   );
-};
+});
+
+MessageForm.displayName = "MessageForm";
 
 export default MessageForm;
