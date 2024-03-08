@@ -57,7 +57,12 @@ const Posts = (props: PostsProps) => {
             />
             {/* To view all reply */}
             {totalReplies! > 0 && (
-              <button className={styles.replies__all} onClick={() => onViewReply!(_id!)}>
+              <button
+                className={styles.replies__all}
+                onClick={() => {
+                  if (replies && replies?.length < totalReplies!) onViewReply!(_id!);
+                }}
+              >
                 <span>{totalReplies}</span>
               </button>
             )}

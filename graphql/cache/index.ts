@@ -28,7 +28,7 @@ const cache = new InMemoryCache({
           merge(existing, incoming) {
             console.log(existing, incoming);
             const items = existing?.items || [];
-            const newItems = { ...incoming, items: [...incoming.items, ...items] };
+            const newItems = { ...incoming, items: [...items, ...incoming.items] };
 
             return newItems;
           },

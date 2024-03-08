@@ -1,6 +1,5 @@
 import React, { Fragment, useCallback, useRef, useState } from "react";
 import { useApolloClient, useLazyQuery, useMutation, useQuery } from "@apollo/client";
-import { Editor } from "@tiptap/react";
 
 import MessageForm, { MessageContent } from "@atomic/molecules/Editor/Message/Message.component";
 import Posts from "../partials/Posts.component";
@@ -10,9 +9,7 @@ import { useSpace } from "hooks/useSpace";
 import { GET_REPLIES, GET_SPACE_MESSAGES, POST_THREAD, SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
 
 import styles from "./SpaceThread.module.scss";
-import parseMentions from "@atomic/molecules/Editor/Message/utils/parseMentions";
 import { useParams, useSearchParams } from "next/navigation";
-import parseLink from "@atomic/molecules/Editor/Message/utils/parseLink";
 
 const SpaceThread = () => {
   const { space, isHome } = useSpace();
@@ -30,7 +27,6 @@ const SpaceThread = () => {
   const { data, fetchMore, subscribeToMore } = useQuery(GET_SPACE_MESSAGES, {
     variables: { nextToken: "", space: spaceId, user },
     notifyOnNetworkStatusChange: true,
-    fetchPolicy: "cache-and-network",
   });
 
   const [postMessage] = useMutation(POST_THREAD, {
@@ -82,6 +78,32 @@ const SpaceThread = () => {
             ...replyId,
           },
         },
+        optimisticResponse(vars) {
+          return {
+            createMessage: {
+              _id: "REPLY_SPACE^^SPACE^^1709892376310^^000000200242be8e919e1ffe^^1709895015017^^00000020c9ed87cdf156fc73",
+              space: "potential-individual",
+              content:
+                '{"type":"doc","content":[{"type":"paragraph","attrs":{"textAlign":"left"},"content":[{"type":"text","text":"13"}]},{"type":"paragraph","attrs":{"textAlign":"left"}}]}',
+              createdAt: "1709895015017",
+              senderProfile: {
+                _id: "65ac7e596192856279e252a4",
+                displayName: "Wahid Hoque",
+                image:
+                  "https://dakuaid34b.execute-api.us-east-1.amazonaws.com/prod/img/blending/WhatsApp_Image_2023-12-22_at_1.05.09_AM(1).jpeg.webp",
+                __typename: "UserProfile",
+              },
+              images: [],
+              parentId: "SPACE^^1709892376310^^000000200242be8e919e1ffe",
+              isPinned: null,
+              totalReplies: 3,
+              link: null,
+              siblingMessage: null,
+              __typename: "Message",
+              replies: [],
+            },
+          };
+        },
       });
       setReplyId({ parentId: "", replySiblingId: "" });
     },
@@ -89,25 +111,25 @@ const SpaceThread = () => {
   );
 
   const handleSubscription = () => {
-    subscribeToMore({
-      document: SUBCRIBE_SPACE_MESSAGE,
-      variables: { space: spaceId },
-      updateQuery: (prev, { subscriptionData }) => {
-        if (!subscriptionData) return prev;
-        if (!subscriptionData.data) return prev;
-        const message = subscriptionData.data?.onCreateMessageBySpaceId;
-        const alreadyExist = prev.listMessagesForSpace?.items?.some((data) => data?._id === message?._id);
-        if (alreadyExist) return prev;
-        const newCache = {
-          ...prev,
-          listMessagesForSpace: {
-            ...prev?.listMessagesForSpace,
-            items: [...prev?.listMessagesForSpace?.items!, message],
-          },
-        };
-        return newCache;
-      },
-    });
+    // subscribeToMore({
+    //   document: SUBCRIBE_SPACE_MESSAGE,
+    //   variables: { space: spaceId },
+    //   updateQuery: (prev, { subscriptionData }) => {
+    //     if (!subscriptionData) return prev;
+    //     if (!subscriptionData.data) return prev;
+    //     const message = subscriptionData.data?.onCreateMessageBySpaceId;
+    //     const alreadyExist = prev.listMessagesForSpace?.items?.some((data) => data?._id === message?._id);
+    //     if (alreadyExist) return prev;
+    //     const newCache = {
+    //       ...prev,
+    //       listMessagesForSpace: {
+    //         ...prev?.listMessagesForSpace,
+    //         items: [...prev?.listMessagesForSpace?.items!, message],
+    //       },
+    //     };
+    //     return newCache;
+    //   },
+    // });
   };
 
   const handleReply = (id: { parentId: string; replySiblingId: string }) => {
@@ -166,3 +188,26 @@ const SpaceThread = () => {
 };
 
 export default SpaceThread;
+
+const DIRECT = {
+  _id: "SPACE^^1709894606579^^00000020c9ed87cdf156fc72",
+  space: "potential-individual",
+  content:
+    '{"type":"doc","content":[{"type":"paragraph","attrs":{"textAlign":"left"},"content":[{"type":"text","text":"wahid"}]},{"type":"paragraph","attrs":{"textAlign":"left"}}]}',
+  createdAt: "1709894606579",
+  senderProfile: {
+    _id: "65ac7e596192856279e252a4",
+    displayName: "Wahid Hoque",
+    image:
+      "https://dakuaid34b.execute-api.us-east-1.amazonaws.com/prod/img/blending/WhatsApp_Image_2023-12-22_at_1.05.09_AM(1).jpeg.webp",
+    __typename: "UserProfile",
+  },
+  images: [],
+  parentId: "",
+  isPinned: null,
+  totalReplies: 0,
+  link: null,
+  siblingMessage: null,
+  __typename: "Message",
+  replies: [],
+};
