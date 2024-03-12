@@ -66,10 +66,8 @@ interface AuthProviderProps {
 const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   const { children } = props;
 
-  const router = useRouter();
   const pathname = usePathname();
-  const params = useParams<{ tenant: string }>();
-  const tenant = params.tenant;
+  const { tenant } = useParams<{ tenant: string }>();
 
   const [loading, setLoading] = useState(false);
   const [user, setUser] = useState(DEFAULT_USER);
@@ -83,21 +81,24 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   const authenticationHandler = useCallback(async () => {
     try {
       const attributes = await fetchUserAttributes();
+      const profiles = JSON.parse(attributes["custom:userInfo"]!);
+      const profile = profiles[tenant];
+
       setUser({
         id: attributes["custom:_id"]!,
         token: "",
-        name: attributes.name!,
+        name: profile?.displayName!,
         email: attributes?.email!,
-        image: attributes.picture!,
-        role: JSON.parse(attributes["custom:userRole"]!),
-        loggedIn: true,
+        image: profile?.image!,
+        role: profile?.role,
+        loggedIn: Boolean(profile),
       });
     } catch (err) {
       // if (pathname !== `/${tenant}`) router.push(`/${tenant}/${routes.auth.login}`);
       setLoading(false);
       setUser(DEFAULT_USER);
     }
-  }, []);
+  }, [tenant]);
 
   useEffect(() => {
     // Skipping auth checking if the URL is public

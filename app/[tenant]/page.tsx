@@ -20,7 +20,7 @@ interface SpaceProps {
   };
 }
 const Space = ({ params }: SpaceProps) => {
-  const { id, image } = useUser();
+  const { image, loggedIn } = useUser();
   const { name, logo, banner } = useTenant();
   const { data: spaces } = useQuery(GET_ALL_SPACES);
   return (
@@ -45,7 +45,7 @@ const Space = ({ params }: SpaceProps) => {
               <img src="/social/twitter.svg" alt="Icons" height="20px" />
             </IconButton>
           </div>
-          {id ? (
+          {loggedIn ? (
             <Link href={`/${params.tenant}/${routes.userProfile}`}>
               <Avatar size="3.5rem" src={image} />
             </Link>
@@ -78,7 +78,7 @@ const Space = ({ params }: SpaceProps) => {
                 <Icon icon={faSearch} size={16} />
               </button>
             </div>
-            {id && (
+            {loggedIn && (
               <Link href={`${params.tenant}/home/${routes.library.meetups}`} className={styles.menu__mybutton}>
                 <span>9</span>
                 <Icon icon={faFlagPennant} size={16} className="mr-10" /> My Spaces
