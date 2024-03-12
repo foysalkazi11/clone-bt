@@ -8,7 +8,7 @@ interface TenantLayoutProps {
   children: React.ReactNode;
 }
 
-const TenantLayout = ({ children, params }: TenantLayoutProps) => (
-  <TenantProvider slug={params.tenant}>{children}</TenantProvider>
-);
+const TenantLayout = ({ children, params }: TenantLayoutProps) => {
+  return <TenantProvider slug={params.tenant}>{children}</TenantProvider>;
+};
 export default TenantLayout;

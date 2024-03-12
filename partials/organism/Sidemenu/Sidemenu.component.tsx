@@ -17,15 +17,24 @@ import routes from "routes";
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
 
-const Sidemenu: React.FC = () => {
-  const { tenant, id: spaceId, panel, isHome } = useSpace();
-  const dispatch = useSpaceDispatch();
-  const pathname = usePathname();
-  const activeMenu = pathname?.split(`${spaceId}/`)[1]?.replace("/", "") || "";
+interface SidemenuProps {
+  tenant: string;
+  space: string;
+}
+const Sidemenu: React.FC<SidemenuProps> = (props) => {
+  const { tenant, space } = props;
 
-  const [open, setOpen] = useState<TMenuType>(isHome ? "Spaces" : "Library");
+  const { panel } = useSpace();
+  const dispatch = useSpaceDispatch();
+
+  const pathname = usePathname();
+  const activeMenu = pathname?.split(`${space}/`)[1]?.replace("/", "") || "";
+
+  const [open, setOpen] = useState<TMenuType>(space === "home" ? "Spaces" : "Library");
   const [modal, setModal] = useState(false);
+
   const isLibrary = open === "Library";
+
   return (
     <Panel
       always
@@ -39,7 +48,7 @@ const Sidemenu: React.FC = () => {
         })
       }
     >
-      <ArchiveModal spaceId={spaceId} show={modal} hideModal={() => setModal(false)} />
+      <ArchiveModal spaceId={space} show={modal} hideModal={() => setModal(false)} />
       <div className={styles.menu}>
         <div className={styles.menu__header}>
           <h3 className={styles.menu__title}>

@@ -50,7 +50,7 @@ function SpaceLayout({ children, params }: SpaceLayoutProps) {
     <SpaceContext.Provider value={{ state, dispatch }}>
       <div className={styles.container}>
         <Header />
-        <Menu />
+        <Menu tenant={tenant} space={space} />
         {children}
       </div>
     </SpaceContext.Provider>
