@@ -27,7 +27,7 @@ export const UPDATE_USER = gql(`
 `);
 
 export const INVITE_USER = gql(`
-  mutation createInviteForTenant($input: [InviteInput!]!) {
+  mutation createInviteForTenant($input: InviteInput!) {
     createInvite(input: $input)
   }
 `);

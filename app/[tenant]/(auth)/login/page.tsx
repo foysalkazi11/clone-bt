@@ -7,13 +7,15 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";
-import { useAuthMethod } from "context/Auth.context";
+import { useAuthMethod, useUser } from "context/Auth.context";
 import { useSearchParams } from "next/navigation";
-import { sendUserAttributeVerificationCode, updateUserAttributes } from "aws-amplify/auth";
+import { sendUserAttributeVerificationCode } from "aws-amplify/auth";
 import { useRouter } from "next/navigation";
-import { toast, Bounce } from "react-toastify";
 import { toastError } from "utils/toast";
 import routes from "routes";
+import { CHECK_USER_EXISTENCE } from "@graphql/user.graphql";
+import { useLazyQuery } from "@apollo/client";
+import { StatusType } from "@type/graphql";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -29,6 +31,9 @@ const LoginPage = ({ params }: { params: { tenant: string } }) => {
   const router = useRouter();
   const { signIn } = useAuthMethod();
   const searchParams = useSearchParams();
+  const existingUser = searchParams.get("member") === "existing";
+
+  const { existInTenant, loggedIn } = useUser();
 
   const { register, handleSubmit } = useForm<TLogin>({
     resolver: zodResolver(loginSchema),
@@ -36,9 +41,9 @@ const LoginPage = ({ params }: { params: { tenant: string } }) => {
   });
 
   const [signingIn, setSigningIn] = useState(false);
+  const [checkUser] = useLazyQuery(CHECK_USER_EXISTENCE);
 
   const onSuccess = async () => {
-    const existingUser = searchParams.get("member") === "existing";
     if (!existingUser) return router.push(`/${params.tenant}/${routes.discovery}`);
 
     try {
@@ -58,9 +63,43 @@ const LoginPage = ({ params }: { params: { tenant: string } }) => {
     setSigningIn(false);
   };
 
+  /**
+   * User doesn't exist
+   * User exist but on different tenant
+   * User exist on this tenant
+   */
   const onSubmit: SubmitHandler<TLogin> = async (data) => {
     setSigningIn(true);
-    await signIn(data.email, data.password, onSuccess, onError);
+
+    if (loggedIn) {
+      if (existInTenant) {
+        toastError("You are already logged in");
+      } else {
+        toastError("You dont have account in this tenant. You need to register under this tenant", {
+          autoClose: 10000,
+        });
+      }
+    } else {
+      const result = await checkUser({
+        variables: {
+          input: {
+            email: data.email,
+            tenantId: params.tenant,
+          },
+        },
+      });
+      if (!result || !result.data) return;
+      const existence = result.data.checkUserExistence;
+      if (existence === StatusType.CurrentTenantExist || existingUser) {
+        await signIn(data.email, data.password, onSuccess, onError);
+        setSigningIn(false);
+      } else {
+        setSigningIn(false);
+        toastError("You dont have account in this tenant. You need to register in this tenant", {
+          autoClose: 10000,
+        });
+      }
+    }
   };
 
   return (

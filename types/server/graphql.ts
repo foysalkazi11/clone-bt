@@ -627,6 +627,7 @@ export type MessageConnection = {
   __typename?: "MessageConnection";
   items: Array<Message>;
   nextToken?: Maybe<Scalars["String"]["output"]>;
+  prevToken?: Maybe<Scalars["String"]["output"]>;
   roomInfo?: Maybe<BasicRoom>;
   spaceInfo?: Maybe<BasicSpace>;
 };
@@ -724,11 +725,11 @@ export type Mutation = {
 };
 
 export type MutationAcceptSpaceInviteArgs = {
-  spaceId: Scalars["String"]["input"];
+  token: Scalars["String"]["input"];
 };
 
 export type MutationAcceptTenantInviteArgs = {
-  input: AcceptTenantInviteInput;
+  token: Scalars["String"]["input"];
 };
 
 export type MutationAddNewBlogToSpaceArchiveArgs = {
@@ -752,7 +753,7 @@ export type MutationAddOrRemoveItemsOnAGroupArgs = {
 };
 
 export type MutationCreateInviteArgs = {
-  input: Array<InviteInput>;
+  input: InviteInput;
 };
 
 export type MutationCreateMessageArgs = {
@@ -1388,6 +1389,7 @@ export type SpaceInvite = {
 export type SpaceMessageInput = {
   limit: Scalars["Int"]["input"];
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
+  prevToken?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
@@ -1536,6 +1538,7 @@ export type TenantInvite = {
   email: Scalars["String"]["output"];
   message?: Maybe<Scalars["String"]["output"]>;
   role?: Maybe<Scalars["String"]["output"]>;
+  status?: Maybe<Scalars["String"]["output"]>;
   tenantId?: Maybe<Scalars["String"]["output"]>;
 };
 
@@ -2424,9 +2427,9 @@ export type SpaceQuery = {
   };
 };
 
-export type GetAllSpacesQueryVariables = Exact<{ [key: string]: never }>;
+export type GlobalSpacesQueryVariables = Exact<{ [key: string]: never }>;
 
-export type GetAllSpacesQuery = {
+export type GlobalSpacesQuery = {
   __typename?: "Query";
   getAllSpacesGlobal: Array<{
     __typename?: "Space";
@@ -2440,9 +2443,25 @@ export type GetAllSpacesQuery = {
   }>;
 };
 
-export type GetMySpacesQueryVariables = Exact<{ [key: string]: never }>;
+export type GlobalUserSpacesQueryVariables = Exact<{ [key: string]: never }>;
 
-export type GetMySpacesQuery = {
+export type GlobalUserSpacesQuery = {
+  __typename?: "Query";
+  getAllSpaces: Array<{
+    __typename?: "Space";
+    _id: string;
+    name: string;
+    slug: string;
+    isEnabledJoin?: boolean | null;
+    isPublishedToDiscovery?: boolean | null;
+    members: Array<{ __typename?: "MemberFacilitator"; email?: string | null; roleType: RoleType }>;
+    spaceImage?: { __typename?: "ImageWithHash"; hash?: string | null; url?: string | null } | null;
+  }>;
+};
+
+export type MySpacesQueryVariables = Exact<{ [key: string]: never }>;
+
+export type MySpacesQuery = {
   __typename?: "Query";
   getMySpaces: Array<{
     __typename?: "Space";
@@ -2867,7 +2886,7 @@ export type UpdateUserMutationVariables = Exact<{
 export type UpdateUserMutation = { __typename?: "Mutation"; updateUser: string };
 
 export type CreateInviteForTenantMutationVariables = Exact<{
-  input: Array<InviteInput> | InviteInput;
+  input: InviteInput;
 }>;
 
 export type CreateInviteForTenantMutation = { __typename?: "Mutation"; createInvite: string };
@@ -5478,13 +5497,13 @@ export const SpaceDocument = {
     },
   ],
 } as unknown as DocumentNode<SpaceQuery, SpaceQueryVariables>;
-export const GetAllSpacesDocument = {
+export const GlobalSpacesDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "query",
-      name: { kind: "Name", value: "GetAllSpaces" },
+      name: { kind: "Name", value: "GlobalSpaces" },
       selectionSet: {
         kind: "SelectionSet",
         selections: [
@@ -5537,14 +5556,74 @@ export const GetAllSpacesDocument = {
       },
     },
   ],
-} as unknown as DocumentNode<GetAllSpacesQuery, GetAllSpacesQueryVariables>;
-export const GetMySpacesDocument = {
+} as unknown as DocumentNode<GlobalSpacesQuery, GlobalSpacesQueryVariables>;
+export const GlobalUserSpacesDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "query",
-      name: { kind: "Name", value: "GetMySpaces" },
+      name: { kind: "Name", value: "GlobalUserSpaces" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllSpaces" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "Space" } }],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Space" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Space" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "members" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "email" } },
+                { kind: "Field", name: { kind: "Name", value: "roleType" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceImage" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "hash" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "isEnabledJoin" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublishedToDiscovery" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GlobalUserSpacesQuery, GlobalUserSpacesQueryVariables>;
+export const MySpacesDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "MySpaces" },
       selectionSet: {
         kind: "SelectionSet",
         selections: [
@@ -5597,7 +5676,7 @@ export const GetMySpacesDocument = {
       },
     },
   ],
-} as unknown as DocumentNode<GetMySpacesQuery, GetMySpacesQueryVariables>;
+} as unknown as DocumentNode<MySpacesQuery, MySpacesQueryVariables>;
 export const CreateSpaceDocument = {
   kind: "Document",
   definitions: [
@@ -6762,13 +6841,7 @@ export const CreateInviteForTenantDocument = {
         {
           kind: "VariableDefinition",
           variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "ListType",
-              type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "InviteInput" } } },
-            },
-          },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "InviteInput" } } },
         },
       ],
       selectionSet: {

@@ -23,6 +23,7 @@ type TUser = {
   role: {
     [key: string]: "ADMIN" | "USER";
   };
+  existInTenant: boolean;
   loggedIn: boolean;
 };
 
@@ -33,6 +34,7 @@ const DEFAULT_USER: TUser = {
   email: "",
   image: "",
   role: {},
+  existInTenant: false,
   loggedIn: false,
 };
 
@@ -84,6 +86,9 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
       const profiles = JSON.parse(attributes["custom:userInfo"]!);
       const profile = profiles[tenant];
 
+      console.log(profiles);
+
+      // It means the user exists in this platform
       setUser({
         id: attributes["custom:_id"]!,
         token: "",
@@ -91,21 +96,22 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
         email: attributes?.email!,
         image: profile?.image!,
         role: profile?.role,
-        loggedIn: Boolean(profile),
+        existInTenant: Boolean(profile),
+        loggedIn: true,
       });
     } catch (err) {
       // if (pathname !== `/${tenant}`) router.push(`/${tenant}/${routes.auth.login}`);
-      setLoading(false);
       setUser(DEFAULT_USER);
     }
+    setLoading(false);
   }, [tenant]);
 
   useEffect(() => {
     // Skipping auth checking if the URL is public
-    if (isPublicRoute) {
-      // We should redirect to home page if the user is signed in still he visited the login page
-      return setLoading(false);
-    }
+    // if (isPublicRoute) {
+    //   // We should redirect to home page if the user is signed in still he visited the login page
+    //   return setLoading(false);
+    // }
     authenticationHandler();
   }, [authenticationHandler, isPublicRoute, pathname]);
 

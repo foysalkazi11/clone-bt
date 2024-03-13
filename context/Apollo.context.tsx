@@ -13,7 +13,7 @@ const ApolloProvider = ({ children }: { children: React.ReactNode }) => {
   const params = useParams<{ tenant: string }>();
   const token = useMemo(() => {
     if (typeof window !== "undefined") {
-      return getCognitoKey("idToken");
+      return getCognitoKey("idToken") || process.env.NEXT_PUBLIC_TOKEN;
     }
     return "";
   }, []);

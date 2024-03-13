@@ -43,7 +43,7 @@ const InviteModal = ({ show, onHide }: { show: boolean; onHide: () => void }) =>
     console.log(data);
     inviteUser({
       variables: {
-        input: [{ ...data, inviteType: InviteType.Tenant }],
+        input: { ...data, inviteType: InviteType.Tenant },
       },
     });
   };

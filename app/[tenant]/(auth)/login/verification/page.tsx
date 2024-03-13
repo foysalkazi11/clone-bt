@@ -1,18 +1,17 @@
 "use client";
-import { confirmSignUp, confirmUserAttribute, updateUserAttributes } from "aws-amplify/auth";
+import { confirmUserAttribute } from "aws-amplify/auth";
 
 import React, { useState } from "react";
 import styles from "../../layout.module.scss";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { SubmitHandler, useForm } from "react-hook-form";
-import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@apollo/client";
 import { CREATE_USER } from "@graphql/user.graphql";
-import { RoleType } from "@type/graphql";
 import { toastError } from "utils/toast";
 import routes from "routes";
+import { useUser } from "context/Auth.context";
 
 const tokenSchema = z.object({
   token: z.string(),
@@ -31,6 +30,7 @@ const VerificationPage = ({ params: { tenant } }: { params: { tenant: string } }
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
+  const { email } = useUser();
   const [createUser] = useMutation(CREATE_USER);
 
   const onSubmit: SubmitHandler<TToken> = async (data) => {
@@ -40,12 +40,12 @@ const VerificationPage = ({ params: { tenant } }: { params: { tenant: string } }
       await createUser({
         variables: {
           input: {
-            email: "motor93796@lendfash.com",
+            email: email,
             tenantId: tenant,
           },
         },
       });
-      router.push(`/${tenant}/home/${routes.discovery}`);
+      router.push(`/${tenant}`);
     } catch (error: any) {
       toastError(error.message);
       setLoading(false);

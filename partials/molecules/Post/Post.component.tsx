@@ -10,7 +10,7 @@ import { faThumbTack as faThumbTackSolid } from "@fortawesome/pro-solid-svg-icon
 import useEditorContent from "hooks/utils/useEditorContent";
 import { useSpace } from "hooks/useSpace";
 import { useApolloClient, useMutation } from "@apollo/client";
-import { SAVE_MESSAGE } from "@graphql/saved.graphql";
+import { GET_SAVED_MESSAGES, SAVE_MESSAGE } from "@graphql/saved.graphql";
 import Images from "./partials/Image";
 import Link from "./partials/Link";
 
@@ -57,6 +57,29 @@ const Post: React.FC<PostProps> = (props) => {
           isPinned: () => data?.togglePinMessage ?? !isPinned,
         },
       });
+
+      cache.updateQuery(
+        {
+          query: GET_SAVED_MESSAGES,
+          variables: {
+            input: {
+              limit: 10,
+              space: slug,
+              receiverId: "",
+            },
+          },
+        },
+        (prevMessages) => {
+          if (!prevMessages) return null;
+          return {
+            ...prevMessages,
+            listPinMessages: {
+              ...prevMessages?.listPinMessages,
+              items: [],
+            },
+          };
+        },
+      );
     },
   });
 

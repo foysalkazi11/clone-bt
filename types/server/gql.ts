@@ -82,8 +82,9 @@ const documents = {
     types.SpaceFragmentDoc,
   "\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n    }\n  }\n":
     types.SpaceDocument,
-  "\n  query GetAllSpaces {\n    getAllSpacesGlobal {\n      ...Space\n    }\n  }\n": types.GetAllSpacesDocument,
-  "\n  query GetMySpaces {\n    getMySpaces {\n      ...Space\n    }\n  }\n": types.GetMySpacesDocument,
+  "\n  query GlobalSpaces {\n    getAllSpacesGlobal {\n      ...Space\n    }\n  }\n": types.GlobalSpacesDocument,
+  "\n  query GlobalUserSpaces {\n    getAllSpaces {\n      ...Space\n    }\n  }\n": types.GlobalUserSpacesDocument,
+  "\n  query MySpaces {\n    getMySpaces {\n      ...Space\n    }\n  }\n": types.MySpacesDocument,
   "\n  mutation CreateSpace($data: CreateNewSpace!) {\n    createNewSpace(input: $data){\n      ...Space\n    }\n  }\n":
     types.CreateSpaceDocument,
   "\n  mutation EditSpace($data: EditSpace!) {\n    editASpace(input: $data) {\n      ...Space\n    }\n  }\n":
@@ -116,7 +117,7 @@ const documents = {
   "\n  query Query($input: CheckUserExistenceInput!) {\n    checkUserExistence(input: $input)\n  }\n":
     types.QueryDocument,
   "\n  mutation UpdateUser($input: EditUser!) {\n    updateUser(input: $input)\n  }\n": types.UpdateUserDocument,
-  "\n  mutation createInviteForTenant($input: [InviteInput!]!) {\n    createInvite(input: $input)\n  }\n":
+  "\n  mutation createInviteForTenant($input: InviteInput!) {\n    createInvite(input: $input)\n  }\n":
     types.CreateInviteForTenantDocument,
   "\n  mutation CreateTenantUser($input: CreateUserInput!) {\n    createNewUser(input: $input)\n  }\n":
     types.CreateTenantUserDocument,
@@ -350,14 +351,20 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetAllSpaces {\n    getAllSpacesGlobal {\n      ...Space\n    }\n  }\n",
-): (typeof documents)["\n  query GetAllSpaces {\n    getAllSpacesGlobal {\n      ...Space\n    }\n  }\n"];
+  source: "\n  query GlobalSpaces {\n    getAllSpacesGlobal {\n      ...Space\n    }\n  }\n",
+): (typeof documents)["\n  query GlobalSpaces {\n    getAllSpacesGlobal {\n      ...Space\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetMySpaces {\n    getMySpaces {\n      ...Space\n    }\n  }\n",
-): (typeof documents)["\n  query GetMySpaces {\n    getMySpaces {\n      ...Space\n    }\n  }\n"];
+  source: "\n  query GlobalUserSpaces {\n    getAllSpaces {\n      ...Space\n    }\n  }\n",
+): (typeof documents)["\n  query GlobalUserSpaces {\n    getAllSpaces {\n      ...Space\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query MySpaces {\n    getMySpaces {\n      ...Space\n    }\n  }\n",
+): (typeof documents)["\n  query MySpaces {\n    getMySpaces {\n      ...Space\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -464,8 +471,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation createInviteForTenant($input: [InviteInput!]!) {\n    createInvite(input: $input)\n  }\n",
-): (typeof documents)["\n  mutation createInviteForTenant($input: [InviteInput!]!) {\n    createInvite(input: $input)\n  }\n"];
+  source: "\n  mutation createInviteForTenant($input: InviteInput!) {\n    createInvite(input: $input)\n  }\n",
+): (typeof documents)["\n  mutation createInviteForTenant($input: InviteInput!) {\n    createInvite(input: $input)\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

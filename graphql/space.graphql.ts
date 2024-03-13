@@ -26,16 +26,24 @@ export const GET_SPACE_BY_ID = gql(`
   }
 `);
 
-export const GET_ALL_SPACES = gql(`
-  query GetAllSpaces {
+export const GET_GLOBAL_SPACES = gql(`
+  query GlobalSpaces {
     getAllSpacesGlobal {
       ...Space
     }
   }
 `);
 
+export const GET_ALL_SPACES = gql(`
+  query GlobalUserSpaces {
+    getAllSpaces {
+      ...Space
+    }
+  }
+`);
+
 export const GET_MY_SPACES = gql(`
-  query GetMySpaces {
+  query MySpaces {
     getMySpaces {
       ...Space
     }

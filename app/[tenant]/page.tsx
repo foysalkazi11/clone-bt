@@ -4,7 +4,7 @@ import { useQuery } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
 import { faFlagPennant, faSearch, faSliders, faUser } from "@fortawesome/pro-regular-svg-icons";
-import { GET_ALL_SPACES } from "@graphql/space.graphql";
+import { GET_ALL_SPACES, GET_GLOBAL_SPACES } from "@graphql/space.graphql";
 import styles from "./page.module.scss";
 import Link from "next/link";
 import React, { Fragment } from "react";
@@ -13,16 +13,24 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { useUser } from "context/Auth.context";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useTenant } from "context/Tenant.context";
+import { GlobalSpacesQuery } from "@type/graphql";
 
+type TSpace = GlobalSpacesQuery["getAllSpacesGlobal"][number];
 interface SpaceProps {
   params: {
     tenant: string;
   };
 }
 const Space = ({ params }: SpaceProps) => {
-  const { image, loggedIn } = useUser();
+  const { image, existInTenant } = useUser();
   const { name, logo, banner } = useTenant();
-  const { data: spaces } = useQuery(GET_ALL_SPACES);
+
+  const { data: globalSpaces } = useQuery(GET_GLOBAL_SPACES, {
+    skip: existInTenant,
+  });
+  const { data: userSpaces } = useQuery(GET_ALL_SPACES, {
+    skip: !existInTenant,
+  });
   return (
     <Fragment>
       <header className={styles.header}>
@@ -45,7 +53,7 @@ const Space = ({ params }: SpaceProps) => {
               <img src="/social/twitter.svg" alt="Icons" height="20px" />
             </IconButton>
           </div>
-          {loggedIn ? (
+          {existInTenant ? (
             <Link href={`/${params.tenant}/${routes.userProfile}`}>
               <Avatar size="3.5rem" src={image} />
             </Link>
@@ -78,7 +86,7 @@ const Space = ({ params }: SpaceProps) => {
                 <Icon icon={faSearch} size={16} />
               </button>
             </div>
-            {loggedIn && (
+            {existInTenant && (
               <Link href={`${params.tenant}/home/${routes.library.meetups}`} className={styles.menu__mybutton}>
                 <span>9</span>
                 <Icon icon={faFlagPennant} size={16} className="mr-10" /> My Spaces
@@ -89,14 +97,9 @@ const Space = ({ params }: SpaceProps) => {
             <div>
               <h3 className={styles.headline}>Featured Communities</h3>
               <div className="row">
-                {spaces?.getAllSpacesGlobal?.map((space) => {
-                  const { _id, slug, name, members } = space;
-                  return (
-                    <div key={_id} className="col-3">
-                      <CommunityCard id={slug} name={name} members={members.length} />
-                    </div>
-                  );
-                })}
+                <Spaces
+                  spaces={existInTenant ? userSpaces?.getAllSpaces ?? [] : globalSpaces?.getAllSpacesGlobal ?? []}
+                />
               </div>
             </div>
             <div className="mt-30 mb-30">
@@ -117,6 +120,16 @@ const Space = ({ params }: SpaceProps) => {
 };
 
 export default Space;
+
+const Spaces = ({ spaces }: { spaces: TSpace[] }) =>
+  spaces?.map((space) => {
+    const { _id, name, slug, members } = space;
+    return (
+      <div key={_id} className="col-3">
+        <CommunityCard id={slug} name={name} members={members.length} />
+      </div>
+    );
+  });
 
 Space.meta = {
   sidebar: true,
