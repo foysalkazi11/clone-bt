@@ -10,8 +10,8 @@ import { useRouter } from "next/navigation";
 import { useMutation } from "@apollo/client";
 import { CREATE_USER } from "@graphql/user.graphql";
 import { toastError } from "utils/toast";
-import routes from "routes";
 import { useUser } from "context/Auth.context";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 const tokenSchema = z.object({
   token: z.string(),
@@ -65,7 +65,7 @@ const VerificationPage = ({ params: { tenant } }: { params: { tenant: string } }
         </p>
         <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
           <input placeholder="Token" type="tel" {...register("token")} />
-          <button type="submit">{loading ? "Submitting" : "Submit"}</button>
+          <button type="submit">{loading ? <Spinner /> : "Submit"}</button>
         </form>
       </main>
     </section>

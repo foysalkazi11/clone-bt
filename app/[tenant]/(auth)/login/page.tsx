@@ -16,6 +16,7 @@ import routes from "routes";
 import { CHECK_USER_EXISTENCE } from "@graphql/user.graphql";
 import { useLazyQuery } from "@apollo/client";
 import { StatusType } from "@type/graphql";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -81,6 +82,7 @@ const LoginPage = ({ params }: { params: { tenant: string } }) => {
           autoClose: 10000,
         });
       }
+      setSigningIn(false);
     } else {
       const result = await checkUser({
         variables: {
@@ -94,9 +96,7 @@ const LoginPage = ({ params }: { params: { tenant: string } }) => {
       const existence = result.data.checkUserExistence;
       if (existence === StatusType.CurrentTenantExist || existingUser) {
         await signIn(data.email, data.password, onSuccess, onError);
-        setSigningIn(false);
       } else {
-        setSigningIn(false);
         toastError("You dont have account in this tenant. You need to register in this tenant", {
           autoClose: 10000,
         });
@@ -115,7 +115,7 @@ const LoginPage = ({ params }: { params: { tenant: string } }) => {
         <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
           <input placeholder="Your email" type="email" {...register("email")} />
           <input placeholder="Password" type="password" {...register("password")} />
-          <button type="submit">{signingIn ? "Logging In" : "Log In"}</button>
+          <button type="submit">{signingIn ? <Spinner /> : "Log In"}</button>
         </form>
         <p className={styles.auth__divider}>or</p>
         <div className={styles.auth__social}>

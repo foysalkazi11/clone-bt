@@ -11,6 +11,8 @@ import { useMutation } from "@apollo/client";
 import { CREATE_USER } from "@graphql/user.graphql";
 
 import styles from "../../layout.module.scss";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import { toastError } from "utils/toast";
 
 const tokenSchema = z.object({
   token: z.string(),
@@ -54,8 +56,9 @@ const VerificationPage = ({ params }: { params: { tenant: string } }) => {
         });
         router.push(`/${params.tenant}/login`);
       }
-    } catch (error) {
-      console.log("error confirming sign up", error);
+    } catch (error: any) {
+      toastError("error confirming sign up", error.message);
+      setLoading(false);
     }
   };
 
@@ -72,7 +75,7 @@ const VerificationPage = ({ params }: { params: { tenant: string } }) => {
         </p>
         <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
           <input placeholder="Token" type="tel" {...register("token")} />
-          <button type="submit">{loading ? "Submitting" : "Submit"}</button>
+          <button type="submit">{loading ? <Spinner /> : "Submit"}</button>
         </form>
       </main>
     </section>

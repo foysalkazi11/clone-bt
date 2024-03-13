@@ -14,6 +14,7 @@ import { CHECK_USER_EXISTENCE, CREATE_USER } from "@graphql/user.graphql";
 import { StatusType } from "@type/graphql";
 import { toastError } from "utils/toast";
 import { signUp } from "aws-amplify/auth";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 const signUpSchema = z.object({
   email: z.string().email(),
@@ -68,7 +69,7 @@ const SignupPage = ({ params }: { params: { tenant: string } }) => {
           router.push(`/${tenant}/signup/verification?email=${data.email}`);
         }
       }
-      setLoading(false);
+      // setLoading(false);
     } catch (error: any) {
       toastError(error.message);
     }
@@ -85,7 +86,7 @@ const SignupPage = ({ params }: { params: { tenant: string } }) => {
         <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
           <input placeholder="Your email" type="email" {...register("email")} />
           <input placeholder="Password" type="password" {...register("password")} />
-          <button type="submit">{loading ? "Signing Up" : "Sign Up"}</button>
+          <button type="submit">{loading ? <Spinner /> : "Sign Up"}</button>
         </form>
         <p className={styles.auth__divider}>or</p>
         <div className={styles.auth__social}>
