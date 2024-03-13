@@ -1,62 +1,92 @@
 "use client";
 
-import { useMutation } from "@apollo/client";
+import { useApolloClient, useMutation } from "@apollo/client";
 import { faShareNodes } from "@fortawesome/pro-light-svg-icons";
 import { useUser } from "context/Auth.context";
-import Publish from "utils/publish";
-import Link from "next/link";
-import React from "react";
+import React, { useState } from "react";
 
 import styles from "./Community.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import { JOIN_SPACE } from "@graphql/space.graphql";
+import { GET_ALL_SPACES, GET_MY_SPACES, GET_MY_SPACE_COUNT, JOIN_SPACE } from "@graphql/space.graphql";
 import { useParams, useRouter } from "next/navigation";
 import routes from "routes";
+import { toastError } from "utils/toast";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import { SpaceFragment } from "@type/graphql";
 
 interface CommunityProps {
-  id: string;
-  name?: string;
-  members?: number;
-  image?: Image;
+  space: SpaceFragment;
   /** For embed version the height and width will be 100% of the screen */
   embed?: boolean;
 }
 const CommunityCard: React.FC<CommunityProps> = (props) => {
-  const { id: userId } = useUser();
-  const { id, name, members, image } = props;
+  const { space, embed } = props;
+  const { _id, slug, name, members, spaceImage } = space;
 
+  const { id: userId } = useUser();
+  const { cache } = useApolloClient();
   const router = useRouter();
   const params = useParams<{ tenant: string }>();
 
-  const [joinSpace, joinState] = useMutation(JOIN_SPACE);
+  const [joining, setJoining] = useState(false);
+
+  const [joinSpace] = useMutation(JOIN_SPACE, {
+    update(cache) {
+      // Updating my space count
+      cache.updateQuery({ query: GET_MY_SPACE_COUNT }, (prevCount) => {
+        const count = prevCount?.getMySpacesCount ?? 0;
+        return {
+          ...prevCount,
+          getMySpacesCount: count + 1,
+        };
+      });
+      // Updating my space list
+      cache.updateQuery({ query: GET_MY_SPACES }, (prevSpaces) => {
+        if (!prevSpaces) return prevSpaces;
+
+        const isExisting = prevSpaces?.getMySpaces?.some((space) => space?._id === _id);
+        if (isExisting) return prevSpaces;
+
+        return {
+          ...prevSpaces,
+          getMySpaces: [...(prevSpaces?.getMySpaces ?? []), space],
+        };
+      });
+      // Removing the current joined space from the global space cache
+      cache.updateQuery({ query: GET_ALL_SPACES }, (prevSpaces) => ({
+        ...prevSpaces,
+        getAllSpaces: prevSpaces?.getAllSpaces!?.filter((space) => space?._id !== _id) ?? [],
+      }));
+    },
+  });
 
   const onJoin = async () => {
+    setJoining(true);
     if (!userId) return router.push(`/${params.tenant}/login`);
-    await Publish({
-      mutate: joinSpace,
-      state: joinState,
-      variables: {
-        userId,
-        spaceId: id,
-      },
-      success: `Joined ${name} successfully`,
-      onSuccess: () => {
-        router.push(`/${params.tenant}/${id}/${routes.library.participants}`);
-      },
-    });
+    try {
+      await joinSpace({
+        variables: {
+          spaceId: slug,
+        },
+      });
+      router.push(`/${params.tenant}/${slug}/${routes.library.participants}`);
+    } catch (error: any) {
+      setJoining(false);
+      toastError("Error joining space: ", error.message);
+    }
   };
 
   return (
     <article className={styles.community}>
       <div className={styles.community__hero}>
-        <img src={image?.url || "/background/smoothies.jpg"} alt="Card" />
+        <img src={spaceImage?.url || "/background/smoothies.jpg"} alt="Card" />
         <button className={styles.action__join} onClick={onJoin}>
-          Join
+          {joining ? <Spinner size={20} dense="10" /> : "Join"}
         </button>
         <IconButton className={styles.action__share} icon={faShareNodes} variant="white" size={30} />
       </div>
       <div className={styles.community__content}>
-        <span>{members} Members</span>
+        <span>{members.length} Members</span>
         <h5>{name}</h5>
       </div>
     </article>

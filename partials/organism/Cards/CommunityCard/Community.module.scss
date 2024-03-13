@@ -33,8 +33,11 @@
 
 .action {
   &__join {
+    display: block;
+    width: 9rem;
+    height: 3.5rem;
     cursor: pointer;
-    background: rgba(253, 82, 9, 0.7) 0% 0% no-repeat padding-box;
+    background: rgba(253, 82, 9, 0.85) 0% 0% no-repeat padding-box;
     border-radius: 17px;
     border: none;
     padding: 0.75rem 2rem;
@@ -44,7 +47,9 @@
     margin: auto;
     position: absolute;
     left: 50%;
+    font-weight: 400;
     transform: translate(-50%, -20px);
+    line-height: 1.5rem;
   }
   &__share {
     position: absolute;

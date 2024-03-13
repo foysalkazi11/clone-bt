@@ -1,5 +1,5 @@
 "use client";
-import Header from "@atomic/organism/Header/Header.component";
+import Header from "@atomic/organism/Spaceheader/Spaceheader.component";
 import Menu from "@atomic/organism/Sidemenu/Sidemenu.component";
 import styles from "./layout.module.scss";
 import { useEffect, useReducer } from "react";

@@ -1049,6 +1049,7 @@ export type Query = {
   getBasicSpaceRoomById: SpaceRoom;
   getMySpaceEvents: Array<SimpleSpaceEvent>;
   getMySpaces: Array<Space>;
+  getMySpacesCount: Scalars["Float"]["output"];
   getMySpacesName: Array<SimpleSpace>;
   getSpaceById: Space;
   getSpaceInviteInfo: Array<SpaceInvite>;
@@ -2474,6 +2475,10 @@ export type MySpacesQuery = {
     spaceImage?: { __typename?: "ImageWithHash"; hash?: string | null; url?: string | null } | null;
   }>;
 };
+
+export type MySpaceCountQueryVariables = Exact<{ [key: string]: never }>;
+
+export type MySpaceCountQuery = { __typename?: "Query"; getMySpacesCount: number };
 
 export type CreateSpaceMutationVariables = Exact<{
   data: CreateNewSpace;
@@ -5677,6 +5682,20 @@ export const MySpacesDocument = {
     },
   ],
 } as unknown as DocumentNode<MySpacesQuery, MySpacesQueryVariables>;
+export const MySpaceCountDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "MySpaceCount" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [{ kind: "Field", name: { kind: "Name", value: "getMySpacesCount" } }],
+      },
+    },
+  ],
+} as unknown as DocumentNode<MySpaceCountQuery, MySpaceCountQueryVariables>;
 export const CreateSpaceDocument = {
   kind: "Document",
   definitions: [

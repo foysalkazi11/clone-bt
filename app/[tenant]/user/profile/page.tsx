@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Fragment, useState } from "react";
 import { FormProvider, SubmitHandler, useForm, useFormContext } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,6 +8,8 @@ import { faCamera } from "@fortawesome/pro-regular-svg-icons";
 
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
+
+import Header from "@atomic/organism/Header/Header.component";
 
 import { useMutation, useQuery } from "@apollo/client";
 import { GET_USER, UPDATE_USER } from "@graphql/user.graphql";
@@ -81,26 +83,29 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
   };
 
   return (
-    <div className="mb-30">
-      <div className={styles.hero}>
-        <div className={styles.hero__box}>
-          <h2>Blending101 Spaces</h2>
-          <p>Where you learn to blend life into your lifestyle</p>
+    <Fragment>
+      <Header tenant={params.tenant} />
+      <div className="mb-30">
+        <div className={styles.hero}>
+          <div className={styles.hero__box}>
+            <h2>Blending101 Spaces</h2>
+            <p>Where you learn to blend life into your lifestyle</p>
+          </div>
+        </div>
+        <div className="container">
+          <FormProvider {...methods}>
+            <div className="row">
+              <div className="col-4">
+                <Summary {...data?.getUserInfo!} />
+              </div>
+              <div className="col-8">
+                <Profile onSubmit={onUserUpdate} />
+              </div>
+            </div>
+          </FormProvider>
         </div>
       </div>
-      <div className="container">
-        <FormProvider {...methods}>
-          <div className="row">
-            <div className="col-4">
-              <Summary {...data?.getUserInfo!} />
-            </div>
-            <div className="col-8">
-              <Profile onSubmit={onUserUpdate} />
-            </div>
-          </div>
-        </FormProvider>
-      </div>
-    </div>
+    </Fragment>
   );
 };
 

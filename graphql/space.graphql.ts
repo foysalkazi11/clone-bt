@@ -50,6 +50,12 @@ export const GET_MY_SPACES = gql(`
   }
 `);
 
+export const GET_MY_SPACE_COUNT = gql(`
+  query MySpaceCount {
+    getMySpacesCount
+  }
+`);
+
 export const CREATE_SPACE = gql(`
   mutation CreateSpace($data: CreateNewSpace!) {
     createNewSpace(input: $data){

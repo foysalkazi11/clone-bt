@@ -41,7 +41,9 @@ const LoginPage = ({ params }: { params: { tenant: string } }) => {
   });
 
   const [signingIn, setSigningIn] = useState(false);
-  const [checkUser] = useLazyQuery(CHECK_USER_EXISTENCE);
+  const [checkUser] = useLazyQuery(CHECK_USER_EXISTENCE, {
+    fetchPolicy: "no-cache",
+  });
 
   const onSuccess = async () => {
     if (!existingUser) return router.push(`/${params.tenant}/${routes.discovery}`);

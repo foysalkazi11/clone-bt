@@ -36,7 +36,9 @@ const SignupPage = ({ params }: { params: { tenant: string } }) => {
 
   const [loading, setLoading] = useState(false);
 
-  const [checkUser] = useLazyQuery(CHECK_USER_EXISTENCE);
+  const [checkUser] = useLazyQuery(CHECK_USER_EXISTENCE, {
+    fetchPolicy: "no-cache",
+  });
   const onSubmit: SubmitHandler<TSignup> = async (data) => {
     if (!tenant) return;
     try {

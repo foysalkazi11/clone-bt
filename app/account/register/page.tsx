@@ -35,6 +35,7 @@ const RegisterBigtopa = () => {
   });
 
   const [checkUser] = useLazyQuery(CHECK_USER_EXISTENCE, {
+    fetchPolicy: "no-cache",
     context: {
       headers: {
         Authorization: process.env.NEXT_PUBLIC_TOKEN,

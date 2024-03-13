@@ -85,6 +85,7 @@ const documents = {
   "\n  query GlobalSpaces {\n    getAllSpacesGlobal {\n      ...Space\n    }\n  }\n": types.GlobalSpacesDocument,
   "\n  query GlobalUserSpaces {\n    getAllSpaces {\n      ...Space\n    }\n  }\n": types.GlobalUserSpacesDocument,
   "\n  query MySpaces {\n    getMySpaces {\n      ...Space\n    }\n  }\n": types.MySpacesDocument,
+  "\n  query MySpaceCount {\n    getMySpacesCount\n  }\n": types.MySpaceCountDocument,
   "\n  mutation CreateSpace($data: CreateNewSpace!) {\n    createNewSpace(input: $data){\n      ...Space\n    }\n  }\n":
     types.CreateSpaceDocument,
   "\n  mutation EditSpace($data: EditSpace!) {\n    editASpace(input: $data) {\n      ...Space\n    }\n  }\n":
@@ -365,6 +366,12 @@ export function gql(
 export function gql(
   source: "\n  query MySpaces {\n    getMySpaces {\n      ...Space\n    }\n  }\n",
 ): (typeof documents)["\n  query MySpaces {\n    getMySpaces {\n      ...Space\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query MySpaceCount {\n    getMySpacesCount\n  }\n",
+): (typeof documents)["\n  query MySpaceCount {\n    getMySpacesCount\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
