@@ -78,7 +78,7 @@ const documents = {
     types.SaveMessageDocument,
   "\n  query SavedMessages($input: PinQueryInput!) {\n    listPinMessages(input: $input) {\n      items {\n        _id\n        content\n        senderInfo {\n          _id\n          displayName\n          image\n        }\n      }\n      nextToken\n    }\n  }\n":
     types.SavedMessagesDocument,
-  "\n  fragment Space on Space {\n    _id\n    name\n    slug\n    members {\n      email\n      roleType\n    }\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n  }\n":
+  "\n  fragment Space on Space {\n    _id\n    name\n    slug\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n    spaceType\n  }\n":
     types.SpaceFragmentDoc,
   "\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n    }\n  }\n":
     types.SpaceDocument,
@@ -340,8 +340,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Space on Space {\n    _id\n    name\n    slug\n    members {\n      email\n      roleType\n    }\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n  }\n",
-): (typeof documents)["\n  fragment Space on Space {\n    _id\n    name\n    slug\n    members {\n      email\n      roleType\n    }\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n  }\n"];
+  source: "\n  fragment Space on Space {\n    _id\n    name\n    slug\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n    spaceType\n  }\n",
+): (typeof documents)["\n  fragment Space on Space {\n    _id\n    name\n    slug\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n    spaceType\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

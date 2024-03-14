@@ -1,4 +1,4 @@
-import { DefaultSpace, TSpace, TSpaceAction } from "app/[tenant]/[space]/layout.reducer";
+import { TSpace, TSpaceAction, DefaultSpace } from "app/[tenant]/[spaceType]/[space]/layout.reducer";
 import { createContext } from "react";
 
 interface ISpaceContext {

@@ -13,11 +13,11 @@ import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
 import { useMutation } from "@apollo/client";
 import { CREATE_SPACE } from "@graphql/space.graphql";
 import { SpaceType } from "@type/graphql";
-import { SPACE_TYPE } from "data/Space";
 import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faPlus, faSearch } from "@fortawesome/pro-light-svg-icons";
 import Chips from "@atomic/molecules/Chips/Chips.component";
+import { SPACE_TYPE } from "data/space";
 
 const spaceSchema = z.object({
   name: z.string(),
@@ -75,10 +75,10 @@ const CreateSpace = () => {
           _id: "TEMP_SPACE",
           name: data.name,
           slug: "blending-workspace",
-          members: [],
           spaceImage: null,
           isEnabledJoin: true,
           isPublishedToDiscovery: true,
+          spaceType: data.spaceType,
           __typename: "Space",
         },
       },

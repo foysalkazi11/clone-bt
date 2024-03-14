@@ -53,7 +53,7 @@ const Space = ({ params }: SpaceProps) => {
               </button>
             </div>
             {existInTenant && (
-              <Link href={`${params.tenant}/home/${routes.library.meetups}`} className={styles.menu__mybutton}>
+              <Link href={`${params.tenant}/space/home/${routes.library.meetups}`} className={styles.menu__mybutton}>
                 <span>{mySpaceCount?.getMySpacesCount}</span>
                 <Icon icon={faFlagPennant} size={16} className="mr-10" /> My Spaces
               </Link>

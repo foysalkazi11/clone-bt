@@ -6,7 +6,6 @@ import {
   faChartColumn,
   faCircleUser,
   faDoorClosed,
-  faFolderOpen,
   faGrid2,
   faLayerGroup,
   faMessageDots,
@@ -45,6 +44,8 @@ const routes = Object.freeze({
   userProfile: "user/profile",
 });
 
+export default routes;
+
 export type TLink = {
   link: string;
   title: string;
@@ -78,5 +79,3 @@ export const PUBLIC_ROUTES = Object.freeze([
   routes.auth.verification,
   // routes.discovery,
 ]);
-
-export default routes;

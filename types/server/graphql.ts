@@ -1583,6 +1583,7 @@ export type UserImagesInput = {
 export type UserMessageInput = {
   content: Scalars["String"]["input"];
   images?: InputMaybe<Array<InputMaybe<ImageInput>>>;
+  link?: InputMaybe<Scalars["String"]["input"]>;
   mentions?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
   receiverId: Scalars["ID"]["input"];
   space: Scalars["String"]["input"];
@@ -2402,7 +2403,7 @@ export type SpaceFragment = {
   slug: string;
   isEnabledJoin?: boolean | null;
   isPublishedToDiscovery?: boolean | null;
-  members: Array<{ __typename?: "MemberFacilitator"; email?: string | null; roleType: RoleType }>;
+  spaceType: SpaceType;
   spaceImage?: { __typename?: "ImageWithHash"; hash?: string | null; url?: string | null } | null;
 };
 
@@ -2419,7 +2420,7 @@ export type SpaceQuery = {
     slug: string;
     isEnabledJoin?: boolean | null;
     isPublishedToDiscovery?: boolean | null;
-    members: Array<{ __typename?: "MemberFacilitator"; email?: string | null; roleType: RoleType }>;
+    spaceType: SpaceType;
     spaceImage?: { __typename?: "ImageWithHash"; hash?: string | null; url?: string | null } | null;
   };
 };
@@ -2435,7 +2436,7 @@ export type GlobalSpacesQuery = {
     slug: string;
     isEnabledJoin?: boolean | null;
     isPublishedToDiscovery?: boolean | null;
-    members: Array<{ __typename?: "MemberFacilitator"; email?: string | null; roleType: RoleType }>;
+    spaceType: SpaceType;
     spaceImage?: { __typename?: "ImageWithHash"; hash?: string | null; url?: string | null } | null;
   }>;
 };
@@ -2451,7 +2452,7 @@ export type GlobalUserSpacesQuery = {
     slug: string;
     isEnabledJoin?: boolean | null;
     isPublishedToDiscovery?: boolean | null;
-    members: Array<{ __typename?: "MemberFacilitator"; email?: string | null; roleType: RoleType }>;
+    spaceType: SpaceType;
     spaceImage?: { __typename?: "ImageWithHash"; hash?: string | null; url?: string | null } | null;
   }>;
 };
@@ -2467,7 +2468,7 @@ export type MySpacesQuery = {
     slug: string;
     isEnabledJoin?: boolean | null;
     isPublishedToDiscovery?: boolean | null;
-    members: Array<{ __typename?: "MemberFacilitator"; email?: string | null; roleType: RoleType }>;
+    spaceType: SpaceType;
     spaceImage?: { __typename?: "ImageWithHash"; hash?: string | null; url?: string | null } | null;
   }>;
 };
@@ -2489,7 +2490,7 @@ export type CreateSpaceMutation = {
     slug: string;
     isEnabledJoin?: boolean | null;
     isPublishedToDiscovery?: boolean | null;
-    members: Array<{ __typename?: "MemberFacilitator"; email?: string | null; roleType: RoleType }>;
+    spaceType: SpaceType;
     spaceImage?: { __typename?: "ImageWithHash"; hash?: string | null; url?: string | null } | null;
   };
 };
@@ -2507,7 +2508,7 @@ export type EditSpaceMutation = {
     slug: string;
     isEnabledJoin?: boolean | null;
     isPublishedToDiscovery?: boolean | null;
-    members: Array<{ __typename?: "MemberFacilitator"; email?: string | null; roleType: RoleType }>;
+    spaceType: SpaceType;
     spaceImage?: { __typename?: "ImageWithHash"; hash?: string | null; url?: string | null } | null;
   };
 };
@@ -3336,17 +3337,6 @@ export const SpaceFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "members" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "email" } },
-                { kind: "Field", name: { kind: "Name", value: "roleType" } },
-              ],
-            },
-          },
-          {
-            kind: "Field",
             name: { kind: "Name", value: "spaceImage" },
             selectionSet: {
               kind: "SelectionSet",
@@ -3358,6 +3348,7 @@ export const SpaceFragmentDoc = {
           },
           { kind: "Field", name: { kind: "Name", value: "isEnabledJoin" } },
           { kind: "Field", name: { kind: "Name", value: "isPublishedToDiscovery" } },
+          { kind: "Field", name: { kind: "Name", value: "spaceType" } },
         ],
       },
     },
@@ -5427,17 +5418,6 @@ export const SpaceDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "members" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "email" } },
-                { kind: "Field", name: { kind: "Name", value: "roleType" } },
-              ],
-            },
-          },
-          {
-            kind: "Field",
             name: { kind: "Name", value: "spaceImage" },
             selectionSet: {
               kind: "SelectionSet",
@@ -5449,6 +5429,7 @@ export const SpaceDocument = {
           },
           { kind: "Field", name: { kind: "Name", value: "isEnabledJoin" } },
           { kind: "Field", name: { kind: "Name", value: "isPublishedToDiscovery" } },
+          { kind: "Field", name: { kind: "Name", value: "spaceType" } },
         ],
       },
     },
@@ -5487,17 +5468,6 @@ export const GlobalSpacesDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "members" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "email" } },
-                { kind: "Field", name: { kind: "Name", value: "roleType" } },
-              ],
-            },
-          },
-          {
-            kind: "Field",
             name: { kind: "Name", value: "spaceImage" },
             selectionSet: {
               kind: "SelectionSet",
@@ -5509,6 +5479,7 @@ export const GlobalSpacesDocument = {
           },
           { kind: "Field", name: { kind: "Name", value: "isEnabledJoin" } },
           { kind: "Field", name: { kind: "Name", value: "isPublishedToDiscovery" } },
+          { kind: "Field", name: { kind: "Name", value: "spaceType" } },
         ],
       },
     },
@@ -5547,17 +5518,6 @@ export const GlobalUserSpacesDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "members" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "email" } },
-                { kind: "Field", name: { kind: "Name", value: "roleType" } },
-              ],
-            },
-          },
-          {
-            kind: "Field",
             name: { kind: "Name", value: "spaceImage" },
             selectionSet: {
               kind: "SelectionSet",
@@ -5569,6 +5529,7 @@ export const GlobalUserSpacesDocument = {
           },
           { kind: "Field", name: { kind: "Name", value: "isEnabledJoin" } },
           { kind: "Field", name: { kind: "Name", value: "isPublishedToDiscovery" } },
+          { kind: "Field", name: { kind: "Name", value: "spaceType" } },
         ],
       },
     },
@@ -5607,17 +5568,6 @@ export const MySpacesDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "members" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "email" } },
-                { kind: "Field", name: { kind: "Name", value: "roleType" } },
-              ],
-            },
-          },
-          {
-            kind: "Field",
             name: { kind: "Name", value: "spaceImage" },
             selectionSet: {
               kind: "SelectionSet",
@@ -5629,6 +5579,7 @@ export const MySpacesDocument = {
           },
           { kind: "Field", name: { kind: "Name", value: "isEnabledJoin" } },
           { kind: "Field", name: { kind: "Name", value: "isPublishedToDiscovery" } },
+          { kind: "Field", name: { kind: "Name", value: "spaceType" } },
         ],
       },
     },
@@ -5695,17 +5646,6 @@ export const CreateSpaceDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "members" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "email" } },
-                { kind: "Field", name: { kind: "Name", value: "roleType" } },
-              ],
-            },
-          },
-          {
-            kind: "Field",
             name: { kind: "Name", value: "spaceImage" },
             selectionSet: {
               kind: "SelectionSet",
@@ -5717,6 +5657,7 @@ export const CreateSpaceDocument = {
           },
           { kind: "Field", name: { kind: "Name", value: "isEnabledJoin" } },
           { kind: "Field", name: { kind: "Name", value: "isPublishedToDiscovery" } },
+          { kind: "Field", name: { kind: "Name", value: "spaceType" } },
         ],
       },
     },
@@ -5769,17 +5710,6 @@ export const EditSpaceDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "members" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "email" } },
-                { kind: "Field", name: { kind: "Name", value: "roleType" } },
-              ],
-            },
-          },
-          {
-            kind: "Field",
             name: { kind: "Name", value: "spaceImage" },
             selectionSet: {
               kind: "SelectionSet",
@@ -5791,6 +5721,7 @@ export const EditSpaceDocument = {
           },
           { kind: "Field", name: { kind: "Name", value: "isEnabledJoin" } },
           { kind: "Field", name: { kind: "Name", value: "isPublishedToDiscovery" } },
+          { kind: "Field", name: { kind: "Name", value: "spaceType" } },
         ],
       },
     },

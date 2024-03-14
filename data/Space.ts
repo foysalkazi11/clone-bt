@@ -1,3 +1,4 @@
+import { faBriefcase, faCalendarDay, faUser, faUsers } from "@fortawesome/pro-light-svg-icons";
 import { SpaceType } from "@type/graphql";
 
 export const SPACE_TYPE: Option[] = [
@@ -18,3 +19,10 @@ export const SPACE_TYPE: Option[] = [
     value: SpaceType.Provider,
   },
 ];
+
+export const SPACE_ICON = {
+  [SpaceType.Community]: faUsers,
+  [SpaceType.Event]: faCalendarDay,
+  [SpaceType.Work]: faBriefcase,
+  [SpaceType.Provider]: faUser,
+};

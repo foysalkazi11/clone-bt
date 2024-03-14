@@ -5,16 +5,13 @@ gql(`
     _id
     name
     slug
-    members {
-      email
-      roleType
-    }
     spaceImage {
       hash
       url
     }
     isEnabledJoin
     isPublishedToDiscovery
+    spaceType
   }
 `);
 

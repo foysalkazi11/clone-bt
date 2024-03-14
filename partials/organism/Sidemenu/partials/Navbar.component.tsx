@@ -11,9 +11,8 @@ import Link from "next/link";
 import { LIBRARY_MENU, SETTINGS_MENU, TLink } from "routes";
 import { NOTIFICATIONS } from "@graphql/notification.graphql";
 import { NotificationsQuery } from "@type/graphql";
-import notification from "@atomic/atoms/Notification.component";
 import { resetNotification } from "@graphql/cache/_notification";
-import { cache } from "react";
+import { SPACE_ICON } from "data/space";
 
 interface MenuLinkProps {
   activeMenu: string;
@@ -24,13 +23,13 @@ export const SpaceMenu = () => {
   const { data: spaces } = useQuery(GET_MY_SPACES);
   return (
     <Fragment>
-      <MenuHref title="Spaces Home" link={`home/participants`} icon={faHome} active={isHome} />
+      <MenuHref title="Spaces Home" link={`space/home/participants`} icon={faHome} active={isHome} />
       {spaces?.getMySpaces?.map((space) => (
         <MenuHref
           key={space.slug}
           title={space.name}
-          link={`${space.slug}/participants`}
-          icon={faUsers}
+          link={`${space.spaceType.toLowerCase()}/${space.slug}/participants`}
+          icon={SPACE_ICON[space.spaceType]}
           active={id === space.slug}
         />
       ))}
