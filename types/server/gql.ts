@@ -35,7 +35,7 @@ const documents = {
     types.FilesDocument,
   "\n  fragment MessageFragment on Message {\n    _id\n    space\n    content\n    createdAt\n    senderProfile {\n      _id\n      displayName\n      image\n    }\n    images {\n      hash\n      url\n    }\n    parentId\n    isPinned\n    totalReplies\n    link {\n      title\n      image\n      description\n      link\n      platform {\n        name\n        favicon\n      }\n    }\n    siblingMessage{\n\t\t\tsenderProfile{\n\t\t\t\tdisplayName\n\t\t\t}\n\t\t}\n  }\n  fragment Message on Message {\n    ...MessageFragment\n    replies {\n      ...MessageFragment\n    }\n  }\n":
     types.MessageFragmentFragmentDoc,
-  "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    roomInfo {\n      _id\n      name\n    }\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    targetUserId\n  }\n":
+  "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    targetUserId\n  }\n":
     types.MentionFragmentDoc,
   "\n  query Mentions($input: MentionsQueryInput!) {\n    listMentions(input: $input) {\n      items {\n        ...Mention\n      }\n    }\n  }\n":
     types.MentionsDocument,
@@ -76,7 +76,7 @@ const documents = {
     types.ListMessagesForRoomDocument,
   "\n  mutation SaveMessage($input: PinMessageInput) {\n    togglePinMessage(input: $input)\n  }\n":
     types.SaveMessageDocument,
-  "\n  query SavedMessages($input: PinQueryInput!) {\n    listPinMessages(input: $input) {\n      items {\n        _id\n        content\n        roomInfo {\n          _id\n          name\n        }\n        senderInfo {\n          _id\n          displayName\n          image\n        }\n      }\n      nextToken\n    }\n  }\n":
+  "\n  query SavedMessages($input: PinQueryInput!) {\n    listPinMessages(input: $input) {\n      items {\n        _id\n        content\n        senderInfo {\n          _id\n          displayName\n          image\n        }\n      }\n      nextToken\n    }\n  }\n":
     types.SavedMessagesDocument,
   "\n  fragment Space on Space {\n    _id\n    name\n    slug\n    members {\n      email\n      roleType\n    }\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n  }\n":
     types.SpaceFragmentDoc,
@@ -208,8 +208,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    roomInfo {\n      _id\n      name\n    }\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    targetUserId\n  }\n",
-): (typeof documents)["\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    roomInfo {\n      _id\n      name\n    }\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    targetUserId\n  }\n"];
+  source: "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    targetUserId\n  }\n",
+): (typeof documents)["\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    targetUserId\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -334,8 +334,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query SavedMessages($input: PinQueryInput!) {\n    listPinMessages(input: $input) {\n      items {\n        _id\n        content\n        roomInfo {\n          _id\n          name\n        }\n        senderInfo {\n          _id\n          displayName\n          image\n        }\n      }\n      nextToken\n    }\n  }\n",
-): (typeof documents)["\n  query SavedMessages($input: PinQueryInput!) {\n    listPinMessages(input: $input) {\n      items {\n        _id\n        content\n        roomInfo {\n          _id\n          name\n        }\n        senderInfo {\n          _id\n          displayName\n          image\n        }\n      }\n      nextToken\n    }\n  }\n"];
+  source: "\n  query SavedMessages($input: PinQueryInput!) {\n    listPinMessages(input: $input) {\n      items {\n        _id\n        content\n        senderInfo {\n          _id\n          displayName\n          image\n        }\n      }\n      nextToken\n    }\n  }\n",
+): (typeof documents)["\n  query SavedMessages($input: PinQueryInput!) {\n    listPinMessages(input: $input) {\n      items {\n        _id\n        content\n        senderInfo {\n          _id\n          displayName\n          image\n        }\n      }\n      nextToken\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

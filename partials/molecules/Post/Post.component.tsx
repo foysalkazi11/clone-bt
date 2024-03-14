@@ -1,6 +1,6 @@
 /* eslint-disable react/no-unescaped-entities */
 import { format } from "date-fns";
-import React, { Fragment, useState } from "react";
+import React from "react";
 
 import styles from "./Post.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
@@ -9,8 +9,8 @@ import { faEllipsisV, faFaceSmile, faThumbTack, faReply } from "@fortawesome/pro
 import { faThumbTack as faThumbTackSolid } from "@fortawesome/pro-solid-svg-icons";
 import useEditorContent from "hooks/utils/useEditorContent";
 import { useSpace } from "hooks/useSpace";
-import { useApolloClient, useMutation } from "@apollo/client";
-import { GET_SAVED_MESSAGES, SAVE_MESSAGE } from "@graphql/saved.graphql";
+import { useMutation } from "@apollo/client";
+import { SAVE_MESSAGE } from "@graphql/saved.graphql";
 import Images from "./partials/Image";
 import Link from "./partials/Link";
 
@@ -58,28 +58,32 @@ const Post: React.FC<PostProps> = (props) => {
         },
       });
 
-      cache.updateQuery(
-        {
-          query: GET_SAVED_MESSAGES,
-          variables: {
-            input: {
-              limit: 10,
-              space: slug,
-              receiverId: "",
-            },
+      cache.modify({
+        fields: {
+          listPinMessages: (prevMessages, { readField }) => {
+            if (!prevMessages) return prevMessages;
+            if (data?.togglePinMessage) {
+              return {
+                ...prevMessages,
+                items: [
+                  {
+                    __typename: "PinMessages" as const,
+                    _id,
+                    content,
+                    senderInfo: senderProfile!,
+                  },
+                  ...prevMessages?.items,
+                ],
+              };
+            } else {
+              return {
+                ...prevMessages,
+                items: prevMessages?.items.filter((item: any) => readField("_id", item) !== _id),
+              };
+            }
           },
         },
-        (prevMessages) => {
-          if (!prevMessages) return null;
-          return {
-            ...prevMessages,
-            listPinMessages: {
-              ...prevMessages?.listPinMessages,
-              items: [],
-            },
-          };
-        },
-      );
+      });
     },
   });
 

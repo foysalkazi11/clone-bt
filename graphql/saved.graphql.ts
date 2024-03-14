@@ -12,10 +12,6 @@ export const GET_SAVED_MESSAGES = gql(`
       items {
         _id
         content
-        roomInfo {
-          _id
-          name
-        }
         senderInfo {
           _id
           displayName

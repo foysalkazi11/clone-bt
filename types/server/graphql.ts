@@ -1871,7 +1871,6 @@ export type MentionFragment = {
   content?: string | null;
   space?: string | null;
   targetUserId?: string | null;
-  roomInfo?: { __typename?: "BasicRoom"; _id?: string | null; name: string } | null;
   senderInfo?: { __typename?: "UserProfile"; _id: string; displayName?: string | null; image?: string | null } | null;
 };
 
@@ -1889,7 +1888,6 @@ export type MentionsQuery = {
       content?: string | null;
       space?: string | null;
       targetUserId?: string | null;
-      roomInfo?: { __typename?: "BasicRoom"; _id?: string | null; name: string } | null;
       senderInfo?: {
         __typename?: "UserProfile";
         _id: string;
@@ -1922,7 +1920,6 @@ export type OnMentionSubscription = {
     content?: string | null;
     space?: string | null;
     targetUserId?: string | null;
-    roomInfo?: { __typename?: "BasicRoom"; _id?: string | null; name: string } | null;
     senderInfo?: { __typename?: "UserProfile"; _id: string; displayName?: string | null; image?: string | null } | null;
   };
 };
@@ -2388,7 +2385,6 @@ export type SavedMessagesQuery = {
       __typename?: "PinMessages";
       _id?: string | null;
       content?: string | null;
-      roomInfo?: { __typename?: "BasicRoom"; _id?: string | null; name: string } | null;
       senderInfo?: {
         __typename?: "UserProfile";
         _id: string;
@@ -3136,17 +3132,6 @@ export const MentionFragmentDoc = {
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "content" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "roomInfo" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-              ],
-            },
-          },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -4018,17 +4003,6 @@ export const MentionsDocument = {
           { kind: "Field", name: { kind: "Name", value: "content" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "roomInfo" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-              ],
-            },
-          },
-          {
-            kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
             selectionSet: {
               kind: "SelectionSet",
@@ -4143,17 +4117,6 @@ export const OnMentionDocument = {
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "content" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "roomInfo" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-              ],
-            },
-          },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -5393,17 +5356,6 @@ export const SavedMessagesDocument = {
                     selections: [
                       { kind: "Field", name: { kind: "Name", value: "_id" } },
                       { kind: "Field", name: { kind: "Name", value: "content" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "roomInfo" },
-                        selectionSet: {
-                          kind: "SelectionSet",
-                          selections: [
-                            { kind: "Field", name: { kind: "Name", value: "_id" } },
-                            { kind: "Field", name: { kind: "Name", value: "name" } },
-                          ],
-                        },
-                      },
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "senderInfo" },

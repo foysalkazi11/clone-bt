@@ -4,10 +4,6 @@ gql(`
   fragment Mention on MentionedMessages {
     _id
     content
-    roomInfo {
-      _id
-      name
-    }
     senderInfo {
       _id
       displayName
