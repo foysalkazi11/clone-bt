@@ -70,7 +70,7 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
       const createdAt = getTimestamp();
       await postMessage({
         variables: {
-          input: { space, receiverId, ...content },
+          input: { space, receiverId, content: content.content, images: content.images, mentions: content.mentions },
         },
         optimisticResponse: {
           createUserMessage: {
