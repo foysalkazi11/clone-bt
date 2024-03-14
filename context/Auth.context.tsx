@@ -86,11 +86,9 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
       const profiles = JSON.parse(attributes["custom:userInfo"]!);
       const profile = profiles[tenant];
 
-      console.log(profiles);
-
       // It means the user exists in this platform
       setUser({
-        id: attributes["custom:_id"]!,
+        id: profile?.userId!,
         token: "",
         name: profile?.displayName!,
         email: attributes?.email!,

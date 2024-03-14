@@ -28,10 +28,26 @@ const useNotification = (space: string) => {
     },
   });
 
-  const { data: mention } = useSubscription(SUBSCRIBE_MENTION, {
+  useSubscription(SUBSCRIBE_MENTION, {
     variables: {
       space,
       targetUserId: id,
+    },
+    onData({ client: { cache }, data }) {
+      const conversation = data.data?.onCreateMessageMentioned;
+      if (!conversation) return;
+
+      cache.modify({
+        fields: {
+          listMentions: (prevMentions, { toReference }) => {
+            console.log(prevMentions);
+            return {
+              ...prevMentions,
+              items: [toReference(conversation), ...prevMentions.items],
+            };
+          },
+        },
+      });
     },
   });
 
