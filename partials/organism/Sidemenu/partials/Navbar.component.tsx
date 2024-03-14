@@ -4,13 +4,16 @@ import React, { Fragment } from "react";
 
 import styles from "../Sidemenu.module.scss";
 import { GET_ARCHIVES } from "@graphql/archive.graphql";
-import { useQuery } from "@apollo/client";
+import { useApolloClient, useQuery } from "@apollo/client";
 import { faFolders, faHome, faUsers } from "@fortawesome/pro-light-svg-icons";
 import { GET_MY_SPACES } from "@graphql/space.graphql";
 import Link from "next/link";
 import { LIBRARY_MENU, SETTINGS_MENU, TLink } from "routes";
 import { NOTIFICATIONS } from "@graphql/notification.graphql";
 import { NotificationsQuery } from "@type/graphql";
+import notification from "@atomic/atoms/Notification.component";
+import { resetNotification } from "@graphql/cache/_notification";
+import { cache } from "react";
 
 interface MenuLinkProps {
   activeMenu: string;
@@ -41,6 +44,17 @@ const LibraryMenu = (props: MenuLinkProps) => {
 
   const { id } = useSpace();
   const { data: archives } = useQuery(GET_ARCHIVES, { variables: { spaceId: id }, skip: !id });
+
+  const { cache } = useApolloClient();
+  const notification = cache.readQuery({
+    query: NOTIFICATIONS,
+    variables: {
+      input: {
+        space: id,
+      },
+    },
+  });
+
   return (
     <Fragment>
       {archives?.getAllSpaceArchives?.map((archive) => (
@@ -59,7 +73,8 @@ const LibraryMenu = (props: MenuLinkProps) => {
           link={`${id}/${menu.link}`}
           icon={menu.icon}
           active={menu.link === activeMenu}
-          // notification={notification?.listNotification ? notification?.listNotification[menu.link as TMenuKey] : 0}
+          notification={notification?.listNotification ? notification?.listNotification[menu.link as TMenuKey] : 0}
+          onResetNotification={() => resetNotification(cache, id, menu.link as any)}
         />
       ))}
     </Fragment>
@@ -76,12 +91,17 @@ interface MenuHrefProps extends TLink {
   active: boolean;
   /** Slug for specific space details */
   slug?: string;
+  onResetNotification?: any;
 }
 const MenuHref = (props: MenuHrefProps) => {
   const { tenant } = useSpace();
-  const { title, link, icon, active, notification } = props;
+  const { title, link, icon, active, notification, onResetNotification } = props;
   return (
-    <Link href={`/${tenant}/${link}`} className={`${styles.menu__item} ${active ? styles["menu__item--active"] : ""} `}>
+    <Link
+      href={`/${tenant}/${link}`}
+      className={`${styles.menu__item} ${active ? styles["menu__item--active"] : ""} `}
+      onClick={onResetNotification}
+    >
       <div className={styles.menu__link}>
         <Icon icon={icon} size={20} color="#fd5109" />
         {title}

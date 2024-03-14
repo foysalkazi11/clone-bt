@@ -13,6 +13,7 @@ import Panel from "@atomic/molecules/Panel/Panel.component";
 import LibraryMenu from "./partials/Navbar.component";
 import Link from "next/link";
 import routes from "routes";
+import { useApolloClient } from "@apollo/client";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];

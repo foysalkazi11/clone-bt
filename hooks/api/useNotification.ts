@@ -1,5 +1,6 @@
 import { useQuery, useSubscription } from "@apollo/client";
 import { addConversation } from "@graphql/cache/_message";
+import { addNotification } from "@graphql/cache/_notification";
 import { SUBSCRIBE_MENTION } from "@graphql/mentions.graphql";
 import { GET_CONVERSATION, SUBSCRIBE_CONVERSATION } from "@graphql/message.graphql";
 import { NOTIFICATIONS } from "@graphql/notification.graphql";
@@ -24,6 +25,7 @@ const useNotification = (space: string) => {
       const conversation = data.data?.onUserMessageCreatedByParticipant;
       if (!conversation) return;
 
+      addNotification(cache, space, "messages");
       addConversation(cache, space, conversation);
     },
   });
@@ -36,6 +38,8 @@ const useNotification = (space: string) => {
     onData({ client: { cache }, data }) {
       const conversation = data.data?.onCreateMessageMentioned;
       if (!conversation) return;
+
+      addNotification(cache, space, "mentions");
 
       cache.modify({
         fields: {
