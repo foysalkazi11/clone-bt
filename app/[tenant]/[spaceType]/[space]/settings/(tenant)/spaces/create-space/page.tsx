@@ -17,7 +17,7 @@ import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faPlus, faSearch } from "@fortawesome/pro-light-svg-icons";
 import Chips from "@atomic/molecules/Chips/Chips.component";
-import { SPACE_TYPE } from "data/space";
+import { SPACE_TYPE } from "data/Space";
 
 const spaceSchema = z.object({
   name: z.string(),

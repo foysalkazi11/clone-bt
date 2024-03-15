@@ -12,8 +12,7 @@ import { LIBRARY_MENU, SETTINGS_MENU, TLink, TSpaceType } from "routes";
 import { NOTIFICATIONS } from "@graphql/notification.graphql";
 import { NotificationsQuery } from "@type/graphql";
 import { resetNotification } from "@graphql/cache/_notification";
-import { SPACE_ICON } from "data/space";
-import { SpaceType } from "../../../../types/server/graphql";
+import { SPACE_ICON } from "data/Space";
 
 interface MenuLinkProps {
   activeMenu: string;
