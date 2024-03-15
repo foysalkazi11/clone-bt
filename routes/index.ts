@@ -35,16 +35,18 @@ const routes = Object.freeze({
   settings: {
     space: {
       dashboard: "settings/dashboard",
-      profile: "space/home/settings/profile",
+      profile: "settings/profile",
       spaces: "settings/spaces",
-      createSpace: "space/home/settings/spaces/create-space",
-      participants: "space/home/settings/participants",
+      createSpace: "settings/spaces/create-space",
+      participants: "settings/participants",
       monetize: "settings/monetize",
       market: "settings/market",
     },
     community: {
-      profile: "space/home/settings/space-profile",
-      access: "space/home/settings/access",
+      profile: "settings/space-profile",
+      access: "settings/access",
+      participant: "settings/participant",
+      streams: "settings/streams",
     },
   },
   userProfile: "user/profile",
@@ -83,8 +85,8 @@ export const SETTINGS_MENU = {
   community: [
     { link: routes.settings.community.profile, title: "Profile", icon: faChartColumn },
     { link: routes.settings.community.access, title: "Access", icon: faCircleUser },
-    { link: routes.settings.space.participants, title: "Participants", icon: faCircleUser },
-    { link: routes.settings.space.market, title: "Streams", icon: faLayerGroup },
+    { link: routes.settings.community.participant, title: "Participant", icon: faCircleUser },
+    { link: routes.settings.community.streams, title: "Streams", icon: faLayerGroup },
     { link: routes.settings.space.market, title: "Meetups", icon: faLayerGroup },
   ],
 };

@@ -16,6 +16,7 @@ import { SPACE_ICON } from "data/Space";
 
 interface MenuLinkProps {
   activeMenu: string;
+  space?: string;
   spaceType?: TSpaceType;
 }
 
@@ -81,9 +82,15 @@ const LibraryMenu = (props: MenuLinkProps) => {
   );
 };
 
-export const SettingsMenu = ({ activeMenu, spaceType }: MenuLinkProps) => {
+export const SettingsMenu = ({ activeMenu, spaceType, space }: MenuLinkProps) => {
   return SETTINGS_MENU[spaceType!].map((menu) => (
-    <MenuHref key={menu.link} title={menu.title} link={menu.link} icon={menu.icon} active={menu.link === activeMenu} />
+    <MenuHref
+      key={menu.link}
+      title={menu.title}
+      link={`${spaceType}/${space}/${menu.link}`}
+      icon={menu.icon}
+      active={menu.link === activeMenu}
+    />
   ));
 };
 

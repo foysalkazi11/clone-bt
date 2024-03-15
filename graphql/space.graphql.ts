@@ -1,6 +1,6 @@
 import { gql } from "@type";
 
-gql(`
+export const SPACE_FRAGMENT = gql(`
   fragment Space on Space {
     _id
     name
@@ -19,6 +19,7 @@ export const GET_SPACE_BY_ID = gql(`
   query Space($spaceId: String!) {
     getSpaceById(spaceId: $spaceId) {
       ...Space
+      description
     }
   }
 `);

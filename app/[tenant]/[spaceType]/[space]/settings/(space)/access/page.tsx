@@ -5,18 +5,41 @@ import React, { Fragment } from "react";
 import styles from "./page.module.scss";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import routes from "routes";
+import { EDIT_SPACE, GET_SPACE_BY_ID } from "@graphql/space.graphql";
+import { useApolloClient, useMutation } from "@apollo/client";
+import { CreateEditSpace } from "../../../../../../../types/server/graphql";
+import { useSpace, useSpaceDispatch } from "hooks/useSpace";
 
 interface SpaceAccessProps {
-  params: {
-    tenant: string;
-    spaceType: string;
-    space: string;
-  };
+  params: Params;
 }
 const SpaceAccess = ({ params }: SpaceAccessProps) => {
-  const { tenant, spaceType, space } = params;
-  const SPACE_LINK = `${process.env.NEXT_PUBLIC_HOSTING_DOMAIN}/${tenant}/${spaceType}/${space}/${routes.library.meetups}`;
-  const SPACE_EMBED = `<iframe src="${process.env.NEXT_PUBLIC_HOSTING_DOMAIN}/spaces/${space}" width="100%" height="100%" />`;
+  const { space } = useSpace();
+  const dispatch = useSpaceDispatch();
+
+  const { shareLink, embedLink } = getAccess(params);
+
+  const [changeSettings] = useMutation(EDIT_SPACE);
+
+  const onAccessChange = async (e: React.ChangeEvent<HTMLInputElement>, key: keyof CreateEditSpace) => {
+    dispatch({
+      type: "SET_SPACE",
+      payload: {
+        ...space,
+        [key]: e.target.checked,
+      },
+    });
+    await changeSettings({
+      variables: {
+        data: {
+          editId: params.space,
+          editableObject: {
+            [key]: e.target.checked,
+          },
+        },
+      },
+    });
+  };
 
   return (
     <SpaceWrapper>
@@ -25,11 +48,14 @@ const SpaceAccess = ({ params }: SpaceAccessProps) => {
         <div className={styles.access}>
           <h3 className={styles.access__title}>Configure Space Access</h3>
           <fieldset className={styles.access__checkbox}>
-            <Checkbox />
+            <Checkbox checked={space?.isEnabledJoin!} onChange={(e) => onAccessChange(e, "isEnabledJoin")} />
             Enable Join
           </fieldset>
           <fieldset className={styles.access__checkbox}>
-            <Checkbox />
+            <Checkbox
+              checked={space?.isPublishedToDiscovery!}
+              onChange={(e) => onAccessChange(e, "isPublishedToDiscovery")}
+            />
             Publish to Discovery
           </fieldset>
           <fieldset className={styles.visibility}>
@@ -42,21 +68,28 @@ const SpaceAccess = ({ params }: SpaceAccessProps) => {
           <fieldset className={styles.field}>
             <label htmlFor="link">Link</label>
             <div className={styles.field__input}>
-              <input id="link" type="text" value={SPACE_LINK} />
-              <button onClick={() => navigator.clipboard.writeText(SPACE_LINK)}>Copy</button>
+              <input id="link" type="text" value={shareLink} />
+              <button onClick={() => navigator.clipboard.writeText(shareLink)}>Copy</button>
             </div>
           </fieldset>
           <fieldset className={styles.field}>
             <label htmlFor="link">Embed Code</label>
             <div className={styles.field__input}>
-              <input id="link" type="text" value={SPACE_EMBED} />
-              <button onClick={() => navigator.clipboard.writeText(SPACE_EMBED)}>Copy</button>
+              <input id="link" type="text" value={embedLink} />
+              <button onClick={() => navigator.clipboard.writeText(embedLink)}>Copy</button>
             </div>
           </fieldset>
         </div>
       </Fragment>
     </SpaceWrapper>
   );
+};
+
+const getAccess = (params: Params) => {
+  const { tenant, spaceType, space } = params;
+  const SPACE_LINK = `${process.env.NEXT_PUBLIC_HOSTING_DOMAIN}/${tenant}/${spaceType}/${space}/${routes.library.meetups}`;
+  const SPACE_EMBED = `<iframe src="${process.env.NEXT_PUBLIC_HOSTING_DOMAIN}/spaces/${space}" width="100%" height="100%" />`;
+  return { shareLink: SPACE_LINK, embedLink: SPACE_EMBED };
 };
 
 export default SpaceAccess;

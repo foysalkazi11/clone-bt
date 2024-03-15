@@ -19,6 +19,11 @@ declare global {
     id: string;
     value: string;
   };
+  interface Params {
+    tenant: string;
+    spaceType: string;
+    space: string;
+  }
 }
 
 export {};

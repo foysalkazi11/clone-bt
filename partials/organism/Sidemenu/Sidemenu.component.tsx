@@ -67,7 +67,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
         <nav className={styles.menu__list}>
           {open == "Library" ? <LibraryMenu activeMenu={activeMenu} spaceType={spaceType} /> : null}
           {open === "Spaces" ? <SpaceMenu /> : null}
-          {open === "Settings" ? <SettingsMenu activeMenu={activeMenu} spaceType={spaceType} /> : null}
+          {open === "Settings" ? <SettingsMenu activeMenu={activeMenu} spaceType={spaceType} space={space} /> : null}
         </nav>
         <div className={styles.menu__footer}>
           {PARENT_MENU.filter((menu) => menu !== open).map((menu) => (

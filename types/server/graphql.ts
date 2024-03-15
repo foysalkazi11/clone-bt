@@ -2415,6 +2415,7 @@ export type SpaceQuery = {
   __typename?: "Query";
   getSpaceById: {
     __typename?: "Space";
+    description?: string | null;
     _id: string;
     name: string;
     slug: string;
@@ -5400,7 +5401,10 @@ export const SpaceDocument = {
             ],
             selectionSet: {
               kind: "SelectionSet",
-              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "Space" } }],
+              selections: [
+                { kind: "FragmentSpread", name: { kind: "Name", value: "Space" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+              ],
             },
           },
         ],
