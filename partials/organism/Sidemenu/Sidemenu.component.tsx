@@ -59,7 +59,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
             <IconButton icon={faPlus} variant="white" size={30} iconColor="primary" onClick={() => setModal(true)} />
           ) : null}
           {open === "Spaces" ? (
-            <Link href={`/${tenant}/${routes.settings.space.createSpace}`}>
+            <Link href={`/${tenant}/${spaceType}/${space}/${routes.settings.space.createSpace}`}>
               <IconButton icon={faPlus} variant="white" iconColor="primary" size={30} />
             </Link>
           ) : null}
