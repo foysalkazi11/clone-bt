@@ -40,7 +40,7 @@ export const SpaceMenu = () => {
 
 type TMenuKey = keyof NotificationsQuery["listNotification"];
 const LibraryMenu = (props: MenuLinkProps) => {
-  const { activeMenu } = props;
+  const { activeMenu, spaceType } = props;
 
   const { id } = useSpace();
   const { data: archives } = useQuery(GET_ARCHIVES, { variables: { spaceId: id }, skip: !id });
@@ -70,7 +70,7 @@ const LibraryMenu = (props: MenuLinkProps) => {
         <MenuHref
           key={menu.link}
           title={menu.title}
-          link={`${id}/${menu.link}`}
+          link={`${spaceType}/${id}/${menu.link}`}
           icon={menu.icon}
           active={menu.link === activeMenu}
           notification={notification?.listNotification ? notification?.listNotification[menu.link as TMenuKey] : 0}

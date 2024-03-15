@@ -1,0 +1,68 @@
+.access {
+  padding: 2.5rem 5rem;
+  &__title {
+    font-size: 1.6rem;
+    font-weight: 500;
+    color: #1c1c1c;
+    margin-bottom: 3rem;
+  }
+  &__checkbox {
+    display: flex;
+    align-items: center;
+    margin: 3rem 0;
+  }
+}
+
+.visibility {
+  border: 1px solid #d6d6d6;
+  padding: 2rem;
+  color: #70778b;
+  margin: 5rem 0;
+  &__options {
+    li {
+      cursor: pointer;
+      color: #333;
+      font-weight: 600;
+      font-size: 1.4rem;
+      padding: 0.75rem 1rem;
+      transition: background-color 0.3s;
+      &:hover {
+        background-color: rgb(237, 242, 247);
+      }
+      &:not(:last-child) {
+        margin-bottom: 5px;
+      }
+    }
+  }
+}
+
+.field {
+  margin-bottom: 3rem;
+  label {
+    display: block;
+    margin-bottom: 1rem;
+    font-size: 1.6rem;
+    color: #70778b;
+  }
+  &__input {
+    display: flex;
+    input {
+      flex-grow: 1;
+      border: 1px solid #d6d6d6;
+      font-size: 1.4rem;
+      font-style: italic;
+      padding: 1rem;
+      color: #aaa;
+
+      &:focus {
+        outline: none;
+      }
+    }
+    button {
+      border: 1px solid #28c397;
+      background-color: #28c397;
+      color: white;
+      padding: 1rem 2.5rem;
+    }
+  }
+}

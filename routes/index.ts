@@ -13,7 +13,6 @@ import {
   faRocket,
   faThumbTack,
 } from "@fortawesome/pro-light-svg-icons";
-import { SpaceType } from "@type/graphql";
 
 const routes = Object.freeze({
   discovery: "/",
@@ -34,13 +33,19 @@ const routes = Object.freeze({
     blogs: "blogs",
   },
   settings: {
-    dashboard: "settings/dashboard",
-    profile: "settings/profile",
-    spaces: "settings/spaces",
-    createSpace: "settings/spaces/create-space",
-    participants: "settings/participants",
-    monetize: "settings/monetize",
-    market: "settings/market",
+    space: {
+      dashboard: "settings/dashboard",
+      profile: "space/home/settings/profile",
+      spaces: "settings/spaces",
+      createSpace: "space/home/settings/spaces/create-space",
+      participants: "space/home/settings/participants",
+      monetize: "settings/monetize",
+      market: "settings/market",
+    },
+    community: {
+      profile: "space/home/settings/space-profile",
+      access: "space/home/settings/access",
+    },
   },
   userProfile: "user/profile",
 });
@@ -68,19 +73,19 @@ export const LIBRARY_MENU: TLink[] = [
 export type TSpaceType = keyof typeof SETTINGS_MENU;
 export const SETTINGS_MENU = {
   space: [
-    { link: routes.settings.dashboard, title: "Dashboard", icon: faChartColumn },
-    { link: routes.settings.profile, title: "Profile", icon: faBuilding },
-    { link: routes.settings.spaces, title: "Spaces", icon: faGrid2 },
-    { link: routes.settings.participants, title: "Participants", icon: faCircleUser },
-    { link: routes.settings.monetize, title: "Monetize", icon: faLayerGroup },
-    { link: routes.settings.market, title: "Market", icon: faLayerGroup },
+    { link: routes.settings.space.dashboard, title: "Dashboard", icon: faChartColumn },
+    { link: routes.settings.space.profile, title: "Profile", icon: faBuilding },
+    { link: routes.settings.space.spaces, title: "Spaces", icon: faGrid2 },
+    { link: routes.settings.space.participants, title: "Participants", icon: faCircleUser },
+    { link: routes.settings.space.monetize, title: "Monetize", icon: faLayerGroup },
+    { link: routes.settings.space.market, title: "Market", icon: faLayerGroup },
   ],
   community: [
-    { link: routes.settings.dashboard, title: "Profile", icon: faChartColumn },
-    { link: routes.settings.participants, title: "Access", icon: faCircleUser },
-    { link: routes.settings.participants, title: "Participants", icon: faCircleUser },
-    { link: routes.settings.market, title: "Streams", icon: faLayerGroup },
-    { link: routes.settings.market, title: "Meetups", icon: faLayerGroup },
+    { link: routes.settings.community.profile, title: "Profile", icon: faChartColumn },
+    { link: routes.settings.community.access, title: "Access", icon: faCircleUser },
+    { link: routes.settings.space.participants, title: "Participants", icon: faCircleUser },
+    { link: routes.settings.space.market, title: "Streams", icon: faLayerGroup },
+    { link: routes.settings.space.market, title: "Meetups", icon: faLayerGroup },
   ],
 };
 
