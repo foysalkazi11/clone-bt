@@ -1,4 +1,4 @@
-import { SpaceQuery } from "@type/graphql";
+import { SpaceQuery, SpaceType } from "@type/graphql";
 
 type TBreadcrumb = { label: string; url: string };
 type TSpaceData = SpaceQuery["getSpaceById"];
@@ -68,11 +68,11 @@ export const DefaultSpace: TSpace = {
   },
   space: {
     _id: "home",
-    members: [],
     name: "",
     isEnabledJoin: false,
     isPublishedToDiscovery: false,
     spaceImage: null,
     slug: "",
+    spaceType: SpaceType.Community,
   },
 };

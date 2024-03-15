@@ -12,8 +12,7 @@ import { SettingsMenu, SpaceMenu } from "./partials/Navbar.component";
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import LibraryMenu from "./partials/Navbar.component";
 import Link from "next/link";
-import routes from "routes";
-import { useApolloClient } from "@apollo/client";
+import routes, { TSpaceType } from "routes";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
@@ -21,9 +20,10 @@ type TMenuType = (typeof PARENT_MENU)[number];
 interface SidemenuProps {
   tenant: string;
   space: string;
+  spaceType: TSpaceType;
 }
 const Sidemenu: React.FC<SidemenuProps> = (props) => {
-  const { tenant, space } = props;
+  const { tenant, space, spaceType } = props;
 
   const { panel } = useSpace();
   const dispatch = useSpaceDispatch();
@@ -67,7 +67,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
         <nav className={styles.menu__list}>
           {open == "Library" ? <LibraryMenu activeMenu={activeMenu} /> : null}
           {open === "Spaces" ? <SpaceMenu /> : null}
-          {open === "Settings" ? <SettingsMenu activeMenu={activeMenu} /> : null}
+          {open === "Settings" ? <SettingsMenu activeMenu={activeMenu} spaceType={spaceType} /> : null}
         </nav>
         <div className={styles.menu__footer}>
           {PARENT_MENU.filter((menu) => menu !== open).map((menu) => (

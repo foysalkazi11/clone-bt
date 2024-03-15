@@ -21,7 +21,7 @@ interface CommunityProps {
 }
 const CommunityCard: React.FC<CommunityProps> = (props) => {
   const { space, embed } = props;
-  const { _id, slug, name, members, spaceImage } = space;
+  const { _id, slug, name, spaceImage } = space;
 
   const { id: userId } = useUser();
   const { cache } = useApolloClient();
@@ -86,7 +86,7 @@ const CommunityCard: React.FC<CommunityProps> = (props) => {
         <IconButton className={styles.action__share} icon={faShareNodes} variant="white" size={30} />
       </div>
       <div className={styles.community__content}>
-        <span>{members.length} Members</span>
+        <span>0 Members</span>
         <h5>{name}</h5>
       </div>
     </article>

@@ -8,14 +8,16 @@ import { useApolloClient, useQuery } from "@apollo/client";
 import { faFolders, faHome, faUsers } from "@fortawesome/pro-light-svg-icons";
 import { GET_MY_SPACES } from "@graphql/space.graphql";
 import Link from "next/link";
-import { LIBRARY_MENU, SETTINGS_MENU, TLink } from "routes";
+import { LIBRARY_MENU, SETTINGS_MENU, TLink, TSpaceType } from "routes";
 import { NOTIFICATIONS } from "@graphql/notification.graphql";
 import { NotificationsQuery } from "@type/graphql";
 import { resetNotification } from "@graphql/cache/_notification";
 import { SPACE_ICON } from "data/space";
+import { SpaceType } from "../../../../types/server/graphql";
 
 interface MenuLinkProps {
   activeMenu: string;
+  spaceType?: TSpaceType;
 }
 
 export const SpaceMenu = () => {
@@ -80,10 +82,11 @@ const LibraryMenu = (props: MenuLinkProps) => {
   );
 };
 
-export const SettingsMenu = ({ activeMenu }: MenuLinkProps) =>
-  SETTINGS_MENU.map((menu) => (
+export const SettingsMenu = ({ activeMenu, spaceType }: MenuLinkProps) => {
+  return SETTINGS_MENU[spaceType!].map((menu) => (
     <MenuHref key={menu.link} title={menu.title} link={menu.link} icon={menu.icon} active={menu.link === activeMenu} />
   ));
+};
 
 interface MenuHrefProps extends TLink {
   notification?: any;

@@ -13,6 +13,7 @@ import {
   faRocket,
   faThumbTack,
 } from "@fortawesome/pro-light-svg-icons";
+import { SpaceType } from "@type/graphql";
 
 const routes = Object.freeze({
   discovery: "/",
@@ -64,18 +65,23 @@ export const LIBRARY_MENU: TLink[] = [
   { link: routes.library.blogs, title: "Blogs", icon: faMessagePen },
 ];
 
-export const SETTINGS_MENU: TLink[] = [
-  { link: routes.settings.dashboard, title: "Dashboard", icon: faChartColumn },
-  { link: routes.settings.profile, title: "Profile", icon: faBuilding },
-  { link: routes.settings.spaces, title: "Spaces", icon: faGrid2 },
-  { link: routes.settings.participants, title: "Participants", icon: faCircleUser },
-  { link: routes.settings.monetize, title: "Monetize", icon: faLayerGroup },
-  { link: routes.settings.market, title: "Market", icon: faLayerGroup },
-];
+export type TSpaceType = keyof typeof SETTINGS_MENU;
+export const SETTINGS_MENU = {
+  space: [
+    { link: routes.settings.dashboard, title: "Dashboard", icon: faChartColumn },
+    { link: routes.settings.profile, title: "Profile", icon: faBuilding },
+    { link: routes.settings.spaces, title: "Spaces", icon: faGrid2 },
+    { link: routes.settings.participants, title: "Participants", icon: faCircleUser },
+    { link: routes.settings.monetize, title: "Monetize", icon: faLayerGroup },
+    { link: routes.settings.market, title: "Market", icon: faLayerGroup },
+  ],
+  community: [
+    { link: routes.settings.dashboard, title: "Profile", icon: faChartColumn },
+    { link: routes.settings.participants, title: "Access", icon: faCircleUser },
+    { link: routes.settings.participants, title: "Participants", icon: faCircleUser },
+    { link: routes.settings.market, title: "Streams", icon: faLayerGroup },
+    { link: routes.settings.market, title: "Meetups", icon: faLayerGroup },
+  ],
+};
 
-export const PUBLIC_ROUTES = Object.freeze([
-  routes.auth.login,
-  routes.auth.signup,
-  routes.auth.verification,
-  // routes.discovery,
-]);
+export const PUBLIC_ROUTES = Object.freeze([routes.auth.login, routes.auth.signup, routes.auth.verification]);

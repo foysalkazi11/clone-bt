@@ -8,16 +8,18 @@ import { useQuery } from "@apollo/client";
 import { GET_SPACE_BY_ID } from "@graphql/space.graphql";
 import SpaceContext from "context/Space.context";
 import useNotification from "hooks/api/useNotification";
+import { TSpaceType } from "routes";
 
 interface SpaceLayoutProps {
   params: {
     tenant: string;
     space: string;
+    spaceType: TSpaceType;
   };
   children: React.ReactNode;
 }
 function SpaceLayout({ children, params }: SpaceLayoutProps) {
-  const { space, tenant } = params;
+  const { space, tenant, spaceType } = params;
   const [state, dispatch] = useReducer(reducer, DefaultSpace);
 
   useEffect(() => {
@@ -50,7 +52,7 @@ function SpaceLayout({ children, params }: SpaceLayoutProps) {
     <SpaceContext.Provider value={{ state, dispatch }}>
       <div className={styles.container}>
         <Header />
-        <Menu tenant={tenant} space={space} />
+        <Menu tenant={tenant} space={space} spaceType={spaceType} />
         {children}
       </div>
     </SpaceContext.Provider>

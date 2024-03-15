@@ -29,7 +29,7 @@ const Header = () => {
           />
         </Link>
         <div className={styles.header__breadcrumbs}>
-          <Link className={isHome ? styles.active : ""} href={`/${tenant}/home/participants`}>
+          <Link className={isHome ? styles.active : ""} href={`/${tenant}/space/home/participants`}>
             <Icon icon={faTableCellsLarge} size={18} />
             Space Hub
           </Link>
