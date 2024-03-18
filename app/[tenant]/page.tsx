@@ -13,6 +13,7 @@ import { useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
 import { SpaceFragment } from "@type/graphql";
 import Header from "@atomic/organism/Header/Header.component";
+import useNavigation from "hooks/useSpaceRouter";
 
 interface SpaceProps {
   params: {
@@ -22,6 +23,7 @@ interface SpaceProps {
 const Space = ({ params }: SpaceProps) => {
   const { existInTenant } = useUser();
   const { name, banner } = useTenant();
+  const navigation = useNavigation();
 
   const { data: globalSpaces } = useQuery(GET_GLOBAL_SPACES, {
     skip: existInTenant,
@@ -53,7 +55,7 @@ const Space = ({ params }: SpaceProps) => {
               </button>
             </div>
             {existInTenant && (
-              <Link href={`${params.tenant}/space/home/${routes.library.meetups}`} className={styles.menu__mybutton}>
+              <Link href={navigation.toTenant(routes.hub)} className={styles.menu__mybutton}>
                 <span>{mySpaceCount?.getMySpacesCount}</span>
                 <Icon icon={faFlagPennant} size={16} className="mr-10" /> My Spaces
               </Link>

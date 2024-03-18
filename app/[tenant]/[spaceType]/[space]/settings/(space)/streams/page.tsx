@@ -17,19 +17,19 @@ const StreamsSettings = () => {
           <h5 className={styles.participant__title}>Space Features</h5>
           <fieldset className={styles.participant__detail}>
             <label>
-              Chat History
+              Create Rooms
               <Togglebutton />
             </label>
             <label>
-              Direct Message
+              Create Post
               <Togglebutton />
             </label>
             <label>
-              Meet Call
+              Library Collection
               <Togglebutton />
             </label>
             <label>
-              Location
+              Invite Participants
               <Togglebutton />
             </label>
           </fieldset>

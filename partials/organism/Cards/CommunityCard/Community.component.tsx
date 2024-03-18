@@ -13,6 +13,7 @@ import routes from "routes";
 import { toastError } from "utils/toast";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { SpaceFragment } from "@type/graphql";
+import useNavigation from "hooks/useSpaceRouter";
 
 interface CommunityProps {
   space: SpaceFragment;
@@ -20,13 +21,12 @@ interface CommunityProps {
   embed?: boolean;
 }
 const CommunityCard: React.FC<CommunityProps> = (props) => {
-  const { space, embed } = props;
-  const { _id, slug, name, spaceImage } = space;
+  const { space } = props;
+  const { _id, slug, name, spaceType, spaceImage } = space;
 
   const { id: userId } = useUser();
-  const { cache } = useApolloClient();
   const router = useRouter();
-  const params = useParams<{ tenant: string }>();
+  const navigation = useNavigation();
 
   const [joining, setJoining] = useState(false);
 
@@ -62,14 +62,14 @@ const CommunityCard: React.FC<CommunityProps> = (props) => {
 
   const onJoin = async () => {
     setJoining(true);
-    if (!userId) return router.push(`/${params.tenant}/login`);
+    if (!userId) return router.push(navigation.toTenant("login"));
     try {
       await joinSpace({
         variables: {
           spaceId: slug,
         },
       });
-      router.push(`/${params.tenant}/${slug}/${routes.library.participants}`);
+      router.push(`/${navigation.tenant}/${spaceType.toLowerCase()}/${slug}/${routes.library.participants}`);
     } catch (error: any) {
       setJoining(false);
       toastError("Error joining space: ", error.message);

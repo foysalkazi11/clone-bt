@@ -16,6 +16,7 @@ import {
 
 const routes = Object.freeze({
   discovery: "/",
+  hub: `/space/home/meetups`,
   auth: {
     login: "/login",
     signup: "/signup",
@@ -40,7 +41,7 @@ const routes = Object.freeze({
       createSpace: "settings/spaces/create-space",
       participants: "settings/participants",
       monetize: "settings/monetize",
-      market: "settings/market",
+      market: "settings/meetups",
     },
     community: {
       profile: "settings/space-profile",
