@@ -1,19 +1,3 @@
-import {
-  IconDefinition,
-  faAt,
-  faBuilding,
-  faCameraWeb,
-  faChartColumn,
-  faCircleUser,
-  faDoorClosed,
-  faGrid2,
-  faLayerGroup,
-  faMessageDots,
-  faMessagePen,
-  faRocket,
-  faThumbTack,
-} from "@fortawesome/pro-light-svg-icons";
-
 const routes = Object.freeze({
   discovery: "/",
   hub: `/space/home/meetups`,
