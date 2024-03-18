@@ -9,6 +9,7 @@ import AmplifyConfig from "library/amplify";
 import notification from "@atomic/atoms/Notification.component";
 import Loader from "@atomic/atoms/Loader/Loader.component";
 import { toastError } from "utils/toast";
+import getCognitoKey from "utils/getCognitoKey";
 
 type TProvider = "Amazon" | "Google" | "Facebook" | "Apple" | "Cognito";
 
@@ -29,7 +30,7 @@ type TUser = {
 
 const DEFAULT_USER: TUser = {
   id: "",
-  token: "",
+  token: process.env.NEXT_PUBLIC_TOKEN,
   name: "",
   email: "",
   image: "",
@@ -90,7 +91,7 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
       // It means the user exists in this platform
       setUser({
         id: profile?.userId!,
-        token: "",
+        token: getCognitoKey("idToken") || process.env.NEXT_PUBLIC_TOKEN,
         name: profile?.displayName!,
         email: attributes?.email!,
         image: profile?.image!,

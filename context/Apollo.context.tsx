@@ -8,15 +8,17 @@ import { setContext } from "@apollo/client/link/context";
 import { format } from "date-fns";
 import { useParams } from "next/navigation";
 import getCognitoKey from "utils/getCognitoKey";
+import { useUser } from "./Auth.context";
 
 const ApolloProvider = ({ children }: { children: React.ReactNode }) => {
   const params = useParams<{ tenant: string }>();
-  const token = useMemo(() => {
-    if (typeof window !== "undefined") {
-      return getCognitoKey("idToken") || process.env.NEXT_PUBLIC_TOKEN;
-    }
-    return "";
-  }, []);
+  const { token } = useUser();
+  // const token = useMemo(() => {
+  //   if (typeof window !== "undefined") {
+  //     return getCognitoKey("idToken") || process.env.NEXT_PUBLIC_TOKEN;
+  //   }
+  //   return "";
+  // }, []);
 
   const authLink = setContext((_, { headers }) => {
     return {
