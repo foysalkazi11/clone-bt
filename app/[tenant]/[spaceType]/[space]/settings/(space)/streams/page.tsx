@@ -2,20 +2,56 @@
 
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
-import React, { Fragment } from "react";
+import React from "react";
 
 import styles from "./page.module.scss";
 import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
-import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
+import { useMutation } from "@apollo/client";
+import { EDIT_SPACE } from "@graphql/space.graphql";
+import { ParticipantsSettingsInput, StreamSettingsInput } from "@type/graphql";
+import { useSpace, useSpaceDispatch } from "hooks/useSpace";
 
-const StreamsSettings = () => {
+const StreamsSettings = (props: { params: Params }) => {
+  const { params } = props;
+  const { space } = useSpace();
+  const dispatch = useSpaceDispatch();
+
+  const { streamSettings: settings } = space;
+
+  const [changeSettings] = useMutation(EDIT_SPACE);
+  const onSettingChange = async (e: React.ChangeEvent<HTMLInputElement>, key: keyof StreamSettingsInput) => {
+    dispatch({
+      type: "SET_SPACE",
+      payload: {
+        ...space,
+        streamSettings: {
+          ...settings,
+          [key]: e.target.checked,
+        },
+      },
+    });
+    await changeSettings({
+      variables: {
+        data: {
+          editId: params.space,
+          editableObject: {
+            streamSettings: {
+              ...settings,
+              [key]: e.target.checked,
+            },
+          },
+        },
+      },
+    });
+  };
+
   return (
     <SpaceWrapper>
       <div>
-        <Actionbar title="Participant" />
-        <div className={styles.participant}>
-          <h5 className={styles.participant__title}>Space Features</h5>
-          <fieldset className={styles.participant__detail}>
+        <Actionbar title="Streams" />
+        <div className={styles.streams}>
+          <h5 className={styles.streams__title}>Space Features</h5>
+          <fieldset className={styles.streams__detail}>
             <label>
               Create Rooms
               <Togglebutton />

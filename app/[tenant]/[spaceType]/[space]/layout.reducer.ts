@@ -74,5 +74,18 @@ export const DefaultSpace: TSpace = {
     spaceImage: null,
     slug: "",
     spaceType: SpaceType.Community,
+    participantsSettings: {
+      chatHistory: false,
+      directMessage: false,
+      location: false,
+      meetCall: false,
+      profileView: false,
+    },
+    streamSettings: {
+      createPosts: false,
+      createRooms: false,
+      inviteParticipants: false,
+      libraryCollections: false,
+    },
   },
 };

@@ -15,7 +15,7 @@ export const GET_USER = gql(`
 `);
 
 export const CHECK_USER_EXISTENCE = gql(`
-  query Query($input: CheckUserExistenceInput!) {
+  query IdentifyUser($input: CheckUserExistenceInput!) {
     checkUserExistence(input: $input)
   }
 `);
@@ -27,7 +27,7 @@ export const UPDATE_USER = gql(`
 `);
 
 export const INVITE_USER = gql(`
-  mutation createInviteForTenant($input: InviteInput!) {
+  mutation TenantInvite($input: InviteInput!) {
     createInvite(input: $input)
   }
 `);

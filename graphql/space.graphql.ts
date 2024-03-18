@@ -20,6 +20,19 @@ export const GET_SPACE_BY_ID = gql(`
     getSpaceById(spaceId: $spaceId) {
       ...Space
       description
+      participantsSettings {
+        chatHistory
+        directMessage
+        location
+        meetCall
+        profileView
+      }
+      streamSettings {
+        createPosts
+        createRooms
+        inviteParticipants
+        libraryCollections
+      }
     }
   }
 `);

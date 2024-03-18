@@ -1333,11 +1333,11 @@ export type Space = {
   meetupSolutions?: Maybe<MeetupSolutions>;
   members: Array<MemberFacilitator>;
   name: Scalars["String"]["output"];
-  participantsSettings?: Maybe<ParticipantsSettingsType>;
+  participantsSettings: ParticipantsSettingsType;
   slug: Scalars["String"]["output"];
   spaceImage?: Maybe<ImageWithHash>;
   spaceType: SpaceType;
-  streamSettings?: Maybe<StreamSettingsType>;
+  streamSettings: StreamSettingsType;
   tenant?: Maybe<Tenant>;
   tickets?: Maybe<Array<EventTicketType>>;
 };
@@ -2422,6 +2422,21 @@ export type SpaceQuery = {
     isEnabledJoin?: boolean | null;
     isPublishedToDiscovery?: boolean | null;
     spaceType: SpaceType;
+    participantsSettings: {
+      __typename?: "ParticipantsSettingsType";
+      chatHistory: boolean;
+      directMessage: boolean;
+      location: boolean;
+      meetCall: boolean;
+      profileView: boolean;
+    };
+    streamSettings: {
+      __typename?: "StreamSettingsType";
+      createPosts: boolean;
+      createRooms: boolean;
+      inviteParticipants: boolean;
+      libraryCollections: boolean;
+    };
     spaceImage?: { __typename?: "ImageWithHash"; hash?: string | null; url?: string | null } | null;
   };
 };
@@ -2876,11 +2891,11 @@ export type UserQuery = {
   };
 };
 
-export type QueryQueryVariables = Exact<{
+export type IdentifyUserQueryVariables = Exact<{
   input: CheckUserExistenceInput;
 }>;
 
-export type QueryQuery = { __typename?: "Query"; checkUserExistence: StatusType };
+export type IdentifyUserQuery = { __typename?: "Query"; checkUserExistence: StatusType };
 
 export type UpdateUserMutationVariables = Exact<{
   input: EditUser;
@@ -2888,11 +2903,11 @@ export type UpdateUserMutationVariables = Exact<{
 
 export type UpdateUserMutation = { __typename?: "Mutation"; updateUser: string };
 
-export type CreateInviteForTenantMutationVariables = Exact<{
+export type TenantInviteMutationVariables = Exact<{
   input: InviteInput;
 }>;
 
-export type CreateInviteForTenantMutation = { __typename?: "Mutation"; createInvite: string };
+export type TenantInviteMutation = { __typename?: "Mutation"; createInvite: string };
 
 export type CreateTenantUserMutationVariables = Exact<{
   input: CreateUserInput;
@@ -5404,6 +5419,33 @@ export const SpaceDocument = {
               selections: [
                 { kind: "FragmentSpread", name: { kind: "Name", value: "Space" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "participantsSettings" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "chatHistory" } },
+                      { kind: "Field", name: { kind: "Name", value: "directMessage" } },
+                      { kind: "Field", name: { kind: "Name", value: "location" } },
+                      { kind: "Field", name: { kind: "Name", value: "meetCall" } },
+                      { kind: "Field", name: { kind: "Name", value: "profileView" } },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "streamSettings" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "createPosts" } },
+                      { kind: "Field", name: { kind: "Name", value: "createRooms" } },
+                      { kind: "Field", name: { kind: "Name", value: "inviteParticipants" } },
+                      { kind: "Field", name: { kind: "Name", value: "libraryCollections" } },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -6667,13 +6709,13 @@ export const UserDocument = {
     },
   ],
 } as unknown as DocumentNode<UserQuery, UserQueryVariables>;
-export const QueryDocument = {
+export const IdentifyUserDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "query",
-      name: { kind: "Name", value: "Query" },
+      name: { kind: "Name", value: "IdentifyUser" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
@@ -6702,7 +6744,7 @@ export const QueryDocument = {
       },
     },
   ],
-} as unknown as DocumentNode<QueryQuery, QueryQueryVariables>;
+} as unknown as DocumentNode<IdentifyUserQuery, IdentifyUserQueryVariables>;
 export const UpdateUserDocument = {
   kind: "Document",
   definitions: [
@@ -6736,13 +6778,13 @@ export const UpdateUserDocument = {
     },
   ],
 } as unknown as DocumentNode<UpdateUserMutation, UpdateUserMutationVariables>;
-export const CreateInviteForTenantDocument = {
+export const TenantInviteDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "mutation",
-      name: { kind: "Name", value: "createInviteForTenant" },
+      name: { kind: "Name", value: "TenantInvite" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
@@ -6768,7 +6810,7 @@ export const CreateInviteForTenantDocument = {
       },
     },
   ],
-} as unknown as DocumentNode<CreateInviteForTenantMutation, CreateInviteForTenantMutationVariables>;
+} as unknown as DocumentNode<TenantInviteMutation, TenantInviteMutationVariables>;
 export const CreateTenantUserDocument = {
   kind: "Document",
   definitions: [

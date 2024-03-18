@@ -12,7 +12,8 @@ import { SettingsMenu, SpaceMenu } from "./partials/Navbar.component";
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import LibraryMenu from "./partials/Navbar.component";
 import Link from "next/link";
-import routes, { TSpaceType } from "routes";
+import routes from "routes";
+import { TSpaceType } from "data/menu";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];

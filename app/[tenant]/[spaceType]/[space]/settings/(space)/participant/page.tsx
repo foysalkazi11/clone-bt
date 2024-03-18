@@ -2,13 +2,13 @@
 
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
-import React, { Fragment } from "react";
+import React from "react";
 
 import styles from "./page.module.scss";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import { useMutation } from "@apollo/client";
 import { EDIT_SPACE } from "@graphql/space.graphql";
-import { CreateEditSpace, ParticipantsSettingsInput } from "@type/graphql";
+import { ParticipantsSettingsInput } from "@type/graphql";
 import { useSpace, useSpaceDispatch } from "hooks/useSpace";
 import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
 
@@ -21,13 +21,18 @@ const ParticipantSettings = (props: ParticipantProps) => {
   const { space } = useSpace();
   const dispatch = useSpaceDispatch();
 
+  const { participantsSettings: settings } = space;
+
   const [changeSettings] = useMutation(EDIT_SPACE);
   const onSettingChange = async (e: React.ChangeEvent<HTMLInputElement>, key: keyof ParticipantsSettingsInput) => {
     dispatch({
       type: "SET_SPACE",
       payload: {
         ...space,
-        [key]: e.target.checked,
+        participantsSettings: {
+          ...space.participantsSettings,
+          [key]: e.target.checked,
+        },
       },
     });
     await changeSettings({
@@ -36,12 +41,12 @@ const ParticipantSettings = (props: ParticipantProps) => {
           editId: params.space,
           editableObject: {
             participantsSettings: {
-              chatHistory: false,
-              directMessage: false,
-              meetCall: false,
-              location: false,
-              profileView: false,
-              [key]: e.target.checked!,
+              chatHistory: settings.chatHistory,
+              directMessage: settings.directMessage,
+              meetCall: settings.meetCall,
+              location: settings.location,
+              profileView: settings.profileView,
+              [key]: e.target.checked,
             },
           },
         },
@@ -57,24 +62,24 @@ const ParticipantSettings = (props: ParticipantProps) => {
           <h5 className={styles.participant__title}>Participant Visibility</h5>
           <fieldset className={styles.participant__field}>
             <label>Participant Profiles</label>
-            <Togglebutton />
+            <Togglebutton checked={settings.profileView} onChange={(e) => onSettingChange(e, "profileView")} />
           </fieldset>
           <fieldset className={styles.participant__detail}>
             <label>
               Chat History
-              <Checkbox onChange={(e) => onSettingChange(e, "chatHistory")} />
+              <Checkbox checked={settings.chatHistory} onChange={(e) => onSettingChange(e, "chatHistory")} />
             </label>
             <label>
               Direct Message
-              <Checkbox onChange={(e) => onSettingChange(e, "directMessage")} />
+              <Checkbox checked={settings.directMessage} onChange={(e) => onSettingChange(e, "directMessage")} />
             </label>
             <label>
               Meet Call
-              <Checkbox onChange={(e) => onSettingChange(e, "meetCall")} />
+              <Checkbox checked={settings.meetCall} onChange={(e) => onSettingChange(e, "meetCall")} />
             </label>
             <label>
               Location
-              <Checkbox onChange={(e) => onSettingChange(e, "location")} />
+              <Checkbox checked={settings.location} onChange={(e) => onSettingChange(e, "location")} />
             </label>
           </fieldset>
         </div>

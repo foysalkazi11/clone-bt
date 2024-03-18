@@ -8,9 +8,9 @@ import { useQuery } from "@apollo/client";
 import { GET_SPACE_BY_ID } from "@graphql/space.graphql";
 import SpaceContext from "context/Space.context";
 import useNotification from "hooks/api/useNotification";
-import { TSpaceType } from "routes";
 import { useUser } from "context/Auth.context";
 import { useRouter } from "next/navigation";
+import { TSpaceType } from "data/menu";
 
 interface SpaceLayoutProps {
   params: {

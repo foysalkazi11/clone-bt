@@ -80,7 +80,7 @@ const documents = {
     types.SavedMessagesDocument,
   "\n  fragment Space on Space {\n    _id\n    name\n    slug\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n    spaceType\n  }\n":
     types.SpaceFragmentDoc,
-  "\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n      description\n    }\n  }\n":
+  "\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n      description\n      participantsSettings {\n        chatHistory\n        directMessage\n        location\n        meetCall\n        profileView\n      }\n      streamSettings {\n        createPosts\n        createRooms\n        inviteParticipants\n        libraryCollections\n      }\n    }\n  }\n":
     types.SpaceDocument,
   "\n  query GlobalSpaces {\n    getAllSpacesGlobal {\n      ...Space\n    }\n  }\n": types.GlobalSpacesDocument,
   "\n  query GlobalUserSpaces {\n    getAllSpaces {\n      ...Space\n    }\n  }\n": types.GlobalUserSpacesDocument,
@@ -115,11 +115,11 @@ const documents = {
     types.PostSpaceMessageDocument,
   "\n  query User {\n    getUserInfo {\n      _id\n      displayName\n      email\n      firstName\n      image\n      lastName\n      role\n    }\n  }\n":
     types.UserDocument,
-  "\n  query Query($input: CheckUserExistenceInput!) {\n    checkUserExistence(input: $input)\n  }\n":
-    types.QueryDocument,
+  "\n  query IdentifyUser($input: CheckUserExistenceInput!) {\n    checkUserExistence(input: $input)\n  }\n":
+    types.IdentifyUserDocument,
   "\n  mutation UpdateUser($input: EditUser!) {\n    updateUser(input: $input)\n  }\n": types.UpdateUserDocument,
-  "\n  mutation createInviteForTenant($input: InviteInput!) {\n    createInvite(input: $input)\n  }\n":
-    types.CreateInviteForTenantDocument,
+  "\n  mutation TenantInvite($input: InviteInput!) {\n    createInvite(input: $input)\n  }\n":
+    types.TenantInviteDocument,
   "\n  mutation CreateTenantUser($input: CreateUserInput!) {\n    createNewUser(input: $input)\n  }\n":
     types.CreateTenantUserDocument,
 };
@@ -346,8 +346,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n      description\n    }\n  }\n",
-): (typeof documents)["\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n      description\n    }\n  }\n"];
+  source: "\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n      description\n      participantsSettings {\n        chatHistory\n        directMessage\n        location\n        meetCall\n        profileView\n      }\n      streamSettings {\n        createPosts\n        createRooms\n        inviteParticipants\n        libraryCollections\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n      description\n      participantsSettings {\n        chatHistory\n        directMessage\n        location\n        meetCall\n        profileView\n      }\n      streamSettings {\n        createPosts\n        createRooms\n        inviteParticipants\n        libraryCollections\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -466,8 +466,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query Query($input: CheckUserExistenceInput!) {\n    checkUserExistence(input: $input)\n  }\n",
-): (typeof documents)["\n  query Query($input: CheckUserExistenceInput!) {\n    checkUserExistence(input: $input)\n  }\n"];
+  source: "\n  query IdentifyUser($input: CheckUserExistenceInput!) {\n    checkUserExistence(input: $input)\n  }\n",
+): (typeof documents)["\n  query IdentifyUser($input: CheckUserExistenceInput!) {\n    checkUserExistence(input: $input)\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -478,8 +478,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation createInviteForTenant($input: InviteInput!) {\n    createInvite(input: $input)\n  }\n",
-): (typeof documents)["\n  mutation createInviteForTenant($input: InviteInput!) {\n    createInvite(input: $input)\n  }\n"];
+  source: "\n  mutation TenantInvite($input: InviteInput!) {\n    createInvite(input: $input)\n  }\n",
+): (typeof documents)["\n  mutation TenantInvite($input: InviteInput!) {\n    createInvite(input: $input)\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
