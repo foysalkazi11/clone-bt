@@ -24,9 +24,13 @@ const Posts = (props: PostsProps) => {
   useEffect(() => {
     // We set setTimeout becuase of apollo error
     setTimeout(() => {
-      if (!ref.current) {
-        onSubscribe();
-        ref.current = true;
+      try {
+        if (!ref.current) {
+          onSubscribe();
+          ref.current = true;
+        }
+      } catch (error) {
+        console.log(error);
       }
     }, 1000);
     // eslint-disable-next-line react-hooks/exhaustive-deps

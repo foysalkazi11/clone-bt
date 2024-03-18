@@ -6,20 +6,21 @@ import React from "react";
 import routes from "routes";
 
 import styles from "./Header.module.scss";
-import { useUser } from "context/Auth.context";
+import { useAuthMethod, useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import { faUser, faRightFromBracket } from "@fortawesome/pro-light-svg-icons";
 import { signOut } from "aws-amplify/auth";
 import router from "next/router";
 import { toastError } from "utils/toast";
+import UserMenu from "../User.component";
 
 interface HeaderProps {
   tenant: string;
 }
 const Header = (props: HeaderProps) => {
   const { tenant } = props;
-  const { image, existInTenant } = useUser();
+  const { existInTenant } = useUser();
   const { logo } = useTenant();
 
   return (
@@ -46,24 +47,7 @@ const Header = (props: HeaderProps) => {
           </IconButton>
         </div>
         {existInTenant ? (
-          <Menu
-            items={[
-              { title: "Profile", icon: faUser, url: `/${tenant}/${routes.userProfile}` },
-              {
-                title: "Log Out",
-                icon: faRightFromBracket,
-                handler: async () => {
-                  try {
-                    await signOut();
-                  } catch (error: any) {
-                    toastError("Error signing out: ", error.message);
-                  }
-                },
-              },
-            ]}
-          >
-            <Avatar size="3.5rem" src={image} />
-          </Menu>
+          <UserMenu />
         ) : (
           <div className={styles.auth}>
             <Link className={styles.auth__login} href={`/${tenant}/login`}>

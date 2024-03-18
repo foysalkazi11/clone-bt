@@ -9,6 +9,8 @@ import { GET_SPACE_BY_ID } from "@graphql/space.graphql";
 import SpaceContext from "context/Space.context";
 import useNotification from "hooks/api/useNotification";
 import { TSpaceType } from "routes";
+import { useUser } from "context/Auth.context";
+import { useRouter } from "next/navigation";
 
 interface SpaceLayoutProps {
   params: {
@@ -20,6 +22,8 @@ interface SpaceLayoutProps {
 }
 function SpaceLayout({ children, params }: SpaceLayoutProps) {
   const { space, tenant, spaceType } = params;
+  const { existInTenant } = useUser();
+  const router = useRouter();
   const [state, dispatch] = useReducer(reducer, DefaultSpace);
 
   useEffect(() => {
@@ -47,6 +51,10 @@ function SpaceLayout({ children, params }: SpaceLayoutProps) {
   });
 
   useNotification(space);
+
+  if (!existInTenant) {
+    router.push(`/${tenant}`);
+  }
 
   return (
     <SpaceContext.Provider value={{ state, dispatch }}>

@@ -1,7 +1,6 @@
 "use client";
 import { Amplify } from "aws-amplify";
-import { signIn, fetchUserAttributes, fetchAuthSession, getCurrentUser } from "aws-amplify/auth";
-import { cognitoUserPoolsTokenProvider } from "aws-amplify/auth/cognito";
+import { signIn, fetchUserAttributes } from "aws-amplify/auth";
 
 import { useParams, usePathname, useRouter } from "next/navigation";
 import React, { Dispatch, createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
@@ -9,6 +8,7 @@ import routes, { PUBLIC_ROUTES } from "routes";
 import AmplifyConfig from "library/amplify";
 import notification from "@atomic/atoms/Notification.component";
 import Loader from "@atomic/atoms/Loader/Loader.component";
+import { toastError } from "utils/toast";
 
 type TProvider = "Amazon" | "Google" | "Facebook" | "Apple" | "Cognito";
 
@@ -68,6 +68,7 @@ interface AuthProviderProps {
 const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   const { children } = props;
 
+  const router = useRouter();
   const pathname = usePathname();
   const { tenant } = useParams<{ tenant: string }>();
 
@@ -135,7 +136,10 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
     onSuccess?: ((user: TUser) => void) | null,
     onError?: ((error: TUser) => void) | null,
   ) => {};
-  const signOut = async () => {};
+
+  const signOut = async () => {
+    setUser(DEFAULT_USER);
+  };
 
   return (
     <AuthContext.Provider
