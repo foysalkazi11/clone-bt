@@ -12,6 +12,7 @@ import styles from "./SpaceThread.module.scss";
 import { useParams, useSearchParams } from "next/navigation";
 import getTimestamp from "utils/date/getTimestamp";
 import { useUser } from "context/Auth.context";
+import { DEFAULT_THREAD_REPLY, TThreadReply } from "@atomic/molecules/Post/Post.component";
 
 const SpaceThread = () => {
   const { space, isHome } = useSpace();
@@ -23,11 +24,13 @@ const SpaceThread = () => {
   const user = searchParams.get("user") ?? "";
 
   const editorRef = useRef<{ focus: () => void }>();
-  const [replyId, setReplyId] = useState({ parentId: "", replySiblingId: "" });
+  const [reply, setReply] = useState<TThreadReply>(DEFAULT_THREAD_REPLY);
+
+  console.log(reply);
 
   const { cache } = useApolloClient();
   const [getReplies] = useLazyQuery(GET_REPLIES);
-  const { data, fetchMore, subscribeToMore } = useQuery(GET_SPACE_MESSAGES, {
+  const { data, fetchMore } = useQuery(GET_SPACE_MESSAGES, {
     variables: { nextToken: "", space: spaceId, user },
     notifyOnNetworkStatusChange: true,
   });
@@ -52,6 +55,7 @@ const SpaceThread = () => {
         cache.modify({
           id: `${data.createMessage.__typename}:${data.createMessage.parentId}`,
           fields: {
+            totalReplies: (prev) => prev + 1,
             replies(prevReplies = [], { toReference }) {
               return [...prevReplies, toReference(cacheId)];
             },
@@ -78,8 +82,9 @@ const SpaceThread = () => {
         variables: {
           input: {
             space: spaceId,
+            parentId: reply.parent?._id,
+            replySiblingId: reply.sibling?._id,
             ...content,
-            ...replyId,
           },
         },
         optimisticResponse(vars) {
@@ -97,20 +102,22 @@ const SpaceThread = () => {
                 image: image,
                 __typename: "UserProfile",
               },
-              parentId: replyId.parentId,
-              // These things need to be adjusted with more real value
-              isPinned: null,
-              totalReplies: 3,
-              siblingMessage: null,
+              parentId: reply.parent?._id,
+              isPinned: false,
+              totalReplies: 0,
+              siblingMessage: {
+                __typename: reply.sibling?.__typename,
+                senderProfile: reply.sibling?.senderProfile,
+              },
               __typename: "Message",
               replies: [],
             },
           };
         },
       });
-      setReplyId({ parentId: "", replySiblingId: "" });
+      setReply(DEFAULT_THREAD_REPLY);
     },
-    [id, image, name, postMessage, replyId, spaceId],
+    [id, image, name, postMessage, reply, spaceId],
   );
 
   const handleSubscription = () => {
@@ -135,8 +142,8 @@ const SpaceThread = () => {
     // });
   };
 
-  const handleReply = (id: { parentId: string; replySiblingId: string }) => {
-    setReplyId(id);
+  const handleReply = (replyInfo: TThreadReply) => {
+    setReply(replyInfo);
     editorRef.current?.focus();
   };
 
@@ -173,7 +180,7 @@ const SpaceThread = () => {
           {/* <img src="/background/banner.png" alt="Hero Image" className={styles.feed__hero} /> */}
           <Posts
             posts={data?.listMessagesForSpace?.items ?? []}
-            reply={replyId}
+            replyState={reply}
             onReply={handleReply}
             onViewReply={handleAllReply}
             onFetchMore={handleFetch}
@@ -191,26 +198,3 @@ const SpaceThread = () => {
 };
 
 export default SpaceThread;
-
-const DIRECT = {
-  _id: "SPACE^^1709894606579^^00000020c9ed87cdf156fc72",
-  space: "potential-individual",
-  content:
-    '{"type":"doc","content":[{"type":"paragraph","attrs":{"textAlign":"left"},"content":[{"type":"text","text":"wahid"}]},{"type":"paragraph","attrs":{"textAlign":"left"}}]}',
-  createdAt: "1709894606579",
-  senderProfile: {
-    _id: "65ac7e596192856279e252a4",
-    displayName: "Wahid Hoque",
-    image:
-      "https://dakuaid34b.execute-api.us-east-1.amazonaws.com/prod/img/blending/WhatsApp_Image_2023-12-22_at_1.05.09_AM(1).jpeg.webp",
-    __typename: "UserProfile",
-  },
-  images: [],
-  parentId: "",
-  isPinned: null,
-  totalReplies: 0,
-  link: null,
-  siblingMessage: null,
-  __typename: "Message",
-  replies: [],
-};

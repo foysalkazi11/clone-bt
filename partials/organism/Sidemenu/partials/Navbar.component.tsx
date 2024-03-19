@@ -11,7 +11,7 @@ import Link from "next/link";
 import { NOTIFICATIONS } from "@graphql/notification.graphql";
 import { NotificationsQuery } from "@type/graphql";
 import { resetNotification } from "@graphql/cache/_notification";
-import { SPACE_ICON } from "data/space";
+import { SPACE_ICON } from "data/spaces";
 import { LIBRARY_MENU, SETTINGS_MENU, TLink, TSpaceType } from "data/menu";
 
 interface MenuLinkProps {

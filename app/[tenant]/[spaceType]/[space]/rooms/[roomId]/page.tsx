@@ -12,6 +12,7 @@ import Posts from "@atomic/organism/Threads/partials/Posts.component";
 import ThreadHeader from "@atomic/organism/Threads/partials/ThreadHeader.component";
 import { GET_ROOM_THREAD } from "@graphql/room.graphql";
 import { ListMessagesForRoomQuery } from "@type/graphql";
+import { DEFAULT_THREAD_REPLY, TThreadReply } from "@atomic/molecules/Post/Post.component";
 
 type RoomThreadProps = { params: { space: string; roomId: string } };
 
@@ -22,7 +23,7 @@ const SpaceThread = (props: RoomThreadProps) => {
   const hasScrolled = useRef(false);
   const bottom = useRef<HTMLDivElement | null>(null);
 
-  const [replyId, setReplyId] = useState({ parentId: "", replySiblingId: "" });
+  const [replyId, setReplyId] = useState<TThreadReply>(DEFAULT_THREAD_REPLY);
 
   const { data, fetchMore, subscribeToMore } = useQuery(GET_ROOM_THREAD, {
     variables: {
@@ -103,7 +104,7 @@ const SpaceThread = (props: RoomThreadProps) => {
         //   }),
         // },
       }).then(() => {
-        setReplyId({ parentId: "", replySiblingId: "" });
+        setReplyId(DEFAULT_THREAD_REPLY);
       });
       bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     },
@@ -132,7 +133,7 @@ const SpaceThread = (props: RoomThreadProps) => {
     });
   };
 
-  const handleReply = (id: { parentId: string; replySiblingId: string }) => {
+  const handleReply = (id: TThreadReply) => {
     setReplyId(id);
   };
 
@@ -143,7 +144,7 @@ const SpaceThread = (props: RoomThreadProps) => {
         <div className={styles.feed__content}>
           <Posts
             posts={data?.listMessagesForRoom?.items ?? []}
-            reply={replyId}
+            replyState={replyId}
             onReply={handleReply}
             onFetchMore={handleFetch}
             onSubscribe={handleSubscription}

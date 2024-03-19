@@ -1,20 +1,21 @@
 import Modal from "@atomic/molecules/Modal/Modal.component";
-import Post from "@atomic/molecules/Post/Post.component";
+import Post, { TThreadReply } from "@atomic/molecules/Post/Post.component";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import { useState, useRef, useEffect, Fragment } from "react";
 import styles from "./Posts.module.scss";
 
 interface PostsProps {
   posts: Array<Message>;
-  reply?: { parentId: string; replySiblingId: string };
-  onReply?: (id: { parentId: string; replySiblingId: string }) => void;
+  replyState?: TThreadReply;
+  onReply?: (id: TThreadReply) => void;
   onViewReply?: (id: string) => void;
   onFetchMore: () => void;
   onSubscribe: () => void;
 }
 
 const Posts = (props: PostsProps) => {
-  const { posts, reply, onFetchMore, onSubscribe, onReply, onViewReply } = props;
+  const { posts, replyState, onFetchMore, onSubscribe, onReply, onViewReply } = props;
+
   const [showImage, setShowImage] = useState(false);
   const [image, setImage] = useState("");
 
@@ -51,13 +52,15 @@ const Posts = (props: PostsProps) => {
         return (
           <div
             key={post._id}
-            style={{ background: reply?.replySiblingId === "" && post._id === reply?.parentId ? "#fff8f6" : "none" }}
+            style={{
+              background: replyState?.sibling?._id === "" && post._id === replyState?.parent?._id ? "#fff8f6" : "none",
+            }}
           >
             <Post
               {...post}
               postRef={index === posts.length - 1 ? observer! : null}
               onShowImage={onShowImage}
-              onReply={onReply}
+              onReply={() => onReply!({ parent: post, sibling: null })}
             />
             {/* To view all reply */}
             {totalReplies! > 0 && (
@@ -73,21 +76,20 @@ const Posts = (props: PostsProps) => {
             {/* To render replies */}
             {replies &&
               replies.length > 0 &&
-              replies.map((item) => (
+              replies.map((reply) => (
                 <div
-                  key={item._id}
+                  key={reply._id}
                   style={{
-                    background: item._id === reply?.replySiblingId ? "#fff8f6" : "none",
+                    background: reply._id === replyState?.sibling?._id ? "#fff8f6" : "none",
                   }}
                 >
                   <Post
-                    {...item}
-                    key={item._id}
+                    {...reply}
+                    key={reply._id}
                     isReply
+                    parentMessage={post}
                     onShowImage={onShowImage}
-                    onReply={(id) => {
-                      onReply!(id);
-                    }}
+                    onReply={() => onReply!({ parent: post, sibling: reply })}
                   />
                 </div>
               ))}

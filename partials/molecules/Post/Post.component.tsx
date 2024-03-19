@@ -1,4 +1,3 @@
-/* eslint-disable react/no-unescaped-entities */
 import { format } from "date-fns";
 import React from "react";
 
@@ -14,34 +13,27 @@ import { SAVE_MESSAGE } from "@graphql/saved.graphql";
 import Images from "./partials/Image";
 import Link from "./partials/Link";
 
+export type TThreadReply = {
+  parent: Message | null;
+  sibling: Message | null;
+};
+export const DEFAULT_THREAD_REPLY: TThreadReply = { parent: null, sibling: null };
+
 interface PostProps extends Message {
   /** If the post is a reply */
   isReply?: boolean;
-  /** Reference to the post */
+  parentMessage?: Message;
+  /** To track the last post */
   postRef?: any;
   /** Handler for displaying image in modal screen */
   onShowImage?: (image: string) => void;
   /** Handler for replying to a post */
-  onReply?: (id: { parentId: string; replySiblingId: string }) => void;
+  onReply?: () => void;
 }
 
 const Post: React.FC<PostProps> = (props) => {
-  const {
-    postRef,
-    _id,
-    senderProfile,
-    siblingMessage,
-    isReply,
-    space,
-    images,
-    createdAt,
-    content,
-    isPinned,
-    parentId,
-    link,
-    onShowImage,
-    onReply,
-  } = props;
+  const { isReply, parentMessage, postRef, onShowImage, onReply, ...message } = props;
+  const { _id, senderProfile, siblingMessage, space, images, createdAt, content, isPinned, link } = message;
 
   const {
     isHome,
@@ -123,16 +115,7 @@ const Post: React.FC<PostProps> = (props) => {
                 onClick={onPinMessage}
               />
               <IconButton icon={faFaceSmile} size={25} iconSize={15} />
-              <IconButton
-                icon={faReply}
-                size={25}
-                iconSize={15}
-                onClick={() =>
-                  onReply!(
-                    isReply ? { parentId: parentId!, replySiblingId: _id! } : { parentId: _id!, replySiblingId: "" },
-                  )
-                }
-              />
+              <IconButton icon={faReply} size={25} iconSize={15} onClick={onReply} />
               <IconButton icon={faEllipsisV} size={25} iconSize={15} />
             </div>
           </header>
