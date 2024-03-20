@@ -49,7 +49,6 @@ const Posts = (props: PostsProps) => {
       </Modal>
       {posts?.map((post, index) => {
         const { _id, replies, totalReplies } = post;
-        console.log(post, replyState?.parent);
         return (
           <div
             key={post._id}
