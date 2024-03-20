@@ -49,11 +49,12 @@ const Posts = (props: PostsProps) => {
       </Modal>
       {posts?.map((post, index) => {
         const { _id, replies, totalReplies } = post;
+        console.log(post, replyState?.parent);
         return (
           <div
             key={post._id}
             style={{
-              background: replyState?.sibling?._id === "" && post._id === replyState?.parent?._id ? "#fff8f6" : "none",
+              background: replyState?.sibling === null && post._id === replyState?.parent?._id ? "#fff8f6" : "none",
             }}
           >
             <Post

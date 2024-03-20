@@ -26,11 +26,9 @@ const SpaceThread = () => {
   const editorRef = useRef<{ focus: () => void }>();
   const [reply, setReply] = useState<TThreadReply>(DEFAULT_THREAD_REPLY);
 
-  console.log(reply);
-
   const { cache } = useApolloClient();
   const [getReplies] = useLazyQuery(GET_REPLIES);
-  const { data, fetchMore } = useQuery(GET_SPACE_MESSAGES, {
+  const { data, fetchMore, subscribeToMore } = useQuery(GET_SPACE_MESSAGES, {
     variables: { nextToken: "", space: spaceId, user },
     notifyOnNetworkStatusChange: true,
   });
@@ -102,13 +100,17 @@ const SpaceThread = () => {
                 image: image,
                 __typename: "UserProfile",
               },
-              parentId: reply.parent?._id,
+              parentId: reply.parent?._id ?? "",
+              // These things need to be adjusted with more real value
               isPinned: false,
               totalReplies: 0,
-              siblingMessage: {
-                __typename: reply.sibling?.__typename,
-                senderProfile: reply.sibling?.senderProfile,
-              },
+              siblingMessage:
+                reply.sibling !== null
+                  ? {
+                      __typename: reply.sibling.__typename,
+                      senderProfile: reply.sibling.senderProfile,
+                    }
+                  : null,
               __typename: "Message",
               replies: [],
             },
@@ -121,25 +123,47 @@ const SpaceThread = () => {
   );
 
   const handleSubscription = () => {
-    // subscribeToMore({
-    //   document: SUBCRIBE_SPACE_MESSAGE,
-    //   variables: { space: spaceId },
-    //   updateQuery: (prev, { subscriptionData }) => {
-    //     if (!subscriptionData) return prev;
-    //     if (!subscriptionData.data) return prev;
-    //     const message = subscriptionData.data?.onCreateMessageBySpaceId;
-    //     const alreadyExist = prev.listMessagesForSpace?.items?.some((data) => data?._id === message?._id);
-    //     if (alreadyExist) return prev;
-    //     const newCache = {
-    //       ...prev,
-    //       listMessagesForSpace: {
-    //         ...prev?.listMessagesForSpace,
-    //         items: [...prev?.listMessagesForSpace?.items!, message],
-    //       },
-    //     };
-    //     return newCache;
-    //   },
-    // });
+    subscribeToMore({
+      document: SUBCRIBE_SPACE_MESSAGE,
+      variables: { space: spaceId },
+      updateQuery: (prev, { subscriptionData }) => {
+        if (!subscriptionData) return prev;
+        if (!subscriptionData.data) return prev;
+        const message = subscriptionData.data?.onCreateMessageBySpaceId;
+
+        // For my own message cache shouldn't update for websocket ping
+        const isMyMessage = message.senderProfile?._id === id;
+        if (isMyMessage) return prev;
+
+        console.log(message);
+
+        if (message.parentId) {
+          return {
+            ...prev,
+            listMessagesForSpace: {
+              ...prev?.listMessagesForSpace,
+              items: prev?.listMessagesForSpace?.items.map((item) => {
+                if (item._id === message.parentId) {
+                  return {
+                    ...item,
+                    replies: [...(item.replies ?? []), message],
+                  };
+                }
+                return item;
+              }),
+            },
+          };
+        } else {
+          return {
+            ...prev,
+            listMessagesForSpace: {
+              ...prev?.listMessagesForSpace,
+              items: [...prev?.listMessagesForSpace?.items!, message],
+            },
+          };
+        }
+      },
+    });
   };
 
   const handleReply = (replyInfo: TThreadReply) => {

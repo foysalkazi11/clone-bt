@@ -3,11 +3,10 @@ import { ApolloClient, ApolloProvider as ApolloContext, HttpLink, from } from "@
 import { createAuthLink } from "aws-appsync-auth-link";
 import { createSubscriptionHandshakeLink } from "aws-appsync-subscription-link";
 import cache from "graphql/cache";
-import React, { useMemo } from "react";
+import React from "react";
 import { setContext } from "@apollo/client/link/context";
 import { format } from "date-fns";
 import { useParams } from "next/navigation";
-import getCognitoKey from "utils/getCognitoKey";
 import { useUser } from "./Auth.context";
 
 const ApolloProvider = ({ children }: { children: React.ReactNode }) => {
