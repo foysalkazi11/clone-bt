@@ -1,8 +1,9 @@
 "use client";
+import { AppProgressBar as ProgressBar } from "next-nprogress-bar";
 import Header from "@atomic/organism/Spaceheader/Spaceheader.component";
 import Menu from "@atomic/organism/Sidemenu/Sidemenu.component";
 import styles from "./layout.module.scss";
-import { useEffect, useReducer } from "react";
+import { Fragment, useEffect, useReducer } from "react";
 import { reducer, DefaultSpace } from "./layout.reducer";
 import { useQuery } from "@apollo/client";
 import { GET_SPACE_BY_ID } from "@graphql/space.graphql";
@@ -57,13 +58,16 @@ function SpaceLayout({ children, params }: SpaceLayoutProps) {
   }
 
   return (
-    <SpaceContext.Provider value={{ state, dispatch }}>
-      <div className={styles.container}>
-        <Header />
-        <Menu tenant={tenant} space={space} spaceType={spaceType} />
-        {children}
-      </div>
-    </SpaceContext.Provider>
+    <Fragment>
+      <SpaceContext.Provider value={{ state, dispatch }}>
+        <div className={styles.container}>
+          <Header />
+          <Menu tenant={tenant} space={space} spaceType={spaceType} />
+          {children}
+        </div>
+      </SpaceContext.Provider>
+      <ProgressBar height="2px" color="#fe5d1f" options={{ showSpinner: true }} shallowRouting />
+    </Fragment>
   );
 }
 
