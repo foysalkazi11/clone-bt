@@ -1,0 +1,41 @@
+@import "variables";
+
+.filterWithInputContainer {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  &__divider {
+    height: 2.2rem;
+    border-right: 1px solid $border;
+    margin-right: 0.5rem;
+  }
+
+  &__input {
+    width: 100%;
+    max-width: 53.7rem;
+    font: inherit;
+    font-size: 1.6rem;
+    outline: none;
+    border: none;
+    border-bottom: 1px solid $border;
+    padding: 0.5rem 0;
+    color: gray;
+    width: 100%;
+    transition: 0.1s ease-out;
+
+    &:focus {
+      border-color: $primaryColor;
+    }
+    &:focus + label {
+      color: $primaryColor;
+      top: 0;
+      transform: translateY(-50%) scale(0.9);
+    }
+    &:not(:placeholder-shown) + label {
+      top: 0;
+      transform: translateY(-50%) scale(0.9);
+    }
+  }
+}

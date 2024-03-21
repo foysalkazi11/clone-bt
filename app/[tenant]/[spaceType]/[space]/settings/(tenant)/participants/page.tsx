@@ -1,7 +1,7 @@
 "use client";
 
 import Table from "@atomic/molecules/Table/Table.component";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { columns } from "./partials/table/User.table";
 import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
 import { useQuery } from "@apollo/client";
@@ -21,20 +21,43 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import InviteModal from "./partials/invite/Invite.component";
+import FilterWithInput from "@atomic/molecules/Filter/FilterWithInput/FilterWithInput.component";
+import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/FilterResultWithMenu.component";
 
 const AdminParticipant = () => {
   const [inviteModal, setInviteModal] = useState(false);
   const [sorting, setSorting] = React.useState<SortingState>([]);
+  const [participantSearchInput, setParticipantSearchInput] = useState<string>("");
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: 2,
   });
-
   const { data, fetchMore } = useQuery(GET_ALL_MEMBERS, {
     variables: {
       input: { page: pageIndex + 1, spaceId: "home" },
     },
   });
+
+  const filteredParticipants = useMemo(() => {
+    if (participantSearchInput) {
+      const filteredParticipants = data?.getAllUsers.users.filter((user) => {
+        const firstName = user.member.firstName?.toLowerCase() || "";
+        const lastName = user.member.lastName?.toLowerCase() || "";
+        const displayName = user.member.displayName?.toLowerCase() || "";
+        const searchInput = participantSearchInput?.toLowerCase() || "";
+        if (
+          displayName?.indexOf(searchInput) > -1 ||
+          firstName?.indexOf(searchInput) > -1 ||
+          lastName?.indexOf(searchInput) > -1
+        ) {
+          return true;
+        }
+      });
+      return filteredParticipants;
+    } else {
+      return data?.getAllUsers.users;
+    }
+  }, [data?.getAllUsers.users, participantSearchInput]);
 
   useEffect(() => {
     fetchMore({
@@ -45,7 +68,7 @@ const AdminParticipant = () => {
   }, [fetchMore, pageIndex]);
 
   const table = useReactTable({
-    data: data?.getAllUsers.users ?? [],
+    data: filteredParticipants ?? [],
     columns: columns,
     state: {
       pagination: { pageIndex, pageSize },
@@ -68,12 +91,20 @@ const AdminParticipant = () => {
       </div>
       <div className={styles.settings}>
         <div className={styles.settings__header}>
-          <Headline title="Users" icon={faUserGear} />
+          <div className={styles.settings__headerLeft}>
+            <Headline title="Participants" icon={faUserGear} />
+
+            <FilterWithInput
+              value={participantSearchInput}
+              onChange={(e) => setParticipantSearchInput(e.target.value)}
+            />
+          </div>
           <button className={styles.settings__button} onClick={() => setInviteModal(true)}>
             <Icon icon={faPlus} className="mr-10" />
-            Add Member
+            Add Participant
           </button>
         </div>
+        <FilterResultWithMenu filterResults={filteredParticipants?.length} />
         <div className="flex jc-center mb-30">
           <Switchmenu />
         </div>
