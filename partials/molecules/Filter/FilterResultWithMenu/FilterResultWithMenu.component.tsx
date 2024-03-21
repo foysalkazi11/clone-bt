@@ -2,6 +2,7 @@ import React from "react";
 import styles from "./FilterResultWithMenu.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faBookmark, faTags } from "@fortawesome/pro-light-svg-icons";
+import tagPlus from "./../../../../public/icons/tagPlus.svg";
 
 type FilterResultWithMenuProps = {
   // filter results
@@ -17,8 +18,11 @@ const FilterResultWithMenu = (props: FilterResultWithMenuProps) => {
     <div className={styles.filterResultWithMenu}>
       <p className={styles.filterResultWithMenu__results}>{filterResults + " " + "results"}</p>
       <div className={styles.filterResultWithMenu__icons}>
-        <IconButton icon={faTags} variant="fade" size={36} iconSize={20} />
-        <IconButton icon={faBookmark} variant="fade" size={36} iconSize={20} />
+        <IconButton variant="fade" size={36} iconSize={16}>
+          <img src={"/icons/tagPlus.svg"} alt="" />
+        </IconButton>
+
+        <IconButton icon={faTags} variant="fade" size={36} iconSize={16} />
       </div>
     </div>
   );

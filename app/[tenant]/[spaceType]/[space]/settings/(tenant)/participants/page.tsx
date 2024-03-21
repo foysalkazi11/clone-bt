@@ -105,9 +105,9 @@ const AdminParticipant = () => {
           </button>
         </div>
         <FilterResultWithMenu filterResults={filteredParticipants?.length} />
-        <div className="flex jc-center mb-30">
+        {/* <div className="flex jc-center mb-30">
           <Switchmenu />
-        </div>
+        </div> */}
         <Table table={table} />
       </div>
     </AdminWrapper>

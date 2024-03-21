@@ -12,9 +12,9 @@ const FilterWithInput = (props: FilterWithInputProps) => {
   const { handleFilterButtonClick = () => {}, ...rest } = props;
   return (
     <div className={styles.filterWithInputContainer}>
-      <IconButton icon={faFilter} variant="fade" size={36} iconSize={20} />
+      <IconButton icon={faFilter} variant="fade" size={36} iconSize={16} />
       <div className={styles.filterWithInputContainer__divider} />
-      <IconButton icon={faMagnifyingGlass} variant="fade" size={36} iconSize={20} />
+      <IconButton icon={faMagnifyingGlass} variant="fade" size={36} iconSize={16} />
       <input className={styles.filterWithInputContainer__input} {...rest} />
     </div>
   );
