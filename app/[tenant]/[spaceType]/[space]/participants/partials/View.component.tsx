@@ -6,6 +6,8 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Link from "next/link";
 import { useSpace } from "hooks/useSpace";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import useNavigation from "hooks/useSpaceRouter";
+import routes from "routes";
 
 interface IParticipants extends Member {
   ref?: (node: HTMLLIElement) => void;
@@ -13,7 +15,11 @@ interface IParticipants extends Member {
 
 export const Grid = (props: IParticipants) => {
   const { ref, ...member } = props;
-  const { id, tenant } = useSpace();
+  const navigation = useNavigation();
+  const { id, tenant, space } = useSpace();
+  const { chatHistory, directMessage, location, meetCall } = space.participantsSettings;
+
+  console.log(space.participantsSettings);
   return (
     <article ref={ref} className={styles.member}>
       <figure className={styles.member__main}>
@@ -23,17 +29,24 @@ export const Grid = (props: IParticipants) => {
             <span className={styles.status} />
             {member.displayName}
           </h3>
-          <p>Austin, TX</p>
+          {location && <p>Austin, TX</p>}
         </figcaption>
       </figure>
       <menu className={styles.member__action}>
-        <Link href={`/${tenant}/${id}/messages/${member._id}?user=${member.displayName}`}>
-          <IconButton size={20} icon={faCommentLines} />
-        </Link>
-        <IconButton size={20} icon={faCameraWeb} />
-        <Link className={styles.list__badge} href={`/${tenant}/${id}/participants/?user=${member._id}`}>
-          13
-        </Link>
+        {space.participantsSettings.directMessage}
+        {directMessage && (
+          <Link
+            href={`${navigation.toSpace(id, `${routes.library.messages}/${member._id}`)}?user=${member.displayName}`}
+          >
+            <IconButton size={20} icon={faCommentLines} />
+          </Link>
+        )}
+        {meetCall && <IconButton size={20} icon={faCameraWeb} />}
+        {chatHistory && (
+          <Link className={styles.list__badge} href={`/${tenant}/${id}/participants/?user=${member._id}`}>
+            13
+          </Link>
+        )}
       </menu>
     </article>
   );

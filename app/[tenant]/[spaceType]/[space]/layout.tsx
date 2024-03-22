@@ -66,7 +66,7 @@ function SpaceLayout({ children, params }: SpaceLayoutProps) {
           {children}
         </div>
       </SpaceContext.Provider>
-      <ProgressBar height="2px" color="#fe5d1f" options={{ showSpinner: true }} shallowRouting />
+      <ProgressBar height="2px" color="#fe5d1f" options={{ showSpinner: false }} shallowRouting />
     </Fragment>
   );
 }

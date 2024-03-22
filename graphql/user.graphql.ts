@@ -37,3 +37,9 @@ export const CREATE_USER = gql(`
     createNewUser(input: $input)
   }
 `);
+
+export const GET_SPACE_ROLE = gql(`
+  query SpaceRole($spaceId: String!) {
+    getMySpaceRole(spaceId: $spaceId)
+  }
+`);
