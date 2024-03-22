@@ -1,13 +1,13 @@
 "use client";
 
 import Table from "@atomic/molecules/Table/Table.component";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { Fragment, useEffect, useMemo, useState } from "react";
 import { columns } from "./partials/table/User.table";
 import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
 import { useQuery } from "@apollo/client";
 import { GET_ALL_MEMBERS, GET_SPACE_MEMBERS } from "@graphql/participant.graphql";
 import Headline from "@atomic/molecules/Headline/Headline.component";
-import { faTimes, faUserGear } from "@fortawesome/pro-light-svg-icons";
+import { faFilter, faTimes, faUserGear } from "@fortawesome/pro-light-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -23,11 +23,14 @@ import {
 import InviteModal from "./partials/invite/Invite.component";
 import FilterWithInput from "@atomic/molecules/Filter/FilterWithInput/FilterWithInput.component";
 import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/FilterResultWithMenu.component";
+import Panel from "@atomic/molecules/Panel/Panel.component";
+import AbsolutePanelPanel from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePanel.component";
 
 const AdminParticipant = () => {
   const [inviteModal, setInviteModal] = useState(false);
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [participantSearchInput, setParticipantSearchInput] = useState<string>("");
+  const [isOpenFilterPanel, setIsOpenFilterPanel] = useState<boolean>(true);
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: 2,
@@ -83,34 +86,50 @@ const AdminParticipant = () => {
     getCoreRowModel: getCoreRowModel(),
   });
 
-  return (
-    <AdminWrapper padding="2rem 24rem 2rem 6rem">
-      <InviteModal show={inviteModal} onHide={() => setInviteModal(false)} />
-      <div className={styles.close}>
-        <IconButton icon={faTimes} size={30} iconSize={20} variant="secondary" />
-      </div>
-      <div className={styles.settings}>
-        <div className={styles.settings__header}>
-          <div className={styles.settings__headerLeft}>
-            <Headline title="Participants" icon={faUserGear} />
+  // toggle filter panel
+  const toggleFilterPanel = () => {
+    setIsOpenFilterPanel(!isOpenFilterPanel);
+  };
 
-            <FilterWithInput
-              value={participantSearchInput}
-              onChange={(e) => setParticipantSearchInput(e.target.value)}
-            />
-          </div>
-          <button className={styles.settings__button} onClick={() => setInviteModal(true)}>
-            <Icon icon={faPlus} className="mr-10" />
-            Add Participant
-          </button>
+  return (
+    <Fragment>
+      <AdminWrapper padding="2rem 24rem 2rem 6rem">
+        <InviteModal show={inviteModal} onHide={() => setInviteModal(false)} />
+        <div className={styles.close}>
+          <IconButton icon={faTimes} size={30} iconSize={20} variant="secondary" />
         </div>
-        <FilterResultWithMenu filterResults={filteredParticipants?.length} />
-        {/* <div className="flex jc-center mb-30">
-          <Switchmenu />
-        </div> */}
-        <Table table={table} />
-      </div>
-    </AdminWrapper>
+        <div className={styles.settings}>
+          <div className={styles.settings__header}>
+            <div className={styles.settings__headerLeft}>
+              <Headline title="Participants" icon={faUserGear} />
+
+              <FilterWithInput
+                value={participantSearchInput}
+                onChange={(e) => setParticipantSearchInput(e.target.value)}
+                handleFilterButtonClick={toggleFilterPanel}
+              />
+            </div>
+            <button className={styles.settings__button} onClick={() => setInviteModal(true)}>
+              <Icon icon={faPlus} className="mr-10" />
+              Add Participant
+            </button>
+          </div>
+          <FilterResultWithMenu filterResults={filteredParticipants?.length} />
+
+          <Table table={table} />
+        </div>
+      </AdminWrapper>
+      <AbsolutePanelPanel
+        open={isOpenFilterPanel}
+        onToggle={toggleFilterPanel}
+        onOpen={() => setIsOpenFilterPanel(true)}
+        direction="right"
+        always
+        icon={faFilter}
+      >
+        <div>Filter panel</div>
+      </AbsolutePanelPanel>
+    </Fragment>
   );
 };
 
