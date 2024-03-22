@@ -10,7 +10,8 @@ const useNavigation = () => {
     /** To navigate to tenant level pages */
     toTenant: (page?: string) => `/${params.tenant}/${page ?? ""}`,
     /** To go to a specific space details home page */
-    toSpace: (spaceSlug: string) => `/${params.tenant}/${params.spaceType}/${spaceSlug}/${routes.library.participants}`,
+    toSpace: (spaceSlug: string, page?: string) =>
+      `/${params.tenant}/${params.spaceType}/${spaceSlug}/${page ?? routes.library.participants}`,
   };
 };
 

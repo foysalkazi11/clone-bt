@@ -14,9 +14,11 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import Link from "next/link";
 import { Member } from "@type/graphql";
+import { useUser } from "context/Auth.context";
 
 const ParticipantsPage = () => {
   const { id, tenant } = useSpace();
+  const { role } = useUser();
   const [showList, setShowList] = useState(false);
   const [page, setPage] = useState(1);
 
@@ -32,11 +34,11 @@ const ParticipantsPage = () => {
     const fetched = data?.getAllMembersOfASpace?.users.length;
     const total = data?.getAllMembersOfASpace?.total;
     const hasMoreData = fetched !== total && fetched <= total;
-    if (hasMoreData) {
-      fetchMore({ variables: { page: page + 1 } }).then(() => {
-        setPage((prev) => prev + 1);
-      });
-    }
+    // if (hasMoreData) {
+    //   fetchMore({ variables: { page: page + 1 } }).then(() => {
+    //     setPage((prev) => prev + 1);
+    //   });
+    // }
   };
 
   const observer = useIntersectionObserver(onFetchMore);

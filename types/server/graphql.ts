@@ -1048,6 +1048,7 @@ export type Query = {
   getBasicSpaceInfoById: BasicSpace;
   getBasicSpaceRoomById: SpaceRoom;
   getMySpaceEvents: Array<SimpleSpaceEvent>;
+  getMySpaceRole: RoleType;
   getMySpaces: Array<Space>;
   getMySpacesCount: Scalars["Float"]["output"];
   getMySpacesName: Array<SimpleSpace>;
@@ -1149,6 +1150,10 @@ export type QueryGetBasicSpaceInfoByIdArgs = {
 
 export type QueryGetBasicSpaceRoomByIdArgs = {
   spaceRoomId: Scalars["ID"]["input"];
+};
+
+export type QueryGetMySpaceRoleArgs = {
+  spaceId: Scalars["String"]["input"];
 };
 
 export type QueryGetSpaceByIdArgs = {
@@ -1255,6 +1260,7 @@ export enum RoleType {
   Moderator = "MODERATOR",
   Organizer = "ORGANIZER",
   Owner = "OWNER",
+  Unauthorized = "UNAUTHORIZED",
   User = "USER",
 }
 
@@ -1332,6 +1338,7 @@ export type Space = {
   isPublishedToDiscovery?: Maybe<Scalars["Boolean"]["output"]>;
   meetupSolutions?: Maybe<MeetupSolutions>;
   members: Array<MemberFacilitator>;
+  mySpaceRole?: Maybe<RoleType>;
   name: Scalars["String"]["output"];
   participantsSettings: ParticipantsSettingsType;
   slug: Scalars["String"]["output"];
@@ -2914,6 +2921,12 @@ export type CreateTenantUserMutationVariables = Exact<{
 }>;
 
 export type CreateTenantUserMutation = { __typename?: "Mutation"; createNewUser: string };
+
+export type SpaceRoleQueryVariables = Exact<{
+  spaceId: Scalars["String"]["input"];
+}>;
+
+export type SpaceRoleQuery = { __typename?: "Query"; getMySpaceRole: RoleType };
 
 export const BlogFragmentDoc = {
   kind: "Document",
@@ -6844,3 +6857,36 @@ export const CreateTenantUserDocument = {
     },
   ],
 } as unknown as DocumentNode<CreateTenantUserMutation, CreateTenantUserMutationVariables>;
+export const SpaceRoleDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "SpaceRole" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "spaceId" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "String" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getMySpaceRole" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceId" },
+                value: { kind: "Variable", name: { kind: "Name", value: "spaceId" } },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SpaceRoleQuery, SpaceRoleQueryVariables>;
