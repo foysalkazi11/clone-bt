@@ -17,6 +17,9 @@ import { CHECK_USER_EXISTENCE } from "@graphql/user.graphql";
 import { useLazyQuery } from "@apollo/client";
 import { StatusType } from "@type/graphql";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import { GET_MY_SPACE_COUNT } from "@graphql/space.graphql";
+import { headers } from "next/headers";
+import getCognitoKey from "utils/getCognitoKey";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -45,9 +48,25 @@ const LoginPage = ({ params }: { params: { tenant: string } }) => {
   const [checkUser] = useLazyQuery(CHECK_USER_EXISTENCE, {
     fetchPolicy: "no-cache",
   });
+  const [mySpaceCount] = useLazyQuery(GET_MY_SPACE_COUNT);
 
   const onSuccess = async () => {
-    if (!existingUser) return router.push(`/${params.tenant}/${routes.discovery}`);
+    /** If the user exists under this tenant */
+    if (!existingUser) {
+      const { data } = await mySpaceCount({
+        context: {
+          headers: {
+            Authorization: getCognitoKey("idToken") || process.env.NEXT_PUBLIC_TOKEN,
+          },
+        },
+      });
+      console.log(data);
+      if (data && data?.getMySpacesCount > 0) {
+        return router.push(`/${params.tenant}/${routes.hub}`);
+      } else {
+        return router.push(`/${params.tenant}/${routes.discovery}`);
+      }
+    }
 
     try {
       /** If the user already exists in the bigtopa cognito pool */
