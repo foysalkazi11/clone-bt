@@ -11,7 +11,9 @@ import { useSpace } from "hooks/useSpace";
 import { useMutation } from "@apollo/client";
 import { SAVE_MESSAGE } from "@graphql/saved.graphql";
 import Images from "./partials/Image";
-import Link from "./partials/Link";
+import LinkPreview from "./partials/Link";
+import useNavigation from "hooks/useSpaceRouter";
+import Link from "next/link";
 
 export type TThreadReply = {
   parent: Message | null;
@@ -33,11 +35,13 @@ interface PostProps extends Message {
 
 const Post: React.FC<PostProps> = (props) => {
   const { isReply, parentMessage, postRef, onShowImage, onReply, ...message } = props;
-  const { _id, senderProfile, siblingMessage, space, images, createdAt, content, isPinned, link } = message;
+  const { _id, senderProfile, siblingMessage, space, spaceInfo, images, createdAt, content, isPinned, link } = message;
+
+  const navigation = useNavigation();
 
   const {
     isHome,
-    space: { slug },
+    space: { name, slug },
   } = useSpace();
   const output = useEditorContent(content!);
 
@@ -49,7 +53,6 @@ const Post: React.FC<PostProps> = (props) => {
           isPinned: () => data?.togglePinMessage ?? !isPinned,
         },
       });
-
       cache.modify({
         fields: {
           listPinMessages: (prevMessages, { readField }) => {
@@ -93,12 +96,18 @@ const Post: React.FC<PostProps> = (props) => {
     });
   };
 
+  console.log(name);
+
   return (
     <article ref={postRef} className={styles.post} style={isReply ? { padding: "1rem 2rem 1rem 8rem" } : {}}>
       <Avatar size="4rem" src={senderProfile?.image} className="mr-20" />
       <div className={styles.post__content}>
         <div className={styles.post__content_main}>
-          {isHome && !isReply && space ? <h3 className={styles.post__space}>{space}</h3> : null}
+          {isHome && !isReply ? (
+            <Link href={navigation.toSpace(space!)} className={styles.post__space}>
+              {spaceInfo?.name}
+            </Link>
+          ) : null}
           <header className={styles.post__header}>
             <div className={styles.post__info}>
               <h4>{senderProfile?.displayName}</h4>
@@ -121,7 +130,7 @@ const Post: React.FC<PostProps> = (props) => {
           </header>
           <p className={styles.post__message} dangerouslySetInnerHTML={{ __html: output }} />
         </div>
-        {link ? <Link {...link} /> : null}
+        {link ? <LinkPreview {...link} /> : null}
         {images && images.length > 0 ? <Images images={images as Image[]} onShowImage={onShowImage} /> : null}
       </div>
     </article>

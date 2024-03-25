@@ -14,7 +14,6 @@ import { CHECK_USER_EXISTENCE } from "@graphql/user.graphql";
 import { StatusType } from "@type/graphql";
 import { useRouter } from "next/navigation";
 import { toastError } from "utils/toast";
-import { headers } from "next/headers";
 import { signUp } from "aws-amplify/auth";
 
 const signUpSchema = z.object({
