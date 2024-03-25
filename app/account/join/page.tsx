@@ -51,14 +51,14 @@ const JoinBigtopa = () => {
           </div>
           <form autoComplete="off" className={styles.form__main}>
             <label>
-              <input type="text" placeholder="Email" className={styles.field} autoComplete="false" autoSave="false" />
+              <input type="text" placeholder="Email" className={styles.field} autoComplete="off" autoSave="false" />
             </label>
             <label>
               <input
                 type={showPassword ? "text" : "password"}
                 placeholder="Password"
                 className={styles.field}
-                autoComplete="false"
+                autoComplete="off"
               />
               <Icon
                 icon={showPassword ? faEye : faEyeSlash}

@@ -91,8 +91,8 @@ const SignupPage = ({ params }: { params: { tenant: string } }) => {
       <main className={styles.auth__main}>
         <h1 className={styles.auth__title}>Sign Up</h1>
         <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
-          <input placeholder="Your email" type="email" {...register("email")} />
-          <input placeholder="Password" type="password" {...register("password")} />
+          <input placeholder="Your email" type="email" autoComplete="off" {...register("email")} />
+          <input placeholder="Password" type="password" autoComplete="off" {...register("password")} />
           <button type="submit">{loading ? <Spinner /> : "Sign Up"}</button>
         </form>
         <p className={styles.auth__divider}>or</p>

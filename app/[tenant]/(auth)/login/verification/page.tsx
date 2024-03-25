@@ -64,7 +64,7 @@ const VerificationPage = ({ params: { tenant } }: { params: { tenant: string } }
           We&apos;ve sent a verification code to your email. Please enter it below.
         </p>
         <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
-          <input placeholder="Token" type="tel" {...register("token")} />
+          <input placeholder="Token" type="tel" autoComplete="off" {...register("token")} />
           <button type="submit">{loading ? <Spinner /> : "Submit"}</button>
         </form>
       </main>
