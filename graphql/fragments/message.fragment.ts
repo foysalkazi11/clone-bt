@@ -28,6 +28,9 @@ export const MESSAGE_FRAGMENT = gql(`
         favicon
       }
     }
+    spaceInfo {
+      name
+    }
     siblingMessage{
 			senderProfile{
 				displayName

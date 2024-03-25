@@ -55,15 +55,21 @@ const SignupPage = ({ params }: { params: { tenant: string } }) => {
       if (!result || !result.data) return;
       const existence = result.data.checkUserExistence;
       if (existence === StatusType.CurrentTenantExist) {
-        toastError("User already exists in this tenant");
+        throw new Error("User already exists in this tenant");
       } else if (existence === StatusType.DifferentTenantExist) {
-        toastError("User already exists in this platform under different tenant");
-        localStorage.clear();
         router.push(`/${tenant}/login?member=existing`);
+        toastError("User already exists in this platform under different tenant", { autoClose: 5000 });
+        localStorage.clear();
       } else {
         const { isSignUpComplete, nextStep } = await signUp({
           username: data.email,
           password: data.password,
+          options: {
+            userAttributes: {
+              email: data.email,
+            },
+            autoSignIn: true,
+          },
         });
         if (!isSignUpComplete && nextStep.signUpStep === "CONFIRM_SIGN_UP") {
           router.push(`/${tenant}/signup/verification?email=${data.email}`);
@@ -72,6 +78,7 @@ const SignupPage = ({ params }: { params: { tenant: string } }) => {
       // setLoading(false);
     } catch (error: any) {
       toastError(error.message);
+      setLoading(false);
     }
   };
 

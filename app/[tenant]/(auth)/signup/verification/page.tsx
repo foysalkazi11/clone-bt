@@ -1,5 +1,5 @@
 "use client";
-import { confirmSignUp } from "aws-amplify/auth";
+import { autoSignIn, confirmSignUp } from "aws-amplify/auth";
 
 import React, { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,6 +13,7 @@ import { CREATE_USER } from "@graphql/user.graphql";
 import styles from "../../layout.module.scss";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { toastError } from "utils/toast";
+import useNavigation from "hooks/useSpaceRouter";
 
 const tokenSchema = z.object({
   token: z.string(),
@@ -23,7 +24,7 @@ const tokenDefault: TToken = {
 };
 
 const VerificationPage = ({ params }: { params: { tenant: string } }) => {
-  const router = useRouter();
+  const navigation = useNavigation();
   const searchParams = useSearchParams();
   const email = searchParams.get("email");
 
@@ -40,12 +41,12 @@ const VerificationPage = ({ params }: { params: { tenant: string } }) => {
     if (!email) return;
     setLoading(true);
     try {
-      const { isSignUpComplete, nextStep } = await confirmSignUp({
+      await confirmSignUp({
         username: email,
         confirmationCode: data.token,
       });
-
-      if (isSignUpComplete && nextStep.signUpStep === "DONE") {
+      const { isSignedIn, nextStep } = await autoSignIn();
+      if (isSignedIn && nextStep.signInStep === "DONE") {
         await createUser({
           variables: {
             input: {
@@ -54,7 +55,8 @@ const VerificationPage = ({ params }: { params: { tenant: string } }) => {
             },
           },
         });
-        router.push(`/${params.tenant}/login`);
+
+        navigation.toTenant();
       }
     } catch (error: any) {
       toastError("error confirming sign up", error.message);
