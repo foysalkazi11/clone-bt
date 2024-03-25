@@ -60,7 +60,6 @@ const LoginPage = ({ params }: { params: { tenant: string } }) => {
           },
         },
       });
-      console.log(data);
       if (data && data?.getMySpacesCount > 0) {
         return router.push(`/${params.tenant}/${routes.hub}`);
       } else {

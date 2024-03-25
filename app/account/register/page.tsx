@@ -15,6 +15,7 @@ import { StatusType } from "@type/graphql";
 import { useRouter } from "next/navigation";
 import { toastError } from "utils/toast";
 import { signUp } from "aws-amplify/auth";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 const signUpSchema = z.object({
   email: z.string().email(),
@@ -42,10 +43,12 @@ const RegisterBigtopa = () => {
     },
   });
 
-  const [loading, setLoading] = useState(false);
+  const [signingUp, setSigningUp] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const onSubmit: SubmitHandler<TSignup> = async (data) => {
+    setSigningUp(true);
+    localStorage.clear();
     try {
       const result = await checkUser({
         variables: {
@@ -56,6 +59,7 @@ const RegisterBigtopa = () => {
       });
       if (!result || !result.data) return;
       const existence = result.data.checkUserExistence;
+
       // USER EXISTS
       if (existence !== StatusType.UserNotExist) {
         toastError("User already exists in this platform under different tenant");
@@ -76,8 +80,11 @@ const RegisterBigtopa = () => {
           router.push(`/account/verification?email=${data.email}`);
         }
       }
-      setLoading(false);
-    } catch (error) {}
+      setSigningUp(false);
+    } catch (err: any) {
+      toastError(err.message);
+      setSigningUp(false);
+    }
   };
   return (
     <div className={styles.page}>
@@ -110,7 +117,7 @@ const RegisterBigtopa = () => {
                 type="text"
                 placeholder="Email"
                 className={styles.field}
-                autoComplete="false"
+                autoComplete="off"
                 autoSave="false"
                 {...register("email")}
               />
@@ -120,7 +127,7 @@ const RegisterBigtopa = () => {
                 type={showPassword ? "text" : "password"}
                 placeholder="Password"
                 className={styles.field}
-                autoComplete="false"
+                autoComplete="off"
                 {...register("password")}
               />
               <Icon
@@ -134,7 +141,7 @@ const RegisterBigtopa = () => {
               Remember me
             </label>
             <button type="submit" className={styles.form__button}>
-              Sign Up
+              {signingUp ? <Spinner /> : "Sign Up"}
             </button>
           </form>
         </div>
