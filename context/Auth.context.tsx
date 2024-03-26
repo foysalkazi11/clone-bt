@@ -1,6 +1,6 @@
 "use client";
 import { Amplify } from "aws-amplify";
-import { signIn, fetchUserAttributes } from "aws-amplify/auth";
+import { signIn, fetchUserAttributes, fetchAuthSession } from "aws-amplify/auth";
 
 import { useParams, usePathname, useRouter } from "next/navigation";
 import React, { Dispatch, createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
@@ -10,6 +10,7 @@ import notification from "@atomic/atoms/Notification.component";
 import Loader from "@atomic/atoms/Loader/Loader.component";
 import { toastError } from "utils/toast";
 import getCognitoKey from "utils/getCognitoKey";
+import { RoleType } from "@type/graphql";
 
 type TProvider = "Amazon" | "Google" | "Facebook" | "Apple" | "Cognito";
 
@@ -21,9 +22,7 @@ type TUser = {
   name: string;
   email: string;
   image: string;
-  role: {
-    [key: string]: "ADMIN" | "USER";
-  };
+  role: RoleType;
   existInTenant: boolean;
   loggedIn: boolean;
 };
@@ -34,7 +33,7 @@ const DEFAULT_USER: TUser = {
   name: "",
   email: "",
   image: "",
-  role: {},
+  role: RoleType.Member,
   existInTenant: false,
   loggedIn: false,
 };
@@ -49,6 +48,7 @@ interface IAuthContext {
   ) => void;
   oAuthSignIn: (provider: TProvider, onSuccess?: (user: TUser) => void, onError?: (error: TUser) => void) => void;
   signOut: () => void;
+  fetchSession: (forceRefresh?: boolean) => Promise<typeof DEFAULT_USER>;
   setUser: Dispatch<React.SetStateAction<TUser>>;
 }
 
@@ -59,6 +59,7 @@ const AuthContext = createContext<IAuthContext>({
   oAuthSignIn: () => {},
   signOut: () => {},
   setUser: () => {},
+  fetchSession: async () => await DEFAULT_USER,
 });
 
 interface AuthProviderProps {
@@ -82,31 +83,43 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
     return PUBLIC_ROUTES.includes(url);
   }, [pathname, tenant]);
 
-  const authenticationHandler = useCallback(async () => {
-    try {
-      const attributes = await fetchUserAttributes();
-      const profiles = JSON.parse(attributes["custom:userInfo"]!);
-      const profile = profiles[tenant];
+  const fetchSession = useCallback(
+    async (forceRefresh = true) => {
+      const { tokens } = await fetchAuthSession({ forceRefresh });
+      const session = tokens?.idToken;
+      if (!session) return DEFAULT_USER;
 
-      console.log(profile);
+      const attributes = session?.payload;
+      const profiles = JSON.parse(attributes["custom:userInfo"] as string);
+      const profile = profiles[tenant] as Profile;
 
       // It means the user exists in this platform
-      setUser({
+      return {
         id: profile?.userId!,
-        token: getCognitoKey("idToken") || process.env.NEXT_PUBLIC_TOKEN,
+        token: session.toString() || process.env.NEXT_PUBLIC_TOKEN!,
         name: profile?.displayName!,
-        email: attributes?.email!,
+        email: attributes?.email as string,
         image: profile?.image!,
         role: profile?.role,
         existInTenant: Boolean(profile),
         loggedIn: true,
-      });
+      } as TUser;
+    },
+    [tenant],
+  );
+
+  const authenticationHandler = useCallback(async () => {
+    try {
+      const user = await fetchSession();
+      console.log(user);
+
+      setUser(user);
     } catch (err) {
       // if (pathname !== `/${tenant}`) router.push(`/${tenant}/${routes.auth.login}`);
       setUser(DEFAULT_USER);
     }
     setLoading(false);
-  }, [tenant]);
+  }, [fetchSession]);
 
   useEffect(() => {
     // Skipping auth checking if the URL is public
@@ -152,6 +165,7 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
         oAuthSignIn,
         signOut,
         setUser,
+        fetchSession,
       }}
     >
       {loading ? <Loader /> : children}

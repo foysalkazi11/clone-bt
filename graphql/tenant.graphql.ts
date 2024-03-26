@@ -3,7 +3,13 @@ import { gql } from "@type/gql";
 export const CREATE_TENANT = gql(`
   mutation CreateTenant($input: CreateNewTenantInput!) {
     createNewTenant(input: $input) {
-      _id
+      ownerInfo {
+        _id
+        displayName
+        email
+        image
+        role
+      }
     }
   }
 `);

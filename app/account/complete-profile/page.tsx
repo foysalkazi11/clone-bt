@@ -4,7 +4,7 @@ import styles from "./page.module.scss";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SubmitHandler, useForm } from "react-hook-form";
-import { useUser } from "context/Auth.context";
+import { useAuthMethod, useUser } from "context/Auth.context";
 import { fetchUserAttributes } from "aws-amplify/auth";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@apollo/client";
@@ -16,7 +16,7 @@ import routes from "routes";
 
 const tenantSchema = z.object({
   tenantName: z.string(),
-  tenantId: z.string().min(5),
+  tenantId: z.string(),
 });
 type TTenant = z.infer<typeof tenantSchema>;
 const tenantDefault: TTenant = {
@@ -27,6 +27,7 @@ const tenantDefault: TTenant = {
 const CompleteProfile = () => {
   const router = useRouter();
   const navigation = useNavigation();
+  const { fetchSession, setUser } = useAuthMethod();
 
   const { register, handleSubmit, watch } = useForm<TTenant>({
     resolver: zodResolver(tenantSchema),
@@ -38,20 +39,11 @@ const CompleteProfile = () => {
   const [createTenant] = useMutation(CREATE_TENANT);
 
   const onSubmit: SubmitHandler<TTenant> = async (data) => {
-    console.log(
-      navigation.toSpace({
-        tenant: data.tenantId,
-        spaceType: "space",
-        space: "home",
-        page: routes.settings.space.profile,
-      }),
-    );
-
     setLoading(true);
     try {
       const { email } = await fetchUserAttributes();
       if (!email) return;
-      await createTenant({
+      const response = await createTenant({
         variables: {
           input: {
             tenantEmail: email,
@@ -59,6 +51,12 @@ const CompleteProfile = () => {
           },
         },
       });
+      await fetchSession(true);
+
+      // const session = await fetchSession(true);
+      // console.log(session);
+      // setUser(session);
+
       router.push(
         navigation.toSpace({
           tenant: data.tenantId,

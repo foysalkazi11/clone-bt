@@ -124,6 +124,7 @@ export type CreateEditGroup = {
   description?: InputMaybe<Scalars["String"]["input"]>;
   groupName?: InputMaybe<Scalars["String"]["input"]>;
   items?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  liveFilters?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
 export type CreateEditSpace = {
@@ -403,6 +404,7 @@ export type Group = {
   groupName: Scalars["String"]["output"];
   groupType: GroupType;
   items: Array<Scalars["String"]["output"]>;
+  liveFilters?: Maybe<Scalars["Boolean"]["output"]>;
   slug: Scalars["String"]["output"];
   updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
 };
@@ -413,6 +415,7 @@ export type GroupInput = {
   groupName: Scalars["String"]["input"];
   groupType: GroupType;
   items?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  liveFilters?: InputMaybe<Scalars["Boolean"]["input"]>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
 };
@@ -2574,7 +2577,20 @@ export type CreateTenantMutationVariables = Exact<{
   input: CreateNewTenantInput;
 }>;
 
-export type CreateTenantMutation = { __typename?: "Mutation"; createNewTenant: { __typename?: "Tenant"; _id: string } };
+export type CreateTenantMutation = {
+  __typename?: "Mutation";
+  createNewTenant: {
+    __typename?: "Tenant";
+    ownerInfo?: {
+      __typename?: "Member";
+      _id: string;
+      displayName?: string | null;
+      email: string;
+      image?: string | null;
+      role?: RoleType | null;
+    } | null;
+  };
+};
 
 export type CreateNewTenantUserMutationVariables = Exact<{
   input: CreateNewTenantUserInput;
@@ -6035,7 +6051,22 @@ export const CreateTenantDocument = {
             ],
             selectionSet: {
               kind: "SelectionSet",
-              selections: [{ kind: "Field", name: { kind: "Name", value: "_id" } }],
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "ownerInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                      { kind: "Field", name: { kind: "Name", value: "email" } },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                      { kind: "Field", name: { kind: "Name", value: "role" } },
+                    ],
+                  },
+                },
+              ],
             },
           },
         ],

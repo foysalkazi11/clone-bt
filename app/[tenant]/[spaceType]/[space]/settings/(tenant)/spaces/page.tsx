@@ -14,6 +14,8 @@ import { faPlus } from "@fortawesome/pro-regular-svg-icons";
 import Switchmenu from "@atomic/molecules/Switchmenu/Switchmenu.component";
 import { PaginationState } from "@tanstack/react-table";
 import Link from "next/link";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 const AdminParticipant = () => {
   const [inviteModal, setInviteModal] = useState(false);
@@ -22,6 +24,7 @@ const AdminParticipant = () => {
     pageSize: 2,
   });
 
+  const navigation = useNavigation();
   const { data, fetchMore } = useQuery(GET_SPACE_MEMBERS, {
     variables: {
       page: pageIndex + 1,
@@ -46,7 +49,10 @@ const AdminParticipant = () => {
         <div className={styles.settings__header}>
           <Headline title="Space" icon={faGrid2} />
           <Link
-            href="/blending/settings/spaces/create-space"
+            href={navigation.toSpace({
+              page: routes.settings.space.spaces,
+              extension: ["create-space"],
+            })}
             className={styles.settings__button}
             onClick={() => setInviteModal(true)}
           >
