@@ -62,7 +62,7 @@ const RegisterBigtopa = () => {
 
       // USER EXISTS
       if (existence !== StatusType.UserNotExist) {
-        toastError("User already exists in this platform under different tenant");
+        toastError("You have an existing account. Please Sign In");
         return router.push("/account/join");
       } else {
         // USER DOESN'T EXIST

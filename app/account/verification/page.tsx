@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import styles from "../account.module.scss";
+import styles from "./page.module.scss";
 import { z } from "zod";
 import { useRouter, useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { autoSignIn, confirmSignUp } from "aws-amplify/auth";
 import { toastError } from "utils/toast";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 const tokenSchema = z.object({
   token: z.string(),
@@ -43,6 +44,7 @@ const Verification = () => {
       }
     } catch (error: any) {
       toastError(error.message);
+      setLoading(false);
     }
   };
 
@@ -59,7 +61,7 @@ const Verification = () => {
             <button className={styles.resendbtn}>Resend Code</button>
           </div>
           <button type="submit" className={styles.form__button}>
-            Verify
+            {loading ? <Spinner size={25} /> : "Verify"}
           </button>
         </form>
       </main>

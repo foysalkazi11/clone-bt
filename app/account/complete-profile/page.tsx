@@ -9,6 +9,10 @@ import { fetchUserAttributes } from "aws-amplify/auth";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@apollo/client";
 import { CREATE_TENANT } from "@graphql/tenant.graphql";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import { toastError } from "utils/toast";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 const tenantSchema = z.object({
   tenantName: z.string(),
@@ -21,9 +25,9 @@ const tenantDefault: TTenant = {
 };
 
 const CompleteProfile = () => {
-  const user = useUser();
   const router = useRouter();
-  console.log(user);
+  const navigation = useNavigation();
+
   const { register, handleSubmit, watch } = useForm<TTenant>({
     resolver: zodResolver(tenantSchema),
     defaultValues: tenantDefault,
@@ -34,6 +38,15 @@ const CompleteProfile = () => {
   const [createTenant] = useMutation(CREATE_TENANT);
 
   const onSubmit: SubmitHandler<TTenant> = async (data) => {
+    console.log(
+      navigation.toSpace({
+        tenant: data.tenantId,
+        spaceType: "space",
+        space: "home",
+        page: routes.settings.space.profile,
+      }),
+    );
+
     setLoading(true);
     try {
       const { email } = await fetchUserAttributes();
@@ -46,11 +59,18 @@ const CompleteProfile = () => {
           },
         },
       });
-      router.push(`/${data.tenantId}/home/settings/profile`);
-    } catch (error) {
-      console.log("error confirming sign up", error);
+      router.push(
+        navigation.toSpace({
+          tenant: data.tenantId,
+          spaceType: "space",
+          space: "home",
+          page: routes.settings.space.profile,
+        }),
+      );
+    } catch (error: any) {
+      toastError(error.message);
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (
@@ -62,7 +82,7 @@ const CompleteProfile = () => {
           <input type="ext" placeholder="Tenant URL" className={styles.field} {...register("tenantId")} />
           <p>https://www.bigtopa.com/{watch("tenantId")}</p>
           <button type="submit" className={styles.form__button}>
-            Submit
+            {loading ? <Spinner size={25} /> : "Submit"}
           </button>
           <label className={styles.form__checkbox}>
             <input type="checkbox" />
