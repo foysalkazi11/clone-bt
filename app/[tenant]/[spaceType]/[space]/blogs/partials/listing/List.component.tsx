@@ -12,6 +12,7 @@ import { useSpace } from "hooks/useSpace";
 import routes from "routes";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { BlogsQuery } from "@type/graphql";
+import useNavigation from "hooks/useNavigation";
 
 type Blogs = BlogsQuery["getAllSpaceBlogs"];
 const BlogList = ({ blogs }: { blogs: Blogs }) => {
@@ -34,9 +35,15 @@ const BlogList = ({ blogs }: { blogs: Blogs }) => {
 
 const Blog = (props: Blogs[number]) => {
   const { id } = useSpace();
-  const { __typename, _id, slug, title, description, author } = props;
+  const { toSpace } = useNavigation();
+  const { __typename, _id, slug, title, description, author, spaceId } = props;
 
-  const blogRoute = `/blending/${id}/${routes.library.blogs}/${slug}`;
+  const blogRoute = toSpace({
+    spaceType: spaceId.spaceType,
+    space: spaceId.slug,
+    page: routes.library.blogs,
+    extension: [slug],
+  });
 
   const [deleteBlog] = useMutation(DELETE_SPACE_BLOG, {
     update(cache) {

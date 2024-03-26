@@ -15,10 +15,13 @@ import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import Link from "next/link";
 import { Member } from "@type/graphql";
 import { useUser } from "context/Auth.context";
+import useNavigation from "hooks/useNavigation";
 
 const ParticipantsPage = () => {
   const { id, tenant } = useSpace();
   const { role } = useUser();
+  const navigation = useNavigation();
+  const [showSettings, setShowSettings] = useState(false);
   const [showList, setShowList] = useState(false);
   const [page, setPage] = useState(1);
 
@@ -47,7 +50,7 @@ const ParticipantsPage = () => {
     <SpaceWrapper>
       <Fragment>
         <Actionbar title="Participants" onSearch={() => {}}>
-          <Link href={`/${tenant}/${id}/participants/settings`}>
+          <Link href={navigation.toTenant("space/home/settings/participants")}>
             <IconButton icon={faUserGear} size={30} iconSize={23} />
           </Link>
         </Actionbar>

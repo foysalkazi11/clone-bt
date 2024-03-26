@@ -11,6 +11,10 @@ export const SPACE_BLOG = gql(`
       displayName
       image
     }
+    spaceId {
+      slug
+      spaceType
+    }
   }
 `);
 
@@ -51,7 +55,7 @@ export const DELETE_SPACE_BLOG = gql(`
 `);
 
 export const GET_SPACE_BLOGS = gql(`
-   query Blogs($spaceId: String) {
+  query Blogs($spaceId: String) {
     getAllSpaceBlogs(spaceId: $spaceId) {
       ...Blog
     }

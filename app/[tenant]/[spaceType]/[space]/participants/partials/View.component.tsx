@@ -6,7 +6,7 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Link from "next/link";
 import { useSpace } from "hooks/useSpace";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
-import useNavigation from "hooks/useSpaceRouter";
+import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 
 interface IParticipants extends Member {
@@ -36,14 +36,23 @@ export const Grid = (props: IParticipants) => {
         {space.participantsSettings.directMessage}
         {directMessage && (
           <Link
-            href={`${navigation.toSpace(id, `${routes.library.messages}/${member._id}`)}?user=${member.displayName}`}
+            href={navigation.toSpace({
+              page: routes.library.messages,
+              extension: [member._id],
+              queryParams: {
+                user: member.displayName!,
+              },
+            })}
           >
             <IconButton size={20} icon={faCommentLines} />
           </Link>
         )}
         {meetCall && <IconButton size={20} icon={faCameraWeb} />}
         {chatHistory && (
-          <Link className={styles.list__badge} href={`/${tenant}/${id}/participants/?user=${member._id}`}>
+          <Link
+            className={styles.list__badge}
+            href={navigation.toSpace({ page: routes.library.participants, queryParams: { user: member._id } })}
+          >
             13
           </Link>
         )}

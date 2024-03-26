@@ -13,7 +13,7 @@ import { useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
 import { SpaceFragment } from "@type/graphql";
 import Header from "@atomic/organism/Header/Header.component";
-import useNavigation from "hooks/useSpaceRouter";
+import useNavigation from "hooks/useNavigation";
 
 interface SpaceProps {
   params: {
