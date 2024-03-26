@@ -12,8 +12,8 @@ import { useMutation } from "@apollo/client";
 import { SAVE_MESSAGE } from "@graphql/saved.graphql";
 import Images from "./partials/Image";
 import LinkPreview from "./partials/Link";
-import useNavigation from "hooks/useSpaceRouter";
 import Link from "next/link";
+import useNavigation from "hooks/useNavigation";
 
 export type TThreadReply = {
   parent: Message | null;
@@ -41,7 +41,7 @@ const Post: React.FC<PostProps> = (props) => {
 
   const {
     isHome,
-    space: { name, slug },
+    space: { name, slug, spaceType },
   } = useSpace();
   const output = useEditorContent(content!);
 
@@ -96,15 +96,13 @@ const Post: React.FC<PostProps> = (props) => {
     });
   };
 
-  console.log(name);
-
   return (
     <article ref={postRef} className={styles.post} style={isReply ? { padding: "1rem 2rem 1rem 8rem" } : {}}>
       <Avatar size="4rem" src={senderProfile?.image} className="mr-20" />
       <div className={styles.post__content}>
         <div className={styles.post__content_main}>
           {isHome && !isReply ? (
-            <Link href={navigation.toSpace(space!)} className={styles.post__space}>
+            <Link href={navigation.toSpace({ space: spaceInfo?.name })} className={styles.post__space}>
               {spaceInfo?.name}
             </Link>
           ) : null}

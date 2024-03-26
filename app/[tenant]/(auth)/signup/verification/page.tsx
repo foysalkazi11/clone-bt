@@ -13,7 +13,7 @@ import { CREATE_USER } from "@graphql/user.graphql";
 import styles from "../../layout.module.scss";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { toastError } from "utils/toast";
-import useNavigation from "hooks/useSpaceRouter";
+import useNavigation from "hooks/useNavigation";
 
 const tokenSchema = z.object({
   token: z.string(),
