@@ -13,7 +13,7 @@ import routes from "routes";
 import { toastError } from "utils/toast";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { SpaceFragment } from "@type/graphql";
-import useNavigation from "hooks/useSpaceRouter";
+import useNavigation from "hooks/useNavigation";
 
 interface CommunityProps {
   space: SpaceFragment;
