@@ -15,9 +15,9 @@ type FilterResultWithMenuProps = {
   // filter results
   filterResults?: number;
   // handle click collection button
-  handleClickCollectionButton?: () => void;
+  handleAddToCollection?: () => void;
   // handle click tag button
-  handleClickTagButton?: () => void;
+  handleOpenCollectionForm?: () => void;
   // all filter options
   tags?: TagProps;
 };
@@ -29,6 +29,8 @@ const FilterResultWithMenu = (props: FilterResultWithMenuProps) => {
       removeHandler: () => {},
       className: "",
     },
+    handleAddToCollection = () => {},
+    handleOpenCollectionForm = () => {},
   } = props;
   return (
     <div className={styles.filterResultWithMenu}>
@@ -40,11 +42,11 @@ const FilterResultWithMenu = (props: FilterResultWithMenuProps) => {
       ) : null}
 
       <div className={styles.filterResultWithMenu__icons}>
-        <IconButton variant="fade" size={36} iconSize={16}>
+        <IconButton onClick={handleAddToCollection} variant="fade" size={36} iconSize={16}>
           <img src={"/icons/tagPlus.svg"} alt="" />
         </IconButton>
 
-        <IconButton icon={faTags} variant="fade" size={36} iconSize={16} />
+        <IconButton onClick={handleOpenCollectionForm} icon={faTags} variant="fade" size={36} iconSize={16} />
       </div>
     </div>
   );

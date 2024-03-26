@@ -1824,6 +1824,24 @@ export type GetASpaceBlogByIdQuery = {
   };
 };
 
+export type GetAllGroupsForATenantQueryVariables = Exact<{
+  groupType: GroupType;
+}>;
+
+export type GetAllGroupsForATenantQuery = {
+  __typename?: "Query";
+  getAllGroupsForATenant: Array<{
+    __typename?: "Group";
+    _id: string;
+    description?: string | null;
+    groupName: string;
+    groupType: GroupType;
+    items: Array<string>;
+    liveFilters?: boolean | null;
+    slug: string;
+  }>;
+};
+
 export type FilesQueryVariables = Exact<{
   input: UserImagesInput;
 }>;
@@ -4065,6 +4083,51 @@ export const GetASpaceBlogByIdDocument = {
     },
   ],
 } as unknown as DocumentNode<GetASpaceBlogByIdQuery, GetASpaceBlogByIdQueryVariables>;
+export const GetAllGroupsForATenantDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAllGroupsForATenant" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "groupType" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "GroupType" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllGroupsForATenant" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "groupType" },
+                value: { kind: "Variable", name: { kind: "Name", value: "groupType" } },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "groupName" } },
+                { kind: "Field", name: { kind: "Name", value: "groupType" } },
+                { kind: "Field", name: { kind: "Name", value: "items" } },
+                { kind: "Field", name: { kind: "Name", value: "liveFilters" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetAllGroupsForATenantQuery, GetAllGroupsForATenantQueryVariables>;
 export const FilesDocument = {
   kind: "Document",
   definitions: [

@@ -4,10 +4,10 @@ import Table from "@atomic/molecules/Table/Table.component";
 import React, { Fragment, useEffect, useMemo, useState } from "react";
 import { columns } from "./partials/table/User.table";
 import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
-import { useQuery } from "@apollo/client";
+import { useLazyQuery, useQuery } from "@apollo/client";
 import { GET_ALL_MEMBERS, GET_SPACE_MEMBERS } from "@graphql/participant.graphql";
 import Headline from "@atomic/molecules/Headline/Headline.component";
-import { faFilter, faTimes, faUserGear } from "@fortawesome/pro-light-svg-icons";
+import { faFilter, faTags, faTimes, faUserGear } from "@fortawesome/pro-light-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -24,12 +24,17 @@ import FilterWithInput from "@atomic/molecules/Filter/FilterWithInput/FilterWith
 import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/FilterResultWithMenu.component";
 import AbsolutePanelPanel from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePanel.component";
 import ParticipantFilterCriteria from "./partials/ParticipantFilterCriteria/ParticipantFilterCriteria";
+import Collections from "@atomic/molecules/Collections/Collections.component";
+import { GET_ALL_GROUPS_FOR_A_TENANT } from "@graphql/collection.graphql";
+import { GroupType } from "@type/graphql";
+import notification from "@atomic/atoms/Notification.component";
 
 const AdminParticipant = () => {
   const [inviteModal, setInviteModal] = useState(false);
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [participantSearchInput, setParticipantSearchInput] = useState<string>("");
   const [isOpenFilterPanel, setIsOpenFilterPanel] = useState<boolean>(false);
+  const [isOpenCollectionPanel, setIsOpenCollectionPanel] = useState<boolean>(false);
   const [allTags, setTags] = useState<string[]>([]);
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 0,
@@ -40,6 +45,16 @@ const AdminParticipant = () => {
       input: { page: pageIndex + 1, spaceId: "home" },
     },
   });
+
+  const [getAllGroupsForATenant, groupsState] = useLazyQuery(GET_ALL_GROUPS_FOR_A_TENANT);
+
+  const handleGetAllGroupsForATenant = async () => {
+    try {
+      await getAllGroupsForATenant({ variables: { groupType: "USER" as GroupType } });
+    } catch (error) {
+      notification("error", "Failed to get all Collections");
+    }
+  };
 
   // check if already exists
   const isTagExist = (tag: string) => allTags.includes(tag);
@@ -109,6 +124,11 @@ const AdminParticipant = () => {
     setIsOpenFilterPanel(!isOpenFilterPanel);
   };
 
+  // toggle collection panel
+  const toggleCollectionPanel = () => {
+    setIsOpenCollectionPanel(!isOpenCollectionPanel);
+  };
+
   return (
     <Fragment>
       <AdminWrapper padding="2rem 24rem 2rem 6rem">
@@ -138,6 +158,7 @@ const AdminParticipant = () => {
               chips: allTags,
               removeHandler: removeTag,
             }}
+            handleOpenCollectionForm={toggleCollectionPanel}
           />
 
           <Table table={table} />
@@ -156,6 +177,16 @@ const AdminParticipant = () => {
           isTagExist={isTagExist}
           addTag={addTag}
         />
+      </AbsolutePanelPanel>
+      <AbsolutePanelPanel
+        open={isOpenCollectionPanel}
+        onToggle={toggleCollectionPanel}
+        onOpen={() => setIsOpenCollectionPanel(true)}
+        direction="right"
+        always={false}
+        icon={faTags}
+      >
+        <Collections />
       </AbsolutePanelPanel>
     </Fragment>
   );

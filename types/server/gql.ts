@@ -31,6 +31,8 @@ const documents = {
     types.BlogsDocument,
   "\n  query GetASpaceBlogById($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      ...Blog\n    }\n  }\n":
     types.GetASpaceBlogByIdDocument,
+  "\n  query GetAllGroupsForATenant($groupType: GroupType!) {\n  getAllGroupsForATenant(groupType: $groupType) {\n    _id\n    description\n    groupName\n    groupType\n    items\n    liveFilters\n    slug\n  }\n}\n":
+    types.GetAllGroupsForATenantDocument,
   "\n  query Files($input: UserImagesInput!) {\n    listUserImages(input: $input) {\n      images {\n        _id\n        chatId\n        image {\n          hash\n          url\n        }\n        spaceInfo{\n          slug\n          name\n        }\n        roomInfo {\n          slug\n        }\n        senderInfo{\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n":
     types.FilesDocument,
   "\n  fragment MessageFragment on Message {\n    _id\n    space\n    content\n    createdAt\n    senderProfile {\n      _id\n      displayName\n      image\n    }\n    images {\n      hash\n      url\n    }\n    parentId\n    isPinned\n    totalReplies\n    link {\n      title\n      image\n      description\n      link\n      platform {\n        name\n        favicon\n      }\n    }\n    spaceInfo {\n      name\n    }\n    siblingMessage{\n\t\t\tsenderProfile{\n\t\t\t\tdisplayName\n\t\t\t}\n\t\t}\n  }\n  fragment Message on Message {\n    ...MessageFragment\n    replies {\n      ...MessageFragment\n    }\n  }\n":
@@ -195,6 +197,12 @@ export function gql(
 export function gql(
   source: "\n  query GetASpaceBlogById($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      ...Blog\n    }\n  }\n",
 ): (typeof documents)["\n  query GetASpaceBlogById($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      ...Blog\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetAllGroupsForATenant($groupType: GroupType!) {\n  getAllGroupsForATenant(groupType: $groupType) {\n    _id\n    description\n    groupName\n    groupType\n    items\n    liveFilters\n    slug\n  }\n}\n",
+): (typeof documents)["\n  query GetAllGroupsForATenant($groupType: GroupType!) {\n  getAllGroupsForATenant(groupType: $groupType) {\n    _id\n    description\n    groupName\n    groupType\n    items\n    liveFilters\n    slug\n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
