@@ -16,7 +16,13 @@ export const Chip = (props: ChipProps) => {
     <div key={chip} className={styles.chip} style={style}>
       <span className={styles.chip__title}>{chip}</span>
       {removeHandler && (
-        <IconButton icon={faTimes} className={styles.chip__remove} onClick={() => removeHandler!(chip)} />
+        <IconButton
+          icon={faTimes}
+          size="1.6rem"
+          iconSize="1rem"
+          className={styles.chip__remove}
+          onClick={() => removeHandler!(chip)}
+        />
       )}
     </div>
   );

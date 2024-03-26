@@ -1,0 +1,28 @@
+@import "variables";
+.filterResultWithMenu {
+  width: 100%;
+  margin-top: 1.4rem;
+  margin-bottom: 2.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4rem;
+
+  &__results {
+    font-size: 1.6rem;
+    font-weight: 300;
+  }
+
+  &__icons {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  &__chipsContainer {
+    padding: 0.6rem 1rem;
+    border-radius: 2.5rem;
+    background-color: $shadowGrey;
+    flex: 1;
+  }
+}

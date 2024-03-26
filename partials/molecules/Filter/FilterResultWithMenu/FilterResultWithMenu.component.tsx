@@ -1,0 +1,53 @@
+import React from "react";
+import styles from "./FilterResultWithMenu.module.scss";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { faBookmark, faTags } from "@fortawesome/pro-light-svg-icons";
+import tagPlus from "./../../../../public/icons/tagPlus.svg";
+import Chips from "@atomic/molecules/Chips/Chips.component";
+
+type TagProps = {
+  chips: string[];
+  removeHandler?: (id: string) => void;
+  className?: string;
+};
+
+type FilterResultWithMenuProps = {
+  // filter results
+  filterResults?: number;
+  // handle click collection button
+  handleClickCollectionButton?: () => void;
+  // handle click tag button
+  handleClickTagButton?: () => void;
+  // all filter options
+  tags?: TagProps;
+};
+const FilterResultWithMenu = (props: FilterResultWithMenuProps) => {
+  const {
+    filterResults = 0,
+    tags = {
+      chips: [],
+      removeHandler: () => {},
+      className: "",
+    },
+  } = props;
+  return (
+    <div className={styles.filterResultWithMenu}>
+      <p className={styles.filterResultWithMenu__results}>{filterResults + " " + "results"}</p>
+      {tags.chips.length ? (
+        <div className={styles.filterResultWithMenu__chipsContainer}>
+          <Chips {...tags} />
+        </div>
+      ) : null}
+
+      <div className={styles.filterResultWithMenu__icons}>
+        <IconButton variant="fade" size={36} iconSize={16}>
+          <img src={"/icons/tagPlus.svg"} alt="" />
+        </IconButton>
+
+        <IconButton icon={faTags} variant="fade" size={36} iconSize={16} />
+      </div>
+    </div>
+  );
+};
+
+export default FilterResultWithMenu;
