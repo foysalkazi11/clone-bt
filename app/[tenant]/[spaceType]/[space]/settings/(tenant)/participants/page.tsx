@@ -12,7 +12,6 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faPlus } from "@fortawesome/pro-regular-svg-icons";
-import Switchmenu from "@atomic/molecules/Switchmenu/Switchmenu.component";
 import {
   PaginationState,
   SortingState,
@@ -23,14 +22,15 @@ import {
 import InviteModal from "./partials/invite/Invite.component";
 import FilterWithInput from "@atomic/molecules/Filter/FilterWithInput/FilterWithInput.component";
 import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/FilterResultWithMenu.component";
-import Panel from "@atomic/molecules/Panel/Panel.component";
 import AbsolutePanelPanel from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePanel.component";
+import ParticipantFilterCriteria from "./partials/ParticipantFilterCriteria/ParticipantFilterCriteria";
 
 const AdminParticipant = () => {
   const [inviteModal, setInviteModal] = useState(false);
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [participantSearchInput, setParticipantSearchInput] = useState<string>("");
-  const [isOpenFilterPanel, setIsOpenFilterPanel] = useState<boolean>(true);
+  const [isOpenFilterPanel, setIsOpenFilterPanel] = useState<boolean>(false);
+  const [allTags, setTags] = useState<string[]>([]);
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: 2,
@@ -41,6 +41,24 @@ const AdminParticipant = () => {
     },
   });
 
+  // check if already exists
+  const isTagExist = (tag: string) => allTags.includes(tag);
+
+  // add new tag
+  const addTag = (tag: string) => {
+    if (!isTagExist(tag)) {
+      setTags((pre) => [...pre, tag]);
+    }
+  };
+
+  // remove tag
+  const removeTag = (tag: string) => {
+    if (isTagExist(tag)) {
+      setTags((pre) => pre.filter((preTag) => preTag !== tag));
+    }
+  };
+
+  // filter participant base on search input
   const filteredParticipants = useMemo(() => {
     if (participantSearchInput) {
       const filteredParticipants = data?.getAllUsers.users.filter((user) => {
@@ -114,7 +132,13 @@ const AdminParticipant = () => {
               Add Participant
             </button>
           </div>
-          <FilterResultWithMenu filterResults={filteredParticipants?.length} />
+          <FilterResultWithMenu
+            filterResults={filteredParticipants?.length}
+            tags={{
+              chips: allTags,
+              removeHandler: removeTag,
+            }}
+          />
 
           <Table table={table} />
         </div>
@@ -127,7 +151,11 @@ const AdminParticipant = () => {
         always
         icon={faFilter}
       >
-        <div>Filter panel</div>
+        <ParticipantFilterCriteria
+          onClose={() => setIsOpenFilterPanel(false)}
+          isTagExist={isTagExist}
+          addTag={addTag}
+        />
       </AbsolutePanelPanel>
     </Fragment>
   );
