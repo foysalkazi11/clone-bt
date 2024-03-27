@@ -17,6 +17,9 @@ import { UserQuery } from "@type/graphql";
 
 import styles from "./page.module.scss";
 import uploadImage from "utils/image/uploadImage";
+import imagePaths from "configs/images";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import { toastSuccess } from "utils/toast";
 
 const userSchema = z.object({
   displayName: z.string().nullable(),
@@ -43,7 +46,7 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
     defaultValues: userDefault,
     resolver: zodResolver(userSchema),
   });
-  const { data } = useQuery(GET_USER, {
+  const { data: user } = useQuery(GET_USER, {
     onCompleted(data) {
       if (!data?.getUserInfo) return;
       const user = data?.getUserInfo;
@@ -58,17 +61,20 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
       });
     },
   });
-  const [updateUser] = useMutation(UPDATE_USER);
+  const [updateUser, { loading }] = useMutation(UPDATE_USER);
 
   const onUserUpdate: SubmitHandler<TUser> = async (data) => {
     let image = data.image;
     if (image instanceof File) {
-      const response = await uploadImage(image, params.tenant, {
+      await uploadImage(image, imagePaths.profile(params.tenant, user?.getUserInfo?._id!, "avatar"), {
+        maxWidthOrHeight: 50,
+      });
+      const response = await uploadImage(image, imagePaths.profile(params.tenant, user?.getUserInfo?._id!), {
         maxWidthOrHeight: 600,
       });
-      image = response?.data?.data?.file_url;
+      image = response?.data?.data?.image;
     }
-    updateUser({
+    await updateUser({
       variables: {
         input: {
           editableObject: {
@@ -80,6 +86,7 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
         },
       },
     });
+    toastSuccess("Profile updated successfully");
   };
 
   return (
@@ -96,10 +103,10 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
           <FormProvider {...methods}>
             <div className="row">
               <div className="col-4">
-                <Summary {...data?.getUserInfo!} />
+                <Summary {...user?.getUserInfo!} />
               </div>
               <div className="col-8">
-                <Profile onSubmit={onUserUpdate} />
+                <Profile loading={loading} onSubmit={onUserUpdate} />
               </div>
             </div>
           </FormProvider>
@@ -144,7 +151,7 @@ const Summary = (props: UserQuery["getUserInfo"]) => {
 };
 
 const Menu = ["About", "Membership", "Notification"] as const;
-const Profile = ({ onSubmit }: { onSubmit: SubmitHandler<TUser> }) => {
+const Profile = ({ loading, onSubmit }: { loading: boolean; onSubmit: SubmitHandler<TUser> }) => {
   const [tabValue, setTabValue] = useState<(typeof Menu)[number]>("About");
 
   const { register, handleSubmit } = useFormContext<TUser>();
@@ -188,7 +195,7 @@ const Profile = ({ onSubmit }: { onSubmit: SubmitHandler<TUser> }) => {
             </fieldset>
             <fieldset className="col-12">
               <button type="submit" className={styles.profile__submit}>
-                Update Profile
+                {loading ? <Spinner /> : "Update Profile"}
               </button>
             </fieldset>
           </form>
@@ -198,74 +205,3 @@ const Profile = ({ onSubmit }: { onSubmit: SubmitHandler<TUser> }) => {
   );
 };
 export default UserProfile;
-
-const DATA = [
-  {
-    spaceId: {
-      slug: "professional",
-      __typename: "SimpleSpace",
-    },
-    _id: "65aa22802d43b1aba66db7b3",
-    slug: "Room-1",
-    name: "Room 1",
-    description:
-      "We've combined the power of the Following feed with the For you feed so there’s one place to discover content on GitHub. There’s improved filtering so you can customize your feed exactly how you like it, and a shiny new visual design. ✨",
-    __typename: "SpaceRoomPopulated",
-  },
-  {
-    spaceId: {
-      slug: "professional",
-      __typename: "SimpleSpace",
-    },
-    _id: "65aa22cc2d43b1aba66db7be",
-    slug: "Room-2",
-    name: "Room 2",
-    description:
-      "We've combined the power of the Following feed with the For you feed so there’s one place to discover content on GitHub. There’s improved filtering so you can customize your feed exactly how you like it, and a shiny new visual design. ✨",
-    __typename: "SpaceRoomPopulated",
-  },
-  {
-    spaceId: {
-      slug: "educational-group",
-      __typename: "SimpleSpace",
-    },
-    _id: "65b0adb59ff2225e36eadc60",
-    slug: "new-era",
-    name: "New Era",
-    description: "This is a sample",
-    __typename: "SpaceRoomPopulated",
-  },
-  {
-    spaceId: {
-      slug: "educational-group",
-      __typename: "SimpleSpace",
-    },
-    _id: "65b0af4e812e568be66a70e1",
-    slug: "ice-domain",
-    name: "Ice Domain",
-    description: "This is a sample Description of a Space Room",
-    __typename: "SpaceRoomPopulated",
-  },
-  {
-    spaceId: {
-      slug: "potential-individual",
-      __typename: "SimpleSpace",
-    },
-    _id: "65b0afc3812e568be66a70e8",
-    slug: "waterfalls-expert",
-    name: "Waterfalls Expert",
-    description: "This is a sample Description of a Space Room",
-    __typename: "SpaceRoomPopulated",
-  },
-  {
-    spaceId: {
-      slug: "potential-individual",
-      __typename: "SimpleSpace",
-    },
-    _id: "65b0afe7812e568be66a70ee",
-    slug: "around-the-peak",
-    name: "Around The Peak",
-    description: "This is a sample Description of a Space Room",
-    __typename: "SpaceRoomPopulated",
-  },
-];
