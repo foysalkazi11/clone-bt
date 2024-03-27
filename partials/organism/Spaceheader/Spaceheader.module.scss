@@ -15,8 +15,9 @@
     align-items: center;
   }
   &__logo {
-    height: 3rem;
+    height: 4rem;
     width: 4rem;
+    object-fit: contain;
   }
   &__breadcrumbs {
     margin-left: 2.5rem;

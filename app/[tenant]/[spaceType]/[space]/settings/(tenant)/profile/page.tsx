@@ -8,7 +8,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faBuilding, faSave } from "@fortawesome/pro-regular-svg-icons";
-import { SpaceType } from "@type/graphql";
 import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
 import Headline from "@atomic/molecules/Headline/Headline.component";
 import ColorPicker from "@atomic/atoms/Forms/colorpicker/ColorPicker.component";
@@ -16,6 +15,10 @@ import getImage from "utils/image/getImage";
 import { useMutation, useQuery } from "@apollo/client";
 import { EDIT_TENANT, GET_TENANT } from "@graphql/tenant.graphql";
 import uploadImage from "utils/image/uploadImage";
+import imagePaths from "configs/images";
+import { toastSuccess } from "utils/toast";
+import Button from "@atomic/atoms/Button/Button.component";
+import SaveButton from "@atomic/atoms/Button/Save.component";
 
 const tenantSchema = z.object({
   tenantName: z.string(),
@@ -59,7 +62,7 @@ const TenantProfile = ({ params }: { params: { tenant: string } }) => {
       setBanner(tenant?.banner!);
     },
   });
-  const [editTenant] = useMutation(EDIT_TENANT);
+  const [editTenant, { loading }] = useMutation(EDIT_TENANT);
 
   const [logo, setLogo] = useState<File | string>("");
   const [banner, setBanner] = useState<File | string>("");
@@ -67,12 +70,12 @@ const TenantProfile = ({ params }: { params: { tenant: string } }) => {
   const onEditTenant: SubmitHandler<TTenant> = async (data) => {
     let logoUrl, bannerUrl;
     if (logo instanceof File) {
-      const { data } = await uploadImage(logo, params.tenant);
-      logoUrl = data?.data?.file_url;
+      const { data } = await uploadImage(logo, imagePaths.tenant.logo(params.tenant), { maxWidthOrHeight: 200 });
+      logoUrl = data?.data?.image;
     }
     if (banner instanceof File) {
-      const { data } = await uploadImage(banner, params.tenant);
-      bannerUrl = data?.data?.file_url;
+      const { data } = await uploadImage(banner, imagePaths.tenant.banner(params.tenant), { maxSizeMB: 1 });
+      bannerUrl = data?.data?.image;
     }
     await editTenant({
       variables: {
@@ -86,6 +89,7 @@ const TenantProfile = ({ params }: { params: { tenant: string } }) => {
         },
       },
     });
+    toastSuccess("Successfully updated the tenant");
   };
 
   return (
@@ -95,7 +99,7 @@ const TenantProfile = ({ params }: { params: { tenant: string } }) => {
         <form className={styles.spaceform} onSubmit={methods.handleSubmit(onEditTenant)}>
           <header className="flex ai-center jc-between">
             <h1 className={styles.spaceform__heading}>Profile Settings</h1>
-            <IconButton icon={faSave} variant="secondary" type="submit" />
+            <SaveButton loading={loading} />
           </header>
           <div className="row">
             <div className="col-6">

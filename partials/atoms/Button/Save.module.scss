@@ -1,0 +1,11 @@
+@import "variables";
+
+.save {
+  display: block;
+  height: 4rem;
+  width: 10rem;
+  font-size: 1.6rem;
+  border-radius: 5px;
+  background-color: $secondaryColor;
+  color: white;
+}

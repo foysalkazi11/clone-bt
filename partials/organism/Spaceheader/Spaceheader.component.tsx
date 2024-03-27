@@ -7,6 +7,7 @@ import styles from "./Spaceheader.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useSpace } from "hooks/useSpace";
 import UserMenu from "../User.component";
+import imagePaths from "configs/images";
 
 const Header = () => {
   const { isHome, tenant, space } = useSpace();
@@ -14,11 +15,7 @@ const Header = () => {
     <header className={styles.header}>
       <div className={styles.header__wrapper}>
         <Link href={`/${tenant}`}>
-          <img
-            className={styles.header__logo}
-            src="https://app.blending101.com/logo_small.svg"
-            alt="Blending101 Logo"
-          />
+          <img className={styles.header__logo} src={imagePaths.tenant.logo(tenant, true)} alt="Blending101 Logo" />
         </Link>
         <div className={styles.header__breadcrumbs}>
           <Link className={isHome ? styles.active : ""} href={`/${tenant}/space/home/participants`}>
