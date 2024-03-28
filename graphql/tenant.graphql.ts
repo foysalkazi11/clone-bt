@@ -56,3 +56,20 @@ export const EDIT_TENANT = gql(`
     }
   }
 `);
+
+export const LIST_USER_TENANT_INFO = gql(`
+  query ListUserTenantInfo {
+  listUserTenantInfo {
+    _id
+    banner
+    description
+    lastVisit
+    logo
+    tenantId
+    tenantName
+    tenantPackage
+    totalMembers
+    userRole
+  }
+}
+`);
