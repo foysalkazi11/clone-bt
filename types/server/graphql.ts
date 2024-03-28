@@ -89,7 +89,13 @@ export type BasicSpaceInput = {
   description?: InputMaybe<Scalars["String"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
+  spaceType?: InputMaybe<Scalars["String"]["input"]>;
   updatedAt?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+};
+
+export type BetweenObjet = {
+  from: Scalars["String"]["input"];
+  to: Scalars["String"]["input"];
 };
 
 export type ChatList = {
@@ -497,6 +503,13 @@ export enum InviteType {
   Tenant = "TENANT",
 }
 
+export type JoinDateFilterObject = {
+  after?: InputMaybe<Scalars["String"]["input"]>;
+  at?: InputMaybe<Scalars["String"]["input"]>;
+  before?: InputMaybe<Scalars["String"]["input"]>;
+  between?: InputMaybe<BetweenObjet>;
+};
+
 export type LastMessage = {
   __typename?: "LastMessage";
   content?: Maybe<Scalars["String"]["output"]>;
@@ -658,6 +671,11 @@ export enum ModelSortDirection {
   Desc = "DESC",
 }
 
+export type MongoQueryInput = {
+  limit: Scalars["Int"]["input"];
+  nextPage?: InputMaybe<Scalars["Int"]["input"]>;
+};
+
 export type Mutation = {
   __typename?: "Mutation";
   /**
@@ -684,11 +702,7 @@ export type Mutation = {
   createMessageNotification?: Maybe<Notification>;
   /**   Group */
   createNewGroup: Group;
-  /**
-   *   END: private mutations
-   *  mongodb lambda resolver
-   *  Space
-   */
+  /**   Space */
   createNewSpace: Space;
   /**   SpaceArchive */
   createNewSpaceArchive: SimpleSpaceArchive;
@@ -726,6 +740,12 @@ export type Mutation = {
   togglePinMessage?: Maybe<Scalars["Boolean"]["output"]>;
   updateAGroup: Group;
   updateUser: Scalars["String"]["output"];
+  /**
+   *   END: private mutations
+   *  mongodb lambda resolver
+   *  update user available status
+   */
+  updateUserStatus?: Maybe<UserOnlineStatus>;
 };
 
 export type MutationAcceptSpaceInviteArgs = {
@@ -908,6 +928,10 @@ export type MutationUpdateUserArgs = {
   input: EditUser;
 };
 
+export type MutationUpdateUserStatusArgs = {
+  input: UserStatusInput;
+};
+
 export type Notification = {
   __typename?: "Notification";
   apps: Scalars["Int"]["output"];
@@ -1020,6 +1044,7 @@ export type Query = {
   __typename?: "Query";
   checkTenantId: Scalars["Boolean"]["output"];
   checkUserExistence: StatusType;
+  filterUser: Array<UserProfile>;
   getASingleUserByEmail: UserProfile;
   getASpaceArchiveById: PopulatedSpaceArchive;
   getASpaceBlogById: SpaceBlog;
@@ -1036,10 +1061,7 @@ export type Query = {
   getAllMembersOfASpace2: UsersWithPagination;
   /**   SpaceArchive */
   getAllSpaceArchives: Array<SimpleSpaceArchive>;
-  /**
-   *   mongodb lambda resolver
-   *  SpaceBlog
-   */
+  /**   SpaceBlog */
   getAllSpaceBlogs: Array<SpaceBlog>;
   getAllSpaceEventSuggestions: Array<SimpleSpaceEvent>;
   /**   Space Event */
@@ -1064,6 +1086,11 @@ export type Query = {
   /**   User */
   getUserInfo: Member;
   getUserMentionList: Array<UserProfile>;
+  /**
+   *   mongodb lambda resolver
+   * OnlineOfflineStatus
+   */
+  getUsersStatus?: Maybe<UsersActiveStatus>;
   listChatsUsers: ChatList;
   listMentions: MentionedMessagesList;
   /**   dynamodb lambda resolver */
@@ -1075,6 +1102,7 @@ export type Query = {
   listPinMessages: PinMessageList;
   listReplyMessages: Array<Message>;
   listUserImages: UserImages;
+  listUserTenantInfo: Array<UserTenant>;
   searchSpaceUsers: Array<UserProfile>;
   viewItemsInAGroup: Array<Entity>;
   viewItemsInASpaceGroup: Array<Space>;
@@ -1087,6 +1115,10 @@ export type QueryCheckTenantIdArgs = {
 
 export type QueryCheckUserExistenceArgs = {
   input: CheckUserExistenceInput;
+};
+
+export type QueryFilterUserArgs = {
+  input: UserFilterInput;
 };
 
 export type QueryGetASingleUserByEmailArgs = {
@@ -1180,6 +1212,10 @@ export type QueryGetUserMentionListArgs = {
   input: MentionListFilter;
 };
 
+export type QueryGetUsersStatusArgs = {
+  input: MongoQueryInput;
+};
+
 export type QueryListChatsUsersArgs = {
   input: ChatUsersQueryInput;
 };
@@ -1258,6 +1294,7 @@ export type ReplyMessageInput = {
 
 export enum RoleType {
   Admin = "ADMIN",
+  All = "ALL",
   Facilitator = "FACILITATOR",
   Guest = "GUEST",
   Member = "MEMBER",
@@ -1438,6 +1475,7 @@ export type SpaceRoomPopulated = {
 };
 
 export enum SpaceType {
+  All = "ALL",
   Community = "COMMUNITY",
   Event = "EVENT",
   Provider = "PROVIDER",
@@ -1471,9 +1509,11 @@ export type Subscription = {
   onCreateMessageByAllSpace: Message;
   onCreateMessageByRoom: Message;
   onCreateMessageBySpaceId: Message;
+  /**   In the onCreateMessageMentioned, the targetUserId parameter refers to the user's own user Id. */
   onCreateMessageMentioned: MentionedMessages;
   onCreateMessageNotification: Notification;
   onCreateUserMessage: Message;
+  onUpdateUserStatus: UserOnlineStatus;
   onUserMessageCreatedByParticipant: ChatParticipant;
 };
 
@@ -1501,6 +1541,10 @@ export type SubscriptionOnCreateUserMessageArgs = {
   receiverId: Scalars["String"]["input"];
   senderId: Scalars["String"]["input"];
   space: Scalars["String"]["input"];
+};
+
+export type SubscriptionOnUpdateUserStatusArgs = {
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type SubscriptionOnUserMessageCreatedByParticipantArgs = {
@@ -1579,6 +1623,23 @@ export type UserFacilitator = {
   userId?: Maybe<Member>;
 };
 
+export type UserFilterInput = {
+  /**  done */
+  includeItems?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  /**  done */
+  joinDate?: InputMaybe<JoinDateFilterObject>;
+  membership?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  participantsTypes?: InputMaybe<Array<RoleType>>;
+  /**  done */
+  searchText?: InputMaybe<Scalars["String"]["input"]>;
+  /**  done */
+  spaceIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  /**  done */
+  spaceTypes?: InputMaybe<Array<SpaceType>>;
+  /**  done */
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
 export type UserImages = {
   __typename?: "UserImages";
   images: Array<ImageInfo>;
@@ -1601,14 +1662,23 @@ export type UserMessageInput = {
   space: Scalars["String"]["input"];
 };
 
+export type UserOnlineStatus = {
+  __typename?: "UserOnlineStatus";
+  online?: Maybe<Scalars["Boolean"]["output"]>;
+  tenantId?: Maybe<Scalars["String"]["output"]>;
+  userId?: Maybe<Scalars["String"]["output"]>;
+};
+
 export type UserProfile = {
   __typename?: "UserProfile";
   _id: Scalars["ID"]["output"];
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   displayName?: Maybe<Scalars["String"]["output"]>;
   email?: Maybe<Scalars["String"]["output"]>;
   firstName?: Maybe<Scalars["String"]["output"]>;
   image?: Maybe<Scalars["String"]["output"]>;
   lastName?: Maybe<Scalars["String"]["output"]>;
+  role?: Maybe<RoleType>;
 };
 
 export type UserProfileInput = {
@@ -1632,6 +1702,31 @@ export type UserReference = {
   role: RoleType;
   tenantId: Tenant;
   userId: Member;
+};
+
+export type UserStatusInput = {
+  online: Scalars["Boolean"]["input"];
+};
+
+export type UserTenant = {
+  __typename?: "UserTenant";
+  _id: Scalars["ID"]["output"];
+  banner?: Maybe<Scalars["String"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  lastVisit?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  logo?: Maybe<Scalars["String"]["output"]>;
+  tenantId: Scalars["String"]["output"];
+  tenantName?: Maybe<Scalars["String"]["output"]>;
+  tenantPackage?: Maybe<Scalars["String"]["output"]>;
+  totalMembers?: Maybe<Scalars["Float"]["output"]>;
+  userRole?: Maybe<RoleType>;
+};
+
+export type UsersActiveStatus = {
+  __typename?: "UsersActiveStatus";
+  nextPage?: Maybe<Scalars["Int"]["output"]>;
+  /**   JSON string containing user data with online availability {"userId":true} */
+  users: Scalars["String"]["output"];
 };
 
 export type UsersWithPagination = {
@@ -2228,6 +2323,29 @@ export type OnNotificationSubscription = {
     files: number;
     blogs: number;
   };
+};
+
+export type StatusQueryVariables = Exact<{ [key: string]: never }>;
+
+export type StatusQuery = {
+  __typename?: "Query";
+  getUsersStatus?: { __typename?: "UsersActiveStatus"; users: string } | null;
+};
+
+export type SetUserStatusMutationVariables = Exact<{ [key: string]: never }>;
+
+export type SetUserStatusMutation = {
+  __typename?: "Mutation";
+  updateUserStatus?: { __typename?: "UserOnlineStatus"; userId?: string | null } | null;
+};
+
+export type OnUserActivitySubscriptionVariables = Exact<{
+  tenantId: Scalars["String"]["input"];
+}>;
+
+export type OnUserActivitySubscription = {
+  __typename?: "Subscription";
+  onUpdateUserStatus: { __typename?: "UserOnlineStatus"; userId?: string | null };
 };
 
 export type GetAllMembersQueryVariables = Exact<{
@@ -5018,6 +5136,121 @@ export const OnNotificationDocument = {
     },
   ],
 } as unknown as DocumentNode<OnNotificationSubscription, OnNotificationSubscriptionVariables>;
+export const StatusDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "Status" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getUsersStatus" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "limit" },
+                      value: { kind: "IntValue", value: "100" },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "Field", name: { kind: "Name", value: "users" } }],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<StatusQuery, StatusQueryVariables>;
+export const SetUserStatusDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SetUserStatus" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "updateUserStatus" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "online" },
+                      value: { kind: "BooleanValue", value: true },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "Field", name: { kind: "Name", value: "userId" } }],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SetUserStatusMutation, SetUserStatusMutationVariables>;
+export const OnUserActivityDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "subscription",
+      name: { kind: "Name", value: "OnUserActivity" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "tenantId" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "String" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "onUpdateUserStatus" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "tenantId" },
+                value: { kind: "Variable", name: { kind: "Name", value: "tenantId" } },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "Field", name: { kind: "Name", value: "userId" } }],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<OnUserActivitySubscription, OnUserActivitySubscriptionVariables>;
 export const GetAllMembersDocument = {
   kind: "Document",
   definitions: [

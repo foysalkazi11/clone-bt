@@ -1,4 +1,6 @@
+"use client";
 import TenantProvider from "context/Tenant.context";
+import useActivitiyStatus from "hooks/api/useActivitiyStatus";
 import React from "react";
 
 interface TenantLayoutProps {
@@ -9,6 +11,10 @@ interface TenantLayoutProps {
 }
 
 const TenantLayout = ({ children, params }: TenantLayoutProps) => {
-  return <TenantProvider slug={params.tenant}>{children}</TenantProvider>;
+  const { tenant } = params;
+
+  useActivitiyStatus(tenant);
+
+  return <TenantProvider slug={tenant}>{children}</TenantProvider>;
 };
 export default TenantLayout;

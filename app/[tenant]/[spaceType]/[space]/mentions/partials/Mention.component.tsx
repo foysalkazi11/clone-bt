@@ -5,18 +5,21 @@ import styles from "./Mention.module.scss";
 import Status from "@atomic/atoms/Status/Status.component";
 import { MentionsQuery } from "@type/graphql";
 import useEditorContent from "hooks/utils/useEditorContent";
+import { userStatus } from "hooks/api/useActivitiyStatus";
 
 type Mention = MentionsQuery["listMentions"]["items"][number];
 const Mention = (props: Mention) => {
   const { senderInfo, content } = props;
   const output = useEditorContent(content!);
+
+  const status = userStatus();
   return (
     <article className={styles.mention}>
       <Avatar size="4.5rem" src={senderInfo?.image} />
       <div className={styles.mention__content}>
         <header className={styles.mention__title}>
           <h3>
-            <Status online={Math.random() > 0.5} /> {senderInfo?.displayName}
+            <Status online={status[senderInfo?._id!]} /> {senderInfo?.displayName}
           </h3>
           <span>4 hours ago</span>
         </header>
