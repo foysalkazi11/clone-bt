@@ -110,6 +110,8 @@ const documents = {
     types.GetATenantByTenantIdDocument,
   "\n  mutation EditATenant($input: EditTenant!) {\n    editATenant(input: $input) {\n      _id\n    }\n  }\n":
     types.EditATenantDocument,
+  "\n  query ListUserTenantInfo {\n  listUserTenantInfo {\n    _id\n    banner\n    description\n    lastVisit\n    logo\n    tenantId\n    tenantName\n    tenantPackage\n    totalMembers\n    userRole\n  }\n}\n":
+    types.ListUserTenantInfoDocument,
   "\n  query SpaceMessage($space: String!, $user: String, $nextToken: String) {\n    listMessagesForSpace(input: { limit: 50, space: $space, userId: $user, nextToken: $nextToken }) {\n      nextToken\n      items {\n        ...Message\n      }\n    }\n  }\n":
     types.SpaceMessageDocument,
   "\n  query Replies($input: ReplyMessageInput!) {\n    listReplyMessages(input: $input) {\n      ...Message\n    }\n  }\n":
@@ -456,6 +458,12 @@ export function gql(
 export function gql(
   source: "\n  mutation EditATenant($input: EditTenant!) {\n    editATenant(input: $input) {\n      _id\n    }\n  }\n",
 ): (typeof documents)["\n  mutation EditATenant($input: EditTenant!) {\n    editATenant(input: $input) {\n      _id\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query ListUserTenantInfo {\n  listUserTenantInfo {\n    _id\n    banner\n    description\n    lastVisit\n    logo\n    tenantId\n    tenantName\n    tenantPackage\n    totalMembers\n    userRole\n  }\n}\n",
+): (typeof documents)["\n  query ListUserTenantInfo {\n  listUserTenantInfo {\n    _id\n    banner\n    description\n    lastVisit\n    logo\n    tenantId\n    tenantName\n    tenantPackage\n    totalMembers\n    userRole\n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -1,0 +1,240 @@
+@import "variables";
+.dashboardContainer {
+  width: 100%;
+  margin: 0 auto;
+  max-width: 144rem;
+  min-height: 102.4rem;
+  background: #ffffff;
+  padding-bottom: 21rem;
+}
+
+.header {
+  width: 100%;
+  padding: 1.2rem 3.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  &__logoContainer {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  &__logo {
+    width: 6rem;
+    height: 3.6rem;
+  }
+  &__brandName {
+    font-size: 2.1rem;
+    color: #a2a2a2;
+    line-height: 2.6rem;
+    font-weight: 400;
+    letter-spacing: 0.3rem;
+  }
+
+  &__linkContainer {
+    display: flex;
+    align-items: center;
+    gap: 4.5rem;
+  }
+  &__link {
+    font-size: 1.8rem;
+    color: #808191;
+    text-decoration: none;
+    font-weight: 400;
+    display: inline-block;
+    position: relative;
+    letter-spacing: 0.1rem;
+    &__active {
+      color: $black;
+      &::after {
+        background: #fe5d1f;
+        bottom: -0.3rem; /* Adjust this value to position the underline */
+        content: "";
+        display: block;
+        height: 2px;
+        left: 50%;
+        position: absolute;
+        transform: translateX(-50%); /* Centering the underline */
+        width: 3.2rem;
+      }
+    }
+  }
+
+  &__signOutBtn {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: $white;
+
+    &__text {
+      text-wrap: nowrap;
+      font-weight: 400;
+    }
+  }
+}
+
+.welcomeText {
+  padding-top: 10.6rem;
+  padding-left: 18.6rem;
+  font-size: 3.6rem;
+  color: $black;
+  font-weight: 400;
+  font: inter;
+  span {
+    font-weight: 700;
+  }
+}
+
+.spaceCardContainer {
+  width: 100%;
+  padding-top: 6.5rem;
+  margin: 0 auto;
+
+  &__spaceEmail {
+    font-family: Segoe UI;
+    font-size: 1.8rem;
+    font-weight: 400;
+    line-height: 2.3rem;
+    text-align: center;
+    padding-bottom: 3.1rem;
+    color: $black;
+    letter-spacing: 0.5px;
+  }
+
+  &__cardContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3.1rem;
+  }
+}
+
+.spaceCard {
+  width: 100%;
+  max-width: 68rem;
+  border-radius: 1.2rem;
+  border: 1px solid #dddddd;
+  padding: 2.6rem 2rem 1.7rem 2.5rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.7rem;
+
+  &__contentContainer {
+    display: flex;
+    align-items: center;
+    gap: 1.7rem;
+  }
+
+  &__logo {
+    width: 7.5rem;
+    height: 7.5rem;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  &__contentBox {
+    width: 100%;
+    max-width: 37rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__contentHeading {
+    width: 37rem;
+    font: Segoe UI;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 2rem;
+    // letter-spacing: 0.1rem;
+    color: $primaryColor;
+    padding-bottom: 0.3rem;
+  }
+
+  &__contentDescription {
+    font: Segoe UI;
+    font-size: 1.4rem;
+    font-weight: 400;
+    line-height: 1.8rem;
+    color: #1c1c1c;
+    padding-bottom: 0.5rem;
+    // letter-spacing: 0.2px;
+  }
+
+  &__contentBottomBox {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  &__visitNowBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 12.5rem;
+    height: 3.3rem;
+    border: 1px solid $primaryColor;
+    border-radius: 0.6rem;
+    outline: none;
+    gap: 2.1rem;
+
+    &:hover &__arrowIcon {
+      transition: all 0.3s linear;
+      transform: translate(0.2rem);
+    }
+
+    &__text {
+      font-family: Segoe UI;
+      font-size: 1.3rem;
+      font-weight: 400;
+      line-height: 1.7rem;
+      color: $primaryColor;
+    }
+
+    &__arrowIcon {
+      width: 1.8rem;
+      height: 1.8rem;
+      border-radius: 50%;
+      background-color: $primaryColor;
+      color: $white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+}
+
+.bottomTextContainer {
+  width: 100%;
+  padding-top: 3.1rem;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+
+  &__text {
+    font-family: Segoe UI;
+    font-size: 1.8rem;
+    font-weight: 400;
+    line-height: 2.4rem;
+
+    &--back {
+      color: $black;
+    }
+    &--primary {
+      color: $primaryColor;
+      cursor: pointer;
+    }
+  }
+
+  &__icon {
+    color: $primaryColor;
+    cursor: pointer;
+  }
+}

@@ -1627,12 +1627,13 @@ export type UserFilterInput = {
   /**  done */
   includeItems?: InputMaybe<Array<Scalars["String"]["input"]>>;
   /**  done */
+  individualSpace?: InputMaybe<Scalars["String"]["input"]>;
+  /**  done */
   joinDate?: InputMaybe<JoinDateFilterObject>;
   membership?: InputMaybe<Array<Scalars["String"]["input"]>>;
   participantsTypes?: InputMaybe<Array<RoleType>>;
   /**  done */
   searchText?: InputMaybe<Scalars["String"]["input"]>;
-  /**  done */
   spaceIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   /**  done */
   spaceTypes?: InputMaybe<Array<SpaceType>>;
@@ -2758,6 +2759,25 @@ export type EditATenantMutationVariables = Exact<{
 }>;
 
 export type EditATenantMutation = { __typename?: "Mutation"; editATenant: { __typename?: "Tenant"; _id: string } };
+
+export type ListUserTenantInfoQueryVariables = Exact<{ [key: string]: never }>;
+
+export type ListUserTenantInfoQuery = {
+  __typename?: "Query";
+  listUserTenantInfo: Array<{
+    __typename?: "UserTenant";
+    _id: string;
+    banner?: string | null;
+    description?: string | null;
+    lastVisit?: any | null;
+    logo?: string | null;
+    tenantId: string;
+    tenantName?: string | null;
+    tenantPackage?: string | null;
+    totalMembers?: number | null;
+    userRole?: RoleType | null;
+  }>;
+};
 
 export type SpaceMessageQueryVariables = Exact<{
   space: Scalars["String"]["input"];
@@ -6471,6 +6491,40 @@ export const EditATenantDocument = {
     },
   ],
 } as unknown as DocumentNode<EditATenantMutation, EditATenantMutationVariables>;
+export const ListUserTenantInfoDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "ListUserTenantInfo" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "listUserTenantInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "banner" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "lastVisit" } },
+                { kind: "Field", name: { kind: "Name", value: "logo" } },
+                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+                { kind: "Field", name: { kind: "Name", value: "tenantName" } },
+                { kind: "Field", name: { kind: "Name", value: "tenantPackage" } },
+                { kind: "Field", name: { kind: "Name", value: "totalMembers" } },
+                { kind: "Field", name: { kind: "Name", value: "userRole" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<ListUserTenantInfoQuery, ListUserTenantInfoQueryVariables>;
 export const SpaceMessageDocument = {
   kind: "Document",
   definitions: [

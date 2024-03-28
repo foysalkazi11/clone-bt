@@ -31,7 +31,7 @@ const Button: React.FC<ButtonProps> = (props) => {
         disabled ? styles.disabled : ""
       } ${className ? className : ""}`}
       {...buttonProps}
-      style={{ width, textAlign: align }}
+      style={{ width, textAlign: align, ...buttonProps.style }}
     >
       {children}
     </button>
