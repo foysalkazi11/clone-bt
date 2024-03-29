@@ -6,8 +6,7 @@ import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import { faBuilding, faSave } from "@fortawesome/pro-regular-svg-icons";
+import { faBuilding } from "@fortawesome/pro-regular-svg-icons";
 import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
 import Headline from "@atomic/molecules/Headline/Headline.component";
 import ColorPicker from "@atomic/atoms/Forms/colorpicker/ColorPicker.component";
@@ -17,7 +16,6 @@ import { EDIT_TENANT, GET_TENANT } from "@graphql/tenant.graphql";
 import uploadImage from "utils/image/uploadImage";
 import imagePaths from "configs/images";
 import { toastSuccess } from "utils/toast";
-import Button from "@atomic/atoms/Button/Button.component";
 import SaveButton from "@atomic/atoms/Button/Save.component";
 
 const tenantSchema = z.object({

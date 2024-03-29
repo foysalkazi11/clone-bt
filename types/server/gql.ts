@@ -64,7 +64,7 @@ const documents = {
   "\n  subscription OnNotification($space: String!, $type: NotificationType!, $userId: String) {\n    onCreateMessageNotification(space: $space, type: $type, userId: $userId) {\n      ...Notification\n    }\n  }\n":
     types.OnNotificationDocument,
   "\n  query Status {\n    getUsersStatus(input: { limit: 100 }) {\n      users\n    }\n  }\n": types.StatusDocument,
-  "\n  mutation SetUserStatus {\n    updateUserStatus(input: { online: true }) {\n      userId\n    }\n  }\n":
+  "\n  mutation SetUserStatus($status: Boolean!) {\n    updateUserStatus(input: { online: $status }) {\n      userId\n    }\n  }\n":
     types.SetUserStatusDocument,
   "\n  subscription OnUserActivity($tenantId: String!) {\n    onUpdateUserStatus(tenantId: $tenantId) {\n      userId\n    }\n  }\n":
     types.OnUserActivityDocument,
@@ -306,8 +306,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation SetUserStatus {\n    updateUserStatus(input: { online: true }) {\n      userId\n    }\n  }\n",
-): (typeof documents)["\n  mutation SetUserStatus {\n    updateUserStatus(input: { online: true }) {\n      userId\n    }\n  }\n"];
+  source: "\n  mutation SetUserStatus($status: Boolean!) {\n    updateUserStatus(input: { online: $status }) {\n      userId\n    }\n  }\n",
+): (typeof documents)["\n  mutation SetUserStatus($status: Boolean!) {\n    updateUserStatus(input: { online: $status }) {\n      userId\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

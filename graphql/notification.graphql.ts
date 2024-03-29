@@ -44,8 +44,8 @@ export const GET_ACTIVITY_STATUS = gql(`
 `);
 
 export const SET_USER_STATUS = gql(`
-  mutation SetUserStatus {
-    updateUserStatus(input: { online: true }) {
+  mutation SetUserStatus($status: Boolean!) {
+    updateUserStatus(input: { online: $status }) {
       userId
     }
   }
