@@ -1,4 +1,4 @@
-import { GetAllMembersQuery, MembersQuery, SpaceMessageQuery } from "@type/graphql";
+import { GetAllMembersQuery, MembersQuery, SpaceMessageQuery, FilterUserQuery } from "@type/graphql";
 
 declare global {
   type User = MembersQuery["getAllUsers"]["users"][number];
@@ -13,6 +13,7 @@ declare global {
     location: string;
     phoneNumber: string;
   };
+  type FilterUser = FilterUserQuery["filterUser"]["users"][number];
 }
 
 export {};

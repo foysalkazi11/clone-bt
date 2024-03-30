@@ -24,6 +24,21 @@ declare global {
     spaceType: string;
     space: string;
   }
+
+  type TUserFilterCriteria = {
+    filterCriteria: string;
+    value:
+      | string
+      | {
+          after?: String;
+
+          at?: String;
+
+          before?: String;
+
+          between?: { from: string; to: string };
+        };
+  };
 }
 
 export {};

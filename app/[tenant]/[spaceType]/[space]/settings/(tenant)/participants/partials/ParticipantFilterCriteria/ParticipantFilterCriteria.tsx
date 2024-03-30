@@ -5,35 +5,34 @@ import { faFilter } from "@fortawesome/pro-solid-svg-icons";
 import { faChevronLeft, faChevronRight, faClose } from "@fortawesome/pro-light-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
-type OptionsType = string;
-type ParticipantFilterCriteriaType = {
-  title: string;
-  options: OptionsType[];
+type TFilterCriteriaOption = {
+  filterCriteria: string;
+  options: string[];
 };
-const participantFilterCriteria: ParticipantFilterCriteriaType[] = [
+const participantFilterCriteria: TFilterCriteriaOption[] = [
   {
-    title: "Participant Type",
+    filterCriteria: "Participant Type",
     options: ["Member", "Owner", "User", "Admin", "Organizer"],
   },
 
   {
-    title: "Space",
+    filterCriteria: "Space",
     options: ["Work", "Provider", "Community", "Event"],
   },
   {
-    title: "Membership",
+    filterCriteria: "Membership",
     options: [],
   },
   {
-    title: "Join Date",
+    filterCriteria: "Join Date",
     options: [],
   },
 ];
 
 type ParticipantFilterCriteriaProps = {
   onClose?: () => void;
-  isTagExist?: (tag: string) => boolean;
-  addTag?: (tag: string) => void;
+  isTagExist?: (filterCriteria: string, value: TUserFilterCriteria["value"]) => boolean;
+  addTag?: (newTag: TUserFilterCriteria) => void;
 };
 
 const ParticipantFilterCriteria = ({ onClose, isTagExist, addTag }: ParticipantFilterCriteriaProps) => {
@@ -56,7 +55,7 @@ const ParticipantFilterCriteria = ({ onClose, isTagExist, addTag }: ParticipantF
         participantFilterCriteria?.map((filter, index) => {
           return (
             <SingleFilterCriteria
-              key={filter.title}
+              key={filter.filterCriteria}
               {...filter}
               setActiveFilterOption={setActiveFilterOption}
               index={index}
@@ -69,16 +68,24 @@ const ParticipantFilterCriteria = ({ onClose, isTagExist, addTag }: ParticipantF
   );
 };
 
-type SingleFilterCriteriaProps = ParticipantFilterCriteriaType & {
+type SingleFilterCriteriaProps = TFilterCriteriaOption & {
   setActiveFilterOption: React.Dispatch<SetStateAction<number | null>>;
   index: number;
   isExpandedByDefault?: boolean;
-  isTagExist?: (tag: string) => boolean;
-  addTag?: (tag: string) => void;
+  isTagExist?: (filterCriteria: string, value: TUserFilterCriteria["value"]) => boolean;
+  addTag?: (newTag: TUserFilterCriteria) => void;
 };
 
 const SingleFilterCriteria = (props: SingleFilterCriteriaProps) => {
-  const { title, options, setActiveFilterOption, index, isExpandedByDefault = false, isTagExist, addTag } = props;
+  const {
+    filterCriteria,
+    options,
+    setActiveFilterOption,
+    index,
+    isExpandedByDefault = false,
+    isTagExist,
+    addTag,
+  } = props;
   const [isExpand, setIsExpand] = useState(false);
 
   const toggleExpand = (index: number | null) => {
@@ -97,27 +104,34 @@ const SingleFilterCriteria = (props: SingleFilterCriteriaProps) => {
         {isExpand ? (
           <div className={styles.filterCriteriaSingleContainer__contentIsExpanded} onClick={() => toggleExpand(null)}>
             <FontAwesomeIcon icon={faChevronLeft} className={styles.filterCriteriaSingleContainer__arrowIcon} />
-            <p className={styles.filterCriteriaSingleContainer__title}>{title}</p>
+            <p className={styles.filterCriteriaSingleContainer__title}>{filterCriteria}</p>
           </div>
         ) : (
           <div className={styles.filterCriteriaSingleContainer__content} onClick={() => toggleExpand(index)}>
-            <p className={styles.filterCriteriaSingleContainer__title}>{title}</p>
+            <p className={styles.filterCriteriaSingleContainer__title}>{filterCriteria}</p>
             <FontAwesomeIcon icon={faChevronRight} className={styles.filterCriteriaSingleContainer__arrowIcon} />
           </div>
         )}
       </div>
-      {isExpand && <FilterCriteriaOptions options={options} isTagExist={isTagExist} addTag={addTag} />}
+      {isExpand && (
+        <FilterCriteriaOptions
+          options={options}
+          filterCriteria={filterCriteria}
+          isTagExist={isTagExist}
+          addTag={addTag}
+        />
+      )}
     </div>
   );
 };
 
-type FilterCriteriaOptionsProps = {
-  options: OptionsType[];
-  isTagExist?: (tag: string) => boolean;
-  addTag?: (tag: string) => void;
+type FilterCriteriaOptionsProps = TFilterCriteriaOption & {
+  isTagExist?: (filterCriteria: string, value: TUserFilterCriteria["value"]) => boolean;
+  addTag?: (newTag: TUserFilterCriteria) => void;
 };
 
 const FilterCriteriaOptions = ({
+  filterCriteria,
   options,
   isTagExist = () => false,
   addTag = () => {},
@@ -129,10 +143,10 @@ const FilterCriteriaOptions = ({
         {options?.map((option, index) => {
           return (
             <p
-              onClick={() => addTag(option)}
+              onClick={() => addTag({ filterCriteria, value: option })}
               key={option}
               className={`${styles.filterCriteriaOptionsContainer__option} ${
-                memoizedIsTagExist(option) ? styles.filterCriteriaOptionsContainer__option__active : ""
+                memoizedIsTagExist(filterCriteria, option) ? styles.filterCriteriaOptionsContainer__option__active : ""
               }`}
             >
               {option}

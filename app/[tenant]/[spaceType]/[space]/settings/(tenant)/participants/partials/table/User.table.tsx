@@ -8,9 +8,9 @@ import { faEllipsisH } from "@fortawesome/pro-regular-svg-icons";
 import UserProfile from "../profile/Profile.component";
 import { format, parseISO } from "date-fns";
 
-const columnHelper = createColumnHelper<User>();
+const columnHelper = createColumnHelper<FilterUser>();
 export const columns = [
-  columnHelper.accessor("member", {
+  columnHelper.accessor("_id", {
     enableSorting: false,
     header: ({ table }) => (
       <IndeterminateCheckbox
@@ -35,10 +35,11 @@ export const columns = [
     ),
     size: 70,
   }),
-  columnHelper.accessor("member", {
+  columnHelper.accessor("displayName", {
     enableSorting: false,
     cell: (info) => {
-      const member = info.getValue();
+      // const member = info.getValue();
+      const member = info.row.original;
       return (
         <span className={styles.name}>
           <Avatar src={member?.image} size={30} className="mr-10" />
@@ -48,33 +49,33 @@ export const columns = [
     },
     header: () => "Full Name",
   }),
-  columnHelper.accessor("member", {
+  columnHelper.accessor("createdAt", {
     cell: (info) => {
-      const inputDate = parseISO(info.getValue()?.createdAt);
+      const inputDate = parseISO(info.getValue());
       const date = format(inputDate, "MM.dd.yy 'at' h:mm a");
       return date;
     },
     header: () => "Member Date",
   }),
-  columnHelper.accessor("member", {
-    cell: (info) => info.getValue()?.location,
+  columnHelper.accessor("location", {
+    cell: (info) => info.getValue() || "",
     header: () => "Location",
   }),
-  columnHelper.accessor("member", {
-    cell: (info) => info.getValue()?.role,
+  columnHelper.accessor("role", {
+    cell: (info) => info.getValue() || "",
     header: () => "Member Type",
   }),
-  columnHelper.accessor("member", {
-    cell: (info) => info.getValue()?.email,
+  columnHelper.accessor("email", {
+    cell: (info) => info.getValue() || "",
     header: () => "Email Id",
     size: 200,
   }),
-  columnHelper.accessor("member", {
-    cell: (info) => info.getValue()?.phoneNumber,
+  columnHelper.accessor("phoneNumber", {
+    cell: (info) => info.getValue() || "",
     header: () => "Phone",
     size: 100,
   }),
-  columnHelper.accessor("member", {
+  columnHelper.accessor("_id", {
     enableSorting: false,
     cell: (info) => {
       // eslint-disable-next-line react-hooks/rules-of-hooks
@@ -84,7 +85,7 @@ export const columns = [
           <button className={styles.menu} onClick={() => setShow(true)}>
             <Icon icon={faEllipsisH} />
           </button>
-          <UserProfile show={show} onHide={() => setShow(false)} member={info.getValue()} />
+          <UserProfile show={show} onHide={() => setShow(false)} member={info.row.original} />
         </Fragment>
       );
     },

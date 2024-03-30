@@ -1,7 +1,7 @@
 "use client";
 
 import Table from "@atomic/molecules/Table/Table.component";
-import React, { Fragment, useEffect, useMemo, useState } from "react";
+import React, { Fragment, useCallback, useEffect, useState } from "react";
 import { columns } from "./partials/table/User.table";
 import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
 import { useLazyQuery, useQuery } from "@apollo/client";
@@ -26,8 +26,10 @@ import AbsolutePanelPanel from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePa
 import ParticipantFilterCriteria from "./partials/ParticipantFilterCriteria/ParticipantFilterCriteria";
 import Collections from "@atomic/molecules/Collections/Collections.component";
 import { GET_ALL_GROUPS_FOR_A_TENANT } from "@graphql/collection.graphql";
-import { GroupType } from "@type/graphql";
+import { Exact, GroupType, RoleType, SpaceType, UserFilterInput } from "@type/graphql";
 import notification from "@atomic/atoms/Notification.component";
+import { FILTER_USER } from "@graphql/tenant.graphql";
+import useDebounce from "hooks/useDebounce";
 
 const AdminParticipant = () => {
   const [inviteModal, setInviteModal] = useState(false);
@@ -35,18 +37,67 @@ const AdminParticipant = () => {
   const [participantSearchInput, setParticipantSearchInput] = useState<string>("");
   const [isOpenFilterPanel, setIsOpenFilterPanel] = useState<boolean>(false);
   const [isOpenCollectionPanel, setIsOpenCollectionPanel] = useState<boolean>(false);
-  const [allTags, setTags] = useState<string[]>([]);
+  const [allTags, setTags] = useState<TUserFilterCriteria[]>([]);
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: 2,
   });
-  const { data, fetchMore } = useQuery(GET_ALL_MEMBERS, {
-    variables: {
-      input: { page: pageIndex + 1, spaceId: "home" },
-    },
-  });
+  const debounceValue = useDebounce(participantSearchInput, 300);
+  // const { data, fetchMore } = useQuery(GET_ALL_MEMBERS, {
+  //   variables: {
+  //     input: { page: pageIndex + 1, spaceId: "home" },
+  //   },
+  // });
+
+  const [filterUserFormTenant, { data, loading, error }] = useLazyQuery(FILTER_USER);
 
   const [getAllGroupsForATenant, groupsState] = useLazyQuery(GET_ALL_GROUPS_FOR_A_TENANT);
+
+  //filter tenant user by filter options
+  const filterTenantUserByOptions = useCallback(
+    async (
+      variables?:
+        | Exact<{
+            input: UserFilterInput;
+          }>
+        | undefined,
+    ) => {
+      try {
+        const { data } = await filterUserFormTenant({ variables });
+        return data?.filterUser;
+      } catch (error) {
+        return [];
+      }
+    },
+    [filterUserFormTenant],
+  );
+
+  useEffect(() => {
+    const userFilterInput: UserFilterInput = {};
+    if (debounceValue) {
+      userFilterInput.searchText = debounceValue;
+    }
+
+    allTags.forEach((tag) => {
+      if (tag.filterCriteria === "Participant Type") {
+        if (userFilterInput?.participantsTypes?.length) {
+          userFilterInput.participantsTypes.push(RoleType[tag.value as keyof typeof RoleType]);
+        } else {
+          userFilterInput.participantsTypes = [RoleType[tag.value as keyof typeof RoleType]];
+        }
+      }
+
+      if (tag.filterCriteria === "Space") {
+        if (userFilterInput?.spaceTypes?.length) {
+          userFilterInput.spaceTypes.push(SpaceType[tag.value as keyof typeof SpaceType]);
+        } else {
+          userFilterInput.spaceTypes = [SpaceType[tag.value as keyof typeof SpaceType]];
+        }
+      }
+    });
+
+    filterTenantUserByOptions({ input: userFilterInput });
+  }, [filterTenantUserByOptions, debounceValue, allTags]);
 
   const handleGetAllGroupsForATenant = async () => {
     try {
@@ -56,55 +107,59 @@ const AdminParticipant = () => {
     }
   };
 
-  // check if already exists
-  const isTagExist = (tag: string) => allTags.includes(tag);
-
-  // add new tag
-  const addTag = (tag: string) => {
-    if (!isTagExist(tag)) {
-      setTags((pre) => [...pre, tag]);
-    }
+  // check if tag exist
+  const isTagExist = (filterCriteria: string, value: TUserFilterCriteria["value"]): boolean => {
+    return allTags.some(
+      (tag) => tag.filterCriteria === filterCriteria && JSON.stringify(tag.value) === JSON.stringify(value),
+    );
   };
 
-  // remove tag
-  const removeTag = (tag: string) => {
-    if (isTagExist(tag)) {
-      setTags((pre) => pre.filter((preTag) => preTag !== tag));
+  // add tag
+  const addTag = (newTag: TUserFilterCriteria) => {
+    if (!isTagExist(newTag.filterCriteria, newTag.value)) {
+      setTags([...allTags, newTag]);
     }
+  };
+  // remove tag
+  const removeTag = (filterCriteria: string, value: TUserFilterCriteria["value"]) => {
+    const filteredTags = allTags.filter(
+      (tag) => tag.filterCriteria !== filterCriteria || JSON.stringify(tag.value) !== JSON.stringify(value),
+    );
+    setTags(filteredTags);
   };
 
   // filter participant base on search input
-  const filteredParticipants = useMemo(() => {
-    if (participantSearchInput) {
-      const filteredParticipants = data?.getAllUsers.users.filter((user) => {
-        const firstName = user.member.firstName?.toLowerCase() || "";
-        const lastName = user.member.lastName?.toLowerCase() || "";
-        const displayName = user.member.displayName?.toLowerCase() || "";
-        const searchInput = participantSearchInput?.toLowerCase() || "";
-        if (
-          displayName?.indexOf(searchInput) > -1 ||
-          firstName?.indexOf(searchInput) > -1 ||
-          lastName?.indexOf(searchInput) > -1
-        ) {
-          return true;
-        }
-      });
-      return filteredParticipants;
-    } else {
-      return data?.getAllUsers.users;
-    }
-  }, [data?.getAllUsers.users, participantSearchInput]);
+  // const filteredParticipants = useMemo(() => {
+  //   if (participantSearchInput) {
+  //     const filteredParticipants = data?.getAllUsers.users.filter((user) => {
+  //       const firstName = user.member.firstName?.toLowerCase() || "";
+  //       const lastName = user.member.lastName?.toLowerCase() || "";
+  //       const displayName = user.member.displayName?.toLowerCase() || "";
+  //       const searchInput = participantSearchInput?.toLowerCase() || "";
+  //       if (
+  //         displayName?.indexOf(searchInput) > -1 ||
+  //         firstName?.indexOf(searchInput) > -1 ||
+  //         lastName?.indexOf(searchInput) > -1
+  //       ) {
+  //         return true;
+  //       }
+  //     });
+  //     return filteredParticipants;
+  //   } else {
+  //     return data?.getAllUsers.users;
+  //   }
+  // }, [data?.getAllUsers.users, participantSearchInput]);
 
-  useEffect(() => {
-    fetchMore({
-      variables: {
-        page: pageIndex + 1,
-      },
-    });
-  }, [fetchMore, pageIndex]);
+  // useEffect(() => {
+  //   fetchMore({
+  //     variables: {
+  //       page: pageIndex + 1,
+  //     },
+  //   });
+  // }, [fetchMore, pageIndex]);
 
   const table = useReactTable({
-    data: filteredParticipants ?? [],
+    data: data?.filterUser?.users ?? [],
     columns: columns,
     state: {
       pagination: { pageIndex, pageSize },
@@ -153,9 +208,9 @@ const AdminParticipant = () => {
             </button>
           </div>
           <FilterResultWithMenu
-            filterResults={filteredParticipants?.length}
+            filterResults={data?.filterUser.total}
             tags={{
-              chips: allTags,
+              criteria: allTags,
               removeHandler: removeTag,
             }}
             handleOpenCollectionForm={toggleCollectionPanel}

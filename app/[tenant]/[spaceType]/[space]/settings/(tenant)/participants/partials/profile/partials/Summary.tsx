@@ -8,7 +8,7 @@ import { useReactTable, getCoreRowModel, createColumnHelper } from "@tanstack/re
 import styles from "../Profile.module.scss";
 import { format, parseISO } from "date-fns";
 
-const Summary = (member: User["member"]) => {
+const Summary = (member: FilterUser) => {
   const table = useReactTable({
     data,
     columns,

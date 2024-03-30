@@ -1,13 +1,11 @@
 import React from "react";
 import styles from "./FilterResultWithMenu.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import { faBookmark, faTags } from "@fortawesome/pro-light-svg-icons";
-import tagPlus from "./../../../../public/icons/tagPlus.svg";
-import Chips from "@atomic/molecules/Chips/Chips.component";
+import { faBookmark, faTags, faTimes } from "@fortawesome/pro-light-svg-icons";
 
 type TagProps = {
-  chips: string[];
-  removeHandler?: (id: string) => void;
+  criteria: TUserFilterCriteria[];
+  removeHandler?: (filterCriteria: string, value: TUserFilterCriteria["value"]) => void;
   className?: string;
 };
 
@@ -25,7 +23,7 @@ const FilterResultWithMenu = (props: FilterResultWithMenuProps) => {
   const {
     filterResults = 0,
     tags = {
-      chips: [],
+      criteria: [],
       removeHandler: () => {},
       className: "",
     },
@@ -35,9 +33,11 @@ const FilterResultWithMenu = (props: FilterResultWithMenuProps) => {
   return (
     <div className={styles.filterResultWithMenu}>
       <p className={styles.filterResultWithMenu__results}>{filterResults + " " + "results"}</p>
-      {tags.chips.length ? (
+      {tags.criteria.length ? (
         <div className={styles.filterResultWithMenu__chipsContainer}>
-          <Chips {...tags} />
+          {tags.criteria?.map((filter) => (
+            <Chip key={JSON.stringify(filter.value)} chip={filter} removeHandler={tags.removeHandler} />
+          ))}
         </div>
       ) : null}
 
@@ -48,6 +48,31 @@ const FilterResultWithMenu = (props: FilterResultWithMenuProps) => {
 
         <IconButton onClick={handleOpenCollectionForm} icon={faTags} variant="fade" size={36} iconSize={16} />
       </div>
+    </div>
+  );
+};
+
+interface ChipProps {
+  chip: TUserFilterCriteria;
+  removeHandler?: (filterCriteria: string, value: TUserFilterCriteria["value"]) => void;
+  style?: React.CSSProperties;
+}
+
+const Chip = (props: ChipProps) => {
+  const { chip, removeHandler = () => {}, style } = props;
+  const value = typeof chip.value === "string" ? chip.value : JSON.stringify(chip.value);
+  return (
+    <div key={chip.filterCriteria} className={styles.chip} style={style}>
+      <span className={styles.chip__title}>{value}</span>
+      {removeHandler && (
+        <IconButton
+          icon={faTimes}
+          size="1.6rem"
+          iconSize="1rem"
+          className={styles.chip__remove}
+          onClick={() => removeHandler!(chip?.filterCriteria, chip?.value)}
+        />
+      )}
     </div>
   );
 };

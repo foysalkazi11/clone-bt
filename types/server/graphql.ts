@@ -93,6 +93,11 @@ export type BasicSpaceInput = {
   updatedAt?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
 };
 
+export type BetweenObjet = {
+  from: Scalars["String"]["input"];
+  to: Scalars["String"]["input"];
+};
+
 export type ChatList = {
   __typename?: "ChatList";
   nextToken?: Maybe<Scalars["String"]["output"]>;
@@ -498,6 +503,13 @@ export enum InviteType {
   Tenant = "TENANT",
 }
 
+export type JoinDateFilterObject = {
+  after?: InputMaybe<Scalars["String"]["input"]>;
+  at?: InputMaybe<Scalars["String"]["input"]>;
+  before?: InputMaybe<Scalars["String"]["input"]>;
+  between?: InputMaybe<BetweenObjet>;
+};
+
 export type LastMessage = {
   __typename?: "LastMessage";
   content?: Maybe<Scalars["String"]["output"]>;
@@ -658,6 +670,11 @@ export enum ModelSortDirection {
   Asc = "ASC",
   Desc = "DESC",
 }
+
+export type MongoQueryInput = {
+  limit: Scalars["Int"]["input"];
+  nextPage?: InputMaybe<Scalars["Int"]["input"]>;
+};
 
 export type Mutation = {
   __typename?: "Mutation";
@@ -1027,6 +1044,7 @@ export type Query = {
   __typename?: "Query";
   checkTenantId: Scalars["Boolean"]["output"];
   checkUserExistence: StatusType;
+  filterUser: UserProfileWithPagination;
   getASingleUserByEmail: UserProfile;
   getASpaceArchiveById: PopulatedSpaceArchive;
   getASpaceBlogById: SpaceBlog;
@@ -1072,7 +1090,7 @@ export type Query = {
    *   mongodb lambda resolver
    * OnlineOfflineStatus
    */
-  getUsersStatus?: Maybe<Array<Maybe<UsersAvailableStatus>>>;
+  getUsersStatus?: Maybe<UsersActiveStatus>;
   listChatsUsers: ChatList;
   listMentions: MentionedMessagesList;
   /**   dynamodb lambda resolver */
@@ -1097,6 +1115,10 @@ export type QueryCheckTenantIdArgs = {
 
 export type QueryCheckUserExistenceArgs = {
   input: CheckUserExistenceInput;
+};
+
+export type QueryFilterUserArgs = {
+  input: UserFilterInput;
 };
 
 export type QueryGetASingleUserByEmailArgs = {
@@ -1191,7 +1213,7 @@ export type QueryGetUserMentionListArgs = {
 };
 
 export type QueryGetUsersStatusArgs = {
-  input: QueryInput;
+  input: MongoQueryInput;
 };
 
 export type QueryListChatsUsersArgs = {
@@ -1272,6 +1294,7 @@ export type ReplyMessageInput = {
 
 export enum RoleType {
   Admin = "ADMIN",
+  All = "ALL",
   Facilitator = "FACILITATOR",
   Guest = "GUEST",
   Member = "MEMBER",
@@ -1452,6 +1475,7 @@ export type SpaceRoomPopulated = {
 };
 
 export enum SpaceType {
+  All = "ALL",
   Community = "COMMUNITY",
   Event = "EVENT",
   Provider = "PROVIDER",
@@ -1599,6 +1623,26 @@ export type UserFacilitator = {
   userId?: Maybe<Member>;
 };
 
+export type UserFilterInput = {
+  /**  done */
+  includeItems?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  /**  done */
+  individualSpace?: InputMaybe<Scalars["String"]["input"]>;
+  /**  done */
+  joinDate?: InputMaybe<JoinDateFilterObject>;
+  limit?: InputMaybe<Scalars["Float"]["input"]>;
+  membership?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  page?: InputMaybe<Scalars["Float"]["input"]>;
+  participantsTypes?: InputMaybe<Array<RoleType>>;
+  /**  done */
+  searchText?: InputMaybe<Scalars["String"]["input"]>;
+  spaceIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  /**  done */
+  spaceTypes?: InputMaybe<Array<SpaceType>>;
+  /**  done */
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
 export type UserImages = {
   __typename?: "UserImages";
   images: Array<ImageInfo>;
@@ -1631,11 +1675,15 @@ export type UserOnlineStatus = {
 export type UserProfile = {
   __typename?: "UserProfile";
   _id: Scalars["ID"]["output"];
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   displayName?: Maybe<Scalars["String"]["output"]>;
   email?: Maybe<Scalars["String"]["output"]>;
   firstName?: Maybe<Scalars["String"]["output"]>;
   image?: Maybe<Scalars["String"]["output"]>;
   lastName?: Maybe<Scalars["String"]["output"]>;
+  location?: Maybe<Scalars["String"]["output"]>;
+  phoneNumber?: Maybe<Scalars["String"]["output"]>;
+  role?: Maybe<RoleType>;
 };
 
 export type UserProfileInput = {
@@ -1644,6 +1692,12 @@ export type UserProfileInput = {
   firstName?: InputMaybe<Scalars["String"]["input"]>;
   image?: InputMaybe<Scalars["String"]["input"]>;
   lastName?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type UserProfileWithPagination = {
+  __typename?: "UserProfileWithPagination";
+  total: Scalars["Float"]["output"];
+  users: Array<UserProfile>;
 };
 
 export type UserQueryMessageInput = {
@@ -1679,8 +1733,9 @@ export type UserTenant = {
   userRole?: Maybe<RoleType>;
 };
 
-export type UsersAvailableStatus = {
-  __typename?: "UsersAvailableStatus";
+export type UsersActiveStatus = {
+  __typename?: "UsersActiveStatus";
+  nextPage?: Maybe<Scalars["Int"]["output"]>;
   /**   JSON string containing user data with online availability {"userId":true} */
   users: Scalars["String"]["output"];
 };
@@ -2727,6 +2782,31 @@ export type ListUserTenantInfoQuery = {
     totalMembers?: number | null;
     userRole?: RoleType | null;
   }>;
+};
+
+export type FilterUserQueryVariables = Exact<{
+  input: UserFilterInput;
+}>;
+
+export type FilterUserQuery = {
+  __typename?: "Query";
+  filterUser: {
+    __typename?: "UserProfileWithPagination";
+    total: number;
+    users: Array<{
+      __typename?: "UserProfile";
+      _id: string;
+      createdAt?: any | null;
+      displayName?: string | null;
+      email?: string | null;
+      firstName?: string | null;
+      image?: string | null;
+      lastName?: string | null;
+      location?: string | null;
+      phoneNumber?: string | null;
+      role?: RoleType | null;
+    }>;
+  };
 };
 
 export type SpaceMessageQueryVariables = Exact<{
@@ -6405,6 +6485,64 @@ export const ListUserTenantInfoDocument = {
     },
   ],
 } as unknown as DocumentNode<ListUserTenantInfoQuery, ListUserTenantInfoQueryVariables>;
+export const FilterUserDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "FilterUser" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "UserFilterInput" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "filterUser" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: { kind: "Variable", name: { kind: "Name", value: "input" } },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "users" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+                      { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                      { kind: "Field", name: { kind: "Name", value: "email" } },
+                      { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                      { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                      { kind: "Field", name: { kind: "Name", value: "location" } },
+                      { kind: "Field", name: { kind: "Name", value: "phoneNumber" } },
+                      { kind: "Field", name: { kind: "Name", value: "role" } },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "total" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<FilterUserQuery, FilterUserQueryVariables>;
 export const SpaceMessageDocument = {
   kind: "Document",
   definitions: [

@@ -28,7 +28,7 @@ const userDefault: TUser = {
   location: "",
 };
 
-const Edituser = (member: User["member"]) => {
+const Edituser = (member: FilterUser) => {
   const methods = useForm({
     resolver: zodResolver(userSchema),
     defaultValues: userDefault,
@@ -45,7 +45,7 @@ const Edituser = (member: User["member"]) => {
       role: member.role!,
       phoneNumber: member.phoneNumber,
       location: member.location,
-      email: member.email,
+      email: member.email as string,
     });
   }, [member, methods]);
 
