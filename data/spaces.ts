@@ -30,5 +30,4 @@ export const SPACE_ICON = {
   [SpaceType.Event]: faCalendarDay,
   [SpaceType.Work]: faBriefcase,
   [SpaceType.Provider]: faUser,
-  [SpaceType.All]: faUsers,
 };

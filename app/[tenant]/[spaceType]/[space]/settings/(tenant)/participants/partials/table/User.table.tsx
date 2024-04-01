@@ -8,6 +8,20 @@ import { faEllipsisH } from "@fortawesome/pro-regular-svg-icons";
 import UserProfile from "../profile/Profile.component";
 import { format, parseISO } from "date-fns";
 
+const formateUserName = (user: FilterUser) => {
+  let name = "";
+  if (user.firstName && user.lastName) {
+    name = `${user.firstName} ${user.lastName}`;
+  } else if (user.firstName) {
+    name = `${user.firstName}`;
+  } else if (user.lastName) {
+    name = `${user.lastName}`;
+  } else {
+    name = user?.displayName || "";
+  }
+  return name;
+};
+
 const columnHelper = createColumnHelper<FilterUser>();
 export const columns = [
   columnHelper.accessor("_id", {
@@ -43,7 +57,7 @@ export const columns = [
       return (
         <span className={styles.name}>
           <Avatar src={member?.image} size={30} className="mr-10" />
-          {member?.firstName + " " + member?.lastName}
+          {formateUserName(member)}
         </span>
       );
     },

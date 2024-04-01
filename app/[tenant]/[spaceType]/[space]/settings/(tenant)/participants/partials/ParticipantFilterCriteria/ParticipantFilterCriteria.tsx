@@ -32,25 +32,6 @@ type TFilterCriteriaOption = {
   filterCriteria: string;
   options: string[];
 };
-const participantFilterCriteria: TFilterCriteriaOption[] = [
-  {
-    filterCriteria: "Participant Type",
-    options: ["Member", "Owner", "User", "Admin", "Organizer"],
-  },
-
-  {
-    filterCriteria: "Space",
-    options: ["Work", "Provider", "Community", "Event"],
-  },
-  {
-    filterCriteria: "Membership",
-    options: [],
-  },
-  {
-    filterCriteria: "Join Date",
-    options: ["After", "At", "Before", "Between"],
-  },
-];
 
 type ValuePiece = Date | null;
 
@@ -60,12 +41,38 @@ type ParticipantFilterCriteriaProps = {
   onClose?: () => void;
   isTagExist?: (filterCriteria: string, value: TUserFilterCriteria["value"]) => boolean;
   addTag?: (newTag: TUserFilterCriteria) => void;
+  spaceSlug?: string;
 };
 
-const ParticipantFilterCriteria = ({ onClose, isTagExist, addTag }: ParticipantFilterCriteriaProps) => {
+const ParticipantFilterCriteria = ({ onClose, isTagExist, addTag, spaceSlug = "" }: ParticipantFilterCriteriaProps) => {
   const [activeFilterOption, setActiveFilterOption] = useState<null | number>(null);
   const [datePickerOptions, setDatePickerOptions] = useState<"date" | "dateRange" | null>(null);
   const [joinDateOption, setJoinDateOption] = useState<TJoinDateOption>("");
+
+  const participantFilterCriteria: TFilterCriteriaOption[] = useMemo(
+    () => [
+      {
+        filterCriteria: "Participant Type",
+        options: spaceSlug
+          ? ["Member", "User", "Guest", "Moderator", "Facilitator", "All"]
+          : ["Member", "Owner", "User", "Admin", "Organizer", "All"],
+      },
+
+      {
+        filterCriteria: "Space",
+        options: ["Work", "Provider", "Community", "Event"],
+      },
+      {
+        filterCriteria: "Membership",
+        options: [],
+      },
+      {
+        filterCriteria: "Join Date",
+        options: ["After", "At", "Before", "Between"],
+      },
+    ],
+    [spaceSlug],
+  );
 
   const closeDatePicker = () => {
     setDatePickerOptions(null);
