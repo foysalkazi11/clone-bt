@@ -2,6 +2,7 @@ import React from "react";
 import styles from "./FilterResultWithMenu.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faBookmark, faTags, faTimes } from "@fortawesome/pro-light-svg-icons";
+import { JoinDateFilterObject } from "@type/graphql";
 
 type TagProps = {
   criteria: TUserFilterCriteria[];
@@ -58,9 +59,20 @@ interface ChipProps {
   style?: React.CSSProperties;
 }
 
+// arrange tag for join date
+const arrangeTagForJoinDate = (value: JoinDateFilterObject) => {
+  let tag = "";
+  if (value["after"]) tag = `After : ${value["after"]}`;
+  if (value["before"]) tag = `Before : ${value["before"]}`;
+  if (value["at"]) tag = `At : ${value["at"]}`;
+  if (value["between"]) tag = `Between : ${value["between"]["from"]} - ${value["between"]["to"]}`;
+
+  return tag;
+};
+
 const Chip = (props: ChipProps) => {
   const { chip, removeHandler = () => {}, style } = props;
-  const value = typeof chip.value === "string" ? chip.value : JSON.stringify(chip.value);
+  const value = typeof chip.value === "string" ? chip.value : arrangeTagForJoinDate(chip.value);
   return (
     <div key={chip.filterCriteria} className={styles.chip} style={style}>
       <span className={styles.chip__title}>{value}</span>

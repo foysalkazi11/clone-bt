@@ -50,7 +50,7 @@ const ParticipantsPage = () => {
     <SpaceWrapper>
       <Fragment>
         <Actionbar title="Participants" onSearch={() => {}}>
-          <Link href={navigation.toTenant("space/home/settings/participants")}>
+          <Link href={navigation.toTenant(`space/home/settings/participants?space=${id}`)}>
             <IconButton icon={faUserGear} size={30} iconSize={23} />
           </Link>
         </Actionbar>

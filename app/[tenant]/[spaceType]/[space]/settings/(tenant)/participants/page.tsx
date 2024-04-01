@@ -26,12 +26,14 @@ import AbsolutePanelPanel from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePa
 import ParticipantFilterCriteria from "./partials/ParticipantFilterCriteria/ParticipantFilterCriteria";
 import Collections from "@atomic/molecules/Collections/Collections.component";
 import { GET_ALL_GROUPS_FOR_A_TENANT } from "@graphql/collection.graphql";
-import { Exact, GroupType, RoleType, SpaceType, UserFilterInput } from "@type/graphql";
+import { Exact, GroupType, JoinDateFilterObject, RoleType, SpaceType, UserFilterInput } from "@type/graphql";
 import notification from "@atomic/atoms/Notification.component";
 import { FILTER_USER } from "@graphql/tenant.graphql";
 import useDebounce from "hooks/useDebounce";
+import { useRouter } from "next/navigation";
+import { PageProps } from ".next/types/app/page";
 
-const AdminParticipant = () => {
+const AdminParticipant = (props: PageProps) => {
   const [inviteModal, setInviteModal] = useState(false);
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [participantSearchInput, setParticipantSearchInput] = useState<string>("");
@@ -43,6 +45,8 @@ const AdminParticipant = () => {
     pageSize: 2,
   });
   const debounceValue = useDebounce(participantSearchInput, 300);
+  const router = useRouter();
+
   // const { data, fetchMore } = useQuery(GET_ALL_MEMBERS, {
   //   variables: {
   //     input: { page: pageIndex + 1, spaceId: "home" },
@@ -52,6 +56,24 @@ const AdminParticipant = () => {
   const [filterUserFormTenant, { data, loading, error }] = useLazyQuery(FILTER_USER);
 
   const [getAllGroupsForATenant, groupsState] = useLazyQuery(GET_ALL_GROUPS_FOR_A_TENANT);
+
+  // toggle filter panel
+  const toggleFilterPanel = () => {
+    setIsOpenFilterPanel(!isOpenFilterPanel);
+  };
+
+  // toggle collection panel
+  const toggleCollectionPanel = () => {
+    setIsOpenCollectionPanel(!isOpenCollectionPanel);
+  };
+
+  const handleGetAllGroupsForATenant = async () => {
+    try {
+      await getAllGroupsForATenant({ variables: { groupType: "USER" as GroupType } });
+    } catch (error) {
+      notification("error", "Failed to get all Collections");
+    }
+  };
 
   //filter tenant user by filter options
   const filterTenantUserByOptions = useCallback(
@@ -72,41 +94,6 @@ const AdminParticipant = () => {
     [filterUserFormTenant],
   );
 
-  useEffect(() => {
-    const userFilterInput: UserFilterInput = {};
-    if (debounceValue) {
-      userFilterInput.searchText = debounceValue;
-    }
-
-    allTags.forEach((tag) => {
-      if (tag.filterCriteria === "Participant Type") {
-        if (userFilterInput?.participantsTypes?.length) {
-          userFilterInput.participantsTypes.push(RoleType[tag.value as keyof typeof RoleType]);
-        } else {
-          userFilterInput.participantsTypes = [RoleType[tag.value as keyof typeof RoleType]];
-        }
-      }
-
-      if (tag.filterCriteria === "Space") {
-        if (userFilterInput?.spaceTypes?.length) {
-          userFilterInput.spaceTypes.push(SpaceType[tag.value as keyof typeof SpaceType]);
-        } else {
-          userFilterInput.spaceTypes = [SpaceType[tag.value as keyof typeof SpaceType]];
-        }
-      }
-    });
-
-    filterTenantUserByOptions({ input: userFilterInput });
-  }, [filterTenantUserByOptions, debounceValue, allTags]);
-
-  const handleGetAllGroupsForATenant = async () => {
-    try {
-      await getAllGroupsForATenant({ variables: { groupType: "USER" as GroupType } });
-    } catch (error) {
-      notification("error", "Failed to get all Collections");
-    }
-  };
-
   // check if tag exist
   const isTagExist = (filterCriteria: string, value: TUserFilterCriteria["value"]): boolean => {
     return allTags.some(
@@ -116,8 +103,15 @@ const AdminParticipant = () => {
 
   // add tag
   const addTag = (newTag: TUserFilterCriteria) => {
-    if (!isTagExist(newTag.filterCriteria, newTag.value)) {
-      setTags([...allTags, newTag]);
+    if (newTag.filterCriteria === "Join Date") {
+      const isExist = allTags.some((tag) => tag.filterCriteria === newTag.filterCriteria);
+      isExist
+        ? setTags(allTags.map((tag) => (tag.filterCriteria === "Join Date" ? newTag : tag)))
+        : setTags([...allTags, newTag]);
+    } else {
+      if (!isTagExist(newTag.filterCriteria, newTag.value)) {
+        setTags([...allTags, newTag]);
+      }
     }
   };
   // remove tag
@@ -174,22 +168,46 @@ const AdminParticipant = () => {
     getCoreRowModel: getCoreRowModel(),
   });
 
-  // toggle filter panel
-  const toggleFilterPanel = () => {
-    setIsOpenFilterPanel(!isOpenFilterPanel);
-  };
+  useEffect(() => {
+    const userFilterInput: UserFilterInput = {};
+    if (props.searchParams?.space) {
+      userFilterInput.spaceIds = [props.searchParams.space];
+    }
+    if (debounceValue) {
+      userFilterInput.searchText = debounceValue;
+    }
 
-  // toggle collection panel
-  const toggleCollectionPanel = () => {
-    setIsOpenCollectionPanel(!isOpenCollectionPanel);
-  };
+    allTags.forEach((tag) => {
+      if (tag.filterCriteria === "Participant Type") {
+        if (userFilterInput?.participantsTypes?.length) {
+          userFilterInput.participantsTypes.push(RoleType[tag.value as keyof typeof RoleType]);
+        } else {
+          userFilterInput.participantsTypes = [RoleType[tag.value as keyof typeof RoleType]];
+        }
+      }
+
+      if (tag.filterCriteria === "Space") {
+        if (userFilterInput?.spaceTypes?.length) {
+          userFilterInput.spaceTypes.push(SpaceType[tag.value as keyof typeof SpaceType]);
+        } else {
+          userFilterInput.spaceTypes = [SpaceType[tag.value as keyof typeof SpaceType]];
+        }
+      }
+
+      if (tag.filterCriteria === "Join Date") {
+        userFilterInput.joinDate = tag.value as JoinDateFilterObject;
+      }
+    });
+
+    filterTenantUserByOptions({ input: userFilterInput });
+  }, [filterTenantUserByOptions, debounceValue, allTags, props.searchParams?.space]);
 
   return (
     <Fragment>
       <AdminWrapper padding="2rem 24rem 2rem 6rem">
         <InviteModal show={inviteModal} onHide={() => setInviteModal(false)} />
         <div className={styles.close}>
-          <IconButton icon={faTimes} size={30} iconSize={20} variant="secondary" />
+          <IconButton onClick={() => router.back()} icon={faTimes} size={30} iconSize={20} variant="secondary" />
         </div>
         <div className={styles.settings}>
           <div className={styles.settings__header}>
