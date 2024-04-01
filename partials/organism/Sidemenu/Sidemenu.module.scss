@@ -13,7 +13,7 @@
       &:hover {
         background-color: transparent;
         > svg {
-          color: $primaryColor;
+          color: var(--primary-color, #fe5d1f);
         }
       }
     }
@@ -34,7 +34,7 @@
       &:hover {
         background-color: transparent;
         > svg {
-          color: $primaryColor;
+          color: var(--primary-color, #fe5d1f);
         }
       }
     }
@@ -73,7 +73,7 @@
   &__title {
     font-size: 1.8rem;
     font-weight: 600;
-    color: $primaryColor;
+    color: var(--primary-color, #fe5d1f);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -92,7 +92,7 @@
     }
   }
   &__notification {
-    background-color: $primaryColor;
+    background-color: var(--primary-color, #fe5d1f);
     display: block;
     padding: 3px 10px;
     border-radius: 10px;

@@ -92,7 +92,7 @@
     right: 5px;
     top: 50%;
     transform: translateY(-50%);
-    background-color: $secondaryColor;
+    background-color: var(--secondary-color);
     color: white;
     height: calc(100% - 10px);
     width: 8rem;

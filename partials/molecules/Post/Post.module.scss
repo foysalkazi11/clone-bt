@@ -22,7 +22,7 @@
     @include flex(between);
   }
   &__space {
-    color: $primaryColor;
+    color: var(--primary-color, #fe5d1f);
     font-weight: 600;
     margin-bottom: 0.5rem;
     display: inline-block;
@@ -46,7 +46,7 @@
     visibility: hidden;
     transition: all 0.3s ease-out;
     button {
-      color: $primaryColor;
+      color: var(--primary-color, #fe5d1f);
       &:not(:last-child) {
         margin-right: 5px;
       }
@@ -124,7 +124,7 @@
   }
   &__title {
     text-decoration: underline;
-    color: $primaryColor;
+    color: var(--primary-color, #fe5d1f);
     font-weight: 600;
   }
   &__description {

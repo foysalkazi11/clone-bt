@@ -40,7 +40,7 @@
   > h3 {
     font-size: 1.6rem;
     font-weight: 500;
-    color: $primaryColor;
+    color: var(--primary-color, #fe5d1f);
     margin-bottom: 1rem;
   }
   > p {
@@ -54,9 +54,9 @@
     @include flex(C);
     margin-top: 1rem;
     font-size: 1.4rem;
-    border: 1px solid $primaryColor;
+    border: 1px solid var(--primary-color, #fe5d1f);
     padding: 7px 15px;
-    color: $primaryColor;
+    color: var(--primary-color, #fe5d1f);
     border-radius: 5px;
     > svg {
       margin-left: 10px;

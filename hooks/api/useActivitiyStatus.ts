@@ -7,6 +7,7 @@ export const userStatus = makeVar<{ [key: string]: boolean }>({});
 const useActivitiyStatus = (tenantId: string) => {
   const { data } = useQuery(GET_ACTIVITY_STATUS);
   const [myActivityStatus] = useMutation(SET_USER_STATUS);
+
   useSubscription(SUBSCRIBE_USER_STATUS, {
     variables: {
       tenantId,

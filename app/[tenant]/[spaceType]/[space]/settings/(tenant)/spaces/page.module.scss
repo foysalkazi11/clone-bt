@@ -23,7 +23,7 @@
     font-weight: 700;
     color: #1c1c1c;
     svg {
-      color: $secondaryColor;
+      color: var(--secondary-color);
     }
   }
 }

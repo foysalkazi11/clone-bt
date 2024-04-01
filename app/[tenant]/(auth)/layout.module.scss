@@ -68,7 +68,7 @@
     font-size: 1.5rem;
     color: #777;
     a {
-      color: $primaryColor;
+      color: var(--primary-color, #fe5d1f);
       font-weight: 600;
     }
   }

@@ -19,7 +19,7 @@
   > h3 {
     font-size: 1.6rem;
     font-weight: 500;
-    color: $primaryColor;
+    color: var(--primary-color, #fe5d1f);
     margin-bottom: 1rem;
     @include flex(between);
   }
