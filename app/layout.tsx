@@ -2,6 +2,13 @@ import AuthProvider from "context/Auth.context";
 import ApolloProvider from "context/Apollo.context";
 import "react-toastify/dist/ReactToastify.css";
 
+// react calender css
+import "react-date-picker/dist/DatePicker.css";
+import "react-calendar/dist/Calendar.css";
+
+// react date range picker
+import "@wojtekmaj/react-daterange-picker/dist/DateRangePicker.css";
+
 import type { Metadata } from "next";
 import "styles/globals.scss";
 import { ToastContainer } from "react-toastify";

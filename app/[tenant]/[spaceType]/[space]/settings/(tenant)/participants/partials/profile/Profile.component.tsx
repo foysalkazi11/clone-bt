@@ -10,7 +10,7 @@ import Headline from "@atomic/molecules/Headline/Headline.component";
 
 interface UserProfileProps {
   show: boolean;
-  member: User["member"];
+  member: FilterUser;
   onHide: () => void;
 }
 

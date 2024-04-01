@@ -1,4 +1,5 @@
 import { Dispatch as SetState, SetStateAction } from "react";
+import { JoinDateFilterObject } from "@type/graphql";
 
 declare global {
   type Dispatch<T> = SetState<SetStateAction<T>>;
@@ -24,6 +25,11 @@ declare global {
     spaceType: string;
     space: string;
   }
+
+  type TUserFilterCriteria = {
+    filterCriteria: string;
+    value: string | JoinDateFilterObject;
+  };
 }
 
 export {};

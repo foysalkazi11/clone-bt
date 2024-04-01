@@ -54,7 +54,6 @@ export type AddOrRemoveBlogsToASpaceArchiveInput = {
 
 export type AddOrRemoveItemsOnAGroupInput = {
   addItems?: InputMaybe<Array<Scalars["String"]["input"]>>;
-  groupType: GroupType;
   removeItems?: InputMaybe<Array<Scalars["String"]["input"]>>;
   slug: Scalars["String"]["input"];
 };
@@ -128,6 +127,7 @@ export type CheckUserExistenceInput = {
 
 export type CreateEditGroup = {
   description?: InputMaybe<Scalars["String"]["input"]>;
+  dynamicFilter?: InputMaybe<DynamicFilterInput>;
   groupName?: InputMaybe<Scalars["String"]["input"]>;
   items?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
   liveFilters?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -308,9 +308,19 @@ export type CreateUserReferenceInput = {
   roleType: RoleType;
 };
 
+export type DynamicFilterInput = {
+  dynamicFilterClient: Scalars["String"]["input"];
+  dynamicFilterServer: Scalars["String"]["input"];
+};
+
+export type DynamicFilterType = {
+  __typename?: "DynamicFilterType";
+  dynamicFilterClient: Scalars["String"]["output"];
+  dynamicFilterServer: Scalars["String"]["output"];
+};
+
 export type EditGroup = {
   editableObject: CreateEditGroup;
-  groupType: GroupType;
   slug: Scalars["String"]["input"];
 };
 
@@ -407,8 +417,8 @@ export type Group = {
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   createdBy?: Maybe<Member>;
   description?: Maybe<Scalars["String"]["output"]>;
+  dynamicFilter?: Maybe<DynamicFilterType>;
   groupName: Scalars["String"]["output"];
-  groupType: GroupType;
   items: Array<Scalars["String"]["output"]>;
   liveFilters?: Maybe<Scalars["Boolean"]["output"]>;
   slug: Scalars["String"]["output"];
@@ -418,8 +428,8 @@ export type Group = {
 export type GroupInput = {
   createdBy?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  dynamicFilter?: InputMaybe<DynamicFilterInput>;
   groupName: Scalars["String"]["input"];
-  groupType: GroupType;
   items?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
   liveFilters?: InputMaybe<Scalars["Boolean"]["input"]>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
@@ -427,7 +437,6 @@ export type GroupInput = {
 };
 
 export type GroupItemsInput = {
-  groupType: GroupType;
   slug: Scalars["String"]["input"];
 };
 
@@ -1044,7 +1053,7 @@ export type Query = {
   __typename?: "Query";
   checkTenantId: Scalars["Boolean"]["output"];
   checkUserExistence: StatusType;
-  filterUser: Array<UserProfile>;
+  filterUser: UserProfileWithPagination;
   getASingleUserByEmail: UserProfile;
   getASpaceArchiveById: PopulatedSpaceArchive;
   getASpaceBlogById: SpaceBlog;
@@ -1104,9 +1113,8 @@ export type Query = {
   listUserImages: UserImages;
   listUserTenantInfo: Array<UserTenant>;
   searchSpaceUsers: Array<UserProfile>;
-  viewItemsInAGroup: Array<Entity>;
-  viewItemsInASpaceGroup: Array<Space>;
-  viewItemsInAUserGroup: Array<Member>;
+  /**   viewItemsInASpaceGroup(slug: String!): [Space!]! */
+  viewItemsInAUserGroup: UserProfileAndGroupWithPagination;
 };
 
 export type QueryCheckTenantIdArgs = {
@@ -1147,10 +1155,6 @@ export type QueryGetATenantByTenantIdGlobalArgs = {
 
 export type QueryGetAUserChatArgs = {
   userChatId: Scalars["String"]["input"];
-};
-
-export type QueryGetAllGroupsForATenantArgs = {
-  groupType: GroupType;
 };
 
 export type QueryGetAllMembersOfASpaceArgs = {
@@ -1260,16 +1264,8 @@ export type QuerySearchSpaceUsersArgs = {
   input: MentionListFilter;
 };
 
-export type QueryViewItemsInAGroupArgs = {
-  input: GroupItemsInput;
-};
-
-export type QueryViewItemsInASpaceGroupArgs = {
-  slug: Scalars["String"]["input"];
-};
-
 export type QueryViewItemsInAUserGroupArgs = {
-  slug: Scalars["String"]["input"];
+  input: ViewGroupItemsInput;
 };
 
 /**   Dynamo lambda */
@@ -1630,7 +1626,9 @@ export type UserFilterInput = {
   individualSpace?: InputMaybe<Scalars["String"]["input"]>;
   /**  done */
   joinDate?: InputMaybe<JoinDateFilterObject>;
+  limit?: InputMaybe<Scalars["Float"]["input"]>;
   membership?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  page?: InputMaybe<Scalars["Float"]["input"]>;
   participantsTypes?: InputMaybe<Array<RoleType>>;
   /**  done */
   searchText?: InputMaybe<Scalars["String"]["input"]>;
@@ -1679,7 +1677,16 @@ export type UserProfile = {
   firstName?: Maybe<Scalars["String"]["output"]>;
   image?: Maybe<Scalars["String"]["output"]>;
   lastName?: Maybe<Scalars["String"]["output"]>;
+  location?: Maybe<Scalars["String"]["output"]>;
+  phoneNumber?: Maybe<Scalars["String"]["output"]>;
   role?: Maybe<RoleType>;
+};
+
+export type UserProfileAndGroupWithPagination = {
+  __typename?: "UserProfileAndGroupWithPagination";
+  group: Group;
+  total: Scalars["Float"]["output"];
+  users: Array<UserProfile>;
 };
 
 export type UserProfileInput = {
@@ -1688,6 +1695,13 @@ export type UserProfileInput = {
   firstName?: InputMaybe<Scalars["String"]["input"]>;
   image?: InputMaybe<Scalars["String"]["input"]>;
   lastName?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type UserProfileWithPagination = {
+  __typename?: "UserProfileWithPagination";
+  dynamicFilterServer?: Maybe<Scalars["String"]["output"]>;
+  total: Scalars["Float"]["output"];
+  users: Array<UserProfile>;
 };
 
 export type UserQueryMessageInput = {
@@ -1734,6 +1748,12 @@ export type UsersWithPagination = {
   __typename?: "UsersWithPagination";
   total: Scalars["Float"]["output"];
   users: Array<MemberFacilitator>;
+};
+
+export type ViewGroupItemsInput = {
+  limit?: InputMaybe<Scalars["Float"]["input"]>;
+  page?: InputMaybe<Scalars["Float"]["input"]>;
+  slug: Scalars["String"]["input"];
 };
 
 export type CreateArchiveMutationVariables = Exact<{
@@ -1867,6 +1887,21 @@ export type GetASpaceBlogByIdQuery = {
     author: { __typename?: "Member"; displayName?: string | null; image?: string | null };
     spaceId: { __typename?: "Space"; slug: string; spaceType: SpaceType };
   };
+};
+
+export type GetAllGroupsForATenantQueryVariables = Exact<{ [key: string]: never }>;
+
+export type GetAllGroupsForATenantQuery = {
+  __typename?: "Query";
+  getAllGroupsForATenant: Array<{
+    __typename?: "Group";
+    _id: string;
+    description?: string | null;
+    groupName: string;
+    items: Array<string>;
+    liveFilters?: boolean | null;
+    slug: string;
+  }>;
 };
 
 export type FilesQueryVariables = Exact<{
@@ -2777,6 +2812,31 @@ export type ListUserTenantInfoQuery = {
     totalMembers?: number | null;
     userRole?: RoleType | null;
   }>;
+};
+
+export type FilterUserQueryVariables = Exact<{
+  input: UserFilterInput;
+}>;
+
+export type FilterUserQuery = {
+  __typename?: "Query";
+  filterUser: {
+    __typename?: "UserProfileWithPagination";
+    total: number;
+    users: Array<{
+      __typename?: "UserProfile";
+      _id: string;
+      createdAt?: any | null;
+      displayName?: string | null;
+      email?: string | null;
+      firstName?: string | null;
+      image?: string | null;
+      lastName?: string | null;
+      location?: string | null;
+      phoneNumber?: string | null;
+      role?: RoleType | null;
+    }>;
+  };
 };
 
 export type SpaceMessageQueryVariables = Exact<{
@@ -4133,6 +4193,36 @@ export const GetASpaceBlogByIdDocument = {
     },
   ],
 } as unknown as DocumentNode<GetASpaceBlogByIdQuery, GetASpaceBlogByIdQueryVariables>;
+export const GetAllGroupsForATenantDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAllGroupsForATenant" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllGroupsForATenant" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "groupName" } },
+                { kind: "Field", name: { kind: "Name", value: "items" } },
+                { kind: "Field", name: { kind: "Name", value: "liveFilters" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetAllGroupsForATenantQuery, GetAllGroupsForATenantQueryVariables>;
 export const FilesDocument = {
   kind: "Document",
   definitions: [
@@ -6525,6 +6615,64 @@ export const ListUserTenantInfoDocument = {
     },
   ],
 } as unknown as DocumentNode<ListUserTenantInfoQuery, ListUserTenantInfoQueryVariables>;
+export const FilterUserDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "FilterUser" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "UserFilterInput" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "filterUser" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: { kind: "Variable", name: { kind: "Name", value: "input" } },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "users" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+                      { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                      { kind: "Field", name: { kind: "Name", value: "email" } },
+                      { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                      { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                      { kind: "Field", name: { kind: "Name", value: "location" } },
+                      { kind: "Field", name: { kind: "Name", value: "phoneNumber" } },
+                      { kind: "Field", name: { kind: "Name", value: "role" } },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "total" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<FilterUserQuery, FilterUserQueryVariables>;
 export const SpaceMessageDocument = {
   kind: "Document",
   definitions: [

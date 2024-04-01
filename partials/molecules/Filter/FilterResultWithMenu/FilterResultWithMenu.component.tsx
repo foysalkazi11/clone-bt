@@ -1,13 +1,12 @@
 import React from "react";
 import styles from "./FilterResultWithMenu.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import { faBookmark, faTags } from "@fortawesome/pro-light-svg-icons";
-import tagPlus from "./../../../../public/icons/tagPlus.svg";
-import Chips from "@atomic/molecules/Chips/Chips.component";
+import { faBookmark, faTags, faTimes } from "@fortawesome/pro-light-svg-icons";
+import { JoinDateFilterObject } from "@type/graphql";
 
 type TagProps = {
-  chips: string[];
-  removeHandler?: (id: string) => void;
+  criteria: TUserFilterCriteria[];
+  removeHandler?: (filterCriteria: string, value: TUserFilterCriteria["value"]) => void;
   className?: string;
 };
 
@@ -15,9 +14,9 @@ type FilterResultWithMenuProps = {
   // filter results
   filterResults?: number;
   // handle click collection button
-  handleClickCollectionButton?: () => void;
+  handleAddToCollection?: () => void;
   // handle click tag button
-  handleClickTagButton?: () => void;
+  handleOpenCollectionForm?: () => void;
   // all filter options
   tags?: TagProps;
 };
@@ -25,27 +24,67 @@ const FilterResultWithMenu = (props: FilterResultWithMenuProps) => {
   const {
     filterResults = 0,
     tags = {
-      chips: [],
+      criteria: [],
       removeHandler: () => {},
       className: "",
     },
+    handleAddToCollection = () => {},
+    handleOpenCollectionForm = () => {},
   } = props;
   return (
     <div className={styles.filterResultWithMenu}>
       <p className={styles.filterResultWithMenu__results}>{filterResults + " " + "results"}</p>
-      {tags.chips.length ? (
+      {tags.criteria.length ? (
         <div className={styles.filterResultWithMenu__chipsContainer}>
-          <Chips {...tags} />
+          {tags.criteria?.map((filter) => (
+            <Chip key={JSON.stringify(filter.value)} chip={filter} removeHandler={tags.removeHandler} />
+          ))}
         </div>
       ) : null}
 
       <div className={styles.filterResultWithMenu__icons}>
-        <IconButton variant="fade" size={36} iconSize={16}>
+        <IconButton onClick={handleAddToCollection} variant="fade" size={36} iconSize={16}>
           <img src={"/icons/tagPlus.svg"} alt="" />
         </IconButton>
 
-        <IconButton icon={faTags} variant="fade" size={36} iconSize={16} />
+        <IconButton onClick={handleOpenCollectionForm} icon={faTags} variant="fade" size={36} iconSize={16} />
       </div>
+    </div>
+  );
+};
+
+interface ChipProps {
+  chip: TUserFilterCriteria;
+  removeHandler?: (filterCriteria: string, value: TUserFilterCriteria["value"]) => void;
+  style?: React.CSSProperties;
+}
+
+// arrange tag for join date
+const arrangeTagForJoinDate = (value: JoinDateFilterObject) => {
+  let tag = "";
+  if (value["after"]) tag = `After : ${value["after"]}`;
+  if (value["before"]) tag = `Before : ${value["before"]}`;
+  if (value["at"]) tag = `At : ${value["at"]}`;
+  if (value["between"]) tag = `Between : ${value["between"]["from"]} - ${value["between"]["to"]}`;
+
+  return tag;
+};
+
+const Chip = (props: ChipProps) => {
+  const { chip, removeHandler = () => {}, style } = props;
+  const value = typeof chip.value === "string" ? chip.value : arrangeTagForJoinDate(chip.value);
+  return (
+    <div key={chip.filterCriteria} className={styles.chip} style={style}>
+      <span className={styles.chip__title}>{value}</span>
+      {removeHandler && (
+        <IconButton
+          icon={faTimes}
+          size="1.6rem"
+          iconSize="1rem"
+          className={styles.chip__remove}
+          onClick={() => removeHandler!(chip?.filterCriteria, chip?.value)}
+        />
+      )}
     </div>
   );
 };

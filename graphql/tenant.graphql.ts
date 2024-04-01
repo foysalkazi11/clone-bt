@@ -73,3 +73,23 @@ export const LIST_USER_TENANT_INFO = gql(`
   }
 }
 `);
+
+export const FILTER_USER = gql(`
+query FilterUser($input: UserFilterInput!) {
+  filterUser(input: $input) {
+    users {
+      _id
+      createdAt
+      displayName
+      email
+      firstName
+      image
+      lastName
+      location
+      phoneNumber
+      role
+    }
+    total
+  }
+}
+`);
