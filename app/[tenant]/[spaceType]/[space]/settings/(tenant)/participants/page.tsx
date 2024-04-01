@@ -55,8 +55,6 @@ const AdminParticipant = (props: PageProps) => {
 
   const [filterUserFormTenant, { data, loading, error }] = useLazyQuery(FILTER_USER);
 
-  const [getAllGroupsForATenant, groupsState] = useLazyQuery(GET_ALL_GROUPS_FOR_A_TENANT);
-
   // toggle filter panel
   const toggleFilterPanel = () => {
     setIsOpenFilterPanel(!isOpenFilterPanel);
@@ -65,14 +63,6 @@ const AdminParticipant = (props: PageProps) => {
   // toggle collection panel
   const toggleCollectionPanel = () => {
     setIsOpenCollectionPanel(!isOpenCollectionPanel);
-  };
-
-  const handleGetAllGroupsForATenant = async () => {
-    try {
-      await getAllGroupsForATenant({ variables: { groupType: "USER" as GroupType } });
-    } catch (error) {
-      notification("error", "Failed to get all Collections");
-    }
   };
 
   //filter tenant user by filter options
