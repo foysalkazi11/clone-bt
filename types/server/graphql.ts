@@ -2361,6 +2361,29 @@ export type OnNotificationSubscription = {
   };
 };
 
+export type StatusQueryVariables = Exact<{ [key: string]: never }>;
+
+export type StatusQuery = {
+  __typename?: "Query";
+  getUsersStatus?: { __typename?: "UsersActiveStatus"; users: string } | null;
+};
+
+export type SetUserStatusMutationVariables = Exact<{ [key: string]: never }>;
+
+export type SetUserStatusMutation = {
+  __typename?: "Mutation";
+  updateUserStatus?: { __typename?: "UserOnlineStatus"; userId?: string | null } | null;
+};
+
+export type OnUserActivitySubscriptionVariables = Exact<{
+  tenantId: Scalars["String"]["input"];
+}>;
+
+export type OnUserActivitySubscription = {
+  __typename?: "Subscription";
+  onUpdateUserStatus: { __typename?: "UserOnlineStatus"; userId?: string | null };
+};
+
 export type GetAllMembersQueryVariables = Exact<{
   spaceId: Scalars["String"]["input"];
   page: Scalars["Float"]["input"];
@@ -5223,6 +5246,121 @@ export const OnNotificationDocument = {
     },
   ],
 } as unknown as DocumentNode<OnNotificationSubscription, OnNotificationSubscriptionVariables>;
+export const StatusDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "Status" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getUsersStatus" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "limit" },
+                      value: { kind: "IntValue", value: "100" },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "Field", name: { kind: "Name", value: "users" } }],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<StatusQuery, StatusQueryVariables>;
+export const SetUserStatusDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SetUserStatus" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "updateUserStatus" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "online" },
+                      value: { kind: "BooleanValue", value: true },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "Field", name: { kind: "Name", value: "userId" } }],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SetUserStatusMutation, SetUserStatusMutationVariables>;
+export const OnUserActivityDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "subscription",
+      name: { kind: "Name", value: "OnUserActivity" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "tenantId" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "String" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "onUpdateUserStatus" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "tenantId" },
+                value: { kind: "Variable", name: { kind: "Name", value: "tenantId" } },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "Field", name: { kind: "Name", value: "userId" } }],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<OnUserActivitySubscription, OnUserActivitySubscriptionVariables>;
 export const GetAllMembersDocument = {
   kind: "Document",
   definitions: [

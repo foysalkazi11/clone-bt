@@ -14,6 +14,7 @@ import { useTenant } from "context/Tenant.context";
 import { SpaceFragment } from "@type/graphql";
 import Header from "@atomic/organism/Header/Header.component";
 import useNavigation from "hooks/useNavigation";
+import useActivitiyStatus from "hooks/api/useActivitiyStatus";
 
 interface SpaceProps {
   params: {

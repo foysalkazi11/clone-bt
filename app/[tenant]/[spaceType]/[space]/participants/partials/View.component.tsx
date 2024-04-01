@@ -8,6 +8,8 @@ import { useSpace } from "hooks/useSpace";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import Status from "@atomic/atoms/Status/Status.component";
+import { userStatus } from "hooks/api/useActivitiyStatus";
 
 interface IParticipants extends Member {
   ref?: (node: HTMLLIElement) => void;
@@ -16,8 +18,10 @@ interface IParticipants extends Member {
 export const Grid = (props: IParticipants) => {
   const { ref, ...member } = props;
   const navigation = useNavigation();
-  const { id, tenant, space } = useSpace();
+  const { space } = useSpace();
   const { chatHistory, directMessage, location, meetCall } = space.participantsSettings;
+
+  const status = userStatus();
 
   console.log(space.participantsSettings);
   return (
@@ -26,8 +30,7 @@ export const Grid = (props: IParticipants) => {
         <img src={member.image!} alt={member.displayName!} />
         <figcaption className={styles.member__content}>
           <h3>
-            <span className={styles.status} />
-            {member.displayName}
+            <Status className="mr-20" online={status[member._id]} /> {member.displayName}
           </h3>
           {location && <p>Austin, TX</p>}
         </figcaption>

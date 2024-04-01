@@ -32,3 +32,29 @@ export const MENTION_NOTIFICATION = gql(`
     }
   }
 `);
+
+//
+
+export const GET_ACTIVITY_STATUS = gql(`
+  query Status {
+    getUsersStatus(input: { limit: 100 }) {
+      users
+    }
+  }
+`);
+
+export const SET_USER_STATUS = gql(`
+  mutation SetUserStatus {
+    updateUserStatus(input: { online: true }) {
+      userId
+    }
+  }
+`);
+
+export const SUBSCRIBE_USER_STATUS = gql(`
+  subscription OnUserActivity($tenantId: String!) {
+    onUpdateUserStatus(tenantId: $tenantId) {
+      userId
+    }
+  }
+`);

@@ -34,7 +34,7 @@ const UserMenu = () => {
         },
       ]}
     >
-      <Avatar size="3.5rem" src={imagePaths.profile(tenant, user, "avatar", true)} />
+      <Avatar size="3.5rem" src={imagePaths.profile(tenant, user, "avatar", true)} status="online" />
     </Menu>
   );
 };

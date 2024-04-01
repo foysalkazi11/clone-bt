@@ -84,7 +84,6 @@ const TenantProfile = ({ params }: { params: { tenant: string } }) => {
           editableObject: {
             ...data,
             logo: logoUrl,
-            banner: bannerUrl,
           },
         },
       },
