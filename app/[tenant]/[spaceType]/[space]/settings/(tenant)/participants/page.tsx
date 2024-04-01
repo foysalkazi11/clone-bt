@@ -31,9 +31,13 @@ import notification from "@atomic/atoms/Notification.component";
 import { FILTER_USER } from "@graphql/tenant.graphql";
 import useDebounce from "hooks/useDebounce";
 import { useRouter } from "next/navigation";
-import { PageProps } from ".next/types/app/page";
 
-const AdminParticipant = (props: PageProps) => {
+interface PageProps {
+  params?: any;
+  searchParams?: any;
+}
+
+const AdminParticipant = ({ searchParams }: PageProps) => {
   const [inviteModal, setInviteModal] = useState(false);
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [participantSearchInput, setParticipantSearchInput] = useState<string>("");
@@ -160,8 +164,8 @@ const AdminParticipant = (props: PageProps) => {
 
   useEffect(() => {
     const userFilterInput: UserFilterInput = {};
-    if (props.searchParams?.space) {
-      userFilterInput.spaceIds = [props.searchParams.space];
+    if (searchParams?.space) {
+      userFilterInput.individualSpace = searchParams.space;
     }
     if (debounceValue) {
       userFilterInput.searchText = debounceValue;
@@ -190,7 +194,7 @@ const AdminParticipant = (props: PageProps) => {
     });
 
     filterTenantUserByOptions({ input: userFilterInput });
-  }, [filterTenantUserByOptions, debounceValue, allTags, props.searchParams?.space]);
+  }, [filterTenantUserByOptions, debounceValue, allTags, searchParams?.space]);
 
   return (
     <Fragment>
@@ -239,6 +243,7 @@ const AdminParticipant = (props: PageProps) => {
           onClose={() => setIsOpenFilterPanel(false)}
           isTagExist={isTagExist}
           addTag={addTag}
+          spaceSlug={searchParams.space}
         />
       </AbsolutePanelPanel>
       <AbsolutePanelPanel
