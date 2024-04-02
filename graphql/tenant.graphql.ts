@@ -93,3 +93,15 @@ query FilterUser($input: UserFilterInput!) {
   }
 }
 `);
+
+export const ACCEPT_TENANT_INVITE = gql(`
+mutation AcceptTenantInvite($token: String!) {
+  acceptTenantInvite(token: $token)
+}
+`);
+
+export const ACCEPT_SPACE_INVITE = gql(`
+mutation AcceptSpaceInvite($token: String!) {
+  acceptSpaceInvite(token: $token)
+}
+`);

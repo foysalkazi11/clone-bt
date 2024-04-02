@@ -50,6 +50,7 @@ const AdminParticipant = ({ searchParams }: PageProps) => {
   });
   const debounceValue = useDebounce(participantSearchInput, 300);
   const router = useRouter();
+  const spaceSlug = searchParams?.space;
 
   // const { data, fetchMore } = useQuery(GET_ALL_MEMBERS, {
   //   variables: {
@@ -164,8 +165,8 @@ const AdminParticipant = ({ searchParams }: PageProps) => {
 
   useEffect(() => {
     const userFilterInput: UserFilterInput = {};
-    if (searchParams?.space) {
-      userFilterInput.individualSpace = searchParams.space;
+    if (spaceSlug) {
+      userFilterInput.individualSpace = spaceSlug;
     }
     if (debounceValue) {
       userFilterInput.searchText = debounceValue;
@@ -194,12 +195,12 @@ const AdminParticipant = ({ searchParams }: PageProps) => {
     });
 
     filterTenantUserByOptions({ input: userFilterInput });
-  }, [filterTenantUserByOptions, debounceValue, allTags, searchParams?.space]);
+  }, [filterTenantUserByOptions, debounceValue, allTags, spaceSlug]);
 
   return (
     <Fragment>
       <AdminWrapper padding="2rem 24rem 2rem 6rem">
-        <InviteModal show={inviteModal} onHide={() => setInviteModal(false)} />
+        <InviteModal spaceSlug={spaceSlug} show={inviteModal} onHide={() => setInviteModal(false)} />
         <div className={styles.close}>
           <IconButton onClick={() => router.back()} icon={faTimes} size={30} iconSize={20} variant="secondary" />
         </div>
@@ -243,7 +244,7 @@ const AdminParticipant = ({ searchParams }: PageProps) => {
           onClose={() => setIsOpenFilterPanel(false)}
           isTagExist={isTagExist}
           addTag={addTag}
-          spaceSlug={searchParams.space}
+          spaceSlug={spaceSlug}
         />
       </AbsolutePanelPanel>
       <AbsolutePanelPanel

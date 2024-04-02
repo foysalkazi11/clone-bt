@@ -9,12 +9,15 @@ import Modal from "@atomic/molecules/Modal/Modal.component";
 import { faTimes, faUserGear } from "@fortawesome/pro-light-svg-icons";
 import { INVITE_USER } from "@graphql/user.graphql";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { RoleType, InviteType } from "@type/graphql";
-import { USER_TYPE } from "data/users";
+import { RoleType, InviteType, InviteInput } from "@type/graphql";
+import { TENANT_USER_TYPE, SPACE_USER_TYPE } from "data/users";
 import { useForm, SubmitHandler, FormProvider } from "react-hook-form";
 import { z } from "zod";
 
 import styles from "./Invite.module.scss";
+import notification from "@atomic/atoms/Notification.component";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import { useUser } from "context/Auth.context";
 
 const inviteSchema = z.object({
   // firstName: z.string(),
@@ -32,20 +35,41 @@ const inviteDefault: TInvite = {
   role: RoleType.User,
 };
 
-const InviteModal = ({ show, onHide }: { show: boolean; onHide: () => void }) => {
+const InviteModal = ({ show, onHide, spaceSlug = "" }: { show: boolean; onHide: () => void; spaceSlug?: string }) => {
   const methods = useForm({
     defaultValues: inviteDefault,
     resolver: zodResolver(inviteSchema),
   });
 
-  const [inviteUser] = useMutation(INVITE_USER);
-  const onSubmit: SubmitHandler<TInvite> = (data) => {
-    console.log(data);
-    inviteUser({
-      variables: {
-        input: { ...data, inviteType: InviteType.Tenant },
-      },
-    });
+  const [inviteUser, { loading }] = useMutation(INVITE_USER);
+  const user = useUser();
+  const onSubmit: SubmitHandler<TInvite> = async (data) => {
+    let input: InviteInput = {} as InviteInput;
+    if (spaceSlug) {
+      input = {
+        ...data,
+        spaceId: spaceSlug,
+        inviteType: InviteType.Space,
+        userId: user.id,
+      };
+    } else {
+      input = {
+        ...data,
+        inviteType: InviteType.Tenant,
+      };
+    }
+    try {
+      await inviteUser({
+        variables: {
+          input,
+        },
+      });
+      notification("success", "Invite successfully to " + data?.email);
+      onHide();
+    } catch (error: any) {
+      notification("error", error?.message || "Failed to invite");
+      onHide();
+    }
   };
   return (
     <Modal show={show} width="60rem" hideModal={onHide}>
@@ -56,7 +80,7 @@ const InviteModal = ({ show, onHide }: { show: boolean; onHide: () => void }) =>
           <form className="row" onSubmit={methods.handleSubmit(onSubmit)}>
             <fieldset className="col-12 flex ai-center mb-20">
               <label className="mr-20">Role: </label>
-              <RadioButton options={USER_TYPE} name="role" />
+              <RadioButton options={spaceSlug ? SPACE_USER_TYPE : TENANT_USER_TYPE} name="role" />
             </fieldset>
             {/* <fieldset className="col-6">
               <Textfield name="firstName" label="First Name" />
@@ -72,7 +96,7 @@ const InviteModal = ({ show, onHide }: { show: boolean; onHide: () => void }) =>
             </fieldset>
             <fieldset className="col-12 mt-20 flex jc-center">
               <Button type="submit" align="center" variant="contained" color="secondary" width={200}>
-                Send Invitation
+                {loading ? <Spinner /> : "Send Invitation"}
               </Button>
             </fieldset>
           </form>

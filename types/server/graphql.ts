@@ -394,6 +394,19 @@ export type FacilitatorInput = {
   userId?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
+export type FileInput = {
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  type: Scalars["String"]["input"];
+  url: Scalars["String"]["input"];
+};
+
+export type FileType = {
+  __typename?: "FileType";
+  name?: Maybe<Scalars["String"]["output"]>;
+  type: Scalars["String"]["output"];
+  url: Scalars["String"]["output"];
+};
+
 export type GetASpaceBlogById = {
   spaceBlogId: Scalars["String"]["input"];
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
@@ -626,6 +639,7 @@ export type Message = ICommonMessage & {
   _id?: Maybe<Scalars["String"]["output"]>;
   content?: Maybe<Scalars["String"]["output"]>;
   createdAt?: Maybe<Scalars["String"]["output"]>;
+  files?: Maybe<Array<FileType>>;
   hasReply?: Maybe<Scalars["Boolean"]["output"]>;
   images?: Maybe<Array<ImageWithHash>>;
   isPinned?: Maybe<Scalars["Boolean"]["output"]>;
@@ -660,6 +674,7 @@ export type MessageConnection = {
 
 export type MessageInput = {
   content: Scalars["String"]["input"];
+  files?: InputMaybe<Array<FileInput>>;
   images?: InputMaybe<Array<InputMaybe<ImageInput>>>;
   link?: InputMaybe<Scalars["String"]["input"]>;
   mentions?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
@@ -1281,6 +1296,7 @@ export type RemoveMemberFromASpaceRoomInput = {
 };
 
 export type ReplyMessageInput = {
+  files?: InputMaybe<Array<FileInput>>;
   limit: Scalars["Int"]["input"];
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   parentId: Scalars["String"]["input"];
@@ -1654,6 +1670,7 @@ export type UserImagesInput = {
 
 export type UserMessageInput = {
   content: Scalars["String"]["input"];
+  files?: InputMaybe<Array<FileInput>>;
   images?: InputMaybe<Array<InputMaybe<ImageInput>>>;
   link?: InputMaybe<Scalars["String"]["input"]>;
   mentions?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
@@ -2838,6 +2855,18 @@ export type FilterUserQuery = {
     }>;
   };
 };
+
+export type AcceptTenantInviteMutationVariables = Exact<{
+  token: Scalars["String"]["input"];
+}>;
+
+export type AcceptTenantInviteMutation = { __typename?: "Mutation"; acceptTenantInvite: string };
+
+export type AcceptSpaceInviteMutationVariables = Exact<{
+  token: Scalars["String"]["input"];
+}>;
+
+export type AcceptSpaceInviteMutation = { __typename?: "Mutation"; acceptSpaceInvite: string };
 
 export type SpaceMessageQueryVariables = Exact<{
   space: Scalars["String"]["input"];
@@ -6673,6 +6702,72 @@ export const FilterUserDocument = {
     },
   ],
 } as unknown as DocumentNode<FilterUserQuery, FilterUserQueryVariables>;
+export const AcceptTenantInviteDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "AcceptTenantInvite" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "token" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "String" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "acceptTenantInvite" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "token" },
+                value: { kind: "Variable", name: { kind: "Name", value: "token" } },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<AcceptTenantInviteMutation, AcceptTenantInviteMutationVariables>;
+export const AcceptSpaceInviteDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "AcceptSpaceInvite" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "token" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "String" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "acceptSpaceInvite" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "token" },
+                value: { kind: "Variable", name: { kind: "Name", value: "token" } },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<AcceptSpaceInviteMutation, AcceptSpaceInviteMutationVariables>;
 export const SpaceMessageDocument = {
   kind: "Document",
   definitions: [

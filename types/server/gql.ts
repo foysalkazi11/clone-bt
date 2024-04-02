@@ -116,6 +116,10 @@ const documents = {
     types.ListUserTenantInfoDocument,
   "\nquery FilterUser($input: UserFilterInput!) {\n  filterUser(input: $input) {\n    users {\n      _id\n      createdAt\n      displayName\n      email\n      firstName\n      image\n      lastName\n      location\n      phoneNumber\n      role\n    }\n    total\n  }\n}\n":
     types.FilterUserDocument,
+  "\nmutation AcceptTenantInvite($token: String!) {\n  acceptTenantInvite(token: $token)\n}\n":
+    types.AcceptTenantInviteDocument,
+  "\nmutation AcceptSpaceInvite($token: String!) {\n  acceptSpaceInvite(token: $token)\n}\n":
+    types.AcceptSpaceInviteDocument,
   "\n  query SpaceMessage($space: String!, $user: String, $nextToken: String) {\n    listMessagesForSpace(input: { limit: 50, space: $space, userId: $user, nextToken: $nextToken }) {\n      nextToken\n      items {\n        ...Message\n      }\n    }\n  }\n":
     types.SpaceMessageDocument,
   "\n  query Replies($input: ReplyMessageInput!) {\n    listReplyMessages(input: $input) {\n      ...Message\n    }\n  }\n":
@@ -480,6 +484,18 @@ export function gql(
 export function gql(
   source: "\nquery FilterUser($input: UserFilterInput!) {\n  filterUser(input: $input) {\n    users {\n      _id\n      createdAt\n      displayName\n      email\n      firstName\n      image\n      lastName\n      location\n      phoneNumber\n      role\n    }\n    total\n  }\n}\n",
 ): (typeof documents)["\nquery FilterUser($input: UserFilterInput!) {\n  filterUser(input: $input) {\n    users {\n      _id\n      createdAt\n      displayName\n      email\n      firstName\n      image\n      lastName\n      location\n      phoneNumber\n      role\n    }\n    total\n  }\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\nmutation AcceptTenantInvite($token: String!) {\n  acceptTenantInvite(token: $token)\n}\n",
+): (typeof documents)["\nmutation AcceptTenantInvite($token: String!) {\n  acceptTenantInvite(token: $token)\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\nmutation AcceptSpaceInvite($token: String!) {\n  acceptSpaceInvite(token: $token)\n}\n",
+): (typeof documents)["\nmutation AcceptSpaceInvite($token: String!) {\n  acceptSpaceInvite(token: $token)\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
