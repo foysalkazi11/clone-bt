@@ -120,6 +120,8 @@ const documents = {
     types.AcceptTenantInviteDocument,
   "\nmutation AcceptSpaceInvite($token: String!) {\n  acceptSpaceInvite(token: $token)\n}\n":
     types.AcceptSpaceInviteDocument,
+  "\nquery getUsersForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getUsersForSpaceInviteList(input: $input) {\n    _id\n    email\n  }\n}\n":
+    types.GetUsersForSpaceInviteListDocument,
   "\n  query SpaceMessage($space: String!, $user: String, $nextToken: String) {\n    listMessagesForSpace(input: { limit: 50, space: $space, userId: $user, nextToken: $nextToken }) {\n      nextToken\n      items {\n        ...Message\n      }\n    }\n  }\n":
     types.SpaceMessageDocument,
   "\n  query Replies($input: ReplyMessageInput!) {\n    listReplyMessages(input: $input) {\n      ...Message\n    }\n  }\n":
@@ -496,6 +498,12 @@ export function gql(
 export function gql(
   source: "\nmutation AcceptSpaceInvite($token: String!) {\n  acceptSpaceInvite(token: $token)\n}\n",
 ): (typeof documents)["\nmutation AcceptSpaceInvite($token: String!) {\n  acceptSpaceInvite(token: $token)\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\nquery getUsersForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getUsersForSpaceInviteList(input: $input) {\n    _id\n    email\n  }\n}\n",
+): (typeof documents)["\nquery getUsersForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getUsersForSpaceInviteList(input: $input) {\n    _id\n    email\n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
