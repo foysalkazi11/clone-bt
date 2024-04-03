@@ -13,7 +13,7 @@ import ColorPicker from "@atomic/atoms/Forms/colorpicker/ColorPicker.component";
 import getImage from "utils/image/getImage";
 import { useMutation, useQuery } from "@apollo/client";
 import { EDIT_TENANT, GET_TENANT } from "@graphql/tenant.graphql";
-import uploadImage from "utils/image/uploadImage";
+import { uploadImageByPath } from "utils/image/uploadImage";
 import imagePaths from "configs/images";
 import { toastSuccess } from "utils/toast";
 import SaveButton from "@atomic/atoms/Button/Save.component";
@@ -68,11 +68,11 @@ const TenantProfile = ({ params }: { params: { tenant: string } }) => {
   const onEditTenant: SubmitHandler<TTenant> = async (data) => {
     let logoUrl, bannerUrl;
     if (logo instanceof File) {
-      const { data } = await uploadImage(logo, imagePaths.tenant.logo(params.tenant), { maxWidthOrHeight: 200 });
+      const { data } = await uploadImageByPath(logo, imagePaths.tenant.logo(params.tenant), { maxWidthOrHeight: 200 });
       logoUrl = data?.data?.image;
     }
     if (banner instanceof File) {
-      const { data } = await uploadImage(banner, imagePaths.tenant.banner(params.tenant), { maxSizeMB: 1 });
+      const { data } = await uploadImageByPath(banner, imagePaths.tenant.banner(params.tenant), { maxSizeMB: 1 });
       bannerUrl = data?.data?.image;
     }
     await editTenant({

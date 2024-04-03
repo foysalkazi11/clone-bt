@@ -16,7 +16,7 @@ import { useMutation } from "@apollo/client";
 import { EDIT_SPACE } from "@graphql/space.graphql";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import uploadImage from "utils/image/uploadImage";
+import { uploadImageByPath } from "utils/image/uploadImage";
 import imagePaths from "configs/images";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -65,12 +65,12 @@ const SpaceProfile = ({ params }: SpaceProfileProps) => {
     const id = toast.loading("Loading");
 
     if (discoveryImg instanceof File) {
-      await uploadImage(discoveryImg as File, imagePaths.spaces.discovery(params.tenant, params.space), {
+      await uploadImageByPath(discoveryImg as File, imagePaths.spaces.discovery(params.tenant, params.space), {
         maxWidthOrHeight: 200,
       });
     }
     if (banner instanceof File) {
-      await uploadImage(banner, imagePaths.spaces.banner(params.tenant, params.space), {
+      await uploadImageByPath(banner, imagePaths.spaces.banner(params.tenant, params.space), {
         maxWidthOrHeight: 900,
       });
     }
