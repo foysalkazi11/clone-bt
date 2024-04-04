@@ -55,7 +55,7 @@ export type AddOrRemoveBlogsToASpaceArchiveInput = {
 export type AddOrRemoveItemsOnAGroupInput = {
   addItems?: InputMaybe<Array<Scalars["String"]["input"]>>;
   removeItems?: InputMaybe<Array<Scalars["String"]["input"]>>;
-  slug: Scalars["String"]["input"];
+  slugs: Array<Scalars["String"]["input"]>;
 };
 
 export type BasicRoom = {
@@ -389,7 +389,7 @@ export type FacilitatorInput = {
   hasAccepted?: InputMaybe<Scalars["Boolean"]["input"]>;
   invitedBy?: InputMaybe<Scalars["ID"]["input"]>;
   message?: InputMaybe<Scalars["String"]["input"]>;
-  roleType: RoleType;
+  roleType: SpaceRoleType;
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   userId?: InputMaybe<Scalars["ID"]["input"]>;
 };
@@ -713,7 +713,7 @@ export type Mutation = {
   addNewMemberToASpace: Scalars["String"]["output"];
   addNewMemberToASpaceRoom: Scalars["String"]["output"];
   addOrRemoveBlogsToASpaceArchive: Scalars["String"]["output"];
-  addOrRemoveItemsOnAGroup: Group;
+  addOrRemoveItemsOnGroups: Array<NewGroupItemsCount>;
   /**   Space Invite */
   createInvite: Scalars["String"]["output"];
   /**   dynamo lambda resolver */
@@ -796,7 +796,7 @@ export type MutationAddOrRemoveBlogsToASpaceArchiveArgs = {
   input: AddOrRemoveBlogsToASpaceArchiveInput;
 };
 
-export type MutationAddOrRemoveItemsOnAGroupArgs = {
+export type MutationAddOrRemoveItemsOnGroupsArgs = {
   input: AddOrRemoveItemsOnAGroupInput;
 };
 
@@ -956,6 +956,15 @@ export type MutationUpdateUserStatusArgs = {
   input: UserStatusInput;
 };
 
+export type NewGroupItemsCount = {
+  __typename?: "NewGroupItemsCount";
+  _id: Scalars["ID"]["output"];
+  groupName?: Maybe<Scalars["String"]["output"]>;
+  itemCount?: Maybe<Scalars["Float"]["output"]>;
+  items: Array<Scalars["ID"]["output"]>;
+  slug?: Maybe<Scalars["String"]["output"]>;
+};
+
 export type Notification = {
   __typename?: "Notification";
   apps: Scalars["Int"]["output"];
@@ -1098,7 +1107,7 @@ export type Query = {
   getBasicSpaceInfoById: BasicSpace;
   getBasicSpaceRoomById: SpaceRoom;
   getMySpaceEvents: Array<SimpleSpaceEvent>;
-  getMySpaceRole: RoleType;
+  getMySpaceRole: SpaceRoleType;
   getMySpaces: Array<Space>;
   getMySpacesCount: Scalars["Float"]["output"];
   getMySpacesName: Array<SimpleSpace>;
@@ -1110,6 +1119,7 @@ export type Query = {
   /**   User */
   getUserInfo: Member;
   getUserMentionList: Array<UserProfile>;
+  getUsersForSpaceInviteList: Array<UserProfileAndEmail>;
   /**
    *   mongodb lambda resolver
    * OnlineOfflineStatus
@@ -1231,6 +1241,10 @@ export type QueryGetUserMentionListArgs = {
   input: MentionListFilter;
 };
 
+export type QueryGetUsersForSpaceInviteListArgs = {
+  input: UsersForSpaceInviteListInput;
+};
+
 export type QueryGetUsersStatusArgs = {
   input: MongoQueryInput;
 };
@@ -1313,6 +1327,7 @@ export enum RoleType {
   Moderator = "MODERATOR",
   Organizer = "ORGANIZER",
   Owner = "OWNER",
+  Participant = "PARTICIPANT",
   Unauthorized = "UNAUTHORIZED",
   User = "USER",
 }
@@ -1392,7 +1407,7 @@ export type Space = {
   isPublishedToDiscovery?: Maybe<Scalars["Boolean"]["output"]>;
   meetupSolutions?: Maybe<MeetupSolutions>;
   members: Array<MemberFacilitator>;
-  mySpaceRole?: Maybe<RoleType>;
+  mySpaceRole?: Maybe<SpaceRoleType>;
   name: Scalars["String"]["output"];
   participantsSettings: ParticipantsSettingsType;
   slug: Scalars["String"]["output"];
@@ -1455,6 +1470,13 @@ export type SpaceMessageInput = {
   space: Scalars["String"]["input"];
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
+
+export enum SpaceRoleType {
+  Facilitator = "FACILITATOR",
+  Guest = "GUEST",
+  Moderator = "MODERATOR",
+  Participant = "PARTICIPANT",
+}
 
 export type SpaceRoom = {
   __typename?: "SpaceRoom";
@@ -1699,6 +1721,20 @@ export type UserProfile = {
   role?: Maybe<RoleType>;
 };
 
+export type UserProfileAndEmail = {
+  __typename?: "UserProfileAndEmail";
+  _id: Scalars["ID"]["output"];
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  displayName: Scalars["String"]["output"];
+  email: Scalars["String"]["output"];
+  firstName?: Maybe<Scalars["String"]["output"]>;
+  image?: Maybe<Scalars["String"]["output"]>;
+  lastName?: Maybe<Scalars["String"]["output"]>;
+  location?: Maybe<Scalars["String"]["output"]>;
+  phoneNumber?: Maybe<Scalars["String"]["output"]>;
+  role?: Maybe<RoleType>;
+};
+
 export type UserProfileAndGroupWithPagination = {
   __typename?: "UserProfileAndGroupWithPagination";
   group: Group;
@@ -1759,6 +1795,11 @@ export type UsersActiveStatus = {
   nextPage?: Maybe<Scalars["Int"]["output"]>;
   /**   JSON string containing user data with online availability {"userId":true} */
   users: Scalars["String"]["output"];
+};
+
+export type UsersForSpaceInviteListInput = {
+  searchTerm?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
 };
 
 export type UsersWithPagination = {
@@ -1918,6 +1959,11 @@ export type GetAllGroupsForATenantQuery = {
     items: Array<string>;
     liveFilters?: boolean | null;
     slug: string;
+    dynamicFilter?: {
+      __typename?: "DynamicFilterType";
+      dynamicFilterClient: string;
+      dynamicFilterServer: string;
+    } | null;
   }>;
 };
 
@@ -2868,6 +2914,15 @@ export type AcceptSpaceInviteMutationVariables = Exact<{
 
 export type AcceptSpaceInviteMutation = { __typename?: "Mutation"; acceptSpaceInvite: string };
 
+export type GetUsersForSpaceInviteListQueryVariables = Exact<{
+  input: UsersForSpaceInviteListInput;
+}>;
+
+export type GetUsersForSpaceInviteListQuery = {
+  __typename?: "Query";
+  getUsersForSpaceInviteList: Array<{ __typename?: "UserProfileAndEmail"; _id: string; email: string }>;
+};
+
 export type SpaceMessageQueryVariables = Exact<{
   space: Scalars["String"]["input"];
   user?: InputMaybe<Scalars["String"]["input"]>;
@@ -3190,7 +3245,7 @@ export type SpaceRoleQueryVariables = Exact<{
   spaceId: Scalars["String"]["input"];
 }>;
 
-export type SpaceRoleQuery = { __typename?: "Query"; getMySpaceRole: RoleType };
+export type SpaceRoleQuery = { __typename?: "Query"; getMySpaceRole: SpaceRoleType };
 
 export const BlogFragmentDoc = {
   kind: "Document",
@@ -4244,6 +4299,17 @@ export const GetAllGroupsForATenantDocument = {
                 { kind: "Field", name: { kind: "Name", value: "items" } },
                 { kind: "Field", name: { kind: "Name", value: "liveFilters" } },
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "dynamicFilter" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "dynamicFilterClient" } },
+                      { kind: "Field", name: { kind: "Name", value: "dynamicFilterServer" } },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -6768,6 +6834,49 @@ export const AcceptSpaceInviteDocument = {
     },
   ],
 } as unknown as DocumentNode<AcceptSpaceInviteMutation, AcceptSpaceInviteMutationVariables>;
+export const GetUsersForSpaceInviteListDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "getUsersForSpaceInviteList" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "UsersForSpaceInviteListInput" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getUsersForSpaceInviteList" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: { kind: "Variable", name: { kind: "Name", value: "input" } },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetUsersForSpaceInviteListQuery, GetUsersForSpaceInviteListQueryVariables>;
 export const SpaceMessageDocument = {
   kind: "Document",
   definitions: [

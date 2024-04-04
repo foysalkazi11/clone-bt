@@ -37,7 +37,7 @@ interface PageProps {
   searchParams?: any;
 }
 
-const AdminParticipant = ({ searchParams }: PageProps) => {
+const AdminParticipant = ({ params, searchParams }: PageProps) => {
   const [inviteModal, setInviteModal] = useState(false);
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [participantSearchInput, setParticipantSearchInput] = useState<string>("");
@@ -51,6 +51,7 @@ const AdminParticipant = ({ searchParams }: PageProps) => {
   const debounceValue = useDebounce(participantSearchInput, 300);
   const router = useRouter();
   const spaceSlug = searchParams?.space;
+  const tenant = params?.tenant;
 
   // const { data, fetchMore } = useQuery(GET_ALL_MEMBERS, {
   //   variables: {
@@ -255,7 +256,11 @@ const AdminParticipant = ({ searchParams }: PageProps) => {
         always={false}
         icon={faTags}
       >
-        <Collections />
+        <Collections
+          tenant={tenant}
+          isOpenCollectionPanel={isOpenCollectionPanel}
+          onClosePanel={toggleCollectionPanel}
+        />
       </AbsolutePanelPanel>
     </Fragment>
   );

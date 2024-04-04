@@ -1,4 +1,4 @@
-import { useMutation } from "@apollo/client";
+import { useLazyQuery, useMutation } from "@apollo/client";
 import Button from "@atomic/atoms/Button/Button.component";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
@@ -9,7 +9,7 @@ import Modal from "@atomic/molecules/Modal/Modal.component";
 import { faTimes, faUserGear } from "@fortawesome/pro-light-svg-icons";
 import { INVITE_USER } from "@graphql/user.graphql";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { RoleType, InviteType, InviteInput } from "@type/graphql";
+import { RoleType, InviteType, InviteInput, UserProfileAndEmail } from "@type/graphql";
 import { TENANT_USER_TYPE, SPACE_USER_TYPE } from "data/users";
 import { useForm, SubmitHandler, FormProvider } from "react-hook-form";
 import { z } from "zod";
@@ -18,6 +18,10 @@ import styles from "./Invite.module.scss";
 import notification from "@atomic/atoms/Notification.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useUser } from "context/Auth.context";
+import useDebounce from "hooks/useDebounce";
+import { useEffect, useMemo, useState } from "react";
+import { GET_USERS_FOR_SPACE_INVITE_LIST } from "@graphql/tenant.graphql";
+import useHideOnClickOutside from "hooks/interface/useHideOnClickOutside";
 
 const inviteSchema = z.object({
   // firstName: z.string(),
@@ -36,21 +40,31 @@ const inviteDefault: TInvite = {
 };
 
 const InviteModal = ({ show, onHide, spaceSlug = "" }: { show: boolean; onHide: () => void; spaceSlug?: string }) => {
+  const [selectedSuggestion, setSelectedSuggestion] = useState<TItem>({} as TItem);
+  const [showSuggestionBox, setShowSuggestionBox] = useState(false);
   const methods = useForm({
     defaultValues: inviteDefault,
     resolver: zodResolver(inviteSchema),
   });
 
   const [inviteUser, { loading }] = useMutation(INVITE_USER);
+  const [getUsersForSpaceInviteList, { data }] = useLazyQuery(GET_USERS_FOR_SPACE_INVITE_LIST);
   const user = useUser();
+  const emailWatch = methods.watch("email");
+  const emailDebounceValue = useDebounce(emailWatch, 300);
+  const hideOnClickOutsideRef = useHideOnClickOutside(() => setShowSuggestionBox(false));
+
   const onSubmit: SubmitHandler<TInvite> = async (data) => {
     let input: InviteInput = {} as InviteInput;
+
     if (spaceSlug) {
+      if (!selectedSuggestion._id || selectedSuggestion.email !== data.email)
+        return notification("error", "You must have to select email from the suggestion list");
       input = {
         ...data,
         spaceId: spaceSlug,
         inviteType: InviteType.Space,
-        userId: user.id,
+        userId: selectedSuggestion._id,
       };
     } else {
       input = {
@@ -71,8 +85,30 @@ const InviteModal = ({ show, onHide, spaceSlug = "" }: { show: boolean; onHide: 
       onHide();
     }
   };
+
+  const suggestions = useMemo(() => data?.getUsersForSpaceInviteList, [data?.getUsersForSpaceInviteList]) || [];
+
+  const handleSuggestionClick = (item: TItem) => {
+    methods.setValue("email", item.email);
+    setSelectedSuggestion(item);
+    setShowSuggestionBox(false);
+  };
+
+  const handleInputFocus = () => {
+    setShowSuggestionBox(true); // Set isInputFocused to true when input is focused
+  };
+
+  const handleInputBlur = (e: React.FocusEvent<HTMLInputElement, Element>) => {
+    setShowSuggestionBox(false); // Set isInputFocused to false when input loses focus
+  };
+
+  useEffect(() => {
+    if (spaceSlug) {
+      getUsersForSpaceInviteList({ variables: { input: { spaceId: spaceSlug, searchTerm: emailDebounceValue } } });
+    }
+  }, [emailDebounceValue, getUsersForSpaceInviteList, spaceSlug]);
   return (
-    <Modal show={show} width="60rem" hideModal={onHide}>
+    <Modal show={show} width="65rem" hideModal={onHide}>
       <div className={styles.modal}>
         <IconButton icon={faTimes} size={24} iconSize={18} className={styles.modal__close} onClick={onHide} />
         <Headline title="Invite User" icon={faUserGear} className="mb-30" />
@@ -88,9 +124,21 @@ const InviteModal = ({ show, onHide, spaceSlug = "" }: { show: boolean; onHide: 
             <fieldset className="col-6">
               <Textfield name="lastName" label="Last Name" />
             </fieldset> */}
-            <fieldset className="col-12">
-              <Textfield name="email" label="Email Address" />
-            </fieldset>
+            <div style={{ position: "relative" }}>
+              <fieldset className="col-12">
+                <Textfield
+                  onFocus={handleInputFocus}
+                  onBlur={(e) => handleInputBlur(e)}
+                  name="email"
+                  label="Email Address"
+                  placeholder={spaceSlug ? "Search by email and select" : "Enter email"}
+                />
+              </fieldset>
+              {spaceSlug && showSuggestionBox && (
+                <Suggestion suggestions={suggestions} onSuggestionClick={handleSuggestionClick} />
+              )}
+            </div>
+
             <fieldset className="col-12">
               <Textarea name="message" label="Message" />
             </fieldset>
@@ -103,6 +151,32 @@ const InviteModal = ({ show, onHide, spaceSlug = "" }: { show: boolean; onHide: 
         </FormProvider>
       </div>
     </Modal>
+  );
+};
+
+type TItem = {
+  _id: string;
+  email: string;
+};
+type SuggestionProps = {
+  suggestions?: TItem[];
+  onSuggestionClick?: (item: TItem) => void;
+};
+
+const Suggestion = ({ suggestions = [], onSuggestionClick = () => {} }: SuggestionProps) => {
+  if (!suggestions.length) return null;
+  return (
+    <div className={styles.dropdownContainer}>
+      {suggestions.map((suggestion) => (
+        <span
+          className={styles.dropdownContainer__item}
+          key={suggestion._id}
+          onClick={() => onSuggestionClick(suggestion)} // Call onSuggestionClick with clicked suggestion email
+        >
+          {suggestion.email}
+        </span>
+      ))}
+    </div>
   );
 };
 

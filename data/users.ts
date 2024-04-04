@@ -21,12 +21,8 @@ export const TENANT_USER_TYPE = [
 
 export const SPACE_USER_TYPE = [
   {
-    id: "Member",
-    value: RoleType.Member,
-  },
-  {
-    id: "User",
-    value: RoleType.User,
+    id: "Participant",
+    value: RoleType.Participant,
   },
   {
     id: "Guest",

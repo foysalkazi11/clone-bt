@@ -9,6 +9,10 @@ export const GET_ALL_GROUPS_FOR_A_TENANT = gql(`
     items
     liveFilters
     slug
+    dynamicFilter {
+      dynamicFilterClient
+      dynamicFilterServer
+    }
   }
 }
 `);
