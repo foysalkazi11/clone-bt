@@ -31,7 +31,7 @@ const documents = {
     types.BlogsDocument,
   "\n  query GetASpaceBlogById($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      ...Blog\n    }\n  }\n":
     types.GetASpaceBlogByIdDocument,
-  "\n  query GetAllGroupsForATenant {\n  getAllGroupsForATenant {\n    _id\n    description\n    groupName\n    items\n    liveFilters\n    slug\n  }\n}\n":
+  "\n  query GetAllGroupsForATenant {\n  getAllGroupsForATenant {\n    _id\n    description\n    groupName\n    items\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n":
     types.GetAllGroupsForATenantDocument,
   "\n  query Files($input: UserImagesInput!) {\n    listUserImages(input: $input) {\n      images {\n        _id\n        chatId\n        image {\n          hash\n          url\n        }\n        spaceInfo{\n          slug\n          name\n        }\n        roomInfo {\n          slug\n        }\n        senderInfo{\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n":
     types.FilesDocument,
@@ -214,8 +214,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetAllGroupsForATenant {\n  getAllGroupsForATenant {\n    _id\n    description\n    groupName\n    items\n    liveFilters\n    slug\n  }\n}\n",
-): (typeof documents)["\n  query GetAllGroupsForATenant {\n  getAllGroupsForATenant {\n    _id\n    description\n    groupName\n    items\n    liveFilters\n    slug\n  }\n}\n"];
+  source: "\n  query GetAllGroupsForATenant {\n  getAllGroupsForATenant {\n    _id\n    description\n    groupName\n    items\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n",
+): (typeof documents)["\n  query GetAllGroupsForATenant {\n  getAllGroupsForATenant {\n    _id\n    description\n    groupName\n    items\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

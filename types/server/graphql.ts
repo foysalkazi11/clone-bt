@@ -55,7 +55,7 @@ export type AddOrRemoveBlogsToASpaceArchiveInput = {
 export type AddOrRemoveItemsOnAGroupInput = {
   addItems?: InputMaybe<Array<Scalars["String"]["input"]>>;
   removeItems?: InputMaybe<Array<Scalars["String"]["input"]>>;
-  slug: Scalars["String"]["input"];
+  slugs: Array<Scalars["String"]["input"]>;
 };
 
 export type BasicRoom = {
@@ -713,7 +713,7 @@ export type Mutation = {
   addNewMemberToASpace: Scalars["String"]["output"];
   addNewMemberToASpaceRoom: Scalars["String"]["output"];
   addOrRemoveBlogsToASpaceArchive: Scalars["String"]["output"];
-  addOrRemoveItemsOnAGroup: Group;
+  addOrRemoveItemsOnGroups: Array<NewGroupItemsCount>;
   /**   Space Invite */
   createInvite: Scalars["String"]["output"];
   /**   dynamo lambda resolver */
@@ -796,7 +796,7 @@ export type MutationAddOrRemoveBlogsToASpaceArchiveArgs = {
   input: AddOrRemoveBlogsToASpaceArchiveInput;
 };
 
-export type MutationAddOrRemoveItemsOnAGroupArgs = {
+export type MutationAddOrRemoveItemsOnGroupsArgs = {
   input: AddOrRemoveItemsOnAGroupInput;
 };
 
@@ -954,6 +954,15 @@ export type MutationUpdateUserArgs = {
 
 export type MutationUpdateUserStatusArgs = {
   input: UserStatusInput;
+};
+
+export type NewGroupItemsCount = {
+  __typename?: "NewGroupItemsCount";
+  _id: Scalars["ID"]["output"];
+  groupName?: Maybe<Scalars["String"]["output"]>;
+  itemCount?: Maybe<Scalars["Float"]["output"]>;
+  items: Array<Scalars["ID"]["output"]>;
+  slug?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type Notification = {
@@ -1950,6 +1959,11 @@ export type GetAllGroupsForATenantQuery = {
     items: Array<string>;
     liveFilters?: boolean | null;
     slug: string;
+    dynamicFilter?: {
+      __typename?: "DynamicFilterType";
+      dynamicFilterClient: string;
+      dynamicFilterServer: string;
+    } | null;
   }>;
 };
 
@@ -4285,6 +4299,17 @@ export const GetAllGroupsForATenantDocument = {
                 { kind: "Field", name: { kind: "Name", value: "items" } },
                 { kind: "Field", name: { kind: "Name", value: "liveFilters" } },
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "dynamicFilter" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "dynamicFilterClient" } },
+                      { kind: "Field", name: { kind: "Name", value: "dynamicFilterServer" } },
+                    ],
+                  },
+                },
               ],
             },
           },
