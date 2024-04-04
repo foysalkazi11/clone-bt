@@ -20,6 +20,7 @@ import { uploadImageByPath } from "utils/image/uploadImage";
 import imagePaths from "configs/images";
 import axios from "axios";
 import { toast } from "react-toastify";
+import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
 
 const spaceProfileSchema = z.object({
   name: z.string(),
