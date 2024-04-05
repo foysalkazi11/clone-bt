@@ -9,13 +9,12 @@ import routes from "routes";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useAuthMethod, useUser } from "context/Auth.context";
 import { signOut } from "aws-amplify/auth";
-//http://localhost:3000/poily/invite?itk=NjYwYjk2ZjE2ZmVmMjliNWQzMThhYjAwXl4rXl4rNjVjZGIwOGRhYzQwYjhmMWQxODY2Yzky&email=foysalkazi11%40gmail.com
+import Loader from "@atomic/atoms/Loader/Loader.component";
+
 interface PageProps {
   params?: any;
   searchParams?: any;
 }
-
-type ButtonProps = (btnText: string, onClick: () => void) => void;
 
 const TenantInvite = ({ searchParams, params }: PageProps) => {
   const [acceptTenantInvite, { loading: loadingTenantInvite }] = useMutation(ACCEPT_TENANT_INVITE);
@@ -56,7 +55,11 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
       await client.clearStore();
       await signOut();
       if (space) {
-        router.push(`/${tenant}/login`);
+        const redirectUrl = `/${tenant}/invite?itk=${token}&spaceType=${spaceType}&space=${space}&email=${email}`;
+        const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
+        router.push(`/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`);
+      } else {
+        router.push(`/${tenant}/login?loginEmail=${email}`);
       }
     } catch (error) {
       notification("error", "Failed to sign out");
@@ -67,35 +70,47 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
     router.push(`/${tenant}`);
   };
 
+  const message = (text: string) => <strong>{text}</strong>;
+
+  const acceptBtn = (handleAccept = () => {}, loading = false, btnText = "Accept") => (
+    <button onClick={handleAccept} className={styles.tenantInviteContainer__button}>
+      {loading ? <Spinner /> : btnText}
+    </button>
+  );
+
+  const declineBtn = () => (
+    <button
+      onClick={handleDecline}
+      className={`${styles.tenantInviteContainer__button} ${styles["tenantInviteContainer__button--outline"]}`}
+    >
+      Decline
+    </button>
+  );
+
+  const btnContainer = (handleAccept = () => {}, loading = false, messageText = "", btnText = "Accept") => (
+    <>
+      {message(messageText)}
+      <div className={styles.tenantInviteContainer__buttonContainer}>
+        {acceptBtn(handleAccept, loading, btnText)}
+        {declineBtn()}
+      </div>
+    </>
+  );
+
   const renderLoggedInDifferentEmail = () => (
     <InviteContainer>
-      <strong>{`You are logged in with a different email. Do you want to log out?`}</strong>
-      <div className={styles.tenantInviteContainer__buttonContainer}>
-        <button onClick={handleSingOut} className={styles.tenantInviteContainer__button}>
-          Logout
-        </button>
-        <button
-          onClick={handleDecline}
-          className={`${styles.tenantInviteContainer__button} ${styles["tenantInviteContainer__button--outline"]}`}
-        >
-          Decline
-        </button>
-      </div>
+      {btnContainer(
+        handleSingOut,
+        false,
+        `You are logged in with a different email. Do you want to log out?`,
+        "Logout",
+      )}
     </InviteContainer>
   );
 
   if (space) {
     if (!isUser) {
-      return (
-        <InviteContainer>
-          <strong> {`You are not login please login by this email "${email}"`}</strong>
-          <div className={styles.tenantInviteContainer__buttonContainer}>
-            <button onClick={() => router.push(`/${tenant}/login`)} className={styles.tenantInviteContainer__button}>
-              Login
-            </button>
-          </div>
-        </InviteContainer>
-      );
+      return <Loader />;
     }
 
     if (user?.email && !isCurrentUser) {
@@ -104,19 +119,11 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
 
     return (
       <InviteContainer>
-        <strong>{`You are invited to join this "${space}" space under that "${tenant}" tenant`}</strong>
-
-        <div className={styles.tenantInviteContainer__buttonContainer}>
-          <button onClick={handleSpaceAccept} className={styles.tenantInviteContainer__button}>
-            {loadingSpaceInvite ? <Spinner /> : "Accept"}
-          </button>
-          <button
-            onClick={() => router.push(spaceRedirectUrl)}
-            className={`${styles.tenantInviteContainer__button} ${styles["tenantInviteContainer__button--outline"]}`}
-          >
-            Decline
-          </button>
-        </div>
+        {btnContainer(
+          handleSpaceAccept,
+          loadingSpaceInvite,
+          `You are invited to join this "${space}" space under that "${tenant}" tenant`,
+        )}
       </InviteContainer>
     );
   }
@@ -127,18 +134,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
 
   return (
     <InviteContainer>
-      <strong>{`You are invited to join  this "${tenant}" tenant`}</strong>
-      <div className={styles.tenantInviteContainer__buttonContainer}>
-        <button onClick={() => handleTenantAccept()} className={styles.tenantInviteContainer__button}>
-          {loadingTenantInvite ? <Spinner /> : "Accept"}
-        </button>
-        <button
-          onClick={() => router.push(`/${tenant}/signup`)}
-          className={`${styles.tenantInviteContainer__button} ${styles["tenantInviteContainer__button--outline"]}`}
-        >
-          Decline
-        </button>
-      </div>
+      {btnContainer(handleTenantAccept, loadingTenantInvite, `You are invited to join  this "${tenant}" tenant`)}
     </InviteContainer>
   );
 };

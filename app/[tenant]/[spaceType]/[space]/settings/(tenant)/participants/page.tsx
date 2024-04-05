@@ -99,17 +99,30 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
 
   // add tag
   const addTag = (newTag: TUserFilterCriteria) => {
-    if (newTag.filterCriteria === "Join Date") {
-      const isExist = allTags.some((tag) => tag.filterCriteria === newTag.filterCriteria);
-      isExist
-        ? setTags(allTags.map((tag) => (tag.filterCriteria === "Join Date" ? newTag : tag)))
-        : setTags([...allTags, newTag]);
-    } else {
-      if (!isTagExist(newTag.filterCriteria, newTag.value)) {
-        setTags([...allTags, newTag]);
-      }
+    switch (newTag.filterCriteria) {
+      case "Join Date":
+        const isExist = allTags.some((tag) => tag.filterCriteria === newTag.filterCriteria);
+        isExist
+          ? setTags(allTags.map((tag) => (tag.filterCriteria === "Join Date" ? newTag : tag)))
+          : setTags([...allTags, newTag]);
+        break;
+      case "Search Text":
+        const isExistSearchText = allTags.some((tag) => tag.filterCriteria === newTag.filterCriteria);
+        if (isExistSearchText && newTag?.value)
+          setTags((prev) => prev.map((tag) => (tag.filterCriteria === "Search Text" ? newTag : tag)));
+        if (isExistSearchText && !newTag?.value)
+          setTags((prev) => prev.filter((tag) => tag.filterCriteria !== "Search Text"));
+        if (!isExistSearchText && newTag?.value) setTags((prev) => [...prev, newTag]);
+        break;
+
+      default:
+        if (!isTagExist(newTag.filterCriteria, newTag.value)) {
+          setTags([...allTags, newTag]);
+        }
+        break;
     }
   };
+
   // remove tag
   const removeTag = (filterCriteria: string, value: TUserFilterCriteria["value"]) => {
     const filteredTags = allTags.filter(
@@ -169,9 +182,6 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
     if (spaceSlug) {
       userFilterInput.individualSpace = spaceSlug;
     }
-    if (debounceValue) {
-      userFilterInput.searchText = debounceValue;
-    }
 
     allTags.forEach((tag) => {
       if (tag.filterCriteria === "Participant Type") {
@@ -193,10 +203,19 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
       if (tag.filterCriteria === "Join Date") {
         userFilterInput.joinDate = tag.value as JoinDateFilterObject;
       }
+
+      if (tag.filterCriteria === "Search Text") {
+        userFilterInput.searchText = tag.value as string;
+      }
     });
 
     filterTenantUserByOptions({ input: userFilterInput });
-  }, [filterTenantUserByOptions, debounceValue, allTags, spaceSlug]);
+  }, [filterTenantUserByOptions, allTags, spaceSlug]);
+
+  useEffect(() => {
+    addTag({ filterCriteria: "Search Text", value: debounceValue });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debounceValue]);
 
   return (
     <Fragment>

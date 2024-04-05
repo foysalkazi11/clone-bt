@@ -432,9 +432,11 @@ export type Group = {
   description?: Maybe<Scalars["String"]["output"]>;
   dynamicFilter?: Maybe<DynamicFilterType>;
   groupName: Scalars["String"]["output"];
+  itemCount?: Maybe<Scalars["Float"]["output"]>;
   items: Array<Scalars["String"]["output"]>;
   liveFilters?: Maybe<Scalars["Boolean"]["output"]>;
   slug: Scalars["String"]["output"];
+  spaceId?: Maybe<BasicSpace>;
   updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
 };
 
@@ -446,6 +448,7 @@ export type GroupInput = {
   items?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
   liveFilters?: InputMaybe<Scalars["Boolean"]["input"]>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId?: InputMaybe<Scalars["String"]["input"]>;
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
@@ -1088,6 +1091,7 @@ export type Query = {
   /**   User Chat */
   getAUserChat: UserChat;
   getAllData?: Maybe<Scalars["String"]["output"]>;
+  getAllGroupsForASpace: Array<Group>;
   /**   Group */
   getAllGroupsForATenant: Array<Group>;
   getAllMembersOfASpace: UsersWithPagination;
@@ -1180,6 +1184,10 @@ export type QueryGetATenantByTenantIdGlobalArgs = {
 
 export type QueryGetAUserChatArgs = {
   userChatId: Scalars["String"]["input"];
+};
+
+export type QueryGetAllGroupsForASpaceArgs = {
+  spaceId: Scalars["String"]["input"];
 };
 
 export type QueryGetAllMembersOfASpaceArgs = {
@@ -1965,6 +1973,28 @@ export type GetAllGroupsForATenantQuery = {
       dynamicFilterServer: string;
     } | null;
   }>;
+};
+
+export type CreateNewGroupMutationVariables = Exact<{
+  input: GroupInput;
+}>;
+
+export type CreateNewGroupMutation = {
+  __typename?: "Mutation";
+  createNewGroup: {
+    __typename?: "Group";
+    _id: string;
+    description?: string | null;
+    groupName: string;
+    items: Array<string>;
+    liveFilters?: boolean | null;
+    slug: string;
+    dynamicFilter?: {
+      __typename?: "DynamicFilterType";
+      dynamicFilterClient: string;
+      dynamicFilterServer: string;
+    } | null;
+  };
 };
 
 export type FilesQueryVariables = Exact<{
@@ -2886,6 +2916,7 @@ export type FilterUserQuery = {
   filterUser: {
     __typename?: "UserProfileWithPagination";
     total: number;
+    dynamicFilterServer?: string | null;
     users: Array<{
       __typename?: "UserProfile";
       _id: string;
@@ -4318,6 +4349,61 @@ export const GetAllGroupsForATenantDocument = {
     },
   ],
 } as unknown as DocumentNode<GetAllGroupsForATenantQuery, GetAllGroupsForATenantQueryVariables>;
+export const CreateNewGroupDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "CreateNewGroup" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "GroupInput" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createNewGroup" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: { kind: "Variable", name: { kind: "Name", value: "input" } },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "groupName" } },
+                { kind: "Field", name: { kind: "Name", value: "items" } },
+                { kind: "Field", name: { kind: "Name", value: "liveFilters" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "dynamicFilter" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "dynamicFilterClient" } },
+                      { kind: "Field", name: { kind: "Name", value: "dynamicFilterServer" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<CreateNewGroupMutation, CreateNewGroupMutationVariables>;
 export const FilesDocument = {
   kind: "Document",
   definitions: [
@@ -6760,6 +6846,7 @@ export const FilterUserDocument = {
                   },
                 },
                 { kind: "Field", name: { kind: "Name", value: "total" } },
+                { kind: "Field", name: { kind: "Name", value: "dynamicFilterServer" } },
               ],
             },
           },
