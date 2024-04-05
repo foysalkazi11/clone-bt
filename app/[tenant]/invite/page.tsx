@@ -43,7 +43,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
     if (!token || !tenant) return notification("error", "Invalid token or tenant");
     try {
       await acceptTenantInvite({ variables: { token: token } });
-      router.push(`/${tenant}/signup`);
+      router.push(`/${tenant}/signup?signupEmail=${email}`);
     } catch (error: any) {
       notification("error", error?.message || "Failed to accept invite");
     }
@@ -59,7 +59,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
         const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
         router.push(`/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`);
       } else {
-        router.push(`/${tenant}/login?loginEmail=${email}`);
+        router.push(`/${tenant}/signup?signupEmail=${email}`);
       }
     } catch (error) {
       notification("error", "Failed to sign out");
@@ -126,6 +126,10 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
         )}
       </InviteContainer>
     );
+  }
+
+  if (!isUser) {
+    return <Loader />;
   }
 
   if (user?.email && !isCurrentUser) {
