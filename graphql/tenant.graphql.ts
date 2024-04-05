@@ -90,6 +90,7 @@ query FilterUser($input: UserFilterInput!) {
       role
     }
     total
+    dynamicFilterServer
   }
 }
 `);

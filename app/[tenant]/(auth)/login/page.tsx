@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "../layout.module.scss";
 import Link from "next/link";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -30,16 +30,22 @@ const loginDefault: TLogin = {
   email: "",
   password: "",
 };
+interface PageProps {
+  params?: any;
+  searchParams?: any;
+}
 
-const LoginPage = ({ params }: { params: { tenant: string } }) => {
+const LoginPage = ({ params, searchParams: query }: PageProps) => {
   const router = useRouter();
   const { signIn } = useAuthMethod();
   const searchParams = useSearchParams();
   const existingUser = searchParams.get("member") === "existing";
+  const loginEmail = searchParams.get("loginEmail");
+  const redirectUrl = searchParams.get("redirectUrl");
 
   const { existInTenant, loggedIn } = useUser();
 
-  const { register, handleSubmit } = useForm<TLogin>({
+  const { register, handleSubmit, setValue } = useForm<TLogin>({
     resolver: zodResolver(loginSchema),
     defaultValues: loginDefault,
   });
@@ -60,6 +66,7 @@ const LoginPage = ({ params }: { params: { tenant: string } }) => {
           },
         },
       });
+      if (redirectUrl) return router.push(redirectUrl);
       if (data && data?.getMySpacesCount > 0) {
         return router.push(`/${params.tenant}/${routes.hub}`);
       } else {
@@ -121,6 +128,12 @@ const LoginPage = ({ params }: { params: { tenant: string } }) => {
       }
     }
   };
+
+  useEffect(() => {
+    if (loginEmail) {
+      setValue("email", loginEmail);
+    }
+  }, [loginEmail, setValue]);
 
   return (
     <section className={styles.auth}>
