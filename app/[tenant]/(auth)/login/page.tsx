@@ -35,7 +35,7 @@ interface PageProps {
   searchParams?: any;
 }
 
-const LoginPage = ({ params, searchParams: query }: PageProps) => {
+const LoginPage = ({ params }: PageProps) => {
   const router = useRouter();
   const { signIn } = useAuthMethod();
   const searchParams = useSearchParams();

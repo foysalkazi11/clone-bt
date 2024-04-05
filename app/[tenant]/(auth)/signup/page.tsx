@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "../layout.module.scss";
 import Link from "next/link";
 
@@ -26,12 +26,18 @@ const signUpDefault: TSignup = {
   password: "",
 };
 
-const SignupPage = ({ params }: { params: { tenant: string } }) => {
+interface PageProps {
+  params?: any;
+  searchParams?: any;
+}
+
+const SignupPage = ({ params, searchParams }: PageProps) => {
   const tenant = params.tenant;
-  const { register, handleSubmit, formState } = useForm<TSignup>({
+  const { register, handleSubmit, formState, setValue } = useForm<TSignup>({
     resolver: zodResolver(signUpSchema),
     defaultValues: signUpDefault,
   });
+  const { signupEmail } = searchParams;
 
   const router = useRouter();
 
@@ -81,6 +87,12 @@ const SignupPage = ({ params }: { params: { tenant: string } }) => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (signupEmail) {
+      setValue("email", signupEmail);
+    }
+  }, [signupEmail, setValue]);
 
   return (
     <section className={styles.auth}>
