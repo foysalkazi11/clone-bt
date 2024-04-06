@@ -4,7 +4,11 @@ import React, { useEffect, useState } from "react";
 import styles from "./Collections.module.scss";
 import { faChevronLeft, faCirclePlus, faClose } from "@fortawesome/pro-light-svg-icons";
 import { useLazyQuery, useMutation } from "@apollo/client";
-import { CREATE_NEW_GROUP, GET_ALL_GROUPS_FOR_A_TENANT } from "@graphql/collection.graphql";
+import {
+  ADD_OR_REMOVE_ITEMS_ON_GROUPS,
+  CREATE_NEW_GROUP,
+  GET_ALL_GROUPS_FOR_A_TENANT,
+} from "@graphql/collection.graphql";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import { Group } from "next/dist/shared/lib/router/utils/route-regex";
@@ -16,15 +20,25 @@ import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import Button from "@atomic/atoms/Button/Button.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import notification from "@atomic/atoms/Notification.component";
+import { toast } from "react-toastify";
 
 type CollectionsProps = {
   isOpenCollectionPanel?: boolean;
   tenant?: string;
   onClosePanel?: () => void;
+  selectedEntry?: FilterUser[];
+  updateSingleCollectionItems?: (items: string[]) => void;
 };
 
 type TCollectionComponentState = "showCollections" | "showCollectionCreateForm";
-const Collections = ({ isOpenCollectionPanel, tenant, onClosePanel = () => {} }: CollectionsProps) => {
+const Collections = ({
+  isOpenCollectionPanel,
+  tenant,
+  onClosePanel = () => {},
+  selectedEntry = [],
+  updateSingleCollectionItems = () => {},
+}: CollectionsProps) => {
   const [getAllGroupsForATenant, { data: allCollectionsForTenant }] = useLazyQuery(GET_ALL_GROUPS_FOR_A_TENANT);
   const [collectionComponentState, setCollectionComponentState] =
     useState<TCollectionComponentState>("showCollections");
@@ -55,11 +69,13 @@ const Collections = ({ isOpenCollectionPanel, tenant, onClosePanel = () => {} }:
         onOpenCollectionForm={toggleCollectionComponentState}
       />
       {collectionComponentState === "showCollectionCreateForm" && <CreateCollectionForm />}
-      {collectionComponentState === "showCollections" &&
-        allCollectionsForTenant?.getAllGroupsForATenant.map((group) => {
-          const { _id, items } = group;
-          return <SingleCollection key={group._id} {...group} />;
-        })}
+      {collectionComponentState === "showCollections" && (
+        <CollectionContainer
+          allCollection={allCollectionsForTenant?.getAllGroupsForATenant}
+          selectedEntry={selectedEntry}
+          updateSingleCollectionItems={updateSingleCollectionItems}
+        />
+      )}
     </div>
   );
 };
@@ -105,20 +121,103 @@ const CollectionHeader = ({
   );
 };
 
+type CollectionContainerProps = {
+  allCollection?: GetAllGroupsForATenantQuery["getAllGroupsForATenant"];
+  selectedEntry?: FilterUser[];
+  updateSingleCollectionItems?: (items: string[]) => void;
+};
+
+const CollectionContainer = ({
+  allCollection = [],
+  selectedEntry = [],
+  updateSingleCollectionItems = () => {},
+}: CollectionContainerProps) => {
+  const [addOrRemoveItemsOnGroups, { loading }] = useMutation(ADD_OR_REMOVE_ITEMS_ON_GROUPS);
+
+  const handleClickCheckbox = async (e: React.ChangeEvent<HTMLInputElement>, slug: string) => {
+    console.log(e.target.checked, slug);
+    const checked = e.target.checked;
+    const selectedEntryIds = selectedEntry.map((entry) => entry._id);
+    const tostLoading = toast.loading("Loading...", { position: toast.POSITION.TOP_RIGHT });
+
+    try {
+      await addOrRemoveItemsOnGroups({
+        variables: {
+          input: {
+            slugs: [slug],
+            addItems: checked ? selectedEntryIds : [],
+            removeItems: !checked ? selectedEntryIds : [],
+          },
+        },
+        update: (cache, { data }) => {
+          if (!data) return;
+          const findCollection = data.addOrRemoveItemsOnGroups.find((collection) => collection.slug === slug);
+          const { getAllGroupsForATenant } = cache.readQuery({
+            query: GET_ALL_GROUPS_FOR_A_TENANT,
+          }) as GetAllGroupsForATenantQuery;
+          cache.writeQuery({
+            query: GET_ALL_GROUPS_FOR_A_TENANT,
+            data: {
+              getAllGroupsForATenant: getAllGroupsForATenant.map((collection) =>
+                collection._id === findCollection?._id
+                  ? {
+                      ...collection,
+                      items: findCollection.items,
+                      itemCount: findCollection.itemCount,
+                    }
+                  : collection,
+              ),
+            },
+          });
+        },
+      });
+      toast.update(tostLoading, {
+        type: "success",
+        isLoading: false,
+        autoClose: 3000,
+      });
+    } catch (error) {
+      toast.update(tostLoading, {
+        type: "error",
+        isLoading: false,
+        autoClose: 3000,
+      });
+    }
+  };
+  return (
+    <>
+      {allCollection.map((group) => {
+        return (
+          <SingleCollection
+            onClickCollection={updateSingleCollectionItems}
+            key={group._id}
+            {...group}
+            showCheckbox={selectedEntry?.length > 0}
+            handleChecked={handleClickCheckbox}
+          />
+        );
+      })}
+    </>
+  );
+};
+
 type SingleCollectionProps = GetAllGroupsForATenantQuery["getAllGroupsForATenant"][number] & {
-  checked?: boolean;
+  handleChecked?: (e: React.ChangeEvent<HTMLInputElement>, slug: string) => void;
   isExpandedByDefault?: boolean;
   showCheckbox?: boolean;
+  onClickCollection?: (items: string[]) => void;
 };
 
 const SingleCollection = (props: SingleCollectionProps) => {
   const {
-    checked = false,
+    handleChecked = () => {},
     isExpandedByDefault = false,
     showCheckbox = false,
     groupName = "",
     items = [],
     liveFilters,
+    onClickCollection = () => {},
+    slug,
   } = props;
   const [isExpand, setIsExpand] = useState(false);
 
@@ -132,18 +231,18 @@ const SingleCollection = (props: SingleCollectionProps) => {
     }
   }, [isExpandedByDefault]);
   return (
-    <div>
-      <div className={styles.singleCollectionContainer}>
-        <div className={styles.singleCollectionContainer__content}>
-          <div className={styles.singleCollectionContainer__leftSide}>
-            {showCheckbox && <Checkbox />}
+    <div className={styles.singleCollectionContainer}>
+      <div className={styles.singleCollectionContainer__content}>
+        <div className={styles.singleCollectionContainer__leftSide}>
+          {showCheckbox && <Checkbox onChange={(e) => handleChecked(e, slug)} />}
 
-            <p className={styles.singleCollectionContainer__title}>{groupName}</p>
-            {liveFilters && <FontAwesomeIcon icon={faBolt} className={styles.singleCollectionContainer__blotIcon} />}
-          </div>
-
-          <p className={styles.singleCollectionContainer__items}>{items.length || ""}</p>
+          <p className={styles.singleCollectionContainer__title} onClick={() => onClickCollection(items)}>
+            {groupName}
+          </p>
+          {liveFilters && <FontAwesomeIcon icon={faBolt} className={styles.singleCollectionContainer__blotIcon} />}
         </div>
+
+        <p className={styles.singleCollectionContainer__items}>{items.length || ""}</p>
       </div>
     </div>
   );
@@ -174,13 +273,37 @@ const CreateCollectionForm = ({
   liveFilters = false,
   tenant = "",
 }: CreateCollectionFormProps) => {
-  const [createNewGroup, { data, loading }] = useMutation(CREATE_NEW_GROUP);
+  const [createNewGroup, { data, loading }] = useMutation(CREATE_NEW_GROUP, {
+    update: (cache, { data }) => {
+      if (!data) return;
+      const { getAllGroupsForATenant } = cache.readQuery({
+        query: GET_ALL_GROUPS_FOR_A_TENANT,
+      }) as GetAllGroupsForATenantQuery;
+      cache.writeQuery({
+        query: GET_ALL_GROUPS_FOR_A_TENANT,
+        data: {
+          getAllGroupsForATenant: [...getAllGroupsForATenant, data?.createNewGroup],
+        },
+      });
+    },
+  });
   const methods = useForm({
     defaultValues: CreateCollectionDefault,
     resolver: zodResolver(CreateCollectionSchema),
   });
 
-  const onSubmit = async (data: TCreateCollection) => {};
+  const onSubmit = async (data: TCreateCollection) => {
+    const { name, description, liveFilters } = data;
+    await createNewGroup({
+      variables: {
+        input: {
+          description,
+          liveFilters,
+          groupName: name,
+        },
+      },
+    });
+  };
 
   useEffect(() => {
     methods.reset({

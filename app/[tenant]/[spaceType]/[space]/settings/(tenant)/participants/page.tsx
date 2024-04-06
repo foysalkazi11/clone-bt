@@ -1,7 +1,7 @@
 "use client";
 
 import Table from "@atomic/molecules/Table/Table.component";
-import React, { Fragment, useCallback, useEffect, useState } from "react";
+import React, { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { columns } from "./partials/table/User.table";
 import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
 import { useLazyQuery, useQuery } from "@apollo/client";
@@ -26,7 +26,15 @@ import AbsolutePanelPanel from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePa
 import ParticipantFilterCriteria from "./partials/ParticipantFilterCriteria/ParticipantFilterCriteria";
 import Collections from "@atomic/molecules/Collections/Collections.component";
 import { GET_ALL_GROUPS_FOR_A_TENANT } from "@graphql/collection.graphql";
-import { Exact, GroupType, JoinDateFilterObject, RoleType, SpaceType, UserFilterInput } from "@type/graphql";
+import {
+  Exact,
+  FilterUserQuery,
+  GroupType,
+  JoinDateFilterObject,
+  RoleType,
+  SpaceType,
+  UserFilterInput,
+} from "@type/graphql";
 import notification from "@atomic/atoms/Notification.component";
 import { FILTER_USER } from "@graphql/tenant.graphql";
 import useDebounce from "hooks/useDebounce";
@@ -48,6 +56,8 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
     pageIndex: 0,
     pageSize: 2,
   });
+  const [rowSelection, setRowSelection] = React.useState({});
+  const [singleCollectionItems, setSingleCollectionItems] = React.useState<string[]>([]);
   const debounceValue = useDebounce(participantSearchInput, 300);
   const router = useRouter();
   const spaceSlug = searchParams?.space;
@@ -70,6 +80,10 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
   const toggleCollectionPanel = () => {
     setIsOpenCollectionPanel(!isOpenCollectionPanel);
   };
+  // update collection items
+  const updateSingleCollectionItems = (items: string[]) => {
+    setSingleCollectionItems(items);
+  };
 
   //filter tenant user by filter options
   const filterTenantUserByOptions = useCallback(
@@ -82,13 +96,30 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
     ) => {
       try {
         const { data } = await filterUserFormTenant({ variables });
-        return data?.filterUser;
-      } catch (error) {
-        return [];
+      } catch (error: any) {
+        notification("error", error?.message || "Failed to filter");
       }
     },
     [filterUserFormTenant],
   );
+
+  // filtered User
+  const filteredEntries = useMemo(() => {
+    if (singleCollectionItems.length) {
+      const users = data?.filterUser.users.filter((user) => singleCollectionItems.includes(user._id)) || [];
+      return { ...data?.filterUser, users, total: users?.length || 0 };
+    }
+    return data?.filterUser;
+  }, [data?.filterUser, singleCollectionItems]);
+
+  // selected user
+  const selectedEntry = useMemo(() => {
+    // Get keys from myObj
+    const keysToSelect = Object.keys(rowSelection);
+    // Filter myArr based on keys from myObj
+    const users = filteredEntries?.users.filter((item, index) => keysToSelect.includes(index.toString()));
+    return users;
+  }, [filteredEntries?.users, rowSelection]);
 
   // check if tag exist
   const isTagExist = (filterCriteria: string, value: TUserFilterCriteria["value"]): boolean => {
@@ -162,11 +193,12 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
   // }, [fetchMore, pageIndex]);
 
   const table = useReactTable({
-    data: data?.filterUser?.users ?? [],
+    data: filteredEntries?.users ?? [],
     columns: columns,
     state: {
       pagination: { pageIndex, pageSize },
       sorting,
+      rowSelection,
     },
     manualPagination: true,
     pageCount: 5,
@@ -175,6 +207,7 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
     onSortingChange: setSorting,
     getSortedRowModel: getSortedRowModel(),
     getCoreRowModel: getCoreRowModel(),
+    onRowSelectionChange: setRowSelection,
   });
 
   useEffect(() => {
@@ -241,12 +274,15 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
             </button>
           </div>
           <FilterResultWithMenu
-            filterResults={data?.filterUser.total}
+            filterResults={filteredEntries?.total}
             tags={{
               criteria: allTags,
               removeHandler: removeTag,
             }}
             handleOpenCollectionForm={toggleCollectionPanel}
+            isSelectedEntry={selectedEntry?.length ? true : false}
+            isSingleCollectionItems={singleCollectionItems?.length ? true : false}
+            updateSingleCollectionItems={updateSingleCollectionItems}
           />
 
           <Table table={table} />
@@ -279,6 +315,8 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
           tenant={tenant}
           isOpenCollectionPanel={isOpenCollectionPanel}
           onClosePanel={toggleCollectionPanel}
+          selectedEntry={selectedEntry}
+          updateSingleCollectionItems={updateSingleCollectionItems}
         />
       </AbsolutePanelPanel>
     </Fragment>
