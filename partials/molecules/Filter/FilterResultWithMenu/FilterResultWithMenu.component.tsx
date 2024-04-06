@@ -1,7 +1,7 @@
 import React from "react";
 import styles from "./FilterResultWithMenu.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import { faBookmark, faTags, faTimes } from "@fortawesome/pro-light-svg-icons";
+import { faBookmark, faClose, faTags, faTimes } from "@fortawesome/pro-light-svg-icons";
 import { JoinDateFilterObject } from "@type/graphql";
 
 type TagProps = {
@@ -14,11 +14,17 @@ type FilterResultWithMenuProps = {
   // filter results
   filterResults?: number;
   // handle click collection button
-  handleAddToCollection?: () => void;
+  handleAddEntryToCollection?: () => void;
   // handle click tag button
   handleOpenCollectionForm?: () => void;
   // all filter options
   tags?: TagProps;
+  // is selected user
+  isSelectedEntry?: boolean;
+  // is showing single collection items
+  isSingleCollectionItems?: boolean;
+  // update single collection items
+  updateSingleCollectionItems?: (value: string[]) => void;
 };
 const FilterResultWithMenu = (props: FilterResultWithMenuProps) => {
   const {
@@ -28,8 +34,11 @@ const FilterResultWithMenu = (props: FilterResultWithMenuProps) => {
       removeHandler: () => {},
       className: "",
     },
-    handleAddToCollection = () => {},
+    handleAddEntryToCollection = () => {},
     handleOpenCollectionForm = () => {},
+    isSelectedEntry = false,
+    isSingleCollectionItems = false,
+    updateSingleCollectionItems = () => {},
   } = props;
   return (
     <div className={styles.filterResultWithMenu}>
@@ -43,11 +52,29 @@ const FilterResultWithMenu = (props: FilterResultWithMenuProps) => {
       ) : null}
 
       <div className={styles.filterResultWithMenu__icons}>
-        <IconButton onClick={handleAddToCollection} variant="fade" size={36} iconSize={16}>
-          <img src={"/icons/tagPlus.svg"} alt="" />
-        </IconButton>
-
-        <IconButton onClick={handleOpenCollectionForm} icon={faTags} variant="fade" size={36} iconSize={16} />
+        {isSelectedEntry ? (
+          <IconButton onClick={handleOpenCollectionForm} variant="fade" iconColor="primary" size={36} iconSize={16}>
+            <img src={"/icons/tagPlus.svg"} alt="" />
+          </IconButton>
+        ) : (
+          <IconButton
+            onClick={handleOpenCollectionForm}
+            icon={faTags}
+            variant="fade"
+            iconColor="primary"
+            size={36}
+            iconSize={16}
+          />
+        )}
+        {isSingleCollectionItems && (
+          <IconButton
+            onClick={() => updateSingleCollectionItems([])}
+            icon={faClose}
+            variant="fade"
+            size={36}
+            iconSize={16}
+          />
+        )}
       </div>
     </div>
   );

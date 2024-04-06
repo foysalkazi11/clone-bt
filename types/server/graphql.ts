@@ -1964,6 +1964,7 @@ export type GetAllGroupsForATenantQuery = {
     _id: string;
     description?: string | null;
     groupName: string;
+    itemCount?: number | null;
     items: Array<string>;
     liveFilters?: boolean | null;
     slug: string;
@@ -1986,6 +1987,7 @@ export type CreateNewGroupMutation = {
     _id: string;
     description?: string | null;
     groupName: string;
+    itemCount?: number | null;
     items: Array<string>;
     liveFilters?: boolean | null;
     slug: string;
@@ -1995,6 +1997,22 @@ export type CreateNewGroupMutation = {
       dynamicFilterServer: string;
     } | null;
   };
+};
+
+export type AddOrRemoveItemsOnGroupsMutationVariables = Exact<{
+  input: AddOrRemoveItemsOnAGroupInput;
+}>;
+
+export type AddOrRemoveItemsOnGroupsMutation = {
+  __typename?: "Mutation";
+  addOrRemoveItemsOnGroups: Array<{
+    __typename?: "NewGroupItemsCount";
+    _id: string;
+    groupName?: string | null;
+    itemCount?: number | null;
+    items: Array<string>;
+    slug?: string | null;
+  }>;
 };
 
 export type FilesQueryVariables = Exact<{
@@ -4327,6 +4345,7 @@ export const GetAllGroupsForATenantDocument = {
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
                 { kind: "Field", name: { kind: "Name", value: "groupName" } },
+                { kind: "Field", name: { kind: "Name", value: "itemCount" } },
                 { kind: "Field", name: { kind: "Name", value: "items" } },
                 { kind: "Field", name: { kind: "Name", value: "liveFilters" } },
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
@@ -4382,6 +4401,7 @@ export const CreateNewGroupDocument = {
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
                 { kind: "Field", name: { kind: "Name", value: "groupName" } },
+                { kind: "Field", name: { kind: "Name", value: "itemCount" } },
                 { kind: "Field", name: { kind: "Name", value: "items" } },
                 { kind: "Field", name: { kind: "Name", value: "liveFilters" } },
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
@@ -4404,6 +4424,52 @@ export const CreateNewGroupDocument = {
     },
   ],
 } as unknown as DocumentNode<CreateNewGroupMutation, CreateNewGroupMutationVariables>;
+export const AddOrRemoveItemsOnGroupsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "AddOrRemoveItemsOnGroups" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "AddOrRemoveItemsOnAGroupInput" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "addOrRemoveItemsOnGroups" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: { kind: "Variable", name: { kind: "Name", value: "input" } },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "groupName" } },
+                { kind: "Field", name: { kind: "Name", value: "itemCount" } },
+                { kind: "Field", name: { kind: "Name", value: "items" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<AddOrRemoveItemsOnGroupsMutation, AddOrRemoveItemsOnGroupsMutationVariables>;
 export const FilesDocument = {
   kind: "Document",
   definitions: [

@@ -108,9 +108,11 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
     </InviteContainer>
   );
 
+  const loading = () => <Loader />;
+
   if (space) {
     if (!isUser) {
-      return <Loader />;
+      loading();
     }
 
     if (user?.email && !isCurrentUser) {
@@ -129,7 +131,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
   }
 
   if (!isUser) {
-    return <Loader />;
+    loading();
   }
 
   if (user?.email && !isCurrentUser) {
@@ -152,7 +154,6 @@ const InviteContainer = ({ children }: InviteContainerProps) => {
     <div className={styles.tenantInviteContainer}>
       <div className={styles.tenantInviteContainer__content}>
         <img className={styles.tenantInviteContainer__logo} src="/BigTopa_logo_with_name.svg" alt="logo" />
-
         {children}
       </div>
     </div>

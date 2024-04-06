@@ -5,7 +5,8 @@ export const GET_ALL_GROUPS_FOR_A_TENANT = gql(`
   getAllGroupsForATenant {
     _id
     description
-    groupName
+    groupName 
+    itemCount
     items
     liveFilters
     slug
@@ -23,6 +24,7 @@ export const CREATE_NEW_GROUP = gql(`
     _id
     description
     groupName
+    itemCount
     items
     liveFilters
     slug
@@ -30,6 +32,17 @@ export const CREATE_NEW_GROUP = gql(`
       dynamicFilterClient
       dynamicFilterServer
     }
+  }
+}
+`);
+export const ADD_OR_REMOVE_ITEMS_ON_GROUPS = gql(`
+  mutation AddOrRemoveItemsOnGroups($input: AddOrRemoveItemsOnAGroupInput!) {
+  addOrRemoveItemsOnGroups(input: $input) {
+    _id
+    groupName
+    itemCount
+    items
+    slug
   }
 }
 `);
