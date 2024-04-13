@@ -6,7 +6,7 @@ const Docviewer = () => {
   const docs = [
     // // activeDocument={docs[0]}
     // // initialActiveDocument={docs[1]}
-    { uri: "https://s3.amazonaws.com/bigtop.io/htmlcheatsheet.pdf" },
+    { uri: "https://bigtopa-bucket.s3.amazonaws.com/static/htmlcheatsheet.pdf" },
     // { uri: pdf }, // Remote file
     // // { uri: require("./example-files/pdf.pdf") }, // Local File
   ];

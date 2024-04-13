@@ -9,7 +9,7 @@ const DisplayPDF = dynamic(() => import("../partials/molecules/Docviewer/Docview
 const LandingPage = () => {
   return (
     <div>
-      {/* <DisplayPDF /> */}
+      <DisplayPDF />
       Blending
     </div>
   );
