@@ -53,8 +53,12 @@
     }
   }
   &__message {
+    > * {
+      font-size: 1.5rem;
+      line-height: 2rem;
+    }
     strong {
-      font-weight: bold;
+      font-weight: 500;
     }
     em {
       font-style: italic;
@@ -63,9 +67,6 @@
     ol {
       margin-top: 1rem;
       line-height: 2.4rem;
-      p {
-        display: inline;
-      }
     }
 
     // Bullet List
@@ -78,6 +79,10 @@
     ol {
       margin-left: 3.5rem;
       counter-reset: item;
+    }
+
+    p {
+      display: inline;
     }
 
     img {

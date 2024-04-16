@@ -1,6 +1,6 @@
 import { makeVar, useMutation, useQuery, useSubscription } from "@apollo/client";
 import { GET_ACTIVITY_STATUS, SET_USER_STATUS, SUBSCRIBE_USER_STATUS } from "@graphql/notification.graphql";
-import React, { useEffect, useMemo } from "react";
+import { useEffect, useMemo } from "react";
 
 export const userStatus = makeVar<{ [key: string]: boolean }>({});
 

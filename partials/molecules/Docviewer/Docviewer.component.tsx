@@ -4,11 +4,9 @@ import DocViewer, { DocViewerRenderers } from "@cyntler/react-doc-viewer";
 
 const Docviewer = () => {
   const docs = [
-    // // activeDocument={docs[0]}
-    // // initialActiveDocument={docs[1]}
-    { uri: "https://bigtopa-bucket.s3.amazonaws.com/static/htmlcheatsheet.pdf" },
-    // { uri: pdf }, // Remote file
-    // // { uri: require("./example-files/pdf.pdf") }, // Local File
+    {
+      uri: "https://bigtopa-bucket.s3.amazonaws.com/files/luz7ey5k4e0cf5f7_100424%20Mid%20RangePremium%20Custom%20Spreadsheet.pdf",
+    },
   ];
   return (
     <DocViewer
@@ -16,6 +14,13 @@ const Docviewer = () => {
       activeDocument={docs[0]}
       initialActiveDocument={docs[0]}
       pluginRenderers={DocViewerRenderers}
+      config={{
+        header: {
+          disableHeader: false,
+          disableFileName: false,
+          retainURLParams: false,
+        },
+      }}
     />
   );
 };

@@ -36,10 +36,10 @@ const ImageTool = (props: ImageToolProps) => {
 
   return (
     <div className={styles.upload}>
-      <label htmlFor="file-upload" className={getBtnClass()}>
+      <label htmlFor="image-upload" className={getBtnClass()}>
         <Icon icon={faImage} size={13} />
       </label>
-      <input ref={fileRef} type="file" id="file-upload" onChange={onUpload} />
+      <input ref={fileRef} type="file" id="image-upload" onChange={onUpload} />
     </div>
   );
 };
