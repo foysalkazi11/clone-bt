@@ -54,13 +54,13 @@
     font-size: 1.4rem;
     border-radius: 3rem;
     margin-top: 5rem;
-    background-color: $primaryColor;
+    background-color: var(--primary-color);
     width: 14rem;
     height: 4.5rem;
     &--outline {
       background-color: white;
-      border: 1px solid $primaryColor;
-      color: $primaryColor;
+      border: 1px solid var(--primary-color);
+      color: var(--primary-color);
     }
   }
 }

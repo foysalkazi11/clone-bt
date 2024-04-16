@@ -419,9 +419,20 @@ export type GetAllMembersOfASpaceInput = {
   spaceId: Scalars["String"]["input"];
 };
 
+export type GetSpaceInviteInput = {
+  limit?: InputMaybe<Scalars["Float"]["input"]>;
+  page?: InputMaybe<Scalars["Float"]["input"]>;
+  spaceId: Scalars["String"]["input"];
+};
+
 export type GetSpaceRoomByIdInput = {
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
   spaceRoomId: Scalars["String"]["input"];
+};
+
+export type GetTenantInviteInfoInput = {
+  limit?: InputMaybe<Scalars["Float"]["input"]>;
+  page?: InputMaybe<Scalars["Float"]["input"]>;
 };
 
 export type Group = {
@@ -432,6 +443,7 @@ export type Group = {
   description?: Maybe<Scalars["String"]["output"]>;
   dynamicFilter?: Maybe<DynamicFilterType>;
   groupName: Scalars["String"]["output"];
+  itemCount?: Maybe<Scalars["Float"]["output"]>;
   items: Array<Scalars["String"]["output"]>;
   liveFilters?: Maybe<Scalars["Boolean"]["output"]>;
   slug: Scalars["String"]["output"];
@@ -1115,10 +1127,10 @@ export type Query = {
   getMySpacesCount: Scalars["Float"]["output"];
   getMySpacesName: Array<SimpleSpace>;
   getSpaceById: Space;
-  getSpaceInviteInfo: Array<SpaceInvite>;
+  getSpaceInviteInfo: SpaceInvitesWithPagination;
   getSpaceRoomById: SpaceRoom;
   /**   Space Invite */
-  getTenantInviteInfo: Array<TenantInvite>;
+  getTenantInviteInfo: TenantInvitesWithPagination;
   /**   User */
   getUserInfo: Member;
   getUserMentionList: Array<UserProfile>;
@@ -1185,6 +1197,10 @@ export type QueryGetAUserChatArgs = {
   userChatId: Scalars["String"]["input"];
 };
 
+export type QueryGetAllGroupsForASpaceArgs = {
+  spaceId: Scalars["String"]["input"];
+};
+
 export type QueryGetAllMembersOfASpaceArgs = {
   input: GetAllMembersOfASpaceInput;
 };
@@ -1229,11 +1245,15 @@ export type QueryGetSpaceByIdArgs = {
 };
 
 export type QueryGetSpaceInviteInfoArgs = {
-  spaceId: Scalars["String"]["input"];
+  input: GetSpaceInviteInput;
 };
 
 export type QueryGetSpaceRoomByIdArgs = {
   input: GetSpaceRoomByIdInput;
+};
+
+export type QueryGetTenantInviteInfoArgs = {
+  input: GetTenantInviteInfoInput;
 };
 
 export type QueryGetUserInfoArgs = {
@@ -1461,9 +1481,15 @@ export type SpaceInvite = {
   createdBy?: Maybe<UserProfile>;
   message?: Maybe<Scalars["String"]["output"]>;
   role?: Maybe<Scalars["String"]["output"]>;
-  spaceId?: Maybe<SimpleSpace>;
+  status?: Maybe<Scalars["String"]["output"]>;
   tenantId?: Maybe<Scalars["String"]["output"]>;
   userId?: Maybe<UserProfile>;
+};
+
+export type SpaceInvitesWithPagination = {
+  __typename?: "SpaceInvitesWithPagination";
+  spaceInvites: Array<SpaceInvite>;
+  total: Scalars["Float"]["output"];
 };
 
 export type SpaceMessageInput = {
@@ -1629,11 +1655,20 @@ export type TenantInvite = {
   _id: Scalars["String"]["output"];
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   createdBy?: Maybe<UserProfile>;
+  displayName?: Maybe<Scalars["String"]["output"]>;
   email: Scalars["String"]["output"];
+  firstName?: Maybe<Scalars["String"]["output"]>;
+  lastName?: Maybe<Scalars["String"]["output"]>;
   message?: Maybe<Scalars["String"]["output"]>;
   role?: Maybe<Scalars["String"]["output"]>;
   status?: Maybe<Scalars["String"]["output"]>;
   tenantId?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type TenantInvitesWithPagination = {
+  __typename?: "TenantInvitesWithPagination";
+  tenantInvites: Array<TenantInvite>;
+  total: Scalars["Float"]["output"];
 };
 
 export type UrlMetaData = {
@@ -1716,6 +1751,20 @@ export type UserProfile = {
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   displayName?: Maybe<Scalars["String"]["output"]>;
   email?: Maybe<Scalars["String"]["output"]>;
+  firstName?: Maybe<Scalars["String"]["output"]>;
+  image?: Maybe<Scalars["String"]["output"]>;
+  lastName?: Maybe<Scalars["String"]["output"]>;
+  location?: Maybe<Scalars["String"]["output"]>;
+  phoneNumber?: Maybe<Scalars["String"]["output"]>;
+  role?: Maybe<RoleType>;
+};
+
+export type UserProfileAndEmail = {
+  __typename?: "UserProfileAndEmail";
+  _id: Scalars["ID"]["output"];
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  displayName: Scalars["String"]["output"];
+  email: Scalars["String"]["output"];
   firstName?: Maybe<Scalars["String"]["output"]>;
   image?: Maybe<Scalars["String"]["output"]>;
   lastName?: Maybe<Scalars["String"]["output"]>;
