@@ -22,7 +22,7 @@
     line-height: 2.2rem;
 
     a {
-      color: $primaryColor;
+      color: var(--primary-color, #fe5d1f);
     }
 
     h5 {
@@ -40,22 +40,22 @@
       position: absolute;
       width: 2rem;
       height: 2rem;
-      border: 1px solid $secondaryColor;
+      border: 1px solid var(--secondary-color);
       background-color: white;
       left: 0;
       top: 0;
     }
 
     &:after {
-      background: $secondaryColor;
-      border-color: $secondaryColor;
+      background: var(--secondary-color);
+      border-color: var(--secondary-color);
       opacity: 0;
       transition: 0.3s;
       transform: scale(0.6);
     }
     &.content-header {
       &::after {
-        background: $primaryColor url(/images/minus.svg) no-repeat center !important;
+        background: var(--primary-color, #fe5d1f) url(/images/minus.svg) no-repeat center !important;
         opacity: 1 !important;
       }
     }

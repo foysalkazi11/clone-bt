@@ -15,7 +15,7 @@ import Mention from "@tiptap/extension-mention";
 import TextAlign from "@tiptap/extension-text-align";
 import { Editor, EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import React, { Fragment, forwardRef, useCallback, useImperativeHandle, useState } from "react";
+import React, { Fragment, forwardRef, useImperativeHandle, useState } from "react";
 
 import styles from "./Message.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -29,10 +29,13 @@ import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
 import { useSpace } from "hooks/useSpace";
 import parseLink from "./utils/parseLink";
 import parseMentions from "./utils/parseMentions";
+import FileTool, { FileState } from "./partials/File";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 export interface MessageContent {
   content: string;
   images: Image[];
+  files: FileState[];
   link: string;
   mentions: string[];
 }
@@ -44,8 +47,9 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
   const { onClick } = props;
   const { id: space } = useSpace();
   const [images, setImages] = useState<Image[]>([]);
+  const [files, setFiles] = useState<FileState[]>([]);
 
-  const [getSuggestion, { data }] = useLazyQuery(GET_MENTION_SUGGESTION, {
+  const [getSuggestion] = useLazyQuery(GET_MENTION_SUGGESTION, {
     variables: {
       input: {
         limit: 5,
@@ -101,6 +105,7 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
         link: parseLink(editor),
         images,
         mentions: parseMentions(content),
+        files,
       },
       editor,
     );
@@ -112,6 +117,11 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
   const onRemoveImage = (image: string) => {
     const newImages = images.filter((img) => img.url !== image);
     setImages(newImages);
+  };
+
+  const onRemoveFile = (file: FileState) => {
+    const newFiles = files.filter((f) => f.id !== file.id);
+    setFiles(newFiles);
   };
 
   if (!editor) return <Fragment />;
@@ -128,20 +138,30 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
         onKeyDown={onEnterPress}
       />
 
-      {images.length > 0 ? (
+      {images.length > 0 || files.length > 0 ? (
         <section className={styles.images}>
           {images.map((image, idx) => {
             return (
               <figure key={idx} className={styles.images__figure}>
                 <img src={image.url} alt="" />
-                <IconButton
-                  variant="white"
-                  icon={faTimes}
-                  size={20}
-                  iconSize={12}
-                  className={styles.images__icon}
-                  onClick={() => onRemoveImage(image.url!)}
-                />
+                <button title="Remove image" className={styles.closebutton} onClick={() => onRemoveImage(image.url!)}>
+                  <Icon icon={faTimes} size={12} />
+                </button>
+              </figure>
+            );
+          })}
+          {files.map((file, idx) => {
+            return (
+              <figure key={idx} className={styles.files}>
+                <img src="/icons/pdf.png" alt="" />
+                <div>
+                  <h4>{file.name} </h4>
+                  <p>{file.type.toUpperCase()}</p>
+                </div>
+                {file.loading ? <Spinner size={16} stroke="blue" className={styles.loader} /> : null}
+                <button title="Remove file" className={styles.closebutton} onClick={() => onRemoveFile(file)}>
+                  <Icon icon={faTimes} size={12} />
+                </button>
               </figure>
             );
           })}
@@ -181,6 +201,7 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
           </button>
           <LinkTool editor={editor} />
           <ImageTool setImages={setImages} />
+          <FileTool setFiles={setFiles} />
         </div>
         <button aria-label="Submit" className={styles.toolbar__send} onClick={onSubmit}>
           <Icon size={13} icon={faSend} />

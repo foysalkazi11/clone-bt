@@ -5,7 +5,7 @@ const imagePaths = {
     banner: (tenant: string, domain?: boolean) => `${domain ? HOST : ""}${tenant}/banner`,
   },
   spaces: {
-    logo: (tenant: string, space: string, domain?: boolean) => `${domain ? HOST : ""}${tenant}/${space}/logo`,
+    discovery: (tenant: string, space: string, domain?: boolean) => `${domain ? HOST : ""}${tenant}/${space}/cover`,
     banner: (tenant: string, space: string, domain?: boolean) => `${domain ? HOST : ""}${tenant}/${space}/banner`,
   },
   profile: (tenant: string, userId: string, path?: string, domain?: boolean) =>

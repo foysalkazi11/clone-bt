@@ -4,7 +4,7 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
 import { faCommentLines, faInfo, faSearch } from "@fortawesome/pro-light-svg-icons";
-import React from "react";
+import React, { useState } from "react";
 
 import styles from "./page.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
@@ -17,6 +17,7 @@ import { faImage } from "@fortawesome/pro-solid-svg-icons";
 import Link from "next/link";
 import routes from "routes";
 import getDateDistance from "utils/date/getDateDistance";
+import Modal from "@atomic/molecules/Modal/Modal.component";
 
 const Files = () => {
   const { id } = useSpace();
@@ -28,16 +29,30 @@ const Files = () => {
       },
     },
   });
+
+  const [showImage, setShowImage] = useState(false);
+  const [image, setImage] = useState("");
+
+  const onShowImage = (image: string) => {
+    setImage(image);
+    setShowImage(true);
+  };
+
   return (
     <SpaceWrapper>
       <div>
         <Actionbar title="Files">
           <IconButton icon={faSearch} />
         </Actionbar>
+        <Modal show={showImage} hideModal={() => setShowImage(false)}>
+          <img src={image} alt="" />
+        </Modal>
         <section className={styles.files}>
           {data?.listUserImages &&
             data?.listUserImages.images &&
-            data?.listUserImages.images.map((file) => <File key={file.image?.hash} {...file} />)}
+            data?.listUserImages.images.map((file) => (
+              <File key={file.image?.hash} {...file} onShowImage={onShowImage} />
+            ))}
         </section>
       </div>
     </SpaceWrapper>
@@ -45,11 +60,14 @@ const Files = () => {
 };
 
 type TFile = FilesQuery["listUserImages"]["images"][number];
-const File = (props: TFile) => {
-  const { image, senderInfo, roomInfo, spaceInfo, createdAt } = props;
+interface FileProps extends TFile {
+  onShowImage: (image: string) => void;
+}
+const File = (props: FileProps) => {
+  const { image, senderInfo, roomInfo, spaceInfo, createdAt, onShowImage } = props;
   const { tenant } = useSpace();
   return (
-    <figure className={styles.file}>
+    <figure className={styles.file} onClick={() => onShowImage(image?.url!)}>
       <IconButton
         variant="white"
         icon={faInfo}

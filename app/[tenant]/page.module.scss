@@ -17,10 +17,10 @@ $offsetX: 30rem;
   @include flex(c);
   > svg {
     margin-right: 5px;
-    color: $primaryColor;
+    color: var(--primary-color, #fe5d1f);
   }
   &:hover {
-    border: 1px solid $primaryColor;
+    border: 1px solid var(--primary-color, #fe5d1f);
   }
 }
 @mixin search {
@@ -34,10 +34,10 @@ $offsetX: 30rem;
   background-color: transparent;
   cursor: pointer;
   > svg {
-    color: $primaryColor;
+    color: var(--primary-color, #fe5d1f);
   }
   &:hover {
-    border: 1px solid $primaryColor;
+    border: 1px solid var(--primary-color, #fe5d1f);
   }
 }
 
@@ -127,14 +127,14 @@ $offsetX: 30rem;
   }
   &__mybutton {
     @include button;
-    color: $primaryColor;
+    color: var(--primary-color, #fe5d1f);
     width: 16rem;
     position: relative;
     span {
       position: absolute;
       right: -1rem;
       top: -1rem;
-      background-color: $primaryColor;
+      background-color: var(--primary-color, #fe5d1f);
       color: white;
       height: 2rem;
       width: 2rem;

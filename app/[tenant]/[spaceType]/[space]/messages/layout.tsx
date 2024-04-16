@@ -10,10 +10,11 @@ import { useQuery } from "@apollo/client";
 import { GET_CONVERSATION } from "@graphql/message.graphql";
 import Link from "next/link";
 import { useTenant } from "context/Tenant.context";
+import useNavigation from "hooks/useNavigation";
 
 const MessagesLayout = ({ children }: { children: React.ReactNode }) => {
-  const { id } = useTenant();
   const params = useParams<{ space: string; receiverId: string }>();
+  const navigation = useNavigation();
   const { data } = useQuery(GET_CONVERSATION, {
     variables: {
       space: params.space,
@@ -30,7 +31,13 @@ const MessagesLayout = ({ children }: { children: React.ReactNode }) => {
         <section className="mt-10">
           {data?.listChatsUsers.participants.map((conversation, i) => (
             <Link
-              href={`/${id}/${params.space}/messages/${conversation?.user?._id}?user=${conversation?.user?.displayName}`}
+              href={navigation.toSpace({
+                page: "messages",
+                extension: [conversation.user?._id!],
+                queryParams: {
+                  user: conversation?.user?.displayName ?? "Unknown",
+                },
+              })}
               key={i}
             >
               <Message key={i} {...conversation} />

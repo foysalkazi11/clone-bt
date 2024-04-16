@@ -41,19 +41,19 @@
     border-radius: 5px;
   }
   &__login {
-    color: $primaryColor;
+    color: var(--primary-color, #fe5d1f);
     margin-right: 2rem;
     border: 1px solid transparent;
     transition: border 0.2s ease-in-out;
     &:hover {
-      border: 1px solid $primaryColor;
+      border: 1px solid var(--primary-color, #fe5d1f);
     }
   }
   &__signup {
-    background-color: $primaryColor;
+    background-color: var(--primary-color, #fe5d1f);
     color: white;
     &:hover {
-      background-color: lighten($color: $primaryColor, $amount: 5);
+      // background-color: lighten($color: var(--primary-color, #fe5d1f), $amount: 5);
     }
   }
 }

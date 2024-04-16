@@ -16,7 +16,7 @@ import { GET_USER, UPDATE_USER } from "@graphql/user.graphql";
 import { UserQuery } from "@type/graphql";
 
 import styles from "./page.module.scss";
-import uploadImage from "utils/image/uploadImage";
+import { uploadImageByPath } from "utils/image/uploadImage";
 import imagePaths from "configs/images";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { toastSuccess } from "utils/toast";
@@ -66,10 +66,10 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
   const onUserUpdate: SubmitHandler<TUser> = async (data) => {
     let image = data.image;
     if (image instanceof File) {
-      await uploadImage(image, imagePaths.profile(params.tenant, user?.getUserInfo?._id!, "avatar"), {
+      await uploadImageByPath(image, imagePaths.profile(params.tenant, user?.getUserInfo?._id!, "avatar"), {
         maxWidthOrHeight: 50,
       });
-      const response = await uploadImage(image, imagePaths.profile(params.tenant, user?.getUserInfo?._id!), {
+      const response = await uploadImageByPath(image, imagePaths.profile(params.tenant, user?.getUserInfo?._id!), {
         maxWidthOrHeight: 600,
       });
       image = response?.data?.data?.image;

@@ -21,13 +21,13 @@ $background: #e5f8f3;
     color: #70778b;
     font-weight: 600;
     &:hover {
-      background-color: lighten($secondaryColor, 10%);
+      background-color: rgba(var(--secondary-color), 10%);
       color: white;
     }
   }
   &_active {
     button {
-      background: $secondaryColor;
+      background: var(--secondary-color);
       color: white;
     }
   }

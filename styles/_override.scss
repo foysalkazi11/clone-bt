@@ -4,7 +4,7 @@
   ************************
 */
 $color1: rgba(0, 0, 0, 0.7);
-$color2: $secondaryColor;
+$color2: var(--secondary-color);
 
 .react-datepicker {
   font-family: inherit !important;

@@ -64,7 +64,7 @@
   @extend .btn-icon;
   color: $textColor;
   &:hover {
-    background-color: rgba($color: $textColor, $alpha: 0.1);
+    background-color: rgba(var(--textColor), 0.1);
   }
 }
 
@@ -80,7 +80,7 @@
 
 .btn-icon-active {
   @extend .btn-icon;
-  color: $primaryColor;
+  color: var(--primary-color, #fe5d1f);
   background-color: white;
   box-shadow: 1px 1px 6px #d8d8d8;
   &:hover {
@@ -90,11 +90,11 @@
 
 .btn-icon-filled {
   @extend .btn-icon;
-  border-color: $primaryColor;
-  background-color: $primaryColor;
+  border-color: var(--primary-color, #fe5d1f);
+  background-color: var(--primary-color, #fe5d1f);
   color: white;
   &:hover {
-    background-color: lighten($color: $primaryColor, $amount: 5);
+    background-color: rgba($color: var(--primary-color, #fe5d1f), $alpha: 0.5);
   }
 }
 
@@ -110,21 +110,21 @@
 
 .btn-icon-primary {
   @extend .btn-icon;
-  border-color: $primaryColor;
-  background-color: $primaryColor;
+  border-color: var(--primary-color, #fe5d1f);
+  background-color: var(--primary-color, #fe5d1f);
   color: white;
   &:hover {
-    background-color: lighten($color: $primaryColor, $amount: 5);
+    // background-color: lighten($color: var(--primary-color, #fe5d1f), $amount: 5);
   }
 }
 
 .btn-icon-secondary {
   @extend .btn-icon;
-  border-color: $secondaryColor;
-  background-color: $secondaryColor;
+  border-color: var(--secondary-color);
+  background-color: var(--secondary-color);
   color: white;
   &:hover {
-    background-color: lighten($color: $secondaryColor, $amount: 5);
+    // background-color: lighten($color: var(--secondary-color), $amount: 5);
   }
 }
 
@@ -140,7 +140,7 @@
   @extend .btn-icon;
   &--primary {
     &:hover svg {
-      color: $primaryColor;
+      color: var(--primary-color, #fe5d1f);
     }
   }
 }
