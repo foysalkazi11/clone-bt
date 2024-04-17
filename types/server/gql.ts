@@ -37,6 +37,12 @@ const documents = {
     types.CreateNewGroupDocument,
   "\n  mutation AddOrRemoveItemsOnGroups($input: AddOrRemoveItemsOnAGroupInput!) {\n  addOrRemoveItemsOnGroups(input: $input) {\n    _id\n    groupName\n    itemCount\n    items\n    slug\n  }\n}\n":
     types.AddOrRemoveItemsOnGroupsDocument,
+  "\n mutation UpdateAGroup($input: EditGroup!) {\n  updateAGroup(input: $input) {\n    _id\n    description\n    groupName\n    items\n    itemCount\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n":
+    types.UpdateAGroupDocument,
+  "\n mutation DeleteAGroup($input: GroupItemsInput!) {\n  deleteAGroup(input: $input)\n}\n":
+    types.DeleteAGroupDocument,
+  "\n query ViewItemsInAUserGroup($input: ViewGroupItemsInput!) {\n  viewItemsInAUserGroup(input: $input) {\n    users {\n      _id\n      createdAt\n      displayName\n      email\n      firstName\n      image\n      lastName\n      location\n      phoneNumber\n      role\n    }\n    total\n    dynamicFilterServer\n    dynamicFilterClient\n  }\n}\n":
+    types.ViewItemsInAUserGroupDocument,
   "\n  query Files($input: UserImagesInput!) {\n    listUserImages(input: $input) {\n      images {\n        _id\n        chatId\n        image {\n          hash\n          url\n        }\n        spaceInfo{\n          slug\n          name\n        }\n        roomInfo {\n          slug\n        }\n        senderInfo{\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n":
     types.FilesDocument,
   "\n  fragment MessageFragment on Message {\n    _id\n    space\n    content\n    createdAt\n    senderProfile {\n      _id\n      displayName\n      image\n    }\n    images {\n      hash\n      url\n    }\n    parentId\n    isPinned\n    totalReplies\n    link {\n      title\n      image\n      description\n      link\n      platform {\n        name\n        favicon\n      }\n    }\n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    siblingMessage{\n\t\t\tsenderProfile{\n\t\t\t\tdisplayName\n\t\t\t}\n\t\t}\n  }\n  fragment Message on Message {\n    ...MessageFragment\n    replies {\n      ...MessageFragment\n    }\n  }\n":
@@ -118,7 +124,7 @@ const documents = {
     types.EditATenantDocument,
   "\n  query ListUserTenantInfo {\n  listUserTenantInfo {\n    _id\n    banner\n    description\n    lastVisit\n    logo\n    tenantId\n    tenantName\n    tenantPackage\n    totalMembers\n    userRole\n  }\n}\n":
     types.ListUserTenantInfoDocument,
-  "\nquery FilterUser($input: UserFilterInput!) {\n  filterUser(input: $input) {\n    users {\n      _id\n      createdAt\n      displayName\n      email\n      firstName\n      image\n      lastName\n      location\n      phoneNumber\n      role\n    }\n    total\n    dynamicFilterServer\n  }\n}\n":
+  "\nquery FilterUser($input: UserFilterInput!) {\n  filterUser(input: $input) {\n    users {\n      _id\n      createdAt\n      displayName\n      email\n      firstName\n      image\n      lastName\n      location\n      phoneNumber\n      role\n    }\n    total\n    dynamicFilterServer\n    dynamicFilterClient\n  }\n}\n":
     types.FilterUserDocument,
   "\nmutation AcceptTenantInvite($token: String!) {\n  acceptTenantInvite(token: $token)\n}\n":
     types.AcceptTenantInviteDocument,
@@ -232,6 +238,24 @@ export function gql(
 export function gql(
   source: "\n  mutation AddOrRemoveItemsOnGroups($input: AddOrRemoveItemsOnAGroupInput!) {\n  addOrRemoveItemsOnGroups(input: $input) {\n    _id\n    groupName\n    itemCount\n    items\n    slug\n  }\n}\n",
 ): (typeof documents)["\n  mutation AddOrRemoveItemsOnGroups($input: AddOrRemoveItemsOnAGroupInput!) {\n  addOrRemoveItemsOnGroups(input: $input) {\n    _id\n    groupName\n    itemCount\n    items\n    slug\n  }\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n mutation UpdateAGroup($input: EditGroup!) {\n  updateAGroup(input: $input) {\n    _id\n    description\n    groupName\n    items\n    itemCount\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n",
+): (typeof documents)["\n mutation UpdateAGroup($input: EditGroup!) {\n  updateAGroup(input: $input) {\n    _id\n    description\n    groupName\n    items\n    itemCount\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n mutation DeleteAGroup($input: GroupItemsInput!) {\n  deleteAGroup(input: $input)\n}\n",
+): (typeof documents)["\n mutation DeleteAGroup($input: GroupItemsInput!) {\n  deleteAGroup(input: $input)\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n query ViewItemsInAUserGroup($input: ViewGroupItemsInput!) {\n  viewItemsInAUserGroup(input: $input) {\n    users {\n      _id\n      createdAt\n      displayName\n      email\n      firstName\n      image\n      lastName\n      location\n      phoneNumber\n      role\n    }\n    total\n    dynamicFilterServer\n    dynamicFilterClient\n  }\n}\n",
+): (typeof documents)["\n query ViewItemsInAUserGroup($input: ViewGroupItemsInput!) {\n  viewItemsInAUserGroup(input: $input) {\n    users {\n      _id\n      createdAt\n      displayName\n      email\n      firstName\n      image\n      lastName\n      location\n      phoneNumber\n      role\n    }\n    total\n    dynamicFilterServer\n    dynamicFilterClient\n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -500,8 +524,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\nquery FilterUser($input: UserFilterInput!) {\n  filterUser(input: $input) {\n    users {\n      _id\n      createdAt\n      displayName\n      email\n      firstName\n      image\n      lastName\n      location\n      phoneNumber\n      role\n    }\n    total\n    dynamicFilterServer\n  }\n}\n",
-): (typeof documents)["\nquery FilterUser($input: UserFilterInput!) {\n  filterUser(input: $input) {\n    users {\n      _id\n      createdAt\n      displayName\n      email\n      firstName\n      image\n      lastName\n      location\n      phoneNumber\n      role\n    }\n    total\n    dynamicFilterServer\n  }\n}\n"];
+  source: "\nquery FilterUser($input: UserFilterInput!) {\n  filterUser(input: $input) {\n    users {\n      _id\n      createdAt\n      displayName\n      email\n      firstName\n      image\n      lastName\n      location\n      phoneNumber\n      role\n    }\n    total\n    dynamicFilterServer\n    dynamicFilterClient\n  }\n}\n",
+): (typeof documents)["\nquery FilterUser($input: UserFilterInput!) {\n  filterUser(input: $input) {\n    users {\n      _id\n      createdAt\n      displayName\n      email\n      firstName\n      image\n      lastName\n      location\n      phoneNumber\n      role\n    }\n    total\n    dynamicFilterServer\n    dynamicFilterClient\n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

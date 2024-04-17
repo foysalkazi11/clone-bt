@@ -4,7 +4,7 @@ import Table from "@atomic/molecules/Table/Table.component";
 import React, { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { columns } from "./partials/table/User.table";
 import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
-import { useLazyQuery, useQuery } from "@apollo/client";
+import { useLazyQuery } from "@apollo/client";
 import { GET_ALL_MEMBERS, GET_SPACE_MEMBERS } from "@graphql/participant.graphql";
 import Headline from "@atomic/molecules/Headline/Headline.component";
 import { faFilter, faTags, faTimes, faUserGear } from "@fortawesome/pro-light-svg-icons";
@@ -25,21 +25,24 @@ import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/
 import AbsolutePanelPanel from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePanel.component";
 import ParticipantFilterCriteria from "./partials/ParticipantFilterCriteria/ParticipantFilterCriteria";
 import Collections from "@atomic/molecules/Collections/Collections.component";
-import { GET_ALL_GROUPS_FOR_A_TENANT } from "@graphql/collection.graphql";
-import {
-  Exact,
-  FilterUserQuery,
-  GroupType,
-  JoinDateFilterObject,
-  RoleType,
-  SpaceType,
-  UserFilterInput,
-} from "@type/graphql";
+import { VIEW_ITEMS_IN_A_USER_GROUP } from "@graphql/collection.graphql";
+import { Exact, JoinDateFilterObject, RoleType, SpaceType, UserFilterInput } from "@type/graphql";
 import notification from "@atomic/atoms/Notification.component";
 import { FILTER_USER } from "@graphql/tenant.graphql";
 import useDebounce from "hooks/useDebounce";
 import { useRouter } from "next/navigation";
 
+type TCollectionData = {
+  items?: string[];
+  liveFilters?: boolean;
+  dynamicFilter?: {
+    dynamicFilterClient: string;
+    dynamicFilterServer: string;
+  };
+  slug?: string;
+};
+
+type TShowCollectionData = (data: TCollectionData) => void;
 interface PageProps {
   params?: any;
   searchParams?: any;
@@ -58,6 +61,8 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
   });
   const [rowSelection, setRowSelection] = React.useState({});
   const [singleCollectionItems, setSingleCollectionItems] = React.useState<string[]>([]);
+  const [isShowSingleCollectionData, setIsShowSingleCollectionData] = useState(false);
+  const [singleCollectionData, setSingleCollectionData] = useState<TCollectionData>({});
   const debounceValue = useDebounce(participantSearchInput, 300);
   const router = useRouter();
   const spaceSlug = searchParams?.space;
@@ -70,6 +75,7 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
   // });
 
   const [filterUserFormTenant, { data, loading, error }] = useLazyQuery(FILTER_USER);
+  const [viewItemsInAUserGroup, { data: singleGroupData }] = useLazyQuery(VIEW_ITEMS_IN_A_USER_GROUP);
 
   // toggle filter panel
   const toggleFilterPanel = () => {
@@ -80,9 +86,38 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
   const toggleCollectionPanel = () => {
     setIsOpenCollectionPanel(!isOpenCollectionPanel);
   };
+
+  const handleNotShowSingleCollectionData = () => {
+    setIsShowSingleCollectionData(false);
+    setSingleCollectionItems([]);
+    setTags([]);
+    setRowSelection({});
+  };
+
+  // select all rows programmatically
+
+  const selectAllRowsProgrammatically = (items: any[]) => {
+    let selectedRows = {};
+    items?.forEach((_, index) => {
+      selectedRows = { ...selectedRows, [index]: true };
+    });
+    return selectedRows;
+  };
+
   // update collection items
-  const updateSingleCollectionItems = (items: string[]) => {
-    setSingleCollectionItems(items);
+  const updateSingleCollectionItems: TShowCollectionData = async (data) => {
+    const { items, liveFilters, dynamicFilter } = data;
+    setIsShowSingleCollectionData(true);
+    setSingleCollectionData(data);
+    if (liveFilters) {
+      const parseClientFilters = JSON.parse(dynamicFilter?.dynamicFilterClient || ("" as string));
+      setSingleCollectionItems([]);
+      setTags(Array.isArray(parseClientFilters) ? parseClientFilters : []);
+    } else {
+      await handleViewItemsInGroup(data?.slug || "");
+      setSingleCollectionItems(items || []);
+      setTags([]);
+    }
   };
 
   //filter tenant user by filter options
@@ -103,22 +138,35 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
     [filterUserFormTenant],
   );
 
+  // handle to view items in group
+
+  const handleViewItemsInGroup = async (slug: string) => {
+    try {
+      await viewItemsInAUserGroup({ variables: { input: { limit: 12, page: 1, slug } } });
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   // filtered User
   const filteredEntries = useMemo(() => {
     if (singleCollectionItems.length) {
-      const users = data?.filterUser.users.filter((user) => singleCollectionItems.includes(user._id)) || [];
-      return { ...data?.filterUser, users, total: users?.length || 0 };
+      // const users = data?.filterUser.users.filter((user) => singleCollectionItems.includes(user._id)) || [];
+      // return { ...data?.filterUser, users, total: users?.length || 0 };
+      return singleGroupData?.viewItemsInAUserGroup;
     }
     return data?.filterUser;
-  }, [data?.filterUser, singleCollectionItems]);
+  }, [data?.filterUser, singleCollectionItems.length, singleGroupData?.viewItemsInAUserGroup]);
 
   // selected user
-  const selectedEntry = useMemo(() => {
+  const [selectedEntry, unSelectedEntry] = useMemo(() => {
     // Get keys from myObj
     const keysToSelect = Object.keys(rowSelection);
     // Filter myArr based on keys from myObj
-    const users = filteredEntries?.users.filter((item, index) => keysToSelect.includes(index.toString()));
-    return users;
+    const selected = filteredEntries?.users.filter((item, index) => keysToSelect.includes(index.toString()));
+    // Filter out unselected entries
+    const unSelected = filteredEntries?.users.filter((item, index) => !keysToSelect.includes(index.toString()));
+    return [selected, unSelected];
   }, [filteredEntries?.users, rowSelection]);
 
   // check if tag exist
@@ -250,6 +298,12 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debounceValue]);
 
+  useEffect(() => {
+    if (isShowSingleCollectionData) {
+      setRowSelection(selectAllRowsProgrammatically(filteredEntries?.users || []));
+    }
+  }, [filteredEntries, isShowSingleCollectionData]);
+
   return (
     <Fragment>
       <AdminWrapper padding="2rem 24rem 2rem 6rem">
@@ -281,8 +335,8 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
             }}
             handleOpenCollectionForm={toggleCollectionPanel}
             isSelectedEntry={selectedEntry?.length ? true : false}
-            isSingleCollectionItems={singleCollectionItems?.length ? true : false}
-            updateSingleCollectionItems={updateSingleCollectionItems}
+            isSingleCollectionItems={isShowSingleCollectionData}
+            updateSingleCollectionItems={handleNotShowSingleCollectionData}
           />
 
           <Table table={table} />
@@ -312,11 +366,16 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
         icon={faTags}
       >
         <Collections
-          tenant={tenant}
+          tenantId={tenant}
           isOpenCollectionPanel={isOpenCollectionPanel}
           onClosePanel={toggleCollectionPanel}
           selectedEntry={selectedEntry}
+          unSelectedEntry={unSelectedEntry}
           updateSingleCollectionItems={updateSingleCollectionItems}
+          dynamicFilterClient={allTags?.length ? JSON.stringify(allTags) : ""}
+          dynamicFilterServer={filteredEntries?.dynamicFilterServer || "{}"}
+          showCollectionCheckbox={(selectedEntry?.length || [].length) > 0 && !isShowSingleCollectionData}
+          activeCollectionSlug={singleCollectionData.slug || ""}
         />
       </AbsolutePanelPanel>
     </Fragment>

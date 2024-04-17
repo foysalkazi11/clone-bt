@@ -24,7 +24,7 @@ type FilterResultWithMenuProps = {
   // is showing single collection items
   isSingleCollectionItems?: boolean;
   // update single collection items
-  updateSingleCollectionItems?: (value: string[]) => void;
+  updateSingleCollectionItems?: () => void;
 };
 const FilterResultWithMenu = (props: FilterResultWithMenuProps) => {
   const {
@@ -67,13 +67,7 @@ const FilterResultWithMenu = (props: FilterResultWithMenuProps) => {
           />
         )}
         {isSingleCollectionItems && (
-          <IconButton
-            onClick={() => updateSingleCollectionItems([])}
-            icon={faClose}
-            variant="fade"
-            size={36}
-            iconSize={16}
-          />
+          <IconButton onClick={updateSingleCollectionItems} icon={faClose} variant="fade" size={36} iconSize={16} />
         )}
       </div>
     </div>

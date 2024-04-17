@@ -72,6 +72,7 @@
     font-weight: 400;
     line-height: 2.1rem;
     color: $border;
+    margin-right: 1rem;
   }
   &__arrowIcon {
     transition: transform 0.3s;
@@ -79,8 +80,9 @@
   }
 
   &__blotIcon {
-    font-size: 1.6rem;
+    font-size: 1.2rem;
     color: var(--secondary-color);
+    width: 1.2rem;
   }
 }
 

@@ -91,6 +91,7 @@ query FilterUser($input: UserFilterInput!) {
     }
     total
     dynamicFilterServer
+    dynamicFilterClient
   }
 }
 `);
