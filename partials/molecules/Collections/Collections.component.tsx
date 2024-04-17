@@ -466,8 +466,9 @@ const SingleCollection = (props: SingleCollectionProps) => {
     <div className={styles.singleCollectionContainer}>
       <div className={styles.singleCollectionContainer__content}>
         <div className={styles.singleCollectionContainer__leftSide}>
-          {showCheckbox && !liveFilters && (
+          {showCheckbox && (
             <Checkbox
+              disabled={liveFilters || false}
               onChange={(e) =>
                 handleChecked(e.target.checked, slug, liveFilters || false, {
                   dynamicFilterClient: dynamicFilter?.dynamicFilterClient || "",
@@ -476,11 +477,12 @@ const SingleCollection = (props: SingleCollectionProps) => {
               }
             />
           )}
-          {isCollectionActive ? (
-            <FontAwesomeIcon className={styles.singleCollectionContainer__blotIcon} icon={faCheck} />
-          ) : (
-            <div className={styles.singleCollectionContainer__blotIcon}></div>
-          )}
+          {!showCheckbox &&
+            (isCollectionActive ? (
+              <FontAwesomeIcon className={styles.singleCollectionContainer__blotIcon} icon={faCheck} />
+            ) : (
+              <div className={styles.singleCollectionContainer__blotIcon}></div>
+            ))}
 
           <p
             className={styles.singleCollectionContainer__title}

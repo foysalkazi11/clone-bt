@@ -19,7 +19,7 @@ const notification: notificationProps = (
   type = "success",
   content = "",
   position = "top-right",
-  autoClose = 5000,
+  autoClose = 3000,
   hideProgressBar = false,
   closeOnClick = true,
   pauseOnHover = true,
@@ -43,7 +43,7 @@ export default notification;
 export const notificationLoading = (content: string = "Loading...") => {
   const id = toast.loading(content, {
     position: "top-right",
-    autoClose: 500, // Disable auto-close for loading state
+    autoClose: 3000, // Disable auto-close for loading state
     hideProgressBar: false,
     closeOnClick: true, // Prevent closing on click during loading
     pauseOnHover: true,
@@ -53,5 +53,5 @@ export const notificationLoading = (content: string = "Loading...") => {
 };
 
 export const notificationUpdate = (id: Id, render: string, type: TypeOptions = "success") => {
-  toast.update(id, { render, type, isLoading: false, autoClose: 500 });
+  toast.update(id, { render, type, isLoading: false, autoClose: 3000 });
 };
