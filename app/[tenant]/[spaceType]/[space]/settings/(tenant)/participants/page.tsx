@@ -89,6 +89,7 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
 
   const handleNotShowSingleCollectionData = () => {
     setIsShowSingleCollectionData(false);
+    setSingleCollectionData({});
     setSingleCollectionItems([]);
     setTags([]);
     setRowSelection({});
