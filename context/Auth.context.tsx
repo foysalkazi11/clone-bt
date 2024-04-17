@@ -8,8 +8,6 @@ import routes, { PUBLIC_ROUTES } from "routes";
 import AmplifyConfig from "library/amplify";
 import notification from "@atomic/atoms/Notification.component";
 import Loader from "@atomic/atoms/Loader/Loader.component";
-import { toastError } from "utils/toast";
-import getCognitoKey from "utils/getCognitoKey";
 import { RoleType } from "@type/graphql";
 
 type TProvider = "Amazon" | "Google" | "Facebook" | "Apple" | "Cognito";

@@ -32,7 +32,7 @@
     }
     &.active svg,
     &:hover svg {
-      color: $primaryColor;
+      color: var(--primary-color, #fe5d1f);
     }
   }
 }

@@ -17,4 +17,5 @@ const TenantLayout = ({ children, params }: TenantLayoutProps) => {
 
   return <TenantProvider slug={tenant}>{children}</TenantProvider>;
 };
+
 export default TenantLayout;

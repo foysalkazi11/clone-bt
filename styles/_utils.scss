@@ -145,10 +145,10 @@
 }
 
 .text-green {
-  color: $secondaryColor !important;
+  color: var(--secondary-color) !important;
 }
 .text-orange {
-  color: $primaryColor !important;
+  color: var(--primary-color, #fe5d1f) !important;
 }
 .text-red {
   color: $red !important;
@@ -166,10 +166,10 @@
 }
 
 .activeColorPrimary {
-  color: $primaryColor !important;
+  color: var(--primary-color, #fe5d1f) !important;
 }
 .activeColorSecondary {
-  color: $secondaryColor !important;
+  color: var(--secondary-color) !important;
 }
 
 .disabled {

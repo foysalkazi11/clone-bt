@@ -17,7 +17,7 @@
 
     > svg {
       margin-right: 1rem;
-      color: $primaryColor;
+      color: var(--primary-color, #fe5d1f);
     }
   }
 }

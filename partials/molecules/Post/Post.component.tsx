@@ -102,7 +102,10 @@ const Post: React.FC<PostProps> = (props) => {
       <div className={styles.post__content}>
         <div className={styles.post__content_main}>
           {isHome && !isReply ? (
-            <Link href={navigation.toSpace({ space: spaceInfo?.name })} className={styles.post__space}>
+            <Link
+              href={navigation.toSpace({ space: spaceInfo?.slug, spaceType: spaceInfo?.spaceType })}
+              className={styles.post__space}
+            >
               {spaceInfo?.name}
             </Link>
           ) : null}

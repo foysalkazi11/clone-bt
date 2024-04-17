@@ -109,6 +109,6 @@
 
   a {
     text-decoration: underline;
-    color: $primaryColor;
+    color: var(--primary-color, #fe5d1f);
   }
 }

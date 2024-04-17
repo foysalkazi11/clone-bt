@@ -10,7 +10,7 @@
   &__title {
     text-transform: capitalize;
     font-size: 2rem;
-    color: $primaryColor;
+    color: var(--primary-color, #fe5d1f);
     margin-bottom: 1rem;
   }
   &__info {

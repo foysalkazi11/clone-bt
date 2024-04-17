@@ -2148,7 +2148,7 @@ export type MessageFragmentFragment = {
     link?: string | null;
     platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
   } | null;
-  spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
+  spaceInfo?: { __typename?: "BasicSpace"; slug: string; name: string; spaceType: string } | null;
   siblingMessage?: {
     __typename?: "Message";
     senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
@@ -2188,7 +2188,7 @@ export type MessageFragment = {
       link?: string | null;
       platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
     } | null;
-    spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
+    spaceInfo?: { __typename?: "BasicSpace"; slug: string; name: string; spaceType: string } | null;
     siblingMessage?: {
       __typename?: "Message";
       senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
@@ -2209,7 +2209,7 @@ export type MessageFragment = {
     link?: string | null;
     platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
   } | null;
-  spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
+  spaceInfo?: { __typename?: "BasicSpace"; slug: string; name: string; spaceType: string } | null;
   siblingMessage?: {
     __typename?: "Message";
     senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
@@ -2566,7 +2566,9 @@ export type StatusQuery = {
   getUsersStatus?: { __typename?: "UsersActiveStatus"; users: string } | null;
 };
 
-export type SetUserStatusMutationVariables = Exact<{ [key: string]: never }>;
+export type SetUserStatusMutationVariables = Exact<{
+  status: Scalars["Boolean"]["input"];
+}>;
 
 export type SetUserStatusMutation = {
   __typename?: "Mutation";
@@ -2712,7 +2714,7 @@ export type ListMessagesForRoomQuery = {
           link?: string | null;
           platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
         } | null;
-        spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
+        spaceInfo?: { __typename?: "BasicSpace"; slug: string; name: string; spaceType: string } | null;
         siblingMessage?: {
           __typename?: "Message";
           senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
@@ -2733,7 +2735,7 @@ export type ListMessagesForRoomQuery = {
         link?: string | null;
         platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
       } | null;
-      spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
+      spaceInfo?: { __typename?: "BasicSpace"; slug: string; name: string; spaceType: string } | null;
       siblingMessage?: {
         __typename?: "Message";
         senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
@@ -3104,7 +3106,7 @@ export type SpaceMessageQuery = {
           link?: string | null;
           platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
         } | null;
-        spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
+        spaceInfo?: { __typename?: "BasicSpace"; slug: string; name: string; spaceType: string } | null;
         siblingMessage?: {
           __typename?: "Message";
           senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
@@ -3125,7 +3127,7 @@ export type SpaceMessageQuery = {
         link?: string | null;
         platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
       } | null;
-      spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
+      spaceInfo?: { __typename?: "BasicSpace"; slug: string; name: string; spaceType: string } | null;
       siblingMessage?: {
         __typename?: "Message";
         senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
@@ -3173,7 +3175,7 @@ export type RepliesQuery = {
         link?: string | null;
         platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
       } | null;
-      spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
+      spaceInfo?: { __typename?: "BasicSpace"; slug: string; name: string; spaceType: string } | null;
       siblingMessage?: {
         __typename?: "Message";
         senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
@@ -3194,7 +3196,7 @@ export type RepliesQuery = {
       link?: string | null;
       platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
     } | null;
-    spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
+    spaceInfo?: { __typename?: "BasicSpace"; slug: string; name: string; spaceType: string } | null;
     siblingMessage?: {
       __typename?: "Message";
       senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
@@ -3241,7 +3243,7 @@ export type OnSpaceMessageSubscription = {
         link?: string | null;
         platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
       } | null;
-      spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
+      spaceInfo?: { __typename?: "BasicSpace"; slug: string; name: string; spaceType: string } | null;
       siblingMessage?: {
         __typename?: "Message";
         senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
@@ -3262,7 +3264,7 @@ export type OnSpaceMessageSubscription = {
       link?: string | null;
       platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
     } | null;
-    spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
+    spaceInfo?: { __typename?: "BasicSpace"; slug: string; name: string; spaceType: string } | null;
     siblingMessage?: {
       __typename?: "Message";
       senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
@@ -3309,7 +3311,7 @@ export type PostSpaceMessageMutation = {
         link?: string | null;
         platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
       } | null;
-      spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
+      spaceInfo?: { __typename?: "BasicSpace"; slug: string; name: string; spaceType: string } | null;
       siblingMessage?: {
         __typename?: "Message";
         senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
@@ -3330,7 +3332,7 @@ export type PostSpaceMessageMutation = {
       link?: string | null;
       platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
     } | null;
-    spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
+    spaceInfo?: { __typename?: "BasicSpace"; slug: string; name: string; spaceType: string } | null;
     siblingMessage?: {
       __typename?: "Message";
       senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
@@ -3495,7 +3497,11 @@ export const MessageFragmentFragmentDoc = {
             name: { kind: "Name", value: "spaceInfo" },
             selectionSet: {
               kind: "SelectionSet",
-              selections: [{ kind: "Field", name: { kind: "Name", value: "name" } }],
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+              ],
             },
           },
           {
@@ -3608,7 +3614,11 @@ export const MessageFragmentDoc = {
             name: { kind: "Name", value: "spaceInfo" },
             selectionSet: {
               kind: "SelectionSet",
-              selections: [{ kind: "Field", name: { kind: "Name", value: "name" } }],
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+              ],
             },
           },
           {
@@ -5779,6 +5789,13 @@ export const SetUserStatusDocument = {
       kind: "OperationDefinition",
       operation: "mutation",
       name: { kind: "Name", value: "SetUserStatus" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "status" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "Boolean" } } },
+        },
+      ],
       selectionSet: {
         kind: "SelectionSet",
         selections: [
@@ -5795,7 +5812,7 @@ export const SetUserStatusDocument = {
                     {
                       kind: "ObjectField",
                       name: { kind: "Name", value: "online" },
-                      value: { kind: "BooleanValue", value: true },
+                      value: { kind: "Variable", name: { kind: "Name", value: "status" } },
                     },
                   ],
                 },
@@ -6218,7 +6235,11 @@ export const ListMessagesForRoomDocument = {
             name: { kind: "Name", value: "spaceInfo" },
             selectionSet: {
               kind: "SelectionSet",
-              selections: [{ kind: "Field", name: { kind: "Name", value: "name" } }],
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+              ],
             },
           },
           {
@@ -7416,7 +7437,11 @@ export const SpaceMessageDocument = {
             name: { kind: "Name", value: "spaceInfo" },
             selectionSet: {
               kind: "SelectionSet",
-              selections: [{ kind: "Field", name: { kind: "Name", value: "name" } }],
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+              ],
             },
           },
           {
@@ -7564,7 +7589,11 @@ export const RepliesDocument = {
             name: { kind: "Name", value: "spaceInfo" },
             selectionSet: {
               kind: "SelectionSet",
-              selections: [{ kind: "Field", name: { kind: "Name", value: "name" } }],
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+              ],
             },
           },
           {
@@ -7709,7 +7738,11 @@ export const OnSpaceMessageDocument = {
             name: { kind: "Name", value: "spaceInfo" },
             selectionSet: {
               kind: "SelectionSet",
-              selections: [{ kind: "Field", name: { kind: "Name", value: "name" } }],
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+              ],
             },
           },
           {
@@ -7854,7 +7887,11 @@ export const PostSpaceMessageDocument = {
             name: { kind: "Name", value: "spaceInfo" },
             selectionSet: {
               kind: "SelectionSet",
-              selections: [{ kind: "Field", name: { kind: "Name", value: "name" } }],
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+              ],
             },
           },
           {

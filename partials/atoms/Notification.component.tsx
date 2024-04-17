@@ -53,5 +53,5 @@ export const notificationLoading = (content: string = "Loading...") => {
 };
 
 export const notificationUpdate = (id: Id, render: string, type: TypeOptions = "success") => {
-  toast.update(id, { render, type, isLoading: false });
+  toast.update(id, { render, type, isLoading: false, autoClose: 500 });
 };

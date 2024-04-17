@@ -8,9 +8,9 @@
     align-items: center;
   }
   &__icon {
-    border: 1px solid $primaryColor;
+    border: 1px solid var(--primary-color, #fe5d1f);
     border-radius: 50%;
     padding: 3px;
-    color: $primaryColor;
+    color: var(--primary-color, #fe5d1f);
   }
 }

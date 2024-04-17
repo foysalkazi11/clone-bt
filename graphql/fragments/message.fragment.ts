@@ -29,7 +29,9 @@ export const MESSAGE_FRAGMENT = gql(`
       }
     }
     spaceInfo {
+      slug
       name
+      spaceType
     }
     siblingMessage{
 			senderProfile{

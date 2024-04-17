@@ -36,7 +36,7 @@
     line-height: 2rem;
     strong {
       font-weight: 600;
-      color: $primaryColor;
+      color: var(--primary-color, #fe5d1f);
     }
   }
 }

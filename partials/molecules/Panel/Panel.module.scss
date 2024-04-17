@@ -75,12 +75,12 @@ $sideTrayWidth: 0px;
   align-items: center;
   border-top-right-radius: 7px;
   border-bottom-right-radius: 7px;
-  border: 1px solid $primaryColor;
-  color: $primaryColor;
+  border: 1px solid var(--primary-color, #fe5d1f);
+  color: var(--primary-color, #fe5d1f);
   background-color: $white;
   &:hover {
     color: $white;
-    background-color: $primaryColor;
+    background-color: var(--primary-color, #fe5d1f);
   }
 }
 

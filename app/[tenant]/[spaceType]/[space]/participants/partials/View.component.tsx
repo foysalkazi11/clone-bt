@@ -23,7 +23,6 @@ export const Grid = (props: IParticipants) => {
 
   const status = userStatus();
 
-  console.log(space.participantsSettings);
   return (
     <article ref={ref} className={styles.member}>
       <figure className={styles.member__main}>

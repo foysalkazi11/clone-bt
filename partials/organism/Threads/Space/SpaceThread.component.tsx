@@ -13,6 +13,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import getTimestamp from "utils/date/getTimestamp";
 import { useUser } from "context/Auth.context";
 import { DEFAULT_THREAD_REPLY, TThreadReply } from "@atomic/molecules/Post/Post.component";
+import { addMessageToThread } from "@graphql/cache/_thread";
 
 const SpaceThread = () => {
   const { space, isHome } = useSpace();
@@ -36,30 +37,7 @@ const SpaceThread = () => {
   const [postMessage] = useMutation(POST_THREAD, {
     update(cache, { data }) {
       if (!data || !data?.createMessage) return;
-      const cacheId = cache.identify(data.createMessage);
-      if (!cacheId) return;
-      if (data.createMessage.parentId === "") {
-        // Updating the cache for direct posts
-        cache.modify({
-          fields: {
-            listMessagesForSpace: (prevMessages = [], { toReference }) => ({
-              ...prevMessages,
-              items: [toReference(cacheId), ...prevMessages.items],
-            }),
-          },
-        });
-      } else {
-        // Updating the cache for replies
-        cache.modify({
-          id: `${data.createMessage.__typename}:${data.createMessage.parentId}`,
-          fields: {
-            totalReplies: (prev) => prev + 1,
-            replies(prevReplies = [], { toReference }) {
-              return [...prevReplies, toReference(cacheId)];
-            },
-          },
-        });
-      }
+      addMessageToThread(cache, data?.createMessage);
     },
   });
 
@@ -85,47 +63,51 @@ const SpaceThread = () => {
             ...content,
           },
         },
-        optimisticResponse(vars) {
-          return {
-            createMessage: {
-              createdAt,
-              _id: "UNKNOWN" + createdAt,
-              space: spaceId,
-              content: content.content,
-              images: content.images,
-              link: null,
-              senderProfile: {
-                _id: id,
-                displayName: name,
-                image: image,
-                __typename: "UserProfile",
-              },
-              parentId: reply.parent?._id ?? "",
-              // These things need to be adjusted with more real value
-              isPinned: false,
-              totalReplies: 0,
-              siblingMessage:
-                reply.sibling !== null
-                  ? {
-                      __typename: reply.sibling.__typename,
-                      senderProfile: reply.sibling.senderProfile,
-                    }
-                  : null,
-              __typename: "Message",
-              replies: [],
+        optimisticResponse: {
+          createMessage: {
+            createdAt,
+            _id: "UNKNOWN" + createdAt,
+            space: spaceId,
+            content: content.content,
+            senderProfile: {
+              _id: id,
+              displayName: name,
+              image: image,
+              __typename: "UserProfile",
             },
-          };
+            images: content.images,
+            parentId: reply.parent?._id ?? "",
+            isPinned: false,
+            totalReplies: 0,
+            link: null,
+            spaceInfo: {
+              slug: spaceId,
+              name: space.name,
+              spaceType: space.spaceType,
+              __typename: "BasicSpace",
+            },
+            siblingMessage:
+              reply.sibling !== null
+                ? {
+                    __typename: reply.sibling.__typename,
+                    senderProfile: reply.sibling.senderProfile,
+                  }
+                : null,
+            __typename: "Message",
+            replies: [],
+          },
         },
       });
       setReply(DEFAULT_THREAD_REPLY);
     },
-    [id, image, name, postMessage, reply, spaceId],
+    [id, image, name, postMessage, reply, space, spaceId],
   );
 
   const handleSubscription = () => {
     subscribeToMore({
       document: SUBCRIBE_SPACE_MESSAGE,
       variables: { space: spaceId },
+      //@ts-ignore -> For not returning anything in updateQuery
       updateQuery: (prev, { subscriptionData }) => {
         if (!subscriptionData) return prev;
         if (!subscriptionData.data) return prev;
@@ -135,33 +117,7 @@ const SpaceThread = () => {
         const isMyMessage = message.senderProfile?._id === id;
         if (isMyMessage) return prev;
 
-        console.log(message);
-
-        if (message.parentId) {
-          return {
-            ...prev,
-            listMessagesForSpace: {
-              ...prev?.listMessagesForSpace,
-              items: prev?.listMessagesForSpace?.items.map((item) => {
-                if (item._id === message.parentId) {
-                  return {
-                    ...item,
-                    replies: [...(item.replies ?? []), message],
-                  };
-                }
-                return item;
-              }),
-            },
-          };
-        } else {
-          return {
-            ...prev,
-            listMessagesForSpace: {
-              ...prev?.listMessagesForSpace,
-              items: [...prev?.listMessagesForSpace?.items!, message],
-            },
-          };
-        }
+        addMessageToThread(cache, message);
       },
     });
   };

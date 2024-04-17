@@ -22,7 +22,7 @@
     @include flex(between);
   }
   &__space {
-    color: $primaryColor;
+    color: var(--primary-color, #fe5d1f);
     font-weight: 600;
     margin-bottom: 0.5rem;
     display: inline-block;
@@ -46,15 +46,19 @@
     visibility: hidden;
     transition: all 0.3s ease-out;
     button {
-      color: $primaryColor;
+      color: var(--primary-color, #fe5d1f);
       &:not(:last-child) {
         margin-right: 5px;
       }
     }
   }
   &__message {
+    > * {
+      font-size: 1.5rem;
+      line-height: 2rem;
+    }
     strong {
-      font-weight: bold;
+      font-weight: 500;
     }
     em {
       font-style: italic;
@@ -63,9 +67,6 @@
     ol {
       margin-top: 1rem;
       line-height: 2.4rem;
-      p {
-        display: inline;
-      }
     }
 
     // Bullet List
@@ -78,6 +79,10 @@
     ol {
       margin-left: 3.5rem;
       counter-reset: item;
+    }
+
+    p {
+      display: inline;
     }
 
     img {
@@ -124,7 +129,7 @@
   }
   &__title {
     text-decoration: underline;
-    color: $primaryColor;
+    color: var(--primary-color, #fe5d1f);
     font-weight: 600;
   }
   &__description {

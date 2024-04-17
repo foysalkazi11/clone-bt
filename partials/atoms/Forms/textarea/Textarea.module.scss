@@ -29,10 +29,10 @@
     color: gray;
   }
   textarea:focus {
-    border-color: $primaryColor;
+    border-color: var(--primary-color, #fe5d1f);
   }
   textarea:focus + label {
-    color: $primaryColor;
+    color: var(--primary-color, #fe5d1f);
     top: 0;
     transform: translateY(-50%) scale(0.8);
   }

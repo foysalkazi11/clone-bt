@@ -21,7 +21,7 @@
     cursor: pointer;
     &.active {
       opacity: 1;
-      background-color: $primaryColor;
+      background-color: var(--primary-color, #fe5d1f);
       color: white;
       pointer-events: none;
     }
@@ -46,7 +46,7 @@
       background-color: transparent;
       font-size: 1.6rem;
       &.active {
-        border-color: $secondaryColor;
+        border-color: var(--secondary-color);
         color: #333;
       }
     }
@@ -98,8 +98,8 @@
   }
   li {
     a {
-      color: $primaryColor;
-      border: 1px solid $primaryColor;
+      color: var(--primary-color, #fe5d1f);
+      border: 1px solid var(--primary-color, #fe5d1f);
       padding: 0 15px;
       width: calc(100% / 3);
       height: 70px;
@@ -111,11 +111,11 @@
       font-weight: 500;
       margin-right: -1px;
       &:hover {
-        background-color: rgba($color: $primaryColor, $alpha: 0.1);
+        background-color: rgba($color: var(--primary-color, #fe5d1f), $alpha: 0.1);
       }
       &.active {
         color: white;
-        background: $primaryColor;
+        background: var(--primary-color, #fe5d1f);
       }
     }
     &:first-child {

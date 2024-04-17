@@ -83,8 +83,8 @@
     color: $black;
     cursor: pointer;
     &__active {
-      border: 1px solid $primaryColor;
-      color: $primaryColor;
+      border: 1px solid var(--primary-color, #fe5d1f);
+      color: var(--primary-color, #fe5d1f);
     }
   }
 }
