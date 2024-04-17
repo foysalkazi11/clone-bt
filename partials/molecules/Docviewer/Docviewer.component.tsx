@@ -2,12 +2,11 @@
 import React from "react";
 import DocViewer, { DocViewerRenderers } from "@cyntler/react-doc-viewer";
 
-const Docviewer = () => {
-  const docs = [
-    {
-      uri: "https://bigtopa-bucket.s3.amazonaws.com/files/luz7ey5k4e0cf5f7_100424%20Mid%20RangePremium%20Custom%20Spreadsheet.pdf",
-    },
-  ];
+interface DocviewerProps {
+  docs: { uri: string }[];
+}
+const Docviewer = (props: DocviewerProps) => {
+  const { docs } = props;
   return (
     <DocViewer
       documents={docs}
@@ -20,6 +19,7 @@ const Docviewer = () => {
           disableFileName: false,
           retainURLParams: false,
         },
+        // pdfVerticalScrollByDefault: true,
       }}
     />
   );

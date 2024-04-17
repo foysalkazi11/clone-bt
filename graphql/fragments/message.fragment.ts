@@ -15,6 +15,11 @@ export const MESSAGE_FRAGMENT = gql(`
       hash
       url
     }
+    files {
+      name
+      type
+      url
+    }
     parentId
     isPinned
     totalReplies

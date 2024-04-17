@@ -653,7 +653,7 @@ export type Message = ICommonMessage & {
   _id?: Maybe<Scalars["String"]["output"]>;
   content?: Maybe<Scalars["String"]["output"]>;
   createdAt?: Maybe<Scalars["String"]["output"]>;
-  files?: Maybe<Array<FileType>>;
+  files: Array<FileType>;
   hasReply?: Maybe<Scalars["Boolean"]["output"]>;
   images?: Maybe<Array<ImageWithHash>>;
   isPinned?: Maybe<Scalars["Boolean"]["output"]>;
@@ -1154,7 +1154,7 @@ export type Query = {
   listUserTenantInfo: Array<UserTenant>;
   searchSpaceUsers: Array<UserProfile>;
   /**   viewItemsInASpaceGroup(slug: String!): [Space!]! */
-  viewItemsInAUserGroup: UserProfileAndGroupWithPagination;
+  viewItemsInAUserGroup: UserProfileWithPagination;
 };
 
 export type QueryCheckTenantIdArgs = {
@@ -1790,6 +1790,7 @@ export type UserProfileInput = {
 
 export type UserProfileWithPagination = {
   __typename?: "UserProfileWithPagination";
+  dynamicFilterClient?: Maybe<Scalars["String"]["output"]>;
   dynamicFilterServer?: Maybe<Scalars["String"]["output"]>;
   total: Scalars["Float"]["output"];
   users: Array<UserProfile>;
@@ -2083,6 +2084,7 @@ export type MessageFragmentFragment = {
     image?: string | null;
   } | null;
   images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+  files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
   link?: {
     __typename?: "UrlMetaData";
     title?: string | null;
@@ -2123,6 +2125,7 @@ export type MessageFragment = {
       image?: string | null;
     } | null;
     images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+    files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
     link?: {
       __typename?: "UrlMetaData";
       title?: string | null;
@@ -2144,6 +2147,7 @@ export type MessageFragment = {
     image?: string | null;
   } | null;
   images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+  files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
   link?: {
     __typename?: "UrlMetaData";
     title?: string | null;
@@ -2240,6 +2244,7 @@ export type DirectMessageFragment = {
     image?: string | null;
   } | null;
   images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+  files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
   link?: {
     __typename?: "UrlMetaData";
     title?: string | null;
@@ -2298,6 +2303,7 @@ export type DirectMessagesQuery = {
         image?: string | null;
       } | null;
       images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+      files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
       link?: {
         __typename?: "UrlMetaData";
         title?: string | null;
@@ -2338,6 +2344,7 @@ export type PostDirectMessageMutation = {
       image?: string | null;
     } | null;
     images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+    files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
     link?: {
       __typename?: "UrlMetaData";
       title?: string | null;
@@ -2379,6 +2386,7 @@ export type OnDirectMessageListSubscription = {
       image?: string | null;
     } | null;
     images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+    files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
     link?: {
       __typename?: "UrlMetaData";
       title?: string | null;
@@ -2649,6 +2657,7 @@ export type ListMessagesForRoomQuery = {
           image?: string | null;
         } | null;
         images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+        files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
         link?: {
           __typename?: "UrlMetaData";
           title?: string | null;
@@ -2670,6 +2679,7 @@ export type ListMessagesForRoomQuery = {
         image?: string | null;
       } | null;
       images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+      files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
       link?: {
         __typename?: "UrlMetaData";
         title?: string | null;
@@ -3040,6 +3050,7 @@ export type SpaceMessageQuery = {
           image?: string | null;
         } | null;
         images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+        files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
         link?: {
           __typename?: "UrlMetaData";
           title?: string | null;
@@ -3061,6 +3072,7 @@ export type SpaceMessageQuery = {
         image?: string | null;
       } | null;
       images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+      files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
       link?: {
         __typename?: "UrlMetaData";
         title?: string | null;
@@ -3109,6 +3121,7 @@ export type RepliesQuery = {
         image?: string | null;
       } | null;
       images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+      files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
       link?: {
         __typename?: "UrlMetaData";
         title?: string | null;
@@ -3130,6 +3143,7 @@ export type RepliesQuery = {
       image?: string | null;
     } | null;
     images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+    files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
     link?: {
       __typename?: "UrlMetaData";
       title?: string | null;
@@ -3177,6 +3191,7 @@ export type OnSpaceMessageSubscription = {
         image?: string | null;
       } | null;
       images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+      files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
       link?: {
         __typename?: "UrlMetaData";
         title?: string | null;
@@ -3198,6 +3213,7 @@ export type OnSpaceMessageSubscription = {
       image?: string | null;
     } | null;
     images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+    files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
     link?: {
       __typename?: "UrlMetaData";
       title?: string | null;
@@ -3245,6 +3261,7 @@ export type PostSpaceMessageMutation = {
         image?: string | null;
       } | null;
       images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+      files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
       link?: {
         __typename?: "UrlMetaData";
         title?: string | null;
@@ -3266,6 +3283,7 @@ export type PostSpaceMessageMutation = {
       image?: string | null;
     } | null;
     images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+    files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
     link?: {
       __typename?: "UrlMetaData";
       title?: string | null;
@@ -3407,6 +3425,18 @@ export const MessageFragmentFragmentDoc = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "files" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "type" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "parentId" } },
           { kind: "Field", name: { kind: "Name", value: "isPinned" } },
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
@@ -3520,6 +3550,18 @@ export const MessageFragmentDoc = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "hash" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "files" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "type" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
             },
@@ -3660,6 +3702,18 @@ export const DirectMessageFragmentDoc = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "hash" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "files" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "type" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
             },
@@ -4921,6 +4975,18 @@ export const DirectMessagesDocument = {
           },
           {
             kind: "Field",
+            name: { kind: "Name", value: "files" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "type" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
             name: { kind: "Name", value: "link" },
             selectionSet: {
               kind: "SelectionSet",
@@ -5028,6 +5094,18 @@ export const PostDirectMessageDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "hash" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "files" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "type" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
             },
@@ -5161,6 +5239,18 @@ export const OnDirectMessageListDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "hash" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "files" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "type" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
             },
@@ -5989,6 +6079,18 @@ export const ListMessagesForRoomDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "hash" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "files" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "type" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
             },
@@ -7194,6 +7296,18 @@ export const SpaceMessageDocument = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "files" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "type" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "parentId" } },
           { kind: "Field", name: { kind: "Name", value: "isPinned" } },
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
@@ -7342,6 +7456,18 @@ export const RepliesDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "hash" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "files" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "type" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
             },
@@ -7495,6 +7621,18 @@ export const OnSpaceMessageDocument = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "files" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "type" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "parentId" } },
           { kind: "Field", name: { kind: "Name", value: "isPinned" } },
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
@@ -7640,6 +7778,18 @@ export const PostSpaceMessageDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "hash" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "files" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "type" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
             },

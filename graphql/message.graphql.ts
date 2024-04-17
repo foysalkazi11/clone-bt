@@ -19,6 +19,11 @@ gql(`
       hash
       url
     }
+    files {
+      name
+      type
+      url
+    }
     link {
       title
       image
