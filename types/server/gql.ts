@@ -33,6 +33,8 @@ const documents = {
     types.GetASpaceBlogByIdDocument,
   "\n  query GetAllGroupsForATenant {\n  getAllGroupsForATenant {\n    _id\n    description\n    groupName \n    itemCount\n    items\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n":
     types.GetAllGroupsForATenantDocument,
+  "\n  query GetAllGroupsForASpace($spaceId: String!) {\n  getAllGroupsForASpace(spaceId: $spaceId) {\n    _id\n    description\n    groupName\n    items\n    itemCount\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n":
+    types.GetAllGroupsForASpaceDocument,
   "\n  mutation CreateNewGroup($input: GroupInput!) {\n  createNewGroup(input: $input) {\n    _id\n    description\n    groupName\n    itemCount\n    items\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n":
     types.CreateNewGroupDocument,
   "\n  mutation AddOrRemoveItemsOnGroups($input: AddOrRemoveItemsOnAGroupInput!) {\n  addOrRemoveItemsOnGroups(input: $input) {\n    _id\n    groupName\n    itemCount\n    items\n    slug\n  }\n}\n":
@@ -226,6 +228,12 @@ export function gql(
 export function gql(
   source: "\n  query GetAllGroupsForATenant {\n  getAllGroupsForATenant {\n    _id\n    description\n    groupName \n    itemCount\n    items\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n",
 ): (typeof documents)["\n  query GetAllGroupsForATenant {\n  getAllGroupsForATenant {\n    _id\n    description\n    groupName \n    itemCount\n    items\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetAllGroupsForASpace($spaceId: String!) {\n  getAllGroupsForASpace(spaceId: $spaceId) {\n    _id\n    description\n    groupName\n    items\n    itemCount\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n",
+): (typeof documents)["\n  query GetAllGroupsForASpace($spaceId: String!) {\n  getAllGroupsForASpace(spaceId: $spaceId) {\n    _id\n    description\n    groupName\n    items\n    itemCount\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

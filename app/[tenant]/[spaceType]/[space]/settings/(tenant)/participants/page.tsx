@@ -7,7 +7,16 @@ import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
 import { useLazyQuery } from "@apollo/client";
 import { GET_ALL_MEMBERS, GET_SPACE_MEMBERS } from "@graphql/participant.graphql";
 import Headline from "@atomic/molecules/Headline/Headline.component";
-import { faFilter, faTags, faTimes, faUserGear } from "@fortawesome/pro-light-svg-icons";
+import {
+  faArrowDownUpAcrossLine,
+  faClose,
+  faCommentSlash,
+  faEllipsisVertical,
+  faFilter,
+  faTags,
+  faTimes,
+  faUserGear,
+} from "@fortawesome/pro-light-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -31,6 +40,8 @@ import notification from "@atomic/atoms/Notification.component";
 import { FILTER_USER } from "@graphql/tenant.graphql";
 import useDebounce from "hooks/useDebounce";
 import { useRouter } from "next/navigation";
+import Menu from "@atomic/atoms/Menu/Menu.component";
+import routes from "routes";
 
 type TCollectionData = {
   items?: string[];
@@ -43,10 +54,6 @@ type TCollectionData = {
 };
 
 type TShowCollectionData = (data: TCollectionData) => void;
-interface PageProps {
-  params?: any;
-  searchParams?: any;
-}
 
 const AdminParticipant = ({ params, searchParams }: PageProps) => {
   const [inviteModal, setInviteModal] = useState(false);
@@ -87,6 +94,7 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
     setIsOpenCollectionPanel(!isOpenCollectionPanel);
   };
 
+  // handle remove single collection data
   const handleNotShowSingleCollectionData = () => {
     setIsShowSingleCollectionData(false);
     setSingleCollectionData({});
@@ -336,11 +344,44 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
             }}
             handleOpenCollectionForm={toggleCollectionPanel}
             isSelectedEntry={selectedEntry?.length ? true : false}
-            isSingleCollectionItems={isShowSingleCollectionData}
-            updateSingleCollectionItems={handleNotShowSingleCollectionData}
+            rightSideMenu={
+              <>
+                {isShowSingleCollectionData && (
+                  <IconButton
+                    onClick={handleNotShowSingleCollectionData}
+                    icon={faClose}
+                    variant="fade"
+                    size={36}
+                    iconSize={16}
+                  />
+                )}
+
+                <Menu
+                  items={[
+                    {
+                      icon: faCommentSlash,
+                      title: "View Invite",
+                      handler: () => {
+                        router.push(routes.settings.space.invited);
+                      },
+                    },
+                    {
+                      icon: faArrowDownUpAcrossLine,
+                      title: "Delete",
+                      handler: () => {},
+                    },
+                  ]}
+                >
+                  <IconButton icon={faEllipsisVertical} variant="fade" size={36} iconSize={16} />
+                </Menu>
+              </>
+            }
           />
 
-          <Table table={table} />
+          <Table
+            table={table}
+            // pagination={true}
+          />
         </div>
       </AdminWrapper>
       <AbsolutePanelPanel
@@ -368,6 +409,7 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
       >
         <Collections
           tenantId={tenant}
+          spaceId={spaceSlug}
           isOpenCollectionPanel={isOpenCollectionPanel}
           onClosePanel={toggleCollectionPanel}
           selectedEntry={selectedEntry}

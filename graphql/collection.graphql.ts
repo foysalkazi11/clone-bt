@@ -17,6 +17,23 @@ export const GET_ALL_GROUPS_FOR_A_TENANT = gql(`
   }
 }
 `);
+export const GET_ALL_GROUPS_FOR_A_SPACE = gql(`
+  query GetAllGroupsForASpace($spaceId: String!) {
+  getAllGroupsForASpace(spaceId: $spaceId) {
+    _id
+    description
+    groupName
+    items
+    itemCount
+    liveFilters
+    slug
+    dynamicFilter {
+      dynamicFilterClient
+      dynamicFilterServer
+    }
+  }
+}
+`);
 
 export const CREATE_NEW_GROUP = gql(`
   mutation CreateNewGroup($input: GroupInput!) {
