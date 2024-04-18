@@ -31,6 +31,7 @@ const routes = Object.freeze({
       monetize: "settings/monetize",
       market: "settings/meetups",
       users: "settings/users",
+      invited: "settings/invited",
     },
     community: {
       profile: "settings/space-profile",

@@ -30,6 +30,11 @@ declare global {
     filterCriteria: string;
     value: string | JoinDateFilterObject;
   };
+
+  interface PageProps {
+    params?: any;
+    searchParams?: any;
+  }
 }
 
 export {};

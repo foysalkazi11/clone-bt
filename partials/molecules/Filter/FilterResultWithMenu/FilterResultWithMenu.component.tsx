@@ -21,10 +21,8 @@ type FilterResultWithMenuProps = {
   tags?: TagProps;
   // is selected user
   isSelectedEntry?: boolean;
-  // is showing single collection items
-  isSingleCollectionItems?: boolean;
-  // update single collection items
-  updateSingleCollectionItems?: () => void;
+  // right side menu
+  rightSideMenu?: React.ReactNode;
 };
 const FilterResultWithMenu = (props: FilterResultWithMenuProps) => {
   const {
@@ -37,8 +35,7 @@ const FilterResultWithMenu = (props: FilterResultWithMenuProps) => {
     handleAddEntryToCollection = () => {},
     handleOpenCollectionForm = () => {},
     isSelectedEntry = false,
-    isSingleCollectionItems = false,
-    updateSingleCollectionItems = () => {},
+    rightSideMenu = "",
   } = props;
   return (
     <div className={styles.filterResultWithMenu}>
@@ -66,9 +63,7 @@ const FilterResultWithMenu = (props: FilterResultWithMenuProps) => {
             iconSize={16}
           />
         )}
-        {isSingleCollectionItems && (
-          <IconButton onClick={updateSingleCollectionItems} icon={faClose} variant="fade" size={36} iconSize={16} />
-        )}
+        {rightSideMenu}
       </div>
     </div>
   );

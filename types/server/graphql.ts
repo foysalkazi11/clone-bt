@@ -407,6 +407,13 @@ export type FileType = {
   url: Scalars["String"]["output"];
 };
 
+export type FilterInviteInput = {
+  inviteRole?: InputMaybe<Array<RoleType>>;
+  inviteSentDate?: InputMaybe<JoinDateFilterObject>;
+  searchText?: InputMaybe<Scalars["String"]["input"]>;
+  status?: InputMaybe<Array<InviteStatusType>>;
+};
+
 export type GetASpaceBlogById = {
   spaceBlogId: Scalars["String"]["input"];
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
@@ -431,6 +438,7 @@ export type GetSpaceRoomByIdInput = {
 };
 
 export type GetTenantInviteInfoInput = {
+  filterInvite?: InputMaybe<FilterInviteInput>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
 };
@@ -456,6 +464,7 @@ export type GroupInput = {
   description?: InputMaybe<Scalars["String"]["input"]>;
   dynamicFilter?: InputMaybe<DynamicFilterInput>;
   groupName: Scalars["String"]["input"];
+  itemCount?: InputMaybe<Scalars["Float"]["input"]>;
   items?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
   liveFilters?: InputMaybe<Scalars["Boolean"]["input"]>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
@@ -526,6 +535,13 @@ export type InviteInput = {
   tenantId?: InputMaybe<Scalars["ID"]["input"]>;
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
+
+export enum InviteStatusType {
+  Accepted = "ACCEPTED",
+  Expired = "EXPIRED",
+  Pending = "PENDING",
+  Rejected = "REJECTED",
+}
 
 export type InviteToSpaceUser = {
   __typename?: "InviteToSpaceUser";
@@ -776,6 +792,7 @@ export type Mutation = {
   removeMemberFromASpace: Scalars["String"]["output"];
   removeMemberFromASpaceRoom: Scalars["String"]["output"];
   togglePinMessage?: Maybe<Scalars["Boolean"]["output"]>;
+  toggleUserOnlineStatus?: Maybe<UserOnlineStatus>;
   updateAGroup: Group;
   updateUser: Scalars["String"]["output"];
   /**
@@ -956,6 +973,12 @@ export type MutationRemoveMemberFromASpaceRoomArgs = {
 
 export type MutationTogglePinMessageArgs = {
   input?: InputMaybe<PinMessageInput>;
+};
+
+export type MutationToggleUserOnlineStatusArgs = {
+  online: Scalars["Boolean"]["input"];
+  tenantId: Scalars["String"]["input"];
+  userId: Scalars["String"]["input"];
 };
 
 export type MutationUpdateAGroupArgs = {
@@ -1997,6 +2020,29 @@ export type GetAllGroupsForATenantQuery = {
     groupName: string;
     itemCount?: number | null;
     items: Array<string>;
+    liveFilters?: boolean | null;
+    slug: string;
+    dynamicFilter?: {
+      __typename?: "DynamicFilterType";
+      dynamicFilterClient: string;
+      dynamicFilterServer: string;
+    } | null;
+  }>;
+};
+
+export type GetAllGroupsForASpaceQueryVariables = Exact<{
+  spaceId: Scalars["String"]["input"];
+}>;
+
+export type GetAllGroupsForASpaceQuery = {
+  __typename?: "Query";
+  getAllGroupsForASpace: Array<{
+    __typename?: "Group";
+    _id: string;
+    description?: string | null;
+    groupName: string;
+    items: Array<string>;
+    itemCount?: number | null;
     liveFilters?: boolean | null;
     slug: string;
     dynamicFilter?: {
@@ -4466,6 +4512,62 @@ export const GetAllGroupsForATenantDocument = {
     },
   ],
 } as unknown as DocumentNode<GetAllGroupsForATenantQuery, GetAllGroupsForATenantQueryVariables>;
+export const GetAllGroupsForASpaceDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAllGroupsForASpace" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "spaceId" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "String" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllGroupsForASpace" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceId" },
+                value: { kind: "Variable", name: { kind: "Name", value: "spaceId" } },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "groupName" } },
+                { kind: "Field", name: { kind: "Name", value: "items" } },
+                { kind: "Field", name: { kind: "Name", value: "itemCount" } },
+                { kind: "Field", name: { kind: "Name", value: "liveFilters" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "dynamicFilter" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "dynamicFilterClient" } },
+                      { kind: "Field", name: { kind: "Name", value: "dynamicFilterServer" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetAllGroupsForASpaceQuery, GetAllGroupsForASpaceQueryVariables>;
 export const CreateNewGroupDocument = {
   kind: "Document",
   definitions: [

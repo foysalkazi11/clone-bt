@@ -49,15 +49,14 @@ const ParticipantFilterCriteria = ({ onClose, isTagExist, addTag, spaceSlug = ""
   const [datePickerOptions, setDatePickerOptions] = useState<"date" | "dateRange" | null>(null);
   const [joinDateOption, setJoinDateOption] = useState<TJoinDateOption>("");
 
-  const participantFilterCriteria: TFilterCriteriaOption[] = useMemo(
-    () => [
+  const participantFilterCriteria: TFilterCriteriaOption[] = useMemo(() => {
+    let filterCriteria = [
       {
         filterCriteria: "Participant Type",
         options: spaceSlug
           ? ["Member", "User", "Guest", "Moderator", "Facilitator", "All"]
           : ["Member", "Owner", "User", "Admin", "Organizer", "All"],
       },
-
       {
         filterCriteria: "Space",
         options: ["Work", "Provider", "Community", "Event"],
@@ -70,9 +69,14 @@ const ParticipantFilterCriteria = ({ onClose, isTagExist, addTag, spaceSlug = ""
         filterCriteria: "Join Date",
         options: ["After", "At", "Before", "Between"],
       },
-    ],
-    [spaceSlug],
-  );
+    ];
+
+    if (spaceSlug) {
+      filterCriteria.splice(1, 1); // Remove 'Space' option if spaceSlug  provided
+    }
+
+    return filterCriteria;
+  }, [spaceSlug]);
 
   const closeDatePicker = () => {
     setDatePickerOptions(null);

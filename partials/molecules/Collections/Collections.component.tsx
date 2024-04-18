@@ -12,17 +12,18 @@ import {
   faPen,
   faTrash,
 } from "@fortawesome/pro-light-svg-icons";
-import { useLazyQuery, useMutation } from "@apollo/client";
+import { ApolloCache, useLazyQuery, useMutation } from "@apollo/client";
 import {
   ADD_OR_REMOVE_ITEMS_ON_GROUPS,
   CREATE_NEW_GROUP,
   DELETE_A_GROUP,
+  GET_ALL_GROUPS_FOR_A_SPACE,
   GET_ALL_GROUPS_FOR_A_TENANT,
   UPDATE_A_GROUP,
 } from "@graphql/collection.graphql";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
-import { CreateEditGroup, GetAllGroupsForATenantQuery } from "@type/graphql";
+import { CreateEditGroup, GetAllGroupsForASpaceQuery, GetAllGroupsForATenantQuery, GroupInput } from "@type/graphql";
 import { z } from "zod";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -32,6 +33,12 @@ import Button from "@atomic/atoms/Button/Button.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import notification, { notificationLoading, notificationUpdate } from "@atomic/atoms/Notification.component";
 import Menu from "@atomic/atoms/Menu/Menu.component";
+import {
+  useReadSpaceCollection,
+  useReadTenantCollection,
+  useWriteSpaceCollection,
+  useWriteTenantCollection,
+} from "./partials/hooks";
 
 type TEditableObjectOfCollection = CreateEditGroup & { slug?: string; isEditCollection?: boolean };
 type TCollectionData = {
@@ -49,6 +56,7 @@ export type TShowCollectionData = (data: TCollectionData) => void;
 type CollectionsProps = {
   isOpenCollectionPanel?: boolean;
   tenantId?: string;
+  spaceId?: string;
   onClosePanel?: () => void;
   selectedEntry?: FilterUser[];
   unSelectedEntry?: FilterUser[];
@@ -63,6 +71,7 @@ type TCollectionComponentState = "showCollections" | "showCollectionCreateForm";
 const Collections = ({
   isOpenCollectionPanel,
   tenantId = "",
+  spaceId = "",
   onClosePanel = () => {},
   selectedEntry = [],
   unSelectedEntry = [],
@@ -72,6 +81,7 @@ const Collections = ({
   showCollectionCheckbox = false,
   activeCollectionSlug = "",
 }: CollectionsProps) => {
+  const [getAllGroupsForASpace, { data: allCollectionsForSpace }] = useLazyQuery(GET_ALL_GROUPS_FOR_A_SPACE);
   const [getAllGroupsForATenant, { data: allCollectionsForTenant }] = useLazyQuery(GET_ALL_GROUPS_FOR_A_TENANT);
   const [collectionComponentState, setCollectionComponentState] =
     useState<TCollectionComponentState>("showCollections");
@@ -99,11 +109,22 @@ const Collections = ({
     }
   };
 
+  const collections = useMemo(() => {
+    if (spaceId) {
+      return allCollectionsForSpace?.getAllGroupsForASpace;
+    }
+    return allCollectionsForTenant?.getAllGroupsForATenant;
+  }, [allCollectionsForSpace?.getAllGroupsForASpace, allCollectionsForTenant?.getAllGroupsForATenant, spaceId]);
+
   useEffect(() => {
     if (isOpenCollectionPanel) {
-      getAllGroupsForATenant();
+      if (spaceId) {
+        getAllGroupsForASpace({ variables: { spaceId } });
+      } else {
+        getAllGroupsForATenant();
+      }
     }
-  }, [getAllGroupsForATenant, isOpenCollectionPanel]);
+  }, [getAllGroupsForASpace, getAllGroupsForATenant, isOpenCollectionPanel, spaceId]);
 
   return (
     <div>
@@ -120,11 +141,12 @@ const Collections = ({
           dynamicFilterServer={dynamicFilterServer}
           selectedEntry={selectedEntry}
           tenantId={tenantId}
+          spaceId={spaceId}
         />
       )}
       {collectionComponentState === "showCollections" && (
         <CollectionContainer
-          allCollection={allCollectionsForTenant?.getAllGroupsForATenant}
+          allCollection={collections}
           selectedEntry={selectedEntry}
           unSelectedEntry={unSelectedEntry}
           updateSingleCollectionItems={updateSingleCollectionItems}
@@ -133,6 +155,7 @@ const Collections = ({
           dynamicFilterServer={dynamicFilterServer}
           showCollectionCheckbox={showCollectionCheckbox}
           activeCollectionSlug={activeCollectionSlug}
+          spaceId={spaceId}
         />
       )}
     </div>
@@ -190,6 +213,7 @@ type CollectionContainerProps = {
   dynamicFilterServer?: string;
   showCollectionCheckbox?: boolean;
   activeCollectionSlug?: string;
+  spaceId?: string;
 };
 
 const CollectionContainer = ({
@@ -202,14 +226,28 @@ const CollectionContainer = ({
   dynamicFilterServer = "",
   showCollectionCheckbox = false,
   activeCollectionSlug = "",
+  spaceId = "",
 }: CollectionContainerProps) => {
   const [addOrRemoveItemsOnGroups] = useMutation(ADD_OR_REMOVE_ITEMS_ON_GROUPS);
   const [deleteAGroup] = useMutation(DELETE_A_GROUP);
   const [updateAGroup] = useMutation(UPDATE_A_GROUP);
+  const readTenantCollection = useReadTenantCollection();
+  const readSpaceCollection = useReadSpaceCollection();
+  const writeSpaceCollection = useWriteSpaceCollection();
+  const writeTenantCollection = useWriteTenantCollection();
+
+  // const Id = useMemo(() => {
+  //   let id: "Tenant" | "Space" = "Tenant" as const;
+  //   if (spaceId) {
+  //     id = "Space" as const;
+  //   }
+  //   return id;
+  // }, [spaceId]);
 
   const handleUpdateAGroup = async (
     slug: string,
-    dynamicFilter?: { dynamicFilterClient: string; dynamicFilterServer: string },
+    dynamicFilter: { dynamicFilterClient: string; dynamicFilterServer: string },
+    spaceId: string,
   ) => {
     const tostId = notificationLoading();
     try {
@@ -224,9 +262,22 @@ const CollectionContainer = ({
         },
         update: (cache, { data }) => {
           if (!data) return;
-          const { getAllGroupsForATenant } = cache.readQuery({
-            query: GET_ALL_GROUPS_FOR_A_TENANT,
-          }) as GetAllGroupsForATenantQuery;
+          if (spaceId) {
+            const getAllGroupsForASpace = readSpaceCollection(cache, spaceId);
+            const updatedGroups = getAllGroupsForASpace.map((group) => {
+              if (group.slug === slug) {
+                return {
+                  ...group,
+                  ...data.updateAGroup,
+                };
+              }
+              return group;
+            });
+            writeSpaceCollection(cache, { getAllGroupsForASpace: updatedGroups }, spaceId);
+            notificationUpdate(tostId, "Updated successfully", "success");
+            return;
+          }
+          const getAllGroupsForATenant = readTenantCollection(cache);
           const updatedGroups = getAllGroupsForATenant.map((group) => {
             if (group.slug === slug) {
               return {
@@ -236,7 +287,7 @@ const CollectionContainer = ({
             }
             return group;
           });
-          cache.writeQuery({ query: GET_ALL_GROUPS_FOR_A_TENANT, data: { getAllGroupsForATenant: updatedGroups } });
+          writeTenantCollection(cache, { getAllGroupsForATenant: updatedGroups });
         },
       });
       notificationUpdate(tostId, "Updated successfully", "success");
@@ -252,12 +303,21 @@ const CollectionContainer = ({
         variables: { input: { slug } },
         update: (cache, { data }) => {
           if (!data) return;
-          const { getAllGroupsForATenant } = cache.readQuery({
-            query: GET_ALL_GROUPS_FOR_A_TENANT,
-          }) as GetAllGroupsForATenantQuery;
-          cache.writeQuery({
-            query: GET_ALL_GROUPS_FOR_A_TENANT,
-            data: { getAllGroupsForATenant: getAllGroupsForATenant?.filter((group) => group.slug !== slug) },
+          if (spaceId) {
+            const getAllGroupsForASpace = readSpaceCollection(cache, spaceId);
+            writeSpaceCollection(
+              cache,
+              {
+                getAllGroupsForASpace: getAllGroupsForASpace?.filter((group) => group.slug !== slug),
+              },
+              spaceId,
+            );
+            notificationUpdate(tostId, "Remove Successfully", "success");
+            return;
+          }
+          const getAllGroupsForATenant = readTenantCollection(cache);
+          writeTenantCollection(cache, {
+            getAllGroupsForATenant: getAllGroupsForATenant?.filter((group) => group.slug !== slug),
           });
         },
       });
@@ -283,22 +343,39 @@ const CollectionContainer = ({
         update: (cache, { data }) => {
           if (!data) return;
           const findCollection = data.addOrRemoveItemsOnGroups.find((collection) => collection.slug === slug);
-          const { getAllGroupsForATenant } = cache.readQuery({
-            query: GET_ALL_GROUPS_FOR_A_TENANT,
-          }) as GetAllGroupsForATenantQuery;
-          cache.writeQuery({
-            query: GET_ALL_GROUPS_FOR_A_TENANT,
-            data: {
-              getAllGroupsForATenant: getAllGroupsForATenant.map((collection) =>
-                collection.slug === findCollection?.slug
-                  ? {
-                      ...collection,
-                      items: findCollection.items,
-                      itemCount: findCollection.itemCount,
-                    }
-                  : collection,
-              ),
-            },
+          if (spaceId) {
+            const getAllGroupsForASpace = readSpaceCollection(cache, spaceId);
+            const updateCache = getAllGroupsForASpace.map((collection) =>
+              collection.slug === findCollection?.slug
+                ? {
+                    ...collection,
+                    items: findCollection.items,
+                    itemCount: findCollection.itemCount,
+                  }
+                : collection,
+            );
+            writeSpaceCollection(
+              cache,
+              {
+                getAllGroupsForASpace: updateCache,
+              },
+              spaceId,
+            );
+            notificationUpdate(tostId, "Updated successfully");
+            return;
+          }
+          const getAllGroupsForATenant = readTenantCollection(cache);
+          const updateCache = getAllGroupsForATenant.map((collection) =>
+            collection.slug === findCollection?.slug
+              ? {
+                  ...collection,
+                  items: findCollection.items,
+                  itemCount: findCollection.itemCount,
+                }
+              : collection,
+          );
+          writeTenantCollection(cache, {
+            getAllGroupsForATenant: updateCache,
           });
         },
       });
@@ -317,10 +394,14 @@ const CollectionContainer = ({
     const unSelectedEntryIds = unSelectedEntry.map((entry) => entry._id);
 
     if (liveFilters) {
-      await handleUpdateAGroup(slug, {
-        dynamicFilterClient,
-        dynamicFilterServer,
-      });
+      await handleUpdateAGroup(
+        slug,
+        {
+          dynamicFilterClient,
+          dynamicFilterServer,
+        },
+        spaceId,
+      );
       return;
     }
 
@@ -336,10 +417,14 @@ const CollectionContainer = ({
     const selectedEntryIds = selectedEntry.map((entry) => entry._id);
 
     if (liveFilters) {
-      await handleUpdateAGroup(slug, {
-        dynamicFilterClient,
-        dynamicFilterServer,
-      });
+      await handleUpdateAGroup(
+        slug,
+        {
+          dynamicFilterClient,
+          dynamicFilterServer,
+        },
+        spaceId,
+      );
       return;
     }
 
@@ -528,6 +613,7 @@ const CreateCollectionDefault: TCreateCollection = {
 
 type CreateCollectionFormProps = {
   tenantId?: string;
+  spaceId?: string;
   editableObjectOfCollection?: TEditableObjectOfCollection;
   handleCloseCollectionFormForEdit?: () => void;
   dynamicFilterClient?: string;
@@ -542,6 +628,7 @@ const CreateCollectionForm = ({
   dynamicFilterServer = "",
   selectedEntry = [],
   tenantId = "",
+  spaceId = "",
 }: CreateCollectionFormProps) => {
   const {
     groupName = "",
@@ -553,6 +640,11 @@ const CreateCollectionForm = ({
     isEditCollection = false,
   } = editableObjectOfCollection;
 
+  const readTenantCollection = useReadTenantCollection();
+  const readSpaceCollection = useReadSpaceCollection();
+  const writeSpaceCollection = useWriteSpaceCollection();
+  const writeTenantCollection = useWriteTenantCollection();
+
   const selectedEntryIds = selectedEntry.map((entry) => entry._id);
 
   const [updateAGroup, { loading: collectionUpdateLoading }] = useMutation(UPDATE_A_GROUP);
@@ -562,9 +654,21 @@ const CreateCollectionForm = ({
       variables: { input: { slug, editableObject } },
       update: (cache, { data }) => {
         if (!data) return;
-        const { getAllGroupsForATenant } = cache.readQuery({
-          query: GET_ALL_GROUPS_FOR_A_TENANT,
-        }) as GetAllGroupsForATenantQuery;
+        if (spaceId) {
+          const getAllGroupsForASpace = readSpaceCollection(cache, spaceId);
+          const updatedGroups = getAllGroupsForASpace.map((group) => {
+            if (group.slug === slug) {
+              return {
+                ...group,
+                ...data.updateAGroup,
+              };
+            }
+            return group;
+          });
+          writeSpaceCollection(cache, { getAllGroupsForASpace: updatedGroups }, spaceId);
+          return;
+        }
+        const getAllGroupsForATenant = readTenantCollection(cache);
         const updatedGroups = getAllGroupsForATenant.map((group) => {
           if (group.slug === slug) {
             return {
@@ -574,7 +678,7 @@ const CreateCollectionForm = ({
           }
           return group;
         });
-        cache.writeQuery({ query: GET_ALL_GROUPS_FOR_A_TENANT, data: { getAllGroupsForATenant: updatedGroups } });
+        writeTenantCollection(cache, { getAllGroupsForATenant: updatedGroups });
       },
     });
   };
@@ -582,14 +686,21 @@ const CreateCollectionForm = ({
   const [createNewGroup, { data, loading }] = useMutation(CREATE_NEW_GROUP, {
     update: (cache, { data }) => {
       if (!data) return;
-      const { getAllGroupsForATenant } = cache.readQuery({
-        query: GET_ALL_GROUPS_FOR_A_TENANT,
-      }) as GetAllGroupsForATenantQuery;
-      cache.writeQuery({
-        query: GET_ALL_GROUPS_FOR_A_TENANT,
-        data: {
-          getAllGroupsForATenant: [...getAllGroupsForATenant, data?.createNewGroup],
-        },
+      if (spaceId) {
+        const getAllGroupsForASpace = readSpaceCollection(cache, spaceId);
+        writeSpaceCollection(
+          cache,
+          {
+            getAllGroupsForASpace: [...getAllGroupsForASpace, data?.createNewGroup],
+          },
+          spaceId,
+        );
+        return;
+      }
+
+      const getAllGroupsForATenant = readTenantCollection(cache);
+      writeTenantCollection(cache, {
+        getAllGroupsForATenant: [...getAllGroupsForATenant, data?.createNewGroup],
       });
     },
   });
@@ -613,19 +724,25 @@ const CreateCollectionForm = ({
           },
         });
       } else {
+        let input: GroupInput = {
+          description,
+          liveFilters,
+          groupName: name,
+          dynamicFilter: {
+            dynamicFilterClient,
+            dynamicFilterServer,
+          },
+          items: selectedEntryIds,
+        };
+        if (spaceId) {
+          input = {
+            ...input,
+            spaceId,
+          };
+        }
         await createNewGroup({
           variables: {
-            input: {
-              description,
-              liveFilters,
-              groupName: name,
-              dynamicFilter: {
-                dynamicFilterClient,
-                dynamicFilterServer,
-              },
-              items: selectedEntryIds,
-              tenantId,
-            },
+            input,
           },
         });
       }
