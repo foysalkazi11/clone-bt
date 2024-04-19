@@ -313,6 +313,11 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
     }
   }, [filteredEntries, isShowSingleCollectionData]);
 
+  let inviteListRoute = "invited";
+  if (params?.space !== "home") {
+    inviteListRoute = inviteListRoute + `?space=${params.space}`;
+  }
+
   return (
     <Fragment>
       <AdminWrapper padding="2rem 24rem 2rem 6rem">
@@ -362,7 +367,7 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
                       icon: faCommentSlash,
                       title: "View Invite",
                       handler: () => {
-                        router.push(routes.settings.space.invited);
+                        router.push(inviteListRoute);
                       },
                     },
                     {

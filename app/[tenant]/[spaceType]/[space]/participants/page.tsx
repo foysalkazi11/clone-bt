@@ -55,7 +55,7 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
 
   let participantsRoute = routes.settings.space.participants;
   if (params?.space !== "home") {
-    participantsRoute = routes.settings.space.participants + `?space=${params.space}`;
+    participantsRoute = participantsRoute + `?space=${params.space}`;
   }
   return (
     <SpaceWrapper>
