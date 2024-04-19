@@ -32,7 +32,6 @@ import InviteModal from "./partials/invite/Invite.component";
 import FilterWithInput from "@atomic/molecules/Filter/FilterWithInput/FilterWithInput.component";
 import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/FilterResultWithMenu.component";
 import AbsolutePanelPanel from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePanel.component";
-import ParticipantFilterCriteria from "./partials/ParticipantFilterCriteria/ParticipantFilterCriteria";
 import Collections from "@atomic/molecules/Collections/Collections.component";
 import { VIEW_ITEMS_IN_A_USER_GROUP } from "@graphql/collection.graphql";
 import { Exact, JoinDateFilterObject, RoleType, SpaceType, UserFilterInput } from "@type/graphql";
@@ -42,6 +41,7 @@ import useDebounce from "hooks/useDebounce";
 import { useRouter } from "next/navigation";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import routes from "routes";
+import FilteringOptions from "@atomic/molecules/Filter/FilteringOptions/FilteringOptions";
 
 type TCollectionData = {
   items?: string[];
@@ -54,6 +54,11 @@ type TCollectionData = {
 };
 
 type TShowCollectionData = (data: TCollectionData) => void;
+
+type TFilterCriteriaOption = {
+  filterCriteria: string;
+  options: string[];
+};
 
 const AdminParticipant = ({ params, searchParams }: PageProps) => {
   const [inviteModal, setInviteModal] = useState(false);
@@ -119,7 +124,7 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
     setIsShowSingleCollectionData(true);
     setSingleCollectionData(data);
     if (liveFilters) {
-      const parseClientFilters = JSON.parse(dynamicFilter?.dynamicFilterClient || ("" as string));
+      const parseClientFilters = JSON.parse((dynamicFilter?.dynamicFilterClient || "") as string);
       setSingleCollectionItems([]);
       setTags(Array.isArray(parseClientFilters) ? parseClientFilters : []);
     } else {
@@ -302,6 +307,36 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
     filterTenantUserByOptions({ input: userFilterInput });
   }, [filterTenantUserByOptions, allTags, spaceSlug]);
 
+  // filter criteria options
+  const participantFilterCriteria: TFilterCriteriaOption[] = useMemo(() => {
+    let filterCriteria = [
+      {
+        filterCriteria: "Participant Type",
+        options: spaceSlug
+          ? ["Member", "User", "Guest", "Moderator", "Facilitator", "All"]
+          : ["Member", "Owner", "User", "Admin", "Organizer", "All"],
+      },
+      {
+        filterCriteria: "Space",
+        options: ["Work", "Provider", "Community", "Event"],
+      },
+      {
+        filterCriteria: "Membership",
+        options: [],
+      },
+      {
+        filterCriteria: "Join Date",
+        options: ["After", "At", "Before", "Between"],
+      },
+    ];
+
+    if (spaceSlug) {
+      filterCriteria.splice(1, 1); // Remove 'Space' option if spaceSlug  provided
+    }
+
+    return filterCriteria;
+  }, [spaceSlug]);
+
   useEffect(() => {
     addTag({ filterCriteria: "Search Text", value: debounceValue });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -347,10 +382,28 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
               criteria: allTags,
               removeHandler: removeTag,
             }}
-            handleOpenCollectionForm={toggleCollectionPanel}
-            isSelectedEntry={selectedEntry?.length ? true : false}
             rightSideMenu={
               <>
+                {selectedEntry?.length ? (
+                  <IconButton
+                    onClick={toggleCollectionPanel}
+                    variant="fade"
+                    iconColor="primary"
+                    size={36}
+                    iconSize={16}
+                  >
+                    <img src={"/icons/tagPlus.svg"} alt="" />
+                  </IconButton>
+                ) : (
+                  <IconButton
+                    onClick={toggleCollectionPanel}
+                    icon={faTags}
+                    variant="fade"
+                    iconColor="primary"
+                    size={36}
+                    iconSize={16}
+                  />
+                )}
                 {isShowSingleCollectionData && (
                   <IconButton
                     onClick={handleNotShowSingleCollectionData}
@@ -397,11 +450,12 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
         always
         icon={faFilter}
       >
-        <ParticipantFilterCriteria
+        <FilteringOptions
           onClose={() => setIsOpenFilterPanel(false)}
           isTagExist={isTagExist}
           addTag={addTag}
           spaceSlug={spaceSlug}
+          filterCriteriaOption={participantFilterCriteria}
         />
       </AbsolutePanelPanel>
       <AbsolutePanelPanel

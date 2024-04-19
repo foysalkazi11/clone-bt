@@ -487,6 +487,7 @@ const SingleCollection = (props: SingleCollectionProps) => {
     dynamicFilter,
     slug,
     isCollectionActive = false,
+    itemCount,
   } = props;
   const [isExpand, setIsExpand] = useState(false);
 
@@ -589,7 +590,7 @@ const SingleCollection = (props: SingleCollectionProps) => {
         </div>
 
         <div className="flex ai-center">
-          <p className={styles.singleCollectionContainer__items}>{items.length || ""}</p>
+          <p className={styles.singleCollectionContainer__items}>{itemCount}</p>
           <Menu items={dotMenus}>
             <IconButton icon={faEllipsisVertical} variant="fade" size={36} iconSize={16} />
           </Menu>
