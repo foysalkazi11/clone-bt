@@ -7,7 +7,7 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faArrowDownUpAcrossLine, faEllipsisH } from "@fortawesome/pro-regular-svg-icons";
 import { format, parseISO } from "date-fns";
 import Menu from "@atomic/atoms/Menu/Menu.component";
-import { faPaperPlane, faUserSlash } from "@fortawesome/pro-light-svg-icons";
+import { faPaperPlane, faTrash, faUserSlash } from "@fortawesome/pro-light-svg-icons";
 import { TInviteUser } from "../../page";
 
 function getUserName(email: string) {
@@ -125,7 +125,7 @@ export const columns = [
               handler: () => {},
             },
             {
-              icon: faUserSlash,
+              icon: faTrash,
               title: "Withdraw",
               handler: () => {},
             },

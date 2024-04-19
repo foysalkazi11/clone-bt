@@ -13,8 +13,10 @@ import {
   faCommentSlash,
   faEllipsisVertical,
   faFilter,
+  faPaperPlane,
   faTags,
   faTimes,
+  faTrash,
   faUserGear,
 } from "@fortawesome/pro-light-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -417,14 +419,14 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
                 <Menu
                   items={[
                     {
-                      icon: faCommentSlash,
+                      icon: faPaperPlane,
                       title: "View Invite",
                       handler: () => {
                         router.push(inviteListRoute);
                       },
                     },
                     {
-                      icon: faArrowDownUpAcrossLine,
+                      icon: faTrash,
                       title: "Delete",
                       handler: () => {},
                     },
