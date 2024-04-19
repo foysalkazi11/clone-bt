@@ -7,8 +7,24 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faArrowDownUpAcrossLine, faEllipsisH } from "@fortawesome/pro-regular-svg-icons";
 import { format, parseISO } from "date-fns";
 import Menu from "@atomic/atoms/Menu/Menu.component";
-import { faPaperPlane } from "@fortawesome/pro-light-svg-icons";
+import { faPaperPlane, faTrash, faUserSlash } from "@fortawesome/pro-light-svg-icons";
 import { TInviteUser } from "../../page";
+
+function getUserName(email: string) {
+  // Define common separators
+  const separators = ["@", ".", "-", "_", "+"];
+
+  // Find the position of each separator
+  const separatorIndices = separators.map((separator) => email.indexOf(separator)).filter((index) => index !== -1);
+
+  // Determine the minimum separator position
+  const separatorIndex = separatorIndices.length > 0 ? Math.min(...separatorIndices) : -1;
+
+  // Extract the username based on the separator position
+  const username = separatorIndex !== -1 ? email.substring(0, separatorIndex) : email;
+
+  return username;
+}
 
 const formateUserName = (user: TInviteUser) => {
   let name = "";
@@ -18,8 +34,10 @@ const formateUserName = (user: TInviteUser) => {
     name = `${user.firstName}`;
   } else if (user.lastName) {
     name = `${user.lastName}`;
+  } else if (user.displayName) {
+    name = `${user.displayName}`;
   } else {
-    name = user?.displayName || "";
+    name = getUserName(user?.email || "") || "";
   }
   return name;
 };
@@ -66,7 +84,7 @@ export const columns = [
     header: () => "Full Name",
   }),
   columnHelper.accessor("displayName", {
-    cell: (info) => info.getValue() || "",
+    cell: (info) => info.getValue() || getUserName(info.row.original.email || ""),
     header: () => "User Name",
   }),
   columnHelper.accessor("createdAt", {
@@ -97,7 +115,8 @@ export const columns = [
     cell: (info) => {
       // eslint-disable-next-line react-hooks/rules-of-hooks
       const [show, setShow] = useState(false);
-      return (
+      const isStatsPending = info.row.original.status === "PENDING";
+      return isStatsPending ? (
         <Menu
           items={[
             {
@@ -106,8 +125,8 @@ export const columns = [
               handler: () => {},
             },
             {
-              icon: faArrowDownUpAcrossLine,
-              title: "Delete",
+              icon: faTrash,
+              title: "Withdraw",
               handler: () => {},
             },
           ]}
@@ -116,6 +135,10 @@ export const columns = [
             <Icon icon={faEllipsisH} />
           </button>
         </Menu>
+      ) : (
+        <button className={styles.menu}>
+          <Icon icon={faEllipsisH} />
+        </button>
       );
     },
     header: () => "",

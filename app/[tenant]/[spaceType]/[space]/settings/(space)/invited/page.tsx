@@ -16,6 +16,7 @@ import {
   faArrowDownUpAcrossLine,
   faEllipsisVertical,
   faArrowLeftLong,
+  faFilter,
 } from "@fortawesome/pro-light-svg-icons";
 import React, { useEffect } from "react";
 
@@ -30,8 +31,11 @@ import {
 import { columns } from "./partials/table/User.table";
 import { useLazyQuery } from "@apollo/client";
 import { GET_SPACE_INVITE_INFO, GET_TENANT_INVITE_INFO } from "@graphql/invited.graphql";
-import { FilterInviteInput } from "@type/graphql";
+import { FilterInviteInput, InviteStatusType, JoinDateFilterObject, RoleType } from "@type/graphql";
 import { useRouter } from "next/navigation";
+import FilteringOptions from "@atomic/molecules/Filter/FilteringOptions/FilteringOptions";
+import AbsolutePanelPanel from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePanel.component";
+import useDebounce from "hooks/useDebounce";
 
 export type TInviteUser = {
   _id?: string | null | undefined;
@@ -59,6 +63,14 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
   const [getTenantInviteInfo, { data: tenantInviteInfoData }] = useLazyQuery(GET_TENANT_INVITE_INFO);
   const [getSpaceInviteInfo, { data: spaceInviteInfoData }] = useLazyQuery(GET_SPACE_INVITE_INFO);
   const router = useRouter();
+  const [isOpenFilterPanel, setIsOpenFilterPanel] = React.useState<boolean>(false);
+  const [allTags, setTags] = React.useState<TUserFilterCriteria[]>([]);
+  const debounceValue = useDebounce(searchInput, 300);
+
+  // toggle filter panel
+  const toggleFilterPanel = () => {
+    setIsOpenFilterPanel(!isOpenFilterPanel);
+  };
 
   // filtered User
   const filteredEntries = React.useMemo(() => {
@@ -99,7 +111,37 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
   }, [spaceId, spaceInviteInfoData?.getSpaceInviteInfo, tenantInviteInfoData?.getTenantInviteInfo]);
 
   useEffect(() => {
-    let filterInvite: FilterInviteInput = {};
+    addTag({ filterCriteria: "Search Text", value: debounceValue });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debounceValue]);
+
+  useEffect(() => {
+    let userFilterInput: FilterInviteInput = {};
+    allTags.forEach((tag) => {
+      if (tag.filterCriteria === "Status") {
+        if (userFilterInput?.status?.length) {
+          userFilterInput.status.push(InviteStatusType[tag.value as keyof typeof InviteStatusType]);
+        } else {
+          userFilterInput.status = [InviteStatusType[tag.value as keyof typeof InviteStatusType]];
+        }
+      }
+
+      if (tag.filterCriteria === "Role") {
+        if (userFilterInput?.inviteRole?.length) {
+          userFilterInput.inviteRole.push(RoleType[tag.value as keyof typeof RoleType]);
+        } else {
+          userFilterInput.inviteRole = [RoleType[tag.value as keyof typeof RoleType]];
+        }
+      }
+
+      if (tag.filterCriteria === "Join Date") {
+        userFilterInput.inviteSentDate = tag.value as JoinDateFilterObject;
+      }
+
+      if (tag.filterCriteria === "Search Text") {
+        userFilterInput.searchText = tag.value as string;
+      }
+    });
 
     if (spaceId) {
       let variables = {
@@ -107,7 +149,7 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
           limit: pageSize,
           page: pageIndex,
           spaceId: spaceId,
-          filterInvite,
+          filterInvite: userFilterInput,
         },
       };
       getSpaceInviteInfo({ variables });
@@ -117,11 +159,11 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
       input: {
         limit: pageSize,
         page: pageIndex,
-        filterInvite,
+        filterInvite: userFilterInput,
       },
     };
     getTenantInviteInfo({ variables });
-  }, [getSpaceInviteInfo, getTenantInviteInfo, pageIndex, pageSize, spaceId]);
+  }, [allTags, getSpaceInviteInfo, getTenantInviteInfo, pageIndex, pageSize, spaceId]);
 
   // table settings
   const table = useReactTable({
@@ -142,45 +184,131 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
     onRowSelectionChange: setRowSelection,
   });
 
+  // check if tag exist
+  const isTagExist = (filterCriteria: string, value: TUserFilterCriteria["value"]): boolean => {
+    return allTags.some(
+      (tag) => tag.filterCriteria === filterCriteria && JSON.stringify(tag.value) === JSON.stringify(value),
+    );
+  };
+
+  // add tag
+  const addTag = (newTag: TUserFilterCriteria) => {
+    switch (newTag.filterCriteria) {
+      case "Join Date":
+        const isExist = allTags.some((tag) => tag.filterCriteria === newTag.filterCriteria);
+        isExist
+          ? setTags(allTags.map((tag) => (tag.filterCriteria === "Join Date" ? newTag : tag)))
+          : setTags([...allTags, newTag]);
+        break;
+      case "Search Text":
+        const isExistSearchText = allTags.some((tag) => tag.filterCriteria === newTag.filterCriteria);
+        if (isExistSearchText && newTag?.value)
+          setTags((prev) => prev.map((tag) => (tag.filterCriteria === "Search Text" ? newTag : tag)));
+        if (isExistSearchText && !newTag?.value)
+          setTags((prev) => prev.filter((tag) => tag.filterCriteria !== "Search Text"));
+        if (!isExistSearchText && newTag?.value) setTags((prev) => [...prev, newTag]);
+        break;
+
+      default:
+        if (!isTagExist(newTag.filterCriteria, newTag.value)) {
+          setTags([...allTags, newTag]);
+        }
+        break;
+    }
+  };
+
+  // remove tag
+  const removeTag = (filterCriteria: string, value: TUserFilterCriteria["value"]) => {
+    const filteredTags = allTags.filter(
+      (tag) => tag.filterCriteria !== filterCriteria || JSON.stringify(tag.value) !== JSON.stringify(value),
+    );
+    setTags(filteredTags);
+  };
+
+  // filter criteria options
+  const participantFilterCriteria = React.useMemo(() => {
+    let filterCriteria = [
+      {
+        filterCriteria: "Role",
+        options: spaceId
+          ? ["Member", "User", "Guest", "Moderator", "Facilitator", "All"]
+          : ["Member", "Owner", "User", "Admin", "Organizer", "All"],
+      },
+
+      {
+        filterCriteria: "Status",
+        options: ["Pending", "Accepted", "Rejected", "Expired"],
+      },
+      {
+        filterCriteria: "Join Date",
+        options: ["After", "At", "Before", "Between"],
+      },
+    ];
+
+    // if (spaceId) {
+    //   filterCriteria.splice(1, 1); // Remove 'Space' option if spaceSlug  provided
+    // }
+
+    return filterCriteria;
+  }, [spaceId]);
+
   let participantsRoute = "participants";
   if (spaceId) {
     participantsRoute = participantsRoute + `?space=${spaceId}`;
   }
   return (
-    <AdminWrapper padding="2rem 24rem 2rem 6rem">
-      {/* <InviteModal spaceSlug={spaceSlug} show={inviteModal} onHide={() => setInviteModal(false)} /> */}
-      <div className={styles.close}>
-        <IconButton onClick={() => router.back()} icon={faTimes} size={30} iconSize={20} variant="secondary" />
-      </div>
-      <div className={styles.settings}>
-        <div className={styles.settings__header}>
-          <div className={styles.settings__headerLeft}>
-            <Headline title="Send Invites" icon={faUserGear} />
-
-            <FilterWithInput
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              // handleFilterButtonClick={toggleFilterPanel}
-            />
-          </div>
-          <button className={styles.settings__button} onClick={() => router.push(participantsRoute)}>
-            <Icon icon={faArrowLeftLong} className="mr-10" />
-            Participants
-          </button>
+    <>
+      <AdminWrapper padding="2rem 24rem 2rem 6rem">
+        {/* <InviteModal spaceSlug={spaceSlug} show={inviteModal} onHide={() => setInviteModal(false)} /> */}
+        <div className={styles.close}>
+          <IconButton onClick={() => router.back()} icon={faTimes} size={30} iconSize={20} variant="secondary" />
         </div>
-        <FilterResultWithMenu
-          filterResults={filteredEntries?.total}
-          // tags={{
-          //   criteria: allTags,
-          //   removeHandler: removeTag,
-          // }}
-          // handleOpenCollectionForm={toggleCollectionPanel}
-          // isSelectedEntry={selectedEntry?.length ? true : false}
-        />
+        <div className={styles.settings}>
+          <div className={styles.settings__header}>
+            <div className={styles.settings__headerLeft}>
+              <Headline title="Send Invites" icon={faUserGear} />
 
-        <Table table={table} />
-      </div>
-    </AdminWrapper>
+              <FilterWithInput
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                // handleFilterButtonClick={toggleFilterPanel}
+              />
+            </div>
+            <button className={styles.settings__button} onClick={() => router.push(participantsRoute)}>
+              <Icon icon={faArrowLeftLong} className="mr-10" />
+              Participants
+            </button>
+          </div>
+          <FilterResultWithMenu
+            filterResults={filteredEntries?.total}
+            tags={{
+              criteria: allTags,
+              removeHandler: removeTag,
+            }}
+            // handleOpenCollectionForm={toggleCollectionPanel}
+            // isSelectedEntry={selectedEntry?.length ? true : false}
+          />
+
+          <Table table={table} />
+        </div>
+      </AdminWrapper>
+      <AbsolutePanelPanel
+        open={isOpenFilterPanel}
+        onToggle={toggleFilterPanel}
+        onOpen={() => setIsOpenFilterPanel(true)}
+        direction="right"
+        always
+        icon={faFilter}
+      >
+        <FilteringOptions
+          onClose={() => setIsOpenFilterPanel(false)}
+          isTagExist={isTagExist}
+          addTag={addTag}
+          spaceSlug={spaceId}
+          filterCriteriaOption={participantFilterCriteria}
+        />
+      </AbsolutePanelPanel>
+    </>
   );
 };
 
