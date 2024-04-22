@@ -670,7 +670,7 @@ export type Message = ICommonMessage & {
   _id?: Maybe<Scalars["String"]["output"]>;
   content?: Maybe<Scalars["String"]["output"]>;
   createdAt?: Maybe<Scalars["String"]["output"]>;
-  files?: Maybe<Array<FileType>>;
+  files: Array<FileType>;
   hasReply?: Maybe<Scalars["Boolean"]["output"]>;
   images?: Maybe<Array<ImageWithHash>>;
   isPinned?: Maybe<Scalars["Boolean"]["output"]>;
@@ -2344,6 +2344,12 @@ export type GetSpaceInviteInfoQuery = {
     }>;
   };
 };
+
+export type WithdrawInviteMutationVariables = Exact<{
+  input: WithdrawInviteInput;
+}>;
+
+export type WithdrawInviteMutation = { __typename?: "Mutation"; withdrawInvite: string };
 
 export type MentionFragment = {
   __typename?: "MentionedMessages";
@@ -5155,6 +5161,42 @@ export const GetSpaceInviteInfoDocument = {
     },
   ],
 } as unknown as DocumentNode<GetSpaceInviteInfoQuery, GetSpaceInviteInfoQueryVariables>;
+export const WithdrawInviteDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "WithdrawInvite" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "WithdrawInviteInput" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "withdrawInvite" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: { kind: "Variable", name: { kind: "Name", value: "input" } },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<WithdrawInviteMutation, WithdrawInviteMutationVariables>;
 export const MentionsDocument = {
   kind: "Document",
   definitions: [
