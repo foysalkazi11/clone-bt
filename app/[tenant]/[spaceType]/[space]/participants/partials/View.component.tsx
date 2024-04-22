@@ -12,11 +12,12 @@ import Status from "@atomic/atoms/Status/Status.component";
 import { userStatus } from "hooks/api/useActivitiyStatus";
 
 interface IParticipants extends Member {
+  postCount?: number | null | undefined;
   ref?: (node: HTMLLIElement) => void;
 }
 
 export const Grid = (props: IParticipants) => {
-  const { ref, ...member } = props;
+  const { ref, postCount, ...member } = props;
   const navigation = useNavigation();
   const { space } = useSpace();
   const { chatHistory, directMessage, location, meetCall } = space.participantsSettings;
@@ -55,7 +56,7 @@ export const Grid = (props: IParticipants) => {
             className={styles.list__badge}
             href={navigation.toSpace({ page: routes.library.participants, queryParams: { user: member._id } })}
           >
-            13
+            {postCount ?? 0}
           </Link>
         )}
       </menu>
@@ -64,7 +65,7 @@ export const Grid = (props: IParticipants) => {
 };
 
 export const List = (props: IParticipants) => {
-  const { ref, ...member } = props;
+  const { ref, postCount, ...member } = props;
   const { id, tenant } = useSpace();
   return (
     <article ref={ref} className={styles.list__card}>
@@ -83,7 +84,7 @@ export const List = (props: IParticipants) => {
           </Link>
           <IconButton size={20} icon={faCameraWeb} />
           <Link className={styles.list__badge} href={`/${tenant}/${id}/participants/${member._id}`}>
-            13
+            {postCount ?? 0}
           </Link>
         </menu>
       </div>

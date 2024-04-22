@@ -2733,6 +2733,7 @@ export type GetAllMembersQuery = {
     users: Array<{
       __typename?: "MemberFacilitator";
       roleType: RoleType;
+      postCount?: number | null;
       member: {
         __typename?: "Member";
         _id: string;
@@ -2968,6 +2969,7 @@ export type GlobalSpacesQuery = {
     isEnabledJoin?: boolean | null;
     isPublishedToDiscovery?: boolean | null;
     spaceType: SpaceType;
+    members: Array<{ __typename?: "MemberFacilitator"; email?: string | null }>;
     spaceImage?: { __typename?: "ImageWithHash"; hash?: string | null; url?: string | null } | null;
   }>;
 };
@@ -2984,6 +2986,7 @@ export type GlobalUserSpacesQuery = {
     isEnabledJoin?: boolean | null;
     isPublishedToDiscovery?: boolean | null;
     spaceType: SpaceType;
+    members: Array<{ __typename?: "MemberFacilitator"; email?: string | null }>;
     spaceImage?: { __typename?: "ImageWithHash"; hash?: string | null; url?: string | null } | null;
   }>;
 };
@@ -6377,6 +6380,7 @@ export const GetAllMembersDocument = {
                         },
                       },
                       { kind: "Field", name: { kind: "Name", value: "roleType" } },
+                      { kind: "Field", name: { kind: "Name", value: "postCount" } },
                     ],
                   },
                 },
@@ -6934,7 +6938,17 @@ export const GlobalSpacesDocument = {
             name: { kind: "Name", value: "getAllSpacesGlobal" },
             selectionSet: {
               kind: "SelectionSet",
-              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "Space" } }],
+              selections: [
+                { kind: "FragmentSpread", name: { kind: "Name", value: "Space" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "members" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [{ kind: "Field", name: { kind: "Name", value: "email" } }],
+                  },
+                },
+              ],
             },
           },
         ],
@@ -6984,7 +6998,17 @@ export const GlobalUserSpacesDocument = {
             name: { kind: "Name", value: "getAllSpaces" },
             selectionSet: {
               kind: "SelectionSet",
-              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "Space" } }],
+              selections: [
+                { kind: "FragmentSpread", name: { kind: "Name", value: "Space" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "members" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [{ kind: "Field", name: { kind: "Name", value: "email" } }],
+                  },
+                },
+              ],
             },
           },
         ],

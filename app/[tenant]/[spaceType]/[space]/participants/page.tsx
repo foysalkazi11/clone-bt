@@ -89,17 +89,17 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
           <section className={styles.container}>
             {showList ? (
               <ul className={styles.list}>
-                {data?.getAllMembersOfASpace?.users.map(({ member }, index) => (
+                {data?.getAllMembersOfASpace?.users.map(({ member, postCount }, index) => (
                   <li key={member!._id} ref={index + 1 === data?.getAllMembersOfASpace?.users.length ? observer : null}>
-                    <List {...(member as Member)} />
+                    <List {...(member as Member)} postCount={postCount} />
                   </li>
                 ))}
               </ul>
             ) : (
               <ul className={styles.participants}>
-                {data?.getAllMembersOfASpace?.users.map(({ member }, index) => (
+                {data?.getAllMembersOfASpace?.users.map(({ member, postCount }, index) => (
                   <li key={member!._id} ref={index + 1 === data?.getAllMembersOfASpace?.users.length ? observer : null}>
-                    <Grid {...(member as Member)} />
+                    <Grid {...(member as Member)} postCount={postCount} />
                   </li>
                 ))}
               </ul>
