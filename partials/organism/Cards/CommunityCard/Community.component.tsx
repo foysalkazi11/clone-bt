@@ -17,7 +17,7 @@ import useNavigation from "hooks/useNavigation";
 
 interface CommunityProps {
   space: SpaceFragment & {
-    members: any;
+    members?: any;
   };
   /** For embed version the height and width will be 100% of the screen */
   embed?: boolean;
