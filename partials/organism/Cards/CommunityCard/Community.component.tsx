@@ -16,13 +16,15 @@ import { SpaceFragment } from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 
 interface CommunityProps {
-  space: SpaceFragment;
+  space: SpaceFragment & {
+    members: any;
+  };
   /** For embed version the height and width will be 100% of the screen */
   embed?: boolean;
 }
 const CommunityCard: React.FC<CommunityProps> = (props) => {
   const { space } = props;
-  const { _id, slug, name, spaceType, spaceImage } = space;
+  const { _id, slug, name, spaceType, spaceImage, members } = space;
 
   const { id: userId } = useUser();
   const router = useRouter();
@@ -86,7 +88,7 @@ const CommunityCard: React.FC<CommunityProps> = (props) => {
         <IconButton className={styles.action__share} icon={faShareNodes} variant="white" size={30} />
       </div>
       <div className={styles.community__content}>
-        <span>0 Members</span>
+        <span>{members.length ?? 0} Members</span>
         <h5>{name}</h5>
       </div>
     </article>

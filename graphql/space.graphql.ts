@@ -41,6 +41,9 @@ export const GET_GLOBAL_SPACES = gql(`
   query GlobalSpaces {
     getAllSpacesGlobal {
       ...Space
+      members {
+        email
+      }
     }
   }
 `);
@@ -49,6 +52,9 @@ export const GET_ALL_SPACES = gql(`
   query GlobalUserSpaces {
     getAllSpaces {
       ...Space
+      members {
+        email
+      }
     }
   }
 `);
