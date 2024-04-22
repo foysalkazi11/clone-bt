@@ -13,18 +13,10 @@ type TagProps = {
 type FilterResultWithMenuProps = {
   // filter results
   filterResults?: number;
-  // handle click collection button
-  handleAddEntryToCollection?: () => void;
-  // handle click tag button
-  handleOpenCollectionForm?: () => void;
   // all filter options
   tags?: TagProps;
-  // is selected user
-  isSelectedEntry?: boolean;
-  // is showing single collection items
-  isSingleCollectionItems?: boolean;
-  // update single collection items
-  updateSingleCollectionItems?: (value: string[]) => void;
+  // right side menu
+  rightSideMenu?: React.ReactNode;
 };
 const FilterResultWithMenu = (props: FilterResultWithMenuProps) => {
   const {
@@ -34,11 +26,7 @@ const FilterResultWithMenu = (props: FilterResultWithMenuProps) => {
       removeHandler: () => {},
       className: "",
     },
-    handleAddEntryToCollection = () => {},
-    handleOpenCollectionForm = () => {},
-    isSelectedEntry = false,
-    isSingleCollectionItems = false,
-    updateSingleCollectionItems = () => {},
+    rightSideMenu = "",
   } = props;
   return (
     <div className={styles.filterResultWithMenu}>
@@ -51,31 +39,7 @@ const FilterResultWithMenu = (props: FilterResultWithMenuProps) => {
         </div>
       ) : null}
 
-      <div className={styles.filterResultWithMenu__icons}>
-        {isSelectedEntry ? (
-          <IconButton onClick={handleOpenCollectionForm} variant="fade" iconColor="primary" size={36} iconSize={16}>
-            <img src={"/icons/tagPlus.svg"} alt="" />
-          </IconButton>
-        ) : (
-          <IconButton
-            onClick={handleOpenCollectionForm}
-            icon={faTags}
-            variant="fade"
-            iconColor="primary"
-            size={36}
-            iconSize={16}
-          />
-        )}
-        {isSingleCollectionItems && (
-          <IconButton
-            onClick={() => updateSingleCollectionItems([])}
-            icon={faClose}
-            variant="fade"
-            size={36}
-            iconSize={16}
-          />
-        )}
-      </div>
+      <div className={styles.filterResultWithMenu__icons}>{rightSideMenu}</div>
     </div>
   );
 };

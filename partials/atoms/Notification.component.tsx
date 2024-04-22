@@ -1,80 +1,33 @@
-import { toast } from "react-toastify";
+import { Id, TypeOptions, toast } from "react-toastify";
+
+type TTostType = "success" | "error" | "info" | "warning";
+type TTostPosition = "top-right" | "top-left" | "bottom-right" | "bottom-left" | "bottom-center";
 
 type notificationProps = (
-  type?: "success" | "error" | "info" | "warning",
+  type?: TTostType,
   content?: string,
-  position?:
-    | "top-right"
-    | "top-right"
-    | "top-right"
-    | "bottom-left"
-    | "bottom-right"
-    | "bottom-center",
+  position?: TTostPosition,
   autoClose?: number,
   hideProgressBar?: boolean,
   closeOnClick?: boolean,
   pauseOnHover?: boolean,
   draggable?: boolean,
-  progress?: string | number,
+  progress?: number,
 ) => void;
 
 const notification: notificationProps = (
   type = "success",
   content = "",
   position = "top-right",
-  autoClose = 5000,
+  autoClose = 3000,
   hideProgressBar = false,
   closeOnClick = true,
   pauseOnHover = true,
   draggable = true,
   progress = 0,
 ) => {
-  if (type === "success") {
-    return toast.success(content, {
-      position,
-      autoClose,
-      hideProgressBar,
-      closeOnClick,
-      pauseOnHover,
-      draggable,
-      progress,
-    });
-  }
-  if (type === "error") {
-    return toast.error(content, {
-      position,
-      autoClose,
-      hideProgressBar,
-      closeOnClick,
-      pauseOnHover,
-      draggable,
-      progress,
-    });
-  }
-  if (type === "info") {
-    return toast.info(content, {
-      position,
-      autoClose,
-      hideProgressBar,
-      closeOnClick,
-      pauseOnHover,
-      draggable,
-      progress,
-    });
-  }
-  if (type === "warning") {
-    return toast.warning(content, {
-      position,
-      autoClose,
-      hideProgressBar,
-      closeOnClick,
-      pauseOnHover,
-      draggable,
-      progress,
-    });
-  }
-  //@ts-ignore
-  return toast.default(content, {
+  // Handle existing notification types (success, error, info, warning)
+  return toast[type](content, {
     position,
     autoClose,
     hideProgressBar,
@@ -86,3 +39,19 @@ const notification: notificationProps = (
 };
 
 export default notification;
+
+export const notificationLoading = (content: string = "Loading...") => {
+  const id = toast.loading(content, {
+    position: "top-right",
+    autoClose: 3000, // Disable auto-close for loading state
+    hideProgressBar: false,
+    closeOnClick: true, // Prevent closing on click during loading
+    pauseOnHover: true,
+    draggable: true,
+  });
+  return id;
+};
+
+export const notificationUpdate = (id: Id, render: string, type: TypeOptions = "success") => {
+  toast.update(id, { render, type, isLoading: false, autoClose: 3000 });
+};

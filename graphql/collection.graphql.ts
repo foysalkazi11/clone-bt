@@ -17,6 +17,23 @@ export const GET_ALL_GROUPS_FOR_A_TENANT = gql(`
   }
 }
 `);
+export const GET_ALL_GROUPS_FOR_A_SPACE = gql(`
+  query GetAllGroupsForASpace($spaceId: String!) {
+  getAllGroupsForASpace(spaceId: $spaceId) {
+    _id
+    description
+    groupName
+    items
+    itemCount
+    liveFilters
+    slug
+    dynamicFilter {
+      dynamicFilterClient
+      dynamicFilterServer
+    }
+  }
+}
+`);
 
 export const CREATE_NEW_GROUP = gql(`
   mutation CreateNewGroup($input: GroupInput!) {
@@ -43,6 +60,51 @@ export const ADD_OR_REMOVE_ITEMS_ON_GROUPS = gql(`
     itemCount
     items
     slug
+  }
+}
+`);
+export const UPDATE_A_GROUP = gql(`
+ mutation UpdateAGroup($input: EditGroup!) {
+  updateAGroup(input: $input) {
+    _id
+    description
+    groupName
+    items
+    itemCount
+    liveFilters
+    slug
+    dynamicFilter {
+      dynamicFilterClient
+      dynamicFilterServer
+    }
+  }
+}
+`);
+
+export const DELETE_A_GROUP = gql(`
+ mutation DeleteAGroup($input: GroupItemsInput!) {
+  deleteAGroup(input: $input)
+}
+`);
+
+export const VIEW_ITEMS_IN_A_USER_GROUP = gql(`
+ query ViewItemsInAUserGroup($input: ViewGroupItemsInput!) {
+  viewItemsInAUserGroup(input: $input) {
+    users {
+      _id
+      createdAt
+      displayName
+      email
+      firstName
+      image
+      lastName
+      location
+      phoneNumber
+      role
+    }
+    total
+    dynamicFilterServer
+    dynamicFilterClient
   }
 }
 `);

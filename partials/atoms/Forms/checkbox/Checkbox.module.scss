@@ -14,6 +14,11 @@
     &:checked ~ .content:after {
       opacity: 1;
     }
+    &:disabled ~ .content {
+      opacity: 0.5; // Adjust opacity for disabled state
+      // Disable pointer events for disabled checkbox
+      cursor: not-allowed;
+    }
   }
 
   .content {

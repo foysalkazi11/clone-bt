@@ -16,14 +16,20 @@ import Link from "next/link";
 import { Member } from "@type/graphql";
 import { useUser } from "context/Auth.context";
 import useNavigation from "hooks/useNavigation";
+import { useRouter } from "next/navigation";
+import routes from "routes";
 
-const ParticipantsPage = () => {
+const ParticipantsPage = ({ params, searchParams }: PageProps) => {
   const { id, tenant } = useSpace();
   const { role } = useUser();
   const navigation = useNavigation();
   const [showSettings, setShowSettings] = useState(false);
   const [showList, setShowList] = useState(false);
   const [page, setPage] = useState(1);
+  const router = useRouter();
+  const space = params?.space;
+
+  console.log({ params, searchParams });
 
   const { data, loading, fetchMore } = useQuery(GET_SPACE_MEMBERS, {
     variables: {
@@ -45,12 +51,17 @@ const ParticipantsPage = () => {
   };
 
   const observer = useIntersectionObserver(onFetchMore);
+  //`space/home/settings/participants?space=${id}`
 
+  let participantsRoute = routes.settings.space.participants;
+  if (params?.space !== "home") {
+    participantsRoute = participantsRoute + `?space=${params.space}`;
+  }
   return (
     <SpaceWrapper>
       <Fragment>
         <Actionbar title="Participants" onSearch={() => {}}>
-          <Link href={navigation.toTenant(`space/home/settings/participants?space=${id}`)}>
+          <Link href={participantsRoute}>
             <IconButton icon={faUserGear} size={30} iconSize={23} />
           </Link>
         </Actionbar>

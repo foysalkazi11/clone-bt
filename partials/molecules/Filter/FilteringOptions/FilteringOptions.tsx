@@ -1,10 +1,10 @@
 import React, { SetStateAction, useEffect, useMemo, useState } from "react";
-import styles from "./ParticipantFilterCriteria.module.scss";
+import styles from "./FilteringOptions.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faFilter } from "@fortawesome/pro-solid-svg-icons";
 import { faChevronLeft, faChevronRight, faClose } from "@fortawesome/pro-light-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import DatePickerModal from "../dataPickerModal/DatePickerModal.component";
+import DatePickerModal from "@atomic/molecules/dataPickerModal/DatePickerModal.component";
 
 function formatDate(dateString: ValuePiece) {
   if (!dateString) {
@@ -37,42 +37,24 @@ type ValuePiece = Date | null;
 
 type Value = ValuePiece | [ValuePiece, ValuePiece];
 
-type ParticipantFilterCriteriaProps = {
+type FilteringOptionsProps = {
   onClose?: () => void;
   isTagExist?: (filterCriteria: string, value: TUserFilterCriteria["value"]) => boolean;
   addTag?: (newTag: TUserFilterCriteria) => void;
   spaceSlug?: string;
+  filterCriteriaOption?: TFilterCriteriaOption[];
 };
 
-const ParticipantFilterCriteria = ({ onClose, isTagExist, addTag, spaceSlug = "" }: ParticipantFilterCriteriaProps) => {
+const FilteringOptions = ({
+  onClose,
+  isTagExist,
+  addTag,
+  spaceSlug = "",
+  filterCriteriaOption = [],
+}: FilteringOptionsProps) => {
   const [activeFilterOption, setActiveFilterOption] = useState<null | number>(null);
   const [datePickerOptions, setDatePickerOptions] = useState<"date" | "dateRange" | null>(null);
   const [joinDateOption, setJoinDateOption] = useState<TJoinDateOption>("");
-
-  const participantFilterCriteria: TFilterCriteriaOption[] = useMemo(
-    () => [
-      {
-        filterCriteria: "Participant Type",
-        options: spaceSlug
-          ? ["Member", "User", "Guest", "Moderator", "Facilitator", "All"]
-          : ["Member", "Owner", "User", "Admin", "Organizer", "All"],
-      },
-
-      {
-        filterCriteria: "Space",
-        options: ["Work", "Provider", "Community", "Event"],
-      },
-      {
-        filterCriteria: "Membership",
-        options: [],
-      },
-      {
-        filterCriteria: "Join Date",
-        options: ["After", "At", "Before", "Between"],
-      },
-    ],
-    [spaceSlug],
-  );
 
   const closeDatePicker = () => {
     setDatePickerOptions(null);
@@ -116,7 +98,7 @@ const ParticipantFilterCriteria = ({ onClose, isTagExist, addTag, spaceSlug = ""
 
       {activeFilterOption !== null && (
         <SingleFilterCriteria
-          {...participantFilterCriteria[activeFilterOption]}
+          {...filterCriteriaOption[activeFilterOption]}
           setActiveFilterOption={setActiveFilterOption}
           index={activeFilterOption}
           isExpandedByDefault
@@ -125,7 +107,7 @@ const ParticipantFilterCriteria = ({ onClose, isTagExist, addTag, spaceSlug = ""
         />
       )}
       {activeFilterOption === null &&
-        participantFilterCriteria?.map((filter, index) => {
+        filterCriteriaOption?.map((filter, index) => {
           return (
             <SingleFilterCriteria
               key={filter.filterCriteria}
@@ -256,4 +238,4 @@ const FilterHeader = ({ onClose }: FilterHeaderProps) => {
   );
 };
 
-export default ParticipantFilterCriteria;
+export default FilteringOptions;
