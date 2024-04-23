@@ -5,6 +5,11 @@ import { faFilter } from "@fortawesome/pro-solid-svg-icons";
 import { faChevronLeft, faChevronRight, faClose } from "@fortawesome/pro-light-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import DatePickerModal from "@atomic/molecules/dataPickerModal/DatePickerModal.component";
+import { TabContent } from "@atomic/molecules/Tab/Tabmenu.component";
+import TabFilterOption from "./partials/TabFilterOption/TabFilterOpiton.component";
+import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
+import { FormProvider, useForm } from "react-hook-form";
+import DateSelect from "./partials/DateSelect/DateSelect.component";
 
 function formatDate(dateString: ValuePiece) {
   if (!dateString) {
@@ -56,44 +61,45 @@ const FilteringOptions = ({
   const [datePickerOptions, setDatePickerOptions] = useState<"date" | "dateRange" | null>(null);
   const [joinDateOption, setJoinDateOption] = useState<TJoinDateOption>("");
 
+  const methods = useForm({ defaultValues: {} });
   const closeDatePicker = () => {
     setDatePickerOptions(null);
     setJoinDateOption("");
   };
 
-  const handleAddTag = (newTag: TUserFilterCriteria) => {
-    if (newTag.filterCriteria === "Join Date") {
-      newTag.value !== "Between" ? setDatePickerOptions("date") : setDatePickerOptions("dateRange");
-      setJoinDateOption(newTag.value as TJoinDateOption);
-    } else {
-      addTag && addTag(newTag);
-    }
-  };
+  // const handleAddTag = (newTag: TUserFilterCriteria) => {
+  //   if (newTag.filterCriteria === "Join Date") {
+  //     newTag.value !== "Between" ? setDatePickerOptions("date") : setDatePickerOptions("dateRange");
+  //     setJoinDateOption(newTag.value as TJoinDateOption);
+  //   } else {
+  //     addTag && addTag(newTag);
+  //   }
+  // };
 
-  const handleApplyDatePicker = (value: Value) => {
-    if (datePickerOptions === "date") {
-      const date = formatDate(value as ValuePiece);
-      addTag && addTag({ filterCriteria: "Join Date", value: { [joinDateOption.toLowerCase()]: date } });
-      closeDatePicker();
-    }
-    if (datePickerOptions === "dateRange") {
-      const [dateFrom, dateTo] = value as [ValuePiece, ValuePiece];
-      const dateBetweenForm = formatDate(dateFrom);
-      const dateBetweenTo = formatDate(dateTo);
-      addTag &&
-        addTag({ filterCriteria: "Join Date", value: { between: { from: dateBetweenForm, to: dateBetweenTo } } });
-      closeDatePicker();
-    }
-  };
+  // const handleApplyDatePicker = (value: Value) => {
+  //   if (datePickerOptions === "date") {
+  //     const date = formatDate(value as ValuePiece);
+  //     addTag && addTag({ filterCriteria: "Join Date", value: { [joinDateOption.toLowerCase()]: date } });
+  //     closeDatePicker();
+  //   }
+  //   if (datePickerOptions === "dateRange") {
+  //     const [dateFrom, dateTo] = value as [ValuePiece, ValuePiece];
+  //     const dateBetweenForm = formatDate(dateFrom);
+  //     const dateBetweenTo = formatDate(dateTo);
+  //     addTag &&
+  //       addTag({ filterCriteria: "Join Date", value: { between: { from: dateBetweenForm, to: dateBetweenTo } } });
+  //     closeDatePicker();
+  //   }
+  // };
 
   return (
     <div className={styles.participantFilterCriteria}>
-      <DatePickerModal
+      {/* <DatePickerModal
         show={!!datePickerOptions}
         hideModal={closeDatePicker}
         datePickerOptions={datePickerOptions}
         onApply={handleApplyDatePicker}
-      />
+      /> */}
       <FilterHeader onClose={onClose} />
 
       {activeFilterOption !== null && (
@@ -103,7 +109,7 @@ const FilteringOptions = ({
           index={activeFilterOption}
           isExpandedByDefault
           isTagExist={isTagExist}
-          addTag={handleAddTag}
+          addTag={addTag}
         />
       )}
       {activeFilterOption === null &&
@@ -115,7 +121,7 @@ const FilteringOptions = ({
               setActiveFilterOption={setActiveFilterOption}
               index={index}
               isTagExist={isTagExist}
-              addTag={handleAddTag}
+              addTag={addTag}
             />
           );
         })}
@@ -192,6 +198,14 @@ const FilterCriteriaOptions = ({
   addTag = () => {},
 }: FilterCriteriaOptionsProps) => {
   const memoizedIsTagExist = useMemo(() => isTagExist, [isTagExist]);
+
+  if (filterCriteria === "Join Date") {
+    return (
+      <div className={styles.filterCriteriaOptionsContainer}>
+        <DateSelect addTag={addTag} />
+      </div>
+    );
+  }
   return (
     <div className={styles.filterCriteriaOptionsContainer}>
       <div className={styles.filterCriteriaOptionsContainer__optionsContainer}>
