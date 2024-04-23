@@ -54,6 +54,11 @@ const SpaceThread = () => {
   const handlePost = useCallback(
     async (content: MessageContent) => {
       const createdAt = getTimestamp();
+      const files = content.files.map((file) => ({
+        type: file.type,
+        name: file.name,
+        url: file.url,
+      }));
       postMessage({
         variables: {
           input: {
@@ -61,6 +66,7 @@ const SpaceThread = () => {
             parentId: reply.parent?._id,
             replySiblingId: reply.sibling?._id,
             ...content,
+            files,
           },
         },
         optimisticResponse: {
@@ -76,6 +82,7 @@ const SpaceThread = () => {
               __typename: "UserProfile",
             },
             images: content.images,
+            files,
             parentId: reply.parent?._id ?? "",
             isPinned: false,
             totalReplies: 0,
@@ -151,7 +158,6 @@ const SpaceThread = () => {
       });
     });
   };
-
   return (
     <Fragment>
       <div className={styles.feed}>

@@ -17,6 +17,7 @@ export const GET_SPACE_MEMBERS = gql(`
           displayName
         }
         roleType
+        postCount
       }
       total
     }

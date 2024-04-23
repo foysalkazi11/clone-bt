@@ -3,6 +3,8 @@ import Post, { TThreadReply } from "@atomic/molecules/Post/Post.component";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import { useState, useRef, useEffect, Fragment } from "react";
 import styles from "./Posts.module.scss";
+import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
+import { TFile } from "@atomic/molecules/Post/partials/File";
 
 interface PostsProps {
   posts: Array<Message>;
@@ -18,6 +20,9 @@ const Posts = (props: PostsProps) => {
 
   const [showImage, setShowImage] = useState(false);
   const [image, setImage] = useState("");
+
+  const [showFile, setShowFile] = useState(false);
+  const [file, setFile] = useState<{ uri: string }[]>([]);
 
   const observer = useIntersectionObserver(onFetchMore);
 
@@ -42,10 +47,18 @@ const Posts = (props: PostsProps) => {
     setShowImage(true);
   };
 
+  const onShowFile = (file: TFile) => {
+    setFile([{ uri: file.url }]);
+    setShowFile(true);
+  };
+
   return (
     <Fragment>
       <Modal show={showImage} hideModal={() => setShowImage(false)}>
         <img src={image} alt="" />
+      </Modal>
+      <Modal className={styles.modal} show={showFile} hideModal={() => setShowFile(false)}>
+        <Docviewer docs={file} />
       </Modal>
       {posts?.map((post, index) => {
         const { _id, replies, totalReplies } = post;
@@ -60,6 +73,7 @@ const Posts = (props: PostsProps) => {
               {...post}
               postRef={index === posts.length - 1 ? observer! : null}
               onShowImage={onShowImage}
+              onShowFile={onShowFile}
               onReply={() => onReply!({ parent: post, sibling: null })}
             />
             {/* To view all reply */}
@@ -89,6 +103,7 @@ const Posts = (props: PostsProps) => {
                     isReply
                     parentMessage={post}
                     onShowImage={onShowImage}
+                    onShowFile={onShowFile}
                     onReply={() => onReply!({ parent: post, sibling: reply })}
                   />
                 </div>

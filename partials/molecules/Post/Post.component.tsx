@@ -14,6 +14,7 @@ import Images from "./partials/Image";
 import LinkPreview from "./partials/Link";
 import Link from "next/link";
 import useNavigation from "hooks/useNavigation";
+import Files, { TFile } from "./partials/File";
 
 export type TThreadReply = {
   parent: Message | null;
@@ -29,13 +30,15 @@ interface PostProps extends Message {
   postRef?: any;
   /** Handler for displaying image in modal screen */
   onShowImage?: (image: string) => void;
+  /** Handler for viewing file in modal screen */
+  onShowFile: (file: TFile) => void;
   /** Handler for replying to a post */
   onReply?: () => void;
 }
 
 const Post: React.FC<PostProps> = (props) => {
-  const { isReply, parentMessage, postRef, onShowImage, onReply, ...message } = props;
-  const { _id, senderProfile, siblingMessage, space, spaceInfo, images, createdAt, content, isPinned, link } = message;
+  const { isReply, parentMessage, postRef, onShowImage, onShowFile, onReply, ...message } = props;
+  const { _id, senderProfile, siblingMessage, files, spaceInfo, images, createdAt, content, isPinned, link } = message;
 
   const navigation = useNavigation();
 
@@ -133,6 +136,7 @@ const Post: React.FC<PostProps> = (props) => {
         </div>
         {link ? <LinkPreview {...link} /> : null}
         {images && images.length > 0 ? <Images images={images as Image[]} onShowImage={onShowImage} /> : null}
+        {files && files.length > 0 ? <Files files={files} onShowFile={onShowFile} /> : null}
       </div>
     </article>
   );

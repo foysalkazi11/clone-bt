@@ -101,7 +101,7 @@ const LoginPage = ({ params }: PageProps) => {
 
     if (loggedIn) {
       if (existInTenant) {
-        toastError("You are already logged in");
+        router.push(`/${params.tenant}`);
       } else {
         toastError("You dont have account in this tenant. You need to register under this tenant", {
           autoClose: 10000,

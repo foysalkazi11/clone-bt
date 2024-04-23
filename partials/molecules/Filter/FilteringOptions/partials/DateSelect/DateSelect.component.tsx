@@ -27,7 +27,7 @@ type Value = ValuePiece | [ValuePiece, ValuePiece];
 type DateSelectProps = {
   addTag?: (newTag: TUserFilterCriteria) => void;
 };
-const initialActiveTabs: Array<keyof typeof defaultValues> = ["Less Than"];
+const initialActiveTabs: Array<keyof typeof defaultValues> = ["Greater Than"];
 const DateSelect = ({ addTag = () => {} }: DateSelectProps) => {
   const [activeTab, setActiveTab] = React.useState(initialActiveTabs);
 
@@ -112,14 +112,17 @@ const DateSelect = ({ addTag = () => {} }: DateSelectProps) => {
       <TabFilterOption options={dataSelectOptions} isActiveTab={isTabExist} handleClickTab={handleClickTab} />
       <form onSubmit={handleSubmit(dataPickerValue)}>
         <div className={styles.inputDateContainer} style={{ justifyContent: inputPosition }}>
-          {activeTab.map((item, index) => {
+          {dataSelectOptions.map((item, index) => {
+            const isActiveTab = isTabExist(item);
             return (
               <input
-                {...register(item as keyof TDefaultValues)}
+                {...register(item)}
                 name={item}
                 key={item}
                 type="date"
-                style={{ width: `${50}%` }}
+                className={`${styles.inputDateContainer__input} ${
+                  isActiveTab ? "" : styles["inputDateContainer__input--hide"]
+                }`}
               />
             );
           })}

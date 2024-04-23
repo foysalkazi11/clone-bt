@@ -112,6 +112,7 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
 
     editor.commands.clearContent();
     setImages([]);
+    setFiles([]);
   };
 
   const onRemoveImage = (image: string) => {
@@ -125,6 +126,8 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
   };
 
   if (!editor) return <Fragment />;
+
+  console.log(files);
 
   return (
     <div className={styles.editor}>

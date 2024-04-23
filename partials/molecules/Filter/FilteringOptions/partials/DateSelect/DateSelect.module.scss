@@ -7,18 +7,21 @@
   margin-top: 2rem;
   text-align: center;
   gap: 2rem;
-  input {
+  &__input {
     font-size: 1.4rem;
     outline: none;
     border: 1px solid #d6d6d6;
     border-radius: 5px;
     padding: 1rem 1.5rem;
     color: gray;
-    width: 100%;
+    width: 50%;
     transition: 0.1s ease-out;
-  }
-  input:focus {
-    border-color: var(--secondary-color);
+    &:focus {
+      border-color: var(--secondary-color);
+    }
+    &--hide {
+      display: none;
+    }
   }
 }
 

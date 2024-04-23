@@ -25,7 +25,6 @@ const FileTool = (props: FileToolProps) => {
   useEffect(() => {
     axios.interceptors.response.use((response) => {
       if (response.data !== "") {
-        console.log(response, response.request.responseURL);
         setFiles((files) =>
           files.map((file) => {
             if (response.request.responseURL.includes(file.name)) {
@@ -37,16 +36,20 @@ const FileTool = (props: FileToolProps) => {
             return file;
           }),
         );
-      } else {
-        console.log("Uploaded", response, response.request.responseURL);
+      }
+      return response;
+    });
+  }, [setFiles]);
 
+  useEffect(() => {
+    axios.interceptors.response.use((response) => {
+      if (response.data === "") {
         setFiles((files) =>
           files.map((file) => {
             if (response.request.responseURL.includes(file.name)) {
               return {
                 ...file,
                 loading: false,
-                url: "",
               };
             }
             return file;

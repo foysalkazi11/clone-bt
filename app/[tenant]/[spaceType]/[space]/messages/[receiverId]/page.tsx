@@ -79,6 +79,7 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
             content: content.content,
             images: content.images,
             link: null,
+            files: [],
             senderProfile: {
               _id: id,
               displayName: name,
