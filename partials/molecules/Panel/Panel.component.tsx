@@ -4,6 +4,7 @@ import React from "react";
 
 import styles from "./Panel.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
+import { SwipeableHandlers } from "react-swipeable";
 
 const panelWidth = "320px";
 
@@ -22,10 +23,10 @@ interface PanelProps {
 }
 
 const Panel: React.FC<PanelProps> = (props) => {
-  const { children, open, onOpen, onToggle, always, direction, icon, width } = props;
+  const { children, open, onOpen, onToggle, always, direction, icon, width, ...swiperHandlers } = props;
 
   return (
-    <div className={`${styles.tray} ${styles[direction!]} ${open ? styles.open : styles.close}`}>
+    <div className={`${styles.tray} ${styles[direction!]} ${open ? styles.open : styles.close}`} {...swiperHandlers}>
       <div className={styles.image} onClick={onToggle}>
         {!open && !always ? null : (
           <div className={styles.button} onClick={onOpen}>
