@@ -3,7 +3,7 @@
 
 .meetups {
   background-color: white;
-  min-height: 100vh;
+  // min-height: 100vh;
   &__header {
     @include flex(between);
     padding: 1.5rem 2rem;

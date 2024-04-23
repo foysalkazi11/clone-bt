@@ -16,7 +16,15 @@ const SpaceWrapper = (props: SpaceWrapperProps) => {
 
   const dispatch = useSpaceDispatch();
 
-  const handlers = useSwipeable({
+  const centerPanel = useSwipeable({
+    onSwipedLeft: () => {
+      dispatch({ type: "TOGGLE_PANEL", payload: "right" });
+    },
+    onSwipedRight: () => {
+      dispatch({ type: "TOGGLE_PANEL", payload: "left" });
+    },
+  });
+  const rightPanel = useSwipeable({
     onSwipedRight: () => {
       dispatch({ type: "TOGGLE_PANEL", payload: "right" });
     },
@@ -35,7 +43,7 @@ const SpaceWrapper = (props: SpaceWrapperProps) => {
 
   return (
     <Fragment>
-      <div style={getCenterWidth(left, right)}>
+      <div style={getCenterWidth(left, right)} {...centerPanel}>
         <div className={styles.centerpanel}> {CenterPanel}</div>
       </div>
       <Panel
@@ -50,7 +58,7 @@ const SpaceWrapper = (props: SpaceWrapperProps) => {
           })
         }
       >
-        <div className="mb-50" {...handlers}>
+        <div className="mb-50" {...rightPanel}>
           {RightPanel}
         </div>
       </Panel>

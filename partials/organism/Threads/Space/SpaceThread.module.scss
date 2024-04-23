@@ -12,6 +12,9 @@ $editor: 14rem;
   height: calc(100vh - 50px);
   display: flex;
   flex-direction: column;
+  @include respond(md) {
+    height: 100%;
+  }
   &__header {
     width: 100%;
     background-color: white;
@@ -46,6 +49,10 @@ $editor: 14rem;
     padding-bottom: 2rem;
     overflow-anchor: none;
     @include autoScrollbar(5px);
+    @include respond(md) {
+      width: 100%;
+      overflow-x: hidden;
+    }
   }
   &__posts {
     margin: 2rem 2rem 4rem;

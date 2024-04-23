@@ -71,6 +71,9 @@ $sideTrayWidth: 0px;
 }
 
 .image {
+  @include respond(768px) {
+    display: none;
+  }
   position: absolute;
   top: 9rem;
   cursor: pointer;
@@ -113,4 +116,7 @@ $sideTrayWidth: 0px;
   transition: transform 1.5s ease-in-out;
   overflow: auto;
   @include autoScrollbar(6px);
+  @include respond(md) {
+    height: 100%;
+  }
 }
