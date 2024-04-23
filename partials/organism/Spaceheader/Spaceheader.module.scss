@@ -1,4 +1,4 @@
-@import "variables";
+@import "mixins";
 
 .header {
   padding: 0.75rem 3rem;
@@ -10,6 +10,9 @@
   position: fixed;
   z-index: 1000;
   width: 100%;
+  @include respond(sm) {
+    display: none;
+  }
   &__wrapper {
     display: flex;
     align-items: center;

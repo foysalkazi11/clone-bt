@@ -8,5 +8,8 @@
   main {
     max-height: 100vh;
     padding-top: 5rem;
+    @include respond(sm) {
+      padding-top: 2rem;
+    }
   }
 }
