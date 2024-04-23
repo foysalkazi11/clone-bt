@@ -4,6 +4,7 @@ import React, { CSSProperties, Fragment, ReactNode, useMemo } from "react";
 import styles from "./Wrapper.module.scss";
 import SpaceThread from "../Threads/Space/SpaceThread.component";
 import { useSpace, useSpaceDispatch } from "hooks/useSpace";
+import { useSwipeable } from "react-swipeable";
 
 interface SpaceWrapperProps {
   children: ReactNode | ReactNode[];
@@ -14,6 +15,12 @@ const SpaceWrapper = (props: SpaceWrapperProps) => {
   const { left = true, right = true } = panel;
 
   const dispatch = useSpaceDispatch();
+
+  const handlers = useSwipeable({
+    onSwipedRight: () => {
+      dispatch({ type: "TOGGLE_PANEL", payload: "right" });
+    },
+  });
 
   const [CenterPanel, RightPanel] = useMemo(() => {
     const withFeed = [<SpaceThread key="Thread" />, children];
@@ -43,7 +50,9 @@ const SpaceWrapper = (props: SpaceWrapperProps) => {
           })
         }
       >
-        <div className="mb-50">{RightPanel}</div>
+        <div className="mb-50" {...handlers}>
+          {RightPanel}
+        </div>
       </Panel>
     </Fragment>
   );

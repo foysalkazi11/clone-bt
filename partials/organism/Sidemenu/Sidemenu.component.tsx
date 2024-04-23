@@ -39,8 +39,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
   const isLibrary = open === "Library";
 
   const handlers = useSwipeable({
-    onSwipedLeft: (eventData) => {
-      console.log(eventData);
+    onSwipedLeft: () => {
       dispatch({ type: "TOGGLE_PANEL", payload: "left" });
     },
   });
