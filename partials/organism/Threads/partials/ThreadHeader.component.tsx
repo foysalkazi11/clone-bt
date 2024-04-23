@@ -20,7 +20,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
         <Icon icon={faCalendarDay} size={20} color="#fd5109" /> {title}
       </h3>
       <Menu items={[{ title: "Archive", icon: faHome }]}>
-        <IconButton icon={faEllipsisV} variant="fade" />
+        <IconButton icon={faEllipsisV} variant="fade" className={styles.menu} />
       </Menu>
     </div>
   );

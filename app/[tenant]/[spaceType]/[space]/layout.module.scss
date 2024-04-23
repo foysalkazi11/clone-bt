@@ -4,6 +4,7 @@
 .container {
   display: flex;
   position: relative;
+  overflow: hidden;
   & > div,
   main {
     max-height: 100vh;
