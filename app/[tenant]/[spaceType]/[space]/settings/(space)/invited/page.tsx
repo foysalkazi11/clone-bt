@@ -31,11 +31,12 @@ import {
 import { columns } from "./partials/table/User.table";
 import { useLazyQuery } from "@apollo/client";
 import { GET_SPACE_INVITE_INFO, GET_TENANT_INVITE_INFO } from "@graphql/invited.graphql";
-import { FilterInviteInput, InviteStatusType, JoinDateFilterObject, RoleType } from "@type/graphql";
+import { FilterInviteInput, InviteInput, InviteStatusType, JoinDateFilterObject, RoleType } from "@type/graphql";
 import { useRouter } from "next/navigation";
 import FilteringOptions from "@atomic/molecules/Filter/FilteringOptions/FilteringOptions";
 import AbsolutePanelPanel from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePanel.component";
 import useDebounce from "hooks/useDebounce";
+import useInviteUser from "hooks/api/useInviteUser";
 
 export type TInviteUser = {
   _id?: string | null | undefined;
@@ -47,6 +48,9 @@ export type TInviteUser = {
   role?: string | null | undefined;
   image?: string | null | undefined;
   createdAt?: string;
+  message?: string | null | undefined;
+  spaceId?: string | null | undefined;
+  userId?: string | null | undefined;
 };
 
 const InvitedList = ({ params, searchParams }: PageProps) => {
@@ -80,22 +84,27 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
     };
     if (spaceId) {
       const result = spaceInviteInfoData?.getSpaceInviteInfo;
-      const user: TInviteUser[] | undefined = result?.spaceInvites.map(({ _id, role, status, userId, createdAt }) => ({
-        _id,
-        role,
-        status,
-        firstName: userId?.firstName,
-        lastName: userId?.lastName,
-        email: userId?.email,
-        image: userId?.image,
-        displayName: userId?.displayName,
-        createdAt,
-      }));
+      const user: TInviteUser[] | undefined = result?.spaceInvites.map(
+        ({ _id, role, status, userId, createdAt, message }) => ({
+          _id,
+          role,
+          status,
+          firstName: userId?.firstName,
+          lastName: userId?.lastName,
+          email: userId?.email,
+          image: userId?.image,
+          displayName: userId?.displayName,
+          createdAt,
+          message,
+          spaceId,
+          userId: userId?._id,
+        }),
+      );
       return (data = { ...data, total: result?.total || 0, user });
     }
     const result = tenantInviteInfoData?.getTenantInviteInfo;
     const user: TInviteUser[] | undefined = result?.tenantInvites.map(
-      ({ _id, email, firstName, lastName, status, role, displayName, createdBy, createdAt }) => ({
+      ({ _id, email, firstName, lastName, status, role, displayName, createdBy, createdAt, message }) => ({
         _id,
         email,
         firstName,
@@ -105,6 +114,9 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
         displayName,
         image: createdBy?.image,
         createdAt,
+        message,
+        spaceId: "",
+        userId: "",
       }),
     );
     return (data = { ...data, total: result?.total || 0, user });

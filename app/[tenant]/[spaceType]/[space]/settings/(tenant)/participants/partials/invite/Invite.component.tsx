@@ -22,6 +22,7 @@ import useDebounce from "hooks/useDebounce";
 import { useEffect, useMemo, useState } from "react";
 import { GET_USERS_FOR_SPACE_INVITE_LIST } from "@graphql/tenant.graphql";
 import useHideOnClickOutside from "hooks/interface/useHideOnClickOutside";
+import useInviteUser from "hooks/api/useInviteUser";
 
 const inviteSchema = z.object({
   // firstName: z.string(),
@@ -47,7 +48,7 @@ const InviteModal = ({ show, onHide, spaceSlug = "" }: { show: boolean; onHide: 
     resolver: zodResolver(inviteSchema),
   });
 
-  const [inviteUser, { loading }] = useMutation(INVITE_USER);
+  const { handleInviteUser, loading } = useInviteUser();
   const [getUsersForSpaceInviteList, { data }] = useLazyQuery(GET_USERS_FOR_SPACE_INVITE_LIST);
   const user = useUser();
   const emailWatch = methods.watch("email");
@@ -73,11 +74,7 @@ const InviteModal = ({ show, onHide, spaceSlug = "" }: { show: boolean; onHide: 
       };
     }
     try {
-      await inviteUser({
-        variables: {
-          input,
-        },
-      });
+      await handleInviteUser(input);
       notification("success", "Invite successfully to " + data?.email);
       onHide();
     } catch (error: any) {

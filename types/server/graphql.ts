@@ -2348,6 +2348,12 @@ export type GetSpaceInviteInfoQuery = {
   };
 };
 
+export type WithdrawInviteMutationVariables = Exact<{
+  input: WithdrawInviteInput;
+}>;
+
+export type WithdrawInviteMutation = { __typename?: "Mutation"; withdrawInvite: string };
+
 export type MentionFragment = {
   __typename?: "MentionedMessages";
   _id?: string | null;
@@ -5211,6 +5217,42 @@ export const GetSpaceInviteInfoDocument = {
     },
   ],
 } as unknown as DocumentNode<GetSpaceInviteInfoQuery, GetSpaceInviteInfoQueryVariables>;
+export const WithdrawInviteDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "WithdrawInvite" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "WithdrawInviteInput" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "withdrawInvite" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: { kind: "Variable", name: { kind: "Name", value: "input" } },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<WithdrawInviteMutation, WithdrawInviteMutationVariables>;
 export const MentionsDocument = {
   kind: "Document",
   definitions: [

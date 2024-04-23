@@ -226,36 +226,6 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
     setTags(filteredTags);
   };
 
-  // filter participant base on search input
-  // const filteredParticipants = useMemo(() => {
-  //   if (participantSearchInput) {
-  //     const filteredParticipants = data?.getAllUsers.users.filter((user) => {
-  //       const firstName = user.member.firstName?.toLowerCase() || "";
-  //       const lastName = user.member.lastName?.toLowerCase() || "";
-  //       const displayName = user.member.displayName?.toLowerCase() || "";
-  //       const searchInput = participantSearchInput?.toLowerCase() || "";
-  //       if (
-  //         displayName?.indexOf(searchInput) > -1 ||
-  //         firstName?.indexOf(searchInput) > -1 ||
-  //         lastName?.indexOf(searchInput) > -1
-  //       ) {
-  //         return true;
-  //       }
-  //     });
-  //     return filteredParticipants;
-  //   } else {
-  //     return data?.getAllUsers.users;
-  //   }
-  // }, [data?.getAllUsers.users, participantSearchInput]);
-
-  // useEffect(() => {
-  //   fetchMore({
-  //     variables: {
-  //       page: pageIndex + 1,
-  //     },
-  //   });
-  // }, [fetchMore, pageIndex]);
-
   const table = useReactTable({
     data: filteredEntries?.users ?? [],
     columns: columns,

@@ -27,7 +27,7 @@ const notification: notificationProps = (
   progress = 0,
 ) => {
   // Handle existing notification types (success, error, info, warning)
-  return toast[type](content, {
+  toast[type](content, {
     position,
     autoClose,
     hideProgressBar,

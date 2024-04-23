@@ -56,3 +56,8 @@ export const GET_SPACE_INVITE_INFO = gql(`
   }
 }
 `);
+
+export const WITHDRAW_INVITE = gql(`
+  mutation WithdrawInvite($input: WithdrawInviteInput!) {
+    withdrawInvite(input: $input)
+  }`);
