@@ -9,13 +9,18 @@ interface HeadlineProps {
   title: string;
   icon: IconDefinition;
   className?: string;
+  rightSide?: React.ReactNode;
+  containerStyle?: React.CSSProperties;
 }
 const Headline = (props: HeadlineProps) => {
-  const { icon, title, className } = props;
+  const { icon, title, className, rightSide = "", containerStyle = {} } = props;
   return (
-    <header className={[styles.headline, className].join(" ")}>
-      <IconButton icon={icon} size={50} iconSize={30} variant="primary" />
-      <h1>{title}</h1>
+    <header className={styles.headlineContainer} style={containerStyle}>
+      <div className={[styles.headline, className].join(" ")}>
+        <IconButton icon={icon} size={50} iconSize={30} variant="primary" />
+        <h1>{title}</h1>
+      </div>
+      {rightSide}
     </header>
   );
 };
