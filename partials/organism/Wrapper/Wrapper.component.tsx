@@ -69,6 +69,10 @@ const SpaceWrapper = (props: SpaceWrapperProps) => {
 export default SpaceWrapper;
 
 const getCenterWidth = (menu: boolean, settings: boolean) => {
+  if (!window.matchMedia("(min-width: 768px)").matches)
+    return {
+      width: "100%",
+    };
   if (menu && settings) {
     return { width: "50%" };
   } else if (menu && !settings) {
