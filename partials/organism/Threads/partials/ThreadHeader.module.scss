@@ -25,6 +25,12 @@
   }
 }
 
+.library {
+  display: none;
+  @include respond(md) {
+    display: block;
+  }
+}
 .menu {
   @include respond(md) {
     display: none;

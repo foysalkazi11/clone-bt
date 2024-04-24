@@ -15,7 +15,11 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   const dispatch = useSpaceDispatch();
   return (
     <div className={styles.header}>
-      <IconButton icon={faArrowLeft} onClick={() => dispatch({ type: "TOGGLE_PANEL", payload: "left" })} />
+      <IconButton
+        icon={faArrowLeft}
+        onClick={() => dispatch({ type: "TOGGLE_PANEL", payload: "left" })}
+        className={styles.library}
+      />
       <h3>
         <Icon icon={faCalendarDay} size={20} color="#fd5109" /> {title}
       </h3>

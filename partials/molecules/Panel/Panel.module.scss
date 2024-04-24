@@ -35,7 +35,7 @@ $sideTrayWidth: 0px;
   width: 33%;
   &.open {
     transform: translateX(0%);
-    @include respond(768px) {
+    @include respond(md) {
       position: fixed !important;
       z-index: 1000000000000000000000000000000 !important;
       width: 100% !important;
@@ -49,6 +49,9 @@ $sideTrayWidth: 0px;
     left: -25px;
     &:hover {
       left: -40px;
+      @include respond(md) {
+        left: -25px;
+      }
     }
   }
   .button {
@@ -58,7 +61,7 @@ $sideTrayWidth: 0px;
 }
 
 .open {
-  @include respond(768px) {
+  @include respond(md) {
     position: fixed;
     z-index: 1000000000000000000000000000000;
     width: 100%;
@@ -102,9 +105,13 @@ $sideTrayWidth: 0px;
   border: 1px solid var(--primary-color, #fe5d1f);
   color: var(--primary-color, #fe5d1f);
   background-color: $white;
+
   @include respond(md) {
     width: 30px;
     height: 30px;
+    color: $white;
+    background-color: var(--primary-color, #fe5d1f);
+
     > svg {
       height: 16px !important;
       width: 16px !important;
