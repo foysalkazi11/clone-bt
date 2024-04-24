@@ -4,7 +4,7 @@ import React, { CSSProperties, Fragment, ReactNode, useMemo } from "react";
 import styles from "./Wrapper.module.scss";
 import SpaceThread from "../Threads/Space/SpaceThread.component";
 import { useSpace, useSpaceDispatch } from "hooks/useSpace";
-import { useSwipeable } from "react-swipeable";
+import useSwipe from "library/swipeable";
 
 interface SpaceWrapperProps {
   children: ReactNode | ReactNode[];
@@ -16,7 +16,7 @@ const SpaceWrapper = (props: SpaceWrapperProps) => {
 
   const dispatch = useSpaceDispatch();
 
-  const centerPanel = useSwipeable({
+  const centerPanel = useSwipe({
     onSwipedLeft: () => {
       dispatch({ type: "TOGGLE_PANEL", payload: "right" });
     },
@@ -24,7 +24,7 @@ const SpaceWrapper = (props: SpaceWrapperProps) => {
       dispatch({ type: "TOGGLE_PANEL", payload: "left" });
     },
   });
-  const rightPanel = useSwipeable({
+  const rightPanel = useSwipe({
     onSwipedRight: () => {
       dispatch({ type: "TOGGLE_PANEL", payload: "right" });
     },
