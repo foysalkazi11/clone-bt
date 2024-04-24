@@ -3,11 +3,9 @@
 
 .wrapper {
   padding: 3rem;
-}
-
-.container {
-  // overflow: auto;
-  // @include autoScrollbar(6px);
+  @include respond(xsm) {
+    padding: 1.5rem;
+  }
 }
 
 .actions {
@@ -48,6 +46,9 @@
 
   // Better sizing, But overflows
   grid-template-columns: repeat(3, minmax(150px, 1fr));
+  @include respond(sm) {
+    grid-template-columns: repeat(2, minmax(100px, 1fr));
+  }
 
   // // Better sizing, But overflows
   // grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));

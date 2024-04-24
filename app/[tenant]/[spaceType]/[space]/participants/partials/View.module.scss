@@ -84,6 +84,9 @@
   &__menu {
     @include flex(center);
     margin: auto;
+    @include respond(md) {
+      margin-top: 1rem;
+    }
     & > a,
     button:not(:last-child) {
       margin-right: 2rem;
