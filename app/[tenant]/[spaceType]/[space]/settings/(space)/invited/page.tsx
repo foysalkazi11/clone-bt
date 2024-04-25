@@ -1,23 +1,12 @@
 "use client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Menu from "@atomic/atoms/Menu/Menu.component";
 import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/FilterResultWithMenu.component";
 import FilterWithInput from "@atomic/molecules/Filter/FilterWithInput/FilterWithInput.component";
 import Headline from "@atomic/molecules/Headline/Headline.component";
 import Table from "@atomic/molecules/Table/Table.component";
 import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
-import {
-  faTimes,
-  faUserGear,
-  faPlus,
-  faClose,
-  faCommentSlash,
-  faArrowDownUpAcrossLine,
-  faEllipsisVertical,
-  faArrowLeftLong,
-  faFilter,
-} from "@fortawesome/pro-light-svg-icons";
+import { faTimes, faUserGear, faArrowLeftLong, faFilter } from "@fortawesome/pro-light-svg-icons";
 import React, { useEffect } from "react";
 
 import styles from "./page.module.scss";
@@ -47,6 +36,9 @@ export type TInviteUser = {
   role?: string | null | undefined;
   image?: string | null | undefined;
   createdAt?: string;
+  message?: string | null | undefined;
+  spaceId?: string | null | undefined;
+  userId?: string | null | undefined;
 };
 
 const InvitedList = ({ params, searchParams }: PageProps) => {
@@ -55,7 +47,7 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
   const [rowSelection, setRowSelection] = React.useState({});
   const [{ pageIndex, pageSize }, setPagination] = React.useState<PaginationState>({
     pageIndex: 1,
-    pageSize: 12,
+    pageSize: 8,
   });
 
   const spaceId = searchParams?.space;
@@ -80,22 +72,27 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
     };
     if (spaceId) {
       const result = spaceInviteInfoData?.getSpaceInviteInfo;
-      const user: TInviteUser[] | undefined = result?.spaceInvites.map(({ _id, role, status, userId, createdAt }) => ({
-        _id,
-        role,
-        status,
-        firstName: userId?.firstName,
-        lastName: userId?.lastName,
-        email: userId?.email,
-        image: userId?.image,
-        displayName: userId?.displayName,
-        createdAt,
-      }));
+      const user: TInviteUser[] | undefined = result?.spaceInvites.map(
+        ({ _id, role, status, userId, createdAt, message }) => ({
+          _id,
+          role,
+          status,
+          firstName: userId?.firstName,
+          lastName: userId?.lastName,
+          email: userId?.email,
+          image: userId?.image,
+          displayName: userId?.displayName,
+          createdAt,
+          message,
+          spaceId,
+          userId: userId?._id,
+        }),
+      );
       return (data = { ...data, total: result?.total || 0, user });
     }
     const result = tenantInviteInfoData?.getTenantInviteInfo;
     const user: TInviteUser[] | undefined = result?.tenantInvites.map(
-      ({ _id, email, firstName, lastName, status, role, displayName, createdBy, createdAt }) => ({
+      ({ _id, email, firstName, lastName, status, role, displayName, createdBy, createdAt, message }) => ({
         _id,
         email,
         firstName,
@@ -105,6 +102,9 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
         displayName,
         image: createdBy?.image,
         createdAt,
+        message,
+        spaceId: "",
+        userId: "",
       }),
     );
     return (data = { ...data, total: result?.total || 0, user });
@@ -115,7 +115,7 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debounceValue]);
 
-  useEffect(() => {
+  const arrangeUserInput = (allTags: TUserFilterCriteria[] = []) => {
     let userFilterInput: FilterInviteInput = {};
     allTags.forEach((tag) => {
       if (tag.filterCriteria === "Status") {
@@ -143,6 +143,11 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
       }
     });
 
+    return userFilterInput;
+  };
+
+  useEffect(() => {
+    const userFilterInput = arrangeUserInput(allTags);
     if (spaceId) {
       let variables = {
         input: {
@@ -169,19 +174,19 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
   const table = useReactTable({
     data: filteredEntries.user || [],
     columns: columns,
-    state: {
-      pagination: { pageIndex, pageSize },
-      sorting,
-      rowSelection,
-    },
     manualPagination: true,
-    pageCount: 5,
+    pageCount: -1,
     onPaginationChange: setPagination,
     enableMultiSort: true,
     onSortingChange: setSorting,
     getSortedRowModel: getSortedRowModel(),
     getCoreRowModel: getCoreRowModel(),
     onRowSelectionChange: setRowSelection,
+    state: {
+      pagination: { pageIndex, pageSize },
+      sorting,
+      rowSelection,
+    },
   });
 
   // check if tag exist
@@ -245,10 +250,6 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
       },
     ];
 
-    // if (spaceId) {
-    //   filterCriteria.splice(1, 1); // Remove 'Space' option if spaceSlug  provided
-    // }
-
     return filterCriteria;
   }, [spaceId]);
 
@@ -261,13 +262,17 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
       <AdminWrapper padding="2rem 24rem 2rem 6rem">
         {/* <InviteModal spaceSlug={spaceSlug} show={inviteModal} onHide={() => setInviteModal(false)} /> */}
         <div className={styles.close}>
-          <IconButton onClick={() => router.back()} icon={faTimes} size={30} iconSize={20} variant="secondary" />
+          <Headline
+            title="Send Invites"
+            icon={faUserGear}
+            rightSide={
+              <IconButton onClick={() => router.back()} icon={faTimes} size={30} iconSize={20} variant="secondary" />
+            }
+          />
         </div>
         <div className={styles.settings}>
           <div className={styles.settings__header}>
             <div className={styles.settings__headerLeft}>
-              <Headline title="Send Invites" icon={faUserGear} />
-
               <FilterWithInput
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
@@ -289,7 +294,7 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
             // isSelectedEntry={selectedEntry?.length ? true : false}
           />
 
-          <Table table={table} />
+          <Table table={table} pagination={true} totalCount={filteredEntries.total} />
         </div>
       </AdminWrapper>
       <AbsolutePanelPanel

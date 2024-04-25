@@ -2,13 +2,19 @@ import { createColumnHelper } from "@tanstack/react-table";
 
 import styles from "./User.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
-import { Fragment, HTMLProps, useEffect, useRef, useState } from "react";
+import { HTMLProps, useEffect, useRef } from "react";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { faArrowDownUpAcrossLine, faEllipsisH } from "@fortawesome/pro-regular-svg-icons";
+import { faEllipsisH } from "@fortawesome/pro-regular-svg-icons";
 import { format, parseISO } from "date-fns";
 import Menu from "@atomic/atoms/Menu/Menu.component";
-import { faPaperPlane, faTrash, faUserSlash } from "@fortawesome/pro-light-svg-icons";
+import { faPaperPlane, faTrash } from "@fortawesome/pro-light-svg-icons";
 import { TInviteUser } from "../../page";
+import { InviteInput, InviteType, RoleType } from "@type/graphql";
+import useInviteUser from "hooks/api/useInviteUser";
+import { notificationLoading, notificationUpdate } from "@atomic/atoms/Notification.component";
+import { useMutation } from "@apollo/client";
+import { WITHDRAW_INVITE } from "@graphql/invited.graphql";
+import { updateSpaceInviteList, updateTenantInviteList } from "../utils";
 
 function getUserName(email: string) {
   // Define common separators
@@ -114,20 +120,67 @@ export const columns = [
     enableSorting: false,
     cell: (info) => {
       // eslint-disable-next-line react-hooks/rules-of-hooks
-      const [show, setShow] = useState(false);
-      const isStatsPending = info.row.original.status === "PENDING";
+      const { handleInviteUser } = useInviteUser();
+      // eslint-disable-next-line react-hooks/rules-of-hooks
+      const [withdrawInvitation] = useMutation(WITHDRAW_INVITE);
+
+      const original = info.row.original;
+
+      const handleResendInvite = async (user: TInviteUser) => {
+        let input: InviteInput = {} as InviteInput;
+        input = {
+          email: user.email || "",
+          role: user.role as RoleType,
+          message: user.message || "",
+          inviteType: user.spaceId ? InviteType.Space : InviteType.Tenant,
+        };
+        const toastId = notificationLoading();
+        try {
+          if (user.spaceId) {
+            input = {
+              ...input,
+              userId: user._id || "",
+              spaceId: user.spaceId || "",
+            };
+          }
+
+          await handleInviteUser(input);
+          notificationUpdate(toastId, "Invite sent successfully");
+        } catch (error) {
+          console.log(error);
+          notificationUpdate(toastId, "Invite sent Error", "error");
+        }
+      };
+
+      const handleWithdrawInvite = async (inviteId: string, spaceId: string) => {
+        const toastId = notificationLoading();
+        try {
+          await withdrawInvitation({
+            variables: { input: { inviteId, isSpaceInvite: !!spaceId } },
+            update: (cache, { data }) => {
+              spaceId ? updateSpaceInviteList(cache, inviteId, spaceId) : updateTenantInviteList(cache, inviteId);
+            },
+          });
+          notificationUpdate(toastId, "Invite sent successfully");
+        } catch (error) {
+          console.log(error);
+
+          notificationUpdate(toastId, "Invite sent Error", "error");
+        }
+      };
+      const isStatsPending = original.status === "PENDING";
       return isStatsPending ? (
         <Menu
           items={[
             {
               icon: faPaperPlane,
               title: "Resent",
-              handler: () => {},
+              handler: () => handleResendInvite(original),
             },
             {
               icon: faTrash,
               title: "Withdraw",
-              handler: () => {},
+              handler: () => handleWithdrawInvite(original._id || "", original.spaceId || ""),
             },
           ]}
         >

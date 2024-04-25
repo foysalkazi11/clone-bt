@@ -70,8 +70,8 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
   const [isOpenCollectionPanel, setIsOpenCollectionPanel] = useState<boolean>(false);
   const [allTags, setTags] = useState<TUserFilterCriteria[]>([]);
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 2,
+    pageIndex: 1,
+    pageSize: 8,
   });
   const [rowSelection, setRowSelection] = React.useState({});
   const [singleCollectionItems, setSingleCollectionItems] = React.useState<string[]>([]);
@@ -146,7 +146,7 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
         | undefined,
     ) => {
       try {
-        const { data } = await filterUserFormTenant({ variables });
+        await filterUserFormTenant({ variables });
       } catch (error: any) {
         notification("error", error?.message || "Failed to filter");
       }
@@ -158,7 +158,7 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
 
   const handleViewItemsInGroup = async (slug: string) => {
     try {
-      await viewItemsInAUserGroup({ variables: { input: { limit: 12, page: 1, slug } } });
+      await viewItemsInAUserGroup({ variables: { input: { limit: 10, page: 1, slug } } });
     } catch (error) {
       console.log(error);
     }
@@ -226,27 +226,25 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
     setTags(filteredTags);
   };
 
-  // filter participant base on search input
-  // const filteredParticipants = useMemo(() => {
-  //   if (participantSearchInput) {
-  //     const filteredParticipants = data?.getAllUsers.users.filter((user) => {
-  //       const firstName = user.member.firstName?.toLowerCase() || "";
-  //       const lastName = user.member.lastName?.toLowerCase() || "";
-  //       const displayName = user.member.displayName?.toLowerCase() || "";
-  //       const searchInput = participantSearchInput?.toLowerCase() || "";
-  //       if (
-  //         displayName?.indexOf(searchInput) > -1 ||
-  //         firstName?.indexOf(searchInput) > -1 ||
-  //         lastName?.indexOf(searchInput) > -1
-  //       ) {
-  //         return true;
-  //       }
-  //     });
-  //     return filteredParticipants;
-  //   } else {
-  //     return data?.getAllUsers.users;
-  //   }
-  // }, [data?.getAllUsers.users, participantSearchInput]);
+  const table = useReactTable({
+    data: filteredEntries?.users ?? [],
+    columns: columns,
+    manualPagination: true,
+    pageCount: -1,
+    onPaginationChange: setPagination,
+    enableMultiSort: true,
+    onSortingChange: setSorting,
+    getSortedRowModel: getSortedRowModel(),
+    getCoreRowModel: getCoreRowModel(),
+    onRowSelectionChange: setRowSelection,
+    // autoResetPageIndex: true,
+
+    state: {
+      pagination: { pageIndex, pageSize },
+      sorting,
+      rowSelection,
+    },
+  });
 
   // useEffect(() => {
   //   fetchMore({
@@ -256,25 +254,8 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
   //   });
   // }, [fetchMore, pageIndex]);
 
-  const table = useReactTable({
-    data: filteredEntries?.users ?? [],
-    columns: columns,
-    state: {
-      pagination: { pageIndex, pageSize },
-      sorting,
-      rowSelection,
-    },
-    manualPagination: true,
-    pageCount: 5,
-    onPaginationChange: setPagination,
-    enableMultiSort: true,
-    onSortingChange: setSorting,
-    getSortedRowModel: getSortedRowModel(),
-    getCoreRowModel: getCoreRowModel(),
-    onRowSelectionChange: setRowSelection,
-  });
-
-  useEffect(() => {
+  // arrange user filter inputs
+  const handleArrangeUserFilterInput = (spaceSlug: string = "", allTags: TUserFilterCriteria[] = []) => {
     const userFilterInput: UserFilterInput = {};
     if (spaceSlug) {
       userFilterInput.individualSpace = spaceSlug;
@@ -305,9 +286,13 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
         userFilterInput.searchText = tag.value as string;
       }
     });
+    return userFilterInput;
+  };
 
-    filterTenantUserByOptions({ input: userFilterInput });
-  }, [filterTenantUserByOptions, allTags, spaceSlug]);
+  useEffect(() => {
+    const input = handleArrangeUserFilterInput(spaceSlug, allTags);
+    filterTenantUserByOptions({ input: { ...input, page: pageIndex, limit: pageSize } });
+  }, [filterTenantUserByOptions, allTags, spaceSlug, pageIndex, pageSize]);
 
   // filter criteria options
   const participantFilterCriteria: TFilterCriteriaOption[] = useMemo(() => {
@@ -360,13 +345,17 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
       <AdminWrapper padding="2rem 24rem 2rem 6rem">
         <InviteModal spaceSlug={spaceSlug} show={inviteModal} onHide={() => setInviteModal(false)} />
         <div className={styles.close}>
-          <IconButton onClick={() => router.back()} icon={faTimes} size={30} iconSize={20} variant="secondary" />
+          <Headline
+            title="Participants"
+            icon={faUserGear}
+            rightSide={
+              <IconButton onClick={() => router.back()} icon={faTimes} size={30} iconSize={20} variant="secondary" />
+            }
+          />
         </div>
         <div className={styles.settings}>
           <div className={styles.settings__header}>
             <div className={styles.settings__headerLeft}>
-              <Headline title="Participants" icon={faUserGear} />
-
               <FilterWithInput
                 value={participantSearchInput}
                 onChange={(e) => setParticipantSearchInput(e.target.value)}
@@ -438,10 +427,7 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
             }
           />
 
-          <Table
-            table={table}
-            // pagination={true}
-          />
+          <Table table={table} pagination={true} totalCount={filteredEntries?.total} />
         </div>
       </AdminWrapper>
       <AbsolutePanelPanel

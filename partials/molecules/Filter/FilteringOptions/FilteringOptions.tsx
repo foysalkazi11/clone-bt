@@ -4,27 +4,7 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faFilter } from "@fortawesome/pro-solid-svg-icons";
 import { faChevronLeft, faChevronRight, faClose } from "@fortawesome/pro-light-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import DatePickerModal from "@atomic/molecules/dataPickerModal/DatePickerModal.component";
-
-function formatDate(dateString: ValuePiece) {
-  if (!dateString) {
-    return "";
-  }
-  // Create a new Date object from the provided date string
-  const date = new Date(dateString);
-
-  // Extract year, month, and day from the date object
-  const year = date.getFullYear();
-
-  // JavaScript months are 0-based, so we add 1 to get the correct month
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-
-  // Concatenate the year, month, and day with '-' separator
-  const formattedDate = `${year}-${month}-${day}`;
-
-  return formattedDate;
-}
+import DateSelect from "./partials/DateSelect/DateSelect.component";
 
 type TJoinDateOption = "After" | "At" | "Before" | "Between" | "";
 
@@ -53,47 +33,9 @@ const FilteringOptions = ({
   filterCriteriaOption = [],
 }: FilteringOptionsProps) => {
   const [activeFilterOption, setActiveFilterOption] = useState<null | number>(null);
-  const [datePickerOptions, setDatePickerOptions] = useState<"date" | "dateRange" | null>(null);
-  const [joinDateOption, setJoinDateOption] = useState<TJoinDateOption>("");
-
-  const closeDatePicker = () => {
-    setDatePickerOptions(null);
-    setJoinDateOption("");
-  };
-
-  const handleAddTag = (newTag: TUserFilterCriteria) => {
-    if (newTag.filterCriteria === "Join Date") {
-      newTag.value !== "Between" ? setDatePickerOptions("date") : setDatePickerOptions("dateRange");
-      setJoinDateOption(newTag.value as TJoinDateOption);
-    } else {
-      addTag && addTag(newTag);
-    }
-  };
-
-  const handleApplyDatePicker = (value: Value) => {
-    if (datePickerOptions === "date") {
-      const date = formatDate(value as ValuePiece);
-      addTag && addTag({ filterCriteria: "Join Date", value: { [joinDateOption.toLowerCase()]: date } });
-      closeDatePicker();
-    }
-    if (datePickerOptions === "dateRange") {
-      const [dateFrom, dateTo] = value as [ValuePiece, ValuePiece];
-      const dateBetweenForm = formatDate(dateFrom);
-      const dateBetweenTo = formatDate(dateTo);
-      addTag &&
-        addTag({ filterCriteria: "Join Date", value: { between: { from: dateBetweenForm, to: dateBetweenTo } } });
-      closeDatePicker();
-    }
-  };
 
   return (
     <div className={styles.participantFilterCriteria}>
-      <DatePickerModal
-        show={!!datePickerOptions}
-        hideModal={closeDatePicker}
-        datePickerOptions={datePickerOptions}
-        onApply={handleApplyDatePicker}
-      />
       <FilterHeader onClose={onClose} />
 
       {activeFilterOption !== null && (
@@ -103,7 +45,7 @@ const FilteringOptions = ({
           index={activeFilterOption}
           isExpandedByDefault
           isTagExist={isTagExist}
-          addTag={handleAddTag}
+          addTag={addTag}
         />
       )}
       {activeFilterOption === null &&
@@ -115,7 +57,7 @@ const FilteringOptions = ({
               setActiveFilterOption={setActiveFilterOption}
               index={index}
               isTagExist={isTagExist}
-              addTag={handleAddTag}
+              addTag={addTag}
             />
           );
         })}
@@ -192,6 +134,14 @@ const FilterCriteriaOptions = ({
   addTag = () => {},
 }: FilterCriteriaOptionsProps) => {
   const memoizedIsTagExist = useMemo(() => isTagExist, [isTagExist]);
+
+  if (filterCriteria === "Join Date") {
+    return (
+      <div className={styles.filterCriteriaOptionsContainer}>
+        <DateSelect addTag={addTag} />
+      </div>
+    );
+  }
   return (
     <div className={styles.filterCriteriaOptionsContainer}>
       <div className={styles.filterCriteriaOptionsContainer__optionsContainer}>
