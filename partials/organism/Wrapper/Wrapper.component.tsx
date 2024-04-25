@@ -4,6 +4,7 @@ import React, { CSSProperties, Fragment, ReactNode, useMemo } from "react";
 import styles from "./Wrapper.module.scss";
 import SpaceThread from "../Threads/Space/SpaceThread.component";
 import { useSpace, useSpaceDispatch } from "hooks/useSpace";
+import useSwipe from "library/swipeable";
 
 interface SpaceWrapperProps {
   children: ReactNode | ReactNode[];
@@ -14,6 +15,20 @@ const SpaceWrapper = (props: SpaceWrapperProps) => {
   const { left = true, right = true } = panel;
 
   const dispatch = useSpaceDispatch();
+
+  const centerPanel = useSwipe({
+    onSwipedLeft: () => {
+      dispatch({ type: "TOGGLE_PANEL", payload: "right" });
+    },
+    onSwipedRight: () => {
+      dispatch({ type: "TOGGLE_PANEL", payload: "left" });
+    },
+  });
+  const rightPanel = useSwipe({
+    onSwipedRight: () => {
+      dispatch({ type: "TOGGLE_PANEL", payload: "right" });
+    },
+  });
 
   const [CenterPanel, RightPanel] = useMemo(() => {
     const withFeed = [<SpaceThread key="Thread" />, children];
@@ -28,7 +43,7 @@ const SpaceWrapper = (props: SpaceWrapperProps) => {
 
   return (
     <Fragment>
-      <div style={getCenterWidth(left, right)}>
+      <div style={getCenterWidth(left, right)} {...centerPanel}>
         <div className={styles.centerpanel}> {CenterPanel}</div>
       </div>
       <Panel
@@ -43,7 +58,9 @@ const SpaceWrapper = (props: SpaceWrapperProps) => {
           })
         }
       >
-        <div className="mb-50">{RightPanel}</div>
+        <div style={{ height: "100%" }} {...rightPanel}>
+          {RightPanel}
+        </div>
       </Panel>
     </Fragment>
   );
@@ -52,6 +69,10 @@ const SpaceWrapper = (props: SpaceWrapperProps) => {
 export default SpaceWrapper;
 
 const getCenterWidth = (menu: boolean, settings: boolean) => {
+  if (!window.matchMedia("(min-width: 768px)").matches)
+    return {
+      width: "100%",
+    };
   if (menu && settings) {
     return { width: "50%" };
   } else if (menu && !settings) {

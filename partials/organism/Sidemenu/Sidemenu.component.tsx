@@ -14,6 +14,7 @@ import LibraryMenu from "./partials/Navbar.component";
 import Link from "next/link";
 import routes from "routes";
 import { TSpaceType } from "data/menu";
+import { useSwipeable } from "react-swipeable";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
@@ -37,6 +38,12 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
 
   const isLibrary = open === "Library";
 
+  const handlers = useSwipeable({
+    onSwipedLeft: () => {
+      dispatch({ type: "TOGGLE_PANEL", payload: "left" });
+    },
+  });
+
   return (
     <Panel
       always
@@ -51,7 +58,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
       }
     >
       <ArchiveModal spaceId={space} show={modal} hideModal={() => setModal(false)} />
-      <div className={styles.menu}>
+      <div className={styles.menu} {...handlers}>
         <div className={styles.menu__header}>
           <h3 className={styles.menu__title}>
             <Icon icon={faCircleArrowDown} size={20} color="#fd5109" /> {open}

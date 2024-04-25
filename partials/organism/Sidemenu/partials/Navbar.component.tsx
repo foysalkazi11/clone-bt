@@ -1,6 +1,6 @@
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { useSpace } from "hooks/useSpace";
-import React, { Fragment } from "react";
+import { useSpace, useSpaceDispatch } from "hooks/useSpace";
+import React, { Fragment, useEffect } from "react";
 
 import styles from "../Sidemenu.module.scss";
 import { GET_ARCHIVES } from "@graphql/archive.graphql";
@@ -13,6 +13,7 @@ import { NotificationsQuery } from "@type/graphql";
 import { resetNotification } from "@graphql/cache/_notification";
 import { SPACE_ICON } from "data/spaces";
 import { LIBRARY_MENU, SETTINGS_MENU, TLink, TSpaceType } from "data/menu";
+import { usePathname } from "next/navigation";
 
 interface MenuLinkProps {
   activeMenu: string;
@@ -102,13 +103,33 @@ interface MenuHrefProps extends TLink {
   onResetNotification?: any;
 }
 const MenuHref = (props: MenuHrefProps) => {
-  const { tenant } = useSpace();
+  const pathname = usePathname();
+  const { tenant, panel } = useSpace();
+  const dispatch = useSpaceDispatch();
   const { title, link, icon, active, notification, onResetNotification } = props;
+
+  // useEffect(() => {
+  //   if (!window.matchMedia("(min-width: 768px)").matches) {
+  //     dispatch({
+  //       type: "SET_SPACE_INFO",
+  //       payload: {
+  //         panel: {
+  //           left: false,
+  //           center: true,
+  //           right: true,
+  //         },
+  //       },
+  //     });
+  //   }
+  // }, [dispatch, pathname]);
+
   return (
     <Link
       href={`/${tenant}/${link}`}
       className={`${styles.menu__item} ${active ? styles["menu__item--active"] : ""} `}
-      onClick={onResetNotification}
+      onClick={() => {
+        onResetNotification();
+      }}
     >
       <div className={styles.menu__link}>
         <Icon icon={icon} size={20} color="#fd5109" />

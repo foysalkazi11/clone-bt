@@ -1,5 +1,5 @@
 import { format } from "date-fns";
-import React from "react";
+import React, { useCallback, useEffect, useState } from "react";
 
 import styles from "./Post.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
@@ -15,6 +15,7 @@ import LinkPreview from "./partials/Link";
 import Link from "next/link";
 import useNavigation from "hooks/useNavigation";
 import Files, { TFile } from "./partials/File";
+import OpitonDrawer from "../OptionDrawer/OptionDrawer.component";
 
 export type TThreadReply = {
   parent: Message | null;
@@ -34,13 +35,17 @@ interface PostProps extends Message {
   onShowFile: (file: TFile) => void;
   /** Handler for replying to a post */
   onReply?: () => void;
+  /** Handler for replying to a post */
+  onShowOptions: (message: Message) => void;
 }
 
 const Post: React.FC<PostProps> = (props) => {
-  const { isReply, parentMessage, postRef, onShowImage, onShowFile, onReply, ...message } = props;
+  const { isReply, parentMessage, postRef, onShowImage, onShowFile, onReply, onShowOptions, ...message } = props;
   const { _id, senderProfile, siblingMessage, files, spaceInfo, images, createdAt, content, isPinned, link } = message;
 
   const navigation = useNavigation();
+
+  const [showDrawer, setShowDrawer] = useState(false);
 
   const {
     isHome,
@@ -99,8 +104,28 @@ const Post: React.FC<PostProps> = (props) => {
     });
   };
 
+  let touchTimer: any;
+  const onTouchStart = () => {
+    touchTimer = setTimeout(functionality, 3000);
+  };
+
+  const functionality = () => {
+    onShowOptions(message);
+    touchTimer = null;
+  };
+
+  const onTouchEnd = () => {
+    clearTimeout(touchTimer);
+  };
+
   return (
-    <article ref={postRef} className={styles.post} style={isReply ? { padding: "1rem 2rem 1rem 8rem" } : {}}>
+    <article
+      ref={postRef}
+      className={styles.post}
+      style={isReply ? { padding: "1rem 2rem 1rem 8rem" } : {}}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+    >
       <Avatar size="4rem" src={senderProfile?.image} className="mr-20" />
       <div className={styles.post__content}>
         <div className={styles.post__content_main}>
@@ -115,6 +140,7 @@ const Post: React.FC<PostProps> = (props) => {
           <header className={styles.post__header}>
             <div className={styles.post__info}>
               <h4>{senderProfile?.displayName}</h4>
+              <a></a>
               <span className="ml-10 mr-10">{createdAt ? format(new Date(+createdAt), "h:mm a") : ""}</span>
               {siblingMessage?.senderProfile?.displayName && (
                 <span>(@{siblingMessage?.senderProfile?.displayName})</span>
@@ -137,6 +163,7 @@ const Post: React.FC<PostProps> = (props) => {
         {link ? <LinkPreview {...link} /> : null}
         {images && images.length > 0 ? <Images images={images as Image[]} onShowImage={onShowImage} /> : null}
         {files && files.length > 0 ? <Files files={files} onShowFile={onShowFile} /> : null}
+        <ul className={styles.menu}></ul>
       </div>
     </article>
   );

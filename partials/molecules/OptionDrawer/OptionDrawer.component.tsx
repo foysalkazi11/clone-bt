@@ -1,0 +1,80 @@
+import React, { Fragment } from "react";
+import styles from "./OptionDrawer.module.scss";
+import ReactDOM from "react-dom";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { faClone, faPen, faReply, faTrash, faFaceSmile, faLink, faThumbTack } from "@fortawesome/pro-regular-svg-icons";
+import useHideOnClickOutside from "hooks/interface/useHideOnClickOutside";
+
+const OptionDrawer = (props: DrawerProps) => {
+  const menuEl = window.document?.getElementById("bottom-menu-portal");
+
+  return ReactDOM.createPortal(<Drawer {...props} />, menuEl!);
+};
+
+interface DrawerProps {
+  message?: Message | null;
+  onHide: () => any;
+}
+const Drawer: React.FC<DrawerProps> = (props) => {
+  const { message, onHide } = props;
+  const show = message !== null;
+  console.log(message, show);
+
+  const ref = useHideOnClickOutside(onHide);
+
+  return (
+    <div ref={ref} className={styles.drawer} style={{ transform: show ? "translateY(0%)" : "translateY(100%)" }}>
+      <ul className={styles.drawer__menu}>
+        <li>
+          <button>
+            <Icon icon={faReply} />
+            Reply to Message
+          </button>
+        </li>
+        <li>
+          <button>
+            <Icon icon={faPen} />
+            Edit Message
+          </button>
+        </li>
+        <li>
+          <button>
+            <Icon icon={faThumbTack} />
+            Pin Message
+          </button>
+        </li>
+        <li>
+          <button>
+            <Icon icon={faFaceSmile} />
+            Add Reaction
+          </button>
+        </li>
+        <li>
+          <button>
+            <Icon icon={faLink} />
+            Copy Message Link
+          </button>
+        </li>
+        <li>
+          <button>
+            <Icon icon={faClone} />
+            Copy Message Text
+          </button>
+        </li>
+        <li>
+          <button>
+            <Icon icon={faTrash} />
+            Delete Message
+          </button>
+        </li>
+      </ul>
+      <hr className={styles.drawer__divider} />
+      <div className={styles.drawer__info}>
+        <h3>{message?.senderProfile?.displayName}</h3>
+        <p>Yesterday 3:15 PM</p>
+      </div>
+    </div>
+  );
+};
+
+export default OptionDrawer;

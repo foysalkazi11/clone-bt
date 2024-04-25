@@ -21,6 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ToastContainer />
         <div id="modal-portal" />
         <div id="tooltip-portal" />
+        <div id="bottom-menu-portal" />
       </body>
     </html>
   );

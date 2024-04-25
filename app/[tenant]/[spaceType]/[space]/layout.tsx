@@ -59,7 +59,6 @@ function SpaceLayout({ children, params }: SpaceLayoutProps) {
 
   return (
     <Fragment>
-      <link href="https://bigtopa.com/assets/css/tailwind.min.css" />
       <SpaceContext.Provider value={{ state, dispatch }}>
         <div className={styles.container}>
           <Header />

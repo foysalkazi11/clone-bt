@@ -4,9 +4,13 @@
 .container {
   display: flex;
   position: relative;
+  overflow: hidden;
   & > div,
   main {
     max-height: 100vh;
     padding-top: 5rem;
+    @include respond(md) {
+      padding-top: 0;
+    }
   }
 }

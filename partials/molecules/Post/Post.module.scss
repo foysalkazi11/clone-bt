@@ -4,6 +4,11 @@
 .post {
   display: flex;
   padding: 1rem 2rem;
+  @include respond(md) {
+    &:hover {
+      background-color: #fff9f6;
+    }
+  }
   &__content_main:hover &__action {
     opacity: 1;
     visibility: visible;
@@ -42,6 +47,9 @@
     }
   }
   &__action {
+    @include respond(md) {
+      display: none;
+    }
     opacity: 0;
     visibility: hidden;
     transition: all 0.3s ease-out;
@@ -174,4 +182,11 @@
     font-size: 1.3rem;
     margin-top: 5px;
   }
+}
+
+.menu {
+  position: absolute;
+  bottom: 0;
+  height: 30rem;
+  background-color: red;
 }
