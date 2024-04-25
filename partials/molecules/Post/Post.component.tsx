@@ -104,31 +104,27 @@ const Post: React.FC<PostProps> = (props) => {
     });
   };
 
-  let mouseTimer: any;
-  const onMouseDown = () => {
-    onMouseUp();
-    mouseTimer = setTimeout(functionality, 2000);
+  let touchTimer: any;
+  const onTouchStart = () => {
+    touchTimer = setTimeout(functionality, 3000);
   };
-
-  const onMouseUp = useCallback(() => {
-    if (mouseTimer) clearTimeout(mouseTimer);
-  }, [mouseTimer]);
 
   const functionality = () => {
     onShowOptions(message);
+    touchTimer = null;
   };
 
-  useEffect(() => {
-    document.body.addEventListener("mouseup", onMouseUp);
-  }, [onMouseUp]);
+  const onTouchEnd = () => {
+    clearTimeout(touchTimer);
+  };
 
   return (
     <article
       ref={postRef}
       className={styles.post}
       style={isReply ? { padding: "1rem 2rem 1rem 8rem" } : {}}
-      // onClick={() => onShowOptions(message)}
-      onMouseDown={onMouseDown}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
     >
       <Avatar size="4rem" src={senderProfile?.image} className="mr-20" />
       <div className={styles.post__content}>

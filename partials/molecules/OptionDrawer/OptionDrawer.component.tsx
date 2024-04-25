@@ -17,13 +17,13 @@ interface DrawerProps {
 }
 const Drawer: React.FC<DrawerProps> = (props) => {
   const { message, onHide } = props;
-
   const show = message !== null;
+  console.log(message, show);
 
   const ref = useHideOnClickOutside(onHide);
 
   return (
-    <div ref={ref} className={styles.drawer} style={{ transform: show ? "translateY(100%)" : "translateY(0%)" }}>
+    <div ref={ref} className={styles.drawer} style={{ transform: show ? "translateY(0%)" : "translateY(100%)" }}>
       <ul className={styles.drawer__menu}>
         <li>
           <button>
