@@ -4,6 +4,11 @@
 .post {
   display: flex;
   padding: 1rem 2rem;
+  @include respond(md) {
+    &:hover {
+      background-color: #fff9f6;
+    }
+  }
   &__content_main:hover &__action {
     opacity: 1;
     visibility: visible;
