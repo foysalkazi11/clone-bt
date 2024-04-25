@@ -1,0 +1,74 @@
+@import "variables";
+
+%input {
+  font: inherit;
+  font-size: 1.6rem;
+  outline: none;
+  border: 1px solid #d6d6d6;
+  border-radius: 5px;
+  padding: 1rem 1.5rem;
+  color: gray;
+  width: 100%;
+  transition: 0.1s ease-out;
+  // margin-bottom: 16px;
+  &::placeholder {
+    color: #c8c8c8;
+    font-size: 1.6rem;
+  }
+}
+
+.input {
+  @extend %input;
+}
+
+.borderSecondary {
+  &:focus {
+    border: 1px solid var(--secondary-color);
+  }
+}
+.borderPrimary {
+  &:focus {
+    border: 1px solid var(--primary-color);
+  }
+}
+
+.inputWithIcon {
+  display: flex;
+  align-items: center;
+  // background: #fbfbfb;
+  border: 1px solid #d6d6d6;
+  border-radius: 5px;
+  transition: 0.1s ease-out;
+  position: relative;
+
+  .input {
+    @extend %input;
+    border: none;
+    outline: none;
+    &:focus,
+    &:hover {
+      border: none;
+      outline: none;
+    }
+  }
+
+  .icon {
+    color: #d6d6d6;
+    margin-right: 16px;
+    // font-size: 24px;
+  }
+}
+
+.label {
+  display: block;
+  padding-bottom: 0.5rem;
+  color: #c8c8c8;
+}
+.errorMessage {
+  display: block;
+  position: absolute;
+  top: 100%;
+  padding-top: 0.5rem;
+  color: var(--red);
+  font-size: 1.4rem;
+}
