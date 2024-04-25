@@ -1,9 +1,11 @@
 @import "variables";
 @import "mixins";
 $background: #e5f8f3;
+$backgroundRgba: rgba(40, 195, 151, 0.3);
 
 .pagination {
   display: inline-flex;
+  align-items: center;
   background: $background;
   padding: 5px;
   border-radius: 50px;
@@ -21,11 +23,12 @@ $background: #e5f8f3;
     color: #70778b;
     font-weight: 600;
     &:hover {
-      background-color: rgba(var(--secondary-color), 10%);
+      background-color: $backgroundRgba;
       color: white;
     }
   }
-  &_active {
+  &__active,
+  &__active:hover {
     button {
       background: var(--secondary-color);
       color: white;

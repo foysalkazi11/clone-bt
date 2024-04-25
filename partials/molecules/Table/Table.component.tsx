@@ -9,10 +9,11 @@ import { faCaretUp, faCaretDown } from "@fortawesome/pro-solid-svg-icons";
 interface TableProps {
   table: TableType<any>;
   pagination?: boolean;
+  totalCount?: number;
 }
 
 const Table = (props: TableProps) => {
-  const { table, pagination = false } = props;
+  const { table, pagination = false, totalCount = 1 } = props;
   return (
     <div className={styles.table__wrapper}>
       <table className={styles.table}>
@@ -53,7 +54,7 @@ const Table = (props: TableProps) => {
       </table>
       {pagination && (
         <div className={styles.table__pagination}>
-          <Pagination table={table} />
+          <Pagination table={table} totalCount={totalCount} />
         </div>
       )}
     </div>
