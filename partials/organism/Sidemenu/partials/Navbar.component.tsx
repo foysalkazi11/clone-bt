@@ -108,20 +108,20 @@ const MenuHref = (props: MenuHrefProps) => {
   const dispatch = useSpaceDispatch();
   const { title, link, icon, active, notification, onResetNotification } = props;
 
-  useEffect(() => {
-    if (!window.matchMedia("(min-width: 768px)").matches) {
-      dispatch({
-        type: "SET_SPACE_INFO",
-        payload: {
-          panel: {
-            left: false,
-            center: true,
-            right: true,
-          },
-        },
-      });
-    }
-  }, [dispatch, pathname]);
+  // useEffect(() => {
+  //   if (!window.matchMedia("(min-width: 768px)").matches) {
+  //     dispatch({
+  //       type: "SET_SPACE_INFO",
+  //       payload: {
+  //         panel: {
+  //           left: false,
+  //           center: true,
+  //           right: true,
+  //         },
+  //       },
+  //     });
+  //   }
+  // }, [dispatch, pathname]);
 
   return (
     <Link

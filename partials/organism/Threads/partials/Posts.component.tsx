@@ -5,6 +5,7 @@ import { useState, useRef, useEffect, Fragment } from "react";
 import styles from "./Posts.module.scss";
 import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
 import { TFile } from "@atomic/molecules/Post/partials/File";
+import OptionDrawer from "@atomic/molecules/OptionDrawer/OptionDrawer.component";
 
 interface PostsProps {
   posts: Array<Message>;
@@ -17,6 +18,8 @@ interface PostsProps {
 
 const Posts = (props: PostsProps) => {
   const { posts, replyState, onFetchMore, onSubscribe, onReply, onViewReply } = props;
+
+  const [message, setMessage] = useState<Message | null>(null);
 
   const [showImage, setShowImage] = useState(false);
   const [image, setImage] = useState("");
@@ -52,6 +55,7 @@ const Posts = (props: PostsProps) => {
     setShowFile(true);
   };
 
+  console.log(message);
   return (
     <Fragment>
       <Modal show={showImage} hideModal={() => setShowImage(false)}>
@@ -75,6 +79,7 @@ const Posts = (props: PostsProps) => {
               onShowImage={onShowImage}
               onShowFile={onShowFile}
               onReply={() => onReply!({ parent: post, sibling: null })}
+              onShowOptions={(message) => setMessage(message)}
             />
             {/* To view all reply */}
             {totalReplies! > 0 && (
@@ -105,12 +110,14 @@ const Posts = (props: PostsProps) => {
                     onShowImage={onShowImage}
                     onShowFile={onShowFile}
                     onReply={() => onReply!({ parent: post, sibling: reply })}
+                    onShowOptions={(message) => setMessage(message)}
                   />
                 </div>
               ))}
           </div>
         );
       })}
+      <OptionDrawer message={message} onHide={() => setMessage(null)} />
     </Fragment>
   );
 };

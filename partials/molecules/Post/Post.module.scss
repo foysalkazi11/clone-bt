@@ -42,6 +42,9 @@
     }
   }
   &__action {
+    @include respond(md) {
+      display: none;
+    }
     opacity: 0;
     visibility: hidden;
     transition: all 0.3s ease-out;
@@ -174,4 +177,11 @@
     font-size: 1.3rem;
     margin-top: 5px;
   }
+}
+
+.menu {
+  position: absolute;
+  bottom: 0;
+  height: 30rem;
+  background-color: red;
 }
