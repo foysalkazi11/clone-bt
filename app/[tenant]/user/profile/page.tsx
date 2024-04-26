@@ -1,25 +1,51 @@
 "use client";
 
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useRef, useState } from "react";
 import { FormProvider, SubmitHandler, useForm, useFormContext } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { faCamera } from "@fortawesome/pro-regular-svg-icons";
-
+import { faAngleDown, faCamera } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
-
 import Header from "@atomic/organism/Header/Header.component";
-
 import { useMutation, useQuery } from "@apollo/client";
 import { GET_USER, UPDATE_USER } from "@graphql/user.graphql";
 import { UserQuery } from "@type/graphql";
-
 import styles from "./page.module.scss";
 import { uploadImageByPath } from "utils/image/uploadImage";
 import imagePaths from "configs/images";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { toastSuccess } from "utils/toast";
+import timeZones from "../../../../data/time-zones-names.json";
+import ShowSuggestion from "@atomic/molecules/Suggestion/ShowSuggestion.component";
+import GeneralTextFieldComponent from "@atomic/atoms/Forms/textfield/generalTextfield/GeneralTextField.component";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
+type TimeZoneInfo = {
+  abbreviation: string;
+  alternativeName: string;
+  continentCode: string;
+  continentName: string;
+  countryCode: string;
+  countryName: string;
+  group: string[];
+  mainCities: string[];
+  name: string;
+  rawFormat: string;
+  rawOffsetInMinutes: number;
+};
+
+const listForTimeZone: [string, TimeZoneInfo][] = Object.entries(JSON.parse(JSON.stringify(timeZones)));
+const optionsListForTimeZone = listForTimeZone.map(([index, timezone]) => {
+  let name = timezone?.name;
+  let countryName = timezone?.continentName;
+  const GMT = `(GMT ${timezone?.rawFormat?.slice(0, 5)})`;
+  let label = `${name}, ${countryName} ${GMT}`;
+  return {
+    label,
+    value: label?.toLowerCase(),
+  };
+});
 
 const userSchema = z.object({
   displayName: z.string().nullable(),
@@ -82,6 +108,7 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
             firstName: data.firstName,
             image,
             lastName: data.lastName,
+            location: data.location,
           },
         },
       },
@@ -153,8 +180,13 @@ const Summary = (props: UserQuery["getUserInfo"]) => {
 const Menu = ["About", "Membership", "Notification"] as const;
 const Profile = ({ loading, onSubmit }: { loading: boolean; onSubmit: SubmitHandler<TUser> }) => {
   const [tabValue, setTabValue] = useState<(typeof Menu)[number]>("About");
+  const [showLocationSuggestionsBox, setShowLocationSuggestionsBox] = useState(false);
+  const timezoneRef = useRef<HTMLInputElement>(null);
+  const { register, handleSubmit, setValue } = useFormContext<TUser>();
 
-  const { register, handleSubmit } = useFormContext<TUser>();
+  const handleLocationSelect = (value: string) => {
+    setValue("location", value);
+  };
 
   return (
     <div className={styles.profile}>
@@ -189,10 +221,28 @@ const Profile = ({ loading, onSubmit }: { loading: boolean; onSubmit: SubmitHand
               <label>Email</label>
               <input type="email" {...register("email")} disabled />
             </fieldset>
-            <fieldset className={`col-6 ${styles.profile__field}`}>
-              <label>Location</label>
-              <input type="text" {...register("location")} value="Role" />
-            </fieldset>
+            <div className={`col-6`} style={{ position: "relative" }}>
+              <fieldset className={`${styles.profile__field}`}>
+                <label>Location</label>
+                <GeneralTextFieldComponent
+                  onClick={() => setShowLocationSuggestionsBox((pre) => !pre)}
+                  type="text"
+                  name="location"
+                  readOnly
+                  icon={<FontAwesomeIcon icon={faAngleDown} size="sm" />}
+                  placeholder="Select location"
+                />
+              </fieldset>
+              <ShowSuggestion
+                list={optionsListForTimeZone}
+                handleClickList={(list) => handleLocationSelect(list.label)}
+                style={{ display: showLocationSuggestionsBox ? "block" : "none", top: "80%", width: "96%" }}
+                placeholder="Search Location"
+                closeSuggestionBox={() => setShowLocationSuggestionsBox(false)}
+                ref={timezoneRef}
+              />
+            </div>
+
             <fieldset className="col-12">
               <button type="submit" className={styles.profile__submit}>
                 {loading ? <Spinner /> : "Update Profile"}
