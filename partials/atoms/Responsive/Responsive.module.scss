@@ -1,0 +1,15 @@
+@import "mixins";
+
+.hideOnDesktop {
+  display: none;
+  @include respond(md) {
+    display: block;
+  }
+}
+
+.hideOnMobile {
+  display: block;
+  @include respond(md) {
+    display: none;
+  }
+}
