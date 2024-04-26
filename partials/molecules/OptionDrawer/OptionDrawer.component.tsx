@@ -4,6 +4,7 @@ import ReactDOM from "react-dom";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faClone, faPen, faReply, faTrash, faFaceSmile, faLink, faThumbTack } from "@fortawesome/pro-regular-svg-icons";
 import useHideOnClickOutside from "hooks/interface/useHideOnClickOutside";
+import { useSwipeable } from "react-swipeable";
 
 const OptionDrawer = (props: DrawerProps) => {
   const menuEl = window.document?.getElementById("bottom-menu-portal");
@@ -18,12 +19,12 @@ interface DrawerProps {
 const Drawer: React.FC<DrawerProps> = (props) => {
   const { message, onHide } = props;
   const show = message !== null;
-  console.log(message, show);
 
-  const ref = useHideOnClickOutside(onHide);
+  // const ref = useHideOnClickOutside(onHide);
+  const handlers = useSwipeable({ onSwipedDown: onHide, swipeDuration: 300, trackMouse: true });
 
   return (
-    <div ref={ref} className={styles.drawer} style={{ transform: show ? "translateY(0%)" : "translateY(100%)" }}>
+    <div className={styles.drawer} style={{ transform: show ? "translateY(0%)" : "translateY(100%)" }} {...handlers}>
       <ul className={styles.drawer__menu}>
         <li>
           <button>

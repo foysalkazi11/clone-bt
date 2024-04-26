@@ -44,12 +44,10 @@ const Post: React.FC<PostProps> = (props) => {
   const { _id, senderProfile, siblingMessage, files, spaceInfo, images, createdAt, content, isPinned, link } = message;
 
   const navigation = useNavigation();
-
-  const [showDrawer, setShowDrawer] = useState(false);
-
   const {
     isHome,
-    space: { name, slug, spaceType },
+    panel: { left },
+    space: { slug },
   } = useSpace();
   const output = useEditorContent(content!);
 
@@ -106,7 +104,7 @@ const Post: React.FC<PostProps> = (props) => {
 
   let touchTimer: any;
   const onTouchStart = () => {
-    touchTimer = setTimeout(functionality, 3000);
+    touchTimer = setTimeout(functionality, 2000);
   };
 
   const functionality = () => {
@@ -118,6 +116,8 @@ const Post: React.FC<PostProps> = (props) => {
     clearTimeout(touchTimer);
   };
 
+  // console.log(left);
+
   return (
     <article
       ref={postRef}
@@ -125,6 +125,7 @@ const Post: React.FC<PostProps> = (props) => {
       style={isReply ? { padding: "1rem 2rem 1rem 8rem" } : {}}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
+      onTouchMove={onTouchEnd}
     >
       <Avatar size="4rem" src={senderProfile?.image} className="mr-20" />
       <div className={styles.post__content}>
