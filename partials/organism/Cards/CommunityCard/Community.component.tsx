@@ -88,8 +88,8 @@ const CommunityCard: React.FC<CommunityProps> = (props) => {
         <IconButton className={styles.action__share} icon={faShareNodes} variant="white" size={30} />
       </div>
       <div className={styles.community__content}>
-        <span>{members.length ?? 0} Members</span>
-        <h5>{name}</h5>
+        <span className="text-small">{members.length ?? 0} Members</span>
+        <h5 className="headingFive">{name}</h5>
       </div>
     </article>
   );

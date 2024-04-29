@@ -76,15 +76,11 @@ $offsetX: 30rem;
   }
 }
 
-.headline {
-  color: #303030;
-  font-size: 1.8rem;
-  font-weight: 500;
-  padding: 1.5rem 0.5rem;
+.headlineBottomBorder {
   width: 60%;
   border-bottom: 1px solid #ddd;
   position: relative;
-  margin-bottom: 3rem;
+  margin-bottom: 2rem;
   &::before {
     content: "";
     position: absolute;
@@ -97,12 +93,41 @@ $offsetX: 30rem;
   }
 }
 
-.wrapper {
-  margin: 0 $offsetX;
+.headline {
+  color: #303030;
+  font-size: 1.8rem;
+  font-weight: 500;
+  padding: 1.5rem 0.5rem;
+  width: 100%;
+  // margin-bottom: 3rem;
+  text-wrap: nowrap;
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 2.4rem;
+  span {
+    font-family: Inter;
+    font-size: 1.6rem;
+    font-weight: 400;
+    line-height: 1.9rem;
+    color: var(--primary-color);
+    align-items: end;
+  }
+}
+
+.wrapper {
+  width: 100%;
+  max-width: 138rem;
+  height: auto;
+  margin: 0 auto;
+  // display: flex;
   &__data {
     width: 100%;
-    margin: 5rem 0rem;
+    margin: 2rem 0rem;
+
+    @include respond(md) {
+      margin: 3rem 0rem;
+    }
   }
   &__meetings {
     margin-left: 8rem;
@@ -114,12 +139,20 @@ $offsetX: 30rem;
 
 .menu {
   margin-bottom: 3rem;
+  padding: 0 2.2rem;
   @include flex(between);
   &__filter {
-    @include flex(c);
+    width: 100%;
+
+    @include flex(start);
+    @include respond(md) {
+      @include flex(between);
+    }
   }
   &__button {
     @include button;
+    // width: 7.8rem;
+    // height: 3.1rem;
   }
   &__search {
     @include search;
@@ -128,8 +161,10 @@ $offsetX: 30rem;
   &__mybutton {
     @include button;
     color: var(--primary-color, #fe5d1f);
-    width: 16rem;
+    width: 16.4rem;
+    height: 4.2rem;
     position: relative;
+    text-wrap: nowrap;
     span {
       position: absolute;
       right: -1rem;
@@ -140,6 +175,75 @@ $offsetX: 30rem;
       width: 2rem;
       @include flex(center);
       border-radius: 50%;
+    }
+  }
+}
+
+.mobileActionButtonContainer {
+  width: 100%;
+  padding: 3.5rem 2.2rem;
+  padding-bottom: 0;
+  @include flex(start);
+  gap: 1.8rem;
+  overflow-x: scroll; /* Enable horizontal scrolling */
+  scrollbar-width: none; /* Hide scrollbar (works in most browsers) */
+  -ms-overflow-style: none; /* Hide for Internet Explorer and Edge */
+
+  /* Optional: Hide scrollbar track (visual cue) on hover */
+  &::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+}
+
+.discovery {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+  @include respond(xxl) {
+    padding-left: 1.7rem;
+  }
+
+  &__titleContainer {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-right: 2.4rem;
+
+    &__viewAll {
+      font-family: Inter;
+      font-size: 1.6rem;
+      font-weight: 400;
+      line-height: 1.9rem;
+      color: var(--primary-color);
+    }
+  }
+
+  &__cardContainer {
+    width: 100%;
+    @include flex(start);
+    gap: 2.1rem;
+    @include respond(md) {
+      gap: 1.6rem;
+    }
+    overflow-x: scroll; /* Enable horizontal scrolling */
+    scrollbar-width: none; /* Hide scrollbar (works in most browsers) */
+    -ms-overflow-style: none; /* Hide for Internet Explorer and Edge */
+
+    /* Optional: Hide scrollbar track (visual cue) on hover */
+    &::-webkit-scrollbar-track {
+      background-color: transparent;
+    }
+  }
+
+  &__card {
+    width: 33rem;
+    height: auto;
+    flex-shrink: 0;
+    @include respond(md) {
+      width: 24.5rem;
+      height: auto;
     }
   }
 }

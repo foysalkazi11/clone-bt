@@ -3,7 +3,7 @@
 import { useQuery } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
-import { faFlagPennant, faSearch, faSliders, faUser } from "@fortawesome/pro-regular-svg-icons";
+import { IconDefinition, faFlagPennant, faSearch, faSliders, faUser } from "@fortawesome/pro-regular-svg-icons";
 import { GET_ALL_SPACES, GET_GLOBAL_SPACES, GET_MY_SPACE_COUNT } from "@graphql/space.graphql";
 import styles from "./page.module.scss";
 import Link from "next/link";
@@ -15,6 +15,8 @@ import { SpaceFragment } from "@type/graphql";
 import Header from "@atomic/organism/Header/Header.component";
 import useNavigation from "hooks/useNavigation";
 import useActivitiyStatus from "hooks/api/useActivitiyStatus";
+import { HideOnDesktop, HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
+import { faCameraWeb } from "@fortawesome/pro-light-svg-icons";
 
 interface SpaceProps {
   params: {
@@ -38,12 +40,26 @@ const Space = ({ params }: SpaceProps) => {
   return (
     <Fragment>
       <Header tenant={params.tenant} />
-      <div className={styles.hero} style={{ backgroundImage: `url(${banner})` }}>
-        <div className={styles.hero__box}>
-          <h2>{name} Spaces</h2>
-          <p>Where you learn to blend life into your lifestyle</p>
+      <HideOnDesktop>
+        <div className={styles.mobileActionButtonContainer}>
+          <LinkBtn
+            href={navigation.toTenant(routes.hub)}
+            btnText="My Spaces"
+            icon={faFlagPennant}
+            counter={mySpaceCount?.getMySpacesCount}
+          />
+          <LinkBtn btnText="My Meetups" icon={faCameraWeb} />
         </div>
-      </div>
+      </HideOnDesktop>
+      <HideOnMobile>
+        <div className={styles.hero} style={{ backgroundImage: `url(${banner})` }}>
+          <div className={styles.hero__box}>
+            <h2>{name} Spaces</h2>
+            <p>Where you learn to blend life into your lifestyle</p>
+          </div>
+        </div>
+      </HideOnMobile>
+
       <div className={styles.wrapper}>
         <div className={styles.wrapper__data}>
           <div className={styles.menu}>
@@ -55,24 +71,37 @@ const Space = ({ params }: SpaceProps) => {
                 <Icon icon={faSearch} size={16} />
               </button>
             </div>
-            {existInTenant && (
-              <Link href={navigation.toTenant(routes.hub)} className={styles.menu__mybutton}>
-                <span>{mySpaceCount?.getMySpacesCount}</span>
-                <Icon icon={faFlagPennant} size={16} className="mr-10" /> My Spaces
-              </Link>
-            )}
+            <HideOnMobile>
+              {existInTenant && (
+                <LinkBtn
+                  href={navigation.toTenant(routes.hub)}
+                  btnText="My Spaces"
+                  icon={faFlagPennant}
+                  counter={mySpaceCount?.getMySpacesCount}
+                />
+              )}
+            </HideOnMobile>
           </div>
           <div className={styles.discovery}>
             <div>
-              <h3 className={styles.headline}>Featured Communities</h3>
-              <div className="row">
+              <div className={styles.headline}>
+                <h3>Featured Communities</h3>
+                <span>View All</span>
+              </div>
+              <div className={styles.headlineBottomBorder}> </div>
+
+              <div className={styles.discovery__cardContainer}>
                 <Spaces
                   spaces={existInTenant ? userSpaces?.getAllSpaces ?? [] : globalSpaces?.getAllSpacesGlobal ?? []}
                 />
               </div>
             </div>
-            <div className="mt-30 mb-30">
-              <h3 className={styles.headline}>Upcoming Events</h3>
+            <div>
+              <div className={styles.headline}>
+                <h3>Upcoming Events</h3>
+                <span>View All</span>
+              </div>
+              <div className={styles.headlineBottomBorder}> </div>
               <div className="row">
                 {/* {events?.getAllSpaceEventSuggestions?.map((event) => (
                   <div key={event._id} className="col-3">
@@ -90,9 +119,23 @@ const Space = ({ params }: SpaceProps) => {
 
 export default Space;
 
+type LinkButProps = {
+  href?: string;
+  btnText?: string;
+  icon?: IconDefinition;
+  counter?: number | string;
+};
+
+const LinkBtn = ({ href = "#", counter = "", btnText = "Btn", icon = faFlagPennant }: LinkButProps) => (
+  <Link href={href} className={styles.menu__mybutton}>
+    {counter && <span>{counter}</span>}
+    <Icon icon={icon} size={16} className="mr-10" /> {btnText}
+  </Link>
+);
+
 const Spaces = ({ spaces }: { spaces: SpaceFragment[] }) =>
   spaces?.map((space) => (
-    <div key={space._id} className="col-3">
+    <div className={styles.discovery__card} key={space._id}>
       <CommunityCard space={space} />
     </div>
   ));
