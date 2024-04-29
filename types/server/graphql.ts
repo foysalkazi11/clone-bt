@@ -195,6 +195,7 @@ export type CreateEditTenant = {
 };
 
 export type CreateEditUser = {
+  description?: InputMaybe<Scalars["String"]["input"]>;
   displayName?: InputMaybe<Scalars["String"]["input"]>;
   firstName?: InputMaybe<Scalars["String"]["input"]>;
   image?: InputMaybe<Scalars["String"]["input"]>;
@@ -296,6 +297,7 @@ export type CreateUserChatInput = {
 };
 
 export type CreateUserInput = {
+  description?: InputMaybe<Scalars["String"]["input"]>;
   displayName?: InputMaybe<Scalars["String"]["input"]>;
   email: Scalars["String"]["input"];
   firstName?: InputMaybe<Scalars["String"]["input"]>;
@@ -610,6 +612,7 @@ export type Member = {
   __typename?: "Member";
   _id: Scalars["ID"]["output"];
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
   displayName?: Maybe<Scalars["String"]["output"]>;
   email: Scalars["String"]["output"];
   firstName?: Maybe<Scalars["String"]["output"]>;
@@ -1135,7 +1138,6 @@ export type Query = {
   /**   Group */
   getAllGroupsForATenant: Array<Group>;
   getAllMembersOfASpace: UsersWithPagination;
-  getAllMembersOfASpace2: UsersWithPagination;
   /**   SpaceArchive */
   getAllSpaceArchives: Array<SimpleSpaceArchive>;
   /**   SpaceBlog */
@@ -1181,7 +1183,6 @@ export type Query = {
   listReplyMessages: Array<Message>;
   listUserImages: UserImages;
   listUserTenantInfo: Array<UserTenant>;
-  searchSpaceUsers: Array<UserProfile>;
   /**   viewItemsInASpaceGroup(slug: String!): [Space!]! */
   viewItemsInAUserGroup: UserProfileWithPagination;
 };
@@ -1232,13 +1233,6 @@ export type QueryGetAllGroupsForASpaceArgs = {
 
 export type QueryGetAllMembersOfASpaceArgs = {
   input: GetAllMembersOfASpaceInput;
-};
-
-export type QueryGetAllMembersOfASpace2Args = {
-  forFacilitators?: InputMaybe<Scalars["Boolean"]["input"]>;
-  limit?: InputMaybe<Scalars["Float"]["input"]>;
-  page?: InputMaybe<Scalars["Float"]["input"]>;
-  spaceId: Scalars["String"]["input"];
 };
 
 export type QueryGetAllSpaceArchivesArgs = {
@@ -1339,10 +1333,6 @@ export type QueryListReplyMessagesArgs = {
 
 export type QueryListUserImagesArgs = {
   input: UserImagesInput;
-};
-
-export type QuerySearchSpaceUsersArgs = {
-  input: MentionListFilter;
 };
 
 export type QueryViewItemsInAUserGroupArgs = {
@@ -1779,6 +1769,7 @@ export type UserProfile = {
   __typename?: "UserProfile";
   _id: Scalars["ID"]["output"];
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
   displayName?: Maybe<Scalars["String"]["output"]>;
   email?: Maybe<Scalars["String"]["output"]>;
   firstName?: Maybe<Scalars["String"]["output"]>;
@@ -3508,6 +3499,8 @@ export type UserQuery = {
     image?: string | null;
     lastName?: string | null;
     role?: RoleType | null;
+    location?: string | null;
+    description?: string | null;
   };
 };
 
@@ -8519,6 +8512,8 @@ export const UserDocument = {
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "role" } },
+                { kind: "Field", name: { kind: "Name", value: "location" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
               ],
             },
           },

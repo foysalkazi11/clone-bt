@@ -10,6 +10,8 @@ export const GET_USER = gql(`
       image
       lastName
       role
+      location
+      description
     }
   }
 `);
