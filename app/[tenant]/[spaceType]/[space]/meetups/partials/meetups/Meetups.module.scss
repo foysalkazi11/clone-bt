@@ -28,9 +28,18 @@
   }
   &__content {
     padding: 0 2rem;
+    @include respond(400px) {
+      padding: 0 1rem;
+    }
   }
   &__items {
     padding: 0 6rem;
+    @include respond(sm) {
+      padding: 0 3rem;
+    }
+    @include respond(400px) {
+      padding: 0 1.5rem;
+    }
   }
 }
 

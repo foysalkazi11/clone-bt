@@ -224,7 +224,7 @@
 }
 
 .container {
-  max-width: $container;
+  max-width: var(--container);
   margin: auto;
 }
 

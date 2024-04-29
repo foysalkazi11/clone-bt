@@ -87,9 +87,24 @@ video {
   vertical-align: baseline;
 }
 
+*,
+::after,
+::before {
+  box-sizing: border-box;
+}
+
 html {
   line-height: 1;
-  font-size: 10px;
+  font-size: 62.5%;
+}
+
+body {
+  background-color: #f8f8f8;
+  min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
+  font-size: 1.6rem;
+  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
 }
 
 ul,
@@ -122,10 +137,6 @@ blockquote:after {
   content: none;
 }
 
-a img {
-  border: none;
-}
-
 article,
 aside,
 details,
@@ -142,13 +153,12 @@ summary {
   display: block;
 }
 
-* {
-  box-sizing: border-box;
-}
-
 a {
   text-decoration: none;
   color: inherit;
+  img {
+    border: none;
+  }
 }
 
 sup {

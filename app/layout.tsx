@@ -1,5 +1,7 @@
 import AuthProvider from "context/Auth.context";
 import ApolloProvider from "context/Apollo.context";
+import { Inter, Roboto } from "next/font/google";
+
 import "react-toastify/dist/ReactToastify.css";
 
 // react calender css
@@ -10,8 +12,21 @@ import "react-calendar/dist/Calendar.css";
 import "@wojtekmaj/react-daterange-picker/dist/DateRangePicker.css";
 
 import type { Metadata } from "next";
-import "styles/globals.scss";
+import "styles/main.scss";
 import { ToastContainer } from "react-toastify";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const roboto = Roboto({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-roboto",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Home - Space",
@@ -20,7 +35,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={[inter.variable, roboto.variable].join(" ")}>
       <body>
         <AuthProvider>
           <ApolloProvider>{children}</ApolloProvider>
