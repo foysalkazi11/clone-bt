@@ -1,9 +1,12 @@
 @mixin editor {
+  font-family: var(--font-roboto);
+
   // Regular
   p {
-    color: #707070;
-    font-size: 1.6rem;
+    color: var(--text-color);
+    font-size: 1.4rem;
     line-height: 2rem;
+    margin-bottom: 1rem;
   }
 
   // Headline
@@ -14,6 +17,7 @@
   h5,
   h6 {
     line-height: 1.1;
+    margin-bottom: 5px;
   }
 
   h1 {

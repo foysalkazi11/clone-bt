@@ -1,15 +1,19 @@
-@import "variables";
 @import "../../../../../../styles/components/editor/document.scss";
+@import "mixins";
 
 .blog {
   &__details {
     height: 100%;
     background-color: #fff;
     padding: 3rem;
+    @include respond(md) {
+      overflow: auto;
+    }
   }
   &__title {
     text-transform: capitalize;
     font-size: 2rem;
+    line-height: 2.5rem;
     color: var(--primary-color, #fe5d1f);
     margin-bottom: 1rem;
   }
