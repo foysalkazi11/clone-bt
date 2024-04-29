@@ -1,6 +1,5 @@
 import React, { ForwardedRef, ReactNode, forwardRef } from "react";
 import { useFormContext } from "react-hook-form";
-import { InputValidationObjType } from "types/inputValidationObjType";
 import styles from "./GeneralTextField.module.scss";
 
 type InputComponentProps = React.ComponentPropsWithRef<"input"> & {

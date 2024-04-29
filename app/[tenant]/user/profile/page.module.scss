@@ -11,8 +11,9 @@
   align-items: center;
   justify-content: center;
   &__box {
+    width: 100%;
     height: 15rem;
-    width: 50%;
+    max-width: 1018px;
     background: #ffffff 0% 0% no-repeat padding-box;
     border-radius: 29px;
     opacity: 0.76;
@@ -20,16 +21,30 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    padding: 1rem;
     h2 {
       font-size: 45px;
       color: var(--primary-color, #fe5d1f);
       font-weight: 400;
       margin-bottom: 1rem;
+      @include respond(md) {
+        font-size: 40px;
+      }
+      @include respond(sm) {
+        font-size: 30px;
+      }
     }
     p {
       font-size: 45px;
       color: var(--primary-color, #fe5d1f);
       font-weight: 200;
+      text-align: center;
+      @include respond(md) {
+        font-size: 40px;
+      }
+      @include respond(sm) {
+        font-size: 30px;
+      }
     }
   }
 }
@@ -113,7 +128,7 @@
 }
 .profile {
   &__field {
-    margin-bottom: 1rem;
+    //margin-bottom: 1rem;
     label {
       display: block;
       font-size: 1.4rem;
@@ -143,5 +158,38 @@
     border-radius: 10rem;
     margin: 2rem auto 2rem;
     display: block;
+  }
+}
+
+.userContentContainer {
+  display: flex;
+  gap: 2rem;
+
+  @include respond(md) {
+    flex-direction: column;
+  }
+
+  &__left {
+    flex: 1; /* Initial width of 250px for left side */
+    min-width: 250px; /* Minimum width for left side */
+  }
+
+  &__right {
+    flex: 2; /* Flex grow factor of 2 for right side */
+  }
+}
+
+.userAboutContainer {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+
+  @include respond(sm) {
+    grid-template-columns: 1fr;
+  }
+
+  & > *:last-child {
+    grid-template-columns: 1fr;
   }
 }
