@@ -3,6 +3,9 @@
 
 .wrapper {
   padding: 2rem 3rem;
+  @include respond(sm) {
+    padding: 2rem;
+  }
 }
 
 .actions {
@@ -28,12 +31,19 @@
       color: var(--primary-color, #fe5d1f);
       margin-bottom: 1rem;
       font-size: 1.6rem;
+      @include respond(md) {
+        line-height: 2rem;
+      }
       text-decoration: underline;
       display: block;
     }
     > p {
       margin-bottom: 1rem;
       font-size: 1.4rem;
+      line-height: 1.6rem;
+      overflow-wrap: anywhere;
+      color: var(--text-color);
+      font-family: var(--font-roboto);
     }
   }
   &__details {
