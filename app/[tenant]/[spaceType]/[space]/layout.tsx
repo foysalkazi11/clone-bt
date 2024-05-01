@@ -23,7 +23,8 @@ interface SpaceLayoutProps {
 }
 function SpaceLayout({ children, params }: SpaceLayoutProps) {
   const { space, tenant, spaceType } = params;
-  const { existInTenant } = useUser();
+  const { id, existInTenant } = useUser();
+
   const router = useRouter();
   const [state, dispatch] = useReducer(reducer, DefaultSpace);
 
@@ -53,7 +54,8 @@ function SpaceLayout({ children, params }: SpaceLayoutProps) {
 
   useNotification(space);
 
-  if (!existInTenant) {
+  /** When user doesn't exist in tenant but tries to visit space level pages */
+  if (!existInTenant && id !== "") {
     router.push(`/${tenant}`);
   }
 
