@@ -1,4 +1,3 @@
-@import "variables";
 @import "mixins";
 
 %btn {
@@ -6,7 +5,7 @@
   border: 0;
   background: none;
   appearance: none;
-  font-family: $font;
+  font-family: var(--font-inter);
   padding: 0 25px;
   height: 4.5rem;
   border-radius: 5px;
@@ -42,8 +41,8 @@
 }
 
 .btn-tabs {
-  box-shadow: 1px 2px 4px $shadowGrey;
-  border: 1px solid $lightBgGrey;
+  box-shadow: 1px 2px 4px var(--bg);
+  border: 1px solid var(--bg-light);
   background-color: white;
   border-radius: 0.8rem;
   display: flex;
@@ -99,10 +98,10 @@
 
 .btn-tertiary {
   @extend %btn;
-  background: $tertiaryColor;
+  background: var(--secondary-color);
   color: white;
   &:hover {
-    // background-color: lighten($color: $tertiaryColor, $amount: 5);
+    // background-color: lighten($color:  var(--secondary-color), $amount: 5);
   }
 }
 
@@ -118,11 +117,11 @@
 
 .btn-grey {
   @extend %btn;
-  background-color: $lightBgGrey;
-  color: $darkBlue;
-  border: 1px solid $darkGrey;
+  background-color: var(--bg-light);
+  color: var(--color-text-dark);
+  border: 1px solid var(--bg-dark);
   &:hover {
-    // background-color: darken($color: $lightBgGrey, $amount: 5);
+    // background-color: darken($color: var(--bg-light), $amount: 5);
   }
 }
 
@@ -150,11 +149,11 @@
 
 .btn-outline-secondary {
   @extend %btn-outline;
-  border-color: $red;
-  color: $red;
+  border-color: var(--color-red);
+  color: var(--color-red);
   transition: 0.3s;
   &:hover {
-    background-color: $red;
+    background-color: var(--color-red);
     color: white;
     border: 1px solid transparent;
   }
@@ -162,11 +161,11 @@
 
 .btn-outline-tertiary {
   @extend %btn-outline;
-  border-color: $orange;
-  color: $orange;
+  border-color: var(--color-orange);
+  color: var(--color-orange);
   transition: 0.3s;
   &:hover {
-    background-color: $orange;
+    background-color: var(--color-orange);
     color: white;
     border: 1px solid transparent;
   }
@@ -174,7 +173,7 @@
 
 .btn-outline-weight {
   @extend %btn-outline;
-  border-color: $darkGrey;
+  border-color: var(--bg-dark);
   color: var(--primary-color, #fe5d1f);
   transition: 0.3s;
   &:hover {

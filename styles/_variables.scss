@@ -1,29 +1,21 @@
-//site color
-$red: #c62727;
-$orange: #80c627;
-$darkBlue: #3e4d59;
-
-//site font
-$textColor: #112433;
-$lightTextColor: #666666;
-$lightBgGrey: #f6f6f6;
-$darkGrey: #dbdbdb;
-$shadowGrey: #ececec;
-
-$font: "Segoe UI", sans-serif;
-
 :root {
   --primary-color: #fe5d1f;
   --secondary-color: #28c397;
-  --red: #c62727;
-  --orange: #80c627;
-  --darkBlue: #3e4d59;
 
-  --text-color: #707070;
-  --lightTextColor: #666666;
-  --lightBgGrey: #f6f6f6;
-  --darkGrey: #dbdbdb;
-  --shadowGrey: #ececec;
+  --color-red: #c62727;
+  --color-orange: #80c627;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  --color-text: #112433;
+  --color-text-light: #666666;
+  --color-text-dark: #3e4d59;
+
+  --color-grey-1:#707070
+
+  --bg: #ececec;
+  --bg-light: #f6f6f6;
+  --bg-dark: #dbdbdb;
 
   --container: 120rem;
 }

@@ -1,10 +1,9 @@
-@import "variables";
 @import "mixins";
 
 .title {
   font-size: 1.6rem;
   font-weight: 400;
-  color: $border;
+  color: var(--color-grey-1);
 }
 
 .accordion {
@@ -25,7 +24,7 @@
 
   .arrowIcon {
     transition: transform 0.3s;
-    color: $border;
+    color: var(--color-grey-1);
   }
 
   &.active {
