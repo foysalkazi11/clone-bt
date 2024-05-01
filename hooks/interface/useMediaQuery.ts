@@ -8,44 +8,31 @@ const getQuery = (query: IQuery) => {
   if (typeof query === "object") {
     const [key, value] = Object.entries(query)[0];
     return `(${key}-width: ${value})`;
+  } else {
+    if (query === "xsm") return "(max-width: 22.5em)";
+    else if (query === "sm") return "(max-width: 36em)";
+    else if (query === "md") return "(max-width: 48em)";
+    else if (query === "lg") return "(max-width: 62em)";
+    else if (query === "xl") return "(max-width: 75em)";
+    else return "(max-width: 87.5em)";
   }
-  if (query === "xsm") return "(max-width: 22.5em)";
-  if (query === "sm") return "(max-width: 36em)";
-  if (query === "md") return "(max-width: 48em)";
-  if (query === "lg") return "(max-width: 62em)";
-  if (query === "xl") return "(max-width: 75em)";
-  if (query === "xxl") return "(max-width: 87.5em)";
 };
 
 export function useMediaQuery(media: IQuery): boolean {
-  const query = useMemo(() => {
-    return getQuery(media);
-  }, [media]);
-
-  const getMatches = (query: string): boolean => {
-    // Prevents SSR issues
-    if (typeof window !== "undefined") {
-      return window.matchMedia(query).matches;
-    }
-    return false;
-  };
-
-  const [matches, setMatches] = useState<boolean>(getMatches(query!));
-
-  function handleChange() {
-    setMatches(getMatches(query!));
-  }
+  const [matches, setMatches] = useState(false);
 
   useEffect(() => {
-    const matchMedia = window.matchMedia(query!);
+    const mediaQuery = window.matchMedia(getQuery(media));
 
-    // Triggered at the first client-side load and if query changes
-    handleChange();
+    function handleMatchChange(matches: boolean) {
+      setMatches(matches);
+    }
 
-    matchMedia.addEventListener("change", handleChange);
-    return () => matchMedia.removeEventListener("change", handleChange);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query]);
+    handleMatchChange(mediaQuery.matches);
 
-  return matches || false;
+    mediaQuery.addEventListener("change", (query) => handleMatchChange(query.matches));
+    return () => mediaQuery.removeEventListener("change", (query) => handleMatchChange(query.matches));
+  }, [media]);
+
+  return matches;
 }

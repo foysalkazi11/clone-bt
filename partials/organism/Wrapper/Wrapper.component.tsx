@@ -89,10 +89,19 @@ interface AdminWrapperProps extends React.HTMLAttributes<HTMLDivElement> {
   padding?: CSSProperties["padding"];
 }
 export const AdminWrapper = (props: AdminWrapperProps) => {
-  const { children, padding } = props;
+  const { children, padding, ...divProps } = props;
+
+  const dispatch = useSpaceDispatch();
+
+  const centerPanel = useSwipe({
+    onSwipedRight: () => {
+      dispatch({ type: "TOGGLE_PANEL", payload: "left" });
+    },
+  });
+
   return (
     <div style={{ width: "100%" }}>
-      <div className={styles.wrapper} style={{ padding }}>
+      <div className={styles.wrapper} style={{ padding }} {...divProps} {...centerPanel}>
         {children}
       </div>
     </div>

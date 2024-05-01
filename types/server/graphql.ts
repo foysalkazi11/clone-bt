@@ -2723,7 +2723,7 @@ export type OnUserActivitySubscriptionVariables = Exact<{
 
 export type OnUserActivitySubscription = {
   __typename?: "Subscription";
-  onUpdateUserStatus: { __typename?: "UserOnlineStatus"; userId?: string | null };
+  onUpdateUserStatus: { __typename?: "UserOnlineStatus"; userId?: string | null; online?: boolean | null };
 };
 
 export type GetAllMembersQueryVariables = Exact<{
@@ -6340,7 +6340,10 @@ export const OnUserActivityDocument = {
             ],
             selectionSet: {
               kind: "SelectionSet",
-              selections: [{ kind: "Field", name: { kind: "Name", value: "userId" } }],
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "userId" } },
+                { kind: "Field", name: { kind: "Name", value: "online" } },
+              ],
             },
           },
         ],

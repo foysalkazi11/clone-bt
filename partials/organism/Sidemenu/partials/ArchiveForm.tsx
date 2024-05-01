@@ -7,7 +7,7 @@ import { GET_SPACE_BLOGS } from "@graphql/blog.graphql";
 import React, { useState } from "react";
 import Publish from "utils/publish";
 
-import styles from "./ArchiveForm.module.scss";
+import styles from "../Sidemenu.module.scss";
 import { FormProvider, SubmitHandler, useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";

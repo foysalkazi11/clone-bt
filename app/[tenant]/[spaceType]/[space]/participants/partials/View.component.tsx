@@ -12,17 +12,18 @@ import Status from "@atomic/atoms/Status/Status.component";
 import { userStatus } from "hooks/api/useActivitiyStatus";
 
 interface IParticipants extends Member {
+  onlineStatus: {
+    [key: string]: boolean;
+  };
   postCount?: number | null | undefined;
   ref?: (node: HTMLLIElement) => void;
 }
 
 export const Grid = (props: IParticipants) => {
-  const { ref, postCount, ...member } = props;
+  const { ref, postCount, onlineStatus, ...member } = props;
   const navigation = useNavigation();
   const { space } = useSpace();
   const { chatHistory, directMessage, location, meetCall } = space.participantsSettings;
-
-  const status = userStatus();
 
   return (
     <article ref={ref} className={styles.member}>
@@ -30,7 +31,7 @@ export const Grid = (props: IParticipants) => {
         <img src={member.image!} alt={member.displayName!} />
         <figcaption className={styles.member__content}>
           <h3>
-            <Status className="mr-20" online={status[member._id]} /> {member.displayName}
+            <Status className="mr-20" online={onlineStatus[member._id]} /> {member.displayName}
           </h3>
           {location && <p>Austin, TX</p>}
         </figcaption>
@@ -65,7 +66,7 @@ export const Grid = (props: IParticipants) => {
 };
 
 export const List = (props: IParticipants) => {
-  const { ref, postCount, ...member } = props;
+  const { ref, postCount, onlineStatus, ...member } = props;
   const { id, tenant } = useSpace();
   return (
     <article ref={ref} className={styles.list__card}>
@@ -73,7 +74,7 @@ export const List = (props: IParticipants) => {
       <div className={styles.list__content}>
         <header className={styles.list__header}>
           <h3>
-            <span className={styles.status} />
+            <Status className="mr-20" online={onlineStatus[member._id]} />
             {member.displayName}
           </h3>
           <p>Austin, TX</p>

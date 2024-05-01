@@ -55,6 +55,7 @@ export const SUBSCRIBE_USER_STATUS = gql(`
   subscription OnUserActivity($tenantId: String!) {
     onUpdateUserStatus(tenantId: $tenantId) {
       userId
+      online
     }
   }
 `);
