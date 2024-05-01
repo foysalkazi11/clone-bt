@@ -1,16 +1,26 @@
 @import "mixins";
 
 .auth {
-  @include flex(between);
+  // @include flex(between);
   height: 100dvh;
-  & > * {
-    height: 100%;
-    width: 50%;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  @include respond(md) {
+    grid-template-columns: 1fr;
   }
+
+  // & > * {
+  //   height: 100%;
+  //   width: 50%;
+  // }
   &__aside {
     background-color: #f8f8f8;
     @include flex(center);
     flex-direction: column;
+    @include respond(md) {
+      display: none;
+    }
     img {
       width: 27rem;
     }
@@ -27,6 +37,17 @@
     flex-direction: column;
     background-color: white;
   }
+  &__logo {
+    width: 100%;
+    max-width: 22rem;
+    height: auto;
+    margin: 2rem 1rem;
+    object-fit: contain;
+    display: none;
+    @include respond(md) {
+      display: block;
+    }
+  }
   &__title {
     font-size: 4rem;
     font-weight: 600;
@@ -34,6 +55,12 @@
   &__subtitle {
     font-size: 1.6rem;
     margin: 2rem 0 0;
+    padding: 0 1rem;
+    text-align: center;
+    line-height: 2rem;
+    @include respond(md) {
+      font-size: 1.5rem;
+    }
   }
   &__divider {
     margin: 5rem;
@@ -44,9 +71,19 @@
       position: absolute;
       top: 50%;
       transform: translateY(1px);
+      // width: 100%;
       width: 20rem;
       height: 2px;
       background-color: #eee;
+      @include respond(lg) {
+        width: 15rem;
+      }
+      @include respond(sm) {
+        width: 10rem;
+      }
+      @include respond(xsm) {
+        width: 5rem;
+      }
     }
     &::before {
       right: calc(100% + 2rem);
@@ -64,8 +101,14 @@
     }
   }
   &__suggestion {
+    padding: 0 1rem;
     font-size: 1.5rem;
+    line-height: 2rem;
+    text-align: center;
     color: #777;
+    @include respond(md) {
+      font-size: 1.4rem;
+    }
     a {
       color: var(--primary-color, #fe5d1f);
       font-weight: 600;
@@ -77,7 +120,12 @@
   margin-top: 5rem;
   display: flex;
   flex-direction: column;
-  width: 50rem;
+  width: 100%;
+  max-width: 100%;
+  padding: 0 2rem;
+  @include respond(sm) {
+    padding: 0 1rem;
+  }
   input {
     width: 100%;
     margin-bottom: 3rem;

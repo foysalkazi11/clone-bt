@@ -142,6 +142,7 @@ const LoginPage = ({ params }: PageProps) => {
         <p>Welcome back to the Blending 101. We hope you continue to blend life into your lifestyle!</p>
       </aside>
       <main className={styles.auth__main}>
+        <img className={styles.auth__logo} src="/logo.png" alt="Tenant Logo" />
         <h1 className={styles.auth__title}>Log In</h1>
         <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
           <input placeholder="Your email" type="email" {...register("email")} autoComplete="off" />

@@ -1,0 +1,116 @@
+.carouselContainer {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  transition: all 0.3s ease-in-out;
+  &:hover .navBtnContainer {
+    display: block;
+  }
+}
+
+.carousel {
+  overflow-x: scroll;
+  white-space: nowrap;
+  scroll-snap-type: both;
+  scroll-snap-align: start;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.item {
+  width: 280px;
+  height: auto;
+  @media (min-width: 768px) {
+    width: 300px;
+  }
+  @media (min-width: 1024px) {
+    width: 320px;
+  }
+  display: inline-block;
+  //   margin-right: 0.5rem;
+  scroll-snap-align: start;
+  white-space: normal;
+}
+.itemWithoutWidth {
+  display: inline-block;
+  //   margin-right: 0.5rem;
+  scroll-snap-align: start;
+  white-space: normal;
+}
+
+.navBtnContainer {
+  transition: all 0.3s ease-in-out;
+  display: none;
+}
+
+.nav_btn {
+  display: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  transform: translate(0, -50%);
+  //   opacity: 0;
+  //   background-color: #d6d6d6;
+  background-color: rgba(0, 0, 0, 0.5);
+  color: #f4f4f4;
+  padding: 1rem;
+  font-size: 1.5rem;
+  //   display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease-in-out;
+  z-index: 100;
+  @media (min-width: 576px) {
+    display: flex;
+  }
+  &:hover {
+    background-color: #fe5d1f;
+  }
+  &--left {
+    left: 0;
+  }
+  &--right {
+    right: 0;
+  }
+}
+
+// @media (min-width: 1024px) {
+//   .nav_btn {
+//     display: block;
+//   }
+
+//   .nav_btn:first-child {
+//     right: unset;
+//   }
+
+//   .nav_btn:last-child {
+//     left: unset;
+//   }
+// }
+
+.dotsContainer {
+  position: absolute;
+  top: -2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin: 0 5px;
+  background-color: #d6d6d6;
+  cursor: pointer;
+  transition: background-color 0.3s ease-in-out;
+}
+
+.activeDot {
+  background-color: #fe5d1f;
+}

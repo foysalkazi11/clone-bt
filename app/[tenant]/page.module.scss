@@ -241,9 +241,11 @@ $offsetX: 30rem;
     width: 33rem;
     height: auto;
     flex-shrink: 0;
+    padding-right: 2rem;
     @include respond(md) {
       width: 24.5rem;
       height: auto;
+      padding-right: 1.6rem;
     }
   }
 }
