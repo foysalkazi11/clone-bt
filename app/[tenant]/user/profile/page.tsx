@@ -20,7 +20,12 @@ import timeZones from "../../../../data/time-zones-names.json";
 import ShowSuggestion from "@atomic/molecules/Suggestion/ShowSuggestion.component";
 import GeneralTextFieldComponent from "@atomic/atoms/Forms/textfield/generalTextfield/GeneralTextField.component";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import getGeoTimeZone from "utils/date/geotimezone";
+import getGeoTimeZone, {
+  TimeZoneDataType,
+  getUserLocalTimeOne,
+  getUserLocalTimeThree,
+  getUserLocalTimeTwo,
+} from "utils/date/geotimezone";
 const cities: CityInfoType[] = require("cities.json");
 import admin1 from "../../../../node_modules/cities.json/admin1.json";
 
@@ -76,9 +81,9 @@ const userSchema = z.object({
   image: z.any(),
   role: z.string(),
   email: z.string().email(),
-  location: z.string(),
+  location: z.string().nullable(),
   description: z.string().nullable(),
-  locationInfo: z.string().nullable(),
+  timeZone: z.string().nullable(),
 });
 type TUser = z.infer<typeof userSchema>;
 const userDefault: TUser = {
@@ -90,7 +95,7 @@ const userDefault: TUser = {
   email: "",
   location: "",
   description: "",
-  locationInfo: "",
+  timeZone: "",
 };
 
 const UserProfile = ({ params }: { params: { tenant: string } }) => {
@@ -102,8 +107,6 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
     onCompleted(data) {
       if (!data?.getUserInfo) return;
       const user = data?.getUserInfo;
-      let location = JSON.parse(user.location || "");
-      location = location?.["name"] ? `${location["name"]}, ${location["country"]}` : "";
 
       methods.reset({
         displayName: user?.displayName,
@@ -112,9 +115,9 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
         image: user?.image,
         role: user?.role!,
         email: user?.email,
-        location,
+        location: user?.location,
         description: user?.description,
-        locationInfo: user?.location || "",
+        timeZone: user?.timeZone,
       });
     },
   });
@@ -139,8 +142,9 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
             firstName: data.firstName,
             image,
             lastName: data.lastName,
-            location: data.locationInfo,
+            location: data.location,
             description: data.description,
+            timeZone: data.timeZone,
           },
         },
       },
@@ -217,17 +221,17 @@ const Profile = ({ loading, onSubmit }: { loading: boolean; onSubmit: SubmitHand
   const { register, handleSubmit, setValue } = useFormContext<TUser>();
 
   const handleLocationSelect = async (value: TDropdownListObj) => {
-    // reset({ location: value.label, locationInfo: value.value });
-    const city: CityInfoType = JSON.parse(value.value);
+    setValue("location", value.label);
+    setShowLocationSuggestionsBox(false);
 
+    const city: CityInfoType = JSON.parse(value.value);
     const longitude = parseFloat(city.lng);
     const latitude = parseFloat(city.lat);
-    const data = await getGeoTimeZone(longitude, latitude);
-    console.log(data);
+    const timeZoneData = await getGeoTimeZone(longitude, latitude);
+    setValue("timeZone", JSON.stringify(timeZoneData));
+    const timezoneOne = getUserLocalTimeOne(timeZoneData);
 
-    setValue("location", value.label);
-    setValue("locationInfo", value.value);
-    setShowLocationSuggestionsBox(false);
+    console.log({ timezoneOne });
   };
 
   return (

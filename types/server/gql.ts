@@ -150,7 +150,7 @@ const documents = {
     types.OnSpaceMessageDocument,
   "\n  mutation PostSpaceMessage($input: MessageInput) {\n    createMessage(input: $input) {\n      ...Message\n    }\n  }\n":
     types.PostSpaceMessageDocument,
-  "\n  query User {\n    getUserInfo {\n      _id\n      displayName\n      email\n      firstName\n      image\n      lastName\n      role\n      location\n      description\n    }\n  }\n":
+  "\n  query User {\n    getUserInfo {\n      _id\n      displayName\n      email\n      firstName\n      image\n      lastName\n      role\n      location\n      description\n      timeZone\n    }\n  }\n":
     types.UserDocument,
   "\n  query IdentifyUser($input: CheckUserExistenceInput!) {\n    checkUserExistence(input: $input)\n  }\n":
     types.IdentifyUserDocument,
@@ -606,8 +606,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query User {\n    getUserInfo {\n      _id\n      displayName\n      email\n      firstName\n      image\n      lastName\n      role\n      location\n      description\n    }\n  }\n",
-): (typeof documents)["\n  query User {\n    getUserInfo {\n      _id\n      displayName\n      email\n      firstName\n      image\n      lastName\n      role\n      location\n      description\n    }\n  }\n"];
+  source: "\n  query User {\n    getUserInfo {\n      _id\n      displayName\n      email\n      firstName\n      image\n      lastName\n      role\n      location\n      description\n      timeZone\n    }\n  }\n",
+): (typeof documents)["\n  query User {\n    getUserInfo {\n      _id\n      displayName\n      email\n      firstName\n      image\n      lastName\n      role\n      location\n      description\n      timeZone\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
