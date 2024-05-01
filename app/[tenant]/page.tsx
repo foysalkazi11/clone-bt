@@ -17,6 +17,7 @@ import useNavigation from "hooks/useNavigation";
 import useActivitiyStatus from "hooks/api/useActivitiyStatus";
 import { HideOnDesktop, HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
 import { faCameraWeb } from "@fortawesome/pro-light-svg-icons";
+import { CarouselContainer, CarouselItem } from "@atomic/molecules/carousel/Carousel.component";
 
 interface SpaceProps {
   params: {
@@ -90,25 +91,27 @@ const Space = ({ params }: SpaceProps) => {
               </div>
               <div className={styles.headlineBottomBorder}> </div>
 
-              <div className={styles.discovery__cardContainer}>
+              <CarouselContainer>
                 <Spaces
                   spaces={existInTenant ? userSpaces?.getAllSpaces ?? [] : globalSpaces?.getAllSpacesGlobal ?? []}
                 />
-              </div>
+              </CarouselContainer>
             </div>
+
             <div>
               <div className={styles.headline}>
                 <h3>Upcoming Events</h3>
                 <span>View All</span>
               </div>
               <div className={styles.headlineBottomBorder}> </div>
-              <div className="row">
-                {/* {events?.getAllSpaceEventSuggestions?.map((event) => (
-                  <div key={event._id} className="col-3">
+
+              {/* <CarouselContainer>
+                {events?.getAllSpaceEventSuggestions?.map((event) => (
+                  <div key={event._id} className={styles.discovery__card}>
                     <EventCard {...event} />
                   </div>
-                ))} */}
-              </div>
+                ))}
+              </CarouselContainer> */}
             </div>
           </div>
         </div>
@@ -135,9 +138,11 @@ const LinkBtn = ({ href = "#", counter = "", btnText = "Btn", icon = faFlagPenna
 
 const Spaces = ({ spaces }: { spaces: SpaceFragment[] }) =>
   spaces?.map((space) => (
-    <div className={styles.discovery__card} key={space._id}>
-      <CommunityCard space={space} />
-    </div>
+    <CarouselItem key={space._id}>
+      <div className={styles.discovery__card}>
+        <CommunityCard space={space} />
+      </div>
+    </CarouselItem>
   ));
 
 Space.meta = {

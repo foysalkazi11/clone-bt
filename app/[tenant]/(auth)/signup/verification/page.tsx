@@ -71,6 +71,7 @@ const VerificationPage = ({ params }: { params: { tenant: string } }) => {
         <p>Welcome back to the Blending 101. We hope you continue to blend lif into your lifestyle!</p>
       </aside>
       <main className={styles.auth__main}>
+        <img className={styles.auth__logo} src="/logo.png" alt="Tenant Logo" />
         <h1 className={styles.auth__title}>Verification</h1>
         <p className={styles.auth__subtitle}>
           We&apos;ve sent a verification code to your email. Please enter it below.
