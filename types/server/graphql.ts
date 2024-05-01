@@ -203,6 +203,7 @@ export type CreateEditUser = {
   location?: InputMaybe<Scalars["String"]["input"]>;
   phoneNumber?: InputMaybe<Scalars["String"]["input"]>;
   role?: InputMaybe<RoleType>;
+  timeZone?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type CreateNewSpace = {
@@ -297,7 +298,6 @@ export type CreateUserChatInput = {
 };
 
 export type CreateUserInput = {
-  description?: InputMaybe<Scalars["String"]["input"]>;
   displayName?: InputMaybe<Scalars["String"]["input"]>;
   email: Scalars["String"]["input"];
   firstName?: InputMaybe<Scalars["String"]["input"]>;
@@ -622,6 +622,7 @@ export type Member = {
   phoneNumber?: Maybe<Scalars["String"]["output"]>;
   role?: Maybe<RoleType>;
   tenantId?: Maybe<Tenant>;
+  timeZone?: Maybe<Scalars["String"]["output"]>;
   updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   userType?: Maybe<Scalars["String"]["output"]>;
 };
@@ -633,6 +634,7 @@ export type MemberFacilitator = {
   message?: Maybe<Scalars["String"]["output"]>;
   postCount?: Maybe<Scalars["Float"]["output"]>;
   roleType: RoleType;
+  timeZone?: Maybe<Scalars["String"]["output"]>;
   userId: Member;
 };
 
@@ -717,6 +719,11 @@ export type MessageInput = {
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
 };
+
+export enum MessageOrderType {
+  Ascending = "ASCENDING",
+  Descending = "DESCENDING",
+}
 
 export enum MessageType {
   Room = "ROOM",
@@ -1515,6 +1522,7 @@ export type SpaceMessageInput = {
   limit: Scalars["Int"]["input"];
   messageId?: InputMaybe<Scalars["String"]["input"]>;
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
+  order?: InputMaybe<MessageOrderType>;
   prevToken?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
   userId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1778,6 +1786,7 @@ export type UserProfile = {
   location?: Maybe<Scalars["String"]["output"]>;
   phoneNumber?: Maybe<Scalars["String"]["output"]>;
   role?: Maybe<RoleType>;
+  timeZone?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type UserProfileAndEmail = {
@@ -3501,6 +3510,7 @@ export type UserQuery = {
     role?: RoleType | null;
     location?: string | null;
     description?: string | null;
+    timeZone?: string | null;
   };
 };
 
@@ -8514,6 +8524,7 @@ export const UserDocument = {
                 { kind: "Field", name: { kind: "Name", value: "role" } },
                 { kind: "Field", name: { kind: "Name", value: "location" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "timeZone" } },
               ],
             },
           },

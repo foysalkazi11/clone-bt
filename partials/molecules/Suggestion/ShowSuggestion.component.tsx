@@ -100,7 +100,7 @@ type RowProps = {
   handleClickList?: (value: Option) => void;
 };
 const Row = ({ index, style, optionsList = [], handleClickList = () => {} }: RowProps) => (
-  <div className={styles.suggestionBox__list} style={style} onClick={() => handleClickList(optionsList[index])}>
+  <div className={`${styles.suggestionBox__list}`} style={style} onClick={() => handleClickList(optionsList[index])}>
     {optionsList[index].label}
   </div>
 );

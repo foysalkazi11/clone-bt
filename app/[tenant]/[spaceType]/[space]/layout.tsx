@@ -53,9 +53,9 @@ function SpaceLayout({ children, params }: SpaceLayoutProps) {
 
   useNotification(space);
 
-  if (!existInTenant) {
-    router.push(`/${tenant}`);
-  }
+  // if (!existInTenant) {
+  //   router.push(`/${tenant}`);
+  // }
 
   return (
     <Fragment>
