@@ -1,4 +1,3 @@
-@import "variables";
 @import "mixins";
 
 $sideTrayWidth: 0px;
@@ -121,12 +120,12 @@ $sideTrayWidth: 0px;
   border-bottom-right-radius: 7px;
   border: 1px solid var(--primary-color, #fe5d1f);
   color: var(--primary-color, #fe5d1f);
-  background-color: $white;
+  background-color: var(--color-white);
 
   @include respond(md) {
     width: 30px;
     height: 30px;
-    color: $white;
+    color: var(--color-white);
     background-color: var(--primary-color, #fe5d1f);
 
     > svg {
@@ -135,7 +134,7 @@ $sideTrayWidth: 0px;
     }
   }
   &:hover {
-    color: $white;
+    color: var(--color-white);
     background-color: var(--primary-color, #fe5d1f);
   }
 }

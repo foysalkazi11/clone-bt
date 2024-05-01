@@ -1,5 +1,3 @@
-@import "variables";
-
 $radioButtonSize: 2.5rem;
 
 .field {
@@ -44,7 +42,7 @@ $radioButtonSize: 2.5rem;
       position: absolute;
       width: $radioButtonSize;
       height: $radioButtonSize;
-      border: 2px solid $tertiaryColor;
+      border: 2px solid var(--secondary-color);
       background-color: white;
       border-radius: 50%;
       left: 0;
@@ -52,7 +50,7 @@ $radioButtonSize: 2.5rem;
     }
 
     &:after {
-      background-color: $tertiaryColor;
+      background-color: var(--secondary-color);
       transform: scale(0);
       transition: 0.3s;
     }

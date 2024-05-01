@@ -1,4 +1,3 @@
-@import "variables";
 @import "mixins";
 
 $primaryColor: #fd5109;
@@ -26,7 +25,7 @@ $primaryColor: #fd5109;
   &__chipsContainer {
     padding: 0.6rem 1rem;
     border-radius: 2.5rem;
-    background-color: $shadowGrey;
+    background-color: var(--bg);
     flex: 1;
     display: flex;
     flex-wrap: wrap;
@@ -62,7 +61,7 @@ $primaryColor: #fd5109;
   }
 
   &__remove {
-    background-color: $darkGrey;
+    background-color: var(--bg-dark);
     width: 1.6rem;
     height: 1.6rem;
     font-size: 1rem;

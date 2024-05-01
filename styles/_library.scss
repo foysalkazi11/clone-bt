@@ -127,7 +127,7 @@ $color2: var(--secondary-color);
 //! ----------- CSS for Simple Screenshot Feedback ----------- !//
 
 div[data-html2canvas-ignore] {
-  font-family: $font;
+  font-family: var(--font-inter);
   & img {
     filter: brightness(0) saturate(100%) invert(43%) sepia(23%) saturate(7411%) hue-rotate(353deg) brightness(97%)
       contrast(107%) !important;

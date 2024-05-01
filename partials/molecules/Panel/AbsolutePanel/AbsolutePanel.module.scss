@@ -1,4 +1,3 @@
-@import "variables";
 @import "mixins";
 
 $sideTrayWidth: 39rem;
@@ -83,9 +82,9 @@ $sideTrayWidth: 39rem;
   border-bottom-right-radius: 7px;
   border: 1px solid var(--primary-color, #fe5d1f);
   color: var(--primary-color, #fe5d1f);
-  background-color: $white;
+  background-color: var(--color-white);
   &:hover {
-    color: $white;
+    color: var(--color-white);
     background-color: var(--primary-color, #fe5d1f);
   }
 }

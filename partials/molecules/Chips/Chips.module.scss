@@ -1,4 +1,3 @@
-@import "variables";
 @import "mixins";
 
 .chips {
@@ -48,9 +47,9 @@
 //   &:hover {
 //     color: red;
 //     // background-color: lighten(var(--primary-color, #fe5d1f), 50%);
-//     border: 1px solid $darkGrey;
+//     border: 1px solid var(--bg-dark);
 //     & button {
-//       background-color: $darkGrey;
+//       background-color: var(--bg-dark);
 //       color: var(--primary-color, #fe5d1f);
 //     }
 //   }
@@ -75,7 +74,7 @@
 
 .chip__remove {
   @include buttonReset();
-  background-color: $darkGrey;
+  background-color: var(--bg-dark);
   width: 1.6rem;
   height: 1.6rem;
   font-size: 1rem;

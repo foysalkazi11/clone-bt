@@ -1,4 +1,3 @@
-@import "variables";
 @import "mixins";
 .participantFilterCriteria {
   &__headerContainer {
@@ -12,7 +11,7 @@
     align-items: center;
     justify-content: space-between;
     position: relative;
-    border-bottom: 1px solid $shadowGrey;
+    border-bottom: 1px solid var(--bg);
 
     &__leftSide {
       display: flex;
@@ -22,7 +21,7 @@
     &__title {
       font-size: 2.1rem;
       font-weight: 400;
-      color: $lightTextColor;
+      color: var(--color-text-light);
     }
     &__rightSide {
       position: absolute;
@@ -36,7 +35,7 @@
   padding: 1.5rem;
   padding-left: 2.2rem;
   padding-right: 3.6rem;
-  border-bottom: 1px solid $shadowGrey;
+  border-bottom: 1px solid var(--bg);
 
   &__content {
     width: 100%;
@@ -56,11 +55,11 @@
   &__title {
     font-size: 1.6rem;
     font-weight: 400;
-    color: $border;
+    color: var(--color-grey-1);
   }
   &__arrowIcon {
     transition: transform 0.3s;
-    color: $border;
+    color: var(--color-grey-1);
   }
 }
 
@@ -78,9 +77,9 @@
   &__option {
     padding: 0.65rem 1.5rem;
     border-radius: 2.4rem;
-    border: 1px solid $shadowGrey;
+    border: 1px solid var(--bg);
     font-size: 1.2rem;
-    color: $black;
+    color: var(--color-black);
     cursor: pointer;
     &__active {
       border: 1px solid var(--primary-color, #fe5d1f);
