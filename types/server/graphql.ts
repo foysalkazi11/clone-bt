@@ -3508,6 +3508,9 @@ export type UserQuery = {
     image?: string | null;
     lastName?: string | null;
     role?: RoleType | null;
+    location?: string | null;
+    description?: string | null;
+    timeZone?: string | null;
   };
 };
 
@@ -8522,6 +8525,9 @@ export const UserDocument = {
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "role" } },
+                { kind: "Field", name: { kind: "Name", value: "location" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "timeZone" } },
               ],
             },
           },

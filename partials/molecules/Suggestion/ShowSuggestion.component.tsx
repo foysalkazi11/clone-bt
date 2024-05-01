@@ -6,6 +6,7 @@ import useHideOnClickOutside from "hooks/interface/useHideOnClickOutside";
 import GeneralTextFieldComponent from "@atomic/atoms/Forms/textfield/generalTextfield/GeneralTextField.component";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMagnifyingGlass } from "@fortawesome/pro-light-svg-icons";
+import { FixedSizeList as List } from "react-window";
 
 type Option = { label: string; value: string; [key: string]: string };
 
@@ -15,6 +16,7 @@ type ShowSuggestionProps = React.ComponentPropsWithRef<"div"> & {
   placeholder?: string;
   closeSuggestionBox?: () => void;
   border?: "borderPrimary" | "borderSecondary";
+  virtualized?: boolean;
 };
 const ShowSuggestion = (
   {
@@ -23,6 +25,7 @@ const ShowSuggestion = (
     placeholder = "Search...",
     closeSuggestionBox = () => {},
     border = "borderSecondary",
+    virtualized = false,
     ...rest
   }: ShowSuggestionProps,
   ref = null as ForwardedRef<HTMLInputElement>,
@@ -30,6 +33,11 @@ const ShowSuggestion = (
   const [input, setInput] = useState("");
   const inputDebounceValue = useDebounce(input, 300);
   const suggestionBoxRef = useHideOnClickOutside(closeSuggestionBox);
+
+  const handleListClick = (option: Option) => {
+    handleClickList(option);
+    closeSuggestionBox();
+  };
 
   const optionsList = useMemo(() => {
     let results: Option[] = [];
@@ -54,21 +62,62 @@ const ShowSuggestion = (
         ref={ref}
         border={border}
       />
-      <ul>
-        {optionsList?.map((option, index) => (
-          <li
-            key={option.value + index}
-            onClick={() => {
-              handleClickList(option);
-              closeSuggestionBox();
-            }}
-            dangerouslySetInnerHTML={{
-              __html: option?.label?.replace(inputDebounceValue, `<b>${inputDebounceValue}</b>`),
-            }}
-          />
-        ))}
-      </ul>
+      {virtualized ? (
+        <VirtualizedList optionsList={optionsList} handleClickList={handleListClick} />
+      ) : (
+        <NormalList optionsList={optionsList} handleClickList={handleListClick} inputValue={inputDebounceValue} />
+      )}
     </div>
+  );
+};
+
+type ListPops = {
+  optionsList?: Option[];
+  handleClickList?: (value: Option) => void;
+  inputValue?: string;
+};
+
+const NormalList = ({ optionsList = [], handleClickList = () => {}, inputValue = "" }: ListPops) => {
+  return (
+    <ul className={styles.suggestionBox__listContainer}>
+      {optionsList?.map((option, index) => (
+        <li
+          className={styles.suggestionBox__list}
+          key={option.value + index}
+          onClick={() => handleClickList(option)}
+          dangerouslySetInnerHTML={{
+            __html: option?.label?.replace(inputValue, `<b>${inputValue}</b>`),
+          }}
+        />
+      ))}
+    </ul>
+  );
+};
+type RowProps = {
+  index: number;
+  style: React.CSSProperties;
+  optionsList?: Option[];
+  handleClickList?: (value: Option) => void;
+};
+const Row = ({ index, style, optionsList = [], handleClickList = () => {} }: RowProps) => (
+  <div className={`${styles.suggestionBox__list}`} style={style} onClick={() => handleClickList(optionsList[index])}>
+    {optionsList[index].label}
+  </div>
+);
+
+const VirtualizedList = ({ optionsList = [], handleClickList = () => {} }: ListPops) => {
+  return (
+    <List
+      className={styles.suggestionBox__listContainer}
+      height={150}
+      width={"100%"}
+      itemCount={optionsList.length}
+      itemSize={35}
+    >
+      {({ index, style }) => (
+        <Row index={index} style={style} optionsList={optionsList} handleClickList={handleClickList} />
+      )}
+    </List>
   );
 };
 

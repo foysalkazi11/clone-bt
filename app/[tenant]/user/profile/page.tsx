@@ -20,7 +20,19 @@ import timeZones from "../../../../data/time-zones-names.json";
 import ShowSuggestion from "@atomic/molecules/Suggestion/ShowSuggestion.component";
 import GeneralTextFieldComponent from "@atomic/atoms/Forms/textfield/generalTextfield/GeneralTextField.component";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import getGeoTimeZone, {
+  TimeZoneDataType,
+  getUserLocalTimeOne,
+  getUserLocalTimeThree,
+  getUserLocalTimeTwo,
+} from "utils/date/geotimezone";
+const cities: CityInfoType[] = require("cities.json");
+import admin1 from "../../../../node_modules/cities.json/admin1.json";
 
+const adminOneObj: any = {};
+admin1.forEach((code) => {
+  adminOneObj[code.code] = code.name;
+});
 type TimeZoneInfo = {
   abbreviation: string;
   alternativeName: string;
@@ -34,8 +46,23 @@ type TimeZoneInfo = {
   rawFormat: string;
   rawOffsetInMinutes: number;
 };
+type CityInfoType = {
+  name: string;
+  lat: string;
+  lng: string;
+  country: string;
+  admin1: string;
+  admin2: string;
+};
 
 const listForTimeZone: [string, TimeZoneInfo][] = Object.entries(JSON.parse(JSON.stringify(timeZones)));
+const optionsListForCities = cities.map((city) => {
+  const label = `${city.name}, ${adminOneObj[`${city.country}.${city.admin1}`] || ""} ${city.country}`;
+  return {
+    label,
+    value: JSON.stringify(city),
+  };
+});
 const optionsListForTimeZone = listForTimeZone.map(([index, timezone]) => {
   let name = timezone?.name;
   let countryName = timezone?.continentName;
@@ -54,7 +81,9 @@ const userSchema = z.object({
   image: z.any(),
   role: z.string(),
   email: z.string().email(),
-  location: z.string(),
+  location: z.string().nullable(),
+  description: z.string().nullable(),
+  timeZone: z.string().nullable(),
 });
 type TUser = z.infer<typeof userSchema>;
 const userDefault: TUser = {
@@ -65,6 +94,8 @@ const userDefault: TUser = {
   role: "",
   email: "",
   location: "",
+  description: "",
+  timeZone: "",
 };
 
 const UserProfile = ({ params }: { params: { tenant: string } }) => {
@@ -76,6 +107,7 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
     onCompleted(data) {
       if (!data?.getUserInfo) return;
       const user = data?.getUserInfo;
+
       methods.reset({
         displayName: user?.displayName,
         firstName: user?.firstName,
@@ -83,7 +115,9 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
         image: user?.image,
         role: user?.role!,
         email: user?.email,
-        location: "",
+        location: user?.location,
+        description: user?.description,
+        timeZone: user?.timeZone,
       });
     },
   });
@@ -109,6 +143,8 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
             image,
             lastName: data.lastName,
             location: data.location,
+            description: data.description,
+            timeZone: data.timeZone,
           },
         },
       },
@@ -128,11 +164,11 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
         </div>
         <div className="container">
           <FormProvider {...methods}>
-            <div className="row">
-              <div className="col-4">
+            <div className={styles.userContentContainer}>
+              <div className={styles.userContentContainer__left}>
                 <Summary {...user?.getUserInfo!} />
               </div>
-              <div className="col-8">
+              <div className={styles.userContentContainer__right}>
                 <Profile loading={loading} onSubmit={onUserUpdate} />
               </div>
             </div>
@@ -144,7 +180,7 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
 };
 
 const Summary = (props: UserQuery["getUserInfo"]) => {
-  const { watch, setValue } = useFormContext<TUser>();
+  const { register, watch, setValue } = useFormContext<TUser>();
   const picture = watch("image");
   const image = picture instanceof File ? URL.createObjectURL(picture) : props?.image || "/default-user.jpg";
 
@@ -171,7 +207,7 @@ const Summary = (props: UserQuery["getUserInfo"]) => {
       </div>
       <div className={styles.summary__about}>
         <h3>About Me</h3>
-        <textarea />
+        <textarea {...register("description")} />
       </div>
     </div>
   );
@@ -184,8 +220,18 @@ const Profile = ({ loading, onSubmit }: { loading: boolean; onSubmit: SubmitHand
   const timezoneRef = useRef<HTMLInputElement>(null);
   const { register, handleSubmit, setValue } = useFormContext<TUser>();
 
-  const handleLocationSelect = (value: string) => {
-    setValue("location", value);
+  const handleLocationSelect = async (value: TDropdownListObj) => {
+    setValue("location", value.label);
+    setShowLocationSuggestionsBox(false);
+
+    const city: CityInfoType = JSON.parse(value.value);
+    const longitude = parseFloat(city.lng);
+    const latitude = parseFloat(city.lat);
+    const timeZoneData = await getGeoTimeZone(longitude, latitude);
+    setValue("timeZone", JSON.stringify(timeZoneData));
+    const timezoneOne = getUserLocalTimeOne(timeZoneData);
+
+    console.log({ timezoneOne });
   };
 
   return (
@@ -201,46 +247,53 @@ const Profile = ({ loading, onSubmit }: { loading: boolean; onSubmit: SubmitHand
       >
         <TabContent id="About" value={tabValue} className="mt-50">
           <form className="row" onSubmit={handleSubmit(onSubmit)}>
-            <fieldset className={`col-6 ${styles.profile__field}`}>
-              <label>First Name</label>
-              <input type="text" {...register("firstName")} />
-            </fieldset>
-            <fieldset className={`col-6 ${styles.profile__field}`}>
-              <label>Last Name</label>
-              <input type="text" {...register("lastName")} />
-            </fieldset>
-            <fieldset className={`col-6 ${styles.profile__field}`}>
-              <label>Display Name</label>
-              <input type="text" {...register("displayName")} />
-            </fieldset>
-            <fieldset className={`col-6 ${styles.profile__field}`}>
-              <label>Role</label>
-              <input type="text" {...register("role")} disabled />
-            </fieldset>
-            <fieldset className={`col-6 ${styles.profile__field}`}>
-              <label>Email</label>
-              <input type="email" {...register("email")} disabled />
-            </fieldset>
-            <div className={`col-6`} style={{ position: "relative" }}>
-              <fieldset className={`${styles.profile__field}`}>
-                <label>Location</label>
-                <GeneralTextFieldComponent
-                  onClick={() => setShowLocationSuggestionsBox((pre) => !pre)}
-                  type="text"
-                  name="location"
-                  readOnly
-                  icon={<FontAwesomeIcon icon={faAngleDown} size="sm" />}
-                  placeholder="Select location"
-                />
+            <div className={styles.userAboutContainer}>
+              <fieldset className={` ${styles.profile__field}`}>
+                <label>First Name</label>
+                <input type="text" {...register("firstName")} />
               </fieldset>
-              <ShowSuggestion
-                list={optionsListForTimeZone}
-                handleClickList={(list) => handleLocationSelect(list.label)}
-                style={{ display: showLocationSuggestionsBox ? "block" : "none", top: "80%", width: "96%" }}
-                placeholder="Search Location"
-                closeSuggestionBox={() => setShowLocationSuggestionsBox(false)}
-                ref={timezoneRef}
-              />
+              <fieldset className={` ${styles.profile__field}`}>
+                <label>Last Name</label>
+                <input type="text" {...register("lastName")} />
+              </fieldset>
+              <fieldset className={` ${styles.profile__field}`}>
+                <label>Display Name</label>
+                <input type="text" {...register("displayName")} />
+              </fieldset>
+              <fieldset className={` ${styles.profile__field}`}>
+                <label>Role</label>
+                <input type="text" {...register("role")} disabled />
+              </fieldset>
+              <fieldset className={` ${styles.profile__field}`}>
+                <label>Email</label>
+                <input type="email" {...register("email")} disabled />
+              </fieldset>
+              <div className={``} style={{ position: "relative" }}>
+                <fieldset className={`${styles.profile__field}`}>
+                  <label>Location</label>
+                  <GeneralTextFieldComponent
+                    onClick={() => setShowLocationSuggestionsBox((pre) => !pre)}
+                    type="text"
+                    name="location"
+                    readOnly
+                    icon={<FontAwesomeIcon icon={faAngleDown} size="sm" />}
+                    placeholder="Select location"
+                  />
+                </fieldset>
+
+                <ShowSuggestion
+                  list={optionsListForCities}
+                  handleClickList={(list) => handleLocationSelect(list)}
+                  style={{
+                    display: showLocationSuggestionsBox ? "block" : "none",
+                    top: "110%",
+                  }}
+                  placeholder="Search City"
+                  closeSuggestionBox={() => setShowLocationSuggestionsBox(false)}
+                  ref={timezoneRef}
+                  virtualized
+                />
+              </div>
             </div>
 
             <fieldset className="col-12">
