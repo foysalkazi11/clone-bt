@@ -1,20 +1,6 @@
 @import "./variables";
+@import "./mixins";
 @import "./utils";
 @import "./grid";
 @import "./reset";
-@import "./mixins";
 @import "./library";
-
-// :root {
-//   --primary-color: #fe5d1f;
-//   --secondary-color: #28c397;
-//   --red: #c62727;
-//   --orange: #80c627;
-//   --darkBlue: #3e4d59;
-
-//   --textColor: 17, 36, 51;
-//   --color-text-light: #666666;
-//   --lightBgGrey: #f6f6f6;
-//   --darkGrey: #dbdbdb;
-//   --shadowGrey: #ececec;
-// }

@@ -3,7 +3,7 @@ const path = require("path");
 
 const nextConfig = {
   sassOptions: {
-    includePaths: [path.join(__dirname, "styles/fragments")],
+    includePaths: [path.join(__dirname, "styles")],
   },
   webpack: (config) => {
     config.resolve.alias.canvas = false;
