@@ -59,21 +59,21 @@ const LibraryMenu = (props: MenuLinkProps) => {
     <Fragment>
       {archives?.getAllSpaceArchives?.map((archive) => (
         <Link
-          library
           key={archive._id}
           title={archive.archiveName}
           link={`${id}/archive/${archive._id}`}
+          rightPanel
           icon={faFolders}
           active={false}
         />
       ))}
       {LIBRARY_MENU.map((menu) => (
         <Link
-          library
           key={menu.link}
           title={menu.title}
           link={`${spaceType}/${id}/${menu.link}`}
           icon={menu.icon}
+          rightPanel
           active={menu.link === activeMenu}
           notification={notification?.listNotification ? notification?.listNotification[menu.link as TMenuKey] : 0}
           onResetNotification={() => resetNotification(cache, id, menu.link as any)}
@@ -90,6 +90,7 @@ export const SettingsMenu = ({ activeMenu, spaceType, space }: MenuLinkProps) =>
       title={menu.title}
       link={`${spaceType}/${space}/${menu.link}`}
       icon={menu.icon}
+      rightPanel={spaceType !== "space"}
       active={menu.link === activeMenu}
     />
   ));

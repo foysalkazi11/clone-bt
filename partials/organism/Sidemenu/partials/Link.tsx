@@ -17,11 +17,11 @@ interface LinkProps extends TLink {
   notification?: any;
   /** Reset notification count on clicking link */
   onResetNotification?: () => void;
-  /** If the menu is in library menu */
-  library?: boolean;
+  /** If the menu is in library or space settings menu mainly targeted for three column window */
+  rightPanel?: boolean;
 }
 const Link = (props: LinkProps) => {
-  const { title, link, icon, active, notification, onResetNotification, library } = props;
+  const { title, link, icon, active, notification, onResetNotification, rightPanel } = props;
 
   const { tenant } = useSpace();
   const dispatch = useSpaceDispatch();
@@ -31,7 +31,7 @@ const Link = (props: LinkProps) => {
   const pathname = usePathname();
   const isMobile = useMediaQuery("md");
   useEffect(() => {
-    if (library && isTriggered.current && isMobile) {
+    if (rightPanel && isTriggered.current && isMobile) {
       dispatch({
         type: "SET_SPACE_INFO",
         payload: {
@@ -44,11 +44,11 @@ const Link = (props: LinkProps) => {
       });
       isTriggered.current = false;
     }
-  }, [dispatch, isMobile, library, pathname]);
+  }, [dispatch, isMobile, rightPanel, pathname]);
 
   const onNavigate = () => {
     if (onResetNotification) onResetNotification();
-    if (library && isMobile) isTriggered.current = true;
+    if (rightPanel && isMobile) isTriggered.current = true;
   };
 
   return (
