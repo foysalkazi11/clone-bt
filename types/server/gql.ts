@@ -86,7 +86,7 @@ const documents = {
   "\n  query Status {\n    getUsersStatus(input: { limit: 100 }) {\n      users\n    }\n  }\n": types.StatusDocument,
   "\n  mutation SetUserStatus($status: Boolean!) {\n    updateUserStatus(input: { online: $status }) {\n      userId\n    }\n  }\n":
     types.SetUserStatusDocument,
-  "\n  subscription OnUserActivity($tenantId: String!) {\n    onUpdateUserStatus(tenantId: $tenantId) {\n      userId\n    }\n  }\n":
+  "\n  subscription OnUserActivity($tenantId: String!) {\n    onUpdateUserStatus(tenantId: $tenantId) {\n      userId\n      online\n    }\n  }\n":
     types.OnUserActivityDocument,
   "\n  query GetAllMembers($spaceId: String!, $page: Float!) {\n    getAllMembersOfASpace(input: { spaceId: $spaceId, page: $page, limit: 50 }) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n        }\n        roleType\n        postCount\n      }\n      total\n    }\n  }\n":
     types.GetAllMembersDocument,
@@ -402,8 +402,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  subscription OnUserActivity($tenantId: String!) {\n    onUpdateUserStatus(tenantId: $tenantId) {\n      userId\n    }\n  }\n",
-): (typeof documents)["\n  subscription OnUserActivity($tenantId: String!) {\n    onUpdateUserStatus(tenantId: $tenantId) {\n      userId\n    }\n  }\n"];
+  source: "\n  subscription OnUserActivity($tenantId: String!) {\n    onUpdateUserStatus(tenantId: $tenantId) {\n      userId\n      online\n    }\n  }\n",
+): (typeof documents)["\n  subscription OnUserActivity($tenantId: String!) {\n    onUpdateUserStatus(tenantId: $tenantId) {\n      userId\n      online\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

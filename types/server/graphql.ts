@@ -195,6 +195,7 @@ export type CreateEditTenant = {
 };
 
 export type CreateEditUser = {
+  description?: InputMaybe<Scalars["String"]["input"]>;
   displayName?: InputMaybe<Scalars["String"]["input"]>;
   firstName?: InputMaybe<Scalars["String"]["input"]>;
   image?: InputMaybe<Scalars["String"]["input"]>;
@@ -202,6 +203,7 @@ export type CreateEditUser = {
   location?: InputMaybe<Scalars["String"]["input"]>;
   phoneNumber?: InputMaybe<Scalars["String"]["input"]>;
   role?: InputMaybe<RoleType>;
+  timeZone?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type CreateNewSpace = {
@@ -610,6 +612,7 @@ export type Member = {
   __typename?: "Member";
   _id: Scalars["ID"]["output"];
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
   displayName?: Maybe<Scalars["String"]["output"]>;
   email: Scalars["String"]["output"];
   firstName?: Maybe<Scalars["String"]["output"]>;
@@ -619,6 +622,7 @@ export type Member = {
   phoneNumber?: Maybe<Scalars["String"]["output"]>;
   role?: Maybe<RoleType>;
   tenantId?: Maybe<Tenant>;
+  timeZone?: Maybe<Scalars["String"]["output"]>;
   updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   userType?: Maybe<Scalars["String"]["output"]>;
 };
@@ -630,6 +634,7 @@ export type MemberFacilitator = {
   message?: Maybe<Scalars["String"]["output"]>;
   postCount?: Maybe<Scalars["Float"]["output"]>;
   roleType: RoleType;
+  timeZone?: Maybe<Scalars["String"]["output"]>;
   userId: Member;
 };
 
@@ -714,6 +719,11 @@ export type MessageInput = {
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
 };
+
+export enum MessageOrderType {
+  Ascending = "ASCENDING",
+  Descending = "DESCENDING",
+}
 
 export enum MessageType {
   Room = "ROOM",
@@ -1135,7 +1145,6 @@ export type Query = {
   /**   Group */
   getAllGroupsForATenant: Array<Group>;
   getAllMembersOfASpace: UsersWithPagination;
-  getAllMembersOfASpace2: UsersWithPagination;
   /**   SpaceArchive */
   getAllSpaceArchives: Array<SimpleSpaceArchive>;
   /**   SpaceBlog */
@@ -1181,7 +1190,6 @@ export type Query = {
   listReplyMessages: Array<Message>;
   listUserImages: UserImages;
   listUserTenantInfo: Array<UserTenant>;
-  searchSpaceUsers: Array<UserProfile>;
   /**   viewItemsInASpaceGroup(slug: String!): [Space!]! */
   viewItemsInAUserGroup: UserProfileWithPagination;
 };
@@ -1232,13 +1240,6 @@ export type QueryGetAllGroupsForASpaceArgs = {
 
 export type QueryGetAllMembersOfASpaceArgs = {
   input: GetAllMembersOfASpaceInput;
-};
-
-export type QueryGetAllMembersOfASpace2Args = {
-  forFacilitators?: InputMaybe<Scalars["Boolean"]["input"]>;
-  limit?: InputMaybe<Scalars["Float"]["input"]>;
-  page?: InputMaybe<Scalars["Float"]["input"]>;
-  spaceId: Scalars["String"]["input"];
 };
 
 export type QueryGetAllSpaceArchivesArgs = {
@@ -1339,10 +1340,6 @@ export type QueryListReplyMessagesArgs = {
 
 export type QueryListUserImagesArgs = {
   input: UserImagesInput;
-};
-
-export type QuerySearchSpaceUsersArgs = {
-  input: MentionListFilter;
 };
 
 export type QueryViewItemsInAUserGroupArgs = {
@@ -1525,6 +1522,7 @@ export type SpaceMessageInput = {
   limit: Scalars["Int"]["input"];
   messageId?: InputMaybe<Scalars["String"]["input"]>;
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
+  order?: InputMaybe<MessageOrderType>;
   prevToken?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
   userId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1779,6 +1777,7 @@ export type UserProfile = {
   __typename?: "UserProfile";
   _id: Scalars["ID"]["output"];
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
   displayName?: Maybe<Scalars["String"]["output"]>;
   email?: Maybe<Scalars["String"]["output"]>;
   firstName?: Maybe<Scalars["String"]["output"]>;
@@ -1787,6 +1786,7 @@ export type UserProfile = {
   location?: Maybe<Scalars["String"]["output"]>;
   phoneNumber?: Maybe<Scalars["String"]["output"]>;
   role?: Maybe<RoleType>;
+  timeZone?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type UserProfileAndEmail = {
@@ -2723,7 +2723,7 @@ export type OnUserActivitySubscriptionVariables = Exact<{
 
 export type OnUserActivitySubscription = {
   __typename?: "Subscription";
-  onUpdateUserStatus: { __typename?: "UserOnlineStatus"; userId?: string | null };
+  onUpdateUserStatus: { __typename?: "UserOnlineStatus"; userId?: string | null; online?: boolean | null };
 };
 
 export type GetAllMembersQueryVariables = Exact<{
@@ -6337,7 +6337,10 @@ export const OnUserActivityDocument = {
             ],
             selectionSet: {
               kind: "SelectionSet",
-              selections: [{ kind: "Field", name: { kind: "Name", value: "userId" } }],
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "userId" } },
+                { kind: "Field", name: { kind: "Name", value: "online" } },
+              ],
             },
           },
         ],

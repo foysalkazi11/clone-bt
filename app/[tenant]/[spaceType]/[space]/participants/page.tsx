@@ -3,7 +3,7 @@ import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
 import React, { Fragment, useCallback, useRef, useState } from "react";
 
 import styles from "./page.module.scss";
-import { useQuery } from "@apollo/client";
+import { useQuery, useReactiveVar } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faTableCellsLarge, faBars, faArrowDownArrowUp, faTimes, faUserGear } from "@fortawesome/pro-light-svg-icons";
 import { GET_SPACE_MEMBERS } from "@graphql/participant.graphql";
@@ -18,6 +18,7 @@ import { useUser } from "context/Auth.context";
 import useNavigation from "hooks/useNavigation";
 import { useRouter } from "next/navigation";
 import routes from "routes";
+import { userStatus } from "hooks/api/useActivitiyStatus";
 
 const ParticipantsPage = ({ params, searchParams }: PageProps) => {
   const { id, tenant } = useSpace();
@@ -27,6 +28,8 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
   const [showList, setShowList] = useState(false);
   const [page, setPage] = useState(1);
   const router = useRouter();
+
+  const status = useReactiveVar(userStatus);
   const space = params?.space;
 
   console.log({ params, searchParams });
@@ -91,7 +94,7 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
               <ul className={styles.list}>
                 {data?.getAllMembersOfASpace?.users.map(({ member, postCount }, index) => (
                   <li key={member!._id} ref={index + 1 === data?.getAllMembersOfASpace?.users.length ? observer : null}>
-                    <List {...(member as Member)} postCount={postCount} />
+                    <List {...(member as Member)} postCount={postCount} onlineStatus={status} />
                   </li>
                 ))}
               </ul>
@@ -99,7 +102,7 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
               <ul className={styles.participants}>
                 {data?.getAllMembersOfASpace?.users.map(({ member, postCount }, index) => (
                   <li key={member!._id} ref={index + 1 === data?.getAllMembersOfASpace?.users.length ? observer : null}>
-                    <Grid {...(member as Member)} postCount={postCount} />
+                    <Grid {...(member as Member)} postCount={postCount} onlineStatus={status} />
                   </li>
                 ))}
               </ul>

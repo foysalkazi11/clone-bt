@@ -105,8 +105,8 @@ $offsetX: 30rem;
   align-items: center;
   justify-content: space-between;
   padding-right: 2.4rem;
-  span {
-    font-family: Inter;
+  button {
+    font-family: var(--font-inter);
     font-size: 1.6rem;
     font-weight: 400;
     line-height: 1.9rem;

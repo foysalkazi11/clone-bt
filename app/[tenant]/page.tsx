@@ -86,7 +86,7 @@ const Space = ({ params }: SpaceProps) => {
             <div>
               <div className={styles.headline}>
                 <h3>Featured Communities</h3>
-                <span>View All</span>
+                <button>View All</button>
               </div>
               <div className={styles.headlineBottomBorder}> </div>
 
@@ -99,7 +99,7 @@ const Space = ({ params }: SpaceProps) => {
             <div>
               <div className={styles.headline}>
                 <h3>Upcoming Events</h3>
-                <span>View All</span>
+                <button>View All</button>
               </div>
               <div className={styles.headlineBottomBorder}> </div>
               <div className="row">
