@@ -8,11 +8,13 @@ export const userStatus = makeVar<{ [key: string]: boolean }>({});
 
 const useActivitiyStatus = (tenantId: string) => {
   const { token } = useUser();
-  const { data } = useQuery(GET_ACTIVITY_STATUS, {
+
+  useQuery(GET_ACTIVITY_STATUS, {
     onCompleted(data) {
       if (data && data.getUsersStatus?.users) {
         const users = JSON.parse(data.getUsersStatus?.users);
         userStatus(users);
+        console.log(users);
       }
     },
   });
@@ -53,7 +55,7 @@ const useActivitiyStatus = (tenantId: string) => {
       if (socket && socket.readyState === WebSocket.OPEN) {
         socket.send(JSON.stringify({ action: "message", type: "heartbeat", message: "send heartbeat " }));
       }
-    }, 1000 * 5 * 60);
+    }, 1000);
   }, []);
 
   // const users = useMemo(() => {
