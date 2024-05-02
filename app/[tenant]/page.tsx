@@ -42,24 +42,26 @@ const Space = ({ params }: SpaceProps) => {
     <Fragment>
       <Header tenant={params.tenant} />
       <HideOnDesktop>
-        <div className={styles.mobileActionButtonContainer}>
-          <LinkBtn
-            href={navigation.toTenant(routes.hub)}
-            btnText="My Spaces"
-            icon={faFlagPennant}
-            counter={mySpaceCount?.getMySpacesCount}
-          />
-          <LinkBtn btnText="My Meetups" icon={faCameraWeb} />
-        </div>
-      </HideOnDesktop>
-      <HideOnMobile>
-        <div className={styles.hero} style={{ backgroundImage: `url(${banner})` }}>
-          <div className={styles.hero__box}>
-            <h2>{name} Spaces</h2>
-            <p>Where you learn to blend life into your lifestyle</p>
+        {existInTenant && (
+          <div className={styles.mobileActionButtonContainer}>
+            <LinkBtn
+              href={navigation.toTenant(routes.hub)}
+              btnText="My Spaces"
+              icon={faFlagPennant}
+              counter={mySpaceCount?.getMySpacesCount}
+              isMobile
+            />
+            <LinkBtn btnText="My Meetups" icon={faCameraWeb} isMobile />
           </div>
+        )}
+      </HideOnDesktop>
+
+      <div className={styles.hero} style={{ backgroundImage: `url(${banner})` }}>
+        <div className={styles.hero__box}>
+          <h2>{name} Spaces</h2>
+          <p>Where you learn to blend life into your lifestyle</p>
         </div>
-      </HideOnMobile>
+      </div>
 
       <div className={styles.wrapper}>
         <div className={styles.wrapper__data}>
@@ -127,10 +129,17 @@ type LinkButProps = {
   btnText?: string;
   icon?: IconDefinition;
   counter?: number | string;
+  isMobile?: boolean;
 };
 
-const LinkBtn = ({ href = "#", counter = "", btnText = "Btn", icon = faFlagPennant }: LinkButProps) => (
-  <Link href={href} className={styles.menu__mybutton}>
+const LinkBtn = ({
+  href = "#",
+  counter = "",
+  btnText = "Btn",
+  icon = faFlagPennant,
+  isMobile = false,
+}: LinkButProps) => (
+  <Link href={href} className={`${styles.menu__mybutton} ${isMobile ? styles.menu__mybutton__mobile : ""}`}>
     {counter && <span>{counter}</span>}
     <Icon icon={icon} size={16} className="mr-10" /> {btnText}
   </Link>

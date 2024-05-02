@@ -10,6 +10,7 @@ type CarouselContainerProps = {
   showDots?: boolean;
   dotsStyle?: React.CSSProperties;
   carouselStyle?: React.CSSProperties;
+  carouseContainerStyle?: React.CSSProperties;
   showArrows?: boolean;
   scrollToItemNumber?: number;
 };
@@ -17,6 +18,7 @@ export function CarouselContainer({
   children,
   dotsStyle = {},
   carouselStyle = {},
+  carouseContainerStyle = {},
   showDots = false,
   showArrows = true,
   scrollToItemNumber = 0,
@@ -113,7 +115,7 @@ export function CarouselContainer({
   }, [scrollToItemNumber]);
 
   return (
-    <div className={styles.carouselContainer}>
+    <div className={styles.carouselContainer} style={carouseContainerStyle}>
       <ul className={styles.carousel} style={carouselStyle} ref={scrollContainer}>
         {children}
       </ul>

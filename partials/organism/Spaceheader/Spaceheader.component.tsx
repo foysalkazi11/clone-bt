@@ -6,7 +6,7 @@ import React from "react";
 import styles from "./Spaceheader.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useSpace } from "hooks/useSpace";
-import UserMenu from "../User.component";
+import UserMenu from "../UserMenu/User.component";
 import imagePaths from "configs/images";
 
 const Header = () => {

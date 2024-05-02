@@ -13,7 +13,7 @@ import { faUser, faRightFromBracket } from "@fortawesome/pro-light-svg-icons";
 import { signOut } from "aws-amplify/auth";
 import router from "next/router";
 import { toastError } from "utils/toast";
-import UserMenu from "../User.component";
+import UserMenu from "../UserMenu/User.component";
 import { HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
 
 interface HeaderProps {
@@ -23,7 +23,6 @@ const Header = (props: HeaderProps) => {
   const { tenant } = props;
   const { existInTenant } = useUser();
   const { logo } = useTenant();
-  console.log(logo);
 
   return (
     <header className={styles.header}>
@@ -50,18 +49,8 @@ const Header = (props: HeaderProps) => {
             </IconButton>
           </div>
         </HideOnMobile>
-        {existInTenant ? (
-          <UserMenu />
-        ) : (
-          <div className={styles.auth}>
-            <Link className={styles.auth__login} href={`/${tenant}/login`}>
-              Log in
-            </Link>
-            <Link className={styles.auth__signup} href={`/${tenant}/signup`}>
-              Sign Up
-            </Link>
-          </div>
-        )}
+
+        <UserMenu />
       </nav>
     </header>
   );
