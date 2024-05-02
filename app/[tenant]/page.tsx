@@ -4,7 +4,7 @@ import { useQuery } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
 import { IconDefinition, faFlagPennant, faSearch, faSliders, faUser } from "@fortawesome/pro-regular-svg-icons";
-import { GET_ALL_SPACES, GET_GLOBAL_SPACES, GET_MY_SPACE_COUNT } from "@graphql/space.graphql";
+import { GET_ALL_RECENT_SPACES, GET_ALL_SPACES, GET_GLOBAL_SPACES, GET_MY_SPACE_COUNT } from "@graphql/space.graphql";
 import styles from "./page.module.scss";
 import Link from "next/link";
 import React, { Fragment } from "react";
@@ -25,7 +25,7 @@ interface SpaceProps {
   };
 }
 const Space = ({ params }: SpaceProps) => {
-  const { existInTenant } = useUser();
+  const { existInTenant, id: user } = useUser();
   const { name, banner } = useTenant();
   const navigation = useNavigation();
 
@@ -34,10 +34,16 @@ const Space = ({ params }: SpaceProps) => {
   });
   const { data: userSpaces } = useQuery(GET_ALL_SPACES, {
     skip: !existInTenant,
+    variables: { input: { page: 1, limit: 8 } },
+  });
+  const { data: userRecentSpaces } = useQuery(GET_ALL_RECENT_SPACES, {
+    skip: !existInTenant,
+    variables: { input: { page: 1, limit: 8 } },
   });
   const { data: mySpaceCount } = useQuery(GET_MY_SPACE_COUNT, {
     skip: !existInTenant,
   });
+
   return (
     <Fragment>
       <Header tenant={params.tenant} />
@@ -86,6 +92,19 @@ const Space = ({ params }: SpaceProps) => {
             </HideOnMobile>
           </div>
           <div className={styles.discovery}>
+            {user && userRecentSpaces?.getAllRecentSpaces.length && (
+              <div>
+                <div className={styles.headline}>
+                  <h3>Recent Spaces</h3>
+                  <button>View All</button>
+                </div>
+                <div className={styles.headlineBottomBorder}> </div>
+
+                <CarouselContainer>
+                  <Spaces spaces={userRecentSpaces?.getAllRecentSpaces ?? []} spaceCardType="recent" />
+                </CarouselContainer>
+              </div>
+            )}
             <div>
               <div className={styles.headline}>
                 <h3>Featured Communities</h3>
@@ -145,11 +164,17 @@ const LinkBtn = ({
   </Link>
 );
 
-const Spaces = ({ spaces }: { spaces: SpaceFragment[] }) =>
+const Spaces = ({
+  spaces,
+  spaceCardType = "user",
+}: {
+  spaces: SpaceFragment[];
+  spaceCardType?: "recent" | "user" | "global";
+}) =>
   spaces?.map((space) => (
     <CarouselItem key={space._id}>
       <div className={styles.discovery__card}>
-        <CommunityCard space={space} />
+        <CommunityCard space={space} spaceCardType={spaceCardType} />
       </div>
     </CarouselItem>
   ));

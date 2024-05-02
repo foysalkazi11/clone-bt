@@ -15,6 +15,8 @@ export const GET_SPACE_MEMBERS = gql(`
           lastName
           email
           displayName
+          location
+          timeZone
         }
         roleType
         postCount
@@ -35,7 +37,8 @@ export const GET_ALL_MEMBERS = gql(`
           lastName
           email
           displayName
-          location
+           location
+        timeZone
           phoneNumber
           createdAt
           role
