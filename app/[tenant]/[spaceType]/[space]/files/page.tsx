@@ -18,6 +18,7 @@ import Link from "next/link";
 import routes from "routes";
 import getDateDistance from "utils/date/getDateDistance";
 import Modal from "@atomic/molecules/Modal/Modal.component";
+import preview from "../../../../../.storybook/preview";
 
 const Files = () => {
   const { id } = useSpace();
@@ -44,7 +45,7 @@ const Files = () => {
         <Actionbar title="Files">
           <IconButton icon={faSearch} />
         </Actionbar>
-        <Modal show={showImage} hideModal={() => setShowImage(false)}>
+        <Modal className={styles.preview} show={showImage} hideModal={() => setShowImage(false)}>
           <img src={image} alt="" />
         </Modal>
         <section className={styles.files}>

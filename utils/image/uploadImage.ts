@@ -1,7 +1,18 @@
 import imageCompression, { Options } from "browser-image-compression";
-import axios from "axios";
+import axios, { AxiosResponse } from "axios";
 
-export async function uploadImage(file: File, folderName: string = "tenant", config?: Options) {
+interface AImage {
+  data: {
+    blurhash_code: string;
+    file_url: string;
+  };
+}
+
+export async function uploadImage(
+  file: File,
+  folderName: string = "tenant",
+  config?: Options,
+): Promise<AxiosResponse<AImage, any>> {
   const fileName = file.name;
   const options: Options = {
     maxSizeMB: 1,

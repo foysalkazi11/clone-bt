@@ -59,6 +59,7 @@ const SpaceThread = () => {
         name: file.name,
         url: file.url,
       }));
+      const images = content.images.map((image) => ({ hash: image.hash, url: image.url }));
       postMessage({
         variables: {
           input: {
@@ -67,6 +68,7 @@ const SpaceThread = () => {
             replySiblingId: reply.sibling?._id,
             ...content,
             files,
+            images,
           },
         },
         optimisticResponse: {
@@ -81,7 +83,7 @@ const SpaceThread = () => {
               image: image,
               __typename: "UserProfile",
             },
-            images: content.images,
+            images,
             files,
             parentId: reply.parent?._id ?? "",
             isPinned: false,
