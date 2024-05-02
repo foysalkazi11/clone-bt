@@ -88,9 +88,9 @@ const documents = {
     types.SetUserStatusDocument,
   "\n  subscription OnUserActivity($tenantId: String!) {\n    onUpdateUserStatus(tenantId: $tenantId) {\n      userId\n      online\n    }\n  }\n":
     types.OnUserActivityDocument,
-  "\n  query GetAllMembers($spaceId: String!, $page: Float!) {\n    getAllMembersOfASpace(input: { spaceId: $spaceId, page: $page, limit: 50 }) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n        }\n        roleType\n        postCount\n      }\n      total\n    }\n  }\n":
+  "\n  query GetAllMembers($spaceId: String!, $page: Float!) {\n    getAllMembersOfASpace(input: { spaceId: $spaceId, page: $page, limit: 50 }) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n          location\n          timeZone\n        }\n        roleType\n        postCount\n      }\n      total\n    }\n  }\n":
     types.GetAllMembersDocument,
-  "\n  query Members($input: GetAllMembersOfASpaceInput!) {\n    getAllUsers:getAllMembersOfASpace(input: $input) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n          location\n          phoneNumber\n          createdAt\n          role\n        }\n      }\n      total\n    }\n  }\n":
+  "\n  query Members($input: GetAllMembersOfASpaceInput!) {\n    getAllUsers:getAllMembersOfASpace(input: $input) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n           location\n        timeZone\n          phoneNumber\n          createdAt\n          role\n        }\n      }\n      total\n    }\n  }\n":
     types.MembersDocument,
   "\n  fragment Room on SpaceRoom {\n    _id\n    slug\n    name\n    description\n  }\n": types.RoomFragmentDoc,
   "\n  query GetAllRooms($spaceId: String!) {\n    getAllSpaceRooms(spaceId: $spaceId) {\n      spaceId {\n        slug\n      }\n      _id\n      slug\n      name\n      description\n    }\n  }\n":
@@ -109,8 +109,12 @@ const documents = {
     types.SpaceDocument,
   "\n  query GlobalSpaces {\n    getAllSpacesGlobal {\n      ...Space\n      members {\n        email\n      }\n    }\n  }\n":
     types.GlobalSpacesDocument,
-  "\n  query GlobalUserSpaces {\n    getAllSpaces {\n      ...Space\n      members {\n        email\n      }\n    }\n  }\n":
+  "\n  query GlobalUserSpaces ($input: GetSpaceInput!) {\n    getAllSpaces (input: $input) {\n      ...Space\n      members {\n        email\n      }\n    }\n  }\n":
     types.GlobalUserSpacesDocument,
+  "\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n  getAllRecentSpaces(input: $input) {\n     ...Space\n    members {\n      email\n    }\n  }\n}\n":
+    types.GetAllRecentSpacesDocument,
+  "\n  mutation UpdateLastSpaceAccess($spaceId: String!) {\n  updateLastSpaceAccess(spaceId: $spaceId)\n}\n":
+    types.UpdateLastSpaceAccessDocument,
   "\n  query MySpaces {\n    getMySpaces {\n      ...Space\n    }\n  }\n": types.MySpacesDocument,
   "\n  query MySpaceCount {\n    getMySpacesCount\n  }\n": types.MySpaceCountDocument,
   "\n  mutation CreateSpace($data: CreateNewSpace!) {\n    createNewSpace(input: $data){\n      ...Space\n    }\n  }\n":
@@ -408,14 +412,14 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetAllMembers($spaceId: String!, $page: Float!) {\n    getAllMembersOfASpace(input: { spaceId: $spaceId, page: $page, limit: 50 }) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n        }\n        roleType\n        postCount\n      }\n      total\n    }\n  }\n",
-): (typeof documents)["\n  query GetAllMembers($spaceId: String!, $page: Float!) {\n    getAllMembersOfASpace(input: { spaceId: $spaceId, page: $page, limit: 50 }) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n        }\n        roleType\n        postCount\n      }\n      total\n    }\n  }\n"];
+  source: "\n  query GetAllMembers($spaceId: String!, $page: Float!) {\n    getAllMembersOfASpace(input: { spaceId: $spaceId, page: $page, limit: 50 }) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n          location\n          timeZone\n        }\n        roleType\n        postCount\n      }\n      total\n    }\n  }\n",
+): (typeof documents)["\n  query GetAllMembers($spaceId: String!, $page: Float!) {\n    getAllMembersOfASpace(input: { spaceId: $spaceId, page: $page, limit: 50 }) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n          location\n          timeZone\n        }\n        roleType\n        postCount\n      }\n      total\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query Members($input: GetAllMembersOfASpaceInput!) {\n    getAllUsers:getAllMembersOfASpace(input: $input) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n          location\n          phoneNumber\n          createdAt\n          role\n        }\n      }\n      total\n    }\n  }\n",
-): (typeof documents)["\n  query Members($input: GetAllMembersOfASpaceInput!) {\n    getAllUsers:getAllMembersOfASpace(input: $input) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n          location\n          phoneNumber\n          createdAt\n          role\n        }\n      }\n      total\n    }\n  }\n"];
+  source: "\n  query Members($input: GetAllMembersOfASpaceInput!) {\n    getAllUsers:getAllMembersOfASpace(input: $input) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n           location\n        timeZone\n          phoneNumber\n          createdAt\n          role\n        }\n      }\n      total\n    }\n  }\n",
+): (typeof documents)["\n  query Members($input: GetAllMembersOfASpaceInput!) {\n    getAllUsers:getAllMembersOfASpace(input: $input) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n           location\n        timeZone\n          phoneNumber\n          createdAt\n          role\n        }\n      }\n      total\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -474,8 +478,20 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GlobalUserSpaces {\n    getAllSpaces {\n      ...Space\n      members {\n        email\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query GlobalUserSpaces {\n    getAllSpaces {\n      ...Space\n      members {\n        email\n      }\n    }\n  }\n"];
+  source: "\n  query GlobalUserSpaces ($input: GetSpaceInput!) {\n    getAllSpaces (input: $input) {\n      ...Space\n      members {\n        email\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query GlobalUserSpaces ($input: GetSpaceInput!) {\n    getAllSpaces (input: $input) {\n      ...Space\n      members {\n        email\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n  getAllRecentSpaces(input: $input) {\n     ...Space\n    members {\n      email\n    }\n  }\n}\n",
+): (typeof documents)["\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n  getAllRecentSpaces(input: $input) {\n     ...Space\n    members {\n      email\n    }\n  }\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation UpdateLastSpaceAccess($spaceId: String!) {\n  updateLastSpaceAccess(spaceId: $spaceId)\n}\n",
+): (typeof documents)["\n  mutation UpdateLastSpaceAccess($spaceId: String!) {\n  updateLastSpaceAccess(spaceId: $spaceId)\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

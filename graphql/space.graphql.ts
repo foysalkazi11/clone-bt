@@ -49,14 +49,29 @@ export const GET_GLOBAL_SPACES = gql(`
 `);
 
 export const GET_ALL_SPACES = gql(`
-  query GlobalUserSpaces {
-    getAllSpaces {
+  query GlobalUserSpaces ($input: GetSpaceInput!) {
+    getAllSpaces (input: $input) {
       ...Space
       members {
         email
       }
     }
   }
+`);
+export const GET_ALL_RECENT_SPACES = gql(`
+  query GetAllRecentSpaces($input: GetSpaceInput!) {
+  getAllRecentSpaces(input: $input) {
+     ...Space
+    members {
+      email
+    }
+  }
+}
+`);
+export const UPDATE_LAST_SPACE_ACCESS = gql(`
+  mutation UpdateLastSpaceAccess($spaceId: String!) {
+  updateLastSpaceAccess(spaceId: $spaceId)
+}
 `);
 
 export const GET_MY_SPACES = gql(`

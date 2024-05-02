@@ -31,9 +31,9 @@ export const Grid = (props: IParticipants) => {
         <img src={member.image!} alt={member.displayName!} />
         <figcaption className={styles.member__content}>
           <h3>
-            <Status className="mr-20" online={onlineStatus[member._id]} /> {member.displayName}
+            <Status className="mr-10" online={onlineStatus[member._id]} /> {member.displayName}
           </h3>
-          {location && <p>Austin, TX</p>}
+          {member?.location && <p>{member?.location}</p>}
         </figcaption>
       </figure>
       <menu className={styles.member__action}>
@@ -74,10 +74,10 @@ export const List = (props: IParticipants) => {
       <div className={styles.list__content}>
         <header className={styles.list__header}>
           <h3>
-            <Status className="mr-20" online={onlineStatus[member._id]} />
+            <Status className="mr-10" online={onlineStatus[member._id]} />
             {member.displayName}
           </h3>
-          <p>Austin, TX</p>
+          {member?.location && <p>{member?.location}</p>}
         </header>
         <menu className={styles.list__menu}>
           <Link href={`/${tenant}/${id}/messages/${member._id}?user=${member.displayName}`}>

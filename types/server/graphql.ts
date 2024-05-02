@@ -428,6 +428,11 @@ export type GetAllMembersOfASpaceInput = {
   spaceId: Scalars["String"]["input"];
 };
 
+export type GetSpaceInput = {
+  limit?: InputMaybe<Scalars["Float"]["input"]>;
+  page?: InputMaybe<Scalars["Float"]["input"]>;
+};
+
 export type GetSpaceInviteInput = {
   filterInvite?: InputMaybe<FilterInviteInput>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
@@ -617,6 +622,7 @@ export type Member = {
   email: Scalars["String"]["output"];
   firstName?: Maybe<Scalars["String"]["output"]>;
   image?: Maybe<Scalars["String"]["output"]>;
+  lastAccess?: Maybe<Scalars["AWSDateTime"]["output"]>;
   lastName?: Maybe<Scalars["String"]["output"]>;
   location?: Maybe<Scalars["String"]["output"]>;
   phoneNumber?: Maybe<Scalars["String"]["output"]>;
@@ -805,6 +811,7 @@ export type Mutation = {
   togglePinMessage?: Maybe<Scalars["Boolean"]["output"]>;
   toggleUserOnlineStatus?: Maybe<UserOnlineStatus>;
   updateAGroup: Group;
+  updateLastSpaceAccess: Scalars["String"]["output"];
   updateUser: Scalars["String"]["output"];
   /**
    *   END: private mutations
@@ -997,6 +1004,10 @@ export type MutationUpdateAGroupArgs = {
   input: EditGroup;
 };
 
+export type MutationUpdateLastSpaceAccessArgs = {
+  spaceId: Scalars["String"]["input"];
+};
+
 export type MutationUpdateUserArgs = {
   input: EditUser;
 };
@@ -1145,6 +1156,7 @@ export type Query = {
   /**   Group */
   getAllGroupsForATenant: Array<Group>;
   getAllMembersOfASpace: UsersWithPagination;
+  getAllRecentSpaces: Array<Space>;
   /**   SpaceArchive */
   getAllSpaceArchives: Array<SimpleSpaceArchive>;
   /**   SpaceBlog */
@@ -1242,6 +1254,10 @@ export type QueryGetAllMembersOfASpaceArgs = {
   input: GetAllMembersOfASpaceInput;
 };
 
+export type QueryGetAllRecentSpacesArgs = {
+  input: GetSpaceInput;
+};
+
 export type QueryGetAllSpaceArchivesArgs = {
   spaceId: Scalars["String"]["input"];
 };
@@ -1256,6 +1272,10 @@ export type QueryGetAllSpaceEventsForASpaceArgs = {
 
 export type QueryGetAllSpaceRoomsArgs = {
   spaceId: Scalars["String"]["input"];
+};
+
+export type QueryGetAllSpacesArgs = {
+  input: GetSpaceInput;
 };
 
 export type QueryGetBasicSpaceInfoByIdArgs = {
@@ -2748,6 +2768,8 @@ export type GetAllMembersQuery = {
         lastName?: string | null;
         email: string;
         displayName?: string | null;
+        location?: string | null;
+        timeZone?: string | null;
       };
     }>;
   };
@@ -2773,6 +2795,7 @@ export type MembersQuery = {
         email: string;
         displayName?: string | null;
         location?: string | null;
+        timeZone?: string | null;
         phoneNumber?: string | null;
         createdAt?: any | null;
         role?: RoleType | null;
@@ -2980,7 +3003,9 @@ export type GlobalSpacesQuery = {
   }>;
 };
 
-export type GlobalUserSpacesQueryVariables = Exact<{ [key: string]: never }>;
+export type GlobalUserSpacesQueryVariables = Exact<{
+  input: GetSpaceInput;
+}>;
 
 export type GlobalUserSpacesQuery = {
   __typename?: "Query";
@@ -2996,6 +3021,31 @@ export type GlobalUserSpacesQuery = {
     spaceImage?: { __typename?: "ImageWithHash"; hash?: string | null; url?: string | null } | null;
   }>;
 };
+
+export type GetAllRecentSpacesQueryVariables = Exact<{
+  input: GetSpaceInput;
+}>;
+
+export type GetAllRecentSpacesQuery = {
+  __typename?: "Query";
+  getAllRecentSpaces: Array<{
+    __typename?: "Space";
+    _id: string;
+    name: string;
+    slug: string;
+    isEnabledJoin?: boolean | null;
+    isPublishedToDiscovery?: boolean | null;
+    spaceType: SpaceType;
+    members: Array<{ __typename?: "MemberFacilitator"; email?: string | null }>;
+    spaceImage?: { __typename?: "ImageWithHash"; hash?: string | null; url?: string | null } | null;
+  }>;
+};
+
+export type UpdateLastSpaceAccessMutationVariables = Exact<{
+  spaceId: Scalars["String"]["input"];
+}>;
+
+export type UpdateLastSpaceAccessMutation = { __typename?: "Mutation"; updateLastSpaceAccess: string };
 
 export type MySpacesQueryVariables = Exact<{ [key: string]: never }>;
 
@@ -6424,6 +6474,8 @@ export const GetAllMembersDocument = {
                             { kind: "Field", name: { kind: "Name", value: "lastName" } },
                             { kind: "Field", name: { kind: "Name", value: "email" } },
                             { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                            { kind: "Field", name: { kind: "Name", value: "location" } },
+                            { kind: "Field", name: { kind: "Name", value: "timeZone" } },
                           ],
                         },
                       },
@@ -6495,6 +6547,7 @@ export const MembersDocument = {
                             { kind: "Field", name: { kind: "Name", value: "email" } },
                             { kind: "Field", name: { kind: "Name", value: "displayName" } },
                             { kind: "Field", name: { kind: "Name", value: "location" } },
+                            { kind: "Field", name: { kind: "Name", value: "timeZone" } },
                             { kind: "Field", name: { kind: "Name", value: "phoneNumber" } },
                             { kind: "Field", name: { kind: "Name", value: "createdAt" } },
                             { kind: "Field", name: { kind: "Name", value: "role" } },
@@ -7038,12 +7091,26 @@ export const GlobalUserSpacesDocument = {
       kind: "OperationDefinition",
       operation: "query",
       name: { kind: "Name", value: "GlobalUserSpaces" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "GetSpaceInput" } } },
+        },
+      ],
       selectionSet: {
         kind: "SelectionSet",
         selections: [
           {
             kind: "Field",
             name: { kind: "Name", value: "getAllSpaces" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: { kind: "Variable", name: { kind: "Name", value: "input" } },
+              },
+            ],
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -7091,6 +7158,113 @@ export const GlobalUserSpacesDocument = {
     },
   ],
 } as unknown as DocumentNode<GlobalUserSpacesQuery, GlobalUserSpacesQueryVariables>;
+export const GetAllRecentSpacesDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAllRecentSpaces" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "GetSpaceInput" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllRecentSpaces" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: { kind: "Variable", name: { kind: "Name", value: "input" } },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "FragmentSpread", name: { kind: "Name", value: "Space" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "members" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [{ kind: "Field", name: { kind: "Name", value: "email" } }],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Space" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Space" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceImage" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "hash" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "isEnabledJoin" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublishedToDiscovery" } },
+          { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetAllRecentSpacesQuery, GetAllRecentSpacesQueryVariables>;
+export const UpdateLastSpaceAccessDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "UpdateLastSpaceAccess" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "spaceId" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "String" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "updateLastSpaceAccess" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceId" },
+                value: { kind: "Variable", name: { kind: "Name", value: "spaceId" } },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<UpdateLastSpaceAccessMutation, UpdateLastSpaceAccessMutationVariables>;
 export const MySpacesDocument = {
   kind: "Document",
   definitions: [
