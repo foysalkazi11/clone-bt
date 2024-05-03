@@ -1,9 +1,9 @@
 "use client";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
-import React, { Fragment, useCallback, useRef, useState } from "react";
+import React, { Fragment, useCallback, useEffect, useRef, useState } from "react";
 
 import styles from "./page.module.scss";
-import { useQuery, useReactiveVar } from "@apollo/client";
+import { useMutation, useQuery, useReactiveVar } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faTableCellsLarge, faBars, faArrowDownArrowUp, faTimes, faUserGear } from "@fortawesome/pro-light-svg-icons";
 import { GET_SPACE_MEMBERS } from "@graphql/participant.graphql";
@@ -19,6 +19,8 @@ import useNavigation from "hooks/useNavigation";
 import { useRouter } from "next/navigation";
 import routes from "routes";
 import { userStatus } from "hooks/api/useActivitiyStatus";
+import useEditorContent from "hooks/utils/useEditorContent";
+import { UPDATE_LAST_SPACE_ACCESS } from "@graphql/space.graphql";
 
 const ParticipantsPage = ({ params, searchParams }: PageProps) => {
   const { id, tenant } = useSpace();
@@ -40,6 +42,7 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
       spaceId: id,
     },
   });
+  const [updateLastSpaceAccess] = useMutation(UPDATE_LAST_SPACE_ACCESS);
 
   const onFetchMore = () => {
     if (loading || !data) return;
@@ -60,6 +63,12 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
   if (params?.space !== "home") {
     participantsRoute = participantsRoute + `?space=${params.space}`;
   }
+
+  useEffect(() => {
+    if (space && space !== "home") {
+      updateLastSpaceAccess({ variables: { spaceId: space } });
+    }
+  }, [space, updateLastSpaceAccess]);
   return (
     <SpaceWrapper>
       <Fragment>

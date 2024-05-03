@@ -20,12 +20,7 @@ import timeZones from "../../../../data/time-zones-names.json";
 import ShowSuggestion from "@atomic/molecules/Suggestion/ShowSuggestion.component";
 import GeneralTextFieldComponent from "@atomic/atoms/Forms/textfield/generalTextfield/GeneralTextField.component";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import getGeoTimeZone, {
-  TimeZoneDataType,
-  getUserLocalTimeOne,
-  getUserLocalTimeThree,
-  getUserLocalTimeTwo,
-} from "utils/date/geotimezone";
+import getGeoTimeZone, { getLocalTime } from "utils/date/geotimezone";
 const cities: CityInfoType[] = require("cities.json");
 import admin1 from "../../../../node_modules/cities.json/admin1.json";
 
@@ -45,14 +40,6 @@ type TimeZoneInfo = {
   name: string;
   rawFormat: string;
   rawOffsetInMinutes: number;
-};
-type CityInfoType = {
-  name: string;
-  lat: string;
-  lng: string;
-  country: string;
-  admin1: string;
-  admin2: string;
 };
 
 const listForTimeZone: [string, TimeZoneInfo][] = Object.entries(JSON.parse(JSON.stringify(timeZones)));
@@ -222,16 +209,18 @@ const Profile = ({ loading, onSubmit }: { loading: boolean; onSubmit: SubmitHand
 
   const handleLocationSelect = async (value: TDropdownListObj) => {
     setValue("location", value.label);
+    setValue("timeZone", value.value);
     setShowLocationSuggestionsBox(false);
 
-    const city: CityInfoType = JSON.parse(value.value);
-    const longitude = parseFloat(city.lng);
-    const latitude = parseFloat(city.lat);
-    const timeZoneData = await getGeoTimeZone(longitude, latitude);
-    setValue("timeZone", JSON.stringify(timeZoneData));
-    const timezoneOne = getUserLocalTimeOne(timeZoneData);
+    // const city: CityInfoType = JSON.parse(value.value);
+    // const longitude = parseFloat(city.lng);
+    // const latitude = parseFloat(city.lat);
+    // const timeZoneData = await getGeoTimeZone(longitude, latitude);
+    // setValue("timeZone", JSON.stringify(timeZoneData));
 
-    console.log({ timezoneOne });
+    // const timezoneThree = getLocalTime(timeZoneData);
+
+    // console.log({ timezoneThree });
   };
 
   return (
