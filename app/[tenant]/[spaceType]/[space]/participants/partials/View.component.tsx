@@ -36,6 +36,7 @@ export const Grid = (props: IParticipants) => {
           </h3>
           {member?.location && <p>{member?.location}</p>}
           {member?.timeZone && <Clock cityInfo={JSON.parse(member.timeZone)} />}
+
         </figcaption>
       </figure>
       <menu className={styles.member__action}>
@@ -79,9 +80,9 @@ export const List = (props: IParticipants) => {
             <Status className="mr-10" online={onlineStatus[member._id]} />
             {member.displayName}
           </h3>
-
           {member?.location && <p>{member?.location}</p>}
           {member?.timeZone && <Clock cityInfo={JSON.parse(member.timeZone)} />}
+
         </header>
         <menu className={styles.list__menu}>
           <Link href={`/${tenant}/${id}/messages/${member._id}?user=${member.displayName}`}>
