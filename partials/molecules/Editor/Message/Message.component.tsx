@@ -32,6 +32,7 @@ import parseMentions from "./utils/parseMentions";
 import FileTool, { FileState } from "./partials/File";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useTenant } from "context/Tenant.context";
+import { FILE_TYPE_ICONS } from "data/icons";
 
 export interface MessageContent {
   content: string;
@@ -161,7 +162,7 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
           {files.map((file, idx) => {
             return (
               <figure key={idx} className={styles.files}>
-                <img src="/icons/pdf.png" alt="" />
+                <Icon>{FILE_TYPE_ICONS[file.type] ?? "unknown"}</Icon>
                 <div>
                   <h4>{file.name} </h4>
                   <p>{file.type.toUpperCase()}</p>

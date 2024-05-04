@@ -1,4 +1,5 @@
 @import "mixins";
+@import "components/editor/file.scss";
 
 .toolbar {
   display: flex;
@@ -200,47 +201,10 @@
       opacity: 1;
     }
   }
-  // &__icon {
-  //   position: absolute;
-  //   z-index: 100;
-  //   color: black;
-  //   right: -10px;
-  //   top: -10px;
-  // }
 }
 
 .files {
-  border: 1px solid #eee;
-  padding: 5px 0;
-  display: flex;
-  align-items: center;
-  height: 5rem;
-  width: 22rem;
-  border-radius: 9px;
-  position: relative;
-  // background-color: greenyellow;
-  img {
-    height: 4rem;
-  }
-  div {
-    width: calc(100% - 5rem);
-    flex-grow: 1;
-    padding-left: 5px;
-  }
-  h4 {
-    width: 100%;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    overflow: hidden;
-    font-weight: 500;
-  }
-  p {
-    font-size: 1.3rem;
-    margin-top: 5px;
-  }
-  &:hover > button {
-    opacity: 1;
-  }
+  @include file();
 }
 
 .align {
