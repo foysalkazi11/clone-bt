@@ -11,14 +11,13 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useQuery } from "@apollo/client";
 import { GET_FILES } from "@graphql/files.graphql";
 import { useSpace } from "hooks/useSpace";
-import { FilesQuery, ImageWithHash } from "@type/graphql";
+import { FilesQuery } from "@type/graphql";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faImage } from "@fortawesome/pro-solid-svg-icons";
 import Link from "next/link";
 import routes from "routes";
 import getDateDistance from "utils/date/getDateDistance";
 import Modal from "@atomic/molecules/Modal/Modal.component";
-import preview from "../../../../../.storybook/preview";
 
 const Files = () => {
   const { id } = useSpace();

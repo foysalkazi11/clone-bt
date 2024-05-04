@@ -31,7 +31,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
   const dispatch = useSpaceDispatch();
 
   const pathname = usePathname();
-  const activeMenu = pathname?.split(`${space}/`)[1]?.replace("/", "") || "";
+  const activeMenu = pathname?.split(`${space}/`)[1] || "";
 
   const [open, setOpen] = useState<TMenuType>(space === "home" ? "Spaces" : "Library");
   const [modal, setModal] = useState(false);
