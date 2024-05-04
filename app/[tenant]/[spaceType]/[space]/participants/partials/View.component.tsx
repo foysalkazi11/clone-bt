@@ -9,7 +9,6 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import Status from "@atomic/atoms/Status/Status.component";
-import { userStatus } from "hooks/api/useActivitiyStatus";
 
 interface IParticipants extends Member {
   onlineStatus: {
