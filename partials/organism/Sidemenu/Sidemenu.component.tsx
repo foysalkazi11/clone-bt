@@ -1,4 +1,4 @@
-import { faBooks } from "@fortawesome/pro-light-svg-icons";
+import { faBooks, faGear, faGrid } from "@fortawesome/pro-light-svg-icons";
 import { faCircleArrowDown, faCircleArrowUp, faPlus } from "@fortawesome/pro-solid-svg-icons";
 import React, { useState } from "react";
 
@@ -18,6 +18,11 @@ import { useSwipeable } from "react-swipeable";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
+const PARENT_MENU_ICONS = {
+  Spaces: faGrid,
+  Library: faBooks,
+  Settings: faGear,
+};
 
 interface SidemenuProps {
   tenant: string;
@@ -48,7 +53,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
     <Panel
       always
       width="17%"
-      icon={faBooks}
+      icon={PARENT_MENU_ICONS[open]}
       open={panel.left}
       onToggle={() =>
         dispatch({

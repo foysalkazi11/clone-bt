@@ -1,10 +1,9 @@
 import { IconDefinition } from "@fortawesome/pro-light-svg-icons";
 import { faGrid2 } from "@fortawesome/pro-regular-svg-icons";
-import React from "react";
+import React, { useMemo } from "react";
 
 import styles from "./Panel.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { SwipeableHandlers } from "react-swipeable";
 
 const panelWidth = "320px";
 
