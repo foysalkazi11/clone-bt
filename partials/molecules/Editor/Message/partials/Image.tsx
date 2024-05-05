@@ -6,9 +6,9 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faImage } from "@fortawesome/pro-regular-svg-icons";
 import getBtnClass from "../utils/getBtnClass";
 import { uploadImage } from "utils/image/uploadImage";
-import { setFiles } from "@testing-library/user-event/dist/cjs/utils/index.js";
 
 export interface ImageState {
+  id: string;
   loading?: boolean;
   name: string;
   url: string;
@@ -30,7 +30,7 @@ const ImageTool = (props: ImageToolProps) => {
       if (result) {
         setImages((images) =>
           images.map((image) => {
-            if (result?.file_url.includes(image.name)) {
+            if (result?.request_id === image.id) {
               return {
                 ...image,
                 loading: false,
@@ -52,9 +52,11 @@ const ImageTool = (props: ImageToolProps) => {
     if (!files) return;
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
+      const imageId = Date.now() + i + file.name;
       setImages((images) => [
         ...images,
         {
+          id: imageId,
           name: file.name,
           url: "",
           hash: "",
@@ -62,7 +64,7 @@ const ImageTool = (props: ImageToolProps) => {
           loading: true,
         },
       ]);
-      uploadImage(file, tenant);
+      uploadImage({ file, folderName: tenant, request_id: imageId });
     }
     if (fileRef.current) fileRef.current.value = "";
   };
@@ -72,7 +74,7 @@ const ImageTool = (props: ImageToolProps) => {
       <label htmlFor="image-upload" className={getBtnClass()}>
         <Icon icon={faImage} size={13} />
       </label>
-      <input ref={fileRef} type="file" multiple id="image-upload" onChange={onUpload} />
+      <input ref={fileRef} type="file" accept="image/*" multiple id="image-upload" onChange={onUpload} />
     </div>
   );
 };

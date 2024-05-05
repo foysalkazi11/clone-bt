@@ -8,11 +8,15 @@ interface AImage {
   };
 }
 
-export async function uploadImage(
-  file: File,
-  folderName: string = "tenant",
-  config?: Options,
-): Promise<AxiosResponse<AImage, any>> {
+interface UploadOptions {
+  file: File;
+  folderName: string;
+  request_id?: string | number;
+  config?: Options;
+}
+export async function uploadImage(args: UploadOptions): Promise<AxiosResponse<AImage, any>> {
+  const { file, folderName = "tenant", request_id, config } = args;
+
   const fileName = file.name;
   const options: Options = {
     maxSizeMB: 1,
@@ -21,13 +25,14 @@ export async function uploadImage(
     initialQuality: 0.8,
     ...config,
   };
+
   return imageCompression(file, options).then((file) =>
     axios({
       method: "post",
       headers: {
         "content-type": "image/png",
       },
-      url: `https://eqcdhpo7l3.execute-api.us-east-1.amazonaws.com/prod/api/v1/image/convert-webp?image_name=${fileName}&folder_name=${folderName}`,
+      url: `https://eqcdhpo7l3.execute-api.us-east-1.amazonaws.com/prod/api/v1/image/convert-webp?image_name=${fileName}&folder_name=${folderName}&request_id=${request_id}`,
       data: file,
     }),
   );
