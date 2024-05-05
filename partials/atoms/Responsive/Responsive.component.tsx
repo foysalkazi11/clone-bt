@@ -2,16 +2,24 @@ import React from "react";
 
 import styles from "./Responsive.module.scss";
 
-type ResponsiveComponentProps = {
+type ResponsiveComponentProps = React.ComponentPropsWithoutRef<"div"> & {
   children: React.ReactNode;
 };
 
-const HideOnDesktop = ({ children }: ResponsiveComponentProps) => {
-  return <div className={styles.hideOnDesktop}>{children}</div>;
+const HideOnDesktop = ({ children, ...rest }: ResponsiveComponentProps) => {
+  return (
+    <div className={styles.hideOnDesktop} {...rest}>
+      {children}
+    </div>
+  );
 };
 
-const HideOnMobile = ({ children }: ResponsiveComponentProps) => {
-  return <div className={styles.hideOnMobile}>{children}</div>;
+const HideOnMobile = ({ children, ...rest }: ResponsiveComponentProps) => {
+  return (
+    <div className={styles.hideOnMobile} {...rest}>
+      {children}
+    </div>
+  );
 };
 
 export { HideOnDesktop, HideOnMobile };
