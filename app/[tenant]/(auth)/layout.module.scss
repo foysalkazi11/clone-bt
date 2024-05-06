@@ -51,6 +51,9 @@
   &__title {
     font-size: 4rem;
     font-weight: 600;
+    @include respond(md) {
+      font-size: 3.2rem;
+    }
   }
   &__subtitle {
     font-size: 1.6rem;

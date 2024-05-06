@@ -20,12 +20,14 @@
     h3 {
       font-weight: 500;
       font-size: 1.4rem;
-      margin-bottom: 2px;
+      margin-bottom: 0.5rem;
+
       @include flex(center);
     }
     p {
       font-size: 1.2rem;
       color: #777;
+      line-height: 1.6rem;
     }
   }
   &__action {
@@ -79,6 +81,7 @@
   }
   &__header {
     @include flex(between);
+    margin-bottom: 0.5rem;
   }
   &__menu {
     @include flex(center);

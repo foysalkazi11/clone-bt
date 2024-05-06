@@ -4,7 +4,7 @@ import { useQuery } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
 import { IconDefinition, faFlagPennant, faSearch, faSliders, faUser } from "@fortawesome/pro-regular-svg-icons";
-import { GET_ALL_SPACES, GET_GLOBAL_SPACES, GET_MY_SPACE_COUNT } from "@graphql/space.graphql";
+import { GET_ALL_RECENT_SPACES, GET_ALL_SPACES, GET_GLOBAL_SPACES, GET_MY_SPACE_COUNT } from "@graphql/space.graphql";
 import styles from "./page.module.scss";
 import Link from "next/link";
 import React, { Fragment } from "react";
@@ -24,7 +24,7 @@ interface SpaceProps {
   };
 }
 const Space = ({ params }: SpaceProps) => {
-  const { existInTenant } = useUser();
+  const { existInTenant, id: user } = useUser();
   const { name, banner } = useTenant();
   const navigation = useNavigation();
 
@@ -33,32 +33,40 @@ const Space = ({ params }: SpaceProps) => {
   });
   const { data: userSpaces } = useQuery(GET_ALL_SPACES, {
     skip: !existInTenant,
+    variables: { input: { page: 1, limit: 8 } },
+  });
+  const { data: userRecentSpaces } = useQuery(GET_ALL_RECENT_SPACES, {
+    skip: !existInTenant,
+    variables: { input: { page: 1, limit: 8 } },
   });
   const { data: mySpaceCount } = useQuery(GET_MY_SPACE_COUNT, {
     skip: !existInTenant,
   });
+
   return (
     <Fragment>
       <Header tenant={params.tenant} />
       <HideOnDesktop>
-        <div className={styles.mobileActionButtonContainer}>
-          <LinkBtn
-            href={navigation.toTenant(routes.hub)}
-            btnText="My Spaces"
-            icon={faFlagPennant}
-            counter={mySpaceCount?.getMySpacesCount}
-          />
-          <LinkBtn btnText="My Meetups" icon={faCameraWeb} />
-        </div>
-      </HideOnDesktop>
-      <HideOnMobile>
-        <div className={styles.hero} style={{ backgroundImage: `url(${banner})` }}>
-          <div className={styles.hero__box}>
-            <h2>{name} Spaces</h2>
-            <p>Where you learn to blend life into your lifestyle</p>
+        {existInTenant && (
+          <div className={styles.mobileActionButtonContainer}>
+            <LinkBtn
+              href={navigation.toTenant(routes.hub)}
+              btnText="My Spaces"
+              icon={faFlagPennant}
+              counter={mySpaceCount?.getMySpacesCount}
+              isMobile
+            />
+            <LinkBtn btnText="My Meetups" icon={faCameraWeb} isMobile />
           </div>
+        )}
+      </HideOnDesktop>
+
+      <div className={styles.hero} style={{ backgroundImage: `url(${banner})` }}>
+        <div className={styles.hero__box}>
+          <h2>{name} Spaces</h2>
+          <p>Where you learn to blend life into your lifestyle</p>
         </div>
-      </HideOnMobile>
+      </div>
 
       <div className={styles.wrapper}>
         <div className={styles.wrapper__data}>
@@ -83,6 +91,19 @@ const Space = ({ params }: SpaceProps) => {
             </HideOnMobile>
           </div>
           <div className={styles.discovery}>
+            {user && userRecentSpaces?.getAllRecentSpaces.length && (
+              <div>
+                <div className={styles.headline}>
+                  <h3>Recent Spaces</h3>
+                  <button>View All</button>
+                </div>
+                <div className={styles.headlineBottomBorder}> </div>
+
+                <CarouselContainer>
+                  <Spaces spaces={userRecentSpaces?.getAllRecentSpaces ?? []} spaceCardType="recent" />
+                </CarouselContainer>
+              </div>
+            )}
             <div>
               <div className={styles.headline}>
                 <h3>Featured Communities</h3>
@@ -126,20 +147,33 @@ type LinkButProps = {
   btnText?: string;
   icon?: IconDefinition;
   counter?: number | string;
+  isMobile?: boolean;
 };
 
-const LinkBtn = ({ href = "#", counter = "", btnText = "Btn", icon = faFlagPennant }: LinkButProps) => (
-  <Link href={href} className={styles.menu__mybutton}>
+const LinkBtn = ({
+  href = "#",
+  counter = "",
+  btnText = "Btn",
+  icon = faFlagPennant,
+  isMobile = false,
+}: LinkButProps) => (
+  <Link href={href} className={`${styles.menu__mybutton} ${isMobile ? styles.menu__mybutton__mobile : ""}`}>
     {counter && <span>{counter}</span>}
     <Icon icon={icon} size={16} className="mr-10" /> {btnText}
   </Link>
 );
 
-const Spaces = ({ spaces }: { spaces: SpaceFragment[] }) =>
+const Spaces = ({
+  spaces,
+  spaceCardType = "user",
+}: {
+  spaces: SpaceFragment[];
+  spaceCardType?: "recent" | "user" | "global";
+}) =>
   spaces?.map((space) => (
     <CarouselItem key={space._id}>
       <div className={styles.discovery__card}>
-        <CommunityCard space={space} />
+        <CommunityCard space={space} spaceCardType={spaceCardType} />
       </div>
     </CarouselItem>
   ));

@@ -60,6 +60,15 @@ declare global {
   };
 
   type TDropdownListObj = { label: string; value: string; [key: string]: string };
+
+  type CityInfoType = {
+    name: string;
+    lat: string;
+    lng: string;
+    country: string;
+    admin1: string;
+    admin2: string;
+  };
 }
 
 export {};
