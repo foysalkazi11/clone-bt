@@ -35,4 +35,8 @@
   height: 90%;
   width: 95%;
   overflow: auto;
+  &__image {
+    max-height: 80vh;
+    max-width: 80vw;
+  }
 }

@@ -168,7 +168,7 @@ const SpaceThread = () => {
     <Fragment>
       <div className={styles.feed}>
         <ThreadHeader title={isHome ? "Space Hub" : space.name} />
-        {hero && <img src={"/background/banner.png"} alt="Hero Image" className={styles.feed__hero} />}
+        {/* {hero && <img src={"/background/banner.png"} alt="Hero Image" className={styles.feed__hero} />} */}
         <div className={styles.feed__content} onScroll={() => setHero(false)}>
           <Posts
             posts={data?.listMessagesForSpace?.items ?? []}

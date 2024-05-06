@@ -1,3 +1,4 @@
+@import "mixins";
 .overlay {
   position: fixed;
   left: 0;
@@ -20,6 +21,10 @@
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: 1001;
+  @include respond(md) {
+    min-height: auto;
+    min-width: auto;
+  }
   &__title {
     padding: 0.5rem;
   }
