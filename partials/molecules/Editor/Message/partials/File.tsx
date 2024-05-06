@@ -13,6 +13,7 @@ export interface FileState {
   name: string;
   url: string;
   size: number;
+  uploadUrl: string;
 }
 
 interface FileToolProps {
@@ -24,29 +25,24 @@ const FileTool = (props: FileToolProps) => {
 
   useEffect(() => {
     axios.interceptors.response.use((response) => {
-      if (response.data !== "") {
+      const isGetReq = response.request.responseURL.includes(process.env.NEXT_PUBLIC_FILE_UPLOAD_API);
+      if (isGetReq) {
         setFiles((files) =>
           files.map((file) => {
-            if (response.request.responseURL.includes(file.name)) {
+            if (response.data.request_id === file.id) {
               return {
                 ...file,
                 url: response.data.filePath,
+                uploadUrl: response.data.uploadUrl,
               };
             }
             return file;
           }),
         );
-      }
-      return response;
-    });
-  }, [setFiles]);
-
-  useEffect(() => {
-    axios.interceptors.response.use((response) => {
-      if (response.data === "") {
+      } else {
         setFiles((files) =>
           files.map((file) => {
-            if (response.request.responseURL.includes(file.name)) {
+            if (response.request.responseURL === file.uploadUrl) {
               return {
                 ...file,
                 loading: false,
@@ -66,20 +62,20 @@ const FileTool = (props: FileToolProps) => {
     if (!files) return;
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
+      const fileId = Date.now() + i + file.name;
+      uploadFile({ file: files[i], request_id: fileId });
       setFiles((prev) => [
         ...prev,
         {
-          loading: true,
-          id: file.name + i + Date.now(),
+          id: fileId,
           name: file.name,
           type: file.name.split(".").pop() ?? "",
           size: file.size,
           url: "",
+          uploadUrl: "",
+          loading: true,
         },
       ]);
-    }
-    for (let i = 0; i < files.length; i++) {
-      uploadFile(files[i]);
     }
     if (fileRef.current) fileRef.current.value = "";
   };

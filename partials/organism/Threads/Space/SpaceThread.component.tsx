@@ -53,6 +53,9 @@ const SpaceThread = () => {
 
   const handlePost = useCallback(
     async (content: MessageContent) => {
+      if (content.files.some((file) => file.loading)) return;
+      if (content.images.some((image) => image.loading)) return;
+
       const createdAt = getTimestamp();
       const files = content.files.map((file) => ({
         type: file.type,

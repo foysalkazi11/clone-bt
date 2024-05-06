@@ -53,6 +53,7 @@ const ImageTool = (props: ImageToolProps) => {
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
       const imageId = Date.now() + i + file.name;
+      uploadImage({ file, folderName: tenant, request_id: imageId });
       setImages((images) => [
         ...images,
         {
@@ -64,7 +65,6 @@ const ImageTool = (props: ImageToolProps) => {
           loading: true,
         },
       ]);
-      uploadImage({ file, folderName: tenant, request_id: imageId });
     }
     if (fileRef.current) fileRef.current.value = "";
   };

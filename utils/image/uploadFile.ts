@@ -1,11 +1,16 @@
 import axios from "axios";
 
-export async function uploadFile(file: File) {
+interface UploadOptions {
+  file: File;
+  request_id?: string | number;
+}
+export async function uploadFile(args: UploadOptions) {
+  const { file, request_id } = args;
   const fileName = file.name;
   const fileType = file.type;
   const response = await axios({
     method: "get",
-    url: `https://eqcdhpo7l3.execute-api.us-east-1.amazonaws.com/prod/api/v1/file/upload-url?file_name=${fileName}&content_type=${fileType}&request_for=bigtopa`,
+    url: `${process.env.NEXT_PUBLIC_FILE_UPLOAD_API}?file_name=${fileName}&content_type=${fileType}&request_for=bigtopa&request_id=${request_id}`,
   });
   await axios.put(response.data.uploadUrl, file, {
     headers: {

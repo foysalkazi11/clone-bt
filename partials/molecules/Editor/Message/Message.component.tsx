@@ -19,7 +19,6 @@ import React, { Fragment, forwardRef, useImperativeHandle, useState } from "reac
 
 import styles from "./Message.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import suggestion from "./partials/Mentions";
 import getBtnClass from "./utils/getBtnClass";
 import ImageTool, { ImageState } from "./partials/Image";
