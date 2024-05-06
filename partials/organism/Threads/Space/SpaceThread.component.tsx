@@ -14,8 +14,10 @@ import getTimestamp from "utils/date/getTimestamp";
 import { useUser } from "context/Auth.context";
 import { DEFAULT_THREAD_REPLY, TThreadReply } from "@atomic/molecules/Post/Post.component";
 import { addMessageToThread } from "@graphql/cache/_thread";
+import { useTenant } from "context/Tenant.context";
 
 const SpaceThread = () => {
+  const { banner } = useTenant();
   const { space, isHome } = useSpace();
   const { id, name, image } = useUser();
 
@@ -26,7 +28,7 @@ const SpaceThread = () => {
 
   const editorRef = useRef<{ focus: () => void }>();
   const [reply, setReply] = useState<TThreadReply>(DEFAULT_THREAD_REPLY);
-  const [hero, setHero] = useState(isHome);
+  const [hero, setHero] = useState(true);
 
   const { cache } = useApolloClient();
   const [getReplies] = useLazyQuery(GET_REPLIES);
@@ -168,7 +170,9 @@ const SpaceThread = () => {
     <Fragment>
       <div className={styles.feed}>
         <ThreadHeader title={isHome ? "Space Hub" : space.name} />
-        {/* {hero && <img src={"/background/banner.png"} alt="Hero Image" className={styles.feed__hero} />} */}
+        {hero && ((isHome && banner) || space.spaceImage) && (
+          <img src={isHome ? banner : space.spaceImage?.url!} alt="Hero Image" className={styles.feed__hero} />
+        )}
         <div className={styles.feed__content} onScroll={() => setHero(false)}>
           <Posts
             posts={data?.listMessagesForSpace?.items ?? []}
