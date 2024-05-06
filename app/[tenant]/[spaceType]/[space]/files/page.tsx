@@ -80,7 +80,7 @@ const File = (props: FileProps) => {
       <figcaption>
         <span>
           <Avatar src={senderInfo?.image} size="1.6rem" className="mr-10" />
-          {createdAt && getDateDistance(+createdAt)}
+          {createdAt && getDateDistance(+createdAt)?.replace("about ", "")}
         </span>
         <span>
           <Link href={`/${tenant}/${spaceInfo!.slug}${roomInfo ? "/" + roomInfo.slug : ""}/${routes.library.meetups}`}>
