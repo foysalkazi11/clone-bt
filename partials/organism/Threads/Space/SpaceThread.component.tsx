@@ -26,6 +26,7 @@ const SpaceThread = () => {
 
   const editorRef = useRef<{ focus: () => void }>();
   const [reply, setReply] = useState<TThreadReply>(DEFAULT_THREAD_REPLY);
+  const [hero, setHero] = useState(isHome);
 
   const { cache } = useApolloClient();
   const [getReplies] = useLazyQuery(GET_REPLIES);
@@ -167,8 +168,8 @@ const SpaceThread = () => {
     <Fragment>
       <div className={styles.feed}>
         <ThreadHeader title={isHome ? "Space Hub" : space.name} />
-        <div className={styles.feed__content}>
-          {/* <img src="/background/banner.png" alt="Hero Image" className={styles.feed__hero} /> */}
+        {hero && <img src={"/background/banner.png"} alt="Hero Image" className={styles.feed__hero} />}
+        <div className={styles.feed__content} onScroll={() => setHero(false)}>
           <Posts
             posts={data?.listMessagesForSpace?.items ?? []}
             replyState={reply}
