@@ -648,6 +648,7 @@ export type Member = {
   lastName?: Maybe<Scalars["String"]["output"]>;
   location?: Maybe<Scalars["String"]["output"]>;
   phoneNumber?: Maybe<Scalars["String"]["output"]>;
+  postCount?: Maybe<Scalars["Float"]["output"]>;
   role?: Maybe<RoleType>;
   tenantId?: Maybe<Tenant>;
   timeZone?: Maybe<Scalars["String"]["output"]>;
@@ -3685,7 +3686,9 @@ export type PostSpaceMessageMutation = {
   } | null;
 };
 
-export type UserQueryVariables = Exact<{ [key: string]: never }>;
+export type UserQueryVariables = Exact<{
+  userId?: InputMaybe<Scalars["String"]["input"]>;
+}>;
 
 export type UserQuery = {
   __typename?: "Query";
@@ -3701,6 +3704,7 @@ export type UserQuery = {
     location?: string | null;
     description?: string | null;
     timeZone?: string | null;
+    postCount?: number | null;
   };
 };
 
@@ -8914,12 +8918,26 @@ export const UserDocument = {
       kind: "OperationDefinition",
       operation: "query",
       name: { kind: "Name", value: "User" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "userId" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+      ],
       selectionSet: {
         kind: "SelectionSet",
         selections: [
           {
             kind: "Field",
             name: { kind: "Name", value: "getUserInfo" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "userId" },
+                value: { kind: "Variable", name: { kind: "Name", value: "userId" } },
+              },
+            ],
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -8933,6 +8951,7 @@ export const UserDocument = {
                 { kind: "Field", name: { kind: "Name", value: "location" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
                 { kind: "Field", name: { kind: "Name", value: "timeZone" } },
+                { kind: "Field", name: { kind: "Name", value: "postCount" } },
               ],
             },
           },

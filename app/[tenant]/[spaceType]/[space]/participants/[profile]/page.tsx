@@ -1,12 +1,98 @@
 "use client";
+import { useQuery, useReactiveVar } from "@apollo/client";
+import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import Status from "@atomic/atoms/Status/Status.component";
+import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
-import React from "react";
+import { GET_USER } from "@graphql/user.graphql";
+import { userStatus } from "hooks/api/useActivitiyStatus";
+import useNavigation from "hooks/useNavigation";
+import React, { Fragment, useCallback } from "react";
+import routes from "routes";
 
-const ProfileFeed = ({ params }: { params: { profile: string } }) => {
-  console.log(params);
+import styles from "./page.module.scss";
+import Clock from "../partials/Timezone.component";
+import { useSpace } from "hooks/useSpace";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { faCommentLines, faCameraWeb } from "@fortawesome/pro-light-svg-icons";
+import Link from "next/link";
+import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
+import Post from "@atomic/molecules/Post/Post.component";
+import Posts from "@atomic/organism/Threads/partials/Posts.component";
+
+interface PageProps {
+  params: { profile: string; space: string };
+}
+const ProfileFeed = ({ params }: PageProps) => {
+  const { space } = useSpace();
+  const { chatHistory, directMessage, location, meetCall } = space.participantsSettings;
+
+  const navigation = useNavigation();
+  const status = useReactiveVar(userStatus);
+
+  const { data: user } = useQuery(GET_USER, { variables: { userId: params.profile }, skip: !params.profile });
+  const { data, fetchMore } = useQuery(GET_SPACE_MESSAGES, {
+    variables: { nextToken: "", space: params.space, user: params.profile },
+  });
+
+  const handleFetch = useCallback(async () => {
+    if (data?.listMessagesForSpace?.nextToken !== "") {
+      fetchMore({
+        variables: {
+          nextToken: data?.listMessagesForSpace?.nextToken,
+        },
+      });
+    }
+  }, [data?.listMessagesForSpace?.nextToken, fetchMore]);
+
+  const member = user?.getUserInfo;
   return (
     <SpaceWrapper>
-      <h1>Profile</h1>
+      <Fragment>
+        <Actionbar title="Participant" onBack={() => navigation.toSpace({ page: routes.library.participants })} />
+        <div className={styles.summary}>
+          <Avatar size={200} src={member?.image} />
+          <div className={styles.summary__info}>
+            <h3>
+              <Status className="mr-10" online={status[member?._id!]} />
+              {`${member?.firstName} ${member?.lastName} (${member?.displayName})`}
+            </h3>
+            <div>
+              {member?.location && <p>{member?.location}</p>}
+              {member?.timeZone && <Clock cityInfo={JSON.parse(member.timeZone)} />}
+            </div>
+          </div>
+          <menu className={styles.summary__menu}>
+            {space.participantsSettings.directMessage}
+            {directMessage && (
+              <Link
+                href={navigation.toSpace({
+                  page: routes.library.messages,
+                  extension: [member?._id!],
+                  queryParams: {
+                    user: member?.displayName!,
+                  },
+                })}
+              >
+                <IconButton size={20} icon={faCommentLines} />
+              </Link>
+            )}
+            {meetCall && <IconButton size={20} icon={faCameraWeb} />}
+            {chatHistory && (
+              <Link
+                className={styles.summary__menu_badge}
+                href={navigation.toSpace({ page: routes.library.participants, queryParams: { user: member?._id! } })}
+              >
+                {member?.postCount}
+              </Link>
+            )}
+          </menu>
+        </div>
+        <h4 className={styles.divider}>Latest Posts</h4>
+        <div className="ml-20 mr-20">
+          <Posts posts={data?.listMessagesForSpace.items ?? []} onFetchMore={handleFetch} onSubscribe={() => {}} />
+        </div>
+      </Fragment>
     </SpaceWrapper>
   );
 };
