@@ -1,7 +1,7 @@
 import { gql } from "@type";
 
-export const GET_FILES = gql(`
-  query Files($input: UserImagesInput!) {
+export const GET_IMAGES = gql(`
+  query Images($input: UserImagesInput!) {
     listUserImages(input: $input) {
       images {
         _id
@@ -21,6 +21,30 @@ export const GET_FILES = gql(`
           image
         }
         createdAt
+      }
+      nextToken
+    }
+  }
+`);
+
+export const GET_FILES = gql(`
+  query Files($input: UserFilesInput!) {
+    listUserFiles(input: $input) {
+      files {
+        _id
+        spaceInfo {
+          _id
+          name
+        }
+        roomInfo {
+          _id
+          name
+        }
+        file {
+          name
+          url
+          type
+        }
       }
       nextToken
     }

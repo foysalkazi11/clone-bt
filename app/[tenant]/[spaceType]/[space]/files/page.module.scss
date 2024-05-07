@@ -1,5 +1,56 @@
 @import "mixins";
 
+.wrapper {
+  padding: 2rem;
+  @include respond(sm) {
+    padding: 1rem;
+  }
+}
+
+.actions {
+  @include flex(between);
+  color: #2d3748;
+  margin-bottom: 3rem;
+  &__sort {
+    color: #2d3748;
+    display: flex;
+    > svg {
+      color: #2d3748;
+      margin-right: 5px;
+    }
+  }
+  &__menu {
+    display: flex;
+    border-bottom: 1px solid var(--bg-dark);
+    li {
+      transition: 0.3s color;
+      &:not(:last-child) {
+        margin-right: 1rem;
+      }
+      &.active button,
+      &:hover button {
+        &::before {
+          content: "";
+          position: absolute;
+          bottom: -2px;
+          left: 0;
+          width: 100%;
+          border-bottom: 3px solid var(--primary-color, #fe5d1f);
+        }
+      }
+    }
+    button {
+      display: inline-block;
+      width: 10rem;
+      font-family: inherit;
+      font-size: 1.6rem;
+      position: relative;
+      padding-bottom: 5px;
+      color: var(--color-text-light);
+    }
+  }
+}
+
 .files {
   display: grid;
   gap: 2rem;
@@ -7,9 +58,7 @@
   // flex-wrap: wrap;
   // justify-content: space-between;
   margin: auto;
-  padding: 2rem;
   @include respond(sm) {
-    padding: 1rem;
     gap: 1rem;
   }
   @include respond(420px) {

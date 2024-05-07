@@ -34,8 +34,6 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
   const status = useReactiveVar(userStatus);
   const space = params?.space;
 
-  console.log({ params, searchParams });
-
   const { data, loading, fetchMore } = useQuery(GET_SPACE_MEMBERS, {
     variables: {
       page: page,
