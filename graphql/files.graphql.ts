@@ -9,6 +9,7 @@ export const GET_IMAGES = gql(`
         image {
           hash
           url
+          fileName
         }
         spaceInfo{
           slug

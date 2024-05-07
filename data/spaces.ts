@@ -18,10 +18,6 @@ export const SPACE_TYPE: Option[] = [
     id: "Provider",
     value: SpaceType.Provider,
   },
-  {
-    id: "All",
-    value: SpaceType.All,
-  },
 ];
 
 export const SPACE_ICON = {

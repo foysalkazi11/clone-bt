@@ -65,7 +65,7 @@ const SpaceThread = () => {
         name: file.name,
         url: file.url,
       }));
-      const images = content.images.map((image) => ({ hash: image.hash, url: image.url }));
+      const images = content.images.map((image) => ({ hash: image.hash, url: image.url, fileName: image.name }));
       postMessage({
         variables: {
           input: {

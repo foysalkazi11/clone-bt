@@ -12,6 +12,7 @@ export const MESSAGE_FRAGMENT = gql(`
       image
     }
     images {
+      fileName
       hash
       url
     }
