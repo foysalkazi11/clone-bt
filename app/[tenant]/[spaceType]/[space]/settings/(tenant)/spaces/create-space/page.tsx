@@ -18,6 +18,7 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faPlus, faSearch } from "@fortawesome/pro-light-svg-icons";
 import Chips from "@atomic/molecules/Chips/Chips.component";
 import { SPACE_TYPE } from "data/spaces";
+import SaveButton from "@atomic/atoms/Button/Save.component";
 
 const spaceSchema = z.object({
   name: z.string(),
@@ -46,7 +47,7 @@ const CreateSpace = () => {
 
   const [solutions, setSolutions] = useState(defaultSolutions);
 
-  const [createSpace] = useMutation(CREATE_SPACE, {
+  const [createSpace, { loading }] = useMutation(CREATE_SPACE, {
     update(cache, { data }) {
       if (!data) return;
       const cacheId = cache.identify(data.createNewSpace);
@@ -89,9 +90,9 @@ const CreateSpace = () => {
     <AdminWrapper padding="5rem 40rem 10rem 5rem">
       <FormProvider {...methods}>
         <form className={styles.spaceform} onSubmit={methods.handleSubmit(onSpaceCreate)}>
-          <header className="flex ai-center jc-between">
+          <header className="flex ai-center jc-between mb-30">
             <h1 className={styles.spaceform__heading}>Create Space</h1>
-            <IconButton icon={faSave} variant="secondary" type="submit" />
+            <SaveButton loading={loading} />
           </header>
           <div className="row">
             <div className="col-6">
