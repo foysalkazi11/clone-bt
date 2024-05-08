@@ -44,6 +44,7 @@ import { useRouter } from "next/navigation";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import routes from "routes";
 import FilteringOptions from "@atomic/molecules/Filter/FilteringOptions/FilteringOptions";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 type TCollectionData = {
   items?: string[];
@@ -340,94 +341,98 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
     inviteListRoute = inviteListRoute + `?space=${params.space}`;
   }
 
+  const isMd = useMediaQuery("md");
+
   return (
     <Fragment>
-      <AdminWrapper padding="2rem 24rem 2rem 6rem">
-        <InviteModal spaceSlug={spaceSlug} show={inviteModal} onHide={() => setInviteModal(false)} />
-        <div className={styles.close}>
-          <Headline
-            title="Participants"
-            icon={faUserGear}
-            rightSide={
-              <IconButton onClick={() => router.back()} icon={faTimes} size={30} iconSize={20} variant="secondary" />
-            }
-          />
-        </div>
-        <div className={styles.settings}>
-          <div className={styles.settings__header}>
-            <div className={styles.settings__headerLeft}>
-              <FilterWithInput
-                value={participantSearchInput}
-                onChange={(e) => setParticipantSearchInput(e.target.value)}
-                handleFilterButtonClick={toggleFilterPanel}
-              />
-            </div>
-            <button className={styles.settings__button} onClick={() => setInviteModal(true)}>
-              <Icon icon={faPlus} className="mr-10" />
-              Add Participant
-            </button>
+      <AdminWrapper>
+        <div className={styles.participantContainer}>
+          <InviteModal spaceSlug={spaceSlug} show={inviteModal} onHide={() => setInviteModal(false)} />
+          <div className={styles.close}>
+            <Headline
+              title="Participants"
+              icon={faUserGear}
+              rightSide={
+                <IconButton onClick={() => router.back()} icon={faTimes} size={30} iconSize={20} variant="secondary" />
+              }
+            />
           </div>
-          <FilterResultWithMenu
-            filterResults={filteredEntries?.total}
-            tags={{
-              criteria: allTags,
-              removeHandler: removeTag,
-            }}
-            rightSideMenu={
-              <>
-                {selectedEntry?.length ? (
-                  <IconButton
-                    onClick={toggleCollectionPanel}
-                    variant="fade"
-                    iconColor="primary"
-                    size={36}
-                    iconSize={16}
-                  >
-                    <img src={"/icons/tagPlus.svg"} alt="" />
-                  </IconButton>
-                ) : (
-                  <IconButton
-                    onClick={toggleCollectionPanel}
-                    icon={faTags}
-                    variant="fade"
-                    iconColor="primary"
-                    size={36}
-                    iconSize={16}
-                  />
-                )}
-                {isShowSingleCollectionData && (
-                  <IconButton
-                    onClick={handleNotShowSingleCollectionData}
-                    icon={faClose}
-                    variant="fade"
-                    size={36}
-                    iconSize={16}
-                  />
-                )}
+          <div className={styles.settings}>
+            <div className={styles.settings__header}>
+              <div className={styles.settings__headerLeft}>
+                <FilterWithInput
+                  value={participantSearchInput}
+                  onChange={(e) => setParticipantSearchInput(e.target.value)}
+                  handleFilterButtonClick={toggleFilterPanel}
+                />
+              </div>
+              <button className={styles.settings__button} onClick={() => setInviteModal(true)}>
+                <Icon icon={faPlus} />
+                <p className={styles.settings__button__text}>Add Participant</p>
+              </button>
+            </div>
+            <FilterResultWithMenu
+              filterResults={filteredEntries?.total}
+              tags={{
+                criteria: allTags,
+                removeHandler: removeTag,
+              }}
+              rightSideMenu={
+                <>
+                  {selectedEntry?.length ? (
+                    <IconButton
+                      onClick={toggleCollectionPanel}
+                      variant="fade"
+                      iconColor="primary"
+                      size={36}
+                      iconSize={16}
+                    >
+                      <img src={"/icons/tagPlus.svg"} alt="" />
+                    </IconButton>
+                  ) : (
+                    <IconButton
+                      onClick={toggleCollectionPanel}
+                      icon={faTags}
+                      variant="fade"
+                      iconColor="primary"
+                      size={36}
+                      iconSize={16}
+                    />
+                  )}
+                  {isShowSingleCollectionData && (
+                    <IconButton
+                      onClick={handleNotShowSingleCollectionData}
+                      icon={faClose}
+                      variant="fade"
+                      size={36}
+                      iconSize={16}
+                    />
+                  )}
 
-                <Menu
-                  items={[
-                    {
-                      icon: faPaperPlane,
-                      title: "View Invite",
-                      handler: () => {
-                        router.push(inviteListRoute);
+                  <Menu
+                    items={[
+                      {
+                        icon: faPaperPlane,
+                        title: "View Invite",
+                        handler: () => {
+                          router.push(inviteListRoute);
+                        },
                       },
-                    },
-                    {
-                      icon: faTrash,
-                      title: "Delete",
-                      handler: () => {},
-                    },
-                  ]}
-                >
-                  <IconButton icon={faEllipsisVertical} variant="fade" size={36} iconSize={16} />
-                </Menu>
-              </>
-            }
-          />
+                      {
+                        icon: faTrash,
+                        title: "Delete",
+                        handler: () => {},
+                      },
+                    ]}
+                  >
+                    <IconButton icon={faEllipsisVertical} variant="fade" size={36} iconSize={16} />
+                  </Menu>
+                </>
+              }
+            />
 
-          <Table table={table} pagination={true} totalCount={filteredEntries?.total} />
+            <Table table={table} pagination={true} totalCount={filteredEntries?.total} />
+          </div>
         </div>
       </AdminWrapper>
       <AbsolutePanelPanel
@@ -435,7 +440,7 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
         onToggle={toggleFilterPanel}
         onOpen={() => setIsOpenFilterPanel(true)}
         direction="right"
-        always
+        always={isMd ? false : true}
         icon={faFilter}
       >
         <FilteringOptions

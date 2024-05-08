@@ -15,7 +15,7 @@ interface TableProps {
 const Table = (props: TableProps) => {
   const { table, pagination = false, totalCount = 1 } = props;
   return (
-    <div className={styles.table__wrapper}>
+    <div className={styles.tableWrapper}>
       <table className={styles.table}>
         <thead>
           {table.getHeaderGroups().map((headerGroup) => (

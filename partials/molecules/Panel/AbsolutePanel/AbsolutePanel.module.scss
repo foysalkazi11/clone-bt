@@ -6,7 +6,8 @@ $sideTrayWidth: 39rem;
   // transition: min-width 0.3s ease-in-out;
   // position: absolute;
   left: 0;
-  width: $sideTrayWidth;
+  width: 100%;
+  max-width: $sideTrayWidth;
   &__open {
     transform: translateX(0%);
   }
@@ -28,7 +29,8 @@ $sideTrayWidth: 39rem;
 .right {
   // position: absolute;
   right: 0;
-  width: $sideTrayWidth;
+  width: 100%;
+  max-width: $sideTrayWidth;
   &__open {
     transform: translateX(0%);
   }
