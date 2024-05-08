@@ -1,14 +1,14 @@
-import { makeVar, useMutation, useQuery, useSubscription } from "@apollo/client";
-import { GET_ACTIVITY_STATUS, SET_USER_STATUS, SUBSCRIBE_USER_STATUS } from "@graphql/notification.graphql";
+import { makeVar, useQuery, useSubscription } from "@apollo/client";
+import { GET_ACTIVITY_STATUS, SUBSCRIBE_USER_STATUS } from "@graphql/notification.graphql";
 import { useUser } from "context/Auth.context";
-import { useTenant } from "context/Tenant.context";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 export const userStatus = makeVar<{ [key: string]: boolean }>({});
 
 const useActivitiyStatus = (tenantId: string) => {
-  const { token } = useUser();
-  const { data } = useQuery(GET_ACTIVITY_STATUS, {
+  const { token, id: userId } = useUser();
+
+  useQuery(GET_ACTIVITY_STATUS, {
     onCompleted(data) {
       if (data && data.getUsersStatus?.users) {
         const users = JSON.parse(data.getUsersStatus?.users);
@@ -23,9 +23,7 @@ const useActivitiyStatus = (tenantId: string) => {
     },
     onData({ data }) {
       const status = data.data?.onUpdateUserStatus;
-      console.log(status);
       if (!status || !status.userId) return;
-      console.log(status);
       userStatus({
         ...userStatus(),
         [status.userId]: status?.online ?? false,
@@ -36,35 +34,33 @@ const useActivitiyStatus = (tenantId: string) => {
   const socketRef = useRef<WebSocket>();
   useEffect(() => {
     let socket = socketRef.current;
-    if (socket || token === process.env.NEXT_PUBLIC_TOKEN) return;
+    if (socket || token === process.env.NEXT_PUBLIC_TOKEN || tenantId === "" || userId === "") return;
+
+    let interval: NodeJS.Timeout;
 
     socket = new WebSocket(
       `wss://urp4qt0wxb.execute-api.us-east-1.amazonaws.com/prod/?tenant=${tenantId}&authToken=${token}`,
     );
-    socket.onmessage = (event) => {
-      const message = JSON.parse(event.data);
-      console.log(message);
+
+    socket.onopen = () => {
+      interval = setInterval(() => {
+        if (!socket) return;
+
+        const channelOpen = socket && socket.readyState === WebSocket.OPEN;
+        if (channelOpen) {
+          socket.send(JSON.stringify({ action: "message", type: "heartbeat", message: "send heartbeat " }));
+        } else {
+          socket.close();
+        }
+      }, 1000);
     };
-  }, [tenantId, token]);
 
-  useEffect(() => {
-    const socket = socketRef.current;
-    setInterval(() => {
-      if (socket && socket.readyState === WebSocket.OPEN) {
-        socket.send(JSON.stringify({ action: "message", type: "heartbeat", message: "send heartbeat " }));
+    return () => {
+      if (socket) {
+        socket.close();
       }
-    }, 1000 * 5 * 60);
-  }, []);
-
-  // const users = useMemo(() => {
-  //   if (data && data.getUsersStatus?.users) {
-  //     const users = JSON.parse(data.getUsersStatus?.users);
-  //     userStatus(users);
-  //     return users;
-  //   } else {
-  //     return {};
-  //   }
-  // }, [data]);
+    };
+  }, [userId, tenantId, token]);
 };
 
 export default useActivitiyStatus;

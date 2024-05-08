@@ -35,4 +35,13 @@
   height: 90%;
   width: 95%;
   overflow: auto;
+  @include respond(md) {
+    height: auto;
+    width: auto;
+    max-width: 90vw;
+  }
+  &__image {
+    max-height: 80vh;
+    max-width: 80vw;
+  }
 }

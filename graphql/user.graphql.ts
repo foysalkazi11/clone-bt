@@ -1,8 +1,8 @@
 import { gql } from "@type/gql";
 
 export const GET_USER = gql(`
-  query User {
-    getUserInfo {
+  query User($userId: String) {
+    getUserInfo(userId: $userId) {
       _id
       displayName
       email
@@ -13,6 +13,7 @@ export const GET_USER = gql(`
       location
       description
       timeZone
+      postCount
     }
   }
 `);

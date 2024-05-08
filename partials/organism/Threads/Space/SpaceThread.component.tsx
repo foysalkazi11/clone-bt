@@ -14,8 +14,10 @@ import getTimestamp from "utils/date/getTimestamp";
 import { useUser } from "context/Auth.context";
 import { DEFAULT_THREAD_REPLY, TThreadReply } from "@atomic/molecules/Post/Post.component";
 import { addMessageToThread } from "@graphql/cache/_thread";
+import { useTenant } from "context/Tenant.context";
 
 const SpaceThread = () => {
+  const { banner } = useTenant();
   const { space, isHome } = useSpace();
   const { id, name, image } = useUser();
 
@@ -26,6 +28,7 @@ const SpaceThread = () => {
 
   const editorRef = useRef<{ focus: () => void }>();
   const [reply, setReply] = useState<TThreadReply>(DEFAULT_THREAD_REPLY);
+  const [hero, setHero] = useState(true);
 
   const { cache } = useApolloClient();
   const [getReplies] = useLazyQuery(GET_REPLIES);
@@ -53,12 +56,16 @@ const SpaceThread = () => {
 
   const handlePost = useCallback(
     async (content: MessageContent) => {
+      if (content.files.some((file) => file.loading)) return;
+      if (content.images.some((image) => image.loading)) return;
+
       const createdAt = getTimestamp();
       const files = content.files.map((file) => ({
         type: file.type,
         name: file.name,
         url: file.url,
       }));
+      const images = content.images.map((image) => ({ hash: image.hash, url: image.url, fileName: image.name }));
       postMessage({
         variables: {
           input: {
@@ -67,6 +74,7 @@ const SpaceThread = () => {
             replySiblingId: reply.sibling?._id,
             ...content,
             files,
+            images,
           },
         },
         optimisticResponse: {
@@ -81,7 +89,7 @@ const SpaceThread = () => {
               image: image,
               __typename: "UserProfile",
             },
-            images: content.images,
+            images,
             files,
             parentId: reply.parent?._id ?? "",
             isPinned: false,
@@ -162,8 +170,10 @@ const SpaceThread = () => {
     <Fragment>
       <div className={styles.feed}>
         <ThreadHeader title={isHome ? "Space Hub" : space.name} />
-        <div className={styles.feed__content}>
-          {/* <img src="/background/banner.png" alt="Hero Image" className={styles.feed__hero} /> */}
+        {hero && ((isHome && banner) || space.spaceImage) && (
+          <img src={isHome ? banner : space.spaceImage?.url!} alt="Hero Image" className={styles.feed__hero} />
+        )}
+        <div className={styles.feed__content} onScroll={() => setHero(false)}>
           <Posts
             posts={data?.listMessagesForSpace?.items ?? []}
             replyState={reply}

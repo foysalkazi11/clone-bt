@@ -5,17 +5,20 @@ import styles from "./Wrapper.module.scss";
 import SpaceThread from "../Threads/Space/SpaceThread.component";
 import { useSpace, useSpaceDispatch } from "hooks/useSpace";
 import useSwipe from "library/swipeable";
+import { TSpaceType, SETTINGS_MENU, LIBRARY_MENU } from "data/menu";
+import { useParams, usePathname } from "next/navigation";
+import LibraryMenu, { SettingsMenu } from "../Sidemenu/partials/Navbar";
 
 interface SpaceWrapperProps {
   children: ReactNode | ReactNode[];
 }
 const SpaceWrapper = (props: SpaceWrapperProps) => {
   const { children } = props;
+
   const { panel } = useSpace();
   const { left = true, right = true } = panel;
 
   const dispatch = useSpaceDispatch();
-
   const centerPanel = useSwipe({
     onSwipedLeft: () => {
       dispatch({ type: "TOGGLE_PANEL", payload: "right" });
@@ -29,6 +32,16 @@ const SpaceWrapper = (props: SpaceWrapperProps) => {
       dispatch({ type: "TOGGLE_PANEL", payload: "right" });
     },
   });
+
+  const params = useParams<{ spaceType: TSpaceType; space: string }>();
+  const pathname = usePathname();
+  const icon = useMemo(() => {
+    const activeMenu = pathname?.split(`${params.space}/`)[1] || "";
+    const isSettingsMenu = pathname.includes("/settings");
+    const menulist = isSettingsMenu ? SETTINGS_MENU[params.spaceType] : LIBRARY_MENU;
+
+    return menulist.find((item) => item.link === activeMenu)?.icon;
+  }, [params, pathname]);
 
   const [CenterPanel, RightPanel] = useMemo(() => {
     const withFeed = [<SpaceThread key="Thread" />, children];
@@ -48,6 +61,7 @@ const SpaceWrapper = (props: SpaceWrapperProps) => {
       </div>
       <Panel
         width={right ? "33%" : "0%"}
+        icon={icon}
         always
         direction="right"
         open={right}

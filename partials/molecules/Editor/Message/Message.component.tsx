@@ -19,10 +19,9 @@ import React, { Fragment, forwardRef, useImperativeHandle, useState } from "reac
 
 import styles from "./Message.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import suggestion from "./partials/Mentions";
 import getBtnClass from "./utils/getBtnClass";
-import ImageTool from "./partials/Image";
+import ImageTool, { ImageState } from "./partials/Image";
 import LinkTool from "./partials/Link";
 import { useLazyQuery } from "@apollo/client";
 import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
@@ -31,10 +30,12 @@ import parseLink from "./utils/parseLink";
 import parseMentions from "./utils/parseMentions";
 import FileTool, { FileState } from "./partials/File";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import { useTenant } from "context/Tenant.context";
+import { FILE_TYPE_ICONS } from "data/icons";
 
 export interface MessageContent {
   content: string;
-  images: Image[];
+  images: ImageState[];
   files: FileState[];
   link: string;
   mentions: string[];
@@ -45,8 +46,11 @@ interface DocumentEditorProps {
 
 const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
   const { onClick } = props;
+
   const { id: space } = useSpace();
-  const [images, setImages] = useState<Image[]>([]);
+  const { id: tenant } = useTenant();
+
+  const [images, setImages] = useState<ImageState[]>([]);
   const [files, setFiles] = useState<FileState[]>([]);
 
   const [getSuggestion] = useLazyQuery(GET_MENTION_SUGGESTION, {
@@ -146,7 +150,8 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
           {images.map((image, idx) => {
             return (
               <figure key={idx} className={styles.images__figure}>
-                <img src={image.url} alt="" />
+                <img src={image.objectUrl} alt="" />
+                {image.loading ? <Spinner size={16} stroke="blue" className={styles.loader} /> : null}
                 <button title="Remove image" className={styles.closebutton} onClick={() => onRemoveImage(image.url!)}>
                   <Icon icon={faTimes} size={12} />
                 </button>
@@ -156,7 +161,7 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
           {files.map((file, idx) => {
             return (
               <figure key={idx} className={styles.files}>
-                <img src="/icons/pdf.png" alt="" />
+                <Icon>{FILE_TYPE_ICONS[file.type] ?? "unknown"}</Icon>
                 <div>
                   <h4>{file.name} </h4>
                   <p>{file.type.toUpperCase()}</p>
@@ -203,7 +208,7 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
             <Icon icon={faListUl} size={13} />
           </button>
           <LinkTool editor={editor} />
-          <ImageTool setImages={setImages} />
+          <ImageTool tenant={tenant} setImages={setImages} />
           <FileTool setFiles={setFiles} />
         </div>
         <button aria-label="Submit" className={styles.toolbar__send} onClick={onSubmit}>

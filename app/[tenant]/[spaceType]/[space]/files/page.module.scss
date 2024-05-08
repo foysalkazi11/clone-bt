@@ -1,11 +1,69 @@
 @import "mixins";
 
-.files {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  margin: auto;
+.wrapper {
   padding: 2rem;
+  @include respond(sm) {
+    padding: 1rem;
+  }
+}
+
+.actions {
+  @include flex(between);
+  color: #2d3748;
+  margin-bottom: 3rem;
+  &__sort {
+    color: #2d3748;
+    display: flex;
+    > svg {
+      color: #2d3748;
+      margin-right: 5px;
+    }
+  }
+  &__menu {
+    display: flex;
+    border-bottom: 1px solid var(--bg-dark);
+    li {
+      transition: 0.3s color;
+      &:not(:last-child) {
+        margin-right: 1rem;
+      }
+      &.active button,
+      &:hover button {
+        &::before {
+          content: "";
+          position: absolute;
+          bottom: -2px;
+          left: 0;
+          width: 100%;
+          border-bottom: 3px solid var(--primary-color, #fe5d1f);
+        }
+      }
+    }
+    button {
+      display: inline-block;
+      width: 10rem;
+      font-family: inherit;
+      font-size: 1.6rem;
+      position: relative;
+      padding-bottom: 5px;
+      color: var(--color-text-light);
+    }
+  }
+}
+
+.files {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: repeat(3, 1fr);
+  // flex-wrap: wrap;
+  // justify-content: space-between;
+  margin: auto;
+  @include respond(sm) {
+    gap: 1rem;
+  }
+  @include respond(420px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 .file {
@@ -13,7 +71,6 @@
   margin-bottom: 2rem;
   border-radius: 9px;
   overflow: hidden;
-  width: 32%;
   cursor: pointer;
   position: relative;
   &:hover &__info {
@@ -39,14 +96,34 @@
   }
   figcaption {
     padding: 7px 1rem;
-    @include flex(between);
-    h4 {
-      font-weight: 600;
+    p {
+      flex-grow: 1;
+      font-size: 1.4rem;
     }
     span {
       display: flex;
       align-items: center;
-      font-size: 1.4rem;
     }
+  }
+  &__caption {
+    &--mobile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    &--desktop {
+      display: flex;
+      align-items: center;
+      p {
+        flex-grow: 1;
+      }
+    }
+  }
+}
+
+.preview {
+  img {
+    max-height: 80vh;
+    max-width: 80vw;
   }
 }

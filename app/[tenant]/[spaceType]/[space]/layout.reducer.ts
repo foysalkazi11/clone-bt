@@ -62,9 +62,11 @@ export const DefaultSpace: TSpace = {
   isHome: true,
   breadcrumbs: [],
   panel: {
-    left: window.matchMedia("(min-width: 768px)").matches,
+    // left: typeof window === undefined ? true : window?.matchMedia("(min-width: 768px)").matches,
+    left: true,
     center: true,
-    right: window.matchMedia("(min-width: 768px)").matches,
+    right: true,
+    // right: typeof window === undefined ? true : window?.matchMedia("(min-width: 768px)").matches,
   },
   space: {
     _id: "home",

@@ -11,6 +11,7 @@ $editor: 14rem;
   height: calc(100vh - 50px);
   display: flex;
   flex-direction: column;
+  position: relative;
   @include respond(md) {
     height: 100%;
   }
@@ -39,6 +40,12 @@ $editor: 14rem;
     width: 100%;
     height: 25rem;
     object-fit: cover;
+    position: absolute;
+    left: 0;
+    top: 6rem;
+    z-index: 100;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    background: white;
   }
   &__content {
     flex-grow: 1;

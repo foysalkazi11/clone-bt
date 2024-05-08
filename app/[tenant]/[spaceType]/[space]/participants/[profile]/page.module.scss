@@ -1,0 +1,66 @@
+@import "mixins";
+
+.summary {
+  @include flex(center);
+  flex-direction: column;
+  padding: 2rem 0rem;
+  &__info {
+    @include flex(between);
+    margin-top: 2rem;
+    h3 {
+      @include flex(center);
+      margin-right: 2rem;
+    }
+    div {
+      display: flex;
+      font-size: 1.3rem;
+      color: var(--color-text);
+      > * {
+        margin-left: 1rem;
+      }
+    }
+  }
+  &__menu {
+    display: flex;
+    justify-content: space-around;
+    background-color: white;
+    padding: 0.75rem 2rem;
+    margin-top: 1rem;
+    & > *:not(:last-child) {
+      margin-right: 3rem;
+    }
+    &_badge {
+      @include flex(center);
+      height: 2.3rem;
+      width: 2.3rem;
+      border: 1px solid #707070;
+      font-size: 1.2rem;
+      border-radius: 50%;
+    }
+  }
+}
+
+.divider {
+  text-align: center;
+  position: relative;
+  width: 85%;
+  margin: 1rem auto 2rem;
+  font-size: 1.4rem;
+  color: var(--color-text-light);
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20rem;
+    height: 2px;
+    background-color: var(--bg-dark);
+  }
+  &::before {
+    left: 0;
+  }
+  &::after {
+    right: 0;
+  }
+}

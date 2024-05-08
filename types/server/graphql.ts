@@ -326,6 +326,14 @@ export type EditGroup = {
   slug: Scalars["String"]["input"];
 };
 
+export type EditMessageInput = {
+  _id: Scalars["String"]["input"];
+  content: Scalars["String"]["input"];
+  receiverId?: InputMaybe<Scalars["String"]["input"]>;
+  room?: InputMaybe<Scalars["String"]["input"]>;
+  space: Scalars["String"]["input"];
+};
+
 export type EditSpace = {
   editId: Scalars["String"]["input"];
   editableObject: CreateEditSpace;
@@ -394,6 +402,18 @@ export type FacilitatorInput = {
   roleType: SpaceRoleType;
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   userId?: InputMaybe<Scalars["ID"]["input"]>;
+};
+
+export type FileInfo = {
+  __typename?: "FileInfo";
+  _id?: Maybe<Scalars["String"]["output"]>;
+  chatId?: Maybe<Scalars["String"]["output"]>;
+  createdAt?: Maybe<Scalars["String"]["output"]>;
+  file?: Maybe<FileType>;
+  room?: Maybe<Scalars["String"]["output"]>;
+  roomInfo?: Maybe<BasicRoom>;
+  senderInfo?: Maybe<UserProfile>;
+  spaceInfo?: Maybe<BasicSpace>;
 };
 
 export type FileInput = {
@@ -519,12 +539,14 @@ export type ImageInfo = {
 };
 
 export type ImageInput = {
+  fileName?: InputMaybe<Scalars["String"]["input"]>;
   hash?: InputMaybe<Scalars["String"]["input"]>;
   url?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type ImageWithHash = {
   __typename?: "ImageWithHash";
+  fileName?: Maybe<Scalars["String"]["output"]>;
   hash?: Maybe<Scalars["String"]["output"]>;
   url?: Maybe<Scalars["String"]["output"]>;
 };
@@ -626,6 +648,7 @@ export type Member = {
   lastName?: Maybe<Scalars["String"]["output"]>;
   location?: Maybe<Scalars["String"]["output"]>;
   phoneNumber?: Maybe<Scalars["String"]["output"]>;
+  postCount?: Maybe<Scalars["Float"]["output"]>;
   role?: Maybe<RoleType>;
   tenantId?: Maybe<Tenant>;
   timeZone?: Maybe<Scalars["String"]["output"]>;
@@ -793,11 +816,13 @@ export type Mutation = {
   createParticipantUserMessage?: Maybe<ChatParticipant>;
   createUserMessage?: Maybe<Message>;
   deleteAGroup: Scalars["String"]["output"];
+  deleteAMessage: Scalars["Boolean"]["output"];
   deleteMessagesBySpaceId?: Maybe<Scalars["Boolean"]["output"]>;
   deleteSpaceArchive: Scalars["String"]["output"];
   deleteSpaceBlog: Scalars["String"]["output"];
   deleteSpaceEvent: Scalars["String"]["output"];
   deleteSpaceRoom: Scalars["String"]["output"];
+  editAMessage: Scalars["Boolean"]["output"];
   editASpace: Space;
   editASpaceBlog: SpaceBlog;
   editASpaceEvent: SimpleSpaceEvent;
@@ -930,6 +955,10 @@ export type MutationDeleteAGroupArgs = {
   input: GroupItemsInput;
 };
 
+export type MutationDeleteAMessageArgs = {
+  input: PinMessageInput;
+};
+
 export type MutationDeleteMessagesBySpaceIdArgs = {
   spaceId: Scalars["String"]["input"];
 };
@@ -948,6 +977,10 @@ export type MutationDeleteSpaceEventArgs = {
 
 export type MutationDeleteSpaceRoomArgs = {
   input: GetSpaceRoomByIdInput;
+};
+
+export type MutationEditAMessageArgs = {
+  input: EditMessageInput;
 };
 
 export type MutationEditASpaceArgs = {
@@ -1200,6 +1233,7 @@ export type Query = {
   listNotification: Notification;
   listPinMessages: PinMessageList;
   listReplyMessages: Array<Message>;
+  listUserFiles: UserFiles;
   listUserImages: UserImages;
   listUserTenantInfo: Array<UserTenant>;
   /**   viewItemsInASpaceGroup(slug: String!): [Space!]! */
@@ -1356,6 +1390,10 @@ export type QueryListPinMessagesArgs = {
 
 export type QueryListReplyMessagesArgs = {
   input: ReplyMessageInput;
+};
+
+export type QueryListUserFilesArgs = {
+  input: UserFilesInput;
 };
 
 export type QueryListUserImagesArgs = {
@@ -1741,6 +1779,20 @@ export type UserFacilitator = {
   invitedBy?: Maybe<Member>;
   message: Scalars["String"]["output"];
   userId?: Maybe<Member>;
+};
+
+export type UserFiles = {
+  __typename?: "UserFiles";
+  files: Array<FileInfo>;
+  images: Array<ImageInfo>;
+  nextToken?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type UserFilesInput = {
+  limit: Scalars["Int"]["input"];
+  nextToken?: InputMaybe<Scalars["String"]["input"]>;
+  room?: InputMaybe<Scalars["String"]["input"]>;
+  space: Scalars["String"]["input"];
 };
 
 export type UserFilterInput = {
@@ -2180,11 +2232,11 @@ export type ViewItemsInAUserGroupQuery = {
   };
 };
 
-export type FilesQueryVariables = Exact<{
+export type ImagesQueryVariables = Exact<{
   input: UserImagesInput;
 }>;
 
-export type FilesQuery = {
+export type ImagesQuery = {
   __typename?: "Query";
   listUserImages: {
     __typename?: "UserImages";
@@ -2194,10 +2246,34 @@ export type FilesQuery = {
       _id?: string | null;
       chatId?: string | null;
       createdAt?: string | null;
-      image?: { __typename?: "ImageWithHash"; hash?: string | null; url?: string | null } | null;
+      image?: {
+        __typename?: "ImageWithHash";
+        hash?: string | null;
+        url?: string | null;
+        fileName?: string | null;
+      } | null;
       spaceInfo?: { __typename?: "BasicSpace"; slug: string; name: string } | null;
       roomInfo?: { __typename?: "BasicRoom"; slug: string } | null;
       senderInfo?: { __typename?: "UserProfile"; image?: string | null } | null;
+    }>;
+  };
+};
+
+export type FilesQueryVariables = Exact<{
+  input: UserFilesInput;
+}>;
+
+export type FilesQuery = {
+  __typename?: "Query";
+  listUserFiles: {
+    __typename?: "UserFiles";
+    nextToken?: string | null;
+    files: Array<{
+      __typename?: "FileInfo";
+      _id?: string | null;
+      spaceInfo?: { __typename?: "BasicSpace"; _id: string; name: string } | null;
+      roomInfo?: { __typename?: "BasicRoom"; _id?: string | null; name: string } | null;
+      file?: { __typename?: "FileType"; name?: string | null; url: string; type: string } | null;
     }>;
   };
 };
@@ -2217,7 +2293,12 @@ export type MessageFragmentFragment = {
     displayName?: string | null;
     image?: string | null;
   } | null;
-  images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+  images?: Array<{
+    __typename?: "ImageWithHash";
+    fileName?: string | null;
+    hash?: string | null;
+    url?: string | null;
+  }> | null;
   files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
   link?: {
     __typename?: "UrlMetaData";
@@ -2258,7 +2339,12 @@ export type MessageFragment = {
       displayName?: string | null;
       image?: string | null;
     } | null;
-    images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+    images?: Array<{
+      __typename?: "ImageWithHash";
+      fileName?: string | null;
+      hash?: string | null;
+      url?: string | null;
+    }> | null;
     files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
     link?: {
       __typename?: "UrlMetaData";
@@ -2280,7 +2366,12 @@ export type MessageFragment = {
     displayName?: string | null;
     image?: string | null;
   } | null;
-  images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+  images?: Array<{
+    __typename?: "ImageWithHash";
+    fileName?: string | null;
+    hash?: string | null;
+    url?: string | null;
+  }> | null;
   files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
   link?: {
     __typename?: "UrlMetaData";
@@ -2871,7 +2962,12 @@ export type ListMessagesForRoomQuery = {
           displayName?: string | null;
           image?: string | null;
         } | null;
-        images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+        images?: Array<{
+          __typename?: "ImageWithHash";
+          fileName?: string | null;
+          hash?: string | null;
+          url?: string | null;
+        }> | null;
         files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
         link?: {
           __typename?: "UrlMetaData";
@@ -2893,7 +2989,12 @@ export type ListMessagesForRoomQuery = {
         displayName?: string | null;
         image?: string | null;
       } | null;
-      images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+      images?: Array<{
+        __typename?: "ImageWithHash";
+        fileName?: string | null;
+        hash?: string | null;
+        url?: string | null;
+      }> | null;
       files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
       link?: {
         __typename?: "UrlMetaData";
@@ -3294,7 +3395,12 @@ export type SpaceMessageQuery = {
           displayName?: string | null;
           image?: string | null;
         } | null;
-        images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+        images?: Array<{
+          __typename?: "ImageWithHash";
+          fileName?: string | null;
+          hash?: string | null;
+          url?: string | null;
+        }> | null;
         files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
         link?: {
           __typename?: "UrlMetaData";
@@ -3316,7 +3422,12 @@ export type SpaceMessageQuery = {
         displayName?: string | null;
         image?: string | null;
       } | null;
-      images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+      images?: Array<{
+        __typename?: "ImageWithHash";
+        fileName?: string | null;
+        hash?: string | null;
+        url?: string | null;
+      }> | null;
       files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
       link?: {
         __typename?: "UrlMetaData";
@@ -3365,7 +3476,12 @@ export type RepliesQuery = {
         displayName?: string | null;
         image?: string | null;
       } | null;
-      images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+      images?: Array<{
+        __typename?: "ImageWithHash";
+        fileName?: string | null;
+        hash?: string | null;
+        url?: string | null;
+      }> | null;
       files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
       link?: {
         __typename?: "UrlMetaData";
@@ -3387,7 +3503,12 @@ export type RepliesQuery = {
       displayName?: string | null;
       image?: string | null;
     } | null;
-    images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+    images?: Array<{
+      __typename?: "ImageWithHash";
+      fileName?: string | null;
+      hash?: string | null;
+      url?: string | null;
+    }> | null;
     files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
     link?: {
       __typename?: "UrlMetaData";
@@ -3435,7 +3556,12 @@ export type OnSpaceMessageSubscription = {
         displayName?: string | null;
         image?: string | null;
       } | null;
-      images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+      images?: Array<{
+        __typename?: "ImageWithHash";
+        fileName?: string | null;
+        hash?: string | null;
+        url?: string | null;
+      }> | null;
       files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
       link?: {
         __typename?: "UrlMetaData";
@@ -3457,7 +3583,12 @@ export type OnSpaceMessageSubscription = {
       displayName?: string | null;
       image?: string | null;
     } | null;
-    images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+    images?: Array<{
+      __typename?: "ImageWithHash";
+      fileName?: string | null;
+      hash?: string | null;
+      url?: string | null;
+    }> | null;
     files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
     link?: {
       __typename?: "UrlMetaData";
@@ -3505,7 +3636,12 @@ export type PostSpaceMessageMutation = {
         displayName?: string | null;
         image?: string | null;
       } | null;
-      images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+      images?: Array<{
+        __typename?: "ImageWithHash";
+        fileName?: string | null;
+        hash?: string | null;
+        url?: string | null;
+      }> | null;
       files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
       link?: {
         __typename?: "UrlMetaData";
@@ -3527,7 +3663,12 @@ export type PostSpaceMessageMutation = {
       displayName?: string | null;
       image?: string | null;
     } | null;
-    images?: Array<{ __typename?: "ImageWithHash"; hash?: string | null; url?: string | null }> | null;
+    images?: Array<{
+      __typename?: "ImageWithHash";
+      fileName?: string | null;
+      hash?: string | null;
+      url?: string | null;
+    }> | null;
     files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
     link?: {
       __typename?: "UrlMetaData";
@@ -3545,7 +3686,9 @@ export type PostSpaceMessageMutation = {
   } | null;
 };
 
-export type UserQueryVariables = Exact<{ [key: string]: never }>;
+export type UserQueryVariables = Exact<{
+  userId?: InputMaybe<Scalars["String"]["input"]>;
+}>;
 
 export type UserQuery = {
   __typename?: "Query";
@@ -3561,6 +3704,7 @@ export type UserQuery = {
     location?: string | null;
     description?: string | null;
     timeZone?: string | null;
+    postCount?: number | null;
   };
 };
 
@@ -3668,6 +3812,7 @@ export const MessageFragmentFragmentDoc = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "fileName" } },
                 { kind: "Field", name: { kind: "Name", value: "hash" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
@@ -3797,6 +3942,7 @@ export const MessageFragmentDoc = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "fileName" } },
                 { kind: "Field", name: { kind: "Name", value: "hash" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
@@ -5020,13 +5166,13 @@ export const ViewItemsInAUserGroupDocument = {
     },
   ],
 } as unknown as DocumentNode<ViewItemsInAUserGroupQuery, ViewItemsInAUserGroupQueryVariables>;
-export const FilesDocument = {
+export const ImagesDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "query",
-      name: { kind: "Name", value: "Files" },
+      name: { kind: "Name", value: "Images" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
@@ -5066,6 +5212,7 @@ export const FilesDocument = {
                           selections: [
                             { kind: "Field", name: { kind: "Name", value: "hash" } },
                             { kind: "Field", name: { kind: "Name", value: "url" } },
+                            { kind: "Field", name: { kind: "Name", value: "fileName" } },
                           ],
                         },
                       },
@@ -5097,6 +5244,89 @@ export const FilesDocument = {
                         },
                       },
                       { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "nextToken" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<ImagesQuery, ImagesQueryVariables>;
+export const FilesDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "Files" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "UserFilesInput" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "listUserFiles" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: { kind: "Variable", name: { kind: "Name", value: "input" } },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "files" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaceInfo" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            { kind: "Field", name: { kind: "Name", value: "_id" } },
+                            { kind: "Field", name: { kind: "Name", value: "name" } },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "roomInfo" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            { kind: "Field", name: { kind: "Name", value: "_id" } },
+                            { kind: "Field", name: { kind: "Name", value: "name" } },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "file" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            { kind: "Field", name: { kind: "Name", value: "name" } },
+                            { kind: "Field", name: { kind: "Name", value: "url" } },
+                            { kind: "Field", name: { kind: "Name", value: "type" } },
+                          ],
+                        },
+                      },
                     ],
                   },
                 },
@@ -6738,6 +6968,7 @@ export const ListMessagesForRoomDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "fileName" } },
                 { kind: "Field", name: { kind: "Name", value: "hash" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
@@ -8093,6 +8324,7 @@ export const SpaceMessageDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "fileName" } },
                 { kind: "Field", name: { kind: "Name", value: "hash" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
@@ -8257,6 +8489,7 @@ export const RepliesDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "fileName" } },
                 { kind: "Field", name: { kind: "Name", value: "hash" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
@@ -8418,6 +8651,7 @@ export const OnSpaceMessageDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "fileName" } },
                 { kind: "Field", name: { kind: "Name", value: "hash" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
@@ -8579,6 +8813,7 @@ export const PostSpaceMessageDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "fileName" } },
                 { kind: "Field", name: { kind: "Name", value: "hash" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
@@ -8683,12 +8918,26 @@ export const UserDocument = {
       kind: "OperationDefinition",
       operation: "query",
       name: { kind: "Name", value: "User" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "userId" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+      ],
       selectionSet: {
         kind: "SelectionSet",
         selections: [
           {
             kind: "Field",
             name: { kind: "Name", value: "getUserInfo" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "userId" },
+                value: { kind: "Variable", name: { kind: "Name", value: "userId" } },
+              },
+            ],
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -8702,6 +8951,7 @@ export const UserDocument = {
                 { kind: "Field", name: { kind: "Name", value: "location" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
                 { kind: "Field", name: { kind: "Name", value: "timeZone" } },
+                { kind: "Field", name: { kind: "Name", value: "postCount" } },
               ],
             },
           },

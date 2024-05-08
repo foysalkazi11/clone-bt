@@ -55,11 +55,10 @@ const Posts = (props: PostsProps) => {
     setShowFile(true);
   };
 
-  console.log(message);
   return (
     <Fragment>
       <Modal show={showImage} hideModal={() => setShowImage(false)}>
-        <img src={image} alt="" />
+        <img src={image} alt="" className={styles.modal__image} />
       </Modal>
       <Modal className={styles.modal} show={showFile} hideModal={() => setShowFile(false)}>
         <Docviewer docs={file} />

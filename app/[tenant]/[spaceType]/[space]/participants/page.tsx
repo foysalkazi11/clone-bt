@@ -23,18 +23,12 @@ import useEditorContent from "hooks/utils/useEditorContent";
 import { UPDATE_LAST_SPACE_ACCESS } from "@graphql/space.graphql";
 
 const ParticipantsPage = ({ params, searchParams }: PageProps) => {
-  const { id, tenant } = useSpace();
-  const { role } = useUser();
-  const navigation = useNavigation();
-  const [showSettings, setShowSettings] = useState(false);
+  const { id } = useSpace();
   const [showList, setShowList] = useState(false);
   const [page, setPage] = useState(1);
-  const router = useRouter();
 
   const status = useReactiveVar(userStatus);
   const space = params?.space;
-
-  console.log({ params, searchParams });
 
   const { data, loading, fetchMore } = useQuery(GET_SPACE_MEMBERS, {
     variables: {
@@ -69,6 +63,7 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
       updateLastSpaceAccess({ variables: { spaceId: space } });
     }
   }, [space, updateLastSpaceAccess]);
+
   return (
     <SpaceWrapper>
       <Fragment>
