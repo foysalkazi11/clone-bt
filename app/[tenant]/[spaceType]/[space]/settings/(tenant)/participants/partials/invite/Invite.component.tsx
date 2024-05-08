@@ -105,14 +105,14 @@ const InviteModal = ({ show, onHide, spaceSlug = "" }: { show: boolean; onHide: 
     }
   }, [emailDebounceValue, getUsersForSpaceInviteList, spaceSlug]);
   return (
-    <Modal show={show} width="65rem" hideModal={onHide}>
+    <Modal show={show} hideModal={onHide}>
       <div className={styles.modal}>
         <IconButton icon={faTimes} size={24} iconSize={18} className={styles.modal__close} onClick={onHide} />
         <Headline title="Invite User" icon={faUserGear} className="mb-30" />
         <FormProvider {...methods}>
           <form className="row" onSubmit={methods.handleSubmit(onSubmit)}>
-            <fieldset className="col-12 flex ai-center mb-20">
-              <label className="mr-20">Role: </label>
+            <fieldset className={styles.radioButtonContainer}>
+              <label>Role: </label>
               <RadioButton options={spaceSlug ? SPACE_USER_TYPE : TENANT_USER_TYPE} name="role" />
             </fieldset>
             {/* <fieldset className="col-6">

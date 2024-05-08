@@ -71,7 +71,7 @@ export const columns = [
   columnHelper.accessor("activity", {
     cell: (info) => info.getValue(),
     header: "Activity",
-    size: 250,
+    // size: 250,
   }),
   columnHelper.accessor("type", {
     cell: (info) => info.getValue(),
