@@ -1,3 +1,4 @@
+@import "mixins";
 .table {
   width: 100%;
   background-color: white;
@@ -7,7 +8,43 @@
   &__wrapper {
     border: 1px solid #cecece;
     border-radius: 3px;
+    overflow-x: auto;
   }
+
+  // @include respond(md) {
+  //   th:not(:first-child):not(:nth-child(2)):not(:last-child),
+  //   td:not(:first-child):not(:nth-child(2)):not(:last-child) {
+  //     display: none;
+  //   }
+  // }
+
+  @include respond(md) {
+    th {
+      &:nth-child(1) {
+        position: sticky;
+        top: 0;
+        left: 0;
+        z-index: 1;
+        background-color: #707070;
+      }
+    }
+  }
+
+  @include respond(md) {
+    td {
+      &:nth-child(1) {
+        position: sticky;
+        top: 0;
+        left: 0;
+        z-index: 1;
+        background-color: white;
+        // &:hover {
+        //   background-color: #f2f2f2;
+        // }
+      }
+    }
+  }
+
   th,
   td {
     padding: 2rem 0;
@@ -34,6 +71,9 @@
       color: #70778b;
       &:hover {
         background-color: #f2f2f2;
+        @include respond(md) {
+          background-color: white;
+        }
       }
     }
     td {

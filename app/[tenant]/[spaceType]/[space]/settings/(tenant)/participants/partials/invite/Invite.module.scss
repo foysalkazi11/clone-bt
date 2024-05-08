@@ -1,3 +1,4 @@
+@import "mixins";
 .modal {
   padding: 3rem;
   position: relative;
@@ -6,6 +7,24 @@
     right: 1rem;
     top: 1rem;
   }
+
+  @include respond(md) {
+    padding: 2rem;
+  }
+  @include respond(sm) {
+    padding: 1rem;
+  }
+}
+
+.radioButtonContainer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2rem;
+
+  // @include respond(md) {
+  //   gap: 1rem;
+  // }
 }
 
 .dropdownContainer {

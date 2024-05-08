@@ -1,3 +1,22 @@
+.nameContainer {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  &__name {
+    text-transform: capitalize;
+    color: #0c152e;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    font-size: 1.4rem;
+  }
+  &__email {
+    font-size: 1.2rem;
+    font-weight: normal;
+  }
+}
+
 .name {
   text-transform: capitalize;
   color: #0c152e;
@@ -5,6 +24,11 @@
   display: flex;
   align-items: center;
   font-size: 1.4rem;
+
+  &__email {
+    font-size: 1.2rem;
+    font-weight: normal;
+  }
 }
 
 .menu {

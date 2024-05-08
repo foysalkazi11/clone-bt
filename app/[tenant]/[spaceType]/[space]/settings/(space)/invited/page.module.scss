@@ -1,3 +1,22 @@
+@import "mixins";
+.inviteContainer {
+  width: 100%;
+  max-width: 115rem;
+  height: auto;
+  background-color: #fff;
+  overflow: auto;
+  // margin: 0 auto;
+  padding: 2rem 6rem;
+  @include respond(md) {
+    padding: 2rem 4rem;
+  }
+  @include respond(sm) {
+    padding: 2rem;
+  }
+  @include respond(xsm) {
+    padding: 1rem;
+  }
+}
 .close {
   display: flex;
   justify-content: flex-end;
@@ -22,15 +41,25 @@
   }
 
   &__button {
+    display: flex;
+    align-items: center;
     border: 1px solid #d6d6d6;
     padding: 1rem 2rem;
     border-radius: 5px;
-    font-size: 1.6rem;
-    font-weight: 700;
     color: #1c1c1c;
     text-wrap: nowrap;
     svg {
       color: var(--secondary-color);
+    }
+    @include respond(md) {
+      &__text {
+        display: none;
+      }
+    }
+    &__text {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-left: 1rem;
     }
   }
 }

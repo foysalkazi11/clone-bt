@@ -25,6 +25,7 @@ import { useRouter } from "next/navigation";
 import FilteringOptions from "@atomic/molecules/Filter/FilteringOptions/FilteringOptions";
 import AbsolutePanelPanel from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePanel.component";
 import useDebounce from "hooks/useDebounce";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 export type TInviteUser = {
   _id?: string | null | undefined;
@@ -257,44 +258,48 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
   if (spaceId) {
     participantsRoute = participantsRoute + `?space=${spaceId}`;
   }
+
+  const isMd = useMediaQuery("md");
   return (
     <>
-      <AdminWrapper padding="2rem 24rem 2rem 6rem">
-        {/* <InviteModal spaceSlug={spaceSlug} show={inviteModal} onHide={() => setInviteModal(false)} /> */}
-        <div className={styles.close}>
-          <Headline
-            title="Send Invites"
-            icon={faUserGear}
-            rightSide={
-              <IconButton onClick={() => router.back()} icon={faTimes} size={30} iconSize={20} variant="secondary" />
-            }
-          />
-        </div>
-        <div className={styles.settings}>
-          <div className={styles.settings__header}>
-            <div className={styles.settings__headerLeft}>
-              <FilterWithInput
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                // handleFilterButtonClick={toggleFilterPanel}
-              />
-            </div>
-            <button className={styles.settings__button} onClick={() => router.push(participantsRoute)}>
-              <Icon icon={faArrowLeftLong} className="mr-10" />
-              Participants
-            </button>
+      <AdminWrapper>
+        <div className={styles.inviteContainer}>
+          {/* <InviteModal spaceSlug={spaceSlug} show={inviteModal} onHide={() => setInviteModal(false)} /> */}
+          <div className={styles.close}>
+            <Headline
+              title="Send Invites"
+              icon={faUserGear}
+              rightSide={
+                <IconButton onClick={() => router.back()} icon={faTimes} size={30} iconSize={20} variant="secondary" />
+              }
+            />
           </div>
-          <FilterResultWithMenu
-            filterResults={filteredEntries?.total}
-            tags={{
-              criteria: allTags,
-              removeHandler: removeTag,
-            }}
-            // handleOpenCollectionForm={toggleCollectionPanel}
-            // isSelectedEntry={selectedEntry?.length ? true : false}
-          />
+          <div className={styles.settings}>
+            <div className={styles.settings__header}>
+              <div className={styles.settings__headerLeft}>
+                <FilterWithInput
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  handleFilterButtonClick={toggleFilterPanel}
+                />
+              </div>
+              <button className={styles.settings__button} onClick={() => router.push(participantsRoute)}>
+                <Icon icon={faArrowLeftLong} />
+                <p className={styles.settings__button__text}>Participants</p>
+              </button>
+            </div>
+            <FilterResultWithMenu
+              filterResults={filteredEntries?.total}
+              tags={{
+                criteria: allTags,
+                removeHandler: removeTag,
+              }}
+              // handleOpenCollectionForm={toggleCollectionPanel}
+              // isSelectedEntry={selectedEntry?.length ? true : false}
+            />
 
-          <Table table={table} pagination={true} totalCount={filteredEntries.total} />
+            <Table table={table} pagination={true} totalCount={filteredEntries.total} />
+          </div>
         </div>
       </AdminWrapper>
       <AbsolutePanelPanel
@@ -302,7 +307,7 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
         onToggle={toggleFilterPanel}
         onOpen={() => setIsOpenFilterPanel(true)}
         direction="right"
-        always
+        always={isMd ? false : true}
         icon={faFilter}
       >
         <FilteringOptions
