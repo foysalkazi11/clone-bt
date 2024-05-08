@@ -7,6 +7,7 @@ import React, { useEffect, useRef } from "react";
 
 import styles from "../Sidemenu.module.scss";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import usePanelNavigation from "hooks/usePanelNavigation";
 
 interface LinkProps extends TLink {
   /** If the menu is active */
@@ -24,31 +25,11 @@ const Link = (props: LinkProps) => {
   const { title, link, icon, active, notification, onResetNotification, rightPanel } = props;
 
   const { tenant } = useSpace();
-  const dispatch = useSpaceDispatch();
 
-  /** To check if navigation is triggered by clicking menu */
-  const isTriggered = useRef(false);
-  const pathname = usePathname();
-  const isMobile = useMediaQuery("md");
-  useEffect(() => {
-    if (rightPanel && isTriggered.current && isMobile) {
-      dispatch({
-        type: "SET_SPACE_INFO",
-        payload: {
-          panel: {
-            left: false,
-            center: true,
-            right: true,
-          },
-        },
-      });
-      isTriggered.current = false;
-    }
-  }, [dispatch, isMobile, rightPanel, pathname]);
-
+  const navigate = usePanelNavigation("right");
   const onNavigate = () => {
     if (onResetNotification) onResetNotification();
-    if (rightPanel && isMobile) isTriggered.current = true;
+    if (rightPanel) navigate();
   };
 
   return (

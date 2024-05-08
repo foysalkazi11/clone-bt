@@ -3,7 +3,7 @@ import { SpaceQuery, SpaceType } from "@type/graphql";
 type TBreadcrumb = { label: string; url: string };
 type TSpaceData = SpaceQuery["getSpaceById"];
 
-interface TPanel {
+export interface TPanel {
   left?: boolean;
   center?: boolean;
   right?: boolean;

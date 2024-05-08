@@ -26,10 +26,11 @@
     margin-bottom: 2.5rem;
   }
   &__content {
-    > a {
+    > button {
       color: var(--primary-color, #fe5d1f);
       margin-bottom: 1rem;
       font-size: 1.6rem;
+      text-align: left;
       @include respond(md) {
         line-height: 2rem;
       }

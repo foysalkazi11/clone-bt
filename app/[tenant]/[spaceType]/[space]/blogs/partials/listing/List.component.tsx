@@ -8,11 +8,12 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import { DELETE_SPACE_BLOG, GET_SPACE_BLOGS } from "@graphql/blog.graphql";
-import { useSpace } from "hooks/useSpace";
+import { useSpace, useSpaceDispatch } from "hooks/useSpace";
 import routes from "routes";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { BlogsQuery } from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
+import usePanelNavigation from "hooks/usePanelNavigation";
 
 type Blogs = BlogsQuery["getAllSpaceBlogs"];
 const BlogList = ({ blogs }: { blogs: Blogs }) => {
@@ -35,7 +36,10 @@ const BlogList = ({ blogs }: { blogs: Blogs }) => {
 
 const Blog = (props: Blogs[number]) => {
   const { id } = useSpace();
+
   const { toSpace } = useNavigation();
+  const navigate = usePanelNavigation("center");
+
   const { __typename, _id, slug, title, description, author, spaceId } = props;
 
   const blogRoute = toSpace({
@@ -73,7 +77,9 @@ const Blog = (props: Blogs[number]) => {
   return (
     <article className={styles.blog}>
       <div className={styles.blog__content}>
-        <Link href={blogRoute}>{title}</Link>
+        <button onClick={navigate}>
+          <Link href={blogRoute}>{title}</Link>
+        </button>
         <p>{description}</p>
         <div className={styles.blog__details}>
           <Avatar src={author.image!} size="2rem" className="mr-10" />
