@@ -1,4 +1,16 @@
 $radioButtonSize: 2.5rem;
+@import "mixins";
+
+.radioButtonContainer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2rem;
+
+  @include respond(md) {
+    gap: 1rem;
+  }
+}
 
 .field {
   display: flex;

@@ -7,6 +7,7 @@ import styles from "./Profile.module.scss";
 import Summary from "./partials/Summary";
 import EditUser from "./partials/Edit";
 import Headline from "@atomic/molecules/Headline/Headline.component";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 interface UserProfileProps {
   show: boolean;
@@ -23,14 +24,21 @@ const UserProfile = (props: UserProfileProps) => {
     onHide();
   };
 
+  const isMd = useMediaQuery("md");
   return (
-    <Modal show={show} width="70rem" hideModal={hideHandler}>
+    <Modal show={show} hideModal={hideHandler}>
       <div className={styles.modal}>
         <IconButton icon={faTimes} size={24} iconSize={18} className={styles.modal__close} onClick={onHide} />
         <div className={styles.modal__header}>
           <Headline title={showEdit ? "Edit User" : "Member Profile"} icon={faUser} />
           {showEdit ? null : (
-            <IconButton icon={faPen} variant="outline" size={36} iconSize={20} onClick={() => setShowEdit(true)} />
+            <IconButton
+              icon={faPen}
+              variant="outline"
+              size={isMd ? 30 : 36}
+              iconSize={isMd ? 18 : 20}
+              onClick={() => setShowEdit(true)}
+            />
           )}
         </div>
         {member && showEdit ? <EditUser {...member} /> : <Summary {...member!} />}

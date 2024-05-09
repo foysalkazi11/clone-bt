@@ -55,13 +55,17 @@ export const columns = [
       // const member = info.getValue();
       const member = info.row.original;
       return (
-        <span className={styles.name}>
-          <Avatar src={member?.image} size={30} className="mr-10" />
-          {formateUserName(member)}
-        </span>
+        <div className={styles.nameContainer}>
+          <Avatar src={member?.image} size={30} />
+          <p>
+            <span className={styles.nameContainer__name}>{formateUserName(member)}</span>
+            <span className={styles.nameContainer__email}>{member?.email}</span>
+          </p>
+        </div>
       );
     },
-    header: () => "Full Name",
+    header: () => "Participant",
+    size: 200,
   }),
   columnHelper.accessor("createdAt", {
     cell: (info) => {
@@ -78,12 +82,13 @@ export const columns = [
   columnHelper.accessor("role", {
     cell: (info) => info.getValue() || "",
     header: () => "Member Type",
+    size: 100,
   }),
-  columnHelper.accessor("email", {
-    cell: (info) => info.getValue() || "",
-    header: () => "Email Id",
-    size: 200,
-  }),
+  // columnHelper.accessor("email", {
+  //   cell: (info) => info.getValue() || "",
+  //   header: () => "Email Id",
+  //   size: 200,
+  // }),
   columnHelper.accessor("phoneNumber", {
     cell: (info) => info.getValue() || "",
     header: () => "Phone",

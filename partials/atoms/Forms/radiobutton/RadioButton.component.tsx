@@ -27,13 +27,13 @@ const RadioButton = (props: RadioButtonProps) => {
   return (
     <div className={`${styles.field} ${className}`}>
       {label && <h5>{label}</h5>}
-      <div className="d-flex">
+      <div className={styles.radioButtonContainer}>
         {options &&
           options.map((option) => {
             const id = isObj ? (option as Option).id : (option as string);
             const value = isObj ? (option as Option).value : (option as string);
             return (
-              <label key={value} htmlFor={id} className={`${styles.custom_radio} mr-20`}>
+              <label key={value} htmlFor={id} className={`${styles.custom_radio}`}>
                 <input type="radio" id={id} name={name} value={value} {...register(name)} {...InputProps} />
                 <div className={styles.custom_radio_content}>
                   <h5>{id}</h5>
