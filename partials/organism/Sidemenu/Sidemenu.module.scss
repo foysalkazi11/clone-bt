@@ -35,6 +35,9 @@ $headerHeight: 6.5rem;
       display: flex;
       align-items: center;
     }
+    > span {
+      display: flex;
+    }
     &_addbtn {
       transition: color 0.3s ease-out;
       border: 1px solid var(--color-text);
@@ -44,6 +47,10 @@ $headerHeight: 6.5rem;
       display: flex;
       align-items: center;
       justify-content: center;
+      @include respond(md) {
+        height: 24px;
+        width: 24px;
+      }
       &:hover svg {
         color: var(--primary-color);
       }
@@ -52,7 +59,7 @@ $headerHeight: 6.5rem;
   &__footer {
     > button {
       @include title();
-      display: block;
+      display: flex;
       width: 100%;
       text-align: left;
       padding: 1rem 1.25rem;
@@ -62,19 +69,14 @@ $headerHeight: 6.5rem;
       &:hover > svg {
         color: var(--primary-color, #fe5d1f);
       }
+      > figure {
+        margin-right: 1.6rem;
+      }
     }
   }
   &__list {
     margin-top: 1rem;
     flex-grow: 1;
-  }
-  &__notification {
-    background-color: var(--primary-color, #fe5d1f);
-    display: block;
-    padding: 3px 10px;
-    border-radius: 10px;
-    color: #fff;
-    font-size: 1.2rem;
   }
 }
 
@@ -96,6 +98,8 @@ $headerHeight: 6.5rem;
   h4 {
     font-size: 1.6rem;
     color: var(--color-text);
+    flex-grow: 1;
+    text-align: left;
   }
   &:hover {
     background-color: rgba(237, 242, 247, 1);
@@ -103,6 +107,14 @@ $headerHeight: 6.5rem;
   &--active,
   &--active:hover {
     background-color: rgb(252, 81, 8, 0.34);
+  }
+  &__notification {
+    background-color: var(--primary-color, #fe5d1f);
+    display: block;
+    padding: 3px 10px;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 1.2rem;
   }
 }
 

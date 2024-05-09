@@ -37,7 +37,7 @@ const Link = (props: LinkProps) => {
       <Anchor href={`/${tenant}/${link}`}>
         <Icon icon={icon} size={20} color="#fd5109" />
         <h4>{title}</h4>
-        {notification && +notification !== 0 ? <span className={styles.menu__notification}>{notification}</span> : ""}
+        {notification && +notification !== 0 ? <span className={styles.link__notification}>{notification}</span> : ""}
       </Anchor>
     </button>
   );

@@ -66,7 +66,7 @@ const Actionbar = (props: ActionbarProps) => {
             }}
           />
         )}
-        {isMobile && icon && <Icon icon={icon} className="mr-10" color="primary" />}
+        {isMobile && icon && <Icon icon={icon} className="mr-10" color="primary" size={24} />}
         {title}
       </h2>
       <div>

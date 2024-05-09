@@ -114,7 +114,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
           ))}
           {isMobile && (
             <button onClick={() => router.push(routes.userProfile)}>
-              <Avatar size={24} src={image} className="mr-20" />
+              <Avatar size={24} src={image} />
               Profile
             </button>
           )}
