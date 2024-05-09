@@ -45,13 +45,14 @@ export interface MessageContent {
 }
 interface DocumentEditorProps {
   onClick: (content: MessageContent, editor: Editor) => void;
+  placeholder?: string;
 }
 
 const initialHeight = 60;
 const minHeight = 60;
 
 const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
-  const { onClick } = props;
+  const { onClick, placeholder = "Compose message" } = props;
 
   const { id: space } = useSpace();
   const { id: tenant } = useTenant();
@@ -69,7 +70,7 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
 
   useEffect(() => {
     const handleResize = () => {
-      windowHeight.current = window.innerHeight;
+      windowHeight.current = window.innerHeight - document.documentElement.clientHeight;
     };
 
     window.addEventListener("resize", handleResize);
@@ -86,7 +87,8 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
 
   const handleTouchMove: React.TouchEventHandler<HTMLDivElement> = (event) => {
     if (isResizing) {
-      const calculateHight = Math.min(windowHeight.current - event.touches[0].clientY);
+      const calculateHight = Math.min(windowHeight.current - event.touches[0].clientY, windowHeight.current - 170);
+
       const newHeight = Math.max(minHeight, calculateHight);
 
       setHeight(newHeight);
@@ -183,6 +185,12 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
   };
   const isMd = useMediaQuery("md");
 
+  useEffect(() => {
+    if (editor && !editor?.isFocused) {
+      setHeight(initialHeight);
+    }
+  }, [editor, editor?.isFocused]);
+
   if (!editor) return <Fragment />;
 
   return (
@@ -207,6 +215,7 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
           className={styles.editor__field}
           onClick={() => !editor.isFocused && editor.chain().focus()}
           onKeyDown={onEnterPress}
+          placeholder={placeholder}
           // ref={inputRef}
         />
 
