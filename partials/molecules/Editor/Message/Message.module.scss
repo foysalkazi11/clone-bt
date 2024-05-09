@@ -8,11 +8,25 @@
   background-color: #f7fafc;
   padding: 10px 30px;
   border-top: 1px solid #e2e8f0;
+  transition: all 0.3s;
+
+  &__hideToolbar {
+    display: none;
+  }
+  &__isFocused {
+    display: flex;
+  }
+  @include respond(md) {
+    padding: 1rem;
+  }
 
   &__btns {
     display: flex;
     & > *:not(:last-child) {
       margin-right: 0.7rem;
+      @include respond(md) {
+        margin-right: 0.3rem;
+      }
     }
   }
   &__btn {
@@ -46,18 +60,63 @@
   }
 }
 
+.editorPositionFixed {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+}
+.editorPaddingBoxWhenFixed {
+  padding: 0;
+
+  &__isMobile {
+    padding: 1rem;
+  }
+  &__isFocused {
+    padding: 3rem;
+  }
+}
+
 .editor {
   border: 1px solid #e2e8f0;
   background-color: #f8f8f8;
   overflow: hidden;
+  transition: all 0.3s;
+
+  &__positionFixed {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+  }
+
+  &__grip {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--color-text-light);
+    z-index: 11;
+    display: none;
+    @include respond(md) {
+      display: block;
+    }
+    // border-bottom: 2px solid #707070;
+    // width: 2.5rem;
+  }
   &__field {
     // When the editor hook has not run yet
     min-height: 6rem;
     border-radius: 9px;
     background-color: #fff;
-    padding: 2rem 2rem;
+    padding: 2rem;
     overflow: auto;
     @include scrollbar(4px);
+    @include respond(md) {
+      padding: 1rem;
+    }
     &::-webkit-scrollbar-thumb {
       background: #aaa;
     }
