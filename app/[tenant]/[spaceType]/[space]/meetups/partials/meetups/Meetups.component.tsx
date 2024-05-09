@@ -1,30 +1,23 @@
 "use client";
 
-import { faCalendarDays, faCircleChevronRight, faPlus, faSearch } from "@fortawesome/pro-solid-svg-icons";
+import { faCalendarDays, faCircleChevronRight, faPlus, faSearch } from "@fortawesome/pro-regular-svg-icons";
 import React, { useState } from "react";
 import styles from "./Meetups.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 
 const Meetups = () => {
   const [toggler, setToggler] = useState(true);
 
   return (
     <div className={styles.meetups}>
-      <div className={styles.meetups__header}>
-        <h2>Meetups</h2>
-        <div className={styles.meetups__actions}>
-          <button>
-            <Icon icon={faSearch} size={15} />
-          </button>
-          <button>
-            <Icon icon={faCalendarDays} size={15} />
-          </button>
-          <button>
-            <Icon icon={faPlus} size={15} />
-          </button>
-        </div>
-      </div>
+      <Actionbar title="Meetups">
+        <IconButton icon={faPlus} size={31} />
+        <IconButton icon={faSearch} size={31} />
+        <IconButton icon={faCalendarDays} size={31} />
+      </Actionbar>
       <div className={styles.meetups__content}>
         <ToggleCard
           noRoute

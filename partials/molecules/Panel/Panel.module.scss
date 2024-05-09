@@ -12,28 +12,17 @@ $sideTrayWidth: 0px;
   }
   &.open {
     min-width: 17%;
-    // @include respond(md) {
-    //   position: fixed !important;
-    //   width: 100% !important;
-    //   transform: translateX(-100%);
-    // }
-
-    // @include respond(md) {
-    //   position: fixed;
-    //   z-index: 1000000000000000000000000000000;
-    //   width: 100%;
-    // }
   }
   &.close {
     min-width: 0%;
   }
   .image {
     right: 20px;
-    &:hover {
+    @include respond(md) {
       right: 5px;
     }
-    @include respond(md) {
-      display: none;
+    &:hover {
+      right: 5px;
     }
   }
   .button {
@@ -44,13 +33,11 @@ $sideTrayWidth: 0px;
 
 .right {
   width: 33%;
-  // @include respond(md) {
-  //   position: fixed !important;
-  //   width: 100% !important;
-  // }
-
   &.open {
     transform: translateX(0%);
+    @include respond(md) {
+      z-index: 1000;
+    }
   }
   &.close {
     transform: translateX(100%);
@@ -71,14 +58,6 @@ $sideTrayWidth: 0px;
   }
 }
 
-// .open {
-//   @include respond(md) {
-//     position: fixed;
-//     z-index: 1000000000000000000000000000000;
-//     width: 100%;
-//   }
-// }
-
 .tray {
   position: relative;
   z-index: 999;
@@ -93,16 +72,16 @@ $sideTrayWidth: 0px;
 }
 
 .image {
-  @include respond(md) {
-    top: 1.5rem;
-  }
   position: absolute;
-  top: 9rem;
+  top: 6rem;
   cursor: pointer;
   transition: all;
   transition-duration: 0.2s;
   img {
     width: 50px;
+  }
+  @include respond(md) {
+    top: 1.75rem;
   }
 }
 

@@ -5,28 +5,30 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { faCalendarDay, faHome, faEllipsisV, faArrowLeft } from "@fortawesome/pro-light-svg-icons";
 import { useSpace, useSpaceDispatch } from "hooks/useSpace";
+import { SPACE_ICON } from "data/spaces";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 interface ThreadHeaderProps {
   title?: string;
   menu?: TMenu[];
 }
+
 const ThreadHeader = (props: ThreadHeaderProps) => {
   const { title = "Unknown" } = props;
-  const dispatch = useSpaceDispatch();
+  const { space } = useSpace();
+  const isMobile = useMediaQuery("md");
   return (
-    <div className={styles.header}>
-      <IconButton
-        icon={faArrowLeft}
-        onClick={() => dispatch({ type: "TOGGLE_PANEL", payload: "left" })}
-        className={styles.library}
-      />
+    <header className={styles.header}>
       <h3>
-        <Icon icon={faCalendarDay} size={20} color="#fd5109" /> {title}
+        <Icon icon={SPACE_ICON[space.spaceType]} size={20} color="#fd5109" />
+        {title}
       </h3>
-      <Menu items={[{ title: "Archive", icon: faHome }]}>
-        <IconButton icon={faEllipsisV} variant="fade" className={styles.menu} />
-      </Menu>
-    </div>
+      {!isMobile && (
+        <Menu items={[{ title: "Archive", icon: faHome }]}>
+          <IconButton icon={faEllipsisV} variant="fade" />
+        </Menu>
+      )}
+    </header>
   );
 };
 

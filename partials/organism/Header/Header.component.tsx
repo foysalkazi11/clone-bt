@@ -21,7 +21,6 @@ interface HeaderProps {
 }
 const Header = (props: HeaderProps) => {
   const { tenant } = props;
-  const { existInTenant } = useUser();
   const { logo } = useTenant();
 
   return (

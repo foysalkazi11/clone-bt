@@ -21,6 +21,7 @@ export const SPACE_TYPE: Option[] = [
 ];
 
 export const SPACE_ICON = {
+  space: faHome,
   [SpaceType.All]: faHome,
   [SpaceType.Community]: faUsers,
   [SpaceType.Event]: faCalendarDay,

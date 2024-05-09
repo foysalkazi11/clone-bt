@@ -1,7 +1,6 @@
 @import "mixins";
 
 .header {
-  // padding: 0.75rem 3rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -11,7 +10,7 @@
   z-index: 1000;
   width: 100%;
   height: 5rem;
-  padding: 0 3rem;
+  padding: 0 3rem 0 1.25rem;
   @include respond(md) {
     display: none;
   }
@@ -24,10 +23,12 @@
     object-fit: contain;
   }
   &__breadcrumbs {
-    margin-left: 2.5rem;
+    margin-left: 4rem;
     display: flex;
     align-items: center;
-    font-size: 14px;
+    font-size: 1.6rem;
+    font-weight: 350;
+    color: var(--color-text);
     & > a {
       display: flex;
       align-items: center;
@@ -65,5 +66,5 @@
 }
 
 .active {
-  font-weight: 500;
+  font-weight: 450;
 }

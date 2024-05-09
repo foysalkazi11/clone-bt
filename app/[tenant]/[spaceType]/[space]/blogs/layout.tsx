@@ -13,21 +13,26 @@ import { useQuery } from "@apollo/client";
 import { GET_SPACE_BLOGS } from "@graphql/blog.graphql";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import usePanelNavigation from "hooks/usePanelNavigation";
 
 const BlogsLayout = ({ children }: { children: React.ReactNode }) => {
   const { id } = useSpace();
   const navigation = useNavigation();
-  const { data } = useQuery(GET_SPACE_BLOGS, { variables: { spaceId: id } });
+  const navigate = usePanelNavigation("center");
   const params = useParams<{ tenant: string; blogId: string }>();
+
+  const { data } = useQuery(GET_SPACE_BLOGS, { variables: { spaceId: id } });
 
   return (
     <SpaceWrapper>
       {params.blogId && children}
       <Fragment>
         <Actionbar title="Blogs">
-          <Link href={navigation.toSpace({ page: routes.library.blogs, extension: ["blog/create"] })}>
-            <Icon icon={faPlus} />
-          </Link>
+          <button onClick={navigate}>
+            <Link href={navigation.toSpace({ page: routes.library.blogs, extension: ["blog/create"] })}>
+              <Icon icon={faPlus} />
+            </Link>
+          </button>
         </Actionbar>
         <BlogList blogs={data?.getAllSpaceBlogs ?? []} />
       </Fragment>
