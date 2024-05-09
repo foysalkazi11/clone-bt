@@ -105,7 +105,17 @@ body {
   overflow-x: hidden;
   font-size: 1.6rem;
   font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+  color: var(--color-text);
 }
+
+// h1,
+// h2,
+// h3,
+// h4,
+// h5,
+// h6 {
+//   color: var(--color-text-dark);
+// }
 
 ul,
 menu {

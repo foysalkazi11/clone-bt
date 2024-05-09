@@ -1,11 +1,10 @@
-import { faBooks, faGear, faGrid } from "@fortawesome/pro-light-svg-icons";
+import { faBooks, faGear, faGrid, faPlus } from "@fortawesome/pro-light-svg-icons";
 
 import { faCircleArrowDown, faCircleArrowUp, faChartNetwork, faHome } from "@fortawesome/pro-solid-svg-icons";
 import React, { useState } from "react";
 
 import styles from "./Sidemenu.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { usePathname } from "next/navigation";
 import { useSpace, useSpaceDispatch } from "hooks/useSpace";
 import ArchiveModal from "./partials/ArchiveForm";
@@ -17,7 +16,6 @@ import routes from "routes";
 import { TSpaceType } from "data/menu";
 import { useSwipeable } from "react-swipeable";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import { faPlusCircle } from "@fortawesome/pro-regular-svg-icons";
 import { useRouter } from "next/navigation";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useUser } from "context/Auth.context";
@@ -76,14 +74,15 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
     >
       <ArchiveModal spaceId={space} show={modal} hideModal={() => setModal(false)} />
       <div className={styles.menu} {...handlers}>
-        <div className={styles.menu__header}>
-          <h3 className={styles.menu__title}>
-            <Icon icon={faCircleArrowDown} size={24} color="#fd5109" /> {open}
+        <header className={styles.menu__header}>
+          <h3>
+            <Icon icon={faCircleArrowDown} size={24} color="#fd5109" />
+            {open}
           </h3>
           <span>
             {isLibrary ? (
               <button className={styles.menu__header_addbtn}>
-                <Icon icon={faPlusCircle} color="#707070" onClick={() => setModal(true)} size={24} />
+                <Icon icon={faPlus} color="#707070" onClick={() => setModal(true)} size={20} />
               </button>
             ) : null}
             {open === "Spaces" ? (
@@ -91,7 +90,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
                 href={`/${tenant}/${spaceType}/${space}/${routes.settings.space.createSpace}`}
                 className={styles.menu__header_addbtn}
               >
-                <Icon icon={faPlusCircle} color="#707070" onClick={() => setModal(true)} size={24} />
+                <Icon icon={faPlus} color="#707070" onClick={() => setModal(true)} size={20} />
               </Link>
             ) : null}
             {isMobile && (
@@ -100,25 +99,26 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
               </Link>
             )}
           </span>
-        </div>
+        </header>
         <nav className={styles.menu__list}>
           {open == "Library" ? <LibraryMenu activeMenu={activeMenu} spaceType={spaceType} /> : null}
           {open === "Spaces" ? <SpaceMenu /> : null}
           {open === "Settings" ? <SettingsMenu activeMenu={activeMenu} spaceType={spaceType} space={space} /> : null}
         </nav>
-        <div className={styles.menu__footer}>
+        <footer className={styles.menu__footer}>
           {PARENT_MENU.filter((menu) => menu !== open).map((menu) => (
-            <button key={menu} className={styles.menu__title} onClick={() => setOpen(menu)}>
-              <Icon icon={faCircleArrowUp} size={24} color="#fd5109" /> {menu}
+            <button key={menu} onClick={() => setOpen(menu)}>
+              <Icon icon={faCircleArrowUp} size={24} color="#707070" />
+              {menu}
             </button>
           ))}
           {isMobile && (
-            <button onClick={() => router.push(routes.userProfile)} className={styles.menu__title}>
+            <button onClick={() => router.push(routes.userProfile)}>
               <Avatar size={24} src={image} className="mr-20" />
               Profile
             </button>
           )}
-        </div>
+        </footer>
       </div>
     </Panel>
   );

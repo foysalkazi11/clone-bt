@@ -33,12 +33,10 @@ const Link = (props: LinkProps) => {
   };
 
   return (
-    <button className={`${styles.menu__item} ${active ? styles["menu__item--active"] : ""} `} onClick={onNavigate}>
+    <button className={`${styles.link} ${active ? styles["link--active"] : ""} `} onClick={onNavigate}>
       <Anchor href={`/${tenant}/${link}`}>
-        <div className={styles.menu__link}>
-          <Icon icon={icon} size={20} color="#fd5109" />
-          {title}
-        </div>
+        <Icon icon={icon} size={20} color="#fd5109" />
+        <h4>{title}</h4>
         {notification && +notification !== 0 ? <span className={styles.menu__notification}>{notification}</span> : ""}
       </Anchor>
     </button>

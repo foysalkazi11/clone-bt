@@ -1,7 +1,17 @@
 @import "mixins";
 
+$headerHeight: 6.5rem;
+@mixin title {
+  font-size: 2.1rem;
+  font-weight: 400;
+  color: var(--primary-color, #fe5d1f);
+  > svg {
+    margin-right: 1.6rem;
+  }
+}
+
 .menu {
-  height: calc(100vh - 5rem);
+  height: calc(100vh - $headerHeight);
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -12,27 +22,28 @@
   @include respond(400) {
     padding: 1rem;
   }
-  &__header,
-  &__footer {
-    > button {
-      box-shadow: none;
-      &:hover {
-        background-color: transparent;
-        > svg {
-          color: var(--primary-color, #fe5d1f);
-        }
-      }
-    }
-  }
   &__header {
+    height: $headerHeight;
     padding: 0 1.25rem;
-    height: 5rem;
     border-bottom: 1px solid #e2e8f0;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    // title
+    > h3 {
+      @include title();
+      display: flex;
+      align-items: center;
+    }
     &_addbtn {
       transition: color 0.3s ease-out;
+      border: 1px solid var(--color-text);
+      border-radius: 50%;
+      height: 31px;
+      width: 31px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       &:hover svg {
         color: var(--primary-color);
       }
@@ -40,76 +51,22 @@
   }
   &__footer {
     > button {
+      @include title();
+      display: block;
+      width: 100%;
+      text-align: left;
       padding: 1rem 1.25rem;
       box-shadow: none;
       border-top: 1px solid #e2e8f0;
-      &:hover {
-        background-color: transparent;
-        > svg {
-          color: var(--primary-color, #fe5d1f);
-        }
+      color: #707070;
+      &:hover > svg {
+        color: var(--primary-color, #fe5d1f);
       }
     }
-
-    > button {
-      // display: block;
-      width: 100%;
-      text-align: left;
-    }
-    > button,
-    > button > svg {
-      color: #707070;
-    }
   }
-
   &__list {
     margin-top: 1rem;
     flex-grow: 1;
-  }
-
-  &__item {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    cursor: pointer;
-    padding: 0;
-    > a {
-      padding: 1rem 1.25rem;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    &:hover {
-      background-color: rgba(237, 242, 247, 1);
-    }
-    &--active,
-    &--active:hover {
-      background-color: rgb(252, 81, 8, 0.34);
-    }
-  }
-  &__title {
-    font-size: 2.1rem;
-    font-weight: 400;
-    color: var(--primary-color, #fe5d1f);
-    display: flex;
-    align-items: center;
-    justify-content: start;
-    > svg {
-      margin-right: 2rem;
-      // transform: translateY(2px);
-    }
-  }
-  &__link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.8rem;
-    color: var(--color-text);
-    > svg {
-      margin-right: 2rem;
-    }
   }
   &__notification {
     background-color: var(--primary-color, #fe5d1f);
@@ -118,6 +75,34 @@
     border-radius: 10px;
     color: #fff;
     font-size: 1.2rem;
+  }
+}
+
+.link {
+  width: 100%;
+  // Link
+  > a {
+    padding: 1rem 1.25rem;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+  }
+  // Icon
+  svg {
+    margin-right: 2rem;
+  }
+  // Menu title
+  h4 {
+    font-size: 1.6rem;
+    color: var(--color-text);
+  }
+  &:hover {
+    background-color: rgba(237, 242, 247, 1);
+  }
+  &--active,
+  &--active:hover {
+    background-color: rgb(252, 81, 8, 0.34);
   }
 }
 
