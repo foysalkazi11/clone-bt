@@ -51,12 +51,10 @@
   }
 }
 
-.files {
+.images {
   display: grid;
   gap: 2rem;
   grid-template-columns: repeat(3, 1fr);
-  // flex-wrap: wrap;
-  // justify-content: space-between;
   margin: auto;
   @include respond(sm) {
     gap: 1rem;
@@ -64,9 +62,15 @@
   @include respond(420px) {
     grid-template-columns: repeat(2, 1fr);
   }
+  &__preview {
+    img {
+      max-height: 80vh;
+      max-width: 80vw;
+    }
+  }
 }
 
-.file {
+.image {
   box-shadow: rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.06) 0px 1px 2px 0px;
   margin-bottom: 2rem;
   border-radius: 9px;
@@ -95,10 +99,12 @@
     object-fit: cover;
   }
   figcaption {
-    padding: 7px 1rem;
-    p {
+    padding: 7px 5px 7px 1rem;
+    h6 {
+      color: var(--color-text-dark);
       flex-grow: 1;
       font-size: 1.4rem;
+      height: 1.4rem;
     }
     span {
       display: flex;
@@ -107,9 +113,7 @@
   }
   &__caption {
     &--mobile {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      @include flex(between);
     }
     &--desktop {
       display: flex;
@@ -121,9 +125,24 @@
   }
 }
 
-.preview {
-  img {
-    max-height: 80vh;
-    max-width: 80vw;
+.files {
+  &__preview {
+  }
+}
+
+.file {
+  @include flex(between);
+  &__name {
+    @include flex(center);
+    img {
+      margin-right: 1rem;
+      width: 2.5rem;
+    }
+  }
+  &__actions {
+    @include flex(center);
+    > figure {
+      margin-right: 15px;
+    }
   }
 }
