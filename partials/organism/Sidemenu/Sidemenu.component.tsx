@@ -19,6 +19,7 @@ import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { useRouter } from "next/navigation";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useUser } from "context/Auth.context";
+import useNavigation from "hooks/useNavigation";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
@@ -38,6 +39,8 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
   const isHome = space === "home";
 
   const { image } = useUser();
+
+  const navigation = useNavigation();
 
   const { panel } = useSpace();
   const dispatch = useSpaceDispatch();
@@ -94,7 +97,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
               </Link>
             ) : null}
             {isMobile && (
-              <Link href="">
+              <Link href={isHome ? navigation.toTenant() : navigation.toSpace({ space: "home", spaceType: "space" })}>
                 <Icon className="ml-20" icon={isHome ? faHome : faChartNetwork} color="primary" size={24} />
               </Link>
             )}
@@ -113,7 +116,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
             </button>
           ))}
           {isMobile && (
-            <button onClick={() => router.push(routes.userProfile)}>
+            <button onClick={() => router.push(navigation.toTenant(routes.userProfile))}>
               <Avatar size={24} src={image} />
               Profile
             </button>

@@ -15,7 +15,7 @@ import Link from "next/link";
 
 const UserMenu = () => {
   const { id: tenant } = useTenant();
-  const { id: user, name, existInTenant } = useUser();
+  const { id: user, existInTenant } = useUser();
   const { signOut: clearUser } = useAuthMethod();
 
   const router = useRouter();
