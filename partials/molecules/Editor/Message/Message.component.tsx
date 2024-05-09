@@ -69,7 +69,7 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
 
   useEffect(() => {
     const handleResize = () => {
-      windowHeight.current = window.innerHeight;
+      windowHeight.current = window.innerHeight - document.documentElement.clientHeight;
     };
 
     window.addEventListener("resize", handleResize);
@@ -86,7 +86,8 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
 
   const handleTouchMove: React.TouchEventHandler<HTMLDivElement> = (event) => {
     if (isResizing) {
-      const calculateHight = Math.min(windowHeight.current - event.touches[0].clientY);
+      const calculateHight = Math.min(windowHeight.current - event.touches[0].clientY, windowHeight.current - 170);
+
       const newHeight = Math.max(minHeight, calculateHight);
 
       setHeight(newHeight);
@@ -182,6 +183,12 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
     setFiles(newFiles);
   };
   const isMd = useMediaQuery("md");
+
+  useEffect(() => {
+    if (!editor?.isFocused) {
+      setHeight(initialHeight);
+    }
+  }, [editor?.isFocused]);
 
   if (!editor) return <Fragment />;
 
