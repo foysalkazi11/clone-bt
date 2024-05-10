@@ -1,6 +1,6 @@
 import { format } from "date-fns";
 import React, { useCallback, useEffect, useState } from "react";
-
+import Picker from "emoji-picker-react";
 import styles from "./Post.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -116,6 +116,8 @@ const Post: React.FC<PostProps> = (props) => {
     clearTimeout(touchTimer);
   };
 
+  const [emojiBoard, setEmojiBoard] = useState(false);
+
   // console.log(left);
 
   return (
@@ -127,6 +129,7 @@ const Post: React.FC<PostProps> = (props) => {
       onTouchEnd={onTouchEnd}
       onTouchMove={onTouchEnd}
     >
+      {emojiBoard && <Picker reactionsDefaultOpen={true} />}
       <Avatar size="4rem" src={senderProfile?.image} className="mr-20" />
       <div className={styles.post__content}>
         <div className={styles.post__content_main}>
@@ -154,7 +157,7 @@ const Post: React.FC<PostProps> = (props) => {
                 iconSize={15}
                 onClick={onPinMessage}
               />
-              <IconButton icon={faFaceSmile} size={25} iconSize={15} />
+              <IconButton icon={faFaceSmile} size={25} iconSize={15} onClick={() => setEmojiBoard(!emojiBoard)} />
               <IconButton icon={faReply} size={25} iconSize={15} onClick={onReply} />
               <IconButton icon={faEllipsisV} size={25} iconSize={15} />
             </div>

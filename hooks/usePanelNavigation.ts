@@ -1,7 +1,7 @@
 /** To check if navigation is triggered by clicking menu */
 
 import { usePathname } from "next/navigation";
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState, useCallback } from "react";
 import { useMediaQuery } from "./interface/useMediaQuery";
 import { useSpaceDispatch } from "./useSpace";
 import { TPanel } from "app/[tenant]/[spaceType]/[space]/layout.reducer";
@@ -12,30 +12,41 @@ import { TPanel } from "app/[tenant]/[spaceType]/[space]/layout.reducer";
  * @returns
  */
 const usePanelNavigation = (panel: keyof TPanel) => {
-  const isTriggered = useRef(false);
-  const pathname = usePathname();
+  const [triggered, setTriggered] = useState(false);
   const isMobile = useMediaQuery("md");
-  const dispatch = useSpaceDispatch();
 
+  const dispatch = useSpaceDispatch();
+  const navigatePanel = useCallback(() => {
+    dispatch({
+      type: "SET_SPACE_INFO",
+      payload: {
+        panel: {
+          left: false,
+          center: false,
+          right: false,
+          [panel]: true,
+        },
+      },
+    });
+  }, [dispatch, panel]);
+
+  const pathname = usePathname();
+  // const previousPath = useRef(pathname);
+
+  const isTriggered = useRef(false);
   useEffect(() => {
     if (isTriggered.current && isMobile) {
-      dispatch({
-        type: "SET_SPACE_INFO",
-        payload: {
-          panel: {
-            left: false,
-            center: false,
-            right: false,
-            [panel]: true,
-          },
-        },
-      });
+      navigatePanel();
       isTriggered.current = false;
     }
-  }, [dispatch, isMobile, panel, pathname]);
+  }, [isMobile, navigatePanel, pathname]);
 
-  return () => {
-    if (isMobile) isTriggered.current = true;
+  return (link?: string) => {
+    /** Skipping navigation handling on desktop */
+    if (!isMobile) return;
+    /** If we click on the same menu link which is already activated then we directly open the right panel */
+    if (link && pathname === link) return navigatePanel();
+    isTriggered.current = true;
   };
 };
 

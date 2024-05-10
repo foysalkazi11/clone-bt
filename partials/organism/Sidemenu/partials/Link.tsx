@@ -25,16 +25,17 @@ const Link = (props: LinkProps) => {
   const { title, link, icon, active, notification, onResetNotification, rightPanel } = props;
 
   const { tenant } = useSpace();
+  const href = `/${tenant}/${link}`;
 
   const navigate = usePanelNavigation("right");
   const onNavigate = () => {
     if (onResetNotification) onResetNotification();
-    if (rightPanel) navigate();
+    if (rightPanel) navigate(href);
   };
 
   return (
     <button className={`${styles.link} ${active ? styles["link--active"] : ""} `} onClick={onNavigate}>
-      <Anchor href={`/${tenant}/${link}`}>
+      <Anchor href={href}>
         <Icon icon={icon} size={20} color="#fd5109" />
         <h4>{title}</h4>
         {notification && +notification !== 0 ? <span className={styles.link__notification}>{notification}</span> : ""}
