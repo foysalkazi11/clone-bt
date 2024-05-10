@@ -16,6 +16,8 @@ import Link from "next/link";
 import useNavigation from "hooks/useNavigation";
 import Files, { TFile } from "./partials/File";
 import OpitonDrawer from "../OptionDrawer/OptionDrawer.component";
+import Anchor from "@atomic/atoms/Anchor/Anchor.component";
+import routes from "routes";
 
 export type TThreadReply = {
   parent: Message | null;
@@ -130,7 +132,12 @@ const Post: React.FC<PostProps> = (props) => {
       onTouchMove={onTouchEnd}
     >
       {emojiBoard && <Picker reactionsDefaultOpen={true} />}
-      <Avatar size="4rem" src={senderProfile?.image} className="mr-20" />
+      <Anchor
+        panel="right"
+        href={navigation.toSpace({ page: routes.library.participants, extension: [senderProfile?._id!] })}
+      >
+        <Avatar size="4rem" src={senderProfile?.image} className="mr-20" />
+      </Anchor>
       <div className={styles.post__content}>
         <div className={styles.post__content_main}>
           {isHome && !isReply ? (
