@@ -20,6 +20,10 @@ import TiptapLink from "@tiptap/extension-link";
 import Image from "@tiptap/extension-image";
 import Link from "next/link";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import { useRouter } from "next/navigation";
+import { faMessagePen } from "@fortawesome/pro-regular-svg-icons";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 interface BlogDetailsProps {
   params: {
@@ -29,6 +33,7 @@ interface BlogDetailsProps {
 }
 
 const BlogEditor = (props: BlogDetailsProps) => {
+  const router = useRouter();
   const { params } = props;
   const { blogId, actionType } = params;
 
@@ -38,6 +43,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
   const [title, setTitle] = useState("");
   const [archive, setArchive] = useState("");
   const [isEditMode, setIsEditMode] = useState(false);
+  const { toSpace } = useNavigation();
 
   const editor = useEditor({
     extensions: [
@@ -54,7 +60,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
     content: ``,
   });
 
-  useQuery(GET_BLOG, {
+  const { data } = useQuery(GET_BLOG, {
     variables: {
       input: {
         spaceId: space,
@@ -73,6 +79,8 @@ const BlogEditor = (props: BlogDetailsProps) => {
       editor!.commands.setContent(content);
     },
   });
+
+  const blog = data?.getASpaceBlogById ?? null;
 
   const [createBlog, createState] = useMutation(CREATE_SPACE_BLOG, {
     update(cache, { data }) {
@@ -167,9 +175,15 @@ const BlogEditor = (props: BlogDetailsProps) => {
     }
   };
 
+  const blogs = toSpace({
+    spaceType: blog?.spaceId?.spaceType,
+    space: blog?.spaceId.slug,
+    page: routes.library.blogs,
+  });
+
   return (
     <div className={styles.editor}>
-      <div className={styles.editor__menu}>
+      {/* <div className={styles.editor__menu}>
         <h5>Blog</h5>
         <span>
           <Icon icon={faChevronLeft} size={15} />1 of 1<Icon icon={faChevronRight} size={15} />
@@ -177,6 +191,26 @@ const BlogEditor = (props: BlogDetailsProps) => {
         <Link href={`/${space}/blogs/`}>
           <IconButton icon={faTimes} />
         </Link>
+      </div> */}
+
+      <div className={styles.editor__iconContainer}>
+        <IconButton
+          onClick={() => router.push(blogs)}
+          iconColor="#707070"
+          iconSize={12}
+          variant="outline"
+          size={21}
+          icon={faTimes}
+        />
+        <div
+          // onClick={() => router.push(`${blogRoute}/edit`)}
+          className={styles.editor__blogTextContainer}
+        >
+          <IconButton iconColor="#fe5d1f" iconSize={21} icon={faMessagePen} size={21} />
+          <p className={styles.editor__blogTextContainer__text}>Blog</p>
+        </div>
+
+        <span />
       </div>
       <input
         className={styles.editor__title}
@@ -187,12 +221,12 @@ const BlogEditor = (props: BlogDetailsProps) => {
         onChange={(e) => setTitle(e.target.value)}
       />
       <div className={styles.editor__info}>
-        <Avatar src={image} size="2.5rem" className="mr-20" />
-        <span>{name}</span>
+        <Avatar src={blog?.author?.image || image} size="2.5rem" className="mr-20" />
+        <span>{blog?.author?.displayName || name}</span>
       </div>
       <DocumentEditor editor={editor} archiveState={[archive, setArchive]} />
       <button className={styles.editor__action} onClick={onSubmit}>
-        Save & Close
+        Save
       </button>
     </div>
   );

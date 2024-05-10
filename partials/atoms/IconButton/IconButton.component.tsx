@@ -11,7 +11,7 @@ interface IconButtonProps {
   /** Different icon style for different variant */
   variant?: (typeof IconButtonVariants)[number];
   /** Background color for the button; Must be in hexa code. i.e #eee | #333 */
-  color?: "primary" | "secondary" | "white" | "gray" | `#{string}`;
+  color?: "primary" | "secondary" | "white" | `#${string}`;
   /** Type of button i.e "button" | "submit" | "reset" */
   type?: "button" | "submit" | "reset";
   /** Size for the button. i.e "2rem"|"20px"|20 */
@@ -84,10 +84,10 @@ function IconButton(props: IconButtonProps): JSX.Element {
       }`}
       onClick={onClick}
       style={{
-        ...style,
         width: size,
         height: size,
         backgroundColor: variant !== "fade" ? getColor(color) : "auto",
+        ...style,
       }}
       disabled={disabled}
     >

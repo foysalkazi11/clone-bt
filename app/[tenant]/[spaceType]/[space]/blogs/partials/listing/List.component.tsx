@@ -14,6 +14,7 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { BlogsQuery } from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 import usePanelNavigation from "hooks/usePanelNavigation";
+import { convertToRelativeTime } from "utils/date/converToRelativeTime";
 
 type Blogs = BlogsQuery["getAllSpaceBlogs"];
 const BlogList = ({ blogs }: { blogs: Blogs }) => {
@@ -40,7 +41,7 @@ const Blog = (props: Blogs[number]) => {
   const { toSpace } = useNavigation();
   const navigate = usePanelNavigation("center");
 
-  const { __typename, _id, slug, title, description, author, spaceId } = props;
+  const { __typename, _id, slug, title, description, author, spaceId, createdAt, updatedAt } = props;
 
   const blogRoute = toSpace({
     spaceType: spaceId.spaceType,
@@ -83,7 +84,7 @@ const Blog = (props: Blogs[number]) => {
         <p>{description}</p>
         <div className={styles.blog__details}>
           <Avatar src={author.image!} size="2rem" className="mr-10" />
-          <span>Today</span>
+          <span>{convertToRelativeTime(createdAt)}</span>
         </div>
       </div>
       <Menu
