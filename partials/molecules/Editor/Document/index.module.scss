@@ -6,6 +6,13 @@
   justify-content: space-between;
   background-color: #f8f8f8;
   padding: 10px 30px;
+  overflow: auto;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  @include respond(md) {
+    padding: 10px 10px;
+  }
   &__btns {
     display: flex;
     & > *:not(:last-child) {

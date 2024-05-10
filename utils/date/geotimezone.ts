@@ -23,7 +23,7 @@ export interface TimeZoneDataType {
 
 const getGeoTimeZone = async (longitude: number, latitude: number) => {
   try {
-    await new Promise((resolve) => setTimeout(resolve, 1100));
+    await new Promise((resolve) => setTimeout(resolve, 2000));
     const response = await fetch(`${API2}&lng=${longitude}&lat=${latitude}`);
     const data: TimeZoneDataType = await response.json();
     return data;

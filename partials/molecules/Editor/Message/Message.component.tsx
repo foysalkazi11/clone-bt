@@ -14,6 +14,7 @@ import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
 import Mention from "@tiptap/extension-mention";
 import TextAlign from "@tiptap/extension-text-align";
+import Placeholder from "@tiptap/extension-placeholder";
 import { Editor, EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import React, { Fragment, forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
@@ -52,7 +53,7 @@ const initialHeight = 60;
 const minHeight = 60;
 
 const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
-  const { onClick, placeholder = "Compose message" } = props;
+  const { onClick, placeholder = "Write Message ..." } = props;
 
   const { id: space } = useSpace();
   const { id: tenant } = useTenant();
@@ -70,6 +71,8 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
 
   useEffect(() => {
     const handleResize = () => {
+      console.log({ innerHeight: window.innerHeight, documentHight: document.documentElement.clientHeight });
+
       windowHeight.current = window.innerHeight - document.documentElement.clientHeight;
     };
 
@@ -131,6 +134,11 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
         },
         suggestion: suggestion(getSuggestion, space),
       }),
+      Placeholder.configure({
+        emptyEditorClass: "is-editor-empty",
+        // Use a placeholder:
+        placeholder,
+      }),
       Image,
     ],
     autofocus: true,
@@ -185,11 +193,11 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
   };
   const isMd = useMediaQuery("md");
 
-  useEffect(() => {
-    if (editor && !editor?.isFocused) {
-      setHeight(initialHeight);
-    }
-  }, [editor, editor?.isFocused]);
+  // useEffect(() => {
+  //   if (editor && !editor?.isFocused) {
+  //     setHeight(initialHeight);
+  //   }
+  // }, [editor, editor?.isFocused]);
 
   if (!editor) return <Fragment />;
 
@@ -215,7 +223,6 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
           className={styles.editor__field}
           onClick={() => !editor.isFocused && editor.chain().focus()}
           onKeyDown={onEnterPress}
-          placeholder={placeholder}
           // ref={inputRef}
         />
 

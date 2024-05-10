@@ -31,6 +31,13 @@ export enum AccessToType {
   UsersOnly = "USERS_ONLY",
 }
 
+export type AddEmojiInput = {
+  emojiCode: Scalars["String"]["input"];
+  messageId: Scalars["String"]["input"];
+  room?: InputMaybe<Scalars["String"]["input"]>;
+  space?: InputMaybe<Scalars["String"]["input"]>;
+};
+
 export type AddNewBlogToSpaceArchiveInput = {
   archiveId: Scalars["String"]["input"];
   spaceBlogId: Scalars["String"]["input"];
@@ -374,6 +381,11 @@ export type EditUser = {
   editableObject: CreateEditUser;
 };
 
+export type EmojiUserList = {
+  __typename?: "EmojiUserList";
+  userId: Scalars["ID"]["output"];
+};
+
 export type Entity = Member | Space;
 
 export type EventTicket = {
@@ -409,7 +421,7 @@ export type FileInfo = {
   _id?: Maybe<Scalars["String"]["output"]>;
   chatId?: Maybe<Scalars["String"]["output"]>;
   createdAt?: Maybe<Scalars["String"]["output"]>;
-  file?: Maybe<FileType>;
+  file: FileType;
   room?: Maybe<Scalars["String"]["output"]>;
   roomInfo?: Maybe<BasicRoom>;
   senderInfo?: Maybe<UserProfile>;
@@ -779,6 +791,8 @@ export type Mutation = {
   DONT_USE_THIS: Scalars["String"]["output"];
   acceptSpaceInvite: Scalars["String"]["output"];
   acceptTenantInvite: Scalars["String"]["output"];
+  /**   Emoji */
+  addEmojis: Scalars["String"]["output"];
   addNewBlogToSpaceArchive: Scalars["String"]["output"];
   addNewMemberToASpace: Scalars["String"]["output"];
   addNewMemberToASpaceRoom: Scalars["String"]["output"];
@@ -853,6 +867,10 @@ export type MutationAcceptSpaceInviteArgs = {
 
 export type MutationAcceptTenantInviteArgs = {
   token: Scalars["String"]["input"];
+};
+
+export type MutationAddEmojisArgs = {
+  input: AddEmojiInput;
 };
 
 export type MutationAddNewBlogToSpaceArchiveArgs = {
@@ -1446,6 +1464,13 @@ export type RoomMessageInput = {
   space: Scalars["String"]["input"];
 };
 
+export type SimpleEmoji = {
+  __typename?: "SimpleEmoji";
+  emojiCode: Scalars["String"]["output"];
+  emojiCount?: Maybe<Scalars["Float"]["output"]>;
+  userList: Array<EmojiUserList>;
+};
+
 export type SimpleEventTicket = {
   __typename?: "SimpleEventTicket";
   _id: Scalars["String"]["output"];
@@ -1994,6 +2019,8 @@ export type GetArchiveQuery = {
       title: string;
       body?: string | null;
       description?: string | null;
+      createdAt: any;
+      updatedAt: any;
       author: { __typename?: "Member"; displayName?: string | null; image?: string | null };
       spaceId: { __typename?: "Space"; slug: string; spaceType: SpaceType };
     }> | null;
@@ -2007,6 +2034,8 @@ export type BlogFragment = {
   title: string;
   body?: string | null;
   description?: string | null;
+  createdAt: any;
+  updatedAt: any;
   author: { __typename?: "Member"; displayName?: string | null; image?: string | null };
   spaceId: { __typename?: "Space"; slug: string; spaceType: SpaceType };
 };
@@ -2028,6 +2057,8 @@ export type CreateBlogMutation = {
     title: string;
     body?: string | null;
     description?: string | null;
+    createdAt: any;
+    updatedAt: any;
     author: { __typename?: "Member"; displayName?: string | null; image?: string | null };
     spaceId: { __typename?: "Space"; slug: string; spaceType: SpaceType };
   };
@@ -2046,6 +2077,8 @@ export type EditBlogMutation = {
     title: string;
     body?: string | null;
     description?: string | null;
+    createdAt: any;
+    updatedAt: any;
     author: { __typename?: "Member"; displayName?: string | null; image?: string | null };
     spaceId: { __typename?: "Space"; slug: string; spaceType: SpaceType };
   };
@@ -2070,6 +2103,8 @@ export type BlogsQuery = {
     title: string;
     body?: string | null;
     description?: string | null;
+    createdAt: any;
+    updatedAt: any;
     author: { __typename?: "Member"; displayName?: string | null; image?: string | null };
     spaceId: { __typename?: "Space"; slug: string; spaceType: SpaceType };
   }>;
@@ -2088,6 +2123,8 @@ export type GetASpaceBlogByIdQuery = {
     title: string;
     body?: string | null;
     description?: string | null;
+    createdAt: any;
+    updatedAt: any;
     author: { __typename?: "Member"; displayName?: string | null; image?: string | null };
     spaceId: { __typename?: "Space"; slug: string; spaceType: SpaceType };
   };
@@ -2273,7 +2310,7 @@ export type FilesQuery = {
       _id?: string | null;
       spaceInfo?: { __typename?: "BasicSpace"; _id: string; name: string } | null;
       roomInfo?: { __typename?: "BasicRoom"; _id?: string | null; name: string } | null;
-      file?: { __typename?: "FileType"; name?: string | null; url: string; type: string } | null;
+      file: { __typename?: "FileType"; name?: string | null; url: string; type: string };
     }>;
   };
 };
@@ -3753,6 +3790,8 @@ export const BlogFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "title" } },
           { kind: "Field", name: { kind: "Name", value: "body" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
@@ -4403,6 +4442,8 @@ export const GetArchiveDocument = {
           { kind: "Field", name: { kind: "Name", value: "title" } },
           { kind: "Field", name: { kind: "Name", value: "body" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
@@ -4526,6 +4567,8 @@ export const CreateBlogDocument = {
           { kind: "Field", name: { kind: "Name", value: "title" } },
           { kind: "Field", name: { kind: "Name", value: "body" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
@@ -4600,6 +4643,8 @@ export const EditBlogDocument = {
           { kind: "Field", name: { kind: "Name", value: "title" } },
           { kind: "Field", name: { kind: "Name", value: "body" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
@@ -4710,6 +4755,8 @@ export const BlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "title" } },
           { kind: "Field", name: { kind: "Name", value: "body" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
@@ -4787,6 +4834,8 @@ export const GetASpaceBlogByIdDocument = {
           { kind: "Field", name: { kind: "Name", value: "title" } },
           { kind: "Field", name: { kind: "Name", value: "body" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
