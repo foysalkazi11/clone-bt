@@ -51,12 +51,12 @@ const Space = ({ params }: SpaceProps) => {
           <div className={styles.mobileActionButtonContainer}>
             <LinkBtn
               href={navigation.toTenant(routes.hub)}
-              btnText="My Spaces"
-              icon={faFlagPennant}
-              counter={mySpaceCount?.getMySpacesCount}
+              btnText="Spaces Hub"
+              icon={<Icon className="mr-10">{"Hub"}</Icon>}
+              // counter={mySpaceCount?.getMySpacesCount}
               isMobile
             />
-            <LinkBtn btnText="My Meetups" icon={faCameraWeb} isMobile />
+            <LinkBtn btnText="My Meetups" icon={<Icon icon={faCameraWeb} size={16} className="mr-10" />} isMobile />
           </div>
         )}
       </HideOnDesktop>
@@ -84,7 +84,7 @@ const Space = ({ params }: SpaceProps) => {
                 <LinkBtn
                   href={navigation.toTenant(routes.hub)}
                   btnText="My Spaces"
-                  icon={faFlagPennant}
+                  icon={<Icon icon={faFlagPennant} size={16} className="mr-10" />}
                   counter={mySpaceCount?.getMySpacesCount}
                 />
               )}
@@ -145,7 +145,7 @@ export default Space;
 type LinkButProps = {
   href?: string;
   btnText?: string;
-  icon?: IconDefinition;
+  icon?: React.ReactNode;
   counter?: number | string;
   isMobile?: boolean;
 };
@@ -154,12 +154,15 @@ const LinkBtn = ({
   href = "#",
   counter = "",
   btnText = "Btn",
-  icon = faFlagPennant,
+  // icon = faFlagPennant,
+  icon = "",
   isMobile = false,
 }: LinkButProps) => (
   <Link href={href} className={`${styles.menu__mybutton} ${isMobile ? styles.menu__mybutton__mobile : ""}`}>
     {counter && <span>{counter}</span>}
-    <Icon icon={icon} size={16} className="mr-10" /> {btnText}
+    {icon}
+
+    {btnText}
   </Link>
 );
 

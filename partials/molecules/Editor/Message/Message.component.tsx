@@ -14,6 +14,7 @@ import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
 import Mention from "@tiptap/extension-mention";
 import TextAlign from "@tiptap/extension-text-align";
+import Placeholder from "@tiptap/extension-placeholder";
 import { Editor, EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import React, { Fragment, forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
@@ -45,13 +46,14 @@ export interface MessageContent {
 }
 interface DocumentEditorProps {
   onClick: (content: MessageContent, editor: Editor) => void;
+  placeholder?: string;
 }
 
 const initialHeight = 60;
 const minHeight = 60;
 
 const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
-  const { onClick } = props;
+  const { onClick, placeholder = "Write Message ..." } = props;
 
   const { id: space } = useSpace();
   const { id: tenant } = useTenant();
@@ -69,7 +71,9 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
 
   useEffect(() => {
     const handleResize = () => {
-      windowHeight.current = window.innerHeight;
+      console.log({ innerHeight: window.innerHeight, documentHight: document.documentElement.clientHeight });
+
+      windowHeight.current = window.innerHeight - document.documentElement.clientHeight;
     };
 
     window.addEventListener("resize", handleResize);
@@ -86,7 +90,8 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
 
   const handleTouchMove: React.TouchEventHandler<HTMLDivElement> = (event) => {
     if (isResizing) {
-      const calculateHight = Math.min(windowHeight.current - event.touches[0].clientY);
+      const calculateHight = Math.min(windowHeight.current - event.touches[0].clientY, windowHeight.current - 170);
+
       const newHeight = Math.max(minHeight, calculateHight);
 
       setHeight(newHeight);
@@ -128,6 +133,11 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
           class: styles.mention,
         },
         suggestion: suggestion(getSuggestion, space),
+      }),
+      Placeholder.configure({
+        emptyEditorClass: "is-editor-empty",
+        // Use a placeholder:
+        placeholder,
       }),
       Image,
     ],
@@ -182,6 +192,12 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
     setFiles(newFiles);
   };
   const isMd = useMediaQuery("md");
+
+  // useEffect(() => {
+  //   if (editor && !editor?.isFocused) {
+  //     setHeight(initialHeight);
+  //   }
+  // }, [editor, editor?.isFocused]);
 
   if (!editor) return <Fragment />;
 
