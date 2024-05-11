@@ -77,7 +77,7 @@ const Blog = (props: Blogs[number]) => {
   return (
     <article className={styles.blog}>
       <div className={styles.blog__content}>
-        <button onClick={navigate}>
+        <button onClick={() => navigate(blogRoute)}>
           <Link href={blogRoute}>{title}</Link>
         </button>
         <p>{description}</p>

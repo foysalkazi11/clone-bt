@@ -28,7 +28,9 @@ const BlogsLayout = ({ children }: { children: React.ReactNode }) => {
       {params.blogId && children}
       <Fragment>
         <Actionbar title="Blogs">
-          <button onClick={navigate}>
+          <button
+            onClick={() => navigate(navigation.toSpace({ page: routes.library.blogs, extension: ["blog/create"] }))}
+          >
             <Link href={navigation.toSpace({ page: routes.library.blogs, extension: ["blog/create"] })}>
               <Icon icon={faPlus} />
             </Link>

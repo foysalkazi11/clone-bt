@@ -6,6 +6,7 @@ import styles from "./Posts.module.scss";
 import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
 import { TFile } from "@atomic/molecules/Post/partials/File";
 import OptionDrawer from "@atomic/molecules/OptionDrawer/OptionDrawer.component";
+import usePinMessage from "../services/pin.service";
 
 interface PostsProps {
   posts: Array<Message>;
@@ -27,6 +28,7 @@ const Posts = (props: PostsProps) => {
   const [showFile, setShowFile] = useState(false);
   const [file, setFile] = useState<{ uri: string }[]>([]);
 
+  const pinMessage = usePinMessage();
   const observer = useIntersectionObserver(onFetchMore);
 
   const ref = useRef(false);
@@ -79,6 +81,7 @@ const Posts = (props: PostsProps) => {
               onShowFile={onShowFile}
               onReply={() => onReply!({ parent: post, sibling: null })}
               onShowOptions={(message) => setMessage(message)}
+              onPinMessage={(message) => pinMessage(message)}
             />
             {/* To view all reply */}
             {totalReplies! > 0 && (
@@ -110,13 +113,19 @@ const Posts = (props: PostsProps) => {
                     onShowFile={onShowFile}
                     onReply={() => onReply!({ parent: post, sibling: reply })}
                     onShowOptions={(message) => setMessage(message)}
+                    onPinMessage={(message) => pinMessage(message)}
                   />
                 </div>
               ))}
           </div>
         );
       })}
-      <OptionDrawer message={message} onHide={() => setMessage(null)} />
+      <OptionDrawer
+        message={message}
+        onHide={() => setMessage(null)}
+        onPinMessage={pinMessage}
+        onReply={() => onReply!({ parent: message, sibling: null })}
+      />
     </Fragment>
   );
 };

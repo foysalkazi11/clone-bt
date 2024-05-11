@@ -13,11 +13,17 @@ const OptionDrawer = (props: DrawerProps) => {
 };
 
 interface DrawerProps {
+  /** Context message for the opened menu */
   message?: Message | null;
+  /** Handler for hiding the options drawer */
   onHide: () => any;
+  /** Handler to pin message */
+  onPinMessage: (message: Message) => void;
+  /** Handler for replying to a post */
+  onReply: () => void;
 }
 const Drawer: React.FC<DrawerProps> = (props) => {
-  const { message, onHide } = props;
+  const { message, onHide, onPinMessage, onReply } = props;
   const show = message !== null;
 
   // const ref = useHideOnClickOutside(onHide);
@@ -27,7 +33,12 @@ const Drawer: React.FC<DrawerProps> = (props) => {
     <div className={styles.drawer} style={{ transform: show ? "translateY(0%)" : "translateY(100%)" }} {...handlers}>
       <ul className={styles.drawer__menu}>
         <li>
-          <button>
+          <button
+            onClick={() => {
+              onReply();
+              onHide();
+            }}
+          >
             <Icon icon={faReply} />
             Reply to Message
           </button>
@@ -39,7 +50,7 @@ const Drawer: React.FC<DrawerProps> = (props) => {
           </button>
         </li>
         <li>
-          <button>
+          <button onClick={() => onPinMessage(message!)}>
             <Icon icon={faThumbTack} />
             Pin Message
           </button>
