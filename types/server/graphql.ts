@@ -381,8 +381,16 @@ export type EditUser = {
   editableObject: CreateEditUser;
 };
 
+export type Emoji = {
+  __typename?: "Emoji";
+  emojiCode: Scalars["String"]["output"];
+  emojiCount?: Maybe<Scalars["Float"]["output"]>;
+  userList: Array<EmojiUserList>;
+};
+
 export type EmojiUserList = {
   __typename?: "EmojiUserList";
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   userId: Scalars["ID"]["output"];
 };
 
@@ -716,6 +724,7 @@ export type Message = ICommonMessage & {
   _id?: Maybe<Scalars["String"]["output"]>;
   content?: Maybe<Scalars["String"]["output"]>;
   createdAt?: Maybe<Scalars["String"]["output"]>;
+  emojis?: Maybe<Array<Emoji>>;
   files: Array<FileType>;
   hasReply?: Maybe<Scalars["Boolean"]["output"]>;
   images?: Maybe<Array<ImageWithHash>>;
@@ -1218,6 +1227,7 @@ export type Query = {
   /**   SpaceRoom */
   getAllSpaceRooms: Array<SpaceRoomPopulated>;
   getAllSpaces: Array<Space>;
+  getAllSpacesForAdmin: Array<Space>;
   /**   Space */
   getAllSpacesGlobal: Array<Space>;
   getBasicSpaceInfoById: BasicSpace;
@@ -1327,6 +1337,10 @@ export type QueryGetAllSpaceRoomsArgs = {
 };
 
 export type QueryGetAllSpacesArgs = {
+  input: GetSpaceInput;
+};
+
+export type QueryGetAllSpacesForAdminArgs = {
   input: GetSpaceInput;
 };
 
@@ -1462,13 +1476,6 @@ export type RoomMessageInput = {
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   room: Scalars["String"]["input"];
   space: Scalars["String"]["input"];
-};
-
-export type SimpleEmoji = {
-  __typename?: "SimpleEmoji";
-  emojiCode: Scalars["String"]["output"];
-  emojiCount?: Maybe<Scalars["Float"]["output"]>;
-  userList: Array<EmojiUserList>;
 };
 
 export type SimpleEventTicket = {
@@ -3260,6 +3267,22 @@ export type GetSpaceEmbedQueryVariables = Exact<{
 export type GetSpaceEmbedQuery = {
   __typename?: "Query";
   getSpaceById: { __typename?: "Space"; _id: string; name: string };
+};
+
+export type GetAllSpacesForAdminQueryVariables = Exact<{
+  input: GetSpaceInput;
+}>;
+
+export type GetAllSpacesForAdminQuery = {
+  __typename?: "Query";
+  getAllSpacesForAdmin: Array<{
+    __typename?: "Space";
+    _id: string;
+    name: string;
+    slug: string;
+    spaceType: SpaceType;
+    createdAt: any;
+  }>;
 };
 
 export type CreateTenantMutationVariables = Exact<{
@@ -7843,6 +7866,49 @@ export const GetSpaceEmbedDocument = {
     },
   ],
 } as unknown as DocumentNode<GetSpaceEmbedQuery, GetSpaceEmbedQueryVariables>;
+export const GetAllSpacesForAdminDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAllSpacesForAdmin" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "GetSpaceInput" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllSpacesForAdmin" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: { kind: "Variable", name: { kind: "Name", value: "input" } },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetAllSpacesForAdminQuery, GetAllSpacesForAdminQueryVariables>;
 export const CreateTenantDocument = {
   kind: "Document",
   definitions: [

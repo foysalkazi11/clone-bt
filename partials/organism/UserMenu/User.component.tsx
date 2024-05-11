@@ -12,6 +12,9 @@ import React, { useMemo } from "react";
 import routes from "routes";
 import styles from "./UserMenu.module.scss";
 import Link from "next/link";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faBell } from "@fortawesome/pro-solid-svg-icons";
 
 const UserMenu = () => {
   const { id: tenant } = useTenant();
@@ -62,9 +65,17 @@ const UserMenu = () => {
   }
 
   return (
-    <Menu items={menus}>
-      <Avatar size="3.5rem" src={imagePaths.profile(tenant, user, "avatar", true)} status="online" />
-    </Menu>
+    <div className="d-flex ai-center">
+      <div className={styles.counterContainer}>
+        <IconButton size={"3.5rem"} style={{ backgroundColor: "#D9D9D9" }}>
+          <FontAwesomeIcon icon={faBell} color="#3E3E3E" />
+        </IconButton>
+        <span className={styles.counterContainer__counter}>{2}</span>
+      </div>
+      <Menu items={menus}>
+        <Avatar size="3.5rem" src={imagePaths.profile(tenant, user, "avatar", true)} status="online" />
+      </Menu>
+    </div>
   );
 };
 

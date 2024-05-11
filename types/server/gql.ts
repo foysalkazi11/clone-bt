@@ -128,6 +128,8 @@ const documents = {
   "\n  mutation JoinSpace($spaceId: String!) {\n    joinASpace(spaceId: $spaceId)\n  }\n": types.JoinSpaceDocument,
   "\n  query GetSpaceEmbed($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      _id\n      name\n    }\n  }\n":
     types.GetSpaceEmbedDocument,
+  "\n  query GetAllSpacesForAdmin($input: GetSpaceInput!) {\n  getAllSpacesForAdmin(input: $input) {\n      _id\n    name\n    slug\n    spaceType\n    createdAt\n  }\n}\n":
+    types.GetAllSpacesForAdminDocument,
   "\n  mutation CreateTenant($input: CreateNewTenantInput!) {\n    createNewTenant(input: $input) {\n      ownerInfo {\n        _id\n        displayName\n        email\n        image\n        role\n      }\n    }\n  }\n":
     types.CreateTenantDocument,
   "\n  mutation CreateNewTenantUser($input: CreateNewTenantUserInput!) {\n  createNewTenantUser(input: $input)\n}\n":
@@ -542,6 +544,12 @@ export function gql(
 export function gql(
   source: "\n  query GetSpaceEmbed($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      _id\n      name\n    }\n  }\n",
 ): (typeof documents)["\n  query GetSpaceEmbed($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      _id\n      name\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetAllSpacesForAdmin($input: GetSpaceInput!) {\n  getAllSpacesForAdmin(input: $input) {\n      _id\n    name\n    slug\n    spaceType\n    createdAt\n  }\n}\n",
+): (typeof documents)["\n  query GetAllSpacesForAdmin($input: GetSpaceInput!) {\n  getAllSpacesForAdmin(input: $input) {\n      _id\n    name\n    slug\n    spaceType\n    createdAt\n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
