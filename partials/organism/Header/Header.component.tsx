@@ -1,22 +1,10 @@
-import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import image from "next/image";
 import Link from "next/link";
 import React from "react";
-import routes from "routes";
-
 import styles from "./Header.module.scss";
-import { useAuthMethod, useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
-import Menu from "@atomic/atoms/Menu/Menu.component";
-import { faUser, faRightFromBracket } from "@fortawesome/pro-light-svg-icons";
-import { signOut } from "aws-amplify/auth";
-import router from "next/router";
-import { toastError } from "utils/toast";
 import UserMenu from "../UserMenu/User.component";
 import { HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBell } from "@fortawesome/pro-solid-svg-icons";
 
 interface HeaderProps {
   tenant: string;
@@ -50,12 +38,6 @@ const Header = (props: HeaderProps) => {
             </IconButton>
           </div>
         </HideOnMobile>
-        <div className={styles.counterContainer}>
-          <IconButton size={"3.5rem"} style={{ backgroundColor: "#D9D9D9" }}>
-            <FontAwesomeIcon icon={faBell} color="#3E3E3E" />
-          </IconButton>
-          <span className={styles.counterContainer__counter}>{2}</span>
-        </div>
 
         <UserMenu />
       </nav>

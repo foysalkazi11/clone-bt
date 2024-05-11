@@ -40,8 +40,8 @@ const BlogsLayout = ({ children }: { children: React.ReactNode }) => {
       {params.blogId && children}
       <Fragment>
         <Actionbar
-          // title="Blogs"
-          middle={centerText}
+          title="Blogs"
+          // middle={centerText}
         >
           <button
             onClick={() => navigate(navigation.toSpace({ page: routes.library.blogs, extension: ["blog/create"] }))}

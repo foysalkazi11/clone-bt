@@ -124,3 +124,14 @@ export const SPACE_EMBED_INFO = gql(`
     }
   }
 `);
+export const GET_ALL_SPACES_FOR_ADMIN = gql(`
+  query GetAllSpacesForAdmin($input: GetSpaceInput!) {
+  getAllSpacesForAdmin(input: $input) {
+      _id
+    name
+    slug
+    spaceType
+    createdAt
+  }
+}
+`);
