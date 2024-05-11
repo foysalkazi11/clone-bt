@@ -1,13 +1,10 @@
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { TLink } from "data/menu";
-import { useSpace, useSpaceDispatch } from "hooks/useSpace";
-import Anchor from "next/link";
-import { usePathname } from "next/navigation";
-import React, { useEffect, useRef } from "react";
+import { useSpace } from "hooks/useSpace";
+import React from "react";
 
 import styles from "../Sidemenu.module.scss";
-import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import usePanelNavigation from "hooks/usePanelNavigation";
+import Anchor from "@atomic/atoms/Anchor/Anchor.component";
 
 interface LinkProps extends TLink {
   /** If the menu is active */
@@ -22,24 +19,22 @@ interface LinkProps extends TLink {
   rightPanel?: boolean;
 }
 const Link = (props: LinkProps) => {
-  const { title, link, icon, active, notification, onResetNotification, rightPanel } = props;
+  const { title, link, icon, active, notification, onResetNotification = () => {}, rightPanel } = props;
 
   const { tenant } = useSpace();
-
-  const navigate = usePanelNavigation("right");
-  const onNavigate = () => {
-    if (onResetNotification) onResetNotification();
-    if (rightPanel) navigate();
-  };
+  const href = `/${tenant}/${link}`;
 
   return (
-    <button className={`${styles.link} ${active ? styles["link--active"] : ""} `} onClick={onNavigate}>
-      <Anchor href={`/${tenant}/${link}`}>
-        <Icon icon={icon} size={20} color="#fd5109" />
-        <h4>{title}</h4>
-        {notification && +notification !== 0 ? <span className={styles.link__notification}>{notification}</span> : ""}
-      </Anchor>
-    </button>
+    <Anchor
+      panel="right"
+      href={href}
+      className={`${styles.link} ${active ? styles["link--active"] : ""} `}
+      onClick={onResetNotification}
+    >
+      <Icon icon={icon} size={20} color="#fd5109" />
+      <h4>{title}</h4>
+      {notification && +notification !== 0 ? <span className={styles.link__notification}>{notification}</span> : ""}
+    </Anchor>
   );
 };
 

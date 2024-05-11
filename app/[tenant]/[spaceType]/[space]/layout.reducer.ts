@@ -56,17 +56,18 @@ export function reducer(state: TSpace, action: TSpaceAction) {
   }
 }
 
+console.log("CURRENT SERVER" + process.env.NODE_ENV);
+
+const windowObj = process.env.NODE_ENV === "development" ? { matchMedia: () => ({ matches: true }) } : window;
 export const DefaultSpace: TSpace = {
   id: "home",
   tenant: "",
   isHome: true,
   breadcrumbs: [],
   panel: {
-    // left: typeof window === undefined ? true : window?.matchMedia("(min-width: 768px)").matches,
-    left: true,
+    left: windowObj?.matchMedia("(min-width: 768px)").matches,
     center: true,
-    right: true,
-    // right: typeof window === undefined ? true : window?.matchMedia("(min-width: 768px)").matches,
+    right: windowObj?.matchMedia("(min-width: 768px)").matches,
   },
   space: {
     _id: "home",
