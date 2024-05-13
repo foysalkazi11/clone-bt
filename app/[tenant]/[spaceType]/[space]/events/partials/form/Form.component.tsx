@@ -41,8 +41,8 @@ const EventForm = ({ hideForm }: EventFormProps) => {
   return (
     <FormProvider {...methods}>
       <Actionbar title="Create Event">
-        <IconButton icon={faSave} size={30} className="mr-10" onClick={methods.handleSubmit(onCreateEvent)} />
-        <IconButton icon={faTimes} size={30} onClick={hideForm} />
+        <IconButton variant="outline" icon={faSave} className="mr-10" onClick={methods.handleSubmit(onCreateEvent)} />
+        <IconButton variant="outline" icon={faTimes} onClick={hideForm} />
       </Actionbar>
       <TabMenu
         fluid

@@ -109,7 +109,7 @@ function IconButton(props: IconButtonProps): JSX.Element {
 
 IconButton.defaultProps = {
   variant: "fade",
-  size: 40,
-  iconSize: 20,
+  // size: 40,
+  // iconSize: 20,
 };
 export default IconButton;

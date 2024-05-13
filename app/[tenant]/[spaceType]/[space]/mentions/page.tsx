@@ -23,7 +23,7 @@ const Mentions = () => {
     <SpaceWrapper>
       <div>
         <Actionbar title="Mentions">
-          <IconButton icon={faSearch} />
+          <IconButton variant="outline" icon={faSearch} />
         </Actionbar>
         {data?.listMentions.items.map((mention, i) => (
           <Mention key={i} {...mention} />

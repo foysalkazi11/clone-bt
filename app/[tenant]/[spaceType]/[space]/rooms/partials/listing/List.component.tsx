@@ -23,7 +23,7 @@ const RoomList = ({ rooms, showForm }: RoomListProps) => {
   return (
     <Fragment>
       <Actionbar title="Rooms" onSearch={() => {}}>
-        <IconButton icon={faPlus} size={30} onClick={showForm} />
+        <IconButton icon={faPlus} variant="outline" onClick={showForm} />
       </Actionbar>
       <div className={styles.wrapper}>
         <div className={styles.actions}>
