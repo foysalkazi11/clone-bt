@@ -1216,7 +1216,7 @@ export type Query = {
   /**   Group */
   getAllGroupsForATenant: Array<Group>;
   getAllMembersOfASpace: UsersWithPagination;
-  getAllRecentSpaces: Array<Space>;
+  getAllRecentSpaces: SpacesWithPagination;
   /**   SpaceArchive */
   getAllSpaceArchives: Array<SimpleSpaceArchive>;
   /**   SpaceBlog */
@@ -1226,8 +1226,8 @@ export type Query = {
   getAllSpaceEventsForASpace: Array<SimpleSpaceEvent>;
   /**   SpaceRoom */
   getAllSpaceRooms: Array<SpaceRoomPopulated>;
-  getAllSpaces: Array<Space>;
-  getAllSpacesForAdmin: Array<Space>;
+  getAllSpaces: SpacesWithPagination;
+  getAllSpacesForAdmin: SpacesWithPagination;
   /**   Space */
   getAllSpacesGlobal: Array<Space>;
   getBasicSpaceInfoById: BasicSpace;
@@ -1548,6 +1548,7 @@ export type Space = {
   members: Array<MemberFacilitator>;
   mySpaceRole?: Maybe<SpaceRoleType>;
   name: Scalars["String"]["output"];
+  participantCount?: Maybe<Scalars["Float"]["output"]>;
   participantsSettings: ParticipantsSettingsType;
   slug: Scalars["String"]["output"];
   spaceImage?: Maybe<ImageWithHash>;
@@ -1662,6 +1663,12 @@ export enum SpaceType {
   Provider = "PROVIDER",
   Work = "WORK",
 }
+
+export type SpacesWithPagination = {
+  __typename?: "SpacesWithPagination";
+  spaces: Array<Space>;
+  total: Scalars["Float"]["output"];
+};
 
 export enum StatusType {
   CurrentTenantExist = "CURRENT_TENANT_EXIST",
@@ -3112,6 +3119,13 @@ export type SpaceQuery = {
     isEnabledJoin?: boolean | null;
     isPublishedToDiscovery?: boolean | null;
     spaceType: SpaceType;
+    meetupSolutions?: {
+      __typename?: "MeetupSolutions";
+      broadCast: boolean;
+      meet: boolean;
+      meetings: boolean;
+      webinars: boolean;
+    } | null;
     participantsSettings: {
       __typename?: "ParticipantsSettingsType";
       chatHistory: boolean;
@@ -3154,17 +3168,21 @@ export type GlobalUserSpacesQueryVariables = Exact<{
 
 export type GlobalUserSpacesQuery = {
   __typename?: "Query";
-  getAllSpaces: Array<{
-    __typename?: "Space";
-    _id: string;
-    name: string;
-    slug: string;
-    isEnabledJoin?: boolean | null;
-    isPublishedToDiscovery?: boolean | null;
-    spaceType: SpaceType;
-    members: Array<{ __typename?: "MemberFacilitator"; email?: string | null }>;
-    spaceImage?: { __typename?: "ImageWithHash"; hash?: string | null; url?: string | null } | null;
-  }>;
+  getAllSpaces: {
+    __typename?: "SpacesWithPagination";
+    total: number;
+    spaces: Array<{
+      __typename?: "Space";
+      _id: string;
+      name: string;
+      slug: string;
+      isEnabledJoin?: boolean | null;
+      isPublishedToDiscovery?: boolean | null;
+      spaceType: SpaceType;
+      members: Array<{ __typename?: "MemberFacilitator"; email?: string | null }>;
+      spaceImage?: { __typename?: "ImageWithHash"; hash?: string | null; url?: string | null } | null;
+    }>;
+  };
 };
 
 export type GetAllRecentSpacesQueryVariables = Exact<{
@@ -3173,17 +3191,21 @@ export type GetAllRecentSpacesQueryVariables = Exact<{
 
 export type GetAllRecentSpacesQuery = {
   __typename?: "Query";
-  getAllRecentSpaces: Array<{
-    __typename?: "Space";
-    _id: string;
-    name: string;
-    slug: string;
-    isEnabledJoin?: boolean | null;
-    isPublishedToDiscovery?: boolean | null;
-    spaceType: SpaceType;
-    members: Array<{ __typename?: "MemberFacilitator"; email?: string | null }>;
-    spaceImage?: { __typename?: "ImageWithHash"; hash?: string | null; url?: string | null } | null;
-  }>;
+  getAllRecentSpaces: {
+    __typename?: "SpacesWithPagination";
+    total: number;
+    spaces: Array<{
+      __typename?: "Space";
+      _id: string;
+      name: string;
+      slug: string;
+      isEnabledJoin?: boolean | null;
+      isPublishedToDiscovery?: boolean | null;
+      spaceType: SpaceType;
+      members: Array<{ __typename?: "MemberFacilitator"; email?: string | null }>;
+      spaceImage?: { __typename?: "ImageWithHash"; hash?: string | null; url?: string | null } | null;
+    }>;
+  };
 };
 
 export type UpdateLastSpaceAccessMutationVariables = Exact<{
@@ -3275,14 +3297,18 @@ export type GetAllSpacesForAdminQueryVariables = Exact<{
 
 export type GetAllSpacesForAdminQuery = {
   __typename?: "Query";
-  getAllSpacesForAdmin: Array<{
-    __typename?: "Space";
-    _id: string;
-    name: string;
-    slug: string;
-    spaceType: SpaceType;
-    createdAt: any;
-  }>;
+  getAllSpacesForAdmin: {
+    __typename?: "SpacesWithPagination";
+    total: number;
+    spaces: Array<{
+      __typename?: "Space";
+      _id: string;
+      name: string;
+      slug: string;
+      spaceType: SpaceType;
+      createdAt: any;
+    }>;
+  };
 };
 
 export type CreateTenantMutationVariables = Exact<{
@@ -7267,6 +7293,19 @@ export const SpaceDocument = {
                 { kind: "Field", name: { kind: "Name", value: "description" } },
                 {
                   kind: "Field",
+                  name: { kind: "Name", value: "meetupSolutions" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "broadCast" } },
+                      { kind: "Field", name: { kind: "Name", value: "meet" } },
+                      { kind: "Field", name: { kind: "Name", value: "meetings" } },
+                      { kind: "Field", name: { kind: "Name", value: "webinars" } },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
                   name: { kind: "Name", value: "participantsSettings" },
                   selectionSet: {
                     kind: "SelectionSet",
@@ -7417,15 +7456,25 @@ export const GlobalUserSpacesDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "FragmentSpread", name: { kind: "Name", value: "Space" } },
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "members" },
+                  name: { kind: "Name", value: "spaces" },
                   selectionSet: {
                     kind: "SelectionSet",
-                    selections: [{ kind: "Field", name: { kind: "Name", value: "email" } }],
+                    selections: [
+                      { kind: "FragmentSpread", name: { kind: "Name", value: "Space" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "members" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [{ kind: "Field", name: { kind: "Name", value: "email" } }],
+                        },
+                      },
+                    ],
                   },
                 },
+                { kind: "Field", name: { kind: "Name", value: "total" } },
               ],
             },
           },
@@ -7491,15 +7540,25 @@ export const GetAllRecentSpacesDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "FragmentSpread", name: { kind: "Name", value: "Space" } },
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "members" },
+                  name: { kind: "Name", value: "spaces" },
                   selectionSet: {
                     kind: "SelectionSet",
-                    selections: [{ kind: "Field", name: { kind: "Name", value: "email" } }],
+                    selections: [
+                      { kind: "FragmentSpread", name: { kind: "Name", value: "Space" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "members" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [{ kind: "Field", name: { kind: "Name", value: "email" } }],
+                        },
+                      },
+                    ],
                   },
                 },
+                { kind: "Field", name: { kind: "Name", value: "total" } },
               ],
             },
           },
@@ -7896,11 +7955,21 @@ export const GetAllSpacesForAdminDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-                { kind: "Field", name: { kind: "Name", value: "slug" } },
-                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
-                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "spaces" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      { kind: "Field", name: { kind: "Name", value: "slug" } },
+                      { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+                      { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "total" } },
               ],
             },
           },

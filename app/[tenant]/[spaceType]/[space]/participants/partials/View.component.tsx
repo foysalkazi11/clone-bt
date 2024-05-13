@@ -1,7 +1,7 @@
 import React from "react";
 import styles from "./View.module.scss";
 import { Member } from "@type/graphql";
-import { faCameraWeb, faCommentLines } from "@fortawesome/pro-light-svg-icons";
+import { faCameraWeb, faCommentLines, faLocation, faLocationDot } from "@fortawesome/pro-light-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Link from "next/link";
 import { useSpace } from "hooks/useSpace";
@@ -9,7 +9,10 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import Status from "@atomic/atoms/Status/Status.component";
-import Clock from "./Timezone.component";
+import Clock, { LocationAndTime } from "./Timezone.component";
+import { keepTillComma } from "utils/string/split";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 interface IParticipants extends Member {
   onlineStatus: {
@@ -35,8 +38,7 @@ export const Grid = (props: IParticipants) => {
           <h3>
             <Status className="mr-10" online={onlineStatus[member._id]} /> {member.displayName}
           </h3>
-          {member?.location && <p>{member?.location}</p>}
-          {member?.timeZone && <Clock cityInfo={JSON.parse(member.timeZone)} />}
+          <LocationAndTime location={member?.location || ""} timeZone={member?.timeZone || ""} />
         </figcaption>
       </figure>
       <menu className={styles.member__action}>
@@ -80,8 +82,7 @@ export const List = (props: IParticipants) => {
             <Status className="mr-10" online={onlineStatus[member._id]} />
             {member.displayName}
           </h3>
-          {member?.location && <p>{member?.location}</p>}
-          {member?.timeZone && <Clock cityInfo={JSON.parse(member.timeZone)} />}
+          <LocationAndTime location={member?.location || ""} timeZone={member?.timeZone || ""} />
         </header>
         <menu className={styles.list__menu}>
           <Link href={`/${tenant}/${id}/messages/${member._id}?user=${member.displayName}`}>

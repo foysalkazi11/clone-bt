@@ -108,22 +108,7 @@
 }
 
 .profileContainer {
-  width: 100%;
-  max-width: 111rem;
-  height: auto;
-  background-color: #fff;
-  overflow: auto;
-  // margin: 0 auto;
-  padding: 2rem 6rem;
-  @include respond(md) {
-    padding: 2rem 4rem;
-  }
-  @include respond(sm) {
-    padding: 2rem;
-  }
-  @include respond(xsm) {
-    padding: 1rem;
-  }
+  @include adminWrapperMiddlePortion;
 }
 
 .gridLayout {

@@ -4,12 +4,9 @@ $radioButtonSize: 2.5rem;
 .radioButtonContainer {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 2rem;
-
-  @include respond(md) {
-    gap: 1rem;
-  }
+  row-gap: 2rem;
 }
 
 .field {

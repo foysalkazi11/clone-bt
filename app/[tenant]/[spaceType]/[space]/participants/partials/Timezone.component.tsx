@@ -1,5 +1,11 @@
 import { useState, useEffect } from "react";
 import getGeoTimeZone, { TimeZoneDataType, getLocalTime } from "utils/date/geotimezone";
+import styles from "./View.module.scss";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faLocationDot } from "@fortawesome/pro-light-svg-icons";
+import { keepTillComma } from "utils/string/split";
+import Tippy from "library/tippy";
+import Icon from "@atomic/atoms/Icon/Icon.component";
 
 type ClockProps = {
   cityInfo: CityInfoType;
@@ -48,5 +54,31 @@ function Clock({ cityInfo }: ClockProps) {
 
   return <p>{currentTime}</p>;
 }
+
+export const LocationAndTime = ({ location = "", timeZone = "" }: { location: string; timeZone: string }) => {
+  // const tooltip = useTooltip("#post", { content: "Hello world", trigger: "click" });
+  return (
+    <div className={styles.timeAndLocationContainer}>
+      {location && (
+        <Tippy content={<LocationUnderTooltip location={location} />}>
+          <div className={styles.timeAndLocationContainer__location}>
+            <FontAwesomeIcon icon={faLocationDot} />
+            <p>{keepTillComma(location)}</p>
+          </div>
+        </Tippy>
+      )}
+      {timeZone && <Clock cityInfo={JSON.parse(timeZone)} />}
+    </div>
+  );
+};
+
+const LocationUnderTooltip = ({ location }: { location: string }) => {
+  return (
+    <div className={styles.locationUnderToolTip}>
+      <Icon icon={faLocationDot} size={12} color="primary" />
+      <p>{location}</p>
+    </div>
+  );
+};
 
 export default Clock;
