@@ -1,12 +1,14 @@
 "use client";
 import React from "react";
 import DocViewer, { DocViewerRenderers } from "@cyntler/react-doc-viewer";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 interface DocviewerProps {
   docs: { uri: string }[];
 }
 const Docviewer = (props: DocviewerProps) => {
   const { docs } = props;
+  const isMobile = useMediaQuery("md");
   return (
     <DocViewer
       documents={docs}
@@ -19,7 +21,11 @@ const Docviewer = (props: DocviewerProps) => {
           disableFileName: false,
           retainURLParams: false,
         },
-        // pdfVerticalScrollByDefault: true,
+        pdfZoom: {
+          defaultZoom: 1, // 1 as default,
+          zoomJump: 0.1, // 0.1 as default,
+        },
+        pdfVerticalScrollByDefault: true,
       }}
     />
   );
