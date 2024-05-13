@@ -45,7 +45,7 @@ const Tooltip: React.FC<ToolTipProps> = (props) => {
     <div className={styles.Tooltip_Wrapper} onMouseEnter={showTip} onMouseLeave={hideTip}>
       {children}
       <Portal>
-        {active && content !== "" && (
+        {content !== "" && (
           <div className={`${styles.Tooltip_Tip}`} style={{ left: coords.left, top: coords.top }}>
             {content}
           </div>
