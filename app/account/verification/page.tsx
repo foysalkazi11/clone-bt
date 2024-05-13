@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { autoSignIn, confirmSignUp } from "aws-amplify/auth";
-import { toastError } from "utils/toast";
+import { toastError } from "library/toast";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 const tokenSchema = z.object({

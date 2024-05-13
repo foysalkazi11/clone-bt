@@ -15,7 +15,7 @@ import styles from "./page.module.scss";
 import { uploadImageByPath } from "utils/image/uploadImage";
 import imagePaths from "configs/images";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import { toastSuccess } from "utils/toast";
+import { toastSuccess } from "library/toast";
 import timeZones from "../../../../data/time-zones-names.json";
 import ShowSuggestion from "@atomic/molecules/Suggestion/ShowSuggestion.component";
 import GeneralTextFieldComponent from "@atomic/atoms/Forms/textfield/generalTextfield/GeneralTextField.component";

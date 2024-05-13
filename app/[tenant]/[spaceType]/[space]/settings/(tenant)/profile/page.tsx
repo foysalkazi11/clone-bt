@@ -15,7 +15,7 @@ import { useMutation, useQuery } from "@apollo/client";
 import { EDIT_TENANT, GET_TENANT } from "@graphql/tenant.graphql";
 import { uploadImageByPath } from "utils/image/uploadImage";
 import imagePaths from "configs/images";
-import { toastSuccess } from "utils/toast";
+import { toastSuccess } from "library/toast";
 import SaveButton from "@atomic/atoms/Button/Save.component";
 import { HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
 

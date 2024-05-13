@@ -9,7 +9,7 @@ import { SubmitHandler, useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@apollo/client";
 import { CREATE_USER } from "@graphql/user.graphql";
-import { toastError } from "utils/toast";
+import { toastError } from "library/toast";
 import { useUser } from "context/Auth.context";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 

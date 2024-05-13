@@ -10,11 +10,12 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { GET_ALL_SPACES, GET_MY_SPACES, GET_MY_SPACE_COUNT, JOIN_SPACE } from "@graphql/space.graphql";
 import { useParams, useRouter } from "next/navigation";
 import routes from "routes";
-import { toastError } from "utils/toast";
+import { toastError } from "library/toast";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { SpaceFragment } from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 import Link from "next/link";
+import Tippy from "library/tippy";
 
 interface CommunityProps {
   space: SpaceFragment & {
@@ -86,10 +87,12 @@ const CommunityCard: React.FC<CommunityProps> = (props) => {
         href={`/${navigation.tenant}/${spaceType.toLowerCase()}/${slug}/${routes.library.participants}`}
         className={styles.community}
       >
-        <div className={styles.community__hero}>
-          <img src={spaceImage?.url || "/background/smoothies.jpg"} alt="Card" />
-          <IconButton className={styles.action__share} icon={faShareNodes} variant="white" size={30} />
-        </div>
+        <Tippy content={name}>
+          <div className={styles.community__hero}>
+            <img src={spaceImage?.url || "/background/smoothies.jpg"} alt="Card" />
+            <IconButton className={styles.action__share} icon={faShareNodes} variant="white" size={30} />
+          </div>
+        </Tippy>
         <div className={styles.community__content}>
           <span className="text-small">{members.length ?? 0} Members</span>
           <h5 className="headingFive">{name}</h5>
