@@ -11,7 +11,7 @@ import { useAuthMethod, useUser } from "context/Auth.context";
 import { useSearchParams } from "next/navigation";
 import { sendUserAttributeVerificationCode } from "aws-amplify/auth";
 import { useRouter } from "next/navigation";
-import { toastError } from "utils/toast";
+import { toastError } from "library/toast";
 import routes from "routes";
 import { CHECK_USER_EXISTENCE } from "@graphql/user.graphql";
 import { useLazyQuery } from "@apollo/client";

@@ -1,7 +1,4 @@
-// :root {
-//   --color: #fff;
-//   --hoverColor: #eee;
-// }
+@import "mixins";
 
 %btn {
   outline: 0;
@@ -10,7 +7,8 @@
   appearance: none;
   font-family: inherit;
   padding: 0 25px;
-  height: 4.5rem;
+  height: 40px;
+  width: 40px;
   border-radius: 5px;
   font-size: 16px;
   display: inline-flex;
@@ -28,9 +26,6 @@
 
 .btn-icon {
   @extend %btn;
-  // min-width: 4.5rem;
-  width: 4.5rem;
-  height: 4.5rem;
   border-radius: 50%;
   padding: 0;
   transition: 0.3s;
@@ -38,6 +33,31 @@
     margin-right: 0;
     &::before {
       font-weight: 300 !important;
+    }
+  }
+}
+
+.btn-icon-outline {
+  @extend .btn-icon;
+  height: 32px;
+  width: 32px;
+  color: var(--color-text);
+  background-color: white;
+  transition: border-color 0.3s ease-out;
+  border: 1px solid var(--color-text);
+  @include respond(md) {
+    height: 24px;
+    width: 24px;
+  }
+  > svg {
+    height: 16px;
+    width: 16px;
+    transition: color 0.3s ease-out;
+  }
+  &:hover {
+    border-color: var(--primary-color);
+    svg {
+      color: var(--primary-color);
     }
   }
 }
@@ -93,16 +113,6 @@
   color: white;
   &:hover {
     background-color: rgba($color: var(--primary-color, #fe5d1f), $alpha: 0.5);
-  }
-}
-
-.btn-icon-outline {
-  @extend .btn-icon;
-  color: var(--color-text);
-  background-color: white;
-  border: 1px solid #909090;
-  &:hover {
-    box-shadow: 1px 1px 6px #d8d8d8;
   }
 }
 

@@ -26,7 +26,7 @@ const MessagesLayout = ({ children }: { children: React.ReactNode }) => {
       {params.receiverId && children}
       <div>
         <Actionbar title="Direct Messages">
-          <IconButton icon={faSearch} />
+          <IconButton variant="outline" icon={faSearch} />
         </Actionbar>
         <section className="mt-10">
           {data?.listChatsUsers.participants.map((conversation, i) => (

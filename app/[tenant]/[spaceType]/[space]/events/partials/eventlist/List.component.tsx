@@ -29,7 +29,7 @@ const EventList = ({ showForm }: EventListProps) => {
   return (
     <Fragment>
       <Actionbar title="Events" onSearch={() => {}}>
-        <IconButton icon={faPlus} size={30} onClick={showForm} />
+        <IconButton variant="outline" icon={faPlus} onClick={showForm} />
       </Actionbar>
       <ToggleCard
         noRoute

@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { useMutation } from "@apollo/client";
 import { CREATE_TENANT } from "@graphql/tenant.graphql";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import { toastError } from "utils/toast";
+import { toastError } from "library/toast";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 

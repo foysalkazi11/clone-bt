@@ -54,7 +54,7 @@ const RoomForm = ({ spaceId, onClose }: { spaceId: string; onClose: () => void }
   return (
     <Fragment>
       <Actionbar title="Events" onSearch={() => {}}>
-        <IconButton icon={faTimes} size={30} onClick={onClose} />
+        <IconButton icon={faTimes} variant="outline" onClick={onClose} />
       </Actionbar>
       <div className={styles.form}>
         <ToggleCard

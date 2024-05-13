@@ -44,7 +44,7 @@ const SpaceAccess = ({ params }: SpaceAccessProps) => {
   return (
     <SpaceWrapper>
       <Fragment>
-        <Actionbar title="Access"></Actionbar>
+        <Actionbar title="Access" />
         <div className={styles.access}>
           <h3 className={styles.access__title}>Configure Space Access</h3>
           <fieldset className={styles.access__checkbox}>

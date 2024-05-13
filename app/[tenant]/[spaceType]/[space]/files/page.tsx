@@ -47,7 +47,7 @@ const Files = () => {
     <SpaceWrapper>
       <Fragment>
         <Actionbar title="Files">
-          <IconButton icon={faSearch} />
+          <IconButton variant="outline" icon={faSearch} />
         </Actionbar>
         <div className={styles.wrapper}>
           <header className={styles.actions}>

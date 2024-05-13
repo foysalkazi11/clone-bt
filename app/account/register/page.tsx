@@ -13,7 +13,7 @@ import { useLazyQuery } from "@apollo/client";
 import { CHECK_USER_EXISTENCE } from "@graphql/user.graphql";
 import { StatusType } from "@type/graphql";
 import { useRouter } from "next/navigation";
-import { toastError } from "utils/toast";
+import { toastError } from "library/toast";
 import { signUp } from "aws-amplify/auth";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 

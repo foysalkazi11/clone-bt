@@ -23,7 +23,7 @@ const SavedPage = () => {
     <SpaceWrapper>
       <div>
         <Actionbar title="Saved Messages">
-          <IconButton icon={faSearch} />
+          <IconButton variant="outline" icon={faSearch} />
         </Actionbar>
         {data?.listPinMessages.items.map((mention, i) => (
           <Mention key={i} {...mention} />

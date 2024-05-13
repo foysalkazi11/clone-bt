@@ -1,11 +1,12 @@
 "use client";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
-import React, { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 
 import styles from "./page.module.scss";
 import { useMutation, useQuery, useReactiveVar } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { faTableCellsLarge, faBars, faArrowDownArrowUp, faTimes, faUserGear } from "@fortawesome/pro-light-svg-icons";
+import { faTableCellsLarge, faBars, faArrowDownArrowUp,   } from "@fortawesome/pro-light-svg-icons";
+
 import { GET_SPACE_MEMBERS } from "@graphql/participant.graphql";
 import { useSpace } from "hooks/useSpace";
 import { List, Grid } from "./partials/View.component";
@@ -14,13 +15,10 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import Link from "next/link";
 import { Member } from "@type/graphql";
-import { useUser } from "context/Auth.context";
-import useNavigation from "hooks/useNavigation";
-import { useRouter } from "next/navigation";
 import routes from "routes";
 import { userStatus } from "hooks/api/useActivitiyStatus";
-import useEditorContent from "hooks/utils/useEditorContent";
 import { UPDATE_LAST_SPACE_ACCESS } from "@graphql/space.graphql";
+import { faUserGear } from "@fortawesome/pro-regular-svg-icons";
 
 const ParticipantsPage = ({ params, searchParams }: PageProps) => {
   const { id } = useSpace();
@@ -69,7 +67,7 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
       <Fragment>
         <Actionbar title="Participants" onSearch={() => {}}>
           <Link href={participantsRoute}>
-            <IconButton icon={faUserGear} size={30} iconSize={23} />
+            <IconButton variant="outline" icon={faUserGear} />
           </Link>
         </Actionbar>
 

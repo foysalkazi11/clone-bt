@@ -94,7 +94,7 @@ const SpaceProfile = ({ params }: SpaceProfileProps) => {
     <SpaceWrapper>
       <FormProvider {...methods}>
         <Actionbar title="Space Profile">
-          <IconButton icon={faSave} variant="secondary" onClick={methods.handleSubmit(onSpaceChange)} />
+          <IconButton icon={faSave} variant="outline" onClick={methods.handleSubmit(onSpaceChange)} />
         </Actionbar>
         <form className={styles.form}>
           <h3 className={styles.form__title}>About Space</h3>

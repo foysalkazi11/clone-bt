@@ -1,4 +1,4 @@
-import { faArrowLeft, faSearch } from "@fortawesome/pro-light-svg-icons";
+import { faArrowLeft, faSearch } from "@fortawesome/pro-regular-svg-icons";
 import React, { useMemo } from "react";
 
 import styles from "./Actionbar.module.scss";
@@ -21,11 +21,10 @@ interface ActionbarProps {
   /* If there is any custom functionality on clicking back arrow*/
   onBack?: () => string;
   children?: React.ReactNode;
-  middle?: React.ReactNode;
 }
 
 const Actionbar = (props: ActionbarProps) => {
-  const { children, title, onBack, onSearch, middle = "" } = props;
+  const { children, title, onBack, onSearch } = props;
 
   const isMobile = useMediaQuery("md");
   const dispatch = useSpaceDispatch();
@@ -70,10 +69,10 @@ const Actionbar = (props: ActionbarProps) => {
         {isMobile && icon && <Icon icon={icon} className="mr-10" color="primary" size={24} />}
         {title}
       </h2>
-      {middle}
+      {/* {middle} */}
       <div>
         {children}
-        {onSearch && <IconButton icon={faSearch} size={30} className="ml-10" onClick={onSearch} />}
+        {onSearch && <IconButton icon={faSearch} variant="outline" className="ml-10" onClick={onSearch} />}
       </div>
     </header>
   );

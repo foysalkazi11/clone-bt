@@ -1,5 +1,5 @@
-import { faBooks, faGear, faGrid, faPlus } from "@fortawesome/pro-light-svg-icons";
-
+import { faBooks, faGear, faGrid } from "@fortawesome/pro-light-svg-icons";
+import { faPlus } from "@fortawesome/pro-regular-svg-icons";
 import { faCircleArrowDown, faCircleArrowUp, faChartNetwork, faHome } from "@fortawesome/pro-solid-svg-icons";
 import React, { useState } from "react";
 
@@ -20,6 +20,7 @@ import { useRouter } from "next/navigation";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useUser } from "context/Auth.context";
 import useNavigation from "hooks/useNavigation";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
@@ -83,17 +84,10 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
             {open}
           </h3>
           <span>
-            {isLibrary ? (
-              <button className={styles.menu__header_addbtn}>
-                <Icon icon={faPlus} color="#707070" onClick={() => setModal(true)} size={20} />
-              </button>
-            ) : null}
+            {isLibrary ? <IconButton icon={faPlus} variant="outline" onClick={() => setModal(true)} /> : null}
             {open === "Spaces" ? (
-              <Link
-                href={`/${tenant}/${spaceType}/${space}/${routes.settings.space.createSpace}`}
-                className={styles.menu__header_addbtn}
-              >
-                <Icon icon={faPlus} color="#707070" onClick={() => setModal(true)} size={20} />
+              <Link href={`/${tenant}/${spaceType}/${space}/${routes.settings.space.createSpace}`}>
+                <IconButton icon={faPlus} variant="outline" onClick={() => setModal(true)} />
               </Link>
             ) : null}
             {isMobile && (

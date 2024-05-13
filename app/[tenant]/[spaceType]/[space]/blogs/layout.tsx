@@ -39,17 +39,14 @@ const BlogsLayout = ({ children }: { children: React.ReactNode }) => {
     <SpaceWrapper>
       {params.blogId && children}
       <Fragment>
-        <Actionbar
-          title="Blogs"
-          // middle={centerText}
-        >
-          <button
-            onClick={() => navigate(navigation.toSpace({ page: routes.library.blogs, extension: ["blog/create"] }))}
-          >
-            <Link href={navigation.toSpace({ page: routes.library.blogs, extension: ["blog/create"] })}>
-              <Icon icon={faPlus} />
-            </Link>
-          </button>
+        <Actionbar title="Blogs">
+          <Link href={navigation.toSpace({ page: routes.library.blogs, extension: ["blog/create"] })}>
+            <IconButton
+              variant="outline"
+              icon={faPlus}
+              onClick={() => navigate(navigation.toSpace({ page: routes.library.blogs, extension: ["blog/create"] }))}
+            />
+          </Link>
         </Actionbar>
         <BlogList blogs={data?.getAllSpaceBlogs ?? []} />
       </Fragment>
