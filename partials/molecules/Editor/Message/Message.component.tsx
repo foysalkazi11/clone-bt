@@ -53,7 +53,7 @@ const initialHeight = 60;
 const minHeight = 60;
 
 const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
-  const { onClick, placeholder = "Write Message ..." } = props;
+  const { onClick, placeholder = "Write message..." } = props;
 
   const { id: space } = useSpace();
   const { id: tenant } = useTenant();
@@ -61,11 +61,8 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
   const [images, setImages] = useState<ImageState[]>([]);
   const [files, setFiles] = useState<FileState[]>([]);
 
-  // resize code start
-
   const [height, setHeight] = useState(initialHeight);
   const [isResizing, setIsResizing] = useState(false);
-  const inputRef = useRef<HTMLDivElement>(null);
   const resizeIconRef = useRef<HTMLDivElement>(null);
   const windowHeight = useRef<number>(window.innerHeight);
 
@@ -102,14 +99,6 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
     setIsResizing(false);
   };
 
-  // const handleSubmit = (event) => {
-  //   event.preventDefault();
-  //   onSubmit(event.target.value);
-  //   setHeight(initialHeight); // Reset height on submission
-  // };
-
-  // resize code end
-
   const [getSuggestion] = useLazyQuery(GET_MENTION_SUGGESTION, {
     variables: {
       input: {
@@ -141,7 +130,7 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
       }),
       Image,
     ],
-    autofocus: true,
+    autofocus: false,
     content: ``,
   });
 
