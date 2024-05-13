@@ -4,12 +4,13 @@ import Spinner from "../Spinner/Spinner.component";
 
 interface SaveButtonProps {
   loading?: boolean;
+  butText?: string;
 }
 const SaveButton = (props: SaveButtonProps) => {
-  const { loading = false } = props;
+  const { loading = false, butText = "Save" } = props;
   return (
     <button type="submit" className={styles.save}>
-      {loading ? <Spinner size={25} /> : "Save"}
+      {loading ? <Spinner size={25} /> : butText}
     </button>
   );
 };

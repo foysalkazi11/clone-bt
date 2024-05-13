@@ -57,10 +57,16 @@ const CommunityCard: React.FC<CommunityProps> = (props) => {
         };
       });
       // Removing the current joined space from the global space cache
-      cache.updateQuery({ query: GET_ALL_SPACES }, (prevSpaces) => ({
-        ...prevSpaces,
-        getAllSpaces: prevSpaces?.getAllSpaces!?.filter((space) => space?._id !== _id) ?? [],
-      }));
+      cache.updateQuery({ query: GET_ALL_SPACES }, (prevSpaces) => {
+        const filterSpace = prevSpaces?.getAllSpaces.spaces!?.filter((space) => space?._id !== _id) ?? [];
+        return {
+          ...prevSpaces,
+          getAllSpaces: {
+            spaces: filterSpace,
+            total: filterSpace.length,
+          },
+        };
+      });
     },
   });
 

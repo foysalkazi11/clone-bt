@@ -91,7 +91,7 @@ const Space = ({ params }: SpaceProps) => {
             </HideOnMobile>
           </div>
           <div className={styles.discovery}>
-            {user && userRecentSpaces?.getAllRecentSpaces.length && (
+            {user && userRecentSpaces?.getAllRecentSpaces.total && (
               <div>
                 <div className={styles.headline}>
                   <h3>Recent Spaces</h3>
@@ -100,7 +100,7 @@ const Space = ({ params }: SpaceProps) => {
                 <div className={styles.headlineBottomBorder}> </div>
 
                 <CarouselContainer>
-                  <Spaces spaces={userRecentSpaces?.getAllRecentSpaces ?? []} spaceCardType="recent" />
+                  <Spaces spaces={userRecentSpaces?.getAllRecentSpaces.spaces ?? []} spaceCardType="recent" />
                 </CarouselContainer>
               </div>
             )}
@@ -113,7 +113,9 @@ const Space = ({ params }: SpaceProps) => {
 
               <CarouselContainer>
                 <Spaces
-                  spaces={existInTenant ? userSpaces?.getAllSpaces ?? [] : globalSpaces?.getAllSpacesGlobal ?? []}
+                  spaces={
+                    existInTenant ? userSpaces?.getAllSpaces.spaces ?? [] : globalSpaces?.getAllSpacesGlobal ?? []
+                  }
                 />
               </CarouselContainer>
             </div>

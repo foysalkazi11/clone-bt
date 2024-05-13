@@ -20,6 +20,12 @@ export const GET_SPACE_BY_ID = gql(`
     getSpaceById(spaceId: $spaceId) {
       ...Space
       description
+      meetupSolutions {
+      broadCast
+      meet
+      meetings
+      webinars
+    }
       participantsSettings {
         chatHistory
         directMessage
@@ -51,20 +57,27 @@ export const GET_GLOBAL_SPACES = gql(`
 export const GET_ALL_SPACES = gql(`
   query GlobalUserSpaces ($input: GetSpaceInput!) {
     getAllSpaces (input: $input) {
-      ...Space
+    spaces{
+    ...Space
       members {
         email
       }
+    }
+    total
+      
     }
   }
 `);
 export const GET_ALL_RECENT_SPACES = gql(`
   query GetAllRecentSpaces($input: GetSpaceInput!) {
   getAllRecentSpaces(input: $input) {
+    spaces{
      ...Space
     members {
       email
     }
+    }
+    total
   }
 }
 `);
@@ -127,11 +140,14 @@ export const SPACE_EMBED_INFO = gql(`
 export const GET_ALL_SPACES_FOR_ADMIN = gql(`
   query GetAllSpacesForAdmin($input: GetSpaceInput!) {
   getAllSpacesForAdmin(input: $input) {
+    spaces{
       _id
     name
     slug
     spaceType
     createdAt
+    }
+    total
   }
 }
 `);

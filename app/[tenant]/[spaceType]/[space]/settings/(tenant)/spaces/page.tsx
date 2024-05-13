@@ -42,7 +42,7 @@ const AdminParticipant = () => {
   const navigation = useNavigation();
 
   const table = useReactTable({
-    data: data?.getAllSpacesForAdmin ?? [],
+    data: data?.getAllSpacesForAdmin.spaces ?? [],
     columns: columns,
     manualPagination: true,
     pageCount: -1,
@@ -109,7 +109,7 @@ const AdminParticipant = () => {
               <p className={styles.settings__button__text}>Add Space</p>
             </Link>
           </div>
-          <FilterResultWithMenu filterResults={data?.getAllSpacesForAdmin.length} />
+          <FilterResultWithMenu filterResults={data?.getAllSpacesForAdmin.total} />
 
           {/* <div className={styles.settings__header}>
           <Headline title="Space" icon={faGrid2} />
@@ -132,7 +132,7 @@ const AdminParticipant = () => {
           pageSize={pageSize}
           setPagination={setPagination}
         /> */}
-          <Table table={table} pagination={true} totalCount={data?.getAllSpacesForAdmin.length} />
+          <Table table={table} pagination={true} totalCount={data?.getAllSpacesForAdmin.total} />
         </div>
       </div>
     </AdminWrapper>

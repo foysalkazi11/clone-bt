@@ -9,7 +9,7 @@ import useNavigation from "hooks/useNavigation";
 import Link from "next/link";
 import routes from "routes";
 
-const columnHelper = createColumnHelper<GetAllSpacesForAdminQuery["getAllSpacesForAdmin"][number]>();
+const columnHelper = createColumnHelper<GetAllSpacesForAdminQuery["getAllSpacesForAdmin"]["spaces"][number]>();
 
 export const columns = [
   columnHelper.accessor("name", {
