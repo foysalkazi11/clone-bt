@@ -11,11 +11,13 @@ import TextAlign from "@tiptap/extension-text-align";
 import { useParams } from "next/navigation";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faClose, faTimes } from "@fortawesome/pro-light-svg-icons";
-import { faMessagePen } from "@fortawesome/pro-regular-svg-icons";
+import { faMessagePen } from "@fortawesome/pro-solid-svg-icons";
 import { convertToRelativeTime } from "utils/date/converToRelativeTime";
 import routes from "routes";
 import useNavigation from "hooks/useNavigation";
 import { useRouter } from "next/navigation";
+import ThreadHeader from "@atomic/organism/Threads/partials/ThreadHeader.component";
+import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 
 const BlogDetails = () => {
   const router = useRouter();
@@ -51,37 +53,21 @@ const BlogDetails = () => {
   });
 
   return (
-    <div className={styles.blog__details}>
-      {!loading && (
-        <div className={styles.blog}>
-          <div className={styles.blog__iconContainer}>
-            <IconButton
-              onClick={() => router.push(blogs)}
-              iconColor="#707070"
-              iconSize={12}
-              variant="outline"
-              size={21}
-              icon={faTimes}
-            />
-            <div
-              // onClick={() => router.push(`${blogRoute}/edit`)}
-              className={styles.blog__blogTextContainer}
-            >
-              <IconButton iconColor="#fe5d1f" iconSize={21} icon={faMessagePen} size={21} />
-              <p className={styles.blog__blogTextContainer__text}>Blog</p>
+    <>
+      <AdminHeader onClose={() => router.push(blogs)} middleIcon={faMessagePen} />
+      <div className={styles.blog__details}>
+        {!loading && (
+          <div className={styles.blog}>
+            <h3 className={styles.blog__title}>{blog?.title}</h3>
+            <div className={styles.blog__info}>
+              <img src={blog?.author?.image!} alt="Author" />
+              <span>{convertToRelativeTime(blog?.createdAt)}</span>
             </div>
-
-            <span />
+            <div className={styles.blog__content} dangerouslySetInnerHTML={{ __html: markup! }} />
           </div>
-          <h3 className={styles.blog__title}>{blog?.title}</h3>
-          <div className={styles.blog__info}>
-            <img src={blog?.author?.image!} alt="Author" />
-            <span>{convertToRelativeTime(blog?.createdAt)}</span>
-          </div>
-          <div className={styles.blog__content} dangerouslySetInnerHTML={{ __html: markup! }} />
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </>
   );
 };
 

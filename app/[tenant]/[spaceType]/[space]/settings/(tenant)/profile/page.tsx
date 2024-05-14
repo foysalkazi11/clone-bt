@@ -6,7 +6,7 @@ import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
-import { faBuilding } from "@fortawesome/pro-regular-svg-icons";
+import { faBuilding } from "@fortawesome/pro-solid-svg-icons";
 import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
 import Headline from "@atomic/molecules/Headline/Headline.component";
 import ColorPicker from "@atomic/atoms/Forms/colorpicker/ColorPicker.component";
@@ -18,6 +18,7 @@ import imagePaths from "configs/images";
 import { toastSuccess } from "library/toast";
 import SaveButton from "@atomic/atoms/Button/Save.component";
 import { HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
+import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 
 const tenantSchema = z.object({
   tenantName: z.string(),
@@ -92,8 +93,9 @@ const TenantProfile = ({ params }: { params: { tenant: string } }) => {
 
   return (
     <AdminWrapper>
+      <AdminHeader middleText="Profile Settings" middleIcon={faBuilding} />
       <div className={styles.profileContainer}>
-        <Headline title="Profile Settings" icon={faBuilding} />
+        {/* <Headline title="Profile Settings" icon={faBuilding} /> */}
         <FormProvider {...methods}>
           <form className={styles.spaceform} onSubmit={methods.handleSubmit(onEditTenant)}>
             <HideOnMobile>

@@ -139,13 +139,14 @@
   background-color: #fff;
   overflow: auto;
   // margin: 0 auto;
-  padding: 2rem 6rem;
+  padding: 2rem 2rem;
   @include respond(md) {
-    padding: 2rem 4rem;
+    // padding: 2rem 4rem;
+    padding: 2rem;
   }
-  @include respond(sm) {
-    padding: 2rem 3.5rem;
-  }
+  // @include respond(sm) {
+  //   padding: 2rem 3.5rem;
+  // }
   // @include respond(xsm) {
   //   padding: 1rem;
   // }

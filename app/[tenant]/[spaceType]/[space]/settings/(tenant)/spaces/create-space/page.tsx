@@ -15,12 +15,15 @@ import { CREATE_SPACE, EDIT_SPACE, GET_SPACE_BY_ID } from "@graphql/space.graphq
 import { SpaceType } from "@type/graphql";
 import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { faPlus, faSearch } from "@fortawesome/pro-light-svg-icons";
+import { faArrowLeft, faCircleXmark, faPlus, faSearch } from "@fortawesome/pro-light-svg-icons";
 import Chips from "@atomic/molecules/Chips/Chips.component";
 import { SPACE_TYPE } from "data/spaces";
 import SaveButton from "@atomic/atoms/Button/Save.component";
 import { useParams } from "next/navigation";
 import notification from "@atomic/atoms/Notification.component";
+import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
+import { faGear, faGrid, faGrid2, faUserGear } from "@fortawesome/pro-solid-svg-icons";
+import { HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
 
 const spaceSchema = z.object({
   name: z.string(),
@@ -128,13 +131,20 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
 
   return (
     <AdminWrapper>
+      <AdminHeader
+        leftIcon={spaceId ? faArrowLeft : faCircleXmark}
+        middleText={`${spaceId ? "Edit" : "Create"} Space`}
+        middleIcon={faGrid2}
+      />
       <div className={styles.createSpaceContainer}>
         <FormProvider {...methods}>
           <form className={styles.spaceform} onSubmit={methods.handleSubmit(onSpaceCreate)}>
-            <header className="flex ai-center jc-between mb-30">
-              <h1 className={styles.spaceform__heading}>{`${spaceId ? "Edit" : "Create"} Space`}</h1>
-              <SaveButton butText={spaceId ? "Edit" : "Save"} loading={loading || updateSpaceLoading} />
-            </header>
+            <HideOnMobile>
+              <header className="flex ai-center jc-between mb-30">
+                <h1 className={styles.spaceform__heading}>{`${spaceId ? "Edit" : "Create"} Space`}</h1>
+                <SaveButton butText={"Save"} loading={loading || updateSpaceLoading} />
+              </header>
+            </HideOnMobile>
             <div className={styles.spaceContentContainer}>
               <div>
                 <h2 className={styles.spaceform__title}>About Space</h2>
@@ -168,6 +178,9 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
                 </ul>
               </div>
               <Group />
+            </div>
+            <div className={styles.bottomSaveBtn}>
+              <SaveButton butText={"Save"} loading={loading || updateSpaceLoading} />
             </div>
           </form>
         </FormProvider>

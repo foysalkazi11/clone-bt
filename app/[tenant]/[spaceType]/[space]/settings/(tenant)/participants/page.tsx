@@ -45,6 +45,9 @@ import Menu from "@atomic/atoms/Menu/Menu.component";
 import routes from "routes";
 import FilteringOptions from "@atomic/molecules/Filter/FilteringOptions/FilteringOptions";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
+import useNavigation from "hooks/useNavigation";
+import { faUsersGear } from "@fortawesome/pro-solid-svg-icons";
 
 type TCollectionData = {
   items?: string[];
@@ -340,15 +343,24 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
   if (params?.space !== "home") {
     inviteListRoute = inviteListRoute + `?space=${params.space}`;
   }
+  console.log(params);
+
+  const { toSpace } = useNavigation();
+  const participants = toSpace({
+    spaceType: params?.spaceType,
+    space: params?.space,
+    page: routes.settings.space.participants,
+  });
 
   const isMd = useMediaQuery("md");
 
   return (
     <Fragment>
       <AdminWrapper>
+        <AdminHeader middleIcon={faUsersGear} middleText="Participants" />
         <div className={styles.participantContainer}>
           <InviteModal spaceSlug={spaceSlug} show={inviteModal} onHide={() => setInviteModal(false)} />
-          <div className={styles.close}>
+          {/* <div className={styles.close}>
             <Headline
               title="Participants"
               icon={faUserGear}
@@ -356,7 +368,7 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
                 <IconButton onClick={() => router.back()} icon={faTimes} size={30} iconSize={20} variant="secondary" />
               }
             />
-          </div>
+          </div> */}
           <div className={styles.settings}>
             <div className={styles.settings__header}>
               <div className={styles.settings__headerLeft}>
