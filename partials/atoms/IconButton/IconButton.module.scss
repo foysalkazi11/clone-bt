@@ -48,6 +48,7 @@
   @include respond(md) {
     height: 24px;
     width: 24px;
+    border: none;
   }
   > svg {
     height: 16px;

@@ -5,12 +5,9 @@ import React, { Fragment, useCallback, useEffect, useMemo, useState } from "reac
 import { columns } from "./partials/table/User.table";
 import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
 import { useLazyQuery } from "@apollo/client";
-import { GET_ALL_MEMBERS, GET_SPACE_MEMBERS } from "@graphql/participant.graphql";
 import Headline from "@atomic/molecules/Headline/Headline.component";
 import {
-  faArrowDownUpAcrossLine,
   faClose,
-  faCommentSlash,
   faEllipsisVertical,
   faFilter,
   faPaperPlane,
@@ -65,7 +62,7 @@ type TFilterCriteriaOption = {
 
 const AdminParticipant = ({ params, searchParams }: PageProps) => {
   const [inviteModal, setInviteModal] = useState(false);
-  const [sorting, setSorting] = React.useState<SortingState>([]);
+  const [sorting, setSorting] = useState<SortingState>([]);
   const [participantSearchInput, setParticipantSearchInput] = useState<string>("");
   const [isOpenFilterPanel, setIsOpenFilterPanel] = useState<boolean>(false);
   const [isOpenCollectionPanel, setIsOpenCollectionPanel] = useState<boolean>(false);

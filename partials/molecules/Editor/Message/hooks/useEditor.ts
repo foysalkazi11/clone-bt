@@ -1,0 +1,59 @@
+import React, { ForwardedRef, useImperativeHandle, useState } from "react";
+import { ImageState } from "../partials/Image";
+import { FileState } from "../partials/File";
+import { Editor } from "@tiptap/react";
+
+export interface EditorRef {
+  focus: () => void;
+  edit: (message: Message) => void;
+}
+
+interface EditorProps {
+  ref: ForwardedRef<EditorRef | null>;
+  editor: Editor | null;
+  setImages: Dispatch<ImageState[]>;
+  setFiles: Dispatch<FileState[]>;
+}
+const useEditorHandler = (props: EditorProps) => {
+  const { ref, editor, setImages, setFiles } = props;
+  const [isEditing, setIsEditing] = useState(false);
+  useImperativeHandle(ref, () => ({
+    focus() {
+      editor?.commands.focus();
+    },
+    edit(message: Message) {
+      if (!message || !message.content) return;
+
+      editor?.commands.focus();
+      editor?.commands.setContent(JSON.parse(message.content));
+
+      const images: ImageState[] =
+        message.images?.map((message, index) => ({
+          id: message.fileName! + index,
+          name: message.fileName!,
+          url: message.url!,
+          hash: message.hash!,
+          loading: false,
+          objectUrl: "",
+        })) || [];
+      setImages(images);
+
+      const files: FileState[] =
+        message?.files?.map((file, index) => ({
+          id: file.name! + index,
+          name: file.name!,
+          url: file.url,
+          loading: false,
+          uploadUrl: "",
+          type: file.type,
+          size: 0,
+        })) ?? [];
+      setFiles(files);
+
+      setIsEditing(true);
+    },
+  }));
+  return isEditing;
+};
+
+export default useEditorHandler;

@@ -15,10 +15,12 @@ interface PostsProps {
   onViewReply?: (id: string) => void;
   onFetchMore: () => void;
   onSubscribe: () => void;
+  onEdit: (message: Message) => void;
+  onDelete: (id: string) => void;
 }
 
 const Posts = (props: PostsProps) => {
-  const { posts, replyState, onFetchMore, onSubscribe, onReply, onViewReply } = props;
+  const { posts, replyState, onFetchMore, onSubscribe, onReply, onViewReply, onEdit, onDelete } = props;
 
   const [message, setMessage] = useState<Message | null>(null);
 
@@ -82,6 +84,8 @@ const Posts = (props: PostsProps) => {
               onReply={() => onReply!({ parent: post, sibling: null })}
               onShowOptions={(message) => setMessage(message)}
               onPinMessage={(message) => pinMessage(message)}
+              onEdit={onEdit}
+              onDelete={onDelete}
             />
             {/* To view all reply */}
             {totalReplies! > 0 && (
@@ -114,6 +118,8 @@ const Posts = (props: PostsProps) => {
                     onReply={() => onReply!({ parent: post, sibling: reply })}
                     onShowOptions={(message) => setMessage(message)}
                     onPinMessage={(message) => pinMessage(message)}
+                    onEdit={onEdit}
+                    onDelete={onDelete}
                   />
                 </div>
               ))}
@@ -125,6 +131,7 @@ const Posts = (props: PostsProps) => {
         onHide={() => setMessage(null)}
         onPinMessage={pinMessage}
         onReply={() => onReply!({ parent: message, sibling: null })}
+        onDelete={onDelete}
       />
     </Fragment>
   );

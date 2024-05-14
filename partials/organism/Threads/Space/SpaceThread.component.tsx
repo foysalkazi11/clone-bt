@@ -6,7 +6,13 @@ import Posts from "../partials/Posts.component";
 import ThreadHeader from "../partials/ThreadHeader.component";
 
 import { useSpace } from "hooks/useSpace";
-import { GET_REPLIES, GET_SPACE_MESSAGES, POST_THREAD, SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
+import {
+  GET_REPLIES,
+  GET_SPACE_MESSAGES,
+  CREATE_POST,
+  SUBCRIBE_SPACE_MESSAGE,
+  DELETE_POST,
+} from "@graphql/thread.graphql";
 
 import styles from "./SpaceThread.module.scss";
 import { useParams, useSearchParams } from "next/navigation";
@@ -15,6 +21,7 @@ import { useUser } from "context/Auth.context";
 import { DEFAULT_THREAD_REPLY, TThreadReply } from "@atomic/molecules/Post/Post.component";
 import { addMessageToThread } from "@graphql/cache/_thread";
 import { useTenant } from "context/Tenant.context";
+import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 
 const SpaceThread = () => {
   const { banner } = useTenant();
@@ -26,8 +33,9 @@ const SpaceThread = () => {
   const spaceId = params.space;
   const user = searchParams.get("user") ?? "";
 
-  const editorRef = useRef<{ focus: () => void }>();
+  const editorRef = useRef<EditorRef>(null);
   const [reply, setReply] = useState<TThreadReply>(DEFAULT_THREAD_REPLY);
+
   const [hero, setHero] = useState(true);
 
   const { cache } = useApolloClient();
@@ -37,10 +45,16 @@ const SpaceThread = () => {
     notifyOnNetworkStatusChange: true,
   });
 
-  const [postMessage] = useMutation(POST_THREAD, {
+  const [postMessage] = useMutation(CREATE_POST, {
     update(cache, { data }) {
       if (!data || !data?.createMessage) return;
       addMessageToThread(cache, data?.createMessage);
+    },
+  });
+  const [deleteMessage] = useMutation(DELETE_POST, {
+    update(cache, { data }) {
+      // if (!data || !data?.deleteMessage) return;
+      // addMessageToThread(cache, data?.deleteMessage);
     },
   });
 
@@ -55,7 +69,7 @@ const SpaceThread = () => {
   }, [data?.listMessagesForSpace?.nextToken, fetchMore]);
 
   const handlePost = useCallback(
-    async (content: MessageContent) => {
+    async (content: MessageContent, isEditing: boolean) => {
       if (content.files.some((file) => file.loading)) return;
       if (content.images.some((image) => image.loading)) return;
 
@@ -66,6 +80,41 @@ const SpaceThread = () => {
         url: file.url,
       }));
       const images = content.images.map((image) => ({ hash: image.hash, url: image.url, fileName: image.name }));
+
+      const optimisticPost: Message = {
+        createdAt,
+        _id: "UNKNOWN" + createdAt,
+        space: spaceId,
+        content: content.content,
+        senderProfile: {
+          _id: id,
+          displayName: name,
+          image: image,
+          __typename: "UserProfile",
+        },
+        images,
+        files,
+        parentId: reply.parent?._id ?? "",
+        isPinned: false,
+        totalReplies: 0,
+        link: null,
+        spaceInfo: {
+          slug: spaceId,
+          name: space.name,
+          spaceType: space.spaceType,
+          __typename: "BasicSpace",
+        },
+        siblingMessage:
+          reply.sibling !== null
+            ? {
+                __typename: reply.sibling.__typename,
+                senderProfile: reply.sibling.senderProfile,
+              }
+            : null,
+        __typename: "Message",
+        replies: [],
+      };
+
       postMessage({
         variables: {
           input: {
@@ -78,39 +127,7 @@ const SpaceThread = () => {
           },
         },
         optimisticResponse: {
-          createMessage: {
-            createdAt,
-            _id: "UNKNOWN" + createdAt,
-            space: spaceId,
-            content: content.content,
-            senderProfile: {
-              _id: id,
-              displayName: name,
-              image: image,
-              __typename: "UserProfile",
-            },
-            images,
-            files,
-            parentId: reply.parent?._id ?? "",
-            isPinned: false,
-            totalReplies: 0,
-            link: null,
-            spaceInfo: {
-              slug: spaceId,
-              name: space.name,
-              spaceType: space.spaceType,
-              __typename: "BasicSpace",
-            },
-            siblingMessage:
-              reply.sibling !== null
-                ? {
-                    __typename: reply.sibling.__typename,
-                    senderProfile: reply.sibling.senderProfile,
-                  }
-                : null,
-            __typename: "Message",
-            replies: [],
-          },
+          createMessage: optimisticPost,
         },
       });
       setReply(DEFAULT_THREAD_REPLY);
@@ -166,6 +183,26 @@ const SpaceThread = () => {
       });
     });
   };
+
+  const handleEdit = (message: Message) => {
+    editorRef.current?.edit(message);
+  };
+
+  const handleDelete = (id: string) => {
+    deleteMessage({
+      variables: {
+        input: {
+          _id: id,
+          space: spaceId,
+          room: "",
+        },
+      },
+      update(cache) {
+        cache.evict({ id: `Message:${id}` });
+      },
+    });
+  };
+
   return (
     <Fragment>
       <div className={styles.feed}>
@@ -181,6 +218,8 @@ const SpaceThread = () => {
             onViewReply={handleAllReply}
             onFetchMore={handleFetch}
             onSubscribe={handleSubscription}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
           />
         </div>
         {!isHome && (

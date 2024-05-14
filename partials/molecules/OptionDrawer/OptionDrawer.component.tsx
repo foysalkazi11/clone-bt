@@ -21,9 +21,11 @@ interface DrawerProps {
   onPinMessage: (message: Message) => void;
   /** Handler for replying to a post */
   onReply: () => void;
+  /** Handler to delete message */
+  onDelete: (id: string) => void;
 }
 const Drawer: React.FC<DrawerProps> = (props) => {
-  const { message, onHide, onPinMessage, onReply } = props;
+  const { message, onHide, onPinMessage, onReply, onDelete } = props;
   const show = message !== null;
 
   // const ref = useHideOnClickOutside(onHide);
@@ -74,7 +76,7 @@ const Drawer: React.FC<DrawerProps> = (props) => {
           </button>
         </li>
         <li>
-          <button>
+          <button onClick={() => onDelete(message!._id!)}>
             <Icon icon={faTrash} />
             Delete Message
           </button>

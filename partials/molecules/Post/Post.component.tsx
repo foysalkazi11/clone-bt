@@ -1,24 +1,22 @@
 import { format } from "date-fns";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import Picker from "emoji-picker-react";
 import styles from "./Post.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import { faEllipsisV, faFaceSmile, faThumbTack, faReply } from "@fortawesome/pro-regular-svg-icons";
+import { faEllipsisV, faFaceSmile, faThumbTack, faReply, faEdit, faTrash } from "@fortawesome/pro-regular-svg-icons";
 import { faThumbTack as faThumbTackSolid } from "@fortawesome/pro-solid-svg-icons";
 import useEditorContent from "hooks/utils/useEditorContent";
 import { useSpace } from "hooks/useSpace";
-import { useMutation } from "@apollo/client";
-import { SAVE_MESSAGE } from "@graphql/saved.graphql";
 import Images from "./partials/Image";
 import LinkPreview from "./partials/Link";
 import Link from "next/link";
 import useNavigation from "hooks/useNavigation";
 import Files, { TFile } from "./partials/File";
-import OpitonDrawer from "../OptionDrawer/OptionDrawer.component";
 import Anchor from "@atomic/atoms/Anchor/Anchor.component";
 import routes from "routes";
-import { useTooltip } from "hooks/utils/useTooltip";
+import EmojiKeyboard from "./partials/Emoji";
+import Menu from "@atomic/atoms/Menu/Menu.component";
+import { useUser } from "context/Auth.context";
 
 export type TThreadReply = {
   parent: Message | null;
@@ -42,15 +40,32 @@ interface PostProps extends Message {
   onShowOptions: (message: Message) => void;
   /** Handler to pin message */
   onPinMessage: (message: Message) => void;
+  /** Handler to edit message */
+  onEdit: (message: Message) => void;
+  /** Handler to delete message */
+  onDelete: (id: string) => void;
 }
 
 const Post: React.FC<PostProps> = (props) => {
-  const { isReply, parentMessage, postRef, onShowImage, onShowFile, onReply, onShowOptions, onPinMessage, ...message } =
-    props;
+  const {
+    isReply,
+    parentMessage,
+    postRef,
+    onShowImage,
+    onShowFile,
+    onReply,
+    onShowOptions,
+    onPinMessage,
+    onEdit,
+    onDelete,
+    ...message
+  } = props;
+
   const { _id, senderProfile, siblingMessage, files, spaceInfo, images, createdAt, content, isPinned, link } = message;
 
-  const navigation = useNavigation();
+  const { id: userId } = useUser();
   const { isHome } = useSpace();
+  const navigation = useNavigation();
   const output = useEditorContent(content!);
 
   let touchTimer: any;
@@ -67,12 +82,6 @@ const Post: React.FC<PostProps> = (props) => {
     clearTimeout(touchTimer);
   };
 
-  const [emojiBoard, setEmojiBoard] = useState(false);
-
-  const ref = useRef<HTMLElement>(null);
-  const tooltip = useTooltip("#post", { content: "Hello world", trigger: "click" });
-  // console.log(left);
-
   return (
     <article
       ref={postRef}
@@ -82,7 +91,6 @@ const Post: React.FC<PostProps> = (props) => {
       onTouchEnd={onTouchEnd}
       onTouchMove={onTouchEnd}
     >
-      {emojiBoard && <Picker reactionsDefaultOpen={true} />}
       <Anchor
         panel="right"
         href={navigation.toSpace({ page: routes.library.participants, extension: [senderProfile?._id!] })}
@@ -115,9 +123,20 @@ const Post: React.FC<PostProps> = (props) => {
                 iconSize={15}
                 onClick={() => onPinMessage(message)}
               />
-              <IconButton icon={faFaceSmile} size={25} iconSize={15} onClick={() => tooltip![0].show()} />
+              {/* <EmojiKeyboard /> */}
               <IconButton icon={faReply} size={25} iconSize={15} onClick={onReply} />
-              <IconButton icon={faEllipsisV} size={25} iconSize={15} />
+              <Menu
+                items={[
+                  ...(senderProfile?._id === userId
+                    ? [
+                        { title: "Edit", icon: faEdit, handler: () => onEdit(message) },
+                        { title: "Delete", icon: faTrash, handler: () => onDelete(_id!) },
+                      ]
+                    : []),
+                ]}
+              >
+                <IconButton icon={faEllipsisV} size={25} iconSize={15} />
+              </Menu>
             </div>
           </header>
           <p className={styles.post__message} dangerouslySetInnerHTML={{ __html: output }} />
