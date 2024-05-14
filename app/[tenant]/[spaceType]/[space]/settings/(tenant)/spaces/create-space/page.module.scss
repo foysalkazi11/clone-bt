@@ -1,8 +1,12 @@
+@import "mixins";
+.createSpaceContainer {
+  @include adminWrapperMiddlePortion;
+}
 .spaceform {
   &__heading {
     color: var(--secondary-color);
     font-size: 2.4rem;
-    margin-bottom: 3rem;
+    // margin-bottom: 3rem;
   }
   &__title {
     font-size: 1.8rem;
@@ -24,7 +28,7 @@
   }
   &__type {
     display: flex;
-    align-items: center;
+    // align-items: center;
     margin: 4rem 0 4rem;
     label {
       margin-right: 2rem;
@@ -111,5 +115,18 @@
       color: #70778b;
       font-size: 1.4rem;
     }
+  }
+}
+
+.spaceContentContainer {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto;
+  grid-column-gap: 5rem;
+  grid-row-gap: 2rem;
+
+  @include respond(md) {
+    grid-template-columns: 1fr;
   }
 }

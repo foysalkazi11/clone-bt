@@ -3,6 +3,7 @@ import ApolloProvider from "context/Apollo.context";
 import { Inter, Roboto } from "next/font/google";
 
 import "react-toastify/dist/ReactToastify.css";
+//import "tippy.js/dist/tippy.css";
 
 import type { Metadata } from "next";
 import "styles/main.scss";

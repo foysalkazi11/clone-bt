@@ -3129,6 +3129,13 @@ export type SpaceQuery = {
     isEnabledJoin?: boolean | null;
     isPublishedToDiscovery?: boolean | null;
     spaceType: SpaceType;
+    meetupSolutions?: {
+      __typename?: "MeetupSolutions";
+      broadCast: boolean;
+      meet: boolean;
+      meetings: boolean;
+      webinars: boolean;
+    } | null;
     participantsSettings: {
       __typename?: "ParticipantsSettingsType";
       chatHistory: boolean;
@@ -7300,6 +7307,19 @@ export const SpaceDocument = {
               selections: [
                 { kind: "FragmentSpread", name: { kind: "Name", value: "Space" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetupSolutions" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "broadCast" } },
+                      { kind: "Field", name: { kind: "Name", value: "meet" } },
+                      { kind: "Field", name: { kind: "Name", value: "meetings" } },
+                      { kind: "Field", name: { kind: "Name", value: "webinars" } },
+                    ],
+                  },
+                },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "participantsSettings" },

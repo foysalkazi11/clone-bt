@@ -10,8 +10,8 @@ import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faSave } from "@fortawesome/pro-regular-svg-icons";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
-import { useMutation } from "@apollo/client";
-import { CREATE_SPACE } from "@graphql/space.graphql";
+import { useLazyQuery, useMutation, useQuery } from "@apollo/client";
+import { CREATE_SPACE, EDIT_SPACE, GET_SPACE_BY_ID } from "@graphql/space.graphql";
 import { SpaceType } from "@type/graphql";
 import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -19,6 +19,8 @@ import { faPlus, faSearch } from "@fortawesome/pro-light-svg-icons";
 import Chips from "@atomic/molecules/Chips/Chips.component";
 import { SPACE_TYPE } from "data/spaces";
 import SaveButton from "@atomic/atoms/Button/Save.component";
+import { useParams } from "next/navigation";
+import notification from "@atomic/atoms/Notification.component";
 
 const spaceSchema = z.object({
   name: z.string(),
@@ -39,13 +41,31 @@ const defaultSolutions = {
   broadCast: false,
 };
 
-const CreateSpace = () => {
+const CreateSpace = ({ searchParams, params }: PageProps) => {
   const methods = useForm<TSpace>({
     resolver: zodResolver(spaceSchema),
     defaultValues: spaceDefault,
   });
-
   const [solutions, setSolutions] = useState(defaultSolutions);
+
+  const spaceId = searchParams?.slug;
+
+  const [updateSpace, { loading: updateSpaceLoading }] = useMutation(EDIT_SPACE);
+
+  useQuery(GET_SPACE_BY_ID, {
+    variables: { spaceId },
+    skip: !spaceId,
+    onCompleted: ({ getSpaceById }) => {
+      const { name, description, spaceType, meetupSolutions } = getSpaceById;
+      methods.reset({ name, spaceType, description: (description || "") as string });
+      setSolutions({
+        meet: meetupSolutions?.meet || false,
+        meetings: meetupSolutions?.meetings || false,
+        webinars: meetupSolutions?.webinars || false,
+        broadCast: meetupSolutions?.broadCast || false,
+      });
+    },
+  });
 
   const [createSpace, { loading }] = useMutation(CREATE_SPACE, {
     update(cache, { data }) {
@@ -64,79 +84,101 @@ const CreateSpace = () => {
   });
 
   const onSpaceCreate: SubmitHandler<TSpace> = async (data) => {
-    await createSpace({
-      variables: {
-        data: {
-          ...data,
-          meetupSolutions: solutions,
-        },
-      },
-      optimisticResponse: {
-        createNewSpace: {
-          _id: "TEMP_SPACE",
-          name: data.name,
-          slug: "blending-workspace",
-          spaceImage: null,
-          isEnabledJoin: true,
-          isPublishedToDiscovery: true,
-          spaceType: data.spaceType,
-          __typename: "Space",
-        },
-      },
-    });
+    try {
+      if (spaceId) {
+        await updateSpace({
+          variables: {
+            data: {
+              editId: spaceId,
+              editableObject: {
+                ...data,
+                meetupSolutions: solutions,
+              },
+            },
+          },
+        });
+      } else {
+        await createSpace({
+          variables: {
+            data: {
+              ...data,
+              meetupSolutions: solutions,
+            },
+          },
+          optimisticResponse: {
+            createNewSpace: {
+              _id: "TEMP_SPACE",
+              name: data.name,
+              slug: "blending-workspace",
+              spaceImage: null,
+              isEnabledJoin: true,
+              isPublishedToDiscovery: true,
+              spaceType: data.spaceType,
+              __typename: "Space",
+            },
+          },
+        });
+      }
+
+      notification("success", `${spaceId ? "Edited" : "Created"} space successfully`);
+    } catch (error) {
+      notification("error", `Failed to ${spaceId ? "edit" : "create"} space`);
+    }
   };
 
   return (
-    <AdminWrapper padding="5rem 40rem 10rem 5rem">
-      <FormProvider {...methods}>
-        <form className={styles.spaceform} onSubmit={methods.handleSubmit(onSpaceCreate)}>
-          <header className="flex ai-center jc-between mb-30">
-            <h1 className={styles.spaceform__heading}>Create Space</h1>
-            <SaveButton loading={loading} />
-          </header>
-          <div className="row">
-            <div className="col-6">
-              <h2 className={styles.spaceform__title}>About Space</h2>
-              <fieldset className={styles.spaceform__type}>
-                <label>Type: </label>
-                <RadioButton options={SPACE_TYPE} name="spaceType" />
-              </fieldset>
-              <Textfield name="name" label="Name" className="mb-30" />
-              <Textarea name="description" label="Description" className="mb-30" />
-              <h2 className={styles.spaceform__title}>Meetup Solutions</h2>
-              <p className={styles.spaceform__subtitle}>Enable Conferencing Type</p>
-              <ul className={styles.spaceform__meetups}>
-                {SOLUTIONS.map((solution) => (
-                  <li key={solution.id}>
-                    <Checkbox
-                      className="mr-10"
-                      checked={solutions[solution.id as keyof typeof solutions]}
-                      onChange={(e) =>
-                        setSolutions((prev) => ({
-                          ...prev,
-                          [solution.id]: e.target.checked,
-                        }))
-                      }
-                    />
-                    <div>
-                      <h6>{solution.title}</h6>
-                      <p>{solution.description}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+    <AdminWrapper>
+      <div className={styles.createSpaceContainer}>
+        <FormProvider {...methods}>
+          <form className={styles.spaceform} onSubmit={methods.handleSubmit(onSpaceCreate)}>
+            <header className="flex ai-center jc-between mb-30">
+              <h1 className={styles.spaceform__heading}>{`${spaceId ? "Edit" : "Create"} Space`}</h1>
+              <SaveButton butText={spaceId ? "Edit" : "Save"} loading={loading || updateSpaceLoading} />
+            </header>
+            <div className={styles.spaceContentContainer}>
+              <div>
+                <h2 className={styles.spaceform__title}>About Space</h2>
+                <fieldset className={styles.spaceform__type}>
+                  <label>Type: </label>
+                  <RadioButton options={SPACE_TYPE} name="spaceType" />
+                </fieldset>
+                <Textfield name="name" label="Name" className="mb-30" />
+                <Textarea name="description" label="Description" className="mb-30" />
+                <h2 className={styles.spaceform__title}>Meetup Solutions</h2>
+                <p className={styles.spaceform__subtitle}>Enable Conferencing Type</p>
+                <ul className={styles.spaceform__meetups}>
+                  {SOLUTIONS.map((solution) => (
+                    <li key={solution.id}>
+                      <Checkbox
+                        className="mr-10"
+                        checked={solutions[solution.id as keyof typeof solutions]}
+                        onChange={(e) =>
+                          setSolutions((prev) => ({
+                            ...prev,
+                            [solution.id]: e.target.checked,
+                          }))
+                        }
+                      />
+                      <div>
+                        <h6>{solution.title}</h6>
+                        <p>{solution.description}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <Group />
             </div>
-            <Group />
-          </div>
-        </form>
-      </FormProvider>
+          </form>
+        </FormProvider>
+      </div>
     </AdminWrapper>
   );
 };
 
 const Group = () => {
   return (
-    <div className="col-6" style={{ paddingLeft: 50 }}>
+    <div>
       <h2 className={styles.spaceform__title}>Assign Groups</h2>
       <p className={styles.spaceform__subtitle}>Add participant and space collections</p>
       <fieldset className={styles.group}>

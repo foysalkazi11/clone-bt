@@ -11,14 +11,14 @@
       @include flex(center);
       margin-right: 2rem;
     }
-    div {
-      display: flex;
-      font-size: 1.3rem;
-      color: var(--color-text);
-      > * {
-        margin-left: 1rem;
-      }
-    }
+    // div {
+    //   display: flex;
+    //   font-size: 1.3rem;
+    //   color: var(--color-text);
+    //   > * {
+    //     margin-left: 1rem;
+    //   }
+    // }
   }
   &__menu {
     display: flex;

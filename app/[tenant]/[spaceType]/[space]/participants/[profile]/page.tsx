@@ -11,7 +11,7 @@ import React, { Fragment, useCallback } from "react";
 import routes from "routes";
 
 import styles from "./page.module.scss";
-import Clock from "../partials/Timezone.component";
+import Clock, { LocationAndTime } from "../partials/Timezone.component";
 import { useSpace } from "hooks/useSpace";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faCommentLines, faCameraWeb } from "@fortawesome/pro-light-svg-icons";
@@ -57,10 +57,11 @@ const ProfileFeed = ({ params }: PageProps) => {
               <Status className="mr-10" online={status[member?._id!]} />
               {`${member?.firstName} ${member?.lastName} (${member?.displayName})`}
             </h3>
-            <div>
+            <LocationAndTime location={member?.location || ""} timeZone={member?.timeZone || ""} />
+            {/* <div>
               {member?.location && <p>{member?.location}</p>}
               {member?.timeZone && <Clock cityInfo={JSON.parse(member.timeZone)} />}
-            </div>
+            </div> */}
           </div>
           <menu className={styles.summary__menu}>
             {space.participantsSettings.directMessage}
