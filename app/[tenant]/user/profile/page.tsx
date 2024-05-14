@@ -209,14 +209,14 @@ const Profile = ({ loading, onSubmit }: { loading: boolean; onSubmit: SubmitHand
 
   const handleLocationSelect = async (value: TDropdownListObj) => {
     setValue("location", value.label);
-    setValue("timeZone", value.value);
+    // setValue("timeZone", value.value);
     setShowLocationSuggestionsBox(false);
 
-    // const city: CityInfoType = JSON.parse(value.value);
-    // const longitude = parseFloat(city.lng);
-    // const latitude = parseFloat(city.lat);
-    // const timeZoneData = await getGeoTimeZone(longitude, latitude);
-    // setValue("timeZone", JSON.stringify(timeZoneData));
+    const city: CityInfoType = JSON.parse(value.value);
+    const longitude = parseFloat(city.lng);
+    const latitude = parseFloat(city.lat);
+    const timeZoneData = await getGeoTimeZone(longitude, latitude);
+    setValue("timeZone", JSON.stringify(timeZoneData));
 
     // const timezoneThree = getLocalTime(timeZoneData);
 
