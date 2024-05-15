@@ -134,19 +134,19 @@ interface FilesProps {
 }
 
 const Docs = (props: FilesProps) => {
-  const { files, show } = props;
+  const { show } = props;
   const [showFile, setShowFile] = useState(false);
-  const [file, setFile] = useState<{ uri: string }[]>([]);
+  const [file, setFile] = useState<TFile | null>(null);
 
   const onShowFile = (file: TFile) => {
-    setFile([{ uri: file.url }]);
+    setFile(file);
     setShowFile(true);
   };
 
   return (
     <Fragment>
       <Modal className={styles.modal} show={showFile} hideModal={() => setShowFile(false)}>
-        <Docviewer docs={file} />
+        <Docviewer file={file} onHide={() => setShowFile(false)} />
       </Modal>
       <ul style={{ display: show ? "block" : "none" }} className={styles.files}>
         <li className={styles.file}>

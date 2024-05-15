@@ -29,7 +29,7 @@ const Posts = (props: PostsProps) => {
   const [image, setImage] = useState("");
 
   const [showFile, setShowFile] = useState(false);
-  const [file, setFile] = useState<DocsType[]>([]);
+  const [file, setFile] = useState<TFile | null>(null);
 
   const pinMessage = usePinMessage();
   const observer = useIntersectionObserver(onFetchMore);
@@ -56,7 +56,7 @@ const Posts = (props: PostsProps) => {
   };
 
   const onShowFile = (file: TFile) => {
-    setFile([{ name: file.name!, uri: file.url, type: file.type }]);
+    setFile(file);
     setShowFile(true);
   };
 
@@ -66,8 +66,7 @@ const Posts = (props: PostsProps) => {
         <img src={image} alt="" className={styles.modal__image} />
       </Modal>
       <Modal className={styles.modal} show={showFile} hideModal={() => setShowFile(false)}>
-        {/* <iframe src={`https://docs.google.com/gview?url=${file[0].uri}&embedded=true`}></iframe> */}
-        <Docviewer docs={file} />
+        <Docviewer file={file} onHide={() => setShowFile(false)} />
       </Modal>
       {posts?.map((post, index) => {
         const { _id, replies, totalReplies } = post;

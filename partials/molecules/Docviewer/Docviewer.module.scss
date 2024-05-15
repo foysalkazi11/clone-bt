@@ -1,9 +1,21 @@
 @import "mixins";
 
-.header {
-  @include flex(between);
-  padding: 1rem 1.5rem 1rem 2rem;
-  h3 {
-    @include flex(center);
+$headerHeight: 6rem;
+.file {
+  &__header {
+    @include flex(between);
+    height: $headerHeight;
+    padding: 0 1rem 0 2rem;
+    h3 {
+      @include flex(center);
+    }
+  }
+  &__frame {
+    height: calc(100% - ($headerHeight + 0.15rem));
+    width: 100%;
+    border: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
   }
 }
