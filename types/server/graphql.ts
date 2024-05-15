@@ -336,7 +336,12 @@ export type EditGroup = {
 export type EditMessageInput = {
   _id: Scalars["String"]["input"];
   content: Scalars["String"]["input"];
-  receiverId?: InputMaybe<Scalars["String"]["input"]>;
+  files?: InputMaybe<Array<FileInput>>;
+  images?: InputMaybe<Array<InputMaybe<ImageInput>>>;
+  link?: InputMaybe<Scalars["String"]["input"]>;
+  mentions?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  parentId?: InputMaybe<Scalars["String"]["input"]>;
+  replySiblingId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
 };
@@ -731,6 +736,7 @@ export type Message = ICommonMessage & {
   isPinned?: Maybe<Scalars["Boolean"]["output"]>;
   link?: Maybe<UrlMetaData>;
   mentions?: Maybe<Array<Scalars["String"]["output"]>>;
+  modifiedAt?: Maybe<Scalars["String"]["output"]>;
   parentId?: Maybe<Scalars["String"]["output"]>;
   pinnedBy?: Maybe<Array<Scalars["String"]["output"]>>;
   receiverId?: Maybe<Scalars["String"]["output"]>;
@@ -845,7 +851,7 @@ export type Mutation = {
   deleteSpaceBlog: Scalars["String"]["output"];
   deleteSpaceEvent: Scalars["String"]["output"];
   deleteSpaceRoom: Scalars["String"]["output"];
-  editAMessage: Scalars["Boolean"]["output"];
+  editAMessage: Message;
   editASpace: Space;
   editASpaceBlog: SpaceBlog;
   editASpaceEvent: SimpleSpaceEvent;

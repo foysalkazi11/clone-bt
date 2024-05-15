@@ -55,36 +55,32 @@ export const GET_GLOBAL_SPACES = gql(`
 `);
 
 export const GET_ALL_SPACES = gql(`
-  query GlobalUserSpaces($input: GetSpaceInput!) {
-    getAllSpaces(input: $input) {
-      spaces {
-        ...Space
-        members {
-          email
-        }
+  query GlobalUserSpaces ($input: GetSpaceInput!) {
+    getAllSpaces (input: $input) {
+    spaces{
+    ...Space
+      members {
+        email
       }
-      total
     }
     total
       
     }
   }
 `);
-
 export const GET_ALL_RECENT_SPACES = gql(`
   query GetAllRecentSpaces($input: GetSpaceInput!) {
-    getAllRecentSpaces(input: $input) {
-      spaces {
-        ...Space
-        members {
-          email
-        }
-      }
-      total
+  getAllRecentSpaces(input: $input) {
+    spaces{
+     ...Space
+    members {
+      email
     }
+    }
+    total
   }
+}
 `);
-
 export const UPDATE_LAST_SPACE_ACCESS = gql(`
   mutation UpdateLastSpaceAccess($spaceId: String!) {
   updateLastSpaceAccess(spaceId: $spaceId)
@@ -141,21 +137,8 @@ export const SPACE_EMBED_INFO = gql(`
     }
   }
 `);
-
 export const GET_ALL_SPACES_FOR_ADMIN = gql(`
   query GetAllSpacesForAdmin($input: GetSpaceInput!) {
-<<<<<<< HEAD
-    getAllSpacesForAdmin(input: $input) {
-      spaces {
-        _id
-        name
-        slug
-        spaceType
-        createdAt
-      }
-      total
-    }
-=======
   getAllSpacesForAdmin(input: $input) {
     spaces{
       _id
@@ -165,6 +148,6 @@ export const GET_ALL_SPACES_FOR_ADMIN = gql(`
     createdAt
     }
     total
->>>>>>> main
   }
+}
 `);

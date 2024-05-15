@@ -148,6 +148,9 @@ const SpaceThread = (props: RoomThreadProps) => {
             onReply={handleReply}
             onFetchMore={handleFetch}
             onSubscribe={handleSubscription}
+            onDelete={() => null}
+            onEdit={() => null}
+            onViewReply={() => null}
           />
           <div ref={bottom} />
         </div>

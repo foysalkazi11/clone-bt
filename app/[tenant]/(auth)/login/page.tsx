@@ -54,24 +54,25 @@ const LoginPage = ({ params }: PageProps) => {
   const [checkUser] = useLazyQuery(CHECK_USER_EXISTENCE, {
     fetchPolicy: "no-cache",
   });
-  const [mySpaceCount] = useLazyQuery(GET_MY_SPACE_COUNT);
+  // const [mySpaceCount] = useLazyQuery(GET_MY_SPACE_COUNT);
 
   const onSuccess = async () => {
     /** If the user exists under this tenant */
     if (!existingUser) {
-      const { data } = await mySpaceCount({
-        context: {
-          headers: {
-            Authorization: getCognitoKey("idToken") || process.env.NEXT_PUBLIC_TOKEN,
-          },
-        },
-      });
+      // const { data } = await mySpaceCount({
+      //   context: {
+      //     headers: {
+      //       Authorization: getCognitoKey("idToken") || process.env.NEXT_PUBLIC_TOKEN,
+      //     },
+      //   },
+      // });
       if (redirectUrl) return router.push(redirectUrl);
-      if (data && data?.getMySpacesCount > 0) {
-        return router.push(`/${params.tenant}/${routes.hub}`);
-      } else {
-        return router.push(`/${params.tenant}/${routes.discovery}`);
-      }
+      return router.push(`/${params.tenant}/${routes.discovery}`);
+
+      // if (data && data?.getMySpacesCount > 0) {
+      //   return router.push(`/${params.tenant}/${routes.hub}`);
+      // } else {
+      // }
     }
 
     try {
