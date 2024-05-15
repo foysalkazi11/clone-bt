@@ -1,0 +1,9 @@
+@import "mixins";
+
+.header {
+  @include flex(between);
+  padding: 1rem 1.5rem 1rem 2rem;
+  h3 {
+    @include flex(center);
+  }
+}

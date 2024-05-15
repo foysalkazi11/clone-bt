@@ -3,7 +3,7 @@ import Post, { TThreadReply } from "@atomic/molecules/Post/Post.component";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import { useState, useRef, useEffect, Fragment } from "react";
 import styles from "./Posts.module.scss";
-import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
+import Docviewer, { DocsType } from "@atomic/molecules/Docviewer/Docviewer.component";
 import { TFile } from "@atomic/molecules/Post/partials/File";
 import OptionDrawer from "@atomic/molecules/OptionDrawer/OptionDrawer.component";
 import usePinMessage from "../services/pin.service";
@@ -29,7 +29,7 @@ const Posts = (props: PostsProps) => {
   const [image, setImage] = useState("");
 
   const [showFile, setShowFile] = useState(false);
-  const [file, setFile] = useState<{ uri: string }[]>([]);
+  const [file, setFile] = useState<DocsType[]>([]);
 
   const pinMessage = usePinMessage();
   const observer = useIntersectionObserver(onFetchMore);
@@ -56,7 +56,7 @@ const Posts = (props: PostsProps) => {
   };
 
   const onShowFile = (file: TFile) => {
-    setFile([{ uri: file.url }]);
+    setFile([{ name: file.name!, uri: file.url, type: file.type }]);
     setShowFile(true);
   };
 
@@ -66,6 +66,7 @@ const Posts = (props: PostsProps) => {
         <img src={image} alt="" className={styles.modal__image} />
       </Modal>
       <Modal className={styles.modal} show={showFile} hideModal={() => setShowFile(false)}>
+        {/* <iframe src={`https://docs.google.com/gview?url=${file[0].uri}&embedded=true`}></iframe> */}
         <Docviewer docs={file} />
       </Modal>
       {posts?.map((post, index) => {
