@@ -5,6 +5,7 @@ import React, { useEffect, useState } from "react";
 import getBtnClass from "../utils/getBtnClass";
 
 import styles from "../Message.module.scss";
+import Tippy from "library/tippy";
 
 const LinkTool = ({ editor }: { editor: Editor }) => {
   const [open, setOpen] = useState(false);
@@ -40,19 +41,21 @@ const LinkTool = ({ editor }: { editor: Editor }) => {
   };
 
   return (
-    <div className={styles.link}>
-      <button className={getBtnClass(editor?.isActive("link"), styles.align__active)} onClick={onLinkOpen}>
-        <Icon icon={faLink} size={13} />
-      </button>
-      {open && (
-        <div className={styles.link__options}>
-          <input type="text" value={link} onChange={(e) => setLink(e.target.value)} className={styles.link__field} />
-          <button className={getBtnClass(true)} onClick={onLinkSave}>
-            <Icon icon={faCheck} size={13} />
-          </button>
-        </div>
-      )}
-    </div>
+    <Tippy content="Link">
+      <div className={styles.link}>
+        <button className={getBtnClass(editor?.isActive("link"), styles.align__active)} onClick={onLinkOpen}>
+          <Icon icon={faLink} size={13} />
+        </button>
+        {open && (
+          <div className={styles.link__options}>
+            <input type="text" value={link} onChange={(e) => setLink(e.target.value)} className={styles.link__field} />
+            <button className={getBtnClass(true)} onClick={onLinkSave}>
+              <Icon icon={faCheck} size={13} />
+            </button>
+          </div>
+        )}
+      </div>
+    </Tippy>
   );
 };
 

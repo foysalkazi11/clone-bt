@@ -19,6 +19,9 @@ import { toastSuccess } from "library/toast";
 import SaveButton from "@atomic/atoms/Button/Save.component";
 import { HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
+import { useRouter } from "next/navigation";
 
 const tenantSchema = z.object({
   tenantName: z.string(),
@@ -40,7 +43,7 @@ const tenantDefault: TTenant = {
   secondaryColor: "#28c397",
 };
 
-const TenantProfile = ({ params }: { params: { tenant: string } }) => {
+const TenantProfile = ({ params }: PageProps) => {
   const methods = useForm<TTenant>({
     resolver: zodResolver(tenantSchema),
     defaultValues: tenantDefault,
@@ -91,9 +94,21 @@ const TenantProfile = ({ params }: { params: { tenant: string } }) => {
     toastSuccess("Successfully updated the tenant");
   };
 
+  const { toSpace } = useNavigation();
+  const router = useRouter();
+
+  const participants = toSpace({
+    spaceType: params?.spaceType,
+    space: params?.space,
+    page: routes.library.participants,
+    //  queryParams: {
+    //    space: params?.space,
+    //  },
+  });
+
   return (
     <AdminWrapper>
-      <AdminHeader middleText="Profile Settings" middleIcon={faBuilding} />
+      <AdminHeader onClose={() => router.push(participants)} middleText="Profile Settings" middleIcon={faBuilding} />
       <div className={styles.profileContainer}>
         {/* <Headline title="Profile Settings" icon={faBuilding} /> */}
         <FormProvider {...methods}>

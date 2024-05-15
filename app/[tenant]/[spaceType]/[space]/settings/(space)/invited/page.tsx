@@ -28,6 +28,8 @@ import useDebounce from "hooks/useDebounce";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import { faUserGear } from "@fortawesome/pro-solid-svg-icons";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 export type TInviteUser = {
   _id?: string | null | undefined;
@@ -261,11 +263,22 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
     participantsRoute = participantsRoute + `?space=${spaceId}`;
   }
 
+  const { toSpace } = useNavigation();
+
+  const participants = toSpace({
+    spaceType: params?.spaceType,
+    space: params?.space,
+    page: routes.settings.space.participants,
+    queryParams: {
+      space: params?.space,
+    },
+  });
+
   const isMd = useMediaQuery("md");
   return (
     <>
       <AdminWrapper>
-        <AdminHeader middleIcon={faUserGear} middleText="Send Invites" />
+        <AdminHeader onClose={() => router.push(participants)} middleIcon={faUserGear} middleText="View Invites" />
         <div className={styles.inviteContainer}>
           {/* <InviteModal spaceSlug={spaceSlug} show={inviteModal} onHide={() => setInviteModal(false)} /> */}
           {/* <div className={styles.close}>

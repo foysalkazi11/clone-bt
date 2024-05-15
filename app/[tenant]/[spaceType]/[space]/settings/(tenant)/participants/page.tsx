@@ -343,13 +343,13 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
   if (params?.space !== "home") {
     inviteListRoute = inviteListRoute + `?space=${params.space}`;
   }
-  console.log(params);
 
   const { toSpace } = useNavigation();
+
   const participants = toSpace({
     spaceType: params?.spaceType,
     space: params?.space,
-    page: routes.settings.space.participants,
+    page: routes.library.participants,
   });
 
   const isMd = useMediaQuery("md");
@@ -357,7 +357,7 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
   return (
     <Fragment>
       <AdminWrapper>
-        <AdminHeader middleIcon={faUsersGear} middleText="Participants" />
+        <AdminHeader onClose={() => router.push(participants)} middleIcon={faUsersGear} middleText="Participants" />
         <div className={styles.participantContainer}>
           <InviteModal spaceSlug={spaceSlug} show={inviteModal} onHide={() => setInviteModal(false)} />
           {/* <div className={styles.close}>
