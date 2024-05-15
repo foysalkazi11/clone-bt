@@ -21,9 +21,10 @@ import Image from "@tiptap/extension-image";
 import Link from "next/link";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useRouter } from "next/navigation";
-import { faMessagePen } from "@fortawesome/pro-regular-svg-icons";
+import { faMessagePen } from "@fortawesome/pro-solid-svg-icons";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 
 interface BlogDetailsProps {
   params: {
@@ -182,8 +183,11 @@ const BlogEditor = (props: BlogDetailsProps) => {
   });
 
   return (
-    <div className={styles.editor}>
-      {/* <div className={styles.editor__menu}>
+    <>
+      <AdminHeader onClose={() => router.push(blogs)} middleIcon={faMessagePen} />
+
+      <div className={styles.editor}>
+        {/* <div className={styles.editor__menu}>
         <h5>Blog</h5>
         <span>
           <Icon icon={faChevronLeft} size={15} />1 of 1<Icon icon={faChevronRight} size={15} />
@@ -193,42 +197,24 @@ const BlogEditor = (props: BlogDetailsProps) => {
         </Link>
       </div> */}
 
-      <div className={styles.editor__iconContainer}>
-        <IconButton
-          onClick={() => router.push(blogs)}
-          iconColor="#707070"
-          iconSize={12}
-          variant="outline"
-          size={21}
-          icon={faTimes}
+        <input
+          className={styles.editor__title}
+          type="text"
+          placeholder="Title"
+          autoComplete="false"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
         />
-        <div
-          // onClick={() => router.push(`${blogRoute}/edit`)}
-          className={styles.editor__blogTextContainer}
-        >
-          <IconButton iconColor="#fe5d1f" iconSize={21} icon={faMessagePen} size={21} />
-          <p className={styles.editor__blogTextContainer__text}>Blog</p>
+        <div className={styles.editor__info}>
+          <Avatar src={blog?.author?.image || image} size="2.5rem" className="mr-20" />
+          <span>{blog?.author?.displayName || name}</span>
         </div>
-
-        <span />
+        <DocumentEditor editor={editor} archiveState={[archive, setArchive]} />
+        <button className={styles.editor__action} onClick={onSubmit}>
+          Save
+        </button>
       </div>
-      <input
-        className={styles.editor__title}
-        type="text"
-        placeholder="Title"
-        autoComplete="false"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-      />
-      <div className={styles.editor__info}>
-        <Avatar src={blog?.author?.image || image} size="2.5rem" className="mr-20" />
-        <span>{blog?.author?.displayName || name}</span>
-      </div>
-      <DocumentEditor editor={editor} archiveState={[archive, setArchive]} />
-      <button className={styles.editor__action} onClick={onSubmit}>
-        Save
-      </button>
-    </div>
+    </>
   );
 };
 

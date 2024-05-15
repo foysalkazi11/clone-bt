@@ -6,6 +6,7 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faImage } from "@fortawesome/pro-regular-svg-icons";
 import getBtnClass from "../utils/getBtnClass";
 import { uploadImage } from "utils/image/uploadImage";
+import Tippy from "library/tippy";
 
 export interface ImageState {
   id: string;
@@ -70,12 +71,14 @@ const ImageTool = (props: ImageToolProps) => {
   };
 
   return (
-    <div className={styles.upload}>
-      <label htmlFor="image-upload" className={getBtnClass()}>
-        <Icon icon={faImage} size={13} />
-      </label>
-      <input ref={fileRef} type="file" accept="image/*" multiple id="image-upload" onChange={onUpload} />
-    </div>
+    <Tippy content="Image">
+      <div className={styles.upload}>
+        <label htmlFor="image-upload" className={getBtnClass()}>
+          <Icon icon={faImage} size={13} />
+        </label>
+        <input ref={fileRef} type="file" accept="image/*" multiple id="image-upload" onChange={onUpload} />
+      </div>
+    </Tippy>
   );
 };
 

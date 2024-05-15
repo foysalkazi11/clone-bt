@@ -6,7 +6,7 @@ import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
 import { useQuery } from "@apollo/client";
 import { GET_SPACE_MEMBERS } from "@graphql/participant.graphql";
 import Headline from "@atomic/molecules/Headline/Headline.component";
-import { faGrid2, faTimes, faUserGear } from "@fortawesome/pro-light-svg-icons";
+import { faTimes, faUserGear } from "@fortawesome/pro-light-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -27,8 +27,10 @@ import FilterWithInput from "@atomic/molecules/Filter/FilterWithInput/FilterWith
 import { GET_ALL_SPACES_FOR_ADMIN } from "@graphql/space.graphql";
 import { columns } from "./partials/table/Space.table";
 import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/FilterResultWithMenu.component";
+import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
+import { faGrid2 } from "@fortawesome/pro-solid-svg-icons";
 
-const AdminParticipant = () => {
+const AdminParticipant = ({ params }: PageProps) => {
   const router = useRouter();
   const [filterInput, setFilterInput] = useState("");
   const [sorting, setSorting] = React.useState<SortingState>([]);
@@ -76,10 +78,22 @@ const AdminParticipant = () => {
   //   });
   // }, [fetchMore, pageIndex]);
 
+  const { toSpace } = useNavigation();
+
+  const participants = toSpace({
+    spaceType: params?.spaceType,
+    space: params?.space,
+    page: routes.library.participants,
+    //  queryParams: {
+    //    space: params?.space,
+    //  },
+  });
+
   return (
     <AdminWrapper>
+      <AdminHeader onClose={() => router.push(participants)} middleIcon={faGrid2} middleText="Space" />
       <div className={styles.spaceContainer}>
-        <div className={styles.close}>
+        {/* <div className={styles.close}>
           <Headline
             title="Space"
             icon={faGrid2}
@@ -87,7 +101,7 @@ const AdminParticipant = () => {
               <IconButton onClick={() => router.back()} icon={faTimes} size={30} iconSize={20} variant="secondary" />
             }
           />
-        </div>
+        </div> */}
 
         <div className={styles.settings}>
           <div className={styles.settings__header}>

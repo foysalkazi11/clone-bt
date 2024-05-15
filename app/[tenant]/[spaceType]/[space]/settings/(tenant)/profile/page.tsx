@@ -6,7 +6,7 @@ import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
-import { faBuilding } from "@fortawesome/pro-regular-svg-icons";
+import { faBuilding } from "@fortawesome/pro-solid-svg-icons";
 import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
 import Headline from "@atomic/molecules/Headline/Headline.component";
 import ColorPicker from "@atomic/atoms/Forms/colorpicker/ColorPicker.component";
@@ -18,6 +18,10 @@ import imagePaths from "configs/images";
 import { toastSuccess } from "library/toast";
 import SaveButton from "@atomic/atoms/Button/Save.component";
 import { HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
+import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
+import { useRouter } from "next/navigation";
 
 const tenantSchema = z.object({
   tenantName: z.string(),
@@ -39,7 +43,7 @@ const tenantDefault: TTenant = {
   secondaryColor: "#28c397",
 };
 
-const TenantProfile = ({ params }: { params: { tenant: string } }) => {
+const TenantProfile = ({ params }: PageProps) => {
   const methods = useForm<TTenant>({
     resolver: zodResolver(tenantSchema),
     defaultValues: tenantDefault,
@@ -90,10 +94,23 @@ const TenantProfile = ({ params }: { params: { tenant: string } }) => {
     toastSuccess("Successfully updated the tenant");
   };
 
+  const { toSpace } = useNavigation();
+  const router = useRouter();
+
+  const participants = toSpace({
+    spaceType: params?.spaceType,
+    space: params?.space,
+    page: routes.library.participants,
+    //  queryParams: {
+    //    space: params?.space,
+    //  },
+  });
+
   return (
     <AdminWrapper>
+      <AdminHeader onClose={() => router.push(participants)} middleText="Profile Settings" middleIcon={faBuilding} />
       <div className={styles.profileContainer}>
-        <Headline title="Profile Settings" icon={faBuilding} />
+        {/* <Headline title="Profile Settings" icon={faBuilding} /> */}
         <FormProvider {...methods}>
           <form className={styles.spaceform} onSubmit={methods.handleSubmit(onEditTenant)}>
             <HideOnMobile>

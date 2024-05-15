@@ -160,3 +160,63 @@ div[data-html2canvas-ignore] {
   height: 0;
   pointer-events: none;
 }*/
+
+/* react/tippy start ........ */
+
+#tooltip {
+  // background: #333;
+  // color: white;
+  // font-weight: bold;
+  // padding: 4px 8px;
+  // font-size: 13px;
+  // border-radius: 4px;
+  // display: block;
+  font-size: 1.2rem;
+  color: var(--color-text);
+  border: 1px solid #e5e5e5;
+  background-color: #ffffff;
+  box-shadow: 0px 4px 4px 0px #55555540;
+  border-radius: 0.6rem;
+  padding: 0.8rem 1rem;
+}
+
+#tooltip[data-show] {
+  display: block;
+}
+
+#arrow,
+#arrow::before {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  box-shadow: 4px 4px 4px 0px #55555540;
+}
+
+#arrow {
+  visibility: hidden;
+}
+
+#arrow::before {
+  visibility: visible;
+  content: "";
+  transform: rotate(45deg);
+}
+
+#tooltip[data-popper-placement^="top"] > #arrow {
+  bottom: -8px;
+}
+
+#tooltip[data-popper-placement^="bottom"] > #arrow {
+  top: -8px;
+}
+
+#tooltip[data-popper-placement^="left"] > #arrow {
+  right: -8px;
+}
+
+#tooltip[data-popper-placement^="right"] > #arrow {
+  left: -8px;
+}
+
+/* react/tippy end ........ */

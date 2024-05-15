@@ -5,6 +5,7 @@ import { faFile, faFilePlus } from "@fortawesome/pro-regular-svg-icons";
 import getBtnClass from "../utils/getBtnClass";
 import { uploadFile } from "utils/image/uploadFile";
 import axios from "axios";
+import Tippy from "library/tippy";
 
 export interface FileState {
   id: string;
@@ -81,12 +82,14 @@ const FileTool = (props: FileToolProps) => {
   };
 
   return (
-    <div className={styles.upload}>
-      <label htmlFor="file-upload" className={getBtnClass()}>
-        <Icon icon={faFilePlus} size={13} />
-      </label>
-      <input ref={fileRef} type="file" id="file-upload" multiple onChange={onUpload} />
-    </div>
+    <Tippy content="Files">
+      <div className={styles.upload}>
+        <label htmlFor="file-upload" className={getBtnClass()}>
+          <Icon icon={faFilePlus} size={13} />
+        </label>
+        <input ref={fileRef} type="file" id="file-upload" multiple onChange={onUpload} />
+      </div>
+    </Tippy>
   );
 };
 

@@ -6,7 +6,7 @@ import FilterWithInput from "@atomic/molecules/Filter/FilterWithInput/FilterWith
 import Headline from "@atomic/molecules/Headline/Headline.component";
 import Table from "@atomic/molecules/Table/Table.component";
 import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
-import { faTimes, faUserGear, faArrowLeftLong, faFilter } from "@fortawesome/pro-light-svg-icons";
+import { faTimes, faArrowLeftLong, faFilter } from "@fortawesome/pro-light-svg-icons";
 import React, { useEffect } from "react";
 
 import styles from "./page.module.scss";
@@ -26,6 +26,10 @@ import FilteringOptions from "@atomic/molecules/Filter/FilteringOptions/Filterin
 import AbsolutePanelPanel from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePanel.component";
 import useDebounce from "hooks/useDebounce";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
+import { faUserGear } from "@fortawesome/pro-solid-svg-icons";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 export type TInviteUser = {
   _id?: string | null | undefined;
@@ -259,13 +263,25 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
     participantsRoute = participantsRoute + `?space=${spaceId}`;
   }
 
+  const { toSpace } = useNavigation();
+
+  const participants = toSpace({
+    spaceType: params?.spaceType,
+    space: params?.space,
+    page: routes.settings.space.participants,
+    queryParams: {
+      space: params?.space,
+    },
+  });
+
   const isMd = useMediaQuery("md");
   return (
     <>
       <AdminWrapper>
+        <AdminHeader onClose={() => router.push(participants)} middleIcon={faUserGear} middleText="View Invites" />
         <div className={styles.inviteContainer}>
           {/* <InviteModal spaceSlug={spaceSlug} show={inviteModal} onHide={() => setInviteModal(false)} /> */}
-          <div className={styles.close}>
+          {/* <div className={styles.close}>
             <Headline
               title="Send Invites"
               icon={faUserGear}
@@ -273,7 +289,7 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
                 <IconButton onClick={() => router.back()} icon={faTimes} size={30} iconSize={20} variant="secondary" />
               }
             />
-          </div>
+          </div> */}
           <div className={styles.settings}>
             <div className={styles.settings__header}>
               <div className={styles.settings__headerLeft}>
