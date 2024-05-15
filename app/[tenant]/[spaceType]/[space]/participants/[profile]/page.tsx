@@ -98,6 +98,7 @@ const ProfileFeed = ({ params }: PageProps) => {
             onDelete={() => null}
             onEdit={() => null}
             onViewReply={() => null}
+            onCopyText={() => null}
           />
         </div>
       </Fragment>

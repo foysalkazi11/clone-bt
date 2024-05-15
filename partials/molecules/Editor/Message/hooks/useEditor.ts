@@ -6,6 +6,8 @@ import { Editor } from "@tiptap/react";
 export interface EditorRef {
   focus: () => void;
   edit: (message: Message) => void;
+  reset: () => void;
+  getText: (message: string) => string;
 }
 
 interface EditorProps {
@@ -16,7 +18,7 @@ interface EditorProps {
 }
 const useEditorHandler = (props: EditorProps) => {
   const { ref, editor, setImages, setFiles } = props;
-  const [isEditing, setIsEditing] = useState(false);
+  const [editId, setEditId] = useState("");
   useImperativeHandle(ref, () => ({
     focus() {
       editor?.commands.focus();
@@ -50,10 +52,25 @@ const useEditorHandler = (props: EditorProps) => {
         })) ?? [];
       setFiles(files);
 
-      setIsEditing(true);
+      setEditId(message._id!);
+    },
+    reset() {
+      setEditId("");
+      editor?.commands.clearContent();
+      setImages([]);
+      setFiles([]);
+    },
+    getText(message: string) {
+      /** Temporary storing text in the editor */
+      editor?.commands.setContent(JSON.parse(message));
+      /** Getting the stored text from the editor */
+      const text = editor?.getText() ?? "";
+      /** Clearing the editor content again */
+      editor?.commands.clearContent();
+      return text;
     },
   }));
-  return isEditing;
+  return editId;
 };
 
 export default useEditorHandler;

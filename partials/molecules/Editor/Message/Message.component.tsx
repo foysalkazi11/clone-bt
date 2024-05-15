@@ -46,7 +46,7 @@ export interface MessageContent {
   mentions: string[];
 }
 interface DocumentEditorProps {
-  onClick: (content: MessageContent, isEditing: boolean) => void;
+  onClick: (content: MessageContent, editId: string) => void;
   placeholder?: string;
 }
 
@@ -134,7 +134,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>((props, re
     autofocus: false,
     content: ``,
   });
-  const isEditing = useEditorHandler({
+  const editId = useEditorHandler({
     ref: ref,
     editor: editor,
     setImages: setImages,
@@ -163,12 +163,9 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>((props, re
         mentions: parseMentions(content),
         files,
       },
-      isEditing,
+      editId,
     );
 
-    editor.commands.clearContent();
-    setImages([]);
-    setFiles([]);
     setHeight(initialHeight);
   };
 

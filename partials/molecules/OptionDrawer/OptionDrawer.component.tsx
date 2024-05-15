@@ -21,14 +21,17 @@ interface DrawerProps {
   onPinMessage: (message: Message) => void;
   /** Handler for replying to a post */
   onReply: () => void;
+  /** Handler to edit message */
+  onEdit: (message: Message) => void;
   /** Handler to delete message */
   onDelete: (id: string) => void;
+  /** Handler for copy message */
+  onCopyText: (content: string) => void;
 }
 const Drawer: React.FC<DrawerProps> = (props) => {
-  const { message, onHide, onPinMessage, onReply, onDelete } = props;
+  const { message, onHide, onPinMessage, onReply, onDelete, onEdit, onCopyText } = props;
   const show = message !== null;
 
-  // const ref = useHideOnClickOutside(onHide);
   const handlers = useSwipeable({ onSwipedDown: onHide, swipeDuration: 300, trackMouse: true });
 
   return (
@@ -46,13 +49,23 @@ const Drawer: React.FC<DrawerProps> = (props) => {
           </button>
         </li>
         <li>
-          <button>
+          <button
+            onClick={() => {
+              onEdit(message!);
+              onHide();
+            }}
+          >
             <Icon icon={faPen} />
             Edit Message
           </button>
         </li>
         <li>
-          <button onClick={() => onPinMessage(message!)}>
+          <button
+            onClick={() => {
+              onPinMessage(message!);
+              onHide();
+            }}
+          >
             <Icon icon={faThumbTack} />
             Pin Message
           </button>
@@ -70,13 +83,23 @@ const Drawer: React.FC<DrawerProps> = (props) => {
           </button>
         </li>
         <li>
-          <button>
+          <button
+            onClick={() => {
+              onCopyText(message!.content!);
+              onHide();
+            }}
+          >
             <Icon icon={faClone} />
             Copy Message Text
           </button>
         </li>
         <li>
-          <button onClick={() => onDelete(message!._id!)}>
+          <button
+            onClick={() => {
+              onDelete(message!._id!);
+              onHide();
+            }}
+          >
             <Icon icon={faTrash} />
             Delete Message
           </button>

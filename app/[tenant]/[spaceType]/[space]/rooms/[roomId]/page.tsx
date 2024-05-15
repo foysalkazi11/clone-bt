@@ -151,6 +151,7 @@ const SpaceThread = (props: RoomThreadProps) => {
             onDelete={() => null}
             onEdit={() => null}
             onViewReply={() => null}
+            onCopyText={() => null}
           />
           <div ref={bottom} />
         </div>

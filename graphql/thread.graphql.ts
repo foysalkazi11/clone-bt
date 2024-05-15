@@ -36,6 +36,14 @@ export const CREATE_POST = gql(`
   }
 `);
 
+export const EDIT_POST = gql(`
+  mutation EditPost($input: EditMessageInput!) {
+    editAMessage(input: $input) {
+      ...Message
+    }
+  }
+`);
+
 export const DELETE_POST = gql(`
   mutation DeletePost($input: PinMessageInput!) {
     deleteAMessage(input: $input)

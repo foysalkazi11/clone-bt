@@ -12,6 +12,7 @@ import {
   CREATE_POST,
   SUBCRIBE_SPACE_MESSAGE,
   DELETE_POST,
+  EDIT_POST,
 } from "@graphql/thread.graphql";
 
 import styles from "./SpaceThread.module.scss";
@@ -22,6 +23,7 @@ import { DEFAULT_THREAD_REPLY, TThreadReply } from "@atomic/molecules/Post/Post.
 import { addMessageToThread } from "@graphql/cache/_thread";
 import { useTenant } from "context/Tenant.context";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
+import { toast } from "react-toastify";
 
 const SpaceThread = () => {
   const { banner } = useTenant();
@@ -51,10 +53,10 @@ const SpaceThread = () => {
       addMessageToThread(cache, data?.createMessage);
     },
   });
+  const [editMessage] = useMutation(EDIT_POST);
   const [deleteMessage] = useMutation(DELETE_POST, {
     update(cache, { data }) {
-      // if (!data || !data?.deleteMessage) return;
-      // addMessageToThread(cache, data?.deleteMessage);
+      cache.evict({ id: `Message:${data?.deleteAMessage}` });
     },
   });
 
@@ -69,7 +71,7 @@ const SpaceThread = () => {
   }, [data?.listMessagesForSpace?.nextToken, fetchMore]);
 
   const handlePost = useCallback(
-    async (content: MessageContent, isEditing: boolean) => {
+    async (content: MessageContent, editId: string) => {
       if (content.files.some((file) => file.loading)) return;
       if (content.images.some((image) => image.loading)) return;
 
@@ -115,24 +117,38 @@ const SpaceThread = () => {
         replies: [],
       };
 
-      postMessage({
-        variables: {
-          input: {
-            space: spaceId,
-            parentId: reply.parent?._id,
-            replySiblingId: reply.sibling?._id,
-            ...content,
-            files,
-            images,
+      const post = {
+        space: spaceId,
+        parentId: reply.parent?._id,
+        replySiblingId: reply.sibling?._id,
+        ...content,
+        files,
+        images,
+      };
+
+      if (editId !== "") {
+        editMessage({
+          variables: {
+            input: { ...post, _id: editId },
           },
-        },
-        optimisticResponse: {
-          createMessage: optimisticPost,
-        },
-      });
+          optimisticResponse: {
+            editAMessage: optimisticPost,
+          },
+        });
+      } else {
+        postMessage({
+          variables: {
+            input: post,
+          },
+          optimisticResponse: {
+            createMessage: optimisticPost,
+          },
+        });
+      }
       setReply(DEFAULT_THREAD_REPLY);
+      editorRef.current?.reset();
     },
-    [id, image, name, postMessage, reply, space, spaceId],
+    [editMessage, id, image, name, postMessage, reply.parent?._id, reply.sibling, space.name, space.spaceType, spaceId],
   );
 
   const handleSubscription = () => {
@@ -197,10 +213,15 @@ const SpaceThread = () => {
           room: "",
         },
       },
-      update(cache) {
-        cache.evict({ id: `Message:${id}` });
+      optimisticResponse: {
+        deleteAMessage: id,
       },
     });
+  };
+
+  const handleCopyText = (content: string) => {
+    const text = editorRef.current?.getText(content)!;
+    navigator.clipboard.writeText(text);
   };
 
   return (
@@ -220,6 +241,7 @@ const SpaceThread = () => {
             onSubscribe={handleSubscription}
             onEdit={handleEdit}
             onDelete={handleDelete}
+            onCopyText={handleCopyText}
           />
         </div>
         {!isHome && (

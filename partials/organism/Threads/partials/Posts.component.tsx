@@ -17,10 +17,11 @@ interface PostsProps {
   onSubscribe: () => void;
   onEdit: (message: Message) => void;
   onDelete: (id: string) => void;
+  onCopyText: (content: string) => void;
 }
 
 const Posts = (props: PostsProps) => {
-  const { posts, replyState, onFetchMore, onSubscribe, onReply, onViewReply, onEdit, onDelete } = props;
+  const { posts, replyState, onFetchMore, onSubscribe, onReply, onViewReply, onEdit, onDelete, onCopyText } = props;
 
   const [message, setMessage] = useState<Message | null>(null);
 
@@ -131,7 +132,9 @@ const Posts = (props: PostsProps) => {
         onHide={() => setMessage(null)}
         onPinMessage={pinMessage}
         onReply={() => onReply!({ parent: message, sibling: null })}
+        onEdit={onEdit}
         onDelete={onDelete}
+        onCopyText={onCopyText}
       />
     </Fragment>
   );
