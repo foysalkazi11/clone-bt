@@ -30,7 +30,7 @@ import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import { faGrid2 } from "@fortawesome/pro-solid-svg-icons";
 
-const AdminParticipant = () => {
+const AdminParticipant = ({ params }: PageProps) => {
   const router = useRouter();
   const [filterInput, setFilterInput] = useState("");
   const [sorting, setSorting] = React.useState<SortingState>([]);
@@ -78,9 +78,20 @@ const AdminParticipant = () => {
   //   });
   // }, [fetchMore, pageIndex]);
 
+  const { toSpace } = useNavigation();
+
+  const participants = toSpace({
+    spaceType: params?.spaceType,
+    space: params?.space,
+    page: routes.library.participants,
+    //  queryParams: {
+    //    space: params?.space,
+    //  },
+  });
+
   return (
     <AdminWrapper>
-      <AdminHeader middleIcon={faGrid2} middleText="Space" />
+      <AdminHeader onClose={() => router.push(participants)} middleIcon={faGrid2} middleText="Space" />
       <div className={styles.spaceContainer}>
         {/* <div className={styles.close}>
           <Headline

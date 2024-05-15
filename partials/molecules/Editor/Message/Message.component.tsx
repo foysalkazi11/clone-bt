@@ -36,6 +36,8 @@ import { useTenant } from "context/Tenant.context";
 import { FILE_TYPE_ICONS } from "data/icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import useResizeMessageBox from "./partials/useResizeMessageBox";
+import Tippy from "library/tippy";
 
 export interface MessageContent {
   content: string;
@@ -50,7 +52,6 @@ interface DocumentEditorProps {
 }
 
 const initialHeight = 60;
-const minHeight = 60;
 
 const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
   const { onClick, placeholder = "Write message..." } = props;
@@ -60,44 +61,10 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
 
   const [images, setImages] = useState<ImageState[]>([]);
   const [files, setFiles] = useState<FileState[]>([]);
+  const submitBtnRef = useRef<HTMLButtonElement>(null);
 
-  const [height, setHeight] = useState(initialHeight);
-  const [isResizing, setIsResizing] = useState(false);
-  const resizeIconRef = useRef<HTMLDivElement>(null);
-  const windowHeight = useRef<number>(window.innerHeight);
-
-  useEffect(() => {
-    const handleResize = () => {
-      console.log({ innerHeight: window.innerHeight, documentHight: document.documentElement.clientHeight });
-
-      windowHeight.current = window.innerHeight - document.documentElement.clientHeight;
-    };
-
-    window.addEventListener("resize", handleResize);
-
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  const handleTouchStart: React.TouchEventHandler<HTMLDivElement> = (event) => {
-    if (resizeIconRef.current) {
-      setIsResizing(true);
-      event.preventDefault(); // Prevent default behavior
-    }
-  };
-
-  const handleTouchMove: React.TouchEventHandler<HTMLDivElement> = (event) => {
-    if (isResizing) {
-      const calculateHight = Math.min(windowHeight.current - event.touches[0].clientY, windowHeight.current - 170);
-
-      const newHeight = Math.max(minHeight, calculateHight);
-
-      setHeight(newHeight);
-    }
-  };
-
-  const handleTouchEnd: React.TouchEventHandler<HTMLDivElement> = () => {
-    setIsResizing(false);
-  };
+  const { handleTouchEnd, handleTouchMove, handleTouchStart, height, setHeight, resizeIconRef, inputRef } =
+    useResizeMessageBox();
 
   const [getSuggestion] = useLazyQuery(GET_MENTION_SUGGESTION, {
     variables: {
@@ -188,6 +155,14 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
   //   }
   // }, [editor, editor?.isFocused]);
 
+  useEffect(() => {
+    if (!editor?.isFocused && submitBtnRef.current) {
+      submitBtnRef.current.style.top = `${10}px`;
+    } else if (editor?.isFocused && submitBtnRef.current) {
+      submitBtnRef.current.style.top = `${height + 10}px`;
+    }
+  }, [editor?.isFocused, height]);
+
   if (!editor) return <Fragment />;
 
   return (
@@ -251,44 +226,61 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
           }`}
         >
           <div className={styles.toolbar__btns}>
-            <button className={getBtnClass()} onClick={() => editor.commands.enter()}>
-              <Icon icon={faArrowTurnDownRight} size={13} />
-            </button>
-            <button
-              className={getBtnClass(editor?.isActive("bold"))}
-              onClick={() => editor.chain().focus().toggleBold().run()}
-            >
-              <Icon icon={faBold} size={13} />
-            </button>
-            <button
-              className={getBtnClass(editor?.isActive("italic"))}
-              onClick={() => editor.chain().focus().toggleItalic().run()}
-            >
-              <Icon icon={faItalic} size={13} />
-            </button>
-            <button className={getBtnClass()} onClick={() => editor.chain().focus().toggleStrike().run()}>
-              <Icon icon={faStrikethrough} size={13} />
-            </button>
-            <button
-              className={getBtnClass(editor?.isActive("blockquote"))}
-              onClick={() => editor.chain().focus().toggleBlockquote().run()}
-            >
-              <Icon icon={faQuoteRight} size={13} />
-            </button>
-            <button className={getBtnClass()} onClick={() => editor.chain().focus().toggleOrderedList().run()}>
-              <Icon icon={faListOl} size={13} />
-            </button>
-            <button className={getBtnClass()} onClick={() => editor.chain().focus().toggleBulletList().run()}>
-              <Icon icon={faListUl} size={13} />
-            </button>
+            <Tippy content="Enter">
+              <button className={getBtnClass()} onClick={() => editor.commands.enter()}>
+                <Icon icon={faArrowTurnDownRight} size={13} />
+              </button>
+            </Tippy>
+            <Tippy content="Bold">
+              <button
+                className={getBtnClass(editor?.isActive("bold"))}
+                onClick={() => editor.chain().focus().toggleBold().run()}
+              >
+                <Icon icon={faBold} size={13} />
+              </button>
+            </Tippy>
+            <Tippy content="Italic">
+              <button
+                className={getBtnClass(editor?.isActive("italic"))}
+                onClick={() => editor.chain().focus().toggleItalic().run()}
+              >
+                <Icon icon={faItalic} size={13} />
+              </button>
+            </Tippy>
+            <Tippy content="Strikethrough">
+              <button className={getBtnClass()} onClick={() => editor.chain().focus().toggleStrike().run()}>
+                <Icon icon={faStrikethrough} size={13} />
+              </button>
+            </Tippy>
+            <Tippy content="Blockquote">
+              <button
+                className={getBtnClass(editor?.isActive("blockquote"))}
+                onClick={() => editor.chain().focus().toggleBlockquote().run()}
+              >
+                <Icon icon={faQuoteRight} size={13} />
+              </button>
+            </Tippy>
+            <Tippy content="Ordered List">
+              <button className={getBtnClass()} onClick={() => editor.chain().focus().toggleOrderedList().run()}>
+                <Icon icon={faListOl} size={13} />
+              </button>
+            </Tippy>
+            <Tippy content="Unordered List">
+              <button className={getBtnClass()} onClick={() => editor.chain().focus().toggleBulletList().run()}>
+                <Icon icon={faListUl} size={13} />
+              </button>
+            </Tippy>
             <LinkTool editor={editor} />
             <ImageTool tenant={tenant} setImages={setImages} />
             <FileTool setFiles={setFiles} />
           </div>
-          <button aria-label="Submit" className={styles.toolbar__send} onClick={onSubmit}>
+          {/* <button aria-label="Submit" className={`${styles.toolbar__send}`} onClick={onSubmit}>
             <Icon size={13} icon={faSend} />
-          </button>
+          </button> */}
         </div>
+        <button aria-label="Submit" className={`${styles.fakeSentBut}`} onClick={onSubmit} ref={submitBtnRef}>
+          <Icon size={13} icon={faSend} />
+        </button>
       </div>
       <div
         className={`${styles.editorPaddingBoxWhenFixed} ${isMd && styles.editorPaddingBoxWhenFixed__isMobile} ${

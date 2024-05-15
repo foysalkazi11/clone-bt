@@ -39,83 +39,6 @@ const getGeoTimeZone = async (longitude: number, latitude: number) => {
 
 export default getGeoTimeZone;
 
-export function getUserLocalTimeOne(userData: TimeZoneDataType) {
-  // const { gmtOffset, dst, timestamp } = userData;
-  // const isDst = dst === "1";
-  // const offsetInSeconds = gmtOffset - (isDst ? 1 * 60 * 60 * 1000 : 0); // Subtract DST offset if applicable
-  // const localTimestamp = timestamp + offsetInSeconds;
-  // const localDate = new Date(localTimestamp * 1000);
-  // const hours = localDate.getHours();
-  // const minutes = localDate.getMinutes();
-  // const period = hours >= 12 ? "PM" : "AM";
-  // const formattedHours = hours % 12 || 12;
-  // const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes;
-  // return `${formattedHours}:${formattedMinutes} ${period}`;
-
-  const { gmtOffset, dst, timestamp, zoneName } = userData;
-  const isDst = dst === "1";
-  const offsetInSeconds = gmtOffset + (isDst ? 3600000 : 0); // Include DST offset if applicable
-  const localTimestamp = timestamp + offsetInSeconds;
-  const localDate = new Date(localTimestamp * 1000);
-
-  // Set the time zone
-  const timeZoneOptions = { timeZone: zoneName };
-  const formattedTime = localDate.toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-    timeZone: userData.zoneName,
-  });
-
-  return formattedTime;
-}
-
-export function getUserLocalTimeTwo(userData: TimeZoneDataType) {
-  // Extract timestamp (handle potential absence)
-  const timestamp = userData.timestamp || 0;
-
-  // Extract GMT offset (handle potential absence)
-  const gmtOffset = (userData.gmtOffset || 0) / 60;
-
-  // Check for required data (timestamp at least)
-  if (!timestamp) {
-    throw new Error("Missing required data: timestamp");
-  }
-
-  // Create a Date object with the user's timestamp in UTC
-  const utcDate = new Date(timestamp * 1000);
-
-  // Calculate offset in milliseconds considering DST
-
-  const dstOffset = userData.dst === "1" ? -1 * 60 * 60 * 1000 : 0; // Adjust for DST if enabled (subtract 1 hour)
-  const offsetMs = gmtOffset * 60 * 60 * 1000 + dstOffset;
-
-  // Create a new Date object with the local time
-  const localDate = new Date(utcDate.getTime() + offsetMs);
-
-  // Get hours, minutes, and format AM/PM
-  const hours = localDate.getHours() % 12 || 12;
-  const minutes = localDate.getMinutes().toString().padStart(2, "0");
-  const amPm = localDate.getHours() >= 12 ? "PM" : "AM";
-
-  // Return the formatted time string
-  return `${hours}:${minutes} ${amPm}`;
-}
-
-export function getUserLocalTimeThree(data: TimeZoneDataType) {
-  let d = new Date();
-  let localTime = d.getTime();
-  let localOffset = d.getTimezoneOffset() * 60000;
-
-  // obtain UTC time in msec
-  let utc = localTime + localOffset;
-  // create new Date object for different city
-  // using supplied offset
-  var nd = new Date(utc + 3600000 * data.gmtOffset);
-  const timeZoneOptions = { timeZone: data.zoneName };
-  return nd.toLocaleTimeString("en-US", timeZoneOptions);
-}
-
 export function getUserLocalTime(userData: TimeZoneDataType) {
   const { gmtOffset, timestamp, dst, zoneStart } = userData;
 
@@ -229,16 +152,16 @@ export function getTimeWithGMTValue(gmtOffsetData: number) {
   const gmt = `${sign}${+formattedHours}.${+formattedMinutes}`;
 
   const gmtOffset = +gmt * 60; // GMT-4
-  const currentDate = getCurrentDateWithGMTOffset(gmtOffset);
-  return currentDate;
+  const currentTime = getCurrentDateWithGMTOffset(gmtOffset);
+  return currentTime;
 }
 
 function getCurrentDateWithGMTOffset(gmtOffset: number) {
   const now = new Date();
   const gmtOffsetMilliseconds = gmtOffset * 60 * 1000; // Convert minutes to milliseconds
   const adjustedTime = new Date(now.getTime() + gmtOffsetMilliseconds);
-
-  return convertUtcToLocalTime(adjustedTime.toISOString());
+  const localTime = convertUtcToLocalTime(adjustedTime.toISOString());
+  return localTime;
 }
 
 function convertUtcToLocalTime(utcDateString: string) {

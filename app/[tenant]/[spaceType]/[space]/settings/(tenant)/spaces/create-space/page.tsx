@@ -19,11 +19,13 @@ import { faArrowLeft, faCircleXmark, faPlus, faSearch } from "@fortawesome/pro-l
 import Chips from "@atomic/molecules/Chips/Chips.component";
 import { SPACE_TYPE } from "data/spaces";
 import SaveButton from "@atomic/atoms/Button/Save.component";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import notification from "@atomic/atoms/Notification.component";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import { faGear, faGrid, faGrid2, faUserGear } from "@fortawesome/pro-solid-svg-icons";
 import { HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 const spaceSchema = z.object({
   name: z.string(),
@@ -129,9 +131,22 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
     }
   };
 
+  const { toSpace } = useNavigation();
+  const router = useRouter();
+
+  const spaces = toSpace({
+    spaceType: params?.spaceType,
+    space: params?.space,
+    page: routes.settings.space.spaces,
+    //  queryParams: {
+    //    space: params?.space,
+    //  },
+  });
+
   return (
     <AdminWrapper>
       <AdminHeader
+        onClose={() => router.push(spaces)}
         leftIcon={spaceId ? faArrowLeft : faCircleXmark}
         middleText={`${spaceId ? "Edit" : "Create"} Space`}
         middleIcon={faGrid2}
