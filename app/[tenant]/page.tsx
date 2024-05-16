@@ -23,7 +23,7 @@ interface SpaceProps {
     tenant: string;
   };
 }
-const Space = ({ params }: SpaceProps) => {
+const Space = ({ params }: PageProps) => {
   const { existInTenant, id: user } = useUser();
   const { name, banner } = useTenant();
   const navigation = useNavigation();
@@ -95,7 +95,9 @@ const Space = ({ params }: SpaceProps) => {
               <div>
                 <div className={styles.headline}>
                   <h3>Recent Spaces</h3>
-                  <button>View All</button>
+                  <Link className={styles.headline__link} href={`${params.tenant}/viewall/recent?spaceCardType=recent`}>
+                    View All
+                  </Link>
                 </div>
                 <div className={styles.headlineBottomBorder}> </div>
 
@@ -107,7 +109,9 @@ const Space = ({ params }: SpaceProps) => {
             <div>
               <div className={styles.headline}>
                 <h3>Featured Communities</h3>
-                <button>View All</button>
+                <Link className={styles.headline__link} href={`${params.tenant}/viewall/featured?spaceCardType=user`}>
+                  View All
+                </Link>
               </div>
               <div className={styles.headlineBottomBorder}> </div>
 
@@ -123,7 +127,7 @@ const Space = ({ params }: SpaceProps) => {
             <div>
               <div className={styles.headline}>
                 <h3>Upcoming Events</h3>
-                <button>View All</button>
+                <button className={styles.headline__link}>View All</button>
               </div>
               <div className={styles.headlineBottomBorder}> </div>
 
