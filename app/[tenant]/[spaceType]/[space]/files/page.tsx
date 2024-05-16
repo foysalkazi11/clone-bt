@@ -14,7 +14,6 @@ import { useSpace } from "hooks/useSpace";
 import { FilesQuery, ImagesQuery } from "@type/graphql";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Link from "next/link";
-import routes from "routes";
 import getDateDistance from "utils/date/getDateDistance";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
@@ -51,7 +50,9 @@ const Files = () => {
         </Actionbar>
         <div className={styles.wrapper}>
           <header className={styles.actions}>
-            <span>0 Results</span>
+            <span>
+              {display === "docs" ? files?.listUserFiles.files.length : images?.listUserImages.images.length} Results
+            </span>
             <menu className={styles.actions__menu}>
               <li className={display === "images" ? styles.active : ""}>
                 <button onClick={() => setDisplay("images")}>Images</button>
@@ -134,47 +135,49 @@ interface FilesProps {
 }
 
 const Docs = (props: FilesProps) => {
-  const { files, show } = props;
+  const { show, files } = props;
   const [showFile, setShowFile] = useState(false);
-  const [file, setFile] = useState<{ uri: string }[]>([]);
+  const [file, setFile] = useState<TFile | null>(null);
 
   const onShowFile = (file: TFile) => {
-    setFile([{ uri: file.url }]);
+    setFile(file);
     setShowFile(true);
+  };
+
+  const onHideFile = () => {
+    setFile(null);
+    setShowFile(false);
   };
 
   return (
     <Fragment>
-      <Modal className={styles.modal} show={showFile} hideModal={() => setShowFile(false)}>
-        <Docviewer docs={file} />
+      <Modal className={styles.modal} show={showFile} hideModal={onHideFile}>
+        <Docviewer file={file} onHide={onHideFile} />
       </Modal>
       <ul style={{ display: show ? "block" : "none" }} className={styles.files}>
-        <li className={styles.file}>
-          <h6 className={styles.file__name}>
-            <Icon>{FILE_TYPE_ICONS["pdf"] ?? "unknown"}</Icon>
-            book.pdf
-          </h6>
-          <p>8h ago</p>
-          <span className={styles.file__actions}>
-            <Avatar
-              src={"https://bigtopa-bucket.s3.amazonaws.com/blending/users/65ac7e596192856279e252a4/avatar"}
-              size={20}
-            />
-            <Link href="" className="mr-5">
-              <IconButton icon={faCommentLines} size={25} iconSize={20} />
-            </Link>
-            <IconButton icon={faEllipsisV} size={25} iconSize={20} />
-          </span>
-        </li>
-        {/* {files.map(({ file }) => (
-        <li key={file?.name!}>
-          <Icon>{FILE_TYPE_ICONS[file?.type!] ?? "unknown"}</Icon>
-          <div>
-            <h4>{file?.name} </h4>
-            <p>{file?.type!.toUpperCase()}</p>
-          </div>
-        </li>
-      ))} */}
+        {files.map(({ file }) => (
+          <li key={file.name} className={styles.file} onClick={() => onShowFile(file)}>
+            <Icon className={styles.file__icon}>{FILE_TYPE_ICONS["pdf"] ?? "unknown"}</Icon>
+            <div className={styles.file__content}>
+              <h6 className={styles.file__name}>book.pdf</h6>
+              <div className={styles.file__info}>
+                <p>
+                  8h ago<span>32 MB</span>
+                </p>
+                <span className={styles.file__actions}>
+                  <Avatar
+                    src={"https://bigtopa-bucket.s3.amazonaws.com/blending/users/65ac7e596192856279e252a4/avatar"}
+                    size={20}
+                  />
+                  <Link href="" className="mr-5">
+                    <IconButton icon={faCommentLines} size={25} iconSize={20} />
+                  </Link>
+                  <IconButton icon={faEllipsisV} size={25} iconSize={20} />
+                </span>
+              </div>
+            </div>
+          </li>
+        ))}
       </ul>
     </Fragment>
   );

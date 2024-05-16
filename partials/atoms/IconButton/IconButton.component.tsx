@@ -1,7 +1,7 @@
 import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import getColor from "utils/colors/getColor";
-import React, { CSSProperties, InputHTMLAttributes } from "react";
+import React, { CSSProperties, InputHTMLAttributes, forwardRef } from "react";
 
 import styles from "./IconButton.module.scss";
 
@@ -37,7 +37,7 @@ interface IconButtonProps {
   onClick?: (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => any;
 }
 
-function IconButton(props: IconButtonProps): JSX.Element {
+const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>((props, ref) => {
   let {
     variant,
     title,
@@ -76,6 +76,7 @@ function IconButton(props: IconButtonProps): JSX.Element {
 
   return (
     <button
+      ref={ref}
       type={type}
       aria-label={title}
       title={title}
@@ -105,8 +106,9 @@ function IconButton(props: IconButtonProps): JSX.Element {
       )}
     </button>
   );
-}
+});
 
+IconButton.displayName = "IconButton";
 IconButton.defaultProps = {
   variant: "fade",
   // size: 40,

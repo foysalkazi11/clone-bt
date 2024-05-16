@@ -27,3 +27,5 @@ export function addMessageToThread(cache: ApolloCache<object>, message: Message)
     });
   }
 }
+
+export function editMessageToThread(cache: ApolloCache<object>, message: Message) {}

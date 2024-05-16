@@ -4,7 +4,7 @@ import { useMutation, useQuery } from "@apollo/client";
 import { Editor } from "@tiptap/react";
 
 import MessageForm, { MessageContent } from "@atomic/molecules/Editor/Message/Message.component";
-import { POST_THREAD, SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
+import { CREATE_POST, SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
 
 import styles from "./page.module.scss";
 import parseMentions from "@atomic/molecules/Editor/Message/utils/parseMentions";
@@ -44,7 +44,7 @@ const SpaceThread = (props: RoomThreadProps) => {
     },
   });
 
-  const [postMessage] = useMutation(POST_THREAD, {
+  const [postMessage] = useMutation(CREATE_POST, {
     update(cache, { data }) {
       if (!data || !data?.createMessage) return;
       const cacheId = cache.identify(data.createMessage);
@@ -148,6 +148,10 @@ const SpaceThread = (props: RoomThreadProps) => {
             onReply={handleReply}
             onFetchMore={handleFetch}
             onSubscribe={handleSubscription}
+            onDelete={() => null}
+            onEdit={() => null}
+            onViewReply={() => null}
+            onCopyText={() => null}
           />
           <div ref={bottom} />
         </div>

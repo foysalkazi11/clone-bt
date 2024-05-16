@@ -36,6 +36,7 @@ import { useTenant } from "context/Tenant.context";
 import { FILE_TYPE_ICONS } from "data/icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import useEditorHandler, { EditorRef } from "./hooks/useEditor";
 import useResizeMessageBox from "./partials/useResizeMessageBox";
 import Tippy from "library/tippy";
 
@@ -47,13 +48,13 @@ export interface MessageContent {
   mentions: string[];
 }
 interface DocumentEditorProps {
-  onClick: (content: MessageContent, editor: Editor) => void;
+  onClick: (content: MessageContent, editId: string) => void;
   placeholder?: string;
 }
 
 const initialHeight = 60;
 
-const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
+const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>((props, ref) => {
   const { onClick, placeholder = "Write message..." } = props;
 
   const { id: space } = useSpace();
@@ -101,12 +102,12 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
     autofocus: false,
     content: ``,
   });
-
-  useImperativeHandle(ref, () => ({
-    focus() {
-      editor?.commands.focus();
-    },
-  }));
+  const editId = useEditorHandler({
+    ref: ref,
+    editor: editor,
+    setImages: setImages,
+    setFiles: setFiles,
+  });
 
   const onEnterPress = (e: React.KeyboardEvent<HTMLDivElement>) => {
     /**
@@ -130,12 +131,9 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
         mentions: parseMentions(content),
         files,
       },
-      editor,
+      editId,
     );
 
-    editor.commands.clearContent();
-    setImages([]);
-    setFiles([]);
     setHeight(initialHeight);
   };
 
@@ -199,7 +197,7 @@ const MessageForm = forwardRef((props: DocumentEditorProps, ref) => {
             {images.map((image, idx) => {
               return (
                 <figure key={idx} className={styles.images__figure}>
-                  <img src={image.objectUrl} alt="" />
+                  <img src={image.objectUrl || image.url} alt="" />
                   {image.loading ? <Spinner size={16} stroke="blue" className={styles.loader} /> : null}
                   <button title="Remove image" className={styles.closebutton} onClick={() => onRemoveImage(image.url!)}>
                     <Icon icon={faTimes} size={12} />

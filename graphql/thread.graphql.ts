@@ -28,10 +28,24 @@ export const SUBCRIBE_SPACE_MESSAGE = gql(`
   }
 `);
 
-export const POST_THREAD = gql(`
-  mutation PostSpaceMessage($input: MessageInput) {
+export const CREATE_POST = gql(`
+  mutation CreatePost($input: MessageInput) {
     createMessage(input: $input) {
       ...Message
     }
+  }
+`);
+
+export const EDIT_POST = gql(`
+  mutation EditPost($input: EditMessageInput!) {
+    editAMessage(input: $input) {
+      ...Message
+    }
+  }
+`);
+
+export const DELETE_POST = gql(`
+  mutation DeletePost($input: PinMessageInput!) {
+    deleteAMessage(input: $input)
   }
 `);

@@ -156,8 +156,12 @@ const documents = {
     types.RepliesDocument,
   "\n  subscription OnSpaceMessage($space: String!) {\n    onCreateMessageBySpaceId(space: $space) {\n      ...Message\n    }\n  }\n":
     types.OnSpaceMessageDocument,
-  "\n  mutation PostSpaceMessage($input: MessageInput) {\n    createMessage(input: $input) {\n      ...Message\n    }\n  }\n":
-    types.PostSpaceMessageDocument,
+  "\n  mutation CreatePost($input: MessageInput) {\n    createMessage(input: $input) {\n      ...Message\n    }\n  }\n":
+    types.CreatePostDocument,
+  "\n  mutation EditPost($input: EditMessageInput!) {\n    editAMessage(input: $input) {\n      ...Message\n    }\n  }\n":
+    types.EditPostDocument,
+  "\n  mutation DeletePost($input: PinMessageInput!) {\n    deleteAMessage(input: $input)\n  }\n":
+    types.DeletePostDocument,
   "\n  query User($userId: String) {\n    getUserInfo(userId: $userId) {\n      _id\n      displayName\n      email\n      firstName\n      image\n      lastName\n      role\n      location\n      description\n      timeZone\n      postCount\n    }\n  }\n":
     types.UserDocument,
   "\n  query IdentifyUser($input: CheckUserExistenceInput!) {\n    checkUserExistence(input: $input)\n  }\n":
@@ -632,8 +636,20 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation PostSpaceMessage($input: MessageInput) {\n    createMessage(input: $input) {\n      ...Message\n    }\n  }\n",
-): (typeof documents)["\n  mutation PostSpaceMessage($input: MessageInput) {\n    createMessage(input: $input) {\n      ...Message\n    }\n  }\n"];
+  source: "\n  mutation CreatePost($input: MessageInput) {\n    createMessage(input: $input) {\n      ...Message\n    }\n  }\n",
+): (typeof documents)["\n  mutation CreatePost($input: MessageInput) {\n    createMessage(input: $input) {\n      ...Message\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation EditPost($input: EditMessageInput!) {\n    editAMessage(input: $input) {\n      ...Message\n    }\n  }\n",
+): (typeof documents)["\n  mutation EditPost($input: EditMessageInput!) {\n    editAMessage(input: $input) {\n      ...Message\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation DeletePost($input: PinMessageInput!) {\n    deleteAMessage(input: $input)\n  }\n",
+): (typeof documents)["\n  mutation DeletePost($input: PinMessageInput!) {\n    deleteAMessage(input: $input)\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

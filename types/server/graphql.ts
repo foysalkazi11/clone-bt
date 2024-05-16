@@ -336,7 +336,12 @@ export type EditGroup = {
 export type EditMessageInput = {
   _id: Scalars["String"]["input"];
   content: Scalars["String"]["input"];
-  receiverId?: InputMaybe<Scalars["String"]["input"]>;
+  files?: InputMaybe<Array<FileInput>>;
+  images?: InputMaybe<Array<InputMaybe<ImageInput>>>;
+  link?: InputMaybe<Scalars["String"]["input"]>;
+  mentions?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  parentId?: InputMaybe<Scalars["String"]["input"]>;
+  replySiblingId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
 };
@@ -731,6 +736,7 @@ export type Message = ICommonMessage & {
   isPinned?: Maybe<Scalars["Boolean"]["output"]>;
   link?: Maybe<UrlMetaData>;
   mentions?: Maybe<Array<Scalars["String"]["output"]>>;
+  modifiedAt?: Maybe<Scalars["String"]["output"]>;
   parentId?: Maybe<Scalars["String"]["output"]>;
   pinnedBy?: Maybe<Array<Scalars["String"]["output"]>>;
   receiverId?: Maybe<Scalars["String"]["output"]>;
@@ -839,13 +845,13 @@ export type Mutation = {
   createParticipantUserMessage?: Maybe<ChatParticipant>;
   createUserMessage?: Maybe<Message>;
   deleteAGroup: Scalars["String"]["output"];
-  deleteAMessage: Scalars["Boolean"]["output"];
+  deleteAMessage: Scalars["String"]["output"];
   deleteMessagesBySpaceId?: Maybe<Scalars["Boolean"]["output"]>;
   deleteSpaceArchive: Scalars["String"]["output"];
   deleteSpaceBlog: Scalars["String"]["output"];
   deleteSpaceEvent: Scalars["String"]["output"];
   deleteSpaceRoom: Scalars["String"]["output"];
-  editAMessage: Scalars["Boolean"]["output"];
+  editAMessage: Message;
   editASpace: Space;
   editASpaceBlog: SpaceBlog;
   editASpaceEvent: SimpleSpaceEvent;
@@ -1242,6 +1248,11 @@ export type Query = {
   getSpaceRoomById: SpaceRoom;
   /**   Space Invite */
   getTenantInviteInfo: TenantInvitesWithPagination;
+  /**
+   *   viewItemsInAGroup(input: GroupItemsInput!): [Entity!]!
+   * Utility
+   */
+  getTimeWithGMTValue: Scalars["String"]["output"];
   /**   User */
   getUserInfo: Member;
   getUserMentionList: Array<UserProfile>;
@@ -1370,6 +1381,10 @@ export type QueryGetSpaceRoomByIdArgs = {
 
 export type QueryGetTenantInviteInfoArgs = {
   input: GetTenantInviteInfoInput;
+};
+
+export type QueryGetTimeWithGmtValueArgs = {
+  gmt: Scalars["Float"]["input"];
 };
 
 export type QueryGetUserInfoArgs = {
@@ -1556,6 +1571,7 @@ export type Space = {
   streamSettings: StreamSettingsType;
   tenant?: Maybe<Tenant>;
   tickets?: Maybe<Array<EventTicketType>>;
+  visitationCount?: Maybe<Scalars["Float"]["output"]>;
 };
 
 export type SpaceBlog = {
@@ -3692,11 +3708,11 @@ export type OnSpaceMessageSubscription = {
   };
 };
 
-export type PostSpaceMessageMutationVariables = Exact<{
+export type CreatePostMutationVariables = Exact<{
   input?: InputMaybe<MessageInput>;
 }>;
 
-export type PostSpaceMessageMutation = {
+export type CreatePostMutation = {
   __typename?: "Mutation";
   createMessage?: {
     __typename?: "Message";
@@ -3771,6 +3787,92 @@ export type PostSpaceMessageMutation = {
     } | null;
   } | null;
 };
+
+export type EditPostMutationVariables = Exact<{
+  input: EditMessageInput;
+}>;
+
+export type EditPostMutation = {
+  __typename?: "Mutation";
+  editAMessage: {
+    __typename?: "Message";
+    _id?: string | null;
+    space?: string | null;
+    content?: string | null;
+    createdAt?: string | null;
+    parentId?: string | null;
+    isPinned?: boolean | null;
+    totalReplies?: number | null;
+    replies?: Array<{
+      __typename?: "Message";
+      _id?: string | null;
+      space?: string | null;
+      content?: string | null;
+      createdAt?: string | null;
+      parentId?: string | null;
+      isPinned?: boolean | null;
+      totalReplies?: number | null;
+      senderProfile?: {
+        __typename?: "UserProfile";
+        _id: string;
+        displayName?: string | null;
+        image?: string | null;
+      } | null;
+      images?: Array<{
+        __typename?: "ImageWithHash";
+        fileName?: string | null;
+        hash?: string | null;
+        url?: string | null;
+      }> | null;
+      files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
+      link?: {
+        __typename?: "UrlMetaData";
+        title?: string | null;
+        image?: string | null;
+        description?: string | null;
+        link?: string | null;
+        platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
+      } | null;
+      spaceInfo?: { __typename?: "BasicSpace"; slug: string; name: string; spaceType: string } | null;
+      siblingMessage?: {
+        __typename?: "Message";
+        senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
+      } | null;
+    }> | null;
+    senderProfile?: {
+      __typename?: "UserProfile";
+      _id: string;
+      displayName?: string | null;
+      image?: string | null;
+    } | null;
+    images?: Array<{
+      __typename?: "ImageWithHash";
+      fileName?: string | null;
+      hash?: string | null;
+      url?: string | null;
+    }> | null;
+    files: Array<{ __typename?: "FileType"; name?: string | null; type: string; url: string }>;
+    link?: {
+      __typename?: "UrlMetaData";
+      title?: string | null;
+      image?: string | null;
+      description?: string | null;
+      link?: string | null;
+      platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
+    } | null;
+    spaceInfo?: { __typename?: "BasicSpace"; slug: string; name: string; spaceType: string } | null;
+    siblingMessage?: {
+      __typename?: "Message";
+      senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
+    } | null;
+  };
+};
+
+export type DeletePostMutationVariables = Exact<{
+  input: PinMessageInput;
+}>;
+
+export type DeletePostMutation = { __typename?: "Mutation"; deleteAMessage: string };
 
 export type UserQueryVariables = Exact<{
   userId?: InputMaybe<Scalars["String"]["input"]>;
@@ -8933,13 +9035,13 @@ export const OnSpaceMessageDocument = {
     },
   ],
 } as unknown as DocumentNode<OnSpaceMessageSubscription, OnSpaceMessageSubscriptionVariables>;
-export const PostSpaceMessageDocument = {
+export const CreatePostDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "mutation",
-      name: { kind: "Name", value: "PostSpaceMessage" },
+      name: { kind: "Name", value: "CreatePost" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
@@ -9094,7 +9196,202 @@ export const PostSpaceMessageDocument = {
       },
     },
   ],
-} as unknown as DocumentNode<PostSpaceMessageMutation, PostSpaceMessageMutationVariables>;
+} as unknown as DocumentNode<CreatePostMutation, CreatePostMutationVariables>;
+export const EditPostDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "EditPost" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "EditMessageInput" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "editAMessage" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: { kind: "Variable", name: { kind: "Name", value: "input" } },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "Message" } }],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MessageFragment" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Message" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "space" } },
+          { kind: "Field", name: { kind: "Name", value: "content" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "senderProfile" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "images" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "fileName" } },
+                { kind: "Field", name: { kind: "Name", value: "hash" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "files" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "type" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "parentId" } },
+          { kind: "Field", name: { kind: "Name", value: "isPinned" } },
+          { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "link" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      { kind: "Field", name: { kind: "Name", value: "favicon" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "siblingMessage" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "senderProfile" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [{ kind: "Field", name: { kind: "Name", value: "displayName" } }],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Message" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Message" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "FragmentSpread", name: { kind: "Name", value: "MessageFragment" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "replies" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "MessageFragment" } }],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<EditPostMutation, EditPostMutationVariables>;
+export const DeletePostDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "DeletePost" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "PinMessageInput" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "deleteAMessage" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: { kind: "Variable", name: { kind: "Name", value: "input" } },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<DeletePostMutation, DeletePostMutationVariables>;
 export const UserDocument = {
   kind: "Document",
   definitions: [

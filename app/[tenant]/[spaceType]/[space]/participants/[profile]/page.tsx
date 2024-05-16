@@ -91,7 +91,15 @@ const ProfileFeed = ({ params }: PageProps) => {
         </div>
         <h4 className={styles.divider}>Latest Posts</h4>
         <div className="ml-20 mr-20">
-          <Posts posts={data?.listMessagesForSpace.items ?? []} onFetchMore={handleFetch} onSubscribe={() => {}} />
+          <Posts
+            posts={data?.listMessagesForSpace.items ?? []}
+            onFetchMore={handleFetch}
+            onSubscribe={() => {}}
+            onDelete={() => null}
+            onEdit={() => null}
+            onViewReply={() => null}
+            onCopyText={() => null}
+          />
         </div>
       </Fragment>
     </SpaceWrapper>

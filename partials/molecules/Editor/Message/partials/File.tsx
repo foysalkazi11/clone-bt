@@ -13,7 +13,7 @@ export interface FileState {
   type: string;
   name: string;
   url: string;
-  size: number;
+  size?: number;
   uploadUrl: string;
 }
 

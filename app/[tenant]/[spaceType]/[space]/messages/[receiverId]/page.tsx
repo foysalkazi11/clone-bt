@@ -108,7 +108,15 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
     <div className={styles.feed}>
       <ThreadHeader title={receiverName} />
       <div className={styles.feed__content}>
-        <Posts posts={data?.listMessagesForUser?.items ?? []} onFetchMore={fetchMore} onSubscribe={subscribeToMore} />
+        <Posts
+          posts={data?.listMessagesForUser?.items ?? []}
+          onFetchMore={fetchMore}
+          onSubscribe={subscribeToMore}
+          onDelete={() => null}
+          onEdit={() => null}
+          onViewReply={() => null}
+          onCopyText={() => null}
+        />
         {/* <div ref={lastMessage} /> */}
       </div>
       <div className={styles.feed__editor}>

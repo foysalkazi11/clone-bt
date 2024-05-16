@@ -3,7 +3,7 @@ import Post, { TThreadReply } from "@atomic/molecules/Post/Post.component";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import { useState, useRef, useEffect, Fragment } from "react";
 import styles from "./Posts.module.scss";
-import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
+import Docviewer, { DocsType } from "@atomic/molecules/Docviewer/Docviewer.component";
 import { TFile } from "@atomic/molecules/Post/partials/File";
 import OptionDrawer from "@atomic/molecules/OptionDrawer/OptionDrawer.component";
 import usePinMessage from "../services/pin.service";
@@ -15,10 +15,13 @@ interface PostsProps {
   onViewReply?: (id: string) => void;
   onFetchMore: () => void;
   onSubscribe: () => void;
+  onEdit: (message: Message) => void;
+  onDelete: (id: string) => void;
+  onCopyText: (content: string) => void;
 }
 
 const Posts = (props: PostsProps) => {
-  const { posts, replyState, onFetchMore, onSubscribe, onReply, onViewReply } = props;
+  const { posts, replyState, onFetchMore, onSubscribe, onReply, onViewReply, onEdit, onDelete, onCopyText } = props;
 
   const [message, setMessage] = useState<Message | null>(null);
 
@@ -26,7 +29,7 @@ const Posts = (props: PostsProps) => {
   const [image, setImage] = useState("");
 
   const [showFile, setShowFile] = useState(false);
-  const [file, setFile] = useState<{ uri: string }[]>([]);
+  const [file, setFile] = useState<TFile | null>(null);
 
   const pinMessage = usePinMessage();
   const observer = useIntersectionObserver(onFetchMore);
@@ -53,7 +56,7 @@ const Posts = (props: PostsProps) => {
   };
 
   const onShowFile = (file: TFile) => {
-    setFile([{ uri: file.url }]);
+    setFile(file);
     setShowFile(true);
   };
 
@@ -63,7 +66,7 @@ const Posts = (props: PostsProps) => {
         <img src={image} alt="" className={styles.modal__image} />
       </Modal>
       <Modal className={styles.modal} show={showFile} hideModal={() => setShowFile(false)}>
-        <Docviewer docs={file} />
+        <Docviewer file={file} onHide={() => setShowFile(false)} />
       </Modal>
       {posts?.map((post, index) => {
         const { _id, replies, totalReplies } = post;
@@ -82,6 +85,8 @@ const Posts = (props: PostsProps) => {
               onReply={() => onReply!({ parent: post, sibling: null })}
               onShowOptions={(message) => setMessage(message)}
               onPinMessage={(message) => pinMessage(message)}
+              onEdit={onEdit}
+              onDelete={onDelete}
             />
             {/* To view all reply */}
             {totalReplies! > 0 && (
@@ -114,6 +119,8 @@ const Posts = (props: PostsProps) => {
                     onReply={() => onReply!({ parent: post, sibling: reply })}
                     onShowOptions={(message) => setMessage(message)}
                     onPinMessage={(message) => pinMessage(message)}
+                    onEdit={onEdit}
+                    onDelete={onDelete}
                   />
                 </div>
               ))}
@@ -125,6 +132,9 @@ const Posts = (props: PostsProps) => {
         onHide={() => setMessage(null)}
         onPinMessage={pinMessage}
         onReply={() => onReply!({ parent: message, sibling: null })}
+        onEdit={onEdit}
+        onDelete={onDelete}
+        onCopyText={onCopyText}
       />
     </Fragment>
   );

@@ -5,7 +5,7 @@ import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import Feed from "./SpaceThread.component";
-import { GET_SPACE_MESSAGES, POST_THREAD, SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
+import { GET_SPACE_MESSAGES, CREATE_POST, SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
 
 window.HTMLElement.prototype.scrollIntoView = function () {};
 document.createRange = () => {
@@ -151,7 +151,7 @@ const mocks = [
   },
   {
     request: {
-      query: POST_THREAD,
+      query: CREATE_POST,
       variables: {
         spaceId,
         message: message,

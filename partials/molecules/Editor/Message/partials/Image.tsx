@@ -10,11 +10,11 @@ import Tippy from "library/tippy";
 
 export interface ImageState {
   id: string;
-  loading?: boolean;
   name: string;
   url: string;
   objectUrl?: string;
-  hash: string;
+  hash?: string;
+  loading?: boolean;
 }
 
 interface ImageToolProps {
