@@ -17,7 +17,7 @@ import TextAlign from "@tiptap/extension-text-align";
 import Placeholder from "@tiptap/extension-placeholder";
 import { Editor, EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import React, { Fragment, forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import React, { Fragment, LegacyRef, forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 
 import styles from "./Message.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -63,6 +63,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>((props, re
   const [images, setImages] = useState<ImageState[]>([]);
   const [files, setFiles] = useState<FileState[]>([]);
   const submitBtnRef = useRef<HTMLButtonElement>(null);
+  // const editorRef: React.MutableRefObject<Editor | null> = useRef(null);
 
   const { handleTouchEnd, handleTouchMove, handleTouchStart, height, setHeight, resizeIconRef, inputRef } =
     useResizeMessageBox();
@@ -154,14 +155,15 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>((props, re
   // }, [editor, editor?.isFocused]);
 
   useEffect(() => {
-    if (!editor?.isFocused && submitBtnRef.current) {
+    if (!editor?.isFocused && editor?.isEmpty && submitBtnRef.current) {
       submitBtnRef.current.style.top = `${10}px`;
     } else if (editor?.isFocused && submitBtnRef.current) {
       submitBtnRef.current.style.top = `${height + 10}px`;
     }
-  }, [editor?.isFocused, height]);
+  }, [editor?.isEmpty, editor?.isFocused, height]);
 
   if (!editor) return <Fragment />;
+  // editorRef.current = editor;
 
   return (
     <Fragment>
@@ -180,12 +182,14 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>((props, re
           data-testid="editor"
           editor={editor}
           // Adjusting the height based on the availability of images
-          // style={{ maxHeight: images.length > 0 ? "calc(25rem - 60px)" : "25rem" }}
-          style={{ height: `${height}px` }}
+          style={{
+            height: isMd ? `${height}px` : "auto",
+            maxHeight: isMd ? "auto" : images.length > 0 ? "calc(25rem - 60px)" : "25rem",
+          }}
+          // style={{ height: `${height}px` }}
           className={styles.editor__field}
           onClick={() => !editor.isFocused && editor.chain().focus()}
           onKeyDown={onEnterPress}
-          // ref={inputRef}
         />
 
         {images.length > 0 || files.length > 0 ? (
@@ -272,13 +276,9 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>((props, re
             <ImageTool tenant={tenant} setImages={setImages} />
             <FileTool setFiles={setFiles} />
           </div>
-          {/* <button aria-label="Submit" className={`${styles.toolbar__send}`} onClick={onSubmit}>
-            <Icon size={13} icon={faSend} />
-          </button> */}
+          {!isMd && <SubmitButton className={`${styles.toolbar__send}`} onClick={onSubmit} ref={null} />}
         </div>
-        <button aria-label="Submit" className={`${styles.fakeSentBut}`} onClick={onSubmit} ref={submitBtnRef}>
-          <Icon size={13} icon={faSend} />
-        </button>
+        {isMd && <SubmitButton className={`${styles.fakeSentBut}`} onClick={onSubmit} ref={submitBtnRef} />}
       </div>
       <div
         className={`${styles.editorPaddingBoxWhenFixed} ${isMd && styles.editorPaddingBoxWhenFixed__isMobile} ${
@@ -290,5 +290,17 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>((props, re
 });
 
 MessageForm.displayName = "MessageForm";
+
+type SubmitButtonProps = React.ComponentPropsWithRef<"button">;
+
+const SubmitButton = forwardRef(({ ...props }: SubmitButtonProps, ref) => {
+  return (
+    <button aria-label="Submit" {...props} ref={ref as LegacyRef<HTMLButtonElement> | undefined}>
+      <Icon size={13} icon={faSend} />
+    </button>
+  );
+});
+
+SubmitButton.displayName = "SubmitButton";
 
 export default MessageForm;
