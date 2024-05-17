@@ -99,6 +99,8 @@ const ProfileFeed = ({ params }: PageProps) => {
             onEdit={() => null}
             onViewReply={() => null}
             onCopyText={() => null}
+            onReply={() => null}
+            onReact={() => null}
           />
         </div>
       </Fragment>

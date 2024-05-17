@@ -7,6 +7,7 @@ import Docviewer, { DocsType } from "@atomic/molecules/Docviewer/Docviewer.compo
 import { TFile } from "@atomic/molecules/Post/partials/File";
 import OptionDrawer from "@atomic/molecules/OptionDrawer/OptionDrawer.component";
 import usePinMessage from "../services/pin.service";
+import { EmojiClickData } from "emoji-picker-react";
 
 interface PostsProps {
   posts: Array<Message>;
@@ -18,10 +19,12 @@ interface PostsProps {
   onEdit: (message: Message) => void;
   onDelete: (id: string) => void;
   onCopyText: (content: string) => void;
+  onReact: (id: string, emoji: Partial<EmojiClickData>) => void;
 }
 
 const Posts = (props: PostsProps) => {
-  const { posts, replyState, onFetchMore, onSubscribe, onReply, onViewReply, onEdit, onDelete, onCopyText } = props;
+  const { posts, replyState, onFetchMore, onSubscribe, onReply, onViewReply, onEdit, onDelete, onCopyText, onReact } =
+    props;
 
   const [message, setMessage] = useState<Message | null>(null);
 
@@ -87,6 +90,7 @@ const Posts = (props: PostsProps) => {
               onPinMessage={(message) => pinMessage(message)}
               onEdit={onEdit}
               onDelete={onDelete}
+              onReact={onReact}
             />
             {/* To view all reply */}
             {totalReplies! > 0 && (
@@ -121,6 +125,7 @@ const Posts = (props: PostsProps) => {
                     onPinMessage={(message) => pinMessage(message)}
                     onEdit={onEdit}
                     onDelete={onDelete}
+                    onReact={onReact}
                   />
                 </div>
               ))}

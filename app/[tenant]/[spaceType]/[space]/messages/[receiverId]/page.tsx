@@ -116,6 +116,7 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
           onEdit={() => null}
           onViewReply={() => null}
           onCopyText={() => null}
+          onReact={() => null}
         />
         {/* <div ref={lastMessage} /> */}
       </div>

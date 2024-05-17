@@ -13,6 +13,8 @@ import {
   SUBCRIBE_SPACE_MESSAGE,
   DELETE_POST,
   EDIT_POST,
+  REACT_POST,
+  PERFORMANCE,
 } from "@graphql/thread.graphql";
 
 import styles from "./SpaceThread.module.scss";
@@ -24,6 +26,8 @@ import { addMessageToThread } from "@graphql/cache/_thread";
 import { useTenant } from "context/Tenant.context";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import { toast } from "react-toastify";
+import { EmojiClickData } from "emoji-picker-react";
+import useReactionOnMessage from "../services/reaction.service";
 
 const SpaceThread = () => {
   const { banner } = useTenant();
@@ -59,6 +63,8 @@ const SpaceThread = () => {
       cache.evict({ id: `Message:${data?.deleteAMessage}` });
     },
   });
+  const [performance] = useMutation(PERFORMANCE);
+  const onReactMessage = useReactionOnMessage();
 
   const handleFetch = useCallback(async () => {
     if (data?.listMessagesForSpace?.nextToken !== "") {
@@ -226,7 +232,7 @@ const SpaceThread = () => {
 
   return (
     <Fragment>
-      <div className={styles.feed}>
+      <div className={styles.feed} onClick={() => performance()}>
         <ThreadHeader title={isHome ? "Space Hub" : space.name} />
         {hero && ((isHome && banner) || space.spaceImage) && (
           <img src={isHome ? banner : space.spaceImage?.url!} alt="Hero Image" className={styles.feed__hero} />
@@ -242,6 +248,7 @@ const SpaceThread = () => {
             onEdit={handleEdit}
             onDelete={handleDelete}
             onCopyText={handleCopyText}
+            onReact={onReactMessage}
           />
         </div>
         {!isHome && (

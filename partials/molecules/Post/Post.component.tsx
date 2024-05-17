@@ -14,9 +14,10 @@ import useNavigation from "hooks/useNavigation";
 import Files, { TFile } from "./partials/File";
 import Anchor from "@atomic/atoms/Anchor/Anchor.component";
 import routes from "routes";
-import EmojiKeyboard from "./partials/Emoji";
+import EmojiKeyboard, { Emojis } from "./partials/Emoji";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import { useUser } from "context/Auth.context";
+import { EmojiClickData } from "emoji-picker-react";
 
 export type TThreadReply = {
   parent: Message | null;
@@ -44,6 +45,8 @@ interface PostProps extends Message {
   onEdit: (message: Message) => void;
   /** Handler to delete message */
   onDelete: (id: string) => void;
+  /** Handler to react to message */
+  onReact: (id: string, emoji: Partial<EmojiClickData>) => void;
 }
 
 const Post: React.FC<PostProps> = (props) => {
@@ -58,10 +61,12 @@ const Post: React.FC<PostProps> = (props) => {
     onPinMessage,
     onEdit,
     onDelete,
+    onReact,
     ...message
   } = props;
 
-  const { _id, senderProfile, siblingMessage, files, spaceInfo, images, createdAt, content, isPinned, link } = message;
+  const { _id, senderProfile, siblingMessage, files, spaceInfo, images, createdAt, content, isPinned, link, emojis } =
+    message;
 
   const { id: userId } = useUser();
   const { isHome } = useSpace();
@@ -123,7 +128,7 @@ const Post: React.FC<PostProps> = (props) => {
                 iconSize={15}
                 onClick={() => onPinMessage(message)}
               />
-              {/* <EmojiKeyboard /> */}
+              <EmojiKeyboard id={_id!} onReact={onReact} />
               <IconButton icon={faReply} size={25} iconSize={15} onClick={onReply} />
               <Menu
                 items={[
@@ -144,6 +149,7 @@ const Post: React.FC<PostProps> = (props) => {
         {link ? <LinkPreview {...link} /> : null}
         {images && images.length > 0 ? <Images images={images as Image[]} onShowImage={onShowImage} /> : null}
         {files && files.length > 0 ? <Files files={files} onShowFile={onShowFile} /> : null}
+        {emojis && emojis.length > 0 ? <Emojis id={_id!} emojis={emojis} onReact={onReact} /> : null}
         <ul className={styles.menu}></ul>
       </div>
     </article>

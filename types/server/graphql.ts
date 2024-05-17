@@ -32,10 +32,14 @@ export enum AccessToType {
 }
 
 export type AddEmojiInput = {
+  emoji: Scalars["String"]["input"];
   emojiCode: Scalars["String"]["input"];
+  image: Scalars["String"]["input"];
   messageId: Scalars["String"]["input"];
+  name: Scalars["String"]["input"];
   room?: InputMaybe<Scalars["String"]["input"]>;
-  space?: InputMaybe<Scalars["String"]["input"]>;
+  skinTone: Scalars["String"]["input"];
+  space: Scalars["String"]["input"];
 };
 
 export type AddNewBlogToSpaceArchiveInput = {
@@ -388,15 +392,19 @@ export type EditUser = {
 
 export type Emoji = {
   __typename?: "Emoji";
+  emoji: Scalars["String"]["output"];
   emojiCode: Scalars["String"]["output"];
   emojiCount?: Maybe<Scalars["Float"]["output"]>;
+  image: Scalars["String"]["output"];
+  name: Scalars["String"]["output"];
+  skinTone: Scalars["String"]["output"];
   userList: Array<EmojiUserList>;
 };
 
 export type EmojiUserList = {
   __typename?: "EmojiUserList";
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
-  userId: Scalars["ID"]["output"];
+  userId: Member;
 };
 
 export type Entity = Member | Space;
@@ -1839,7 +1847,7 @@ export type UserFacilitator = {
 export type UserFiles = {
   __typename?: "UserFiles";
   files: Array<FileInfo>;
-  images: Array<ImageInfo>;
+  /**   images: [ImageInfo!]! */
   nextToken?: Maybe<Scalars["String"]["output"]>;
 };
 
@@ -2345,6 +2353,19 @@ export type FilesQuery = {
   };
 };
 
+export type EmojiFragmentFragment = {
+  __typename?: "Emoji";
+  name: string;
+  emoji: string;
+  emojiCode: string;
+  image: string;
+  skinTone: string;
+  userList: Array<{
+    __typename?: "EmojiUserList";
+    userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+  }>;
+};
+
 export type MessageFragmentFragment = {
   __typename?: "Message";
   _id?: string | null;
@@ -2380,6 +2401,18 @@ export type MessageFragmentFragment = {
     __typename?: "Message";
     senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
   } | null;
+  emojis?: Array<{
+    __typename?: "Emoji";
+    name: string;
+    emoji: string;
+    emojiCode: string;
+    image: string;
+    skinTone: string;
+    userList: Array<{
+      __typename?: "EmojiUserList";
+      userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+    }>;
+  }> | null;
 };
 
 export type MessageFragment = {
@@ -2426,6 +2459,18 @@ export type MessageFragment = {
       __typename?: "Message";
       senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
     } | null;
+    emojis?: Array<{
+      __typename?: "Emoji";
+      name: string;
+      emoji: string;
+      emojiCode: string;
+      image: string;
+      skinTone: string;
+      userList: Array<{
+        __typename?: "EmojiUserList";
+        userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+      }>;
+    }> | null;
   }> | null;
   senderProfile?: {
     __typename?: "UserProfile";
@@ -2453,6 +2498,18 @@ export type MessageFragment = {
     __typename?: "Message";
     senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
   } | null;
+  emojis?: Array<{
+    __typename?: "Emoji";
+    name: string;
+    emoji: string;
+    emojiCode: string;
+    image: string;
+    skinTone: string;
+    userList: Array<{
+      __typename?: "EmojiUserList";
+      userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+    }>;
+  }> | null;
 };
 
 export type GetTenantInviteInfoQueryVariables = Exact<{
@@ -3049,6 +3106,18 @@ export type ListMessagesForRoomQuery = {
           __typename?: "Message";
           senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
         } | null;
+        emojis?: Array<{
+          __typename?: "Emoji";
+          name: string;
+          emoji: string;
+          emojiCode: string;
+          image: string;
+          skinTone: string;
+          userList: Array<{
+            __typename?: "EmojiUserList";
+            userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+          }>;
+        }> | null;
       }> | null;
       senderProfile?: {
         __typename?: "UserProfile";
@@ -3076,6 +3145,18 @@ export type ListMessagesForRoomQuery = {
         __typename?: "Message";
         senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
       } | null;
+      emojis?: Array<{
+        __typename?: "Emoji";
+        name: string;
+        emoji: string;
+        emojiCode: string;
+        image: string;
+        skinTone: string;
+        userList: Array<{
+          __typename?: "EmojiUserList";
+          userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+        }>;
+      }> | null;
     }>;
   };
 };
@@ -3517,6 +3598,18 @@ export type SpaceMessageQuery = {
           __typename?: "Message";
           senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
         } | null;
+        emojis?: Array<{
+          __typename?: "Emoji";
+          name: string;
+          emoji: string;
+          emojiCode: string;
+          image: string;
+          skinTone: string;
+          userList: Array<{
+            __typename?: "EmojiUserList";
+            userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+          }>;
+        }> | null;
       }> | null;
       senderProfile?: {
         __typename?: "UserProfile";
@@ -3544,6 +3637,18 @@ export type SpaceMessageQuery = {
         __typename?: "Message";
         senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
       } | null;
+      emojis?: Array<{
+        __typename?: "Emoji";
+        name: string;
+        emoji: string;
+        emojiCode: string;
+        image: string;
+        skinTone: string;
+        userList: Array<{
+          __typename?: "EmojiUserList";
+          userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+        }>;
+      }> | null;
     }>;
   };
 };
@@ -3598,6 +3703,18 @@ export type RepliesQuery = {
         __typename?: "Message";
         senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
       } | null;
+      emojis?: Array<{
+        __typename?: "Emoji";
+        name: string;
+        emoji: string;
+        emojiCode: string;
+        image: string;
+        skinTone: string;
+        userList: Array<{
+          __typename?: "EmojiUserList";
+          userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+        }>;
+      }> | null;
     }> | null;
     senderProfile?: {
       __typename?: "UserProfile";
@@ -3625,6 +3742,18 @@ export type RepliesQuery = {
       __typename?: "Message";
       senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
     } | null;
+    emojis?: Array<{
+      __typename?: "Emoji";
+      name: string;
+      emoji: string;
+      emojiCode: string;
+      image: string;
+      skinTone: string;
+      userList: Array<{
+        __typename?: "EmojiUserList";
+        userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+      }>;
+    }> | null;
   }>;
 };
 
@@ -3678,6 +3807,18 @@ export type OnSpaceMessageSubscription = {
         __typename?: "Message";
         senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
       } | null;
+      emojis?: Array<{
+        __typename?: "Emoji";
+        name: string;
+        emoji: string;
+        emojiCode: string;
+        image: string;
+        skinTone: string;
+        userList: Array<{
+          __typename?: "EmojiUserList";
+          userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+        }>;
+      }> | null;
     }> | null;
     senderProfile?: {
       __typename?: "UserProfile";
@@ -3705,6 +3846,18 @@ export type OnSpaceMessageSubscription = {
       __typename?: "Message";
       senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
     } | null;
+    emojis?: Array<{
+      __typename?: "Emoji";
+      name: string;
+      emoji: string;
+      emojiCode: string;
+      image: string;
+      skinTone: string;
+      userList: Array<{
+        __typename?: "EmojiUserList";
+        userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+      }>;
+    }> | null;
   };
 };
 
@@ -3758,6 +3911,18 @@ export type CreatePostMutation = {
         __typename?: "Message";
         senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
       } | null;
+      emojis?: Array<{
+        __typename?: "Emoji";
+        name: string;
+        emoji: string;
+        emojiCode: string;
+        image: string;
+        skinTone: string;
+        userList: Array<{
+          __typename?: "EmojiUserList";
+          userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+        }>;
+      }> | null;
     }> | null;
     senderProfile?: {
       __typename?: "UserProfile";
@@ -3785,6 +3950,18 @@ export type CreatePostMutation = {
       __typename?: "Message";
       senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
     } | null;
+    emojis?: Array<{
+      __typename?: "Emoji";
+      name: string;
+      emoji: string;
+      emojiCode: string;
+      image: string;
+      skinTone: string;
+      userList: Array<{
+        __typename?: "EmojiUserList";
+        userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+      }>;
+    }> | null;
   } | null;
 };
 
@@ -3838,6 +4015,18 @@ export type EditPostMutation = {
         __typename?: "Message";
         senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
       } | null;
+      emojis?: Array<{
+        __typename?: "Emoji";
+        name: string;
+        emoji: string;
+        emojiCode: string;
+        image: string;
+        skinTone: string;
+        userList: Array<{
+          __typename?: "EmojiUserList";
+          userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+        }>;
+      }> | null;
     }> | null;
     senderProfile?: {
       __typename?: "UserProfile";
@@ -3865,6 +4054,18 @@ export type EditPostMutation = {
       __typename?: "Message";
       senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
     } | null;
+    emojis?: Array<{
+      __typename?: "Emoji";
+      name: string;
+      emoji: string;
+      emojiCode: string;
+      image: string;
+      skinTone: string;
+      userList: Array<{
+        __typename?: "EmojiUserList";
+        userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+      }>;
+    }> | null;
   };
 };
 
@@ -3873,6 +4074,16 @@ export type DeletePostMutationVariables = Exact<{
 }>;
 
 export type DeletePostMutation = { __typename?: "Mutation"; deleteAMessage: string };
+
+export type ToggleReactionMutationVariables = Exact<{
+  input: AddEmojiInput;
+}>;
+
+export type ToggleReactionMutation = { __typename?: "Mutation"; toggleReaction: string };
+
+export type MMutationVariables = Exact<{ [key: string]: never }>;
+
+export type MMutation = { __typename?: "Mutation"; DONT_USE_THIS: string };
 
 export type UserQueryVariables = Exact<{
   userId?: InputMaybe<Scalars["String"]["input"]>;
@@ -3970,6 +4181,46 @@ export const BlogFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<BlogFragment, unknown>;
+export const EmojiFragmentFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "EmojiFragment" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Emoji" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "emoji" } },
+          { kind: "Field", name: { kind: "Name", value: "emojiCode" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "skinTone" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "userId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<EmojiFragmentFragment, unknown>;
 export const MessageFragmentFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -4076,6 +4327,49 @@ export const MessageFragmentFragmentDoc = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "emojis" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "EmojiFragment" } }],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "EmojiFragment" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Emoji" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "emoji" } },
+          { kind: "Field", name: { kind: "Name", value: "emojiCode" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "skinTone" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "userId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -4098,6 +4392,41 @@ export const MessageFragmentDoc = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "MessageFragment" } }],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "EmojiFragment" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Emoji" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "emoji" } },
+          { kind: "Field", name: { kind: "Name", value: "emojiCode" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "skinTone" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "userId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                    ],
+                  },
+                },
+              ],
             },
           },
         ],
@@ -4204,6 +4533,14 @@ export const MessageFragmentDoc = {
                   },
                 },
               ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "emojis" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "EmojiFragment" } }],
             },
           },
         ],
@@ -7141,6 +7478,41 @@ export const ListMessagesForRoomDocument = {
     },
     {
       kind: "FragmentDefinition",
+      name: { kind: "Name", value: "EmojiFragment" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Emoji" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "emoji" } },
+          { kind: "Field", name: { kind: "Name", value: "emojiCode" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "skinTone" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "userId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
       name: { kind: "Name", value: "MessageFragment" },
       typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Message" } },
       selectionSet: {
@@ -7240,6 +7612,14 @@ export const ListMessagesForRoomDocument = {
                   },
                 },
               ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "emojis" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "EmojiFragment" } }],
             },
           },
         ],
@@ -8583,6 +8963,41 @@ export const SpaceMessageDocument = {
     },
     {
       kind: "FragmentDefinition",
+      name: { kind: "Name", value: "EmojiFragment" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Emoji" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "emoji" } },
+          { kind: "Field", name: { kind: "Name", value: "emojiCode" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "skinTone" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "userId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
       name: { kind: "Name", value: "MessageFragment" },
       typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Message" } },
       selectionSet: {
@@ -8682,6 +9097,14 @@ export const SpaceMessageDocument = {
                   },
                 },
               ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "emojis" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "EmojiFragment" } }],
             },
           },
         ],
@@ -8748,6 +9171,41 @@ export const RepliesDocument = {
     },
     {
       kind: "FragmentDefinition",
+      name: { kind: "Name", value: "EmojiFragment" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Emoji" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "emoji" } },
+          { kind: "Field", name: { kind: "Name", value: "emojiCode" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "skinTone" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "userId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
       name: { kind: "Name", value: "MessageFragment" },
       typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Message" } },
       selectionSet: {
@@ -8847,6 +9305,14 @@ export const RepliesDocument = {
                   },
                 },
               ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "emojis" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "EmojiFragment" } }],
             },
           },
         ],
@@ -8910,6 +9376,41 @@ export const OnSpaceMessageDocument = {
     },
     {
       kind: "FragmentDefinition",
+      name: { kind: "Name", value: "EmojiFragment" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Emoji" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "emoji" } },
+          { kind: "Field", name: { kind: "Name", value: "emojiCode" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "skinTone" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "userId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
       name: { kind: "Name", value: "MessageFragment" },
       typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Message" } },
       selectionSet: {
@@ -9009,6 +9510,14 @@ export const OnSpaceMessageDocument = {
                   },
                 },
               ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "emojis" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "EmojiFragment" } }],
             },
           },
         ],
@@ -9072,6 +9581,41 @@ export const CreatePostDocument = {
     },
     {
       kind: "FragmentDefinition",
+      name: { kind: "Name", value: "EmojiFragment" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Emoji" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "emoji" } },
+          { kind: "Field", name: { kind: "Name", value: "emojiCode" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "skinTone" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "userId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
       name: { kind: "Name", value: "MessageFragment" },
       typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Message" } },
       selectionSet: {
@@ -9171,6 +9715,14 @@ export const CreatePostDocument = {
                   },
                 },
               ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "emojis" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "EmojiFragment" } }],
             },
           },
         ],
@@ -9234,6 +9786,41 @@ export const EditPostDocument = {
     },
     {
       kind: "FragmentDefinition",
+      name: { kind: "Name", value: "EmojiFragment" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Emoji" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "emoji" } },
+          { kind: "Field", name: { kind: "Name", value: "emojiCode" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "skinTone" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "userId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
       name: { kind: "Name", value: "MessageFragment" },
       typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Message" } },
       selectionSet: {
@@ -9335,6 +9922,14 @@ export const EditPostDocument = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "emojis" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "EmojiFragment" } }],
+            },
+          },
         ],
       },
     },
@@ -9392,6 +9987,54 @@ export const DeletePostDocument = {
     },
   ],
 } as unknown as DocumentNode<DeletePostMutation, DeletePostMutationVariables>;
+export const ToggleReactionDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "ToggleReaction" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "AddEmojiInput" } } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "toggleReaction" },
+            name: { kind: "Name", value: "addEmojis" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: { kind: "Variable", name: { kind: "Name", value: "input" } },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<ToggleReactionMutation, ToggleReactionMutationVariables>;
+export const MDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "m" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [{ kind: "Field", name: { kind: "Name", value: "DONT_USE_THIS" } }],
+      },
+    },
+  ],
+} as unknown as DocumentNode<MMutation, MMutationVariables>;
 export const UserDocument = {
   kind: "Document",
   definitions: [

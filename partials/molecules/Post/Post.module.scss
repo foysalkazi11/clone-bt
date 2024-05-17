@@ -4,6 +4,7 @@
 .post {
   display: flex;
   padding: 1rem 2rem;
+  align-items: flex-start;
   @include respond(md) {
     &:hover {
       background-color: #fff9f6;
@@ -167,4 +168,31 @@
   bottom: 0;
   height: 30rem;
   background-color: red;
+}
+
+.emojis {
+  display: flex;
+  margin-top: 1rem;
+  li {
+    &:not(:last-child) {
+      margin-right: 1rem;
+    }
+  }
+  &__emoji {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg);
+    height: 2.5rem;
+    padding: 1rem;
+    border-radius: 3rem;
+    transition: background-color 0.3s ease-in-out;
+    font-size: 1.4rem;
+    &:hover {
+      background-color: var(--bg-dark);
+    }
+    span {
+      margin-left: 3px;
+    }
+  }
 }

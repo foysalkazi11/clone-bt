@@ -49,3 +49,15 @@ export const DELETE_POST = gql(`
     deleteAMessage(input: $input)
   }
 `);
+
+export const REACT_POST = gql(`
+  mutation ToggleReaction($input: AddEmojiInput!) {
+    toggleReaction: addEmojis(input: $input)
+  }
+`);
+
+export const PERFORMANCE = gql(`
+  mutation m {
+    DONT_USE_THIS
+  }
+`);

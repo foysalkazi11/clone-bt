@@ -1,5 +1,21 @@
 import { gql } from "@type";
 
+export const EMOJI_FRAGMENT = gql(`
+  fragment EmojiFragment on Emoji {
+    name
+    emoji
+    emojiCode
+    image
+    skinTone
+    userList {
+      userId {
+        _id
+        displayName
+      }
+    }
+  }
+`);
+
 export const MESSAGE_FRAGMENT = gql(`
   fragment MessageFragment on Message {
     _id
@@ -44,6 +60,9 @@ export const MESSAGE_FRAGMENT = gql(`
 				displayName
 			}
 		}
+    emojis {
+      ...EmojiFragment
+    }
   }
   fragment Message on Message {
     ...MessageFragment
