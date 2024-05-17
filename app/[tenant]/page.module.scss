@@ -117,7 +117,7 @@ $offsetX: 30rem;
   align-items: center;
   justify-content: space-between;
   padding-right: 2rem;
-  button {
+  &__link {
     font-family: var(--font-inter);
     font-size: 1.6rem;
     font-weight: 400;
@@ -228,6 +228,11 @@ $offsetX: 30rem;
   //   padding-left: 1.7rem;
   // }
 
+  &__viewAllPageContainer {
+    // margin-right: 2rem;
+    margin-bottom: 5rem;
+  }
+
   &__titleContainer {
     width: 100%;
     display: flex;
@@ -244,6 +249,15 @@ $offsetX: 30rem;
     }
   }
 
+  &__viewAllCardContainer {
+    width: 100%;
+    @include flex(start);
+    gap: 1.5rem;
+    @include respond(md) {
+      gap: 1.6rem;
+    }
+    flex-wrap: wrap;
+  }
   &__cardContainer {
     width: 100%;
     @include flex(start);
@@ -262,7 +276,7 @@ $offsetX: 30rem;
   }
 
   &__card {
-    width: 33rem;
+    width: 32.8rem;
     height: auto;
     flex-shrink: 0;
     padding-right: 2rem;
