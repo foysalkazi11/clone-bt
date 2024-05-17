@@ -166,7 +166,6 @@ const documents = {
     types.DeletePostDocument,
   "\n  mutation ToggleReaction($input: AddEmojiInput!) {\n    toggleReaction: addEmojis(input: $input)\n  }\n":
     types.ToggleReactionDocument,
-  "\n  mutation m {\n    DONT_USE_THIS\n  }\n": types.MDocument,
   "\n  query User($userId: String) {\n    getUserInfo(userId: $userId) {\n      _id\n      displayName\n      email\n      firstName\n      image\n      lastName\n      role\n      location\n      description\n      timeZone\n      postCount\n    }\n  }\n":
     types.UserDocument,
   "\n  query IdentifyUser($input: CheckUserExistenceInput!) {\n    checkUserExistence(input: $input)\n  }\n":
@@ -667,12 +666,6 @@ export function gql(
 export function gql(
   source: "\n  mutation ToggleReaction($input: AddEmojiInput!) {\n    toggleReaction: addEmojis(input: $input)\n  }\n",
 ): (typeof documents)["\n  mutation ToggleReaction($input: AddEmojiInput!) {\n    toggleReaction: addEmojis(input: $input)\n  }\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(
-  source: "\n  mutation m {\n    DONT_USE_THIS\n  }\n",
-): (typeof documents)["\n  mutation m {\n    DONT_USE_THIS\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

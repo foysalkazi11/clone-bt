@@ -4081,10 +4081,6 @@ export type ToggleReactionMutationVariables = Exact<{
 
 export type ToggleReactionMutation = { __typename?: "Mutation"; toggleReaction: string };
 
-export type MMutationVariables = Exact<{ [key: string]: never }>;
-
-export type MMutation = { __typename?: "Mutation"; DONT_USE_THIS: string };
-
 export type UserQueryVariables = Exact<{
   userId?: InputMaybe<Scalars["String"]["input"]>;
 }>;
@@ -10021,20 +10017,6 @@ export const ToggleReactionDocument = {
     },
   ],
 } as unknown as DocumentNode<ToggleReactionMutation, ToggleReactionMutationVariables>;
-export const MDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "m" },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [{ kind: "Field", name: { kind: "Name", value: "DONT_USE_THIS" } }],
-      },
-    },
-  ],
-} as unknown as DocumentNode<MMutation, MMutationVariables>;
 export const UserDocument = {
   kind: "Document",
   definitions: [

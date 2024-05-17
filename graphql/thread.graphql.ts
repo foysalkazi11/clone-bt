@@ -55,9 +55,3 @@ export const REACT_POST = gql(`
     toggleReaction: addEmojis(input: $input)
   }
 `);
-
-export const PERFORMANCE = gql(`
-  mutation m {
-    DONT_USE_THIS
-  }
-`);
