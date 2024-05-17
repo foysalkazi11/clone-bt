@@ -17,6 +17,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   const { title = "Unknown" } = props;
   const { space } = useSpace();
   const isMobile = useMediaQuery("md");
+  console.log(space.spaceType);
   return (
     <header className={styles.header}>
       <h3>

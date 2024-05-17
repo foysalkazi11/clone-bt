@@ -38,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div id="modal-portal" />
         <div id="tooltip-portal" />
         <div id="bottom-menu-portal" />
+        <div id="emoji-drawer" />
       </body>
     </html>
   );
