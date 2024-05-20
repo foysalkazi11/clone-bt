@@ -21,6 +21,7 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useUser } from "context/Auth.context";
 import useNavigation from "hooks/useNavigation";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
@@ -92,7 +93,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
             ) : null}
             {isMobile && (
               <Link href={isHome ? navigation.toTenant() : navigation.toSpace({ space: "home", spaceType: "space" })}>
-                <Icon className="ml-20" icon={isHome ? faHome : faChartNetwork} color="primary" size={24} />
+                <Icon className="ml-20" icon={isHome ? faHome : faBtHub} color="primary" size={24} />
               </Link>
             )}
           </span>

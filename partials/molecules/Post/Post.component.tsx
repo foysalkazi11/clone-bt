@@ -3,7 +3,15 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./Post.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import { faEllipsisV, faFaceSmile, faThumbTack, faReply, faEdit, faTrash } from "@fortawesome/pro-regular-svg-icons";
+import {
+  faEllipsisV,
+  faFaceSmile,
+  faThumbTack,
+  faReply,
+  faEdit,
+  faTrash,
+  faEllipsis,
+} from "@fortawesome/pro-regular-svg-icons";
 import { faThumbTack as faThumbTackSolid } from "@fortawesome/pro-solid-svg-icons";
 import useEditorContent from "hooks/utils/useEditorContent";
 import { useSpace } from "hooks/useSpace";
@@ -140,7 +148,7 @@ const Post: React.FC<PostProps> = (props) => {
                     : []),
                 ]}
               >
-                <IconButton icon={faEllipsisV} size={25} iconSize={15} />
+                <IconButton icon={faEllipsis} size={25} iconSize={15} />
               </Menu>
             </div>
           </header>
