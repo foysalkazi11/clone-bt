@@ -5,7 +5,7 @@ import React, { Fragment, useEffect, useState } from "react";
 import styles from "./page.module.scss";
 import { useMutation, useQuery, useReactiveVar } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { faTableCellsLarge, faBars, faArrowDownArrowUp,   } from "@fortawesome/pro-light-svg-icons";
+import { faTableCellsLarge, faBars, faArrowDownArrowUp } from "@fortawesome/pro-light-svg-icons";
 
 import { GET_SPACE_MEMBERS } from "@graphql/participant.graphql";
 import { useSpace } from "hooks/useSpace";
@@ -19,6 +19,7 @@ import routes from "routes";
 import { userStatus } from "hooks/api/useActivitiyStatus";
 import { UPDATE_LAST_SPACE_ACCESS } from "@graphql/space.graphql";
 import { faUserGear } from "@fortawesome/pro-regular-svg-icons";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 
 const ParticipantsPage = ({ params, searchParams }: PageProps) => {
   const { id } = useSpace();
@@ -73,7 +74,7 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
 
         <div className={styles.wrapper}>
           <header className={styles.actions}>
-            <span>{data?.getAllMembersOfASpace?.total || 0} Results</span>
+            <span>{!loading ? `${data?.getAllMembersOfASpace?.total} Results` : <Skeleton width={80} />}</span>
             <menu className={styles.toggle}>
               <li className={showList ? "" : styles.active}>
                 <button onClick={() => setShowList(false)}>
