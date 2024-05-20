@@ -43,8 +43,9 @@
 .divider {
   text-align: center;
   position: relative;
-  width: 85%;
+  width: 90%;
   margin: 1rem auto 2rem;
+
   font-size: 1.4rem;
   color: var(--color-text-light);
   &::before,
@@ -56,11 +57,39 @@
     width: 20rem;
     height: 2px;
     background-color: var(--bg-dark);
+    @include respond(1600px) {
+      width: 16rem;
+    }
+    @include respond(xxl) {
+      width: 14rem;
+    }
+    @include respond(xl) {
+      width: 12rem;
+    }
+    @include respond(1000px) {
+      width: 8rem;
+    }
+    @include respond(md) {
+      width: 16rem;
+    }
+    @include respond(sm) {
+      width: 10rem;
+    }
+    @include respond(xsm) {
+      width: 8rem;
+    }
   }
   &::before {
     left: 0;
   }
   &::after {
     right: 0;
+  }
+}
+
+.latestPostContainer {
+  padding: 0 2rem;
+  @include respond(xl) {
+    padding: 0;
   }
 }

@@ -2,7 +2,7 @@
 import { HideOnDesktop, HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
 import Header from "@atomic/organism/Header/Header.component";
 import Link from "next/link";
-import React, { useMemo } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styles from "../../page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useUser } from "context/Auth.context";
@@ -15,52 +15,95 @@ import { GET_ALL_RECENT_SPACES, GET_ALL_SPACES, GET_GLOBAL_SPACES, GET_MY_SPACE_
 import { SpaceFragment } from "@type/graphql";
 import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
 import { faFlagPennant, faSearch, faSliders } from "@fortawesome/pro-regular-svg-icons";
+import useInViewPort from "hooks/interface/useInViewPort";
+
+const limit = 12;
 
 const ViewAll = ({ params, searchParams }: PageProps) => {
   const { existInTenant, id: user } = useUser();
   const { name, banner } = useTenant();
   const navigation = useNavigation();
   const spaceId = params?.spaceId;
+  const [page, setPage] = useState(1);
 
-  const { data: userRecentSpaces } = useQuery(GET_ALL_RECENT_SPACES, {
-    // skip: !existInTenant,
-    variables: { input: { page: 1, limit: 8 } },
+  const { data: userRecentSpaces, fetchMore: fetchMoreRecent } = useQuery(GET_ALL_RECENT_SPACES, {
+    skip: spaceId !== "recent",
+    variables: { input: { page, limit } },
   });
 
-  const { data: globalSpaces } = useQuery(GET_GLOBAL_SPACES, {
-    skip: existInTenant,
+  const { data: globalSpaces, fetchMore: fetchMoreGlobal } = useQuery(GET_GLOBAL_SPACES, {
+    skip: spaceId !== "global",
+    variables: { input: { page, limit } },
   });
 
-  const { data: userSpaces } = useQuery(GET_ALL_SPACES, {
-    skip: !existInTenant,
-    variables: { input: { page: 1, limit: 8 } },
+  const { data: userSpaces, fetchMore: fetchMoreFeatured } = useQuery(GET_ALL_SPACES, {
+    skip: spaceId !== "featured",
+    variables: { input: { page, limit } },
   });
 
   const { data: mySpaceCount } = useQuery(GET_MY_SPACE_COUNT, {
     skip: !existInTenant,
   });
 
-  const viewAllDataObj = {
-    recent: {
-      method: "",
-      data: userRecentSpaces?.getAllRecentSpaces.spaces ?? [],
-    },
-    featured: {
-      method: "",
-      data: userSpaces?.getAllSpaces.spaces ?? [],
-    },
-    global: {
-      method: "",
-      data: globalSpaces?.getAllSpacesGlobal ?? [],
-    },
-  };
+  const viewAllDataObj = useMemo(
+    () => ({
+      recent: {
+        method: "",
+        data: userRecentSpaces?.getAllRecentSpaces.spaces ?? [],
+        categoryName: "Recent Spaces",
+        fetchMore: fetchMoreRecent,
+        total: userRecentSpaces?.getAllRecentSpaces.total ?? 0,
+      },
+      featured: {
+        method: "",
+        data: userSpaces?.getAllSpaces.spaces ?? [],
+        categoryName: "Featured Communities",
+        fetchMore: fetchMoreFeatured,
+        total: userSpaces?.getAllSpaces.total ?? 0,
+      },
+      global: {
+        method: "",
+        data: globalSpaces?.getAllSpacesGlobal.spaces ?? [],
+        categoryName: "Featured Communities",
+        fetchMore: fetchMoreGlobal,
+        total: globalSpaces?.getAllSpacesGlobal.total ?? 0,
+      },
+    }),
+    [
+      fetchMoreFeatured,
+      fetchMoreGlobal,
+      fetchMoreRecent,
+      globalSpaces?.getAllSpacesGlobal.spaces,
+      globalSpaces?.getAllSpacesGlobal.total,
+      userRecentSpaces?.getAllRecentSpaces.spaces,
+      userRecentSpaces?.getAllRecentSpaces.total,
+      userSpaces?.getAllSpaces.spaces,
+      userSpaces?.getAllSpaces.total,
+    ],
+  );
 
   const viewAllData = useMemo(() => {
-    //@ts-ignore
-    return viewAllDataObj[spaceId].data || [];
+    return viewAllDataObj[spaceId as keyof typeof viewAllDataObj];
+  }, [spaceId, viewAllDataObj]);
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [viewAllDataObj]);
+  const onFetchMore = useCallback(() => {
+    if (!viewAllData.data.length) return;
+    //const fetched = data?.getAllMembersOfASpace?.users.length;
+    const total = viewAllData.total;
+    const hasMoreData = total > limit * page;
+    if (hasMoreData) {
+      viewAllData.fetchMore({ variables: { input: { page: page + 1, limit } } }).then(() => {
+        setPage((prev) => prev + 1);
+      });
+    }
+  }, [page, viewAllData]);
+
+  const targetRef = useRef<HTMLDivElement>(null);
+  const inViewport = useInViewPort(targetRef, { rootMargin: "50px" });
+
+  useEffect(() => {
+    if (inViewport) onFetchMore();
+  }, [inViewport, onFetchMore]);
 
   return (
     <div>
@@ -112,12 +155,13 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
           <div className={`${styles.discovery} ${styles.discovery__viewAllPageContainer}`}>
             <div>
               <div className={styles.headline}>
-                <h3>{`${spaceId}`.slice(0, 1).toUpperCase() + `${spaceId}`.slice(1)} Spaces</h3>
+                <h3>{`${viewAllData?.categoryName}`}</h3>
               </div>
               <div className={styles.headlineBottomBorder}> </div>
               <div className={styles.discovery__viewAllCardContainer}>
-                <Spaces spaces={viewAllData || []} spaceCardType={searchParams?.spaceCardType || "recent"} />
+                <Spaces spaces={viewAllData?.data || []} spaceCardType={searchParams?.spaceCardType || "recent"} />
               </div>
+              <div ref={targetRef} />
             </div>
           </div>
         </div>

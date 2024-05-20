@@ -111,7 +111,7 @@ const documents = {
     types.SpaceFragmentDoc,
   "\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n      description\n      meetupSolutions {\n      broadCast\n      meet\n      meetings\n      webinars\n    }\n      participantsSettings {\n        chatHistory\n        directMessage\n        location\n        meetCall\n        profileView\n      }\n      streamSettings {\n        createPosts\n        createRooms\n        inviteParticipants\n        libraryCollections\n      }\n    }\n  }\n":
     types.SpaceDocument,
-  "\n  query GlobalSpaces {\n    getAllSpacesGlobal {\n      ...Space\n      members {\n        email\n      }\n    }\n  }\n":
+  "\n  query GlobalSpaces ($input: GetSpaceInput!) {\n    getAllSpacesGlobal (input: $input) {\n      spaces{\n      ...Space\n      members {\n        email\n      }\n      }\n      total\n    }\n  }\n":
     types.GlobalSpacesDocument,
   "\n  query GlobalUserSpaces ($input: GetSpaceInput!) {\n    getAllSpaces (input: $input) {\n    spaces{\n    ...Space\n      members {\n        email\n      }\n    }\n    total\n      \n    }\n  }\n":
     types.GlobalUserSpacesDocument,
@@ -496,8 +496,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GlobalSpaces {\n    getAllSpacesGlobal {\n      ...Space\n      members {\n        email\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query GlobalSpaces {\n    getAllSpacesGlobal {\n      ...Space\n      members {\n        email\n      }\n    }\n  }\n"];
+  source: "\n  query GlobalSpaces ($input: GetSpaceInput!) {\n    getAllSpacesGlobal (input: $input) {\n      spaces{\n      ...Space\n      members {\n        email\n      }\n      }\n      total\n    }\n  }\n",
+): (typeof documents)["\n  query GlobalSpaces ($input: GetSpaceInput!) {\n    getAllSpacesGlobal (input: $input) {\n      spaces{\n      ...Space\n      members {\n        email\n      }\n      }\n      total\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
