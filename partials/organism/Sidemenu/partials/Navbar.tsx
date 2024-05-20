@@ -24,7 +24,7 @@ export const SpaceMenu = () => {
   const { data: spaces } = useQuery(GET_MY_SPACES);
   return (
     <Fragment>
-      <Link title="Space Hub" link={`space/home/participants`} icon={faHome} active={isHome} />
+      <Link title="Space Hub" link={`space/home/participants`} icon={SPACE_ICON["space"]} active={isHome} />
       {spaces?.getMySpaces?.map((space) => (
         <Link
           key={space.slug}

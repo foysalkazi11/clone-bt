@@ -2,6 +2,7 @@ import { InMemoryCache } from "@apollo/client";
 
 import USER_POLICIES from "./_users";
 import { QUERY_POLICIES as MESSAGE_QUERY_POLICIES } from "./_message";
+import { SPACE_POLICIES } from "./_space";
 
 const cache = new InMemoryCache({
   typePolicies: {
@@ -12,6 +13,7 @@ const cache = new InMemoryCache({
     Query: {
       fields: {
         ...MESSAGE_QUERY_POLICIES,
+        ...SPACE_POLICIES,
         getAllMembersOfASpace: {
           keyArgs: (args) => args?.input.spaceId,
           merge(existing, incoming) {
@@ -29,7 +31,6 @@ const cache = new InMemoryCache({
             console.log(existing, incoming);
             const items = existing?.items || [];
             const newItems = { ...incoming, items: [...items, ...incoming.items] };
-
             return newItems;
           },
         },
@@ -38,7 +39,6 @@ const cache = new InMemoryCache({
           merge(existing, incoming) {
             const items = existing?.items || [];
             const newItems = { ...incoming, items: [...incoming.items, ...items] };
-
             return newItems;
           },
         },

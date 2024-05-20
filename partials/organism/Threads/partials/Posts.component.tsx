@@ -8,6 +8,7 @@ import { TFile } from "@atomic/molecules/Post/partials/File";
 import OptionDrawer from "@atomic/molecules/OptionDrawer/OptionDrawer.component";
 import usePinMessage from "../services/pin.service";
 import { EmojiClickData } from "emoji-picker-react";
+import EmojiDrawer from "@atomic/molecules/OptionDrawer/EmojiDrawer.component";
 
 interface PostsProps {
   posts: Array<Message>;
@@ -33,6 +34,7 @@ const Posts = (props: PostsProps) => {
 
   const [showFile, setShowFile] = useState(false);
   const [file, setFile] = useState<TFile | null>(null);
+  const [emojiKeyboard, setEmojiKeyboard] = useState(false);
 
   const pinMessage = usePinMessage();
   const observer = useIntersectionObserver(onFetchMore);
@@ -140,6 +142,13 @@ const Posts = (props: PostsProps) => {
         onEdit={onEdit}
         onDelete={onDelete}
         onCopyText={onCopyText}
+        onOpenEmojiKeyboard={() => setEmojiKeyboard(!emojiKeyboard)}
+      />
+      <EmojiDrawer
+        show={emojiKeyboard}
+        onHide={() => setEmojiKeyboard(!emojiKeyboard)}
+        onReact={onReact}
+        id={message?._id!}
       />
     </Fragment>
   );

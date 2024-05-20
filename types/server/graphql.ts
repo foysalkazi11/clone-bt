@@ -1243,7 +1243,7 @@ export type Query = {
   getAllSpaces: SpacesWithPagination;
   getAllSpacesForAdmin: SpacesWithPagination;
   /**   Space */
-  getAllSpacesGlobal: Array<Space>;
+  getAllSpacesGlobal: SpacesWithPagination;
   getBasicSpaceInfoById: BasicSpace;
   getBasicSpaceRoomById: SpaceRoom;
   getMySpaceEvents: Array<SimpleSpaceEvent>;
@@ -1360,6 +1360,10 @@ export type QueryGetAllSpacesArgs = {
 };
 
 export type QueryGetAllSpacesForAdminArgs = {
+  input: GetSpaceInput;
+};
+
+export type QueryGetAllSpacesGlobalArgs = {
   input: GetSpaceInput;
 };
 
@@ -3242,21 +3246,27 @@ export type SpaceQuery = {
   };
 };
 
-export type GlobalSpacesQueryVariables = Exact<{ [key: string]: never }>;
+export type GlobalSpacesQueryVariables = Exact<{
+  input: GetSpaceInput;
+}>;
 
 export type GlobalSpacesQuery = {
   __typename?: "Query";
-  getAllSpacesGlobal: Array<{
-    __typename?: "Space";
-    _id: string;
-    name: string;
-    slug: string;
-    isEnabledJoin?: boolean | null;
-    isPublishedToDiscovery?: boolean | null;
-    spaceType: SpaceType;
-    members: Array<{ __typename?: "MemberFacilitator"; email?: string | null }>;
-    spaceImage?: { __typename?: "ImageWithHash"; hash?: string | null; url?: string | null } | null;
-  }>;
+  getAllSpacesGlobal: {
+    __typename?: "SpacesWithPagination";
+    total: number;
+    spaces: Array<{
+      __typename?: "Space";
+      _id: string;
+      name: string;
+      slug: string;
+      isEnabledJoin?: boolean | null;
+      isPublishedToDiscovery?: boolean | null;
+      spaceType: SpaceType;
+      members: Array<{ __typename?: "MemberFacilitator"; email?: string | null }>;
+      spaceImage?: { __typename?: "ImageWithHash"; hash?: string | null; url?: string | null } | null;
+    }>;
+  };
 };
 
 export type GlobalUserSpacesQueryVariables = Exact<{
@@ -7851,24 +7861,48 @@ export const GlobalSpacesDocument = {
       kind: "OperationDefinition",
       operation: "query",
       name: { kind: "Name", value: "GlobalSpaces" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "GetSpaceInput" } } },
+        },
+      ],
       selectionSet: {
         kind: "SelectionSet",
         selections: [
           {
             kind: "Field",
             name: { kind: "Name", value: "getAllSpacesGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: { kind: "Variable", name: { kind: "Name", value: "input" } },
+              },
+            ],
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "FragmentSpread", name: { kind: "Name", value: "Space" } },
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "members" },
+                  name: { kind: "Name", value: "spaces" },
                   selectionSet: {
                     kind: "SelectionSet",
-                    selections: [{ kind: "Field", name: { kind: "Name", value: "email" } }],
+                    selections: [
+                      { kind: "FragmentSpread", name: { kind: "Name", value: "Space" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "members" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [{ kind: "Field", name: { kind: "Name", value: "email" } }],
+                        },
+                      },
+                    ],
                   },
                 },
+                { kind: "Field", name: { kind: "Name", value: "total" } },
               ],
             },
           },
