@@ -1,5 +1,6 @@
+@import "mixins";
 .form {
-  padding: 2.5rem 5rem;
+  @include sidePanelPaddingWrapper;
   &__title {
     font-size: 1.8rem;
     font-weight: 500;
@@ -67,4 +68,22 @@
       object-fit: cover;
     }
   }
+}
+
+.uploadFileContainer {
+  width: 100%;
+  height: auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: auto;
+  @include respond(lg) {
+    grid-template-columns: 1fr;
+  }
+  @include respond(md) {
+    grid-template-columns: 1fr 1fr;
+  }
+  @include respond(sm) {
+    grid-template-columns: 1fr;
+  }
+  gap: 2rem;
 }

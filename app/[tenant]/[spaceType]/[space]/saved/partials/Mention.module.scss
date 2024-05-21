@@ -3,10 +3,7 @@
 .mention {
   display: flex;
   align-items: center;
-  padding: 1.5rem 3rem;
-  @include respond(400px) {
-    padding: 1.5rem;
-  }
+  @include sidePanelPaddingWrapper;
   cursor: pointer;
   &:hover {
     background: #eee;
