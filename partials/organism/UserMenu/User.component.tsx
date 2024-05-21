@@ -24,21 +24,26 @@ const UserMenu = () => {
   const router = useRouter();
   const client = useApolloClient();
   const isMd = useMediaQuery("md");
+  console.log(user);
 
   const menus = useMemo(() => {
-    let menu: TMenu[] = [{ title: "Profile", icon: faUser, url: `/${tenant}/${routes.userProfile}` }];
+    let menu: TMenu[] = [];
 
     if (user) {
-      menu.push({
-        title: "Log Out",
-        icon: faRightFromBracket,
-        handler: async () => {
-          clearUser();
-          await client.clearStore();
-          await signOut();
-          router.push(`/${tenant}`);
+      menu = [
+        ...menu,
+        { title: "Profile", icon: faUser, url: `/${tenant}/${routes.userProfile}` },
+        {
+          title: "Log Out",
+          icon: faRightFromBracket,
+          handler: async () => {
+            clearUser();
+            await client.clearStore();
+            await signOut();
+            router.push(`/${tenant}`);
+          },
         },
-      });
+      ];
     }
 
     if (isMd && !user) {
@@ -73,7 +78,12 @@ const UserMenu = () => {
         <span className={styles.counterContainer__counter}>{2}</span>
       </div>
       <Menu items={menus}>
-        <Avatar size="3.5rem" src={imagePaths.profile(tenant, user, "avatar", true)} status="online" />
+        <Avatar
+          size="3.5rem"
+          src={imagePaths.profile(tenant, user, "avatar", true)}
+          status={user ? "online" : "offline"}
+          isUser={!!user}
+        />
       </Menu>
     </div>
   );
