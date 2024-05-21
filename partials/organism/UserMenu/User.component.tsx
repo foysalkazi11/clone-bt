@@ -1,3 +1,4 @@
+"use client";
 import { useApolloClient } from "@apollo/client";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";

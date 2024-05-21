@@ -8,9 +8,15 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useSpace } from "hooks/useSpace";
 import UserMenu from "../UserMenu/User.component";
 import imagePaths from "configs/images";
+import { SpaceQuery } from "@type/graphql";
 
-const Header = () => {
-  const { isHome, tenant, space } = useSpace();
+interface HeaderProps {
+  isHome: boolean;
+  tenant: string;
+  space: SpaceQuery["getSpaceById"];
+}
+const Header = (props: HeaderProps) => {
+  const { isHome, tenant, space } = props;
   return (
     <header className={styles.header}>
       <div className={styles.header__wrapper}>

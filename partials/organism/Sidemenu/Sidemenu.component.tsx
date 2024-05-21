@@ -7,9 +7,7 @@ import styles from "./Sidemenu.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { usePathname } from "next/navigation";
 import { useSpace, useSpaceDispatch } from "hooks/useSpace";
-import ArchiveModal from "./partials/ArchiveForm";
 import { SettingsMenu, SpaceMenu } from "./partials/Navbar";
-import LibraryMenu from "./partials/Navbar";
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import Link from "next/link";
 import routes from "routes";
@@ -22,6 +20,8 @@ import useNavigation from "hooks/useNavigation";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import useSwipe from "library/swipeable";
+import LibraryMenu from "./partials/Navbar";
+import ArchiveForm from "./partials/ArchiveForm";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
@@ -77,7 +77,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
         })
       }
     >
-      <ArchiveModal spaceId={space} show={modal} hideModal={() => setModal(false)} />
+      <ArchiveForm spaceId={space} show={modal} hideModal={() => setModal(false)} />
       <div className={styles.menu} {...handlers}>
         <header className={styles.menu__header}>
           <h3>
