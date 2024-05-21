@@ -7,6 +7,7 @@ import { faCalendarDay, faHome, faEllipsisV, faArrowLeft } from "@fortawesome/pr
 import { useSpace, useSpaceDispatch } from "hooks/useSpace";
 import { SPACE_ICON } from "data/spaces";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 
 interface ThreadHeaderProps {
   title?: string;
@@ -22,7 +23,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     <header className={styles.header}>
       <h3>
         <Icon icon={SPACE_ICON[space.spaceType]} size={20} color="#fd5109" />
-        {title}
+        {title || <Skeleton width={300} />}
       </h3>
       {!isMobile && (
         <Menu items={[{ title: "Archive", icon: faHome }]}>
