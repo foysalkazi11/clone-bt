@@ -90,7 +90,7 @@ const ProfileFeed = ({ params }: PageProps) => {
           </menu>
         </div>
         <h4 className={styles.divider}>Latest Posts</h4>
-        <div className="ml-20 mr-20">
+        <div className={styles.latestPostContainer}>
           <Posts
             posts={data?.listMessagesForSpace.items ?? []}
             onFetchMore={handleFetch}

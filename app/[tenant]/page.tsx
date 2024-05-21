@@ -30,6 +30,7 @@ const Space = ({ params }: PageProps) => {
 
   const { data: globalSpaces } = useQuery(GET_GLOBAL_SPACES, {
     skip: existInTenant,
+    variables: { input: { page: 1, limit: 8 } },
   });
   const { data: userSpaces } = useQuery(GET_ALL_SPACES, {
     skip: !existInTenant,
@@ -109,7 +110,10 @@ const Space = ({ params }: PageProps) => {
             <div>
               <div className={styles.headline}>
                 <h3>Featured Communities</h3>
-                <Link className={styles.headline__link} href={`${params.tenant}/viewall/featured?spaceCardType=user`}>
+                <Link
+                  className={styles.headline__link}
+                  href={`${params.tenant}/viewall/${existInTenant ? "featured" : "global"}?spaceCardType=user`}
+                >
                   View All
                 </Link>
               </div>
@@ -118,7 +122,9 @@ const Space = ({ params }: PageProps) => {
               <CarouselContainer>
                 <Spaces
                   spaces={
-                    existInTenant ? userSpaces?.getAllSpaces.spaces ?? [] : globalSpaces?.getAllSpacesGlobal ?? []
+                    existInTenant
+                      ? userSpaces?.getAllSpaces.spaces ?? []
+                      : globalSpaces?.getAllSpacesGlobal.spaces ?? []
                   }
                 />
               </CarouselContainer>

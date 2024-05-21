@@ -44,12 +44,15 @@ export const GET_SPACE_BY_ID = gql(`
 `);
 
 export const GET_GLOBAL_SPACES = gql(`
-  query GlobalSpaces {
-    getAllSpacesGlobal {
+  query GlobalSpaces ($input: GetSpaceInput!) {
+    getAllSpacesGlobal (input: $input) {
+      spaces{
       ...Space
       members {
         email
       }
+      }
+      total
     }
   }
 `);
