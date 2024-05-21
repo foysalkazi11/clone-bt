@@ -1,6 +1,5 @@
 import React from "react";
-// import TippyComponent, { TippyProps } from "@tippyjs/react";
-import TippyComponent, { TippyProps } from "@tippyjs/react/headless"; // different import path!
+import TippyComponent, { TippyProps } from "@tippyjs/react/headless";
 
 const Tippy = (props: TippyProps) => {
   const { content, ...rest } = props;

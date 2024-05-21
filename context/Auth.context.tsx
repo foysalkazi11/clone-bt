@@ -12,7 +12,7 @@ import { RoleType } from "@type/graphql";
 
 type TProvider = "Amazon" | "Google" | "Facebook" | "Apple" | "Cognito";
 
-Amplify.configure(AmplifyConfig);
+Amplify.configure(AmplifyConfig, { ssr: true });
 
 type TUser = {
   id: string;
