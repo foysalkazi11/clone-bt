@@ -11,13 +11,13 @@ const EmojiDrawer = (props: DrawerProps) => {
 };
 
 interface DrawerProps {
-  show: boolean;
   id: string;
+  show: boolean;
   onReact: (id: string, emoji: Partial<EmojiClickData>) => void;
   onHide: () => void;
 }
 const Drawer: React.FC<DrawerProps> = (props) => {
-  const { show, id, onReact, onHide } = props;
+  const { id, show, onReact, onHide } = props;
 
   const handlers = useSwipeable({ onSwipedDown: onHide, swipeDuration: 300, trackMouse: true });
 

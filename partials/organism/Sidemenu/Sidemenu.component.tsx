@@ -14,7 +14,6 @@ import Panel from "@atomic/molecules/Panel/Panel.component";
 import Link from "next/link";
 import routes from "routes";
 import { TSpaceType } from "data/menu";
-import { useSwipeable } from "react-swipeable";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { useRouter } from "next/navigation";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
@@ -22,6 +21,7 @@ import { useUser } from "context/Auth.context";
 import useNavigation from "hooks/useNavigation";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+import useSwipe from "library/swipeable";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
@@ -55,7 +55,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
 
   const isLibrary = open === "Library";
 
-  const handlers = useSwipeable({
+  const handlers = useSwipe({
     onSwipedLeft: () => {
       dispatch({ type: "TOGGLE_PANEL", payload: "left" });
     },
