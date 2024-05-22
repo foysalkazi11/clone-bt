@@ -20,7 +20,7 @@ interface SpaceProviderProps {
 
 const SpaceProvider = (props: SpaceProviderProps) => {
   const { children, params, data } = props;
-  const { space, tenant, spaceType } = params;
+  const { space, tenant } = params;
 
   const [state, dispatch] = useReducer(reducer, DefaultSpace);
 
@@ -38,7 +38,7 @@ const SpaceProvider = (props: SpaceProviderProps) => {
 
   return (
     <Fragment>
-      <SpaceContext.Provider value={{ state: DefaultSpace, dispatch: () => {} }}>{children}</SpaceContext.Provider>{" "}
+      <SpaceContext.Provider value={{ state: state, dispatch: () => {} }}>{children}</SpaceContext.Provider>{" "}
       <ProgressBar height="2px" color="#fe5d1f" options={{ showSpinner: false }} shallowRouting />
     </Fragment>
   );

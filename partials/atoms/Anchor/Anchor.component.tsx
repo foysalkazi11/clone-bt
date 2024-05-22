@@ -1,3 +1,4 @@
+"use client";
 /** For navigation with panel change view it is basically useful for mobile relevant view */
 import { TPanel } from "app/[tenant]/[spaceType]/[space]/layout.reducer";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";

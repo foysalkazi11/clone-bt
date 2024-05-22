@@ -166,7 +166,8 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
         fetchSession,
       }}
     >
-      {loading ? <Loader /> : children}
+      {children}
+      {/* {loading ? <Loader /> : children} */}
     </AuthContext.Provider>
   );
 };

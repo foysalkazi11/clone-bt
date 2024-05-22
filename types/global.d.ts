@@ -1,5 +1,6 @@
 import { Dispatch as SetState, SetStateAction } from "react";
 import { JoinDateFilterObject } from "@type/graphql";
+import { TSpaceType } from "data/menu";
 
 declare global {
   type Dispatch<T> = SetState<SetStateAction<T>>;
@@ -22,7 +23,7 @@ declare global {
   };
   interface Params {
     tenant: string;
-    spaceType: string;
+    spaceType: TSpaceType;
     space: string;
   }
 

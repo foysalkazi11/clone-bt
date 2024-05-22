@@ -1,23 +1,13 @@
 import Header from "@atomic/organism/Spaceheader/Spaceheader.component";
 import Menu from "@atomic/organism/Sidemenu/Sidemenu.component";
 import styles from "./layout.module.scss";
-import { Fragment, useEffect, useReducer } from "react";
-import { reducer, DefaultSpace } from "./layout.reducer";
-import { useQuery } from "@apollo/client";
-import { GET_SPACE_BY_ID } from "@graphql/space.graphql";
+import { GET_MY_SPACES, GET_SPACE_BY_ID } from "@graphql/space.graphql";
 import SpaceProvider from "context/Space.context";
-import useNotification from "hooks/api/useNotification";
-import { useUser } from "context/Auth.context";
-import { useRouter } from "next/navigation";
-import { TSpaceType } from "data/menu";
 import { getClient } from "library/apollo/server";
+import { GET_ARCHIVES } from "@graphql/archive.graphql";
 
 interface SpaceLayoutProps {
-  params: {
-    tenant: string;
-    space: string;
-    spaceType: TSpaceType;
-  };
+  params: Params;
   children: React.ReactNode;
 }
 async function SpaceLayout({ children, params }: SpaceLayoutProps) {
@@ -27,6 +17,15 @@ async function SpaceLayout({ children, params }: SpaceLayoutProps) {
   const client = getClient();
   const { data } = await client.query({
     query: GET_SPACE_BY_ID,
+    variables: {
+      spaceId: space,
+    },
+  });
+  const { data: mySpaces } = await client.query({
+    query: GET_MY_SPACES,
+  });
+  const { data: archives } = await client.query({
+    query: GET_ARCHIVES,
     variables: {
       spaceId: space,
     },
@@ -46,7 +45,12 @@ async function SpaceLayout({ children, params }: SpaceLayoutProps) {
     <SpaceProvider params={params} data={data.getSpaceById}>
       <div className={styles.container}>
         <Header isHome={isHome} tenant={tenant} space={data.getSpaceById} />
-        {/* <Menu tenant={tenant} space={space} spaceType={spaceType} /> */}
+        <Menu
+          isHome={isHome}
+          params={params}
+          spaces={mySpaces["getMySpaces"]}
+          archives={archives["getAllSpaceArchives"]}
+        />
         {children}
       </div>
     </SpaceProvider>

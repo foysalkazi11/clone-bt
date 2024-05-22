@@ -136,7 +136,7 @@ const Posts = (props: PostsProps) => {
             </div>
           );
         })}
-        <OptionDrawer
+        {/* <OptionDrawer
           message={message}
           onHide={() => setMessage(null)}
           onPinMessage={pinMessage}
@@ -145,8 +145,8 @@ const Posts = (props: PostsProps) => {
           onDelete={onDelete}
           onCopyText={onCopyText}
           onOpenEmojiKeyboard={() => setEmojiKeyboard(!emojiKeyboard)}
-        />
-        <EmojiDrawer show={emojiKeyboard} onHide={() => setEmojiKeyboard(false)} onReact={onReact} id={message?._id!} />
+        /> */}
+        {/* <EmojiDrawer show={emojiKeyboard} onHide={() => setEmojiKeyboard(false)} onReact={onReact} id={message?._id!} /> */}
       </Drawer.Root>
     </Fragment>
   );

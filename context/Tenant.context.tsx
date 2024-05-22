@@ -3,6 +3,7 @@ import React, { createContext, useContext } from "react";
 import Loader from "@atomic/atoms/Loader/Loader.component";
 import { useQuery } from "@apollo/client";
 import { GET_TENANT_INFO } from "@graphql/tenant.graphql";
+import useActivitiyStatus from "hooks/api/useActivitiyStatus";
 
 interface TenantContext {
   id: string;
@@ -35,6 +36,9 @@ const TenantProvider: React.FC<TenantProviderProps> = (props) => {
     },
   });
   const tenant = data?.getATenantByTenantIdGlobal;
+
+  useActivitiyStatus(slug);
+
   return (
     <TenantContext.Provider
       value={{
@@ -46,7 +50,8 @@ const TenantProvider: React.FC<TenantProviderProps> = (props) => {
         secondaryColor: tenant?.secondaryColor ?? "",
       }}
     >
-      {loading ? <Loader /> : children}
+      {children}
+      {/* {loading ? <Loader /> : children} */}
     </TenantContext.Provider>
   );
 };
