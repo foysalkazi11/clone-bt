@@ -1,12 +1,8 @@
 function getCognitoKey(query: string) {
-  let value;
-  for (let key in window.localStorage) {
-    if (key.includes(query)) {
-      value = localStorage.getItem(key);
-      break;
-    }
-  }
-  return value;
+  const cookies = document.cookie.split("; ");
+  const cookie = cookies.find((cookie) => new RegExp(query).test(cookie));
+  const cookieValue = cookie?.split("=")[1];
+  return cookieValue;
 }
 
 export default getCognitoKey;

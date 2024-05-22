@@ -3,11 +3,14 @@ import { setContext } from "@apollo/client/link/context";
 import { registerApolloClient } from "@apollo/experimental-nextjs-app-support/rsc";
 import cache from "@graphql/cache";
 import { format } from "date-fns";
-import { token } from "./_config";
 import { createAuthLink } from "aws-appsync-auth-link";
 import { createSubscriptionHandshakeLink } from "aws-appsync-subscription-link";
+import { cookies } from "next/headers";
 
 export const { getClient } = registerApolloClient(() => {
+  const cookie = cookies();
+  const idToken = cookie.getAll().find((cookie) => /idToken/.test(cookie.name));
+
   const params = { tenant: "blending" };
   const authLink = setContext((_, { headers }) => {
     return {
@@ -25,7 +28,7 @@ export const { getClient } = registerApolloClient(() => {
     auth: {
       type: "AMAZON_COGNITO_USER_POOLS",
       apiKey: "da2-6zuo7fy3arbmvhwidpqywpxbgq",
-      jwtToken: token,
+      jwtToken: idToken?.value,
     },
   };
 
