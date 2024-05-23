@@ -13,7 +13,8 @@ import { format } from "date-fns";
 import getCognitoKey from "utils/getCognitoKey";
 
 export function createApolloClient() {
-  const token = getCognitoKey("idToken");
+  const token = getCognitoKey("idToken") || process.env.NEXT_PUBLIC_TOKEN;
+
   const params = { tenant: "blending" };
   const authLink = setContext((_, { headers }) => {
     return {

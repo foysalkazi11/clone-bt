@@ -293,7 +293,7 @@ MessageForm.displayName = "MessageForm";
 
 type SubmitButtonProps = React.ComponentPropsWithRef<"button">;
 
-const SubmitButton = forwardRef(({ ...props }: SubmitButtonProps, ref) => {
+const SubmitButton = forwardRef<HTMLButtonElement, SubmitButtonProps>((props, ref) => {
   return (
     <button aria-label="Submit" {...props} ref={ref as LegacyRef<HTMLButtonElement> | undefined}>
       <Icon size={13} icon={faSend} />

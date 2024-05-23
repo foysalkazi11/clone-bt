@@ -39,7 +39,7 @@ interface IconButtonProps {
 
 const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>((props, ref) => {
   let {
-    variant,
+    variant = "fade",
     title,
     size,
     style,
@@ -109,9 +109,5 @@ const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>((props, ref) =
 });
 
 IconButton.displayName = "IconButton";
-IconButton.defaultProps = {
-  variant: "fade",
-  // size: 40,
-  // iconSize: 20,
-};
+
 export default IconButton;
