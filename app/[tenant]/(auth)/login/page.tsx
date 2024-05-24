@@ -43,7 +43,10 @@ const LoginPage = ({ params }: PageProps) => {
   const loginEmail = searchParams.get("loginEmail");
   const redirectUrl = searchParams.get("redirectUrl");
 
-  const { existInTenant, loggedIn } = useUser();
+  const { existInTenant } = useUser();
+
+  //! Need to updated the logic
+  const loggedIn = true;
 
   const { register, handleSubmit, setValue } = useForm<TLogin>({
     resolver: zodResolver(loginSchema),

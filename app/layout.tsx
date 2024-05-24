@@ -7,6 +7,7 @@ import "react-toastify/dist/ReactToastify.css";
 import type { Metadata } from "next";
 import "styles/main.scss";
 import { ToastContainer } from "react-toastify";
+import getUser from "utils/server/getUser";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -26,12 +27,13 @@ export const metadata: Metadata = {
   description: "Blending101 Spaces",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+async function RootLayout({ children }: { children: React.ReactNode }) {
+  const user = await getUser();
   return (
     <html lang="en" className={[inter.variable, roboto.variable].join(" ")}>
       <body>
-        <AuthProvider>
-          <ApolloProvider>{children}</ApolloProvider>
+        <AuthProvider user={user}>
+          <ApolloProvider token={user.token}>{children}</ApolloProvider>
         </AuthProvider>
         <ToastContainer />
         <div id="modal-portal" />
@@ -42,3 +44,5 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }
+
+export default RootLayout;

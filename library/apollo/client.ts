@@ -10,11 +10,8 @@ import { createAuthLink } from "aws-appsync-auth-link";
 import { createSubscriptionHandshakeLink } from "aws-appsync-subscription-link";
 
 import { format } from "date-fns";
-import getCognitoKey from "utils/getCognitoKey";
 
-export function createApolloClient() {
-  const token = getCognitoKey("idToken") || process.env.NEXT_PUBLIC_TOKEN;
-
+export function createApolloClient(token: string) {
   const params = { tenant: "blending" };
   const authLink = setContext((_, { headers }) => {
     return {

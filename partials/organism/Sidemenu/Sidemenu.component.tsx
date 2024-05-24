@@ -45,8 +45,6 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
   const { isHome, params, spaces, archives } = props;
   const { tenant, space, spaceType } = params;
 
-  console.log(archives);
-
   const { image } = useUser();
 
   const navigation = useNavigation();

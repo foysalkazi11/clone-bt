@@ -56,7 +56,7 @@ export function reducer(state: TSpace, action: TSpaceAction) {
   }
 }
 
-console.log("CURRENT SERVER" + process.env.NODE_ENV);
+// console.log("CURRENT SERVER" + process.env.NODE_ENV);
 
 const windowObj = process.env.NODE_ENV === "development" ? { matchMedia: () => ({ matches: true }) } : window;
 export const DefaultSpace: TSpace = {

@@ -1,39 +1,52 @@
-import { fetchAuthSession } from "aws-amplify/auth/server";
-import { runWithAmplifyServerContext } from "library/amplify";
+import { RoleType } from "@type/graphql";
+import { getSession } from "library/amplify";
 import { NextResponse, NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
   const response = NextResponse.next();
-  const authenticated = await runWithAmplifyServerContext({
-    nextServerContext: { request, response },
-    operation: async (contextSpec) => {
-      try {
-        const session = await fetchAuthSession(contextSpec);
-        return session.tokens?.accessToken !== undefined && session.tokens?.idToken !== undefined;
-      } catch (error) {
-        console.log(error);
-        return false;
-      }
-    },
-  });
-
-  if (authenticated) {
-    return response;
-  }
+  const rootRedirect = NextResponse.redirect(new URL("https://bigtopa.com/"));
 
   const { pathname } = request.nextUrl;
   const match = pathname.match(/^\/(\w+)(\/|$)/);
 
   // If the tenant is not found or tenant name is corrupted
-  if (!match) return NextResponse.redirect(new URL("https://bigtopa.com/"));
+  if (!match) return rootRedirect;
 
   const tenant = match[1];
+  response.headers.set("Tenant", tenant);
+  const tenantRedirect = NextResponse.redirect(new URL(`/${tenant}`, request.url));
 
-  // If the page is public then no re-direction is required
-  if (isPublicPath(pathname, tenant)) {
-    return response;
+  const session = await getSession();
+  const loggedIn = session?.tokens?.idToken !== undefined && session?.tokens?.accessToken !== undefined;
+
+  if (loggedIn) {
+    const payload: any = session?.tokens?.idToken?.payload!;
+    const userProfiles = JSON.parse(payload?.["custom:userInfo"]);
+    const user = userProfiles[tenant];
+
+    const token = session?.tokens?.idToken?.toString() || "global";
+
+    response.headers.set("token", token);
+
+    // If the user exists in this tenant and is logged in
+    if (user) {
+      response.headers.set("id", user.uId);
+      response.headers.set("role", user.rl as RoleType);
+      response.headers.set("name", user.dn);
+      response.headers.set("email", payload?.email);
+      response.headers.set("existing", "yes");
+
+      return response;
+    }
+    // If the user doesn't exists in this tenant but logged in
+    else return tenantRedirect;
   } else {
-    return NextResponse.redirect(new URL(`/${tenant}`, request.url));
+    // If the user is not accessing tenant specific public pages
+    if (GLOBAL_TENANTS.includes(tenant)) return rootRedirect;
+    // If the user is accessing tenant specific public pages
+    else if (isPublicPath(pathname, tenant)) return response;
+    // If the user is accessing tenant specific restricted pages
+    else return tenantRedirect;
   }
 }
 
@@ -51,6 +64,7 @@ export const config = {
   ],
 };
 
+const GLOBAL_TENANTS = ["account"];
 function isPublicPath(path: string, tenant: string) {
   const publicPaths = [
     `/${tenant}`,
