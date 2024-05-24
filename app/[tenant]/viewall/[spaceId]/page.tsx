@@ -26,17 +26,29 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
   const spaceId = params?.spaceId;
   const [page, setPage] = useState(1);
 
-  const { data: userRecentSpaces, fetchMore: fetchMoreRecent } = useQuery(GET_ALL_RECENT_SPACES, {
+  const {
+    data: userRecentSpaces,
+    fetchMore: fetchMoreRecent,
+    loading: recentSpacesLoading,
+  } = useQuery(GET_ALL_RECENT_SPACES, {
     skip: spaceId !== "recent",
     variables: { input: { page, limit } },
   });
 
-  const { data: globalSpaces, fetchMore: fetchMoreGlobal } = useQuery(GET_GLOBAL_SPACES, {
+  const {
+    data: globalSpaces,
+    fetchMore: fetchMoreGlobal,
+    loading: globalSpacesLoading,
+  } = useQuery(GET_GLOBAL_SPACES, {
     skip: spaceId !== "global",
     variables: { input: { page, limit } },
   });
 
-  const { data: userSpaces, fetchMore: fetchMoreFeatured } = useQuery(GET_ALL_SPACES, {
+  const {
+    data: userSpaces,
+    fetchMore: fetchMoreFeatured,
+    loading: userSpacesLoading,
+  } = useQuery(GET_ALL_SPACES, {
     skip: spaceId !== "featured",
     variables: { input: { page, limit } },
   });
@@ -53,6 +65,7 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
         categoryName: "Recent Spaces",
         fetchMore: fetchMoreRecent,
         total: userRecentSpaces?.getAllRecentSpaces.total ?? 0,
+        loading: recentSpacesLoading,
       },
       featured: {
         method: "",
@@ -60,6 +73,7 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
         categoryName: "Featured Communities",
         fetchMore: fetchMoreFeatured,
         total: userSpaces?.getAllSpaces.total ?? 0,
+        loading: userSpacesLoading,
       },
       global: {
         method: "",
@@ -67,6 +81,7 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
         categoryName: "Featured Communities",
         fetchMore: fetchMoreGlobal,
         total: globalSpaces?.getAllSpacesGlobal.total ?? 0,
+        loading: globalSpacesLoading,
       },
     }),
     [
@@ -75,10 +90,13 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
       fetchMoreRecent,
       globalSpaces?.getAllSpacesGlobal.spaces,
       globalSpaces?.getAllSpacesGlobal.total,
+      globalSpacesLoading,
+      recentSpacesLoading,
       userRecentSpaces?.getAllRecentSpaces.spaces,
       userRecentSpaces?.getAllRecentSpaces.total,
       userSpaces?.getAllSpaces.spaces,
       userSpaces?.getAllSpaces.total,
+      userSpacesLoading,
     ],
   );
 
@@ -159,7 +177,11 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
               </div>
               <div className={styles.headlineBottomBorder}> </div>
               <div className={styles.discovery__viewAllCardContainer}>
-                <Spaces spaces={viewAllData?.data || []} spaceCardType={searchParams?.spaceCardType || "recent"} />
+                <Spaces
+                  loading={viewAllData.loading}
+                  spaces={viewAllData?.data || []}
+                  spaceCardType={searchParams?.spaceCardType || "recent"}
+                />
               </div>
               <div ref={targetRef} />
             </div>
@@ -197,15 +219,34 @@ const LinkBtn = ({
 const Spaces = ({
   spaces,
   spaceCardType = "user",
+  loading = false,
 }: {
   spaces: SpaceFragment[];
   spaceCardType?: "recent" | "user" | "global";
-}) =>
-  spaces?.map((space) => (
-    <div key={space?._id} className={styles.discovery__card} style={{ paddingRight: 0 }}>
-      <CommunityCard space={space} spaceCardType={spaceCardType} />
-    </div>
-  ));
+  loading?: boolean;
+}) => {
+  return (
+    <>
+      {spaces?.map((space) => (
+        <SpaceCardWrapper key={space?._id}>
+          <CommunityCard space={space} spaceCardType={spaceCardType} />
+        </SpaceCardWrapper>
+      ))}
+      {loading &&
+        [1, 2, 3, 4].map((item) => (
+          <SpaceCardWrapper key={item}>
+            <CommunityCard.Skeleton />
+          </SpaceCardWrapper>
+        ))}
+    </>
+  );
+};
+
+const SpaceCardWrapper = ({ children }: { children: React.ReactNode }) => (
+  <div className={styles.discovery__card} style={{ paddingRight: 0 }}>
+    {children}
+  </div>
+);
 
 ViewAll.meta = {
   sidebar: true,

@@ -155,3 +155,44 @@
   // border-radius: 0.6rem;
   // padding: 0.8rem 1rem;
 }
+
+.gridSkeleton {
+  width: 100%;
+  &__image {
+    height: 14rem;
+  }
+  &__content {
+    padding-top: 0.5rem;
+    height: 4.3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  &__menu {
+    height: 3.5rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+}
+.listSkeleton {
+  width: 100%;
+  height: 7.7rem;
+  display: flex;
+  align-items: center;
+
+  &__content {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-left: 2rem;
+  }
+  &__menu {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+  }
+}

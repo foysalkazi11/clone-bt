@@ -72,3 +72,11 @@
     bottom: -14px;
   }
 }
+
+.skeletonCard {
+  height: 28.3rem;
+
+  @include respond(md) {
+    height: 21.1rem;
+  }
+}

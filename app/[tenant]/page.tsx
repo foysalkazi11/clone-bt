@@ -28,15 +28,15 @@ const Space = ({ params }: PageProps) => {
   const { name, banner } = useTenant();
   const navigation = useNavigation();
 
-  const { data: globalSpaces } = useQuery(GET_GLOBAL_SPACES, {
+  const { data: globalSpaces, loading: globalSpacesLoading } = useQuery(GET_GLOBAL_SPACES, {
     skip: existInTenant,
     variables: { input: { page: 1, limit: 8 } },
   });
-  const { data: userSpaces } = useQuery(GET_ALL_SPACES, {
+  const { data: userSpaces, loading: userSpacesLoading } = useQuery(GET_ALL_SPACES, {
     skip: !existInTenant,
     variables: { input: { page: 1, limit: 8 } },
   });
-  const { data: userRecentSpaces } = useQuery(GET_ALL_RECENT_SPACES, {
+  const { data: userRecentSpaces, loading: recentSpacesLoading } = useQuery(GET_ALL_RECENT_SPACES, {
     skip: !existInTenant,
     variables: { input: { page: 1, limit: 8 } },
   });
@@ -92,7 +92,7 @@ const Space = ({ params }: PageProps) => {
             </HideOnMobile>
           </div>
           <div className={styles.discovery}>
-            {user && userRecentSpaces?.getAllRecentSpaces.total && (
+            {user && (
               <div>
                 <div className={styles.headline}>
                   <h3>Recent Spaces</h3>
@@ -103,7 +103,11 @@ const Space = ({ params }: PageProps) => {
                 <div className={styles.headlineBottomBorder}> </div>
 
                 <CarouselContainer>
-                  <Spaces spaces={userRecentSpaces?.getAllRecentSpaces.spaces ?? []} spaceCardType="recent" />
+                  <Spaces
+                    loading={recentSpacesLoading}
+                    spaces={userRecentSpaces?.getAllRecentSpaces.spaces ?? []}
+                    spaceCardType="recent"
+                  />
                 </CarouselContainer>
               </div>
             )}
@@ -121,6 +125,7 @@ const Space = ({ params }: PageProps) => {
 
               <CarouselContainer>
                 <Spaces
+                  loading={userSpacesLoading || globalSpacesLoading}
                   spaces={
                     existInTenant
                       ? userSpaces?.getAllSpaces.spaces ?? []
@@ -181,17 +186,23 @@ const LinkBtn = ({
 const Spaces = ({
   spaces,
   spaceCardType = "user",
+  loading = false,
 }: {
   spaces: SpaceFragment[];
   spaceCardType?: "recent" | "user" | "global";
+  loading?: boolean;
 }) =>
-  spaces?.map((space) => (
-    <CarouselItem key={space._id}>
-      <div className={styles.discovery__card}>
-        <CommunityCard space={space} spaceCardType={spaceCardType} />
-      </div>
-    </CarouselItem>
+  spaces?.map((space, index) => (
+    <SpaceCardWrapper key={space._id || index}>
+      <CommunityCard space={space} spaceCardType={spaceCardType} />
+    </SpaceCardWrapper>
   ));
+
+const SpaceCardWrapper = ({ children }: { children: React.ReactNode }) => (
+  <CarouselItem>
+    <div className={styles.discovery__card}>{children}</div>
+  </CarouselItem>
+);
 
 Space.meta = {
   sidebar: true,
