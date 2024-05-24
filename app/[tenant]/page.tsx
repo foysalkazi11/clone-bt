@@ -17,7 +17,8 @@ import useNavigation from "hooks/useNavigation";
 import { HideOnDesktop, HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
 import { faCameraWeb } from "@fortawesome/pro-light-svg-icons";
 import { CarouselContainer, CarouselItem } from "@atomic/molecules/carousel/Carousel.component";
-
+import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 interface SpaceProps {
   params: {
     tenant: string;
@@ -26,7 +27,6 @@ interface SpaceProps {
 const Space = ({ params }: PageProps) => {
   const { existInTenant, id: user } = useUser();
   const { name, banner } = useTenant();
-  const navigation = useNavigation();
 
   const { data: globalSpaces, loading: globalSpacesLoading } = useQuery(GET_GLOBAL_SPACES, {
     skip: existInTenant,
@@ -40,26 +40,12 @@ const Space = ({ params }: PageProps) => {
     skip: !existInTenant,
     variables: { input: { page: 1, limit: 8 } },
   });
-  const { data: mySpaceCount } = useQuery(GET_MY_SPACE_COUNT, {
-    skip: !existInTenant,
-  });
 
   return (
     <Fragment>
       <Header tenant={params.tenant} />
-      <HideOnDesktop>
-        {existInTenant && (
-          <div className={styles.mobileActionButtonContainer}>
-            <LinkBtn
-              href={navigation.toTenant(routes.hub)}
-              btnText="Spaces Hub"
-              icon={<Icon className="mr-10">{"Hub"}</Icon>}
-              // counter={mySpaceCount?.getMySpacesCount}
-              isMobile
-            />
-            <LinkBtn btnText="My Meetups" icon={<Icon icon={faCameraWeb} size={16} className="mr-10" />} isMobile />
-          </div>
-        )}
+      <HideOnDesktop style={{ padding: "3.5rem 2rem" }}>
+        <LinkButtons />
       </HideOnDesktop>
 
       <div className={styles.hero} style={{ backgroundImage: `url(${banner})` }}>
@@ -81,14 +67,7 @@ const Space = ({ params }: PageProps) => {
               </button>
             </div>
             <HideOnMobile>
-              {existInTenant && (
-                <LinkBtn
-                  href={navigation.toTenant(routes.hub)}
-                  btnText="My Spaces"
-                  icon={<Icon icon={faFlagPennant} size={16} className="mr-10" />}
-                  counter={mySpaceCount?.getMySpacesCount}
-                />
-              )}
+              <LinkButtons />
             </HideOnMobile>
           </div>
           <div className={styles.discovery}>
@@ -158,6 +137,38 @@ const Space = ({ params }: PageProps) => {
 };
 
 export default Space;
+
+const LinkButtons = () => {
+  const { existInTenant } = useUser();
+
+  const { data: mySpaceCount } = useQuery(GET_MY_SPACE_COUNT, {
+    skip: !existInTenant,
+  });
+  const navigation = useNavigation();
+  const isMd = useMediaQuery("md");
+
+  if (!existInTenant) {
+    return null;
+  }
+
+  return (
+    <div className={styles.mobileActionButtonContainer}>
+      <LinkBtn
+        href={navigation.toTenant(routes.hub)}
+        btnText="Spaces Hub"
+        icon={<Icon className="mr-10" icon={faBtHub} size={20} />}
+        // counter={mySpaceCount?.getMySpacesCount}
+        isMobile={isMd}
+      />
+      <LinkBtn
+        counter={mySpaceCount?.getMySpacesCount}
+        btnText="My Meetups"
+        icon={<Icon icon={faCameraWeb} size={18} className="mr-10" />}
+        isMobile={isMd}
+      />
+    </div>
+  );
+};
 
 type LinkButProps = {
   href?: string;

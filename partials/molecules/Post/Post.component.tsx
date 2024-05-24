@@ -26,6 +26,7 @@ import EmojiKeyboard, { Emojis } from "./partials/Emoji";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import { useUser } from "context/Auth.context";
 import { EmojiClickData } from "emoji-picker-react";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 
 export type TThreadReply = {
   parent: Message | null;
@@ -57,7 +58,7 @@ interface PostProps extends Message {
   onReact: (id: string, emoji: Partial<EmojiClickData>) => void;
 }
 
-const Post: React.FC<PostProps> = (props) => {
+const Post = (props: PostProps) => {
   const {
     isReply,
     parentMessage,
@@ -165,3 +166,19 @@ const Post: React.FC<PostProps> = (props) => {
 };
 
 export default Post;
+
+const PostSkeleton = () => {
+  return (
+    <div className={styles.postSkeleton}>
+      <div className={styles.postSkeleton__image}>
+        <Skeleton circle width={40} height={40} />
+      </div>
+      <div className={styles.postSkeleton__content}>
+        <Skeleton line={1} width={"50%"} />
+        <Skeleton line={1} width={"75%"} />
+      </div>
+    </div>
+  );
+};
+
+Post.Skeleton = PostSkeleton;
