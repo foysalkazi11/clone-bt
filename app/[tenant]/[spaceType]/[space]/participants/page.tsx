@@ -20,6 +20,7 @@ import { userStatus } from "hooks/api/useActivitiyStatus";
 import { UPDATE_LAST_SPACE_ACCESS } from "@graphql/space.graphql";
 import { faUserGear } from "@fortawesome/pro-regular-svg-icons";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
+import { GridSkeleton, ListSkeleton } from "./partials/Skeleton.component";
 
 const ParticipantsPage = ({ params, searchParams }: PageProps) => {
   const { id } = useSpace();
@@ -95,19 +96,33 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
           <section className={styles.container}>
             {showList ? (
               <ul className={styles.list}>
-                {data?.getAllMembersOfASpace?.users.map(({ member, postCount }, index) => (
-                  <li key={member!._id} ref={index + 1 === data?.getAllMembersOfASpace?.users.length ? observer : null}>
-                    <List {...(member as Member)} postCount={postCount} onlineStatus={status} />
-                  </li>
-                ))}
+                {loading ? (
+                  <ListSkeleton />
+                ) : (
+                  data?.getAllMembersOfASpace?.users.map(({ member, postCount }, index) => (
+                    <li
+                      key={member!._id}
+                      ref={index + 1 === data?.getAllMembersOfASpace?.users.length ? observer : null}
+                    >
+                      <List {...(member as Member)} postCount={postCount} onlineStatus={status} />
+                    </li>
+                  ))
+                )}
               </ul>
             ) : (
               <ul className={styles.participants}>
-                {data?.getAllMembersOfASpace?.users.map(({ member, postCount }, index) => (
-                  <li key={member!._id} ref={index + 1 === data?.getAllMembersOfASpace?.users.length ? observer : null}>
-                    <Grid {...(member as Member)} postCount={postCount} onlineStatus={status} />
-                  </li>
-                ))}
+                {loading ? (
+                  <GridSkeleton />
+                ) : (
+                  data?.getAllMembersOfASpace?.users.map(({ member, postCount }, index) => (
+                    <li
+                      key={member!._id}
+                      ref={index + 1 === data?.getAllMembersOfASpace?.users.length ? observer : null}
+                    >
+                      <Grid {...(member as Member)} postCount={postCount} onlineStatus={status} />
+                    </li>
+                  ))
+                )}
               </ul>
             )}
           </section>

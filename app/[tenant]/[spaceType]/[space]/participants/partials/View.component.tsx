@@ -13,6 +13,7 @@ import Clock, { LocationAndTime } from "./Timezone.component";
 import { keepTillComma } from "utils/string/split";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 
 interface IParticipants extends Member {
   onlineStatus: {
@@ -70,6 +71,25 @@ export const Grid = (props: IParticipants) => {
   );
 };
 
+const GridSkeleton = () => {
+  return (
+    <div className={styles.gridSkeleton}>
+      <Skeleton className={styles.gridSkeleton__image} />
+      <div className={styles.gridSkeleton__content}>
+        <Skeleton line={1} width={"50%"} />
+        <Skeleton line={1} width={"75%"} />
+      </div>
+      <div className={styles.gridSkeleton__menu}>
+        <Skeleton circle width={24} height={24} />
+        <Skeleton circle width={24} height={24} />
+        <Skeleton circle width={24} height={24} />
+      </div>
+    </div>
+  );
+};
+
+Grid.Skeleton = GridSkeleton;
+
 export const List = (props: IParticipants) => {
   const { ref, postCount, onlineStatus, ...member } = props;
   const { id, tenant } = useSpace();
@@ -97,3 +117,21 @@ export const List = (props: IParticipants) => {
     </article>
   );
 };
+
+const ListSkeleton = () => {
+  return (
+    <div className={styles.listSkeleton}>
+      <Skeleton circle width={40} height={40} />
+      <div className={styles.listSkeleton__content}>
+        <Skeleton line={1} />
+        <div className={styles.listSkeleton__menu}>
+          <Skeleton circle width={24} height={24} />
+          <Skeleton circle width={24} height={24} />
+          <Skeleton circle width={24} height={24} />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+List.Skeleton = ListSkeleton;

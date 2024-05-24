@@ -93,12 +93,12 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
 
       // It means the user exists in this platform
       return {
-        id: profile?.userId!,
+        id: profile?.uId!,
         token: session.toString() || process.env.NEXT_PUBLIC_TOKEN!,
-        name: profile?.displayName!,
+        name: profile?.dN!,
         email: attributes?.email as string,
         image: profile?.image!,
-        role: profile?.role,
+        role: profile?.rl,
         existInTenant: Boolean(profile),
         loggedIn: true,
       } as TUser;
