@@ -42,7 +42,12 @@ const SpaceThread = () => {
 
   const { cache } = useApolloClient();
   const [getReplies] = useLazyQuery(GET_REPLIES);
-  const { data, fetchMore, subscribeToMore } = useQuery(GET_SPACE_MESSAGES, {
+  const {
+    data,
+    fetchMore,
+    subscribeToMore,
+    loading: spaceMessageLoading,
+  } = useQuery(GET_SPACE_MESSAGES, {
     variables: { nextToken: "", space: spaceId, user },
     notifyOnNetworkStatusChange: true,
   });
@@ -244,6 +249,7 @@ const SpaceThread = () => {
             onDelete={handleDelete}
             onCopyText={handleCopyText}
             onReact={onReactMessage}
+            loading={spaceMessageLoading}
           />
         </div>
         {!isHome && (
