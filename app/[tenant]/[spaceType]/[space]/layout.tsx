@@ -5,6 +5,8 @@ import { GET_MY_SPACES, GET_SPACE_BY_ID } from "@graphql/space.graphql";
 import SpaceProvider from "context/Space.context";
 import { getClient } from "library/apollo/server";
 import { GET_ARCHIVES } from "@graphql/archive.graphql";
+import { SpaceQuery, SpaceType } from "@type/graphql";
+import { ApolloQueryResult } from "@apollo/client";
 
 interface SpaceLayoutProps {
   params: Params;
@@ -15,12 +17,15 @@ async function SpaceLayout({ children, params }: SpaceLayoutProps) {
   const isHome = space === "home";
 
   const client = getClient();
-  const { data } = await client.query({
-    query: GET_SPACE_BY_ID,
-    variables: {
-      spaceId: space,
-    },
-  });
+  const { data } =
+    space === "home"
+      ? DEFAULT_SPACE
+      : await client.query({
+          query: GET_SPACE_BY_ID,
+          variables: {
+            spaceId: space,
+          },
+        });
   const { data: mySpaces } = await client.query({
     query: GET_MY_SPACES,
   });
@@ -42,9 +47,9 @@ async function SpaceLayout({ children, params }: SpaceLayoutProps) {
   // }
 
   return (
-    <SpaceProvider params={params} data={data.getSpaceById}>
+    <SpaceProvider params={params} data={data!?.getSpaceById}>
       <div className={styles.container}>
-        <Header isHome={isHome} tenant={tenant} space={data.getSpaceById} />
+        <Header isHome={isHome} tenant={tenant} space={data!.getSpaceById} />
         <Menu
           isHome={isHome}
           params={params}
@@ -58,3 +63,30 @@ async function SpaceLayout({ children, params }: SpaceLayoutProps) {
 }
 
 export default SpaceLayout;
+
+const DEFAULT_SPACE: Partial<ApolloQueryResult<SpaceQuery>> = {
+  data: {
+    getSpaceById: {
+      _id: "home",
+      name: "",
+      isEnabledJoin: false,
+      isPublishedToDiscovery: false,
+      spaceImage: null,
+      slug: "",
+      spaceType: SpaceType.Community,
+      participantsSettings: {
+        chatHistory: false,
+        directMessage: false,
+        location: false,
+        meetCall: false,
+        profileView: false,
+      },
+      streamSettings: {
+        createPosts: false,
+        createRooms: false,
+        inviteParticipants: false,
+        libraryCollections: false,
+      },
+    },
+  },
+};

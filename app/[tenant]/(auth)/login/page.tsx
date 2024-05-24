@@ -17,9 +17,6 @@ import { CHECK_USER_EXISTENCE } from "@graphql/user.graphql";
 import { useLazyQuery } from "@apollo/client";
 import { StatusType } from "@type/graphql";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import { GET_MY_SPACE_COUNT } from "@graphql/space.graphql";
-import { headers } from "next/headers";
-import getCognitoKey from "utils/getCognitoKey";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -71,11 +68,6 @@ const LoginPage = ({ params }: PageProps) => {
       // });
       if (redirectUrl) return router.push(redirectUrl);
       return router.push(`/${params.tenant}/${routes.discovery}`);
-
-      // if (data && data?.getMySpacesCount > 0) {
-      //   return router.push(`/${params.tenant}/${routes.hub}`);
-      // } else {
-      // }
     }
 
     try {
