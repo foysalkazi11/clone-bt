@@ -737,7 +737,7 @@ export type Message = ICommonMessage & {
   _id?: Maybe<Scalars["String"]["output"]>;
   content?: Maybe<Scalars["String"]["output"]>;
   createdAt?: Maybe<Scalars["String"]["output"]>;
-  emojis?: Maybe<Array<Emoji>>;
+  emojis: Array<Emoji>;
   files: Array<FileType>;
   hasReply?: Maybe<Scalars["Boolean"]["output"]>;
   images?: Maybe<Array<ImageWithHash>>;
@@ -816,6 +816,7 @@ export type Mutation = {
   acceptTenantInvite: Scalars["String"]["output"];
   /**   Emoji */
   addEmojis: Scalars["String"]["output"];
+  addEmojisX: Scalars["String"]["output"];
   addNewBlogToSpaceArchive: Scalars["String"]["output"];
   addNewMemberToASpace: Scalars["String"]["output"];
   addNewMemberToASpaceRoom: Scalars["String"]["output"];
@@ -893,6 +894,10 @@ export type MutationAcceptTenantInviteArgs = {
 };
 
 export type MutationAddEmojisArgs = {
+  input: AddEmojiInput;
+};
+
+export type MutationAddEmojisXArgs = {
   input: AddEmojiInput;
 };
 
@@ -2405,7 +2410,7 @@ export type MessageFragmentFragment = {
     __typename?: "Message";
     senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
   } | null;
-  emojis?: Array<{
+  emojis: Array<{
     __typename?: "Emoji";
     name: string;
     emoji: string;
@@ -2416,7 +2421,7 @@ export type MessageFragmentFragment = {
       __typename?: "EmojiUserList";
       userId: { __typename?: "Member"; _id: string; displayName?: string | null };
     }>;
-  }> | null;
+  }>;
 };
 
 export type MessageFragment = {
@@ -2463,7 +2468,7 @@ export type MessageFragment = {
       __typename?: "Message";
       senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
     } | null;
-    emojis?: Array<{
+    emojis: Array<{
       __typename?: "Emoji";
       name: string;
       emoji: string;
@@ -2474,7 +2479,7 @@ export type MessageFragment = {
         __typename?: "EmojiUserList";
         userId: { __typename?: "Member"; _id: string; displayName?: string | null };
       }>;
-    }> | null;
+    }>;
   }> | null;
   senderProfile?: {
     __typename?: "UserProfile";
@@ -2502,7 +2507,7 @@ export type MessageFragment = {
     __typename?: "Message";
     senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
   } | null;
-  emojis?: Array<{
+  emojis: Array<{
     __typename?: "Emoji";
     name: string;
     emoji: string;
@@ -2513,7 +2518,7 @@ export type MessageFragment = {
       __typename?: "EmojiUserList";
       userId: { __typename?: "Member"; _id: string; displayName?: string | null };
     }>;
-  }> | null;
+  }>;
 };
 
 export type GetTenantInviteInfoQueryVariables = Exact<{
@@ -2683,6 +2688,18 @@ export type DirectMessageFragment = {
     link?: string | null;
     platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
   } | null;
+  emojis: Array<{
+    __typename?: "Emoji";
+    name: string;
+    emoji: string;
+    emojiCode: string;
+    image: string;
+    skinTone: string;
+    userList: Array<{
+      __typename?: "EmojiUserList";
+      userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+    }>;
+  }>;
 };
 
 export type ParticipantFragment = {
@@ -2742,6 +2759,18 @@ export type DirectMessagesQuery = {
         link?: string | null;
         platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
       } | null;
+      emojis: Array<{
+        __typename?: "Emoji";
+        name: string;
+        emoji: string;
+        emojiCode: string;
+        image: string;
+        skinTone: string;
+        userList: Array<{
+          __typename?: "EmojiUserList";
+          userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+        }>;
+      }>;
     }>;
   };
 };
@@ -2783,6 +2812,18 @@ export type PostDirectMessageMutation = {
       link?: string | null;
       platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
     } | null;
+    emojis: Array<{
+      __typename?: "Emoji";
+      name: string;
+      emoji: string;
+      emojiCode: string;
+      image: string;
+      skinTone: string;
+      userList: Array<{
+        __typename?: "EmojiUserList";
+        userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+      }>;
+    }>;
   } | null;
 };
 
@@ -2825,6 +2866,18 @@ export type OnDirectMessageListSubscription = {
       link?: string | null;
       platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
     } | null;
+    emojis: Array<{
+      __typename?: "Emoji";
+      name: string;
+      emoji: string;
+      emojiCode: string;
+      image: string;
+      skinTone: string;
+      userList: Array<{
+        __typename?: "EmojiUserList";
+        userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+      }>;
+    }>;
   };
 };
 
@@ -3110,7 +3163,7 @@ export type ListMessagesForRoomQuery = {
           __typename?: "Message";
           senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
         } | null;
-        emojis?: Array<{
+        emojis: Array<{
           __typename?: "Emoji";
           name: string;
           emoji: string;
@@ -3121,7 +3174,7 @@ export type ListMessagesForRoomQuery = {
             __typename?: "EmojiUserList";
             userId: { __typename?: "Member"; _id: string; displayName?: string | null };
           }>;
-        }> | null;
+        }>;
       }> | null;
       senderProfile?: {
         __typename?: "UserProfile";
@@ -3149,7 +3202,7 @@ export type ListMessagesForRoomQuery = {
         __typename?: "Message";
         senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
       } | null;
-      emojis?: Array<{
+      emojis: Array<{
         __typename?: "Emoji";
         name: string;
         emoji: string;
@@ -3160,7 +3213,7 @@ export type ListMessagesForRoomQuery = {
           __typename?: "EmojiUserList";
           userId: { __typename?: "Member"; _id: string; displayName?: string | null };
         }>;
-      }> | null;
+      }>;
     }>;
   };
 };
@@ -3193,6 +3246,10 @@ export type SavedMessagesQuery = {
     }>;
   };
 };
+
+export type MMutationVariables = Exact<{ [key: string]: never }>;
+
+export type MMutation = { __typename?: "Mutation"; DONT_USE_THIS: string };
 
 export type SpaceFragment = {
   __typename?: "Space";
@@ -3608,7 +3665,7 @@ export type SpaceMessageQuery = {
           __typename?: "Message";
           senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
         } | null;
-        emojis?: Array<{
+        emojis: Array<{
           __typename?: "Emoji";
           name: string;
           emoji: string;
@@ -3619,7 +3676,7 @@ export type SpaceMessageQuery = {
             __typename?: "EmojiUserList";
             userId: { __typename?: "Member"; _id: string; displayName?: string | null };
           }>;
-        }> | null;
+        }>;
       }> | null;
       senderProfile?: {
         __typename?: "UserProfile";
@@ -3647,7 +3704,7 @@ export type SpaceMessageQuery = {
         __typename?: "Message";
         senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
       } | null;
-      emojis?: Array<{
+      emojis: Array<{
         __typename?: "Emoji";
         name: string;
         emoji: string;
@@ -3658,7 +3715,7 @@ export type SpaceMessageQuery = {
           __typename?: "EmojiUserList";
           userId: { __typename?: "Member"; _id: string; displayName?: string | null };
         }>;
-      }> | null;
+      }>;
     }>;
   };
 };
@@ -3713,7 +3770,7 @@ export type RepliesQuery = {
         __typename?: "Message";
         senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
       } | null;
-      emojis?: Array<{
+      emojis: Array<{
         __typename?: "Emoji";
         name: string;
         emoji: string;
@@ -3724,7 +3781,7 @@ export type RepliesQuery = {
           __typename?: "EmojiUserList";
           userId: { __typename?: "Member"; _id: string; displayName?: string | null };
         }>;
-      }> | null;
+      }>;
     }> | null;
     senderProfile?: {
       __typename?: "UserProfile";
@@ -3752,7 +3809,7 @@ export type RepliesQuery = {
       __typename?: "Message";
       senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
     } | null;
-    emojis?: Array<{
+    emojis: Array<{
       __typename?: "Emoji";
       name: string;
       emoji: string;
@@ -3763,7 +3820,7 @@ export type RepliesQuery = {
         __typename?: "EmojiUserList";
         userId: { __typename?: "Member"; _id: string; displayName?: string | null };
       }>;
-    }> | null;
+    }>;
   }>;
 };
 
@@ -3817,7 +3874,7 @@ export type OnSpaceMessageSubscription = {
         __typename?: "Message";
         senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
       } | null;
-      emojis?: Array<{
+      emojis: Array<{
         __typename?: "Emoji";
         name: string;
         emoji: string;
@@ -3828,7 +3885,7 @@ export type OnSpaceMessageSubscription = {
           __typename?: "EmojiUserList";
           userId: { __typename?: "Member"; _id: string; displayName?: string | null };
         }>;
-      }> | null;
+      }>;
     }> | null;
     senderProfile?: {
       __typename?: "UserProfile";
@@ -3856,7 +3913,7 @@ export type OnSpaceMessageSubscription = {
       __typename?: "Message";
       senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
     } | null;
-    emojis?: Array<{
+    emojis: Array<{
       __typename?: "Emoji";
       name: string;
       emoji: string;
@@ -3867,7 +3924,7 @@ export type OnSpaceMessageSubscription = {
         __typename?: "EmojiUserList";
         userId: { __typename?: "Member"; _id: string; displayName?: string | null };
       }>;
-    }> | null;
+    }>;
   };
 };
 
@@ -3921,7 +3978,7 @@ export type CreatePostMutation = {
         __typename?: "Message";
         senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
       } | null;
-      emojis?: Array<{
+      emojis: Array<{
         __typename?: "Emoji";
         name: string;
         emoji: string;
@@ -3932,7 +3989,7 @@ export type CreatePostMutation = {
           __typename?: "EmojiUserList";
           userId: { __typename?: "Member"; _id: string; displayName?: string | null };
         }>;
-      }> | null;
+      }>;
     }> | null;
     senderProfile?: {
       __typename?: "UserProfile";
@@ -3960,7 +4017,7 @@ export type CreatePostMutation = {
       __typename?: "Message";
       senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
     } | null;
-    emojis?: Array<{
+    emojis: Array<{
       __typename?: "Emoji";
       name: string;
       emoji: string;
@@ -3971,7 +4028,7 @@ export type CreatePostMutation = {
         __typename?: "EmojiUserList";
         userId: { __typename?: "Member"; _id: string; displayName?: string | null };
       }>;
-    }> | null;
+    }>;
   } | null;
 };
 
@@ -4025,7 +4082,7 @@ export type EditPostMutation = {
         __typename?: "Message";
         senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
       } | null;
-      emojis?: Array<{
+      emojis: Array<{
         __typename?: "Emoji";
         name: string;
         emoji: string;
@@ -4036,7 +4093,7 @@ export type EditPostMutation = {
           __typename?: "EmojiUserList";
           userId: { __typename?: "Member"; _id: string; displayName?: string | null };
         }>;
-      }> | null;
+      }>;
     }> | null;
     senderProfile?: {
       __typename?: "UserProfile";
@@ -4064,7 +4121,7 @@ export type EditPostMutation = {
       __typename?: "Message";
       senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
     } | null;
-    emojis?: Array<{
+    emojis: Array<{
       __typename?: "Emoji";
       name: string;
       emoji: string;
@@ -4075,7 +4132,7 @@ export type EditPostMutation = {
         __typename?: "EmojiUserList";
         userId: { __typename?: "Member"; _id: string; displayName?: string | null };
       }>;
-    }> | null;
+    }>;
   };
 };
 
@@ -4673,6 +4730,49 @@ export const DirectMessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "space" } },
           { kind: "Field", name: { kind: "Name", value: "receiverId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "emojis" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "EmojiFragment" } }],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "EmojiFragment" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Emoji" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "emoji" } },
+          { kind: "Field", name: { kind: "Name", value: "emojiCode" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "skinTone" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "userId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -6356,124 +6456,34 @@ export const DirectMessagesDocument = {
     },
     {
       kind: "FragmentDefinition",
-      name: { kind: "Name", value: "DirectMessage" },
-      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Message" } },
+      name: { kind: "Name", value: "EmojiFragment" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Emoji" } },
       selectionSet: {
         kind: "SelectionSet",
         selections: [
-          { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "content" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "emoji" } },
+          { kind: "Field", name: { kind: "Name", value: "emojiCode" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "skinTone" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "senderProfile" },
+            name: { kind: "Name", value: "userList" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "image" } },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "receiverProfile" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "image" } },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "images" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "hash" } },
-                { kind: "Field", name: { kind: "Name", value: "url" } },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "files" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-                { kind: "Field", name: { kind: "Name", value: "type" } },
-                { kind: "Field", name: { kind: "Name", value: "url" } },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "link" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "title" } },
-                { kind: "Field", name: { kind: "Name", value: "image" } },
-                { kind: "Field", name: { kind: "Name", value: "description" } },
-                { kind: "Field", name: { kind: "Name", value: "link" } },
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "platform" },
+                  name: { kind: "Name", value: "userId" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
-                      { kind: "Field", name: { kind: "Name", value: "name" } },
-                      { kind: "Field", name: { kind: "Name", value: "favicon" } },
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "displayName" } },
                     ],
                   },
                 },
               ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "isPinned" } },
-          { kind: "Field", name: { kind: "Name", value: "space" } },
-          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
-          { kind: "Field", name: { kind: "Name", value: "senderId" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<DirectMessagesQuery, DirectMessagesQueryVariables>;
-export const PostDirectMessageDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "PostDirectMessage" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
-          type: { kind: "NamedType", name: { kind: "Name", value: "UserMessageInput" } },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "createUserMessage" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "input" },
-                value: { kind: "Variable", name: { kind: "Name", value: "input" } },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "DirectMessage" } }],
             },
           },
         ],
@@ -6564,6 +6574,182 @@ export const PostDirectMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "space" } },
           { kind: "Field", name: { kind: "Name", value: "receiverId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "emojis" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "EmojiFragment" } }],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<DirectMessagesQuery, DirectMessagesQueryVariables>;
+export const PostDirectMessageDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "PostDirectMessage" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "UserMessageInput" } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createUserMessage" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: { kind: "Variable", name: { kind: "Name", value: "input" } },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "DirectMessage" } }],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "EmojiFragment" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Emoji" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "emoji" } },
+          { kind: "Field", name: { kind: "Name", value: "emojiCode" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "skinTone" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "userId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "DirectMessage" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Message" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "content" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "senderProfile" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "receiverProfile" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "images" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "hash" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "files" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "type" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "link" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      { kind: "Field", name: { kind: "Name", value: "favicon" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "isPinned" } },
+          { kind: "Field", name: { kind: "Name", value: "space" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
+          { kind: "Field", name: { kind: "Name", value: "senderId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "emojis" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "EmojiFragment" } }],
+            },
+          },
         ],
       },
     },
@@ -6626,6 +6812,41 @@ export const OnDirectMessageListDocument = {
     },
     {
       kind: "FragmentDefinition",
+      name: { kind: "Name", value: "EmojiFragment" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Emoji" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "emoji" } },
+          { kind: "Field", name: { kind: "Name", value: "emojiCode" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "skinTone" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "userId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
       name: { kind: "Name", value: "DirectMessage" },
       typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Message" } },
       selectionSet: {
@@ -6709,6 +6930,14 @@ export const OnDirectMessageListDocument = {
           { kind: "Field", name: { kind: "Name", value: "space" } },
           { kind: "Field", name: { kind: "Name", value: "receiverId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "emojis" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "EmojiFragment" } }],
+            },
+          },
         ],
       },
     },
@@ -7747,6 +7976,20 @@ export const SavedMessagesDocument = {
     },
   ],
 } as unknown as DocumentNode<SavedMessagesQuery, SavedMessagesQueryVariables>;
+export const MDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "m" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [{ kind: "Field", name: { kind: "Name", value: "DONT_USE_THIS" } }],
+      },
+    },
+  ],
+} as unknown as DocumentNode<MMutation, MMutationVariables>;
 export const SpaceDocument = {
   kind: "Document",
   definitions: [

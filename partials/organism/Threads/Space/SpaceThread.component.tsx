@@ -116,6 +116,7 @@ const SpaceThread = () => {
             : null,
         __typename: "Message",
         replies: [],
+        emojis: [],
       };
 
       const post = {

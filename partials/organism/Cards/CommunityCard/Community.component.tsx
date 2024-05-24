@@ -3,7 +3,7 @@
 import { useApolloClient, useMutation } from "@apollo/client";
 import { faShareNodes } from "@fortawesome/pro-light-svg-icons";
 import { useUser } from "context/Auth.context";
-import React, { useState } from "react";
+import React, { Component, useState } from "react";
 
 import styles from "./Community.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -25,7 +25,8 @@ interface CommunityProps {
   embed?: boolean;
   spaceCardType?: "recent" | "user" | "global";
 }
-const CommunityCard: React.FC<CommunityProps> = (props) => {
+
+const CommunityCard: React.FC<CommunityProps> & { Skeleton: React.FC } = (props) => {
   const { space, spaceCardType = "user" } = props;
   const { _id, slug, name, spaceType, spaceImage, members } = space;
 
@@ -125,3 +126,8 @@ const CommunityCard: React.FC<CommunityProps> = (props) => {
 };
 
 export default CommunityCard;
+
+const Skeleton = () => {
+  return <h1>Hello</h1>;
+};
+CommunityCard.Skeleton = Skeleton;

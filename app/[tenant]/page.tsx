@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@apollo/client";
+import { useLazyQuery, useMutation, useQuery } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
 import { IconDefinition, faFlagPennant, faSearch, faSliders, faUser } from "@fortawesome/pro-regular-svg-icons";
@@ -17,6 +17,9 @@ import useNavigation from "hooks/useNavigation";
 import { HideOnDesktop, HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
 import { faCameraWeb } from "@fortawesome/pro-light-svg-icons";
 import { CarouselContainer, CarouselItem } from "@atomic/molecules/carousel/Carousel.component";
+import { TEST_PERFORMANCE } from "@graphql/saved.graphql";
+import { GET_USER } from "@graphql/user.graphql";
+import { fetchAuthSession } from "aws-amplify/auth";
 
 interface SpaceProps {
   params: {
@@ -44,6 +47,12 @@ const Space = ({ params }: PageProps) => {
     skip: !existInTenant,
   });
 
+  const { data } = useQuery(GET_USER);
+  const metho = async () => {
+    const session = await fetchAuthSession();
+    console.log("1", session);
+    // testPerformance();
+  };
   return (
     <Fragment>
       <Header tenant={params.tenant} />
@@ -64,7 +73,9 @@ const Space = ({ params }: PageProps) => {
 
       <div className={styles.hero} style={{ backgroundImage: `url(${banner})` }}>
         <div className={styles.hero__box}>
-          <h2>{name} Spaces</h2>
+          <h2>
+            {name} Spaces <button onClick={metho}>Hello</button>
+          </h2>
           <p>Where you learn to blend life into your lifestyle</p>
         </div>
       </div>

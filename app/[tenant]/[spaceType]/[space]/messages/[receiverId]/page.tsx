@@ -97,6 +97,7 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
             receiverId: receiverId,
             senderId: id,
             __typename: "Message",
+            emojis: [],
           },
         },
       });

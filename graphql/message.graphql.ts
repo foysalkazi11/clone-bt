@@ -38,6 +38,10 @@ gql(`
     space
     receiverId
     senderId
+    emojis {
+      ...EmojiFragment
+    }
+
   }
 `);
 
