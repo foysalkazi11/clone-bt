@@ -23,7 +23,7 @@ function getUser(): ITenantUser {
     email: headersList.get("email") ?? DEFAULT_USER.email,
     image: id && tenant ? imagePaths.profile(tenant, id, "avatar", true) : "/default-user.jpg",
     role: (headersList.get("role") as RoleType) ?? DEFAULT_USER.role,
-    existInTenant: headersList.get("existing") !== undefined ?? DEFAULT_USER.existInTenant,
+    existInTenant: headersList.get("existing") === "yes" ? true : false,
     token: headersList.get("token") ?? DEFAULT_USER.token,
   };
 }

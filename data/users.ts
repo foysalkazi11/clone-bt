@@ -3,7 +3,7 @@ import { ITenantUser } from "utils/server/getUser";
 
 export const DEFAULT_USER: ITenantUser = {
   id: "",
-  token: "",
+  token: "global",
   name: "",
   email: "",
   image: "",

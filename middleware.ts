@@ -28,6 +28,10 @@ export async function middleware(request: NextRequest) {
 
     response.headers.set("token", token);
 
+    if (isPublicPath(pathname, tenant) && pathname !== `/${tenant}`) {
+      return tenantRedirect;
+    }
+
     // If the user exists in this tenant and is logged in
     if (user) {
       response.headers.set("id", user.uId);
@@ -65,6 +69,7 @@ export const config = {
 };
 
 const GLOBAL_TENANTS = ["account"];
+const AUTH_PAGES = [];
 function isPublicPath(path: string, tenant: string) {
   const publicPaths = [
     `/${tenant}`,

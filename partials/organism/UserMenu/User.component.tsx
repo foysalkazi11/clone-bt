@@ -52,6 +52,8 @@ const UserMenu = () => {
     return menu;
   }, [clearUser, client, isMd, router, tenant, user]);
 
+  console.log(existInTenant);
+
   if (!existInTenant && !isMd) {
     return (
       <div className={styles.auth}>

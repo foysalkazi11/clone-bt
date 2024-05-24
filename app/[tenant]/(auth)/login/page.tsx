@@ -46,7 +46,7 @@ const LoginPage = ({ params }: PageProps) => {
   const { existInTenant } = useUser();
 
   //! Need to updated the logic
-  const loggedIn = true;
+  const loggedIn = false;
 
   const { register, handleSubmit, setValue } = useForm<TLogin>({
     resolver: zodResolver(loginSchema),
@@ -103,34 +103,34 @@ const LoginPage = ({ params }: PageProps) => {
   const onSubmit: SubmitHandler<TLogin> = async (data) => {
     setSigningIn(true);
 
-    if (loggedIn) {
-      if (existInTenant) {
-        router.push(`/${params.tenant}`);
-      } else {
-        toastError("You dont have account in this tenant. You need to register under this tenant", {
-          autoClose: 10000,
-        });
-      }
-      setSigningIn(false);
-    } else {
-      const result = await checkUser({
-        variables: {
-          input: {
-            email: data.email,
-            tenantId: params.tenant,
-          },
+    // if (loggedIn) {
+    //   if (existInTenant) {
+    //     router.push(`/${params.tenant}`);
+    //   } else {
+    //     toastError("You dont have account in this tenant. You need to register under this tenant", {
+    //       autoClose: 10000,
+    //     });
+    //   }
+    //   setSigningIn(false);
+    // } else {
+    const result = await checkUser({
+      variables: {
+        input: {
+          email: data.email,
+          tenantId: params.tenant,
         },
+      },
+    });
+    if (!result || !result.data) return;
+    const existence = result.data.checkUserExistence;
+    if (existence === StatusType.CurrentTenantExist || existingUser) {
+      await signIn(data.email, data.password, onSuccess, onError);
+    } else {
+      toastError("You dont have account in this tenant. You need to register in this tenant", {
+        autoClose: 10000,
       });
-      if (!result || !result.data) return;
-      const existence = result.data.checkUserExistence;
-      if (existence === StatusType.CurrentTenantExist || existingUser) {
-        await signIn(data.email, data.password, onSuccess, onError);
-      } else {
-        toastError("You dont have account in this tenant. You need to register in this tenant", {
-          autoClose: 10000,
-        });
-      }
     }
+    // }
   };
 
   useEffect(() => {
