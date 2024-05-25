@@ -14,9 +14,11 @@ const Meetups = () => {
   return (
     <div className={styles.meetups}>
       <Actionbar title="Meetups">
-        <IconButton variant="outline" icon={faPlus} />
-        <IconButton variant="outline" icon={faSearch} />
-        <IconButton variant="outline" icon={faCalendarDays} />
+        <div className={styles.meetupActionButtons}>
+          <IconButton variant="outline" icon={faPlus} />
+          <IconButton variant="outline" icon={faSearch} />
+          <IconButton variant="outline" icon={faCalendarDays} />
+        </div>
       </Actionbar>
       <div className={styles.meetups__content}>
         <ToggleCard

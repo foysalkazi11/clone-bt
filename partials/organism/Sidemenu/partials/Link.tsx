@@ -5,6 +5,7 @@ import React from "react";
 
 import styles from "../Sidemenu.module.scss";
 import Anchor from "@atomic/atoms/Anchor/Anchor.component";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 
 interface LinkProps extends TLink {
   /** If the menu is active */
@@ -39,3 +40,16 @@ const Link = (props: LinkProps) => {
 };
 
 export default Link;
+
+const LinkSkeleton = () => {
+  return (
+    <div className={styles.linkSkeleton}>
+      <Skeleton width={20} height={20} className={styles.linkSkeleton__icon} />
+      <div className={styles.linkSkeleton__content}>
+        <Skeleton line={1} width={"75%"} />
+      </div>
+    </div>
+  );
+};
+
+Link.Skeleton = LinkSkeleton;

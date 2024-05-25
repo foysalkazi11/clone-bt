@@ -11,15 +11,19 @@ import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Link from "next/link";
 import { GetAllRoomsQuery } from "@type/graphql";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
+import createNumArray from "utils/arrar/createNumArray";
 
 type TRoom = GetAllRoomsQuery["getAllSpaceRooms"][number];
+const numberArray = createNumArray(5);
 
 interface RoomListProps {
   rooms: TRoom[];
   showForm: () => void;
+  loading?: boolean;
 }
 
-const RoomList = ({ rooms, showForm }: RoomListProps) => {
+const RoomList = ({ rooms, showForm, loading = false }: RoomListProps) => {
   return (
     <Fragment>
       <Actionbar title="Rooms" onSearch={() => {}}>
@@ -35,13 +39,13 @@ const RoomList = ({ rooms, showForm }: RoomListProps) => {
             <Icon icon={faArrowDownArrowUp} size={15} /> Sort
           </button>
         </div>
-        {rooms.map((room) => (
-          <Room key={room?._id} {...room} />
-        ))}
+        {loading ? <RoomListSkeleton /> : rooms.map((room) => <Room key={room?._id} {...room} />)}
       </div>
     </Fragment>
   );
 };
+
+const RoomListSkeleton = () => numberArray.map((num) => <Room.Skeleton key={num} />);
 
 const Room = (props: TRoom) => {
   const { id, tenant } = useSpace();
@@ -62,5 +66,21 @@ const Room = (props: TRoom) => {
     </div>
   );
 };
+
+const RoomSkeleton = () => {
+  return (
+    <div className={styles.roomSkeleton}>
+      <Skeleton line={1} width={"30%"} />
+      <Skeleton line={1} width={"100%"} />
+      <Skeleton line={1} width={"50%"} />
+      <div className={styles.roomSkeleton__footer}>
+        <Skeleton line={1} width={"20%"} />
+        <Skeleton line={1} width={"20%"} />
+      </div>
+    </div>
+  );
+};
+
+Room.Skeleton = RoomSkeleton;
 
 export default RoomList;

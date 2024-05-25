@@ -8,10 +8,12 @@ import React from "react";
 import { useQuery } from "@apollo/client";
 import { useSpace } from "hooks/useSpace";
 import { GET_SAVED_MESSAGES } from "@graphql/saved.graphql";
+import createNumArray from "utils/arrar/createNumArray";
+const numberArray = createNumArray(5);
 
 const SavedPage = () => {
   const { id: space } = useSpace();
-  const { data } = useQuery(GET_SAVED_MESSAGES, {
+  const { data, loading } = useQuery(GET_SAVED_MESSAGES, {
     variables: {
       input: {
         limit: 10,
@@ -25,12 +27,16 @@ const SavedPage = () => {
         <Actionbar title="Saved Messages">
           <IconButton variant="outline" icon={faSearch} />
         </Actionbar>
-        {data?.listPinMessages.items.map((mention, i) => (
-          <Mention key={i} {...mention} />
-        ))}
+        {loading ? (
+          <SavedPageSkeleton />
+        ) : (
+          data?.listPinMessages.items.map((mention, i) => <Mention key={i} {...mention} />)
+        )}
       </div>
     </SpaceWrapper>
   );
 };
+
+const SavedPageSkeleton = () => numberArray.map((num) => <Mention.Skeleton key={num} />);
 
 export default SavedPage;

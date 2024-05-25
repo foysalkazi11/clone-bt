@@ -12,6 +12,8 @@ import { SPACE_ICON } from "data/spaces";
 import { LIBRARY_MENU, SETTINGS_MENU, TLink, TSpaceType } from "data/menu";
 
 import Link from "./Link";
+import createNumArray from "utils/arrar/createNumArray";
+const numberArray = createNumArray(5);
 
 interface MenuLinkProps {
   activeMenu: string;
@@ -21,22 +23,29 @@ interface MenuLinkProps {
 
 export const SpaceMenu = () => {
   const { id, isHome } = useSpace();
-  const { data: spaces } = useQuery(GET_MY_SPACES);
+  const { data: spaces, loading } = useQuery(GET_MY_SPACES);
+
   return (
     <Fragment>
       <Link title="Space Hub" link={`space/home/participants`} icon={SPACE_ICON["space"]} active={isHome} />
-      {spaces?.getMySpaces?.map((space) => (
-        <Link
-          key={space.slug}
-          title={space.name}
-          link={`${space.spaceType.toLowerCase()}/${space.slug}/participants`}
-          icon={SPACE_ICON[space.spaceType]}
-          active={id === space.slug}
-        />
-      ))}
+      {loading ? (
+        <SpaceMenuSkeleton />
+      ) : (
+        spaces?.getMySpaces?.map((space) => (
+          <Link
+            key={space.slug}
+            title={space.name}
+            link={`${space.spaceType.toLowerCase()}/${space.slug}/participants`}
+            icon={SPACE_ICON[space.spaceType]}
+            active={id === space.slug}
+          />
+        ))
+      )}
     </Fragment>
   );
 };
+
+const SpaceMenuSkeleton = () => numberArray.map((num) => <Link.Skeleton key={num} />);
 
 type TMenuKey = keyof NotificationsQuery["listNotification"];
 const LibraryMenu = (props: MenuLinkProps) => {

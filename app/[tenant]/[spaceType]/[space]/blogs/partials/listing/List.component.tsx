@@ -15,9 +15,12 @@ import { BlogsQuery } from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 import usePanelNavigation from "hooks/usePanelNavigation";
 import { convertToRelativeTime } from "utils/date/converToRelativeTime";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
+import createNumArray from "utils/arrar/createNumArray";
+const numberArray = createNumArray(5);
 
 type Blogs = BlogsQuery["getAllSpaceBlogs"];
-const BlogList = ({ blogs }: { blogs: Blogs }) => {
+const BlogList = ({ blogs, loading = false }: { blogs: Blogs; loading?: boolean }) => {
   return (
     <Fragment>
       <div className={styles.wrapper}>
@@ -27,13 +30,13 @@ const BlogList = ({ blogs }: { blogs: Blogs }) => {
             <Icon icon={faArrowDownArrowUp} size={15} /> Sort
           </button>
         </div>
-        {blogs?.map((blog) => (
-          <Blog key={blog?._id} {...blog} />
-        ))}
+        {loading ? <BlogListSkeleton /> : blogs?.map((blog) => <Blog key={blog?._id} {...blog} />)}
       </div>
     </Fragment>
   );
 };
+
+const BlogListSkeleton = () => numberArray.map((num) => <Blog.Skeleton key={num} />);
 
 const Blog = (props: Blogs[number]) => {
   const { id } = useSpace();
@@ -106,5 +109,20 @@ const Blog = (props: Blogs[number]) => {
     </article>
   );
 };
+
+const BlogSkeleton = () => {
+  return (
+    <div className={styles.blogSkeleton}>
+      <Skeleton line={1} width={"50%"} />
+      <div className={styles.blogSkeleton__content}>
+        <Skeleton line={1} width={"100%"} />
+        <Skeleton line={1} width={"75%"} />
+      </div>
+      <Skeleton circle width={20} height={20} />
+    </div>
+  );
+};
+
+Blog.Skeleton = BlogSkeleton;
 
 export default BlogList;
