@@ -11,11 +11,14 @@ import { GET_CONVERSATION } from "@graphql/message.graphql";
 import Link from "next/link";
 import { useTenant } from "context/Tenant.context";
 import useNavigation from "hooks/useNavigation";
+import createNumArray from "utils/arrar/createNumArray";
+
+const numberArray = createNumArray(5);
 
 const MessagesLayout = ({ children }: { children: React.ReactNode }) => {
   const params = useParams<{ space: string; receiverId: string }>();
   const navigation = useNavigation();
-  const { data } = useQuery(GET_CONVERSATION, {
+  const { data, loading } = useQuery(GET_CONVERSATION, {
     variables: {
       space: params.space,
       nextToken: "",
@@ -29,24 +32,30 @@ const MessagesLayout = ({ children }: { children: React.ReactNode }) => {
           <IconButton variant="outline" icon={faSearch} />
         </Actionbar>
         <section className="mt-10">
-          {data?.listChatsUsers.participants.map((conversation, i) => (
-            <Link
-              href={navigation.toSpace({
-                page: "messages",
-                extension: [conversation.user?._id!],
-                queryParams: {
-                  user: conversation?.user?.displayName ?? "Unknown",
-                },
-              })}
-              key={i}
-            >
-              <Message key={i} {...conversation} />
-            </Link>
-          ))}
+          {loading ? (
+            <MessagesLayoutSkeleton />
+          ) : (
+            data?.listChatsUsers.participants.map((conversation, i) => (
+              <Link
+                href={navigation.toSpace({
+                  page: "messages",
+                  extension: [conversation.user?._id!],
+                  queryParams: {
+                    user: conversation?.user?.displayName ?? "Unknown",
+                  },
+                })}
+                key={i}
+              >
+                <Message key={i} {...conversation} />
+              </Link>
+            ))
+          )}
         </section>
       </div>
     </SpaceWrapper>
   );
 };
+
+const MessagesLayoutSkeleton = () => numberArray.map((num) => <Message.Skeleton key={num} />);
 
 export default MessagesLayout;

@@ -6,6 +6,7 @@ import Status from "@atomic/atoms/Status/Status.component";
 import { MentionsQuery } from "@type/graphql";
 import useEditorContent from "hooks/utils/useEditorContent";
 import { userStatus } from "hooks/api/useActivitiyStatus";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 
 type Mention = MentionsQuery["listMentions"]["items"][number];
 const Mention = (props: Mention) => {
@@ -28,5 +29,21 @@ const Mention = (props: Mention) => {
     </article>
   );
 };
+
+const MentionSkeleton = () => {
+  return (
+    <div className={styles.mentionSkeleton}>
+      <div className={styles.mentionSkeleton__image}>
+        <Skeleton circle width={45} height={45} />
+      </div>
+      <div className={styles.mentionSkeleton__content}>
+        <Skeleton line={1} width={"50%"} />
+        <Skeleton line={1} width={"100%"} />
+      </div>
+    </div>
+  );
+};
+
+Mention.Skeleton = MentionSkeleton;
 
 export default Mention;
