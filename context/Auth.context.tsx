@@ -2,11 +2,12 @@
 import { Amplify } from "aws-amplify";
 import { signIn } from "aws-amplify/auth";
 
-import React, { createContext, useContext } from "react";
+import React, { createContext, useContext, useState } from "react";
 import AmplifyConfig from "configs/aws";
 import notification from "@atomic/atoms/Notification.component";
-import { ITenantUser } from "utils/server/getUser";
+import getUser, { ITenantUser } from "utils/server/getUser";
 import { DEFAULT_USER } from "data/users";
+import { useRouter } from "next/navigation";
 
 type TProvider = "Amazon" | "Google" | "Facebook" | "Apple" | "Cognito";
 
@@ -42,6 +43,8 @@ interface AuthProviderProps {
 
 const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   const { user, children } = props;
+  const [profile, setProfile] = useState(user);
+  const router = useRouter();
 
   const handleSignIn = async (
     email: string,
@@ -58,27 +61,21 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
     }
   };
 
-  const oAuthSignIn = async (
-    provider: TProvider,
-    onSuccess?: ((user: ITenantUser) => void) | null,
-    onError?: ((error: ITenantUser) => void) | null,
-  ) => {};
-
   const signOut = async () => {
-    // setUser(DEFAULT_USER);
+    setProfile(DEFAULT_USER);
+    return;
   };
 
   return (
     <AuthContext.Provider
       value={{
-        user,
+        user: profile,
         signIn: handleSignIn,
-        oAuthSignIn,
+        oAuthSignIn: () => {},
         signOut,
       }}
     >
       {children}
-      {/* {loading ? <Loader /> : children} */}
     </AuthContext.Provider>
   );
 };

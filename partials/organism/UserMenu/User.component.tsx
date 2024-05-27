@@ -34,10 +34,8 @@ const UserMenu = () => {
         title: "Log Out",
         icon: faRightFromBracket,
         handler: async () => {
-          clearUser();
-          await client.clearStore();
           await signOut();
-          router.push(`/${tenant}`);
+          window.location.replace(`/${tenant}`);
         },
       });
     }
@@ -46,11 +44,11 @@ const UserMenu = () => {
       menu = [
         ...menu,
         { title: "Login", icon: faRightToBracket, url: `/${tenant}/login` },
-        { title: "Sing Up", icon: faRightToBracket, url: `/${tenant}/signup` },
+        { title: "Sign Up", icon: faRightToBracket, url: `/${tenant}/signup` },
       ];
     }
     return menu;
-  }, [clearUser, client, isMd, router, tenant, user]);
+  }, [isMd, tenant, user]);
 
   console.log(existInTenant);
 

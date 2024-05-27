@@ -59,15 +59,9 @@ const LoginPage = ({ params }: PageProps) => {
   const onSuccess = async () => {
     /** If the user exists under this tenant */
     if (!existingUser) {
-      // const { data } = await mySpaceCount({
-      //   context: {
-      //     headers: {
-      //       Authorization: getCognitoKey("idToken") || process.env.NEXT_PUBLIC_TOKEN,
-      //     },
-      //   },
-      // });
       if (redirectUrl) return router.push(redirectUrl);
-      return router.push(`/${params.tenant}/${routes.discovery}`);
+      return window.location.reload();
+      //  router.push(`/${params.tenant}/${routes.discovery}`);
     }
 
     try {

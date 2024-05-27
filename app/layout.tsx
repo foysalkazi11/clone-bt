@@ -33,7 +33,7 @@ async function RootLayout({ children }: { children: React.ReactNode }) {
     <html lang="en" className={[inter.variable, roboto.variable].join(" ")}>
       <body>
         <AuthProvider user={user}>
-          <ApolloProvider token={user.token}>{children}</ApolloProvider>
+          <ApolloProvider>{children}</ApolloProvider>
         </AuthProvider>
         <ToastContainer />
         <div id="modal-portal" />
