@@ -187,7 +187,7 @@ const LinkBtn = ({
   isMobile = false,
 }: LinkButProps) => (
   <Link href={href} className={`${styles.menu__mybutton} ${isMobile ? styles.menu__mybutton__mobile : ""}`}>
-    {counter && <span>{counter}</span>}
+    {counter ? <span>{counter}</span> : null}
     {icon}
 
     {btnText}

@@ -237,3 +237,22 @@
     cursor: pointer;
   }
 }
+
+.tenantCardSkeleton {
+  width: 100%;
+  max-width: 68rem;
+  border-radius: 1.2rem;
+  border: 1px solid #dddddd;
+  padding: 2.6rem 2rem 1.7rem 2.5rem;
+  display: grid;
+  grid-template-columns: 75px 1fr;
+  grid-template-rows: auto;
+  gap: 1.7rem;
+
+  &__content {
+    display: grid;
+    &:not(:last-child) {
+      margin-bottom: 0.5rem;
+    }
+  }
+}

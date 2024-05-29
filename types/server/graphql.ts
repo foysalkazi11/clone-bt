@@ -737,7 +737,7 @@ export type Message = ICommonMessage & {
   _id?: Maybe<Scalars["String"]["output"]>;
   content?: Maybe<Scalars["String"]["output"]>;
   createdAt?: Maybe<Scalars["String"]["output"]>;
-  emojis?: Maybe<Array<Emoji>>;
+  emojis: Array<Emoji>;
   files: Array<FileType>;
   hasReply?: Maybe<Scalars["Boolean"]["output"]>;
   images?: Maybe<Array<ImageWithHash>>;
@@ -816,6 +816,7 @@ export type Mutation = {
   acceptTenantInvite: Scalars["String"]["output"];
   /**   Emoji */
   addEmojis: Scalars["String"]["output"];
+  addEmojisX: Scalars["String"]["output"];
   addNewBlogToSpaceArchive: Scalars["String"]["output"];
   addNewMemberToASpace: Scalars["String"]["output"];
   addNewMemberToASpaceRoom: Scalars["String"]["output"];
@@ -893,6 +894,10 @@ export type MutationAcceptTenantInviteArgs = {
 };
 
 export type MutationAddEmojisArgs = {
+  input: AddEmojiInput;
+};
+
+export type MutationAddEmojisXArgs = {
   input: AddEmojiInput;
 };
 
@@ -1457,6 +1462,10 @@ export type QueryListUserFilesArgs = {
 
 export type QueryListUserImagesArgs = {
   input: UserImagesInput;
+};
+
+export type QueryListUserTenantInfoArgs = {
+  email: Scalars["String"]["input"];
 };
 
 export type QueryViewItemsInAUserGroupArgs = {
@@ -2350,6 +2359,7 @@ export type FilesQuery = {
     files: Array<{
       __typename?: "FileInfo";
       _id?: string | null;
+      createdAt?: string | null;
       spaceInfo?: { __typename?: "BasicSpace"; _id: string; name: string } | null;
       roomInfo?: { __typename?: "BasicRoom"; _id?: string | null; name: string } | null;
       file: { __typename?: "FileType"; name?: string | null; url: string; type: string };
@@ -2405,7 +2415,7 @@ export type MessageFragmentFragment = {
     __typename?: "Message";
     senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
   } | null;
-  emojis?: Array<{
+  emojis: Array<{
     __typename?: "Emoji";
     name: string;
     emoji: string;
@@ -2416,7 +2426,7 @@ export type MessageFragmentFragment = {
       __typename?: "EmojiUserList";
       userId: { __typename?: "Member"; _id: string; displayName?: string | null };
     }>;
-  }> | null;
+  }>;
 };
 
 export type MessageFragment = {
@@ -2463,7 +2473,7 @@ export type MessageFragment = {
       __typename?: "Message";
       senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
     } | null;
-    emojis?: Array<{
+    emojis: Array<{
       __typename?: "Emoji";
       name: string;
       emoji: string;
@@ -2474,7 +2484,7 @@ export type MessageFragment = {
         __typename?: "EmojiUserList";
         userId: { __typename?: "Member"; _id: string; displayName?: string | null };
       }>;
-    }> | null;
+    }>;
   }> | null;
   senderProfile?: {
     __typename?: "UserProfile";
@@ -2502,7 +2512,7 @@ export type MessageFragment = {
     __typename?: "Message";
     senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
   } | null;
-  emojis?: Array<{
+  emojis: Array<{
     __typename?: "Emoji";
     name: string;
     emoji: string;
@@ -2513,7 +2523,7 @@ export type MessageFragment = {
       __typename?: "EmojiUserList";
       userId: { __typename?: "Member"; _id: string; displayName?: string | null };
     }>;
-  }> | null;
+  }>;
 };
 
 export type GetTenantInviteInfoQueryVariables = Exact<{
@@ -3110,7 +3120,7 @@ export type ListMessagesForRoomQuery = {
           __typename?: "Message";
           senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
         } | null;
-        emojis?: Array<{
+        emojis: Array<{
           __typename?: "Emoji";
           name: string;
           emoji: string;
@@ -3121,7 +3131,7 @@ export type ListMessagesForRoomQuery = {
             __typename?: "EmojiUserList";
             userId: { __typename?: "Member"; _id: string; displayName?: string | null };
           }>;
-        }> | null;
+        }>;
       }> | null;
       senderProfile?: {
         __typename?: "UserProfile";
@@ -3149,7 +3159,7 @@ export type ListMessagesForRoomQuery = {
         __typename?: "Message";
         senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
       } | null;
-      emojis?: Array<{
+      emojis: Array<{
         __typename?: "Emoji";
         name: string;
         emoji: string;
@@ -3160,7 +3170,7 @@ export type ListMessagesForRoomQuery = {
           __typename?: "EmojiUserList";
           userId: { __typename?: "Member"; _id: string; displayName?: string | null };
         }>;
-      }> | null;
+      }>;
     }>;
   };
 };
@@ -3486,7 +3496,9 @@ export type EditATenantMutationVariables = Exact<{
 
 export type EditATenantMutation = { __typename?: "Mutation"; editATenant: { __typename?: "Tenant"; _id: string } };
 
-export type ListUserTenantInfoQueryVariables = Exact<{ [key: string]: never }>;
+export type ListUserTenantInfoQueryVariables = Exact<{
+  email: Scalars["String"]["input"];
+}>;
 
 export type ListUserTenantInfoQuery = {
   __typename?: "Query";
@@ -3608,7 +3620,7 @@ export type SpaceMessageQuery = {
           __typename?: "Message";
           senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
         } | null;
-        emojis?: Array<{
+        emojis: Array<{
           __typename?: "Emoji";
           name: string;
           emoji: string;
@@ -3619,7 +3631,7 @@ export type SpaceMessageQuery = {
             __typename?: "EmojiUserList";
             userId: { __typename?: "Member"; _id: string; displayName?: string | null };
           }>;
-        }> | null;
+        }>;
       }> | null;
       senderProfile?: {
         __typename?: "UserProfile";
@@ -3647,7 +3659,7 @@ export type SpaceMessageQuery = {
         __typename?: "Message";
         senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
       } | null;
-      emojis?: Array<{
+      emojis: Array<{
         __typename?: "Emoji";
         name: string;
         emoji: string;
@@ -3658,7 +3670,7 @@ export type SpaceMessageQuery = {
           __typename?: "EmojiUserList";
           userId: { __typename?: "Member"; _id: string; displayName?: string | null };
         }>;
-      }> | null;
+      }>;
     }>;
   };
 };
@@ -3713,7 +3725,7 @@ export type RepliesQuery = {
         __typename?: "Message";
         senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
       } | null;
-      emojis?: Array<{
+      emojis: Array<{
         __typename?: "Emoji";
         name: string;
         emoji: string;
@@ -3724,7 +3736,7 @@ export type RepliesQuery = {
           __typename?: "EmojiUserList";
           userId: { __typename?: "Member"; _id: string; displayName?: string | null };
         }>;
-      }> | null;
+      }>;
     }> | null;
     senderProfile?: {
       __typename?: "UserProfile";
@@ -3752,7 +3764,7 @@ export type RepliesQuery = {
       __typename?: "Message";
       senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
     } | null;
-    emojis?: Array<{
+    emojis: Array<{
       __typename?: "Emoji";
       name: string;
       emoji: string;
@@ -3763,7 +3775,7 @@ export type RepliesQuery = {
         __typename?: "EmojiUserList";
         userId: { __typename?: "Member"; _id: string; displayName?: string | null };
       }>;
-    }> | null;
+    }>;
   }>;
 };
 
@@ -3817,7 +3829,7 @@ export type OnSpaceMessageSubscription = {
         __typename?: "Message";
         senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
       } | null;
-      emojis?: Array<{
+      emojis: Array<{
         __typename?: "Emoji";
         name: string;
         emoji: string;
@@ -3828,7 +3840,7 @@ export type OnSpaceMessageSubscription = {
           __typename?: "EmojiUserList";
           userId: { __typename?: "Member"; _id: string; displayName?: string | null };
         }>;
-      }> | null;
+      }>;
     }> | null;
     senderProfile?: {
       __typename?: "UserProfile";
@@ -3856,7 +3868,7 @@ export type OnSpaceMessageSubscription = {
       __typename?: "Message";
       senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
     } | null;
-    emojis?: Array<{
+    emojis: Array<{
       __typename?: "Emoji";
       name: string;
       emoji: string;
@@ -3867,7 +3879,7 @@ export type OnSpaceMessageSubscription = {
         __typename?: "EmojiUserList";
         userId: { __typename?: "Member"; _id: string; displayName?: string | null };
       }>;
-    }> | null;
+    }>;
   };
 };
 
@@ -3921,7 +3933,7 @@ export type CreatePostMutation = {
         __typename?: "Message";
         senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
       } | null;
-      emojis?: Array<{
+      emojis: Array<{
         __typename?: "Emoji";
         name: string;
         emoji: string;
@@ -3932,7 +3944,7 @@ export type CreatePostMutation = {
           __typename?: "EmojiUserList";
           userId: { __typename?: "Member"; _id: string; displayName?: string | null };
         }>;
-      }> | null;
+      }>;
     }> | null;
     senderProfile?: {
       __typename?: "UserProfile";
@@ -3960,7 +3972,7 @@ export type CreatePostMutation = {
       __typename?: "Message";
       senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
     } | null;
-    emojis?: Array<{
+    emojis: Array<{
       __typename?: "Emoji";
       name: string;
       emoji: string;
@@ -3971,7 +3983,7 @@ export type CreatePostMutation = {
         __typename?: "EmojiUserList";
         userId: { __typename?: "Member"; _id: string; displayName?: string | null };
       }>;
-    }> | null;
+    }>;
   } | null;
 };
 
@@ -4025,7 +4037,7 @@ export type EditPostMutation = {
         __typename?: "Message";
         senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
       } | null;
-      emojis?: Array<{
+      emojis: Array<{
         __typename?: "Emoji";
         name: string;
         emoji: string;
@@ -4036,7 +4048,7 @@ export type EditPostMutation = {
           __typename?: "EmojiUserList";
           userId: { __typename?: "Member"; _id: string; displayName?: string | null };
         }>;
-      }> | null;
+      }>;
     }> | null;
     senderProfile?: {
       __typename?: "UserProfile";
@@ -4064,7 +4076,7 @@ export type EditPostMutation = {
       __typename?: "Message";
       senderProfile?: { __typename?: "UserProfile"; displayName?: string | null } | null;
     } | null;
-    emojis?: Array<{
+    emojis: Array<{
       __typename?: "Emoji";
       name: string;
       emoji: string;
@@ -4075,7 +4087,7 @@ export type EditPostMutation = {
         __typename?: "EmojiUserList";
         userId: { __typename?: "Member"; _id: string; displayName?: string | null };
       }>;
-    }> | null;
+    }>;
   };
 };
 
@@ -5836,6 +5848,7 @@ export const FilesDocument = {
                     kind: "SelectionSet",
                     selections: [
                       { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "createdAt" } },
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "spaceInfo" },
@@ -8716,12 +8729,26 @@ export const ListUserTenantInfoDocument = {
       kind: "OperationDefinition",
       operation: "query",
       name: { kind: "Name", value: "ListUserTenantInfo" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "email" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "String" } } },
+        },
+      ],
       selectionSet: {
         kind: "SelectionSet",
         selections: [
           {
             kind: "Field",
             name: { kind: "Name", value: "listUserTenantInfo" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "email" },
+                value: { kind: "Variable", name: { kind: "Name", value: "email" } },
+              },
+            ],
             selectionSet: {
               kind: "SelectionSet",
               selections: [
