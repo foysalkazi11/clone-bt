@@ -50,8 +50,6 @@ const UserMenu = () => {
     return menu;
   }, [isMd, tenant, user]);
 
-  console.log(existInTenant);
-
   if (!existInTenant && !isMd) {
     return (
       <div className={styles.auth}>

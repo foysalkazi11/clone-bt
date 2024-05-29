@@ -6,7 +6,6 @@ import { useUser } from "./Auth.context";
 
 function ApolloProvider({ children }: React.PropsWithChildren) {
   const { token } = useUser();
-  console.log(token);
   return <ApolloNextAppProvider makeClient={() => createApolloClient(token)}>{children}</ApolloNextAppProvider>;
 }
 

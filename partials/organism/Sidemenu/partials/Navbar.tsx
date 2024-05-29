@@ -23,7 +23,6 @@ interface MenuLinkProps {
 export const SpaceMenu = (props: { spaces: MySpacesQuery["getMySpaces"] }) => {
   const { spaces } = props;
   const { id, isHome } = useSpace();
-  console.log(isHome, id);
   return (
     <Fragment>
       <Link title="Space Hub" link={`space/home/participants`} icon={SPACE_ICON["space"]} active={isHome} />
