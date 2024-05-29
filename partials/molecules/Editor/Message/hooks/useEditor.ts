@@ -8,6 +8,7 @@ export interface EditorRef {
   edit: (message: Message) => void;
   reset: () => void;
   getText: (message: string) => string;
+  setPlaceholder: (message: string) => void;
 }
 
 interface EditorProps {
@@ -68,6 +69,12 @@ const useEditorHandler = (props: EditorProps) => {
       /** Clearing the editor content again */
       editor?.commands.clearContent();
       return text;
+    },
+    setPlaceholder(placeholder: string) {
+      const placeholderExtension = editor?.extensionManager?.extensions?.find((ext) => ext.name === "placeholder");
+      if (placeholderExtension) {
+        placeholderExtension.options.placeholder = placeholder;
+      }
     },
   }));
   return editId;

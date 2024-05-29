@@ -33,6 +33,7 @@ export const GET_FILES = gql(`
     listUserFiles(input: $input) {
       files {
         _id
+        createdAt
         spaceInfo {
           _id
           name

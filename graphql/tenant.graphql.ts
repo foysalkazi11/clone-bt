@@ -58,8 +58,8 @@ export const EDIT_TENANT = gql(`
 `);
 
 export const LIST_USER_TENANT_INFO = gql(`
-  query ListUserTenantInfo {
-  listUserTenantInfo {
+  query ListUserTenantInfo($email: String!) {
+  listUserTenantInfo(email: $email) {
     _id
     banner
     description

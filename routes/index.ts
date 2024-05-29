@@ -3,6 +3,7 @@ const routes = Object.freeze({
   account: {
     dashboard: "/account/dashboard",
     register: "/account/register",
+    join: "/account/join",
   },
   hub: `/space/home/meetups`,
   auth: {

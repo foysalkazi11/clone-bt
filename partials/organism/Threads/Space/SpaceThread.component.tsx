@@ -121,6 +121,7 @@ const SpaceThread = () => {
             : null,
         __typename: "Message",
         replies: [],
+        emojis: [],
       };
 
       const post = {
@@ -152,6 +153,7 @@ const SpaceThread = () => {
         });
       }
       setReply(DEFAULT_THREAD_REPLY);
+      editorRef.current?.setPlaceholder(`Write message...`);
       editorRef.current?.reset();
     },
     [editMessage, id, image, name, postMessage, reply.parent?._id, reply.sibling, space.name, space.spaceType, spaceId],
@@ -178,6 +180,7 @@ const SpaceThread = () => {
 
   const handleReply = (replyInfo: TThreadReply) => {
     setReply(replyInfo);
+    editorRef.current?.setPlaceholder(`Reply ${replyInfo.parent?.senderProfile?.displayName}`);
     editorRef.current?.focus();
   };
 
