@@ -43,7 +43,11 @@ const dashboardLink = [
 type TActiveLink = (typeof dashboardLink)[number]["name"];
 
 const Dashboard = () => {
-  const { data, loading, error } = useQuery(LIST_USER_TENANT_INFO);
+  const { data, loading, error } = useQuery(LIST_USER_TENANT_INFO, {
+    variables: {
+      email: "wahidhoquee@gmail.com",
+    },
+  });
   const user = useUser();
 
   return (

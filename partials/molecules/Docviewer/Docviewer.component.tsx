@@ -1,7 +1,5 @@
 "use client";
 import React, { Fragment } from "react";
-import DocViewer, { DocViewerRenderers, IHeaderOverride } from "@cyntler/react-doc-viewer";
-import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faArrowDownToLine, faEllipsisV, faShareNodes, faTimes } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";

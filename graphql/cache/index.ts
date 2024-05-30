@@ -27,10 +27,13 @@ const cache: InMemoryCacheConfig = {
         },
         listMessagesForSpace: {
           keyArgs: ["$space", "$user"],
-          merge(existing, incoming) {
-            console.log(existing, incoming);
+          merge(existing, incoming, { args }) {
+            console.log(existing, incoming, args);
             const items = existing?.items || [];
-            const newItems = { ...incoming, items: [...items, ...incoming.items] };
+            const newItems = {
+              ...incoming,
+              items: args?.input?.prevToken ? [...items, ...incoming.items] : [...incoming.items, ...items],
+            };
             return newItems;
           },
         },

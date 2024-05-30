@@ -1464,6 +1464,10 @@ export type QueryListUserImagesArgs = {
   input: UserImagesInput;
 };
 
+export type QueryListUserTenantInfoArgs = {
+  email: Scalars["String"]["input"];
+};
+
 export type QueryViewItemsInAUserGroupArgs = {
   input: ViewGroupItemsInput;
 };
@@ -3543,7 +3547,9 @@ export type EditATenantMutationVariables = Exact<{
 
 export type EditATenantMutation = { __typename?: "Mutation"; editATenant: { __typename?: "Tenant"; _id: string } };
 
-export type ListUserTenantInfoQueryVariables = Exact<{ [key: string]: never }>;
+export type ListUserTenantInfoQueryVariables = Exact<{
+  email: Scalars["String"]["input"];
+}>;
 
 export type ListUserTenantInfoQuery = {
   __typename?: "Query";
@@ -3614,6 +3620,9 @@ export type SpaceMessageQueryVariables = Exact<{
   space: Scalars["String"]["input"];
   user?: InputMaybe<Scalars["String"]["input"]>;
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
+  prevToken?: InputMaybe<Scalars["String"]["input"]>;
+  order?: InputMaybe<MessageOrderType>;
+  messageId?: InputMaybe<Scalars["String"]["input"]>;
 }>;
 
 export type SpaceMessageQuery = {
@@ -3621,6 +3630,7 @@ export type SpaceMessageQuery = {
   listMessagesForSpace: {
     __typename?: "MessageConnection";
     nextToken?: string | null;
+    prevToken?: string | null;
     items: Array<{
       __typename?: "Message";
       _id?: string | null;
@@ -8959,12 +8969,26 @@ export const ListUserTenantInfoDocument = {
       kind: "OperationDefinition",
       operation: "query",
       name: { kind: "Name", value: "ListUserTenantInfo" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "email" } },
+          type: { kind: "NonNullType", type: { kind: "NamedType", name: { kind: "Name", value: "String" } } },
+        },
+      ],
       selectionSet: {
         kind: "SelectionSet",
         selections: [
           {
             kind: "Field",
             name: { kind: "Name", value: "listUserTenantInfo" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "email" },
+                value: { kind: "Variable", name: { kind: "Name", value: "email" } },
+              },
+            ],
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -9178,6 +9202,21 @@ export const SpaceMessageDocument = {
           variable: { kind: "Variable", name: { kind: "Name", value: "nextToken" } },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "prevToken" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "order" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "MessageOrderType" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "messageId" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -9199,6 +9238,11 @@ export const SpaceMessageDocument = {
                     },
                     {
                       kind: "ObjectField",
+                      name: { kind: "Name", value: "order" },
+                      value: { kind: "Variable", name: { kind: "Name", value: "order" } },
+                    },
+                    {
+                      kind: "ObjectField",
                       name: { kind: "Name", value: "space" },
                       value: { kind: "Variable", name: { kind: "Name", value: "space" } },
                     },
@@ -9212,6 +9256,16 @@ export const SpaceMessageDocument = {
                       name: { kind: "Name", value: "nextToken" },
                       value: { kind: "Variable", name: { kind: "Name", value: "nextToken" } },
                     },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "prevToken" },
+                      value: { kind: "Variable", name: { kind: "Name", value: "prevToken" } },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "messageId" },
+                      value: { kind: "Variable", name: { kind: "Name", value: "messageId" } },
+                    },
                   ],
                 },
               },
@@ -9220,6 +9274,7 @@ export const SpaceMessageDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "nextToken" } },
+                { kind: "Field", name: { kind: "Name", value: "prevToken" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "items" },

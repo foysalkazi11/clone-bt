@@ -10,8 +10,6 @@ import { VirtualItem, Virtualizer } from "@tanstack/react-virtual";
 
 import usePinMessage from "../services/pin.service";
 interface PostsProps {
-  virtualizer: Virtualizer<HTMLDivElement, Element>;
-  items: VirtualItem[];
   posts: Array<Message>;
   replyState?: TThreadReply;
   onReply?: (id: TThreadReply) => void;
@@ -25,20 +23,8 @@ interface PostsProps {
 }
 
 const Posts = (props: PostsProps) => {
-  const {
-    virtualizer,
-    items,
-    posts,
-    replyState,
-    onFetchMore,
-    onSubscribe,
-    onReply,
-    onViewReply,
-    onEdit,
-    onDelete,
-    onCopyText,
-    onReact,
-  } = props;
+  const { posts, replyState, onFetchMore, onSubscribe, onReply, onViewReply, onEdit, onDelete, onCopyText, onReact } =
+    props;
 
   const [message, setMessage] = useState<Message | null>(null);
 
@@ -86,21 +72,17 @@ const Posts = (props: PostsProps) => {
       <Modal className={styles.modal} show={showFile} hideModal={() => setShowFile(false)}>
         <Docviewer file={file} onHide={() => setShowFile(false)} />
       </Modal>
-      {items?.map((virtualRow, index) => {
-        const post = posts[virtualRow.index];
+      {posts?.map((post) => {
         const { _id, replies, totalReplies } = post;
         return (
           <div
-            ref={virtualizer.measureElement}
-            key={virtualRow.key}
-            data-index={virtualRow.index}
+            key={_id}
             style={{
               background: replyState?.sibling === null && post._id === replyState?.parent?._id ? "#fff8f6" : "none",
             }}
           >
             <Post
               {...post}
-              // postRef={index === posts.length - 1 ? observer! : null}
               onShowImage={onShowImage}
               onShowFile={onShowFile}
               onReply={() => onReply!({ parent: post, sibling: null })}

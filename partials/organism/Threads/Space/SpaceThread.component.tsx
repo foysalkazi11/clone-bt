@@ -18,6 +18,7 @@ import { useApolloClient, useQuery } from "@apollo/client";
 import { addMessageToThread } from "@graphql/cache/_thread";
 import { GET_SPACE_MESSAGES, SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
 import { useUser } from "context/Auth.context";
+import { MessageOrderType } from "@type/graphql";
 
 const SpaceThread = () => {
   // const [threads, onSubscribe, onFetch] = useThread();
@@ -33,15 +34,16 @@ const SpaceThread = () => {
   const searchParams = useSearchParams();
   const user = searchParams.get("user") ?? "";
 
-  const { data, fetchMore, subscribeToMore } = useQuery(GET_SPACE_MESSAGES, {
-    variables: { nextToken: "", space: spaceId, user },
-    notifyOnNetworkStatusChange: true,
-    onCompleted(data) {
-      scrollRef.current = {
-        index: data.listMessagesForSpace.items.length - 1,
-        align: "end",
-      };
+  const { data, loading, fetchMore, subscribeToMore } = useQuery(GET_SPACE_MESSAGES, {
+    variables: {
+      nextToken: "",
+      prevToken: "",
+      space: spaceId,
+      user,
+      messageId: "SPACE^^1710222245648^^0000002065edacd48bdcf732",
+      order: MessageOrderType.Ascending,
     },
+    notifyOnNetworkStatusChange: true,
   });
 
   const onFetch = useCallback(async () => {
@@ -87,6 +89,40 @@ const SpaceThread = () => {
   const onViewReplies = useReplies();
   const onCopyMessage = useCopyMessage(editorRef);
 
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          if (entry.target.id === "top" && data?.listMessagesForSpace?.nextToken !== "" && !loading) {
+            fetchMore({
+              variables: {
+                nextToken: data?.listMessagesForSpace?.nextToken,
+              },
+            });
+          } else if (entry.target.id === "bottom" && data?.listMessagesForSpace?.prevToken !== "" && !loading) {
+            // fetchMore({
+            //   variables: {
+            //     prevToken: data?.listMessagesForSpace?.prevToken,
+            //     order: MessageOrderType.Descending,
+            //   },
+            // });
+          }
+        }
+      });
+    });
+
+    if (topRef.current) {
+      observer.observe(topRef.current);
+    }
+    if (bottomRef.current) {
+      observer.observe(bottomRef.current);
+    }
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [data?.listMessagesForSpace?.nextToken, data?.listMessagesForSpace?.prevToken, fetchMore, loading]);
+
   const handleReply = (replyInfo: TThreadReply) => {
     setReply(replyInfo);
     editorRef.current?.focus();
@@ -96,25 +132,6 @@ const SpaceThread = () => {
     editorRef.current?.edit(message);
   };
 
-  const posts = data?.listMessagesForSpace?.items ?? [];
-
-  console.log(posts);
-
-  const virtualizer = useVirtualizer({
-    count: posts.length,
-    getScrollElement: () => parentRef.current,
-    estimateSize: () => 45,
-    overscan: 5,
-  });
-  const items = virtualizer.getVirtualItems();
-
-  useEffect(() => {
-    if (posts.length && scrollRef.current) {
-      const { index, align } = scrollRef.current;
-      virtualizer.scrollToIndex(index, { align });
-    }
-  }, [posts.length, virtualizer]);
-
   return (
     <Fragment>
       <div className={styles.feed}>
@@ -122,51 +139,21 @@ const SpaceThread = () => {
         {hero && ((isHome && banner) || space.spaceImage) && (
           <img src={isHome ? banner : space.spaceImage?.url!} alt="Hero Image" className={styles.feed__hero} />
         )}
-        <div
-          ref={parentRef}
-          // className={styles.feed__content}
-          style={{
-            height: "100%",
-            width: "100%",
-            overflowY: "auto",
-            contain: "strict",
-          }}
-          onScroll={() => setHero(false)}
-        >
-          <div
-            style={{
-              height: virtualizer.getTotalSize(),
-              width: "100%",
-              position: "relative",
-            }}
-          >
-            <div
-              style={{
-                position: "absolute",
-                top: 0,
-                left: 0,
-                width: "100%",
-                transform: `translateY(${items[0]?.start ?? 0}px)`,
-              }}
-            >
-              <div id="bottom" ref={bottomRef} />
-              <Posts
-                virtualizer={virtualizer}
-                items={items}
-                posts={posts}
-                replyState={reply}
-                onReply={handleReply}
-                onViewReply={onViewReplies}
-                onFetchMore={onFetch}
-                onSubscribe={onSubscribe}
-                onEdit={handleEdit}
-                onDelete={onDeleteMessage}
-                onCopyText={onCopyMessage}
-                onReact={onReactMessage}
-              />
-              <div id="top" ref={topRef} />
-            </div>
-          </div>
+        <div className={styles.feed__content} onScroll={() => setHero(false)}>
+          <div id="bottom" ref={bottomRef} />
+          <Posts
+            posts={data?.listMessagesForSpace?.items ?? []}
+            replyState={reply}
+            onReply={handleReply}
+            onViewReply={onViewReplies}
+            onFetchMore={onFetch}
+            onSubscribe={onSubscribe}
+            onEdit={handleEdit}
+            onDelete={onDeleteMessage}
+            onCopyText={onCopyMessage}
+            onReact={onReactMessage}
+          />
+          <div id="top" ref={topRef} />
         </div>
         {!isHome && (
           <div className={styles.feed__editor}>
