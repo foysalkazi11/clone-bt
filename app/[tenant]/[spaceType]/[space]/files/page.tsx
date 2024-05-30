@@ -20,10 +20,14 @@ import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { FILE_TYPE_ICONS } from "data/icons";
 import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
 import { TFile } from "@atomic/molecules/Post/partials/File";
+import createNumArray from "utils/arrar/createNumArray";
+import { DocsLoading } from "./partials/Skeleton.component";
+
+const numberArray = createNumArray(10);
 
 const Files = () => {
   const { id } = useSpace();
-  const { data: files } = useQuery(GET_FILES, {
+  const { data: files, loading: filesLoading } = useQuery(GET_FILES, {
     variables: {
       input: {
         limit: 10,
@@ -31,7 +35,7 @@ const Files = () => {
       },
     },
   });
-  const { data: images } = useQuery(GET_IMAGES, {
+  const { data: images, loading: imagesLoading } = useQuery(GET_IMAGES, {
     variables: {
       input: {
         limit: 10,
@@ -65,8 +69,8 @@ const Files = () => {
               <Icon icon={faArrowDownArrowUp} size={15} /> Sort
             </button>
           </header>
-          <Images show={display === "images"} images={images?.listUserImages?.images ?? []} />
-          <Docs show={display === "docs"} files={files?.listUserFiles?.files ?? []} />
+          <Images show={display === "images"} images={images?.listUserImages?.images ?? []} loading={imagesLoading} />
+          <Docs show={display === "docs"} files={files?.listUserFiles?.files ?? []} loading={filesLoading} />
         </div>
       </Fragment>
     </SpaceWrapper>
@@ -76,8 +80,9 @@ const Files = () => {
 interface ImagesProps {
   images: ImagesQuery["listUserImages"]["images"];
   show: boolean;
+  loading?: boolean;
 }
-const Images = ({ show, images }: ImagesProps) => {
+const Images = ({ show, images, loading = false }: ImagesProps) => {
   const [showImage, setShowImage] = useState(false);
   const [image, setImage] = useState("");
 
@@ -112,7 +117,7 @@ const Images = ({ show, images }: ImagesProps) => {
               <h6>{image?.fileName}</h6>
               <div className={styles[`image__caption--${isMobile ? "mobile" : "desktop"}`]}>
                 <Avatar src={senderInfo?.image} size="1.6rem" className="mr-10" />
-                {!isMobile && <p>{timestamp}</p>}
+                {/* {!isMobile && <p>{timestamp}</p>} */}
                 <span>
                   <Link href={""} className="mr-5">
                     <IconButton variant="white" icon={faCommentLines} size={25} iconSize={16} />
@@ -120,7 +125,7 @@ const Images = ({ show, images }: ImagesProps) => {
                   <IconButton icon={faEllipsisV} size={25} iconSize={16} />
                 </span>
               </div>
-              {isMobile && <p>{timestamp}</p>}
+              <p className={styles.images__createDate}>{timestamp}</p>
             </figcaption>
           </figure>
         );
@@ -132,10 +137,11 @@ const Images = ({ show, images }: ImagesProps) => {
 interface FilesProps {
   files: FilesQuery["listUserFiles"]["files"];
   show: boolean;
+  loading?: boolean;
 }
 
 const Docs = (props: FilesProps) => {
-  const { show, files } = props;
+  const { show, files, loading = false } = props;
   const [showFile, setShowFile] = useState(false);
   const [file, setFile] = useState<TFile | null>(null);
 
@@ -155,29 +161,33 @@ const Docs = (props: FilesProps) => {
         <Docviewer file={file} onHide={onHideFile} />
       </Modal>
       <ul style={{ display: show ? "block" : "none" }} className={styles.files}>
-        {files.map(({ file }) => (
-          <li key={file.name} className={styles.file} onClick={() => onShowFile(file)}>
-            <Icon className={styles.file__icon}>{FILE_TYPE_ICONS["pdf"] ?? "unknown"}</Icon>
-            <div className={styles.file__content}>
-              <h6 className={styles.file__name}>book.pdf</h6>
-              <div className={styles.file__info}>
-                <p>
-                  8h ago<span>32 MB</span>
-                </p>
-                <span className={styles.file__actions}>
-                  <Avatar
-                    src={"https://bigtopa-bucket.s3.amazonaws.com/blending/users/65ac7e596192856279e252a4/avatar"}
-                    size={20}
-                  />
-                  <Link href="" className="mr-5">
-                    <IconButton icon={faCommentLines} size={25} iconSize={20} />
-                  </Link>
-                  <IconButton icon={faEllipsisV} size={25} iconSize={20} />
-                </span>
+        {loading ? (
+          <DocsLoading />
+        ) : (
+          files.map(({ file, createdAt }) => (
+            <li key={file.name} className={styles.file} onClick={() => onShowFile(file)}>
+              <Icon className={styles.file__icon}>{FILE_TYPE_ICONS["pdf"] ?? "unknown"}</Icon>
+              <div className={styles.file__content}>
+                <h6 className={styles.file__name}>book.pdf</h6>
+                <div className={styles.file__info}>
+                  <p>
+                    8h ago<span>32 MB</span>
+                  </p>
+                  <span className={styles.file__actions}>
+                    <Avatar
+                      src={"https://bigtopa-bucket.s3.amazonaws.com/blending/users/65ac7e596192856279e252a4/avatar"}
+                      size={20}
+                    />
+                    <Link href="" className="mr-5">
+                      <IconButton icon={faCommentLines} size={25} iconSize={20} />
+                    </Link>
+                    <IconButton icon={faEllipsisV} size={25} iconSize={20} />
+                  </span>
+                </div>
               </div>
-            </div>
-          </li>
-        ))}
+            </li>
+          ))
+        )}
       </ul>
     </Fragment>
   );

@@ -17,10 +17,11 @@ import useNavigation from "hooks/useNavigation";
 import { HideOnDesktop, HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
 import { faCameraWeb } from "@fortawesome/pro-light-svg-icons";
 import { CarouselContainer, CarouselItem } from "@atomic/molecules/carousel/Carousel.component";
-import { TEST_PERFORMANCE } from "@graphql/saved.graphql";
 import { GET_USER } from "@graphql/user.graphql";
 import { fetchAuthSession } from "aws-amplify/auth";
 
+import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 interface SpaceProps {
   params: {
     tenant: string;
@@ -29,22 +30,18 @@ interface SpaceProps {
 const Space = ({ params }: PageProps) => {
   const { existInTenant, id: user } = useUser();
   const { name, banner } = useTenant();
-  const navigation = useNavigation();
 
-  const { data: globalSpaces } = useQuery(GET_GLOBAL_SPACES, {
+  const { data: globalSpaces, loading: globalSpacesLoading } = useQuery(GET_GLOBAL_SPACES, {
     skip: existInTenant,
     variables: { input: { page: 1, limit: 8 } },
   });
-  const { data: userSpaces } = useQuery(GET_ALL_SPACES, {
+  const { data: userSpaces, loading: userSpacesLoading } = useQuery(GET_ALL_SPACES, {
     skip: !existInTenant,
     variables: { input: { page: 1, limit: 8 } },
   });
-  const { data: userRecentSpaces } = useQuery(GET_ALL_RECENT_SPACES, {
+  const { data: userRecentSpaces, loading: recentSpacesLoading } = useQuery(GET_ALL_RECENT_SPACES, {
     skip: !existInTenant,
     variables: { input: { page: 1, limit: 8 } },
-  });
-  const { data: mySpaceCount } = useQuery(GET_MY_SPACE_COUNT, {
-    skip: !existInTenant,
   });
 
   const { data } = useQuery(GET_USER);
@@ -56,19 +53,8 @@ const Space = ({ params }: PageProps) => {
   return (
     <Fragment>
       <Header tenant={params.tenant} />
-      <HideOnDesktop>
-        {existInTenant && (
-          <div className={styles.mobileActionButtonContainer}>
-            <LinkBtn
-              href={navigation.toTenant(routes.hub)}
-              btnText="Spaces Hub"
-              icon={<Icon className="mr-10">{"Hub"}</Icon>}
-              // counter={mySpaceCount?.getMySpacesCount}
-              isMobile
-            />
-            <LinkBtn btnText="My Meetups" icon={<Icon icon={faCameraWeb} size={16} className="mr-10" />} isMobile />
-          </div>
-        )}
+      <HideOnDesktop style={{ padding: "3.5rem 2rem" }}>
+        <LinkButtons />
       </HideOnDesktop>
 
       <div className={styles.hero} style={{ backgroundImage: `url(${banner})` }}>
@@ -92,18 +78,11 @@ const Space = ({ params }: PageProps) => {
               </button>
             </div>
             <HideOnMobile>
-              {existInTenant && (
-                <LinkBtn
-                  href={navigation.toTenant(routes.hub)}
-                  btnText="My Spaces"
-                  icon={<Icon icon={faFlagPennant} size={16} className="mr-10" />}
-                  counter={mySpaceCount?.getMySpacesCount}
-                />
-              )}
+              <LinkButtons />
             </HideOnMobile>
           </div>
           <div className={styles.discovery}>
-            {user && userRecentSpaces?.getAllRecentSpaces.total && (
+            {user && (
               <div>
                 <div className={styles.headline}>
                   <h3>Recent Spaces</h3>
@@ -114,7 +93,11 @@ const Space = ({ params }: PageProps) => {
                 <div className={styles.headlineBottomBorder}> </div>
 
                 <CarouselContainer>
-                  <Spaces spaces={userRecentSpaces?.getAllRecentSpaces.spaces ?? []} spaceCardType="recent" />
+                  <Spaces
+                    loading={recentSpacesLoading}
+                    spaces={userRecentSpaces?.getAllRecentSpaces.spaces ?? []}
+                    spaceCardType="recent"
+                  />
                 </CarouselContainer>
               </div>
             )}
@@ -132,6 +115,7 @@ const Space = ({ params }: PageProps) => {
 
               <CarouselContainer>
                 <Spaces
+                  loading={userSpacesLoading || globalSpacesLoading}
                   spaces={
                     existInTenant
                       ? userSpaces?.getAllSpaces.spaces ?? []
@@ -165,6 +149,38 @@ const Space = ({ params }: PageProps) => {
 
 export default Space;
 
+const LinkButtons = () => {
+  const { existInTenant } = useUser();
+
+  const { data: mySpaceCount } = useQuery(GET_MY_SPACE_COUNT, {
+    skip: !existInTenant,
+  });
+  const navigation = useNavigation();
+  const isMd = useMediaQuery("md");
+
+  if (!existInTenant) {
+    return null;
+  }
+
+  return (
+    <div className={styles.mobileActionButtonContainer}>
+      <LinkBtn
+        href={navigation.toTenant(routes.hub)}
+        btnText="Spaces Hub"
+        icon={<Icon className="mr-10" icon={faBtHub} size={20} />}
+        // counter={mySpaceCount?.getMySpacesCount}
+        isMobile={isMd}
+      />
+      <LinkBtn
+        counter={mySpaceCount?.getMySpacesCount}
+        btnText="My Meetups"
+        icon={<Icon icon={faCameraWeb} size={18} className="mr-10" />}
+        isMobile={isMd}
+      />
+    </div>
+  );
+};
+
 type LinkButProps = {
   href?: string;
   btnText?: string;
@@ -182,7 +198,7 @@ const LinkBtn = ({
   isMobile = false,
 }: LinkButProps) => (
   <Link href={href} className={`${styles.menu__mybutton} ${isMobile ? styles.menu__mybutton__mobile : ""}`}>
-    {counter && <span>{counter}</span>}
+    {counter ? <span>{counter}</span> : null}
     {icon}
 
     {btnText}
@@ -192,17 +208,23 @@ const LinkBtn = ({
 const Spaces = ({
   spaces,
   spaceCardType = "user",
+  loading = false,
 }: {
   spaces: SpaceFragment[];
   spaceCardType?: "recent" | "user" | "global";
+  loading?: boolean;
 }) =>
-  spaces?.map((space) => (
-    <CarouselItem key={space._id}>
-      <div className={styles.discovery__card}>
-        <CommunityCard space={space} spaceCardType={spaceCardType} />
-      </div>
-    </CarouselItem>
+  spaces?.map((space, index) => (
+    <SpaceCardWrapper key={space._id || index}>
+      <CommunityCard space={space} spaceCardType={spaceCardType} />
+    </SpaceCardWrapper>
   ));
+
+const SpaceCardWrapper = ({ children }: { children: React.ReactNode }) => (
+  <CarouselItem>
+    <div className={styles.discovery__card}>{children}</div>
+  </CarouselItem>
+);
 
 Space.meta = {
   sidebar: true,

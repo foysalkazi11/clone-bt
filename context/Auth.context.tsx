@@ -5,7 +5,7 @@ import { signIn } from "aws-amplify/auth";
 import React, { createContext, useContext, useState } from "react";
 import AmplifyConfig from "configs/aws";
 import notification from "@atomic/atoms/Notification.component";
-import getUser, { ITenantUser } from "utils/server/getUser";
+import { ITenantUser } from "utils/server/getUser";
 import { DEFAULT_USER } from "data/users";
 import { useRouter } from "next/navigation";
 

@@ -16,33 +16,41 @@ import { SpaceFragment } from "@type/graphql";
 import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
 import { faFlagPennant, faSearch, faSliders } from "@fortawesome/pro-regular-svg-icons";
 import useInViewPort from "hooks/interface/useInViewPort";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
 const limit = 12;
 
 const ViewAll = ({ params, searchParams }: PageProps) => {
-  const { existInTenant, id: user } = useUser();
+  const { existInTenant } = useUser();
   const { name, banner } = useTenant();
-  const navigation = useNavigation();
   const spaceId = params?.spaceId;
   const [page, setPage] = useState(1);
-
-  const { data: userRecentSpaces, fetchMore: fetchMoreRecent } = useQuery(GET_ALL_RECENT_SPACES, {
+  const {
+    data: userRecentSpaces,
+    fetchMore: fetchMoreRecent,
+    loading: recentSpacesLoading,
+  } = useQuery(GET_ALL_RECENT_SPACES, {
     skip: spaceId !== "recent",
     variables: { input: { page, limit } },
   });
 
-  const { data: globalSpaces, fetchMore: fetchMoreGlobal } = useQuery(GET_GLOBAL_SPACES, {
+  const {
+    data: globalSpaces,
+    fetchMore: fetchMoreGlobal,
+    loading: globalSpacesLoading,
+  } = useQuery(GET_GLOBAL_SPACES, {
     skip: spaceId !== "global",
     variables: { input: { page, limit } },
   });
 
-  const { data: userSpaces, fetchMore: fetchMoreFeatured } = useQuery(GET_ALL_SPACES, {
+  const {
+    data: userSpaces,
+    fetchMore: fetchMoreFeatured,
+    loading: userSpacesLoading,
+  } = useQuery(GET_ALL_SPACES, {
     skip: spaceId !== "featured",
     variables: { input: { page, limit } },
-  });
-
-  const { data: mySpaceCount } = useQuery(GET_MY_SPACE_COUNT, {
-    skip: !existInTenant,
   });
 
   const viewAllDataObj = useMemo(
@@ -53,6 +61,7 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
         categoryName: "Recent Spaces",
         fetchMore: fetchMoreRecent,
         total: userRecentSpaces?.getAllRecentSpaces.total ?? 0,
+        loading: recentSpacesLoading,
       },
       featured: {
         method: "",
@@ -60,6 +69,7 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
         categoryName: "Featured Communities",
         fetchMore: fetchMoreFeatured,
         total: userSpaces?.getAllSpaces.total ?? 0,
+        loading: userSpacesLoading,
       },
       global: {
         method: "",
@@ -67,6 +77,7 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
         categoryName: "Featured Communities",
         fetchMore: fetchMoreGlobal,
         total: globalSpaces?.getAllSpacesGlobal.total ?? 0,
+        loading: globalSpacesLoading,
       },
     }),
     [
@@ -75,10 +86,13 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
       fetchMoreRecent,
       globalSpaces?.getAllSpacesGlobal.spaces,
       globalSpaces?.getAllSpacesGlobal.total,
+      globalSpacesLoading,
+      recentSpacesLoading,
       userRecentSpaces?.getAllRecentSpaces.spaces,
       userRecentSpaces?.getAllRecentSpaces.total,
       userSpaces?.getAllSpaces.spaces,
       userSpaces?.getAllSpaces.total,
+      userSpacesLoading,
     ],
   );
 
@@ -108,19 +122,8 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
   return (
     <div>
       <Header tenant={params.tenant} />
-      <HideOnDesktop>
-        {existInTenant && (
-          <div className={styles.mobileActionButtonContainer}>
-            <LinkBtn
-              href={navigation.toTenant(routes.hub)}
-              btnText="Spaces Hub"
-              icon={<Icon className="mr-10">{"Hub"}</Icon>}
-              // counter={mySpaceCount?.getMySpacesCount}
-              isMobile
-            />
-            <LinkBtn btnText="My Meetups" icon={<Icon icon={faCameraWeb} size={16} className="mr-10" />} isMobile />
-          </div>
-        )}
+      <HideOnDesktop style={{ padding: "3.5rem 2rem" }}>
+        <LinkButtons />
       </HideOnDesktop>
       {/* banner */}
       <div className={styles.hero} style={{ backgroundImage: `url(${banner})` }}>
@@ -142,14 +145,7 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
               </button>
             </div>
             <HideOnMobile>
-              {existInTenant && (
-                <LinkBtn
-                  href={navigation.toTenant(routes.hub)}
-                  btnText="My Spaces"
-                  icon={<Icon icon={faFlagPennant} size={16} className="mr-10" />}
-                  counter={mySpaceCount?.getMySpacesCount}
-                />
-              )}
+              <LinkButtons />
             </HideOnMobile>
           </div>
           <div className={`${styles.discovery} ${styles.discovery__viewAllPageContainer}`}>
@@ -159,13 +155,49 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
               </div>
               <div className={styles.headlineBottomBorder}> </div>
               <div className={styles.discovery__viewAllCardContainer}>
-                <Spaces spaces={viewAllData?.data || []} spaceCardType={searchParams?.spaceCardType || "recent"} />
+                <Spaces
+                  loading={viewAllData.loading}
+                  spaces={viewAllData?.data || []}
+                  spaceCardType={searchParams?.spaceCardType || "recent"}
+                />
               </div>
               <div ref={targetRef} />
             </div>
           </div>
         </div>
       </div>
+    </div>
+  );
+};
+
+const LinkButtons = () => {
+  const { existInTenant } = useUser();
+
+  const { data: mySpaceCount } = useQuery(GET_MY_SPACE_COUNT, {
+    skip: !existInTenant,
+  });
+  const navigation = useNavigation();
+  const isMd = useMediaQuery("md");
+
+  if (!existInTenant) {
+    return null;
+  }
+
+  return (
+    <div className={styles.mobileActionButtonContainer}>
+      <LinkBtn
+        href={navigation.toTenant(routes.hub)}
+        btnText="Spaces Hub"
+        icon={<Icon className="mr-10" icon={faBtHub} size={20} />}
+        // counter={mySpaceCount?.getMySpacesCount}
+        isMobile={isMd}
+      />
+      <LinkBtn
+        counter={mySpaceCount?.getMySpacesCount}
+        btnText="My Meetups"
+        icon={<Icon icon={faCameraWeb} size={18} className="mr-10" />}
+        isMobile={isMd}
+      />
     </div>
   );
 };
@@ -187,7 +219,7 @@ const LinkBtn = ({
   isMobile = false,
 }: LinkButProps) => (
   <Link href={href} className={`${styles.menu__mybutton} ${isMobile ? styles.menu__mybutton__mobile : ""}`}>
-    {counter && <span>{counter}</span>}
+    {counter ? <span>{counter}</span> : null}
     {icon}
 
     {btnText}
@@ -197,15 +229,34 @@ const LinkBtn = ({
 const Spaces = ({
   spaces,
   spaceCardType = "user",
+  loading = false,
 }: {
   spaces: SpaceFragment[];
   spaceCardType?: "recent" | "user" | "global";
-}) =>
-  spaces?.map((space) => (
-    <div key={space?._id} className={styles.discovery__card} style={{ paddingRight: 0 }}>
-      <CommunityCard space={space} spaceCardType={spaceCardType} />
-    </div>
-  ));
+  loading?: boolean;
+}) => {
+  return (
+    <>
+      {spaces?.map((space) => (
+        <SpaceCardWrapper key={space?._id}>
+          <CommunityCard space={space} spaceCardType={spaceCardType} />
+        </SpaceCardWrapper>
+      ))}
+      {loading &&
+        [1, 2, 3, 4].map((item) => (
+          <SpaceCardWrapper key={item}>
+            <CommunityCard.Skeleton />
+          </SpaceCardWrapper>
+        ))}
+    </>
+  );
+};
+
+const SpaceCardWrapper = ({ children }: { children: React.ReactNode }) => (
+  <div className={styles.discovery__card} style={{ paddingRight: 0 }}>
+    {children}
+  </div>
+);
 
 ViewAll.meta = {
   sidebar: true,

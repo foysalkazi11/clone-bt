@@ -1,10 +1,8 @@
 @import "mixins";
 
 .wrapper {
-  padding: 3rem;
-  @include respond(xsm) {
-    padding: 1.5rem;
-  }
+  overflow: auto;
+  @include sidePanelPaddingWrapper;
 }
 
 .actions {

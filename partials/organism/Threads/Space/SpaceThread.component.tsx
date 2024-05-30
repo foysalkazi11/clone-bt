@@ -10,21 +10,20 @@ import { useTenant } from "context/Tenant.context";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import useReactionOnMessage from "../services/reaction.service";
 import usePostMessage, { useDeleteMessage, useThread } from "../services/thread.service";
-import useReplies from "../hooks/useReplies";
-import useCopyMessage from "../hooks/useCopyMessage";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useSearchParams } from "next/navigation";
-import { useApolloClient, useQuery } from "@apollo/client";
+import { useApolloClient, useLazyQuery, useQuery } from "@apollo/client";
 import { addMessageToThread } from "@graphql/cache/_thread";
-import { GET_SPACE_MESSAGES, SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
+import { GET_REPLIES, GET_SPACE_MESSAGES, SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
 import { useUser } from "context/Auth.context";
 import { MessageOrderType } from "@type/graphql";
+import useCopyMessage from "../hooks/useCopyMessage";
+import useReplies from "../hooks/useReplies";
 
 const SpaceThread = () => {
   // const [threads, onSubscribe, onFetch] = useThread();
   const { id: spaceId } = useSpace();
   const { id } = useUser();
-  const { cache } = useApolloClient();
 
   const topRef = useRef(null);
   const bottomRef = useRef(null);
@@ -34,15 +33,9 @@ const SpaceThread = () => {
   const searchParams = useSearchParams();
   const user = searchParams.get("user") ?? "";
 
+  const { cache } = useApolloClient();
   const { data, loading, fetchMore, subscribeToMore } = useQuery(GET_SPACE_MESSAGES, {
-    variables: {
-      nextToken: "",
-      prevToken: "",
-      space: spaceId,
-      user,
-      messageId: "SPACE^^1710222245648^^0000002065edacd48bdcf732",
-      order: MessageOrderType.Ascending,
-    },
+    variables: { nextToken: "", space: spaceId, user },
     notifyOnNetworkStatusChange: true,
   });
 
@@ -80,7 +73,6 @@ const SpaceThread = () => {
 
   const editorRef = useRef<EditorRef>(null);
   const [reply, setReply] = useState<TThreadReply>(DEFAULT_THREAD_REPLY);
-
   const [hero, setHero] = useState(true);
 
   const onPostMessage = usePostMessage(reply);
@@ -125,6 +117,7 @@ const SpaceThread = () => {
 
   const handleReply = (replyInfo: TThreadReply) => {
     setReply(replyInfo);
+    editorRef.current?.setPlaceholder(`Reply ${replyInfo.parent?.senderProfile?.displayName}`);
     editorRef.current?.focus();
   };
 
@@ -152,6 +145,7 @@ const SpaceThread = () => {
             onDelete={onDeleteMessage}
             onCopyText={onCopyMessage}
             onReact={onReactMessage}
+            loading={loading}
           />
           <div id="top" ref={topRef} />
         </div>

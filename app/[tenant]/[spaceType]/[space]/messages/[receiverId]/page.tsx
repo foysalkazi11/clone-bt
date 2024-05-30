@@ -110,6 +110,7 @@ const MessagePage = ({ params: { space, receiverId } }: MessagePageProps) => {
       <ThreadHeader title={receiverName} />
       <div className={styles.feed__content}>
         <Posts
+          //@ts-ignore
           posts={data?.listMessagesForUser?.items ?? []}
           onFetchMore={fetchMore}
           onSubscribe={subscribeToMore}

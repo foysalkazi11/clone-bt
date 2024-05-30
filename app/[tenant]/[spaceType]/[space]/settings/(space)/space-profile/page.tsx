@@ -100,8 +100,8 @@ const SpaceProfile = ({ params }: SpaceProfileProps) => {
           <h3 className={styles.form__title}>About Space</h3>
           <Textfield name="name" label="Space Name" className="mt-40 mb-30" />
           <Textarea name="description" label="Description" className="mb-40" />
-          <div className="row">
-            <div className="col-6">
+          <div className={styles.uploadFileContainer}>
+            <div>
               <fieldset className={styles.upload}>
                 <h3 className={styles.form__title}>Banner</h3>
                 <p>Recommended 1200x280</p>
@@ -126,7 +126,7 @@ const SpaceProfile = ({ params }: SpaceProfileProps) => {
                 )}
               </fieldset>
             </div>
-            <div className="col-6">
+            <div>
               <fieldset className={styles.upload}>
                 <h3 className={styles.form__title}>Discovery</h3>
                 <p>Recommended 1200x280</p>

@@ -3,10 +3,7 @@
 .mention {
   display: flex;
   align-items: center;
-  padding: 1.5rem 3rem;
-  @include respond(400px) {
-    padding: 1.5rem;
-  }
+  @include sidePanelPaddingWrapper;
   cursor: pointer;
   &:hover {
     background: #eee;
@@ -41,5 +38,26 @@
       font-weight: 600;
       color: var(--primary-color, #fe5d1f);
     }
+  }
+}
+
+.mentionSkeleton {
+  padding: 1.5rem 3rem;
+  display: flex;
+  width: 100%;
+  height: 7.5rem;
+  &__image {
+    margin-right: 1.5rem;
+  }
+  &__content {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  &__header {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
 }

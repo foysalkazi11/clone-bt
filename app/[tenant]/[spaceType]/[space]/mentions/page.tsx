@@ -8,10 +8,12 @@ import React from "react";
 import { useQuery } from "@apollo/client";
 import { GET_MENTIONS } from "@graphql/mentions.graphql";
 import { useSpace } from "hooks/useSpace";
+import createNumArray from "utils/arrar/createNumArray";
+const numberArray = createNumArray(5);
 
 const Mentions = () => {
   const { id: space } = useSpace();
-  const { data } = useQuery(GET_MENTIONS, {
+  const { data, loading } = useQuery(GET_MENTIONS, {
     variables: {
       input: {
         limit: 10,
@@ -25,12 +27,16 @@ const Mentions = () => {
         <Actionbar title="Mentions">
           <IconButton variant="outline" icon={faSearch} />
         </Actionbar>
-        {data?.listMentions.items.map((mention, i) => (
-          <Mention key={i} {...mention} />
-        ))}
+        {loading ? (
+          <SavedPageSkeleton />
+        ) : (
+          data?.listMentions.items.map((mention, i) => <Mention key={i} {...mention} />)
+        )}
       </div>
     </SpaceWrapper>
   );
 };
+
+const SavedPageSkeleton = () => numberArray.map((num) => <Mention.Skeleton key={num} />);
 
 export default Mentions;

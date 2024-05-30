@@ -118,6 +118,20 @@ $headerHeight: 6.5rem;
   }
 }
 
+.linkSkeleton {
+  width: 100%;
+  height: 40px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  &__icon {
+    margin-right: 2rem;
+  }
+  &__content {
+    width: 100%;
+  }
+}
+
 .archive {
   padding: 2rem;
   &__posts {

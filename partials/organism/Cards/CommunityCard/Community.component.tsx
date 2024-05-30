@@ -16,6 +16,7 @@ import { SpaceFragment } from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 import Link from "next/link";
 import Tippy from "library/tippy";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 
 interface CommunityProps {
   space: SpaceFragment & {
@@ -25,8 +26,7 @@ interface CommunityProps {
   embed?: boolean;
   spaceCardType?: "recent" | "user" | "global";
 }
-
-const CommunityCard: React.FC<CommunityProps> & { Skeleton: React.FC } = (props) => {
+const CommunityCard = (props: CommunityProps) => {
   const { space, spaceCardType = "user" } = props;
   const { _id, slug, name, spaceType, spaceImage, members } = space;
 
@@ -127,7 +127,8 @@ const CommunityCard: React.FC<CommunityProps> & { Skeleton: React.FC } = (props)
 
 export default CommunityCard;
 
-const Skeleton = () => {
-  return <h1>Hello</h1>;
+const CommunityCardSkeleton = () => {
+  return <Skeleton className={styles.skeletonCard} />;
 };
-CommunityCard.Skeleton = Skeleton;
+
+CommunityCard.Skeleton = CommunityCardSkeleton;

@@ -7,6 +7,7 @@ import useEditorContent from "hooks/utils/useEditorContent";
 import getDateDistance from "utils/date/getDateDistance";
 import { userStatus } from "hooks/api/useActivitiyStatus";
 import Status from "@atomic/atoms/Status/Status.component";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 
 type TMessage = ConversationsQuery["listChatsUsers"]["participants"][number];
 const Message = (props: TMessage) => {
@@ -30,5 +31,21 @@ const Message = (props: TMessage) => {
     </article>
   );
 };
+
+const MessageSkeleton = () => {
+  return (
+    <div className={styles.messageSkeleton}>
+      <div className={styles.messageSkeleton__image}>
+        <Skeleton circle width={45} height={45} />
+      </div>
+      <div className={styles.messageSkeleton__content}>
+        <Skeleton line={1} width={"50%"} />
+        <Skeleton line={1} width={"100%"} />
+      </div>
+    </div>
+  );
+};
+
+Message.Skeleton = MessageSkeleton;
 
 export default Message;

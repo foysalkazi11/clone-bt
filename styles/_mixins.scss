@@ -151,3 +151,15 @@
   //   padding: 1rem;
   // }
 }
+@mixin sidePanelPaddingWrapper {
+  padding: 1.5rem 3rem;
+  @include respond(lg) {
+    padding: 1.5rem;
+  }
+  @include respond(md) {
+    padding: 1.5rem 2rem;
+  }
+  @include respond(400px) {
+    padding: 1.5rem;
+  }
+}

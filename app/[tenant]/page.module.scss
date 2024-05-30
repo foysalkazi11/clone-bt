@@ -200,7 +200,7 @@ $offsetX: 30rem;
 
 .mobileActionButtonContainer {
   width: 100%;
-  padding: 3.5rem 2rem;
+  // padding: 3.5rem 2rem;
   padding-bottom: 0;
   @include flex(start);
   gap: 1.8rem;
@@ -252,9 +252,12 @@ $offsetX: 30rem;
   &__viewAllCardContainer {
     width: 100%;
     @include flex(start);
-    gap: 1.5rem;
+    gap: 1.6rem;
     @include respond(md) {
       gap: 1.6rem;
+    }
+    @include respond(sm) {
+      justify-content: center;
     }
     flex-wrap: wrap;
   }

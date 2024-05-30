@@ -1,5 +1,6 @@
+@import "mixins";
 .participant {
-  padding: 2.5rem 5rem;
+  @include sidePanelPaddingWrapper;
   &__title {
     font-size: 1.6rem;
     font-weight: 400;

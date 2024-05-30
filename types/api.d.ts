@@ -12,6 +12,10 @@ declare global {
     image: string;
     location: string;
     phoneNumber: string;
+    uId: string;
+    dN: string;
+    rl: string;
+    tId: string;
   };
   type FilterUser = FilterUserQuery["filterUser"]["users"][number];
 }

@@ -12,7 +12,7 @@ const RoomLayout = ({ children }: { children: React.ReactNode }) => {
   const { id: spaceId } = useSpace();
   const [showForm, setShowForm] = useState(false);
 
-  const { data } = useQuery(GET_ALL_ROOMS, { variables: { spaceId } });
+  const { data, loading } = useQuery(GET_ALL_ROOMS, { variables: { spaceId } });
   const params = useParams<{ roomId: string }>();
 
   return (
@@ -21,7 +21,7 @@ const RoomLayout = ({ children }: { children: React.ReactNode }) => {
       {showForm ? (
         <RoomForm spaceId={spaceId} onClose={() => setShowForm(false)} />
       ) : (
-        <RoomList rooms={data?.getAllSpaceRooms || []} showForm={() => setShowForm(true)} />
+        <RoomList loading={loading} rooms={data?.getAllSpaceRooms || []} showForm={() => setShowForm(true)} />
       )}
     </SpaceWrapper>
   );

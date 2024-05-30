@@ -54,7 +54,7 @@ const BlogDetails = () => {
 
   return (
     <>
-      <AdminHeader onClose={() => router.push(blogs)} middleIcon={faMessagePen} />
+      <AdminHeader middleText="Blog" onClose={() => router.push(blogs)} middleIcon={faMessagePen} />
       <div className={styles.blog__details}>
         {!loading && (
           <div className={styles.blog}>

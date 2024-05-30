@@ -478,6 +478,7 @@ export type GetAllMembersOfASpaceInput = {
   forFacilitators?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
 };
 
@@ -2359,6 +2360,7 @@ export type FilesQuery = {
     files: Array<{
       __typename?: "FileInfo";
       _id?: string | null;
+      createdAt?: string | null;
       spaceInfo?: { __typename?: "BasicSpace"; _id: string; name: string } | null;
       roomInfo?: { __typename?: "BasicRoom"; _id?: string | null; name: string } | null;
       file: { __typename?: "FileType"; name?: string | null; url: string; type: string };
@@ -5946,6 +5948,7 @@ export const FilesDocument = {
                     kind: "SelectionSet",
                     selections: [
                       { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "createdAt" } },
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "spaceInfo" },

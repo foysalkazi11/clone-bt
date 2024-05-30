@@ -12,6 +12,8 @@ import { SPACE_ICON } from "data/spaces";
 import { LIBRARY_MENU, SETTINGS_MENU, TSpaceType } from "data/menu";
 
 import Link from "./Link";
+import createNumArray from "utils/arrar/createNumArray";
+const numberArray = createNumArray(5);
 
 interface MenuLinkProps {
   activeMenu: string;

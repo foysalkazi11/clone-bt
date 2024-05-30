@@ -184,7 +184,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
 
   return (
     <>
-      <AdminHeader onClose={() => router.push(blogs)} middleIcon={faMessagePen} />
+      <AdminHeader middleText="Blog" onClose={() => router.push(blogs)} middleIcon={faMessagePen} />
 
       <div className={styles.editor}>
         {/* <div className={styles.editor__menu}>

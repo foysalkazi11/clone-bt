@@ -23,7 +23,7 @@ const BlogsLayout = ({ children }: { children: React.ReactNode }) => {
   const navigate = usePanelNavigation("center");
   const params = useParams<{ tenant: string; blogId: string }>();
 
-  const { data } = useQuery(GET_SPACE_BLOGS, { variables: { spaceId: id } });
+  const { data, loading } = useQuery(GET_SPACE_BLOGS, { variables: { spaceId: id } });
 
   const centerText = (
     <div
@@ -48,7 +48,7 @@ const BlogsLayout = ({ children }: { children: React.ReactNode }) => {
             />
           </Link>
         </Actionbar>
-        <BlogList blogs={data?.getAllSpaceBlogs ?? []} />
+        <BlogList loading={loading} blogs={data?.getAllSpaceBlogs ?? []} />
       </Fragment>
     </SpaceWrapper>
   );
