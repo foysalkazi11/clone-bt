@@ -1,72 +1,45 @@
-import React, { Fragment, useCallback, useRef, useState } from "react";
-import { useApolloClient, useLazyQuery, useMutation, useQuery } from "@apollo/client";
-
-import MessageForm, { MessageContent } from "@atomic/molecules/Editor/Message/Message.component";
+import React, { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
 import Posts from "../partials/Posts.component";
 import ThreadHeader from "../partials/ThreadHeader.component";
 
 import { useSpace } from "hooks/useSpace";
-import {
-  GET_REPLIES,
-  GET_SPACE_MESSAGES,
-  CREATE_POST,
-  SUBCRIBE_SPACE_MESSAGE,
-  DELETE_POST,
-  EDIT_POST,
-} from "@graphql/thread.graphql";
-
 import styles from "./SpaceThread.module.scss";
-import { useParams, useSearchParams } from "next/navigation";
-import getTimestamp from "utils/date/getTimestamp";
-import { useUser } from "context/Auth.context";
 import { DEFAULT_THREAD_REPLY, TThreadReply } from "@atomic/molecules/Post/Post.component";
-import { addMessageToThread } from "@graphql/cache/_thread";
 import { useTenant } from "context/Tenant.context";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import useReactionOnMessage from "../services/reaction.service";
+import usePostMessage, { useDeleteMessage, useThread } from "../services/thread.service";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { useSearchParams } from "next/navigation";
+import { useApolloClient, useLazyQuery, useQuery } from "@apollo/client";
+import { addMessageToThread } from "@graphql/cache/_thread";
+import { GET_REPLIES, GET_SPACE_MESSAGES, SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
+import { useUser } from "context/Auth.context";
+import { MessageOrderType } from "@type/graphql";
+import useCopyMessage from "../hooks/useCopyMessage";
+import useReplies from "../hooks/useReplies";
 
 const SpaceThread = () => {
-  const { banner } = useTenant();
-  const { space, isHome } = useSpace();
-  const { id, name, image } = useUser();
+  // const [threads, onSubscribe, onFetch] = useThread();
+  const { id: spaceId } = useSpace();
+  const { id } = useUser();
 
-  const params = useParams<{ space: string }>();
+  const topRef = useRef(null);
+  const bottomRef = useRef(null);
+  const scrollRef = useRef<{ index: number; align: "start" | "end" } | null>(null);
+  const parentRef = useRef<HTMLDivElement>(null);
+
   const searchParams = useSearchParams();
-  const spaceId = params.space;
   const user = searchParams.get("user") ?? "";
 
-  const editorRef = useRef<EditorRef>(null);
-  const [reply, setReply] = useState<TThreadReply>(DEFAULT_THREAD_REPLY);
-
-  const [hero, setHero] = useState(true);
-
   const { cache } = useApolloClient();
-  const [getReplies] = useLazyQuery(GET_REPLIES);
-  const {
-    data,
-    fetchMore,
-    subscribeToMore,
-    loading: spaceMessageLoading,
-  } = useQuery(GET_SPACE_MESSAGES, {
+  const { data, loading, fetchMore, subscribeToMore } = useQuery(GET_SPACE_MESSAGES, {
     variables: { nextToken: "", space: spaceId, user },
     notifyOnNetworkStatusChange: true,
   });
 
-  const [postMessage] = useMutation(CREATE_POST, {
-    update(cache, { data }) {
-      if (!data || !data?.createMessage) return;
-      addMessageToThread(cache, data?.createMessage);
-    },
-  });
-  const [editMessage] = useMutation(EDIT_POST);
-  const [deleteMessage] = useMutation(DELETE_POST, {
-    update(cache, { data }) {
-      cache.evict({ id: `Message:${data?.deleteAMessage}` });
-    },
-  });
-  const onReactMessage = useReactionOnMessage();
-
-  const handleFetch = useCallback(async () => {
+  const onFetch = useCallback(async () => {
     if (data?.listMessagesForSpace?.nextToken !== "") {
       fetchMore({
         variables: {
@@ -76,90 +49,7 @@ const SpaceThread = () => {
     }
   }, [data?.listMessagesForSpace?.nextToken, fetchMore]);
 
-  const handlePost = useCallback(
-    async (content: MessageContent, editId: string) => {
-      if (content.files.some((file) => file.loading)) return;
-      if (content.images.some((image) => image.loading)) return;
-
-      const createdAt = getTimestamp();
-      const files = content.files.map((file) => ({
-        type: file.type,
-        name: file.name,
-        url: file.url,
-      }));
-      const images = content.images.map((image) => ({ hash: image.hash, url: image.url, fileName: image.name }));
-
-      const optimisticPost: Message = {
-        createdAt,
-        _id: "UNKNOWN" + createdAt,
-        space: spaceId,
-        content: content.content,
-        senderProfile: {
-          _id: id,
-          displayName: name,
-          image: image,
-          __typename: "UserProfile",
-        },
-        images,
-        files,
-        parentId: reply.parent?._id ?? "",
-        isPinned: false,
-        totalReplies: 0,
-        link: null,
-        spaceInfo: {
-          slug: spaceId,
-          name: space.name,
-          spaceType: space.spaceType,
-          __typename: "BasicSpace",
-        },
-        siblingMessage:
-          reply.sibling !== null
-            ? {
-                __typename: reply.sibling.__typename,
-                senderProfile: reply.sibling.senderProfile,
-              }
-            : null,
-        __typename: "Message",
-        replies: [],
-        emojis: [],
-      };
-
-      const post = {
-        space: spaceId,
-        parentId: reply.parent?._id,
-        replySiblingId: reply.sibling?._id,
-        ...content,
-        files,
-        images,
-      };
-
-      if (editId !== "") {
-        editMessage({
-          variables: {
-            input: { ...post, _id: editId },
-          },
-          optimisticResponse: {
-            editAMessage: optimisticPost,
-          },
-        });
-      } else {
-        postMessage({
-          variables: {
-            input: post,
-          },
-          optimisticResponse: {
-            createMessage: optimisticPost,
-          },
-        });
-      }
-      setReply(DEFAULT_THREAD_REPLY);
-      editorRef.current?.setPlaceholder(`Write message...`);
-      editorRef.current?.reset();
-    },
-    [editMessage, id, image, name, postMessage, reply.parent?._id, reply.sibling, space.name, space.spaceType, spaceId],
-  );
-
-  const handleSubscription = () => {
+  const onSubscribe = () => {
     subscribeToMore({
       document: SUBCRIBE_SPACE_MESSAGE,
       variables: { space: spaceId },
@@ -178,59 +68,61 @@ const SpaceThread = () => {
     });
   };
 
+  const { banner } = useTenant();
+  const { space, isHome } = useSpace();
+
+  const editorRef = useRef<EditorRef>(null);
+  const [reply, setReply] = useState<TThreadReply>(DEFAULT_THREAD_REPLY);
+  const [hero, setHero] = useState(true);
+
+  const onPostMessage = usePostMessage(reply);
+  const onDeleteMessage = useDeleteMessage();
+  const onReactMessage = useReactionOnMessage();
+  const onViewReplies = useReplies();
+  const onCopyMessage = useCopyMessage(editorRef);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          if (entry.target.id === "top" && data?.listMessagesForSpace?.nextToken !== "" && !loading) {
+            fetchMore({
+              variables: {
+                nextToken: data?.listMessagesForSpace?.nextToken,
+              },
+            });
+          } else if (entry.target.id === "bottom" && data?.listMessagesForSpace?.prevToken !== "" && !loading) {
+            // fetchMore({
+            //   variables: {
+            //     prevToken: data?.listMessagesForSpace?.prevToken,
+            //     order: MessageOrderType.Descending,
+            //   },
+            // });
+          }
+        }
+      });
+    });
+
+    if (topRef.current) {
+      observer.observe(topRef.current);
+    }
+    if (bottomRef.current) {
+      observer.observe(bottomRef.current);
+    }
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [data?.listMessagesForSpace?.nextToken, data?.listMessagesForSpace?.prevToken, fetchMore, loading]);
+
   const handleReply = (replyInfo: TThreadReply) => {
     setReply(replyInfo);
     editorRef.current?.setPlaceholder(`Reply ${replyInfo.parent?.senderProfile?.displayName}`);
     editorRef.current?.focus();
   };
 
-  const handleAllReply = (parentId: string) => {
-    getReplies({
-      variables: {
-        input: {
-          parentId,
-          space: spaceId,
-          limit: 100,
-          nextToken: "",
-        },
-      },
-    }).then(({ data }) => {
-      cache.modify({
-        id: `Message:${parentId}`,
-        fields: {
-          replies(latestReplies = [], { toReference }) {
-            if (!data || !data?.listReplyMessages) return latestReplies;
-
-            const prevReplies = data.listReplyMessages.map((message) => toReference(message));
-            return [...prevReplies, ...latestReplies];
-          },
-        },
-      });
-    });
-  };
-
   const handleEdit = (message: Message) => {
     editorRef.current?.edit(message);
-  };
-
-  const handleDelete = (id: string) => {
-    deleteMessage({
-      variables: {
-        input: {
-          _id: id,
-          space: spaceId,
-          room: "",
-        },
-      },
-      optimisticResponse: {
-        deleteAMessage: id,
-      },
-    });
-  };
-
-  const handleCopyText = (content: string) => {
-    const text = editorRef.current?.getText(content)!;
-    navigator.clipboard.writeText(text);
   };
 
   return (
@@ -241,23 +133,25 @@ const SpaceThread = () => {
           <img src={isHome ? banner : space.spaceImage?.url!} alt="Hero Image" className={styles.feed__hero} />
         )}
         <div className={styles.feed__content} onScroll={() => setHero(false)}>
+          <div id="bottom" ref={bottomRef} />
           <Posts
             posts={data?.listMessagesForSpace?.items ?? []}
             replyState={reply}
             onReply={handleReply}
-            onViewReply={handleAllReply}
-            onFetchMore={handleFetch}
-            onSubscribe={handleSubscription}
+            onViewReply={onViewReplies}
+            onFetchMore={onFetch}
+            onSubscribe={onSubscribe}
             onEdit={handleEdit}
-            onDelete={handleDelete}
-            onCopyText={handleCopyText}
+            onDelete={onDeleteMessage}
+            onCopyText={onCopyMessage}
             onReact={onReactMessage}
-            loading={spaceMessageLoading}
+            loading={loading}
           />
+          <div id="top" ref={topRef} />
         </div>
         {!isHome && (
           <div className={styles.feed__editor}>
-            <MessageForm ref={editorRef} onClick={handlePost} />
+            <MessageForm ref={editorRef} onClick={onPostMessage} />
           </div>
         )}
       </div>

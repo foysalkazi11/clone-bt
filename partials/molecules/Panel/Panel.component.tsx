@@ -5,8 +5,6 @@ import React, { useMemo } from "react";
 import styles from "./Panel.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 
-const panelWidth = "320px";
-
 interface PanelProps {
   open?: boolean;
   onOpen?: () => void;
@@ -22,7 +20,17 @@ interface PanelProps {
 }
 
 const Panel: React.FC<PanelProps> = (props) => {
-  const { children, open, onOpen, onToggle, always, direction, icon, width, ...swiperHandlers } = props;
+  const {
+    children,
+    open = false,
+    onOpen,
+    onToggle,
+    always = true,
+    direction = "left",
+    icon = faGrid2,
+    width,
+    ...swiperHandlers
+  } = props;
 
   return (
     <div className={`${styles.tray} ${styles[direction!]} ${open ? styles.open : styles.close}`} {...swiperHandlers}>
@@ -36,13 +44,6 @@ const Panel: React.FC<PanelProps> = (props) => {
       <div className={styles.overlay}>{children}</div>
     </div>
   );
-};
-
-Panel.defaultProps = {
-  open: false,
-  direction: "left",
-  always: true,
-  icon: faGrid2,
 };
 
 export default Panel;

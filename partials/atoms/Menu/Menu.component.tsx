@@ -18,7 +18,7 @@ interface MenuProps {
   children: React.ReactNode;
 }
 
-const Menu = forwardRef<HTMLDivElement, MenuProps>((props) => {
+const Menu = (props: MenuProps) => {
   const { children, items = [] } = props;
   const [show, setShow] = useState(false);
   const ref = useHideOnClickOutside(() => {
@@ -58,8 +58,6 @@ const Menu = forwardRef<HTMLDivElement, MenuProps>((props) => {
       </div>
     </div>
   );
-});
-
-Menu.displayName = "Menu";
+};
 
 export default Menu;

@@ -1,4 +1,15 @@
 import { RoleType } from "@type/graphql";
+import { ITenantUser } from "utils/server/getUser";
+
+export const DEFAULT_USER: ITenantUser = {
+  id: "",
+  token: "global",
+  name: "",
+  email: "",
+  image: "",
+  role: RoleType.Member,
+  existInTenant: false,
+};
 
 export const TENANT_USER_TYPE = [
   {

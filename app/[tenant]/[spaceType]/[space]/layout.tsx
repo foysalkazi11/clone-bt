@@ -1,76 +1,92 @@
-"use client";
-import { AppProgressBar as ProgressBar } from "next-nprogress-bar";
 import Header from "@atomic/organism/Spaceheader/Spaceheader.component";
 import Menu from "@atomic/organism/Sidemenu/Sidemenu.component";
 import styles from "./layout.module.scss";
-import { Fragment, useEffect, useReducer } from "react";
-import { reducer, DefaultSpace } from "./layout.reducer";
-import { useQuery } from "@apollo/client";
-import { GET_SPACE_BY_ID } from "@graphql/space.graphql";
-import SpaceContext from "context/Space.context";
-import useNotification from "hooks/api/useNotification";
-import { useUser } from "context/Auth.context";
-import { useRouter } from "next/navigation";
-import { TSpaceType } from "data/menu";
+import { GET_MY_SPACES, GET_SPACE_BY_ID } from "@graphql/space.graphql";
+import SpaceProvider from "context/Space.context";
+import { getClient } from "library/apollo/server";
+import { GET_ARCHIVES } from "@graphql/archive.graphql";
+import { SpaceQuery, SpaceType } from "@type/graphql";
+import { ApolloQueryResult } from "@apollo/client";
 
 interface SpaceLayoutProps {
-  params: {
-    tenant: string;
-    space: string;
-    spaceType: TSpaceType;
-  };
+  params: Params;
   children: React.ReactNode;
 }
-function SpaceLayout({ children, params }: SpaceLayoutProps) {
+async function SpaceLayout({ children, params }: SpaceLayoutProps) {
   const { space, tenant, spaceType } = params;
-  const { id, existInTenant } = useUser();
+  const isHome = space === "home";
 
-  const router = useRouter();
-  const [state, dispatch] = useReducer(reducer, DefaultSpace);
-
-  useEffect(() => {
-    dispatch({
-      type: "SET_SPACE_INFO",
-      payload: {
-        id: space,
-        isHome: space === "home",
-        tenant: tenant,
-      },
-    });
-  }, [space, tenant]);
-
-  useQuery(GET_SPACE_BY_ID, {
+  const client = getClient();
+  const { data } =
+    space === "home"
+      ? DEFAULT_SPACE
+      : await client.query({
+          query: GET_SPACE_BY_ID,
+          variables: {
+            spaceId: space,
+          },
+        });
+  const { data: mySpaces } = await client.query({
+    query: GET_MY_SPACES,
+  });
+  const { data: archives } = await client.query({
+    query: GET_ARCHIVES,
     variables: {
       spaceId: space,
     },
-    skip: !space || space === "home",
-    onCompleted(data) {
-      dispatch({
-        type: "SET_SPACE",
-        payload: data.getSpaceById,
-      });
-    },
   });
 
-  useNotification(space);
+  // const { id, existInTenant } = useUser();
+
+  // const router = useRouter();
+  // useNotification(space);
 
   /** When user doesn't exist in tenant but tries to visit space level pages */
-  if (!existInTenant && id !== "") {
-    router.push(`/${tenant}`);
-  }
+  // if (!existInTenant && id !== "") {
+  //   router.push(`/${tenant}`);
+  // }
 
   return (
-    <Fragment>
-      <SpaceContext.Provider value={{ state, dispatch }}>
-        <div className={styles.container}>
-          <Header />
-          <Menu tenant={tenant} space={space} spaceType={spaceType} />
-          {children}
-        </div>
-      </SpaceContext.Provider>
-      <ProgressBar height="2px" color="#fe5d1f" options={{ showSpinner: false }} shallowRouting />
-    </Fragment>
+    <SpaceProvider params={params} data={data!?.getSpaceById}>
+      <div className={styles.container}>
+        <Header isHome={isHome} tenant={tenant} space={data!.getSpaceById} />
+        <Menu
+          isHome={isHome}
+          params={params}
+          spaces={mySpaces["getMySpaces"]}
+          archives={archives["getAllSpaceArchives"]}
+        />
+        {children}
+      </div>
+    </SpaceProvider>
   );
 }
 
 export default SpaceLayout;
+
+const DEFAULT_SPACE: Partial<ApolloQueryResult<SpaceQuery>> = {
+  data: {
+    getSpaceById: {
+      _id: "home",
+      name: "",
+      isEnabledJoin: false,
+      isPublishedToDiscovery: false,
+      spaceImage: null,
+      slug: "",
+      spaceType: SpaceType.Community,
+      participantsSettings: {
+        chatHistory: false,
+        directMessage: false,
+        location: false,
+        meetCall: false,
+        profileView: false,
+      },
+      streamSettings: {
+        createPosts: false,
+        createRooms: false,
+        inviteParticipants: false,
+        libraryCollections: false,
+      },
+    },
+  },
+};

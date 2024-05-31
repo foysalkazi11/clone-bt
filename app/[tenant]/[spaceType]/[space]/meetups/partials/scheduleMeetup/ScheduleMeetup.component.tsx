@@ -10,6 +10,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import Button from "@atomic/atoms/Button/Button.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import MeetupHeader from "../meetupHeader/MeetupHeader.component";
+import { MeetupPanel } from "../../page";
 
 const meetupDetailsSchema = z.object({
   meetupName: z.string(),
@@ -27,7 +29,11 @@ const defaultMeetupDetails: TMeetupDetails = {
   duration: 0,
 };
 
-const ScheduleMeetup = () => {
+type ScheduleMeetupProps = {
+  changePanel?: (panel: MeetupPanel) => void;
+};
+
+const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
   const [toggler, setToggler] = React.useState(true);
 
   const methods = useForm({
@@ -37,7 +43,7 @@ const ScheduleMeetup = () => {
 
   return (
     <div className={styles.meetups}>
-      <Actionbar title="Schedule Meetup" />
+      <MeetupHeader title="Schedule Meetup" onBack={() => changePanel("meetup")} />
       <div className={styles.meetups__content}>
         <ToggleCard
           noRoute

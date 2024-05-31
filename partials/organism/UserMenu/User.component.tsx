@@ -1,3 +1,4 @@
+"use client";
 import { useApolloClient } from "@apollo/client";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
@@ -19,28 +20,23 @@ import { faBell } from "@fortawesome/pro-solid-svg-icons";
 const UserMenu = () => {
   const { id: tenant } = useTenant();
   const { id: user, existInTenant } = useUser();
-  const { signOut: clearUser } = useAuthMethod();
-
-  const router = useRouter();
-  const client = useApolloClient();
   const isMd = useMediaQuery("md");
-  console.log(user);
-
   const menus = useMemo(() => {
     let menu: TMenu[] = [];
 
     if (user) {
       menu = [
-        ...menu,
-        { title: "Profile", icon: faUser, url: `/${tenant}/${routes.userProfile}` },
+        {
+          title: "Profile",
+          icon: faUser,
+          url: `/${tenant}/${routes.userProfile}`,
+        },
         {
           title: "Log Out",
           icon: faRightFromBracket,
           handler: async () => {
-            clearUser();
-            await client.clearStore();
             await signOut();
-            router.push(`/${tenant}`);
+            window.location.replace(`/${tenant}`);
           },
         },
       ];
@@ -50,11 +46,11 @@ const UserMenu = () => {
       menu = [
         ...menu,
         { title: "Login", icon: faRightToBracket, url: `/${tenant}/login` },
-        { title: "Sing Up", icon: faRightToBracket, url: `/${tenant}/signup` },
+        { title: "Sign Up", icon: faRightToBracket, url: `/${tenant}/signup` },
       ];
     }
     return menu;
-  }, [clearUser, client, isMd, router, tenant, user]);
+  }, [isMd, tenant, user]);
 
   if (!existInTenant && !isMd) {
     return (

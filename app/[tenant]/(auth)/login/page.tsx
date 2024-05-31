@@ -17,9 +17,6 @@ import { CHECK_USER_EXISTENCE } from "@graphql/user.graphql";
 import { useLazyQuery } from "@apollo/client";
 import { StatusType } from "@type/graphql";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import { GET_MY_SPACE_COUNT } from "@graphql/space.graphql";
-import { headers } from "next/headers";
-import getCognitoKey from "utils/getCognitoKey";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -43,7 +40,10 @@ const LoginPage = ({ params }: PageProps) => {
   const loginEmail = searchParams.get("loginEmail");
   const redirectUrl = searchParams.get("redirectUrl");
 
-  const { existInTenant, loggedIn } = useUser();
+  const { existInTenant } = useUser();
+
+  //! Need to updated the logic
+  const loggedIn = false;
 
   const { register, handleSubmit, setValue } = useForm<TLogin>({
     resolver: zodResolver(loginSchema),
@@ -59,20 +59,9 @@ const LoginPage = ({ params }: PageProps) => {
   const onSuccess = async () => {
     /** If the user exists under this tenant */
     if (!existingUser) {
-      // const { data } = await mySpaceCount({
-      //   context: {
-      //     headers: {
-      //       Authorization: getCognitoKey("idToken") || process.env.NEXT_PUBLIC_TOKEN,
-      //     },
-      //   },
-      // });
       if (redirectUrl) return router.push(redirectUrl);
-      return router.push(`/${params.tenant}/${routes.discovery}`);
-
-      // if (data && data?.getMySpacesCount > 0) {
-      //   return router.push(`/${params.tenant}/${routes.hub}`);
-      // } else {
-      // }
+      return window.location.reload();
+      //  router.push(`/${params.tenant}/${routes.discovery}`);
     }
 
     try {
@@ -100,34 +89,34 @@ const LoginPage = ({ params }: PageProps) => {
   const onSubmit: SubmitHandler<TLogin> = async (data) => {
     setSigningIn(true);
 
-    if (loggedIn) {
-      if (existInTenant) {
-        router.push(`/${params.tenant}`);
-      } else {
-        toastError("You dont have account in this tenant. You need to register under this tenant", {
-          autoClose: 10000,
-        });
-      }
-      setSigningIn(false);
-    } else {
-      const result = await checkUser({
-        variables: {
-          input: {
-            email: data.email,
-            tenantId: params.tenant,
-          },
+    // if (loggedIn) {
+    //   if (existInTenant) {
+    //     router.push(`/${params.tenant}`);
+    //   } else {
+    //     toastError("You dont have account in this tenant. You need to register under this tenant", {
+    //       autoClose: 10000,
+    //     });
+    //   }
+    //   setSigningIn(false);
+    // } else {
+    const result = await checkUser({
+      variables: {
+        input: {
+          email: data.email,
+          tenantId: params.tenant,
         },
+      },
+    });
+    if (!result || !result.data) return;
+    const existence = result.data.checkUserExistence;
+    if (existence === StatusType.CurrentTenantExist || existingUser) {
+      await signIn(data.email, data.password, onSuccess, onError);
+    } else {
+      toastError("You dont have account in this tenant. You need to register in this tenant", {
+        autoClose: 10000,
       });
-      if (!result || !result.data) return;
-      const existence = result.data.checkUserExistence;
-      if (existence === StatusType.CurrentTenantExist || existingUser) {
-        await signIn(data.email, data.password, onSuccess, onError);
-      } else {
-        toastError("You dont have account in this tenant. You need to register in this tenant", {
-          autoClose: 10000,
-        });
-      }
     }
+    // }
   };
 
   useEffect(() => {

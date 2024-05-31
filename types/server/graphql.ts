@@ -478,6 +478,7 @@ export type GetAllMembersOfASpaceInput = {
   forFacilitators?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
 };
 
@@ -2693,6 +2694,18 @@ export type DirectMessageFragment = {
     link?: string | null;
     platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
   } | null;
+  emojis: Array<{
+    __typename?: "Emoji";
+    name: string;
+    emoji: string;
+    emojiCode: string;
+    image: string;
+    skinTone: string;
+    userList: Array<{
+      __typename?: "EmojiUserList";
+      userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+    }>;
+  }>;
 };
 
 export type ParticipantFragment = {
@@ -2752,6 +2765,18 @@ export type DirectMessagesQuery = {
         link?: string | null;
         platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
       } | null;
+      emojis: Array<{
+        __typename?: "Emoji";
+        name: string;
+        emoji: string;
+        emojiCode: string;
+        image: string;
+        skinTone: string;
+        userList: Array<{
+          __typename?: "EmojiUserList";
+          userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+        }>;
+      }>;
     }>;
   };
 };
@@ -2793,6 +2818,18 @@ export type PostDirectMessageMutation = {
       link?: string | null;
       platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
     } | null;
+    emojis: Array<{
+      __typename?: "Emoji";
+      name: string;
+      emoji: string;
+      emojiCode: string;
+      image: string;
+      skinTone: string;
+      userList: Array<{
+        __typename?: "EmojiUserList";
+        userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+      }>;
+    }>;
   } | null;
 };
 
@@ -2835,6 +2872,18 @@ export type OnDirectMessageListSubscription = {
       link?: string | null;
       platform?: { __typename?: "Platform"; name?: string | null; favicon?: string | null } | null;
     } | null;
+    emojis: Array<{
+      __typename?: "Emoji";
+      name: string;
+      emoji: string;
+      emojiCode: string;
+      image: string;
+      skinTone: string;
+      userList: Array<{
+        __typename?: "EmojiUserList";
+        userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+      }>;
+    }>;
   };
 };
 
@@ -3204,6 +3253,10 @@ export type SavedMessagesQuery = {
   };
 };
 
+export type MMutationVariables = Exact<{ [key: string]: never }>;
+
+export type MMutation = { __typename?: "Mutation"; DONT_USE_THIS: string };
+
 export type SpaceFragment = {
   __typename?: "Space";
   _id: string;
@@ -3569,6 +3622,9 @@ export type SpaceMessageQueryVariables = Exact<{
   space: Scalars["String"]["input"];
   user?: InputMaybe<Scalars["String"]["input"]>;
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
+  prevToken?: InputMaybe<Scalars["String"]["input"]>;
+  order?: InputMaybe<MessageOrderType>;
+  messageId?: InputMaybe<Scalars["String"]["input"]>;
 }>;
 
 export type SpaceMessageQuery = {
@@ -3576,6 +3632,7 @@ export type SpaceMessageQuery = {
   listMessagesForSpace: {
     __typename?: "MessageConnection";
     nextToken?: string | null;
+    prevToken?: string | null;
     items: Array<{
       __typename?: "Message";
       _id?: string | null;
@@ -4685,6 +4742,49 @@ export const DirectMessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "space" } },
           { kind: "Field", name: { kind: "Name", value: "receiverId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "emojis" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "EmojiFragment" } }],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "EmojiFragment" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Emoji" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "emoji" } },
+          { kind: "Field", name: { kind: "Name", value: "emojiCode" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "skinTone" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "userId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -6369,124 +6469,34 @@ export const DirectMessagesDocument = {
     },
     {
       kind: "FragmentDefinition",
-      name: { kind: "Name", value: "DirectMessage" },
-      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Message" } },
+      name: { kind: "Name", value: "EmojiFragment" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Emoji" } },
       selectionSet: {
         kind: "SelectionSet",
         selections: [
-          { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "content" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "emoji" } },
+          { kind: "Field", name: { kind: "Name", value: "emojiCode" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "skinTone" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "senderProfile" },
+            name: { kind: "Name", value: "userList" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "image" } },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "receiverProfile" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "image" } },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "images" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "hash" } },
-                { kind: "Field", name: { kind: "Name", value: "url" } },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "files" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-                { kind: "Field", name: { kind: "Name", value: "type" } },
-                { kind: "Field", name: { kind: "Name", value: "url" } },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "link" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "title" } },
-                { kind: "Field", name: { kind: "Name", value: "image" } },
-                { kind: "Field", name: { kind: "Name", value: "description" } },
-                { kind: "Field", name: { kind: "Name", value: "link" } },
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "platform" },
+                  name: { kind: "Name", value: "userId" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
-                      { kind: "Field", name: { kind: "Name", value: "name" } },
-                      { kind: "Field", name: { kind: "Name", value: "favicon" } },
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "displayName" } },
                     ],
                   },
                 },
               ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "isPinned" } },
-          { kind: "Field", name: { kind: "Name", value: "space" } },
-          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
-          { kind: "Field", name: { kind: "Name", value: "senderId" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<DirectMessagesQuery, DirectMessagesQueryVariables>;
-export const PostDirectMessageDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "PostDirectMessage" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
-          type: { kind: "NamedType", name: { kind: "Name", value: "UserMessageInput" } },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "createUserMessage" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "input" },
-                value: { kind: "Variable", name: { kind: "Name", value: "input" } },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "DirectMessage" } }],
             },
           },
         ],
@@ -6577,6 +6587,182 @@ export const PostDirectMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "space" } },
           { kind: "Field", name: { kind: "Name", value: "receiverId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "emojis" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "EmojiFragment" } }],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<DirectMessagesQuery, DirectMessagesQueryVariables>;
+export const PostDirectMessageDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "PostDirectMessage" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "input" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "UserMessageInput" } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createUserMessage" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: { kind: "Variable", name: { kind: "Name", value: "input" } },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "DirectMessage" } }],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "EmojiFragment" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Emoji" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "emoji" } },
+          { kind: "Field", name: { kind: "Name", value: "emojiCode" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "skinTone" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "userId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "DirectMessage" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Message" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "content" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "senderProfile" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "receiverProfile" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "images" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "hash" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "files" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "type" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "link" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      { kind: "Field", name: { kind: "Name", value: "favicon" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "isPinned" } },
+          { kind: "Field", name: { kind: "Name", value: "space" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
+          { kind: "Field", name: { kind: "Name", value: "senderId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "emojis" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "EmojiFragment" } }],
+            },
+          },
         ],
       },
     },
@@ -6639,6 +6825,41 @@ export const OnDirectMessageListDocument = {
     },
     {
       kind: "FragmentDefinition",
+      name: { kind: "Name", value: "EmojiFragment" },
+      typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Emoji" } },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "emoji" } },
+          { kind: "Field", name: { kind: "Name", value: "emojiCode" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "skinTone" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "userId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
       name: { kind: "Name", value: "DirectMessage" },
       typeCondition: { kind: "NamedType", name: { kind: "Name", value: "Message" } },
       selectionSet: {
@@ -6722,6 +6943,14 @@ export const OnDirectMessageListDocument = {
           { kind: "Field", name: { kind: "Name", value: "space" } },
           { kind: "Field", name: { kind: "Name", value: "receiverId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "emojis" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [{ kind: "FragmentSpread", name: { kind: "Name", value: "EmojiFragment" } }],
+            },
+          },
         ],
       },
     },
@@ -7760,6 +7989,20 @@ export const SavedMessagesDocument = {
     },
   ],
 } as unknown as DocumentNode<SavedMessagesQuery, SavedMessagesQueryVariables>;
+export const MDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "m" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [{ kind: "Field", name: { kind: "Name", value: "DONT_USE_THIS" } }],
+      },
+    },
+  ],
+} as unknown as DocumentNode<MMutation, MMutationVariables>;
 export const SpaceDocument = {
   kind: "Document",
   definitions: [
@@ -8962,6 +9205,21 @@ export const SpaceMessageDocument = {
           variable: { kind: "Variable", name: { kind: "Name", value: "nextToken" } },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "prevToken" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "order" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "MessageOrderType" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "messageId" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -8983,6 +9241,11 @@ export const SpaceMessageDocument = {
                     },
                     {
                       kind: "ObjectField",
+                      name: { kind: "Name", value: "order" },
+                      value: { kind: "Variable", name: { kind: "Name", value: "order" } },
+                    },
+                    {
+                      kind: "ObjectField",
                       name: { kind: "Name", value: "space" },
                       value: { kind: "Variable", name: { kind: "Name", value: "space" } },
                     },
@@ -8996,6 +9259,16 @@ export const SpaceMessageDocument = {
                       name: { kind: "Name", value: "nextToken" },
                       value: { kind: "Variable", name: { kind: "Name", value: "nextToken" } },
                     },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "prevToken" },
+                      value: { kind: "Variable", name: { kind: "Name", value: "prevToken" } },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "messageId" },
+                      value: { kind: "Variable", name: { kind: "Name", value: "messageId" } },
+                    },
                   ],
                 },
               },
@@ -9004,6 +9277,7 @@ export const SpaceMessageDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "nextToken" } },
+                { kind: "Field", name: { kind: "Name", value: "prevToken" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "items" },

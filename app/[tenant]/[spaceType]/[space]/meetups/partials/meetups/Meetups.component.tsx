@@ -1,7 +1,7 @@
 "use client";
 
 import { faCalendarDays, faCircleChevronRight, faPlus, faSearch } from "@fortawesome/pro-regular-svg-icons";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import styles from "./Meetups.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
@@ -9,14 +9,21 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faCirclePlay, faCalendarDays as faCalendarDaysLight } from "@fortawesome/pro-light-svg-icons";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
+import { MeetupPanel } from "../../page";
 
-const Meetups = () => {
+type MeetupProps = {
+  changePanel?: (panel: MeetupPanel) => void;
+};
+const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
   const [toggler, setToggler] = useState(true);
 
-  const menu: TMenu[] = [
-    { title: "Meetup Now", icon: faCirclePlay, handler: () => {} },
-    { title: "Schedule", icon: faCalendarDaysLight, handler: () => {} },
-  ];
+  const menu: TMenu[] = useMemo(
+    () => [
+      { title: "Meetup Now", icon: faCirclePlay, handler: () => changePanel("mirror") },
+      { title: "Schedule", icon: faCalendarDaysLight, handler: () => changePanel("schedule") },
+    ],
+    [changePanel],
+  );
 
   return (
     <div className={styles.meetups}>

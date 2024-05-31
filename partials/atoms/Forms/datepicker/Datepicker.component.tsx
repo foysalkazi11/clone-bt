@@ -1,6 +1,6 @@
 import { faCalendar } from "@fortawesome/pro-regular-svg-icons";
 import { format, isToday, isTomorrow, isYesterday } from "date-fns";
-import React, { SyntheticEvent, forwardRef, useMemo } from "react";
+import React, { SyntheticEvent, useMemo } from "react";
 import DatePicker, { ReactDatePickerProps } from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 

@@ -5,12 +5,11 @@ import { useState, useRef, useEffect, Fragment } from "react";
 import styles from "./Posts.module.scss";
 import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
 import { TFile } from "@atomic/molecules/Post/partials/File";
-import OptionDrawer from "@atomic/molecules/OptionDrawer/OptionDrawer.component";
 import { EmojiClickData } from "emoji-picker-react";
-import EmojiDrawer from "@atomic/molecules/OptionDrawer/EmojiDrawer.component";
-import { Drawer } from "vaul";
 import usePinMessage from "../services/pin.service";
 import createNumArray from "utils/arrar/createNumArray";
+import OptionDrawer from "@atomic/molecules/OptionDrawer/OptionDrawer.component";
+import { Drawer } from "vaul";
 
 const numberArr = createNumArray(20);
 interface PostsProps {
@@ -52,7 +51,7 @@ const Posts = (props: PostsProps) => {
   const [emojiKeyboard, setEmojiKeyboard] = useState(false);
 
   const pinMessage = usePinMessage();
-  const observer = useIntersectionObserver(onFetchMore);
+  // const observer = useIntersectionObserver(onFetchMore);
 
   const ref = useRef(false);
   useEffect(() => {
@@ -103,7 +102,7 @@ const Posts = (props: PostsProps) => {
               >
                 <Post
                   {...post}
-                  postRef={index === posts.length - 1 ? observer! : null}
+                  // postRef={index === posts.length - 1 ? observer! : null}
                   onShowImage={onShowImage}
                   onShowFile={onShowFile}
                   onReply={() => onReply!({ parent: post, sibling: null })}

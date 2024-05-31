@@ -27,7 +27,7 @@ const tenantDefault: TTenant = {
 const CompleteProfile = () => {
   const router = useRouter();
   const navigation = useNavigation();
-  const { fetchSession, setUser } = useAuthMethod();
+  // const { fetchSession } = useAuthMethod();
 
   const { register, handleSubmit, watch } = useForm<TTenant>({
     resolver: zodResolver(tenantSchema),
@@ -51,7 +51,7 @@ const CompleteProfile = () => {
           },
         },
       });
-      await fetchSession(true);
+      // await fetchSession(true);
 
       // const session = await fetchSession(true);
       // console.log(session);

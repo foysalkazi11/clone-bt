@@ -1,16 +1,21 @@
+"use client";
+
 import { useQuery, useMutation } from "@apollo/client";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Modal, { ModalProps } from "@atomic/molecules/Modal/Modal.component";
 import { CREATE_ARCHIVE } from "@graphql/archive.graphql";
 import { GET_SPACE_BLOGS } from "@graphql/blog.graphql";
-import React, { useState } from "react";
+import React, { Fragment, useState } from "react";
 import Publish from "utils/publish";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { faPlus } from "@fortawesome/pro-regular-svg-icons";
 
 import styles from "../Sidemenu.module.scss";
 import { FormProvider, SubmitHandler, useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useSpace } from "hooks/useSpace";
 
 interface ArchiveFormProps extends ModalProps {
   show?: boolean;
@@ -81,4 +86,16 @@ const ArchiveForm = (props: ArchiveFormProps) => {
   );
 };
 
-export default ArchiveForm;
+const AddToArchive = () => {
+  const { id } = useSpace();
+  const [modal, setModal] = useState(false);
+
+  return (
+    <Fragment>
+      <ArchiveForm spaceId={id} show={modal} hideModal={() => setModal(false)} />
+      <IconButton icon={faPlus} variant="outline" onClick={() => setModal(true)} />
+    </Fragment>
+  );
+};
+
+export default AddToArchive;

@@ -1,10 +1,10 @@
-import { InMemoryCache } from "@apollo/client";
+import { InMemoryCache, InMemoryCacheConfig } from "@apollo/client";
 
 import USER_POLICIES from "./_users";
 import { QUERY_POLICIES as MESSAGE_QUERY_POLICIES } from "./_message";
 import { SPACE_POLICIES } from "./_space";
 
-const cache = new InMemoryCache({
+const cache: InMemoryCacheConfig = {
   typePolicies: {
     ...USER_POLICIES,
     ChatParticipant: {
@@ -27,10 +27,13 @@ const cache = new InMemoryCache({
         },
         listMessagesForSpace: {
           keyArgs: ["$space", "$user"],
-          merge(existing, incoming) {
-            console.log(existing, incoming);
+          merge(existing, incoming, { args }) {
+            console.log(existing, incoming, args);
             const items = existing?.items || [];
-            const newItems = { ...incoming, items: [...items, ...incoming.items] };
+            const newItems = {
+              ...incoming,
+              items: args?.input?.prevToken ? [...items, ...incoming.items] : [...incoming.items, ...items],
+            };
             return newItems;
           },
         },
@@ -45,6 +48,6 @@ const cache = new InMemoryCache({
       },
     },
   },
-});
+};
 
 export default cache;

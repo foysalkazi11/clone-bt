@@ -1,3 +1,5 @@
+"use client";
+
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { TLink } from "data/menu";
 import { useSpace } from "hooks/useSpace";
@@ -5,6 +7,7 @@ import React from "react";
 
 import styles from "../Sidemenu.module.scss";
 import Anchor from "@atomic/atoms/Anchor/Anchor.component";
+import { useTenant } from "context/Tenant.context";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 
 interface LinkProps extends TLink {
@@ -22,8 +25,8 @@ interface LinkProps extends TLink {
 const Link = (props: LinkProps) => {
   const { title, link, icon, active, notification, onResetNotification = () => {}, rightPanel } = props;
 
-  const { tenant } = useSpace();
-  const href = `/${tenant}/${link}`;
+  const { id } = useTenant();
+  const href = `/${id}/${link}`;
 
   return (
     <Anchor

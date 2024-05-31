@@ -22,3 +22,9 @@ export const GET_SAVED_MESSAGES = gql(`
     }
   }
 `);
+
+export const TEST_PERFORMANCE = gql(`
+  mutation m {
+    DONT_USE_THIS
+  }
+`);

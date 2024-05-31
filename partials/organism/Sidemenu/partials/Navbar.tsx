@@ -1,15 +1,15 @@
+"use client";
+
 import { useSpace } from "hooks/useSpace";
 import React, { Fragment } from "react";
 
-import { GET_ARCHIVES } from "@graphql/archive.graphql";
-import { useApolloClient, useQuery } from "@apollo/client";
-import { faFolders, faHome } from "@fortawesome/pro-light-svg-icons";
-import { GET_MY_SPACES } from "@graphql/space.graphql";
+import { useApolloClient } from "@apollo/client";
+import { faFolders } from "@fortawesome/pro-light-svg-icons";
 import { NOTIFICATIONS } from "@graphql/notification.graphql";
-import { NotificationsQuery } from "@type/graphql";
+import { GetArchivesQuery, MySpacesQuery, NotificationsQuery } from "@type/graphql";
 import { resetNotification } from "@graphql/cache/_notification";
 import { SPACE_ICON } from "data/spaces";
-import { LIBRARY_MENU, SETTINGS_MENU, TLink, TSpaceType } from "data/menu";
+import { LIBRARY_MENU, SETTINGS_MENU, TSpaceType } from "data/menu";
 
 import Link from "./Link";
 import createNumArray from "utils/arrar/createNumArray";
@@ -19,40 +19,33 @@ interface MenuLinkProps {
   activeMenu: string;
   space?: string;
   spaceType: TSpaceType;
+  archives?: GetArchivesQuery["getAllSpaceArchives"];
 }
 
-export const SpaceMenu = () => {
+export const SpaceMenu = (props: { spaces: MySpacesQuery["getMySpaces"] }) => {
+  const { spaces } = props;
   const { id, isHome } = useSpace();
-  const { data: spaces, loading } = useQuery(GET_MY_SPACES);
-
   return (
     <Fragment>
       <Link title="Space Hub" link={`space/home/participants`} icon={SPACE_ICON["space"]} active={isHome} />
-      {loading ? (
-        <SpaceMenuSkeleton />
-      ) : (
-        spaces?.getMySpaces?.map((space) => (
-          <Link
-            key={space.slug}
-            title={space.name}
-            link={`${space.spaceType.toLowerCase()}/${space.slug}/participants`}
-            icon={SPACE_ICON[space.spaceType]}
-            active={id === space.slug}
-          />
-        ))
-      )}
+      {spaces?.map((space) => (
+        <Link
+          key={space.slug}
+          title={space.name}
+          link={`${space.spaceType.toLowerCase()}/${space.slug}/participants`}
+          icon={SPACE_ICON[space.spaceType]}
+          active={id === space.slug}
+        />
+      ))}
     </Fragment>
   );
 };
 
-const SpaceMenuSkeleton = () => numberArray.map((num) => <Link.Skeleton key={num} />);
-
 type TMenuKey = keyof NotificationsQuery["listNotification"];
 const LibraryMenu = (props: MenuLinkProps) => {
-  const { activeMenu, spaceType } = props;
+  const { activeMenu, spaceType, archives } = props;
 
   const { id } = useSpace();
-  const { data: archives } = useQuery(GET_ARCHIVES, { variables: { spaceId: id }, skip: !id });
 
   const { cache } = useApolloClient();
   const notification = cache.readQuery({
@@ -66,7 +59,7 @@ const LibraryMenu = (props: MenuLinkProps) => {
 
   return (
     <Fragment>
-      {archives?.getAllSpaceArchives?.map((archive) => (
+      {archives?.map((archive) => (
         <Link
           key={archive._id}
           title={archive.archiveName}

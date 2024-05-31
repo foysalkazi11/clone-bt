@@ -14,6 +14,9 @@ import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faMicrophone, faVideo } from "@fortawesome/pro-light-svg-icons";
 import Mirror from "./mirror/Mirror.component";
+import { faArrowLeft } from "@fortawesome/pro-regular-svg-icons";
+import MeetupHeader from "../meetupHeader/MeetupHeader.component";
+import { MeetupPanel } from "../../page";
 
 const menu = ["Mirror", "Peek"] as const;
 
@@ -33,7 +36,11 @@ const defaultMeetupDetails: TMeetupDetails = {
   duration: 0,
 };
 
-const MeetupMirror = () => {
+type MeetupMirrorProps = {
+  changePanel?: (panel: MeetupPanel) => void;
+};
+
+const MeetupMirror = ({ changePanel = () => {} }: MeetupMirrorProps) => {
   const [toggler, setToggler] = React.useState(true);
   const [tabValue, setTabValue] = React.useState<(typeof menu)[number]>("Mirror");
 
@@ -44,7 +51,7 @@ const MeetupMirror = () => {
 
   return (
     <React.Fragment>
-      <Actionbar title="Meetup Mirror" />
+      <MeetupHeader title="Meetup Mirror" onBack={() => changePanel("meetup")} />
       <div className={styles.meetupMirrorContainer}>
         <TabMenu menus={menu} value={tabValue} setTabValue={setTabValue} variant="outlined">
           <TabContent id="Mirror" value={tabValue}>

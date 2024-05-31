@@ -3,7 +3,7 @@
 import { useApolloClient, useMutation } from "@apollo/client";
 import { faShareNodes } from "@fortawesome/pro-light-svg-icons";
 import { useUser } from "context/Auth.context";
-import React, { useState } from "react";
+import React, { Component, useState } from "react";
 
 import styles from "./Community.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";

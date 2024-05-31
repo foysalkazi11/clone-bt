@@ -1,3 +1,5 @@
+"use client";
+
 import { faBooks, faGear, faGrid } from "@fortawesome/pro-light-svg-icons";
 import { faPlus } from "@fortawesome/pro-regular-svg-icons";
 import { faCircleArrowDown, faCircleArrowUp, faChartNetwork, faHome } from "@fortawesome/pro-solid-svg-icons";
@@ -7,7 +9,6 @@ import styles from "./Sidemenu.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { usePathname } from "next/navigation";
 import { useSpace, useSpaceDispatch } from "hooks/useSpace";
-import ArchiveModal from "./partials/ArchiveForm";
 import { SettingsMenu, SpaceMenu } from "./partials/Navbar";
 import LibraryMenu from "./partials/Navbar";
 import Panel from "@atomic/molecules/Panel/Panel.component";
@@ -22,6 +23,8 @@ import useNavigation from "hooks/useNavigation";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import useSwipe from "library/swipeable";
+import AddToArchive from "./partials/Archive";
+import { GetArchiveQuery, GetArchivesQuery, MySpacesQuery, Space } from "@type/graphql";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
@@ -32,13 +35,15 @@ const PARENT_MENU_ICONS = {
 };
 
 interface SidemenuProps {
-  tenant: string;
-  space: string;
-  spaceType: TSpaceType;
+  isHome: boolean;
+  params: Params;
+  spaces: MySpacesQuery["getMySpaces"];
+  archives: GetArchivesQuery["getAllSpaceArchives"];
 }
+
 const Sidemenu: React.FC<SidemenuProps> = (props) => {
-  const { tenant, space, spaceType } = props;
-  const isHome = space === "home";
+  const { isHome, params, spaces, archives } = props;
+  const { tenant, space, spaceType } = params;
 
   const { image } = useUser();
 
@@ -51,8 +56,6 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
   const activeMenu = pathname?.split(`${space}/`)[1] || "";
 
   const [open, setOpen] = useState<TMenuType>(isHome ? "Spaces" : "Library");
-  const [modal, setModal] = useState(false);
-
   const isLibrary = open === "Library";
 
   const handlers = useSwipe({
@@ -77,7 +80,6 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
         })
       }
     >
-      <ArchiveModal spaceId={space} show={modal} hideModal={() => setModal(false)} />
       <div className={styles.menu} {...handlers}>
         <header className={styles.menu__header}>
           <h3>
@@ -85,10 +87,10 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
             {open}
           </h3>
           <span>
-            {isLibrary ? <IconButton icon={faPlus} variant="outline" onClick={() => setModal(true)} /> : null}
+            {isLibrary ? <AddToArchive /> : null}
             {open === "Spaces" ? (
               <Link href={`/${tenant}/${spaceType}/${space}/${routes.settings.space.createSpace}`}>
-                <IconButton icon={faPlus} variant="outline" onClick={() => setModal(true)} />
+                <IconButton icon={faPlus} variant="outline" />
               </Link>
             ) : null}
             {isMobile && (
@@ -99,8 +101,8 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
           </span>
         </header>
         <nav className={styles.menu__list}>
-          {open == "Library" ? <LibraryMenu activeMenu={activeMenu} spaceType={spaceType} /> : null}
-          {open === "Spaces" ? <SpaceMenu /> : null}
+          {open == "Library" ? <LibraryMenu activeMenu={activeMenu} spaceType={spaceType} archives={archives} /> : null}
+          {open === "Spaces" ? <SpaceMenu spaces={spaces} /> : null}
           {open === "Settings" ? <SettingsMenu activeMenu={activeMenu} spaceType={spaceType} space={space} /> : null}
         </nav>
         <footer className={styles.menu__footer}>
