@@ -62,7 +62,7 @@ const SpaceThread = () => {
         space: spaceId,
         user,
         order: MessageOrderType.Ascending,
-        messageId: LAST_MESSAGE,
+        // messageId: LAST_MESSAGE,
       },
       notifyOnNetworkStatusChange: true,
       onCompleted(data) {
