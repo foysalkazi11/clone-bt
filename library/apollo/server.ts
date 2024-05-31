@@ -3,11 +3,10 @@ import { registerApolloClient } from "@apollo/experimental-nextjs-app-support/rs
 import cache from "@graphql/cache";
 import { format } from "date-fns";
 import { cookies, headers } from "next/headers";
+import getUser from "utils/server/getUser";
 
 export const { getClient } = registerApolloClient(() => {
-  const cookie = cookies();
-  const idToken = cookie.getAll().find((cookie) => /idToken/.test(cookie.name));
-
+  const {token} = getUser();
   const tenant = headers().get("Tenant")!;
 
   return new ApolloClient({
@@ -17,7 +16,7 @@ export const { getClient } = registerApolloClient(() => {
       headers: {
         Tenant_id: tenant,
         CustomDate: format(new Date(), "yyyy-MM-dd"),
-        Authorization: idToken?.value || "global",
+        Authorization: token || "global",
       },
     }),
   });
