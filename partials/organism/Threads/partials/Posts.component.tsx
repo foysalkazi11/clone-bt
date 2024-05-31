@@ -1,18 +1,19 @@
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import Post, { TThreadReply } from "@atomic/molecules/Post/Post.component";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
-import { useState, useRef, useEffect, Fragment } from "react";
+import { useState, useRef, useEffect, Fragment, MutableRefObject } from "react";
 import styles from "./Posts.module.scss";
 import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
 import { TFile } from "@atomic/molecules/Post/partials/File";
 import { EmojiClickData } from "emoji-picker-react";
-import usePinMessage from "../services/pin.service";
+import usePinMessage from "../hooks/usePin";
 import createNumArray from "utils/arrar/createNumArray";
 import OptionDrawer from "@atomic/molecules/OptionDrawer/OptionDrawer.component";
 import { Drawer } from "vaul";
 
 const numberArr = createNumArray(20);
 interface PostsProps {
+  postsRef?: MutableRefObject<{ [key: string]: HTMLDivElement }>;
   posts: Array<Message>;
   replyState?: TThreadReply;
   onReply?: (id: TThreadReply) => void;
@@ -28,6 +29,7 @@ interface PostsProps {
 
 const Posts = (props: PostsProps) => {
   const {
+    postsRef = { current: {} },
     posts,
     replyState,
     onFetchMore,
@@ -84,76 +86,83 @@ const Posts = (props: PostsProps) => {
       <Modal show={showImage} hideModal={() => setShowImage(false)}>
         <img src={image} alt="" className={styles.modal__image} />
       </Modal>
-      <Modal className={styles.modal} show={showFile} hideModal={() => setShowFile(false)}>
+      <Modal
+        className={styles.modal}
+        show={showFile}
+        hideModal={() => setShowFile(false)}
+      >
         <Docviewer file={file} onHide={() => setShowFile(false)} />
       </Modal>
-      <Drawer.Root>
-        {loading ? (
-          <PostsSkeleton />
-        ) : (
-          posts?.map((post, index) => {
-            const { _id, replies, totalReplies } = post;
-            return (
-              <div
-                key={post._id}
-                style={{
-                  background: replyState?.sibling === null && post._id === replyState?.parent?._id ? "#fff8f6" : "none",
+      {posts?.map((post) => {
+        const { _id, replies, totalReplies } = post;
+        return (
+          <div
+            ref={(element) => (postsRef.current[_id!] = element!)}
+            key={post._id}
+            style={{
+              background:
+                replyState?.sibling === null &&
+                post._id === replyState?.parent?._id
+                  ? "#fff8f6"
+                  : "none",
+            }}
+          >
+            <Post
+              {...post}
+              onShowImage={onShowImage}
+              onShowFile={onShowFile}
+              onReply={() => onReply!({ parent: post, sibling: null })}
+              onShowOptions={(message) => setMessage(message)}
+              onPinMessage={(message) => pinMessage(message)}
+              onEdit={onEdit}
+              onDelete={onDelete}
+              onReact={onReact}
+            />
+            {/* To view all reply */}
+            {totalReplies! > 0 && (
+              <button
+                className={styles.replies__all}
+                onClick={() => {
+                  if (replies && replies?.length < totalReplies!)
+                    onViewReply!(_id!);
                 }}
               >
-                <Post
-                  {...post}
-                  // postRef={index === posts.length - 1 ? observer! : null}
-                  onShowImage={onShowImage}
-                  onShowFile={onShowFile}
-                  onReply={() => onReply!({ parent: post, sibling: null })}
-                  onShowOptions={(message) => setMessage(message)}
-                  onPinMessage={(message) => pinMessage(message)}
-                  onEdit={onEdit}
-                  onDelete={onDelete}
-                  onReact={onReact}
-                />
-                {/* To view all reply */}
-                {totalReplies! > 0 && (
-                  <button
-                    className={styles.replies__all}
-                    onClick={() => {
-                      if (replies && replies?.length < totalReplies!) onViewReply!(_id!);
-                    }}
-                  >
-                    <span>{totalReplies}</span>
-                  </button>
-                )}
-                {/* To render replies */}
-                {replies &&
-                  replies.length > 0 &&
-                  replies.map((reply) => (
-                    <div
-                      key={reply._id}
-                      style={{
-                        background: reply._id === replyState?.sibling?._id ? "#fff8f6" : "none",
-                      }}
-                    >
-                      <Post
-                        {...reply}
-                        key={reply._id}
-                        isReply
-                        parentMessage={post}
-                        onShowImage={onShowImage}
-                        onShowFile={onShowFile}
-                        onReply={() => onReply!({ parent: post, sibling: reply })}
-                        onShowOptions={(message) => setMessage(message)}
-                        onPinMessage={(message) => pinMessage(message)}
-                        onEdit={onEdit}
-                        onDelete={onDelete}
-                        onReact={onReact}
-                      />
-                    </div>
-                  ))}
-              </div>
-            );
-          })
-        )}
-        <OptionDrawer
+                <span>{totalReplies}</span>
+              </button>
+            )}
+            {/* To render replies */}
+            {replies &&
+              replies.length > 0 &&
+              replies.map((reply) => (
+                <div
+                  key={reply._id}
+                  style={{
+                    background:
+                      reply._id === replyState?.sibling?._id
+                        ? "#fff8f6"
+                        : "none",
+                  }}
+                >
+                  <Post
+                    {...reply}
+                    key={reply._id}
+                    isReply
+                    parentMessage={post}
+                    onShowImage={onShowImage}
+                    onShowFile={onShowFile}
+                    onReply={() => onReply!({ parent: post, sibling: reply })}
+                    onShowOptions={(message) => setMessage(message)}
+                    onPinMessage={(message) => pinMessage(message)}
+                    onEdit={onEdit}
+                    onDelete={onDelete}
+                    onReact={onReact}
+                  />
+                </div>
+              ))}
+          </div>
+        );
+      })}
+      {/* <OptionDrawer
           message={message}
           onHide={() => setMessage(null)}
           onPinMessage={pinMessage}
@@ -162,9 +171,8 @@ const Posts = (props: PostsProps) => {
           onDelete={onDelete}
           onCopyText={onCopyText}
           onOpenEmojiKeyboard={() => setEmojiKeyboard(!emojiKeyboard)}
-        />
-        {/* <EmojiDrawer show={emojiKeyboard} onHide={() => setEmojiKeyboard(false)} onReact={onReact} id={message?._id!} /> */}
-      </Drawer.Root>
+        /> */}
+      {/* <EmojiDrawer show={emojiKeyboard} onHide={() => setEmojiKeyboard(false)} onReact={onReact} id={message?._id!} /> */}
     </Fragment>
   );
 };

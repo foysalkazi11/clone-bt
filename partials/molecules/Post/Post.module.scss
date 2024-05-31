@@ -9,13 +9,6 @@
     &:hover {
       background-color: #fff9f6;
     }
-
-    // @media (hover: hover) {
-    // }
-  }
-  &__content_main:hover &__action {
-    opacity: 1;
-    visibility: visible;
   }
   &__profile {
     height: 4rem;
@@ -56,16 +49,21 @@
     @include respond(md) {
       display: none;
     }
-    opacity: 0;
-    visibility: hidden;
-    transition: all 0.3s ease-out;
     button {
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease-out;
       color: var(--primary-color, #fe5d1f);
       &:not(:last-child) {
         margin-right: 5px;
       }
     }
   }
+  &__content_main:hover &__action * {
+    opacity: 1;
+    visibility: visible;
+  }
+
   &__message {
     > * {
       font-size: 1.5rem;

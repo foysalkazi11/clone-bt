@@ -12,7 +12,7 @@ import { useVirtualizer, useWindowVirtualizer } from "@tanstack/react-virtual";
 
 import { Drawer } from "vaul";
 
-import usePinMessage from "../services/pin.service";
+import usePinMessage from "../hooks/usePin";
 interface PostsProps {
   posts: Array<Message>;
   replyState?: TThreadReply;
@@ -27,8 +27,18 @@ interface PostsProps {
 }
 
 const Posts = (props: PostsProps) => {
-  const { posts, replyState, onFetchMore, onSubscribe, onReply, onViewReply, onEdit, onDelete, onCopyText, onReact } =
-    props;
+  const {
+    posts,
+    replyState,
+    onFetchMore,
+    onSubscribe,
+    onReply,
+    onViewReply,
+    onEdit,
+    onDelete,
+    onCopyText,
+    onReact,
+  } = props;
 
   const [message, setMessage] = useState<Message | null>(null);
 
@@ -81,7 +91,11 @@ const Posts = (props: PostsProps) => {
       <Modal show={showImage} hideModal={() => setShowImage(false)}>
         <img src={image} alt="" className={styles.modal__image} />
       </Modal>
-      <Modal className={styles.modal} show={showFile} hideModal={() => setShowFile(false)}>
+      <Modal
+        className={styles.modal}
+        show={showFile}
+        hideModal={() => setShowFile(false)}
+      >
         <Docviewer file={file} onHide={() => setShowFile(false)} />
       </Modal>
       <div
@@ -120,7 +134,10 @@ const Posts = (props: PostsProps) => {
                   data-index={virtualRow.index}
                   style={{
                     background:
-                      replyState?.sibling === null && post._id === replyState?.parent?._id ? "#fff8f6" : "none",
+                      replyState?.sibling === null &&
+                      post._id === replyState?.parent?._id
+                        ? "#fff8f6"
+                        : "none",
                   }}
                 >
                   <Post
@@ -140,7 +157,8 @@ const Posts = (props: PostsProps) => {
                     <button
                       className={styles.replies__all}
                       onClick={() => {
-                        if (replies && replies?.length < totalReplies!) onViewReply!(_id!);
+                        if (replies && replies?.length < totalReplies!)
+                          onViewReply!(_id!);
                       }}
                     >
                       <span>{totalReplies}</span>
@@ -153,7 +171,10 @@ const Posts = (props: PostsProps) => {
                       <div
                         key={reply._id}
                         style={{
-                          background: reply._id === replyState?.sibling?._id ? "#fff8f6" : "none",
+                          background:
+                            reply._id === replyState?.sibling?._id
+                              ? "#fff8f6"
+                              : "none",
                         }}
                       >
                         <Post
@@ -163,7 +184,9 @@ const Posts = (props: PostsProps) => {
                           parentMessage={post}
                           onShowImage={onShowImage}
                           onShowFile={onShowFile}
-                          onReply={() => onReply!({ parent: post, sibling: reply })}
+                          onReply={() =>
+                            onReply!({ parent: post, sibling: reply })
+                          }
                           onShowOptions={(message) => setMessage(message)}
                           onPinMessage={(message) => pinMessage(message)}
                           onEdit={onEdit}

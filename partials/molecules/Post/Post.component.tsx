@@ -1,11 +1,9 @@
 import { format } from "date-fns";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React from "react";
 import styles from "./Post.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import {
-  faEllipsisV,
-  faFaceSmile,
   faThumbTack,
   faReply,
   faEdit,
@@ -32,7 +30,10 @@ export type TThreadReply = {
   parent: Message | null;
   sibling: Message | null;
 };
-export const DEFAULT_THREAD_REPLY: TThreadReply = { parent: null, sibling: null };
+export const DEFAULT_THREAD_REPLY: TThreadReply = {
+  parent: null,
+  sibling: null,
+};
 
 interface PostProps extends Message {
   /** If the post is a reply */
@@ -74,8 +75,19 @@ const Post = (props: PostProps) => {
     ...message
   } = props;
 
-  const { _id, senderProfile, siblingMessage, files, spaceInfo, images, createdAt, content, isPinned, link, emojis } =
-    message;
+  const {
+    _id,
+    senderProfile,
+    siblingMessage,
+    files,
+    spaceInfo,
+    images,
+    createdAt,
+    content,
+    isPinned,
+    link,
+    emojis,
+  } = message;
 
   const { id: userId } = useUser();
   const { isHome } = useSpace();
@@ -107,7 +119,10 @@ const Post = (props: PostProps) => {
     >
       <Anchor
         panel="right"
-        href={navigation.toSpace({ page: routes.library.participants, extension: [senderProfile?._id!] })}
+        href={navigation.toSpace({
+          page: routes.library.participants,
+          extension: [senderProfile?._id!],
+        })}
       >
         <Avatar size="4rem" src={senderProfile?.image} className="mr-20" />
       </Anchor>
@@ -115,7 +130,10 @@ const Post = (props: PostProps) => {
         <div className={styles.post__content_main}>
           {isHome && !isReply ? (
             <Link
-              href={navigation.toSpace({ space: spaceInfo?.slug, spaceType: spaceInfo?.spaceType })}
+              href={navigation.toSpace({
+                space: spaceInfo?.slug,
+                spaceType: spaceInfo?.spaceType,
+              })}
               className={styles.post__space}
             >
               {spaceInfo?.name}
@@ -125,7 +143,9 @@ const Post = (props: PostProps) => {
             <div className={styles.post__info}>
               <h4>{senderProfile?.displayName}</h4>
               <a></a>
-              <span className="ml-10 mr-10">{createdAt ? format(new Date(+createdAt), "h:mm a") : ""}</span>
+              <span className="ml-10 mr-10">
+                {createdAt ? format(new Date(+createdAt), "h:mm a") : ""}
+              </span>
               {siblingMessage?.senderProfile?.displayName && (
                 <span>(@{siblingMessage?.senderProfile?.displayName})</span>
               )}
@@ -135,16 +155,30 @@ const Post = (props: PostProps) => {
                 icon={isPinned ? faThumbTackSolid : faThumbTack}
                 size={25}
                 iconSize={15}
+                style={isPinned ? { visibility: "visible", opacity: 1 } : {}}
                 onClick={() => onPinMessage(message)}
               />
               <EmojiKeyboard id={_id!} onReact={onReact} />
-              <IconButton icon={faReply} size={25} iconSize={15} onClick={onReply} />
+              <IconButton
+                icon={faReply}
+                size={25}
+                iconSize={15}
+                onClick={onReply}
+              />
               <Menu
                 items={[
                   ...(senderProfile?._id === userId
                     ? [
-                        { title: "Edit", icon: faEdit, handler: () => onEdit(message) },
-                        { title: "Delete", icon: faTrash, handler: () => onDelete(_id!) },
+                        {
+                          title: "Edit",
+                          icon: faEdit,
+                          handler: () => onEdit(message),
+                        },
+                        {
+                          title: "Delete",
+                          icon: faTrash,
+                          handler: () => onDelete(_id!),
+                        },
                       ]
                     : []),
                 ]}
@@ -153,12 +187,21 @@ const Post = (props: PostProps) => {
               </Menu>
             </div>
           </header>
-          <p className={styles.post__message} dangerouslySetInnerHTML={{ __html: output }} />
+          <p
+            className={styles.post__message}
+            dangerouslySetInnerHTML={{ __html: output }}
+          />
         </div>
         {link ? <LinkPreview {...link} /> : null}
-        {images && images.length > 0 ? <Images images={images as Image[]} onShowImage={onShowImage} /> : null}
-        {files && files.length > 0 ? <Files files={files} onShowFile={onShowFile} /> : null}
-        {emojis && emojis.length > 0 ? <Emojis id={_id!} emojis={emojis} onReact={onReact} /> : null}
+        {images && images.length > 0 ? (
+          <Images images={images as Image[]} onShowImage={onShowImage} />
+        ) : null}
+        {files && files.length > 0 ? (
+          <Files files={files} onShowFile={onShowFile} />
+        ) : null}
+        {emojis && emojis.length > 0 ? (
+          <Emojis id={_id!} emojis={emojis} onReact={onReact} />
+        ) : null}
         <ul className={styles.menu}></ul>
       </div>
     </article>
