@@ -1,3 +1,4 @@
+"use client";
 import React, { Fragment } from "react";
 import styles from "./OptionDrawer.module.scss";
 import ReactDOM from "react-dom";

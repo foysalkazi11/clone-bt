@@ -19,7 +19,9 @@ const cache: InMemoryCacheConfig = {
           merge(existing, incoming) {
             const users = [...(existing?.users || [])];
             incoming?.users.forEach((incoming: any) => {
-              const isExisting = users.some((user) => user.userId.__ref === incoming.userId.__ref);
+              const isExisting = users.some(
+                (user) => user.userId.__ref === incoming.userId.__ref,
+              );
               if (!isExisting) users.push(incoming);
             });
             return { ...incoming, users };
@@ -28,11 +30,24 @@ const cache: InMemoryCacheConfig = {
         listMessagesForSpace: {
           keyArgs: ["$space", "$user"],
           merge(existing, incoming, { args }) {
-            console.log(existing, incoming, args);
             const items = existing?.items || [];
             const newItems = {
               ...incoming,
-              items: args?.input?.prevToken ? [...items, ...incoming.items] : [...incoming.items, ...items],
+              ...(args?.input?.prevToken
+                ? {
+                    prevToken: incoming.prevToken,
+                    nextToken: existing.nextToken,
+                  }
+                : {}),
+              ...(args?.input?.nextToken
+                ? {
+                    nextToken: incoming.nextToken,
+                    prevToken: existing.prevToken,
+                  }
+                : {}),
+              items: args?.input?.nextToken
+                ? [...items, ...incoming.items]
+                : [...incoming.items, ...items],
             };
             return newItems;
           },
@@ -41,7 +56,10 @@ const cache: InMemoryCacheConfig = {
           keyArgs: ["spaceId", "roomId"],
           merge(existing, incoming) {
             const items = existing?.items || [];
-            const newItems = { ...incoming, items: [...incoming.items, ...items] };
+            const newItems = {
+              ...incoming,
+              items: [...incoming.items, ...items],
+            };
             return newItems;
           },
         },

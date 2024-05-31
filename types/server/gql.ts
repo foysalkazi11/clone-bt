@@ -87,7 +87,8 @@ const documents = {
     types.NotificationsDocument,
   "\n  subscription OnNotification($space: String!, $type: NotificationType!, $userId: String) {\n    onCreateMessageNotification(space: $space, type: $type, userId: $userId) {\n      ...Notification\n    }\n  }\n":
     types.OnNotificationDocument,
-  "\n  query Status {\n    getUsersStatus(input: { limit: 100 }) {\n      users\n    }\n  }\n": types.StatusDocument,
+  "\n  query Status {\n    getUsersStatus(input: { limit: 100 }) {\n      users\n    }\n  }\n":
+    types.StatusDocument,
   "\n  mutation SetUserStatus($status: Boolean!) {\n    updateUserStatus(input: { online: $status }) {\n      userId\n    }\n  }\n":
     types.SetUserStatusDocument,
   "\n  subscription OnUserActivity($tenantId: String!) {\n    onUpdateUserStatus(tenantId: $tenantId) {\n      userId\n      online\n    }\n  }\n":
@@ -96,7 +97,8 @@ const documents = {
     types.GetAllMembersDocument,
   "\n  query Members($input: GetAllMembersOfASpaceInput!) {\n    getAllUsers:getAllMembersOfASpace(input: $input) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n           location\n        timeZone\n          phoneNumber\n          createdAt\n          role\n        }\n      }\n      total\n    }\n  }\n":
     types.MembersDocument,
-  "\n  fragment Room on SpaceRoom {\n    _id\n    slug\n    name\n    description\n  }\n": types.RoomFragmentDoc,
+  "\n  fragment Room on SpaceRoom {\n    _id\n    slug\n    name\n    description\n  }\n":
+    types.RoomFragmentDoc,
   "\n  query GetAllRooms($spaceId: String!) {\n    getAllSpaceRooms(spaceId: $spaceId) {\n      spaceId {\n        slug\n      }\n      _id\n      slug\n      name\n      description\n    }\n  }\n":
     types.GetAllRoomsDocument,
   "\n  mutation CreateRoom($data: CreateNewSpaceRoom!) {\n    createNewSpaceRoom(input: $data) {\n      _id\n    }\n  }\n":
@@ -120,15 +122,18 @@ const documents = {
     types.GetAllRecentSpacesDocument,
   "\n  mutation UpdateLastSpaceAccess($spaceId: String!) {\n  updateLastSpaceAccess(spaceId: $spaceId)\n}\n":
     types.UpdateLastSpaceAccessDocument,
-  "\n  query MySpaces {\n    getMySpaces {\n      ...Space\n    }\n  }\n": types.MySpacesDocument,
-  "\n  query MySpaceCount {\n    getMySpacesCount\n  }\n": types.MySpaceCountDocument,
+  "\n  query MySpaces {\n    getMySpaces {\n      ...Space\n    }\n  }\n":
+    types.MySpacesDocument,
+  "\n  query MySpaceCount {\n    getMySpacesCount\n  }\n":
+    types.MySpaceCountDocument,
   "\n  mutation CreateSpace($data: CreateNewSpace!) {\n    createNewSpace(input: $data){\n      ...Space\n    }\n  }\n":
     types.CreateSpaceDocument,
   "\n  mutation EditSpace($data: EditSpace!) {\n    editASpace(input: $data) {\n      ...Space\n    }\n  }\n":
     types.EditSpaceDocument,
   "\n  mutation RemoveSpace($spaceId: String!) {\n    removeASpace(spaceId: $spaceId)\n  }\n":
     types.RemoveSpaceDocument,
-  "\n  mutation JoinSpace($spaceId: String!) {\n    joinASpace(spaceId: $spaceId)\n  }\n": types.JoinSpaceDocument,
+  "\n  mutation JoinSpace($spaceId: String!) {\n    joinASpace(spaceId: $spaceId)\n  }\n":
+    types.JoinSpaceDocument,
   "\n  query GetSpaceEmbed($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      _id\n      name\n    }\n  }\n":
     types.GetSpaceEmbedDocument,
   "\n  query GetAllSpacesForAdmin($input: GetSpaceInput!) {\n  getAllSpacesForAdmin(input: $input) {\n    spaces{\n      _id\n    name\n    slug\n    spaceType\n    createdAt\n    }\n    total\n  }\n}\n":
@@ -153,7 +158,7 @@ const documents = {
     types.AcceptSpaceInviteDocument,
   "\nquery getUsersForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getUsersForSpaceInviteList(input: $input) {\n    _id\n    email\n  }\n}\n":
     types.GetUsersForSpaceInviteListDocument,
-  "\n  query SpaceMessage($space: String!, $user: String, $nextToken: String,$prevToken: String, $order: MessageOrderType, $messageId: String) {\n    listMessagesForSpace(input: { limit: 50, order: $order, space: $space, userId: $user, nextToken: $nextToken, prevToken: $prevToken, messageId: $messageId }) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n":
+  "\n  query SpaceMessage($space: String!, $user: String, $nextToken: String,$prevToken: String, $order: MessageOrderType, $messageId: String) {\n    listMessagesForSpace(input: { limit: 20, order: $order, space: $space, userId: $user, nextToken: $nextToken, prevToken: $prevToken, messageId: $messageId }) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n":
     types.SpaceMessageDocument,
   "\n  query Replies($input: ReplyMessageInput!) {\n    listReplyMessages(input: $input) {\n      ...Message\n    }\n  }\n":
     types.RepliesDocument,
@@ -171,12 +176,14 @@ const documents = {
     types.UserDocument,
   "\n  query IdentifyUser($input: CheckUserExistenceInput!) {\n    checkUserExistence(input: $input)\n  }\n":
     types.IdentifyUserDocument,
-  "\n  mutation UpdateUser($input: EditUser!) {\n    updateUser(input: $input)\n  }\n": types.UpdateUserDocument,
+  "\n  mutation UpdateUser($input: EditUser!) {\n    updateUser(input: $input)\n  }\n":
+    types.UpdateUserDocument,
   "\n  mutation TenantInvite($input: InviteInput!) {\n    createInvite(input: $input)\n  }\n":
     types.TenantInviteDocument,
   "\n  mutation CreateTenantUser($input: CreateUserInput!) {\n    createNewUser(input: $input)\n  }\n":
     types.CreateTenantUserDocument,
-  "\n  query SpaceRole($spaceId: String!) {\n    getMySpaceRole(spaceId: $spaceId)\n  }\n": types.SpaceRoleDocument,
+  "\n  query SpaceRole($spaceId: String!) {\n    getMySpaceRole(spaceId: $spaceId)\n  }\n":
+    types.SpaceRoleDocument,
 };
 
 /**
@@ -635,8 +642,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query SpaceMessage($space: String!, $user: String, $nextToken: String,$prevToken: String, $order: MessageOrderType, $messageId: String) {\n    listMessagesForSpace(input: { limit: 50, order: $order, space: $space, userId: $user, nextToken: $nextToken, prevToken: $prevToken, messageId: $messageId }) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query SpaceMessage($space: String!, $user: String, $nextToken: String,$prevToken: String, $order: MessageOrderType, $messageId: String) {\n    listMessagesForSpace(input: { limit: 50, order: $order, space: $space, userId: $user, nextToken: $nextToken, prevToken: $prevToken, messageId: $messageId }) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n"];
+  source: "\n  query SpaceMessage($space: String!, $user: String, $nextToken: String,$prevToken: String, $order: MessageOrderType, $messageId: String) {\n    listMessagesForSpace(input: { limit: 20, order: $order, space: $space, userId: $user, nextToken: $nextToken, prevToken: $prevToken, messageId: $messageId }) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query SpaceMessage($space: String!, $user: String, $nextToken: String,$prevToken: String, $order: MessageOrderType, $messageId: String) {\n    listMessagesForSpace(input: { limit: 20, order: $order, space: $space, userId: $user, nextToken: $nextToken, prevToken: $prevToken, messageId: $messageId }) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -714,9 +721,5 @@ export function gql(source: string) {
   return (documents as any)[source] ?? {};
 }
 
-export type DocumentType<TDocumentNode extends DocumentNode<any, any>> = TDocumentNode extends DocumentNode<
-  infer TType,
-  any
->
-  ? TType
-  : never;
+export type DocumentType<TDocumentNode extends DocumentNode<any, any>> =
+  TDocumentNode extends DocumentNode<infer TType, any> ? TType : never;
