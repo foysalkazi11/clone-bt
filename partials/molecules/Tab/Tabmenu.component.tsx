@@ -33,7 +33,7 @@ export const TabMenu: React.FC<TabmenuProps> = (props) => {
   }
   return (
     <div className={`${className ? className : ""}`}>
-      <div className={`${endAdornment ? styles.adornment : ""}`}>
+      <div className={`${styles.tabsContainer} ${endAdornment ? styles.adornment : ""}`}>
         <div
           className={`${styles["custom-tabs__links"]} ${
             variant === "outlined" ? styles["custom-tabs__links--border"] : ""

@@ -59,9 +59,7 @@ const Space = ({ params }: PageProps) => {
 
       <div className={styles.hero} style={{ backgroundImage: `url(${banner})` }}>
         <div className={styles.hero__box}>
-          <h2>
-            {name} Spaces <button onClick={metho}>Hello</button>
-          </h2>
+          <h2>{name} Spaces</h2>
           <p>Where you learn to blend life into your lifestyle</p>
         </div>
       </div>
@@ -171,12 +169,12 @@ const LinkButtons = () => {
         // counter={mySpaceCount?.getMySpacesCount}
         isMobile={isMd}
       />
-      <LinkBtn
+      {/* <LinkBtn
         counter={mySpaceCount?.getMySpacesCount}
         btnText="My Meetups"
         icon={<Icon icon={faCameraWeb} size={18} className="mr-10" />}
         isMobile={isMd}
-      />
+      /> */}
     </div>
   );
 };

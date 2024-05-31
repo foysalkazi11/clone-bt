@@ -23,6 +23,7 @@
       color: var(--color-text);
       padding: 1rem;
       border-radius: 0.8rem;
+      text-wrap: nowrap;
 
       &:hover {
         background-color: var(--bg-light);

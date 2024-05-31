@@ -19,6 +19,7 @@ import Link from "next/link";
 import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
 import Post from "@atomic/molecules/Post/Post.component";
 import Posts from "@atomic/organism/Threads/partials/Posts.component";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 
 interface PageProps {
   params: { profile: string; space: string };
@@ -30,8 +31,15 @@ const ProfileFeed = ({ params }: PageProps) => {
   const navigation = useNavigation();
   const status = useReactiveVar(userStatus);
 
-  const { data: user } = useQuery(GET_USER, { variables: { userId: params.profile }, skip: !params.profile });
-  const { data, fetchMore } = useQuery(GET_SPACE_MESSAGES, {
+  const { data: user, loading: userInfoLoading } = useQuery(GET_USER, {
+    variables: { userId: params.profile },
+    skip: !params.profile,
+  });
+  const {
+    data,
+    fetchMore,
+    loading: spaceMessageLoading,
+  } = useQuery(GET_SPACE_MESSAGES, {
     variables: { nextToken: "", space: params.space, user: params.profile },
   });
 
@@ -58,10 +66,6 @@ const ProfileFeed = ({ params }: PageProps) => {
               {`${member?.firstName} ${member?.lastName} (${member?.displayName})`}
             </h3>
             <LocationAndTime location={member?.location || ""} timeZone={member?.timeZone || ""} />
-            {/* <div>
-              {member?.location && <p>{member?.location}</p>}
-              {member?.timeZone && <Clock cityInfo={JSON.parse(member.timeZone)} />}
-            </div> */}
           </div>
           <menu className={styles.summary__menu}>
             {space.participantsSettings.directMessage}
@@ -101,6 +105,7 @@ const ProfileFeed = ({ params }: PageProps) => {
             onCopyText={() => null}
             onReply={() => null}
             onReact={() => null}
+            loading={spaceMessageLoading}
           />
         </div>
       </Fragment>
