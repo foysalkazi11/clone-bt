@@ -17,14 +17,8 @@ import {
 } from "@atomic/molecules/Post/Post.component";
 import { useTenant } from "context/Tenant.context";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
-import useReactionOnMessage from "../services/reaction.service";
-import usePostMessage, {
-  useDeleteMessage,
-  useThread,
-} from "../services/thread.service";
-import { useVirtualizer } from "@tanstack/react-virtual";
 import { useSearchParams } from "next/navigation";
-import { useApolloClient, useLazyQuery, useQuery } from "@apollo/client";
+import { useApolloClient, useQuery } from "@apollo/client";
 import { addMessageToThread } from "@graphql/cache/_thread";
 import {
   GET_REPLIES,
@@ -33,8 +27,11 @@ import {
 } from "@graphql/thread.graphql";
 import { useUser } from "context/Auth.context";
 import { MessageOrderType } from "@type/graphql";
-import useCopyMessage from "../hooks/useCopyMessage";
+import usePost from "../hooks/usePost";
+import useDelete from "../hooks/useDelete";
+import useReaction from "../hooks/useReaction";
 import useReplies from "../hooks/useReplies";
+import useCopyMessage from "../hooks/useCopyMessage";
 
 const FIRST_MESSAGE = "SPACE^^1717069433807^^00000020f3402ac4a3448e8f";
 const MIDDLE_MESSAGE = "SPACE^^1717070517114^^000000207abfa7093064c89e";
@@ -87,16 +84,6 @@ const SpaceThread = () => {
     },
   );
 
-  const onFetch = useCallback(async () => {
-    if (data?.listMessagesForSpace?.nextToken !== "") {
-      fetchMore({
-        variables: {
-          nextToken: data?.listMessagesForSpace?.nextToken,
-        },
-      });
-    }
-  }, [data?.listMessagesForSpace?.nextToken, fetchMore]);
-
   const onSubscribe = () => {
     subscribeToMore({
       document: SUBCRIBE_SPACE_MESSAGE,
@@ -123,9 +110,9 @@ const SpaceThread = () => {
   const [reply, setReply] = useState<TThreadReply>(DEFAULT_THREAD_REPLY);
   const [hero, setHero] = useState(true);
 
-  const onPostMessage = usePostMessage(reply);
-  const onDeleteMessage = useDeleteMessage();
-  const onReactMessage = useReactionOnMessage();
+  const onPostMessage = usePost(reply);
+  const onDeleteMessage = useDelete();
+  const onReactMessage = useReaction();
   const onViewReplies = useReplies();
   const onCopyMessage = useCopyMessage(editorRef);
 
@@ -168,10 +155,6 @@ const SpaceThread = () => {
     };
   }, [data?.listMessagesForSpace, fetchMore, loading]);
 
-  useEffect(() => {
-    if (!postsRef.current) return;
-  }, [postsRef]);
-
   const handleReply = (replyInfo: TThreadReply) => {
     setReply(replyInfo);
     editorRef.current?.setPlaceholder(
@@ -207,7 +190,7 @@ const SpaceThread = () => {
             replyState={reply}
             onReply={handleReply}
             onViewReply={onViewReplies}
-            onFetchMore={onFetch}
+            onFetchMore={() => {}}
             onSubscribe={onSubscribe}
             onEdit={handleEdit}
             onDelete={onDeleteMessage}

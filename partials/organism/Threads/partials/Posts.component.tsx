@@ -6,7 +6,7 @@ import styles from "./Posts.module.scss";
 import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
 import { TFile } from "@atomic/molecules/Post/partials/File";
 import { EmojiClickData } from "emoji-picker-react";
-import usePinMessage from "../services/pin.service";
+import usePinMessage from "../hooks/usePin";
 import createNumArray from "utils/arrar/createNumArray";
 import OptionDrawer from "@atomic/molecules/OptionDrawer/OptionDrawer.component";
 import { Drawer } from "vaul";
@@ -81,10 +81,6 @@ const Posts = (props: PostsProps) => {
     setShowFile(true);
   };
 
-  // const postElements = (element: HTMLDivElement, id: string) => {
-  //   postsRef[id] = element;
-  // };
-
   return (
     <Fragment>
       <Modal show={showImage} hideModal={() => setShowImage(false)}>
@@ -97,7 +93,7 @@ const Posts = (props: PostsProps) => {
       >
         <Docviewer file={file} onHide={() => setShowFile(false)} />
       </Modal>
-      {posts?.map((post, index) => {
+      {posts?.map((post) => {
         const { _id, replies, totalReplies } = post;
         return (
           <div
@@ -113,7 +109,6 @@ const Posts = (props: PostsProps) => {
           >
             <Post
               {...post}
-              // postRef={index === posts.length - 1 ? observer! : null}
               onShowImage={onShowImage}
               onShowFile={onShowFile}
               onReply={() => onReply!({ parent: post, sibling: null })}
