@@ -1,6 +1,5 @@
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import Post, { TThreadReply } from "@atomic/molecules/Post/Post.component";
-import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import { useState, useRef, useEffect, Fragment, MutableRefObject } from "react";
 import styles from "./Posts.module.scss";
 import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
@@ -8,10 +7,9 @@ import { TFile } from "@atomic/molecules/Post/partials/File";
 import { EmojiClickData } from "emoji-picker-react";
 import usePinMessage from "../hooks/usePin";
 import createNumArray from "utils/arrar/createNumArray";
-import OptionDrawer from "@atomic/molecules/OptionDrawer/OptionDrawer.component";
-import { Drawer } from "vaul";
 
 const numberArr = createNumArray(20);
+
 interface PostsProps {
   postsRef?: MutableRefObject<{ [key: string]: HTMLDivElement }>;
   posts: Array<Message>;

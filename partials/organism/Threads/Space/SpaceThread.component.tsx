@@ -1,16 +1,10 @@
-import React, {
-  Fragment,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
-import Posts from "../partials/Posts.component";
+import React, { Fragment, useEffect, useRef, useState } from "react";
+
+import Posts from "../partials/Thread.component";
 import ThreadHeader from "../partials/ThreadHeader.component";
+import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
 
 import { useSpace } from "hooks/useSpace";
-import styles from "./SpaceThread.module.scss";
 import {
   DEFAULT_THREAD_REPLY,
   TThreadReply,
@@ -21,17 +15,25 @@ import { useSearchParams } from "next/navigation";
 import { useApolloClient, useQuery } from "@apollo/client";
 import { addMessageToThread } from "@graphql/cache/_thread";
 import {
-  GET_REPLIES,
   GET_SPACE_MESSAGES,
   SUBCRIBE_SPACE_MESSAGE,
 } from "@graphql/thread.graphql";
 import { useUser } from "context/Auth.context";
 import { MessageOrderType } from "@type/graphql";
+
 import usePost from "../hooks/usePost";
 import useDelete from "../hooks/useDelete";
 import useReaction from "../hooks/useReaction";
 import useReplies from "../hooks/useReplies";
 import useCopyMessage from "../hooks/useCopyMessage";
+
+import styles from "./SpaceThread.module.scss";
+import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
+import Modal from "@atomic/molecules/Modal/Modal.component";
+import image from "next/image";
+import usePagination from "../hooks/usePagination";
+import useSubscribe from "../hooks/useSubscribe";
+import useListener from "../hooks/useSubscribe";
 
 const FIRST_MESSAGE = "SPACE^^1717069433807^^00000020f3402ac4a3448e8f";
 const MIDDLE_MESSAGE = "SPACE^^1717070517114^^000000207abfa7093064c89e";
@@ -39,39 +41,41 @@ const LAST_MESSAGE = "SPACE^^1717070821168^^000000207abfa7093064c944";
 
 const LIMIT = 20;
 const SpaceThread = () => {
-  const { id: spaceId } = useSpace();
-  const { id } = useUser();
-
-  const firstFetch = useRef(true);
-  const prevPosition = useRef("");
-  const parentRef = useRef<HTMLDivElement | null>(null);
-  const topRef = useRef(null);
-  const bottomRef = useRef(null);
-  const postsRef = useRef<{ [key: string]: HTMLDivElement }>({});
+  const { banner } = useTenant();
+  const { id, space, isHome } = useSpace();
 
   const searchParams = useSearchParams();
   const user = searchParams.get("user") ?? "";
 
-  const { cache } = useApolloClient();
+  // Exposing imperative editor relevant methods
+  const editorRef = useRef<EditorRef>(null);
+  // Container for the message list
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  // Storing all the currently rendered messages
+  const postsRef = useRef<{ [key: string]: HTMLDivElement }>({});
+
+  // To check if the first fetch is done
+  const initialFetch = useRef(true);
+  // Id of the last message of previously fetched list
+  const prevPosition = useRef("");
   const { data, loading, fetchMore, subscribeToMore } = useQuery(
     GET_SPACE_MESSAGES,
     {
       variables: {
         nextToken: "",
         prevToken: "",
-        space: spaceId,
+        space: id,
         user,
         order: MessageOrderType.Ascending,
-        messageId: LAST_MESSAGE,
       },
       notifyOnNetworkStatusChange: true,
-      onCompleted(data) {
-        if (firstFetch.current) {
+      onCompleted() {
+        if (initialFetch.current) {
           postsRef.current[LAST_MESSAGE]?.scrollIntoView({
             behavior: "instant",
             block: "nearest",
           });
-          firstFetch.current = false;
+          initialFetch.current = false;
         } else {
           if (prevPosition.current) {
             postsRef.current[prevPosition.current]?.scrollIntoView({
@@ -84,29 +88,14 @@ const SpaceThread = () => {
     },
   );
 
-  const onSubscribe = () => {
-    subscribeToMore({
-      document: SUBCRIBE_SPACE_MESSAGE,
-      variables: { space: spaceId },
-      //@ts-ignore -> For not returning anything in updateQuery
-      updateQuery: (prev, { subscriptionData }) => {
-        if (!subscriptionData) return prev;
-        if (!subscriptionData.data) return prev;
-        const message = subscriptionData.data?.onCreateMessageBySpaceId;
+  const onSubscribe = useSubscribe(subscribeToMore);
+  const { topRef, bottomRef } = usePagination(
+    data,
+    loading,
+    fetchMore,
+    prevPosition,
+  );
 
-        // For my own message cache shouldn't update for websocket ping
-        const isMyMessage = message.senderProfile?._id === id;
-        if (isMyMessage) return prev;
-
-        addMessageToThread(cache, message);
-      },
-    });
-  };
-
-  const { banner } = useTenant();
-  const { space, isHome } = useSpace();
-
-  const editorRef = useRef<EditorRef>(null);
   const [reply, setReply] = useState<TThreadReply>(DEFAULT_THREAD_REPLY);
   const [hero, setHero] = useState(true);
 
@@ -115,45 +104,6 @@ const SpaceThread = () => {
   const onReactMessage = useReaction();
   const onViewReplies = useReplies();
   const onCopyMessage = useCopyMessage(editorRef);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const { id } = entry.target;
-          const { items, nextToken, prevToken } = data?.listMessagesForSpace!;
-          if (id === "top" && nextToken !== "" && !loading) {
-            prevPosition.current = "";
-            fetchMore({
-              variables: {
-                messageId: "",
-                nextToken: nextToken,
-              },
-            });
-          } else if (id === "bottom" && prevToken !== "" && !loading) {
-            prevPosition.current = items[0]._id!;
-            fetchMore({
-              variables: {
-                messageId: "",
-                prevToken: prevToken,
-              },
-            });
-          }
-        }
-      });
-    });
-
-    if (topRef.current) {
-      observer.observe(topRef.current);
-    }
-    if (bottomRef.current) {
-      observer.observe(bottomRef.current);
-    }
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [data?.listMessagesForSpace, fetchMore, loading]);
 
   const handleReply = (replyInfo: TThreadReply) => {
     setReply(replyInfo);
@@ -167,6 +117,7 @@ const SpaceThread = () => {
     editorRef.current?.edit(message);
   };
 
+  const posts = data?.listMessagesForSpace?.items ?? [];
   return (
     <Fragment>
       <div className={styles.feed}>
@@ -179,25 +130,28 @@ const SpaceThread = () => {
           />
         )}
         <div
-          ref={parentRef}
+          ref={wrapperRef}
           className={styles.feed__content}
           onScroll={() => setHero(false)}
         >
           <div id="bottom" ref={bottomRef} />
-          <Posts
-            postsRef={postsRef}
-            posts={data?.listMessagesForSpace?.items ?? []}
-            replyState={reply}
-            onReply={handleReply}
-            onViewReply={onViewReplies}
-            onFetchMore={() => {}}
-            onSubscribe={onSubscribe}
-            onEdit={handleEdit}
-            onDelete={onDeleteMessage}
-            onCopyText={onCopyMessage}
-            onReact={onReactMessage}
-            loading={false}
-          />
+          {posts.map((post) => (
+            <Posts
+              key={post._id}
+              postsRef={postsRef}
+              posts={data?.listMessagesForSpace?.items ?? []}
+              replyState={reply}
+              onReply={handleReply}
+              onViewReply={onViewReplies}
+              onSubscribe={onSubscribe}
+              onEdit={handleEdit}
+              onDelete={onDeleteMessage}
+              onCopyText={onCopyMessage}
+              onReact={onReactMessage}
+              loading={false}
+              {...post}
+            />
+          ))}
           <div id="top" ref={topRef} />
         </div>
         {!isHome && (
