@@ -160,12 +160,12 @@ const LinkButtons = () => {
         // counter={mySpaceCount?.getMySpacesCount}
         isMobile={isMd}
       />
-      <LinkBtn
+      {/* <LinkBtn
         counter={mySpaceCount?.getMySpacesCount}
         btnText="My Meetups"
         icon={<Icon icon={faCameraWeb} size={18} className="mr-10" />}
         isMobile={isMd}
-      />
+      /> */}
     </div>
   );
 };

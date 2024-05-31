@@ -3,13 +3,15 @@
 .summary {
   @include flex(center);
   flex-direction: column;
-  padding: 2rem 0rem;
+  padding: 2rem 1rem;
   &__info {
+    margin: auto;
     @include flex(between);
     margin-top: 2rem;
+    gap: 1rem;
     h3 {
       @include flex(center);
-      margin-right: 2rem;
+      // margin-right: 2rem;
     }
     // div {
     //   display: flex;
