@@ -158,7 +158,7 @@ const documents = {
     types.AcceptSpaceInviteDocument,
   "\nquery getUsersForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getUsersForSpaceInviteList(input: $input) {\n    _id\n    email\n  }\n}\n":
     types.GetUsersForSpaceInviteListDocument,
-  "\n  query SpaceMessage($space: String!, $user: String, $nextToken: String,$prevToken: String, $order: MessageOrderType, $messageId: String) {\n    listMessagesForSpace(input: { limit: 20, order: $order, space: $space, userId: $user, nextToken: $nextToken, prevToken: $prevToken, messageId: $messageId }) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n":
+  "\n  query SpaceMessage($space: String!, $user: String, $nextToken: String,$prevToken: String, $order: MessageOrderType, $messageId: String) {\n    listMessagesForSpace(input: { limit: 50, order: $order, space: $space, userId: $user, nextToken: $nextToken, prevToken: $prevToken, messageId: $messageId }) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n":
     types.SpaceMessageDocument,
   "\n  query Replies($input: ReplyMessageInput!) {\n    listReplyMessages(input: $input) {\n      ...Message\n    }\n  }\n":
     types.RepliesDocument,
@@ -642,8 +642,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query SpaceMessage($space: String!, $user: String, $nextToken: String,$prevToken: String, $order: MessageOrderType, $messageId: String) {\n    listMessagesForSpace(input: { limit: 20, order: $order, space: $space, userId: $user, nextToken: $nextToken, prevToken: $prevToken, messageId: $messageId }) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query SpaceMessage($space: String!, $user: String, $nextToken: String,$prevToken: String, $order: MessageOrderType, $messageId: String) {\n    listMessagesForSpace(input: { limit: 20, order: $order, space: $space, userId: $user, nextToken: $nextToken, prevToken: $prevToken, messageId: $messageId }) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n"];
+  source: "\n  query SpaceMessage($space: String!, $user: String, $nextToken: String,$prevToken: String, $order: MessageOrderType, $messageId: String) {\n    listMessagesForSpace(input: { limit: 50, order: $order, space: $space, userId: $user, nextToken: $nextToken, prevToken: $prevToken, messageId: $messageId }) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query SpaceMessage($space: String!, $user: String, $nextToken: String,$prevToken: String, $order: MessageOrderType, $messageId: String) {\n    listMessagesForSpace(input: { limit: 50, order: $order, space: $space, userId: $user, nextToken: $nextToken, prevToken: $prevToken, messageId: $messageId }) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

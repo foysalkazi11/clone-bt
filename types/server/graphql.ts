@@ -11439,7 +11439,7 @@ export const SpaceMessageDocument = {
                     {
                       kind: "ObjectField",
                       name: { kind: "Name", value: "limit" },
-                      value: { kind: "IntValue", value: "20" },
+                      value: { kind: "IntValue", value: "50" },
                     },
                     {
                       kind: "ObjectField",
