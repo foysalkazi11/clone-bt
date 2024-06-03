@@ -1,11 +1,13 @@
 "use client";
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 import React, { Fragment, useState } from "react";
 import styles from "./page.module.scss";
 
 const AppsPage = () => {
   const { id, tenant } = useSpace();
-  const [items, setItems] = useState([...new Array(100)].map((_, index) => index));
+  const [items, setItems] = useState(
+    [...new Array(100)].map((_, index) => index),
+  );
   return (
     <Fragment>
       <div>

@@ -2,13 +2,18 @@
 
 import { faBooks, faGear, faGrid } from "@fortawesome/pro-light-svg-icons";
 import { faPlus } from "@fortawesome/pro-regular-svg-icons";
-import { faCircleArrowDown, faCircleArrowUp, faChartNetwork, faHome } from "@fortawesome/pro-solid-svg-icons";
+import {
+  faCircleArrowDown,
+  faCircleArrowUp,
+  faChartNetwork,
+  faHome,
+} from "@fortawesome/pro-solid-svg-icons";
 import React, { useState } from "react";
 
 import styles from "./Sidemenu.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { usePathname } from "next/navigation";
-import { useSpace, useSpaceDispatch } from "hooks/useSpace";
+import { useSpace, useSpaceDispatch } from "context/Space.context";
 import { SettingsMenu, SpaceMenu } from "./partials/Navbar";
 import LibraryMenu from "./partials/Navbar";
 import Panel from "@atomic/molecules/Panel/Panel.component";
@@ -24,7 +29,12 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import useSwipe from "library/swipeable";
 import AddToArchive from "./partials/Archive";
-import { GetArchiveQuery, GetArchivesQuery, MySpacesQuery, Space } from "@type/graphql";
+import {
+  GetArchiveQuery,
+  GetArchivesQuery,
+  MySpacesQuery,
+  Space,
+} from "@type/graphql";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
@@ -89,21 +99,46 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
           <span>
             {isLibrary ? <AddToArchive /> : null}
             {open === "Spaces" ? (
-              <Link href={`/${tenant}/${spaceType}/${space}/${routes.settings.space.createSpace}`}>
+              <Link
+                href={`/${tenant}/${spaceType}/${space}/${routes.settings.space.createSpace}`}
+              >
                 <IconButton icon={faPlus} variant="outline" />
               </Link>
             ) : null}
             {isMobile && (
-              <Link href={isHome ? navigation.toTenant() : navigation.toSpace({ space: "home", spaceType: "space" })}>
-                <Icon className="ml-20" icon={isHome ? faHome : faBtHub} color="primary" size={24} />
+              <Link
+                href={
+                  isHome
+                    ? navigation.toTenant()
+                    : navigation.toSpace({ space: "home", spaceType: "space" })
+                }
+              >
+                <Icon
+                  className="ml-20"
+                  icon={isHome ? faHome : faBtHub}
+                  color="primary"
+                  size={24}
+                />
               </Link>
             )}
           </span>
         </header>
         <nav className={styles.menu__list}>
-          {open == "Library" ? <LibraryMenu activeMenu={activeMenu} spaceType={spaceType} archives={archives} /> : null}
+          {open == "Library" ? (
+            <LibraryMenu
+              activeMenu={activeMenu}
+              spaceType={spaceType}
+              archives={archives}
+            />
+          ) : null}
           {open === "Spaces" ? <SpaceMenu spaces={spaces} /> : null}
-          {open === "Settings" ? <SettingsMenu activeMenu={activeMenu} spaceType={spaceType} space={space} /> : null}
+          {open === "Settings" ? (
+            <SettingsMenu
+              activeMenu={activeMenu}
+              spaceType={spaceType}
+              space={space}
+            />
+          ) : null}
         </nav>
         <footer className={styles.menu__footer}>
           {PARENT_MENU.filter((menu) => menu !== open).map((menu) => (
@@ -113,7 +148,11 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
             </button>
           ))}
           {isMobile && (
-            <button onClick={() => router.push(navigation.toTenant(routes.userProfile))}>
+            <button
+              onClick={() =>
+                router.push(navigation.toTenant(routes.userProfile))
+              }
+            >
               <Avatar size={24} src={image} />
               Profile
             </button>

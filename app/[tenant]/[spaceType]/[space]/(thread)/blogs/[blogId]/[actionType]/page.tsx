@@ -1,6 +1,10 @@
 "use client";
 import { useLazyQuery, useMutation, useQuery } from "@apollo/client";
-import { faChevronLeft, faChevronRight, faTimes } from "@fortawesome/pro-light-svg-icons";
+import {
+  faChevronLeft,
+  faChevronRight,
+  faTimes,
+} from "@fortawesome/pro-light-svg-icons";
 import { Editor, useEditor } from "@tiptap/react";
 import { useUser } from "context/Auth.context";
 import React, { useEffect, useState } from "react";
@@ -9,8 +13,13 @@ import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { GET_ARCHIVES } from "@graphql/archive.graphql";
-import { CREATE_SPACE_BLOG, GET_SPACE_BLOGS, EDIT_SPACE_BLOG, GET_BLOG } from "@graphql/blog.graphql";
-import { useSpace } from "hooks/useSpace";
+import {
+  CREATE_SPACE_BLOG,
+  GET_SPACE_BLOGS,
+  EDIT_SPACE_BLOG,
+  GET_BLOG,
+} from "@graphql/blog.graphql";
+import { useSpace } from "context/Space.context";
 import publish from "utils/publish";
 import DocumentEditor from "@atomic/molecules/Editor/Document";
 
@@ -96,7 +105,10 @@ const BlogEditor = (props: BlogDetailsProps) => {
         },
         (prevCache) => {
           return {
-            getAllSpaceBlogs: [...prevCache!.getAllSpaceBlogs, createNewSpaceBlog],
+            getAllSpaceBlogs: [
+              ...prevCache!.getAllSpaceBlogs,
+              createNewSpaceBlog,
+            ],
           };
         },
       );
@@ -184,7 +196,11 @@ const BlogEditor = (props: BlogDetailsProps) => {
 
   return (
     <>
-      <AdminHeader middleText="Blog" onClose={() => router.push(blogs)} middleIcon={faMessagePen} />
+      <AdminHeader
+        middleText="Blog"
+        onClose={() => router.push(blogs)}
+        middleIcon={faMessagePen}
+      />
 
       <div className={styles.editor}>
         {/* <div className={styles.editor__menu}>
@@ -206,7 +222,11 @@ const BlogEditor = (props: BlogDetailsProps) => {
           onChange={(e) => setTitle(e.target.value)}
         />
         <div className={styles.editor__info}>
-          <Avatar src={blog?.author?.image || image} size="2.5rem" className="mr-20" />
+          <Avatar
+            src={blog?.author?.image || image}
+            size="2.5rem"
+            className="mr-20"
+          />
           <span>{blog?.author?.displayName || name}</span>
         </div>
         <DocumentEditor editor={editor} archiveState={[archive, setArchive]} />

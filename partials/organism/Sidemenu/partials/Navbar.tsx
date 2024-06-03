@@ -1,12 +1,16 @@
 "use client";
 
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 import React, { Fragment } from "react";
 
 import { useApolloClient } from "@apollo/client";
 import { faFolders } from "@fortawesome/pro-light-svg-icons";
 import { NOTIFICATIONS } from "@graphql/notification.graphql";
-import { GetArchivesQuery, MySpacesQuery, NotificationsQuery } from "@type/graphql";
+import {
+  GetArchivesQuery,
+  MySpacesQuery,
+  NotificationsQuery,
+} from "@type/graphql";
 import { resetNotification } from "@graphql/cache/_notification";
 import { SPACE_ICON } from "data/spaces";
 import { LIBRARY_MENU, SETTINGS_MENU, TSpaceType } from "data/menu";
@@ -27,7 +31,12 @@ export const SpaceMenu = (props: { spaces: MySpacesQuery["getMySpaces"] }) => {
   const { id, isHome } = useSpace();
   return (
     <Fragment>
-      <Link title="Space Hub" link={`space/home/participants`} icon={SPACE_ICON["space"]} active={isHome} />
+      <Link
+        title="Space Hub"
+        link={`space/home/participants`}
+        icon={SPACE_ICON["space"]}
+        active={isHome}
+      />
       {spaces?.map((space) => (
         <Link
           key={space.slug}
@@ -77,15 +86,25 @@ const LibraryMenu = (props: MenuLinkProps) => {
           icon={menu.icon}
           rightPanel
           active={menu.link === activeMenu}
-          notification={notification?.listNotification ? notification?.listNotification[menu.link as TMenuKey] : 0}
-          onResetNotification={() => resetNotification(cache, id, menu.link as any)}
+          notification={
+            notification?.listNotification
+              ? notification?.listNotification[menu.link as TMenuKey]
+              : 0
+          }
+          onResetNotification={() =>
+            resetNotification(cache, id, menu.link as any)
+          }
         />
       ))}
     </Fragment>
   );
 };
 
-export const SettingsMenu = ({ activeMenu, spaceType, space }: MenuLinkProps) => {
+export const SettingsMenu = ({
+  activeMenu,
+  spaceType,
+  space,
+}: MenuLinkProps) => {
   return SETTINGS_MENU[spaceType].map((menu) => (
     <Link
       key={menu.link}

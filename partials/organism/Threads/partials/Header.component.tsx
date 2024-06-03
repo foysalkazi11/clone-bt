@@ -9,7 +9,7 @@ import {
   faEllipsisV,
   faArrowLeft,
 } from "@fortawesome/pro-light-svg-icons";
-import { useSpace, useSpaceDispatch } from "hooks/useSpace";
+import { useSpace, useSpaceDispatch } from "context/Space.context";
 import { SPACE_ICON } from "data/spaces";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";

@@ -7,7 +7,7 @@ import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
 import { faSave } from "@fortawesome/pro-regular-svg-icons";
 import React, { useEffect, useState } from "react";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 
 import styles from "./page.module.scss";
 import getImage from "utils/image/getImage";
@@ -55,7 +55,11 @@ const SpaceProfile = ({ params }: SpaceProfileProps) => {
   }, [methods, space]);
 
   useEffect(() => {
-    const discovery = imagePaths.spaces.discovery(params.tenant, params.space, true);
+    const discovery = imagePaths.spaces.discovery(
+      params.tenant,
+      params.space,
+      true,
+    );
     axios.get(discovery).then(() => setDiscoveryImg(discovery));
 
     const banner = imagePaths.spaces.banner(params.tenant, params.space, true);
@@ -66,14 +70,22 @@ const SpaceProfile = ({ params }: SpaceProfileProps) => {
     const id = toast.loading("Loading");
 
     if (discoveryImg instanceof File) {
-      await uploadImageByPath(discoveryImg as File, imagePaths.spaces.discovery(params.tenant, params.space), {
-        maxWidthOrHeight: 200,
-      });
+      await uploadImageByPath(
+        discoveryImg as File,
+        imagePaths.spaces.discovery(params.tenant, params.space),
+        {
+          maxWidthOrHeight: 200,
+        },
+      );
     }
     if (banner instanceof File) {
-      await uploadImageByPath(banner, imagePaths.spaces.banner(params.tenant, params.space), {
-        maxWidthOrHeight: 900,
-      });
+      await uploadImageByPath(
+        banner,
+        imagePaths.spaces.banner(params.tenant, params.space),
+        {
+          maxWidthOrHeight: 900,
+        },
+      );
     }
 
     await changeSettings({
@@ -87,14 +99,22 @@ const SpaceProfile = ({ params }: SpaceProfileProps) => {
       },
     });
 
-    toast.update(id, { render: "Space is updated successfully", type: "success", isLoading: false });
+    toast.update(id, {
+      render: "Space is updated successfully",
+      type: "success",
+      isLoading: false,
+    });
   };
 
   return (
     <SpaceWrapper>
       <FormProvider {...methods}>
         <Actionbar title="Space Profile">
-          <IconButton icon={faSave} variant="outline" onClick={methods.handleSubmit(onSpaceChange)} />
+          <IconButton
+            icon={faSave}
+            variant="outline"
+            onClick={methods.handleSubmit(onSpaceChange)}
+          />
         </Actionbar>
         <form className={styles.form}>
           <h3 className={styles.form__title}>About Space</h3>
@@ -121,7 +141,10 @@ const SpaceProfile = ({ params }: SpaceProfileProps) => {
                     <p>
                       Drag and drop file here or <i>browse</i> to choose file
                     </p>
-                    <input type="file" onChange={(e) => setBanner(e.target.files?.[0]!)} />
+                    <input
+                      type="file"
+                      onChange={(e) => setBanner(e.target.files?.[0]!)}
+                    />
                   </label>
                 )}
               </fieldset>
@@ -146,7 +169,10 @@ const SpaceProfile = ({ params }: SpaceProfileProps) => {
                     <p>
                       Drag and drop file here or <i>browse</i> to choose file
                     </p>
-                    <input type="file" onChange={(e) => setDiscoveryImg(e.target.files?.[0]!)} />
+                    <input
+                      type="file"
+                      onChange={(e) => setDiscoveryImg(e.target.files?.[0]!)}
+                    />
                   </label>
                 )}
               </fieldset>

@@ -1,8 +1,7 @@
 "use client";
-import { TPanel } from "app/[tenant]/[spaceType]/[space]/(thread)/layout.reducer";
 /** For navigation with panel change view it is basically useful for mobile relevant view */
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import { useSpaceDispatch } from "hooks/useSpace";
+import { TPanel, useSpaceDispatch } from "context/Space.context";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useCallback, useEffect, useRef } from "react";

@@ -29,7 +29,7 @@ import React, { ChangeEvent, Fragment, useEffect, useState } from "react";
 import styles from "./index.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { GET_ARCHIVES } from "@graphql/archive.graphql";
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 
 const getBtnClass = (isActive?: boolean, customClass?: string) => {
   return `${styles.toolbar__btn} ${isActive ? styles["toolbar__btn--active"] : ""} ${customClass || ""}`;
@@ -64,7 +64,10 @@ const DocumentEditor = (props: DocumentEditorProps) => {
           >
             <Icon icon={faItalic} size={15} />
           </button>
-          <button className={getBtnClass()} onClick={() => editor?.chain().focus().toggleStrike().run()}>
+          <button
+            className={getBtnClass()}
+            onClick={() => editor?.chain().focus().toggleStrike().run()}
+          >
             <Icon icon={faStrikethrough} size={15} />
           </button>
           <button
@@ -74,10 +77,16 @@ const DocumentEditor = (props: DocumentEditorProps) => {
             <Icon icon={faQuoteRight} size={15} />
           </button>
           <AlignTool editor={editor} />
-          <button className={getBtnClass()} onClick={() => editor?.chain().focus().toggleOrderedList().run()}>
+          <button
+            className={getBtnClass()}
+            onClick={() => editor?.chain().focus().toggleOrderedList().run()}
+          >
             <Icon icon={faListOl} size={15} />
           </button>
-          <button className={getBtnClass()} onClick={() => editor?.chain().focus().toggleBulletList().run()}>
+          <button
+            className={getBtnClass()}
+            onClick={() => editor?.chain().focus().toggleBulletList().run()}
+          >
             <Icon icon={faListUl} size={15} />
           </button>
           <LinkTool editor={editor} />
@@ -129,11 +138,16 @@ const AlignTool = ({ editor }: { editor: Editor }) => {
     setOpen(false);
   };
 
-  const align = Object.keys(Aligns).find((key) => editor?.isActive({ textAlign: key })) as TAligns;
+  const align = Object.keys(Aligns).find((key) =>
+    editor?.isActive({ textAlign: key }),
+  ) as TAligns;
 
   return (
     <div className={styles.align}>
-      <button className={getBtnClass(open, styles.align__active)} onClick={() => setOpen((prev) => !prev)}>
+      <button
+        className={getBtnClass(open, styles.align__active)}
+        onClick={() => setOpen((prev) => !prev)}
+      >
         <Icon icon={Aligns[align]} size={15} />
       </button>
       {open && (
@@ -179,12 +193,18 @@ const HeaderTool = ({ editor }: { editor: Editor }) => {
     setOpen(false);
   };
 
-  const header = Object.keys(Headers).find((key) => editor?.isActive("heading", { level: +key })) || "1";
+  const header =
+    Object.keys(Headers).find((key) =>
+      editor?.isActive("heading", { level: +key }),
+    ) || "1";
 
   return (
     <div className={styles.align}>
       <button
-        className={getBtnClass(editor?.isActive("heading"), styles.align__active)}
+        className={getBtnClass(
+          editor?.isActive("heading"),
+          styles.align__active,
+        )}
         onClick={() => setOpen((prev) => !prev)}
       >
         <Icon icon={Headers[+header]} size={15} />
@@ -195,7 +215,9 @@ const HeaderTool = ({ editor }: { editor: Editor }) => {
             <button
               key={item}
               onClick={() => onOptionChoose(+item as Level)}
-              className={getBtnClass(editor?.isActive("heading", { level: +item }))}
+              className={getBtnClass(
+                editor?.isActive("heading", { level: +item }),
+              )}
             >
               <Icon icon={Headers[+item]} size={15} />
             </button>
@@ -235,18 +257,31 @@ const LinkTool = ({ editor }: { editor: Editor }) => {
       return setOpen(false);
     }
 
-    editor?.chain().focus().extendMarkRange("link").setLink({ href: link }).run();
+    editor
+      ?.chain()
+      .focus()
+      .extendMarkRange("link")
+      .setLink({ href: link })
+      .run();
     setOpen(false);
   };
 
   return (
     <div className={styles.link}>
-      <button className={getBtnClass(editor?.isActive("link"), styles.align__active)} onClick={onLinkOpen}>
+      <button
+        className={getBtnClass(editor?.isActive("link"), styles.align__active)}
+        onClick={onLinkOpen}
+      >
         <Icon icon={faLink} size={15} />
       </button>
       {open && (
         <div className={styles.link__options}>
-          <input type="text" value={link} onChange={(e) => setLink(e.target.value)} className={styles.link__field} />
+          <input
+            type="text"
+            value={link}
+            onChange={(e) => setLink(e.target.value)}
+            className={styles.link__field}
+          />
           <button className={getBtnClass(true)} onClick={onLinkSave}>
             <Icon icon={faCheck} size={15} />
           </button>
@@ -281,7 +316,12 @@ const ImageTool = ({ editor }: { editor: Editor }) => {
       <label htmlFor="file-upload" className={getBtnClass()}>
         <Icon icon={faImage} size={15} />
       </label>
-      <input type="file" id="file-upload" multiple={false} onChange={onUpload} />
+      <input
+        type="file"
+        id="file-upload"
+        multiple={false}
+        onChange={onUpload}
+      />
     </div>
   );
 };

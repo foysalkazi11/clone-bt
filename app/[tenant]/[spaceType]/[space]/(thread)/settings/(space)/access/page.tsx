@@ -7,7 +7,7 @@ import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import routes from "routes";
 import { EDIT_SPACE, GET_SPACE_BY_ID } from "@graphql/space.graphql";
 import { useApolloClient, useMutation } from "@apollo/client";
-import { useSpace, useSpaceDispatch } from "hooks/useSpace";
+import { useSpace, useSpaceDispatch } from "context/Space.context";
 import { CreateEditSpace } from "@type/graphql";
 
 interface SpaceAccessProps {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSpace, useSpaceDispatch } from "hooks/useSpace";
+import { useSpace, useSpaceDispatch } from "context/Space.context";
 import React, { useState } from "react";
 import PanelWrapper from "@atomic/molecules/Panel/Panel.component";
 import {
@@ -91,13 +91,26 @@ const Panel = (props: PanelProps) => {
           <span>
             {isLibrary && <AddToArchive />}
             {open === "Spaces" ? (
-              <Link href={`/${tenant}/${spaceType}/${space}/${routes.settings.space.createSpace}`}>
+              <Link
+                href={`/${tenant}/${spaceType}/${space}/${routes.settings.space.createSpace}`}
+              >
                 <IconButton icon={faPlus} variant="outline" />
               </Link>
             ) : null}
             {isMobile && (
-              <Link href={isHome ? navigation.toTenant() : navigation.toSpace({ space: "home", spaceType: "space" })}>
-                <Icon className="ml-20" icon={isHome ? faHome : faBtHub} color="primary" size={24} />
+              <Link
+                href={
+                  isHome
+                    ? navigation.toTenant()
+                    : navigation.toSpace({ space: "home", spaceType: "space" })
+                }
+              >
+                <Icon
+                  className="ml-20"
+                  icon={isHome ? faHome : faBtHub}
+                  color="primary"
+                  size={24}
+                />
               </Link>
             )}
           </span>
@@ -105,13 +118,24 @@ const Panel = (props: PanelProps) => {
         {children}
         <footer className={styles.menu__footer}>
           {PARENT_MENU.filter((menu) => menu !== open).map((menu) => (
-            <button key={menu} onClick={() => router.push(navigation.toSpace({ queryParams: { panel: menu } }))}>
+            <button
+              key={menu}
+              onClick={() =>
+                router.push(
+                  navigation.toSpace({ queryParams: { panel: menu } }),
+                )
+              }
+            >
               <Icon icon={faCircleArrowUp} size={24} color="#707070" />
               {menu}
             </button>
           ))}
           {isMobile && (
-            <button onClick={() => router.push(navigation.toTenant(routes.userProfile))}>
+            <button
+              onClick={() =>
+                router.push(navigation.toTenant(routes.userProfile))
+              }
+            >
               <Avatar size={24} src={image} />
               Profile
             </button>

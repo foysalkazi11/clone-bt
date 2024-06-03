@@ -3,14 +3,17 @@ import { SAVE_MESSAGE } from "@graphql/saved.graphql";
 import { REACT_POST } from "@graphql/thread.graphql";
 import { useUser } from "context/Auth.context";
 import { EmojiClickData } from "emoji-picker-react";
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 
 const useReactionOnMessage = () => {
   const { id: spaceId } = useSpace();
   const { id: userId, name } = useUser();
 
   const [reactMessage] = useMutation(REACT_POST);
-  const handleReaction = (messageId: string, emojiData: Partial<EmojiClickData>) => {
+  const handleReaction = (
+    messageId: string,
+    emojiData: Partial<EmojiClickData>,
+  ) => {
     const code = emojiData.unified;
     const emoji = {
       name: emojiData.names![0],
@@ -61,7 +64,9 @@ const useReactionOnMessage = () => {
                 return newReactions;
               }
 
-              const isUserReactExist = item!.userList.some((user) => readField("_id", user.userId) === userId);
+              const isUserReactExist = item!.userList.some(
+                (user) => readField("_id", user.userId) === userId,
+              );
 
               // If the same reaction is clicked twice by the same user we should remove it
               if (isUserReactExist) {
@@ -71,7 +76,9 @@ const useReactionOnMessage = () => {
                     if (emoji.userList.length === 1) return;
                     newReactions.push({
                       ...emoji,
-                      userList: emoji.userList.filter((user) => user.userId._id !== userId),
+                      userList: emoji.userList.filter(
+                        (user) => user.userId._id !== userId,
+                      ),
                     });
                   } else newReactions.push(emoji);
                 });
@@ -81,7 +88,10 @@ const useReactionOnMessage = () => {
                   emoji.emojiCode === code
                     ? {
                         ...emoji,
-                        userList: [...emoji.userList, { userId: { _id: userId, displayName: name } }],
+                        userList: [
+                          ...emoji.userList,
+                          { userId: { _id: userId, displayName: name } },
+                        ],
                       }
                     : emoji,
                 );

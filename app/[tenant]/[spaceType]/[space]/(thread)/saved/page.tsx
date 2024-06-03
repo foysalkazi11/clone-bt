@@ -6,7 +6,7 @@ import { faSearch } from "@fortawesome/pro-light-svg-icons";
 import Mention from "./partials/Mention.component";
 import React from "react";
 import { useQuery } from "@apollo/client";
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 import { GET_SAVED_MESSAGES } from "@graphql/saved.graphql";
 import createNumArray from "utils/arrar/createNumArray";
 const numberArray = createNumArray(5);
@@ -30,13 +30,16 @@ const SavedPage = () => {
         {loading ? (
           <SavedPageSkeleton />
         ) : (
-          data?.listPinMessages.items.map((mention, i) => <Mention key={i} {...mention} />)
+          data?.listPinMessages.items.map((mention, i) => (
+            <Mention key={i} {...mention} />
+          ))
         )}
       </div>
     </SpaceWrapper>
   );
 };
 
-const SavedPageSkeleton = () => numberArray.map((num) => <Mention.Skeleton key={num} />);
+const SavedPageSkeleton = () =>
+  numberArray.map((num) => <Mention.Skeleton key={num} />);
 
 export default SavedPage;

@@ -1,6 +1,6 @@
 import { useMutation } from "@apollo/client";
 import { DELETE_POST } from "@graphql/thread.graphql";
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 
 const useDeleteMessage = () => {
   const { id: spaceId } = useSpace();

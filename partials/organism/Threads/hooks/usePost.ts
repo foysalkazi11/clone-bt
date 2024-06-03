@@ -4,7 +4,7 @@ import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
 import { addMessageToThread } from "@graphql/cache/_thread";
 import { CREATE_POST, EDIT_POST } from "@graphql/thread.graphql";
 import { useUser } from "context/Auth.context";
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 import { useCallback } from "react";
 import getTimestamp from "utils/date/getTimestamp";
 

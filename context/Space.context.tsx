@@ -2,19 +2,57 @@
 
 import { AppProgressBar as ProgressBar } from "next-nprogress-bar";
 import {
-  TSpace,
-  TSpaceAction,
-  DefaultSpace,
-  reducer,
-} from "app/[tenant]/[spaceType]/[space]/(thread)/layout.reducer";
-import { Fragment, createContext, useEffect, useReducer } from "react";
-import { SpaceQuery } from "@type/graphql";
+  Fragment,
+  createContext,
+  useContext,
+  useEffect,
+  useReducer,
+} from "react";
+import { SpaceQuery, SpaceType } from "@type/graphql";
+
+const windowObj =
+  process.env.NODE_ENV === "development"
+    ? { matchMedia: () => ({ matches: true }) }
+    : window;
+
+const DefaultSpace: TSpace = {
+  id: "home",
+  tenant: "",
+  isHome: true,
+  breadcrumbs: [],
+  panel: {
+    left: windowObj?.matchMedia("(min-width: 768px)").matches,
+    center: true,
+    right: windowObj?.matchMedia("(min-width: 768px)").matches,
+  },
+  space: {
+    _id: "home",
+    name: "",
+    isEnabledJoin: false,
+    isPublishedToDiscovery: false,
+    spaceImage: null,
+    slug: "",
+    spaceType: SpaceType.Community,
+    participantsSettings: {
+      chatHistory: false,
+      directMessage: false,
+      location: false,
+      meetCall: false,
+      profileView: false,
+    },
+    streamSettings: {
+      createPosts: false,
+      createRooms: false,
+      inviteParticipants: false,
+      libraryCollections: false,
+    },
+  },
+};
 
 interface ISpaceContext {
   state: TSpace;
   dispatch: React.Dispatch<TSpaceAction>;
 }
-
 export const SpaceContext = createContext<ISpaceContext>({
   state: DefaultSpace,
   dispatch: () => {},
@@ -22,10 +60,9 @@ export const SpaceContext = createContext<ISpaceContext>({
 
 interface SpaceProviderProps {
   children: React.ReactNode;
-  data: SpaceQuery["getSpaceById"];
+  data: TSpaceData;
   params: Params;
 }
-
 const SpaceProvider = (props: SpaceProviderProps) => {
   const { children, params, data } = props;
   const { space, tenant } = params;
@@ -60,3 +97,85 @@ const SpaceProvider = (props: SpaceProviderProps) => {
 };
 
 export default SpaceProvider;
+
+/**
+ *
+ * HOOK DECLARATION
+ *
+ **/
+
+export const useSpace = () => {
+  const { state } = useContext(SpaceContext);
+  return state;
+};
+
+export const useSpaceDispatch = () => {
+  const { dispatch } = useContext(SpaceContext);
+  return dispatch;
+};
+
+/**
+ *
+ * REDUCER DECLARATION
+ *
+ **/
+
+function reducer(state: TSpace, action: TSpaceAction) {
+  const { type, payload } = action;
+  switch (type) {
+    case "TOGGLE_PANEL":
+      return {
+        ...state,
+        panel: {
+          ...state.panel,
+          [payload]: !state.panel[payload],
+        },
+      };
+    case "SET_SPACE":
+      return {
+        ...state,
+        space: payload,
+      };
+    case "SET_SPACE_INFO":
+      return {
+        ...state,
+        ...payload,
+      };
+  }
+}
+
+/**
+ *
+ * TYPESCRIPT DECLARATION
+ *
+ **/
+type TSpaceData = SpaceQuery["getSpaceById"];
+export interface TPanel {
+  left?: boolean;
+  center?: boolean;
+  right?: boolean;
+}
+type TSpaceAction =
+  | {
+      type: "TOGGLE_PANEL";
+      payload: keyof TPanel;
+    }
+  | {
+      type: "SET_SPACE";
+      payload: TSpaceData;
+    }
+  | {
+      type: "SET_SPACE_INFO";
+      payload: Partial<TSpace>;
+    };
+
+type TBreadcrumb = { label: string; url: string };
+
+type TSpace = {
+  tenant: string;
+  id: string;
+  isHome: boolean;
+  breadcrumbs: TBreadcrumb[];
+  panel: TPanel;
+  space: TSpaceData;
+};

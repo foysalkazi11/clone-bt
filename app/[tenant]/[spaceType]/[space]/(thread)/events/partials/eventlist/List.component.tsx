@@ -4,7 +4,7 @@ import Link from "next/link";
 import React, { Fragment, useMemo, useState } from "react";
 
 import styles from "./List.module.scss";
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 import Options from "@atomic/molecules/Options.component";
 import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
@@ -52,7 +52,14 @@ const EventList = ({ showForm }: EventListProps) => {
 
 type TEvent = any;
 const Event = (props: TEvent) => {
-  const { _id, name, description, tickets = [], createdAtStringType, duration } = props;
+  const {
+    _id,
+    name,
+    description,
+    tickets = [],
+    createdAtStringType,
+    duration,
+  } = props;
 
   const { id } = useSpace();
   const ticketRange = useMemo(() => {

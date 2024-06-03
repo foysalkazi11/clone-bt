@@ -12,7 +12,7 @@ import {
 } from "@fortawesome/pro-regular-svg-icons";
 import { faThumbTack as faThumbTackSolid } from "@fortawesome/pro-solid-svg-icons";
 import useEditorContent from "hooks/utils/useEditorContent";
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 import Images from "./partials/Image";
 import LinkPreview from "./partials/Link";
 import Link from "next/link";

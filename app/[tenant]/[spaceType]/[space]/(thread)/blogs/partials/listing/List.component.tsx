@@ -1,5 +1,11 @@
 import { useMutation } from "@apollo/client";
-import { faArrowDownArrowUp, faEllipsisV, faPen, faTrash, faUserPlus } from "@fortawesome/pro-light-svg-icons";
+import {
+  faArrowDownArrowUp,
+  faEllipsisV,
+  faPen,
+  faTrash,
+  faUserPlus,
+} from "@fortawesome/pro-light-svg-icons";
 import Link from "next/link";
 import React, { Fragment } from "react";
 
@@ -8,7 +14,7 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import { DELETE_SPACE_BLOG, GET_SPACE_BLOGS } from "@graphql/blog.graphql";
-import { useSpace, useSpaceDispatch } from "hooks/useSpace";
+import { useSpace, useSpaceDispatch } from "context/Space.context";
 import routes from "routes";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { BlogsQuery } from "@type/graphql";
@@ -20,7 +26,13 @@ import createNumArray from "utils/arrar/createNumArray";
 const numberArray = createNumArray(5);
 
 type Blogs = BlogsQuery["getAllSpaceBlogs"];
-const BlogList = ({ blogs, loading = false }: { blogs: Blogs; loading?: boolean }) => {
+const BlogList = ({
+  blogs,
+  loading = false,
+}: {
+  blogs: Blogs;
+  loading?: boolean;
+}) => {
   return (
     <Fragment>
       <div className={styles.wrapper}>
@@ -30,13 +42,18 @@ const BlogList = ({ blogs, loading = false }: { blogs: Blogs; loading?: boolean 
             <Icon icon={faArrowDownArrowUp} size={15} /> Sort
           </button>
         </div>
-        {loading ? <BlogListSkeleton /> : blogs?.map((blog) => <Blog key={blog?._id} {...blog} />)}
+        {loading ? (
+          <BlogListSkeleton />
+        ) : (
+          blogs?.map((blog) => <Blog key={blog?._id} {...blog} />)
+        )}
       </div>
     </Fragment>
   );
 };
 
-const BlogListSkeleton = () => numberArray.map((num) => <Blog.Skeleton key={num} />);
+const BlogListSkeleton = () =>
+  numberArray.map((num) => <Blog.Skeleton key={num} />);
 
 const Blog = (props: Blogs[number]) => {
   const { id } = useSpace();
@@ -44,7 +61,17 @@ const Blog = (props: Blogs[number]) => {
   const { toSpace } = useNavigation();
   const navigate = usePanelNavigation("center");
 
-  const { __typename, _id, slug, title, description, author, spaceId, createdAt, updatedAt } = props;
+  const {
+    __typename,
+    _id,
+    slug,
+    title,
+    description,
+    author,
+    spaceId,
+    createdAt,
+    updatedAt,
+  } = props;
 
   const blogRoute = toSpace({
     spaceType: spaceId.spaceType,
@@ -55,15 +82,18 @@ const Blog = (props: Blogs[number]) => {
 
   const [deleteBlog] = useMutation(DELETE_SPACE_BLOG, {
     update(cache) {
-      cache.updateQuery({ query: GET_SPACE_BLOGS, variables: { spaceId: id } }, (prevCache) => {
-        if (!prevCache) return;
-        cache.evict({ id: `${__typename}:${_id}` });
-        return {
-          getAllSpaceBlogs: prevCache.getAllSpaceBlogs.filter((blog) => {
-            return blog._id !== _id;
-          }),
-        };
-      });
+      cache.updateQuery(
+        { query: GET_SPACE_BLOGS, variables: { spaceId: id } },
+        (prevCache) => {
+          if (!prevCache) return;
+          cache.evict({ id: `${__typename}:${_id}` });
+          return {
+            getAllSpaceBlogs: prevCache.getAllSpaceBlogs.filter((blog) => {
+              return blog._id !== _id;
+            }),
+          };
+        },
+      );
     },
   });
 

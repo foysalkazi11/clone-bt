@@ -12,7 +12,7 @@ import routes from "routes";
 
 import styles from "./page.module.scss";
 import Clock, { LocationAndTime } from "../partials/Timezone.component";
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faCommentLines, faCameraWeb } from "@fortawesome/pro-light-svg-icons";
 import Link from "next/link";

@@ -2,7 +2,7 @@
 
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { TLink } from "data/menu";
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 import React from "react";
 
 import styles from "../Sidemenu.module.scss";
@@ -23,7 +23,15 @@ interface LinkProps extends TLink {
   rightPanel?: boolean;
 }
 const Link = (props: LinkProps) => {
-  const { title, link, icon, active, notification, onResetNotification = () => {}, rightPanel } = props;
+  const {
+    title,
+    link,
+    icon,
+    active,
+    notification,
+    onResetNotification = () => {},
+    rightPanel,
+  } = props;
 
   const { id } = useTenant();
   const href = `/${id}/${link}`;
@@ -37,7 +45,11 @@ const Link = (props: LinkProps) => {
     >
       <Icon icon={icon} size={20} color="#fd5109" />
       <h4>{title}</h4>
-      {notification && +notification !== 0 ? <span className={styles.link__notification}>{notification}</span> : ""}
+      {notification && +notification !== 0 ? (
+        <span className={styles.link__notification}>{notification}</span>
+      ) : (
+        ""
+      )}
     </Anchor>
   );
 };

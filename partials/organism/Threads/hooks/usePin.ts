@@ -1,6 +1,6 @@
 import { useMutation } from "@apollo/client";
 import { SAVE_MESSAGE } from "@graphql/saved.graphql";
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 
 const usePinMessage = () => {
   const {
@@ -48,7 +48,9 @@ const usePinMessage = () => {
               } else {
                 return {
                   ...prevMessages,
-                  items: prevMessages?.items.filter((item: any) => readField("_id", item) !== _id),
+                  items: prevMessages?.items.filter(
+                    (item: any) => readField("_id", item) !== _id,
+                  ),
                 };
               }
             },

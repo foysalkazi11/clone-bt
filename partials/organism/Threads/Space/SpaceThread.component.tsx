@@ -4,7 +4,7 @@ import Posts from "../partials/Streams.component";
 import ThreadHeader from "../partials/Header.component";
 import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
 
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 import {
   DEFAULT_SELECTED,
   TSelectedMessage,

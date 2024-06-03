@@ -1,11 +1,15 @@
-import { faArrowDownArrowUp, faFilter, faPlus } from "@fortawesome/pro-light-svg-icons";
+import {
+  faArrowDownArrowUp,
+  faFilter,
+  faPlus,
+} from "@fortawesome/pro-light-svg-icons";
 import { faChevronRight } from "@fortawesome/pro-light-svg-icons";
 import { useRouter } from "next/navigation";
 import React, { Fragment } from "react";
 
 import styles from "./List.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 import Header from "@atomic/organism/Spaceheader/Spaceheader.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -39,13 +43,18 @@ const RoomList = ({ rooms, showForm, loading = false }: RoomListProps) => {
             <Icon icon={faArrowDownArrowUp} size={15} /> Sort
           </button>
         </div>
-        {loading ? <RoomListSkeleton /> : rooms.map((room) => <Room key={room?._id} {...room} />)}
+        {loading ? (
+          <RoomListSkeleton />
+        ) : (
+          rooms.map((room) => <Room key={room?._id} {...room} />)
+        )}
       </div>
     </Fragment>
   );
 };
 
-const RoomListSkeleton = () => numberArray.map((num) => <Room.Skeleton key={num} />);
+const RoomListSkeleton = () =>
+  numberArray.map((num) => <Room.Skeleton key={num} />);
 
 const Room = (props: TRoom) => {
   const { id, tenant } = useSpace();

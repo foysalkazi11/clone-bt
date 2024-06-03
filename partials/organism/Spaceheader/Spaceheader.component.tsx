@@ -5,7 +5,7 @@ import React from "react";
 
 import styles from "./Spaceheader.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 import UserMenu from "../UserMenu/User.component";
 import imagePaths from "configs/images";
 import { SpaceQuery } from "@type/graphql";
@@ -21,10 +21,17 @@ const Header = (props: HeaderProps) => {
     <header className={styles.header}>
       <div className={styles.header__wrapper}>
         <Link href={`/${tenant}`}>
-          <img className={styles.header__logo} src={imagePaths.tenant.logo(tenant, true)} alt="Blending101 Logo" />
+          <img
+            className={styles.header__logo}
+            src={imagePaths.tenant.logo(tenant, true)}
+            alt="Blending101 Logo"
+          />
         </Link>
         <div className={styles.header__breadcrumbs}>
-          <Link className={isHome ? styles.active : ""} href={`/${tenant}/space/home/participants`}>
+          <Link
+            className={isHome ? styles.active : ""}
+            href={`/${tenant}/space/home/participants`}
+          >
             <Icon icon={faTableCellsLarge} size={18} />
             Space Hub
           </Link>

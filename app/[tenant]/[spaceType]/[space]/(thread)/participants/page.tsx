@@ -5,10 +5,14 @@ import React, { Fragment, useEffect, useState } from "react";
 import styles from "./page.module.scss";
 import { useMutation, useQuery, useReactiveVar } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { faTableCellsLarge, faBars, faArrowDownArrowUp } from "@fortawesome/pro-light-svg-icons";
+import {
+  faTableCellsLarge,
+  faBars,
+  faArrowDownArrowUp,
+} from "@fortawesome/pro-light-svg-icons";
 
 import { GET_SPACE_MEMBERS } from "@graphql/participant.graphql";
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 import { List, Grid } from "./partials/View.component";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -75,7 +79,13 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
 
         <div className={styles.wrapper}>
           <header className={styles.actions}>
-            <span>{!loading ? `${data?.getAllMembersOfASpace?.total} Results` : <Skeleton width={80} />}</span>
+            <span>
+              {!loading ? (
+                `${data?.getAllMembersOfASpace?.total} Results`
+              ) : (
+                <Skeleton width={80} />
+              )}
+            </span>
             <menu className={styles.toggle}>
               <li className={showList ? "" : styles.active}>
                 <button onClick={() => setShowList(false)}>
@@ -99,14 +109,25 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
                 {loading ? (
                   <ListSkeleton />
                 ) : (
-                  data?.getAllMembersOfASpace?.users.map(({ member, postCount }, index) => (
-                    <li
-                      key={member!._id}
-                      ref={index + 1 === data?.getAllMembersOfASpace?.users.length ? observer : null}
-                    >
-                      <List {...(member as Member)} postCount={postCount} onlineStatus={status} />
-                    </li>
-                  ))
+                  data?.getAllMembersOfASpace?.users.map(
+                    ({ member, postCount }, index) => (
+                      <li
+                        key={member!._id}
+                        ref={
+                          index + 1 ===
+                          data?.getAllMembersOfASpace?.users.length
+                            ? observer
+                            : null
+                        }
+                      >
+                        <List
+                          {...(member as Member)}
+                          postCount={postCount}
+                          onlineStatus={status}
+                        />
+                      </li>
+                    ),
+                  )
                 )}
               </ul>
             ) : (
@@ -114,14 +135,25 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
                 {loading ? (
                   <GridSkeleton />
                 ) : (
-                  data?.getAllMembersOfASpace?.users.map(({ member, postCount }, index) => (
-                    <li
-                      key={member!._id}
-                      ref={index + 1 === data?.getAllMembersOfASpace?.users.length ? observer : null}
-                    >
-                      <Grid {...(member as Member)} postCount={postCount} onlineStatus={status} />
-                    </li>
-                  ))
+                  data?.getAllMembersOfASpace?.users.map(
+                    ({ member, postCount }, index) => (
+                      <li
+                        key={member!._id}
+                        ref={
+                          index + 1 ===
+                          data?.getAllMembersOfASpace?.users.length
+                            ? observer
+                            : null
+                        }
+                      >
+                        <Grid
+                          {...(member as Member)}
+                          postCount={postCount}
+                          onlineStatus={status}
+                        />
+                      </li>
+                    ),
+                  )
                 )}
               </ul>
             )}

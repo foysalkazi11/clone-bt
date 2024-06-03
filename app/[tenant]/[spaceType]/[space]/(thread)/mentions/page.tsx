@@ -7,7 +7,7 @@ import Mention from "./partials/Mention.component";
 import React from "react";
 import { useQuery } from "@apollo/client";
 import { GET_MENTIONS } from "@graphql/mentions.graphql";
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 import createNumArray from "utils/arrar/createNumArray";
 const numberArray = createNumArray(5);
 
@@ -30,13 +30,16 @@ const Mentions = () => {
         {loading ? (
           <SavedPageSkeleton />
         ) : (
-          data?.listMentions.items.map((mention, i) => <Mention key={i} {...mention} />)
+          data?.listMentions.items.map((mention, i) => (
+            <Mention key={i} {...mention} />
+          ))
         )}
       </div>
     </SpaceWrapper>
   );
 };
 
-const SavedPageSkeleton = () => numberArray.map((num) => <Mention.Skeleton key={num} />);
+const SavedPageSkeleton = () =>
+  numberArray.map((num) => <Mention.Skeleton key={num} />);
 
 export default Mentions;

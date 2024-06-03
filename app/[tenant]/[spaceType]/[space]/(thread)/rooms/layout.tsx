@@ -2,7 +2,7 @@
 import { useQuery } from "@apollo/client";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
 import { GET_ALL_ROOMS } from "@graphql/room.graphql";
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 import React, { Fragment, useState } from "react";
 import RoomList from "./partials/listing/List.component";
 import RoomForm from "./partials/form/Form.component";
@@ -21,7 +21,11 @@ const RoomLayout = ({ children }: { children: React.ReactNode }) => {
       {showForm ? (
         <RoomForm spaceId={spaceId} onClose={() => setShowForm(false)} />
       ) : (
-        <RoomList loading={loading} rooms={data?.getAllSpaceRooms || []} showForm={() => setShowForm(true)} />
+        <RoomList
+          loading={loading}
+          rooms={data?.getAllSpaceRooms || []}
+          showForm={() => setShowForm(true)}
+        />
       )}
     </SpaceWrapper>
   );

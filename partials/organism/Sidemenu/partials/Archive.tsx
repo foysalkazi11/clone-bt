@@ -12,10 +12,15 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faPlus } from "@fortawesome/pro-regular-svg-icons";
 
 import styles from "../Sidemenu.module.scss";
-import { FormProvider, SubmitHandler, useFieldArray, useForm } from "react-hook-form";
+import {
+  FormProvider,
+  SubmitHandler,
+  useFieldArray,
+  useForm,
+} from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 
 interface ArchiveFormProps extends ModalProps {
   show?: boolean;
@@ -77,7 +82,10 @@ const ArchiveForm = (props: ArchiveFormProps) => {
               </div>
             ))}
           </div>
-          <button className={styles.archive__btn} onClick={methods.handleSubmit(onCreate)}>
+          <button
+            className={styles.archive__btn}
+            onClick={methods.handleSubmit(onCreate)}
+          >
             Create
           </button>
         </FormProvider>
@@ -92,8 +100,16 @@ const AddToArchive = () => {
 
   return (
     <Fragment>
-      <ArchiveForm spaceId={id} show={modal} hideModal={() => setModal(false)} />
-      <IconButton icon={faPlus} variant="outline" onClick={() => setModal(true)} />
+      <ArchiveForm
+        spaceId={id}
+        show={modal}
+        hideModal={() => setModal(false)}
+      />
+      <IconButton
+        icon={faPlus}
+        variant="outline"
+        onClick={() => setModal(true)}
+      />
     </Fragment>
   );
 };

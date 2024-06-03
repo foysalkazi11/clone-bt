@@ -9,7 +9,7 @@ import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
 import { useMutation } from "@apollo/client";
 import { EDIT_SPACE } from "@graphql/space.graphql";
 import { ParticipantsSettingsInput, StreamSettingsInput } from "@type/graphql";
-import { useSpace, useSpaceDispatch } from "hooks/useSpace";
+import { useSpace, useSpaceDispatch } from "context/Space.context";
 
 const StreamsSettings = (props: { params: Params }) => {
   const { params } = props;
@@ -19,7 +19,10 @@ const StreamsSettings = (props: { params: Params }) => {
   const { streamSettings: settings } = space;
 
   const [changeSettings] = useMutation(EDIT_SPACE);
-  const onSettingChange = async (e: React.ChangeEvent<HTMLInputElement>, key: keyof StreamSettingsInput) => {
+  const onSettingChange = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    key: keyof StreamSettingsInput,
+  ) => {
     dispatch({
       type: "SET_SPACE",
       payload: {

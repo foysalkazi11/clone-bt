@@ -8,7 +8,7 @@ import { TSpaceType, SETTINGS_MENU, LIBRARY_MENU } from "data/menu";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { useSpaceDispatch } from "../../../hooks/useSpace";
+import { useSpaceDispatch } from "../../../context/Space.context";
 
 interface ActionbarProps {
   /** To control the header for formview */
@@ -35,7 +35,9 @@ const Actionbar = (props: ActionbarProps) => {
   const icon = useMemo(() => {
     const activeMenu = pathname?.split(`${params.space}/`)[1] || "";
     const isSettingsMenu = pathname.includes("/settings");
-    const menulist = isSettingsMenu ? SETTINGS_MENU[params.spaceType] : LIBRARY_MENU;
+    const menulist = isSettingsMenu
+      ? SETTINGS_MENU[params.spaceType]
+      : LIBRARY_MENU;
 
     return menulist.find((item) => item.link === activeMenu)?.icon;
   }, [params, pathname]);
@@ -66,13 +68,22 @@ const Actionbar = (props: ActionbarProps) => {
             }}
           />
         )}
-        {isMobile && icon && <Icon icon={icon} className="mr-10" color="primary" size={24} />}
+        {isMobile && icon && (
+          <Icon icon={icon} className="mr-10" color="primary" size={24} />
+        )}
         {title}
       </h2>
       {/* {middle} */}
       <div>
         {children}
-        {onSearch && <IconButton icon={faSearch} variant="outline" className="ml-10" onClick={onSearch} />}
+        {onSearch && (
+          <IconButton
+            icon={faSearch}
+            variant="outline"
+            className="ml-10"
+            onClick={onSearch}
+          />
+        )}
       </div>
     </header>
   );

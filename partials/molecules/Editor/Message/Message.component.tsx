@@ -17,7 +17,15 @@ import TextAlign from "@tiptap/extension-text-align";
 import Placeholder from "@tiptap/extension-placeholder";
 import { Editor, EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import React, { Fragment, LegacyRef, forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import React, {
+  Fragment,
+  LegacyRef,
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 
 import styles from "./Message.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -27,7 +35,7 @@ import ImageTool, { ImageState } from "./partials/Image";
 import LinkTool from "./partials/Link";
 import { useLazyQuery } from "@apollo/client";
 import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 import parseLink from "./utils/parseLink";
 import parseMentions from "./utils/parseMentions";
 import FileTool, { FileState } from "./partials/File";
@@ -54,252 +62,325 @@ interface DocumentEditorProps {
 
 const initialHeight = 60;
 
-const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>((props, ref) => {
-  const { onClick, placeholder = "Write message..." } = props;
+const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
+  (props, ref) => {
+    const { onClick, placeholder = "Write message..." } = props;
 
-  const { id: space } = useSpace();
-  const { id: tenant } = useTenant();
+    const { id: space } = useSpace();
+    const { id: tenant } = useTenant();
 
-  const [images, setImages] = useState<ImageState[]>([]);
-  const [files, setFiles] = useState<FileState[]>([]);
-  const submitBtnRef = useRef<HTMLButtonElement>(null);
-  // const editorRef: React.MutableRefObject<Editor | null> = useRef(null);
+    const [images, setImages] = useState<ImageState[]>([]);
+    const [files, setFiles] = useState<FileState[]>([]);
+    const submitBtnRef = useRef<HTMLButtonElement>(null);
+    // const editorRef: React.MutableRefObject<Editor | null> = useRef(null);
 
-  const { handleTouchEnd, handleTouchMove, handleTouchStart, height, setHeight, resizeIconRef, inputRef } =
-    useResizeMessageBox();
+    const {
+      handleTouchEnd,
+      handleTouchMove,
+      handleTouchStart,
+      height,
+      setHeight,
+      resizeIconRef,
+      inputRef,
+    } = useResizeMessageBox();
 
-  const [getSuggestion] = useLazyQuery(GET_MENTION_SUGGESTION, {
-    variables: {
-      input: {
-        limit: 5,
-        roomId: "",
-      },
-    },
-  });
-
-  const editor = useEditor({
-    extensions: [
-      StarterKit.configure({}),
-      TextAlign.configure({
-        types: ["heading", "paragraph"],
-      }),
-      Link.configure({
-        openOnClick: false,
-      }),
-      Mention.configure({
-        HTMLAttributes: {
-          class: styles.mention,
+    const [getSuggestion] = useLazyQuery(GET_MENTION_SUGGESTION, {
+      variables: {
+        input: {
+          limit: 5,
+          roomId: "",
         },
-        suggestion: suggestion(getSuggestion, space),
-      }),
-      Placeholder.configure({
-        emptyEditorClass: "is-editor-empty",
-        // Use a placeholder:
-        placeholder,
-      }),
-      Image,
-    ],
-    autofocus: false,
-    content: ``,
-  });
-  const editId = useEditorHandler({
-    ref: ref,
-    editor: editor,
-    setImages: setImages,
-    setFiles: setFiles,
-  });
-
-  const onEnterPress = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    /**
-     * Enter was pressed
-     * Editor is focused
-     * Enter + Shift was not pressed together
-     */
-    if (e.keyCode === 13 && editor?.isFocused && !e.shiftKey) {
-      onSubmit();
-    }
-  };
-
-  const onSubmit = async () => {
-    if (!editor) return;
-    const content = editor.getJSON();
-    onClick(
-      {
-        content: JSON.stringify(content),
-        link: parseLink(editor),
-        images,
-        mentions: parseMentions(content),
-        files,
       },
-      editId,
-    );
+    });
 
-    setHeight(initialHeight);
-  };
+    const editor = useEditor({
+      extensions: [
+        StarterKit.configure({}),
+        TextAlign.configure({
+          types: ["heading", "paragraph"],
+        }),
+        Link.configure({
+          openOnClick: false,
+        }),
+        Mention.configure({
+          HTMLAttributes: {
+            class: styles.mention,
+          },
+          suggestion: suggestion(getSuggestion, space),
+        }),
+        Placeholder.configure({
+          emptyEditorClass: "is-editor-empty",
+          // Use a placeholder:
+          placeholder,
+        }),
+        Image,
+      ],
+      autofocus: false,
+      content: ``,
+    });
+    const editId = useEditorHandler({
+      ref: ref,
+      editor: editor,
+      setImages: setImages,
+      setFiles: setFiles,
+    });
 
-  const onRemoveImage = (image: string) => {
-    const newImages = images.filter((img) => img.url !== image);
-    setImages(newImages);
-  };
+    const onEnterPress = (e: React.KeyboardEvent<HTMLDivElement>) => {
+      /**
+       * Enter was pressed
+       * Editor is focused
+       * Enter + Shift was not pressed together
+       */
+      if (e.keyCode === 13 && editor?.isFocused && !e.shiftKey) {
+        onSubmit();
+      }
+    };
 
-  const onRemoveFile = (file: FileState) => {
-    const newFiles = files.filter((f) => f.id !== file.id);
-    setFiles(newFiles);
-  };
-  const isMd = useMediaQuery("md");
+    const onSubmit = async () => {
+      if (!editor) return;
+      const content = editor.getJSON();
+      onClick(
+        {
+          content: JSON.stringify(content),
+          link: parseLink(editor),
+          images,
+          mentions: parseMentions(content),
+          files,
+        },
+        editId,
+      );
 
-  // useEffect(() => {
-  //   if (editor && !editor?.isFocused) {
-  //     setHeight(initialHeight);
-  //   }
-  // }, [editor, editor?.isFocused]);
+      setHeight(initialHeight);
+    };
 
-  useEffect(() => {
-    if (!editor?.isFocused && editor?.isEmpty && submitBtnRef.current) {
-      submitBtnRef.current.style.top = `${10}px`;
-    } else if (editor?.isFocused && submitBtnRef.current) {
-      submitBtnRef.current.style.top = `${height + 10}px`;
-    }
-  }, [editor?.isEmpty, editor?.isFocused, height]);
+    const onRemoveImage = (image: string) => {
+      const newImages = images.filter((img) => img.url !== image);
+      setImages(newImages);
+    };
 
-  if (!editor) return <Fragment />;
-  // editorRef.current = editor;
+    const onRemoveFile = (file: FileState) => {
+      const newFiles = files.filter((f) => f.id !== file.id);
+      setFiles(newFiles);
+    };
+    const isMd = useMediaQuery("md");
 
-  return (
-    <Fragment>
-      <div className={`${styles.editor} ${isMd && styles.editor__positionFixed}`}>
+    // useEffect(() => {
+    //   if (editor && !editor?.isFocused) {
+    //     setHeight(initialHeight);
+    //   }
+    // }, [editor, editor?.isFocused]);
+
+    useEffect(() => {
+      if (!editor?.isFocused && editor?.isEmpty && submitBtnRef.current) {
+        submitBtnRef.current.style.top = `${10}px`;
+      } else if (editor?.isFocused && submitBtnRef.current) {
+        submitBtnRef.current.style.top = `${height + 10}px`;
+      }
+    }, [editor?.isEmpty, editor?.isFocused, height]);
+
+    if (!editor) return <Fragment />;
+    // editorRef.current = editor;
+
+    return (
+      <Fragment>
         <div
-          className={styles.editor__grip}
-          ref={resizeIconRef}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
+          className={`${styles.editor} ${isMd && styles.editor__positionFixed}`}
         >
-          <FontAwesomeIcon icon={faDash} size="xl" />
-        </div>
-
-        <EditorContent
-          data-testid="editor"
-          editor={editor}
-          // Adjusting the height based on the availability of images
-          style={{
-            height: isMd ? `${height}px` : "auto",
-            maxHeight: isMd ? "auto" : images.length > 0 ? "calc(25rem - 60px)" : "25rem",
-          }}
-          // style={{ height: `${height}px` }}
-          className={styles.editor__field}
-          onClick={() => !editor.isFocused && editor.chain().focus()}
-          onKeyDown={onEnterPress}
-        />
-
-        {images.length > 0 || files.length > 0 ? (
-          <section className={styles.images}>
-            {images.map((image, idx) => {
-              return (
-                <figure key={idx} className={styles.images__figure}>
-                  <img src={image.objectUrl || image.url} alt="" />
-                  {image.loading ? <Spinner size={16} stroke="blue" className={styles.loader} /> : null}
-                  <button title="Remove image" className={styles.closebutton} onClick={() => onRemoveImage(image.url!)}>
-                    <Icon icon={faTimes} size={12} />
-                  </button>
-                </figure>
-              );
-            })}
-            {files.map((file, idx) => {
-              return (
-                <figure key={idx} className={styles.files}>
-                  <Icon>{FILE_TYPE_ICONS[file.type] ?? "unknown"}</Icon>
-                  <div>
-                    <h4>{file.name} </h4>
-                    <p>{file.type.toUpperCase()}</p>
-                  </div>
-                  {file.loading ? <Spinner size={16} stroke="blue" className={styles.loader} /> : null}
-                  <button title="Remove file" className={styles.closebutton} onClick={() => onRemoveFile(file)}>
-                    <Icon icon={faTimes} size={12} />
-                  </button>
-                </figure>
-              );
-            })}
-          </section>
-        ) : null}
-        <div
-          className={`${styles.toolbar} ${isMd && styles.toolbar__hideToolbar} ${
-            isMd && editor.isFocused && styles.toolbar__isFocused
-          }`}
-        >
-          <div className={styles.toolbar__btns}>
-            <Tippy content="Enter">
-              <button className={getBtnClass()} onClick={() => editor.commands.enter()}>
-                <Icon icon={faArrowTurnDownRight} size={13} />
-              </button>
-            </Tippy>
-            <Tippy content="Bold">
-              <button
-                className={getBtnClass(editor?.isActive("bold"))}
-                onClick={() => editor.chain().focus().toggleBold().run()}
-              >
-                <Icon icon={faBold} size={13} />
-              </button>
-            </Tippy>
-            <Tippy content="Italic">
-              <button
-                className={getBtnClass(editor?.isActive("italic"))}
-                onClick={() => editor.chain().focus().toggleItalic().run()}
-              >
-                <Icon icon={faItalic} size={13} />
-              </button>
-            </Tippy>
-            <Tippy content="Strikethrough">
-              <button className={getBtnClass()} onClick={() => editor.chain().focus().toggleStrike().run()}>
-                <Icon icon={faStrikethrough} size={13} />
-              </button>
-            </Tippy>
-            <Tippy content="Blockquote">
-              <button
-                className={getBtnClass(editor?.isActive("blockquote"))}
-                onClick={() => editor.chain().focus().toggleBlockquote().run()}
-              >
-                <Icon icon={faQuoteRight} size={13} />
-              </button>
-            </Tippy>
-            <Tippy content="Ordered List">
-              <button className={getBtnClass()} onClick={() => editor.chain().focus().toggleOrderedList().run()}>
-                <Icon icon={faListOl} size={13} />
-              </button>
-            </Tippy>
-            <Tippy content="Unordered List">
-              <button className={getBtnClass()} onClick={() => editor.chain().focus().toggleBulletList().run()}>
-                <Icon icon={faListUl} size={13} />
-              </button>
-            </Tippy>
-            <LinkTool editor={editor} />
-            <ImageTool tenant={tenant} setImages={setImages} />
-            <FileTool setFiles={setFiles} />
+          <div
+            className={styles.editor__grip}
+            ref={resizeIconRef}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+          >
+            <FontAwesomeIcon icon={faDash} size="xl" />
           </div>
-          {!isMd && <SubmitButton className={`${styles.toolbar__send}`} onClick={onSubmit} ref={null} />}
+
+          <EditorContent
+            data-testid="editor"
+            editor={editor}
+            // Adjusting the height based on the availability of images
+            style={{
+              height: isMd ? `${height}px` : "auto",
+              maxHeight: isMd
+                ? "auto"
+                : images.length > 0
+                  ? "calc(25rem - 60px)"
+                  : "25rem",
+            }}
+            // style={{ height: `${height}px` }}
+            className={styles.editor__field}
+            onClick={() => !editor.isFocused && editor.chain().focus()}
+            onKeyDown={onEnterPress}
+          />
+
+          {images.length > 0 || files.length > 0 ? (
+            <section className={styles.images}>
+              {images.map((image, idx) => {
+                return (
+                  <figure key={idx} className={styles.images__figure}>
+                    <img src={image.objectUrl || image.url} alt="" />
+                    {image.loading ? (
+                      <Spinner
+                        size={16}
+                        stroke="blue"
+                        className={styles.loader}
+                      />
+                    ) : null}
+                    <button
+                      title="Remove image"
+                      className={styles.closebutton}
+                      onClick={() => onRemoveImage(image.url!)}
+                    >
+                      <Icon icon={faTimes} size={12} />
+                    </button>
+                  </figure>
+                );
+              })}
+              {files.map((file, idx) => {
+                return (
+                  <figure key={idx} className={styles.files}>
+                    <Icon>{FILE_TYPE_ICONS[file.type] ?? "unknown"}</Icon>
+                    <div>
+                      <h4>{file.name} </h4>
+                      <p>{file.type.toUpperCase()}</p>
+                    </div>
+                    {file.loading ? (
+                      <Spinner
+                        size={16}
+                        stroke="blue"
+                        className={styles.loader}
+                      />
+                    ) : null}
+                    <button
+                      title="Remove file"
+                      className={styles.closebutton}
+                      onClick={() => onRemoveFile(file)}
+                    >
+                      <Icon icon={faTimes} size={12} />
+                    </button>
+                  </figure>
+                );
+              })}
+            </section>
+          ) : null}
+          <div
+            className={`${styles.toolbar} ${isMd && styles.toolbar__hideToolbar} ${
+              isMd && editor.isFocused && styles.toolbar__isFocused
+            }`}
+          >
+            <div className={styles.toolbar__btns}>
+              <Tippy content="Enter">
+                <button
+                  className={getBtnClass()}
+                  onClick={() => editor.commands.enter()}
+                >
+                  <Icon icon={faArrowTurnDownRight} size={13} />
+                </button>
+              </Tippy>
+              <Tippy content="Bold">
+                <button
+                  className={getBtnClass(editor?.isActive("bold"))}
+                  onClick={() => editor.chain().focus().toggleBold().run()}
+                >
+                  <Icon icon={faBold} size={13} />
+                </button>
+              </Tippy>
+              <Tippy content="Italic">
+                <button
+                  className={getBtnClass(editor?.isActive("italic"))}
+                  onClick={() => editor.chain().focus().toggleItalic().run()}
+                >
+                  <Icon icon={faItalic} size={13} />
+                </button>
+              </Tippy>
+              <Tippy content="Strikethrough">
+                <button
+                  className={getBtnClass()}
+                  onClick={() => editor.chain().focus().toggleStrike().run()}
+                >
+                  <Icon icon={faStrikethrough} size={13} />
+                </button>
+              </Tippy>
+              <Tippy content="Blockquote">
+                <button
+                  className={getBtnClass(editor?.isActive("blockquote"))}
+                  onClick={() =>
+                    editor.chain().focus().toggleBlockquote().run()
+                  }
+                >
+                  <Icon icon={faQuoteRight} size={13} />
+                </button>
+              </Tippy>
+              <Tippy content="Ordered List">
+                <button
+                  className={getBtnClass()}
+                  onClick={() =>
+                    editor.chain().focus().toggleOrderedList().run()
+                  }
+                >
+                  <Icon icon={faListOl} size={13} />
+                </button>
+              </Tippy>
+              <Tippy content="Unordered List">
+                <button
+                  className={getBtnClass()}
+                  onClick={() =>
+                    editor.chain().focus().toggleBulletList().run()
+                  }
+                >
+                  <Icon icon={faListUl} size={13} />
+                </button>
+              </Tippy>
+              <LinkTool editor={editor} />
+              <ImageTool tenant={tenant} setImages={setImages} />
+              <FileTool setFiles={setFiles} />
+            </div>
+            {!isMd && (
+              <SubmitButton
+                className={`${styles.toolbar__send}`}
+                onClick={onSubmit}
+                ref={null}
+              />
+            )}
+          </div>
+          {isMd && (
+            <SubmitButton
+              className={`${styles.fakeSentBut}`}
+              onClick={onSubmit}
+              ref={submitBtnRef}
+            />
+          )}
         </div>
-        {isMd && <SubmitButton className={`${styles.fakeSentBut}`} onClick={onSubmit} ref={submitBtnRef} />}
-      </div>
-      <div
-        className={`${styles.editorPaddingBoxWhenFixed} ${isMd && styles.editorPaddingBoxWhenFixed__isMobile} ${
-          isMd && editor.isFocused && styles.editorPaddingBoxWhenFixed__isFocused
-        }`}
-      />
-    </Fragment>
-  );
-});
+        <div
+          className={`${styles.editorPaddingBoxWhenFixed} ${isMd && styles.editorPaddingBoxWhenFixed__isMobile} ${
+            isMd &&
+            editor.isFocused &&
+            styles.editorPaddingBoxWhenFixed__isFocused
+          }`}
+        />
+      </Fragment>
+    );
+  },
+);
 
 MessageForm.displayName = "MessageForm";
 
 type SubmitButtonProps = React.ComponentPropsWithRef<"button">;
 
-const SubmitButton = forwardRef<HTMLButtonElement, SubmitButtonProps>((props, ref) => {
-  return (
-    <button aria-label="Submit" {...props} ref={ref as LegacyRef<HTMLButtonElement> | undefined}>
-      <Icon size={13} icon={faSend} />
-    </button>
-  );
-});
+const SubmitButton = forwardRef<HTMLButtonElement, SubmitButtonProps>(
+  (props, ref) => {
+    return (
+      <button
+        aria-label="Submit"
+        {...props}
+        ref={ref as LegacyRef<HTMLButtonElement> | undefined}
+      >
+        <Icon size={13} icon={faSend} />
+      </button>
+    );
+  },
+);
 
 SubmitButton.displayName = "SubmitButton";
 

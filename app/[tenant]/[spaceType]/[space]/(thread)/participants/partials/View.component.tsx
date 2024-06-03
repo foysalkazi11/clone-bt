@@ -1,10 +1,15 @@
 import React from "react";
 import styles from "./View.module.scss";
 import { Member } from "@type/graphql";
-import { faCameraWeb, faCommentLines, faLocation, faLocationDot } from "@fortawesome/pro-light-svg-icons";
+import {
+  faCameraWeb,
+  faCommentLines,
+  faLocation,
+  faLocationDot,
+} from "@fortawesome/pro-light-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Link from "next/link";
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
@@ -27,19 +32,29 @@ export const Grid = (props: IParticipants) => {
   const { ref, postCount, onlineStatus, ...member } = props;
   const navigation = useNavigation();
   const { space } = useSpace();
-  const { chatHistory, directMessage, location, meetCall } = space.participantsSettings;
+  const { chatHistory, directMessage, location, meetCall } =
+    space.participantsSettings;
 
   return (
     <article ref={ref} className={styles.member}>
       <figure className={styles.member__main}>
-        <Link href={navigation.toSpace({ page: routes.library.participants, extension: [member._id] })}>
+        <Link
+          href={navigation.toSpace({
+            page: routes.library.participants,
+            extension: [member._id],
+          })}
+        >
           <img src={member.image!} alt={member.displayName!} />
         </Link>
         <figcaption className={styles.member__content}>
           <h3>
-            <Status className="mr-10" online={onlineStatus[member._id]} /> {member.displayName}
+            <Status className="mr-10" online={onlineStatus[member._id]} />{" "}
+            {member.displayName}
           </h3>
-          <LocationAndTime location={member?.location || ""} timeZone={member?.timeZone || ""} />
+          <LocationAndTime
+            location={member?.location || ""}
+            timeZone={member?.timeZone || ""}
+          />
         </figcaption>
       </figure>
       <menu className={styles.member__action}>
@@ -61,7 +76,10 @@ export const Grid = (props: IParticipants) => {
         {chatHistory && (
           <Link
             className={styles.list__badge}
-            href={navigation.toSpace({ page: routes.library.participants, queryParams: { user: member._id } })}
+            href={navigation.toSpace({
+              page: routes.library.participants,
+              queryParams: { user: member._id },
+            })}
           >
             {postCount ?? 0}
           </Link>
@@ -102,14 +120,22 @@ export const List = (props: IParticipants) => {
             <Status className="mr-10" online={onlineStatus[member._id]} />
             {member.displayName}
           </h3>
-          <LocationAndTime location={member?.location || ""} timeZone={member?.timeZone || ""} />
+          <LocationAndTime
+            location={member?.location || ""}
+            timeZone={member?.timeZone || ""}
+          />
         </header>
         <menu className={styles.list__menu}>
-          <Link href={`/${tenant}/${id}/messages/${member._id}?user=${member.displayName}`}>
+          <Link
+            href={`/${tenant}/${id}/messages/${member._id}?user=${member.displayName}`}
+          >
             <IconButton size={20} icon={faCommentLines} />
           </Link>
           <IconButton size={20} icon={faCameraWeb} />
-          <Link className={styles.list__badge} href={`/${tenant}/${id}/participants/${member._id}`}>
+          <Link
+            className={styles.list__badge}
+            href={`/${tenant}/${id}/participants/${member._id}`}
+          >
             {postCount ?? 0}
           </Link>
         </menu>

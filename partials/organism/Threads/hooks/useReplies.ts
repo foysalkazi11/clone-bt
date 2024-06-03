@@ -1,6 +1,6 @@
 import { useApolloClient, useLazyQuery } from "@apollo/client";
 import { GET_REPLIES } from "@graphql/thread.graphql";
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 
 const useReplies = () => {
   const { id } = useSpace();
@@ -24,7 +24,9 @@ const useReplies = () => {
           replies(latestReplies = [], { toReference }) {
             if (!data || !data?.listReplyMessages) return latestReplies;
 
-            const prevReplies = data.listReplyMessages.map((message) => toReference(message));
+            const prevReplies = data.listReplyMessages.map((message) =>
+              toReference(message),
+            );
             return [...prevReplies, ...latestReplies];
           },
         },

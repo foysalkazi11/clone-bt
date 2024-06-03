@@ -3,14 +3,20 @@
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
-import { faArrowDownArrowUp, faCommentLines, faEllipsisV, faInfo, faSearch } from "@fortawesome/pro-light-svg-icons";
+import {
+  faArrowDownArrowUp,
+  faCommentLines,
+  faEllipsisV,
+  faInfo,
+  faSearch,
+} from "@fortawesome/pro-light-svg-icons";
 import React, { Fragment, useState } from "react";
 
 import styles from "./page.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useQuery } from "@apollo/client";
 import { GET_FILES, GET_IMAGES } from "@graphql/files.graphql";
-import { useSpace } from "hooks/useSpace";
+import { useSpace } from "context/Space.context";
 import { FilesQuery, ImagesQuery } from "@type/graphql";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Link from "next/link";
@@ -55,7 +61,10 @@ const Files = () => {
         <div className={styles.wrapper}>
           <header className={styles.actions}>
             <span>
-              {display === "docs" ? files?.listUserFiles.files.length : images?.listUserImages.images.length} Results
+              {display === "docs"
+                ? files?.listUserFiles.files.length
+                : images?.listUserImages.images.length}{" "}
+              Results
             </span>
             <menu className={styles.actions__menu}>
               <li className={display === "images" ? styles.active : ""}>
@@ -69,8 +78,16 @@ const Files = () => {
               <Icon icon={faArrowDownArrowUp} size={15} /> Sort
             </button>
           </header>
-          <Images show={display === "images"} images={images?.listUserImages?.images ?? []} loading={imagesLoading} />
-          <Docs show={display === "docs"} files={files?.listUserFiles?.files ?? []} loading={filesLoading} />
+          <Images
+            show={display === "images"}
+            images={images?.listUserImages?.images ?? []}
+            loading={imagesLoading}
+          />
+          <Docs
+            show={display === "docs"}
+            files={files?.listUserFiles?.files ?? []}
+            loading={filesLoading}
+          />
         </div>
       </Fragment>
     </SpaceWrapper>
@@ -95,15 +112,27 @@ const Images = ({ show, images, loading = false }: ImagesProps) => {
   };
 
   return (
-    <section style={{ display: show ? "grid" : "none" }} className={styles.images}>
-      <Modal className={styles.images__preview} show={showImage} hideModal={() => setShowImage(false)}>
+    <section
+      style={{ display: show ? "grid" : "none" }}
+      className={styles.images}
+    >
+      <Modal
+        className={styles.images__preview}
+        show={showImage}
+        hideModal={() => setShowImage(false)}
+      >
         <img src={image} alt="" />
       </Modal>
       {images.map((item) => {
         const { image, senderInfo, roomInfo, spaceInfo, createdAt } = item;
-        const timestamp = createdAt && getDateDistance(+createdAt)?.replace("about ", "");
+        const timestamp =
+          createdAt && getDateDistance(+createdAt)?.replace("about ", "");
         return (
-          <figure key={image?.url} className={styles.image} onClick={() => onShowImage(image?.url!)}>
+          <figure
+            key={image?.url}
+            className={styles.image}
+            onClick={() => onShowImage(image?.url!)}
+          >
             <IconButton
               variant="white"
               icon={faInfo}
@@ -115,12 +144,25 @@ const Images = ({ show, images, loading = false }: ImagesProps) => {
             <img src={image?.url ?? "/background/background.jpg"} alt="" />
             <figcaption>
               <h6>{image?.fileName}</h6>
-              <div className={styles[`image__caption--${isMobile ? "mobile" : "desktop"}`]}>
-                <Avatar src={senderInfo?.image} size="1.6rem" className="mr-10" />
+              <div
+                className={
+                  styles[`image__caption--${isMobile ? "mobile" : "desktop"}`]
+                }
+              >
+                <Avatar
+                  src={senderInfo?.image}
+                  size="1.6rem"
+                  className="mr-10"
+                />
                 {/* {!isMobile && <p>{timestamp}</p>} */}
                 <span>
                   <Link href={""} className="mr-5">
-                    <IconButton variant="white" icon={faCommentLines} size={25} iconSize={16} />
+                    <IconButton
+                      variant="white"
+                      icon={faCommentLines}
+                      size={25}
+                      iconSize={16}
+                    />
                   </Link>
                   <IconButton icon={faEllipsisV} size={25} iconSize={16} />
                 </span>
@@ -165,8 +207,14 @@ const Docs = (props: FilesProps) => {
           <DocsLoading />
         ) : (
           files.map(({ file, createdAt }) => (
-            <li key={file.name} className={styles.file} onClick={() => onShowFile(file)}>
-              <Icon className={styles.file__icon}>{FILE_TYPE_ICONS["pdf"] ?? "unknown"}</Icon>
+            <li
+              key={file.name}
+              className={styles.file}
+              onClick={() => onShowFile(file)}
+            >
+              <Icon className={styles.file__icon}>
+                {FILE_TYPE_ICONS["pdf"] ?? "unknown"}
+              </Icon>
               <div className={styles.file__content}>
                 <h6 className={styles.file__name}>book.pdf</h6>
                 <div className={styles.file__info}>
@@ -175,11 +223,17 @@ const Docs = (props: FilesProps) => {
                   </p>
                   <span className={styles.file__actions}>
                     <Avatar
-                      src={"https://bigtopa-bucket.s3.amazonaws.com/blending/users/65ac7e596192856279e252a4/avatar"}
+                      src={
+                        "https://bigtopa-bucket.s3.amazonaws.com/blending/users/65ac7e596192856279e252a4/avatar"
+                      }
                       size={20}
                     />
                     <Link href="" className="mr-5">
-                      <IconButton icon={faCommentLines} size={25} iconSize={20} />
+                      <IconButton
+                        icon={faCommentLines}
+                        size={25}
+                        iconSize={20}
+                      />
                     </Link>
                     <IconButton icon={faEllipsisV} size={25} iconSize={20} />
                   </span>

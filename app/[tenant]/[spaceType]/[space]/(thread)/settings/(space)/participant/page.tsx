@@ -9,7 +9,7 @@ import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import { useMutation } from "@apollo/client";
 import { EDIT_SPACE } from "@graphql/space.graphql";
 import { ParticipantsSettingsInput } from "@type/graphql";
-import { useSpace, useSpaceDispatch } from "hooks/useSpace";
+import { useSpace, useSpaceDispatch } from "context/Space.context";
 import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
 
 interface ParticipantProps {
@@ -24,7 +24,10 @@ const ParticipantSettings = (props: ParticipantProps) => {
   const { participantsSettings: settings } = space;
 
   const [changeSettings] = useMutation(EDIT_SPACE);
-  const onSettingChange = async (e: React.ChangeEvent<HTMLInputElement>, key: keyof ParticipantsSettingsInput) => {
+  const onSettingChange = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    key: keyof ParticipantsSettingsInput,
+  ) => {
     dispatch({
       type: "SET_SPACE",
       payload: {
@@ -62,24 +65,39 @@ const ParticipantSettings = (props: ParticipantProps) => {
           <h5 className={styles.participant__title}>Participant Visibility</h5>
           <fieldset className={styles.participant__field}>
             <label>Participant Profiles</label>
-            <Togglebutton checked={settings.profileView} onChange={(e) => onSettingChange(e, "profileView")} />
+            <Togglebutton
+              checked={settings.profileView}
+              onChange={(e) => onSettingChange(e, "profileView")}
+            />
           </fieldset>
           <fieldset className={styles.participant__detail}>
             <label>
               Chat History
-              <Checkbox checked={settings.chatHistory} onChange={(e) => onSettingChange(e, "chatHistory")} />
+              <Checkbox
+                checked={settings.chatHistory}
+                onChange={(e) => onSettingChange(e, "chatHistory")}
+              />
             </label>
             <label>
               Direct Message
-              <Checkbox checked={settings.directMessage} onChange={(e) => onSettingChange(e, "directMessage")} />
+              <Checkbox
+                checked={settings.directMessage}
+                onChange={(e) => onSettingChange(e, "directMessage")}
+              />
             </label>
             <label>
               Meet Call
-              <Checkbox checked={settings.meetCall} onChange={(e) => onSettingChange(e, "meetCall")} />
+              <Checkbox
+                checked={settings.meetCall}
+                onChange={(e) => onSettingChange(e, "meetCall")}
+              />
             </label>
             <label>
               Location
-              <Checkbox checked={settings.location} onChange={(e) => onSettingChange(e, "location")} />
+              <Checkbox
+                checked={settings.location}
+                onChange={(e) => onSettingChange(e, "location")}
+              />
             </label>
           </fieldset>
         </div>
