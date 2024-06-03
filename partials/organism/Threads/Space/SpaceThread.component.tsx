@@ -1,24 +1,19 @@
-import React, { Fragment, useEffect, useRef, useState } from "react";
+import React, { Fragment, useRef, useState } from "react";
 
-import Posts from "../partials/Thread.component";
-import ThreadHeader from "../partials/ThreadHeader.component";
+import Posts from "../partials/Streams.component";
+import ThreadHeader from "../partials/Header.component";
 import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
 
 import { useSpace } from "hooks/useSpace";
 import {
-  DEFAULT_THREAD_REPLY,
-  TThreadReply,
+  DEFAULT_SELECTED,
+  TSelectedMessage,
 } from "@atomic/molecules/Post/Post.component";
 import { useTenant } from "context/Tenant.context";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import { useSearchParams } from "next/navigation";
-import { useApolloClient, useQuery } from "@apollo/client";
-import { addMessageToThread } from "@graphql/cache/_thread";
-import {
-  GET_SPACE_MESSAGES,
-  SUBCRIBE_SPACE_MESSAGE,
-} from "@graphql/thread.graphql";
-import { useUser } from "context/Auth.context";
+import { useQuery } from "@apollo/client";
+import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
 import { MessageOrderType } from "@type/graphql";
 
 import usePost from "../hooks/usePost";
@@ -30,10 +25,10 @@ import useCopyMessage from "../hooks/useCopyMessage";
 import styles from "./SpaceThread.module.scss";
 import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
 import Modal from "@atomic/molecules/Modal/Modal.component";
-import image from "next/image";
 import usePagination from "../hooks/usePagination";
 import useSubscribe from "../hooks/useSubscribe";
-import useListener from "../hooks/useSubscribe";
+import usePinMessage from "../hooks/usePin";
+import useModal from "../hooks/useModal";
 
 const FIRST_MESSAGE = "SPACE^^1717069433807^^00000020f3402ac4a3448e8f";
 const MIDDLE_MESSAGE = "SPACE^^1717070517114^^000000207abfa7093064c89e";
@@ -53,11 +48,11 @@ const SpaceThread = () => {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   // Storing all the currently rendered messages
   const postsRef = useRef<{ [key: string]: HTMLDivElement }>({});
-
   // To check if the first fetch is done
   const initialFetch = useRef(true);
   // Id of the last message of previously fetched list
   const prevPosition = useRef("");
+
   const { data, loading, fetchMore, subscribeToMore } = useQuery(
     GET_SPACE_MESSAGES,
     {
@@ -88,6 +83,8 @@ const SpaceThread = () => {
     },
   );
 
+  const [hero, setHero] = useState(true);
+  const [selected, setSelected] = useState(DEFAULT_SELECTED);
   const onSubscribe = useSubscribe(subscribeToMore);
   const { topRef, bottomRef } = usePagination(
     data,
@@ -96,30 +93,38 @@ const SpaceThread = () => {
     prevPosition,
   );
 
-  const [reply, setReply] = useState<TThreadReply>(DEFAULT_THREAD_REPLY);
-  const [hero, setHero] = useState(true);
-
-  const onPostMessage = usePost(reply);
-  const onDeleteMessage = useDelete();
-  const onReactMessage = useReaction();
-  const onViewReplies = useReplies();
-  const onCopyMessage = useCopyMessage(editorRef);
-
-  const handleReply = (replyInfo: TThreadReply) => {
-    setReply(replyInfo);
+  const handleReply = (post: TSelectedMessage) => {
+    setSelected(post);
     editorRef.current?.setPlaceholder(
-      `Reply ${replyInfo.parent?.senderProfile?.displayName}`,
+      `Reply ${post.parent?.senderProfile?.displayName}`,
     );
     editorRef.current?.focus();
   };
 
-  const handleEdit = (message: Message) => {
-    editorRef.current?.edit(message);
+  const handleReset = () => {
+    editorRef.current?.setPlaceholder("Write a message...");
+    editorRef.current?.reset();
+    setSelected(DEFAULT_SELECTED);
   };
 
   const posts = data?.listMessagesForSpace?.items ?? [];
+  const onPostMessage = usePost(selected, handleReset);
+  const onDeleteMessage = useDelete();
+  const onReactMessage = useReaction();
+  const onViewReplies = useReplies();
+  const onCopyMessage = useCopyMessage(editorRef);
+  const onPinMessage = usePinMessage();
+  const { content, show, onShow, onHide } = useModal();
+
   return (
     <Fragment>
+      <Modal className={styles.modal} show={show} hideModal={onHide}>
+        {content.image ? (
+          <img src={content.image} alt="" className={styles.modal__image} />
+        ) : (
+          <Docviewer file={content.file} onHide={onHide} />
+        )}
+      </Modal>
       <div className={styles.feed}>
         <ThreadHeader title={isHome ? "Space Hub" : space.name} />
         {hero && ((isHome && banner) || space.spaceImage) && (
@@ -137,19 +142,19 @@ const SpaceThread = () => {
           <div id="bottom" ref={bottomRef} />
           {posts.map((post) => (
             <Posts
+              {...post}
               key={post._id}
-              postsRef={postsRef}
-              posts={data?.listMessagesForSpace?.items ?? []}
-              replyState={reply}
+              selected={selected}
+              posts={postsRef.current}
+              onModal={onShow}
               onReply={handleReply}
               onViewReply={onViewReplies}
               onSubscribe={onSubscribe}
-              onEdit={handleEdit}
               onDelete={onDeleteMessage}
               onCopyText={onCopyMessage}
               onReact={onReactMessage}
-              loading={false}
-              {...post}
+              onPin={onPinMessage}
+              onEdit={(message) => editorRef.current?.edit(message)}
             />
           ))}
           <div id="top" ref={topRef} />

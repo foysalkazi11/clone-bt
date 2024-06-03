@@ -18,19 +18,22 @@ import { faCommentLines, faCameraWeb } from "@fortawesome/pro-light-svg-icons";
 import Link from "next/link";
 import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
 import Post from "@atomic/molecules/Post/Post.component";
-import Posts from "@atomic/organism/Threads/partials/Posts.component";
 
 interface PageProps {
   params: { profile: string; space: string };
 }
 const ProfileFeed = ({ params }: PageProps) => {
   const { space } = useSpace();
-  const { chatHistory, directMessage, location, meetCall } = space.participantsSettings;
+  const { chatHistory, directMessage, location, meetCall } =
+    space.participantsSettings;
 
   const navigation = useNavigation();
   const status = useReactiveVar(userStatus);
 
-  const { data: user } = useQuery(GET_USER, { variables: { userId: params.profile }, skip: !params.profile });
+  const { data: user } = useQuery(GET_USER, {
+    variables: { userId: params.profile },
+    skip: !params.profile,
+  });
   const { data, fetchMore } = useQuery(GET_SPACE_MESSAGES, {
     variables: { nextToken: "", space: params.space, user: params.profile },
   });
@@ -49,7 +52,12 @@ const ProfileFeed = ({ params }: PageProps) => {
   return (
     <SpaceWrapper>
       <Fragment>
-        <Actionbar title="Participant" onBack={() => navigation.toSpace({ page: routes.library.participants })} />
+        <Actionbar
+          title="Participant"
+          onBack={() =>
+            navigation.toSpace({ page: routes.library.participants })
+          }
+        />
         <div className={styles.summary}>
           <Avatar size={200} src={member?.image} />
           <div className={styles.summary__info}>
@@ -57,7 +65,10 @@ const ProfileFeed = ({ params }: PageProps) => {
               <Status className="mr-10" online={status[member?._id!]} />
               {`${member?.firstName} ${member?.lastName} (${member?.displayName})`}
             </h3>
-            <LocationAndTime location={member?.location || ""} timeZone={member?.timeZone || ""} />
+            <LocationAndTime
+              location={member?.location || ""}
+              timeZone={member?.timeZone || ""}
+            />
             {/* <div>
               {member?.location && <p>{member?.location}</p>}
               {member?.timeZone && <Clock cityInfo={JSON.parse(member.timeZone)} />}
@@ -82,7 +93,10 @@ const ProfileFeed = ({ params }: PageProps) => {
             {chatHistory && (
               <Link
                 className={styles.summary__menu_badge}
-                href={navigation.toSpace({ page: routes.library.participants, queryParams: { user: member?._id! } })}
+                href={navigation.toSpace({
+                  page: routes.library.participants,
+                  queryParams: { user: member?._id! },
+                })}
               >
                 {member?.postCount}
               </Link>
@@ -91,7 +105,7 @@ const ProfileFeed = ({ params }: PageProps) => {
         </div>
         <h4 className={styles.divider}>Latest Posts</h4>
         <div className={styles.latestPostContainer}>
-          <Posts
+          {/* <Posts
             posts={data?.listMessagesForSpace.items ?? []}
             onFetchMore={handleFetch}
             onSubscribe={() => {}}
@@ -101,7 +115,7 @@ const ProfileFeed = ({ params }: PageProps) => {
             onCopyText={() => null}
             onReply={() => null}
             onReact={() => null}
-          />
+          /> */}
         </div>
       </Fragment>
     </SpaceWrapper>

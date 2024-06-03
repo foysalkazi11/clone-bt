@@ -3,18 +3,23 @@ import React from "react";
 import styles from "../Post.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { FILE_TYPE_ICONS } from "data/icons";
+import { EModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
 
 export type TFile = Message["files"][number];
 interface FileProps {
   files: TFile[];
-  onShowFile: (file: TFile) => void;
+  onModal: EModal;
 }
 const Files = (props: FileProps) => {
-  const { onShowFile, files } = props;
+  const { onModal, files } = props;
   return (
     <div className={styles.image_list}>
       {files?.map((file, idx) => (
-        <button key={idx} className={styles.files} onClick={() => onShowFile(file)}>
+        <button
+          key={idx}
+          className={styles.files}
+          onClick={() => onModal({ file })}
+        >
           <Icon>{FILE_TYPE_ICONS[file.type] ?? "unknown"}</Icon>
           <div>
             <h4>{file.name} </h4>

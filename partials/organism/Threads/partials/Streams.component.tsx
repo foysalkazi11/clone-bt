@@ -1,66 +1,57 @@
-import Modal from "@atomic/molecules/Modal/Modal.component";
-import Post, { TThreadReply } from "@atomic/molecules/Post/Post.component";
-import { useState, useRef, useEffect, Fragment, MutableRefObject } from "react";
-import styles from "./Posts.module.scss";
-import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
-import { TFile } from "@atomic/molecules/Post/partials/File";
+import Post, { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
+import styles from "./Streams.module.scss";
 import { EmojiClickData } from "emoji-picker-react";
-import usePinMessage from "../hooks/usePin";
-import createNumArray from "utils/arrar/createNumArray";
-import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
-
-const numberArr = createNumArray(20);
+import { EModal } from "../Space/SpaceThread.types";
 
 interface PostsProps extends Message {
-  postsRef?: MutableRefObject<{ [key: string]: HTMLDivElement }>;
-  posts: Array<Message>;
-  replyState?: TThreadReply;
-  onReply?: (id: TThreadReply) => void;
+  /** Selected message */
+  selected?: TSelectedMessage;
+  /** HTML List for all the rendered posts */
+  posts?: { [key: string]: HTMLDivElement };
+  /** Handler for opening file or image in modal */
+  onModal: EModal;
+  onReply: (id: TSelectedMessage) => void;
   onViewReply?: (id: string) => void;
   onSubscribe: () => void;
   onEdit: (message: Message) => void;
   onDelete: (id: string) => void;
   onCopyText: (content: string) => void;
   onReact: (id: string, emoji: Partial<EmojiClickData>) => void;
-  loading?: boolean;
+  onPin: (message: Message) => void;
 }
 
 const Posts = (props: PostsProps) => {
   const {
-    postsRef = { current: {} },
-    posts,
-    replyState,
-    onSubscribe,
+    selected,
+    posts = {},
+    onModal,
     onReply,
     onViewReply,
     onEdit,
     onDelete,
     onCopyText,
     onReact,
-    loading = false,
+    onPin,
     ...post
   } = props;
-
-  const pinMessage = usePinMessage();
 
   const { _id, replies, totalReplies } = post;
   return (
     <div
-      ref={(element) => (postsRef.current[_id!] = element!)}
+      ref={(element) => (posts[_id!] = element!)}
       style={{
         background:
-          replyState?.sibling === null && post._id === replyState?.parent?._id
+          selected?.sibling === null && post._id === selected?.parent?._id
             ? "#fff8f6"
             : "none",
       }}
     >
       <Post
         {...post}
-        onShowImage={() => {}}
-        onShowFile={() => {}}
-        onReply={() => onReply!({ parent: post, sibling: null })}
+        onModal={onModal}
+        onReply={() => onReply({ parent: post, sibling: null })}
         onShowOptions={() => {}}
-        onPinMessage={(message) => pinMessage(message)}
+        onPinMessage={(message) => onPin(message)}
         onEdit={onEdit}
         onDelete={onDelete}
         onReact={onReact}
@@ -84,7 +75,7 @@ const Posts = (props: PostsProps) => {
             key={reply._id}
             style={{
               background:
-                reply._id === replyState?.sibling?._id ? "#fff8f6" : "none",
+                reply._id === selected?.sibling?._id ? "#fff8f6" : "none",
             }}
           >
             <Post
@@ -92,11 +83,10 @@ const Posts = (props: PostsProps) => {
               key={reply._id}
               isReply
               parentMessage={post}
-              onShowImage={() => {}}
-              onShowFile={() => {}}
-              onReply={() => onReply!({ parent: post, sibling: reply })}
+              onModal={onModal}
+              onReply={() => onReply({ parent: post, sibling: reply })}
               onShowOptions={() => {}}
-              onPinMessage={(message) => pinMessage(message)}
+              onPinMessage={(message) => onPin(message)}
               onEdit={onEdit}
               onDelete={onDelete}
               onReact={onReact}
@@ -107,8 +97,11 @@ const Posts = (props: PostsProps) => {
   );
 };
 
-const PostsSkeleton = () => {
-  return numberArr.map((num) => <Post.Skeleton key={num} />);
-};
-
 export default Posts;
+
+/**
+ * Have a message state
+ * Have a siblingMessage state
+ * Have a file state
+ * Implement recurstion for rendering post
+ */

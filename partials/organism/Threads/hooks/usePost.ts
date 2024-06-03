@@ -1,6 +1,6 @@
 import { useMutation } from "@apollo/client";
 import { MessageContent } from "@atomic/molecules/Editor/Message/Message.component";
-import { TThreadReply } from "@atomic/molecules/Post/Post.component";
+import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
 import { addMessageToThread } from "@graphql/cache/_thread";
 import { CREATE_POST, EDIT_POST } from "@graphql/thread.graphql";
 import { useUser } from "context/Auth.context";
@@ -8,7 +8,7 @@ import { useSpace } from "hooks/useSpace";
 import { useCallback } from "react";
 import getTimestamp from "utils/date/getTimestamp";
 
-const usePostMessage = (reply: TThreadReply) => {
+const usePostMessage = (selected: TSelectedMessage, onReset: () => void) => {
   const { id, name, image } = useUser();
   const { space, id: spaceId } = useSpace();
 
@@ -50,7 +50,7 @@ const usePostMessage = (reply: TThreadReply) => {
         },
         images,
         files,
-        parentId: reply.parent?._id ?? "",
+        parentId: selected.parent?._id ?? "",
         isPinned: false,
         totalReplies: 0,
         link: null,
@@ -61,10 +61,10 @@ const usePostMessage = (reply: TThreadReply) => {
           __typename: "BasicSpace",
         },
         siblingMessage:
-          reply.sibling !== null
+          selected.sibling !== null
             ? {
-                __typename: reply.sibling.__typename,
-                senderProfile: reply.sibling.senderProfile,
+                __typename: selected.sibling.__typename,
+                senderProfile: selected.sibling.senderProfile,
               }
             : null,
         __typename: "Message",
@@ -74,8 +74,8 @@ const usePostMessage = (reply: TThreadReply) => {
 
       const post = {
         space: spaceId,
-        parentId: reply.parent?._id,
-        replySiblingId: reply.sibling?._id,
+        parentId: selected.parent?._id,
+        replySiblingId: selected.sibling?._id,
         ...content,
         files,
         images,
@@ -100,8 +100,7 @@ const usePostMessage = (reply: TThreadReply) => {
           },
         });
       }
-      // setReply(DEFAULT_THREAD_REPLY);
-      // editorRef.current?.reset();
+      onReset();
     },
     [
       editMessage,
@@ -109,11 +108,10 @@ const usePostMessage = (reply: TThreadReply) => {
       image,
       name,
       postMessage,
-      reply.parent?._id,
-      reply.sibling,
-      space.name,
-      space.spaceType,
+      selected,
+      space,
       spaceId,
+      onReset,
     ],
   );
   return handlePost;

@@ -25,13 +25,17 @@ import Menu from "@atomic/atoms/Menu/Menu.component";
 import { useUser } from "context/Auth.context";
 import { EmojiClickData } from "emoji-picker-react";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
+import { EModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
 
-export type TThreadReply = {
+export type TSelectedMessage = {
   parent: Message | null;
   sibling: Message | null;
 };
-export const DEFAULT_THREAD_REPLY: TThreadReply = {
+
+export const DEFAULT_SELECTED: TSelectedMessage = {
+  /** Main message / Parent message */
   parent: null,
+  /** Reply message */
   sibling: null,
 };
 
@@ -41,10 +45,8 @@ interface PostProps extends Message {
   parentMessage?: Message;
   /** To track the last post */
   postRef?: any;
-  /** Handler for displaying image in modal screen */
-  onShowImage?: (image: string) => void;
-  /** Handler for viewing file in modal screen */
-  onShowFile: (file: TFile) => void;
+  /** Handler for opening file or image in modal */
+  onModal: EModal;
   /** Handler for replying to a post */
   onReply?: () => void;
   /** Handler for displaying menu on mobile version */
@@ -64,8 +66,7 @@ const Post = (props: PostProps) => {
     isReply,
     parentMessage,
     postRef,
-    onShowImage,
-    onShowFile,
+    onModal,
     onReply,
     onShowOptions,
     onPinMessage,
@@ -194,10 +195,10 @@ const Post = (props: PostProps) => {
         </div>
         {link ? <LinkPreview {...link} /> : null}
         {images && images.length > 0 ? (
-          <Images images={images as Image[]} onShowImage={onShowImage} />
+          <Images images={images as Image[]} onModal={onModal} />
         ) : null}
         {files && files.length > 0 ? (
-          <Files files={files} onShowFile={onShowFile} />
+          <Files files={files} onModal={onModal} />
         ) : null}
         {emojis && emojis.length > 0 ? (
           <Emojis id={_id!} emojis={emojis} onReact={onReact} />

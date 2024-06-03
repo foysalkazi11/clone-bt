@@ -16,7 +16,7 @@ import { convertToRelativeTime } from "utils/date/converToRelativeTime";
 import routes from "routes";
 import useNavigation from "hooks/useNavigation";
 import { useRouter } from "next/navigation";
-import ThreadHeader from "@atomic/organism/Threads/partials/ThreadHeader.component";
+import ThreadHeader from "@atomic/organism/Threads/partials/Header.component";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 
 const BlogDetails = () => {
@@ -54,7 +54,11 @@ const BlogDetails = () => {
 
   return (
     <>
-      <AdminHeader middleText="Blog" onClose={() => router.push(blogs)} middleIcon={faMessagePen} />
+      <AdminHeader
+        middleText="Blog"
+        onClose={() => router.push(blogs)}
+        middleIcon={faMessagePen}
+      />
       <div className={styles.blog__details}>
         {!loading && (
           <div className={styles.blog}>
@@ -63,7 +67,10 @@ const BlogDetails = () => {
               <img src={blog?.author?.image!} alt="Author" />
               <span>{convertToRelativeTime(blog?.createdAt)}</span>
             </div>
-            <div className={styles.blog__content} dangerouslySetInnerHTML={{ __html: markup! }} />
+            <div
+              className={styles.blog__content}
+              dangerouslySetInnerHTML={{ __html: markup! }}
+            />
           </div>
         )}
       </div>
