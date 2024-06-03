@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useRef, useEffect, useState, useCallback } from "react";
 import { useMediaQuery } from "./interface/useMediaQuery";
 import { useSpaceDispatch } from "./useSpace";
-import { TPanel } from "app/[tenant]/[spaceType]/[space]/layout.reducer";
+import { TPanel } from "app/[tenant]/[spaceType]/[space]/(thread)/layout.reducer";
 
 /**
  *

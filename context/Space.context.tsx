@@ -1,7 +1,12 @@
 "use client";
 
 import { AppProgressBar as ProgressBar } from "next-nprogress-bar";
-import { TSpace, TSpaceAction, DefaultSpace, reducer } from "app/[tenant]/[spaceType]/[space]/layout.reducer";
+import {
+  TSpace,
+  TSpaceAction,
+  DefaultSpace,
+  reducer,
+} from "app/[tenant]/[spaceType]/[space]/(thread)/layout.reducer";
 import { Fragment, createContext, useEffect, useReducer } from "react";
 import { SpaceQuery } from "@type/graphql";
 
@@ -10,7 +15,10 @@ interface ISpaceContext {
   dispatch: React.Dispatch<TSpaceAction>;
 }
 
-export const SpaceContext = createContext<ISpaceContext>({ state: DefaultSpace, dispatch: () => {} });
+export const SpaceContext = createContext<ISpaceContext>({
+  state: DefaultSpace,
+  dispatch: () => {},
+});
 
 interface SpaceProviderProps {
   children: React.ReactNode;
@@ -38,8 +46,15 @@ const SpaceProvider = (props: SpaceProviderProps) => {
 
   return (
     <Fragment>
-      <SpaceContext.Provider value={{ state: state, dispatch: () => {} }}>{children}</SpaceContext.Provider>{" "}
-      <ProgressBar height="2px" color="#fe5d1f" options={{ showSpinner: false }} shallowRouting />
+      <SpaceContext.Provider value={{ state: state, dispatch: () => {} }}>
+        {children}
+      </SpaceContext.Provider>{" "}
+      <ProgressBar
+        height="2px"
+        color="#fe5d1f"
+        options={{ showSpinner: false }}
+        shallowRouting
+      />
     </Fragment>
   );
 };

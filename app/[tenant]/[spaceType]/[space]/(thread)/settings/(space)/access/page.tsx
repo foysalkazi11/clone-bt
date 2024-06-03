@@ -7,8 +7,8 @@ import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import routes from "routes";
 import { EDIT_SPACE, GET_SPACE_BY_ID } from "@graphql/space.graphql";
 import { useApolloClient, useMutation } from "@apollo/client";
-import { CreateEditSpace } from "../../../../../../../types/server/graphql";
 import { useSpace, useSpaceDispatch } from "hooks/useSpace";
+import { CreateEditSpace } from "@type/graphql";
 
 interface SpaceAccessProps {
   params: Params;
@@ -21,7 +21,10 @@ const SpaceAccess = ({ params }: SpaceAccessProps) => {
 
   const [changeSettings] = useMutation(EDIT_SPACE);
 
-  const onAccessChange = async (e: React.ChangeEvent<HTMLInputElement>, key: keyof CreateEditSpace) => {
+  const onAccessChange = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    key: keyof CreateEditSpace,
+  ) => {
     dispatch({
       type: "SET_SPACE",
       payload: {
@@ -48,7 +51,10 @@ const SpaceAccess = ({ params }: SpaceAccessProps) => {
         <div className={styles.access}>
           <h3 className={styles.access__title}>Configure Space Access</h3>
           <fieldset className={styles.access__checkbox}>
-            <Checkbox checked={space?.isEnabledJoin!} onChange={(e) => onAccessChange(e, "isEnabledJoin")} />
+            <Checkbox
+              checked={space?.isEnabledJoin!}
+              onChange={(e) => onAccessChange(e, "isEnabledJoin")}
+            />
             Enable Join
           </fieldset>
           <fieldset className={styles.access__checkbox}>
@@ -69,14 +75,18 @@ const SpaceAccess = ({ params }: SpaceAccessProps) => {
             <label htmlFor="link">Link</label>
             <div className={styles.field__input}>
               <input id="link" type="text" value={shareLink} />
-              <button onClick={() => navigator.clipboard.writeText(shareLink)}>Copy</button>
+              <button onClick={() => navigator.clipboard.writeText(shareLink)}>
+                Copy
+              </button>
             </div>
           </fieldset>
           <fieldset className={styles.field}>
             <label htmlFor="link">Embed Code</label>
             <div className={styles.field__input}>
               <input id="link" type="text" value={embedLink} />
-              <button onClick={() => navigator.clipboard.writeText(embedLink)}>Copy</button>
+              <button onClick={() => navigator.clipboard.writeText(embedLink)}>
+                Copy
+              </button>
             </div>
           </fieldset>
         </div>
