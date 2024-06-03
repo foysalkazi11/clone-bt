@@ -38,7 +38,9 @@ const SpaceWrapper = (props: SpaceWrapperProps) => {
   const icon = useMemo(() => {
     const activeMenu = pathname?.split(`${params.space}/`)[1] || "";
     const isSettingsMenu = pathname.includes("/settings");
-    const menulist = isSettingsMenu ? SETTINGS_MENU[params.spaceType] : LIBRARY_MENU;
+    const menulist = isSettingsMenu
+      ? SETTINGS_MENU[params.spaceType]
+      : LIBRARY_MENU;
 
     return menulist.find((item) => item.link === activeMenu)?.icon;
   }, [params, pathname]);
@@ -115,7 +117,12 @@ export const AdminWrapper = (props: AdminWrapperProps) => {
 
   return (
     <div style={{ width: "100%" }}>
-      <div className={styles.wrapper} style={{ padding }} {...divProps} {...centerPanel}>
+      <div
+        className={styles.wrapper}
+        style={{ padding }}
+        {...divProps}
+        {...centerPanel}
+      >
         {children}
       </div>
     </div>

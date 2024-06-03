@@ -55,13 +55,18 @@ const Verification = () => {
         <p>Please enter the code we just send to email</p>
         <strong>{email}</strong>
         <form className={styles.form__main} onSubmit={handleSubmit(onSubmit)}>
-          <input type="tel" placeholder="Code" className={styles.field} {...register("token")} />
+          <input
+            type="tel"
+            placeholder="Code"
+            className={styles.field}
+            {...register("token")}
+          />
           <div>
             <p>Didn&apos;t receive code?</p>
             <button className={styles.resendbtn}>Resend Code</button>
           </div>
           <button type="submit" className={styles.form__button}>
-            {loading ? <Spinner size={25} /> : "Verify"}
+            {loading ? <Spinner size={14} /> : "Verify"}
           </button>
         </form>
       </main>

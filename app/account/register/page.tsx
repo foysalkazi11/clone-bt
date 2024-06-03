@@ -16,6 +16,7 @@ import { useRouter } from "next/navigation";
 import { toastError } from "library/toast";
 import { signUp } from "aws-amplify/auth";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import routes from "routes";
 
 const signUpSchema = z.object({
   email: z.string().email(),
@@ -63,7 +64,7 @@ const RegisterBigtopa = () => {
       // USER EXISTS
       if (existence !== StatusType.UserNotExist) {
         toastError("You have an existing account. Please Sign In");
-        return router.push("/account/join");
+        return router.push(routes.account.join);
       } else {
         // USER DOESN'T EXIST
         const { isSignUpComplete, nextStep } = await signUp({
@@ -141,7 +142,7 @@ const RegisterBigtopa = () => {
               Remember me
             </label>
             <button type="submit" className={styles.form__button}>
-              {signingUp ? <Spinner /> : "Sign Up"}
+              {signingUp ? <Spinner size={14} /> : "Sign Up"}
             </button>
           </form>
         </div>

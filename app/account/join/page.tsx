@@ -9,6 +9,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useAuthMethod } from "context/Auth.context";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import routes from "routes";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -22,14 +25,37 @@ const loginDefault: TLogin = {
 
 const JoinBigtopa = () => {
   const { signIn } = useAuthMethod();
+  const router = useRouter();
 
-  const { register, handleSubmit } = useForm<TLogin>({
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<TLogin>({
     resolver: zodResolver(loginSchema),
     defaultValues: loginDefault,
   });
 
   const [signingIn, setSigningIn] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  const onSuccess = () => {
+    // window.location.reload();
+    router.push(routes.account.dashboard);
+  };
+
+  const onSubmit = async (data: TLogin) => {
+    const { email, password } = data;
+    setSigningIn(true);
+    try {
+      await signIn(email, password, onSuccess);
+      setSigningIn(false);
+    } catch (error) {
+      setSigningIn(false);
+    } finally {
+      setSigningIn(false);
+    }
+  };
   return (
     <div className={styles.page}>
       <main className={styles.page__main}>
@@ -49,12 +75,29 @@ const JoinBigtopa = () => {
               <img src="/social/apple.svg" alt="Icons" height="25px" />
             </IconButton>
           </div>
-          <form autoComplete="off" className={styles.form__main}>
-            <label>
-              <input type="text" placeholder="Email" className={styles.field} autoComplete="off" autoSave="false" />
-            </label>
-            <label>
+          <form
+            autoComplete="off"
+            className={styles.form__main}
+            onSubmit={handleSubmit(onSubmit)}
+          >
+            <label className={styles.field__label}>
               <input
+                {...register("email")}
+                type="text"
+                placeholder="Email"
+                className={styles.field}
+                autoComplete="off"
+                autoSave="false"
+              />
+              {errors?.["email"] && (
+                <span className={styles.field__errorMessage}>
+                  {errors["email"].message}
+                </span>
+              )}
+            </label>
+            <label className={styles.field__label}>
+              <input
+                {...register("password")}
                 type={showPassword ? "text" : "password"}
                 placeholder="Password"
                 className={styles.field}
@@ -65,12 +108,19 @@ const JoinBigtopa = () => {
                 size={20}
                 onClick={() => setShowPassword((prev) => !prev)}
               />
+              {errors?.["password"] && (
+                <span className={styles.field__errorMessage}>
+                  {errors["password"].message}
+                </span>
+              )}
             </label>
             <label className={styles.form__checkbox}>
               <input type="checkbox" />
               Remember me
             </label>
-            <button className={styles.form__button}>Sign in</button>
+            <button className={styles.form__button}>
+              {signingIn ? <Spinner size={14} /> : "Sign in"}
+            </button>
           </form>
         </div>
         <div className={styles.cover}>
