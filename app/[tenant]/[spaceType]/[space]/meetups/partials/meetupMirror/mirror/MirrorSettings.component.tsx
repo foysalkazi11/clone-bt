@@ -1,3 +1,4 @@
+"usa client";
 import React, { useCallback } from "react";
 import styles from "./Mirror.module.scss";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -10,8 +11,14 @@ import { MeetupButton } from "../../meetups/Meetups.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 
 const cameraOptions = ["Logitech Webcam C930e", "System Camera"];
-const microphoneOptions = ["Headset Microphone (Plantronics C320)", "Standard Microphone"];
-const speakerOptions = ["Headset Earphone (Plantronics C320)", "Standard Speaker"];
+const microphoneOptions = [
+  "Headset Microphone (Plantronics C320)",
+  "Standard Microphone",
+];
+const speakerOptions = [
+  "Headset Earphone (Plantronics C320)",
+  "Standard Speaker",
+];
 type setting = "camera" | "microphone" | "speaker";
 const settingsSchema = z.object({
   camera: z.string(),
@@ -38,10 +45,23 @@ const MirrorSettings = () => {
   return (
     <div>
       <FormProvider {...methods}>
-        <form className={styles.mirrorSettingsContainer} onSubmit={methods.handleSubmit(onSubmit)}>
+        <form
+          className={styles.mirrorSettingsContainer}
+          onSubmit={methods.handleSubmit(onSubmit)}
+        >
           <Setting name="camera" label="Cameras" options={cameraOptions} />
-          <Setting name="microphone" label="Microphones" options={microphoneOptions} rightSight={<SoundWaveBtn />} />
-          <Setting name="speaker" label="Speakers" options={speakerOptions} rightSight={<PlayBtn />} />
+          <Setting
+            name="microphone"
+            label="Microphones"
+            options={microphoneOptions}
+            rightSight={<SoundWaveBtn />}
+          />
+          <Setting
+            name="speaker"
+            label="Speakers"
+            options={speakerOptions}
+            rightSight={<PlayBtn />}
+          />
           <MeetupButton butText="Enter Meetup" type="submit" />
         </form>
       </FormProvider>
@@ -76,7 +96,12 @@ type SettingProps = {
   rightSight?: React.ReactNode;
 };
 
-const Setting = ({ label, options, name = "", rightSight = "" }: SettingProps) => {
+const Setting = ({
+  label,
+  options,
+  name = "",
+  rightSight = "",
+}: SettingProps) => {
   const [show, setShow] = React.useState(false);
   const { setValue } = useFormContext();
 
@@ -91,7 +116,11 @@ const Setting = ({ label, options, name = "", rightSight = "" }: SettingProps) =
   const list = useCallback(
     (key: string, value: string) => {
       return (
-        <li onClick={() => updateValue(key, value)} key={value.toString()} className={styles.dropdownList}>
+        <li
+          onClick={() => updateValue(key, value)}
+          key={value.toString()}
+          className={styles.dropdownList}
+        >
           {value}
         </li>
       );
@@ -117,7 +146,9 @@ const Setting = ({ label, options, name = "", rightSight = "" }: SettingProps) =
       >
         {(value) => list(name, value)}
       </Combobox>
-      <div className={styles.mirrorSettingsContainer__singleSetting__checker}>{rightSight}</div>
+      <div className={styles.mirrorSettingsContainer__singleSetting__checker}>
+        {rightSight}
+      </div>
     </div>
   );
 };
