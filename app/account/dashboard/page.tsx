@@ -1,11 +1,15 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./page.module.scss";
 import Link from "next/link";
 import Button from "@atomic/atoms/Button/Button.component";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowRight, faArrowRightToBracket, faChevronRight } from "@fortawesome/pro-regular-svg-icons";
-import { useQuery } from "@apollo/client";
+import {
+  faArrowRight,
+  faArrowRightToBracket,
+  faChevronRight,
+} from "@fortawesome/pro-regular-svg-icons";
+import { useLazyQuery, useQuery } from "@apollo/client";
 import { LIST_USER_TENANT_INFO } from "@graphql/tenant.graphql";
 import { useUser } from "context/Auth.context";
 import { ListUserTenantInfoQuery, RoleType } from "@type/graphql";
@@ -13,6 +17,7 @@ import { useRouter } from "next/navigation";
 import routes from "routes";
 import TenantCard from "./partials/TenantCard.component";
 import createNumArray from "utils/arrar/createNumArray";
+import { signOut } from "aws-amplify/auth";
 const numberArray = createNumArray(5);
 
 const dashboardLink = [
@@ -38,13 +43,31 @@ type TActiveLink = (typeof dashboardLink)[number]["name"];
 
 const Dashboard = () => {
   const user = useUser();
-  const { data, loading, error } = useQuery(LIST_USER_TENANT_INFO, { variables: { email: user?.email } });
+  const [getUserTenantInfo, { data, loading, error }] = useLazyQuery(
+    LIST_USER_TENANT_INFO,
+    {
+      variables: { email: user?.email },
+    },
+  );
+
+  useEffect(() => {
+    if (user.email) {
+      getUserTenantInfo({ variables: { email: user?.email } });
+    } else {
+      window.location.reload();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user.email]);
 
   return (
     <div className={styles.dashboardContainer}>
       <Header />
       <WelcomeText userName={user?.name || user?.email} />
-      <TenantCardContainer loading={loading} userEmail={user?.email} tenants={data?.listUserTenantInfo} />
+      <TenantCardContainer
+        loading={loading}
+        userEmail={user?.email}
+        tenants={data?.listUserTenantInfo}
+      />
       <BottomText />
     </div>
   );
@@ -53,16 +76,26 @@ const Dashboard = () => {
 const BottomText = () => {
   const router = useRouter();
 
-  const handleRedirect = () => {
+  const handleRedirect = async () => {
+    await signOut();
     router.push(routes.account.join);
   };
   return (
     <div className={styles.bottomTextContainer}>
-      <p className={styles["bottomTextContainer__text--black"]}>Not seeing your workspace?</p>
-      <p className={styles["bottomTextContainer__text--primary"]} onClick={handleRedirect}>
+      <p className={styles["bottomTextContainer__text--black"]}>
+        Not seeing your workspace?
+      </p>
+      <p
+        className={styles["bottomTextContainer__text--primary"]}
+        onClick={handleRedirect}
+      >
         Try using a different email{" "}
       </p>
-      <FontAwesomeIcon icon={faArrowRight} className={styles.bottomTextContainer__icon} onClick={handleRedirect} />
+      <FontAwesomeIcon
+        icon={faArrowRight}
+        className={styles.bottomTextContainer__icon}
+        onClick={handleRedirect}
+      />
     </div>
   );
 };
@@ -86,10 +119,16 @@ type SpaceCardContainerProps = {
   loading?: boolean;
 };
 
-const TenantCardContainer = ({ userEmail = "", tenants = [], loading = false }: SpaceCardContainerProps) => {
+const TenantCardContainer = ({
+  userEmail = "",
+  tenants = [],
+  loading = false,
+}: SpaceCardContainerProps) => {
   return (
     <div className={styles.spaceCardContainer}>
-      <p className={styles.spaceCardContainer__spaceEmail}>Space for {userEmail}</p>
+      <p className={styles.spaceCardContainer__spaceEmail}>
+        Space for {userEmail}
+      </p>
       <div className={styles.spaceCardContainer__cardContainer}>
         {loading ? (
           <TenantLoading />
@@ -103,7 +142,8 @@ const TenantCardContainer = ({ userEmail = "", tenants = [], loading = false }: 
   );
 };
 
-const TenantLoading = () => numberArray.map((num) => <TenantCard.Skeleton key={num} />);
+const TenantLoading = () =>
+  numberArray.map((num) => <TenantCard.Skeleton key={num} />);
 
 const WelcomeText = ({ userName = "Name" }: { userName: string }) => {
   return (
@@ -115,10 +155,21 @@ const WelcomeText = ({ userName = "Name" }: { userName: string }) => {
 
 const Header = () => {
   const [activeLink, setActiveLink] = useState<TActiveLink | null>(null);
+  const router = useRouter();
+
+  const handleSignOut = async () => {
+    await signOut();
+    router.push(routes.account.join);
+    // window.location.replace(`/${tenant}`);
+  };
   return (
-    <header className={styles.header}>
+    <div className={styles.header}>
       <div className={styles.header__logoContainer}>
-        <img className={styles.header__logo} src="/logo_primary.svg" alt="logo" />
+        <img
+          className={styles.header__logo}
+          src="/logo_primary.svg"
+          alt="logo"
+        />
         <p className={styles.header__brandName}>BigTopa</p>
       </div>
 
@@ -128,20 +179,27 @@ const Header = () => {
             <Link
               key={link.name + index}
               href={link.url}
-              className={`${styles.header__link} ${activeLink === link.name && styles.header__link__active}`}
+              className={`${styles.header__link} ${
+                activeLink === link.name && styles.header__link__active
+              }`}
             >
               {link.name}
             </Link>
           );
         })}
       </div>
-      <Button style={{ width: "11.7rem", height: "3.2rem", borderRadius: ".6rem" }}>
+      <Button
+        onClick={handleSignOut}
+        style={{ width: "11.7rem", height: "3.2rem", borderRadius: ".6rem" }}
+        variant="contained"
+        color="primary"
+      >
         <div className={styles.header__signOutBtn}>
           <p className={styles.header__signOutBtn__text}>Sign Out</p>
           <FontAwesomeIcon icon={faArrowRightToBracket} />
         </div>
       </Button>
-    </header>
+    </div>
   );
 };
 export default Dashboard;

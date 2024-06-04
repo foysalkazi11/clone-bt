@@ -113,7 +113,7 @@ export const List = (props: IParticipants) => {
   const { id, tenant } = useSpace();
   return (
     <article ref={ref} className={styles.list__card}>
-      <Avatar src={member.image} />
+      <Avatar src={member?.image} />
       <div className={styles.list__content}>
         <header className={styles.list__header}>
           <h3>

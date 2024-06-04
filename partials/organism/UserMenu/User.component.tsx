@@ -25,14 +25,21 @@ const UserMenu = () => {
     let menu: TMenu[] = [];
 
     if (user) {
-      menu.push({
-        title: "Log Out",
-        icon: faRightFromBracket,
-        handler: async () => {
-          await signOut();
-          window.location.replace(`/${tenant}`);
+      menu = [
+        {
+          title: "Profile",
+          icon: faUser,
+          url: `/${tenant}/${routes.userProfile}`,
         },
-      });
+        {
+          title: "Log Out",
+          icon: faRightFromBracket,
+          handler: async () => {
+            await signOut();
+            window.location.replace(`/${tenant}`);
+          },
+        },
+      ];
     }
 
     if (isMd && !user) {

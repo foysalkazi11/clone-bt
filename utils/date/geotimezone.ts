@@ -160,24 +160,31 @@ function getCurrentDateWithGMTOffset(gmtOffset: number) {
   const now = new Date();
   const gmtOffsetMilliseconds = gmtOffset * 60 * 1000; // Convert minutes to milliseconds
   const adjustedTime = new Date(now.getTime() + gmtOffsetMilliseconds);
-  const localTime = convertUtcToLocalTime(adjustedTime.toISOString());
+  const localTime = convertUtcToLocalTime(adjustedTime);
   return localTime;
 }
 
-function convertUtcToLocalTime(utcDateString: string) {
+function convertUtcToLocalTime(utcDateString: Date) {
+  // let year = date.getUTCFullYear();
+  // let month = (date.getUTCMonth() + 1).toString().padStart(2, "0"); // Months are zero-based, so we add 1
+  // let day = date.getUTCDate().toString().padStart(2, "0");
+  // let hours = date.getUTCHours().toString().padStart(2, "0");
+  // let minutes = date.getUTCMinutes().toString().padStart(2, "0");
+  // let seconds = date.getUTCSeconds().toString().padStart(2, "0");
+
   // Parse the UTC date string
-  const utcDate = new Date(utcDateString);
+  //const utcDate = new Date(utcDateString);
 
   // Get the local time zone offset in milliseconds
-  const localOffset = utcDate.getTimezoneOffset() * 60 * 1000;
+  //const localOffset = utcDate.getTimezoneOffset() * 60 * 1000;
 
   // Create a new date object with the local time
-  const localDate = new Date(utcDate.getTime() - localOffset);
+  //const localDate = new Date(utcDate.getTime() - localOffset);
 
   // Format the local time in desired format (12-hour clock with AM/PM)
-  const hours = localDate.getHours() % 12 || 12;
-  const minutes = localDate.getMinutes().toString().padStart(2, "0");
-  const amPm = localDate.getHours() >= 12 ? "PM" : "AM";
+  const hours = utcDateString.getUTCHours() % 12 || 12;
+  const minutes = utcDateString.getUTCMinutes().toString().padStart(2, "0");
+  const amPm = utcDateString.getUTCHours() >= 12 ? "PM" : "AM";
   const formattedLocalTime = `${hours}:${minutes} ${amPm}`;
 
   return formattedLocalTime;

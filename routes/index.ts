@@ -4,6 +4,8 @@ const routes = Object.freeze({
     dashboard: "/account/dashboard",
     register: "/account/register",
     join: "/account/join",
+    verification: "/account/verification",
+    completeProfile: "/account/complete-profile",
   },
   hub: `/space/home/meetups`,
   auth: {
@@ -46,4 +48,8 @@ const routes = Object.freeze({
 
 export default routes;
 
-export const PUBLIC_ROUTES = Object.freeze([routes.auth.login, routes.auth.signup, routes.auth.verification]);
+export const PUBLIC_ROUTES = Object.freeze([
+  routes.auth.login,
+  routes.auth.signup,
+  routes.auth.verification,
+]);

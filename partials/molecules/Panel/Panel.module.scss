@@ -69,6 +69,21 @@ $sideTrayWidth: 0px;
     width: 100% !important;
     transition: transform 0.5s ease-in-out;
   }
+  &__right:hover .image {
+    left: -40px;
+  }
+  &__right:hover .button {
+    color: var(--color-white);
+    background-color: var(--primary-color, #fe5d1f);
+  }
+
+  &__left:hover .image {
+    right: 5px;
+  }
+  &__left:hover .button {
+    color: var(--color-white);
+    background-color: var(--primary-color, #fe5d1f);
+  }
 }
 
 .image {

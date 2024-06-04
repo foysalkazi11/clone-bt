@@ -6,6 +6,7 @@ import { faLocationDot } from "@fortawesome/pro-light-svg-icons";
 import { keepTillComma } from "utils/string/split";
 import Tippy from "library/tippy";
 import Icon from "@atomic/atoms/Icon/Icon.component";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 
 type ClockProps = {
   cityInfo: CityInfoType;
@@ -74,6 +75,8 @@ export const LocationAndTime = ({ location = "", timeZone = "" }: { location: st
     </div>
   );
 };
+
+LocationAndTime.Skeleton = <Skeleton line={1} width={"75%"} />;
 
 const LocationUnderTooltip = ({ location }: { location: string }) => {
   return (

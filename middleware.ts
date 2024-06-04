@@ -7,6 +7,7 @@ export async function middleware(request: NextRequest) {
   const rootRedirect = NextResponse.redirect(new URL("https://bigtopa.com/"));
 
   const { pathname } = request.nextUrl;
+
   const match = pathname.match(/^\/(\w+)(\/|$)/);
 
   // If the tenant is not found or tenant name is corrupted
@@ -14,10 +15,14 @@ export async function middleware(request: NextRequest) {
 
   const tenant = match[1];
   response.headers.set("Tenant", tenant);
-  const tenantRedirect = NextResponse.redirect(new URL(`/${tenant}`, request.url));
+  const tenantRedirect = NextResponse.redirect(
+    new URL(`/${tenant}`, request.url),
+  );
 
   const session = await getSession();
-  const loggedIn = session?.tokens?.idToken !== undefined && session?.tokens?.accessToken !== undefined;
+  const loggedIn =
+    session?.tokens?.idToken !== undefined &&
+    session?.tokens?.accessToken !== undefined;
 
   if (loggedIn) {
     const payload: any = session?.tokens?.idToken?.payload!;
@@ -31,24 +36,25 @@ export async function middleware(request: NextRequest) {
     if (isPublicPath(pathname, tenant) && pathname !== `/${tenant}`) {
       return tenantRedirect;
     }
-
     // If the user exists in this tenant and is logged in
-    if (user) {
-      response.headers.set("id", user.uId);
-      response.headers.set("role", user.rl as RoleType);
-      response.headers.set("name", user.dn);
+    if (user || PROTECTED_PAGES.includes(pathname)) {
+      response.headers.set("id", user?.uId || payload?.["custom:_id"]);
+      response.headers.set("role", (user?.rl as RoleType) || "admin");
+      response.headers.set("name", user?.dn || payload?.["name"]);
       response.headers.set("email", payload?.email);
       response.headers.set("existing", "yes");
-
       return response;
     }
     // If the user doesn't exists in this tenant but logged in
     else return tenantRedirect;
   } else {
-    // If the user is not accessing tenant specific public pages
-    if (GLOBAL_TENANTS.includes(tenant)) return rootRedirect;
+    // If the user is try to access protected pages but not logged in redirect to login page
+    if (PROTECTED_PAGES.includes(pathname))
+      return NextResponse.redirect(new URL(`/account/join`, request.url));
     // If the user is accessing tenant specific public pages
     else if (isPublicPath(pathname, tenant)) return response;
+    // If the user is not accessing tenant specific public pages
+    else if (GLOBAL_TENANTS.includes(tenant)) return rootRedirect;
     // If the user is accessing tenant specific restricted pages
     else return tenantRedirect;
   }
@@ -69,6 +75,7 @@ export const config = {
 };
 
 const GLOBAL_TENANTS = ["account"];
+const PROTECTED_PAGES = ["/account/dashboard", "/account/complete-profile"];
 const AUTH_PAGES = [];
 function isPublicPath(path: string, tenant: string) {
   const publicPaths = [
@@ -77,6 +84,9 @@ function isPublicPath(path: string, tenant: string) {
     `/${tenant}/login/verification`,
     `/${tenant}/signup`,
     `/${tenant}/signup/verification`,
+    `/account/join`,
+    `/account/register`,
+    `/account/verification`,
   ];
   return publicPaths.includes(path);
 }

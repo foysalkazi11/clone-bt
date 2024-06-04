@@ -4,6 +4,7 @@ import React, { useMemo } from "react";
 
 import styles from "./Panel.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
+import useHover from "hooks/interface/useHover";
 
 interface PanelProps {
   open?: boolean;
@@ -32,16 +33,29 @@ const Panel: React.FC<PanelProps> = (props) => {
     ...swiperHandlers
   } = props;
 
+  const [hoverRef, hover] = useHover();
+
   return (
-    <div className={`${styles.tray} ${styles[direction!]} ${open ? styles.open : styles.close}`} {...swiperHandlers}>
+    <div
+      className={`${styles.tray} ${styles[direction!]} ${
+        open ? styles.open : styles.close
+      } ${hover && styles[`tray__${direction}`]} `}
+      {...swiperHandlers}
+    >
       <div className={styles.image} onClick={onToggle}>
         {!open && !always ? null : (
           <div className={styles.button} onClick={onOpen}>
-            {typeof icon === "string" ? <img src={icon} alt="icon" /> : <Icon icon={icon} size={20} />}
+            {typeof icon === "string" ? (
+              <img src={icon} alt="icon" />
+            ) : (
+              <Icon icon={icon} size={20} />
+            )}
           </div>
         )}
       </div>
-      <div className={styles.overlay}>{children}</div>
+      <div className={styles.overlay} ref={hoverRef}>
+        {children}
+      </div>
     </div>
   );
 };

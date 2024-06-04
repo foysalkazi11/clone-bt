@@ -11,7 +11,18 @@ interface ButtonProps extends InputHTMLAttributes<HTMLButtonElement> {
 }
 
 const Button: React.FC<ButtonProps> = (props) => {
-  let { variant, color, width, fullWidth, className, children, type, disabled, align, ...buttonProps } = props;
+  let {
+    variant,
+    color,
+    width,
+    fullWidth,
+    className,
+    children,
+    type,
+    disabled,
+    align,
+    ...buttonProps
+  } = props;
 
   let variantClass: string;
   switch (variant) {
@@ -27,9 +38,9 @@ const Button: React.FC<ButtonProps> = (props) => {
   }
   return (
     <button
-      className={`${styles[`btn${variantClass}-${color}`]} ${fullWidth ? styles.fullWidth : ""} ${
-        disabled ? styles.disabled : ""
-      } ${className ? className : ""}`}
+      className={`${styles[`btn${variantClass}-${color}`]} ${
+        fullWidth ? styles.fullWidth : ""
+      } ${disabled ? styles.disabled : ""} ${className ? className : ""}`}
       {...buttonProps}
       style={{ width, textAlign: align, ...buttonProps.style }}
     >

@@ -1,6 +1,7 @@
 import React, { InputHTMLAttributes, useState } from "react";
 
 import styles from "./Combobox.module.scss";
+import { useFormContext } from "react-hook-form";
 
 //@ts-ignore
 interface ComboboxProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -12,11 +13,15 @@ interface ComboboxProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 const Combobox: React.FC<ComboboxProps> = (props) => {
-  const { label, className, options, show, children, ...inputProps } = props;
+  const { label, className, options, show, children, name = "", ...inputProps } = props;
+  const {
+    formState: { errors },
+    register = () => {},
+  } = useFormContext<any>();
   return (
     <div className={`${className || ""} ${styles.combobox}`}>
       <fieldset className={styles.field}>
-        <input placeholder="" type="text" {...inputProps} />
+        <input placeholder="" type="text" {...inputProps} {...register(name || "")} />
         <label>{label}</label>
       </fieldset>
       {show ? <ul className={styles.options}>{options.map((option) => children(option))}</ul> : null}
