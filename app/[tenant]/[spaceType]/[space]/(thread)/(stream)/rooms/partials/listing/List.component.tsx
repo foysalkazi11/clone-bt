@@ -4,13 +4,11 @@ import {
   faPlus,
 } from "@fortawesome/pro-light-svg-icons";
 import { faChevronRight } from "@fortawesome/pro-light-svg-icons";
-import { useRouter } from "next/navigation";
 import React, { Fragment } from "react";
 
 import styles from "./List.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useSpace } from "context/Space.context";
-import Header from "@atomic/organism/Spaceheader/Spaceheader.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Link from "next/link";
@@ -57,8 +55,9 @@ const RoomListSkeleton = () =>
   numberArray.map((num) => <Room.Skeleton key={num} />);
 
 const Room = (props: TRoom) => {
-  const { id, tenant } = useSpace();
+  const { tenant } = useSpace();
   const { slug, name, description, spaceId } = props;
+
   return (
     <div className={styles.room}>
       <h3>{name}</h3>
