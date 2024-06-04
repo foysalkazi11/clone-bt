@@ -1,51 +1,47 @@
 "use client";
-import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
-import React, { Fragment } from "react";
-import BlogList from "./partials/listing/List.component";
-import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import { faMessagePen, faPlus } from "@fortawesome/pro-regular-svg-icons";
-import Link from "next/link";
-import Icon from "@atomic/atoms/Icon/Icon.component";
-import { useSpace } from "context/Space.context";
+import Panel from "@atomic/molecules/Panel/Panel.component";
+import React, { Fragment, PropsWithChildren, useState } from "react";
 
-import { useParams } from "next/navigation";
+import styles from "./layout.module.scss";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
+import { faPlus } from "@fortawesome/pro-light-svg-icons";
+import Link from "next/link";
+import routes from "routes";
+import BlogList from "../(stream)/blogs/partials/listing/List.component";
+import useNavigation from "hooks/useNavigation";
+import usePanelNavigation from "hooks/usePanelNavigation";
 import { useQuery } from "@apollo/client";
 import { GET_SPACE_BLOGS } from "@graphql/blog.graphql";
-import useNavigation from "hooks/useNavigation";
-import routes from "routes";
-import usePanelNavigation from "hooks/usePanelNavigation";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import styles from "./layout.module.scss";
+import { id } from "date-fns/locale";
+import { useSpace } from "context/Space.context";
 
-const BlogsLayout = ({ children }: { children: React.ReactNode }) => {
+const BlogDetailsLayout = ({ children }: PropsWithChildren) => {
   const { id } = useSpace();
   const navigation = useNavigation();
   const navigate = usePanelNavigation("center");
-  const params = useParams<{ tenant: string; blogId: string }>();
 
   const { data, loading } = useQuery(GET_SPACE_BLOGS, {
     variables: { spaceId: id },
   });
 
-  const centerText = (
-    <div
-      // onClick={() => router.push(`${blogRoute}/edit`)}
-      className={styles.textContainer}
-    >
-      <IconButton
-        iconColor="#fe5d1f"
-        iconSize={21}
-        icon={faMessagePen}
-        size={21}
-      />
-      <p className={styles.textContainer__text}>Blogs</p>
-    </div>
-  );
+  const [show, setShow] = useState(false);
 
   return (
-    <SpaceWrapper>
-      {params.blogId && children}
-      <Fragment>
+    <Fragment>
+      <div
+        style={{ width: show ? "calc(50% - 10rem)" : "100%" }}
+        className={styles.container}
+      >
+        {children}
+      </div>
+      <Panel
+        width="33%"
+        always
+        direction="right"
+        open={show}
+        onToggle={() => setShow(!show)}
+      >
         <Actionbar title="Blogs">
           <Link
             href={navigation.toSpace({
@@ -68,9 +64,9 @@ const BlogsLayout = ({ children }: { children: React.ReactNode }) => {
           </Link>
         </Actionbar>
         <BlogList loading={loading} blogs={data?.getAllSpaceBlogs ?? []} />
-      </Fragment>
-    </SpaceWrapper>
+      </Panel>
+    </Fragment>
   );
 };
 
-export default BlogsLayout;
+export default BlogDetailsLayout;

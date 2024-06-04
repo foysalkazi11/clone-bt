@@ -1,17 +1,10 @@
 "use client";
-import { useLazyQuery, useMutation, useQuery } from "@apollo/client";
-import {
-  faChevronLeft,
-  faChevronRight,
-  faTimes,
-} from "@fortawesome/pro-light-svg-icons";
-import { Editor, useEditor } from "@tiptap/react";
+import { useMutation, useQuery } from "@apollo/client";
+import { useEditor } from "@tiptap/react";
 import { useUser } from "context/Auth.context";
 import React, { useEffect, useState } from "react";
 
 import styles from "./page.module.scss";
-import Icon from "@atomic/atoms/Icon/Icon.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { GET_ARCHIVES } from "@graphql/archive.graphql";
 import {
   CREATE_SPACE_BLOG,
@@ -195,7 +188,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
   });
 
   return (
-    <>
+    <div>
       <AdminHeader
         middleText="Blog"
         onClose={() => router.push(blogs)}
@@ -234,7 +227,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
           Save
         </button>
       </div>
-    </>
+    </div>
   );
 };
 

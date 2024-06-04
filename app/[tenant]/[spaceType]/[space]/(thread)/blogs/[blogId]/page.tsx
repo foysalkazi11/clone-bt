@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { Fragment, useMemo } from "react";
 import styles from "./page.module.scss";
 import { Editor, generateHTML } from "@tiptap/react";
 import { useQuery } from "@apollo/client";
@@ -53,7 +53,7 @@ const BlogDetails = () => {
   });
 
   return (
-    <>
+    <Fragment>
       <AdminHeader
         middleText="Blog"
         onClose={() => router.push(blogs)}
@@ -74,7 +74,7 @@ const BlogDetails = () => {
           </div>
         )}
       </div>
-    </>
+    </Fragment>
   );
 };
 
