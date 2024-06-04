@@ -16,7 +16,7 @@ import { faMicrophone, faVideo } from "@fortawesome/pro-light-svg-icons";
 import Mirror from "./mirror/Mirror.component";
 import { faArrowLeft } from "@fortawesome/pro-regular-svg-icons";
 import MeetupHeader from "../meetupHeader/MeetupHeader.component";
-import { MeetupPanel } from "../../page";
+import { MeetupPanel } from "../../../(thread)/(stream)/meetups/page";
 
 const menu = ["Mirror", "Peek"] as const;
 
@@ -42,7 +42,8 @@ type MeetupMirrorProps = {
 
 const MeetupMirror = ({ changePanel = () => {} }: MeetupMirrorProps) => {
   const [toggler, setToggler] = React.useState(true);
-  const [tabValue, setTabValue] = React.useState<(typeof menu)[number]>("Mirror");
+  const [tabValue, setTabValue] =
+    React.useState<(typeof menu)[number]>("Mirror");
 
   const methods = useForm({
     defaultValues: defaultMeetupDetails,
@@ -51,9 +52,17 @@ const MeetupMirror = ({ changePanel = () => {} }: MeetupMirrorProps) => {
 
   return (
     <React.Fragment>
-      <MeetupHeader title="Meetup Mirror" onBack={() => changePanel("meetup")} />
+      <MeetupHeader
+        title="Meetup Mirror"
+        onBack={() => changePanel("meetup")}
+      />
       <div className={styles.meetupMirrorContainer}>
-        <TabMenu menus={menu} value={tabValue} setTabValue={setTabValue} variant="outlined">
+        <TabMenu
+          menus={menu}
+          value={tabValue}
+          setTabValue={setTabValue}
+          variant="outlined"
+        >
           <TabContent id="Mirror" value={tabValue}>
             <Mirror />
           </TabContent>

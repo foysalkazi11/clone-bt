@@ -11,7 +11,7 @@ import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import Button from "@atomic/atoms/Button/Button.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import MeetupHeader from "../meetupHeader/MeetupHeader.component";
-import { MeetupPanel } from "../../page";
+import { MeetupPanel } from "../../../(thread)/(stream)/meetups/page";
 
 const meetupDetailsSchema = z.object({
   meetupName: z.string(),
@@ -43,7 +43,10 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
 
   return (
     <div className={styles.meetups}>
-      <MeetupHeader title="Schedule Meetup" onBack={() => changePanel("meetup")} />
+      <MeetupHeader
+        title="Schedule Meetup"
+        onBack={() => changePanel("meetup")}
+      />
       <div className={styles.meetups__content}>
         <ToggleCard
           noRoute
@@ -85,7 +88,13 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
               />
             </div>
             <fieldset className=" flex jc-center">
-              <Button type="submit" align="center" variant="contained" color="secondary" width={220}>
+              <Button
+                type="submit"
+                align="center"
+                variant="contained"
+                color="secondary"
+                width={220}
+              >
                 {"Save Meetup"}
               </Button>
             </fieldset>

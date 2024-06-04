@@ -7,8 +7,8 @@ import Combobox from "@atomic/atoms/Forms/combobox/Combobox.component";
 import { z } from "zod";
 import { FormProvider, useForm, useFormContext } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { MeetupButton } from "../../meetups/Meetups.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
+import { MeetupButton } from "app/[tenant]/[spaceType]/[space]/(thread)/(stream)/meetups/partials/meetups/Meetups.component";
 
 const cameraOptions = ["Logitech Webcam C930e", "System Camera"];
 const microphoneOptions = [
