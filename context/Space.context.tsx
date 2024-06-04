@@ -21,9 +21,9 @@ const DefaultSpace: TSpace = {
   isHome: true,
   breadcrumbs: [],
   panel: {
-    left: windowObj?.matchMedia("(min-width: 768px)").matches,
+    left: false,
     center: true,
-    right: windowObj?.matchMedia("(min-width: 768px)").matches,
+    right: false,
   },
   space: {
     _id: "home",
