@@ -42,12 +42,14 @@ const VerificationPage = ({ params }: { params: { tenant: string } }) => {
     if (!email) return;
     setLoading(true);
     try {
-      await confirmSignUp({
+      const confirm = await confirmSignUp({
         username: email,
         confirmationCode: data.token,
       });
-      const { isSignedIn, nextStep } = await autoSignIn();
-      if (isSignedIn && nextStep.signInStep === "DONE") {
+
+      // const { isSignedIn, nextStep } = await autoSignIn();
+
+      if (confirm?.isSignUpComplete) {
         await createUser({
           variables: {
             input: {
