@@ -23,9 +23,10 @@ export async function middleware(request: NextRequest) {
   const loggedIn =
     session?.tokens?.idToken !== undefined &&
     session?.tokens?.accessToken !== undefined;
+  const payload: any = session?.tokens?.idToken?.payload!;
+  const isUserInfo = payload?.["custom:userInfo"];
 
-  if (loggedIn) {
-    const payload: any = session?.tokens?.idToken?.payload!;
+  if (loggedIn && isUserInfo) {
     const userProfiles = JSON.parse(payload?.["custom:userInfo"]);
     const user = userProfiles[tenant];
 

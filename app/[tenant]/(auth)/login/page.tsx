@@ -99,6 +99,7 @@ const LoginPage = ({ params }: PageProps) => {
     //   }
     //   setSigningIn(false);
     // } else {
+
     const result = await checkUser({
       variables: {
         input: {
@@ -112,9 +113,12 @@ const LoginPage = ({ params }: PageProps) => {
     if (existence === StatusType.CurrentTenantExist || existingUser) {
       await signIn(data.email, data.password, onSuccess, onError);
     } else {
-      toastError("You dont have account in this tenant. You need to register in this tenant", {
-        autoClose: 10000,
-      });
+      toastError(
+        "You dont have account in this tenant. You need to register in this tenant",
+        {
+          autoClose: 10000,
+        },
+      );
     }
     // }
   };
@@ -129,14 +133,27 @@ const LoginPage = ({ params }: PageProps) => {
     <section className={styles.auth}>
       <aside className={styles.auth__aside}>
         <img src="/logo.png" alt="Tenant Logo" />
-        <p>Welcome back to the Blending 101. We hope you continue to blend life into your lifestyle!</p>
+        <p>
+          Welcome back to the Blending 101. We hope you continue to blend life
+          into your lifestyle!
+        </p>
       </aside>
       <main className={styles.auth__main}>
         <img className={styles.auth__logo} src="/logo.png" alt="Tenant Logo" />
         <h1 className={styles.auth__title}>Log In</h1>
         <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
-          <input placeholder="Your email" type="email" {...register("email")} autoComplete="off" />
-          <input placeholder="Password" type="password" autoComplete="off" {...register("password")} />
+          <input
+            placeholder="Your email"
+            type="email"
+            {...register("email")}
+            autoComplete="off"
+          />
+          <input
+            placeholder="Password"
+            type="password"
+            autoComplete="off"
+            {...register("password")}
+          />
           <button type="submit">{signingIn ? <Spinner /> : "Log In"}</button>
         </form>
         <p className={styles.auth__divider}>or</p>
@@ -155,7 +172,8 @@ const LoginPage = ({ params }: PageProps) => {
           </IconButton>
         </div>
         <p className={styles.auth__suggestion}>
-          Don&apos;t already have an account? <Link href={`/${params.tenant}/signup`}>Sign Up</Link>
+          Don&apos;t already have an account?{" "}
+          <Link href={`/${params.tenant}/signup`}>Sign Up</Link>
         </p>
       </main>
     </section>
