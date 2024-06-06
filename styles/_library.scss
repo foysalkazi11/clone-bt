@@ -5,11 +5,15 @@
 */
 $color1: rgba(0, 0, 0, 0.7);
 $color2: var(--secondary-color);
+$tooltip-shadow: rgba(85, 85, 85, 0.2);
 
 .react-datepicker {
   font-family: inherit !important;
   font-size: 1.3rem !important;
-  box-shadow: 0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 9px 28px 8px rgba(0, 0, 0, 0.05);
+  box-shadow:
+    0 6px 16px 0 rgba(0, 0, 0, 0.08),
+    0 3px 6px -4px rgba(0, 0, 0, 0.12),
+    0 9px 28px 8px rgba(0, 0, 0, 0.05);
   border: none !important;
   // Pointer type of Shape
   &__triangle {
@@ -129,8 +133,8 @@ $color2: var(--secondary-color);
 div[data-html2canvas-ignore] {
   font-family: var(--font-inter);
   & img {
-    filter: brightness(0) saturate(100%) invert(43%) sepia(23%) saturate(7411%) hue-rotate(353deg) brightness(97%)
-      contrast(107%) !important;
+    filter: brightness(0) saturate(100%) invert(43%) sepia(23%) saturate(7411%)
+      hue-rotate(353deg) brightness(97%) contrast(107%) !important;
   }
 }
 
@@ -171,13 +175,38 @@ div[data-html2canvas-ignore] {
   // font-size: 13px;
   // border-radius: 4px;
   // display: block;
+  // font-size: 1.2rem;
+  // color: var(--color-text);
+  // border: 1px solid #e5e5e5;
+  // background-color: #ffffff;
+  // box-shadow: 0px 4px 4px 0px #55555540;
+  // border-radius: 0.6rem;
+  // padding: 0.8rem 1rem;
+}
+
+.tooltip_design_system {
   font-size: 1.2rem;
   color: var(--color-text);
   border: 1px solid #e5e5e5;
   background-color: #ffffff;
-  box-shadow: 0px 4px 4px 0px #55555540;
+  // box-shadow: 0px 4px 4px 0px #55555540;
   border-radius: 0.6rem;
   padding: 0.8rem 1rem;
+}
+#tooltip[data-popper-placement^="top"] {
+  box-shadow: 0 4px 4px 0px $tooltip-shadow; /* Bottom shadow for top placement */
+}
+
+#tooltip[data-popper-placement^="bottom"] {
+  box-shadow: 0 -4px 4px 0px $tooltip-shadow; /* Top shadow for bottom placement */
+}
+
+#tooltip[data-popper-placement^="left"] {
+  box-shadow: 4px 0 4px 0px $tooltip-shadow; /* Right shadow for left placement */
+}
+
+#tooltip[data-popper-placement^="right"] {
+  box-shadow: -4px 0 4px 0px $tooltip-shadow; /* Left shadow for right placement */
 }
 
 #tooltip[data-show] {
@@ -190,7 +219,23 @@ div[data-html2canvas-ignore] {
   width: 12px;
   height: 12px;
   background: inherit;
-  box-shadow: 4px 4px 4px 0px #55555540;
+  // box-shadow: 4px 4px 4px 0px #55555540;
+}
+
+#tooltip[data-popper-placement^="top"] > #arrow::before {
+  box-shadow: 4px 4px 4px 0px $tooltip-shadow; /* Bottom shadow for top placement */
+}
+
+#tooltip[data-popper-placement^="bottom"] > #arrow::before {
+  box-shadow: 0 -4px 4px 0px $tooltip-shadow; /* Top shadow for bottom placement */
+}
+
+#tooltip[data-popper-placement^="left"] > #arrow::before {
+  box-shadow: 4px 0 4px 0px $tooltip-shadow; /* Right shadow for left placement */
+}
+
+#tooltip[data-popper-placement^="right"] > #arrow::before {
+  box-shadow: -4px 0 4px 0px $tooltip-shadow; /* Left shadow for right placement */
 }
 
 #arrow {
@@ -204,19 +249,19 @@ div[data-html2canvas-ignore] {
 }
 
 #tooltip[data-popper-placement^="top"] > #arrow {
-  bottom: -8px;
+  bottom: -6px;
 }
 
 #tooltip[data-popper-placement^="bottom"] > #arrow {
-  top: -8px;
+  top: -6px;
 }
 
 #tooltip[data-popper-placement^="left"] > #arrow {
-  right: -8px;
+  right: -6px;
 }
 
 #tooltip[data-popper-placement^="right"] > #arrow {
-  left: -8px;
+  left: -6px;
 }
 
 /* react/tippy end ........ */

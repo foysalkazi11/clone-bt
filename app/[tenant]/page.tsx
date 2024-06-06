@@ -4,8 +4,11 @@ import { useQuery } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
 import {
+  IconDefinition,
+  faFlagPennant,
   faSearch,
   faSliders,
+  faUser,
 } from "@fortawesome/pro-regular-svg-icons";
 import {
   GET_ALL_RECENT_SPACES,
@@ -96,7 +99,7 @@ const Space = ({ params }: PageProps) => {
             </HideOnMobile>
           </div>
           <div className={styles.discovery}>
-            {user && (
+            {user && userRecentSpaces?.getAllRecentSpaces.spaces?.length ? (
               <div>
                 <div className={styles.headline}>
                   <h3>Recent Spaces</h3>
@@ -117,7 +120,7 @@ const Space = ({ params }: PageProps) => {
                   />
                 </CarouselContainer>
               </div>
-            )}
+            ) : null}
             <div>
               <div className={styles.headline}>
                 <h3>Featured Communities</h3>

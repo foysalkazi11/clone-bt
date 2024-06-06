@@ -60,7 +60,7 @@ const VerificationPage = ({ params }: { params: { tenant: string } }) => {
       const { isSignedIn, nextStep } = await autoSignIn();
       if (isSignedIn && nextStep.signInStep === "DONE") {
         return window.location.reload();
-      }
+      } else throw new Error("Could not confirm sign up");
     } catch (error: any) {
       toastError(error.message);
       setLoading(false);

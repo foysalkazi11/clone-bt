@@ -103,6 +103,7 @@ const LoginPage = ({ params }: PageProps) => {
     //   }
     //   setSigningIn(false);
     // } else {
+
     const result = await checkUser({
       variables: {
         input: {

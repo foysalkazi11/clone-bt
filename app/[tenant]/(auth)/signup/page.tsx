@@ -64,7 +64,10 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
         throw new Error("User already exists in this tenant");
       } else if (existence === StatusType.DifferentTenantExist) {
         router.push(`/${tenant}/login?member=existing`);
-        toastError("User already exists in this platform under different tenant", { autoClose: 5000 });
+        toastError(
+          "User already exists in this platform under different tenant",
+          { autoClose: 5000 },
+        );
         localStorage.clear();
       } else {
         const { isSignUpComplete, nextStep } = await signUp({
@@ -98,14 +101,27 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
     <section className={styles.auth}>
       <aside className={styles.auth__aside}>
         <img src="/logo.png" alt="Tenant Logo" />
-        <p>Welcome back to the Blending 101. We hope you continue to blend lif into your lifestyle!</p>
+        <p>
+          Welcome back to the Blending 101. We hope you continue to blend lif
+          into your lifestyle!
+        </p>
       </aside>
       <main className={styles.auth__main}>
         <img className={styles.auth__logo} src="/logo.png" alt="Tenant Logo" />
         <h1 className={styles.auth__title}>Sign Up</h1>
         <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
-          <input placeholder="Your email" type="email" autoComplete="off" {...register("email")} />
-          <input placeholder="Password" type="password" autoComplete="off" {...register("password")} />
+          <input
+            placeholder="Your email"
+            type="email"
+            autoComplete="off"
+            {...register("email")}
+          />
+          <input
+            placeholder="Password"
+            type="password"
+            autoComplete="off"
+            {...register("password")}
+          />
           <button type="submit">{loading ? <Spinner /> : "Sign Up"}</button>
         </form>
         <p className={styles.auth__divider}>or</p>
@@ -124,7 +140,8 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
           </IconButton>
         </div>
         <p className={styles.auth__suggestion}>
-          Already have an account? <Link href={`/${params.tenant}/login`}>Login</Link>
+          Already have an account?{" "}
+          <Link href={`/${params.tenant}/login`}>Login</Link>
         </p>
       </main>
     </section>

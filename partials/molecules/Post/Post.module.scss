@@ -46,6 +46,7 @@
     }
   }
   &__action {
+    display: flex;
     @include respond(md) {
       display: none;
     }

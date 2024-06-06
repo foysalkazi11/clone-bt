@@ -24,11 +24,10 @@ export async function middleware(request: NextRequest) {
   const loggedIn =
     session?.tokens?.idToken !== undefined &&
     session?.tokens?.accessToken !== undefined;
+  const payload: any = session?.tokens?.idToken?.payload!;
+  const isUserInfo = payload?.["custom:userInfo"];
 
-  console.log(loggedIn);
-  if (loggedIn) {
-    const payload: any = session?.tokens?.idToken?.payload!;
-    if (payload?.["custom:userInfo"] === undefined) return response;
+  if (loggedIn && isUserInfo) {
     const userProfiles = JSON.parse(payload?.["custom:userInfo"]);
     const user = userProfiles[tenant];
 
@@ -36,10 +35,6 @@ export async function middleware(request: NextRequest) {
 
     response.headers.set("token", token);
 
-    console.log(
-      pathname,
-      isPublicPath(pathname, tenant) && pathname !== `/${tenant}`,
-    );
     if (isPublicPath(pathname, tenant) && pathname !== `/${tenant}`) {
       return tenantRedirect;
     }
