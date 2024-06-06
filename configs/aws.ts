@@ -10,8 +10,8 @@ const amplifyConfig = {
   oauth: {
     domain: process.env.NEXT_PUBLIC_OAUTH_DOMAIN,
     scope: ["phone", "email", "openid", "profile"],
-    redirectSignIn: `${process.env.NEXT_PUBLIC_REDIRECT_SIGN_IN}`,
-    redirectSignOut: `${process.env.NEXT_PUBLIC_REDIRECT_SIGN_OUT}`,
+    redirectSignIn: process.env.NEXT_PUBLIC_REDIRECT_SIGN_IN,
+    redirectSignOut: process.env.NEXT_PUBLIC_REDIRECT_SIGN_OUT,
     responseType: "token",
   },
 };

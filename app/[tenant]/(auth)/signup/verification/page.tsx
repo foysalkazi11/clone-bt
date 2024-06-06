@@ -24,6 +24,7 @@ const tokenDefault: TToken = {
 };
 
 const VerificationPage = ({ params }: { params: { tenant: string } }) => {
+  const router = useRouter();
   const navigation = useNavigation();
   const searchParams = useSearchParams();
   const email = searchParams.get("email");
@@ -55,8 +56,7 @@ const VerificationPage = ({ params }: { params: { tenant: string } }) => {
             },
           },
         });
-
-        navigation.toTenant();
+        return window.location.reload();
       }
     } catch (error: any) {
       toastError("error confirming sign up", error.message);
@@ -68,16 +68,25 @@ const VerificationPage = ({ params }: { params: { tenant: string } }) => {
     <section className={styles.auth}>
       <aside className={styles.auth__aside}>
         <img src="/logo.png" alt="Tenant Logo" />
-        <p>Welcome back to the Blending 101. We hope you continue to blend lif into your lifestyle!</p>
+        <p>
+          Welcome back to the Blending 101. We hope you continue to blend lif
+          into your lifestyle!
+        </p>
       </aside>
       <main className={styles.auth__main}>
         <img className={styles.auth__logo} src="/logo.png" alt="Tenant Logo" />
         <h1 className={styles.auth__title}>Verification</h1>
         <p className={styles.auth__subtitle}>
-          We&apos;ve sent a verification code to your email. Please enter it below.
+          We&apos;ve sent a verification code to your email. Please enter it
+          below.
         </p>
         <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
-          <input placeholder="Token" type="tel" autoComplete="off" {...register("token")} />
+          <input
+            placeholder="Token"
+            type="tel"
+            autoComplete="off"
+            {...register("token")}
+          />
           <button type="submit">{loading ? <Spinner /> : "Submit"}</button>
         </form>
       </main>

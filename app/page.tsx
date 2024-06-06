@@ -1,6 +1,16 @@
-import React from "react";
+"use client";
+import React, { useEffect } from "react";
+import "aws-amplify/auth/enable-oauth-listener";
+import { useRouter } from "next/navigation";
 
 const LandingPage = () => {
+  const router = useRouter();
+  useEffect(() => {
+    const tenant = sessionStorage.getItem("tenant");
+    if (tenant) {
+      window.location.replace(`/${tenant}`);
+    }
+  }, [router]);
   return <div>Landing Page for Bigtopa</div>;
 };
 
