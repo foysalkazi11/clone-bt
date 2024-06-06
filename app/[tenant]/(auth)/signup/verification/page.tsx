@@ -42,24 +42,27 @@ const VerificationPage = ({ params }: { params: { tenant: string } }) => {
     if (!email) return;
     setLoading(true);
     try {
-      await confirmSignUp({
+      const { isSignUpComplete } = await confirmSignUp({
         username: email,
         confirmationCode: data.token,
       });
+      if (!isSignUpComplete) {
+        throw new Error("Could not confirm sign up");
+      }
+      await createUser({
+        variables: {
+          input: {
+            email: email,
+            tenantId: params.tenant,
+          },
+        },
+      });
       const { isSignedIn, nextStep } = await autoSignIn();
       if (isSignedIn && nextStep.signInStep === "DONE") {
-        await createUser({
-          variables: {
-            input: {
-              email: email,
-              tenantId: params.tenant,
-            },
-          },
-        });
         return window.location.reload();
       }
     } catch (error: any) {
-      toastError("error confirming sign up", error.message);
+      toastError(error.message);
       setLoading(false);
     }
   };

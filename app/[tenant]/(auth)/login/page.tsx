@@ -135,7 +135,7 @@ const LoginPage = ({ params }: PageProps) => {
   const oAuthLogin = (provider: SignInWithRedirectInput["provider"]) => {
     sessionStorage.setItem("oauth_tenant", params.tenant);
     signInWithRedirect({
-      provider: provider,
+      provider,
     });
   };
   return (

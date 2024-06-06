@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 const LandingPage = () => {
   const router = useRouter();
   useEffect(() => {
-    const tenant = sessionStorage.getItem("tenant");
+    const tenant = sessionStorage.getItem("oauth_tenant");
     if (tenant) {
       window.location.replace(`/${tenant}`);
     }
