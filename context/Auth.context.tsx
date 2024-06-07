@@ -10,6 +10,7 @@ import { DEFAULT_USER } from "data/users";
 import { useRouter } from "next/navigation";
 
 type TProvider = "Amazon" | "Google" | "Facebook" | "Apple" | "Cognito";
+console.log(AmplifyConfig);
 Amplify.configure(AmplifyConfig, { ssr: true });
 
 interface IAuthContext {
@@ -44,8 +45,6 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   const { user, children } = props;
   const [profile, setProfile] = useState(user);
   const router = useRouter();
-
-  console.log(AmplifyConfig);
 
   const handleSignIn = async (
     email: string,
