@@ -13,13 +13,21 @@ export const ROOM_FRAGMENT = gql(`
 export const GET_ALL_ROOMS = gql(`
   query GetAllRooms($spaceId: String!) {
     getAllSpaceRooms(spaceId: $spaceId) {
-      spaceId {
-        slug
-      }
       _id
       slug
       name
       description
+      spaceId {
+        slug
+      }
+    }
+  }
+`);
+
+export const GET_ROOM = gql(`
+  query GetSpaceRoomById($input: GetSpaceRoomByIdInput!) {
+    getSpaceRoomById(input: $input) {
+      ...Room
     }
   }
 `);

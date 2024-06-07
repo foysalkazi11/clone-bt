@@ -3,12 +3,12 @@ import { faTableCellsLarge } from "@fortawesome/pro-regular-svg-icons";
 import Link from "next/link";
 import React from "react";
 
-import styles from "./Spaceheader.module.scss";
+import styles from "./Header.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { useSpace } from "context/Space.context";
-import UserMenu from "../UserMenu/User.component";
+import UserMenu from "../../UserMenu/User.component";
 import imagePaths from "configs/images";
 import { SpaceQuery } from "@type/graphql";
+import Breadcrumb from "./partials/Breadcrumb";
 
 interface HeaderProps {
   isHome: boolean;
@@ -17,6 +17,7 @@ interface HeaderProps {
 }
 const Header = (props: HeaderProps) => {
   const { isHome, tenant, space } = props;
+
   return (
     <header className={styles.header}>
       <div className={styles.header__wrapper}>
@@ -41,6 +42,7 @@ const Header = (props: HeaderProps) => {
               {space?.name}
             </Link>
           )}
+          <Breadcrumb />
         </div>
       </div>
       <UserMenu />

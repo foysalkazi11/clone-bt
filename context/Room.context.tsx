@@ -1,62 +1,66 @@
 "use client";
-import React, { createContext, useContext } from "react";
+import React, { createContext, useContext, useState } from "react";
 import { useQuery } from "@apollo/client";
-import { GET_TENANT_INFO } from "@graphql/tenant.graphql";
-import useActivitiyStatus from "hooks/api/useActivitiyStatus";
+import { GET_ROOM } from "../graphql/room.graphql";
+import { useSearchParams } from "next/navigation";
 
-interface TenantContext {
+interface IRoomContext {
   id: string;
   name: string;
-  logo: string;
-  banner: string;
-  primaryColor: string;
-  secondaryColor: string;
+  slug: string;
+  description: string;
+  exitRoom?: () => void;
 }
 
-const TenantContext = createContext<TenantContext>({
+export const DEFAULT_ROOM = {
   id: "",
   name: "",
-  logo: "",
-  banner: "",
-  primaryColor: "",
-  secondaryColor: "",
-});
+  slug: "",
+  description: "",
+};
 
-interface TenantProviderProps {
-  slug: string;
-  children: React.ReactNode;
-}
+export const RoomContext = createContext<IRoomContext>(DEFAULT_ROOM);
 
-const TenantProvider: React.FC<TenantProviderProps> = (props) => {
-  const { slug, children } = props;
-  const { data, loading } = useQuery(GET_TENANT_INFO, {
+const RoomProvider = (props: React.PropsWithChildren<{ space: string }>) => {
+  const { children, space } = props;
+
+  const searchParams = useSearchParams();
+  const spaceRoomId = searchParams.get("room") ?? "";
+
+  const [room, setRoom] = useState<IRoomContext>(DEFAULT_ROOM);
+  const exitRoom = () => {
+    // setRoom(DEFAULT_ROOM);
+    searchParams.delete();
+  };
+
+  useQuery(GET_ROOM, {
     variables: {
-      tenantId: slug,
+      input: {
+        spaceId: space,
+        spaceRoomId,
+      },
+    },
+    skip: !space || !spaceRoomId,
+    onCompleted(data) {
+      setRoom({
+        id: data.getSpaceRoomById._id,
+        name: data.getSpaceRoomById.name,
+        slug: data.getSpaceRoomById.slug,
+        description: data.getSpaceRoomById.description ?? "",
+      });
     },
   });
-  const tenant = data?.getATenantByTenantIdGlobal;
-
-  useActivitiyStatus(slug);
 
   return (
-    <TenantContext.Provider
-      value={{
-        id: tenant?.tenantId ?? slug,
-        name: tenant?.tenantName ?? "",
-        logo: tenant?.logo ?? "",
-        banner: tenant?.banner ?? "",
-        primaryColor: tenant?.primaryColor ?? "",
-        secondaryColor: tenant?.secondaryColor ?? "",
-      }}
-    >
+    <RoomContext.Provider value={{ ...room, exitRoom }}>
       {children}
-      {/* {loading ? <Loader /> : children} */}
-    </TenantContext.Provider>
+    </RoomContext.Provider>
   );
 };
 
-export default TenantProvider;
+export default RoomProvider;
 
-export const useTenant = () => {
-  return useContext(TenantContext);
+export const useRoom = () => {
+  const room = useContext(RoomContext);
+  return room;
 };

@@ -3362,6 +3362,21 @@ export type GetAllRoomsQuery = {
   }>;
 };
 
+export type GetSpaceRoomByIdQueryVariables = Exact<{
+  input: GetSpaceRoomByIdInput;
+}>;
+
+export type GetSpaceRoomByIdQuery = {
+  __typename?: "Query";
+  getSpaceRoomById: {
+    __typename?: "SpaceRoom";
+    _id: string;
+    slug: string;
+    name: string;
+    description?: string | null;
+  };
+};
+
 export type CreateRoomMutationVariables = Exact<{
   data: CreateNewSpaceRoom;
 }>;
@@ -9262,6 +9277,10 @@ export const GetAllRoomsDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "spaceId" },
@@ -9272,10 +9291,6 @@ export const GetAllRoomsDocument = {
                     ],
                   },
                 },
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "slug" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-                { kind: "Field", name: { kind: "Name", value: "description" } },
               ],
             },
           },
@@ -9284,6 +9299,80 @@ export const GetAllRoomsDocument = {
     },
   ],
 } as unknown as DocumentNode<GetAllRoomsQuery, GetAllRoomsQueryVariables>;
+export const GetSpaceRoomByIdDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetSpaceRoomById" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetSpaceRoomByIdInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getSpaceRoomById" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Room" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Room" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SpaceRoom" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetSpaceRoomByIdQuery,
+  GetSpaceRoomByIdQueryVariables
+>;
 export const CreateRoomDocument = {
   kind: "Document",
   definitions: [

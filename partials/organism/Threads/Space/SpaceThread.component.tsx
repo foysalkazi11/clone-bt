@@ -128,7 +128,10 @@ const SpaceThread = () => {
         )}
       </Modal>
       <div className={styles.feed}>
-        <ThreadHeader title={isHome ? "Space Hub" : space.name} />
+        <ThreadHeader
+          isRoom={Boolean(room)}
+          title={isHome ? "Space Hub" : space.name}
+        />
         {hero && ((isHome && banner) || space.spaceImage) && (
           <img
             src={isHome ? banner : space.spaceImage?.url!}
