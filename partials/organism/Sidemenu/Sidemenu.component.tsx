@@ -35,6 +35,7 @@ import {
   MySpacesQuery,
   Space,
 } from "@type/graphql";
+import { useRoom } from "context/Room.context";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
@@ -61,6 +62,8 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
 
   const { panel } = useSpace();
   const dispatch = useSpaceDispatch();
+
+  const { isRoom } = useRoom();
 
   const pathname = usePathname();
   const activeMenu = pathname?.split(`${space}/`)[1] || "";
@@ -141,12 +144,13 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
           ) : null}
         </nav>
         <footer className={styles.menu__footer}>
-          {PARENT_MENU.filter((menu) => menu !== open).map((menu) => (
-            <button key={menu} onClick={() => setOpen(menu)}>
-              <Icon icon={faCircleArrowUp} size={24} color="#707070" />
-              {menu}
-            </button>
-          ))}
+          {!isRoom &&
+            PARENT_MENU.filter((menu) => menu !== open).map((menu) => (
+              <button key={menu} onClick={() => setOpen(menu)}>
+                <Icon icon={faCircleArrowUp} size={24} color="#707070" />
+                {menu}
+              </button>
+            ))}
           {isMobile && (
             <button
               onClick={() =>

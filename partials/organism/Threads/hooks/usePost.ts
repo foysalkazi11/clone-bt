@@ -5,12 +5,15 @@ import { addMessageToThread } from "@graphql/cache/_thread";
 import { CREATE_POST, EDIT_POST } from "@graphql/thread.graphql";
 import { useUser } from "context/Auth.context";
 import { useSpace } from "context/Space.context";
+import { useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 import getTimestamp from "utils/date/getTimestamp";
 
 const usePostMessage = (selected: TSelectedMessage, onReset: () => void) => {
   const { id, name, image } = useUser();
   const { space, id: spaceId } = useSpace();
+  const searchParams = useSearchParams();
+  const room = searchParams.get("room") ?? "";
 
   const [postMessage] = useMutation(CREATE_POST, {
     update(cache, { data }) {
@@ -73,6 +76,7 @@ const usePostMessage = (selected: TSelectedMessage, onReset: () => void) => {
       };
 
       const post = {
+        room,
         space: spaceId,
         parentId: selected.parent?._id,
         replySiblingId: selected.sibling?._id,

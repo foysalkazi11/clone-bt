@@ -14,7 +14,11 @@ interface NavigationParams {
 }
 
 const useNavigation = () => {
-  const params = useParams<{ tenant: string; spaceType: string; space: string }>();
+  const params = useParams<{
+    tenant: string;
+    spaceType: string;
+    space: string;
+  }>();
   const searchParam = useSearchParams();
 
   return {
@@ -30,12 +34,17 @@ const useNavigation = () => {
       const page = url.page ?? routes.library.participants;
       const extension = url.extension ? url.extension.join("/") : "";
 
+      // Object.entries(url.queryParams!).forEach(([key, value]) => {
+      //   searchParam.append();
+      // });
       const qParams: QueryParams = {};
       for (const [key, value] of searchParam.entries()) {
         qParams[key] = value;
       }
 
-      const queries = Object.entries({ ...qParams, ...url.queryParams }).map(([key, value]) => `${key}=${value}`);
+      const queries = Object.entries({ ...qParams, ...url.queryParams }).map(
+        ([key, value]) => `${key}=${value}`,
+      );
 
       const queryParams = queries.length ? `?${queries.join("&")}` : "";
 

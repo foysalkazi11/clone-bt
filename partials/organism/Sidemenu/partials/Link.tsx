@@ -33,13 +33,10 @@ const Link = (props: LinkProps) => {
     rightPanel,
   } = props;
 
-  const { id } = useTenant();
-  const href = `/${id}/${link}`;
-
   return (
     <Anchor
       panel="right"
-      href={href}
+      href={link}
       className={`${styles.link} ${active ? styles["link--active"] : ""} `}
       onClick={onResetNotification}
     >

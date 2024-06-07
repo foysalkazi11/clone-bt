@@ -57,7 +57,9 @@ export type AddEmojiInput = {
 
 export type AddNewBlogToSpaceArchiveInput = {
   archiveId: Scalars["String"]["input"];
+  roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   spaceBlogId: Scalars["String"]["input"];
+  spaceId: Scalars["String"]["input"];
 };
 
 export type AddNewMemberToASpaceInput = {
@@ -74,6 +76,7 @@ export type AddNewMemberToASpaceRoomInput = {
 export type AddOrRemoveBlogsToASpaceArchiveInput = {
   archiveId: Scalars["String"]["input"];
   spaceBlogIds: Array<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
 };
 
 export type AddOrRemoveItemsOnAGroupInput = {
@@ -142,6 +145,12 @@ export type ChatUsersQueryInput = {
   limit: Scalars["Int"]["input"];
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
+};
+
+export type CheckAuthExamPleInput = {
+  acceptedSpaceRole: SpaceRoleType;
+  acceptedTenantRole: TenantRoleType;
+  spaceId: Scalars["String"]["input"];
 };
 
 export type CheckUserExistenceInput = {
@@ -255,6 +264,8 @@ export type CreateNewSpaceArchive = {
   archiveName: Scalars["String"]["input"];
   archiveSlug?: InputMaybe<Scalars["String"]["input"]>;
   icon?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["ID"]["input"]>;
+  roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   spaceBlogs?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   spaceSlug: Scalars["String"]["input"];
@@ -272,6 +283,8 @@ export type CreateNewSpaceBlog = {
   keywords?: InputMaybe<Array<Scalars["String"]["input"]>>;
   mediaLength?: InputMaybe<Scalars["Float"]["input"]>;
   mediaUrl?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["ID"]["input"]>;
+  roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   spaceSlug: Scalars["String"]["input"];
@@ -334,6 +347,11 @@ export type CreateUserReferenceInput = {
   roleType: RoleType;
 };
 
+export type DeleteSpaceArchiveInput = {
+  archiveId: Scalars["String"]["input"];
+  spaceId: Scalars["String"]["input"];
+};
+
 export type DynamicFilterInput = {
   dynamicFilterClient: Scalars["String"]["input"];
   dynamicFilterServer: Scalars["String"]["input"];
@@ -373,12 +391,14 @@ export type EditSpaceArchiveNameOrIconInput = {
   archiveName?: InputMaybe<Scalars["String"]["input"]>;
   archiveSlug?: InputMaybe<Scalars["String"]["input"]>;
   icon?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
 };
 
 export type EditSpaceBlog = {
   archiveId?: InputMaybe<Scalars["String"]["input"]>;
   editId: Scalars["String"]["input"];
   editableObject: CreateEditSpaceBlog;
+  roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
 };
 
@@ -483,6 +503,7 @@ export type FilterInviteInput = {
 };
 
 export type GetASpaceBlogById = {
+  roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   spaceBlogId: Scalars["String"]["input"];
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
@@ -492,6 +513,11 @@ export type GetAllMembersOfASpaceInput = {
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
+};
+
+export type GetAllSpaceBlogInput = {
+  roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
 };
 
@@ -885,6 +911,7 @@ export type Mutation = {
   removeASpace: Scalars["String"]["output"];
   removeMemberFromASpace: Scalars["String"]["output"];
   removeMemberFromASpaceRoom: Scalars["String"]["output"];
+  removeUserFromTenant: Scalars["String"]["output"];
   togglePinMessage?: Maybe<Scalars["Boolean"]["output"]>;
   toggleUserOnlineStatus?: Maybe<UserOnlineStatus>;
   updateAGroup: Group;
@@ -1024,7 +1051,7 @@ export type MutationDeleteMessagesBySpaceIdArgs = {
 };
 
 export type MutationDeleteSpaceArchiveArgs = {
-  archiveId: Scalars["String"]["input"];
+  input: DeleteSpaceArchiveInput;
 };
 
 export type MutationDeleteSpaceBlogArgs = {
@@ -1081,6 +1108,10 @@ export type MutationRemoveMemberFromASpaceArgs = {
 
 export type MutationRemoveMemberFromASpaceRoomArgs = {
   input: RemoveMemberFromASpaceRoomInput;
+};
+
+export type MutationRemoveUserFromTenantArgs = {
+  userId: Scalars["String"]["input"];
 };
 
 export type MutationTogglePinMessageArgs = {
@@ -1232,6 +1263,7 @@ export type PopulatedSpaceArchive = {
 
 export type Query = {
   __typename?: "Query";
+  checkAuthExample: Scalars["String"]["output"];
   checkTenantId: Scalars["Boolean"]["output"];
   checkUserExistence: StatusType;
   filterUser: UserProfileWithPagination;
@@ -1306,6 +1338,10 @@ export type Query = {
   viewItemsInAUserGroup: UserProfileWithPagination;
 };
 
+export type QueryCheckAuthExampleArgs = {
+  input: CheckAuthExamPleInput;
+};
+
 export type QueryCheckTenantIdArgs = {
   tenantId: Scalars["String"]["input"];
 };
@@ -1359,11 +1395,11 @@ export type QueryGetAllRecentSpacesArgs = {
 };
 
 export type QueryGetAllSpaceArchivesArgs = {
-  spaceId: Scalars["String"]["input"];
+  input: GetAllSpaceBlogInput;
 };
 
 export type QueryGetAllSpaceBlogsArgs = {
-  spaceId?: InputMaybe<Scalars["String"]["input"]>;
+  input: GetAllSpaceBlogInput;
 };
 
 export type QueryGetAllSpaceEventsForASpaceArgs = {
@@ -1666,6 +1702,7 @@ export type SpaceMessageInput = {
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   order?: InputMaybe<MessageOrderType>;
   prevToken?: InputMaybe<Scalars["String"]["input"]>;
+  room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
@@ -1846,6 +1883,14 @@ export type TenantInvitesWithPagination = {
   tenantInvites: Array<TenantInvite>;
   total: Scalars["Float"]["output"];
 };
+
+export enum TenantRoleType {
+  Admin = "ADMIN",
+  Member = "MEMBER",
+  Organizer = "ORGANIZER",
+  Owner = "OWNER",
+  User = "USER",
+}
 
 export type UrlMetaData = {
   __typename?: "UrlMetaData";
@@ -2061,6 +2106,7 @@ export type CreateArchiveMutation = {
 
 export type GetArchivesQueryVariables = Exact<{
   spaceId: Scalars["String"]["input"];
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
 }>;
 
 export type GetArchivesQuery = {
@@ -2179,7 +2225,8 @@ export type DeleteBlogMutation = {
 };
 
 export type BlogsQueryVariables = Exact<{
-  spaceId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
 }>;
 
 export type BlogsQuery = {
@@ -3342,6 +3389,21 @@ export type GetAllRoomsQuery = {
   }>;
 };
 
+export type GetSpaceRoomByIdQueryVariables = Exact<{
+  input: GetSpaceRoomByIdInput;
+}>;
+
+export type GetSpaceRoomByIdQuery = {
+  __typename?: "Query";
+  getSpaceRoomById: {
+    __typename?: "SpaceRoom";
+    _id: string;
+    slug: string;
+    name: string;
+    description?: string | null;
+  };
+};
+
 export type CreateRoomMutationVariables = Exact<{
   data: CreateNewSpaceRoom;
 }>;
@@ -3972,6 +4034,7 @@ export type SpaceMessageQueryVariables = Exact<{
   prevToken?: InputMaybe<Scalars["String"]["input"]>;
   order?: InputMaybe<MessageOrderType>;
   messageId?: InputMaybe<Scalars["String"]["input"]>;
+  room?: InputMaybe<Scalars["String"]["input"]>;
 }>;
 
 export type SpaceMessageQuery = {
@@ -5661,6 +5724,14 @@ export const GetArchivesDocument = {
             },
           },
         },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "roomId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -5671,10 +5742,27 @@ export const GetArchivesDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "spaceId" },
+                name: { kind: "Name", value: "input" },
                 value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "spaceId" },
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "roomSlug" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "roomId" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "spaceId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "spaceId" },
+                      },
+                    },
+                  ],
                 },
               },
             ],
@@ -6124,6 +6212,20 @@ export const BlogsDocument = {
             kind: "Variable",
             name: { kind: "Name", value: "spaceId" },
           },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "roomId" },
+          },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
       ],
@@ -6136,10 +6238,27 @@ export const BlogsDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "spaceId" },
+                name: { kind: "Name", value: "input" },
                 value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "spaceId" },
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "roomSlug" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "roomId" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "spaceId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "spaceId" },
+                      },
+                    },
+                  ],
                 },
               },
             ],
@@ -9241,6 +9360,10 @@ export const GetAllRoomsDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "spaceId" },
@@ -9251,10 +9374,6 @@ export const GetAllRoomsDocument = {
                     ],
                   },
                 },
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "slug" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-                { kind: "Field", name: { kind: "Name", value: "description" } },
               ],
             },
           },
@@ -9263,6 +9382,80 @@ export const GetAllRoomsDocument = {
     },
   ],
 } as unknown as DocumentNode<GetAllRoomsQuery, GetAllRoomsQueryVariables>;
+export const GetSpaceRoomByIdDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetSpaceRoomById" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetSpaceRoomByIdInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getSpaceRoomById" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Room" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Room" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SpaceRoom" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetSpaceRoomByIdQuery,
+  GetSpaceRoomByIdQueryVariables
+>;
 export const CreateRoomDocument = {
   kind: "Document",
   definitions: [
@@ -11422,6 +11615,11 @@ export const SpaceMessageDocument = {
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "room" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -11487,6 +11685,14 @@ export const SpaceMessageDocument = {
                       value: {
                         kind: "Variable",
                         name: { kind: "Name", value: "messageId" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "room" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "room" },
                       },
                     },
                   ],

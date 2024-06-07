@@ -17,6 +17,8 @@ import { LIBRARY_MENU, SETTINGS_MENU, TSpaceType } from "data/menu";
 
 import Link from "./Link";
 import createNumArray from "utils/arrar/createNumArray";
+import useNavigation from "hooks/useNavigation";
+import { useRoom } from "context/Room.context";
 const numberArray = createNumArray(5);
 
 interface MenuLinkProps {
@@ -55,6 +57,8 @@ const LibraryMenu = (props: MenuLinkProps) => {
   const { activeMenu, spaceType, archives } = props;
 
   const { id } = useSpace();
+  const { isRoom, slug } = useRoom();
+  const navigate = useNavigation();
 
   const { cache } = useApolloClient();
   const notification = cache.readQuery({
@@ -78,24 +82,36 @@ const LibraryMenu = (props: MenuLinkProps) => {
           active={false}
         />
       ))}
-      {LIBRARY_MENU.map((menu) => (
-        <Link
-          key={menu.link}
-          title={menu.title}
-          link={`${spaceType}/${id}/${menu.link}`}
-          icon={menu.icon}
-          rightPanel
-          active={menu.link === activeMenu}
-          notification={
-            notification?.listNotification
-              ? notification?.listNotification[menu.link as TMenuKey]
-              : 0
-          }
-          onResetNotification={() =>
-            resetNotification(cache, id, menu.link as any)
-          }
-        />
-      ))}
+      {LIBRARY_MENU.map((menu) =>
+        isRoom && menu.link === "rooms" ? null : (
+          <Link
+            key={menu.link}
+            title={menu.title}
+            link={navigate.toSpace({
+              spaceType: spaceType,
+              page: menu.link,
+              ...(slug
+                ? {
+                    queryParams: {
+                      room: slug,
+                    },
+                  }
+                : {}),
+            })}
+            icon={menu.icon}
+            rightPanel
+            active={menu.link === activeMenu}
+            notification={
+              notification?.listNotification
+                ? notification?.listNotification[menu.link as TMenuKey]
+                : 0
+            }
+            onResetNotification={() =>
+              resetNotification(cache, id, menu.link as any)
+            }
+          />
+        ),
+      )}
     </Fragment>
   );
 };
