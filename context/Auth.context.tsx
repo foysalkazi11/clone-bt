@@ -45,6 +45,8 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   const [profile, setProfile] = useState(user);
   const router = useRouter();
 
+  console.log(AmplifyConfig);
+
   const handleSignIn = async (
     email: string,
     password: string,
