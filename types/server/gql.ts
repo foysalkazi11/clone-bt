@@ -15,7 +15,7 @@ import { TypedDocumentNode as DocumentNode } from "@graphql-typed-document-node/
 const documents = {
   "\n  mutation CreateArchive($data: CreateNewSpaceArchive!) {\n    createNewSpaceArchive(input: $data) {\n      _id\n    }\n  }\n":
     types.CreateArchiveDocument,
-  "\n  query GetArchives($spaceId: String!) {\n    getAllSpaceArchives(spaceId: $spaceId) {\n      _id\n      archiveName\n    }\n  }\n":
+  "\n  query GetArchives($spaceId: String!, $roomId: String) {\n    getAllSpaceArchives(input: {roomSlug: $roomId, spaceId: $spaceId}) {\n      _id\n      archiveName\n    }\n  }\n":
     types.GetArchivesDocument,
   "\n  query GetArchive($archiveId: ID!) {\n    getASpaceArchiveById(spaceArchiveId: $archiveId) {\n      archiveName\n      spaceBlogs {\n        ...Blog\n      }\n    }\n  }\n":
     types.GetArchiveDocument,
@@ -27,7 +27,7 @@ const documents = {
     types.EditBlogDocument,
   "\n  mutation DeleteBlog($input: GetASpaceBlogById!) {\n    deleteSpaceBlog(input: $input)\n  }\n":
     types.DeleteBlogDocument,
-  "\n  query Blogs($spaceId: String) {\n    getAllSpaceBlogs(spaceId: $spaceId) {\n      ...Blog\n    }\n  }\n":
+  "\n  query Blogs($spaceId: String!, $roomId: String) {\n    getAllSpaceBlogs(input: {roomSlug: $roomId, spaceId: $spaceId}) {\n      ...Blog\n    }\n  }\n":
     types.BlogsDocument,
   "\n  query GetASpaceBlogById($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      ...Blog\n    }\n  }\n":
     types.GetASpaceBlogByIdDocument,
@@ -212,8 +212,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetArchives($spaceId: String!) {\n    getAllSpaceArchives(spaceId: $spaceId) {\n      _id\n      archiveName\n    }\n  }\n",
-): (typeof documents)["\n  query GetArchives($spaceId: String!) {\n    getAllSpaceArchives(spaceId: $spaceId) {\n      _id\n      archiveName\n    }\n  }\n"];
+  source: "\n  query GetArchives($spaceId: String!, $roomId: String) {\n    getAllSpaceArchives(input: {roomSlug: $roomId, spaceId: $spaceId}) {\n      _id\n      archiveName\n    }\n  }\n",
+): (typeof documents)["\n  query GetArchives($spaceId: String!, $roomId: String) {\n    getAllSpaceArchives(input: {roomSlug: $roomId, spaceId: $spaceId}) {\n      _id\n      archiveName\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -248,8 +248,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query Blogs($spaceId: String) {\n    getAllSpaceBlogs(spaceId: $spaceId) {\n      ...Blog\n    }\n  }\n",
-): (typeof documents)["\n  query Blogs($spaceId: String) {\n    getAllSpaceBlogs(spaceId: $spaceId) {\n      ...Blog\n    }\n  }\n"];
+  source: "\n  query Blogs($spaceId: String!, $roomId: String) {\n    getAllSpaceBlogs(input: {roomSlug: $roomId, spaceId: $spaceId}) {\n      ...Blog\n    }\n  }\n",
+): (typeof documents)["\n  query Blogs($spaceId: String!, $roomId: String) {\n    getAllSpaceBlogs(input: {roomSlug: $roomId, spaceId: $spaceId}) {\n      ...Blog\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

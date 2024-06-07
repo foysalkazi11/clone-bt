@@ -57,7 +57,9 @@ export type AddEmojiInput = {
 
 export type AddNewBlogToSpaceArchiveInput = {
   archiveId: Scalars["String"]["input"];
+  roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   spaceBlogId: Scalars["String"]["input"];
+  spaceId: Scalars["String"]["input"];
 };
 
 export type AddNewMemberToASpaceInput = {
@@ -74,6 +76,7 @@ export type AddNewMemberToASpaceRoomInput = {
 export type AddOrRemoveBlogsToASpaceArchiveInput = {
   archiveId: Scalars["String"]["input"];
   spaceBlogIds: Array<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
 };
 
 export type AddOrRemoveItemsOnAGroupInput = {
@@ -261,6 +264,8 @@ export type CreateNewSpaceArchive = {
   archiveName: Scalars["String"]["input"];
   archiveSlug?: InputMaybe<Scalars["String"]["input"]>;
   icon?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["ID"]["input"]>;
+  roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   spaceBlogs?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   spaceSlug: Scalars["String"]["input"];
@@ -278,6 +283,8 @@ export type CreateNewSpaceBlog = {
   keywords?: InputMaybe<Array<Scalars["String"]["input"]>>;
   mediaLength?: InputMaybe<Scalars["Float"]["input"]>;
   mediaUrl?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["ID"]["input"]>;
+  roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   spaceSlug: Scalars["String"]["input"];
@@ -340,6 +347,11 @@ export type CreateUserReferenceInput = {
   roleType: RoleType;
 };
 
+export type DeleteSpaceArchiveInput = {
+  archiveId: Scalars["String"]["input"];
+  spaceId: Scalars["String"]["input"];
+};
+
 export type DynamicFilterInput = {
   dynamicFilterClient: Scalars["String"]["input"];
   dynamicFilterServer: Scalars["String"]["input"];
@@ -379,12 +391,14 @@ export type EditSpaceArchiveNameOrIconInput = {
   archiveName?: InputMaybe<Scalars["String"]["input"]>;
   archiveSlug?: InputMaybe<Scalars["String"]["input"]>;
   icon?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
 };
 
 export type EditSpaceBlog = {
   archiveId?: InputMaybe<Scalars["String"]["input"]>;
   editId: Scalars["String"]["input"];
   editableObject: CreateEditSpaceBlog;
+  roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
 };
 
@@ -489,6 +503,7 @@ export type FilterInviteInput = {
 };
 
 export type GetASpaceBlogById = {
+  roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   spaceBlogId: Scalars["String"]["input"];
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
@@ -498,6 +513,11 @@ export type GetAllMembersOfASpaceInput = {
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
+};
+
+export type GetAllSpaceBlogInput = {
+  roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
 };
 
@@ -891,6 +911,7 @@ export type Mutation = {
   removeASpace: Scalars["String"]["output"];
   removeMemberFromASpace: Scalars["String"]["output"];
   removeMemberFromASpaceRoom: Scalars["String"]["output"];
+  removeUserFromTenant: Scalars["String"]["output"];
   togglePinMessage?: Maybe<Scalars["Boolean"]["output"]>;
   toggleUserOnlineStatus?: Maybe<UserOnlineStatus>;
   updateAGroup: Group;
@@ -1030,7 +1051,7 @@ export type MutationDeleteMessagesBySpaceIdArgs = {
 };
 
 export type MutationDeleteSpaceArchiveArgs = {
-  archiveId: Scalars["String"]["input"];
+  input: DeleteSpaceArchiveInput;
 };
 
 export type MutationDeleteSpaceBlogArgs = {
@@ -1089,6 +1110,10 @@ export type MutationRemoveMemberFromASpaceRoomArgs = {
   input: RemoveMemberFromASpaceRoomInput;
 };
 
+export type MutationRemoveUserFromTenantArgs = {
+  userId: Scalars["String"]["input"];
+};
+
 export type MutationTogglePinMessageArgs = {
   input?: InputMaybe<PinMessageInput>;
 };
@@ -1137,11 +1162,11 @@ export type Notification = {
   mentions: Scalars["Int"]["output"];
   messages: Scalars["Int"]["output"];
   participants: Scalars["Int"]["output"];
-  rooms?: Maybe<Scalars["Int"]["output"]>;
+  rooms: Scalars["Int"]["output"];
   saved: Scalars["Int"]["output"];
   space: Scalars["String"]["output"];
   type: NotificationType;
-  userId?: Maybe<Scalars["String"]["output"]>;
+  userId: Scalars["String"]["output"];
 };
 
 export type NotificationInput = {
@@ -1370,11 +1395,11 @@ export type QueryGetAllRecentSpacesArgs = {
 };
 
 export type QueryGetAllSpaceArchivesArgs = {
-  spaceId: Scalars["String"]["input"];
+  input: GetAllSpaceBlogInput;
 };
 
 export type QueryGetAllSpaceBlogsArgs = {
-  spaceId?: InputMaybe<Scalars["String"]["input"]>;
+  input: GetAllSpaceBlogInput;
 };
 
 export type QueryGetAllSpaceEventsForASpaceArgs = {
@@ -2081,6 +2106,7 @@ export type CreateArchiveMutation = {
 
 export type GetArchivesQueryVariables = Exact<{
   spaceId: Scalars["String"]["input"];
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
 }>;
 
 export type GetArchivesQuery = {
@@ -2199,7 +2225,8 @@ export type DeleteBlogMutation = {
 };
 
 export type BlogsQueryVariables = Exact<{
-  spaceId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
 }>;
 
 export type BlogsQuery = {
@@ -3187,10 +3214,10 @@ export type OnDirectMessageSubscription = {
 export type NotificationFragment = {
   __typename?: "Notification";
   space: string;
-  userId?: string | null;
+  userId: string;
   type: NotificationType;
   meetups: number;
-  rooms?: number | null;
+  rooms: number;
   participants: number;
   saved: number;
   mentions: number;
@@ -3209,10 +3236,10 @@ export type NotificationsQuery = {
   listNotification: {
     __typename?: "Notification";
     space: string;
-    userId?: string | null;
+    userId: string;
     type: NotificationType;
     meetups: number;
-    rooms?: number | null;
+    rooms: number;
     participants: number;
     saved: number;
     mentions: number;
@@ -3234,10 +3261,10 @@ export type OnNotificationSubscription = {
   onCreateMessageNotification: {
     __typename?: "Notification";
     space: string;
-    userId?: string | null;
+    userId: string;
     type: NotificationType;
     meetups: number;
-    rooms?: number | null;
+    rooms: number;
     participants: number;
     saved: number;
     mentions: number;
@@ -5697,6 +5724,14 @@ export const GetArchivesDocument = {
             },
           },
         },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "roomId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -5707,10 +5742,27 @@ export const GetArchivesDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "spaceId" },
+                name: { kind: "Name", value: "input" },
                 value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "spaceId" },
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "roomSlug" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "roomId" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "spaceId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "spaceId" },
+                      },
+                    },
+                  ],
                 },
               },
             ],
@@ -6160,6 +6212,20 @@ export const BlogsDocument = {
             kind: "Variable",
             name: { kind: "Name", value: "spaceId" },
           },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "roomId" },
+          },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
       ],
@@ -6172,10 +6238,27 @@ export const BlogsDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "spaceId" },
+                name: { kind: "Name", value: "input" },
                 value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "spaceId" },
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "roomSlug" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "roomId" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "spaceId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "spaceId" },
+                      },
+                    },
+                  ],
                 },
               },
             ],
