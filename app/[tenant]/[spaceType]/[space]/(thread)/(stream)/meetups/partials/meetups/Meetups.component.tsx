@@ -84,7 +84,7 @@ const Meetup = () => {
         people.
       </p>
       <span>Now, Today</span>
-      <MeetupButton onClick={() => router.push("meetups/234234")} />
+      <MeetupButton onClick={() => router.push("meetups/234234/stream")} />
     </div>
   );
 };

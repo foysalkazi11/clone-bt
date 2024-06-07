@@ -49,6 +49,8 @@ const VerificationPage = ({ params }: { params: { tenant: string } }) => {
       if (!isSignUpComplete) {
         throw new Error("Could not confirm sign up");
       }
+      // router.push(navigation.toTenant("login"));
+      // setLoading(false);
       await createUser({
         variables: {
           input: {
@@ -63,6 +65,8 @@ const VerificationPage = ({ params }: { params: { tenant: string } }) => {
       } else throw new Error("Could not confirm sign up");
     } catch (error: any) {
       toastError(error.message);
+      setLoading(false);
+    } finally {
       setLoading(false);
     }
   };
