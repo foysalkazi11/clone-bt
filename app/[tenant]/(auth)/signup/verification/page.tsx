@@ -63,6 +63,7 @@ const VerificationPage = ({ params }: { params: { tenant: string } }) => {
         return;
       }
       router.push(navigation.toTenant("login"));
+      setLoading(false);
     } catch (error: any) {
       toastError("error confirming sign up", error.message);
       setLoading(false);

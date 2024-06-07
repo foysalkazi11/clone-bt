@@ -1,5 +1,4 @@
 "use client";
-
 import React, { useEffect, useState } from "react";
 import styles from "../layout.module.scss";
 import Link from "next/link";
@@ -13,7 +12,7 @@ import { useLazyQuery, useMutation } from "@apollo/client";
 import { CHECK_USER_EXISTENCE, CREATE_USER } from "@graphql/user.graphql";
 import { StatusType } from "@type/graphql";
 import { toastError } from "library/toast";
-import { signUp } from "aws-amplify/auth";
+import { signUp, resendSignUpCode } from "aws-amplify/auth";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 const signUpSchema = z.object({
@@ -46,6 +45,20 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
   const [checkUser] = useLazyQuery(CHECK_USER_EXISTENCE, {
     fetchPolicy: "no-cache",
   });
+  // redirect verification page
+  const redirectVerification = (email: string) =>
+    router.push(`/${tenant}/signup/verification?email=${email}`);
+
+  // if user already signed up but not verified
+  const userExist = async (email: string) => {
+    try {
+      await resendSignUpCode({ username: email });
+      redirectVerification(email);
+    } catch (error: any) {
+      toastError(error.message);
+    }
+  };
+
   const onSubmit: SubmitHandler<TSignup> = async (data) => {
     if (!tenant) return;
     try {
@@ -80,13 +93,19 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
             autoSignIn: true,
           },
         });
+
         if (!isSignUpComplete && nextStep.signUpStep === "CONFIRM_SIGN_UP") {
-          router.push(`/${tenant}/signup/verification?email=${data.email}`);
+          redirectVerification(data.email);
         }
       }
       // setLoading(false);
     } catch (error: any) {
-      toastError(error.message);
+      // if user already signed up but not verified
+      if (error.name === "UsernameExistsException") {
+        await userExist(data.email);
+      } else {
+        toastError(error.message);
+      }
       setLoading(false);
     }
   };
