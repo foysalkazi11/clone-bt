@@ -10,7 +10,6 @@ import { DEFAULT_USER } from "data/users";
 import { useRouter } from "next/navigation";
 
 type TProvider = "Amazon" | "Google" | "Facebook" | "Apple" | "Cognito";
-
 Amplify.configure(AmplifyConfig, { ssr: true });
 
 interface IAuthContext {

@@ -15,6 +15,8 @@ import Link from "next/link";
 import { GetAllRoomsQuery } from "@type/graphql";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import createNumArray from "utils/arrar/createNumArray";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 type TRoom = GetAllRoomsQuery["getAllSpaceRooms"][number];
 const numberArray = createNumArray(5);
@@ -56,6 +58,7 @@ const RoomListSkeleton = () =>
 
 const Room = (props: TRoom) => {
   const { tenant } = useSpace();
+  const navigation = useNavigation();
   const { slug, name, description, spaceId } = props;
 
   return (
@@ -66,7 +69,12 @@ const Room = (props: TRoom) => {
         <span>
           Meetup <i>3</i>
         </span>
-        <Link href={`/${tenant}/${spaceId?.slug}/rooms/${slug}`}>
+        <Link
+          href={navigation.toSpace({
+            page: routes.library.rooms,
+            queryParams: { room: slug },
+          })}
+        >
           Enter
           <Icon icon={faChevronRight} size={15} />
         </Link>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLazyQuery, useMutation, useQuery } from "@apollo/client";
+import { useQuery } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
 import {
@@ -29,13 +29,10 @@ import {
   HideOnDesktop,
   HideOnMobile,
 } from "@atomic/atoms/Responsive/Responsive.component";
-import { faCameraWeb } from "@fortawesome/pro-light-svg-icons";
 import {
   CarouselContainer,
   CarouselItem,
 } from "@atomic/molecules/carousel/Carousel.component";
-import { GET_USER } from "@graphql/user.graphql";
-import { fetchAuthSession } from "aws-amplify/auth";
 
 import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
@@ -69,13 +66,6 @@ const Space = ({ params }: PageProps) => {
       variables: { input: { page: 1, limit: 8 } },
     },
   );
-
-  const { data } = useQuery(GET_USER);
-  const metho = async () => {
-    const session = await fetchAuthSession();
-    console.log("1", session);
-    // testPerformance();
-  };
   return (
     <Fragment>
       <Header tenant={params.tenant} />

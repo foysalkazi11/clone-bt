@@ -9,7 +9,11 @@ import { SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";
 import { useAuthMethod, useUser } from "context/Auth.context";
 import { useSearchParams } from "next/navigation";
-import { sendUserAttributeVerificationCode } from "aws-amplify/auth";
+import {
+  sendUserAttributeVerificationCode,
+  signInWithRedirect,
+  SignInWithRedirectInput,
+} from "aws-amplify/auth";
 import { useRouter } from "next/navigation";
 import { toastError } from "library/toast";
 import routes from "routes";
@@ -28,7 +32,7 @@ const loginDefault: TLogin = {
   password: "",
 };
 interface PageProps {
-  params?: any;
+  params: Params;
   searchParams?: any;
 }
 
@@ -129,6 +133,12 @@ const LoginPage = ({ params }: PageProps) => {
     }
   }, [loginEmail, setValue]);
 
+  const oAuthLogin = (provider: SignInWithRedirectInput["provider"]) => {
+    sessionStorage.setItem("oauth_tenant", params.tenant);
+    signInWithRedirect({
+      provider,
+    });
+  };
   return (
     <section className={styles.auth}>
       <aside className={styles.auth__aside}>
@@ -158,16 +168,16 @@ const LoginPage = ({ params }: PageProps) => {
         </form>
         <p className={styles.auth__divider}>or</p>
         <div className={styles.auth__social}>
-          <IconButton variant="white">
+          <IconButton variant="white" onClick={() => oAuthLogin("Google")}>
             <img src="/social/google.svg" alt="Icons" height="25px" />
           </IconButton>
-          <IconButton variant="white">
+          <IconButton variant="white" onClick={() => oAuthLogin("Facebook")}>
             <img src="/social/facebook.svg" alt="Icons" height="25px" />
           </IconButton>
           <IconButton variant="white">
             <img src="/social/twitter.svg" alt="Icons" height="25px" />
           </IconButton>
-          <IconButton variant="white">
+          <IconButton variant="white" onClick={() => oAuthLogin("Apple")}>
             <img src="/social/apple.svg" alt="Icons" height="25px" />
           </IconButton>
         </div>

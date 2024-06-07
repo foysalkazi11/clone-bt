@@ -24,10 +24,10 @@ const tokenDefault: TToken = {
 };
 
 const VerificationPage = ({ params }: { params: { tenant: string } }) => {
+  const router = useRouter();
   const navigation = useNavigation();
   const searchParams = useSearchParams();
   const email = searchParams.get("email");
-  const router = useRouter();
 
   const { register, handleSubmit } = useForm<TToken>({
     resolver: zodResolver(tokenSchema),
@@ -42,30 +42,31 @@ const VerificationPage = ({ params }: { params: { tenant: string } }) => {
     if (!email) return;
     setLoading(true);
     try {
-      const confirm = await confirmSignUp({
+      const { isSignUpComplete } = await confirmSignUp({
         username: email,
         confirmationCode: data.token,
       });
-
-      // const { isSignedIn, nextStep } = await autoSignIn();
-
-      if (confirm?.isSignUpComplete) {
-        await createUser({
-          variables: {
-            input: {
-              email: email,
-              tenantId: params.tenant,
-            },
-          },
-        });
-        setLoading(false);
-        router.push(navigation.toTenant("login"));
-        return;
+      if (!isSignUpComplete) {
+        throw new Error("Could not confirm sign up");
       }
-      router.push(navigation.toTenant("login"));
-      setLoading(false);
+      // router.push(navigation.toTenant("login"));
+      // setLoading(false);
+      await createUser({
+        variables: {
+          input: {
+            email: email,
+            tenantId: params.tenant,
+          },
+        },
+      });
+      const { isSignedIn, nextStep } = await autoSignIn();
+      if (isSignedIn && nextStep.signInStep === "DONE") {
+        return window.location.reload();
+      } else throw new Error("Could not confirm sign up");
     } catch (error: any) {
-      toastError("error confirming sign up", error.message);
+      toastError(error.message);
+      setLoading(false);
+    } finally {
       setLoading(false);
     }
   };
