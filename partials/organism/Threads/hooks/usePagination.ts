@@ -17,7 +17,7 @@ const usePagination = (
         if (entry.isIntersecting) {
           const { id } = entry.target;
           const { items, nextToken, prevToken } = data?.listMessagesForSpace!;
-          if (id === "top" && nextToken !== "" && !loading) {
+          if (id === "top" && nextToken && !loading) {
             prevPosition.current = "";
             fetchMore({
               variables: {
@@ -26,7 +26,7 @@ const usePagination = (
                 nextToken: nextToken,
               },
             });
-          } else if (id === "bottom" && prevToken !== "" && !loading) {
+          } else if (id === "bottom" && prevToken && !loading) {
             prevPosition.current = items[0]._id!;
             fetchMore({
               variables: {

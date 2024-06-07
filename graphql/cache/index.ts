@@ -28,7 +28,7 @@ const cache: InMemoryCacheConfig = {
           },
         },
         listMessagesForSpace: {
-          keyArgs: ["$space", "$user"],
+          keyArgs: ["$space", "$user", "$room", "$messageId"],
           merge(existing, incoming, { args }) {
             const items = existing?.items || [];
             const newItems = {

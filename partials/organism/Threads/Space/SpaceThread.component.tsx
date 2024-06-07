@@ -41,6 +41,7 @@ const SpaceThread = () => {
 
   const searchParams = useSearchParams();
   const user = searchParams.get("user") ?? "";
+  const room = searchParams.get("room") ?? "";
 
   // Exposing imperative editor relevant methods
   const editorRef = useRef<EditorRef>(null);
@@ -62,6 +63,7 @@ const SpaceThread = () => {
         space: id,
         user,
         order: MessageOrderType.Ascending,
+        room,
       },
       notifyOnNetworkStatusChange: true,
       onCompleted() {

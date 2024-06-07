@@ -144,6 +144,12 @@ export type ChatUsersQueryInput = {
   space: Scalars["String"]["input"];
 };
 
+export type CheckAuthExamPleInput = {
+  acceptedSpaceRole: SpaceRoleType;
+  acceptedTenantRole: TenantRoleType;
+  spaceId: Scalars["String"]["input"];
+};
+
 export type CheckUserExistenceInput = {
   email: Scalars["String"]["input"];
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1131,11 +1137,11 @@ export type Notification = {
   mentions: Scalars["Int"]["output"];
   messages: Scalars["Int"]["output"];
   participants: Scalars["Int"]["output"];
-  rooms: Scalars["Int"]["output"];
+  rooms?: Maybe<Scalars["Int"]["output"]>;
   saved: Scalars["Int"]["output"];
   space: Scalars["String"]["output"];
   type: NotificationType;
-  userId: Scalars["String"]["output"];
+  userId?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type NotificationInput = {
@@ -1232,6 +1238,7 @@ export type PopulatedSpaceArchive = {
 
 export type Query = {
   __typename?: "Query";
+  checkAuthExample: Scalars["String"]["output"];
   checkTenantId: Scalars["Boolean"]["output"];
   checkUserExistence: StatusType;
   filterUser: UserProfileWithPagination;
@@ -1304,6 +1311,10 @@ export type Query = {
   listUserTenantInfo: Array<UserTenant>;
   /**   viewItemsInASpaceGroup(slug: String!): [Space!]! */
   viewItemsInAUserGroup: UserProfileWithPagination;
+};
+
+export type QueryCheckAuthExampleArgs = {
+  input: CheckAuthExamPleInput;
 };
 
 export type QueryCheckTenantIdArgs = {
@@ -1666,6 +1677,7 @@ export type SpaceMessageInput = {
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   order?: InputMaybe<MessageOrderType>;
   prevToken?: InputMaybe<Scalars["String"]["input"]>;
+  room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
@@ -1846,6 +1858,14 @@ export type TenantInvitesWithPagination = {
   tenantInvites: Array<TenantInvite>;
   total: Scalars["Float"]["output"];
 };
+
+export enum TenantRoleType {
+  Admin = "ADMIN",
+  Member = "MEMBER",
+  Organizer = "ORGANIZER",
+  Owner = "OWNER",
+  User = "USER",
+}
 
 export type UrlMetaData = {
   __typename?: "UrlMetaData";
@@ -3167,10 +3187,10 @@ export type OnDirectMessageSubscription = {
 export type NotificationFragment = {
   __typename?: "Notification";
   space: string;
-  userId: string;
+  userId?: string | null;
   type: NotificationType;
   meetups: number;
-  rooms: number;
+  rooms?: number | null;
   participants: number;
   saved: number;
   mentions: number;
@@ -3189,10 +3209,10 @@ export type NotificationsQuery = {
   listNotification: {
     __typename?: "Notification";
     space: string;
-    userId: string;
+    userId?: string | null;
     type: NotificationType;
     meetups: number;
-    rooms: number;
+    rooms?: number | null;
     participants: number;
     saved: number;
     mentions: number;
@@ -3214,10 +3234,10 @@ export type OnNotificationSubscription = {
   onCreateMessageNotification: {
     __typename?: "Notification";
     space: string;
-    userId: string;
+    userId?: string | null;
     type: NotificationType;
     meetups: number;
-    rooms: number;
+    rooms?: number | null;
     participants: number;
     saved: number;
     mentions: number;
@@ -3972,6 +3992,7 @@ export type SpaceMessageQueryVariables = Exact<{
   prevToken?: InputMaybe<Scalars["String"]["input"]>;
   order?: InputMaybe<MessageOrderType>;
   messageId?: InputMaybe<Scalars["String"]["input"]>;
+  room?: InputMaybe<Scalars["String"]["input"]>;
 }>;
 
 export type SpaceMessageQuery = {
@@ -11422,6 +11443,11 @@ export const SpaceMessageDocument = {
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "room" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -11487,6 +11513,14 @@ export const SpaceMessageDocument = {
                       value: {
                         kind: "Variable",
                         name: { kind: "Name", value: "messageId" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "room" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "room" },
                       },
                     },
                   ],
