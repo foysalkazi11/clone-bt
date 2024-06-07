@@ -2,9 +2,11 @@
 import React, { createContext, useContext, useState } from "react";
 import { useQuery } from "@apollo/client";
 import { GET_ROOM } from "../graphql/room.graphql";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 interface IRoomContext {
+  isRoom: boolean;
   id: string;
   name: string;
   slug: string;
@@ -13,6 +15,7 @@ interface IRoomContext {
 }
 
 export const DEFAULT_ROOM = {
+  isRoom: false,
   id: "",
   name: "",
   slug: "",
@@ -24,13 +27,15 @@ export const RoomContext = createContext<IRoomContext>(DEFAULT_ROOM);
 const RoomProvider = (props: React.PropsWithChildren<{ space: string }>) => {
   const { children, space } = props;
 
+  const router = useRouter();
+  const pathName = usePathname();
   const searchParams = useSearchParams();
   const spaceRoomId = searchParams.get("room") ?? "";
 
   const [room, setRoom] = useState<IRoomContext>(DEFAULT_ROOM);
   const exitRoom = () => {
-    // setRoom(DEFAULT_ROOM);
-    searchParams.delete();
+    setRoom(DEFAULT_ROOM);
+    router.push(pathName);
   };
 
   useQuery(GET_ROOM, {
@@ -43,6 +48,7 @@ const RoomProvider = (props: React.PropsWithChildren<{ space: string }>) => {
     skip: !space || !spaceRoomId,
     onCompleted(data) {
       setRoom({
+        isRoom: true,
         id: data.getSpaceRoomById._id,
         name: data.getSpaceRoomById.name,
         slug: data.getSpaceRoomById.slug,
