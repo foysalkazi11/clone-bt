@@ -6,6 +6,8 @@
 $color1: rgba(0, 0, 0, 0.7);
 $color2: var(--secondary-color);
 $tooltip-shadow: rgba(85, 85, 85, 0.2);
+$tooltip-arrow-width: 8px;
+$tooltip-arrow-width-before: -4px;
 
 .react-datepicker {
   font-family: inherit !important;
@@ -216,8 +218,8 @@ div[data-html2canvas-ignore] {
 #arrow,
 #arrow::before {
   position: absolute;
-  width: 12px;
-  height: 12px;
+  width: $tooltip-arrow-width;
+  height: $tooltip-arrow-width;
   background: inherit;
   // box-shadow: 4px 4px 4px 0px #55555540;
 }
@@ -249,19 +251,19 @@ div[data-html2canvas-ignore] {
 }
 
 #tooltip[data-popper-placement^="top"] > #arrow {
-  bottom: -6px;
+  bottom: $tooltip-arrow-width-before;
 }
 
 #tooltip[data-popper-placement^="bottom"] > #arrow {
-  top: -6px;
+  top: $tooltip-arrow-width-before;
 }
 
 #tooltip[data-popper-placement^="left"] > #arrow {
-  right: -6px;
+  right: $tooltip-arrow-width-before;
 }
 
 #tooltip[data-popper-placement^="right"] > #arrow {
-  left: -6px;
+  left: $tooltip-arrow-width-before;
 }
 
 /* react/tippy end ........ */
