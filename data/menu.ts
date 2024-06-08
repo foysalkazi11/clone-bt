@@ -120,7 +120,10 @@ export const LIBRARY_MENU_FOR_MEETUP: TLink[] = [
     title: "Breakout Rooms",
     icon: faDoorClosed,
   },
-
   { link: routes.library_meetup.apps, title: "Apps", icon: faRocket },
   { link: routes.library_meetup.files, title: "Files", icon: faLayerGroup },
+];
+
+export const SETTINGS_MENU_FOR_MEETUP: TLink[] = [
+  { link: routes.settings_meetup.mirror, title: "Mirror", icon: faSquarePen },
 ];
