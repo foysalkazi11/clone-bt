@@ -10,7 +10,7 @@ import { useParams, usePathname, useSearchParams } from "next/navigation";
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import { LIBRARY_MENU_FOR_MEETUP, SETTINGS_MENU_FOR_MEETUP } from "data/menu";
 
-const SingleMeetup = ({ children }: any) => {
+const MeetupLayout = ({ children }: any) => {
   const params = useParams();
   const searchParams = useSearchParams();
   const { tenant = "", spaceType = "", space = "", meetup = "" } = params;
@@ -38,7 +38,6 @@ const SingleMeetup = ({ children }: any) => {
         tenant={tenant as string}
         breadcrumbMenu={["30 Day Blending Challenge", "Season 3"]}
       />
-
       <AbsolutePanelPanel
         open={isOpenMeetupPanel}
         onToggle={toggleMeetupPanel}
@@ -68,11 +67,11 @@ const SingleMeetup = ({ children }: any) => {
           //     })
           //   }
         >
-          <div style={{ height: "100%" }}>{children}</div>
+          <div className={styles.childrenContainer}>{children}</div>
         </Panel>
       </div>
     </Fragment>
   );
 };
 
-export default SingleMeetup;
+export default MeetupLayout;
