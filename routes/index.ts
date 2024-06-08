@@ -34,6 +34,9 @@ const routes = Object.freeze({
     apps: "apps",
     files: "files",
   },
+  settings_meetup: {
+    mirror: "mirror",
+  },
   settings: {
     space: {
       dashboard: "settings/dashboard",

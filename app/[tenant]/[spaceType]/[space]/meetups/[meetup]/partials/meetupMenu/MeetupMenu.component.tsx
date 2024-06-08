@@ -14,13 +14,18 @@ import { IconDefinition, faPlus } from "@fortawesome/pro-regular-svg-icons";
 import {
   COMMON_SPACE_DETAILS_SETTINGS_MENU,
   LIBRARY_MENU_FOR_MEETUP,
+  SETTINGS_MENU_FOR_MEETUP,
 } from "data/menu";
 import Anchor from "@atomic/atoms/Anchor/Anchor.component";
 
 const PARENT_MENU = ["Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
 
-const MeetupMenu = () => {
+type MeetupMenuProps = {
+  activeMenu?: string;
+};
+
+const MeetupMenu = ({ activeMenu = "" }: MeetupMenuProps) => {
   const [open, setOpen] = useState<TMenuType>("Library");
   return (
     <div>
@@ -47,21 +52,21 @@ const MeetupMenu = () => {
                     title={menu?.title}
                     icon={menu?.icon}
                     link={menu?.link}
-                    active={false}
+                    active={menu?.link === activeMenu}
                   />
                 );
               })
             : null}
 
           {open === "Settings"
-            ? COMMON_SPACE_DETAILS_SETTINGS_MENU?.map((menu) => {
+            ? SETTINGS_MENU_FOR_MEETUP?.map((menu) => {
                 return (
                   <MenuItem
                     key={menu.title}
                     title={menu?.title}
                     icon={menu?.icon}
                     link={menu?.link}
-                    active={false}
+                    active={menu?.link === activeMenu}
                   />
                 );
               })
