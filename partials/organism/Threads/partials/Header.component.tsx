@@ -21,10 +21,12 @@ interface ThreadHeaderProps {
 }
 
 const ThreadHeader = (props: ThreadHeaderProps) => {
-  const { isRoom, title = "Unknown" } = props;
+  const { title = "Unknown" } = props;
   const { space } = useSpace();
-  const { name, exitRoom } = useRoom();
+  const { isRoom, name, exitRoom } = useRoom();
   const isMobile = useMediaQuery("md");
+
+  console.log(useRoom());
 
   const headline = isRoom ? name : title;
   return (
