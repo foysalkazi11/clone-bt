@@ -57,7 +57,6 @@ const RoomListSkeleton = () =>
   numberArray.map((num) => <Room.Skeleton key={num} />);
 
 const Room = (props: TRoom) => {
-  const { tenant } = useSpace();
   const navigation = useNavigation();
   const { slug, name, description, spaceId } = props;
 
@@ -71,6 +70,8 @@ const Room = (props: TRoom) => {
         </span>
         <Link
           href={navigation.toSpace({
+            // spaceType: spaceId.spaceType ?? "",
+            space: spaceId.slug,
             page: routes.library.rooms,
             queryParams: { room: slug },
           })}

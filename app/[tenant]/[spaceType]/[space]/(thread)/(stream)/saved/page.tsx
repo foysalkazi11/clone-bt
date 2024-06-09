@@ -9,15 +9,18 @@ import { useQuery } from "@apollo/client";
 import { useSpace } from "context/Space.context";
 import { GET_SAVED_MESSAGES } from "@graphql/saved.graphql";
 import createNumArray from "utils/arrar/createNumArray";
+import { useRoom } from "context/Room.context";
 const numberArray = createNumArray(5);
 
 const SavedPage = () => {
   const { id: space } = useSpace();
+  const { slug: room } = useRoom();
   const { data, loading } = useQuery(GET_SAVED_MESSAGES, {
     variables: {
       input: {
         limit: 10,
         space,
+        room,
       },
     },
   });
