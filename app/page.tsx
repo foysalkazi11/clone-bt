@@ -8,6 +8,7 @@ const LandingPage = () => {
   useEffect(() => {
     const tenant = sessionStorage.getItem("oauth_tenant");
     if (tenant) {
+      window.location.reload();
       window.location.replace(`/${tenant}`);
     }
   }, [router]);
