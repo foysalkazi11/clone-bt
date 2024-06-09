@@ -32,12 +32,22 @@ const Participants = () => {
   );
 };
 
-const Participant = () => {
+type ParticipantProps = {
+  name?: string;
+  image?: string;
+};
+
+const Participant = ({
+  name = "Participant Name",
+  image = "",
+}: ParticipantProps) => {
   return (
     <div className={styles.singleParticipantContainer}>
       <div className={styles.singleParticipantContainer__leftSide}>
-        <Avatar src={""} size={38} />
-        <p>Participant Name</p>
+        <Avatar src={image} size={38} />
+        <p className={styles.singleParticipantContainer__participantName}>
+          {name}
+        </p>
       </div>
       <div className={styles.singleParticipantContainer__rightSide}>
         <TippyTooltip content="Whisper">
