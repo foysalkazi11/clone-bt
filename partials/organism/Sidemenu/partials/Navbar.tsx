@@ -19,6 +19,7 @@ import Link from "./Link";
 import createNumArray from "utils/arrar/createNumArray";
 import useNavigation from "hooks/useNavigation";
 import { useRoom } from "context/Room.context";
+import routes from "routes";
 const numberArray = createNumArray(5);
 
 interface MenuLinkProps {
@@ -30,12 +31,18 @@ interface MenuLinkProps {
 
 export const SpaceMenu = (props: { spaces: MySpacesQuery["getMySpaces"] }) => {
   const { spaces } = props;
+  const navigate = useNavigation();
   const { id, isHome } = useSpace();
+
   return (
     <Fragment>
       <Link
         title="Space Hub"
-        link={`space/home/participants`}
+        link={navigate.toSpace({
+          spaceType: "space",
+          space: "home",
+          page: routes.library.participants,
+        })}
         icon={SPACE_ICON["space"]}
         active={isHome}
       />
@@ -43,7 +50,11 @@ export const SpaceMenu = (props: { spaces: MySpacesQuery["getMySpaces"] }) => {
         <Link
           key={space.slug}
           title={space.name}
-          link={`${space.spaceType.toLowerCase()}/${space.slug}/participants`}
+          link={navigate.toSpace({
+            spaceType: space.spaceType.toLowerCase(),
+            space: space.slug,
+            page: routes.library.participants,
+          })}
           icon={SPACE_ICON[space.spaceType]}
           active={id === space.slug}
         />
@@ -121,11 +132,17 @@ export const SettingsMenu = ({
   spaceType,
   space,
 }: MenuLinkProps) => {
+  const navigate = useNavigation();
+
   return SETTINGS_MENU[spaceType].map((menu) => (
     <Link
       key={menu.link}
       title={menu.title}
-      link={`${spaceType}/${space}/${menu.link}`}
+      link={navigate.toSpace({
+        spaceType: spaceType,
+        space: space,
+        page: menu.link,
+      })}
       icon={menu.icon}
       rightPanel={spaceType !== "space"}
       active={menu.link === activeMenu}

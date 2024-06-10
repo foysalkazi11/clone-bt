@@ -28,16 +28,20 @@ import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
 import { TFile } from "@atomic/molecules/Post/partials/File";
 import createNumArray from "utils/arrar/createNumArray";
 import { DocsLoading } from "./partials/Skeleton.component";
+import { useRoom } from "context/Room.context";
 
 const numberArray = createNumArray(10);
 
 const Files = () => {
   const { id } = useSpace();
+  const { slug: room } = useRoom();
+
   const { data: files, loading: filesLoading } = useQuery(GET_FILES, {
     variables: {
       input: {
         limit: 10,
         space: id,
+        room,
       },
     },
   });
@@ -46,6 +50,7 @@ const Files = () => {
       input: {
         limit: 10,
         space: id,
+        room,
       },
     },
   });

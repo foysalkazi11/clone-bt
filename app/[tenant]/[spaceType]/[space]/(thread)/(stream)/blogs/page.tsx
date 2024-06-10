@@ -12,14 +12,16 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import usePanelNavigation from "hooks/usePanelNavigation";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { useRoom } from "context/Room.context";
 
 const BlogsPage = () => {
   const { id } = useSpace();
+  const { slug: roomId } = useRoom();
   const navigation = useNavigation();
   const navigate = usePanelNavigation("center");
 
   const { data, loading } = useQuery(GET_SPACE_BLOGS, {
-    variables: { spaceId: id },
+    variables: { spaceId: id, roomId },
   });
 
   return (

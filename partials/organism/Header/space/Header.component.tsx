@@ -16,7 +16,7 @@ interface HeaderProps {
   space: SpaceQuery["getSpaceById"];
 }
 const Header = (props: HeaderProps) => {
-  const { isHome, tenant, space } = props;
+  const { isHome, tenant } = props;
 
   return (
     <header className={styles.header}>
@@ -36,13 +36,7 @@ const Header = (props: HeaderProps) => {
             <Icon icon={faTableCellsLarge} size={18} />
             Space Hub
           </Link>
-          {!isHome && (
-            <Link className={styles.active} href={"#"}>
-              <Icon icon={faChevronRight} size={16} />
-              {space?.name}
-            </Link>
-          )}
-          <Breadcrumb />
+          <Breadcrumb isHome={isHome} space={props.space} />
         </div>
       </div>
       <UserMenu />
