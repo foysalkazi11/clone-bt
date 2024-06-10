@@ -81,20 +81,20 @@ const Toolbar = () => {
   return (
     <div className={styles.toolbarContainer}>
       {toolbarMenu?.map((menu) => (
-        <Tippy key={menu.name} content={menu.name}>
-          <Icon
-            color={isActive(menu.name) ? "primary" : "#707070"}
-            icon={menu.icon}
-            size={24}
-          />
-        </Tippy>
+        <Icon
+          key={menu.name}
+          color={isActive(menu.name) ? "primary" : "#707070"}
+          icon={menu.icon}
+          size={24}
+        />
       ))}
-
-      <Icon
-        color={isActive("More") ? "primary" : "#707070"}
-        icon={faEllipsisVertical}
-        size={24}
-      />
+      <TippyPopover content={<ToolBox />}>
+        <Icon
+          color={isActive("More") ? "primary" : "#707070"}
+          icon={faEllipsisVertical}
+          size={24}
+        />
+      </TippyPopover>
     </div>
   );
 };
@@ -109,9 +109,7 @@ const ToolBox = () => {
       </div>
       <div className={styles.toolboxContainer__toolbox}>
         {toolboxMenu?.map((menu) => (
-          <Tippy key={menu.name} content={menu.name}>
-            <Icon icon={menu.icon} size={24} />
-          </Tippy>
+          <Icon key={menu.name} icon={menu.icon} size={24} />
         ))}
       </div>
     </div>

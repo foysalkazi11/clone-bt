@@ -21,7 +21,8 @@
 .toolbarContainer {
   background-color: #fff;
   position: absolute;
-  width: auto;
+
+  // width: auto;
   max-width: 90.5rem;
   // height: 9.7rem;
   top: 3rem;
@@ -49,9 +50,14 @@
 
 .toolboxContainer {
   z-index: 10;
-  padding: 3rem 2rem;
+  padding: 2rem;
   width: 100%;
   max-width: 37.4rem;
+  border: 1px solid #ccc;
+  // position: absolute;
+  // top: 1rem;
+  // left: 50%;
+
   &__header {
     display: flex;
     justify-content: space-between;
@@ -65,9 +71,11 @@
     line-height: 23.94px;
   }
   &__toolbox {
+    padding-top: 2rem;
+    display: grid;
     grid-template-columns: 1fr 1fr 1fr;
     grid-template-rows: auto;
-    gap: 4rem;
+    gap: 3rem;
   }
 }
 
