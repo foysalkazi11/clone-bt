@@ -1,7 +1,8 @@
+import MessageList from "@atomic/templates/messages/MessageList.template";
 import React, { Fragment } from "react";
 
 const MessagesPage = () => {
-  return <Fragment />;
+  return <MessageList />;
 };
 
 export default MessagesPage;

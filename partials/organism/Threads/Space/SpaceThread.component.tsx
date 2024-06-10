@@ -30,11 +30,7 @@ import useSubscribe from "../hooks/useSubscribe";
 import usePinMessage from "../hooks/usePin";
 import useModal from "../hooks/useModal";
 
-const FIRST_MESSAGE = "SPACE^^1717069433807^^00000020f3402ac4a3448e8f";
-const MIDDLE_MESSAGE = "SPACE^^1717070517114^^000000207abfa7093064c89e";
-const LAST_MESSAGE = "SPACE^^1717070821168^^000000207abfa7093064c944";
-
-const LIMIT = 20;
+const LAST_MESSAGE = "last-message";
 const SpaceThread = () => {
   const { banner } = useTenant();
   const { id, space, isHome } = useSpace();

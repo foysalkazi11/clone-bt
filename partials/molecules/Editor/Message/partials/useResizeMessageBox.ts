@@ -1,3 +1,4 @@
+// "use client";
 import { useEffect, useRef, useState } from "react";
 
 const initialHeight = 60;
@@ -8,7 +9,13 @@ const useResizeMessageBox = () => {
   const [isResizing, setIsResizing] = useState(false);
   const resizeIconRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLDivElement>(null);
-  const windowHeight = useRef<number>(window.innerHeight);
+  const windowHeight = useRef<number>(0);
+
+  useEffect(() => {
+    if (window) {
+      windowHeight.current = window.innerHeight;
+    }
+  }, []);
 
   useEffect(() => {
     const handleResize = () => {
@@ -29,7 +36,10 @@ const useResizeMessageBox = () => {
 
   const handleTouchMove: React.TouchEventHandler<HTMLDivElement> = (event) => {
     if (isResizing) {
-      const calculateHight = Math.min(windowHeight.current - event.touches[0].clientY, windowHeight.current - 170);
+      const calculateHight = Math.min(
+        windowHeight.current - event.touches[0].clientY,
+        windowHeight.current - 170,
+      );
 
       const newHeight = Math.max(minHeight, calculateHight);
 
@@ -41,7 +51,15 @@ const useResizeMessageBox = () => {
     setIsResizing(false);
   };
 
-  return { height, setHeight, resizeIconRef, handleTouchStart, handleTouchMove, handleTouchEnd, inputRef };
+  return {
+    height,
+    setHeight,
+    resizeIconRef,
+    handleTouchStart,
+    handleTouchMove,
+    handleTouchEnd,
+    inputRef,
+  };
 };
 
 export default useResizeMessageBox;

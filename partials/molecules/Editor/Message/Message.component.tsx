@@ -1,3 +1,4 @@
+"use client";
 import { faGripLines, faTimes } from "@fortawesome/pro-light-svg-icons";
 import {
   faArrowTurnDownRight,

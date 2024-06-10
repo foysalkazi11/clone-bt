@@ -40,12 +40,6 @@ const BlogDetails = () => {
     return generateHTML(content, [StarterKit, Link, TextAlign]);
   }, [blog]);
 
-  const blogRoute = toSpace({
-    spaceType: blog?.spaceId?.spaceType,
-    space: blog?.spaceId.slug,
-    page: routes.library.blogs,
-    extension: [blog?.slug || ""],
-  });
   const blogs = toSpace({
     spaceType: blog?.spaceId?.spaceType,
     space: blog?.spaceId.slug,
