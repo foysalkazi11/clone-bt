@@ -44,7 +44,7 @@ export const TippyPopover = ({
       placement={placement}
       animation="fade"
       arrow={true}
-      theme="light-border"
+      //theme="light-border"
       // Need to ensure it can be tabbed to directly after with no clipping issues
       appendTo="parent"
       onMount={() => setAriaExpanded(true)}
