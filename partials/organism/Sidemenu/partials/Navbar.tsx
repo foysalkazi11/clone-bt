@@ -132,11 +132,17 @@ export const SettingsMenu = ({
   spaceType,
   space,
 }: MenuLinkProps) => {
+  const navigate = useNavigation();
+
   return SETTINGS_MENU[spaceType].map((menu) => (
     <Link
       key={menu.link}
       title={menu.title}
-      link={`${spaceType}/${space}/${menu.link}`}
+      link={navigate.toSpace({
+        spaceType: spaceType,
+        space: space,
+        page: menu.link,
+      })}
       icon={menu.icon}
       rightPanel={spaceType !== "space"}
       active={menu.link === activeMenu}
