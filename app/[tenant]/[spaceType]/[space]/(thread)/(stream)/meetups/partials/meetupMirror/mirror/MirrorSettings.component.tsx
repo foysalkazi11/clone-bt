@@ -43,29 +43,27 @@ const MirrorSettings = () => {
   };
 
   return (
-    <div>
-      <FormProvider {...methods}>
-        <form
-          className={styles.mirrorSettingsContainer}
-          onSubmit={methods.handleSubmit(onSubmit)}
-        >
-          <Setting name="camera" label="Cameras" options={cameraOptions} />
-          <Setting
-            name="microphone"
-            label="Microphones"
-            options={microphoneOptions}
-            rightSight={<SoundWaveBtn />}
-          />
-          <Setting
-            name="speaker"
-            label="Speakers"
-            options={speakerOptions}
-            rightSight={<PlayBtn />}
-          />
-          <MeetupButton butText="Enter Meetup" type="submit" />
-        </form>
-      </FormProvider>
-    </div>
+    <FormProvider {...methods}>
+      <form
+        className={styles.mirrorSettingsContainer}
+        onSubmit={methods.handleSubmit(onSubmit)}
+      >
+        <Setting name="camera" label="Cameras" options={cameraOptions} />
+        <Setting
+          name="microphone"
+          label="Microphones"
+          options={microphoneOptions}
+          rightSight={<SoundWaveBtn />}
+        />
+        <Setting
+          name="speaker"
+          label="Speakers"
+          options={speakerOptions}
+          rightSight={<PlayBtn />}
+        />
+        <MeetupButton butText="Enter Meetup" type="submit" />
+      </form>
+    </FormProvider>
   );
 };
 
