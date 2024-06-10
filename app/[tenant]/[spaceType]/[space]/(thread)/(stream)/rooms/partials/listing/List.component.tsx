@@ -70,7 +70,7 @@ const Room = (props: TRoom) => {
         </span>
         <Link
           href={navigation.toSpace({
-            // spaceType: spaceId.spaceType ?? "",
+            spaceType: spaceId.spaceType,
             space: spaceId.slug,
             page: routes.library.rooms,
             queryParams: { room: slug },

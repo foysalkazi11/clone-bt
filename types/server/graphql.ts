@@ -769,6 +769,7 @@ export type MentionedMessagesList = {
 export type MentionsQueryInput = {
   limit: Scalars["Int"]["input"];
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
+  room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
 };
 
@@ -852,6 +853,7 @@ export type Mutation = {
    *  updateUserInfoOnCognito: String!
    */
   DONT_USE_THIS: Scalars["String"]["output"];
+  acceptInviteSystemRole: Scalars["String"]["output"];
   acceptSpaceInvite: Scalars["String"]["output"];
   acceptTenantInvite: Scalars["String"]["output"];
   /**   Emoji */
@@ -916,6 +918,7 @@ export type Mutation = {
   toggleUserOnlineStatus?: Maybe<UserOnlineStatus>;
   updateAGroup: Group;
   updateLastSpaceAccess: Scalars["String"]["output"];
+  updateSystemRole: Scalars["String"]["output"];
   updateUser: Scalars["String"]["output"];
   /**
    *   END: private mutations
@@ -924,6 +927,10 @@ export type Mutation = {
    */
   updateUserStatus?: Maybe<UserOnlineStatus>;
   withdrawInvite: Scalars["String"]["output"];
+};
+
+export type MutationAcceptInviteSystemRoleArgs = {
+  token: Scalars["String"]["input"];
 };
 
 export type MutationAcceptSpaceInviteArgs = {
@@ -1130,6 +1137,10 @@ export type MutationUpdateAGroupArgs = {
 
 export type MutationUpdateLastSpaceAccessArgs = {
   spaceId: Scalars["String"]["input"];
+};
+
+export type MutationUpdateSystemRoleArgs = {
+  input: InviteInput;
 };
 
 export type MutationUpdateUserArgs = {
@@ -3386,7 +3397,7 @@ export type GetAllRoomsQuery = {
     slug: string;
     name: string;
     description?: string | null;
-    spaceId: { __typename?: "SimpleSpace"; slug: string };
+    spaceId: { __typename?: "SimpleSpace"; slug: string; spaceType: string };
   }>;
 };
 
@@ -3596,10 +3607,6 @@ export type SavedMessagesQuery = {
     }>;
   };
 };
-
-export type MMutationVariables = Exact<{ [key: string]: never }>;
-
-export type MMutation = { __typename?: "Mutation"; DONT_USE_THIS: string };
 
 export type SpaceFragment = {
   __typename?: "Space";
@@ -9388,6 +9395,10 @@ export const GetAllRoomsDocument = {
                     kind: "SelectionSet",
                     selections: [
                       { kind: "Field", name: { kind: "Name", value: "slug" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaceType" },
+                      },
                     ],
                   },
                 },
@@ -9927,22 +9938,6 @@ export const SavedMessagesDocument = {
     },
   ],
 } as unknown as DocumentNode<SavedMessagesQuery, SavedMessagesQueryVariables>;
-export const MDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "m" },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "DONT_USE_THIS" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<MMutation, MMutationVariables>;
 export const SpaceDocument = {
   kind: "Document",
   definitions: [

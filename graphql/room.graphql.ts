@@ -19,7 +19,7 @@ export const GET_ALL_ROOMS = gql(`
       description
       spaceId {
         slug
-        # spaceType
+        spaceType
       }
     }
   }
