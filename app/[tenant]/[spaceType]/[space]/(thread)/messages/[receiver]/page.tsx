@@ -3,16 +3,8 @@ import Panel from "@atomic/molecules/Panel/Panel.component";
 import React, { Fragment, PropsWithChildren, useRef, useState } from "react";
 
 import styles from "./page.module.scss";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import { faPlus } from "@fortawesome/pro-light-svg-icons";
-import Link from "next/link";
-import routes from "routes";
 import useNavigation from "hooks/useNavigation";
 import usePanelNavigation from "hooks/usePanelNavigation";
-import { useQuery } from "@apollo/client";
-import { GET_SPACE_BLOGS } from "@graphql/blog.graphql";
-import { id } from "date-fns/locale";
 import { useSpace } from "context/Space.context";
 import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
 import MessageForm from "@atomic/molecules/Editor/Message/Message.component";

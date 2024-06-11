@@ -1,20 +1,22 @@
 "use client";
 
 import Table from "@atomic/molecules/Table/Table.component";
-import React, { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import React, {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { columns } from "./partials/table/User.table";
-import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
 import { useLazyQuery } from "@apollo/client";
-import Headline from "@atomic/molecules/Headline/Headline.component";
 import {
   faClose,
   faEllipsisVertical,
   faFilter,
   faPaperPlane,
   faTags,
-  faTimes,
   faTrash,
-  faUserGear,
 } from "@fortawesome/pro-light-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import styles from "./page.module.scss";
@@ -33,7 +35,13 @@ import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/
 import AbsolutePanelPanel from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePanel.component";
 import Collections from "@atomic/molecules/Collections/Collections.component";
 import { VIEW_ITEMS_IN_A_USER_GROUP } from "@graphql/collection.graphql";
-import { Exact, JoinDateFilterObject, RoleType, SpaceType, UserFilterInput } from "@type/graphql";
+import {
+  Exact,
+  JoinDateFilterObject,
+  RoleType,
+  SpaceType,
+  UserFilterInput,
+} from "@type/graphql";
 import notification from "@atomic/atoms/Notification.component";
 import { FILTER_USER } from "@graphql/tenant.graphql";
 import useDebounce from "hooks/useDebounce";
@@ -66,18 +74,24 @@ type TFilterCriteriaOption = {
 const AdminParticipant = ({ params, searchParams }: PageProps) => {
   const [inviteModal, setInviteModal] = useState(false);
   const [sorting, setSorting] = useState<SortingState>([]);
-  const [participantSearchInput, setParticipantSearchInput] = useState<string>("");
+  const [participantSearchInput, setParticipantSearchInput] =
+    useState<string>("");
   const [isOpenFilterPanel, setIsOpenFilterPanel] = useState<boolean>(false);
-  const [isOpenCollectionPanel, setIsOpenCollectionPanel] = useState<boolean>(false);
+  const [isOpenCollectionPanel, setIsOpenCollectionPanel] =
+    useState<boolean>(false);
   const [allTags, setTags] = useState<TUserFilterCriteria[]>([]);
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 1,
     pageSize: 8,
   });
   const [rowSelection, setRowSelection] = React.useState({});
-  const [singleCollectionItems, setSingleCollectionItems] = React.useState<string[]>([]);
-  const [isShowSingleCollectionData, setIsShowSingleCollectionData] = useState(false);
-  const [singleCollectionData, setSingleCollectionData] = useState<TCollectionData>({});
+  const [singleCollectionItems, setSingleCollectionItems] = React.useState<
+    string[]
+  >([]);
+  const [isShowSingleCollectionData, setIsShowSingleCollectionData] =
+    useState(false);
+  const [singleCollectionData, setSingleCollectionData] =
+    useState<TCollectionData>({});
   const debounceValue = useDebounce(participantSearchInput, 300);
   const router = useRouter();
   const spaceSlug = searchParams?.space;
@@ -89,8 +103,11 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
   //   },
   // });
 
-  const [filterUserFormTenant, { data, loading, error }] = useLazyQuery(FILTER_USER);
-  const [viewItemsInAUserGroup, { data: singleGroupData }] = useLazyQuery(VIEW_ITEMS_IN_A_USER_GROUP);
+  const [filterUserFormTenant, { data, loading, error }] =
+    useLazyQuery(FILTER_USER);
+  const [viewItemsInAUserGroup, { data: singleGroupData }] = useLazyQuery(
+    VIEW_ITEMS_IN_A_USER_GROUP,
+  );
 
   // toggle filter panel
   const toggleFilterPanel = () => {
@@ -127,7 +144,9 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
     setIsShowSingleCollectionData(true);
     setSingleCollectionData(data);
     if (liveFilters) {
-      const parseClientFilters = JSON.parse((dynamicFilter?.dynamicFilterClient || "") as string);
+      const parseClientFilters = JSON.parse(
+        (dynamicFilter?.dynamicFilterClient || "") as string,
+      );
       setSingleCollectionItems([]);
       setTags(Array.isArray(parseClientFilters) ? parseClientFilters : []);
     } else {
@@ -159,7 +178,9 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
 
   const handleViewItemsInGroup = async (slug: string) => {
     try {
-      await viewItemsInAUserGroup({ variables: { input: { limit: 10, page: 1, slug } } });
+      await viewItemsInAUserGroup({
+        variables: { input: { limit: 10, page: 1, slug } },
+      });
     } catch (error) {
       console.log(error);
     }
@@ -173,23 +194,36 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
       return singleGroupData?.viewItemsInAUserGroup;
     }
     return data?.filterUser;
-  }, [data?.filterUser, singleCollectionItems.length, singleGroupData?.viewItemsInAUserGroup]);
+  }, [
+    data?.filterUser,
+    singleCollectionItems.length,
+    singleGroupData?.viewItemsInAUserGroup,
+  ]);
 
   // selected user
   const [selectedEntry, unSelectedEntry] = useMemo(() => {
     // Get keys from myObj
     const keysToSelect = Object.keys(rowSelection);
     // Filter myArr based on keys from myObj
-    const selected = filteredEntries?.users.filter((item, index) => keysToSelect.includes(index.toString()));
+    const selected = filteredEntries?.users.filter((item, index) =>
+      keysToSelect.includes(index.toString()),
+    );
     // Filter out unselected entries
-    const unSelected = filteredEntries?.users.filter((item, index) => !keysToSelect.includes(index.toString()));
+    const unSelected = filteredEntries?.users.filter(
+      (item, index) => !keysToSelect.includes(index.toString()),
+    );
     return [selected, unSelected];
   }, [filteredEntries?.users, rowSelection]);
 
   // check if tag exist
-  const isTagExist = (filterCriteria: string, value: TUserFilterCriteria["value"]): boolean => {
+  const isTagExist = (
+    filterCriteria: string,
+    value: TUserFilterCriteria["value"],
+  ): boolean => {
     return allTags.some(
-      (tag) => tag.filterCriteria === filterCriteria && JSON.stringify(tag.value) === JSON.stringify(value),
+      (tag) =>
+        tag.filterCriteria === filterCriteria &&
+        JSON.stringify(tag.value) === JSON.stringify(value),
     );
   };
 
@@ -197,18 +231,33 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
   const addTag = (newTag: TUserFilterCriteria) => {
     switch (newTag.filterCriteria) {
       case "Join Date":
-        const isExist = allTags.some((tag) => tag.filterCriteria === newTag.filterCriteria);
+        const isExist = allTags.some(
+          (tag) => tag.filterCriteria === newTag.filterCriteria,
+        );
         isExist
-          ? setTags(allTags.map((tag) => (tag.filterCriteria === "Join Date" ? newTag : tag)))
+          ? setTags(
+              allTags.map((tag) =>
+                tag.filterCriteria === "Join Date" ? newTag : tag,
+              ),
+            )
           : setTags([...allTags, newTag]);
         break;
       case "Search Text":
-        const isExistSearchText = allTags.some((tag) => tag.filterCriteria === newTag.filterCriteria);
+        const isExistSearchText = allTags.some(
+          (tag) => tag.filterCriteria === newTag.filterCriteria,
+        );
         if (isExistSearchText && newTag?.value)
-          setTags((prev) => prev.map((tag) => (tag.filterCriteria === "Search Text" ? newTag : tag)));
+          setTags((prev) =>
+            prev.map((tag) =>
+              tag.filterCriteria === "Search Text" ? newTag : tag,
+            ),
+          );
         if (isExistSearchText && !newTag?.value)
-          setTags((prev) => prev.filter((tag) => tag.filterCriteria !== "Search Text"));
-        if (!isExistSearchText && newTag?.value) setTags((prev) => [...prev, newTag]);
+          setTags((prev) =>
+            prev.filter((tag) => tag.filterCriteria !== "Search Text"),
+          );
+        if (!isExistSearchText && newTag?.value)
+          setTags((prev) => [...prev, newTag]);
         break;
 
       default:
@@ -220,9 +269,14 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
   };
 
   // remove tag
-  const removeTag = (filterCriteria: string, value: TUserFilterCriteria["value"]) => {
+  const removeTag = (
+    filterCriteria: string,
+    value: TUserFilterCriteria["value"],
+  ) => {
     const filteredTags = allTags.filter(
-      (tag) => tag.filterCriteria !== filterCriteria || JSON.stringify(tag.value) !== JSON.stringify(value),
+      (tag) =>
+        tag.filterCriteria !== filterCriteria ||
+        JSON.stringify(tag.value) !== JSON.stringify(value),
     );
     setTags(filteredTags);
   };
@@ -256,7 +310,10 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
   // }, [fetchMore, pageIndex]);
 
   // arrange user filter inputs
-  const handleArrangeUserFilterInput = (spaceSlug: string = "", allTags: TUserFilterCriteria[] = []) => {
+  const handleArrangeUserFilterInput = (
+    spaceSlug: string = "",
+    allTags: TUserFilterCriteria[] = [],
+  ) => {
     const userFilterInput: UserFilterInput = {};
     if (spaceSlug) {
       userFilterInput.individualSpace = spaceSlug;
@@ -265,17 +322,25 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
     allTags.forEach((tag) => {
       if (tag.filterCriteria === "Participant Type") {
         if (userFilterInput?.participantsTypes?.length) {
-          userFilterInput.participantsTypes.push(RoleType[tag.value as keyof typeof RoleType]);
+          userFilterInput.participantsTypes.push(
+            RoleType[tag.value as keyof typeof RoleType],
+          );
         } else {
-          userFilterInput.participantsTypes = [RoleType[tag.value as keyof typeof RoleType]];
+          userFilterInput.participantsTypes = [
+            RoleType[tag.value as keyof typeof RoleType],
+          ];
         }
       }
 
       if (tag.filterCriteria === "Space") {
         if (userFilterInput?.spaceTypes?.length) {
-          userFilterInput.spaceTypes.push(SpaceType[tag.value as keyof typeof SpaceType]);
+          userFilterInput.spaceTypes.push(
+            SpaceType[tag.value as keyof typeof SpaceType],
+          );
         } else {
-          userFilterInput.spaceTypes = [SpaceType[tag.value as keyof typeof SpaceType]];
+          userFilterInput.spaceTypes = [
+            SpaceType[tag.value as keyof typeof SpaceType],
+          ];
         }
       }
 
@@ -292,7 +357,9 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
 
   useEffect(() => {
     const input = handleArrangeUserFilterInput(spaceSlug, allTags);
-    filterTenantUserByOptions({ input: { ...input, page: pageIndex, limit: pageSize } });
+    filterTenantUserByOptions({
+      input: { ...input, page: pageIndex, limit: pageSize },
+    });
   }, [filterTenantUserByOptions, allTags, spaceSlug, pageIndex, pageSize]);
 
   // filter criteria options
@@ -332,7 +399,9 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
 
   useEffect(() => {
     if (isShowSingleCollectionData) {
-      setRowSelection(selectAllRowsProgrammatically(filteredEntries?.users || []));
+      setRowSelection(
+        selectAllRowsProgrammatically(filteredEntries?.users || []),
+      );
     }
   }, [filteredEntries, isShowSingleCollectionData]);
 
@@ -353,11 +422,18 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
 
   return (
     <Fragment>
-      <AdminWrapper>
-        <AdminHeader onClose={() => router.push(participants)} middleIcon={faUsersGear} middleText="Participants" />
-        <div className={styles.participantContainer}>
-          <InviteModal spaceSlug={spaceSlug} show={inviteModal} onHide={() => setInviteModal(false)} />
-          {/* <div className={styles.close}>
+      <AdminHeader
+        onClose={() => router.push(participants)}
+        middleIcon={faUsersGear}
+        middleText="Participants"
+      />
+      <div className={styles.participantContainer}>
+        <InviteModal
+          spaceSlug={spaceSlug}
+          show={inviteModal}
+          onHide={() => setInviteModal(false)}
+        />
+        {/* <div className={styles.close}>
             <Headline
               title="Participants"
               icon={faUserGear}
@@ -366,84 +442,95 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
               }
             />
           </div> */}
-          <div className={styles.settings}>
-            <div className={styles.settings__header}>
-              <div className={styles.settings__headerLeft}>
-                <FilterWithInput
-                  value={participantSearchInput}
-                  onChange={(e) => setParticipantSearchInput(e.target.value)}
-                  handleFilterButtonClick={toggleFilterPanel}
-                />
-              </div>
-              <button className={styles.settings__button} onClick={() => setInviteModal(true)}>
-                <Icon icon={faPlus} />
-                <p className={styles.settings__button__text}>Add Participant</p>
-              </button>
+        <div className={styles.settings}>
+          <div className={styles.settings__header}>
+            <div className={styles.settings__headerLeft}>
+              <FilterWithInput
+                value={participantSearchInput}
+                onChange={(e) => setParticipantSearchInput(e.target.value)}
+                handleFilterButtonClick={toggleFilterPanel}
+              />
             </div>
-            <FilterResultWithMenu
-              filterResults={filteredEntries?.total}
-              tags={{
-                criteria: allTags,
-                removeHandler: removeTag,
-              }}
-              rightSideMenu={
-                <>
-                  {selectedEntry?.length ? (
-                    <IconButton
-                      onClick={toggleCollectionPanel}
-                      variant="fade"
-                      iconColor="primary"
-                      size={36}
-                      iconSize={16}
-                    >
-                      <img src={"/icons/tagPlus.svg"} alt="" />
-                    </IconButton>
-                  ) : (
-                    <IconButton
-                      onClick={toggleCollectionPanel}
-                      icon={faTags}
-                      variant="fade"
-                      iconColor="primary"
-                      size={36}
-                      iconSize={16}
-                    />
-                  )}
-                  {isShowSingleCollectionData && (
-                    <IconButton
-                      onClick={handleNotShowSingleCollectionData}
-                      icon={faClose}
-                      variant="fade"
-                      size={36}
-                      iconSize={16}
-                    />
-                  )}
-
-                  <Menu
-                    items={[
-                      {
-                        icon: faPaperPlane,
-                        title: "View Invite",
-                        handler: () => {
-                          router.push(inviteListRoute);
-                        },
-                      },
-                      {
-                        icon: faTrash,
-                        title: "Delete",
-                        handler: () => {},
-                      },
-                    ]}
-                  >
-                    <IconButton icon={faEllipsisVertical} variant="fade" size={36} iconSize={16} />
-                  </Menu>
-                </>
-              }
-            />
-
-            <Table table={table} pagination={true} totalCount={filteredEntries?.total} />
+            <button
+              className={styles.settings__button}
+              onClick={() => setInviteModal(true)}
+            >
+              <Icon icon={faPlus} />
+              <p className={styles.settings__button__text}>Add Participant</p>
+            </button>
           </div>
+          <FilterResultWithMenu
+            filterResults={filteredEntries?.total}
+            tags={{
+              criteria: allTags,
+              removeHandler: removeTag,
+            }}
+            rightSideMenu={
+              <>
+                {selectedEntry?.length ? (
+                  <IconButton
+                    onClick={toggleCollectionPanel}
+                    variant="fade"
+                    iconColor="primary"
+                    size={36}
+                    iconSize={16}
+                  >
+                    <img src={"/icons/tagPlus.svg"} alt="" />
+                  </IconButton>
+                ) : (
+                  <IconButton
+                    onClick={toggleCollectionPanel}
+                    icon={faTags}
+                    variant="fade"
+                    iconColor="primary"
+                    size={36}
+                    iconSize={16}
+                  />
+                )}
+                {isShowSingleCollectionData && (
+                  <IconButton
+                    onClick={handleNotShowSingleCollectionData}
+                    icon={faClose}
+                    variant="fade"
+                    size={36}
+                    iconSize={16}
+                  />
+                )}
+
+                <Menu
+                  items={[
+                    {
+                      icon: faPaperPlane,
+                      title: "View Invite",
+                      handler: () => {
+                        router.push(inviteListRoute);
+                      },
+                    },
+                    {
+                      icon: faTrash,
+                      title: "Delete",
+                      handler: () => {},
+                    },
+                  ]}
+                >
+                  <IconButton
+                    icon={faEllipsisVertical}
+                    variant="fade"
+                    size={36}
+                    iconSize={16}
+                  />
+                </Menu>
+              </>
+            }
+          />
+
+          <Table
+            table={table}
+            pagination={true}
+            totalCount={filteredEntries?.total}
+          />
         </div>
-      </AdminWrapper>
+      </div>
       <AbsolutePanelPanel
         open={isOpenFilterPanel}
         onToggle={toggleFilterPanel}
@@ -478,7 +565,10 @@ const AdminParticipant = ({ params, searchParams }: PageProps) => {
           updateSingleCollectionItems={updateSingleCollectionItems}
           dynamicFilterClient={allTags?.length ? JSON.stringify(allTags) : ""}
           dynamicFilterServer={filteredEntries?.dynamicFilterServer || "{}"}
-          showCollectionCheckbox={(selectedEntry?.length || [].length) > 0 && !isShowSingleCollectionData}
+          showCollectionCheckbox={
+            (selectedEntry?.length || [].length) > 0 &&
+            !isShowSingleCollectionData
+          }
           activeCollectionSlug={singleCollectionData.slug || ""}
         />
       </AbsolutePanelPanel>

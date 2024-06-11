@@ -36,6 +36,7 @@ import {
   Space,
 } from "@type/graphql";
 import { useRoom } from "context/Room.context";
+import { usePanel } from "context/Panel.context";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
@@ -57,11 +58,9 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
   const { tenant, space, spaceType } = params;
 
   const { image } = useUser();
+  const { left, onToggle } = usePanel();
 
   const navigation = useNavigation();
-
-  const { panel } = useSpace();
-  const dispatch = useSpaceDispatch();
 
   const { isRoom } = useRoom();
 
@@ -72,9 +71,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
   const isLibrary = open === "Library";
 
   const handlers = useSwipe({
-    onSwipedLeft: () => {
-      dispatch({ type: "TOGGLE_PANEL", payload: "left" });
-    },
+    onSwipedLeft: () => onToggle("left"),
   });
 
   const isMobile = useMediaQuery("md");
@@ -85,13 +82,8 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
       always
       width="17%"
       icon={PARENT_MENU_ICONS[open]}
-      open={panel.left}
-      onToggle={() =>
-        dispatch({
-          type: "TOGGLE_PANEL",
-          payload: "left",
-        })
-      }
+      open={left}
+      onToggle={() => onToggle("left")}
     >
       <div className={styles.menu} {...handlers}>
         <header className={styles.menu__header}>
