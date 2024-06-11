@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { Fragment, useState } from "react";
 import styles from "./page.module.scss";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
@@ -7,8 +7,6 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import { faBuilding } from "@fortawesome/pro-solid-svg-icons";
-import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
-import Headline from "@atomic/molecules/Headline/Headline.component";
 import ColorPicker from "@atomic/atoms/Forms/colorpicker/ColorPicker.component";
 import getImage from "utils/image/getImage";
 import { useMutation, useQuery } from "@apollo/client";
@@ -73,11 +71,19 @@ const TenantProfile = ({ params }: PageProps) => {
   const onEditTenant: SubmitHandler<TTenant> = async (data) => {
     let logoUrl, bannerUrl;
     if (logo instanceof File) {
-      const { data } = await uploadImageByPath(logo, imagePaths.tenant.logo(params.tenant), { maxWidthOrHeight: 200 });
+      const { data } = await uploadImageByPath(
+        logo,
+        imagePaths.tenant.logo(params.tenant),
+        { maxWidthOrHeight: 200 },
+      );
       logoUrl = data?.data?.image;
     }
     if (banner instanceof File) {
-      const { data } = await uploadImageByPath(banner, imagePaths.tenant.banner(params.tenant), { maxSizeMB: 1 });
+      const { data } = await uploadImageByPath(
+        banner,
+        imagePaths.tenant.banner(params.tenant),
+        { maxSizeMB: 1 },
+      );
       bannerUrl = data?.data?.image;
     }
     await editTenant({
@@ -107,47 +113,86 @@ const TenantProfile = ({ params }: PageProps) => {
   });
 
   return (
-    <AdminWrapper>
-      <AdminHeader onClose={() => router.push(participants)} middleText="Profile Settings" middleIcon={faBuilding} />
+    <Fragment>
+      <AdminHeader
+        onClose={() => router.push(participants)}
+        middleText="Profile Settings"
+        middleIcon={faBuilding}
+      />
       <div className={styles.profileContainer}>
         {/* <Headline title="Profile Settings" icon={faBuilding} /> */}
         <FormProvider {...methods}>
-          <form className={styles.spaceform} onSubmit={methods.handleSubmit(onEditTenant)}>
+          <form
+            className={styles.spaceform}
+            onSubmit={methods.handleSubmit(onEditTenant)}
+          >
             <HideOnMobile>
               <header className="flex ai-center jc-between mb-30">
                 <h1 className={styles.spaceform__heading}>Profile Settings</h1>
                 <SaveButton loading={loading} />
               </header>
             </HideOnMobile>
-            <div className={`${styles.gridLayout} ${styles.gridLayout__responsiveMd}`}>
+            <div
+              className={`${styles.gridLayout} ${styles.gridLayout__responsiveMd}`}
+            >
               <div>
                 <h2 className={styles.spaceform__title}>Details</h2>
-                <Textfield name="tenantName" label="Community Name" className="mb-30" />
-                <Textarea name="description" label="Description" className="mb-30" style={{ width: "100%" }} />
-                <Textfield name="replyToEmail" label="Reply to Email" className="mb-30" />
+                <Textfield
+                  name="tenantName"
+                  label="Community Name"
+                  className="mb-30"
+                />
+                <Textarea
+                  name="description"
+                  label="Description"
+                  className="mb-30"
+                  style={{ width: "100%" }}
+                />
+                <Textfield
+                  name="replyToEmail"
+                  label="Reply to Email"
+                  className="mb-30"
+                />
               </div>
               <div>
                 <h2 className={styles.spaceform__title}>Branding</h2>
-                <div className={`${styles.gridLayout} ${styles.gridLayout__responsiveSm}`}>
+                <div
+                  className={`${styles.gridLayout} ${styles.gridLayout__responsiveSm}`}
+                >
                   <div>
                     <ColorPicker name="primaryColor" label="Primary Color" />
                   </div>
                   <div>
-                    <ColorPicker name="secondaryColor" label="Secondary Color" />
+                    <ColorPicker
+                      name="secondaryColor"
+                      label="Secondary Color"
+                    />
                   </div>
                 </div>
-                <div className={`${styles.gridLayout} ${styles.gridLayout__responsiveMd}`}>
+                <div
+                  className={`${styles.gridLayout} ${styles.gridLayout__responsiveMd}`}
+                >
                   <div>
                     <fieldset className={styles.upload}>
                       <h5>Logo</h5>
                       <p>Recommended 48x48</p>
                       <label>
                         <p>
-                          Drag and drop file here or <i>browse</i> to choose file
+                          Drag and drop file here or <i>browse</i> to choose
+                          file
                         </p>
-                        <input type="file" onChange={(e) => setLogo(e.target.files?.[0]!)} />
+                        <input
+                          type="file"
+                          onChange={(e) => setLogo(e.target.files?.[0]!)}
+                        />
                       </label>
-                      {logo && <img className={styles.upload__preview} src={getImage(logo)} alt="" />}
+                      {logo && (
+                        <img
+                          className={styles.upload__preview}
+                          src={getImage(logo)}
+                          alt=""
+                        />
+                      )}
                     </fieldset>
                   </div>
                   <div>
@@ -156,11 +201,21 @@ const TenantProfile = ({ params }: PageProps) => {
                       <p>Recommended 1200x280</p>
                       <label>
                         <p>
-                          Drag and drop file here or <i>browse</i> to choose file
+                          Drag and drop file here or <i>browse</i> to choose
+                          file
                         </p>
-                        <input type="file" onChange={(e) => setBanner(e.target.files?.[0]!)} />
+                        <input
+                          type="file"
+                          onChange={(e) => setBanner(e.target.files?.[0]!)}
+                        />
                       </label>
-                      {banner && <img className={styles.upload__preview} src={getImage(banner)} alt="" />}
+                      {banner && (
+                        <img
+                          className={styles.upload__preview}
+                          src={getImage(banner)}
+                          alt=""
+                        />
+                      )}
                     </fieldset>
                   </div>
                 </div>
@@ -172,7 +227,7 @@ const TenantProfile = ({ params }: PageProps) => {
           </form>
         </FormProvider>
       </div>
-    </AdminWrapper>
+    </Fragment>
   );
 };
 

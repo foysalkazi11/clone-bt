@@ -5,6 +5,7 @@ import { TPanel, useSpaceDispatch } from "context/Space.context";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useCallback, useEffect, useRef } from "react";
+import { usePanel } from "context/Panel.context";
 
 interface AnchorProps {
   href: string;
@@ -16,44 +17,10 @@ interface AnchorProps {
   onClick?: () => void;
 }
 const Anchor: React.FC<AnchorProps> = (props) => {
-  const { href, className, children, panel, onClick } = props;
-
-  const isMobile = useMediaQuery("md");
-  const pathname = usePathname();
-  const isTriggered = useRef(false);
-
-  const dispatch = useSpaceDispatch();
-  const navigatePanel = useCallback(() => {
-    dispatch({
-      type: "SET_SPACE_INFO",
-      payload: {
-        panel: {
-          left: false,
-          center: false,
-          right: false,
-          [panel]: true,
-        },
-      },
-    });
-  }, [dispatch, panel]);
-
-  useEffect(() => {
-    if (isTriggered.current && isMobile) {
-      navigatePanel();
-      isTriggered.current = false;
-    }
-  }, [isMobile, navigatePanel, pathname]);
-
-  const onNavigate = () => {
-    if (onClick) onClick();
-    /** Skipping navigation handling on desktop */
-    if (!isMobile) return;
-    /** If we click on the same menu link which is already activated then we directly open the right panel */
-    if (href && pathname === href) return navigatePanel();
-    isTriggered.current = true;
-  };
+  const { href, className, children } = props;
+  const { navigate } = usePanel();
   return (
-    <button className={className} onClick={onNavigate}>
+    <button className={className} onClick={() => navigate("right", href)}>
       <Link href={href}>{children}</Link>
     </button>
   );

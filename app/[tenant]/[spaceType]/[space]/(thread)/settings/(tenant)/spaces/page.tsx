@@ -1,17 +1,11 @@
 "use client";
 
 import Table from "@atomic/molecules/Table/Table.component";
-import React, { useEffect, useState } from "react";
-import { AdminWrapper } from "@atomic/organism/Wrapper/Wrapper.component";
+import React, { Fragment, useState } from "react";
 import { useQuery } from "@apollo/client";
-import { GET_SPACE_MEMBERS } from "@graphql/participant.graphql";
-import Headline from "@atomic/molecules/Headline/Headline.component";
-import { faTimes, faUserGear } from "@fortawesome/pro-light-svg-icons";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faPlus } from "@fortawesome/pro-regular-svg-icons";
-import Switchmenu from "@atomic/molecules/Switchmenu/Switchmenu.component";
 import {
   PaginationState,
   SortingState,
@@ -39,7 +33,9 @@ const AdminParticipant = ({ params }: PageProps) => {
     pageIndex: 1,
     pageSize: 8,
   });
-  const { data } = useQuery(GET_ALL_SPACES_FOR_ADMIN, { variables: { input: { page: pageIndex, limit: pageSize } } });
+  const { data } = useQuery(GET_ALL_SPACES_FOR_ADMIN, {
+    variables: { input: { page: pageIndex, limit: pageSize } },
+  });
 
   const navigation = useNavigation();
 
@@ -90,8 +86,12 @@ const AdminParticipant = ({ params }: PageProps) => {
   });
 
   return (
-    <AdminWrapper>
-      <AdminHeader onClose={() => router.push(participants)} middleIcon={faGrid2} middleText="Space" />
+    <Fragment>
+      <AdminHeader
+        onClose={() => router.push(participants)}
+        middleIcon={faGrid2}
+        middleText="Space"
+      />
       <div className={styles.spaceContainer}>
         {/* <div className={styles.close}>
           <Headline
@@ -123,7 +123,9 @@ const AdminParticipant = ({ params }: PageProps) => {
               <p className={styles.settings__button__text}>Add Space</p>
             </Link>
           </div>
-          <FilterResultWithMenu filterResults={data?.getAllSpacesForAdmin.total} />
+          <FilterResultWithMenu
+            filterResults={data?.getAllSpacesForAdmin.total}
+          />
 
           {/* <div className={styles.settings__header}>
           <Headline title="Space" icon={faGrid2} />
@@ -146,10 +148,14 @@ const AdminParticipant = ({ params }: PageProps) => {
           pageSize={pageSize}
           setPagination={setPagination}
         /> */}
-          <Table table={table} pagination={true} totalCount={data?.getAllSpacesForAdmin.total} />
+          <Table
+            table={table}
+            pagination={true}
+            totalCount={data?.getAllSpacesForAdmin.total}
+          />
         </div>
       </div>
-    </AdminWrapper>
+    </Fragment>
   );
 };
 

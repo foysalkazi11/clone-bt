@@ -4,7 +4,6 @@ import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
 import { GET_ARCHIVE } from "@graphql/archive.graphql";
 import React, { Fragment } from "react";
-import BlogList from "../../../../../../../../partials/templates/blogs/BlogList.template";
 
 const ArchiveListPage = ({
   params: { archiveId },

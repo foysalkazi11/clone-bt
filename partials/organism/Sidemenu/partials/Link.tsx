@@ -30,7 +30,6 @@ const Link = (props: LinkProps) => {
     active,
     notification,
     onResetNotification = () => {},
-    rightPanel,
   } = props;
 
   return (
