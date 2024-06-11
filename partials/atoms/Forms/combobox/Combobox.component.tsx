@@ -13,18 +13,40 @@ interface ComboboxProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 const Combobox: React.FC<ComboboxProps> = (props) => {
-  const { label, className, options, show, children, name = "", ...inputProps } = props;
   const {
-    formState: { errors },
-    register = () => {},
-  } = useFormContext<any>();
+    label,
+    className,
+    options,
+    show,
+    children,
+    name = "",
+    ...inputProps
+  } = props;
+  // const {
+  //   formState: { errors },
+  //   register = () => {},
+  // } = useFormContext<any>();
+  const formContext = useFormContext();
+  let register: any = () => {};
+  if (formContext && name) {
+    register = formContext.register;
+  }
   return (
     <div className={`${className || ""} ${styles.combobox}`}>
       <fieldset className={styles.field}>
-        <input placeholder="" type="text" {...inputProps} {...register(name || "")} />
+        <input
+          placeholder=""
+          type="text"
+          {...inputProps}
+          {...register(name || "")}
+        />
         <label>{label}</label>
       </fieldset>
-      {show ? <ul className={styles.options}>{options.map((option) => children(option))}</ul> : null}
+      {show ? (
+        <ul className={styles.options}>
+          {options.map((option) => children(option))}
+        </ul>
+      ) : null}
     </div>
   );
 };

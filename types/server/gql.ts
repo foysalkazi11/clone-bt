@@ -111,7 +111,6 @@ const documents = {
     types.SaveMessageDocument,
   "\n  query SavedMessages($input: PinQueryInput!) {\n    listPinMessages(input: $input) {\n      items {\n        _id\n        content\n        senderInfo {\n          _id\n          displayName\n          image\n        }\n      }\n      nextToken\n    }\n  }\n":
     types.SavedMessagesDocument,
-  "\n  mutation m {\n    DONT_USE_THIS\n  }\n": types.MDocument,
   "\n  fragment Space on Space {\n    _id\n    name\n    slug\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n    spaceType\n  }\n":
     types.SpaceFragmentDoc,
   "\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n      description\n      meetupSolutions {\n      broadCast\n      meet\n      meetings\n      webinars\n    }\n      participantsSettings {\n        chatHistory\n        directMessage\n        location\n        meetCall\n        profileView\n      }\n      streamSettings {\n        createPosts\n        createRooms\n        inviteParticipants\n        libraryCollections\n      }\n    }\n  }\n":
@@ -158,7 +157,7 @@ const documents = {
     types.AcceptTenantInviteDocument,
   "\nmutation AcceptSpaceInvite($token: String!) {\n  acceptSpaceInvite(token: $token)\n}\n":
     types.AcceptSpaceInviteDocument,
-  "\nquery getUsersForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getUsersForSpaceInviteList(input: $input) {\n    _id\n    email\n  }\n}\n":
+  "\nquery getUsersForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getUsersForSpaceInviteList(input: $input) {\n    _id\n    displayName\n    email\n    firstName\n    image\n    lastName\n    role\n  }\n}\n":
     types.GetUsersForSpaceInviteListDocument,
   "\n  query SpaceMessage($space: String!, $user: String, $nextToken: String,$prevToken: String, $order: MessageOrderType, $messageId: String, $room: String,) {\n    listMessagesForSpace(input: { limit: 50, order: $order, space: $space, userId: $user, nextToken: $nextToken, prevToken: $prevToken, messageId: $messageId, room:$room }) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n":
     types.SpaceMessageDocument,
@@ -500,12 +499,6 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation m {\n    DONT_USE_THIS\n  }\n",
-): (typeof documents)["\n  mutation m {\n    DONT_USE_THIS\n  }\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(
   source: "\n  fragment Space on Space {\n    _id\n    name\n    slug\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n    spaceType\n  }\n",
 ): (typeof documents)["\n  fragment Space on Space {\n    _id\n    name\n    slug\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n    spaceType\n  }\n"];
 /**
@@ -644,8 +637,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\nquery getUsersForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getUsersForSpaceInviteList(input: $input) {\n    _id\n    email\n  }\n}\n",
-): (typeof documents)["\nquery getUsersForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getUsersForSpaceInviteList(input: $input) {\n    _id\n    email\n  }\n}\n"];
+  source: "\nquery getUsersForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getUsersForSpaceInviteList(input: $input) {\n    _id\n    displayName\n    email\n    firstName\n    image\n    lastName\n    role\n  }\n}\n",
+): (typeof documents)["\nquery getUsersForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getUsersForSpaceInviteList(input: $input) {\n    _id\n    displayName\n    email\n    firstName\n    image\n    lastName\n    role\n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

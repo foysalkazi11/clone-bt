@@ -112,7 +112,12 @@ export const GET_USERS_FOR_SPACE_INVITE_LIST = gql(`
 query getUsersForSpaceInviteList($input: UsersForSpaceInviteListInput!) {
   getUsersForSpaceInviteList(input: $input) {
     _id
+    displayName
     email
+    firstName
+    image
+    lastName
+    role
   }
 }
 `);

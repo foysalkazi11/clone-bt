@@ -1,33 +1,13 @@
 "use client";
 import React from "react";
 import styles from "./ScheduleMeetup.module.scss";
-import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
-import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
-import { FormProvider, useForm } from "react-hook-form";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
-import Button from "@atomic/atoms/Button/Button.component";
-import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import MeetupHeader from "../meetupHeader/MeetupHeader.component";
 import { MeetupPanel } from "../../page";
+import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
+import Schedule from "./partials/schedule/Schedule.component";
+import Invite from "@atomic/organism/invite/Invite.component";
 
-const meetupDetailsSchema = z.object({
-  meetupName: z.string(),
-  description: z.string().nullable(),
-  date: z.string().nullable(),
-  time: z.string().nullable(),
-  duration: z.number().nullable(),
-});
-type TMeetupDetails = z.infer<typeof meetupDetailsSchema>;
-const defaultMeetupDetails: TMeetupDetails = {
-  meetupName: "",
-  description: "",
-  date: "",
-  time: "",
-  duration: 0,
-};
+const menu = ["Details", "Invites"] as const;
 
 type ScheduleMeetupProps = {
   changePanel?: (panel: MeetupPanel) => void;
@@ -35,11 +15,12 @@ type ScheduleMeetupProps = {
 
 const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
   const [toggler, setToggler] = React.useState(true);
+  const [tabValue, setTabValue] =
+    React.useState<(typeof menu)[number]>("Details");
 
-  const methods = useForm({
-    defaultValues: defaultMeetupDetails,
-    resolver: zodResolver(meetupDetailsSchema),
-  });
+  const handleInviteUser = (value: any) => {
+    console.log(value);
+  };
 
   return (
     <div className={styles.meetups}>
@@ -48,6 +29,22 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
         onBack={() => changePanel("meetup")}
       />
       <div className={styles.meetups__content}>
+        <TabMenu
+          menus={menu}
+          value={tabValue}
+          setTabValue={setTabValue}
+          variant="outlined"
+          size="large"
+          fluid={true}
+        >
+          <TabContent id="Details" value={tabValue}>
+            <Schedule />
+          </TabContent>
+          <TabContent id="Invites" value={tabValue}>
+            <Invite onSubmit={handleInviteUser} />
+          </TabContent>
+        </TabMenu>
+        {/*         
         <ToggleCard
           noRoute
           toggler={toggler}
@@ -57,49 +54,7 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
           headingStyle={{
             padding: "15px 5px",
           }}
-        />
-      </div>
-      <div className={styles.meetups__items}>
-        <FormProvider {...methods}>
-          <div className={styles.meetups__formContainer}>
-            <Textfield label="Meetup Name" name="meetupName" />
-            <Textarea label="Description" name="description" />
-            <div className={styles.meetups__dateTimeContainer}>
-              <Textfield
-                // className={styles.meetups__dateTimeContainer__item}
-                style={{ maxWidth: "15rem", width: "100%" }}
-                type="date"
-                label="Date"
-                name="date"
-              />
-              <Textfield
-                // className={styles.meetups__dateTimeContainer__item}
-                style={{ maxWidth: "14rem", width: "100%" }}
-                type="time"
-                label="Time"
-                name="time"
-              />
-              <Textfield
-                // className={styles.meetups__dateTimeContainer__item}
-                style={{ maxWidth: "10rem", width: "100%" }}
-                type="number"
-                label="Duration"
-                name="duration"
-              />
-            </div>
-            <fieldset className=" flex jc-center">
-              <Button
-                type="submit"
-                align="center"
-                variant="contained"
-                color="secondary"
-                width={220}
-              >
-                {"Save Meetup"}
-              </Button>
-            </fieldset>
-          </div>
-        </FormProvider>
+        /> */}
       </div>
     </div>
   );
