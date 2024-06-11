@@ -1,0 +1,86 @@
+.radioButtonContainer {
+  width: 100%;
+  max-width: 17.5rem;
+  margin: auto;
+  padding-top: 2rem;
+  padding-bottom: 4rem;
+}
+
+.userInfo {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  &__name {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 18.62px;
+    color: #0c152e;
+  }
+
+  &__role {
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 14.63px;
+    color: #70778b;
+    padding: 0.5rem 1rem;
+    //background-color: #e8e5e5;
+    background-color: var(--bg);
+    // opacity: 0.5;
+    border-radius: 2rem;
+  }
+}
+
+.inputContainer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+
+  &__submitBtn {
+    align-self: center;
+    padding-top: 2rem;
+  }
+}
+
+.selectedUserContainer {
+  width: 100%;
+  display: flex;
+  //align-items: center;
+  height: auto;
+  //min-height: 13rem;
+  border: 1px solid #d6d6d6;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  &__selectedUser {
+    display: flex;
+    align-items: center;
+    border: 1px solid #d6d6d6;
+    border-radius: 3rem;
+    padding: 0.5rem;
+    gap: 1rem;
+    height: 3.5rem;
+    &:hover {
+      background-color: var(--bg-light);
+    }
+    &:hover .selectedUserContainer__removeIcon {
+      visibility: visible;
+    }
+  }
+
+  &__name {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 18.62px;
+    // color: #0c152e;
+  }
+
+  &__removeIcon {
+    transition: all 0.3s;
+    visibility: hidden;
+  }
+}

@@ -530,6 +530,7 @@ export type GetSpaceInviteInput = {
   filterInvite?: InputMaybe<FilterInviteInput>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
 };
 
@@ -632,7 +633,7 @@ export type InviteInput = {
   inviteType: InviteType;
   lastName?: InputMaybe<Scalars["String"]["input"]>;
   message?: InputMaybe<Scalars["String"]["input"]>;
-  role: RoleType;
+  role?: InputMaybe<RoleType>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
   tenantId?: InputMaybe<Scalars["ID"]["input"]>;
@@ -1313,6 +1314,7 @@ export type Query = {
   getMySpaces: Array<Space>;
   getMySpacesCount: Scalars["Float"]["output"];
   getMySpacesName: Array<SimpleSpace>;
+  getRoomInviteInfo: SpaceInvitesWithPagination;
   getSpaceById: Space;
   getSpaceInviteInfo: SpaceInvitesWithPagination;
   getSpaceRoomById: SpaceRoom;
@@ -1443,6 +1445,10 @@ export type QueryGetBasicSpaceRoomByIdArgs = {
 
 export type QueryGetMySpaceRoleArgs = {
   spaceId: Scalars["String"]["input"];
+};
+
+export type QueryGetRoomInviteInfoArgs = {
+  input: GetSpaceInviteInput;
 };
 
 export type QueryGetSpaceByIdArgs = {
@@ -2046,7 +2052,10 @@ export type UserProfileWithPagination = {
 
 export type UserQueryMessageInput = {
   limit: Scalars["Int"]["input"];
+  messageId?: InputMaybe<Scalars["String"]["input"]>;
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
+  order?: InputMaybe<MessageOrderType>;
+  prevToken?: InputMaybe<Scalars["String"]["input"]>;
   receiverId: Scalars["ID"]["input"];
   space: Scalars["String"]["input"];
 };
@@ -4031,7 +4040,12 @@ export type GetUsersForSpaceInviteListQuery = {
   getUsersForSpaceInviteList: Array<{
     __typename?: "UserProfileAndEmail";
     _id: string;
+    displayName: string;
     email: string;
+    firstName?: string | null;
+    image?: string | null;
+    lastName?: string | null;
+    role?: RoleType | null;
   }>;
 };
 
@@ -11553,7 +11567,12 @@ export const GetUsersForSpaceInviteListDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "email" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "role" } },
               ],
             },
           },
