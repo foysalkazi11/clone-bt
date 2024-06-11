@@ -1,20 +1,21 @@
-import { useMutation } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
 import {
   faArrowDownArrowUp,
   faEllipsisV,
   faPen,
+  faPlus,
   faTrash,
   faUserPlus,
 } from "@fortawesome/pro-light-svg-icons";
 import Link from "next/link";
 import React, { Fragment } from "react";
 
-import styles from "./List.module.scss";
+import styles from "./BlogList.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import { DELETE_SPACE_BLOG, GET_SPACE_BLOGS } from "@graphql/blog.graphql";
-import { useSpace, useSpaceDispatch } from "context/Space.context";
+import { useSpace } from "context/Space.context";
 import routes from "routes";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { BlogsQuery } from "@type/graphql";
@@ -23,18 +24,45 @@ import usePanelNavigation from "hooks/usePanelNavigation";
 import { convertToRelativeTime } from "utils/date/converToRelativeTime";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import createNumArray from "utils/arrar/createNumArray";
+import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
+import { useRoom } from "context/Room.context";
 const numberArray = createNumArray(5);
 
-type Blogs = BlogsQuery["getAllSpaceBlogs"];
-const BlogList = ({
-  blogs,
-  loading = false,
-}: {
-  blogs: Blogs;
-  loading?: boolean;
-}) => {
+const BlogList = () => {
+  const { id } = useSpace();
+  const { slug: roomId } = useRoom();
+  const navigation = useNavigation();
+  const navigate = usePanelNavigation("center");
+
+  const { data, loading } = useQuery(GET_SPACE_BLOGS, {
+    variables: { spaceId: id, roomId },
+  });
+
+  const blogs = data?.getAllSpaceBlogs ?? [];
   return (
     <Fragment>
+      <Actionbar title="Blogs">
+        <Link
+          href={navigation.toSpace({
+            page: routes.library.blogs,
+            extension: ["blog/create"],
+          })}
+        >
+          <IconButton
+            variant="outline"
+            icon={faPlus}
+            onClick={() =>
+              navigate(
+                navigation.toSpace({
+                  page: routes.library.blogs,
+                  extension: ["blog/create"],
+                }),
+              )
+            }
+          />
+        </Link>
+      </Actionbar>
+
       <div className={styles.wrapper}>
         <div className={styles.actions}>
           <span>{blogs?.length || 0} Results</span>
@@ -55,7 +83,7 @@ const BlogList = ({
 const BlogListSkeleton = () =>
   numberArray.map((num) => <Blog.Skeleton key={num} />);
 
-const Blog = (props: Blogs[number]) => {
+const Blog = (props: BlogsQuery["getAllSpaceBlogs"][number]) => {
   const { id } = useSpace();
 
   const { toSpace } = useNavigation();

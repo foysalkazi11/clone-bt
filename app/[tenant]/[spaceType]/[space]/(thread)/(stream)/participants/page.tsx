@@ -29,7 +29,7 @@ import { useRoom } from "context/Room.context";
 
 const ParticipantsPage = ({ params, searchParams }: PageProps) => {
   const { id } = useSpace();
-  const { slug: roomId } = useRoom();
+  const { slug: roomId, isRoom } = useRoom();
   const [showList, setShowList] = useState(false);
   const [page, setPage] = useState(1);
 
@@ -75,9 +75,11 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
     <SpaceWrapper>
       <Fragment>
         <Actionbar title="Participants" onSearch={() => {}}>
-          <Link href={participantsRoute}>
-            <IconButton variant="outline" icon={faUserGear} />
-          </Link>
+          {!isRoom && (
+            <Link href={participantsRoute}>
+              <IconButton variant="outline" icon={faUserGear} />
+            </Link>
+          )}
         </Actionbar>
 
         <div className={styles.wrapper}>

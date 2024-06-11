@@ -855,7 +855,6 @@ export type Mutation = {
    */
   DONT_USE_THIS: Scalars["String"]["output"];
   acceptInviteSystemRole: Scalars["String"]["output"];
-  acceptRoomInvite: Scalars["String"]["output"];
   acceptSpaceInvite: Scalars["String"]["output"];
   acceptTenantInvite: Scalars["String"]["output"];
   /**   Emoji */
@@ -932,10 +931,6 @@ export type Mutation = {
 };
 
 export type MutationAcceptInviteSystemRoleArgs = {
-  token: Scalars["String"]["input"];
-};
-
-export type MutationAcceptRoomInviteArgs = {
   token: Scalars["String"]["input"];
 };
 
@@ -3411,7 +3406,7 @@ export type GetAllRoomsQuery = {
     slug: string;
     name: string;
     description?: string | null;
-    spaceId: { __typename?: "SimpleSpace"; slug: string };
+    spaceId: { __typename?: "SimpleSpace"; slug: string; spaceType: string };
   }>;
 };
 
@@ -9414,6 +9409,10 @@ export const GetAllRoomsDocument = {
                     kind: "SelectionSet",
                     selections: [
                       { kind: "Field", name: { kind: "Name", value: "slug" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaceType" },
+                      },
                     ],
                   },
                 },

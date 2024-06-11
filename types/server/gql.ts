@@ -99,7 +99,7 @@ const documents = {
     types.MembersDocument,
   "\n  fragment Room on SpaceRoom {\n    _id\n    slug\n    name\n    description\n  }\n":
     types.RoomFragmentDoc,
-  "\n  query GetAllRooms($spaceId: String!) {\n    getAllSpaceRooms(spaceId: $spaceId) {\n      _id\n      slug\n      name\n      description\n      spaceId {\n        slug\n        # spaceType\n      }\n    }\n  }\n":
+  "\n  query GetAllRooms($spaceId: String!) {\n    getAllSpaceRooms(spaceId: $spaceId) {\n      _id\n      slug\n      name\n      description\n      spaceId {\n        slug\n        spaceType\n      }\n    }\n  }\n":
     types.GetAllRoomsDocument,
   "\n  query GetSpaceRoomById($input: GetSpaceRoomByIdInput!) {\n    getSpaceRoomById(input: $input) {\n      ...Room\n    }\n  }\n":
     types.GetSpaceRoomByIdDocument,
@@ -463,8 +463,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetAllRooms($spaceId: String!) {\n    getAllSpaceRooms(spaceId: $spaceId) {\n      _id\n      slug\n      name\n      description\n      spaceId {\n        slug\n        # spaceType\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query GetAllRooms($spaceId: String!) {\n    getAllSpaceRooms(spaceId: $spaceId) {\n      _id\n      slug\n      name\n      description\n      spaceId {\n        slug\n        # spaceType\n      }\n    }\n  }\n"];
+  source: "\n  query GetAllRooms($spaceId: String!) {\n    getAllSpaceRooms(spaceId: $spaceId) {\n      _id\n      slug\n      name\n      description\n      spaceId {\n        slug\n        spaceType\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query GetAllRooms($spaceId: String!) {\n    getAllSpaceRooms(spaceId: $spaceId) {\n      _id\n      slug\n      name\n      description\n      spaceId {\n        slug\n        spaceType\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

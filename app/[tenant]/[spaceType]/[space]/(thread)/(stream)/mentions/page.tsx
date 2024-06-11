@@ -9,15 +9,19 @@ import { useQuery } from "@apollo/client";
 import { GET_MENTIONS } from "@graphql/mentions.graphql";
 import { useSpace } from "context/Space.context";
 import createNumArray from "utils/arrar/createNumArray";
+import { useRoom } from "context/Room.context";
 const numberArray = createNumArray(5);
 
 const Mentions = () => {
   const { id: space } = useSpace();
+  const { slug: room } = useRoom();
+
   const { data, loading } = useQuery(GET_MENTIONS, {
     variables: {
       input: {
         limit: 10,
         space,
+        room,
       },
     },
   });

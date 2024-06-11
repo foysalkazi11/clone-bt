@@ -7,10 +7,8 @@ import AmplifyConfig from "configs/aws";
 import notification from "@atomic/atoms/Notification.component";
 import { ITenantUser } from "utils/server/getUser";
 import { DEFAULT_USER } from "data/users";
-import { useRouter } from "next/navigation";
 
 type TProvider = "Amazon" | "Google" | "Facebook" | "Apple" | "Cognito";
-console.log(AmplifyConfig);
 Amplify.configure(AmplifyConfig, { ssr: true });
 
 interface IAuthContext {
@@ -44,7 +42,6 @@ interface AuthProviderProps {
 const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   const { user, children } = props;
   const [profile, setProfile] = useState(user);
-  const router = useRouter();
 
   const handleSignIn = async (
     email: string,
