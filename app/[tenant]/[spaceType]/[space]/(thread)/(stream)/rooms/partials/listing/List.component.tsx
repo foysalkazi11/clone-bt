@@ -8,7 +8,6 @@ import React, { Fragment } from "react";
 
 import styles from "./List.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { useSpace } from "context/Space.context";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Link from "next/link";
@@ -18,6 +17,7 @@ import createNumArray from "utils/arrar/createNumArray";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { usePanel } from "context/Panel.context";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 type TRoom = GetAllRoomsQuery["getAllSpaceRooms"][number];
 const numberArray = createNumArray(5);
@@ -58,7 +58,9 @@ const RoomListSkeleton = () =>
   numberArray.map((num) => <Room.Skeleton key={num} />);
 
 const Room = (props: TRoom) => {
+  const isMobile = useMediaQuery("md");
   const { toggle } = usePanel();
+
   const navigation = useNavigation();
   const { slug, name, description, spaceId } = props;
 
@@ -76,7 +78,7 @@ const Room = (props: TRoom) => {
         <span>
           Meetup <i>3</i>
         </span>
-        <button onClick={() => toggle("right")}>
+        <button onClick={() => isMobile && toggle("right")}>
           <Link href={roomRoute}>
             Enter
             <Icon icon={faChevronRight} size={15} />
