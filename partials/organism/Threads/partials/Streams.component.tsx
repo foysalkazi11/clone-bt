@@ -12,7 +12,7 @@ interface PostsProps extends Message {
   onModal: EModal;
   onReply: (id: TSelectedMessage) => void;
   onViewReply?: (id: string) => void;
-  onSubscribe: () => void;
+  onSubscribe?: () => void;
   onEdit: (message: Message) => void;
   onDelete: (id: string) => void;
   onCopyText: (content: string) => void;

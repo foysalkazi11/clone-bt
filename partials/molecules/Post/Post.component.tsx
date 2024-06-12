@@ -26,6 +26,7 @@ import { useUser } from "context/Auth.context";
 import { EmojiClickData } from "emoji-picker-react";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { EModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
+import { usePanel } from "context/Panel.context";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -93,6 +94,7 @@ const Post = (props: PostProps) => {
   const { id: userId } = useUser();
   const { isHome } = useSpace();
   const navigation = useNavigation();
+  const { navigate } = usePanel();
   const output = useEditorContent(content!);
 
   let touchTimer: any;
@@ -109,6 +111,11 @@ const Post = (props: PostProps) => {
     clearTimeout(touchTimer);
   };
 
+  const participantURL = navigation.toSpace({
+    page: routes.library.participants,
+    extension: [senderProfile?._id!],
+  });
+
   return (
     <article
       ref={postRef}
@@ -118,15 +125,11 @@ const Post = (props: PostProps) => {
       onTouchEnd={onTouchEnd}
       onTouchMove={onTouchEnd}
     >
-      <Anchor
-        panel="right"
-        href={navigation.toSpace({
-          page: routes.library.participants,
-          extension: [senderProfile?._id!],
-        })}
-      >
-        <Avatar size="4rem" src={senderProfile?.image} className="mr-20" />
-      </Anchor>
+      <button onClick={() => navigate("right", participantURL)}>
+        <Link href={participantURL}>
+          <Avatar size="4rem" src={senderProfile?.image} className="mr-20" />
+        </Link>
+      </button>
       <div className={styles.post__content}>
         <div className={styles.post__content_main}>
           {isHome && !isReply ? (

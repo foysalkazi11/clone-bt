@@ -18,6 +18,7 @@ import { faCommentLines, faCameraWeb } from "@fortawesome/pro-light-svg-icons";
 import Link from "next/link";
 import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
 import Post from "@atomic/molecules/Post/Post.component";
+import Posts from "@atomic/organism/Threads/partials/Streams.component";
 
 interface PageProps {
   params: { profile: string; space: string };
@@ -105,17 +106,9 @@ const ProfileFeed = ({ params }: PageProps) => {
         </div>
         <h4 className={styles.divider}>Latest Posts</h4>
         <div className={styles.latestPostContainer}>
-          {/* <Posts
-            posts={data?.listMessagesForSpace.items ?? []}
-            onFetchMore={handleFetch}
-            onSubscribe={() => {}}
-            onDelete={() => null}
-            onEdit={() => null}
-            onViewReply={() => null}
-            onCopyText={() => null}
-            onReply={() => null}
-            onReact={() => null}
-          /> */}
+          {/* {data?.listMessagesForSpace.items.map((post) => (
+            <Posts {...post} key={post._id} />
+          ))} */}
         </div>
       </Fragment>
     </SpaceWrapper>

@@ -24,33 +24,33 @@ const DEFAULT_PANEL_STATE = {
 };
 
 interface IPanelContext extends IPanelState {
-  navigate: (panel: keyof IPanelState, link?: string) => void;
-  onToggle: (panel: keyof IPanelState) => void;
+  /**
+   * It changes the whole panel state. It should be used for mobile version only. We will be able to switch to one single panel and the other panel will always be minimized
+   * @param panel the panel to be navigated
+   * @param link the link to compare if we are on the same url or the url is getting changed
+   * @returns
+   */
+  navigate: (panel: TPanel, link?: string) => void;
+  /**
+   * It independently toggles the panels. It doesn't care about the other panel states. We will be only able to change the passed panel state
+   * @param panel the panel to be toggled
+   */
+  toggle: (panel: TPanel) => void;
 }
 
 const DEFAULT_PANEL_CONTEXT: IPanelContext = {
   ...DEFAULT_PANEL_STATE,
   navigate: () => {},
-  onToggle: () => {},
+  toggle: () => {},
 };
-
 const PanelContext = createContext(DEFAULT_PANEL_CONTEXT);
 
 const PanelProvider = (prop: PropsWithChildren) => {
-  const isTriggered = useRef(false);
+  const isTriggered = useRef<TPanel | null>(null);
   const [state, setState] = useState(DEFAULT_PANEL_STATE);
 
   const pathname = usePathname();
   const isMobile = useMediaQuery("md");
-
-  const navigatePanel = useCallback((panel: keyof IPanelState) => {
-    setState({
-      left: false,
-      center: false,
-      right: false,
-      [panel]: true,
-    });
-  }, []);
 
   useLayoutEffect(() => {
     if (isMobile) {
@@ -62,30 +62,41 @@ const PanelProvider = (prop: PropsWithChildren) => {
     }
   }, [isMobile]);
 
-  useEffect(() => {
-    if (isTriggered.current && isMobile) {
-      navigatePanel("right");
-      isTriggered.current = false;
-    }
-  }, [isMobile, navigatePanel, pathname]);
-
-  const onToggle = (panel: keyof IPanelState) => {
+  const toggle = (panel: TPanel) => {
     setState({
       ...state,
       [panel]: !state[panel],
     });
   };
 
-  const navigate = (panel: keyof IPanelState, link?: string) => {
+  /** Handling mobile panel navigation */
+  const navigatePanel = useCallback((panel: TPanel) => {
+    setState({
+      left: false,
+      center: false,
+      right: false,
+      [panel]: true,
+    });
+  }, []);
+
+  useEffect(() => {
+    if (isTriggered.current && isMobile) {
+      navigatePanel(isTriggered.current);
+      isTriggered.current = null;
+    }
+  }, [isMobile, navigatePanel, pathname]);
+
+  const navigate = (panel: TPanel, link?: string) => {
     /** Skipping navigation handling on desktop */
     if (!isMobile) return;
     /** If we click on the same menu link which is already activated then we directly open the right panel */
     if (link && pathname === link) return navigatePanel(panel);
-    isTriggered.current = true;
+    /** If we are visiting a different page */
+    isTriggered.current = panel;
   };
 
   return (
-    <PanelContext.Provider value={{ ...state, navigate, onToggle }}>
+    <PanelContext.Provider value={{ ...state, navigate, toggle }}>
       {prop.children}
     </PanelContext.Provider>
   );
@@ -94,3 +105,5 @@ const PanelProvider = (prop: PropsWithChildren) => {
 export default PanelProvider;
 
 export const usePanel = () => React.useContext(PanelContext);
+
+type TPanel = keyof IPanelState;

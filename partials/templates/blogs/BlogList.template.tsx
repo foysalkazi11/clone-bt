@@ -26,6 +26,7 @@ import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import createNumArray from "utils/arrar/createNumArray";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { useRoom } from "context/Room.context";
+import { usePanel } from "context/Panel.context";
 const numberArray = createNumArray(5);
 
 const BlogList = () => {
@@ -84,11 +85,6 @@ const BlogListSkeleton = () =>
   numberArray.map((num) => <Blog.Skeleton key={num} />);
 
 const Blog = (props: BlogsQuery["getAllSpaceBlogs"][number]) => {
-  const { id } = useSpace();
-
-  const { toSpace } = useNavigation();
-  const navigate = usePanelNavigation("center");
-
   const {
     __typename,
     _id,
@@ -101,6 +97,10 @@ const Blog = (props: BlogsQuery["getAllSpaceBlogs"][number]) => {
     updatedAt,
   } = props;
 
+  const { id } = useSpace();
+
+  const { navigate } = usePanel();
+  const { toSpace } = useNavigation();
   const blogRoute = toSpace({
     spaceType: spaceId.spaceType,
     space: spaceId.slug,
@@ -139,7 +139,7 @@ const Blog = (props: BlogsQuery["getAllSpaceBlogs"][number]) => {
   return (
     <article className={styles.blog}>
       <div className={styles.blog__content}>
-        <button onClick={() => navigate(blogRoute)}>
+        <button onClick={() => navigate("center", blogRoute)}>
           <Link href={blogRoute}>{title}</Link>
         </button>
         <p>{description}</p>

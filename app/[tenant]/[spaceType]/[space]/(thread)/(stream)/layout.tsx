@@ -14,14 +14,14 @@ import getCenterWidth from "utils/ui/getCenterWidth";
 
 const StreamLayout = ({ children }: any) => {
   const isMd = useMediaQuery("md");
-  const { left, right, onToggle } = usePanel();
+  const { left, right, toggle } = usePanel();
 
   const centerPanel = useSwipe({
-    onSwipedLeft: () => onToggle("right"),
-    onSwipedRight: () => onToggle("left"),
+    onSwipedLeft: () => toggle("right"),
+    onSwipedRight: () => toggle("left"),
   });
   const rightPanel = useSwipe({
-    onSwipedRight: () => onToggle("right"),
+    onSwipedRight: () => toggle("right"),
   });
 
   const params = useParams<{ spaceType: TSpaceType; space: string }>();
@@ -49,7 +49,7 @@ const StreamLayout = ({ children }: any) => {
         always
         direction="right"
         open={right}
-        onToggle={() => onToggle("right")}
+        onToggle={() => toggle("right")}
       >
         <div style={{ height: "100%" }} {...rightPanel}>
           {children}

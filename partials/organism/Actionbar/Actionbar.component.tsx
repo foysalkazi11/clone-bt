@@ -9,6 +9,7 @@ import { useParams, usePathname, useRouter } from "next/navigation";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useSpaceDispatch } from "../../../context/Space.context";
+import { usePanel } from "context/Panel.context";
 
 interface ActionbarProps {
   /** To control the header for formview */
@@ -27,7 +28,7 @@ const Actionbar = (props: ActionbarProps) => {
   const { children, title, onBack, onSearch } = props;
 
   const isMobile = useMediaQuery("md");
-  const dispatch = useSpaceDispatch();
+  const { toggle } = usePanel();
 
   const router = useRouter();
   const params = useParams<{ spaceType: TSpaceType; space: string }>();
@@ -54,17 +55,7 @@ const Actionbar = (props: ActionbarProps) => {
             onClick={() => {
               //Custom back button
               if (onBack) router.push(onBack());
-              else
-                dispatch({
-                  type: "SET_SPACE_INFO",
-                  payload: {
-                    panel: {
-                      left: false,
-                      center: true,
-                      right: false,
-                    },
-                  },
-                });
+              else toggle("right");
             }}
           />
         )}
@@ -73,7 +64,6 @@ const Actionbar = (props: ActionbarProps) => {
         )}
         {title}
       </h2>
-      {/* {middle} */}
       <div>
         {children}
         {onSearch && (

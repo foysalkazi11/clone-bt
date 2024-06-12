@@ -11,14 +11,14 @@ import useSwipe from "library/swipeable";
 
 const MessageLayout = ({ children }: React.PropsWithChildren) => {
   const isMobile = useMediaQuery("md");
-  const { left, right, onToggle } = usePanel();
+  const { left, right, toggle } = usePanel();
 
   const centerPanel = useSwipe({
-    onSwipedLeft: () => onToggle("right"),
-    onSwipedRight: () => onToggle("left"),
+    onSwipedLeft: () => toggle("right"),
+    onSwipedRight: () => toggle("left"),
   });
   const rightPanel = useSwipe({
-    onSwipedRight: () => onToggle("right"),
+    onSwipedRight: () => toggle("right"),
   });
 
   return (
@@ -36,7 +36,7 @@ const MessageLayout = ({ children }: React.PropsWithChildren) => {
         icon={faMessageDots}
         direction="right"
         open={right}
-        onToggle={() => onToggle("right")}
+        onToggle={() => toggle("right")}
       >
         <div style={{ height: "100%" }} {...rightPanel}>
           <MessageList />

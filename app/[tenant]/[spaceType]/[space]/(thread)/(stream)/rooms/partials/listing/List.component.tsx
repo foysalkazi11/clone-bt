@@ -17,6 +17,7 @@ import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import createNumArray from "utils/arrar/createNumArray";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import { usePanel } from "context/Panel.context";
 
 type TRoom = GetAllRoomsQuery["getAllSpaceRooms"][number];
 const numberArray = createNumArray(5);
@@ -57,9 +58,16 @@ const RoomListSkeleton = () =>
   numberArray.map((num) => <Room.Skeleton key={num} />);
 
 const Room = (props: TRoom) => {
+  const { toggle } = usePanel();
   const navigation = useNavigation();
   const { slug, name, description, spaceId } = props;
 
+  const roomRoute = navigation.toSpace({
+    spaceType: spaceId.spaceType,
+    space: spaceId.slug,
+    page: routes.library.rooms,
+    queryParams: { room: slug },
+  });
   return (
     <div className={styles.room}>
       <h3>{name}</h3>
@@ -68,17 +76,12 @@ const Room = (props: TRoom) => {
         <span>
           Meetup <i>3</i>
         </span>
-        <Link
-          href={navigation.toSpace({
-            spaceType: spaceId.spaceType,
-            space: spaceId.slug,
-            page: routes.library.rooms,
-            queryParams: { room: slug },
-          })}
-        >
-          Enter
-          <Icon icon={faChevronRight} size={15} />
-        </Link>
+        <button onClick={() => toggle("right")}>
+          <Link href={roomRoute}>
+            Enter
+            <Icon icon={faChevronRight} size={15} />
+          </Link>
+        </button>
       </div>
     </div>
   );
