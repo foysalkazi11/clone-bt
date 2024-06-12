@@ -1,10 +1,12 @@
 import { useSwipeable, SwipeableDirectionCallbacks } from "react-swipeable";
 import { ConfigurationOptions } from "react-swipeable/es/types";
 
-export default function useSwipe(event: Partial<SwipeableDirectionCallbacks & ConfigurationOptions>) {
+export default function useSwipe(
+  event: Partial<SwipeableDirectionCallbacks & ConfigurationOptions>,
+) {
   return useSwipeable({
-    delta: 200,
-    swipeDuration: 350,
+    delta: 100,
+    swipeDuration: 200,
     ...event,
   });
 }

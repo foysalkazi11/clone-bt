@@ -1,22 +1,25 @@
 "use client";
 import Panel from "@atomic/molecules/Panel/Panel.component";
-import React, { Fragment, PropsWithChildren, useState } from "react";
+import React, { Fragment, PropsWithChildren } from "react";
 
 import styles from "./layout.module.scss";
 import BlogList from "@atomic/templates/blogs/BlogList.template";
+
+import useSwipe from "library/swipeable";
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import useSwipe from "library/swipeable";
+
+import { faMessagePen } from "@fortawesome/pro-light-svg-icons";
 
 const BlogDetailsLayout = ({ children }: PropsWithChildren) => {
   const isMobile = useMediaQuery("md");
-  const { left, right, onToggle } = usePanel();
+  const { left, right, toggle } = usePanel();
   const centerPanel = useSwipe({
-    onSwipedLeft: () => onToggle("right"),
-    onSwipedRight: () => onToggle("left"),
+    onSwipedLeft: () => toggle("right"),
+    onSwipedRight: () => toggle("left"),
   });
   const rightPanel = useSwipe({
-    onSwipedRight: () => onToggle("right"),
+    onSwipedRight: () => toggle("right"),
   });
 
   return (
@@ -32,8 +35,9 @@ const BlogDetailsLayout = ({ children }: PropsWithChildren) => {
         width="33%"
         always
         direction="right"
+        icon={faMessagePen}
         open={right}
-        onToggle={() => onToggle("right")}
+        onToggle={() => toggle("right")}
       >
         <div style={{ height: "100%" }} {...rightPanel}>
           <BlogList />

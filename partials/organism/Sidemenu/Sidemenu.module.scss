@@ -133,13 +133,24 @@ $headerHeight: 6.5rem;
 }
 
 .archive {
-  padding: 2rem;
+  padding: 2.5rem 2rem 2rem;
   &__posts {
     margin-top: 2rem;
     > label {
       display: block;
       margin-bottom: 2rem;
     }
+  }
+  &__close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background-color: #707070 !important;
+    color: white !important;
+  }
+  &__title {
+    font-size: 2.4rem;
+    margin-bottom: 3rem;
   }
   &__post {
     display: flex;
@@ -156,9 +167,10 @@ $headerHeight: 6.5rem;
   &__btn {
     display: block;
     margin: 2rem auto 0;
-    background-color: var(--primary-color, #fe5d1f);
+    background-color: var(--secondary-color, #fe5d1f);
     color: white;
-    padding: 1rem 2rem;
+    padding: 1.5rem;
+    width: 50%;
     border-radius: 9px;
   }
 }

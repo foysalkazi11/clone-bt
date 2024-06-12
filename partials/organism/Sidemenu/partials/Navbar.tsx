@@ -20,7 +20,6 @@ import createNumArray from "utils/arrar/createNumArray";
 import useNavigation from "hooks/useNavigation";
 import { useRoom } from "context/Room.context";
 import routes from "routes";
-const numberArray = createNumArray(5);
 
 interface MenuLinkProps {
   activeMenu: string;
@@ -87,7 +86,10 @@ const LibraryMenu = (props: MenuLinkProps) => {
         <Link
           key={archive._id}
           title={archive.archiveName}
-          link={`${id}/archive/${archive._id}`}
+          link={navigate.toSpace({
+            page: "archive",
+            extension: [archive._id],
+          })}
           rightPanel
           icon={faFolders}
           active={false}

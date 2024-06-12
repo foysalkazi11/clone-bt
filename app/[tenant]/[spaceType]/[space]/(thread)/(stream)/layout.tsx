@@ -4,24 +4,24 @@ import React, { Fragment, useMemo } from "react";
 
 import styles from "./layout.module.scss";
 import Panel from "@atomic/molecules/Panel/Panel.component";
-import { useSpace, useSpaceDispatch } from "context/Space.context";
 import { TSpaceType, SETTINGS_MENU, LIBRARY_MENU } from "data/menu";
 import useSwipe from "library/swipeable";
 import { useParams, usePathname } from "next/navigation";
 import isClient from "utils/server/isClient";
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import getCenterWidth from "utils/ui/getCenterWidth";
 
 const StreamLayout = ({ children }: any) => {
   const isMd = useMediaQuery("md");
-  const { left, right, onToggle } = usePanel();
+  const { left, right, toggle } = usePanel();
 
   const centerPanel = useSwipe({
-    onSwipedLeft: () => onToggle("right"),
-    onSwipedRight: () => onToggle("left"),
+    onSwipedLeft: () => toggle("right"),
+    onSwipedRight: () => toggle("left"),
   });
   const rightPanel = useSwipe({
-    onSwipedRight: () => onToggle("right"),
+    onSwipedRight: () => toggle("right"),
   });
 
   const params = useParams<{ spaceType: TSpaceType; space: string }>();
@@ -49,7 +49,7 @@ const StreamLayout = ({ children }: any) => {
         always
         direction="right"
         open={right}
-        onToggle={() => onToggle("right")}
+        onToggle={() => toggle("right")}
       >
         <div style={{ height: "100%" }} {...rightPanel}>
           {children}
@@ -60,16 +60,3 @@ const StreamLayout = ({ children }: any) => {
 };
 
 export default StreamLayout;
-
-const getCenterWidth = (left: boolean, right: boolean, isMobile: boolean) => {
-  if (isMobile) return { width: "100%" };
-  if (left && right) {
-    return { width: "50%" };
-  } else if (left && !right) {
-    return { width: "83%" };
-  } else if (!left && right) {
-    return { width: "67%" };
-  } else {
-    return { width: "100%" };
-  }
-};
