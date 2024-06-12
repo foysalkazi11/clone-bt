@@ -1,12 +1,15 @@
 "use client";
 import Panel from "@atomic/molecules/Panel/Panel.component";
-import React, { Fragment, PropsWithChildren, useState } from "react";
+import React, { Fragment, PropsWithChildren } from "react";
 
 import styles from "./layout.module.scss";
 import BlogList from "@atomic/templates/blogs/BlogList.template";
+
+import useSwipe from "library/swipeable";
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import useSwipe from "library/swipeable";
+
+import { faMessagePen } from "@fortawesome/pro-light-svg-icons";
 
 const BlogDetailsLayout = ({ children }: PropsWithChildren) => {
   const isMobile = useMediaQuery("md");
@@ -32,6 +35,7 @@ const BlogDetailsLayout = ({ children }: PropsWithChildren) => {
         width="33%"
         always
         direction="right"
+        icon={faMessagePen}
         open={right}
         onToggle={() => onToggle("right")}
       >

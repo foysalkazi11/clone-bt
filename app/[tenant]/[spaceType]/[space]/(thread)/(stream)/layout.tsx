@@ -4,13 +4,13 @@ import React, { Fragment, useMemo } from "react";
 
 import styles from "./layout.module.scss";
 import Panel from "@atomic/molecules/Panel/Panel.component";
-import { useSpace, useSpaceDispatch } from "context/Space.context";
 import { TSpaceType, SETTINGS_MENU, LIBRARY_MENU } from "data/menu";
 import useSwipe from "library/swipeable";
 import { useParams, usePathname } from "next/navigation";
 import isClient from "utils/server/isClient";
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import getCenterWidth from "utils/ui/getCenterWidth";
 
 const StreamLayout = ({ children }: any) => {
   const isMd = useMediaQuery("md");
@@ -60,16 +60,3 @@ const StreamLayout = ({ children }: any) => {
 };
 
 export default StreamLayout;
-
-const getCenterWidth = (left: boolean, right: boolean, isMobile: boolean) => {
-  if (isMobile) return { width: "100%" };
-  if (left && right) {
-    return { width: "50%" };
-  } else if (left && !right) {
-    return { width: "83%" };
-  } else if (!left && right) {
-    return { width: "67%" };
-  } else {
-    return { width: "100%" };
-  }
-};
