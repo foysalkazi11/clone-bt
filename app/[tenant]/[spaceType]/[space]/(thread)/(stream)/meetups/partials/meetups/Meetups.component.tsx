@@ -25,13 +25,14 @@ type MeetupProps = {
 };
 const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
   const [toggler, setToggler] = useState(true);
+  const router = useRouter();
 
   const menu: TMenu[] = useMemo(
     () => [
       {
         title: "Meetup Now",
         icon: faCirclePlay,
-        handler: () => changePanel("mirror"),
+        handler: () => router.push("meetups/234234/stream"),
       },
       {
         title: "Schedule",
@@ -39,7 +40,7 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
         handler: () => changePanel("schedule"),
       },
     ],
-    [changePanel],
+    [changePanel, router],
   );
 
   return (
@@ -65,17 +66,16 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
           }}
         />
         <div className={styles.meetups__items}>
-          <Meetup />
-          <Meetup />
-          <Meetup />
+          <Meetup changePanel={changePanel} />
+          <Meetup changePanel={changePanel} />
+          <Meetup changePanel={changePanel} />
         </div>
       </div>
     </div>
   );
 };
 
-const Meetup = () => {
-  const router = useRouter();
+const Meetup = ({ changePanel = () => {} }: MeetupProps) => {
   return (
     <div className={styles.meetup}>
       <h3>30 Day Blending Challenge: Season 3</h3>
@@ -84,7 +84,7 @@ const Meetup = () => {
         people.
       </p>
       <span>Now, Today</span>
-      <MeetupButton onClick={() => router.push("meetups/234234/stream")} />
+      <MeetupButton onClick={() => changePanel("mirror")} />
     </div>
   );
 };

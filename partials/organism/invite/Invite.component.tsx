@@ -8,40 +8,69 @@ import { useParams } from "next/navigation";
 import { GET_USERS_FOR_SPACE_INVITE_LIST } from "@graphql/tenant.graphql";
 import { useLazyQuery } from "@apollo/client";
 import Suggestion from "../Suggestion/Suggestion.component";
-import { UserProfileAndEmail } from "@type/graphql";
+import { RoleType, UserProfileAndEmail } from "@type/graphql";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import useHideOnClickOutside from "hooks/interface/useHideOnClickOutside";
 import TippyTooltip from "library/tippy";
 import Button from "@atomic/atoms/Button/Button.component";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { faPlus } from "@fortawesome/pro-solid-svg-icons";
+import Combobox from "@atomic/atoms/Forms/combobox/Combobox.component";
+import { SPACE_USER_TYPE } from "data/users";
+import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
+import { z } from "zod";
+import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 const radioButtons = [
   { id: "invite", value: "invite" },
   { id: "Sent", value: "Sent" },
 ];
 
-enum TenantRoleType {
-  OWNER = "OWNER",
-  ADMIN = "OWNER",
-  ORGANIZER = "OWNER",
-  USER = "OWNER",
-  MEMBER = "OWNER",
-}
-
-type InviteProps = {
-  onSubmit: (value: any) => void;
+const inviteSchema = z.object({
+  email: z.string().email(),
+  message: z.string(),
+  role: z.string(),
+});
+type TInvite = z.infer<typeof inviteSchema>;
+const inviteDefault: TInvite = {
+  email: "",
+  message: "",
+  role: "",
+};
+type UseData = {
+  email: string;
+  message: string;
+  role: string;
+  image: string;
+  name: string;
 };
 
-const Invite = ({ onSubmit }: InviteProps) => {
+type InviteProps = {
+  handleInviteSubmit: (value: any) => void;
+  role?: Option[];
+  meetupId?: string;
+  roomId?: string;
+  inviteSubmittedLoading?: boolean;
+};
+
+const Invite = ({
+  handleInviteSubmit = () => {},
+  role = [],
+  meetupId = "",
+  roomId = "",
+  inviteSubmittedLoading = false,
+}: InviteProps) => {
   const [radioOption, setRadioOption] =
     React.useState<(typeof radioButtons)[number]["id"]>("invite");
   const [searchTerm, setSearchTerm] = React.useState("");
   const [message, setMessage] = React.useState("");
   const [showSuggestionBox, setShowSuggestionBox] = React.useState(false);
-  const [selectedUser, setSelectedUser] = React.useState<UserProfileAndEmail[]>(
-    [],
-  );
+  const [selectedUser, setSelectedUser] = React.useState<UseData[]>([]);
+  const [useRole, setUserRole] = React.useState("");
   const hideOnClickOutsideRef = useHideOnClickOutside(() =>
     setShowSuggestionBox(false),
   );
@@ -49,28 +78,93 @@ const Invite = ({ onSubmit }: InviteProps) => {
   const debounceValue = useDebounce(searchTerm, 300);
   const params = useParams();
   const space = params?.space;
-  const [getUsersList, { data }] = useLazyQuery(
+  const [getUsersList, { data, loading }] = useLazyQuery(
     GET_USERS_FOR_SPACE_INVITE_LIST,
   );
-  // console.log(selectedUser);
 
-  const handleRemoveSelectUser = (value: UserProfileAndEmail) => {
-    setSelectedUser((pre) => pre.filter((item) => item._id !== value._id));
+  const methods = useForm({
+    defaultValues: inviteDefault,
+    resolver: zodResolver(inviteSchema),
+  });
+
+  const isUserExistWithinSuggestions = (email: string) => {
+    return suggestions.find((item) => item?.email === email);
   };
+
+  // console.log(selectedUser);
+  const isUserExistWithinSelected = (email: string) => {
+    return selectedUser.find((item) => item?.email === email);
+  };
+
+  const handleRemoveSelectUser = (value: UseData) => {
+    setSelectedUser((pre) => pre.filter((item) => item.email !== value.email));
+  };
+
+  const addUser = (value: UseData) => {
+    setSelectedUser((pre) => [...pre, value]);
+  };
+
   // handle submit
-  const handleSubmit = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+  const onSubmit: SubmitHandler<TInvite> = async (data) => {
+    const findUser = isUserExistWithinSuggestions(data.email);
+    const userExist = isUserExistWithinSelected(data.email);
+    let newData: UseData = {
+      email: data.email || "",
+      message: data?.message || "",
+      role: data?.role || "",
+      name: "",
+      image: "",
+    };
+
+    if (role.length) {
+      if (findUser) {
+        if (!userExist) {
+          newData = {
+            ...newData,
+            name:
+              findUser.displayName ||
+              `${findUser.firstName} ${findUser.lastName}` ||
+              findUser.email,
+            image: findUser.image || "",
+          };
+          addUser(newData);
+        }
+      } else {
+        if (!userExist) {
+          addUser(newData);
+        }
+      }
+    } else {
+      if (findUser && !userExist) {
+        newData = {
+          ...newData,
+          name:
+            findUser.displayName ||
+            `${findUser.firstName} ${findUser.lastName}` ||
+            findUser.email,
+          role: findUser.role || "",
+          image: findUser.image || "",
+        };
+        addUser(newData);
+      }
+    }
+
+    methods.reset();
+  };
+
+  // handle invite
+  const handleInvite = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
     e.preventDefault();
     const data = {
       users: selectedUser,
-      message,
     };
-    onSubmit(data);
+
+    handleInviteSubmit(data);
+    setSelectedUser([]);
   };
-  const isUserExist = (user: UserProfileAndEmail) =>
-    selectedUser.find((item) => item?._id === user._id);
+
   const handleSuggestionClick = (item: UserProfileAndEmail) => {
-    const isExist = isUserExist(item);
-    if (!isExist) setSelectedUser((pre) => [...pre, item]);
+    methods.setValue("email", item?.email);
 
     setShowSuggestionBox(false);
   };
@@ -111,11 +205,16 @@ const Invite = ({ onSubmit }: InviteProps) => {
     if (space) {
       getUsersList({
         variables: {
-          input: { spaceId: space as string, searchTerm: debounceValue },
+          input: {
+            spaceId: space as string,
+            searchTerm: debounceValue,
+            roomId,
+            meetupId,
+          },
         },
       });
     }
-  }, [debounceValue, getUsersList, space]);
+  }, [debounceValue, getUsersList, meetupId, roomId, space]);
 
   return (
     <div>
@@ -124,76 +223,102 @@ const Invite = ({ onSubmit }: InviteProps) => {
           value={radioOption}
           onChange={(e) => setRadioOption(e.target.value)}
           options={radioButtons}
-          name="schedule"
+          name="invite"
+          defaultValue={"invite"}
         />
       </div>
-      <div className={styles.inputContainer}>
-        <Textarea
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          label="Message"
-        />
-        <div style={{ position: "relative" }}>
-          <Textfield
-            onFocus={handleInputFocus}
-            // onBlur={handleInputBlur}
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            label="Enter Name or Email"
-          />
-          <div ref={hideOnClickOutsideRef}>
-            {space && showSuggestionBox && (
-              <Suggestion
-                suggestions={suggestions}
-                onSuggestionClick={handleSuggestionClick}
-              >
-                {/* @ts-ignore */}
-                {(value) => list(value)}
-              </Suggestion>
-            )}
-          </div>
-        </div>
-        {selectedUser?.length ? (
-          <div className={styles.selectedUserContainer}>
-            {selectedUser?.map((item, index) => (
-              <TippyTooltip key={index} content={item?.role || ""}>
-                <div
-                  className={styles.selectedUserContainer__selectedUser}
-                  key={index}
-                >
-                  <Avatar src={item.image} size={28} />
-                  <p className={styles.selectedUserContainer__name}>
-                    {item.displayName ||
-                      `${item.firstName} ${item.lastName}` ||
-                      item.email}
-                  </p>
-                  <div className={styles.selectedUserContainer__removeIcon}>
-                    <IconButton
-                      onClick={() => handleRemoveSelectUser(item)}
-                      icon={faTimes}
-                      size={18}
-                      variant="outline"
-                      iconSize={12}
-                    />
-                  </div>
-                </div>
-              </TippyTooltip>
-            ))}
-          </div>
-        ) : null}
+      <FormProvider {...methods}>
+        <form onSubmit={methods.handleSubmit(onSubmit)}>
+          <div className={styles.inputContainer}>
+            <Textarea
+              // value={message}
+              // onChange={(e) => setMessage(e.target.value)}
+              name="message"
+              label="Message"
+            />
 
-        <div className={styles.inputContainer__submitBtn}>
-          <Button
-            // type="submit"
-            align="center"
-            variant="contained"
-            color="secondary"
-            width={220}
-            onClick={(e) => handleSubmit(e)}
-          >
-            Save Invitation
-          </Button>
+            <div className={styles.suggestionInputContainer}>
+              <div className={styles.suggestionInputContainer__userSearch}>
+                <Textfield
+                  onFocus={handleInputFocus}
+                  // onBlur={handleInputBlur}
+                  // value={searchTerm}
+                  // onChange={(e) => setSearchTerm(e.target.value)}
+                  name="email"
+                  label="Enter Name or Email"
+                />
+                <div ref={hideOnClickOutsideRef}>
+                  {space && showSuggestionBox && (
+                    <Suggestion
+                      suggestions={suggestions}
+                      onSuggestionClick={handleSuggestionClick}
+                      loading={loading}
+                    >
+                      {/*  @ts-ignore */}
+                      {(value) => list(value)}
+                    </Suggestion>
+                  )}
+                </div>
+              </div>
+              {role?.length ? (
+                <div className={styles.suggestionInputContainer__userRole}>
+                  <Dropdown name="role" options={role} label="Role" />
+                </div>
+              ) : null}
+              <Button
+                type="submit"
+                align="center"
+                variant="contained"
+                color="secondary"
+                width={40}
+                height={42}
+                // onClick={(e) => handleSubmit(e)}
+              >
+                <Icon icon={faPlus} size={24} />
+              </Button>
+            </div>
+          </div>
+        </form>
+      </FormProvider>
+
+      {selectedUser?.length ? (
+        <div className={styles.selectedUserContainer}>
+          {selectedUser?.map((item, index) => (
+            <TippyTooltip key={index} content={item?.role || ""}>
+              <div
+                className={styles.selectedUserContainer__selectedUser}
+                key={index}
+              >
+                <Avatar src={item.image} size={28} />
+                <p className={styles.selectedUserContainer__name}>
+                  {item.name || item.email}
+                </p>
+                <div className={styles.selectedUserContainer__removeIcon}>
+                  <IconButton
+                    onClick={() => handleRemoveSelectUser(item)}
+                    icon={faTimes}
+                    size={18}
+                    variant="outline"
+                    iconSize={12}
+                  />
+                </div>
+              </div>
+            </TippyTooltip>
+          ))}
         </div>
+      ) : null}
+
+      <div className={styles.submitBtn}>
+        <Button
+          // type="submit"
+          align="center"
+          variant="contained"
+          color="secondary"
+          width={220}
+          onClick={(e) => handleInvite(e)}
+        >
+          {inviteSubmittedLoading ? <Spinner size={24} /> : "Save Invitation"}
+        </Button>
       </div>
     </div>
   );

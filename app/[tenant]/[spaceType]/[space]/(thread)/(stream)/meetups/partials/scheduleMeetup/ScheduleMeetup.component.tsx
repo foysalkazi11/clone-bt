@@ -6,6 +6,7 @@ import { MeetupPanel } from "../../page";
 import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
 import Schedule from "./partials/schedule/Schedule.component";
 import Invite from "@atomic/organism/invite/Invite.component";
+import { SPACE_USER_TYPE } from "data/users";
 
 const menu = ["Details", "Invites"] as const;
 
@@ -41,7 +42,10 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
             <Schedule />
           </TabContent>
           <TabContent id="Invites" value={tabValue}>
-            <Invite onSubmit={handleInviteUser} />
+            <Invite
+              handleInviteSubmit={handleInviteUser}
+              role={SPACE_USER_TYPE}
+            />
           </TabContent>
         </TabMenu>
         {/*         
