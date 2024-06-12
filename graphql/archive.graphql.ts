@@ -27,3 +27,11 @@ export const GET_ARCHIVE = gql(`
     }
   }
 `);
+
+export const UPDATE_SHELF = gql(`
+  mutation AddOrRemoveContentsToASpaceArchive(
+    $input: AddOrRemoveBlogsToASpaceArchiveInput!
+  ) {
+    addOrRemoveContentsToASpaceArchive(input: $input)
+  }
+`);
