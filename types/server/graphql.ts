@@ -166,6 +166,15 @@ export type CreateEditGroup = {
   liveFilters?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
+export type CreateEditMeetup = {
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  meetupDateString?: InputMaybe<Scalars["String"]["input"]>;
+  meetupDuration?: InputMaybe<Scalars["Float"]["input"]>;
+  meetupName?: InputMaybe<Scalars["String"]["input"]>;
+  meetupTime?: InputMaybe<Scalars["String"]["input"]>;
+  recording?: InputMaybe<Recording>;
+};
+
 export type CreateEditSpace = {
   accessTo?: InputMaybe<AccessToType>;
   createdAtStringType?: InputMaybe<Scalars["String"]["input"]>;
@@ -237,6 +246,19 @@ export type CreateEditUser = {
   phoneNumber?: InputMaybe<Scalars["String"]["input"]>;
   role?: InputMaybe<RoleType>;
   timeZone?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type CreateNewMeetupInput = {
+  createdBy?: InputMaybe<Scalars["ID"]["input"]>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  meetupDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  meetupDateString: Scalars["String"]["input"];
+  meetupDuration: Scalars["Float"]["input"];
+  meetupName: Scalars["String"]["input"];
+  meetupTime: Scalars["String"]["input"];
+  recording: Recording;
+  slug?: InputMaybe<Scalars["String"]["input"]>;
+  tenantId?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
 export type CreateNewSpace = {
@@ -365,6 +387,11 @@ export type DynamicFilterType = {
 
 export type EditGroup = {
   editableObject: CreateEditGroup;
+  slug: Scalars["String"]["input"];
+};
+
+export type EditMeetup = {
+  editableObject: CreateEditMeetup;
   slug: Scalars["String"]["input"];
 };
 
@@ -675,6 +702,27 @@ export type LastMessage = {
   senderId?: Maybe<Scalars["String"]["output"]>;
 };
 
+export type Meetup = {
+  __typename?: "Meetup";
+  _id: Scalars["ID"]["output"];
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  description: Scalars["String"]["output"];
+  meetupDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  meetupDateString: Scalars["String"]["output"];
+  meetupDuration: Scalars["Float"]["output"];
+  meetupName: Scalars["String"]["output"];
+  meetupTime: Scalars["String"]["output"];
+  recording: Recording;
+  slug: Scalars["String"]["output"];
+  updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+};
+
+export type MeetupData = {
+  __typename?: "MeetupData";
+  pastMeetups: Array<Meetup>;
+  upcomingMeetups: Array<Meetup>;
+};
+
 export type MeetupSolutions = {
   __typename?: "MeetupSolutions";
   broadCast: Scalars["Boolean"]["output"];
@@ -855,6 +903,7 @@ export type Mutation = {
    */
   DONT_USE_THIS: Scalars["String"]["output"];
   acceptInviteSystemRole: Scalars["String"]["output"];
+  acceptRoomInvite: Scalars["String"]["output"];
   acceptSpaceInvite: Scalars["String"]["output"];
   acceptTenantInvite: Scalars["String"]["output"];
   /**   Emoji */
@@ -877,6 +926,8 @@ export type Mutation = {
   createMessageNotification?: Maybe<Notification>;
   /**   Group */
   createNewGroup: Group;
+  /**   Meetup */
+  createNewMeetup: Scalars["String"]["output"];
   /**   Space */
   createNewSpace: Space;
   /**   SpaceArchive */
@@ -903,6 +954,7 @@ export type Mutation = {
   deleteSpaceBlog: Scalars["String"]["output"];
   deleteSpaceEvent: Scalars["String"]["output"];
   deleteSpaceRoom: Scalars["String"]["output"];
+  editAMeetup: Meetup;
   editAMessage: Message;
   editASpace: Space;
   editASpaceBlog: SpaceBlog;
@@ -931,6 +983,10 @@ export type Mutation = {
 };
 
 export type MutationAcceptInviteSystemRoleArgs = {
+  token: Scalars["String"]["input"];
+};
+
+export type MutationAcceptRoomInviteArgs = {
   token: Scalars["String"]["input"];
 };
 
@@ -996,6 +1052,10 @@ export type MutationCreateMessageNotificationArgs = {
 
 export type MutationCreateNewGroupArgs = {
   input: GroupInput;
+};
+
+export type MutationCreateNewMeetupArgs = {
+  input: CreateNewMeetupInput;
 };
 
 export type MutationCreateNewSpaceArgs = {
@@ -1072,6 +1132,10 @@ export type MutationDeleteSpaceEventArgs = {
 
 export type MutationDeleteSpaceRoomArgs = {
   input: GetSpaceRoomByIdInput;
+};
+
+export type MutationEditAMeetupArgs = {
+  input: EditMeetup;
 };
 
 export type MutationEditAMessageArgs = {
@@ -1544,6 +1608,14 @@ export type QueryInput = {
   limit: Scalars["Int"]["input"];
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
 };
+
+export enum Recording {
+  Daily = "DAILY",
+  HalfYearly = "HALF_YEARLY",
+  Monthly = "MONTHLY",
+  Weekly = "WEEKLY",
+  Yearly = "YEARLY",
+}
 
 export type RemoveMemberFromASpaceRoomInput = {
   spaceId: Scalars["String"]["input"];
@@ -2094,6 +2166,8 @@ export type UsersActiveStatus = {
 };
 
 export type UsersForSpaceInviteListInput = {
+  meetupId?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
   searchTerm?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
 };

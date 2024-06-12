@@ -9,6 +9,7 @@ import { FormProvider, useForm, useFormContext } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { MeetupButton } from "app/[tenant]/[spaceType]/[space]/(thread)/(stream)/meetups/partials/meetups/Meetups.component";
+import { useRouter } from "next/navigation";
 
 const cameraOptions = ["Logitech Webcam C930e", "System Camera"];
 const microphoneOptions = [
@@ -33,13 +34,14 @@ const defaultSettings: TSettings = {
 };
 
 const MirrorSettings = () => {
+  const router = useRouter();
   const methods = useForm({
     defaultValues: defaultSettings,
     resolver: zodResolver(settingsSchema),
   });
 
   const onSubmit = (data: TSettings) => {
-    console.log(data);
+    router.push("meetups/234234/stream");
   };
 
   return (

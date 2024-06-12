@@ -10,6 +10,12 @@ import { TEvent, formDefault } from "../Form.schema";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 
+const defaultOptions = [
+  { id: "Short Textfield", value: "Short Textfield" },
+  { id: "Long Textfield", value: "Long Textfield" },
+  { id: "Dropdown", value: "Dropdown" },
+];
+
 const FormBuilder = ({ active }: { active: string }) => {
   const { control, register } = useFormContext<TEvent>();
   const { fields, append, remove } = useFieldArray({
@@ -24,6 +30,7 @@ const FormBuilder = ({ active }: { active: string }) => {
         onChange={(e) => {
           append({ ...formDefault, type: e.target.value });
         }}
+        options={defaultOptions}
       />
       <section className="mt-50">
         {fields.map((field, index) => (
@@ -38,7 +45,10 @@ const FormBuilder = ({ active }: { active: string }) => {
                 placeholder="Enter a name for the textfield"
                 {...register(`forms.${index}.label` as `forms.0.label`)}
               />
-              <Checkbox label="Required Field" name={`forms.${index}.required`} />
+              <Checkbox
+                label="Required Field"
+                name={`forms.${index}.required`}
+              />
             </div>
             {field.type === "Dropdown" && <Options fieldIndex={index} />}
             <IconButton
@@ -70,8 +80,18 @@ const Options = ({ fieldIndex }: { fieldIndex: number }) => {
           {fields.map((field, index) => (
             <li key={field.id}>
               <span>{index + 1}.</span>
-              <input {...register(`forms.${fieldIndex}.options.${index}.option` as `forms.0.label`)} />
-              <IconButton icon={faTimes} size={25} iconSize={15} className="ml-10" onClick={() => remove(index)} />
+              <input
+                {...register(
+                  `forms.${fieldIndex}.options.${index}.option` as `forms.0.label`,
+                )}
+              />
+              <IconButton
+                icon={faTimes}
+                size={25}
+                iconSize={15}
+                className="ml-10"
+                onClick={() => remove(index)}
+              />
             </li>
           ))}
         </ul>
