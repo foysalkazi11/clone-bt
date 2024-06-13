@@ -59,6 +59,7 @@ const Edituser = (member: FilterUser) => {
             firstName: data.firstName,
             lastName: data.lastName,
             displayName: data.displayName,
+            //@ts-ignore
             role: data.role,
             phoneNumber: data.phoneNumber,
             location: data.location,
@@ -71,7 +72,11 @@ const Edituser = (member: FilterUser) => {
   const isMd = useMediaQuery("md");
   return (
     <FormProvider {...methods}>
-      <form style={{ minWidth: "280px" }} className="row" onSubmit={methods.handleSubmit(onSubmit)}>
+      <form
+        style={{ minWidth: "280px" }}
+        className="row"
+        onSubmit={methods.handleSubmit(onSubmit)}
+      >
         <fieldset className={isMd ? "col-12" : "col-6"}>
           <Textfield name="role" label="Role" />
         </fieldset>
@@ -90,14 +95,23 @@ const Edituser = (member: FilterUser) => {
         <fieldset className={isMd ? "col-12" : "col-6"}>
           <Textfield name="phoneNumber" label="Phone" />
         </fieldset>
-        <div className={isMd ? "col-12" : "col-6"} style={{ position: "relative" }}>
+        <div
+          className={isMd ? "col-12" : "col-6"}
+          style={{ position: "relative" }}
+        >
           <fieldset>
             <Textfield name="location" label="Country" />
           </fieldset>
         </div>
 
         <fieldset className="col-12 flex jc-center">
-          <Button type="submit" align="center" variant="contained" color="secondary" width={200}>
+          <Button
+            type="submit"
+            align="center"
+            variant="contained"
+            color="secondary"
+            width={200}
+          >
             Update Profile
           </Button>
         </fieldset>

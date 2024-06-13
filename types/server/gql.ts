@@ -181,7 +181,7 @@ const documents = {
     types.IdentifyUserDocument,
   "\n  mutation UpdateUser($input: EditUser!) {\n    updateUser(input: $input)\n  }\n":
     types.UpdateUserDocument,
-  "\n  mutation TenantInvite($input: InviteInput!) {\n    createInvite(input: $input)\n  }\n":
+  "\n  mutation TenantInvite($input: inviteInputData!) {\n    createInvite(input: $input)\n  }\n":
     types.TenantInviteDocument,
   "\n  mutation CreateTenantUser($input: CreateUserInput!) {\n    createNewUser(input: $input)\n  }\n":
     types.CreateTenantUserDocument,
@@ -711,8 +711,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation TenantInvite($input: InviteInput!) {\n    createInvite(input: $input)\n  }\n",
-): (typeof documents)["\n  mutation TenantInvite($input: InviteInput!) {\n    createInvite(input: $input)\n  }\n"];
+  source: "\n  mutation TenantInvite($input: inviteInputData!) {\n    createInvite(input: $input)\n  }\n",
+): (typeof documents)["\n  mutation TenantInvite($input: inviteInputData!) {\n    createInvite(input: $input)\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

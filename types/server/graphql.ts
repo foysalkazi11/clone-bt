@@ -253,7 +253,7 @@ export type CreateEditUser = {
   lastName?: InputMaybe<Scalars["String"]["input"]>;
   location?: InputMaybe<Scalars["String"]["input"]>;
   phoneNumber?: InputMaybe<Scalars["String"]["input"]>;
-  role?: InputMaybe<RoleType>;
+  roleData?: InputMaybe<RoleType>;
   timeZone?: InputMaybe<Scalars["String"]["input"]>;
 };
 
@@ -463,7 +463,9 @@ export type EditTenant = {
 
 export type EditUser = {
   editId?: InputMaybe<Scalars["ID"]["input"]>;
+  editUserLevel?: InputMaybe<InviteType>;
   editableObject: CreateEditUser;
+  spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type Emoji = {
@@ -549,6 +551,11 @@ export type GetASpaceBlogById = {
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   spaceBlogId: Scalars["String"]["input"];
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type GetAllMeetupsForASpaceInput = {
+  currentDate: Scalars["String"]["input"];
+  currentTime?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type GetAllMembersOfASpaceInput = {
@@ -722,6 +729,7 @@ export type Meetup = {
   __typename?: "Meetup";
   _id: Scalars["ID"]["output"];
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  createdBy?: Maybe<Member>;
   description: Scalars["String"]["output"];
   meetupDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
   meetupDateString: Scalars["String"]["output"];
@@ -1044,7 +1052,7 @@ export type MutationAddOrRemoveItemsOnGroupsArgs = {
 };
 
 export type MutationCreateInviteArgs = {
-  input: InviteInput;
+  input: InviteInputData;
 };
 
 export type MutationCreateMessageArgs = {
@@ -1380,6 +1388,11 @@ export type Query = {
   getAllGroupsForASpace: Array<Group>;
   /**   Group */
   getAllGroupsForATenant: Array<Group>;
+  /**
+   *   Meetup
+   *  getAMeetup(meetupId: String!): Meetup!
+   */
+  getAllMeetupsForASpace: MeetupData;
   getAllMembersOfASpace: UsersWithPagination;
   getAllRecentSpaces: SpacesWithPagination;
   /**   SpaceArchive */
@@ -1485,6 +1498,10 @@ export type QueryGetAUserChatArgs = {
 
 export type QueryGetAllGroupsForASpaceArgs = {
   spaceId: Scalars["String"]["input"];
+};
+
+export type QueryGetAllMeetupsForASpaceArgs = {
+  input: GetAllMeetupsForASpaceInput;
 };
 
 export type QueryGetAllMembersOfASpaceArgs = {
@@ -2214,6 +2231,11 @@ export type ViewGroupItemsInput = {
 export type WithdrawInviteInput = {
   inviteId: Scalars["String"]["input"];
   isSpaceInvite: Scalars["Boolean"]["input"];
+};
+
+export type InviteInputData = {
+  invites?: InputMaybe<Array<InviteInput>>;
+  notRegisteredEmails?: InputMaybe<Array<Scalars["String"]["input"]>>;
 };
 
 export type CreateArchiveMutationVariables = Exact<{
@@ -4959,7 +4981,7 @@ export type UpdateUserMutation = {
 };
 
 export type TenantInviteMutationVariables = Exact<{
-  input: InviteInput;
+  input: InviteInputData;
 }>;
 
 export type TenantInviteMutation = {
@@ -13395,7 +13417,7 @@ export const TenantInviteDocument = {
             kind: "NonNullType",
             type: {
               kind: "NamedType",
-              name: { kind: "Name", value: "InviteInput" },
+              name: { kind: "Name", value: "inviteInputData" },
             },
           },
         },

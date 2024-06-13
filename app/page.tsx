@@ -39,8 +39,8 @@ const LandingPage = () => {
 
       await fetchAuthSession({ forceRefresh: true });
     }
-    // window.location.reload();
-    // window.location.replace(`/${tenant}`);
+    window.location.reload();
+    window.location.replace(`/${tenant}`);
   }, [createUser]);
 
   useEffect(() => {
