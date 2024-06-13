@@ -11,7 +11,10 @@ import { faPaperPlane, faTrash } from "@fortawesome/pro-light-svg-icons";
 import { TInviteUser } from "../../page";
 import { InviteInput, InviteType, RoleType } from "@type/graphql";
 import useInviteUser from "hooks/api/useInviteUser";
-import { notificationLoading, notificationUpdate } from "@atomic/atoms/Notification.component";
+import {
+  notificationLoading,
+  notificationUpdate,
+} from "@atomic/atoms/Notification.component";
 import { useMutation } from "@apollo/client";
 import { WITHDRAW_INVITE } from "@graphql/invited.graphql";
 import { updateSpaceInviteList, updateTenantInviteList } from "../utils";
@@ -21,13 +24,17 @@ function getUserName(email: string) {
   const separators = ["@", ".", "-", "_", "+"];
 
   // Find the position of each separator
-  const separatorIndices = separators.map((separator) => email.indexOf(separator)).filter((index) => index !== -1);
+  const separatorIndices = separators
+    .map((separator) => email.indexOf(separator))
+    .filter((index) => index !== -1);
 
   // Determine the minimum separator position
-  const separatorIndex = separatorIndices.length > 0 ? Math.min(...separatorIndices) : -1;
+  const separatorIndex =
+    separatorIndices.length > 0 ? Math.min(...separatorIndices) : -1;
 
   // Extract the username based on the separator position
-  const username = separatorIndex !== -1 ? email.substring(0, separatorIndex) : email;
+  const username =
+    separatorIndex !== -1 ? email.substring(0, separatorIndex) : email;
 
   return username;
 }
@@ -90,7 +97,8 @@ export const columns = [
     header: () => "Full Name",
   }),
   columnHelper.accessor("displayName", {
-    cell: (info) => info.getValue() || getUserName(info.row.original.email || ""),
+    cell: (info) =>
+      info.getValue() || getUserName(info.row.original.email || ""),
     header: () => "User Name",
   }),
   columnHelper.accessor("createdAt", {
@@ -144,7 +152,7 @@ export const columns = [
             };
           }
 
-          await handleInviteUser(input);
+          await handleInviteUser({ invites: [input], notRegisteredEmails: [] });
           notificationUpdate(toastId, "Invite sent successfully");
         } catch (error) {
           console.log(error);
@@ -152,13 +160,18 @@ export const columns = [
         }
       };
 
-      const handleWithdrawInvite = async (inviteId: string, spaceId: string) => {
+      const handleWithdrawInvite = async (
+        inviteId: string,
+        spaceId: string,
+      ) => {
         const toastId = notificationLoading();
         try {
           await withdrawInvitation({
             variables: { input: { inviteId, isSpaceInvite: !!spaceId } },
             update: (cache, { data }) => {
-              spaceId ? updateSpaceInviteList(cache, inviteId, spaceId) : updateTenantInviteList(cache, inviteId);
+              spaceId
+                ? updateSpaceInviteList(cache, inviteId, spaceId)
+                : updateTenantInviteList(cache, inviteId);
             },
           });
           notificationUpdate(toastId, "Invite sent successfully");
@@ -180,7 +193,11 @@ export const columns = [
             {
               icon: faTrash,
               title: "Withdraw",
-              handler: () => handleWithdrawInvite(original._id || "", original.spaceId || ""),
+              handler: () =>
+                handleWithdrawInvite(
+                  original._id || "",
+                  original.spaceId || "",
+                ),
             },
           ]}
         >
@@ -212,5 +229,12 @@ function IndeterminateCheckbox({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ref, indeterminate]);
 
-  return <input type="checkbox" ref={ref} className={className + " cursor-pointer"} {...rest} />;
+  return (
+    <input
+      type="checkbox"
+      ref={ref}
+      className={className + " cursor-pointer"}
+      {...rest}
+    />
+  );
 }

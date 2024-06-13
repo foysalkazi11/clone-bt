@@ -253,7 +253,7 @@ export type CreateEditUser = {
   lastName?: InputMaybe<Scalars["String"]["input"]>;
   location?: InputMaybe<Scalars["String"]["input"]>;
   phoneNumber?: InputMaybe<Scalars["String"]["input"]>;
-  role?: InputMaybe<RoleType>;
+  roleData?: InputMaybe<RoleType>;
   timeZone?: InputMaybe<Scalars["String"]["input"]>;
 };
 
@@ -463,7 +463,9 @@ export type EditTenant = {
 
 export type EditUser = {
   editId?: InputMaybe<Scalars["ID"]["input"]>;
+  editUserLevel?: InputMaybe<InviteType>;
   editableObject: CreateEditUser;
+  spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type Emoji = {
@@ -549,6 +551,11 @@ export type GetASpaceBlogById = {
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   spaceBlogId: Scalars["String"]["input"];
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type GetAllMeetupsForASpaceInput = {
+  currentDate: Scalars["String"]["input"];
+  currentTime?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type GetAllMembersOfASpaceInput = {
@@ -722,6 +729,7 @@ export type Meetup = {
   __typename?: "Meetup";
   _id: Scalars["ID"]["output"];
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  createdBy?: Maybe<Member>;
   description: Scalars["String"]["output"];
   meetupDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
   meetupDateString: Scalars["String"]["output"];
@@ -1044,7 +1052,7 @@ export type MutationAddOrRemoveItemsOnGroupsArgs = {
 };
 
 export type MutationCreateInviteArgs = {
-  input: InviteInput;
+  input: InviteInputData;
 };
 
 export type MutationCreateMessageArgs = {
@@ -1380,6 +1388,11 @@ export type Query = {
   getAllGroupsForASpace: Array<Group>;
   /**   Group */
   getAllGroupsForATenant: Array<Group>;
+  /**
+   *   Meetup
+   *  getAMeetup(meetupId: String!): Meetup!
+   */
+  getAllMeetupsForASpace: MeetupData;
   getAllMembersOfASpace: UsersWithPagination;
   getAllRecentSpaces: SpacesWithPagination;
   /**   SpaceArchive */
@@ -1485,6 +1498,10 @@ export type QueryGetAUserChatArgs = {
 
 export type QueryGetAllGroupsForASpaceArgs = {
   spaceId: Scalars["String"]["input"];
+};
+
+export type QueryGetAllMeetupsForASpaceArgs = {
+  input: GetAllMeetupsForASpaceInput;
 };
 
 export type QueryGetAllMembersOfASpaceArgs = {
@@ -2214,6 +2231,11 @@ export type ViewGroupItemsInput = {
 export type WithdrawInviteInput = {
   inviteId: Scalars["String"]["input"];
   isSpaceInvite: Scalars["Boolean"]["input"];
+};
+
+export type InviteInputData = {
+  invites?: InputMaybe<Array<InviteInput>>;
+  notRegisteredEmails?: InputMaybe<Array<Scalars["String"]["input"]>>;
 };
 
 export type CreateArchiveMutationVariables = Exact<{
@@ -3502,6 +3524,7 @@ export type RoomFragment = {
   slug: string;
   name: string;
   description?: string | null;
+  isPrivate?: boolean | null;
 };
 
 export type GetAllRoomsQueryVariables = Exact<{
@@ -3532,6 +3555,7 @@ export type GetSpaceRoomByIdQuery = {
     slug: string;
     name: string;
     description?: string | null;
+    isPrivate?: boolean | null;
   };
 };
 
@@ -4958,11 +4982,11 @@ export type UpdateUserMutation = {
   updateUser: string;
 };
 
-export type TenantInviteMutationVariables = Exact<{
-  input: InviteInput;
+export type CreateInviteMutationVariables = Exact<{
+  input: InviteInputData;
 }>;
 
-export type TenantInviteMutation = {
+export type CreateInviteMutation = {
   __typename?: "Mutation";
   createInvite: string;
 };
@@ -5740,6 +5764,7 @@ export const RoomFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
         ],
       },
     },
@@ -9651,6 +9676,7 @@ export const GetSpaceRoomByIdDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
         ],
       },
     },
@@ -13377,13 +13403,13 @@ export const UpdateUserDocument = {
     },
   ],
 } as unknown as DocumentNode<UpdateUserMutation, UpdateUserMutationVariables>;
-export const TenantInviteDocument = {
+export const CreateInviteDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "mutation",
-      name: { kind: "Name", value: "TenantInvite" },
+      name: { kind: "Name", value: "CreateInvite" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
@@ -13395,7 +13421,7 @@ export const TenantInviteDocument = {
             kind: "NonNullType",
             type: {
               kind: "NamedType",
-              name: { kind: "Name", value: "InviteInput" },
+              name: { kind: "Name", value: "inviteInputData" },
             },
           },
         },
@@ -13422,8 +13448,8 @@ export const TenantInviteDocument = {
     },
   ],
 } as unknown as DocumentNode<
-  TenantInviteMutation,
-  TenantInviteMutationVariables
+  CreateInviteMutation,
+  CreateInviteMutationVariables
 >;
 export const CreateTenantUserDocument = {
   kind: "Document",

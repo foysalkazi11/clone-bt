@@ -99,7 +99,7 @@ const documents = {
     types.GetAllMembersDocument,
   "\n  query Members($input: GetAllMembersOfASpaceInput!) {\n    getAllUsers:getAllMembersOfASpace(input: $input) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n           location\n        timeZone\n          phoneNumber\n          createdAt\n          role\n        }\n      }\n      total\n    }\n  }\n":
     types.MembersDocument,
-  "\n  fragment Room on SpaceRoom {\n    _id\n    slug\n    name\n    description\n  }\n":
+  "\n  fragment Room on SpaceRoom {\n    _id\n    slug\n    name\n    description\n    isPrivate\n  }\n":
     types.RoomFragmentDoc,
   "\n  query GetAllRooms($spaceId: String!) {\n    getAllSpaceRooms(spaceId: $spaceId) {\n      _id\n      slug\n      name\n      description\n      spaceId {\n        slug\n        spaceType\n      }\n    }\n  }\n":
     types.GetAllRoomsDocument,
@@ -181,8 +181,8 @@ const documents = {
     types.IdentifyUserDocument,
   "\n  mutation UpdateUser($input: EditUser!) {\n    updateUser(input: $input)\n  }\n":
     types.UpdateUserDocument,
-  "\n  mutation TenantInvite($input: InviteInput!) {\n    createInvite(input: $input)\n  }\n":
-    types.TenantInviteDocument,
+  "\n  mutation CreateInvite($input: inviteInputData!) {\n  createInvite(input: $input)\n}\n":
+    types.CreateInviteDocument,
   "\n  mutation CreateTenantUser($input: CreateUserInput!) {\n    createNewUser(input: $input)\n  }\n":
     types.CreateTenantUserDocument,
   "\n  query SpaceRole($spaceId: String!) {\n    getMySpaceRole(spaceId: $spaceId)\n  }\n":
@@ -465,8 +465,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Room on SpaceRoom {\n    _id\n    slug\n    name\n    description\n  }\n",
-): (typeof documents)["\n  fragment Room on SpaceRoom {\n    _id\n    slug\n    name\n    description\n  }\n"];
+  source: "\n  fragment Room on SpaceRoom {\n    _id\n    slug\n    name\n    description\n    isPrivate\n  }\n",
+): (typeof documents)["\n  fragment Room on SpaceRoom {\n    _id\n    slug\n    name\n    description\n    isPrivate\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -711,8 +711,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation TenantInvite($input: InviteInput!) {\n    createInvite(input: $input)\n  }\n",
-): (typeof documents)["\n  mutation TenantInvite($input: InviteInput!) {\n    createInvite(input: $input)\n  }\n"];
+  source: "\n  mutation CreateInvite($input: inviteInputData!) {\n  createInvite(input: $input)\n}\n",
+): (typeof documents)["\n  mutation CreateInvite($input: inviteInputData!) {\n  createInvite(input: $input)\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

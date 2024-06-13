@@ -7,7 +7,6 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Headline from "@atomic/molecules/Headline/Headline.component";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import { faTimes, faUserGear } from "@fortawesome/pro-light-svg-icons";
-import { INVITE_USER } from "@graphql/user.graphql";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   RoleType,
@@ -96,7 +95,7 @@ const InviteModal = ({
       };
     }
     try {
-      await handleInviteUser(input);
+      await handleInviteUser({ invites: [input] });
       notification("success", "Invite successfully to " + data?.email);
       onHide();
     } catch (error: any) {
