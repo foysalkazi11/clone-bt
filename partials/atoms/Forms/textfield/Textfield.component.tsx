@@ -32,7 +32,9 @@ const Textfield: React.FC<TextFieldProps> = (props) => {
         {...register(name || label)}
       />
       <label>{label}</label>
-      <p>{error?.message}</p>
+      {error && (
+        <p className={`${styles.field__errorMessage}`}>{error?.message}</p>
+      )}
     </fieldset>
   );
 };

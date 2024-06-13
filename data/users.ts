@@ -35,10 +35,10 @@ export const SPACE_USER_TYPE = [
     id: "Participant",
     value: RoleType.Participant,
   },
-  {
-    id: "Guest",
-    value: RoleType.Guest,
-  },
+  // {
+  //   id: "Guest",
+  //   value: RoleType.Guest,
+  // },
 
   {
     id: "Moderator",

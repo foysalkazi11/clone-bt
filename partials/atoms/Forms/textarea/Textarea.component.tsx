@@ -36,7 +36,7 @@ const Textarea: React.FC<TextareaProps> = (props) => {
     <div className={`${styles.field} ${className}`}>
       <textarea placeholder="" {...textareaProps} {...register(name || "")} />
       <label>{label}</label>
-      <p>{error?.message}</p>
+      {error && <p className={`${styles.field__error}`}>{error?.message}</p>}
     </div>
   );
 };
