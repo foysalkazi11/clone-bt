@@ -7,6 +7,7 @@ export const ROOM_FRAGMENT = gql(`
     slug
     name
     description
+    isPrivate
   }
 `);
 
