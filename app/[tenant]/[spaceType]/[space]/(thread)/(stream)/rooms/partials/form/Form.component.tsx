@@ -14,23 +14,41 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 
-const defaultRoom = {
+type DefaultRoomType = {
+  name: string;
+  description: string;
+  isPrivate: boolean;
+  isActive: boolean;
+};
+const defaultRoom: DefaultRoomType = {
   name: "",
   description: "",
+  isPrivate: false,
+  isActive: false,
+  // requestAccess: false,
+  // sendNotifications: false,
 };
 
-const RoomForm = ({ spaceId, onClose }: { spaceId: string; onClose: () => void }) => {
+const RoomForm = ({
+  spaceId,
+  onClose,
+}: {
+  spaceId: string;
+  onClose: () => void;
+}) => {
   const { id } = useUser();
   const methods = useForm({
     defaultValues: useMemo(() => defaultRoom, []),
   });
 
   const [toggler, setToggler] = useState(true);
-  const [isActive, setIsActive] = useState(false);
+  // const [isActive, setIsActive] = useState(false);
 
   const [createRoom, createState] = useMutation(CREATE_ROOM);
 
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: DefaultRoomType) => {
+    console.log(data);
+
     await publish({
       mutate: createRoom,
       state: createState,
@@ -38,14 +56,14 @@ const RoomForm = ({ spaceId, onClose }: { spaceId: string; onClose: () => void }
         data: {
           createdBy: id,
           spaceSlug: spaceId,
-          isActive,
+          // isActive,
           ...data,
         },
       },
       success: "Created Room",
       onSuccess: () => {
         methods.reset(defaultRoom);
-        setIsActive(false);
+        // setIsActive(false);
         onClose();
       },
     });
@@ -53,7 +71,7 @@ const RoomForm = ({ spaceId, onClose }: { spaceId: string; onClose: () => void }
 
   return (
     <Fragment>
-      <Actionbar title="Events" onSearch={() => {}}>
+      <Actionbar title="Create Room" onSearch={() => {}}>
         <IconButton icon={faTimes} variant="outline" onClick={onClose} />
       </Actionbar>
       <div className={styles.form}>
@@ -68,28 +86,70 @@ const RoomForm = ({ spaceId, onClose }: { spaceId: string; onClose: () => void }
           }}
         />
         <FormProvider {...methods}>
-          <div className={styles.form__body}>
-            {toggler ? (
-              <Fragment>
-                <Textfield name="name" label="Room Name" className="mb-30" />
-                <Textarea name="description" label="Description" />
-              </Fragment>
-            ) : (
-              <div className={styles.settings}>
-                <Checkbox checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
-                <div className={styles.settings__label}>
-                  <h5>Stream Active</h5>
-                  <p>Participants post are visible to other when active. Only bot is engaged when inactive</p>
-                </div>
-              </div>
-            )}
-          </div>
-          <button className={styles.form__button} onClick={methods.handleSubmit(onSubmit)}>
-            Save Room
-          </button>
+          <form onSubmit={methods.handleSubmit(onSubmit)}>
+            <div className={styles.form__body}>
+              {toggler ? (
+                <Fragment>
+                  <Textfield name="name" label="Room Name" className="mb-30" />
+                  <Textarea
+                    name="description"
+                    label="Description"
+                    className="mb-30"
+                  />
+                  <CheckboxPermission
+                    name="isPrivate"
+                    title="Private"
+                    description="Only participants added to this room will have access"
+                  />
+                </Fragment>
+              ) : (
+                <CheckboxPermission
+                  name="isActive"
+                  title="Stream Active"
+                  description="Participants post are visible to other when active. Only bot is engaged when inactive"
+                />
+              )}
+            </div>
+            <button
+              className={styles.form__button}
+              // onClick={methods.handleSubmit(onSubmit)}
+              type="submit"
+            >
+              Save Room
+            </button>
+          </form>
         </FormProvider>
       </div>
     </Fragment>
+  );
+};
+
+type CheckboxPermission = {
+  // checked: boolean;
+  // onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  name: string;
+  title: string;
+  description: string;
+};
+
+const CheckboxPermission = ({
+  name = "",
+  title,
+  description,
+}: CheckboxPermission) => {
+  return (
+    <div className={styles.settings}>
+      <Checkbox
+        name={name}
+
+        // checked={isActive}
+        // onChange={(e) => setIsActive(e.target.checked)}
+      />
+      <div className={styles.settings__label}>
+        <h5>{title}</h5>
+        <p>{description}</p>
+      </div>
+    </div>
   );
 };
 
