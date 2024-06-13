@@ -29,6 +29,7 @@ export async function middleware(request: NextRequest) {
 
   if (loggedIn && isUserInfo) {
     const userProfiles = JSON.parse(payload?.["custom:userInfo"]);
+    console.log(userProfiles);
     const user = userProfiles[tenant];
 
     const token = session?.tokens?.idToken?.toString() || "global";
