@@ -1,5 +1,7 @@
+import { CREATE_USER } from "@graphql/user.graphql";
 import { RoleType } from "@type/graphql";
 import { getSession } from "library/amplify";
+import { getClient } from "library/apollo/server";
 import { NextResponse, NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
@@ -24,11 +26,13 @@ export async function middleware(request: NextRequest) {
   const loggedIn =
     session?.tokens?.idToken !== undefined &&
     session?.tokens?.accessToken !== undefined;
-  const payload: any = session?.tokens?.idToken?.payload!;
-  const isUserInfo = payload?.["custom:userInfo"];
 
-  if (loggedIn && isUserInfo) {
-    const userProfiles = JSON.parse(payload?.["custom:userInfo"]);
+  if (loggedIn) {
+    const email = session?.tokens?.idToken?.payload?.email as string;
+    const profile = session?.tokens?.idToken?.payload[
+      "custom:userInfo"
+    ] as string;
+    const userProfiles = JSON.parse(profile);
     const user = userProfiles[tenant];
 
     const token = session?.tokens?.idToken?.toString() || "global";
@@ -38,15 +42,17 @@ export async function middleware(request: NextRequest) {
     if (isPublicPath(pathname, tenant) && pathname !== `/${tenant}`) {
       return tenantRedirect;
     }
+
     // If the user exists in this tenant and is logged in
     else if (user || PROTECTED_PAGES.includes(pathname)) {
-      response.headers.set("id", user?.uId || payload?.["custom:_id"]);
-      response.headers.set("role", (user?.rl as RoleType) || "admin");
-      response.headers.set("name", user?.dn || payload?.["name"]);
-      response.headers.set("email", payload?.email);
+      response.headers.set("id", user?.uId);
+      response.headers.set("role", user?.rl as RoleType);
+      response.headers.set("name", user?.dn);
+      response.headers.set("email", email);
       response.headers.set("existing", "yes");
       return response;
     }
+
     // If the user doesn't exists in this tenant but logged in
     else return tenantRedirect;
   } else {

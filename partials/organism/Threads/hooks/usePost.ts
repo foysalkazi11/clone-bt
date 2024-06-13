@@ -107,15 +107,18 @@ const usePostMessage = (selected: TSelectedMessage, onReset: () => void) => {
       onReset();
     },
     [
-      editMessage,
-      id,
-      image,
-      name,
-      postMessage,
-      selected,
-      space,
       spaceId,
+      id,
+      name,
+      image,
+      selected.parent?._id,
+      selected.sibling,
+      space.name,
+      space.spaceType,
+      room,
       onReset,
+      editMessage,
+      postMessage,
     ],
   );
   return handlePost;

@@ -1,3 +1,4 @@
+"use client";
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import MessageList from "@atomic/templates/messages/MessageList.template";
 import { faMessageDots } from "@fortawesome/pro-light-svg-icons";

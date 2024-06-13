@@ -23,6 +23,7 @@ import {
 import usePagination from "../hooks/usePagination";
 import MessageList from "@atomic/templates/messages/MessageList.template";
 import { faMessageDots } from "@fortawesome/pro-light-svg-icons";
+import usePost from "../hooks/usePost";
 
 interface MessagePageProps {
   params: {
@@ -68,7 +69,13 @@ const MessagePage = (props: MessagePageProps) => {
   const [panel, setPanel] = useState(true);
   const [selected, setSelected] = useState(DEFAULT_SELECTED);
 
-  const onPostMessage = () => {};
+  const handleReset = () => {
+    editorRef.current?.setPlaceholder("Write a message...");
+    editorRef.current?.reset();
+    setSelected(DEFAULT_SELECTED);
+  };
+
+  const onPostMessage = usePost(receiver, receiverName, handleReset);
   const onViewReplies = () => {};
   const onSubscribe = () => {};
   const onDeleteMessage = () => {};
@@ -88,43 +95,31 @@ const MessagePage = (props: MessagePageProps) => {
 
   const messages = data?.listMessagesForUser.items || [];
   return (
-    <div
-      style={{ width: panel ? "calc(50% - 10rem)" : "100%" }}
-      className={styles.container}
-    >
-      <Modal className={styles.modal} show={show} hideModal={onHide}>
-        {content.image ? (
-          <img src={content.image} alt="" className={styles.modal__image} />
-        ) : (
-          <Docviewer file={content.file} onHide={onHide} />
-        )}
-      </Modal>
-      <div className={styles.feed}>
-        <ThreadHeader isRoom={isRoom} title={receiverName} />
-        <div ref={wrapperRef} className={styles.feed__content}>
-          <div id="bottom" ref={bottomRef} />
-          {messages.map((post) => (
-            <Posts
-              {...post}
-              key={post._id}
-              selected={selected}
-              posts={postsRef.current}
-              onModal={onShow}
-              onReply={handleReply}
-              onViewReply={onViewReplies}
-              onSubscribe={onSubscribe}
-              onDelete={onDeleteMessage}
-              onCopyText={onCopyMessage}
-              onReact={onReactMessage}
-              onPin={onPinMessage}
-              onEdit={(message) => editorRef.current?.edit(message)}
-            />
-          ))}
-          <div id="top" ref={topRef} />
-        </div>
-        <div className={styles.feed__editor}>
-          <MessageForm ref={editorRef} onClick={onPostMessage} />
-        </div>
+    <div className={styles.feed}>
+      <ThreadHeader isRoom={isRoom} title={receiverName} />
+      <div ref={wrapperRef} className={styles.feed__content}>
+        <div id="bottom" ref={bottomRef} />
+        {messages.map((post) => (
+          <Posts
+            {...post}
+            key={post._id}
+            selected={selected}
+            posts={postsRef.current}
+            onModal={onShow}
+            onReply={handleReply}
+            onViewReply={onViewReplies}
+            onSubscribe={onSubscribe}
+            onDelete={onDeleteMessage}
+            onCopyText={onCopyMessage}
+            onReact={onReactMessage}
+            onPin={onPinMessage}
+            onEdit={(message) => editorRef.current?.edit(message)}
+          />
+        ))}
+        <div id="top" ref={topRef} />
+      </div>
+      <div className={styles.feed__editor}>
+        <MessageForm ref={editorRef} onClick={onPostMessage} />
       </div>
     </div>
   );
