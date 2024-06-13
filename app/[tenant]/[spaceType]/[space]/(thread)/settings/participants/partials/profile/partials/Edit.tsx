@@ -62,7 +62,11 @@ const Edituser = (member: FilterUser) => {
     if (tenant && space && roomId) {
       inviteType = "ROOM";
     } else if (tenant && space) {
-      inviteType = "SPACE";
+      if (space === "home") {
+        inviteType = "TENANT";
+      } else {
+        inviteType = "SPACE";
+      }
     } else {
       inviteType = "TENANT";
     }
@@ -91,7 +95,11 @@ const Edituser = (member: FilterUser) => {
   if (tenant && space && roomId) {
     dropdownOptions = SPACE_USER_TYPE;
   } else if (tenant && space) {
-    dropdownOptions = SPACE_USER_TYPE;
+    if (space === "home") {
+      dropdownOptions = TENANT_USER_TYPE;
+    } else {
+      dropdownOptions = SPACE_USER_TYPE;
+    }
   } else {
     dropdownOptions = TENANT_USER_TYPE;
   }
