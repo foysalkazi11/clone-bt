@@ -9,6 +9,7 @@ export async function middleware(request: NextRequest) {
   const rootRedirect = NextResponse.redirect(new URL("https://bigtopa.com/"));
 
   const { pathname } = request.nextUrl;
+  console.log(pathname);
 
   // Filtering only document type network request
   const match = pathname.match(/^\/(\w+)(\/|$)/);
@@ -28,7 +29,19 @@ export async function middleware(request: NextRequest) {
     session?.tokens?.accessToken !== undefined;
 
   if (loggedIn) {
+    // We are not allowing users to visit auth related pages if the user is logged in
+    if (isAuthPath(pathname, tenant)) {
+      return tenantRedirect;
+    }
+
     const email = session?.tokens?.idToken?.payload?.email as string;
+
+    // For non-tenant specific pages
+    if (GLOBAL_PROTECTED_PAGES.includes(pathname)) {
+      response.headers.set("email", email);
+      return response;
+    }
+
     const profile = session?.tokens?.idToken?.payload[
       "custom:userInfo"
     ] as string;
@@ -39,12 +52,8 @@ export async function middleware(request: NextRequest) {
 
     response.headers.set("token", token);
 
-    if (isPublicPath(pathname, tenant) && pathname !== `/${tenant}`) {
-      return tenantRedirect;
-    }
-
     // If the user exists in this tenant and is logged in
-    else if (user || PROTECTED_PAGES.includes(pathname)) {
+    if (user) {
       response.headers.set("id", user?.uId);
       response.headers.set("role", user?.rl as RoleType);
       response.headers.set("name", user?.dn);
@@ -56,14 +65,8 @@ export async function middleware(request: NextRequest) {
     // If the user doesn't exists in this tenant but logged in
     else return tenantRedirect;
   } else {
-    console.log("Not logged in");
-    // If the user is try to access protected pages but not logged in redirect to login page
-    if (PROTECTED_PAGES.includes(pathname))
-      return NextResponse.redirect(new URL(`/account/join`, request.url));
-    // If the user is accessing tenant specific public pages, we are not restricting access
-    else if (isPublicPath(pathname, tenant)) return response;
-    // If the user is not accessing tenant specific public pages
-    else if (GLOBAL_TENANTS.includes(tenant)) return rootRedirect;
+    // If the user is accessing tenant specific public pages
+    if (isPublicPath(pathname, tenant)) return response;
     // If the user is accessing tenant specific restricted pages
     else return tenantRedirect;
   }
@@ -83,20 +86,29 @@ export const config = {
   ],
 };
 
-const GLOBAL_TENANTS = ["account"];
-const PROTECTED_PAGES = ["/account/dashboard", "/account/complete-profile"];
-const AUTH_PAGES = [];
-function isPublicPath(path: string, tenant: string) {
-  const publicPaths = [
-    `/${tenant}`,
+const GLOBAL_PROTECTED_PAGES = [
+  "/account/dashboard",
+  "/account/complete-profile",
+];
+const isAuthPath = (path: string, tenant: string) => {
+  const authPaths = [
     `/${tenant}/login`,
     `/${tenant}/login/verification`,
     `/${tenant}/signup`,
     `/${tenant}/signup/verification`,
     `/account/join`,
     `/account/register`,
+  ];
+  return authPaths.includes(path);
+};
+
+function isPublicPath(path: string, tenant: string) {
+  const publicPaths = [
+    `/${tenant}`,
+    `/account/join`,
+    `/account/register`,
     `/account/verification`,
   ];
   console.log(path);
-  return publicPaths.includes(path);
+  return isAuthPath(path, tenant) || publicPaths.includes(path);
 }

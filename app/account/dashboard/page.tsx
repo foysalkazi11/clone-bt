@@ -26,7 +26,7 @@ const dashboardLink = [
     url: "#",
   },
   {
-    name: "plans",
+    name: "Plan",
     url: "#",
   },
   {
@@ -43,21 +43,10 @@ type TActiveLink = (typeof dashboardLink)[number]["name"];
 
 const Dashboard = () => {
   const user = useUser();
-  const [getUserTenantInfo, { data, loading, error }] = useLazyQuery(
-    LIST_USER_TENANT_INFO,
-    {
-      variables: { email: user?.email },
-    },
-  );
-
-  useEffect(() => {
-    if (user.email) {
-      getUserTenantInfo({ variables: { email: user?.email } });
-    } else {
-      window.location.reload();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user.email]);
+  const { data, loading } = useQuery(LIST_USER_TENANT_INFO, {
+    variables: { email: user?.email },
+    skip: !user?.email,
+  });
 
   return (
     <div className={styles.dashboardContainer}>

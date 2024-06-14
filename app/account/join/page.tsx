@@ -40,8 +40,7 @@ const JoinBigtopa = () => {
   const [showPassword, setShowPassword] = useState(false);
 
   const onSuccess = () => {
-    // window.location.reload();
-    router.push(routes.account.dashboard);
+    window.location.replace(routes.account.dashboard);
   };
 
   const onSubmit = async (data: TLogin) => {
