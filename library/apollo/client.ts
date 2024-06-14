@@ -11,13 +11,12 @@ import { createSubscriptionHandshakeLink } from "aws-appsync-subscription-link";
 
 import { format } from "date-fns";
 
-export function createApolloClient(token: string) {
-  const params = { tenant: "blending" };
+export function createApolloClient(token: string, tenant: string = "tenant") {
   const authLink = setContext((_, { headers }) => {
     return {
       headers: {
         ...headers,
-        tenant_id: params.tenant || "tenant",
+        tenant_id: tenant,
         CustomDate: format(new Date(), "yyyy-MM-dd"),
       },
     };
@@ -45,7 +44,10 @@ export function createApolloClient(token: string) {
         : []),
       authLink,
       createAuthLink(config),
-      createSubscriptionHandshakeLink(config, new HttpLink({ uri: config.url })),
+      createSubscriptionHandshakeLink(
+        config,
+        new HttpLink({ uri: config.url }),
+      ),
     ]),
   });
 }
