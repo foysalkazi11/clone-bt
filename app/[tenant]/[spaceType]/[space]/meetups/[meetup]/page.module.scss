@@ -36,15 +36,15 @@
   align-items: center;
   gap: 5rem;
   border-radius: 0px 0px 12px 12px;
-  opacity: 0px;
+  opacity: 0;
   overflow: auto;
   transition: all 0.3s;
-
   &:hover {
     transform: translate(-50%, -50%);
     top: 1rem;
     padding-bottom: 2rem;
     padding-top: 4rem;
+    opacity: 1;
   }
 }
 
@@ -54,9 +54,9 @@
   width: 100%;
   max-width: 37.4rem;
   border: 1px solid #ccc;
-  // position: absolute;
-  // top: 1rem;
-  // left: 50%;
+  position: absolute;
+  top: 1rem;
+  left: 50%;
 
   &__header {
     display: flex;
