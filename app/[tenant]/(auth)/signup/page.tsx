@@ -1,5 +1,4 @@
 "use client";
-
 import React, { useEffect, useState } from "react";
 import styles from "../layout.module.scss";
 import Link from "next/link";
@@ -13,7 +12,7 @@ import { useLazyQuery, useMutation } from "@apollo/client";
 import { CHECK_USER_EXISTENCE, CREATE_USER } from "@graphql/user.graphql";
 import { StatusType } from "@type/graphql";
 import { toastError } from "library/toast";
-import { signUp } from "aws-amplify/auth";
+import { signUp, resendSignUpCode } from "aws-amplify/auth";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 const signUpSchema = z.object({
@@ -46,6 +45,20 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
   const [checkUser] = useLazyQuery(CHECK_USER_EXISTENCE, {
     fetchPolicy: "no-cache",
   });
+  // redirect verification page
+  const redirectVerification = (email: string) =>
+    router.push(`/${tenant}/signup/verification?email=${email}`);
+
+  // if user already signed up but not verified
+  const userExist = async (email: string) => {
+    try {
+      await resendSignUpCode({ username: email });
+      redirectVerification(email);
+    } catch (error: any) {
+      toastError(error.message);
+    }
+  };
+
   const onSubmit: SubmitHandler<TSignup> = async (data) => {
     if (!tenant) return;
     try {
@@ -64,7 +77,10 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
         throw new Error("User already exists in this tenant");
       } else if (existence === StatusType.DifferentTenantExist) {
         router.push(`/${tenant}/login?member=existing`);
-        toastError("User already exists in this platform under different tenant", { autoClose: 5000 });
+        toastError(
+          "User already exists in this platform under different tenant",
+          { autoClose: 5000 },
+        );
         localStorage.clear();
       } else {
         const { isSignUpComplete, nextStep } = await signUp({
@@ -77,13 +93,19 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
             autoSignIn: true,
           },
         });
+
         if (!isSignUpComplete && nextStep.signUpStep === "CONFIRM_SIGN_UP") {
-          router.push(`/${tenant}/signup/verification?email=${data.email}`);
+          redirectVerification(data.email);
         }
       }
       // setLoading(false);
     } catch (error: any) {
-      toastError(error.message);
+      // if user already signed up but not verified
+      if (error.name === "UsernameExistsException") {
+        await userExist(data.email);
+      } else {
+        toastError(error.message);
+      }
       setLoading(false);
     }
   };
@@ -98,14 +120,27 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
     <section className={styles.auth}>
       <aside className={styles.auth__aside}>
         <img src="/logo.png" alt="Tenant Logo" />
-        <p>Welcome back to the Blending 101. We hope you continue to blend lif into your lifestyle!</p>
+        <p>
+          Welcome back to the Blending 101. We hope you continue to blend lif
+          into your lifestyle!
+        </p>
       </aside>
       <main className={styles.auth__main}>
         <img className={styles.auth__logo} src="/logo.png" alt="Tenant Logo" />
         <h1 className={styles.auth__title}>Sign Up</h1>
         <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
-          <input placeholder="Your email" type="email" autoComplete="off" {...register("email")} />
-          <input placeholder="Password" type="password" autoComplete="off" {...register("password")} />
+          <input
+            placeholder="Your email"
+            type="email"
+            autoComplete="off"
+            {...register("email")}
+          />
+          <input
+            placeholder="Password"
+            type="password"
+            autoComplete="off"
+            {...register("password")}
+          />
           <button type="submit">{loading ? <Spinner /> : "Sign Up"}</button>
         </form>
         <p className={styles.auth__divider}>or</p>
@@ -124,7 +159,8 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
           </IconButton>
         </div>
         <p className={styles.auth__suggestion}>
-          Already have an account? <Link href={`/${params.tenant}/login`}>Login</Link>
+          Already have an account?{" "}
+          <Link href={`/${params.tenant}/login`}>Login</Link>
         </p>
       </main>
     </section>

@@ -35,6 +35,8 @@ import {
   MySpacesQuery,
   Space,
 } from "@type/graphql";
+import { useRoom } from "context/Room.context";
+import { usePanel } from "context/Panel.context";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
@@ -56,11 +58,11 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
   const { tenant, space, spaceType } = params;
 
   const { image } = useUser();
+  const { left, toggle } = usePanel();
 
   const navigation = useNavigation();
 
-  const { panel } = useSpace();
-  const dispatch = useSpaceDispatch();
+  const { isRoom } = useRoom();
 
   const pathname = usePathname();
   const activeMenu = pathname?.split(`${space}/`)[1] || "";
@@ -69,9 +71,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
   const isLibrary = open === "Library";
 
   const handlers = useSwipe({
-    onSwipedLeft: () => {
-      dispatch({ type: "TOGGLE_PANEL", payload: "left" });
-    },
+    onSwipedLeft: () => toggle("left"),
   });
 
   const isMobile = useMediaQuery("md");
@@ -82,13 +82,8 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
       always
       width="17%"
       icon={PARENT_MENU_ICONS[open]}
-      open={panel.left}
-      onToggle={() =>
-        dispatch({
-          type: "TOGGLE_PANEL",
-          payload: "left",
-        })
-      }
+      open={left}
+      onToggle={() => toggle("left")}
     >
       <div className={styles.menu} {...handlers}>
         <header className={styles.menu__header}>
@@ -141,12 +136,13 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
           ) : null}
         </nav>
         <footer className={styles.menu__footer}>
-          {PARENT_MENU.filter((menu) => menu !== open).map((menu) => (
-            <button key={menu} onClick={() => setOpen(menu)}>
-              <Icon icon={faCircleArrowUp} size={24} color="#707070" />
-              {menu}
-            </button>
-          ))}
+          {!isRoom &&
+            PARENT_MENU.filter((menu) => menu !== open).map((menu) => (
+              <button key={menu} onClick={() => setOpen(menu)}>
+                <Icon icon={faCircleArrowUp} size={24} color="#707070" />
+                {menu}
+              </button>
+            ))}
           {isMobile && (
             <button
               onClick={() =>

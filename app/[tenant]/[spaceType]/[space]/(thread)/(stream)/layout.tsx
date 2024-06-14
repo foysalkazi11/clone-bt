@@ -4,29 +4,24 @@ import React, { Fragment, useMemo } from "react";
 
 import styles from "./layout.module.scss";
 import Panel from "@atomic/molecules/Panel/Panel.component";
-import { useSpace, useSpaceDispatch } from "context/Space.context";
 import { TSpaceType, SETTINGS_MENU, LIBRARY_MENU } from "data/menu";
 import useSwipe from "library/swipeable";
 import { useParams, usePathname } from "next/navigation";
 import isClient from "utils/server/isClient";
+import { usePanel } from "context/Panel.context";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import getCenterWidth from "utils/ui/getCenterWidth";
 
 const StreamLayout = ({ children }: any) => {
-  const { panel } = useSpace();
-  const { left = true, right = true } = panel;
+  const isMd = useMediaQuery("md");
+  const { left, right, toggle } = usePanel();
 
-  const dispatch = useSpaceDispatch();
   const centerPanel = useSwipe({
-    onSwipedLeft: () => {
-      dispatch({ type: "TOGGLE_PANEL", payload: "right" });
-    },
-    onSwipedRight: () => {
-      dispatch({ type: "TOGGLE_PANEL", payload: "left" });
-    },
+    onSwipedLeft: () => toggle("right"),
+    onSwipedRight: () => toggle("left"),
   });
   const rightPanel = useSwipe({
-    onSwipedRight: () => {
-      dispatch({ type: "TOGGLE_PANEL", payload: "right" });
-    },
+    onSwipedRight: () => toggle("right"),
   });
 
   const params = useParams<{ spaceType: TSpaceType; space: string }>();
@@ -43,7 +38,7 @@ const StreamLayout = ({ children }: any) => {
 
   return (
     <Fragment>
-      <div style={getCenterWidth(left, right)} {...centerPanel}>
+      <div style={getCenterWidth(left, right, isMd)} {...centerPanel}>
         <div className={styles.centerpanel}>
           <SpaceThread key="Thread" />
         </div>
@@ -54,12 +49,7 @@ const StreamLayout = ({ children }: any) => {
         always
         direction="right"
         open={right}
-        onToggle={() =>
-          dispatch({
-            type: "TOGGLE_PANEL",
-            payload: "right",
-          })
-        }
+        onToggle={() => toggle("right")}
       >
         <div style={{ height: "100%" }} {...rightPanel}>
           {children}
@@ -70,19 +60,3 @@ const StreamLayout = ({ children }: any) => {
 };
 
 export default StreamLayout;
-
-const getCenterWidth = (menu: boolean, settings: boolean) => {
-  if (isClient() && !window.matchMedia("(min-width: 768px)").matches)
-    return {
-      width: "100%",
-    };
-  if (menu && settings) {
-    return { width: "50%" };
-  } else if (menu && !settings) {
-    return { width: "83%" };
-  } else if (!menu && settings) {
-    return { width: "67%" };
-  } else {
-    return { width: "100%" };
-  }
-};

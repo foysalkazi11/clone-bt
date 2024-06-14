@@ -1,37 +1,33 @@
 "use client";
 import Panel from "@atomic/molecules/Panel/Panel.component";
-import React, { Fragment, PropsWithChildren, useState } from "react";
+import React, { Fragment, PropsWithChildren } from "react";
 
 import styles from "./layout.module.scss";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import { faPlus } from "@fortawesome/pro-light-svg-icons";
-import Link from "next/link";
-import routes from "routes";
-import BlogList from "../(stream)/blogs/partials/listing/List.component";
-import useNavigation from "hooks/useNavigation";
-import usePanelNavigation from "hooks/usePanelNavigation";
-import { useQuery } from "@apollo/client";
-import { GET_SPACE_BLOGS } from "@graphql/blog.graphql";
-import { id } from "date-fns/locale";
-import { useSpace } from "context/Space.context";
+import BlogList from "@atomic/templates/blogs/BlogList.template";
+
+import useSwipe from "library/swipeable";
+import { usePanel } from "context/Panel.context";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
+
+import { faMessagePen } from "@fortawesome/pro-light-svg-icons";
 
 const BlogDetailsLayout = ({ children }: PropsWithChildren) => {
-  const { id } = useSpace();
-  const navigation = useNavigation();
-  const navigate = usePanelNavigation("center");
-
-  const { data, loading } = useQuery(GET_SPACE_BLOGS, {
-    variables: { spaceId: id },
+  const isMobile = useMediaQuery("md");
+  const { left, right, toggle } = usePanel();
+  const centerPanel = useSwipe({
+    onSwipedLeft: () => toggle("right"),
+    onSwipedRight: () => toggle("left"),
   });
-
-  const [show, setShow] = useState(false);
+  const rightPanel = useSwipe({
+    onSwipedRight: () => toggle("right"),
+  });
 
   return (
     <Fragment>
       <div
-        style={{ width: show ? "calc(50% - 10rem)" : "100%" }}
+        style={getCenterWidth(left, right, isMobile)}
         className={styles.container}
+        {...centerPanel}
       >
         {children}
       </div>
@@ -39,34 +35,29 @@ const BlogDetailsLayout = ({ children }: PropsWithChildren) => {
         width="33%"
         always
         direction="right"
-        open={show}
-        onToggle={() => setShow(!show)}
+        icon={faMessagePen}
+        open={right}
+        onToggle={() => toggle("right")}
       >
-        <Actionbar title="Blogs">
-          <Link
-            href={navigation.toSpace({
-              page: routes.library.blogs,
-              extension: ["blog/create"],
-            })}
-          >
-            <IconButton
-              variant="outline"
-              icon={faPlus}
-              onClick={() =>
-                navigate(
-                  navigation.toSpace({
-                    page: routes.library.blogs,
-                    extension: ["blog/create"],
-                  }),
-                )
-              }
-            />
-          </Link>
-        </Actionbar>
-        <BlogList loading={loading} blogs={data?.getAllSpaceBlogs ?? []} />
+        <div style={{ height: "100%" }} {...rightPanel}>
+          <BlogList />
+        </div>
       </Panel>
     </Fragment>
   );
 };
 
 export default BlogDetailsLayout;
+
+const getCenterWidth = (left: boolean, right: boolean, isMobile: boolean) => {
+  if (isMobile) return { width: "100%" };
+  if (left && right) {
+    return { width: "50%" };
+  } else if (left && !right) {
+    return { width: "83%" };
+  } else if (!left && right) {
+    return { width: "67%" };
+  } else {
+    return { width: "100%" };
+  }
+};

@@ -30,17 +30,14 @@ import useSubscribe from "../hooks/useSubscribe";
 import usePinMessage from "../hooks/usePin";
 import useModal from "../hooks/useModal";
 
-const FIRST_MESSAGE = "SPACE^^1717069433807^^00000020f3402ac4a3448e8f";
-const MIDDLE_MESSAGE = "SPACE^^1717070517114^^000000207abfa7093064c89e";
-const LAST_MESSAGE = "SPACE^^1717070821168^^000000207abfa7093064c944";
-
-const LIMIT = 20;
+const LAST_MESSAGE = "last-message";
 const SpaceThread = () => {
   const { banner } = useTenant();
   const { id, space, isHome } = useSpace();
 
   const searchParams = useSearchParams();
   const user = searchParams.get("user") ?? "";
+  const room = searchParams.get("room") ?? "";
 
   // Exposing imperative editor relevant methods
   const editorRef = useRef<EditorRef>(null);
@@ -62,6 +59,7 @@ const SpaceThread = () => {
         space: id,
         user,
         order: MessageOrderType.Ascending,
+        room,
       },
       notifyOnNetworkStatusChange: true,
       onCompleted() {
@@ -126,7 +124,10 @@ const SpaceThread = () => {
         )}
       </Modal>
       <div className={styles.feed}>
-        <ThreadHeader title={isHome ? "Space Hub" : space.name} />
+        <ThreadHeader
+          isRoom={Boolean(room)}
+          title={isHome ? "Space Hub" : space.name}
+        />
         {hero && ((isHome && banner) || space.spaceImage) && (
           <img
             src={isHome ? banner : space.spaceImage?.url!}

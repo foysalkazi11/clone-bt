@@ -2,8 +2,8 @@
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
 import Meetups from "./partials/meetups/Meetups.component";
 import React, { useMemo } from "react";
-import MeetupMirror from "../../../meetups/partials/meetupMirror/MeetupMirror.component";
-import ScheduleMeetup from "../../../meetups/partials/scheduleMeetup/ScheduleMeetup.component";
+import ScheduleMeetup from "./partials/scheduleMeetup/ScheduleMeetup.component";
+import MeetupMirror from "./partials/meetupMirror/MeetupMirror.component";
 
 export type MeetupPanel = "meetup" | "schedule" | "mirror";
 

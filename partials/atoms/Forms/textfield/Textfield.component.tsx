@@ -11,18 +11,30 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 const Textfield: React.FC<TextFieldProps> = (props) => {
   const { name = "", label = "Label", className, ...textfieldProps } = props;
 
-  const {
-    formState: { errors },
-    register = () => {},
-  } = useFormContext<any>();
+  // const {
+  //   formState: { errors },
+  //   register = () => {},
+  // } = useFormContext<any>();
+  const formContext = useFormContext();
+  let register: any = () => {};
+  if (formContext && name) {
+    register = formContext.register;
+  }
 
-  const error = errors[name] as FieldError;
+  const error = formContext?.formState?.errors[name] as FieldError;
 
   return (
     <fieldset className={`${styles.field} ${className}`}>
-      <input placeholder="" type="text" {...textfieldProps} {...register(name || label)} />
+      <input
+        placeholder=""
+        type="text"
+        {...textfieldProps}
+        {...register(name || label)}
+      />
       <label>{label}</label>
-      <p>{error?.message}</p>
+      {error && (
+        <p className={`${styles.field__errorMessage}`}>{error?.message}</p>
+      )}
     </fieldset>
   );
 };

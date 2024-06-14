@@ -1,6 +1,5 @@
 "use client";
 import React, { createContext, useContext } from "react";
-import Loader from "@atomic/atoms/Loader/Loader.component";
 import { useQuery } from "@apollo/client";
 import { GET_TENANT_INFO } from "@graphql/tenant.graphql";
 import useActivitiyStatus from "hooks/api/useActivitiyStatus";

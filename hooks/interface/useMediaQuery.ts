@@ -1,8 +1,16 @@
+"use client";
 import { useMemo, useEffect, useState } from "react";
 
 type IMedia = "min" | "max";
 type IUnit = "rem" | "px" | "em";
-type IQuery = "xsm" | "sm" | "md" | "lg" | "xl" | "xxl" | { [key in IMedia]?: `${number}${IUnit}` };
+type IQuery =
+  | "xsm"
+  | "sm"
+  | "md"
+  | "lg"
+  | "xl"
+  | "xxl"
+  | { [key in IMedia]?: `${number}${IUnit}` };
 
 const getQuery = (query: IQuery) => {
   if (typeof query === "object") {
@@ -30,8 +38,13 @@ export function useMediaQuery(media: IQuery): boolean {
 
     handleMatchChange(mediaQuery.matches);
 
-    mediaQuery.addEventListener("change", (query) => handleMatchChange(query.matches));
-    return () => mediaQuery.removeEventListener("change", (query) => handleMatchChange(query.matches));
+    mediaQuery.addEventListener("change", (query) =>
+      handleMatchChange(query.matches),
+    );
+    return () =>
+      mediaQuery.removeEventListener("change", (query) =>
+        handleMatchChange(query.matches),
+      );
   }, [media]);
 
   return matches;

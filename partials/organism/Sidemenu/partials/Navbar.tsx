@@ -17,7 +17,9 @@ import { LIBRARY_MENU, SETTINGS_MENU, TSpaceType } from "data/menu";
 
 import Link from "./Link";
 import createNumArray from "utils/arrar/createNumArray";
-const numberArray = createNumArray(5);
+import useNavigation from "hooks/useNavigation";
+import { useRoom } from "context/Room.context";
+import routes from "routes";
 
 interface MenuLinkProps {
   activeMenu: string;
@@ -28,12 +30,18 @@ interface MenuLinkProps {
 
 export const SpaceMenu = (props: { spaces: MySpacesQuery["getMySpaces"] }) => {
   const { spaces } = props;
+  const navigate = useNavigation();
   const { id, isHome } = useSpace();
+
   return (
     <Fragment>
       <Link
         title="Space Hub"
-        link={`space/home/participants`}
+        link={navigate.toSpace({
+          spaceType: "space",
+          space: "home",
+          page: routes.library.participants,
+        })}
         icon={SPACE_ICON["space"]}
         active={isHome}
       />
@@ -41,7 +49,11 @@ export const SpaceMenu = (props: { spaces: MySpacesQuery["getMySpaces"] }) => {
         <Link
           key={space.slug}
           title={space.name}
-          link={`${space.spaceType.toLowerCase()}/${space.slug}/participants`}
+          link={navigate.toSpace({
+            spaceType: space.spaceType.toLowerCase(),
+            space: space.slug,
+            page: routes.library.participants,
+          })}
           icon={SPACE_ICON[space.spaceType]}
           active={id === space.slug}
         />
@@ -55,6 +67,8 @@ const LibraryMenu = (props: MenuLinkProps) => {
   const { activeMenu, spaceType, archives } = props;
 
   const { id } = useSpace();
+  const { isRoom, slug } = useRoom();
+  const navigate = useNavigation();
 
   const { cache } = useApolloClient();
   const notification = cache.readQuery({
@@ -72,30 +86,45 @@ const LibraryMenu = (props: MenuLinkProps) => {
         <Link
           key={archive._id}
           title={archive.archiveName}
-          link={`${id}/archive/${archive._id}`}
+          link={navigate.toSpace({
+            page: "archive",
+            extension: [archive._id],
+          })}
           rightPanel
           icon={faFolders}
           active={false}
         />
       ))}
-      {LIBRARY_MENU.map((menu) => (
-        <Link
-          key={menu.link}
-          title={menu.title}
-          link={`${spaceType}/${id}/${menu.link}`}
-          icon={menu.icon}
-          rightPanel
-          active={menu.link === activeMenu}
-          notification={
-            notification?.listNotification
-              ? notification?.listNotification[menu.link as TMenuKey]
-              : 0
-          }
-          onResetNotification={() =>
-            resetNotification(cache, id, menu.link as any)
-          }
-        />
-      ))}
+      {LIBRARY_MENU.map((menu) =>
+        isRoom && menu.link === "rooms" ? null : (
+          <Link
+            key={menu.link}
+            title={menu.title}
+            link={navigate.toSpace({
+              spaceType: spaceType,
+              page: menu.link,
+              ...(slug
+                ? {
+                    queryParams: {
+                      room: slug,
+                    },
+                  }
+                : {}),
+            })}
+            icon={menu.icon}
+            rightPanel
+            active={menu.link === activeMenu}
+            notification={
+              notification?.listNotification
+                ? notification?.listNotification[menu.link as TMenuKey]
+                : 0
+            }
+            onResetNotification={() =>
+              resetNotification(cache, id, menu.link as any)
+            }
+          />
+        ),
+      )}
     </Fragment>
   );
 };
@@ -105,11 +134,17 @@ export const SettingsMenu = ({
   spaceType,
   space,
 }: MenuLinkProps) => {
+  const navigate = useNavigation();
+
   return SETTINGS_MENU[spaceType].map((menu) => (
     <Link
       key={menu.link}
       title={menu.title}
-      link={`${spaceType}/${space}/${menu.link}`}
+      link={navigate.toSpace({
+        spaceType: spaceType,
+        space: space,
+        page: menu.link,
+      })}
       icon={menu.icon}
       rightPanel={spaceType !== "space"}
       active={menu.link === activeMenu}

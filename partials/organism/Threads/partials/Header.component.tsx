@@ -2,34 +2,50 @@ import React from "react";
 import styles from "./Header.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
+import Menu from "@atomic/atoms/Menu/Menu.component";
 import {
-  faCalendarDay,
   faHome,
   faEllipsisV,
-  faArrowLeft,
+  faDoorOpen,
+  faRightFromBracket,
 } from "@fortawesome/pro-light-svg-icons";
-import { useSpace, useSpaceDispatch } from "context/Space.context";
+import { useSpace } from "context/Space.context";
 import { SPACE_ICON } from "data/spaces";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
+import { useRoom } from "context/Room.context";
 
 interface ThreadHeaderProps {
+  isRoom: boolean;
   title?: string;
-  menu?: TMenu[];
 }
 
 const ThreadHeader = (props: ThreadHeaderProps) => {
   const { title = "Unknown" } = props;
   const { space } = useSpace();
+  const { isRoom, name, exitRoom } = useRoom();
   const isMobile = useMediaQuery("md");
 
+  console.log(useRoom());
+
+  const headline = isRoom ? name : title;
   return (
     <header className={styles.header}>
       <h3>
-        <Icon icon={SPACE_ICON[space.spaceType]} size={20} color="#fd5109" />
-        {title || <Skeleton width={300} />}
+        <Icon
+          icon={isRoom ? faDoorOpen : SPACE_ICON[space.spaceType]}
+          size={20}
+          color="#fd5109"
+        />
+        {headline || <Skeleton width={300} />}
       </h3>
+      {isRoom && (
+        <IconButton
+          icon={faRightFromBracket}
+          variant="fade"
+          onClick={exitRoom}
+        />
+      )}
       {!isMobile && (
         <Menu items={[{ title: "Archive", icon: faHome }]}>
           <IconButton icon={faEllipsisV} variant="fade" />

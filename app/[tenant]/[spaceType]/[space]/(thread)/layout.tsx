@@ -1,4 +1,4 @@
-import Header from "@atomic/organism/Spaceheader/Spaceheader.component";
+import Header from "@atomic/organism/Header/space/Header.component";
 import Menu from "@atomic/organism/Sidemenu/Sidemenu.component";
 import styles from "./layout.module.scss";
 import { GET_MY_SPACES, GET_SPACE_BY_ID } from "@graphql/space.graphql";
@@ -7,6 +7,7 @@ import { getClient } from "library/apollo/server";
 import { GET_ARCHIVES } from "@graphql/archive.graphql";
 import { SpaceQuery, SpaceType } from "@type/graphql";
 import { ApolloQueryResult } from "@apollo/client";
+import RoomProvider from "context/Room.context";
 
 interface SpaceLayoutProps {
   params: Params;

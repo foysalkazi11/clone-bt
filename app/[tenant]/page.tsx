@@ -1,10 +1,21 @@
 "use client";
 
-import { useLazyQuery, useMutation, useQuery } from "@apollo/client";
+import { useQuery } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
-import { IconDefinition, faFlagPennant, faSearch, faSliders, faUser } from "@fortawesome/pro-regular-svg-icons";
-import { GET_ALL_RECENT_SPACES, GET_ALL_SPACES, GET_GLOBAL_SPACES, GET_MY_SPACE_COUNT } from "@graphql/space.graphql";
+import {
+  IconDefinition,
+  faFlagPennant,
+  faSearch,
+  faSliders,
+  faUser,
+} from "@fortawesome/pro-regular-svg-icons";
+import {
+  GET_ALL_RECENT_SPACES,
+  GET_ALL_SPACES,
+  GET_GLOBAL_SPACES,
+  GET_MY_SPACE_COUNT,
+} from "@graphql/space.graphql";
 import styles from "./page.module.scss";
 import Link from "next/link";
 import React, { Fragment } from "react";
@@ -14,11 +25,14 @@ import { useTenant } from "context/Tenant.context";
 import { SpaceFragment } from "@type/graphql";
 import Header from "@atomic/organism/Header/Header.component";
 import useNavigation from "hooks/useNavigation";
-import { HideOnDesktop, HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
-import { faCameraWeb } from "@fortawesome/pro-light-svg-icons";
-import { CarouselContainer, CarouselItem } from "@atomic/molecules/carousel/Carousel.component";
-import { GET_USER } from "@graphql/user.graphql";
-import { fetchAuthSession } from "aws-amplify/auth";
+import {
+  HideOnDesktop,
+  HideOnMobile,
+} from "@atomic/atoms/Responsive/Responsive.component";
+import {
+  CarouselContainer,
+  CarouselItem,
+} from "@atomic/molecules/carousel/Carousel.component";
 
 import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
@@ -31,25 +45,27 @@ const Space = ({ params }: PageProps) => {
   const { existInTenant, id: user } = useUser();
   const { name, banner } = useTenant();
 
-  const { data: globalSpaces, loading: globalSpacesLoading } = useQuery(GET_GLOBAL_SPACES, {
-    skip: existInTenant,
-    variables: { input: { page: 1, limit: 8 } },
-  });
-  const { data: userSpaces, loading: userSpacesLoading } = useQuery(GET_ALL_SPACES, {
-    skip: !existInTenant,
-    variables: { input: { page: 1, limit: 8 } },
-  });
-  const { data: userRecentSpaces, loading: recentSpacesLoading } = useQuery(GET_ALL_RECENT_SPACES, {
-    skip: !existInTenant,
-    variables: { input: { page: 1, limit: 8 } },
-  });
-
-  const { data } = useQuery(GET_USER);
-  const metho = async () => {
-    const session = await fetchAuthSession();
-    console.log("1", session);
-    // testPerformance();
-  };
+  const { data: globalSpaces, loading: globalSpacesLoading } = useQuery(
+    GET_GLOBAL_SPACES,
+    {
+      skip: existInTenant,
+      variables: { input: { page: 1, limit: 8 } },
+    },
+  );
+  const { data: userSpaces, loading: userSpacesLoading } = useQuery(
+    GET_ALL_SPACES,
+    {
+      skip: !existInTenant,
+      variables: { input: { page: 1, limit: 8 } },
+    },
+  );
+  const { data: userRecentSpaces, loading: recentSpacesLoading } = useQuery(
+    GET_ALL_RECENT_SPACES,
+    {
+      skip: !existInTenant,
+      variables: { input: { page: 1, limit: 8 } },
+    },
+  );
   return (
     <Fragment>
       <Header tenant={params.tenant} />
@@ -57,7 +73,10 @@ const Space = ({ params }: PageProps) => {
         <LinkButtons />
       </HideOnDesktop>
 
-      <div className={styles.hero} style={{ backgroundImage: `url(${banner})` }}>
+      <div
+        className={styles.hero}
+        style={{ backgroundImage: `url(${banner})` }}
+      >
         <div className={styles.hero__box}>
           <h2>{name} Spaces</h2>
           <p>Where you learn to blend life into your lifestyle</p>
@@ -80,11 +99,14 @@ const Space = ({ params }: PageProps) => {
             </HideOnMobile>
           </div>
           <div className={styles.discovery}>
-            {user && (
+            {user && userRecentSpaces?.getAllRecentSpaces.spaces?.length ? (
               <div>
                 <div className={styles.headline}>
                   <h3>Recent Spaces</h3>
-                  <Link className={styles.headline__link} href={`${params.tenant}/viewall/recent?spaceCardType=recent`}>
+                  <Link
+                    className={styles.headline__link}
+                    href={`${params.tenant}/viewall/recent?spaceCardType=recent`}
+                  >
                     View All
                   </Link>
                 </div>
@@ -98,7 +120,7 @@ const Space = ({ params }: PageProps) => {
                   />
                 </CarouselContainer>
               </div>
-            )}
+            ) : null}
             <div>
               <div className={styles.headline}>
                 <h3>Featured Communities</h3>
@@ -195,7 +217,10 @@ const LinkBtn = ({
   icon = "",
   isMobile = false,
 }: LinkButProps) => (
-  <Link href={href} className={`${styles.menu__mybutton} ${isMobile ? styles.menu__mybutton__mobile : ""}`}>
+  <Link
+    href={href}
+    className={`${styles.menu__mybutton} ${isMobile ? styles.menu__mybutton__mobile : ""}`}
+  >
     {counter ? <span>{counter}</span> : null}
     {icon}
 

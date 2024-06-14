@@ -9,8 +9,8 @@ export const CREATE_ARCHIVE = gql(`
 `);
 
 export const GET_ARCHIVES = gql(`
-  query GetArchives($spaceId: String!) {
-    getAllSpaceArchives(spaceId: $spaceId) {
+  query GetArchives($spaceId: String!, $roomId: String) {
+    getAllSpaceArchives(input: {roomSlug: $roomId, spaceId: $spaceId}) {
       _id
       archiveName
     }
@@ -25,5 +25,13 @@ export const GET_ARCHIVE = gql(`
         ...Blog
       }
     }
+  }
+`);
+
+export const UPDATE_SHELF = gql(`
+  mutation AddOrRemoveContentsToASpaceArchive(
+    $input: AddOrRemoveBlogsToASpaceArchiveInput!
+  ) {
+    addOrRemoveContentsToASpaceArchive(input: $input)
   }
 `);

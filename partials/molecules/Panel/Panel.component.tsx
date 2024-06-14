@@ -29,7 +29,6 @@ const Panel: React.FC<PanelProps> = (props) => {
     always = true,
     direction = "left",
     icon = faGrid2,
-    width,
     ...swiperHandlers
   } = props;
 

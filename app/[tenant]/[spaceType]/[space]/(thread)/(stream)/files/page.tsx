@@ -9,6 +9,7 @@ import {
   faEllipsisV,
   faInfo,
   faSearch,
+  faTrash,
 } from "@fortawesome/pro-light-svg-icons";
 import React, { Fragment, useState } from "react";
 
@@ -26,18 +27,23 @@ import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { FILE_TYPE_ICONS } from "data/icons";
 import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
 import { TFile } from "@atomic/molecules/Post/partials/File";
-import createNumArray from "utils/arrar/createNumArray";
 import { DocsLoading } from "./partials/Skeleton.component";
-
-const numberArray = createNumArray(10);
+import { useRoom } from "context/Room.context";
+import Menu from "@atomic/atoms/Menu/Menu.component";
+import { faShelves } from "@fortawesome/pro-regular-svg-icons";
+import useShelf from "hooks/api/useShelf";
 
 const Files = () => {
   const { id } = useSpace();
+  const { slug: room } = useRoom();
+  const addToShelf = useShelf(id, "66696128063cf4bb86fc24c2");
+
   const { data: files, loading: filesLoading } = useQuery(GET_FILES, {
     variables: {
       input: {
         limit: 10,
         space: id,
+        room,
       },
     },
   });
@@ -46,11 +52,12 @@ const Files = () => {
       input: {
         limit: 10,
         space: id,
+        room,
       },
     },
   });
 
-  const [display, setDisplay] = useState<"images" | "docs">("docs");
+  const [display, setDisplay] = useState<"images" | "docs">("images");
 
   return (
     <SpaceWrapper>
@@ -82,6 +89,7 @@ const Files = () => {
             show={display === "images"}
             images={images?.listUserImages?.images ?? []}
             loading={imagesLoading}
+            addToShelf={addToShelf}
           />
           <Docs
             show={display === "docs"}
@@ -98,12 +106,13 @@ interface ImagesProps {
   images: ImagesQuery["listUserImages"]["images"];
   show: boolean;
   loading?: boolean;
+  addToShelf: (data: { files?: string[]; blogs?: string[] }) => void;
 }
-const Images = ({ show, images, loading = false }: ImagesProps) => {
+const Images = (props: ImagesProps) => {
+  const { show, images, loading = false, addToShelf } = props;
   const [showImage, setShowImage] = useState(false);
   const [image, setImage] = useState("");
 
-  const { tenant } = useSpace();
   const isMobile = useMediaQuery("sm");
 
   const onShowImage = (image: string) => {
@@ -124,15 +133,11 @@ const Images = ({ show, images, loading = false }: ImagesProps) => {
         <img src={image} alt="" />
       </Modal>
       {images.map((item) => {
-        const { image, senderInfo, roomInfo, spaceInfo, createdAt } = item;
+        const { _id, image, senderInfo, roomInfo, spaceInfo, createdAt } = item;
         const timestamp =
           createdAt && getDateDistance(+createdAt)?.replace("about ", "");
         return (
-          <figure
-            key={image?.url}
-            className={styles.image}
-            onClick={() => onShowImage(image?.url!)}
-          >
+          <figure key={image?.url} className={styles.image}>
             <IconButton
               variant="white"
               icon={faInfo}
@@ -141,7 +146,11 @@ const Images = ({ show, images, loading = false }: ImagesProps) => {
               iconSize={14}
               title={spaceInfo?.name!}
             />
-            <img src={image?.url ?? "/background/background.jpg"} alt="" />
+            <img
+              onClick={() => onShowImage(image?.url!)}
+              src={image?.url ?? "/background/background.jpg"}
+              alt=""
+            />
             <figcaption>
               <h6>{image?.fileName}</h6>
               <div
@@ -164,7 +173,20 @@ const Images = ({ show, images, loading = false }: ImagesProps) => {
                       iconSize={16}
                     />
                   </Link>
-                  <IconButton icon={faEllipsisV} size={25} iconSize={16} />
+                  <Menu
+                    items={[
+                      {
+                        title: "Add to Shelf",
+                        icon: faShelves,
+                        handler: () => {
+                          addToShelf({ files: [_id!] });
+                        },
+                      },
+                      { title: "Delete", icon: faTrash },
+                    ]}
+                  >
+                    <IconButton icon={faEllipsisV} size={25} iconSize={16} />
+                  </Menu>
                 </span>
               </div>
               <p className={styles.images__createDate}>{timestamp}</p>

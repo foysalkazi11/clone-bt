@@ -11,7 +11,6 @@ import { TPanel, useSpaceDispatch } from "context/Space.context";
  * @returns
  */
 const usePanelNavigation = (panel: keyof TPanel) => {
-  const [triggered, setTriggered] = useState(false);
   const isMobile = useMediaQuery("md");
 
   const dispatch = useSpaceDispatch();
