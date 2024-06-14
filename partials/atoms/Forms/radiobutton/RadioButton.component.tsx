@@ -14,7 +14,16 @@ interface RadioButtonProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 const RadioButton = (props: RadioButtonProps) => {
-  const { label, options, required, name, className, selected, onChange, ...InputProps } = props;
+  const {
+    label,
+    options,
+    required,
+    name,
+    className,
+    selected,
+    onChange,
+    ...InputProps
+  } = props;
 
   const formContext = useFormContext();
   let register: any = () => {};
@@ -33,8 +42,20 @@ const RadioButton = (props: RadioButtonProps) => {
             const id = isObj ? (option as Option).id : (option as string);
             const value = isObj ? (option as Option).value : (option as string);
             return (
-              <label key={value} htmlFor={id} className={`${styles.custom_radio}`}>
-                <input type="radio" id={id} name={name} value={value} {...register(name)} {...InputProps} />
+              <label
+                key={value}
+                htmlFor={id}
+                className={`${styles.custom_radio}`}
+              >
+                <input
+                  type="radio"
+                  id={id}
+                  name={name}
+                  value={value}
+                  checked={selected === value}
+                  {...InputProps}
+                  {...register(name)}
+                />
                 <div className={styles.custom_radio_content}>
                   <h5>{id}</h5>
                 </div>

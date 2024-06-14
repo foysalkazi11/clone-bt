@@ -66,8 +66,7 @@ const Invite = ({
   roomId = "",
   inviteSubmittedLoading = false,
 }: InviteProps) => {
-  const [radioOption, setRadioOption] =
-    React.useState<(typeof radioButtons)[number]["id"]>("Invite");
+  const [radioOption, setRadioOption] = React.useState("Sent");
   // const [searchTerm, setSearchTerm] = React.useState("");
   const [message, setMessage] = React.useState("");
   const [showSuggestionBox, setShowSuggestionBox] = React.useState(false);
@@ -227,11 +226,12 @@ const Invite = ({
     <div>
       <div className={styles.radioButtonContainer}>
         <RadioButton
-          value={radioOption}
+          // value={radioOption}
           onChange={(e) => setRadioOption(e.target.value)}
+          selected={radioOption}
           options={radioButtons}
           name="invite"
-          defaultValue="Invite"
+          // defaultValue="Invite"
         />
       </div>
       <FormProvider {...methods}>
