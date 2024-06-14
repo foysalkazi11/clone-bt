@@ -80,7 +80,13 @@
   &::-webkit-scrollbar-thumb {
     border-radius: 10px;
     background-color: #fff;
-    background-image: -webkit-linear-gradient(top, #fe5e1f2a 0%, #fe5e1fdc 50%, #fe5e1fe5 51%, #fe5d1f 100%);
+    background-image: -webkit-linear-gradient(
+      top,
+      #fe5e1f2a 0%,
+      #fe5e1fdc 50%,
+      #fe5e1fe5 51%,
+      #fe5d1f 100%
+    );
   }
 }
 
@@ -106,7 +112,13 @@
   &:hover::-webkit-scrollbar-thumb {
     border-radius: 10px;
     background-color: #fff;
-    background-image: -webkit-linear-gradient(top, #fe5e1f2a 0%, #fe5e1fdc 50%, #fe5e1fe5 51%, #fe5d1f 100%);
+    background-image: -webkit-linear-gradient(
+      top,
+      #fe5e1f2a 0%,
+      #fe5e1fdc 50%,
+      #fe5e1fe5 51%,
+      #fe5d1f 100%
+    );
   }
 }
 
@@ -153,6 +165,7 @@
 }
 @mixin sidePanelPaddingWrapper {
   padding: 1.5rem 3rem;
+  height: 100%;
   @include respond(lg) {
     padding: 1.5rem;
   }

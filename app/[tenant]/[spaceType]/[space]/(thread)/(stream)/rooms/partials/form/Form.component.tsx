@@ -13,20 +13,27 @@ import publish from "utils/publish";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
-type DefaultRoomType = {
-  name: string;
-  description: string;
-  isPrivate: boolean;
-  isActive: boolean;
-};
-const defaultRoom: DefaultRoomType = {
+const createRoomSchema = z.object({
+  name: z.string().trim().min(1, { message: "Required" }),
+  description: z.string(),
+  isPrivate: z.boolean(),
+  // isActive: z.boolean(),
+  isRequestAccess: z.boolean(),
+  isSendNotification: z.boolean(),
+});
+type TCreateRoom = z.infer<typeof createRoomSchema>;
+
+const defaultRoom: TCreateRoom = {
   name: "",
   description: "",
   isPrivate: false,
-  isActive: false,
-  // requestAccess: false,
-  // sendNotifications: false,
+  // isActive: false,
+  isRequestAccess: false,
+  isSendNotification: false,
 };
 
 const RoomForm = ({
@@ -39,6 +46,7 @@ const RoomForm = ({
   const { id } = useUser();
   const methods = useForm({
     defaultValues: useMemo(() => defaultRoom, []),
+    resolver: zodResolver(createRoomSchema),
   });
 
   const [toggler, setToggler] = useState(true);
@@ -46,8 +54,8 @@ const RoomForm = ({
 
   const [createRoom, createState] = useMutation(CREATE_ROOM);
 
-  const onSubmit = async (data: DefaultRoomType) => {
-    console.log(data);
+  const onSubmit = async (data: TCreateRoom) => {
+    const { isRequestAccess, isSendNotification, ...rest } = data;
 
     await publish({
       mutate: createRoom,
@@ -57,7 +65,7 @@ const RoomForm = ({
           createdBy: id,
           spaceSlug: spaceId,
           // isActive,
-          ...data,
+          ...rest,
         },
       },
       success: "Created Room",
@@ -90,12 +98,8 @@ const RoomForm = ({
             <div className={styles.form__body}>
               {toggler ? (
                 <Fragment>
-                  <Textfield name="name" label="Room Name" className="mb-30" />
-                  <Textarea
-                    name="description"
-                    label="Description"
-                    className="mb-30"
-                  />
+                  <Textfield name="name" label="Room Name" />
+                  <Textarea name="description" label="Description" />
                   <CheckboxPermission
                     name="isPrivate"
                     title="Private"
@@ -103,19 +107,27 @@ const RoomForm = ({
                   />
                 </Fragment>
               ) : (
-                <CheckboxPermission
-                  name="isActive"
-                  title="Stream Active"
-                  description="Participants post are visible to other when active. Only bot is engaged when inactive"
-                />
+                <Fragment>
+                  <CheckboxPermission
+                    name="isRequestAccess"
+                    title="Request Access"
+                    description="Non-participants can request access"
+                  />
+                  <CheckboxPermission
+                    name="isSendNotification"
+                    title="Send Notification"
+                    description="Send notice to participants"
+                  />
+                </Fragment>
               )}
             </div>
             <button
               className={styles.form__button}
               // onClick={methods.handleSubmit(onSubmit)}
               type="submit"
+              disabled={createState.loading}
             >
-              Save Room
+              {createState.loading ? <Spinner /> : "Save Room"}
             </button>
           </form>
         </FormProvider>

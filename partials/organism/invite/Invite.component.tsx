@@ -25,6 +25,7 @@ import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import notification from "@atomic/atoms/Notification.component";
+import SentInvite from "./partials/sentInvite/SentInvite.component";
 
 const radioButtons = [
   { id: "Invite", value: "Invite" },
@@ -66,8 +67,7 @@ const Invite = ({
   roomId = "",
   inviteSubmittedLoading = false,
 }: InviteProps) => {
-  const [radioOption, setRadioOption] =
-    React.useState<(typeof radioButtons)[number]["id"]>("Invite");
+  const [radioOption, setRadioOption] = React.useState("Invite");
   // const [searchTerm, setSearchTerm] = React.useState("");
   const [message, setMessage] = React.useState("");
   const [showSuggestionBox, setShowSuggestionBox] = React.useState(false);
@@ -227,106 +227,115 @@ const Invite = ({
     <div>
       <div className={styles.radioButtonContainer}>
         <RadioButton
-          value={radioOption}
           onChange={(e) => setRadioOption(e.target.value)}
+          selected={radioOption}
           options={radioButtons}
           name="invite"
-          defaultValue="Invite"
         />
       </div>
-      <FormProvider {...methods}>
-        <form onSubmit={methods.handleSubmit(onSubmit)}>
-          <div className={styles.inputContainer}>
-            <Textarea
-              // value={message}
-              // onChange={(e) => setMessage(e.target.value)}
-              name="message"
-              label="Message"
-            />
 
-            <div className={styles.suggestionInputContainer}>
-              <div className={styles.suggestionInputContainer__userSearch}>
-                <Textfield
-                  onFocus={handleInputFocus}
-                  // onBlur={handleInputBlur}
-                  // value={searchTerm}
-                  // onChange={(e) => setSearchTerm(e.target.value)}
-                  name="email"
-                  label="Enter Name or Email"
+      {radioOption === "Invite" && (
+        <>
+          <FormProvider {...methods}>
+            <form onSubmit={methods.handleSubmit(onSubmit)}>
+              <div className={styles.inputContainer}>
+                <Textarea
+                  // value={message}
+                  // onChange={(e) => setMessage(e.target.value)}
+                  name="message"
+                  label="Message"
                 />
-                <div ref={hideOnClickOutsideRef}>
-                  {space && showSuggestionBox && (
-                    <Suggestion
-                      suggestions={suggestions}
-                      onSuggestionClick={handleSuggestionClick}
-                      loading={loading}
-                    >
-                      {/*  @ts-ignore */}
-                      {(value) => list(value)}
-                    </Suggestion>
-                  )}
+
+                <div className={styles.suggestionInputContainer}>
+                  <div className={styles.suggestionInputContainer__userSearch}>
+                    <Textfield
+                      onFocus={handleInputFocus}
+                      // onBlur={handleInputBlur}
+                      // value={searchTerm}
+                      // onChange={(e) => setSearchTerm(e.target.value)}
+                      name="email"
+                      label="Enter Name or Email"
+                    />
+                    <div ref={hideOnClickOutsideRef}>
+                      {space && showSuggestionBox && (
+                        <Suggestion
+                          suggestions={suggestions}
+                          onSuggestionClick={handleSuggestionClick}
+                          loading={loading}
+                        >
+                          {/*  @ts-ignore */}
+                          {(value) => list(value)}
+                        </Suggestion>
+                      )}
+                    </div>
+                  </div>
+                  {role?.length ? (
+                    <div className={styles.suggestionInputContainer__userRole}>
+                      <Dropdown name="role" options={role} label="Role" />
+                    </div>
+                  ) : null}
+                  <Button
+                    type="submit"
+                    align="center"
+                    variant="contained"
+                    color="secondary"
+                    width={40}
+                    height={42}
+                    // onClick={(e) => handleSubmit(e)}
+                  >
+                    <Icon icon={faPlus} size={24} />
+                  </Button>
                 </div>
               </div>
-              {role?.length ? (
-                <div className={styles.suggestionInputContainer__userRole}>
-                  <Dropdown name="role" options={role} label="Role" />
-                </div>
-              ) : null}
-              <Button
-                type="submit"
-                align="center"
-                variant="contained"
-                color="secondary"
-                width={40}
-                height={42}
-                // onClick={(e) => handleSubmit(e)}
-              >
-                <Icon icon={faPlus} size={24} />
-              </Button>
+            </form>
+          </FormProvider>
+
+          {selectedUser?.length ? (
+            <div className={styles.selectedUserContainer}>
+              {selectedUser?.map((item, index) => (
+                <TippyTooltip key={index} content={item?.role || ""}>
+                  <div
+                    className={styles.selectedUserContainer__selectedUser}
+                    key={index}
+                  >
+                    <Avatar src={item.image} size={28} />
+                    <p className={styles.selectedUserContainer__name}>
+                      {item.name || item.email}
+                    </p>
+                    <div className={styles.selectedUserContainer__removeIcon}>
+                      <IconButton
+                        onClick={() => handleRemoveSelectUser(item)}
+                        icon={faTimes}
+                        size={18}
+                        variant="outline"
+                        iconSize={12}
+                      />
+                    </div>
+                  </div>
+                </TippyTooltip>
+              ))}
             </div>
+          ) : null}
+
+          <div className={styles.submitBtn}>
+            <Button
+              // type="submit"
+              align="center"
+              variant="contained"
+              color="secondary"
+              width={220}
+              onClick={(e) => handleInvite(e)}
+            >
+              {inviteSubmittedLoading ? (
+                <Spinner size={24} />
+              ) : (
+                "Save Invitation"
+              )}
+            </Button>
           </div>
-        </form>
-      </FormProvider>
-
-      {selectedUser?.length ? (
-        <div className={styles.selectedUserContainer}>
-          {selectedUser?.map((item, index) => (
-            <TippyTooltip key={index} content={item?.role || ""}>
-              <div
-                className={styles.selectedUserContainer__selectedUser}
-                key={index}
-              >
-                <Avatar src={item.image} size={28} />
-                <p className={styles.selectedUserContainer__name}>
-                  {item.name || item.email}
-                </p>
-                <div className={styles.selectedUserContainer__removeIcon}>
-                  <IconButton
-                    onClick={() => handleRemoveSelectUser(item)}
-                    icon={faTimes}
-                    size={18}
-                    variant="outline"
-                    iconSize={12}
-                  />
-                </div>
-              </div>
-            </TippyTooltip>
-          ))}
-        </div>
-      ) : null}
-
-      <div className={styles.submitBtn}>
-        <Button
-          // type="submit"
-          align="center"
-          variant="contained"
-          color="secondary"
-          width={220}
-          onClick={(e) => handleInvite(e)}
-        >
-          {inviteSubmittedLoading ? <Spinner size={24} /> : "Save Invitation"}
-        </Button>
-      </div>
+        </>
+      )}
+      {radioOption === "Sent" && <SentInvite />}
     </div>
   );
 };

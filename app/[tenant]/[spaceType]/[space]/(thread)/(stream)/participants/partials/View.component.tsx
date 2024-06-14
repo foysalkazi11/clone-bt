@@ -57,34 +57,38 @@ export const Grid = (props: IParticipants) => {
           />
         </figcaption>
       </figure>
-      <menu className={styles.member__action}>
-        {space.participantsSettings.directMessage}
-        {directMessage && (
-          <Link
-            href={navigation.toSpace({
-              page: routes.library.messages,
-              extension: [member._id],
-              queryParams: {
-                user: member.displayName!,
-              },
-            })}
-          >
-            <IconButton size={20} icon={faCommentLines} />
-          </Link>
-        )}
-        {meetCall && <IconButton size={20} icon={faCameraWeb} />}
-        {chatHistory && (
-          <Link
-            className={styles.list__badge}
-            href={navigation.toSpace({
-              page: routes.library.participants,
-              queryParams: { user: member._id },
-            })}
-          >
-            {postCount ?? 0}
-          </Link>
-        )}
-      </menu>
+      {directMessage ||
+        meetCall ||
+        (chatHistory && (
+          <menu className={styles.member__action}>
+            {space.participantsSettings.directMessage}
+            {directMessage && (
+              <Link
+                href={navigation.toSpace({
+                  page: routes.library.messages,
+                  extension: [member._id],
+                  queryParams: {
+                    user: member.displayName!,
+                  },
+                })}
+              >
+                <IconButton size={20} icon={faCommentLines} />
+              </Link>
+            )}
+            {meetCall && <IconButton size={20} icon={faCameraWeb} />}
+            {chatHistory && (
+              <Link
+                className={styles.list__badge}
+                href={navigation.toSpace({
+                  page: routes.library.participants,
+                  queryParams: { user: member._id },
+                })}
+              >
+                {postCount ?? 0}
+              </Link>
+            )}
+          </menu>
+        ))}
     </article>
   );
 };
