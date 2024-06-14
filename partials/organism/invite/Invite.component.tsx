@@ -230,8 +230,7 @@ const Invite = ({
           value={radioOption}
           onChange={(e) => setRadioOption(e.target.value)}
           options={radioButtons}
-          name="invite"
-          defaultValue="Invite"
+          name="Invite"
         />
       </div>
       <FormProvider {...methods}>
