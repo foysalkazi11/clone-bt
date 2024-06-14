@@ -3524,6 +3524,7 @@ export type RoomFragment = {
   slug: string;
   name: string;
   description?: string | null;
+  isPrivate?: boolean | null;
 };
 
 export type GetAllRoomsQueryVariables = Exact<{
@@ -3554,6 +3555,7 @@ export type GetSpaceRoomByIdQuery = {
     slug: string;
     name: string;
     description?: string | null;
+    isPrivate?: boolean | null;
   };
 };
 
@@ -4980,11 +4982,11 @@ export type UpdateUserMutation = {
   updateUser: string;
 };
 
-export type TenantInviteMutationVariables = Exact<{
+export type CreateInviteMutationVariables = Exact<{
   input: InviteInputData;
 }>;
 
-export type TenantInviteMutation = {
+export type CreateInviteMutation = {
   __typename?: "Mutation";
   createInvite: string;
 };
@@ -5762,6 +5764,7 @@ export const RoomFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
         ],
       },
     },
@@ -9673,6 +9676,7 @@ export const GetSpaceRoomByIdDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
         ],
       },
     },
@@ -13399,13 +13403,13 @@ export const UpdateUserDocument = {
     },
   ],
 } as unknown as DocumentNode<UpdateUserMutation, UpdateUserMutationVariables>;
-export const TenantInviteDocument = {
+export const CreateInviteDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "mutation",
-      name: { kind: "Name", value: "TenantInvite" },
+      name: { kind: "Name", value: "CreateInvite" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
@@ -13444,8 +13448,8 @@ export const TenantInviteDocument = {
     },
   ],
 } as unknown as DocumentNode<
-  TenantInviteMutation,
-  TenantInviteMutationVariables
+  CreateInviteMutation,
+  CreateInviteMutationVariables
 >;
 export const CreateTenantUserDocument = {
   kind: "Document",

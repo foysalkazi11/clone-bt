@@ -24,16 +24,17 @@ import { z } from "zod";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import notification from "@atomic/atoms/Notification.component";
 
 const radioButtons = [
-  { id: "invite", value: "invite" },
+  { id: "Invite", value: "Invite" },
   { id: "Sent", value: "Sent" },
 ];
 
 const inviteSchema = z.object({
   email: z.string().email(),
   message: z.string(),
-  role: z.string(),
+  role: z.string().trim().min(1, { message: "Required" }),
 });
 type TInvite = z.infer<typeof inviteSchema>;
 const inviteDefault: TInvite = {
@@ -41,12 +42,13 @@ const inviteDefault: TInvite = {
   message: "",
   role: "",
 };
-type UseData = {
+export type UseData = {
   email: string;
   message: string;
   role: string;
   image: string;
   name: string;
+  _id: string;
 };
 
 type InviteProps = {
@@ -65,8 +67,8 @@ const Invite = ({
   inviteSubmittedLoading = false,
 }: InviteProps) => {
   const [radioOption, setRadioOption] =
-    React.useState<(typeof radioButtons)[number]["id"]>("invite");
-  const [searchTerm, setSearchTerm] = React.useState("");
+    React.useState<(typeof radioButtons)[number]["id"]>("Invite");
+  // const [searchTerm, setSearchTerm] = React.useState("");
   const [message, setMessage] = React.useState("");
   const [showSuggestionBox, setShowSuggestionBox] = React.useState(false);
   const [selectedUser, setSelectedUser] = React.useState<UseData[]>([]);
@@ -74,6 +76,12 @@ const Invite = ({
   const hideOnClickOutsideRef = useHideOnClickOutside(() =>
     setShowSuggestionBox(false),
   );
+  const methods = useForm({
+    defaultValues: roomId ? { ...inviteDefault, role: "USER" } : inviteDefault,
+    resolver: zodResolver(inviteSchema),
+  });
+
+  const searchTerm = methods.watch("email");
 
   const debounceValue = useDebounce(searchTerm, 300);
   const params = useParams();
@@ -82,10 +90,11 @@ const Invite = ({
     GET_USERS_FOR_SPACE_INVITE_LIST,
   );
 
-  const methods = useForm({
-    defaultValues: inviteDefault,
-    resolver: zodResolver(inviteSchema),
-  });
+  // use list suggestion
+  const suggestions = React.useMemo(
+    () => data?.getUsersForSpaceInviteList || [],
+    [data?.getUsersForSpaceInviteList],
+  );
 
   const isUserExistWithinSuggestions = (email: string) => {
     return suggestions.find((item) => item?.email === email);
@@ -106,6 +115,8 @@ const Invite = ({
 
   // handle submit
   const onSubmit: SubmitHandler<TInvite> = async (data) => {
+    console.log(data);
+
     const findUser = isUserExistWithinSuggestions(data.email);
     const userExist = isUserExistWithinSelected(data.email);
     let newData: UseData = {
@@ -114,6 +125,7 @@ const Invite = ({
       role: data?.role || "",
       name: "",
       image: "",
+      _id: "",
     };
 
     if (role.length) {
@@ -126,6 +138,7 @@ const Invite = ({
               `${findUser.firstName} ${findUser.lastName}` ||
               findUser.email,
             image: findUser.image || "",
+            _id: findUser?._id || "",
           };
           addUser(newData);
         }
@@ -144,6 +157,7 @@ const Invite = ({
             findUser.email,
           role: findUser.role || "",
           image: findUser.image || "",
+          _id: findUser?._id || "",
         };
         addUser(newData);
       }
@@ -176,13 +190,6 @@ const Invite = ({
   const handleInputBlur = (e: React.FocusEvent<HTMLInputElement, Element>) => {
     setShowSuggestionBox(false); // Set isInputFocused to false when input loses focus
   };
-
-  // use list suggestion
-  const suggestions =
-    React.useMemo(
-      () => data?.getUsersForSpaceInviteList,
-      [data?.getUsersForSpaceInviteList],
-    ) || [];
 
   // user list
   const list = React.useCallback((value: UserProfileAndEmail) => {
@@ -224,7 +231,7 @@ const Invite = ({
           onChange={(e) => setRadioOption(e.target.value)}
           options={radioButtons}
           name="invite"
-          defaultValue={"invite"}
+          defaultValue="Invite"
         />
       </div>
       <FormProvider {...methods}>

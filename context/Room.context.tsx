@@ -11,6 +11,7 @@ interface IRoomContext {
   name: string;
   slug: string;
   description: string;
+  isPrivate: boolean;
   exitRoom?: () => void;
 }
 
@@ -20,6 +21,7 @@ export const DEFAULT_ROOM = {
   name: "",
   slug: "",
   description: "",
+  isPrivate: false,
 };
 
 export const RoomContext = createContext<IRoomContext>(DEFAULT_ROOM);
@@ -53,6 +55,7 @@ const RoomProvider = (props: React.PropsWithChildren<{ space: string }>) => {
         name: data.getSpaceRoomById.name,
         slug: data.getSpaceRoomById.slug,
         description: data.getSpaceRoomById.description ?? "",
+        isPrivate: data.getSpaceRoomById.isPrivate || false,
       });
     },
   });

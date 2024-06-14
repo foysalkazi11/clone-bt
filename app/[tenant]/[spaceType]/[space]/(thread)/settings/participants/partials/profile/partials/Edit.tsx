@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { RoleType } from "@type/graphql";
+import { InputMaybe, InviteType, RoleType } from "@type/graphql";
 import React, { useEffect, useRef, useState } from "react";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -8,6 +8,10 @@ import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import { useMutation } from "@apollo/client";
 import { UPDATE_USER } from "@graphql/user.graphql";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import { useParams } from "next/navigation";
+import { useRoom } from "context/Room.context";
+import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
+import { SPACE_USER_TYPE, TENANT_USER_TYPE } from "data/users";
 
 const userSchema = z.object({
   firstName: z.string().optional().nullable(),
@@ -30,6 +34,9 @@ const userDefault: TUser = {
 };
 
 const Edituser = (member: FilterUser) => {
+  const params = useParams();
+  const { tenant = "", spaceType = "", space = "" } = params;
+  const { slug: roomId = "", isRoom } = useRoom();
   const methods = useForm({
     resolver: zodResolver(userSchema),
     defaultValues: userDefault,
@@ -51,16 +58,30 @@ const Edituser = (member: FilterUser) => {
   }, [member, methods]);
 
   const onSubmit: SubmitHandler<TUser> = (data) => {
+    let inviteType = "TENANT";
+    if (tenant && space && roomId) {
+      inviteType = "ROOM";
+    } else if (tenant && space) {
+      if (space === "home") {
+        inviteType = "TENANT";
+      } else {
+        inviteType = "SPACE";
+      }
+    } else {
+      inviteType = "TENANT";
+    }
     updateUser({
       variables: {
         input: {
           editId: member?._id,
+          spaceId: space as string,
+          //@ts-ignore
+          editUserLevel: inviteType,
           editableObject: {
             firstName: data.firstName,
             lastName: data.lastName,
             displayName: data.displayName,
-            //@ts-ignore
-            role: data.role,
+            roleData: data.role,
             phoneNumber: data.phoneNumber,
             location: data.location,
           },
@@ -68,6 +89,20 @@ const Edituser = (member: FilterUser) => {
       },
     });
   };
+
+  let dropdownOptions: Option[] = TENANT_USER_TYPE;
+
+  if (tenant && space && roomId) {
+    dropdownOptions = SPACE_USER_TYPE;
+  } else if (tenant && space) {
+    if (space === "home") {
+      dropdownOptions = TENANT_USER_TYPE;
+    } else {
+      dropdownOptions = SPACE_USER_TYPE;
+    }
+  } else {
+    dropdownOptions = TENANT_USER_TYPE;
+  }
 
   const isMd = useMediaQuery("md");
   return (
@@ -78,7 +113,8 @@ const Edituser = (member: FilterUser) => {
         onSubmit={methods.handleSubmit(onSubmit)}
       >
         <fieldset className={isMd ? "col-12" : "col-6"}>
-          <Textfield name="role" label="Role" />
+          <Dropdown options={dropdownOptions} name="role" label="Role" />
+          {/* <Textfield name="role" label="Role" /> */}
         </fieldset>
         <fieldset className={isMd ? "col-12" : "col-6"}>
           <Textfield name="displayName" label="Display Name" />
