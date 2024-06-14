@@ -14,6 +14,7 @@ import {
 } from "@fortawesome/pro-regular-svg-icons";
 import { Drawer } from "vaul";
 import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
+import { useUser } from "context/Auth.context";
 
 interface DrawerProps {
   /** Context message for the opened menu */
@@ -45,13 +46,14 @@ const OptionDrawer: React.FC<DrawerProps> = (props) => {
     onCopyText,
     onReact,
   } = props;
-
+  const { id: userId } = useUser();
   const onSelectEmoji = async (emoji: EmojiClickData) => {
-    await onReact("id", emoji);
+    await onReact(selected?.parent?._id!, emoji);
     onHide();
   };
 
   const message = selected?.parent;
+  const isMyMessage = message?.senderProfile?._id === userId;
 
   return (
     <Drawer.Portal>
@@ -69,17 +71,19 @@ const OptionDrawer: React.FC<DrawerProps> = (props) => {
               Reply to Message
             </button>
           </li>
-          <li>
-            <button
-              onClick={() => {
-                onEdit(message!);
-                onHide();
-              }}
-            >
-              <Icon icon={faPen} />
-              Edit Message
-            </button>
-          </li>
+          {isMyMessage && (
+            <li>
+              <button
+                onClick={() => {
+                  onEdit(message!);
+                  onHide();
+                }}
+              >
+                <Icon icon={faPen} />
+                Edit Message
+              </button>
+            </li>
+          )}
           <li>
             <button
               onClick={() => {
@@ -88,7 +92,7 @@ const OptionDrawer: React.FC<DrawerProps> = (props) => {
               }}
             >
               <Icon icon={faThumbTack} />
-              Pin Message
+              {message?.isPinned ? "Unpin" : "Pin"} Message
             </button>
           </li>
           <EmojiDrawer onSelectEmoji={onSelectEmoji} />
@@ -109,17 +113,19 @@ const OptionDrawer: React.FC<DrawerProps> = (props) => {
               Copy Message Text
             </button>
           </li>
-          <li>
-            <button
-              onClick={() => {
-                onDelete(message!._id!);
-                onHide();
-              }}
-            >
-              <Icon icon={faTrash} />
-              Delete Message
-            </button>
-          </li>
+          {isMyMessage && (
+            <li>
+              <button
+                onClick={() => {
+                  onDelete(message!._id!);
+                  onHide();
+                }}
+              >
+                <Icon icon={faTrash} />
+                Delete Message
+              </button>
+            </li>
+          )}
         </ul>
         <hr className={styles.drawer__divider} />
         <div className={styles.drawer__info}>

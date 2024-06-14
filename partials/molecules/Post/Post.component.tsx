@@ -169,26 +169,28 @@ const Post = (props: PostProps) => {
                 iconSize={15}
                 onClick={onReply}
               />
-              <Menu
-                items={[
-                  ...(senderProfile?._id === userId
-                    ? [
-                        {
-                          title: "Edit",
-                          icon: faEdit,
-                          handler: () => onEdit(message),
-                        },
-                        {
-                          title: "Delete",
-                          icon: faTrash,
-                          handler: () => onDelete(_id!),
-                        },
-                      ]
-                    : []),
-                ]}
-              >
-                <IconButton icon={faEllipsis} size={25} iconSize={15} />
-              </Menu>
+              {senderProfile?._id === userId && (
+                <Menu
+                  items={[
+                    ...(senderProfile?._id === userId
+                      ? [
+                          {
+                            title: "Edit",
+                            icon: faEdit,
+                            handler: () => onEdit(message),
+                          },
+                          {
+                            title: "Delete",
+                            icon: faTrash,
+                            handler: () => onDelete(_id!),
+                          },
+                        ]
+                      : []),
+                  ]}
+                >
+                  <IconButton icon={faEllipsis} size={25} iconSize={15} />
+                </Menu>
+              )}
             </div>
           </header>
           <p
