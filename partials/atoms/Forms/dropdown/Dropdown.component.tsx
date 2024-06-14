@@ -32,7 +32,7 @@ const Dropdown = (props: DropdownProps) => {
         <option value="">{label}</option>
         {options.map((option) => (
           <option value={option?.value} key={option.id}>
-            {option?.value}
+            {option?.id}
           </option>
         ))}
       </select>

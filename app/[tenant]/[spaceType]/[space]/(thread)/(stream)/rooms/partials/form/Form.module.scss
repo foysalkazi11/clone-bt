@@ -1,6 +1,9 @@
 .form {
   padding: 2rem 3rem;
   &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
     padding: 2rem;
     margin-top: 2rem;
     height: auto;
@@ -32,4 +35,11 @@
       line-height: 2rem;
     }
   }
+}
+
+.inputContainer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
 }

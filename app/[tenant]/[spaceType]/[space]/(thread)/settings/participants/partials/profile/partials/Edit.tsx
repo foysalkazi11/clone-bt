@@ -12,6 +12,8 @@ import { useParams } from "next/navigation";
 import { useRoom } from "context/Room.context";
 import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
 import { SPACE_USER_TYPE, TENANT_USER_TYPE } from "data/users";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import notification from "@atomic/atoms/Notification.component";
 
 const userSchema = z.object({
   firstName: z.string().optional().nullable(),
@@ -42,7 +44,7 @@ const Edituser = (member: FilterUser) => {
     defaultValues: userDefault,
   });
 
-  const [updateUser] = useMutation(UPDATE_USER);
+  const [updateUser, updateState] = useMutation(UPDATE_USER);
 
   useEffect(() => {
     if (!member) return;
@@ -57,7 +59,7 @@ const Edituser = (member: FilterUser) => {
     });
   }, [member, methods]);
 
-  const onSubmit: SubmitHandler<TUser> = (data) => {
+  const onSubmit: SubmitHandler<TUser> = async (data) => {
     let inviteType = "TENANT";
     if (tenant && space && roomId) {
       inviteType = "ROOM";
@@ -70,24 +72,29 @@ const Edituser = (member: FilterUser) => {
     } else {
       inviteType = "TENANT";
     }
-    updateUser({
-      variables: {
-        input: {
-          editId: member?._id,
-          spaceId: space as string,
-          //@ts-ignore
-          editUserLevel: inviteType,
-          editableObject: {
-            firstName: data.firstName,
-            lastName: data.lastName,
-            displayName: data.displayName,
-            roleData: data.role,
-            phoneNumber: data.phoneNumber,
-            location: data.location,
+    try {
+      await updateUser({
+        variables: {
+          input: {
+            editId: member?._id,
+            spaceId: space as string,
+            //@ts-ignore
+            editUserLevel: inviteType,
+            editableObject: {
+              firstName: data.firstName,
+              lastName: data.lastName,
+              displayName: data.displayName,
+              roleData: data.role,
+              phoneNumber: data.phoneNumber,
+              location: data.location,
+            },
           },
         },
-      },
-    });
+      });
+      notification("success", "Profile updated successfully");
+    } catch (error) {
+      notification("error", "Error updating");
+    }
   };
 
   let dropdownOptions: Option[] = TENANT_USER_TYPE;
@@ -148,7 +155,7 @@ const Edituser = (member: FilterUser) => {
             color="secondary"
             width={200}
           >
-            Update Profile
+            {updateState.loading ? <Spinner /> : "Update Profile"}
           </Button>
         </fieldset>
       </form>
