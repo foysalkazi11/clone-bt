@@ -26,7 +26,11 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useUser } from "context/Auth.context";
 import useNavigation from "hooks/useNavigation";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+import {
+  faBtHub,
+  faSpaceNofill,
+  faSpaceSolid,
+} from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import useSwipe from "library/swipeable";
 import AddToArchive from "./partials/Archive";
 import {
@@ -40,8 +44,9 @@ import { usePanel } from "context/Panel.context";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
+
 const PARENT_MENU_ICONS = {
-  Spaces: faGrid,
+  Spaces: faSpaceNofill,
   Library: faBooks,
   Settings: faGear,
 };

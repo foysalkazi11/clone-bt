@@ -42,7 +42,7 @@ export const SpaceMenu = (props: { spaces: MySpacesQuery["getMySpaces"] }) => {
           space: "home",
           page: routes.library.participants,
         })}
-        icon={SPACE_ICON["space"]}
+        icon={SPACE_ICON["SPACE"]}
         active={isHome}
       />
       {spaces?.map((space) => (
