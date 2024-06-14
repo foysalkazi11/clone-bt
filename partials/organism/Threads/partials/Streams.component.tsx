@@ -18,6 +18,8 @@ interface PostsProps extends Message {
   onCopyText: (content: string) => void;
   onReact: (id: string, emoji: Partial<EmojiClickData>) => void;
   onPin: (message: Message) => void;
+  /** Handler for displaying menu on mobile version */
+  onShowOptions: (message: Message) => void;
 }
 
 const Posts = (props: PostsProps) => {
@@ -32,6 +34,7 @@ const Posts = (props: PostsProps) => {
     onCopyText,
     onReact,
     onPin,
+    onShowOptions,
     ...post
   } = props;
 
@@ -50,7 +53,7 @@ const Posts = (props: PostsProps) => {
         {...post}
         onModal={onModal}
         onReply={() => onReply({ parent: post, sibling: null })}
-        onShowOptions={() => {}}
+        onShowOptions={onShowOptions}
         onPinMessage={(message) => onPin(message)}
         onEdit={onEdit}
         onDelete={onDelete}
@@ -85,7 +88,7 @@ const Posts = (props: PostsProps) => {
               parentMessage={post}
               onModal={onModal}
               onReply={() => onReply({ parent: post, sibling: reply })}
-              onShowOptions={() => {}}
+              onShowOptions={onShowOptions}
               onPinMessage={(message) => onPin(message)}
               onEdit={onEdit}
               onDelete={onDelete}
