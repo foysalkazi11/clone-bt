@@ -21,13 +21,9 @@
 .toolbarContainer {
   background-color: #fff;
   position: absolute;
-
-  // width: auto;
   max-width: 90.5rem;
-  // height: 9.7rem;
   top: 3rem;
   left: 50%;
-  //transform: translate(-50%, -50%);
   transform: translate(-50%, -140%);
   padding: 2rem;
   padding-bottom: 3.5rem;
@@ -36,10 +32,7 @@
   align-items: center;
   gap: 5rem;
   border-radius: 0px 0px 12px 12px;
-  opacity: 0px;
-  overflow: auto;
   transition: all 0.3s;
-
   &:hover {
     transform: translate(-50%, -50%);
     top: 1rem;
@@ -54,10 +47,7 @@
   width: 100%;
   max-width: 37.4rem;
   border: 1px solid #ccc;
-  // position: absolute;
-  // top: 1rem;
-  // left: 50%;
-
+  background: white;
   &__header {
     display: flex;
     justify-content: space-between;
