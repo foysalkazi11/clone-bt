@@ -4,6 +4,7 @@ import styles from "../page.module.scss";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronRight } from "@fortawesome/pro-regular-svg-icons";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
+import Link from "next/link";
 
 // formate date input "2024-01-17T10:09:51.208Z" Output: 17.01.24
 const formatDate = (dateString: Date) => {
@@ -30,22 +31,30 @@ const TenantCard = ({
   return (
     <div className={styles.spaceCard}>
       <div className={styles.spaceCard__contentContainer}>
-        <img src={logo || "/background/large-product-placeholder.webp"} alt="logo" className={styles.spaceCard__logo} />
+        <img
+          src={logo || "/background/large-product-placeholder.webp"}
+          alt="logo"
+          className={styles.spaceCard__logo}
+        />
         <div className={styles.spaceCard__contentBox}>
           <p className={styles.spaceCard__contentHeading}>{tenantName}</p>
           <p className={styles.spaceCard__contentDescription}>{description}</p>
           <div className={styles.spaceCard__contentBottomBox}>
-            <p className={styles.spaceCard__contentDescription}>Last Visit: {formatDate(lastVisit)}</p>
-            <p className={styles.spaceCard__contentDescription}>{totalMembers} members</p>
+            <p className={styles.spaceCard__contentDescription}>
+              Last Visit: {formatDate(lastVisit)}
+            </p>
+            <p className={styles.spaceCard__contentDescription}>
+              {totalMembers} members
+            </p>
           </div>
         </div>
       </div>
-      <button className={styles.spaceCard__visitNowBtn} onClick={() => handleVisitTenant(tenantId)}>
+      <a href={`/${tenantId}`} className={styles.spaceCard__visitNowBtn}>
         <p className={styles.spaceCard__visitNowBtn__text}>Visit Now</p>
         <div className={styles.spaceCard__visitNowBtn__arrowIcon}>
           <FontAwesomeIcon icon={faChevronRight} fontSize={12} />
         </div>
-      </button>
+      </a>
     </div>
   );
 };
