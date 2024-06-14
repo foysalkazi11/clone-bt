@@ -100,6 +100,7 @@ const MessagePage = (props: MessagePageProps) => {
       <div ref={wrapperRef} className={styles.feed__content}>
         <div id="bottom" ref={bottomRef} />
         {messages.map((post) => (
+          //@ts-ignore
           <Posts
             {...post}
             key={post._id}

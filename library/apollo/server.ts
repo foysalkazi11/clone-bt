@@ -2,12 +2,12 @@ import { ApolloClient, HttpLink, InMemoryCache } from "@apollo/client";
 import { registerApolloClient } from "@apollo/experimental-nextjs-app-support/rsc";
 import cache from "@graphql/cache";
 import { format } from "date-fns";
-import { cookies, headers } from "next/headers";
+import { headers } from "next/headers";
 import getUser from "utils/server/getUser";
 
 export const { getClient } = registerApolloClient(() => {
-  const {token} = getUser();
-  const tenant = headers().get("Tenant")!;
+  const { token } = getUser();
+  const tenant = headers().get("Tenant") ?? "tenant";
 
   return new ApolloClient({
     cache: new InMemoryCache(cache),

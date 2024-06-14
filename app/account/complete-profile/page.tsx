@@ -5,7 +5,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { useAuthMethod, useUser } from "context/Auth.context";
-import { fetchUserAttributes } from "aws-amplify/auth";
+import { fetchAuthSession, fetchUserAttributes } from "aws-amplify/auth";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@apollo/client";
 import { CREATE_TENANT } from "@graphql/tenant.graphql";
@@ -43,7 +43,8 @@ const CompleteProfile = () => {
     try {
       const { email } = await fetchUserAttributes();
       if (!email) return;
-      const response = await createTenant({
+
+      await createTenant({
         variables: {
           input: {
             tenantEmail: email,
@@ -51,13 +52,8 @@ const CompleteProfile = () => {
           },
         },
       });
-      // await fetchSession(true);
-
-      // const session = await fetchSession(true);
-      // console.log(session);
-      // setUser(session);
-
-      router.push(
+      await fetchAuthSession({ forceRefresh: true });
+      window.location.replace(
         navigation.toSpace({
           tenant: data.tenantId,
           spaceType: "space",
@@ -76,8 +72,18 @@ const CompleteProfile = () => {
       <main className={styles.page__wrapper}>
         <h2 className={styles.form__title}>Complete Signup</h2>
         <form className={styles.form__main} onSubmit={handleSubmit(onSubmit)}>
-          <input type="text" placeholder="Tenant Name" className={styles.field} {...register("tenantName")} />
-          <input type="ext" placeholder="Tenant URL" className={styles.field} {...register("tenantId")} />
+          <input
+            type="text"
+            placeholder="Tenant Name"
+            className={styles.field}
+            {...register("tenantName")}
+          />
+          <input
+            type="ext"
+            placeholder="Tenant URL"
+            className={styles.field}
+            {...register("tenantId")}
+          />
           <p>https://www.bigtopa.com/{watch("tenantId")}</p>
           <button type="submit" className={styles.form__button}>
             {loading ? <Spinner size={25} /> : "Submit"}

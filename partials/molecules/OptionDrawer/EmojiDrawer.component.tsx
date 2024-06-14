@@ -19,7 +19,11 @@ interface DrawerProps {
 const Drawer: React.FC<DrawerProps> = (props) => {
   const { id, show, onReact, onHide } = props;
 
-  const handlers = useSwipeable({ onSwipedDown: onHide, swipeDuration: 300, trackMouse: true });
+  const handlers = useSwipeable({
+    onSwipedDown: onHide,
+    swipeDuration: 300,
+    trackMouse: true,
+  });
 
   const onSelectEmoji = async (emoji: EmojiClickData) => {
     await onReact(id, emoji);
@@ -27,8 +31,16 @@ const Drawer: React.FC<DrawerProps> = (props) => {
   };
 
   return (
-    <div className={styles.drawer} style={{ transform: show ? "translateY(0%)" : "translateY(100%)" }} {...handlers}>
-      <Picker lazyLoadEmojis={true} width={"100%"} onEmojiClick={onSelectEmoji} />
+    <div
+      className={styles.drawer}
+      style={{ transform: show ? "translateY(0%)" : "translateY(100%)" }}
+      {...handlers}
+    >
+      <Picker
+        lazyLoadEmojis={true}
+        width={"100%"}
+        onEmojiClick={onSelectEmoji}
+      />
     </div>
   );
 };

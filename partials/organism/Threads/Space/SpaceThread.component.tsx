@@ -1,4 +1,5 @@
 import React, { Fragment, useRef, useState } from "react";
+import { Drawer } from "vaul";
 
 import Posts from "../partials/Streams.component";
 import ThreadHeader from "../partials/Header.component";
@@ -29,6 +30,7 @@ import usePagination from "../hooks/usePagination";
 import useSubscribe from "../hooks/useSubscribe";
 import usePinMessage from "../hooks/usePin";
 import useModal from "../hooks/useModal";
+import OptionDrawer from "../partials/Options.component";
 
 const LAST_MESSAGE = "last-message";
 const SpaceThread = () => {
@@ -83,6 +85,7 @@ const SpaceThread = () => {
 
   const [hero, setHero] = useState(true);
   const [selected, setSelected] = useState(DEFAULT_SELECTED);
+  const [showDrawer, setShowDrawer] = useState(false);
   const onSubscribe = useSubscribe(subscribeToMore);
   const { topRef, bottomRef } = usePagination(
     data,
@@ -114,8 +117,17 @@ const SpaceThread = () => {
   const onPinMessage = usePinMessage();
   const { content, show, onShow, onHide } = useModal();
 
+  const onHideDrawer = () => {
+    setShowDrawer(false);
+    setSelected(DEFAULT_SELECTED);
+  };
+
   return (
-    <Fragment>
+    <Drawer.Root
+      open={showDrawer}
+      onClose={onHideDrawer}
+      onRelease={onHideDrawer}
+    >
       <Modal className={styles.modal} show={show} hideModal={onHide}>
         {content.image ? (
           <img src={content.image} alt="" className={styles.modal__image} />
@@ -156,6 +168,10 @@ const SpaceThread = () => {
               onReact={onReactMessage}
               onPin={onPinMessage}
               onEdit={(message) => editorRef.current?.edit(message)}
+              onShowOptions={(message) => {
+                setSelected({ parent: message, sibling: null });
+                setShowDrawer(true);
+              }}
             />
           ))}
           <div id="top" ref={topRef} />
@@ -166,7 +182,17 @@ const SpaceThread = () => {
           </div>
         )}
       </div>
-    </Fragment>
+      <OptionDrawer
+        selected={selected}
+        onHide={onHideDrawer}
+        onCopyText={onCopyMessage}
+        onDelete={onDeleteMessage}
+        onPinMessage={onPinMessage}
+        onReply={handleReply}
+        onReact={onReactMessage}
+        onEdit={(message) => editorRef.current?.edit(message)}
+      />
+    </Drawer.Root>
   );
 };
 
