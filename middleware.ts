@@ -29,6 +29,10 @@ export async function middleware(request: NextRequest) {
     session?.tokens?.accessToken !== undefined;
 
   if (loggedIn) {
+    // Redirecting to tenant dashboard if the user tries to visit non-tenant specific auth pages
+    if (GLOBAL_AUTH_PAGES.includes(pathname))
+      return NextResponse.redirect(new URL(`/account/dashboard`, request.url));
+
     // We are not allowing users to visit auth related pages if the user is logged in
     if (isAuthPath(pathname, tenant)) {
       return tenantRedirect;
@@ -90,14 +94,15 @@ const GLOBAL_PROTECTED_PAGES = [
   "/account/dashboard",
   "/account/complete-profile",
 ];
+
+const GLOBAL_AUTH_PAGES = [`/account`, `/account/join`, `/account/register`];
+
 const isAuthPath = (path: string, tenant: string) => {
   const authPaths = [
     `/${tenant}/login`,
     `/${tenant}/login/verification`,
     `/${tenant}/signup`,
     `/${tenant}/signup/verification`,
-    `/account/join`,
-    `/account/register`,
   ];
   return authPaths.includes(path);
 };
@@ -109,6 +114,9 @@ function isPublicPath(path: string, tenant: string) {
     `/account/register`,
     `/account/verification`,
   ];
-  console.log(path);
-  return isAuthPath(path, tenant) || publicPaths.includes(path);
+  return (
+    GLOBAL_AUTH_PAGES.includes(path) ||
+    isAuthPath(path, tenant) ||
+    publicPaths.includes(path)
+  );
 }
