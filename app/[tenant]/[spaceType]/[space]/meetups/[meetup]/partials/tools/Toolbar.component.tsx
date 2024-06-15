@@ -93,6 +93,7 @@ const Toolbar = () => {
           color={isActive("More") ? "primary" : "#707070"}
           icon={faEllipsisVertical}
           size={24}
+          style={{ cursor: "pointer" }}
         />
       </TippyPopover>
     </div>

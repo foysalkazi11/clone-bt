@@ -14,6 +14,7 @@ import { SPACE_ICON } from "data/spaces";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { useRoom } from "context/Room.context";
+import { useParams } from "next/navigation";
 
 interface ThreadHeaderProps {
   isRoom: boolean;
@@ -22,18 +23,16 @@ interface ThreadHeaderProps {
 
 const ThreadHeader = (props: ThreadHeaderProps) => {
   const { title = "Unknown" } = props;
-  const { space } = useSpace();
+  const { spaceType } = useParams<{ spaceType: string }>();
   const { isRoom, name, exitRoom } = useRoom();
   const isMobile = useMediaQuery("md");
-
-  console.log(useRoom());
 
   const headline = isRoom ? name : title;
   return (
     <header className={styles.header}>
       <h3>
         <Icon
-          icon={isRoom ? faDoorOpen : SPACE_ICON[space.spaceType]}
+          icon={isRoom ? faDoorOpen : SPACE_ICON[spaceType.toLocaleUpperCase()]}
           size={20}
           color="#fd5109"
         />

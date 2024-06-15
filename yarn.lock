@@ -90,10 +90,10 @@
   dependencies:
     default-browser-id "3.0.0"
 
-"@awesome.me/kit-9001a4104b@^1.0.24":
-  version "1.0.24"
-  resolved "https://npm.fontawesome.com/@awesome.me/kit-9001a4104b/-/1.0.24/kit-9001a4104b-1.0.24.tgz#871acec43184769828ba12d39860767577c11e07"
-  integrity sha512-F2Z0gdsHrp3sk7su77z0uGHLxmFd4eoEvdAOSU5PrORDqp0n3+XpMvZTqb/w6YUrVuaVAuZdrva7m3Dw4RjJHg==
+"@awesome.me/kit-9001a4104b@^1.0.27":
+  version "1.0.27"
+  resolved "https://npm.fontawesome.com/@awesome.me/kit-9001a4104b/-/1.0.27/kit-9001a4104b-1.0.27.tgz#70cc1868a9557786c7fcb17bfa729509762a1c95"
+  integrity sha512-0yHnYmQuwG3na4O1nKsb+ta0v74X9S2CuM0Ne8Mjc5LPWe2/h7gi/l1aoP+UKOGYcPr99Ju4vI97ZdLPPx+dXQ==
   dependencies:
     "@fortawesome/fontawesome-common-types" "^6.5.2"
 
