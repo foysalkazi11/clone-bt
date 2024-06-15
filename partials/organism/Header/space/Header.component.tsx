@@ -1,5 +1,5 @@
 import { faChevronRight } from "@fortawesome/pro-light-svg-icons";
-import { faTableCellsLarge } from "@fortawesome/pro-regular-svg-icons";
+import { faHome, faTableCellsLarge } from "@fortawesome/pro-regular-svg-icons";
 import Link from "next/link";
 import React from "react";
 
@@ -33,7 +33,7 @@ const Header = (props: HeaderProps) => {
             className={isHome ? styles.active : ""}
             href={`/${tenant}/space/home/participants`}
           >
-            <Icon icon={faTableCellsLarge} size={18} />
+            <Icon icon={faHome} size={18} />
             Space Hub
           </Link>
           <Breadcrumb isHome={isHome} space={props.space} />
