@@ -43,6 +43,7 @@ export const GET_SPACE_INVITE_INFO = gql(`
 		role
 		status
 		message
+		joinDate
 		createdBy{
 			_id
 			email

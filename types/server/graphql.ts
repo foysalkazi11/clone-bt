@@ -590,6 +590,7 @@ export type GetSpaceRoomByIdInput = {
 };
 
 export type GetTenantInviteInfoInput = {
+  all?: InputMaybe<Scalars["Boolean"]["input"]>;
   filterInvite?: InputMaybe<FilterInviteInput>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
@@ -893,6 +894,7 @@ export type MessageInput = {
   link?: InputMaybe<Scalars["String"]["input"]>;
   mentions?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
   parentId?: InputMaybe<Scalars["String"]["input"]>;
+  receiverId?: InputMaybe<Scalars["ID"]["input"]>;
   replySiblingId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
@@ -1375,6 +1377,7 @@ export type Query = {
   checkTenantId: Scalars["Boolean"]["output"];
   checkUserExistence: StatusType;
   filterUser: UserProfileWithPagination;
+  getAMeetup: Meetup;
   getASingleUserByEmail: UserProfile;
   getASpaceArchiveById: PopulatedSpaceArchive;
   getASpaceBlogById: SpaceBlog;
@@ -1466,6 +1469,10 @@ export type QueryCheckUserExistenceArgs = {
 
 export type QueryFilterUserArgs = {
   input: UserFilterInput;
+};
+
+export type QueryGetAMeetupArgs = {
+  meetupId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type QueryGetASingleUserByEmailArgs = {
@@ -1816,6 +1823,7 @@ export type SpaceInvite = {
   _id: Scalars["String"]["output"];
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   createdBy?: Maybe<UserProfile>;
+  joinDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
   message?: Maybe<Scalars["String"]["output"]>;
   role?: Maybe<Scalars["String"]["output"]>;
   status?: Maybe<Scalars["String"]["output"]>;
@@ -2004,6 +2012,7 @@ export type TenantInvite = {
   displayName?: Maybe<Scalars["String"]["output"]>;
   email: Scalars["String"]["output"];
   firstName?: Maybe<Scalars["String"]["output"]>;
+  joinDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
   lastName?: Maybe<Scalars["String"]["output"]>;
   message?: Maybe<Scalars["String"]["output"]>;
   role?: Maybe<Scalars["String"]["output"]>;
@@ -2904,6 +2913,7 @@ export type GetSpaceInviteInfoQuery = {
       role?: string | null;
       status?: string | null;
       message?: string | null;
+      joinDate?: any | null;
       createdAt?: any | null;
       userId?: {
         __typename?: "UserProfile";
@@ -7583,6 +7593,10 @@ export const GetSpaceInviteInfoDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "message" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "joinDate" },
                       },
                       {
                         kind: "Field",
