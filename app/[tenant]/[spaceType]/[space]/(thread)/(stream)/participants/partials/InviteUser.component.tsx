@@ -61,7 +61,6 @@ const InviteUser = () => {
     <Invite
       handleInviteSubmit={funcInviteUser}
       role={roomId ? [] : SPACE_USER_TYPE}
-      roomId={roomId || ""}
       inviteSubmittedLoading={loading}
     />
   );
