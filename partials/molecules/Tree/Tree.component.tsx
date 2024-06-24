@@ -34,7 +34,7 @@ const Title = ({ type, name }: { type: string; name: string }) => {
 const Tree = ({ keys, onChange }: { keys: any; onChange: any }) => {
   const { id } = useSpace();
   const { data, loading } = useQuery(GET_ALL_ROOMS, {
-    variables: { spaceId: id },
+    variables: { input: { spaceId: id } },
     skip: id === "",
   });
 

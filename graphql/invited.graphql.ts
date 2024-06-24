@@ -62,3 +62,8 @@ export const WITHDRAW_INVITE = gql(`
   mutation WithdrawInvite($input: WithdrawInviteInput!) {
     withdrawInvite(input: $input)
   }`);
+
+export const ACCEPT_ROOM_INVITE = gql(`
+  mutation AcceptRoomInvite($token: String!) {
+  acceptRoomInvite(token: $token)
+}`);
