@@ -2913,6 +2913,7 @@ export type GetSpaceInviteInfoQuery = {
       role?: string | null;
       status?: string | null;
       message?: string | null;
+      joinDate?: any | null;
       createdAt?: any | null;
       userId?: {
         __typename?: "UserProfile";
@@ -7609,6 +7610,10 @@ export const GetSpaceInviteInfoDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "message" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "joinDate" },
                       },
                       {
                         kind: "Field",
