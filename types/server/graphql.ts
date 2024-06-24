@@ -563,11 +563,17 @@ export type GetAllMembersOfASpaceInput = {
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
+  searchTerm?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
 };
 
 export type GetAllSpaceBlogInput = {
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
+};
+
+export type GetAllSpaceRoomInput = {
+  searchTerm?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
 };
 
@@ -961,7 +967,7 @@ export type Mutation = {
   /**   SpaceBlog */
   createNewSpaceBlog: SpaceBlog;
   /**   SpaceRoom */
-  createNewSpaceRoom: SimpleSpaceRoom;
+  createNewSpaceRoom: SpaceRoomPopulated;
   /**   Tenant User */
   createNewTenant: Tenant;
   createNewTenantUser: Scalars["String"]["output"];
@@ -985,7 +991,7 @@ export type Mutation = {
   editASpace: Space;
   editASpaceBlog: SpaceBlog;
   editASpaceEvent: SimpleSpaceEvent;
-  editASpaceRoom: Scalars["String"]["output"];
+  editASpaceRoom: SpaceRoomPopulated;
   editATenant: Tenant;
   editSpaceArchive: SimpleSpaceArchive;
   editSpaceArchiveNameOrIcon: SimpleSpaceArchive;
@@ -1532,7 +1538,7 @@ export type QueryGetAllSpaceEventsForASpaceArgs = {
 };
 
 export type QueryGetAllSpaceRoomsArgs = {
-  spaceId: Scalars["String"]["input"];
+  input: GetAllSpaceRoomInput;
 };
 
 export type QueryGetAllSpacesArgs = {
@@ -2945,6 +2951,15 @@ export type WithdrawInviteMutation = {
   withdrawInvite: string;
 };
 
+export type AcceptRoomInviteMutationVariables = Exact<{
+  token: Scalars["String"]["input"];
+}>;
+
+export type AcceptRoomInviteMutation = {
+  __typename?: "Mutation";
+  acceptRoomInvite: string;
+};
+
 export type MentionFragment = {
   __typename?: "MentionedMessages";
   _id?: string | null;
@@ -3538,7 +3553,7 @@ export type RoomFragment = {
 };
 
 export type GetAllRoomsQueryVariables = Exact<{
-  spaceId: Scalars["String"]["input"];
+  input: GetAllSpaceRoomInput;
 }>;
 
 export type GetAllRoomsQuery = {
@@ -3575,7 +3590,7 @@ export type CreateRoomMutationVariables = Exact<{
 
 export type CreateRoomMutation = {
   __typename?: "Mutation";
-  createNewSpaceRoom: { __typename?: "SimpleSpaceRoom"; _id: string };
+  createNewSpaceRoom: { __typename?: "SpaceRoomPopulated"; _id: string };
 };
 
 export type ListMessagesForRoomQueryVariables = Exact<{
@@ -7694,6 +7709,54 @@ export const WithdrawInviteDocument = {
   WithdrawInviteMutation,
   WithdrawInviteMutationVariables
 >;
+export const AcceptRoomInviteDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "AcceptRoomInvite" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "token" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "acceptRoomInvite" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "token" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "token" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  AcceptRoomInviteMutation,
+  AcceptRoomInviteMutationVariables
+>;
 export const MentionsDocument = {
   kind: "Document",
   definitions: [
@@ -9568,13 +9631,13 @@ export const GetAllRoomsDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "spaceId" },
+            name: { kind: "Name", value: "input" },
           },
           type: {
             kind: "NonNullType",
             type: {
               kind: "NamedType",
-              name: { kind: "Name", value: "String" },
+              name: { kind: "Name", value: "GetAllSpaceRoomInput" },
             },
           },
         },
@@ -9588,10 +9651,10 @@ export const GetAllRoomsDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "spaceId" },
+                name: { kind: "Name", value: "input" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "spaceId" },
+                  name: { kind: "Name", value: "input" },
                 },
               },
             ],

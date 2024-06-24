@@ -61,6 +61,8 @@ const documents = {
     types.GetSpaceInviteInfoDocument,
   "\n  mutation WithdrawInvite($input: WithdrawInviteInput!) {\n    withdrawInvite(input: $input)\n  }":
     types.WithdrawInviteDocument,
+  "\n  mutation AcceptRoomInvite($token: String!) {\n  acceptRoomInvite(token: $token)\n}":
+    types.AcceptRoomInviteDocument,
   "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    targetUserId\n  }\n":
     types.MentionFragmentDoc,
   "\n  query Mentions($input: MentionsQueryInput!) {\n    listMentions(input: $input) {\n      items {\n        ...Mention\n      }\n    }\n  }\n":
@@ -101,7 +103,7 @@ const documents = {
     types.MembersDocument,
   "\n  fragment Room on SpaceRoom {\n    _id\n    slug\n    name\n    description\n    isPrivate\n  }\n":
     types.RoomFragmentDoc,
-  "\n  query GetAllRooms($spaceId: String!) {\n    getAllSpaceRooms(spaceId: $spaceId) {\n      _id\n      slug\n      name\n      description\n      spaceId {\n        slug\n        spaceType\n      }\n    }\n  }\n":
+  "\n  query GetAllRooms($input: GetAllSpaceRoomInput!) {\n    getAllSpaceRooms(input: $input) {\n      _id\n      slug\n      name\n      description\n      spaceId {\n        slug\n        spaceType\n      }\n    }\n  }\n":
     types.GetAllRoomsDocument,
   "\n  query GetSpaceRoomById($input: GetSpaceRoomByIdInput!) {\n    getSpaceRoomById(input: $input) {\n      ...Room\n    }\n  }\n":
     types.GetSpaceRoomByIdDocument,
@@ -351,6 +353,12 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
+  source: "\n  mutation AcceptRoomInvite($token: String!) {\n  acceptRoomInvite(token: $token)\n}",
+): (typeof documents)["\n  mutation AcceptRoomInvite($token: String!) {\n  acceptRoomInvite(token: $token)\n}"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
   source: "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    targetUserId\n  }\n",
 ): (typeof documents)["\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    targetUserId\n  }\n"];
 /**
@@ -471,8 +479,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetAllRooms($spaceId: String!) {\n    getAllSpaceRooms(spaceId: $spaceId) {\n      _id\n      slug\n      name\n      description\n      spaceId {\n        slug\n        spaceType\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query GetAllRooms($spaceId: String!) {\n    getAllSpaceRooms(spaceId: $spaceId) {\n      _id\n      slug\n      name\n      description\n      spaceId {\n        slug\n        spaceType\n      }\n    }\n  }\n"];
+  source: "\n  query GetAllRooms($input: GetAllSpaceRoomInput!) {\n    getAllSpaceRooms(input: $input) {\n      _id\n      slug\n      name\n      description\n      spaceId {\n        slug\n        spaceType\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query GetAllRooms($input: GetAllSpaceRoomInput!) {\n    getAllSpaceRooms(input: $input) {\n      _id\n      slug\n      name\n      description\n      spaceId {\n        slug\n        spaceType\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
