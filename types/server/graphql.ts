@@ -590,6 +590,7 @@ export type GetSpaceRoomByIdInput = {
 };
 
 export type GetTenantInviteInfoInput = {
+  all?: InputMaybe<Scalars["Boolean"]["input"]>;
   filterInvite?: InputMaybe<FilterInviteInput>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
@@ -893,6 +894,7 @@ export type MessageInput = {
   link?: InputMaybe<Scalars["String"]["input"]>;
   mentions?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
   parentId?: InputMaybe<Scalars["String"]["input"]>;
+  receiverId?: InputMaybe<Scalars["ID"]["input"]>;
   replySiblingId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
@@ -959,7 +961,7 @@ export type Mutation = {
   /**   SpaceBlog */
   createNewSpaceBlog: SpaceBlog;
   /**   SpaceRoom */
-  createNewSpaceRoom: SimpleSpaceRoom;
+  createNewSpaceRoom: SpaceRoomPopulated;
   /**   Tenant User */
   createNewTenant: Tenant;
   createNewTenantUser: Scalars["String"]["output"];
@@ -983,7 +985,7 @@ export type Mutation = {
   editASpace: Space;
   editASpaceBlog: SpaceBlog;
   editASpaceEvent: SimpleSpaceEvent;
-  editASpaceRoom: Scalars["String"]["output"];
+  editASpaceRoom: SpaceRoomPopulated;
   editATenant: Tenant;
   editSpaceArchive: SimpleSpaceArchive;
   editSpaceArchiveNameOrIcon: SimpleSpaceArchive;
@@ -1375,6 +1377,7 @@ export type Query = {
   checkTenantId: Scalars["Boolean"]["output"];
   checkUserExistence: StatusType;
   filterUser: UserProfileWithPagination;
+  getAMeetup: Meetup;
   getASingleUserByEmail: UserProfile;
   getASpaceArchiveById: PopulatedSpaceArchive;
   getASpaceBlogById: SpaceBlog;
@@ -1466,6 +1469,10 @@ export type QueryCheckUserExistenceArgs = {
 
 export type QueryFilterUserArgs = {
   input: UserFilterInput;
+};
+
+export type QueryGetAMeetupArgs = {
+  meetupId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type QueryGetASingleUserByEmailArgs = {
@@ -1816,6 +1823,7 @@ export type SpaceInvite = {
   _id: Scalars["String"]["output"];
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   createdBy?: Maybe<UserProfile>;
+  joinDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
   message?: Maybe<Scalars["String"]["output"]>;
   role?: Maybe<Scalars["String"]["output"]>;
   status?: Maybe<Scalars["String"]["output"]>;
@@ -2004,6 +2012,7 @@ export type TenantInvite = {
   displayName?: Maybe<Scalars["String"]["output"]>;
   email: Scalars["String"]["output"];
   firstName?: Maybe<Scalars["String"]["output"]>;
+  joinDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
   lastName?: Maybe<Scalars["String"]["output"]>;
   message?: Maybe<Scalars["String"]["output"]>;
   role?: Maybe<Scalars["String"]["output"]>;
@@ -3519,12 +3528,12 @@ export type MembersQuery = {
 };
 
 export type RoomFragment = {
-  __typename?: "SpaceRoom";
+  __typename?: "SpaceRoomPopulated";
   _id: string;
   slug: string;
   name: string;
   description?: string | null;
-  isPrivate?: boolean | null;
+  spaceId: { __typename?: "SimpleSpace"; slug: string; spaceType: string };
 };
 
 export type GetAllRoomsQueryVariables = Exact<{
@@ -3565,7 +3574,14 @@ export type CreateRoomMutationVariables = Exact<{
 
 export type CreateRoomMutation = {
   __typename?: "Mutation";
-  createNewSpaceRoom: { __typename?: "SimpleSpaceRoom"; _id: string };
+  createNewSpaceRoom: {
+    __typename?: "SpaceRoomPopulated";
+    _id: string;
+    slug: string;
+    name: string;
+    description?: string | null;
+    spaceId: { __typename?: "SimpleSpace"; slug: string; spaceType: string };
+  };
 };
 
 export type ListMessagesForRoomQueryVariables = Exact<{
@@ -5755,7 +5771,7 @@ export const RoomFragmentDoc = {
       name: { kind: "Name", value: "Room" },
       typeCondition: {
         kind: "NamedType",
-        name: { kind: "Name", value: "SpaceRoom" },
+        name: { kind: "Name", value: "SpaceRoomPopulated" },
       },
       selectionSet: {
         kind: "SelectionSet",
@@ -5764,7 +5780,17 @@ export const RoomFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
-          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -9584,24 +9610,38 @@ export const GetAllRoomsDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "slug" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-                { kind: "Field", name: { kind: "Name", value: "description" } },
                 {
-                  kind: "Field",
-                  name: { kind: "Name", value: "spaceId" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "slug" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "spaceType" },
-                      },
-                    ],
-                  },
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Room" },
                 },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Room" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SpaceRoomPopulated" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
               ],
             },
           },
@@ -9652,31 +9692,14 @@ export const GetSpaceRoomByIdDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "Room" },
-                },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
               ],
             },
           },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "Room" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "SpaceRoom" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "slug" } },
-          { kind: "Field", name: { kind: "Name", value: "name" } },
-          { kind: "Field", name: { kind: "Name", value: "description" } },
-          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
         ],
       },
     },
@@ -9724,7 +9747,38 @@ export const CreateRoomDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Room" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Room" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SpaceRoomPopulated" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
               ],
             },
           },

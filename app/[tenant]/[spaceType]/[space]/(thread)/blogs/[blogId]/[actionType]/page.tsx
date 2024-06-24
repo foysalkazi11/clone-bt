@@ -40,8 +40,11 @@ const BlogEditor = (props: BlogDetailsProps) => {
   const { params } = props;
   const { blogId, actionType } = params;
 
+  const isEdit = actionType === "edit";
+
   const { id: space } = useSpace();
   const { id: user, name, image } = useUser();
+  console.log(isEdit, name);
 
   const [title, setTitle] = useState("");
   const [archive, setArchive] = useState("");
@@ -220,7 +223,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
             size="2.5rem"
             className="mr-20"
           />
-          <span>{blog?.author?.displayName || name}</span>
+          <span>{isEdit ? blog?.author?.displayName : name}</span>
         </div>
         <DocumentEditor editor={editor} archiveState={[archive, setArchive]} />
         <button className={styles.editor__action} onClick={onSubmit}>

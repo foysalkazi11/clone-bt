@@ -11,16 +11,17 @@ import {
   faSearch,
   faTrash,
 } from "@fortawesome/pro-light-svg-icons";
+import { faShelves } from "@fortawesome/pro-regular-svg-icons";
+import Link from "next/link";
 import React, { Fragment, useState } from "react";
+import { useQuery } from "@apollo/client";
 
 import styles from "./page.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
-import { useQuery } from "@apollo/client";
 import { GET_FILES, GET_IMAGES } from "@graphql/files.graphql";
 import { useSpace } from "context/Space.context";
 import { FilesQuery, ImagesQuery } from "@type/graphql";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import Link from "next/link";
 import getDateDistance from "utils/date/getDateDistance";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
@@ -30,7 +31,6 @@ import { TFile } from "@atomic/molecules/Post/partials/File";
 import { DocsLoading } from "./partials/Skeleton.component";
 import { useRoom } from "context/Room.context";
 import Menu from "@atomic/atoms/Menu/Menu.component";
-import { faShelves } from "@fortawesome/pro-regular-svg-icons";
 import useShelf from "hooks/api/useShelf";
 
 const Files = () => {
@@ -137,7 +137,7 @@ const Images = (props: ImagesProps) => {
         const timestamp =
           createdAt && getDateDistance(+createdAt)?.replace("about ", "");
         return (
-          <figure key={image?.url} className={styles.image}>
+          <figure key={_id} className={styles.image}>
             <IconButton
               variant="white"
               icon={faInfo}
@@ -148,7 +148,7 @@ const Images = (props: ImagesProps) => {
             />
             <img
               onClick={() => onShowImage(image?.url!)}
-              src={image?.url ?? "/background/background.jpg"}
+              src={image?.url!}
               alt=""
             />
             <figcaption>
@@ -238,7 +238,7 @@ const Docs = (props: FilesProps) => {
                 {FILE_TYPE_ICONS["pdf"] ?? "unknown"}
               </Icon>
               <div className={styles.file__content}>
-                <h6 className={styles.file__name}>book.pdf</h6>
+                <h6 className={styles.file__name}>{file.name}</h6>
                 <div className={styles.file__info}>
                   <p>
                     8h ago<span>32 MB</span>

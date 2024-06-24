@@ -13,6 +13,7 @@ import {
   sendUserAttributeVerificationCode,
   signInWithRedirect,
   SignInWithRedirectInput,
+  signOut,
 } from "aws-amplify/auth";
 import { useRouter } from "next/navigation";
 import { toastError } from "library/toast";
@@ -58,14 +59,12 @@ const LoginPage = ({ params }: PageProps) => {
   const [checkUser] = useLazyQuery(CHECK_USER_EXISTENCE, {
     fetchPolicy: "no-cache",
   });
-  // const [mySpaceCount] = useLazyQuery(GET_MY_SPACE_COUNT);
 
   const onSuccess = async () => {
     /** If the user exists under this tenant */
     if (!existingUser) {
       if (redirectUrl) return router.push(redirectUrl);
       return window.location.reload();
-      //  router.push(`/${params.tenant}/${routes.discovery}`);
     }
 
     try {
@@ -75,7 +74,9 @@ const LoginPage = ({ params }: PageProps) => {
         userAttributeKey: "email",
       });
       // Redirect to verification page
-      router.push(`/${params.tenant}/login/verification`);
+      window.location.replace(
+        `/${params.tenant}/login/verification?email="${loginEmail}"`,
+      );
     } catch (err: any) {
       toastError(err.message);
     }
@@ -91,19 +92,8 @@ const LoginPage = ({ params }: PageProps) => {
    * User exist on this tenant
    */
   const onSubmit: SubmitHandler<TLogin> = async (data) => {
+    await signOut();
     setSigningIn(true);
-
-    // if (loggedIn) {
-    //   if (existInTenant) {
-    //     router.push(`/${params.tenant}`);
-    //   } else {
-    //     toastError("You dont have account in this tenant. You need to register under this tenant", {
-    //       autoClose: 10000,
-    //     });
-    //   }
-    //   setSigningIn(false);
-    // } else {
-
     const result = await checkUser({
       variables: {
         input: {
@@ -123,6 +113,7 @@ const LoginPage = ({ params }: PageProps) => {
           autoClose: 10000,
         },
       );
+      setSigningIn(false);
     }
     // }
   };
