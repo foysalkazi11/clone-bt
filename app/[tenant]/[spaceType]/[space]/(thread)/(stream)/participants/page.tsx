@@ -53,7 +53,10 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
   return (
     <SpaceWrapper>
       <Fragment>
-        <Actionbar title="Participants" onSearch={() => {}}>
+        <Actionbar
+          title="Participants"
+          onSearch={panel === "InviteParticipant" ? undefined : () => {}}
+        >
           {/* {panel === "ParticipantList" && inviteUserBtn} */}
           {panel === "ParticipantList" &&
             (!roomId ? inviteUserBtn : isPrivateRoom ? inviteUserBtn : null)}

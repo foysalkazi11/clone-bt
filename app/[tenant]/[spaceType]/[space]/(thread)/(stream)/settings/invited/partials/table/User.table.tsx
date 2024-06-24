@@ -187,7 +187,7 @@ export const columns = [
           items={[
             {
               icon: faPaperPlane,
-              title: "Resent",
+              title: "Resend",
               handler: () => handleResendInvite(original),
             },
             {

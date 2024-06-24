@@ -27,6 +27,8 @@ import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import notification from "@atomic/atoms/Notification.component";
 import SentInvite from "./partials/sentInvite/SentInvite.component";
 import { useRoom } from "context/Room.context";
+import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
+import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 
 const radioButtons = [
   { id: "Invite", value: "Invite" },
@@ -64,7 +66,8 @@ const Invite = ({
   role = [],
   inviteSubmittedLoading = false,
 }: InviteProps) => {
-  const [radioOption, setRadioOption] = React.useState("Invite");
+  const [toggler, setToggler] = React.useState(true);
+  // const [radioOption, setRadioOption] = React.useState("Invite");
   const [showSuggestionBox, setShowSuggestionBox] = React.useState(false);
   const [selectedUser, setSelectedUser] = React.useState<UseData[]>([]);
   const hideOnClickOutsideRef = useHideOnClickOutside(() =>
@@ -223,15 +226,26 @@ const Invite = ({
   return (
     <div>
       <div className={styles.radioButtonContainer}>
-        <RadioButton
+        <ToggleCard
+          noRoute
+          toggler={toggler}
+          setTogglerFunc={setToggler}
+          leftToggleHeading="Invite"
+          rightToggleHeading="Sent"
+          headingStyle={{
+            padding: "15px 5px",
+          }}
+        />
+
+        {/* <RadioButton
           onChange={(e) => setRadioOption(e.target.value)}
           selected={radioOption}
           options={radioButtons}
           name="invite"
-        />
+        /> */}
       </div>
 
-      {radioOption === "Invite" && (
+      {toggler ? (
         <>
           <FormProvider {...methods}>
             <form onSubmit={methods.handleSubmit(onSubmit)}>
@@ -290,7 +304,12 @@ const Invite = ({
           {selectedUser?.length ? (
             <div className={styles.selectedUserContainer}>
               {selectedUser?.map((item, index) => (
-                <TippyTooltip key={index} content={item?.role || ""}>
+                <TippyTooltip
+                  key={index}
+                  content={
+                    capitalizeFirstLetter(item?.role?.toLowerCase()) || ""
+                  }
+                >
                   <div
                     className={styles.selectedUserContainer__selectedUser}
                     key={index}
@@ -326,13 +345,15 @@ const Invite = ({
               {inviteSubmittedLoading ? (
                 <Spinner size={24} />
               ) : (
-                "Save Invitation"
+                "Send Invitation"
               )}
             </Button>
           </div>
         </>
+      ) : (
+        <SentInvite />
       )}
-      {radioOption === "Sent" && <SentInvite />}
+      {/* {radioOption === "Sent" && <SentInvite />} */}
     </div>
   );
 };

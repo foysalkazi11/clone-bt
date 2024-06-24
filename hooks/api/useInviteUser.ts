@@ -9,7 +9,6 @@ const useInviteUser = () => {
     async (input: InviteInputData) => {
       await inviteUser({
         variables: {
-          // @ts-ignore
           input,
         },
       });
