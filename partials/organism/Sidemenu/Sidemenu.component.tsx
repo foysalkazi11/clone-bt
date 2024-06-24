@@ -98,14 +98,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
           </h3>
           <span>
             {!isMobile && isLibrary ? <AddToArchive /> : null}
-            {!isMobile && open === "Spaces" ? (
-              <Link
-                href={`/${tenant}/${spaceType}/${space}/${routes.settings.space.createSpace}`}
-              >
-                <IconButton icon={faPlus} variant="outline" />
-              </Link>
-            ) : null}
-            {isMobile && (
+            {(isMobile || open === "Spaces") && (
               <Link
                 href={
                   isHome

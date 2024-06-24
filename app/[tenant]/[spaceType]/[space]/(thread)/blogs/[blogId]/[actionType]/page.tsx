@@ -27,6 +27,7 @@ import { faMessagePen } from "@fortawesome/pro-solid-svg-icons";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
+import { SpaceBlog } from "@type/graphql";
 
 interface BlogDetailsProps {
   params: {
@@ -92,22 +93,28 @@ const BlogEditor = (props: BlogDetailsProps) => {
     update(cache, { data }) {
       if (!data) return;
       const createNewSpaceBlog = data.createNewSpaceBlog;
-      cache.updateQuery(
-        {
-          query: GET_SPACE_BLOGS,
-          variables: {
-            spaceId: space,
-          },
-        },
-        (prevCache) => {
-          return {
-            getAllSpaceBlogs: [
-              ...prevCache!.getAllSpaceBlogs,
-              createNewSpaceBlog,
-            ],
-          };
-        },
-      );
+      // cache.modify<SpaceBlog>({
+      //   id: cache.identify({ __typename: "SpaceBlog", _id: blog?._id }),
+      //   fields: {
+
+      //   },
+      // });
+      // cache.updateQuery(
+      //   {
+      //     query: GET_SPACE_BLOGS,
+      //     variables: {
+      //       spaceId: space,
+      //     },
+      //   },
+      //   (prevCache) => {
+      //     return {
+      //       getAllSpaceBlogs: [
+      //         ...prevCache!.getAllSpaceBlogs,
+      //         createNewSpaceBlog,
+      //       ],
+      //     };
+      //   },
+      // );
     },
   });
 
@@ -148,9 +155,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
     const description = text.length > 200 ? text.slice(0, 200) + "..." : text;
     const body = JSON.stringify(editor!.getJSON());
     if (isEditMode) {
-      await publish({
-        mutate: editBlog,
-        state: editState,
+      await editBlog({
         variables: {
           input: {
             archiveId: archive,
@@ -163,8 +168,6 @@ const BlogEditor = (props: BlogDetailsProps) => {
             },
           },
         },
-        success: "Edited a new blog post",
-        onSuccess: onReset,
       });
     } else {
       await publish({

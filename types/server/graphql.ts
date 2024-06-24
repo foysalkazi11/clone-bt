@@ -563,11 +563,17 @@ export type GetAllMembersOfASpaceInput = {
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
+  searchTerm?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
 };
 
 export type GetAllSpaceBlogInput = {
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
+};
+
+export type GetAllSpaceRoomInput = {
+  searchTerm?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
 };
 
@@ -1532,7 +1538,7 @@ export type QueryGetAllSpaceEventsForASpaceArgs = {
 };
 
 export type QueryGetAllSpaceRoomsArgs = {
-  spaceId: Scalars["String"]["input"];
+  input: GetAllSpaceRoomInput;
 };
 
 export type QueryGetAllSpacesArgs = {
@@ -3538,7 +3544,7 @@ export type RoomFragment = {
 };
 
 export type GetAllRoomsQueryVariables = Exact<{
-  spaceId: Scalars["String"]["input"];
+  input: GetAllSpaceRoomInput;
 }>;
 
 export type GetAllRoomsQuery = {
@@ -9585,13 +9591,13 @@ export const GetAllRoomsDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "spaceId" },
+            name: { kind: "Name", value: "input" },
           },
           type: {
             kind: "NonNullType",
             type: {
               kind: "NamedType",
-              name: { kind: "Name", value: "String" },
+              name: { kind: "Name", value: "GetAllSpaceRoomInput" },
             },
           },
         },
@@ -9605,10 +9611,10 @@ export const GetAllRoomsDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "spaceId" },
+                name: { kind: "Name", value: "input" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "spaceId" },
+                  name: { kind: "Name", value: "input" },
                 },
               },
             ],
