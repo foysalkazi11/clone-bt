@@ -28,10 +28,14 @@ import {
 } from "@graphql/blog.graphql";
 import useNavigation from "hooks/useNavigation";
 import { useParams } from "next/navigation";
+import { toastSuccess } from "library/toast";
+import { useRoom } from "context/Room.context";
 
 const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
-  const { children, params } = props;
+  const { children } = props;
   const { space, blogId } = useParams<{ space: string; blogId: string }>();
+
+  const { slug: roomId } = useRoom();
 
   const router = useRouter();
   const { toSpace } = useNavigation();
@@ -59,7 +63,10 @@ const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
   const [deleteBlog] = useMutation(DELETE_SPACE_BLOG, {
     update(cache) {
       cache.updateQuery(
-        { query: GET_SPACE_BLOGS, variables: { spaceId: space } },
+        {
+          query: GET_SPACE_BLOGS,
+          variables: { spaceId: space, roomId: roomId },
+        },
         (prevCache) => {
           if (!prevCache) return;
           cache.evict({ id: `${blog?.__typename}:${blog?._id}` });
@@ -79,8 +86,8 @@ const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
   //   page: routes.library.blogs,
   // });
 
-  const onDeleteBlog = () => {
-    deleteBlog({
+  const onDeleteBlog = async () => {
+    await deleteBlog({
       variables: {
         input: {
           spaceId: space,
@@ -88,6 +95,8 @@ const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
         },
       },
     });
+    toastSuccess("Blog deleted successfully");
+    router.push(toSpace({ page: routes.library.blogs }));
   };
 
   return (

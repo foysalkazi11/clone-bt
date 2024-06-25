@@ -10,6 +10,8 @@ import Link from "@tiptap/extension-link";
 import TextAlign from "@tiptap/extension-text-align";
 import { useParams } from "next/navigation";
 import { convertToRelativeTime } from "utils/date/converToRelativeTime";
+import Image from "@tiptap/extension-image";
+import ImageResize from "tiptap-extension-resize-image";
 
 const BlogDetails = () => {
   const { space, blogId } = useParams<{ space: string; blogId: string }>();
@@ -27,7 +29,13 @@ const BlogDetails = () => {
     if (!blog || !blog.body) return;
 
     const content = JSON.parse(blog.body);
-    return generateHTML(content, [StarterKit, Link, TextAlign]);
+    return generateHTML(content, [
+      StarterKit,
+      Link,
+      TextAlign,
+      Image,
+      ImageResize,
+    ]);
   }, [blog]);
 
   return (
