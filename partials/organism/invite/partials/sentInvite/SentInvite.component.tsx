@@ -17,9 +17,20 @@ import createNumArray from "utils/arrar/createNumArray";
 import { format, parseISO } from "date-fns";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import useInviteUser from "hooks/api/useInviteUser";
-import { TInviteUser } from "app/[tenant]/[spaceType]/[space]/(thread)/(stream)/settings/invited/page";
-import { InviteInput, InviteType, RoleType } from "@type/graphql";
-import { notificationLoading } from "@atomic/atoms/Notification.component";
+import { TInviteUser } from "app/[tenant]/[spaceType]/[space]/(thread)/settings/invited/page";
+import {
+  GetSpaceInviteInfoQuery,
+  InviteInput,
+  InviteType,
+  RoleType,
+} from "@type/graphql";
+import {
+  notificationLoading,
+  notificationUpdate,
+} from "@atomic/atoms/Notification.component";
+import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
+import useWithdrawInvite from "hooks/api/useWithdrawInvite";
+import { updateSpaceInviteList } from "app/[tenant]/[spaceType]/[space]/(thread)/settings/invited/partials/utils";
 const numArray = createNumArray(7);
 
 const convertDate = (info: string) => {
@@ -33,41 +44,50 @@ const SentInvite = () => {
   const { tenant = "", spaceType = "", space = "" } = params;
   const { slug: roomId = "", isRoom } = useRoom();
   const { handleInviteUser } = useInviteUser();
+  const { handleWithdrawInvite } = useWithdrawInvite();
 
-  // const handleResendInvite = async (user: TInviteUser) => {
-  //   let input: InviteInput = {} as InviteInput;
-  //   input = {
-  //     email: user.email || "",
-  //     role: user.role as RoleType,
-  //     message: user.message || "",
-  //     inviteType: roomId ? InviteType.Room : InviteType.Tenant,
-  //     roomId,
-  //     email,
-  //     role: role as InputMaybe<RoleType>,
-  //     message,
-  //     userId: _id,
-  //     inviteType: roomId ? InviteType.Room : InviteType.Space,
-  //     spaceId: space as string,
-  //     tenantId: tenant as string,
-  //     roomId: roomId,
-  //   };
-  //   const toastId = notificationLoading();
-  //   try {
-  //     if (user.spaceId) {
-  //       input = {
-  //         ...input,
-  //         userId: user._id || "",
-  //         spaceId: user.spaceId || "",
-  //       };
-  //     }
+  const funWithdrawInvite = async (inviteId: string) => {
+    const toastId = notificationLoading();
+    try {
+      await handleWithdrawInvite({
+        variables: {
+          input: { inviteId, isSpaceInvite: true, isRoomInvite: !!roomId },
+        },
+        update: (cache, { data }) => {
+          roomId
+            ? () => {}
+            : updateSpaceInviteList(cache, inviteId, space as string);
+        },
+      });
+      notificationUpdate(toastId, "Invite withdraw successfully");
+    } catch (error) {
+      console.log(error);
 
-  //     await handleInviteUser({ invites: [input], notRegisteredEmails: [] });
-  //     notificationUpdate(toastId, "Invite sent successfully");
-  //   } catch (error) {
-  //     console.log(error);
-  //     notificationUpdate(toastId, "Invite sent Error", "error");
-  //   }
-  // };
+      notificationUpdate(toastId, "Invite withdraw Error", "error");
+    }
+  };
+
+  const handleResendInvite = async (user: TInviteUser) => {
+    let input: InviteInput = {} as InviteInput;
+    input = {
+      email: user.email || "",
+      role: user.role as RoleType,
+      message: user.message || "",
+      userId: user._id || "",
+      inviteType: roomId ? InviteType.Room : InviteType.Space,
+      spaceId: space as string,
+      tenantId: tenant as string,
+      roomId,
+    };
+    const toastId = notificationLoading();
+    try {
+      await handleInviteUser({ invites: [input], notRegisteredEmails: [] });
+      notificationUpdate(toastId, "Invite resend successfully");
+    } catch (error) {
+      console.log(error);
+      notificationUpdate(toastId, "Invite resend Error", "error");
+    }
+  };
 
   const { data, loading } = useQuery(GET_SPACE_INVITE_INFO, {
     variables: {
@@ -87,6 +107,7 @@ const SentInvite = () => {
       total: data?.getSpaceInviteInfo.total,
     };
   }, [data?.getSpaceInviteInfo?.spaceInvites, data?.getSpaceInviteInfo.total]);
+
   return (
     <div className={styles.sentInviteUserContainer}>
       <header
@@ -102,20 +123,12 @@ const SentInvite = () => {
           <InviteLoading />
         ) : (
           invitees?.spaceInvites?.map((invitee) => {
-            const { userId, role, joinDate, _id, status } = invitee;
-            const name =
-              userId?.displayName ||
-              `${userId?.firstName} ${userId?.lastName}` ||
-              userId?.email ||
-              "";
             return (
               <SingleInvitee
-                key={_id}
-                name={name}
-                role={role || ""}
-                joinDate={joinDate || ""}
-                image={userId?.image || ""}
-                status={status || ""}
+                key={invitee._id}
+                invitee={invitee}
+                handleResendInvite={handleResendInvite}
+                handleWithdrawInvite={funWithdrawInvite}
               />
             );
           })
@@ -128,50 +141,65 @@ const SentInvite = () => {
 const InviteLoading = () =>
   numArray.map((num) => <SingleInvitee.Skeleton key={num} />);
 
-const moreMenu = [
-  // {
-  //   icon: faCircleUser,
-  //   title: "Profile",
-  //   handler: () => {},
-  // },
-
-  {
-    icon: faPaperPlane,
-    title: "Resend",
-    handler: () => {},
-  },
-  {
-    icon: faTrash,
-    title: "Withdraw",
-    handler: () => {},
-  },
-];
-
 type SingleInviteeProps = {
-  name?: string;
-  image?: string;
-  role?: string;
-  joinDate?: string;
-  status?: string;
+  invitee: GetSpaceInviteInfoQuery["getSpaceInviteInfo"]["spaceInvites"][number];
+  handleResendInvite?: (user: TInviteUser) => void;
+  handleWithdrawInvite?: (inviteId: string) => void;
 };
 
 const SingleInvitee = ({
-  name = "",
-  image = "",
-  role = "",
-  joinDate = "",
-  status = "",
+  invitee,
+  handleResendInvite = () => {},
+  handleWithdrawInvite = () => {},
 }: SingleInviteeProps) => {
+  const { userId, role, joinDate, status, message } = invitee;
+  const { email, _id } = userId!;
+  const name =
+    userId?.displayName ||
+    `${userId?.firstName} ${userId?.lastName}` ||
+    userId?.email ||
+    "";
+  const image = userId?.image || "";
+
+  const moreMenu = React.useMemo(
+    () => [
+      // {
+      //   icon: faCircleUser,
+      //   title: "Profile",
+      //   handler: () => {},
+      // },
+
+      {
+        icon: faPaperPlane,
+        title: "Resend",
+        handler: () =>
+          handleResendInvite({
+            email,
+            role,
+            message,
+            _id,
+          }),
+      },
+      {
+        icon: faTrash,
+        title: "Withdraw",
+        handler: () => handleWithdrawInvite(invitee._id),
+      },
+    ],
+    [],
+  );
   return (
     <div className={`${styles.sentInviteUserContainer__singleInviteeLayout} `}>
       <div className={styles.sentInviteUserContainer__name}>
         <Avatar src={image} size={25} />
         <p>{name}</p>
       </div>
-      <p className={styles.sentInviteUserContainer__info}>{role}</p>
+      <p className={styles.sentInviteUserContainer__info}>
+        {capitalizeFirstLetter(role?.toLowerCase() as string)}
+      </p>
       <p className={styles.sentInviteUserContainer__info}>
         {/* { joinDate && convertDate(joinDate)} */}
-        {status}
+        {capitalizeFirstLetter(status?.toLowerCase() as string)}
       </p>
       <Menu items={moreMenu}>
         <Icon size={24} icon={faEllipsisVertical} />
