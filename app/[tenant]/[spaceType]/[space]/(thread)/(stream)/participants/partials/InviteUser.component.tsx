@@ -32,13 +32,13 @@ const InviteUser = () => {
         if (Array.isArray(input.invites)) {
           const arrangedUsers: InviteInput = {
             email,
-            role: role as InputMaybe<RoleType>,
+            role: role as RoleType,
             message,
             userId: _id,
             inviteType: roomId ? InviteType.Room : InviteType.Space,
             spaceId: space as string,
             tenantId: tenant as string,
-            roomId: roomId,
+            roomId,
           };
 
           input.invites.push(arrangedUsers);

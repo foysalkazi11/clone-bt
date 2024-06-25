@@ -19,6 +19,7 @@ import TenantCard from "./partials/TenantCard.component";
 import createNumArray from "utils/arrar/createNumArray";
 import { signOut } from "aws-amplify/auth";
 import Icon from "@atomic/atoms/Icon/Icon.component";
+import { faBars } from "@fortawesome/pro-light-svg-icons";
 const numberArray = createNumArray(5);
 
 const dashboardLink = [
@@ -52,13 +53,15 @@ const Dashboard = () => {
   return (
     <div className={styles.dashboardContainer}>
       <Header />
-      <WelcomeText userName={user?.name || user?.email} />
-      <TenantCardContainer
-        loading={loading}
-        userEmail={user?.email}
-        tenants={data?.listUserTenantInfo}
-      />
-      <BottomText />
+      <div className={styles.contentContainer}>
+        <WelcomeText userName={user?.name || user?.email} />
+        <TenantCardContainer
+          loading={loading}
+          userEmail={user?.email}
+          tenants={data?.listUserTenantInfo}
+        />
+        <BottomText />
+      </div>
     </div>
   );
 };
@@ -72,15 +75,18 @@ const BottomText = () => {
   };
   return (
     <div className={styles.bottomTextContainer}>
-      <p className={styles["bottomTextContainer__text--black"]}>
-        Not seeing your workspace?
-      </p>
       <p
-        className={styles["bottomTextContainer__text--primary"]}
-        onClick={handleRedirect}
+        className={`${styles["bottomTextContainer__text"]} ${styles["bottomTextContainer__text--black"]}`}
       >
-        Try using a different email{" "}
+        Not seeing your spaces?{" "}
+        <span
+          className={`${styles["bottomTextContainer__text"]} ${styles["bottomTextContainer__text--primary"]}`}
+          onClick={handleRedirect}
+        >
+          Try using a different email{" "}
+        </span>
       </p>
+
       <FontAwesomeIcon
         icon={faArrowRight}
         className={styles.bottomTextContainer__icon}
@@ -117,7 +123,7 @@ const TenantCardContainer = ({
   return (
     <div className={styles.spaceCardContainer}>
       <p className={styles.spaceCardContainer__spaceEmail}>
-        Space for {userEmail}
+        Spaces for {userEmail}
       </p>
       <div className={styles.spaceCardContainer__cardContainer}>
         {loading ? (
@@ -153,7 +159,7 @@ const Header = () => {
     // window.location.replace(`/${tenant}`);
   };
   return (
-    <div className={styles.header}>
+    <nav className={styles.header}>
       <div className={styles.header__logoContainer}>
         <img
           className={styles.header__logo}
@@ -178,9 +184,8 @@ const Header = () => {
           );
         })}
       </div>
-      <div>
+      <div className={styles.header__buttonContainer}>
         <Button
-          className="mr-20"
           style={{ width: "15rem", height: "3.2rem", borderRadius: "6px" }}
           variant="contained"
           color="primary"
@@ -194,7 +199,11 @@ const Header = () => {
         </Button>
         <Button
           onClick={handleSignOut}
-          style={{ width: "11.7rem", height: "3.2rem", borderRadius: ".6rem" }}
+          style={{
+            width: "11.7rem",
+            height: "3.2rem",
+            borderRadius: ".6rem",
+          }}
           variant="contained"
           color="primary"
         >
@@ -204,7 +213,11 @@ const Header = () => {
           </div>
         </Button>
       </div>
-    </div>
+
+      <div className={styles.header__menuBars}>
+        <Icon size={24} icon={faBars} />
+      </div>
+    </nav>
   );
 };
 export default Dashboard;

@@ -11,7 +11,8 @@ const formatDate = (dateString: Date) => {
   const date = new Date(dateString);
   const day = date.getDate();
   const month = date.getMonth() + 1; // Months are zero-based, so add 1
-  const year = date.getFullYear() % 100; // Extract last two digits of the year
+  //const year = date.getFullYear() % 100;  Extract last two digits of the year
+  const year = date.getFullYear();
   return `${day}.${month < 10 ? "0" + month : month}.${year}`;
 };
 
@@ -44,7 +45,7 @@ const TenantCard = ({
               Last Visit: {formatDate(lastVisit)}
             </p>
             <p className={styles.spaceCard__contentDescription}>
-              {totalMembers} members
+              {totalMembers} participants
             </p>
           </div>
         </div>
