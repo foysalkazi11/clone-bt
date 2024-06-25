@@ -1,3 +1,4 @@
+@import "mixins";
 .dashboardContainer {
   width: 100%;
   margin: 0 auto;
@@ -6,6 +7,11 @@
   background: #ffffff;
   padding-bottom: 21rem;
 }
+.contentContainer {
+  display: 100%;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
 
 .header {
   width: 100%;
@@ -13,6 +19,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  @include respond(md) {
+    padding: 1.2rem 2.5rem;
+  }
 
   &__logoContainer {
     display: flex;
@@ -36,15 +45,18 @@
     display: flex;
     align-items: center;
     gap: 4.5rem;
+    @include respond("md") {
+      display: none;
+    }
   }
   &__link {
-    font-size: 1.8rem;
-    color: #808191;
+    font-size: 1.6rem;
+    color: #000000a6;
     text-decoration: none;
     font-weight: 400;
     display: inline-block;
     position: relative;
-    letter-spacing: 0.1rem;
+    // letter-spacing: 0.1rem;
     &__active {
       color: var(--color-black);
       &::after {
@@ -84,6 +96,21 @@
   span {
     font-weight: 700;
   }
+  @include respond(lg) {
+    padding-left: 0;
+    width: 100%;
+    margin: auto;
+    font-size: 3.2rem;
+  }
+  @include respond(md) {
+    font-size: 2.8rem;
+  }
+  @include respond(sm) {
+    font-size: 2.4rem;
+  }
+  @include respond(xsm) {
+    font-size: 2rem;
+  }
 }
 
 .spaceCardContainer {
@@ -121,11 +148,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.7rem;
+  column-gap: 1.7rem;
+  row-gap: 2rem;
+  flex-wrap: wrap;
 
   &__contentContainer {
+    flex: 1;
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 1.7rem;
   }
 
@@ -139,12 +170,13 @@
   &__contentBox {
     width: 100%;
     max-width: 37rem;
+    min-width: 25rem;
     display: flex;
     flex-direction: column;
   }
 
   &__contentHeading {
-    width: 37rem;
+    width: 100%;
     font: Segoe UI;
     font-size: 1.5rem;
     font-weight: 600;
@@ -155,6 +187,7 @@
   }
 
   &__contentDescription {
+    width: 100%;
     font: Segoe UI;
     font-size: 1.4rem;
     font-weight: 400;

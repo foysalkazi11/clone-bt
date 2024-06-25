@@ -1013,6 +1013,9 @@ export type Mutation = {
    */
   updateUserStatus?: Maybe<UserOnlineStatus>;
   withdrawInvite: Scalars["String"]["output"];
+  withdrawRoomInvite: Scalars["String"]["output"];
+  withdrawSpaceInvite: Scalars["String"]["output"];
+  withdrawTenantInvite: Scalars["String"]["output"];
 };
 
 export type MutationAcceptInviteSystemRoleArgs = {
@@ -1257,6 +1260,18 @@ export type MutationWithdrawInviteArgs = {
   input: WithdrawInviteInput;
 };
 
+export type MutationWithdrawRoomInviteArgs = {
+  token: Scalars["String"]["input"];
+};
+
+export type MutationWithdrawSpaceInviteArgs = {
+  token: Scalars["String"]["input"];
+};
+
+export type MutationWithdrawTenantInviteArgs = {
+  token: Scalars["String"]["input"];
+};
+
 export type NewGroupItemsCount = {
   __typename?: "NewGroupItemsCount";
   _id: Scalars["ID"]["output"];
@@ -1454,6 +1469,7 @@ export type Query = {
   listNotification: Notification;
   listPinMessages: PinMessageList;
   listReplyMessages: Array<Message>;
+  listUserFileBundle: UserFileBundle;
   listUserFiles: UserFiles;
   listUserImages: UserImages;
   listUserTenantInfo: Array<UserTenant>;
@@ -1641,6 +1657,10 @@ export type QueryListReplyMessagesArgs = {
   input: ReplyMessageInput;
 };
 
+export type QueryListUserFileBundleArgs = {
+  input: UserFileBundleInput;
+};
+
 export type QueryListUserFilesArgs = {
   input: UserFilesInput;
 };
@@ -1662,6 +1682,13 @@ export type QueryInput = {
   limit: Scalars["Int"]["input"];
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
 };
+
+export enum QueryType {
+  All = "ALL",
+  File = "FILE",
+  Image = "IMAGE",
+  Link = "LINK",
+}
 
 export enum Recording {
   Daily = "DAILY",
@@ -2064,6 +2091,22 @@ export type UserFacilitator = {
   userId?: Maybe<Member>;
 };
 
+export type UserFileBundle = {
+  __typename?: "UserFileBundle";
+  files: Array<FileInfo>;
+  images: Array<ImageInfo>;
+  links: Array<UrlMetaData>;
+  nextToken?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type UserFileBundleInput = {
+  limit: Scalars["Int"]["input"];
+  nextToken?: InputMaybe<Scalars["String"]["input"]>;
+  queryType?: InputMaybe<QueryType>;
+  room?: InputMaybe<Scalars["String"]["input"]>;
+  space: Scalars["String"]["input"];
+};
+
 export type UserFiles = {
   __typename?: "UserFiles";
   files: Array<FileInfo>;
@@ -2245,6 +2288,7 @@ export type ViewGroupItemsInput = {
 
 export type WithdrawInviteInput = {
   inviteId: Scalars["String"]["input"];
+  isRoomInvite?: InputMaybe<Scalars["Boolean"]["input"]>;
   isSpaceInvite: Scalars["Boolean"]["input"];
 };
 

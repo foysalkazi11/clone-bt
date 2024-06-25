@@ -51,13 +51,15 @@ const Dashboard = () => {
   return (
     <div className={styles.dashboardContainer}>
       <Header />
-      <WelcomeText userName={user?.name || user?.email} />
-      <TenantCardContainer
-        loading={loading}
-        userEmail={user?.email}
-        tenants={data?.listUserTenantInfo}
-      />
-      <BottomText />
+      <div className={styles.contentContainer}>
+        <WelcomeText userName={user?.name || user?.email} />
+        <TenantCardContainer
+          loading={loading}
+          userEmail={user?.email}
+          tenants={data?.listUserTenantInfo}
+        />
+        <BottomText />
+      </div>
     </div>
   );
 };
@@ -71,15 +73,18 @@ const BottomText = () => {
   };
   return (
     <div className={styles.bottomTextContainer}>
-      <p className={styles["bottomTextContainer__text--black"]}>
-        Not seeing your workspace?
-      </p>
       <p
-        className={styles["bottomTextContainer__text--primary"]}
-        onClick={handleRedirect}
+        className={`${styles["bottomTextContainer__text"]} ${styles["bottomTextContainer__text--black"]}`}
       >
-        Try using a different email{" "}
+        Not seeing your spaces?{" "}
+        <span
+          className={`${styles["bottomTextContainer__text"]} ${styles["bottomTextContainer__text--primary"]}`}
+          onClick={handleRedirect}
+        >
+          Try using a different email{" "}
+        </span>
       </p>
+
       <FontAwesomeIcon
         icon={faArrowRight}
         className={styles.bottomTextContainer__icon}
@@ -116,7 +121,7 @@ const TenantCardContainer = ({
   return (
     <div className={styles.spaceCardContainer}>
       <p className={styles.spaceCardContainer__spaceEmail}>
-        Space for {userEmail}
+        Spaces for {userEmail}
       </p>
       <div className={styles.spaceCardContainer__cardContainer}>
         {loading ? (
