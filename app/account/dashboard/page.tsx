@@ -7,7 +7,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowRight,
   faArrowRightToBracket,
-  faChevronRight,
+  faPlus,
 } from "@fortawesome/pro-regular-svg-icons";
 import { useLazyQuery, useQuery } from "@apollo/client";
 import { LIST_USER_TENANT_INFO } from "@graphql/tenant.graphql";
@@ -18,6 +18,8 @@ import routes from "routes";
 import TenantCard from "./partials/TenantCard.component";
 import createNumArray from "utils/arrar/createNumArray";
 import { signOut } from "aws-amplify/auth";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { faBars } from "@fortawesome/pro-light-svg-icons";
 const numberArray = createNumArray(5);
 
 const dashboardLink = [
@@ -157,7 +159,7 @@ const Header = () => {
     // window.location.replace(`/${tenant}`);
   };
   return (
-    <div className={styles.header}>
+    <nav className={styles.header}>
       <div className={styles.header__logoContainer}>
         <img
           className={styles.header__logo}
@@ -182,18 +184,40 @@ const Header = () => {
           );
         })}
       </div>
-      <Button
-        onClick={handleSignOut}
-        style={{ width: "11.7rem", height: "3.2rem", borderRadius: ".6rem" }}
-        variant="contained"
-        color="primary"
-      >
-        <div className={styles.header__signOutBtn}>
-          <p className={styles.header__signOutBtn__text}>Sign Out</p>
-          <FontAwesomeIcon icon={faArrowRightToBracket} />
-        </div>
-      </Button>
-    </div>
+      <div className={styles.header__buttonContainer}>
+        <Button
+          style={{ width: "15rem", height: "3.2rem", borderRadius: "6px" }}
+          variant="contained"
+          color="primary"
+        >
+          <Link href="/account/complete-profile">
+            <div className={styles.header__signOutBtn}>
+              <p className={styles.header__signOutBtn__text}>Create Tenant</p>
+              <Icon icon={faPlus} />
+            </div>
+          </Link>
+        </Button>
+        <Button
+          onClick={handleSignOut}
+          style={{
+            width: "11.7rem",
+            height: "3.2rem",
+            borderRadius: ".6rem",
+          }}
+          variant="contained"
+          color="primary"
+        >
+          <div className={styles.header__signOutBtn}>
+            <p className={styles.header__signOutBtn__text}>Sign Out</p>
+            <FontAwesomeIcon icon={faArrowRightToBracket} />
+          </div>
+        </Button>
+      </div>
+
+      <div className={styles.header__menuBars}>
+        <Icon size={24} icon={faBars} />
+      </div>
+    </nav>
   );
 };
 export default Dashboard;

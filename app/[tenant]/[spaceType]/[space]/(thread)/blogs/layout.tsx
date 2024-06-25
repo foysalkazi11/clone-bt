@@ -9,9 +9,33 @@ import useSwipe from "library/swipeable";
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
-import { faMessagePen } from "@fortawesome/pro-light-svg-icons";
+import {
+  faEllipsisV,
+  faMessagePen,
+  faPen,
+  faTrash,
+} from "@fortawesome/pro-light-svg-icons";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import Menu from "@atomic/atoms/Menu/Menu.component";
+import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
+import { useRouter } from "next/navigation";
+import routes from "routes";
+import { useMutation, useQuery } from "@apollo/client";
+import {
+  DELETE_SPACE_BLOG,
+  GET_BLOG,
+  GET_SPACE_BLOGS,
+} from "@graphql/blog.graphql";
+import useNavigation from "hooks/useNavigation";
+import { useParams } from "next/navigation";
 
-const BlogDetailsLayout = ({ children }: PropsWithChildren) => {
+const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
+  const { children, params } = props;
+  const { space, blogId } = useParams<{ space: string; blogId: string }>();
+
+  const router = useRouter();
+  const { toSpace } = useNavigation();
+
   const isMobile = useMediaQuery("md");
   const { left, right, toggle } = usePanel();
   const centerPanel = useSwipe({
@@ -22,6 +46,50 @@ const BlogDetailsLayout = ({ children }: PropsWithChildren) => {
     onSwipedRight: () => toggle("right"),
   });
 
+  const { data } = useQuery(GET_BLOG, {
+    variables: {
+      input: {
+        spaceId: space,
+        spaceBlogId: blogId,
+      },
+    },
+  });
+  const blog = data?.getASpaceBlogById ?? null;
+
+  const [deleteBlog] = useMutation(DELETE_SPACE_BLOG, {
+    update(cache) {
+      cache.updateQuery(
+        { query: GET_SPACE_BLOGS, variables: { spaceId: space } },
+        (prevCache) => {
+          if (!prevCache) return;
+          cache.evict({ id: `${blog?.__typename}:${blog?._id}` });
+          return {
+            getAllSpaceBlogs: prevCache.getAllSpaceBlogs.filter((item) => {
+              return item._id !== blog?._id;
+            }),
+          };
+        },
+      );
+    },
+  });
+
+  // const blogs = toSpace({
+  //   spaceType: blog?.spaceId?.spaceType,
+  //   space: blog?.spaceId.slug,
+  //   page: routes.library.blogs,
+  // });
+
+  const onDeleteBlog = () => {
+    deleteBlog({
+      variables: {
+        input: {
+          spaceId: space,
+          spaceBlogId: blogId,
+        },
+      },
+    });
+  };
+
   return (
     <Fragment>
       <div
@@ -29,6 +97,33 @@ const BlogDetailsLayout = ({ children }: PropsWithChildren) => {
         className={styles.container}
         {...centerPanel}
       >
+        <AdminHeader
+          middleText="Blog"
+          onClose={() => {}}
+          middleIcon={faMessagePen}
+          rightSide={
+            <Menu
+              items={[
+                {
+                  title: "Edit",
+                  icon: faPen,
+                  url: toSpace({
+                    page: routes.library.blogs,
+                    extension: [blogId, "edit"],
+                  }),
+                },
+                { title: "Delete", icon: faTrash, handler: onDeleteBlog },
+              ]}
+            >
+              <IconButton
+                icon={faEllipsisV}
+                iconSize={20}
+                iconColor="#000000"
+              />
+            </Menu>
+          }
+        />
+
         {children}
       </div>
       <Panel

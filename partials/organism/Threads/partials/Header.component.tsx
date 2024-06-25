@@ -8,6 +8,7 @@ import {
   faEllipsisV,
   faDoorOpen,
   faRightFromBracket,
+  faArrowLeft,
 } from "@fortawesome/pro-light-svg-icons";
 import { useSpace } from "context/Space.context";
 import { SPACE_ICON } from "data/spaces";
@@ -31,6 +32,15 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   return (
     <header className={styles.header}>
       <h3>
+        {isRoom && (
+          <IconButton
+            icon={faArrowLeft}
+            variant="fade"
+            onClick={exitRoom}
+            className="mr-20"
+            iconColor="primary"
+          />
+        )}
         <Icon
           icon={isRoom ? faDoorOpen : SPACE_ICON[spaceType.toLocaleUpperCase()]}
           size={20}
@@ -38,13 +48,6 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
         />
         {headline || <Skeleton width={300} />}
       </h3>
-      {isRoom && (
-        <IconButton
-          icon={faRightFromBracket}
-          variant="fade"
-          onClick={exitRoom}
-        />
-      )}
       {!isMobile && (
         <Menu items={[{ title: "Archive", icon: faHome }]}>
           <IconButton icon={faEllipsisV} variant="fade" />

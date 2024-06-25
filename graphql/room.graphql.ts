@@ -2,26 +2,22 @@ import { gql } from "@type";
 import "./fragments/message.fragment";
 
 export const ROOM_FRAGMENT = gql(`
-  fragment Room on SpaceRoom {
+  fragment Room on SpaceRoomPopulated {
     _id
     slug
     name
     description
-    isPrivate
+    spaceId {
+      slug
+      spaceType
+    }
   }
 `);
 
 export const GET_ALL_ROOMS = gql(`
   query GetAllRooms($input: GetAllSpaceRoomInput!) {
     getAllSpaceRooms(input: $input) {
-      _id
-      slug
-      name
-      description
-      spaceId {
-        slug
-        spaceType
-      }
+      ...Room
     }
   }
 `);
@@ -29,7 +25,11 @@ export const GET_ALL_ROOMS = gql(`
 export const GET_ROOM = gql(`
   query GetSpaceRoomById($input: GetSpaceRoomByIdInput!) {
     getSpaceRoomById(input: $input) {
-      ...Room
+      _id
+      slug
+      name
+      description
+      isPrivate
     }
   }
 `);
@@ -37,7 +37,7 @@ export const GET_ROOM = gql(`
 export const CREATE_ROOM = gql(`
   mutation CreateRoom($data: CreateNewSpaceRoom!) {
     createNewSpaceRoom(input: $data) {
-      _id
+      ...Room
     }
   }
 `);

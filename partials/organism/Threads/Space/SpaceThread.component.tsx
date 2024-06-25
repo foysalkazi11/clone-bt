@@ -31,11 +31,13 @@ import useSubscribe from "../hooks/useSubscribe";
 import usePinMessage from "../hooks/usePin";
 import useModal from "../hooks/useModal";
 import OptionDrawer from "../partials/Options.component";
+import { useRoom } from "context/Room.context";
 
 const LAST_MESSAGE = "last-message";
 const SpaceThread = () => {
   const { banner } = useTenant();
   const { id, space, isHome } = useSpace();
+  const { isRoom } = useRoom();
 
   const searchParams = useSearchParams();
   const user = searchParams.get("user") ?? "";
@@ -137,10 +139,10 @@ const SpaceThread = () => {
       </Modal>
       <div className={styles.feed}>
         <ThreadHeader
-          isRoom={Boolean(room)}
+          isRoom={isRoom}
           title={isHome ? "Space Hub" : space.name}
         />
-        {hero && ((isHome && banner) || space.spaceImage) && (
+        {!isRoom && hero && ((isHome && banner) || space.spaceImage) && (
           <img
             src={isHome ? banner : space.spaceImage?.url!}
             alt="Hero Image"

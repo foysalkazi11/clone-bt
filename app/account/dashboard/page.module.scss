@@ -1,4 +1,5 @@
 @import "mixins";
+
 .dashboardContainer {
   width: 100%;
   margin: 0 auto;
@@ -45,8 +46,36 @@
     display: flex;
     align-items: center;
     gap: 4.5rem;
+    @include respond("lg") {
+      // gap: 2rem;
+      display: none;
+    }
     @include respond("md") {
       display: none;
+    }
+  }
+  &__buttonContainer {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    @include respond("md") {
+      display: none;
+    }
+  }
+  // &__navigation {
+  //   width: 100%;
+  //   display: flex;
+  //   align-items: center;
+  //   justify-content: space-between;
+  //   // @include respond("md") {
+  //   //   display: none;
+  //   // }
+  // }
+
+  &__menuBars {
+    display: none;
+    @include respond("lg") {
+      display: block;
     }
   }
   &__link {

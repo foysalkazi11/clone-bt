@@ -33,11 +33,6 @@ export async function middleware(request: NextRequest) {
     if (GLOBAL_AUTH_PAGES.includes(pathname))
       return NextResponse.redirect(new URL(`/account/dashboard`, request.url));
 
-    // We are not allowing users to visit auth related pages if the user is logged in
-    if (isAuthPath(pathname, tenant)) {
-      return tenantRedirect;
-    }
-
     const email = session?.tokens?.idToken?.payload?.email as string;
 
     // For non-tenant specific pages
@@ -52,22 +47,29 @@ export async function middleware(request: NextRequest) {
     const userProfiles = JSON.parse(profile);
     const user = userProfiles[tenant];
 
+    // We are not allowing users to visit auth related pages if the user is logged in and exist in this tenant
+    if (user && isAuthPath(pathname, tenant)) {
+      return tenantRedirect;
+    }
+
     const token = session?.tokens?.idToken?.toString() || "global";
 
     response.headers.set("token", token);
+
+    console.log(user);
 
     // If the user exists in this tenant and is logged in
     if (user) {
       response.headers.set("id", user?.uId);
       response.headers.set("role", user?.rl as RoleType);
-      response.headers.set("name", user?.dn);
+      response.headers.set("name", user?.dN);
       response.headers.set("email", email);
       response.headers.set("existing", "yes");
       return response;
+    } else {
+      if (isPublicPath(pathname, tenant)) return response;
+      else return tenantRedirect;
     }
-
-    // If the user doesn't exists in this tenant but logged in
-    else return tenantRedirect;
   } else {
     // If the user is accessing tenant specific public pages
     if (isPublicPath(pathname, tenant)) return response;

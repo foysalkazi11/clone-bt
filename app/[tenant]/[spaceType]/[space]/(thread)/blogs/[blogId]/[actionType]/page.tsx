@@ -27,6 +27,7 @@ import { faMessagePen } from "@fortawesome/pro-solid-svg-icons";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
+import { SpaceBlog } from "@type/graphql";
 
 interface BlogDetailsProps {
   params: {
@@ -40,13 +41,15 @@ const BlogEditor = (props: BlogDetailsProps) => {
   const { params } = props;
   const { blogId, actionType } = params;
 
+  const isEdit = actionType === "edit";
+
   const { id: space } = useSpace();
   const { id: user, name, image } = useUser();
+  const navigator = useNavigation();
 
   const [title, setTitle] = useState("");
   const [archive, setArchive] = useState("");
   const [isEditMode, setIsEditMode] = useState(false);
-  const { toSpace } = useNavigation();
 
   const editor = useEditor({
     extensions: [
@@ -113,22 +116,27 @@ const BlogEditor = (props: BlogDetailsProps) => {
     update(cache, { data }) {
       if (!data) return;
       const editASpaceBlog = data.editASpaceBlog;
-      cache.updateQuery(
-        {
-          query: GET_SPACE_BLOGS,
-          variables: {
-            spaceId: space,
-          },
-        },
-        (prevCache) => {
-          return {
-            getAllSpaceBlogs: prevCache!.getAllSpaceBlogs.map((blog) => {
-              if (blog._id === editASpaceBlog._id) return editASpaceBlog;
-              else return blog;
-            }),
-          };
-        },
-      );
+      // cache.modify({
+      //   id: cache.identify({ __typename: "SpaceBlog", _id: blog?._id }),
+      //   fields: editASpaceBlog,
+      // });
+
+      // cache.updateQuery(
+      //   {
+      //     query: GET_SPACE_BLOGS,
+      //     variables: {
+      //       spaceId: space,
+      //     },
+      //   },
+      //   (prevCache) => {
+      //     return {
+      //       getAllSpaceBlogs: prevCache!.getAllSpaceBlogs.map((blog) => {
+      //         if (blog._id === editASpaceBlog._id) return editASpaceBlog;
+      //         else return blog;
+      //       }),
+      //     };
+      //   },
+      // );
     },
   });
 
@@ -145,9 +153,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
     const description = text.length > 200 ? text.slice(0, 200) + "..." : text;
     const body = JSON.stringify(editor!.getJSON());
     if (isEditMode) {
-      await publish({
-        mutate: editBlog,
-        state: editState,
+      await editBlog({
         variables: {
           input: {
             archiveId: archive,
@@ -160,9 +166,13 @@ const BlogEditor = (props: BlogDetailsProps) => {
             },
           },
         },
-        success: "Edited a new blog post",
-        onSuccess: onReset,
       });
+      router.push(
+        navigator.toSpace({
+          page: routes.library.blogs,
+          extension: [blogId],
+        }),
+      );
     } else {
       await publish({
         mutate: createBlog,
@@ -181,52 +191,28 @@ const BlogEditor = (props: BlogDetailsProps) => {
     }
   };
 
-  const blogs = toSpace({
-    spaceType: blog?.spaceId?.spaceType,
-    space: blog?.spaceId.slug,
-    page: routes.library.blogs,
-  });
-
   return (
-    <div>
-      <AdminHeader
-        middleText="Blog"
-        onClose={() => router.push(blogs)}
-        middleIcon={faMessagePen}
+    <div className={styles.editor}>
+      <input
+        className={styles.editor__title}
+        type="text"
+        placeholder="Title"
+        autoComplete="false"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
       />
-
-      <div className={styles.editor}>
-        {/* <div className={styles.editor__menu}>
-        <h5>Blog</h5>
-        <span>
-          <Icon icon={faChevronLeft} size={15} />1 of 1<Icon icon={faChevronRight} size={15} />
-        </span>
-        <Link href={`/${space}/blogs/`}>
-          <IconButton icon={faTimes} />
-        </Link>
-      </div> */}
-
-        <input
-          className={styles.editor__title}
-          type="text"
-          placeholder="Title"
-          autoComplete="false"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
+      <div className={styles.editor__info}>
+        <Avatar
+          src={blog?.author?.image || image}
+          size="2.5rem"
+          className="mr-20"
         />
-        <div className={styles.editor__info}>
-          <Avatar
-            src={blog?.author?.image || image}
-            size="2.5rem"
-            className="mr-20"
-          />
-          <span>{blog?.author?.displayName || name}</span>
-        </div>
-        <DocumentEditor editor={editor} archiveState={[archive, setArchive]} />
-        <button className={styles.editor__action} onClick={onSubmit}>
-          Save
-        </button>
+        <span>{isEdit ? blog?.author?.displayName : name}</span>
       </div>
+      <DocumentEditor editor={editor} archiveState={[archive, setArchive]} />
+      <button className={styles.editor__action} onClick={onSubmit}>
+        Save
+      </button>
     </div>
   );
 };

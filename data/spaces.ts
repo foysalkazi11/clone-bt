@@ -32,7 +32,7 @@ export const SPACE_TYPE: Option[] = [
 
 export const SPACE_ICON: { [key: string]: any } = {
   SPACE: faBtSpace,
-  [SpaceType.All]: faBtHub,
+  [SpaceType.All]: faBtSpace,
   [SpaceType.Community]: faUsers,
   [SpaceType.Event]: faCalendarDay,
   [SpaceType.Work]: faBriefcase,
