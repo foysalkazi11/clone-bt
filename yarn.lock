@@ -5331,6 +5331,14 @@
     "@types/scheduler" "*"
     csstype "^3.0.2"
 
+"@types/react@^18.0.38":
+  version "18.3.3"
+  resolved "https://registry.yarnpkg.com/@types/react/-/react-18.3.3.tgz#9679020895318b0915d7a3ab004d92d33375c45f"
+  integrity sha512-hti/R0pS0q1/xx+TsI73XIqk26eBsISZ2R0wUijXIngRK9R/e7Xw/cXVxQK7R5JjW+SV4zGcn5hXjudkN/pLIw==
+  dependencies:
+    "@types/prop-types" "*"
+    csstype "^3.0.2"
+
 "@types/resolve@^1.20.2":
   version "1.20.6"
   resolved "https://registry.yarnpkg.com/@types/resolve/-/resolve-1.20.6.tgz#e6e60dad29c2c8c206c026e6dd8d6d1bdda850b8"
@@ -13417,6 +13425,18 @@ tippy.js@^6.3.1, tippy.js@^6.3.7:
   integrity sha512-E1d3oP2emgJ9dRQZdf3Kkn0qJgI6ZLpyS5z6ZkY1DF3kaQaBsGZsndEpHwx+eC+tYM41HaSNvNtLx8tU57FzTQ==
   dependencies:
     "@popperjs/core" "^2.9.0"
+
+tiptap-extension-resize-image@^1.1.7:
+  version "1.1.7"
+  resolved "https://registry.yarnpkg.com/tiptap-extension-resize-image/-/tiptap-extension-resize-image-1.1.7.tgz#ebd4ce2babff191382763f6406b3a31f207b0aba"
+  integrity sha512-PrYKPufFJijjiV8Tp/gZU84sCTzLnf/65zKzgHL2GNdY9C9VtaPME93qIZxUrIppXRF9oB8q+KWFHFVTJQei7w==
+
+tiptap-imagresize@^1.1.0:
+  version "1.1.0"
+  resolved "https://registry.yarnpkg.com/tiptap-imagresize/-/tiptap-imagresize-1.1.0.tgz#db6be6f4f1bf699e5648ef9127f6ea97003b89ae"
+  integrity sha512-lX3rIhyDzO17ngZALLj5dg3QG1jXqLg3rsOp4AU30m4i553u572z+uas1GIhODYWDrFU9cywOwNhu1HhgAaggw==
+  dependencies:
+    "@types/react" "^18.0.38"
 
 title-case@^3.0.3:
   version "3.0.3"

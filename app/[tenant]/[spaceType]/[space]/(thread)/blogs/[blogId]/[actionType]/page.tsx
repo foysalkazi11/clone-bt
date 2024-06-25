@@ -19,6 +19,8 @@ import TextAlign from "@tiptap/extension-text-align";
 import StarterKit from "@tiptap/starter-kit";
 import TiptapLink from "@tiptap/extension-link";
 import Image from "@tiptap/extension-image";
+import ImageResize from "tiptap-extension-resize-image";
+
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
@@ -60,6 +62,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
         openOnClick: false,
       }),
       Image,
+      ImageResize,
     ],
     autofocus: true,
     content: ``,
@@ -116,31 +119,6 @@ const BlogEditor = (props: BlogDetailsProps) => {
 
   const [editBlog, { loading: editLoading }] = useMutation(EDIT_SPACE_BLOG, {
     refetchQueries: [GET_ARCHIVES],
-    update(cache, { data }) {
-      if (!data) return;
-      const editASpaceBlog = data.editASpaceBlog;
-      // cache.modify({
-      //   id: cache.identify({ __typename: "SpaceBlog", _id: blog?._id }),
-      //   fields: editASpaceBlog,
-      // });
-
-      // cache.updateQuery(
-      //   {
-      //     query: GET_SPACE_BLOGS,
-      //     variables: {
-      //       spaceId: space,
-      //     },
-      //   },
-      //   (prevCache) => {
-      //     return {
-      //       getAllSpaceBlogs: prevCache!.getAllSpaceBlogs.map((blog) => {
-      //         if (blog._id === editASpaceBlog._id) return editASpaceBlog;
-      //         else return blog;
-      //       }),
-      //     };
-      //   },
-      // );
-    },
   });
 
   const onSubmit = async () => {
