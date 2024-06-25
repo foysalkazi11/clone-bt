@@ -19,7 +19,7 @@ import TenantCard from "./partials/TenantCard.component";
 import createNumArray from "utils/arrar/createNumArray";
 import { signOut } from "aws-amplify/auth";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { faBars } from "@fortawesome/pro-light-svg-icons";
+import { faBars, faTimes } from "@fortawesome/pro-light-svg-icons";
 const numberArray = createNumArray(5);
 
 const dashboardLink = [
@@ -150,7 +150,8 @@ const WelcomeText = ({ userName = "Name" }: { userName: string }) => {
 };
 
 const Header = () => {
-  const [activeLink, setActiveLink] = useState<TActiveLink | null>(null);
+  const [activeLink, setActiveLink] = useState<TActiveLink | null>("Dashboard");
+  const [openMobileNav, setOpenMobileNav] = useState<boolean>(false);
   const router = useRouter();
 
   const handleSignOut = async () => {
@@ -159,33 +160,115 @@ const Header = () => {
     // window.location.replace(`/${tenant}`);
   };
   return (
-    <nav className={styles.header}>
-      <div className={styles.header__logoContainer}>
-        <img
-          className={styles.header__logo}
-          src="/logo_primary.svg"
-          alt="logo"
-        />
-        <p className={styles.header__brandName}>BigTopa</p>
-      </div>
+    <>
+      <nav className={styles.header}>
+        <div className={styles.header__logoContainer}>
+          <img
+            className={styles.header__logo}
+            src="/logo_primary.svg"
+            alt="logo"
+          />
+          <p className={styles.header__brandName}>BigTopa</p>
+        </div>
 
-      <div className={styles.header__linkContainer}>
-        {dashboardLink.map((link, index) => {
-          return (
-            <Link
-              key={link.name + index}
-              href={link.url}
-              className={`${styles.header__link} ${
-                activeLink === link.name && styles.header__link__active
-              }`}
-            >
-              {link.name}
+        <div className={styles.header__linkContainer}>
+          {dashboardLink.map((link, index) => {
+            return (
+              <Link
+                key={link.name + index}
+                href={link.url}
+                className={`${styles.header__link} ${
+                  activeLink === link.name && styles.header__link__active
+                }`}
+              >
+                {link.name}
+              </Link>
+            );
+          })}
+        </div>
+        <div className={styles.header__buttonContainer}>
+          <Button
+            style={{ width: "15rem", height: "3.2rem", borderRadius: "6px" }}
+            variant="contained"
+            color="primary"
+          >
+            <Link href="/account/complete-profile">
+              <div className={styles.header__signOutBtn}>
+                <p className={styles.header__signOutBtn__text}>Create Tenant</p>
+                <Icon icon={faPlus} />
+              </div>
             </Link>
-          );
-        })}
+          </Button>
+          <Button
+            onClick={handleSignOut}
+            style={{
+              width: "11.7rem",
+              height: "3.2rem",
+              borderRadius: ".6rem",
+            }}
+            variant="contained"
+            color="primary"
+          >
+            <div className={styles.header__signOutBtn}>
+              <p className={styles.header__signOutBtn__text}>Sign Out</p>
+              <FontAwesomeIcon icon={faArrowRightToBracket} />
+            </div>
+          </Button>
+        </div>
+
+        <div className={styles.header__menuBars}>
+          <Icon
+            size={24}
+            icon={openMobileNav ? faTimes : faBars}
+            onClick={() => setOpenMobileNav((pre) => !pre)}
+          />
+        </div>
+      </nav>
+      <div className={`${styles.mobileNavContainer}`}>
+        <MobileNav
+          activeLink={activeLink}
+          setActiveLink={setActiveLink}
+          handleSignOut={handleSignOut}
+          showMenu={openMobileNav}
+        />
       </div>
-      <div className={styles.header__buttonContainer}>
+    </>
+  );
+};
+
+type MobileNavProps = {
+  activeLink: TActiveLink | null;
+  setActiveLink: React.Dispatch<React.SetStateAction<TActiveLink | null>>;
+  handleSignOut: () => void;
+  showMenu: boolean;
+};
+
+const MobileNav = ({
+  activeLink,
+  setActiveLink,
+  handleSignOut,
+  showMenu = false,
+}: MobileNavProps) => {
+  return (
+    <div
+      className={`${styles.mobileNavContainer__content} ${showMenu && styles.mobileNavContainer__content__show}`}
+    >
+      {dashboardLink.map((link, index) => {
+        return (
+          <Link
+            key={link.name + index}
+            href={link.url}
+            className={`${styles.header__link} ${
+              activeLink === link.name && styles.header__link__active
+            }`}
+          >
+            {link.name}
+          </Link>
+        );
+      })}
+      <div className={"flex ai-center"}>
         <Button
+          className="mr-20"
           style={{ width: "15rem", height: "3.2rem", borderRadius: "6px" }}
           variant="contained"
           color="primary"
@@ -213,11 +296,7 @@ const Header = () => {
           </div>
         </Button>
       </div>
-
-      <div className={styles.header__menuBars}>
-        <Icon size={24} icon={faBars} />
-      </div>
-    </nav>
+    </div>
   );
 };
 export default Dashboard;
