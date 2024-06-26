@@ -38,7 +38,6 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
             variant="fade"
             onClick={exitRoom}
             className="mr-20"
-            iconColor="primary"
           />
         )}
         <Icon

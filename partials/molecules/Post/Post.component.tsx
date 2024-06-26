@@ -99,14 +99,11 @@ const Post = (props: PostProps) => {
 
   let touchTimer: any;
   const onTouchStart = () => {
-    touchTimer = setTimeout(functionality, 1500);
+    touchTimer = setTimeout(() => {
+      onShowOptions(message);
+      touchTimer = null;
+    }, 1000);
   };
-
-  const functionality = () => {
-    onShowOptions(message);
-    touchTimer = null;
-  };
-
   const onTouchEnd = () => {
     clearTimeout(touchTimer);
   };
