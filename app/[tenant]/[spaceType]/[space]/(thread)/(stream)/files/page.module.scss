@@ -71,10 +71,12 @@
 }
 
 .image {
-  box-shadow: rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.06) 0px 1px 2px 0px;
+  box-shadow:
+    rgba(0, 0, 0, 0.1) 0px 1px 3px 0px,
+    rgba(0, 0, 0, 0.06) 0px 1px 2px 0px;
   margin-bottom: 2rem;
   border-radius: 9px;
-  overflow: hidden;
+  // overflow: hidden;
   cursor: pointer;
   position: relative;
   &:hover &__info {
@@ -97,9 +99,11 @@
     height: 15rem;
     width: 100%;
     object-fit: cover;
+    border-radius: 9px;
   }
   figcaption {
     padding: 7px 5px 7px 1rem;
+
     h6 {
       color: var(--color-text-dark);
       flex-grow: 1;
@@ -116,6 +120,7 @@
       @include flex(between);
     }
     &--desktop {
+      padding: 0.5rem 0;
       display: flex;
       align-items: center;
       @include flex(between);
@@ -126,7 +131,7 @@
   }
 
   &__createDate {
-    font-size: 1.2rem;
+    font-size: 1.2rem !important;
   }
 }
 

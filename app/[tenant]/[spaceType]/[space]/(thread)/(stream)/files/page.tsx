@@ -7,14 +7,15 @@ import {
   faArrowDownArrowUp,
   faCommentLines,
   faEllipsisV,
+  faFolders,
   faInfo,
   faSearch,
   faTrash,
 } from "@fortawesome/pro-light-svg-icons";
 import { faShelves } from "@fortawesome/pro-regular-svg-icons";
 import Link from "next/link";
-import React, { Fragment, useState } from "react";
-import { useQuery } from "@apollo/client";
+import React, { Fragment, useMemo, useState } from "react";
+import { useMutation, useQuery } from "@apollo/client";
 
 import styles from "./page.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
@@ -32,11 +33,17 @@ import { DocsLoading } from "./partials/Skeleton.component";
 import { useRoom } from "context/Room.context";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import useShelf from "hooks/api/useShelf";
+import Submenu from "@atomic/organism/submenu/Submenu.component";
+import { GET_ARCHIVES, UPDATE_SHELF } from "@graphql/archive.graphql";
+import { useParams } from "next/navigation";
+import {
+  notificationLoading,
+  notificationUpdate,
+} from "@atomic/atoms/Notification.component";
 
 const Files = () => {
   const { id } = useSpace();
   const { slug: room } = useRoom();
-  const addToShelf = useShelf(id, "66696128063cf4bb86fc24c2");
 
   const { data: files, loading: filesLoading } = useQuery(GET_FILES, {
     variables: {
@@ -89,7 +96,7 @@ const Files = () => {
             show={display === "images"}
             images={images?.listUserImages?.images ?? []}
             loading={imagesLoading}
-            addToShelf={addToShelf}
+            spaceId={id}
           />
           <Docs
             show={display === "docs"}
@@ -106,13 +113,40 @@ interface ImagesProps {
   images: ImagesQuery["listUserImages"]["images"];
   show: boolean;
   loading?: boolean;
-  addToShelf: (data: { files?: string[]; blogs?: string[] }) => void;
+  // addToShelf: (data: { files?: string[]; blogs?: string[] }) => void;
+  spaceId?: string;
 }
 const Images = (props: ImagesProps) => {
-  const { show, images, loading = false, addToShelf } = props;
+  const { show, images, loading = false, spaceId = "" } = props;
   const [showImage, setShowImage] = useState(false);
   const [image, setImage] = useState("");
+  const { data } = useQuery(GET_ARCHIVES, {
+    variables: { spaceId },
+    skip: !spaceId,
+  });
 
+  const addToShelf = useShelf(spaceId);
+
+  const folders = useMemo(() => {
+    return data?.getAllSpaceArchives.length ? data.getAllSpaceArchives : [];
+  }, [data?.getAllSpaceArchives]);
+  const handleAddToFolder = async ({
+    files,
+    blogs,
+    archiveId,
+  }: {
+    files?: string[] | undefined;
+    blogs?: string[] | undefined;
+    archiveId: string;
+  }) => {
+    const toastId = notificationLoading();
+    try {
+      await addToShelf({ files, blogs, archiveId });
+      notificationUpdate(toastId, "Updated successfully");
+    } catch (error) {
+      notificationUpdate(toastId, "Update failed", "error");
+    }
+  };
   const isMobile = useMediaQuery("sm");
 
   const onShowImage = (image: string) => {
@@ -173,23 +207,34 @@ const Images = (props: ImagesProps) => {
                       iconSize={16}
                     />
                   </Link>
+
                   <Menu
-                    items={[
-                      {
-                        title: "Add to Shelf",
-                        icon: faShelves,
-                        handler: () => {
-                          addToShelf({ files: [_id!] });
-                        },
-                      },
-                      { title: "Delete", icon: faTrash },
-                    ]}
+                    items={
+                      folders?.length
+                        ? [
+                            {
+                              title: "Add to Shelf",
+                              icon: faShelves,
+                              submenu: folders.map((folder) => ({
+                                title: folder.archiveName,
+                                icon: faFolders,
+                                handler: () =>
+                                  handleAddToFolder({
+                                    files: [_id!],
+                                    archiveId: folder._id,
+                                  }),
+                              })),
+                            },
+                            { title: "Delete", icon: faTrash },
+                          ]
+                        : [{ title: "Delete", icon: faTrash }]
+                    }
                   >
                     <IconButton icon={faEllipsisV} size={25} iconSize={16} />
                   </Menu>
                 </span>
               </div>
-              <p className={styles.images__createDate}>{timestamp}</p>
+              <p className={styles.image__createDate}>{timestamp}</p>
             </figcaption>
           </figure>
         );
@@ -197,7 +242,7 @@ const Images = (props: ImagesProps) => {
     </section>
   );
 };
-
+// addToShelf({ files: [_id!] });
 interface FilesProps {
   files: FilesQuery["listUserFiles"]["files"];
   show: boolean;
