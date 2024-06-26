@@ -5,6 +5,10 @@
   background-color: white;
   height: calc(100vh - 115px);
   overflow: auto;
+  @include respond(md) {
+    padding: 1rem 0.5rem;
+    height: calc(100vh - 65px);
+  }
   &__menu {
     @include flex(between);
   }
@@ -13,13 +17,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    // padding: 0 1rem;
     padding-top: 0.2rem;
-    // padding-bottom: 3rem;
-    // display: none;
-    // @include respond(md) {
-    //   display: flex;
-    // }
   }
 
   &__blogTextContainer {
@@ -38,11 +36,12 @@
 
   &__title {
     width: 100%;
-    // margin: 2rem 0;
     margin-bottom: 2rem;
-
     font-size: 2.4rem;
-    // padding: 1rem 0;
+    @include respond(md) {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
     &,
     &:focus {
       border: none;
@@ -53,6 +52,9 @@
     display: flex;
     align-items: center;
     margin-bottom: 3rem;
+    @include respond(md) {
+      margin-bottom: 1.5rem;
+    }
     > img {
       height: 3rem;
       width: 3rem;
