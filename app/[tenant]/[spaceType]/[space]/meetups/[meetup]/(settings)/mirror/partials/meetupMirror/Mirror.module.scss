@@ -1,0 +1,107 @@
+@import "mixins";
+
+.mirrorContainer {
+  &__imageContainer {
+    width: 100%;
+    max-width: 46rem;
+    height: 32rem;
+    position: relative;
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 0.5rem;
+    }
+  }
+  &__controlButtons {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 5.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 2.5rem;
+  }
+
+  &__tabContainer {
+    width: 100%;
+    padding-top: 2.5rem;
+    // padding-left: 4rem;
+    // padding-right: 4rem;
+    // margin: auto;
+    // display: flex;
+    // align-items: center;
+    // justify-content: center;
+  }
+}
+
+.mirrorSettingsContainer {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 3rem;
+
+  &__singleSetting {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    &__checker {
+      width: 3.6rem;
+    }
+    &__input {
+      flex: 1;
+    }
+  }
+}
+
+.dropdownList {
+  // font-family: Segoe UI;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 18.62px;
+  color: #1c1c1c;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  &:hover {
+    background-color: var(--bg-light);
+  }
+}
+
+.soundWaveBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  width: 3.6rem;
+  height: 3.6rem;
+  gap: 2px;
+  &__line {
+    width: 100%;
+    height: 2px;
+    border-bottom: 2px solid var(--primary-color);
+  }
+}
+.payBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  border: 1px solid #d1cece;
+}
+
+.meetupButton {
+  @include flex(C);
+  margin-top: 1rem;
+  font-size: 1.4rem;
+  border: 1px solid var(--primary-color, #fe5d1f);
+  padding: 7px 15px;
+  color: var(--primary-color, #fe5d1f);
+  border-radius: 5px;
+  > svg {
+    margin-left: 10px;
+  }
+}

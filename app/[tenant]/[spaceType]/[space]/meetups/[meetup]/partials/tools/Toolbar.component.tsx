@@ -7,6 +7,7 @@ import {
   faVideo,
 } from "@fortawesome/pro-solid-svg-icons";
 import {
+  IconDefinition,
   faEllipsisVertical,
   faFaceSmile,
   faHand,
@@ -17,8 +18,14 @@ import {
 import Tippy, { TippyPopover } from "library/tippy";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Menu from "@atomic/atoms/Menu/Menu.component";
-
-const tools = [
+import useNavigation from "hooks/useNavigation";
+import { useRouter } from "next/navigation";
+import routes from "routes";
+const tools: {
+  name: string;
+  icon: IconDefinition;
+  handler?: () => void;
+}[] = [
   {
     name: "Microphone",
     icon: faMicrophone,
@@ -50,24 +57,6 @@ const tools = [
   },
 ];
 
-const toolbarMenu = [
-  ...tools,
-  {
-    name: "Close",
-    icon: faRectangleXmark,
-  },
-  // {
-  //   name: "More",
-  //   icon: faEllipsisVertical,
-  // },
-];
-const toolboxMenu = [
-  ...tools,
-  {
-    name: "Screen Cast",
-    icon: faScreencast,
-  },
-];
 const Toolbar = () => {
   const [activeMenus, setActiveMenus] = React.useState([
     "Microphone",
@@ -78,6 +67,24 @@ const Toolbar = () => {
     (tool: string) => activeMenus.includes(tool),
     [activeMenus],
   );
+
+  const navigation = useNavigation();
+  const router = useRouter();
+
+  const toolbarMenu = [
+    ...tools,
+    {
+      name: "Close",
+      icon: faRectangleXmark,
+      handler: () =>
+        router.push(navigation.toSpace({ page: routes.library.meetups })),
+    },
+    // {
+    //   name: "More",
+    //   icon: faEllipsisVertical,
+    // },
+  ];
+
   return (
     <div className={styles.toolbarContainer}>
       {toolbarMenu?.map((menu) => (
@@ -86,6 +93,7 @@ const Toolbar = () => {
           color={isActive(menu.name) ? "primary" : "#707070"}
           icon={menu.icon}
           size={24}
+          onClick={() => (menu.handler ? menu.handler() : null)}
         />
       ))}
       <TippyPopover content={<ToolBox />}>
@@ -101,6 +109,14 @@ const Toolbar = () => {
 };
 
 const ToolBox = () => {
+  const toolboxMenu = [
+    ...tools,
+    {
+      name: "Screen Cast",
+      icon: faScreencast,
+    },
+  ];
+
   return (
     <div className={styles.toolboxContainer}>
       <div className={styles.toolboxContainer__header}>
