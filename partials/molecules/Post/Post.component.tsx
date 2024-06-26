@@ -99,7 +99,7 @@ const Post = (props: PostProps) => {
 
   let touchTimer: any;
   const onTouchStart = () => {
-    touchTimer = setTimeout(functionality, 2000);
+    touchTimer = setTimeout(functionality, 1500);
   };
 
   const functionality = () => {
