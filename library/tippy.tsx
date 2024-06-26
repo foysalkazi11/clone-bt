@@ -33,7 +33,7 @@ type TippyPopover = TippyProps & {
 export const TippyPopover = ({
   content,
   children,
-  placement = "bottom",
+  placement = "auto",
   ...props
 }: TippyPopover) => {
   const [ariaExpanded, setAriaExpanded] = React.useState(false);
