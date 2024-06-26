@@ -7,21 +7,24 @@ import styles from "./Menu.module.scss";
 import useHideOnClickOutside from "hooks/interface/useHideOnClickOutside";
 import { TippyPopover } from "library/tippy";
 //import "tippy.js/themes/light-border.css";
+import Popover from "@popperjs/core";
 
 export type TMenu = {
   title: string;
   icon?: IconDefinition;
   url?: string;
   handler?: any;
+  submenu?: TMenu[];
 };
 
 interface MenuProps {
   items?: TMenu[];
   children: ReactElement<any, string | JSXElementConstructor<any>> | undefined;
+  placement?: Popover.Placement;
 }
 
 const Menu = (props: MenuProps) => {
-  const { children, items = [] } = props;
+  const { children, items = [], placement = "auto" } = props;
   const [show, setShow] = useState(false);
   const ref = useHideOnClickOutside(() => {
     setShow(false);
@@ -29,6 +32,7 @@ const Menu = (props: MenuProps) => {
 
   return (
     <TippyPopover
+      placement={placement}
       content={
         <div
         // ref={ref}
@@ -44,20 +48,15 @@ const Menu = (props: MenuProps) => {
               <ul>
                 {items?.map((menu) => (
                   <li key={menu.title}>
-                    <Link
-                      href={menu.url || ""}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (menu && menu?.handler) {
-                          e.preventDefault();
-                          menu.handler(e);
-                        }
-                        setShow(false);
-                      }}
-                    >
-                      <Icon icon={menu.icon} className="mr-10" />
-                      {menu.title}
-                    </Link>
+                    {menu?.submenu?.length ? (
+                      <Menu
+                        placement="right"
+                        items={menu?.submenu}
+                        children={<MenuItem menu={menu} />}
+                      />
+                    ) : (
+                      <MenuItem menu={menu} />
+                    )}
                   </li>
                 ))}
               </ul>
@@ -68,6 +67,44 @@ const Menu = (props: MenuProps) => {
     >
       {children}
     </TippyPopover>
+  );
+};
+
+type MenuProp = {
+  menu: TMenu;
+  setShow?: (value: React.SetStateAction<boolean>) => void;
+};
+const MenuItem = ({ menu, setShow = () => {} }: MenuProp) => {
+  if (menu?.url) {
+    return (
+      <Link
+        className={styles.menu__list__item}
+        href={menu.url || ""}
+        onClick={(e) => {
+          e.stopPropagation();
+          setShow(false);
+        }}
+      >
+        {menu?.icon && <Icon icon={menu.icon} className="mr-10" />}
+        {menu.title}
+      </Link>
+    );
+  }
+  return (
+    <div
+      className={styles.menu__list__item}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (menu && menu?.handler) {
+          e.preventDefault();
+          menu.handler(e);
+        }
+        setShow(false);
+      }}
+    >
+      {menu?.icon && <Icon icon={menu.icon} className="mr-10" />}
+      {menu.title}
+    </div>
   );
 };
 

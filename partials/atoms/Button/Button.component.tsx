@@ -27,7 +27,7 @@ const Button: React.FC<ButtonProps> = (props) => {
   let variantClass: string;
   switch (variant) {
     case "contained":
-      variantClass = "-contained";
+      variantClass = "";
       break;
     case "outlined":
       variantClass = "-outline";
