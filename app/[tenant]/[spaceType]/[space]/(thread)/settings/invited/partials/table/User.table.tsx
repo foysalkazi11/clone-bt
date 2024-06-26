@@ -18,6 +18,7 @@ import {
 import { useMutation } from "@apollo/client";
 import { WITHDRAW_INVITE } from "@graphql/invited.graphql";
 import { updateSpaceInviteList, updateTenantInviteList } from "../utils";
+import useWithdrawInvite from "hooks/api/useWithdrawInvite";
 
 function getUserName(email: string) {
   // Define common separators
@@ -130,7 +131,7 @@ export const columns = [
       // eslint-disable-next-line react-hooks/rules-of-hooks
       const { handleInviteUser } = useInviteUser();
       // eslint-disable-next-line react-hooks/rules-of-hooks
-      const [withdrawInvitation] = useMutation(WITHDRAW_INVITE);
+      const { handleWithdrawInvite } = useWithdrawInvite();
 
       const original = info.row.original;
 
@@ -160,13 +161,10 @@ export const columns = [
         }
       };
 
-      const handleWithdrawInvite = async (
-        inviteId: string,
-        spaceId: string,
-      ) => {
+      const funWithdrawInvite = async (inviteId: string, spaceId: string) => {
         const toastId = notificationLoading();
         try {
-          await withdrawInvitation({
+          await handleWithdrawInvite({
             variables: { input: { inviteId, isSpaceInvite: !!spaceId } },
             update: (cache, { data }) => {
               spaceId
@@ -187,17 +185,14 @@ export const columns = [
           items={[
             {
               icon: faPaperPlane,
-              title: "Resent",
+              title: "Resend",
               handler: () => handleResendInvite(original),
             },
             {
               icon: faTrash,
               title: "Withdraw",
               handler: () =>
-                handleWithdrawInvite(
-                  original._id || "",
-                  original.spaceId || "",
-                ),
+                funWithdrawInvite(original._id || "", original.spaceId || ""),
             },
           ]}
         >

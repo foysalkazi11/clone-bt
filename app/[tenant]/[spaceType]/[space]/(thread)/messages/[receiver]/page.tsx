@@ -1,14 +1,11 @@
 "use client";
-import Panel from "@atomic/molecules/Panel/Panel.component";
-import React, { Fragment, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 
 import styles from "./page.module.scss";
 import useNavigation from "hooks/useNavigation";
 import usePanelNavigation from "hooks/usePanelNavigation";
 import { useSpace } from "context/Space.context";
-import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
 import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
-import Modal from "@atomic/molecules/Modal/Modal.component";
 import ThreadHeader from "@atomic/organism/Threads/partials/Header.component";
 import Posts from "@atomic/organism/Threads/partials/Streams.component";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
@@ -21,8 +18,6 @@ import {
   TSelectedMessage,
 } from "@atomic/molecules/Post/Post.component";
 import usePagination from "../hooks/usePagination";
-import MessageList from "@atomic/templates/messages/MessageList.template";
-import { faMessageDots } from "@fortawesome/pro-light-svg-icons";
 import usePost from "../hooks/usePost";
 
 interface MessagePageProps {

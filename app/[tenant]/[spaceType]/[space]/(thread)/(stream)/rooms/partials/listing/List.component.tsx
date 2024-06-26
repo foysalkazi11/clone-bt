@@ -67,7 +67,7 @@ const Room = (props: TRoom) => {
   const roomRoute = navigation.toSpace({
     spaceType: spaceId.spaceType,
     space: spaceId.slug,
-    page: routes.library.rooms,
+    page: routes.library.participants,
     queryParams: { room: slug },
   });
   return (

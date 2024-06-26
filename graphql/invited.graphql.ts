@@ -43,6 +43,7 @@ export const GET_SPACE_INVITE_INFO = gql(`
 		role
 		status
 		message
+		joinDate
 		createdBy{
 			_id
 			email
@@ -61,3 +62,8 @@ export const WITHDRAW_INVITE = gql(`
   mutation WithdrawInvite($input: WithdrawInviteInput!) {
     withdrawInvite(input: $input)
   }`);
+
+export const ACCEPT_ROOM_INVITE = gql(`
+  mutation AcceptRoomInvite($token: String!) {
+  acceptRoomInvite(token: $token)
+}`);

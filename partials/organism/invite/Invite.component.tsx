@@ -26,6 +26,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import notification from "@atomic/atoms/Notification.component";
 import SentInvite from "./partials/sentInvite/SentInvite.component";
+import { useRoom } from "context/Room.context";
+import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
+import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 
 const radioButtons = [
   { id: "Invite", value: "Invite" },
@@ -55,37 +58,36 @@ export type UseData = {
 type InviteProps = {
   handleInviteSubmit: (value: any) => void;
   role?: Option[];
-  meetupId?: string;
-  roomId?: string;
   inviteSubmittedLoading?: boolean;
 };
 
 const Invite = ({
   handleInviteSubmit = () => {},
   role = [],
-  meetupId = "",
-  roomId = "",
   inviteSubmittedLoading = false,
 }: InviteProps) => {
-  const [radioOption, setRadioOption] = React.useState("Invite");
-  // const [searchTerm, setSearchTerm] = React.useState("");
-  const [message, setMessage] = React.useState("");
+  const [toggler, setToggler] = React.useState(true);
+  // const [radioOption, setRadioOption] = React.useState("Invite");
   const [showSuggestionBox, setShowSuggestionBox] = React.useState(false);
   const [selectedUser, setSelectedUser] = React.useState<UseData[]>([]);
-  const [useRole, setUserRole] = React.useState("");
   const hideOnClickOutsideRef = useHideOnClickOutside(() =>
     setShowSuggestionBox(false),
   );
+  const params = useParams();
+  const { tenant = "", spaceType = "", space = "" } = params;
+  const { slug: roomId = "", isRoom } = useRoom();
+  const meetupId = "";
+
   const methods = useForm({
-    defaultValues: roomId ? { ...inviteDefault, role: "USER" } : inviteDefault,
+    defaultValues: roomId
+      ? { ...inviteDefault, role: "PARTICIPANT" }
+      : inviteDefault,
     resolver: zodResolver(inviteSchema),
   });
 
   const searchTerm = methods.watch("email");
 
   const debounceValue = useDebounce(searchTerm, 300);
-  const params = useParams();
-  const space = params?.space;
   const [getUsersList, { data, loading }] = useLazyQuery(
     GET_USERS_FOR_SPACE_INVITE_LIST,
   );
@@ -115,8 +117,6 @@ const Invite = ({
 
   // handle submit
   const onSubmit: SubmitHandler<TInvite> = async (data) => {
-    console.log(data);
-
     const findUser = isUserExistWithinSuggestions(data.email);
     const userExist = isUserExistWithinSelected(data.email);
     let newData: UseData = {
@@ -155,7 +155,7 @@ const Invite = ({
             findUser.displayName ||
             `${findUser.firstName} ${findUser.lastName}` ||
             findUser.email,
-          role: findUser.role || "",
+          // role: findUser.role || "",
           image: findUser.image || "",
           _id: findUser?._id || "",
         };
@@ -226,15 +226,26 @@ const Invite = ({
   return (
     <div>
       <div className={styles.radioButtonContainer}>
-        <RadioButton
+        <ToggleCard
+          noRoute
+          toggler={toggler}
+          setTogglerFunc={setToggler}
+          leftToggleHeading="Invite"
+          rightToggleHeading="Sent"
+          headingStyle={{
+            padding: "15px 5px",
+          }}
+        />
+
+        {/* <RadioButton
           onChange={(e) => setRadioOption(e.target.value)}
           selected={radioOption}
           options={radioButtons}
           name="invite"
-        />
+        /> */}
       </div>
 
-      {radioOption === "Invite" && (
+      {toggler ? (
         <>
           <FormProvider {...methods}>
             <form onSubmit={methods.handleSubmit(onSubmit)}>
@@ -293,7 +304,12 @@ const Invite = ({
           {selectedUser?.length ? (
             <div className={styles.selectedUserContainer}>
               {selectedUser?.map((item, index) => (
-                <TippyTooltip key={index} content={item?.role || ""}>
+                <TippyTooltip
+                  key={index}
+                  content={
+                    capitalizeFirstLetter(item?.role?.toLowerCase()) || ""
+                  }
+                >
                   <div
                     className={styles.selectedUserContainer__selectedUser}
                     key={index}
@@ -329,13 +345,15 @@ const Invite = ({
               {inviteSubmittedLoading ? (
                 <Spinner size={24} />
               ) : (
-                "Save Invitation"
+                "Send Invitation"
               )}
             </Button>
           </div>
         </>
+      ) : (
+        <SentInvite />
       )}
-      {radioOption === "Sent" && <SentInvite />}
+      {/* {radioOption === "Sent" && <SentInvite />} */}
     </div>
   );
 };

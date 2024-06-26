@@ -52,7 +52,19 @@ const RoomForm = ({
   const [toggler, setToggler] = useState(true);
   // const [isActive, setIsActive] = useState(false);
 
-  const [createRoom, createState] = useMutation(CREATE_ROOM);
+  const [createRoom, createState] = useMutation(CREATE_ROOM, {
+    update: (cache, { data }) => {
+      if (data?.createNewSpaceRoom) {
+        cache.modify({
+          fields: {
+            getAllSpaceRooms(existing) {
+              return [data.createNewSpaceRoom, ...existing];
+            },
+          },
+        });
+      }
+    },
+  });
 
   const onSubmit = async (data: TCreateRoom) => {
     const { isRequestAccess, isSendNotification, ...rest } = data;

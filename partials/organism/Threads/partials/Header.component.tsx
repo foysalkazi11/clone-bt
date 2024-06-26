@@ -8,12 +8,14 @@ import {
   faEllipsisV,
   faDoorOpen,
   faRightFromBracket,
+  faArrowLeft,
 } from "@fortawesome/pro-light-svg-icons";
 import { useSpace } from "context/Space.context";
 import { SPACE_ICON } from "data/spaces";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { useRoom } from "context/Room.context";
+import { useParams } from "next/navigation";
 
 interface ThreadHeaderProps {
   isRoom: boolean;
@@ -22,30 +24,30 @@ interface ThreadHeaderProps {
 
 const ThreadHeader = (props: ThreadHeaderProps) => {
   const { title = "Unknown" } = props;
-  const { space } = useSpace();
+  const { spaceType } = useParams<{ spaceType: string }>();
   const { isRoom, name, exitRoom } = useRoom();
   const isMobile = useMediaQuery("md");
-
-  console.log(useRoom());
 
   const headline = isRoom ? name : title;
   return (
     <header className={styles.header}>
       <h3>
+        {isRoom && (
+          <IconButton
+            icon={faArrowLeft}
+            variant="fade"
+            onClick={exitRoom}
+            className="mr-20"
+            iconColor="primary"
+          />
+        )}
         <Icon
-          icon={isRoom ? faDoorOpen : SPACE_ICON[space.spaceType]}
+          icon={isRoom ? faDoorOpen : SPACE_ICON[spaceType.toLocaleUpperCase()]}
           size={20}
           color="#fd5109"
         />
         {headline || <Skeleton width={300} />}
       </h3>
-      {isRoom && (
-        <IconButton
-          icon={faRightFromBracket}
-          variant="fade"
-          onClick={exitRoom}
-        />
-      )}
       {!isMobile && (
         <Menu items={[{ title: "Archive", icon: faHome }]}>
           <IconButton icon={faEllipsisV} variant="fade" />

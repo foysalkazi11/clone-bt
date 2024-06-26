@@ -94,10 +94,8 @@ const Blog = (props: BlogsQuery["getAllSpaceBlogs"][number]) => {
     author,
     spaceId,
     createdAt,
-    updatedAt,
   } = props;
-
-  const { id } = useSpace();
+  const { slug: roomId } = useRoom();
 
   const { navigate } = usePanel();
   const { toSpace } = useNavigation();
@@ -111,7 +109,10 @@ const Blog = (props: BlogsQuery["getAllSpaceBlogs"][number]) => {
   const [deleteBlog] = useMutation(DELETE_SPACE_BLOG, {
     update(cache) {
       cache.updateQuery(
-        { query: GET_SPACE_BLOGS, variables: { spaceId: id } },
+        {
+          query: GET_SPACE_BLOGS,
+          variables: { spaceId: spaceId.slug, roomId: roomId },
+        },
         (prevCache) => {
           if (!prevCache) return;
           cache.evict({ id: `${__typename}:${_id}` });
@@ -129,8 +130,8 @@ const Blog = (props: BlogsQuery["getAllSpaceBlogs"][number]) => {
     deleteBlog({
       variables: {
         input: {
-          spaceId: id,
-          spaceBlogId: _id,
+          spaceId: spaceId.slug,
+          spaceBlogId: slug,
         },
       },
     });

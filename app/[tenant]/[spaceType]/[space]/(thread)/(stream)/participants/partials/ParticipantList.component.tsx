@@ -23,7 +23,7 @@ import { List, Grid } from "./View.component";
 const ParticipantList = () => {
   const params = useParams();
   const { id } = useSpace();
-  const { slug: roomId, isRoom } = useRoom();
+  const { slug: roomId = "", isRoom } = useRoom();
   const [showList, setShowList] = useState(false);
   const [page, setPage] = useState(1);
 

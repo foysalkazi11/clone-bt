@@ -51,7 +51,7 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
             <IconButton variant="outline" icon={faPlus} />
           </Menu>
           <IconButton variant="outline" icon={faSearch} />
-          <IconButton variant="outline" icon={faCalendarDays} />
+          {/* <IconButton variant="outline" icon={faCalendarDays} /> */}
         </div>
       </Actionbar>
       <div className={styles.meetups__content}>

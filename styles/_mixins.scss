@@ -165,12 +165,12 @@
 }
 @mixin sidePanelPaddingWrapper {
   padding: 1.5rem 3rem;
-  height: 100%;
   @include respond(lg) {
     padding: 1.5rem;
   }
   @include respond(md) {
     padding: 1.5rem 2rem;
+    height: 100%;
   }
   @include respond(400px) {
     padding: 1.5rem;

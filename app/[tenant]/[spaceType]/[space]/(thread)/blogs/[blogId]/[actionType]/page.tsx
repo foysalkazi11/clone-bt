@@ -2,31 +2,32 @@
 import { useMutation, useQuery } from "@apollo/client";
 import { useEditor } from "@tiptap/react";
 import { useUser } from "context/Auth.context";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 
 import styles from "./page.module.scss";
 import { GET_ARCHIVES } from "@graphql/archive.graphql";
 import {
   CREATE_SPACE_BLOG,
-  GET_SPACE_BLOGS,
   EDIT_SPACE_BLOG,
   GET_BLOG,
+  GET_SPACE_BLOGS,
 } from "@graphql/blog.graphql";
 import { useSpace } from "context/Space.context";
-import publish from "utils/publish";
 import DocumentEditor from "@atomic/molecules/Editor/Document";
 
 import TextAlign from "@tiptap/extension-text-align";
 import StarterKit from "@tiptap/starter-kit";
 import TiptapLink from "@tiptap/extension-link";
 import Image from "@tiptap/extension-image";
-import Link from "next/link";
+import ImageResize from "tiptap-extension-resize-image";
+
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useRouter } from "next/navigation";
-import { faMessagePen } from "@fortawesome/pro-solid-svg-icons";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
-import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import { toastSuccess } from "library/toast";
+import { useRoom } from "context/Room.context";
 
 interface BlogDetailsProps {
   params: {
@@ -40,13 +41,16 @@ const BlogEditor = (props: BlogDetailsProps) => {
   const { params } = props;
   const { blogId, actionType } = params;
 
+  const isEdit = actionType === "edit";
+
   const { id: space } = useSpace();
+  const { slug: roomId } = useRoom();
   const { id: user, name, image } = useUser();
+  const navigator = useNavigation();
 
   const [title, setTitle] = useState("");
   const [archive, setArchive] = useState("");
   const [isEditMode, setIsEditMode] = useState(false);
-  const { toSpace } = useNavigation();
 
   const editor = useEditor({
     extensions: [
@@ -58,6 +62,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
         openOnClick: false,
       }),
       Image,
+      ImageResize,
     ],
     autofocus: true,
     content: ``,
@@ -85,59 +90,36 @@ const BlogEditor = (props: BlogDetailsProps) => {
 
   const blog = data?.getASpaceBlogById ?? null;
 
-  const [createBlog, createState] = useMutation(CREATE_SPACE_BLOG, {
-    update(cache, { data }) {
-      if (!data) return;
-      const createNewSpaceBlog = data.createNewSpaceBlog;
-      cache.updateQuery(
-        {
-          query: GET_SPACE_BLOGS,
-          variables: {
-            spaceId: space,
+  const [createBlog, { loading: createLoading }] = useMutation(
+    CREATE_SPACE_BLOG,
+    {
+      update(cache, { data }) {
+        if (!data) return;
+        const createNewSpaceBlog = data.createNewSpaceBlog;
+        cache.updateQuery(
+          {
+            query: GET_SPACE_BLOGS,
+            variables: {
+              spaceId: space,
+              roomId: roomId,
+            },
           },
-        },
-        (prevCache) => {
-          return {
-            getAllSpaceBlogs: [
-              ...prevCache!.getAllSpaceBlogs,
-              createNewSpaceBlog,
-            ],
-          };
-        },
-      );
+          (prevCache) => {
+            return {
+              getAllSpaceBlogs: [
+                ...(prevCache?.getAllSpaceBlogs || []),
+                createNewSpaceBlog,
+              ],
+            };
+          },
+        );
+      },
     },
-  });
+  );
 
-  const [editBlog, editState] = useMutation(EDIT_SPACE_BLOG, {
+  const [editBlog, { loading: editLoading }] = useMutation(EDIT_SPACE_BLOG, {
     refetchQueries: [GET_ARCHIVES],
-    update(cache, { data }) {
-      if (!data) return;
-      const editASpaceBlog = data.editASpaceBlog;
-      cache.updateQuery(
-        {
-          query: GET_SPACE_BLOGS,
-          variables: {
-            spaceId: space,
-          },
-        },
-        (prevCache) => {
-          return {
-            getAllSpaceBlogs: prevCache!.getAllSpaceBlogs.map((blog) => {
-              if (blog._id === editASpaceBlog._id) return editASpaceBlog;
-              else return blog;
-            }),
-          };
-        },
-      );
-    },
   });
-
-  const onReset = () => {
-    setTitle("");
-    setIsEditMode(false);
-    editor!.commands.clearContent();
-    // if (onClose) onClose();
-  };
 
   const onSubmit = async () => {
     if (!title) return;
@@ -145,9 +127,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
     const description = text.length > 200 ? text.slice(0, 200) + "..." : text;
     const body = JSON.stringify(editor!.getJSON());
     if (isEditMode) {
-      await publish({
-        mutate: editBlog,
-        state: editState,
+      await editBlog({
         variables: {
           input: {
             archiveId: archive,
@@ -160,73 +140,61 @@ const BlogEditor = (props: BlogDetailsProps) => {
             },
           },
         },
-        success: "Edited a new blog post",
-        onSuccess: onReset,
       });
+      toastSuccess("Blog edited successfully");
+      router.push(
+        navigator.toSpace({
+          page: routes.library.blogs,
+          extension: [blogId],
+        }),
+      );
     } else {
-      await publish({
-        mutate: createBlog,
-        state: createState,
+      const blog = await createBlog({
         variables: {
           archive,
-          user,
           space,
           title,
           description,
           body,
         },
-        success: "Created a new blog post",
-        onSuccess: onReset,
       });
+      toastSuccess("Blog created successfully");
+      if (blog.data)
+        router.push(
+          navigator.toSpace({
+            page: routes.library.blogs,
+            extension: [blog?.data?.createNewSpaceBlog.slug],
+          }),
+        );
     }
   };
 
-  const blogs = toSpace({
-    spaceType: blog?.spaceId?.spaceType,
-    space: blog?.spaceId.slug,
-    page: routes.library.blogs,
-  });
-
   return (
-    <div>
-      <AdminHeader
-        middleText="Blog"
-        onClose={() => router.push(blogs)}
-        middleIcon={faMessagePen}
+    <div className={styles.editor}>
+      <input
+        className={styles.editor__title}
+        type="text"
+        placeholder="Title"
+        autoComplete="false"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
       />
-
-      <div className={styles.editor}>
-        {/* <div className={styles.editor__menu}>
-        <h5>Blog</h5>
-        <span>
-          <Icon icon={faChevronLeft} size={15} />1 of 1<Icon icon={faChevronRight} size={15} />
-        </span>
-        <Link href={`/${space}/blogs/`}>
-          <IconButton icon={faTimes} />
-        </Link>
-      </div> */}
-
-        <input
-          className={styles.editor__title}
-          type="text"
-          placeholder="Title"
-          autoComplete="false"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
+      <div className={styles.editor__info}>
+        <Avatar
+          src={blog?.author?.image || image}
+          size="2.5rem"
+          className="mr-20"
         />
-        <div className={styles.editor__info}>
-          <Avatar
-            src={blog?.author?.image || image}
-            size="2.5rem"
-            className="mr-20"
-          />
-          <span>{blog?.author?.displayName || name}</span>
-        </div>
-        <DocumentEditor editor={editor} archiveState={[archive, setArchive]} />
-        <button className={styles.editor__action} onClick={onSubmit}>
-          Save
-        </button>
+        <span>{isEdit ? blog?.author?.displayName : name}</span>
       </div>
+      <DocumentEditor editor={editor} archiveState={[archive, setArchive]} />
+      <button
+        className={styles.editor__button}
+        onClick={onSubmit}
+        disabled={!Boolean(editor?.state.doc.textContent.trim().length)}
+      >
+        {createLoading || editLoading ? <Spinner /> : "Save"}
+      </button>
     </div>
   );
 };

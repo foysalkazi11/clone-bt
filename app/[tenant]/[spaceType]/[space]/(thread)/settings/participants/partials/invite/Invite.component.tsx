@@ -41,7 +41,7 @@ const inviteDefault: TInvite = {
   // lastName: "",
   email: "",
   message: "",
-  role: RoleType.User,
+  role: RoleType.Admin,
 };
 
 const InviteModal = ({
@@ -61,7 +61,7 @@ const InviteModal = ({
     defaultValues: inviteDefault,
     resolver: zodResolver(inviteSchema),
   });
-
+  const userRole = methods.watch("role");
   const { handleInviteUser, loading } = useInviteUser();
   const [getUsersForSpaceInviteList, { data }] = useLazyQuery(
     GET_USERS_FOR_SPACE_INVITE_LIST,
@@ -151,6 +151,7 @@ const InviteModal = ({
               <RadioButton
                 options={spaceSlug ? SPACE_USER_TYPE : TENANT_USER_TYPE}
                 name="role"
+                selected={userRole}
               />
             </fieldset>
             {/* <fieldset className="col-6">

@@ -1,6 +1,5 @@
 .sentInviteUserContainer {
   width: 100%;
-  display: flex;
   //align-items: center;
   height: auto;
   //min-height: 13rem;
@@ -10,4 +9,47 @@
   //   flex-wrap: wrap;
   gap: 1rem;
   margin-top: 2rem;
+
+  &__singleInviteeLayout {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 4fr 2fr 2fr 0.5fr;
+    align-items: center;
+  }
+
+  &__header {
+    color: #70778b;
+    font-size: 1.3rem;
+    font-weight: 700;
+    padding-top: 2rem;
+    padding-bottom: 2.5rem;
+  }
+
+  &__infoContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  &__name {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: #0c152e;
+  }
+  &__info {
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: #70778b;
+  }
+}
+
+.sentInviteSkeleton {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  align-items: center;
+  gap: 1rem;
 }
