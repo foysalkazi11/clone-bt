@@ -108,7 +108,7 @@ const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
       >
         <AdminHeader
           middleText="Blog"
-          onClose={() => {}}
+          onClose={() => toSpace({ page: routes.library.blogs })}
           middleIcon={faMessagePen}
           rightSide={
             <Menu
@@ -126,6 +126,7 @@ const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
             >
               <IconButton
                 icon={faEllipsisV}
+                size={30}
                 iconSize={20}
                 iconColor="#000000"
               />

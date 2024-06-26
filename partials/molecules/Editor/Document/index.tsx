@@ -148,7 +148,7 @@ const AlignTool = ({ editor }: { editor: Editor }) => {
         className={getBtnClass(open, styles.align__active)}
         onClick={() => setOpen((prev) => !prev)}
       >
-        <Icon icon={Aligns[align]} size={15} />
+        <Icon icon={Aligns[align] ?? faAlignLeft} size={15} />
       </button>
       {open && (
         <div className={styles.align__options}>
@@ -294,6 +294,12 @@ const LinkTool = ({ editor }: { editor: Editor }) => {
 const ImageTool = ({ editor }: { editor: Editor }) => {
   const onUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] as File;
+    editor
+      ?.chain()
+      .focus()
+      .setImage({ src: URL.createObjectURL(file) })
+      .run();
+
     const fileName = file.name;
     const folderName = "space_blogs";
     axios({
