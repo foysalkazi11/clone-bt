@@ -1,7 +1,12 @@
 "use client";
 
 import React, { Fragment, useRef, useState } from "react";
-import { FormProvider, SubmitHandler, useForm, useFormContext } from "react-hook-form";
+import {
+  FormProvider,
+  SubmitHandler,
+  useForm,
+  useFormContext,
+} from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { faAngleDown, faCamera } from "@fortawesome/pro-regular-svg-icons";
@@ -21,6 +26,22 @@ import ShowSuggestion from "@atomic/molecules/Suggestion/ShowSuggestion.componen
 import GeneralTextFieldComponent from "@atomic/atoms/Forms/textfield/generalTextfield/GeneralTextField.component";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import getGeoTimeZone, { getLocalTime } from "utils/date/geotimezone";
+
+type TDropdownListObj = {
+  label: string;
+  value: string;
+  [key: string]: string;
+};
+
+type CityInfoType = {
+  name: string;
+  lat: string;
+  lng: string;
+  country: string;
+  admin1: string;
+  admin2: string;
+};
+
 const cities: CityInfoType[] = require("cities.json");
 import admin1 from "../../../../node_modules/cities.json/admin1.json";
 
@@ -42,7 +63,9 @@ type TimeZoneInfo = {
   rawOffsetInMinutes: number;
 };
 
-const listForTimeZone: [string, TimeZoneInfo][] = Object.entries(JSON.parse(JSON.stringify(timeZones)));
+const listForTimeZone: [string, TimeZoneInfo][] = Object.entries(
+  JSON.parse(JSON.stringify(timeZones)),
+);
 const optionsListForCities = cities.map((city) => {
   const label = `${city.name}, ${adminOneObj[`${city.country}.${city.admin1}`] || ""} ${city.country}`;
   return {
@@ -113,12 +136,20 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
   const onUserUpdate: SubmitHandler<TUser> = async (data) => {
     let image = data.image;
     if (image instanceof File) {
-      await uploadImageByPath(image, imagePaths.profile(params.tenant, user?.getUserInfo?._id!, "avatar"), {
-        maxWidthOrHeight: 50,
-      });
-      const response = await uploadImageByPath(image, imagePaths.profile(params.tenant, user?.getUserInfo?._id!), {
-        maxWidthOrHeight: 600,
-      });
+      await uploadImageByPath(
+        image,
+        imagePaths.profile(params.tenant, user?.getUserInfo?._id!, "avatar"),
+        {
+          maxWidthOrHeight: 50,
+        },
+      );
+      const response = await uploadImageByPath(
+        image,
+        imagePaths.profile(params.tenant, user?.getUserInfo?._id!),
+        {
+          maxWidthOrHeight: 600,
+        },
+      );
       image = response?.data?.data?.image;
     }
     await updateUser({
@@ -169,7 +200,10 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
 const Summary = (props: UserQuery["getUserInfo"]) => {
   const { register, watch, setValue } = useFormContext<TUser>();
   const picture = watch("image");
-  const image = picture instanceof File ? URL.createObjectURL(picture) : props?.image || "/default-user.jpg";
+  const image =
+    picture instanceof File
+      ? URL.createObjectURL(picture)
+      : props?.image || "/default-user.jpg";
 
   const onImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
@@ -201,9 +235,16 @@ const Summary = (props: UserQuery["getUserInfo"]) => {
 };
 
 const Menu = ["About", "Membership", "Notification"] as const;
-const Profile = ({ loading, onSubmit }: { loading: boolean; onSubmit: SubmitHandler<TUser> }) => {
+const Profile = ({
+  loading,
+  onSubmit,
+}: {
+  loading: boolean;
+  onSubmit: SubmitHandler<TUser>;
+}) => {
   const [tabValue, setTabValue] = useState<(typeof Menu)[number]>("About");
-  const [showLocationSuggestionsBox, setShowLocationSuggestionsBox] = useState(false);
+  const [showLocationSuggestionsBox, setShowLocationSuggestionsBox] =
+    useState(false);
   const timezoneRef = useRef<HTMLInputElement>(null);
   const { register, handleSubmit, setValue } = useFormContext<TUser>();
 
@@ -278,7 +319,9 @@ const Profile = ({ loading, onSubmit }: { loading: boolean; onSubmit: SubmitHand
                     top: "110%",
                   }}
                   placeholder="Search City"
-                  closeSuggestionBox={() => setShowLocationSuggestionsBox(false)}
+                  closeSuggestionBox={() =>
+                    setShowLocationSuggestionsBox(false)
+                  }
                   ref={timezoneRef}
                   virtualized
                 />

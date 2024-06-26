@@ -27,6 +27,17 @@ declare global {
     space: string;
   }
 
+  interface SearchParams {
+    // Slug of room
+    room?: string;
+    // For retrieving message for only that user
+    userId?: string;
+    // For displaying user name instantly into thread header
+    userName?: string;
+    // Message id of the pointed message
+    pointer?: string;
+  }
+
   type TUserFilterCriteria = {
     filterCriteria: string;
     value: string | JoinDateFilterObject;
@@ -36,40 +47,6 @@ declare global {
     params?: any;
     searchParams?: any;
   }
-
-  type ObjValidationTypeByNumber = {
-    value: number;
-    message: string;
-  };
-  type ObjValidationTypeByString = {
-    value: string;
-    message: string;
-  };
-  type InputValidationObjType = {
-    required?: boolean | string;
-    min?: number | ObjValidationTypeByNumber;
-    max?: number | ObjValidationTypeByNumber;
-    minLength?: number | ObjValidationTypeByNumber;
-    maxLength?: number | ObjValidationTypeByNumber;
-    pattern?: string | ObjValidationTypeByString;
-    validate?: (value: any) => boolean | string;
-    valueAsNumber?: boolean;
-    valueAsDate?: boolean;
-    disabled?: boolean;
-    onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
-    onBlur?: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  };
-
-  type TDropdownListObj = { label: string; value: string; [key: string]: string };
-
-  type CityInfoType = {
-    name: string;
-    lat: string;
-    lng: string;
-    country: string;
-    admin1: string;
-    admin2: string;
-  };
 }
 
 export {};

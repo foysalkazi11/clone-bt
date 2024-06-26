@@ -58,12 +58,13 @@ const SpaceThread = () => {
     GET_SPACE_MESSAGES,
     {
       variables: {
+        order: MessageOrderType.Ascending,
         nextToken: "",
         prevToken: "",
         space: id,
-        user,
-        order: MessageOrderType.Ascending,
         room,
+        user,
+        messageId: "",
       },
       notifyOnNetworkStatusChange: true,
       onCompleted() {

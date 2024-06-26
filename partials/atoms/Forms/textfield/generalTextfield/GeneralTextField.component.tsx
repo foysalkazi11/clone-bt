@@ -2,6 +2,29 @@ import React, { ForwardedRef, ReactNode, forwardRef } from "react";
 import { useFormContext } from "react-hook-form";
 import styles from "./GeneralTextField.module.scss";
 
+type ObjValidationTypeByNumber = {
+  value: number;
+  message: string;
+};
+type ObjValidationTypeByString = {
+  value: string;
+  message: string;
+};
+type InputValidationObjType = {
+  required?: boolean | string;
+  min?: number | ObjValidationTypeByNumber;
+  max?: number | ObjValidationTypeByNumber;
+  minLength?: number | ObjValidationTypeByNumber;
+  maxLength?: number | ObjValidationTypeByNumber;
+  pattern?: string | ObjValidationTypeByString;
+  validate?: (value: any) => boolean | string;
+  valueAsNumber?: boolean;
+  valueAsDate?: boolean;
+  disabled?: boolean;
+  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onBlur?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+};
+
 type InputComponentProps = React.ComponentPropsWithRef<"input"> & {
   inputWithIcon?: boolean;
   icon?: ReactNode | string;
@@ -51,7 +74,8 @@ function GeneralTextField(
           )}
           {formContext?.formState?.errors?.[name] && (
             <span className={styles.errorMessage}>
-              {(formContext?.formState?.errors?.[name]?.message as React.ReactNode) || "Required*"}
+              {(formContext?.formState?.errors?.[name]
+                ?.message as React.ReactNode) || "Required*"}
             </span>
           )}
         </div>
@@ -74,7 +98,8 @@ function GeneralTextField(
         />
         {formContext?.formState?.errors?.[name] && (
           <span className={styles.errorMessage}>
-            {(formContext?.formState?.errors?.[name]?.message as React.ReactNode) || "Required*"}
+            {(formContext?.formState?.errors?.[name]
+              ?.message as React.ReactNode) || "Required*"}
           </span>
         )}
       </div>
