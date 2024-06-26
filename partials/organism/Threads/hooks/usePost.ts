@@ -7,13 +7,15 @@ import { useUser } from "context/Auth.context";
 import { useSpace } from "context/Space.context";
 import { useSearchParams } from "next/navigation";
 import { useCallback } from "react";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import getTimestamp from "utils/date/getTimestamp";
 
 const usePostMessage = (selected: TSelectedMessage, onReset: () => void) => {
   const { id, name, image } = useUser();
   const { space, id: spaceId } = useSpace();
+
   const searchParams = useSearchParams();
-  const room = searchParams.get("room") ?? "";
+  const room = searchParams.get(SearchParams.ROOM) ?? "";
 
   const [postMessage] = useMutation(CREATE_POST, {
     update(cache, { data }) {

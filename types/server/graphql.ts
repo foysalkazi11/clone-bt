@@ -732,6 +732,42 @@ export type LastMessage = {
   senderId?: Maybe<Scalars["String"]["output"]>;
 };
 
+export type MediaDataType = {
+  __typename?: "MediaDataType";
+  /**  1 */
+  description?: Maybe<Scalars["String"]["output"]>;
+  hash?: Maybe<Scalars["String"]["output"]>;
+  image?: Maybe<Scalars["String"]["output"]>;
+  link?: Maybe<Scalars["String"]["output"]>;
+  mediaType: MediaTypeEnum;
+  name?: Maybe<Scalars["String"]["output"]>;
+  platform?: Maybe<Platform>;
+  /**  2 */
+  title?: Maybe<Scalars["String"]["output"]>;
+  /**  2 */
+  type?: Maybe<Scalars["String"]["output"]>;
+  /**  1 */
+  url?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type MediaType = {
+  __typename?: "MediaType";
+  _id: Scalars["String"]["output"];
+  chatId?: Maybe<Scalars["String"]["output"]>;
+  createdAt?: Maybe<Scalars["String"]["output"]>;
+  media: MediaDataType;
+  nextToken?: Maybe<Scalars["String"]["output"]>;
+  roomInfo?: Maybe<BasicRoom>;
+  senderInfo?: Maybe<UserProfile>;
+  spaceInfo?: Maybe<BasicSpace>;
+};
+
+export enum MediaTypeEnum {
+  File = "FILE",
+  Image = "IMAGE",
+  Link = "LINK",
+}
+
 export type Meetup = {
   __typename?: "Meetup";
   _id: Scalars["ID"]["output"];
@@ -1469,7 +1505,8 @@ export type Query = {
   listNotification: Notification;
   listPinMessages: PinMessageList;
   listReplyMessages: Array<Message>;
-  listUserFileBundle: UserFileBundle;
+  listSearchContext: MessageConnection;
+  listUserFileBundle: Array<MediaType>;
   listUserFiles: UserFiles;
   listUserImages: UserImages;
   listUserTenantInfo: Array<UserTenant>;
@@ -1657,6 +1694,10 @@ export type QueryListReplyMessagesArgs = {
   input: ReplyMessageInput;
 };
 
+export type QueryListSearchContextArgs = {
+  input: SearchContextInput;
+};
+
 export type QueryListUserFileBundleArgs = {
   input: UserFileBundleInput;
 };
@@ -1732,6 +1773,18 @@ export type RoomMessageInput = {
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   room: Scalars["String"]["input"];
   space: Scalars["String"]["input"];
+};
+
+export type SearchContextInput = {
+  context: Scalars["String"]["input"];
+  limit: Scalars["Int"]["input"];
+  messageId?: InputMaybe<Scalars["String"]["input"]>;
+  nextToken?: InputMaybe<Scalars["String"]["input"]>;
+  order?: InputMaybe<MessageOrderType>;
+  prevToken?: InputMaybe<Scalars["String"]["input"]>;
+  room?: InputMaybe<Scalars["String"]["input"]>;
+  space: Scalars["String"]["input"];
+  userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type SimpleEventTicket = {
@@ -1876,6 +1929,7 @@ export type SpaceMessageInput = {
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   order?: InputMaybe<MessageOrderType>;
   prevToken?: InputMaybe<Scalars["String"]["input"]>;
+  receiverId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
   userId?: InputMaybe<Scalars["String"]["input"]>;
@@ -4267,6 +4321,7 @@ export type SpaceMessageQueryVariables = Exact<{
   order?: InputMaybe<MessageOrderType>;
   messageId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
+  receiver?: InputMaybe<Scalars["String"]["input"]>;
 }>;
 
 export type SpaceMessageQuery = {
@@ -12004,6 +12059,14 @@ export const SpaceMessageDocument = {
           variable: { kind: "Variable", name: { kind: "Name", value: "room" } },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "receiver" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -12077,6 +12140,14 @@ export const SpaceMessageDocument = {
                       value: {
                         kind: "Variable",
                         name: { kind: "Name", value: "room" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "receiverId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "receiver" },
                       },
                     },
                   ],

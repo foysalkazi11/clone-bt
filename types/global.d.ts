@@ -21,22 +21,11 @@ declare global {
     id: string;
     value: string;
   };
-  interface Params {
+  type Params = {
     tenant: string;
     spaceType: TSpaceType;
     space: string;
-  }
-
-  interface SearchParams {
-    // Slug of room
-    room?: string;
-    // For retrieving message for only that user
-    userId?: string;
-    // For displaying user name instantly into thread header
-    userName?: string;
-    // Message id of the pointed message
-    pointer?: string;
-  }
+  };
 
   type TUserFilterCriteria = {
     filterCriteria: string;
@@ -48,5 +37,3 @@ declare global {
     searchParams?: any;
   }
 }
-
-export {};

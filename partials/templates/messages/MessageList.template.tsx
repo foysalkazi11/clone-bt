@@ -9,6 +9,7 @@ import useNavigation from "hooks/useNavigation";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import React, { Fragment } from "react";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import createNumArray from "utils/arrar/createNumArray";
 
 const MessageList = () => {
@@ -35,7 +36,8 @@ const MessageList = () => {
                 page: "messages",
                 extension: [conversation.user?._id!],
                 queryParams: {
-                  user: conversation?.user?.displayName ?? "Unknown",
+                  [SearchParams.MEMBER_NAME]:
+                    conversation?.user?.displayName ?? "Unknown",
                 },
               })}
               key={i}
