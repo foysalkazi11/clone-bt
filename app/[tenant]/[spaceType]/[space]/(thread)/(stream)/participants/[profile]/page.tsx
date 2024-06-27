@@ -106,9 +106,10 @@ const ProfileFeed = ({ params }: PageProps) => {
         </div>
         <h4 className={styles.divider}>Latest Posts</h4>
         <div className={styles.latestPostContainer}>
-          {/* {data?.listMessagesForSpace.items.map((post) => (
-            <Posts {...post} key={post._id} />
-          ))} */}
+          {data?.listMessagesForSpace.items.map((post) => (
+            // @ts-ignore
+            <Post key={post._id} {...post} />
+          ))}
         </div>
       </Fragment>
     </SpaceWrapper>
