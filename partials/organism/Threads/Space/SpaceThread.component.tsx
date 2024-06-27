@@ -35,13 +35,13 @@ import { useRoom } from "context/Room.context";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { MessageParams } from "../types";
 
-const LAST_MESSAGE = "last-message";
-
 const SpaceThread = () => {
   const { receiver } = useParams<MessageParams>();
+
   const searchParams = useSearchParams();
   const room = searchParams.get(SearchParams.ROOM) ?? "";
   const memberId = searchParams.get(SearchParams.MEMBER_ID) ?? "";
+  const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
 
   const { banner } = useTenant();
   const { id, space, isHome } = useSpace();
@@ -68,13 +68,13 @@ const SpaceThread = () => {
         space: id,
         room,
         user: memberId,
-        messageId: "",
+        messageId: messagePointer,
         receiver,
       },
       notifyOnNetworkStatusChange: true,
       onCompleted() {
         if (initialFetch.current) {
-          postsRef.current[LAST_MESSAGE]?.scrollIntoView({
+          postsRef.current[messagePointer]?.scrollIntoView({
             behavior: "instant",
             block: "nearest",
           });

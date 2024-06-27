@@ -12,6 +12,7 @@ export const GET_IMAGES = gql(`
           fileName
         }
         spaceInfo{
+
           slug
           name
         }
@@ -29,25 +30,28 @@ export const GET_IMAGES = gql(`
 `);
 
 export const GET_FILES = gql(`
-  query Files($input: UserFilesInput!) {
-    listUserFiles(input: $input) {
-      files {
-        _id
-        createdAt
-        spaceInfo {
-          _id
-          name
-        }
-        roomInfo {
-          _id
-          name
-        }
-        file {
-          name
-          url
-          type
-        }
+  query Files($input: UserFileBundleInput!) {
+    listUserFileBundle(input: $input) {
+      _id
+      media {
+        name
+        url
+        type
+        image
+        mediaType
       }
+      spaceInfo {
+        name
+        slug
+        spaceType
+      }
+      roomInfo {
+        slug
+      }
+      senderInfo {
+        image
+      }
+      createdAt
       nextToken
     }
   }
