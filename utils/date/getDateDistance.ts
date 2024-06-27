@@ -1,11 +1,17 @@
-import { formatDistance } from "date-fns";
+import { formatDistanceToNow } from "date-fns";
 
 function getDateDistance(date: string | number) {
   if (!date) return;
   const eventDate = new Date(+date);
-  const today = new Date();
-
-  return formatDistance(eventDate, today, { addSuffix: true });
+  return formatDistanceToNow(eventDate, { addSuffix: true })
+    ?.replace("about ", "")
+    ?.replace(" ago", "");
+  // ?.replace(" seconds", "s")
+  // ?.replace(" minutes", "min")
+  // ?.replace(" hours", "h")
+  // ?.replace(" days", "d")
+  // ?.replace(" months", "m")
+  // ?.replace(" years", "y");
 }
 
 export default getDateDistance;

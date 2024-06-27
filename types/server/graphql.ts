@@ -528,6 +528,7 @@ export type FileInfo = {
 };
 
 export type FileInput = {
+  _id?: InputMaybe<Scalars["String"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
   type: Scalars["String"]["input"];
   url: Scalars["String"]["input"];
@@ -535,6 +536,7 @@ export type FileInput = {
 
 export type FileType = {
   __typename?: "FileType";
+  _id?: Maybe<Scalars["String"]["output"]>;
   name?: Maybe<Scalars["String"]["output"]>;
   type: Scalars["String"]["output"];
   url: Scalars["String"]["output"];
@@ -670,6 +672,7 @@ export type ImageInfo = {
 };
 
 export type ImageInput = {
+  _id?: InputMaybe<Scalars["String"]["input"]>;
   fileName?: InputMaybe<Scalars["String"]["input"]>;
   hash?: InputMaybe<Scalars["String"]["input"]>;
   url?: InputMaybe<Scalars["String"]["input"]>;
@@ -677,6 +680,7 @@ export type ImageInput = {
 
 export type ImageWithHash = {
   __typename?: "ImageWithHash";
+  _id?: Maybe<Scalars["String"]["output"]>;
   fileName?: Maybe<Scalars["String"]["output"]>;
   hash?: Maybe<Scalars["String"]["output"]>;
   url?: Maybe<Scalars["String"]["output"]>;
@@ -2123,6 +2127,7 @@ export enum TenantRoleType {
 
 export type UrlMetaData = {
   __typename?: "UrlMetaData";
+  _id?: Maybe<Scalars["String"]["output"]>;
   description?: Maybe<Scalars["String"]["output"]>;
   image?: Maybe<Scalars["String"]["output"]>;
   link?: Maybe<Scalars["String"]["output"]>;
@@ -2715,36 +2720,33 @@ export type ImagesQuery = {
 };
 
 export type FilesQueryVariables = Exact<{
-  input: UserFilesInput;
+  input: UserFileBundleInput;
 }>;
 
 export type FilesQuery = {
   __typename?: "Query";
-  listUserFiles: {
-    __typename?: "UserFiles";
+  listUserFileBundle: Array<{
+    __typename?: "MediaType";
+    _id: string;
+    createdAt?: string | null;
     nextToken?: string | null;
-    files: Array<{
-      __typename?: "FileInfo";
-      _id?: string | null;
-      createdAt?: string | null;
-      spaceInfo?: {
-        __typename?: "BasicSpace";
-        _id: string;
-        name: string;
-      } | null;
-      roomInfo?: {
-        __typename?: "BasicRoom";
-        _id?: string | null;
-        name: string;
-      } | null;
-      file: {
-        __typename?: "FileType";
-        name?: string | null;
-        url: string;
-        type: string;
-      };
-    }>;
-  };
+    media: {
+      __typename?: "MediaDataType";
+      name?: string | null;
+      url?: string | null;
+      type?: string | null;
+      image?: string | null;
+      mediaType: MediaTypeEnum;
+    };
+    spaceInfo?: {
+      __typename?: "BasicSpace";
+      name: string;
+      slug: string;
+      spaceType: string;
+    } | null;
+    roomInfo?: { __typename?: "BasicRoom"; slug: string } | null;
+    senderInfo?: { __typename?: "UserProfile"; image?: string | null } | null;
+  }>;
 };
 
 export type EmojiFragmentFragment = {
@@ -7407,7 +7409,7 @@ export const FilesDocument = {
             kind: "NonNullType",
             type: {
               kind: "NamedType",
-              name: { kind: "Name", value: "UserFilesInput" },
+              name: { kind: "Name", value: "UserFileBundleInput" },
             },
           },
         },
@@ -7417,7 +7419,7 @@ export const FilesDocument = {
         selections: [
           {
             kind: "Field",
-            name: { kind: "Name", value: "listUserFiles" },
+            name: { kind: "Name", value: "listUserFileBundle" },
             arguments: [
               {
                 kind: "Argument",
@@ -7431,75 +7433,60 @@ export const FilesDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "files" },
+                  name: { kind: "Name", value: "media" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      { kind: "Field", name: { kind: "Name", value: "url" } },
+                      { kind: "Field", name: { kind: "Name", value: "type" } },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
                       {
                         kind: "Field",
-                        name: { kind: "Name", value: "createdAt" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "spaceInfo" },
-                        selectionSet: {
-                          kind: "SelectionSet",
-                          selections: [
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "_id" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "name" },
-                            },
-                          ],
-                        },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "roomInfo" },
-                        selectionSet: {
-                          kind: "SelectionSet",
-                          selections: [
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "_id" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "name" },
-                            },
-                          ],
-                        },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "file" },
-                        selectionSet: {
-                          kind: "SelectionSet",
-                          selections: [
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "name" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "url" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "type" },
-                            },
-                          ],
-                        },
+                        name: { kind: "Name", value: "mediaType" },
                       },
                     ],
                   },
                 },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "spaceInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      { kind: "Field", name: { kind: "Name", value: "slug" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaceType" },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "roomInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "slug" } },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "senderInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
                 { kind: "Field", name: { kind: "Name", value: "nextToken" } },
               ],
             },
