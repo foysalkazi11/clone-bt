@@ -30,6 +30,7 @@ import styles from "./index.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { GET_ARCHIVES } from "@graphql/archive.graphql";
 import { useSpace } from "context/Space.context";
+import { TippyPopover } from "library/tippy";
 
 const getBtnClass = (isActive?: boolean, customClass?: string) => {
   return `${styles.toolbar__btn} ${isActive ? styles["toolbar__btn--active"] : ""} ${customClass || ""}`;
@@ -143,14 +144,8 @@ const AlignTool = ({ editor }: { editor: Editor }) => {
   ) as TAligns;
 
   return (
-    <div className={styles.align}>
-      <button
-        className={getBtnClass(open, styles.align__active)}
-        onClick={() => setOpen((prev) => !prev)}
-      >
-        <Icon icon={Aligns[align] ?? faAlignLeft} size={15} />
-      </button>
-      {open && (
+    <TippyPopover
+      content={
         <div className={styles.align__options}>
           {Object.keys(Aligns).map((item: string) => (
             <button
@@ -162,8 +157,18 @@ const AlignTool = ({ editor }: { editor: Editor }) => {
             </button>
           ))}
         </div>
-      )}
-    </div>
+      }
+      placement="bottom"
+    >
+      <div className={styles.align}>
+        <button
+          className={getBtnClass(open, styles.align__active)}
+          onClick={() => setOpen((prev) => !prev)}
+        >
+          <Icon icon={Aligns[align] ?? faAlignLeft} size={15} />
+        </button>
+      </div>
+    </TippyPopover>
   );
 };
 

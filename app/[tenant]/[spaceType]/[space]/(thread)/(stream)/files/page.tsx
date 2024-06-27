@@ -13,8 +13,8 @@ import {
 } from "@fortawesome/pro-light-svg-icons";
 import { faShelves } from "@fortawesome/pro-regular-svg-icons";
 import Link from "next/link";
-import React, { Fragment } from "react";
-import { useQuery } from "@apollo/client";
+import React, { Fragment, useMemo } from "react";
+import { useApolloClient, useQuery } from "@apollo/client";
 
 import styles from "./page.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
@@ -39,6 +39,8 @@ import { FILE_TYPE_ICONS } from "data/icons";
 import useNavigation from "hooks/useNavigation";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import routes from "routes";
+import { GET_ARCHIVES } from "@graphql/archive.graphql";
+import { ImageLoading } from "./partials/Skeleton.component";
 
 type Media = FilesQuery["listUserFileBundle"][number]["media"];
 
@@ -57,7 +59,6 @@ const Files = () => {
       },
     },
   });
-  const addToShelf = useShelf(id);
 
   const onFetchMore = () => {
     // if (loading || !data) return;
@@ -69,6 +70,18 @@ const Files = () => {
 
   const observer = useIntersectionObserver(onFetchMore);
 
+  const { data: archiveData } = useQuery(GET_ARCHIVES, {
+    variables: { spaceId: id },
+    skip: !id,
+  });
+  const client = useApolloClient();
+  const addToShelf = useShelf();
+
+  const folders = useMemo(() => {
+    return archiveData?.getAllSpaceArchives.length
+      ? archiveData.getAllSpaceArchives
+      : [];
+  }, [archiveData?.getAllSpaceArchives]);
   const handleAddToFolder = async ({
     files,
     blogs,
@@ -80,7 +93,26 @@ const Files = () => {
   }) => {
     const toastId = notificationLoading();
     try {
-      await addToShelf({ files, blogs, archiveId });
+      await addToShelf({ files, archiveId, spaceId: id });
+      await client.writeQuery({
+        query: GET_ARCHIVES,
+        variables: { spaceId: id },
+        data: {
+          getAllSpaceArchives:
+            archiveData?.getAllSpaceArchives.map((archive) =>
+              archive._id === archiveId
+                ? {
+                    ...archive,
+                    files: archive?.files?.includes(files?.[0] || "")
+                      ? archive.files?.filter(
+                          (file) => file !== files?.[0] || "",
+                        )
+                      : [...(archive.files || []), ...(files || [])],
+                  }
+                : archive,
+            ) || [],
+        },
+      });
       notificationUpdate(toastId, "Updated successfully");
     } catch (error) {
       notificationUpdate(toastId, "Update failed", "error");
@@ -89,8 +121,6 @@ const Files = () => {
 
   const modal = useModal();
   const isMobile = useMediaQuery("sm");
-
-  const folders: any[] = [];
 
   return (
     <Fragment>
@@ -106,104 +136,117 @@ const Files = () => {
           </button>
         </header>
         <section className={styles.images}>
-          {data?.listUserFileBundle.map((item) => {
-            const { _id, senderInfo, roomInfo, spaceInfo, createdAt, media } =
-              item;
-            const { thumbnail, icon } = getImage(media);
-            const timestamp = createdAt && getDateDistance(+createdAt);
-            return (
-              <figure
-                key={_id + media.url + Math.random()}
-                className={styles.image}
-              >
-                <IconButton
-                  variant="white"
-                  icon={faInfo}
-                  className={styles.image__info}
-                  size={20}
-                  iconSize={14}
-                  title={spaceInfo?.name!}
-                />
-                <img
-                  onClick={() => getDetails(media, modal.onShow)}
-                  src={thumbnail}
-                  alt=""
-                />
-                <figcaption>
-                  <h6>
-                    <Icon size={20}>{icon}</Icon>
-                    {media.name}
-                  </h6>
-                  <div
-                    className={
-                      styles[
-                        `image__caption--${isMobile ? "mobile" : "desktop"}`
-                      ]
-                    }
-                  >
-                    <Avatar
-                      src={senderInfo?.image}
-                      size="1.6rem"
-                      className="mr-10"
-                    />
-                    {!isMobile && <p>{timestamp}</p>}
-                    <span>
-                      <Link
-                        href={navigation.toSpace({
-                          page: routes.library.files,
-                          space: spaceInfo?.slug,
-                          spaceType: spaceInfo?.spaceType,
-                          queryParams: {
-                            [SearchParams.MESSAGE_POINTER]: _id,
-                          },
-                        })}
-                        className="mr-5"
-                      >
-                        <IconButton
-                          variant="white"
-                          icon={faCommentLines}
-                          size={25}
-                          iconSize={16}
-                        />
-                      </Link>
+          {loading ? (
+            <ImageLoading />
+          ) : (
+            data?.listUserFileBundle.map((item) => {
+              const { _id, senderInfo, roomInfo, spaceInfo, createdAt, media } =
+                item;
+              const { thumbnail, icon } = getImage(media);
+              const timestamp = createdAt && getDateDistance(+createdAt);
+              return (
+                <figure
+                  key={_id + media.url + Math.random()}
+                  className={styles.image}
+                >
+                  <IconButton
+                    variant="white"
+                    icon={faInfo}
+                    className={styles.image__info}
+                    size={20}
+                    iconSize={14}
+                    title={spaceInfo?.name!}
+                  />
+                  <img
+                    onClick={() => getDetails(media, modal.onShow)}
+                    src={thumbnail}
+                    alt=""
+                  />
+                  <figcaption>
+                    <h6>
+                      <Icon size={20}>{icon}</Icon>
+                      {media.name}
+                    </h6>
+                    <div
+                      className={
+                        styles[
+                          `image__caption--${isMobile ? "mobile" : "desktop"}`
+                        ]
+                      }
+                    >
+                      <Avatar
+                        src={senderInfo?.image}
+                        size="1.6rem"
+                        className="mr-10"
+                      />
+                      {!isMobile && <p>{timestamp}</p>}
+                      <span>
+                        <Link
+                          href={navigation.toSpace({
+                            page: routes.library.files,
+                            space: spaceInfo?.slug,
+                            spaceType: spaceInfo?.spaceType,
+                            queryParams: {
+                              [SearchParams.MESSAGE_POINTER]: _id,
+                            },
+                          })}
+                          className="mr-5"
+                        >
+                          <IconButton
+                            variant="white"
+                            icon={faCommentLines}
+                            size={25}
+                            iconSize={16}
+                          />
+                        </Link>
 
-                      <Menu
-                        items={[
-                          ...(folders?.length
-                            ? [
-                                {
-                                  title: "Add to Shelf",
-                                  icon: faShelves,
-                                  submenu: folders.map((folder) => ({
-                                    title: folder.archiveName,
-                                    icon: faFolders,
-                                    handler: () =>
-                                      handleAddToFolder({
-                                        files: [_id!],
-                                        archiveId: folder._id,
-                                      }),
-                                  })),
-                                },
-                              ]
-                            : []),
-                          { title: "Delete", icon: faTrash, handler: () => {} },
-                        ]}
-                      >
-                        <IconButton
-                          icon={faEllipsisV}
-                          size={25}
-                          iconSize={16}
-                        />
-                      </Menu>
-                    </span>
-                  </div>
-                  {isMobile && (
-                    <p className={styles.image__createDate}>{timestamp}</p>
-                  )}
-                </figcaption>
-              </figure>
-            );
-          })}
+                        <Menu
+                          items={[
+                            ...(folders?.length
+                              ? [
+                                  {
+                                    title: "Add to Shelf",
+                                    icon: faShelves,
+                                    submenu: folders.map((folder) => ({
+                                      title: folder.archiveName,
+                                      icon: faFolders,
+                                      iconColor: folder.files?.includes(
+                                        _id || "",
+                                      )
+                                        ? "#fe5d1f"
+                                        : "",
+                                      handler: () =>
+                                        handleAddToFolder({
+                                          files: [_id!],
+                                          archiveId: folder._id,
+                                        }),
+                                    })),
+                                  },
+                                ]
+                              : []),
+                            {
+                              title: "Delete",
+                              icon: faTrash,
+                              handler: () => {},
+                            },
+                          ]}
+                        >
+                          <IconButton
+                            icon={faEllipsisV}
+                            size={25}
+                            iconSize={16}
+                          />
+                        </Menu>
+                      </span>
+                    </div>
+                    {isMobile && (
+                      <p className={styles.image__createDate}>{timestamp}</p>
+                    )}
+                  </figcaption>
+                </figure>
+              );
+            })
+          )}
         </section>
       </div>
     </Fragment>
