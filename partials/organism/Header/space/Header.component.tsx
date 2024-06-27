@@ -1,5 +1,4 @@
-import { faChevronRight } from "@fortawesome/pro-light-svg-icons";
-import { faHome, faTableCellsLarge } from "@fortawesome/pro-regular-svg-icons";
+import { faHome } from "@fortawesome/pro-regular-svg-icons";
 import Link from "next/link";
 import React from "react";
 
@@ -15,9 +14,8 @@ interface HeaderProps {
   tenant: string;
   space: SpaceQuery["getSpaceById"];
 }
-const Header = (props: HeaderProps) => {
+const Header = async (props: HeaderProps) => {
   const { isHome, tenant } = props;
-
   return (
     <header className={styles.header}>
       <div className={styles.header__wrapper}>
