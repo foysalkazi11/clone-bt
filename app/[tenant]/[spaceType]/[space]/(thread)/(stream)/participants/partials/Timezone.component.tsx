@@ -1,5 +1,9 @@
 import { useState, useEffect } from "react";
-import getGeoTimeZone, { TimeZoneDataType, getLocalTime, getTimeWithGMTValue } from "utils/date/geotimezone";
+import getGeoTimeZone, {
+  TimeZoneDataType,
+  getLocalTime,
+  getTimeWithGMTValue,
+} from "utils/date/geotimezone";
 import styles from "./View.module.scss";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faLocationDot } from "@fortawesome/pro-light-svg-icons";
@@ -8,12 +12,10 @@ import Tippy from "library/tippy";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 
-type ClockProps = {
-  cityInfo: CityInfoType;
-};
-
 function Clock({ status = "", gmtOffset = 0 }: TimeZoneDataType) {
-  const [currentTime, setCurrentTime] = useState(getTimeWithGMTValue(gmtOffset) || " ");
+  const [currentTime, setCurrentTime] = useState(
+    getTimeWithGMTValue(gmtOffset) || " ",
+  );
   const [timeZone, setTimezone] = useState<null | TimeZoneDataType>(null);
 
   // useEffect(() => {
@@ -58,7 +60,13 @@ function Clock({ status = "", gmtOffset = 0 }: TimeZoneDataType) {
   return <p>{currentTime}</p>;
 }
 
-export const LocationAndTime = ({ location = "", timeZone = "" }: { location: string; timeZone: string }) => {
+export const LocationAndTime = ({
+  location = "",
+  timeZone = "",
+}: {
+  location: string;
+  timeZone: string;
+}) => {
   // const tooltip = useTooltip("#post", { content: "Hello world", trigger: "click" });
 
   return (

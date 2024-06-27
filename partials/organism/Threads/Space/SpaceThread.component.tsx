@@ -12,7 +12,7 @@ import {
 } from "@atomic/molecules/Post/Post.component";
 import { useTenant } from "context/Tenant.context";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
-import { useSearchParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useQuery } from "@apollo/client";
 import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
 import { MessageOrderType } from "@type/graphql";
@@ -32,16 +32,20 @@ import usePinMessage from "../hooks/usePin";
 import useModal from "../hooks/useModal";
 import OptionDrawer from "../partials/Options.component";
 import { useRoom } from "context/Room.context";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
+import { MessageParams } from "../types";
 
 const LAST_MESSAGE = "last-message";
+
 const SpaceThread = () => {
+  const { receiver } = useParams<MessageParams>();
+  const searchParams = useSearchParams();
+  const room = searchParams.get(SearchParams.ROOM) ?? "";
+  const memberId = searchParams.get(SearchParams.MEMBER_ID) ?? "";
+
   const { banner } = useTenant();
   const { id, space, isHome } = useSpace();
   const { isRoom } = useRoom();
-
-  const searchParams = useSearchParams();
-  const user = searchParams.get("user") ?? "";
-  const room = searchParams.get("room") ?? "";
 
   // Exposing imperative editor relevant methods
   const editorRef = useRef<EditorRef>(null);
@@ -58,12 +62,14 @@ const SpaceThread = () => {
     GET_SPACE_MESSAGES,
     {
       variables: {
+        order: MessageOrderType.Ascending,
         nextToken: "",
         prevToken: "",
         space: id,
-        user,
-        order: MessageOrderType.Ascending,
         room,
+        user: memberId,
+        messageId: "",
+        receiver,
       },
       notifyOnNetworkStatusChange: true,
       onCompleted() {
@@ -112,11 +118,12 @@ const SpaceThread = () => {
 
   const posts = data?.listMessagesForSpace?.items ?? [];
   const onPostMessage = usePost(selected, handleReset);
+  const onCopyMessage = useCopyMessage(editorRef);
   const onDeleteMessage = useDelete();
   const onReactMessage = useReaction();
   const onViewReplies = useReplies();
-  const onCopyMessage = useCopyMessage(editorRef);
   const onPinMessage = usePinMessage();
+
   const { content, show, onShow, onHide } = useModal();
 
   const onHideDrawer = () => {

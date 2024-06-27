@@ -27,6 +27,8 @@ import { EmojiClickData } from "emoji-picker-react";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { EModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
 import { usePanel } from "context/Panel.context";
+import { useParams } from "next/navigation";
+import { MessageParams } from "@atomic/organism/Threads/types";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -91,22 +93,23 @@ const Post = (props: PostProps) => {
     emojis,
   } = message;
 
-  const { id: userId } = useUser();
+  const { receiver } = useParams<MessageParams>();
+
   const { isHome } = useSpace();
-  const navigation = useNavigation();
+  const { id: userId } = useUser();
+
   const { navigate } = usePanel();
+  const navigation = useNavigation();
+
   const output = useEditorContent(content!);
 
   let touchTimer: any;
   const onTouchStart = () => {
-    touchTimer = setTimeout(functionality, 1500);
+    touchTimer = setTimeout(() => {
+      onShowOptions(message);
+      touchTimer = null;
+    }, 1000);
   };
-
-  const functionality = () => {
-    onShowOptions(message);
-    touchTimer = null;
-  };
-
   const onTouchEnd = () => {
     clearTimeout(touchTimer);
   };
@@ -132,7 +135,7 @@ const Post = (props: PostProps) => {
       </button>
       <div className={styles.post__content}>
         <div className={styles.post__content_main}>
-          {isHome && !isReply ? (
+          {isHome && !isReply && !receiver ? (
             <Link
               href={navigation.toSpace({
                 space: spaceInfo?.slug,
@@ -169,26 +172,28 @@ const Post = (props: PostProps) => {
                 iconSize={15}
                 onClick={onReply}
               />
-              <Menu
-                items={[
-                  ...(senderProfile?._id === userId
-                    ? [
-                        {
-                          title: "Edit",
-                          icon: faEdit,
-                          handler: () => onEdit(message),
-                        },
-                        {
-                          title: "Delete",
-                          icon: faTrash,
-                          handler: () => onDelete(_id!),
-                        },
-                      ]
-                    : []),
-                ]}
-              >
-                <IconButton icon={faEllipsis} size={25} iconSize={15} />
-              </Menu>
+              {senderProfile?._id === userId && (
+                <Menu
+                  items={[
+                    ...(senderProfile?._id === userId
+                      ? [
+                          {
+                            title: "Edit",
+                            icon: faEdit,
+                            handler: () => onEdit(message),
+                          },
+                          {
+                            title: "Delete",
+                            icon: faTrash,
+                            handler: () => onDelete(_id!),
+                          },
+                        ]
+                      : []),
+                  ]}
+                >
+                  <IconButton icon={faEllipsis} size={25} iconSize={15} />
+                </Menu>
+              )}
             </div>
           </header>
           <p

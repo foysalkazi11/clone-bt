@@ -2,8 +2,29 @@ import { gql } from "@type";
 import "./fragments/message.fragment";
 
 export const GET_SPACE_MESSAGES = gql(`
-  query SpaceMessage($space: String!, $user: String, $nextToken: String,$prevToken: String, $order: MessageOrderType, $messageId: String, $room: String,) {
-    listMessagesForSpace(input: { limit: 50, order: $order, space: $space, userId: $user, nextToken: $nextToken, prevToken: $prevToken, messageId: $messageId, room:$room }) {
+  query SpaceMessage(
+    $space: String!
+    $user: String
+    $nextToken: String
+    $prevToken: String
+    $order: MessageOrderType
+    $messageId: String
+    $room: String
+    $receiver: String
+  ) {
+    listMessagesForSpace(
+      input: {
+        limit: 50
+        order: $order
+        space: $space
+        userId: $user
+        nextToken: $nextToken
+        prevToken: $prevToken
+        messageId: $messageId
+        room: $room
+        receiverId: $receiver
+      }
+    ) {
       nextToken
       prevToken
       items {

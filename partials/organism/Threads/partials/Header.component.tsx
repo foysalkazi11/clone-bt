@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import styles from "./Header.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -9,13 +9,20 @@ import {
   faDoorOpen,
   faRightFromBracket,
   faArrowLeft,
+  faUser,
+  IconDefinition,
 } from "@fortawesome/pro-light-svg-icons";
 import { useSpace } from "context/Space.context";
 import { SPACE_ICON } from "data/spaces";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { useRoom } from "context/Room.context";
-import { useParams } from "next/navigation";
+import { useParams, usePathname, useSearchParams } from "next/navigation";
+import { MessageParams } from "../types";
+import { SearchParams } from "../types/enums";
+import { useRouter } from "next/navigation";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 interface ThreadHeaderProps {
   isRoom: boolean;
@@ -24,28 +31,52 @@ interface ThreadHeaderProps {
 
 const ThreadHeader = (props: ThreadHeaderProps) => {
   const { title = "Unknown" } = props;
-  const { spaceType } = useParams<{ spaceType: string }>();
+  const router = useRouter();
+  const { spaceType, receiver } = useParams<Params & MessageParams>();
+  const searchParams = useSearchParams();
+  const pathName = usePathname();
+
   const { isRoom, name, exitRoom } = useRoom();
   const isMobile = useMediaQuery("md");
 
-  const headline = isRoom ? name : title;
+  const { headline, icon, onGoBack } = useMemo(() => {
+    let headline = title;
+    let icon = SPACE_ICON[spaceType.toLocaleUpperCase()];
+    let onGoBack = null;
+    if (receiver) {
+      icon = faUser;
+      headline = searchParams.get(SearchParams.MEMBER_NAME) ?? "";
+      onGoBack = () => router.push(pathName.replace(receiver, ""));
+    } else if (isRoom) {
+      icon = faDoorOpen;
+      headline = name;
+      onGoBack = exitRoom!;
+    }
+    return { headline, icon, onGoBack };
+  }, [
+    exitRoom,
+    isRoom,
+    name,
+    pathName,
+    receiver,
+    router,
+    searchParams,
+    spaceType,
+    title,
+  ]);
+
   return (
     <header className={styles.header}>
       <h3>
-        {isRoom && (
+        {onGoBack && (
           <IconButton
             icon={faArrowLeft}
             variant="fade"
-            onClick={exitRoom}
+            onClick={onGoBack}
             className="mr-20"
-            iconColor="primary"
           />
         )}
-        <Icon
-          icon={isRoom ? faDoorOpen : SPACE_ICON[spaceType.toLocaleUpperCase()]}
-          size={20}
-          color="#fd5109"
-        />
+        <Icon icon={icon} size={20} color="#fd5109" />
         {headline || <Skeleton width={300} />}
       </h3>
       {!isMobile && (
