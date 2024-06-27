@@ -15,7 +15,7 @@ import {
 import { faShelves } from "@fortawesome/pro-regular-svg-icons";
 import Link from "next/link";
 import React, { Fragment, useMemo, useState } from "react";
-import { useMutation, useQuery } from "@apollo/client";
+import { useApolloClient, useMutation, useQuery } from "@apollo/client";
 
 import styles from "./page.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
@@ -29,13 +29,11 @@ import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { FILE_TYPE_ICONS } from "data/icons";
 import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
 import { TFile } from "@atomic/molecules/Post/partials/File";
-import { DocsLoading } from "./partials/Skeleton.component";
+import { DocsLoading, ImageLoading } from "./partials/Skeleton.component";
 import { useRoom } from "context/Room.context";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import useShelf from "hooks/api/useShelf";
-import Submenu from "@atomic/organism/submenu/Submenu.component";
 import { GET_ARCHIVES, UPDATE_SHELF } from "@graphql/archive.graphql";
-import { useParams } from "next/navigation";
 import {
   notificationLoading,
   notificationUpdate,
@@ -124,8 +122,8 @@ const Images = (props: ImagesProps) => {
     variables: { spaceId },
     skip: !spaceId,
   });
-
-  const addToShelf = useShelf(spaceId);
+  const client = useApolloClient();
+  const addToShelf = useShelf();
 
   const folders = useMemo(() => {
     return data?.getAllSpaceArchives.length ? data.getAllSpaceArchives : [];
@@ -141,7 +139,26 @@ const Images = (props: ImagesProps) => {
   }) => {
     const toastId = notificationLoading();
     try {
-      await addToShelf({ files, blogs, archiveId });
+      await addToShelf({ files, archiveId, spaceId });
+      await client.writeQuery({
+        query: GET_ARCHIVES,
+        variables: { spaceId },
+        data: {
+          getAllSpaceArchives:
+            data?.getAllSpaceArchives.map((archive) =>
+              archive._id === archiveId
+                ? {
+                    ...archive,
+                    files: archive?.files?.includes(files?.[0] || "")
+                      ? archive.files?.filter(
+                          (file) => file !== files?.[0] || "",
+                        )
+                      : [...(archive.files || []), ...(files || [])],
+                  }
+                : archive,
+            ) || [],
+        },
+      });
       notificationUpdate(toastId, "Updated successfully");
     } catch (error) {
       notificationUpdate(toastId, "Update failed", "error");
@@ -166,83 +183,91 @@ const Images = (props: ImagesProps) => {
       >
         <img src={image} alt="" />
       </Modal>
-      {images.map((item) => {
-        const { _id, image, senderInfo, roomInfo, spaceInfo, createdAt } = item;
-        const timestamp =
-          createdAt && getDateDistance(+createdAt)?.replace("about ", "");
-        return (
-          <figure key={_id} className={styles.image}>
-            <IconButton
-              variant="white"
-              icon={faInfo}
-              className={styles.image__info}
-              size={20}
-              iconSize={14}
-              title={spaceInfo?.name!}
-            />
-            <img
-              onClick={() => onShowImage(image?.url!)}
-              src={image?.url!}
-              alt=""
-            />
-            <figcaption>
-              <h6>{image?.fileName}</h6>
-              <div
-                className={
-                  styles[`image__caption--${isMobile ? "mobile" : "desktop"}`]
-                }
-              >
-                <Avatar
-                  src={senderInfo?.image}
-                  size="1.6rem"
-                  className="mr-10"
-                />
-                {/* {!isMobile && <p>{timestamp}</p>} */}
-                <span>
-                  <Link href={""} className="mr-5">
-                    <IconButton
-                      variant="white"
-                      icon={faCommentLines}
-                      size={25}
-                      iconSize={16}
-                    />
-                  </Link>
+      {loading ? (
+        <ImageLoading />
+      ) : (
+        images.map((item) => {
+          const { _id, image, senderInfo, roomInfo, spaceInfo, createdAt } =
+            item;
+          const timestamp =
+            createdAt && getDateDistance(+createdAt)?.replace("about ", "");
+          return (
+            <figure key={_id} className={styles.image}>
+              <IconButton
+                variant="white"
+                icon={faInfo}
+                className={styles.image__info}
+                size={20}
+                iconSize={14}
+                title={spaceInfo?.name!}
+              />
+              <img
+                onClick={() => onShowImage(image?.url!)}
+                src={image?.url!}
+                alt=""
+              />
+              <figcaption>
+                <h6>{image?.fileName}</h6>
+                <div
+                  className={
+                    styles[`image__caption--${isMobile ? "mobile" : "desktop"}`]
+                  }
+                >
+                  <Avatar
+                    src={senderInfo?.image}
+                    size="1.6rem"
+                    className="mr-10"
+                  />
+                  {/* {!isMobile && <p>{timestamp}</p>} */}
+                  <span>
+                    <Link href={""} className="mr-5">
+                      <IconButton
+                        variant="white"
+                        icon={faCommentLines}
+                        size={25}
+                        iconSize={16}
+                      />
+                    </Link>
 
-                  <Menu
-                    items={
-                      folders?.length
-                        ? [
-                            {
-                              title: "Add to Shelf",
-                              icon: faShelves,
-                              submenu: folders.map((folder) => ({
-                                title: folder.archiveName,
-                                icon: faFolders,
-                                handler: () =>
-                                  handleAddToFolder({
-                                    files: [_id!],
-                                    archiveId: folder._id,
-                                  }),
-                              })),
-                            },
-                            { title: "Delete", icon: faTrash },
-                          ]
-                        : [{ title: "Delete", icon: faTrash }]
-                    }
-                  >
-                    <IconButton icon={faEllipsisV} size={25} iconSize={16} />
-                  </Menu>
-                </span>
-              </div>
-              <p className={styles.image__createDate}>{timestamp}</p>
-            </figcaption>
-          </figure>
-        );
-      })}
+                    <Menu
+                      items={
+                        folders?.length
+                          ? [
+                              {
+                                title: "Add to Shelf",
+                                icon: faShelves,
+                                submenu: folders.map((folder) => ({
+                                  title: folder.archiveName,
+                                  icon: faFolders,
+                                  iconColor: folder.files?.includes(_id || "")
+                                    ? "#fe5d1f"
+                                    : "",
+                                  handler: () =>
+                                    handleAddToFolder({
+                                      files: [_id!],
+                                      archiveId: folder._id,
+                                    }),
+                                })),
+                              },
+                              { title: "Delete", icon: faTrash },
+                            ]
+                          : [{ title: "Delete", icon: faTrash }]
+                      }
+                    >
+                      <IconButton icon={faEllipsisV} size={25} iconSize={16} />
+                    </Menu>
+                  </span>
+                </div>
+                <p className={styles.image__createDate}>{timestamp}</p>
+              </figcaption>
+            </figure>
+          );
+        })
+      )}
     </section>
   );
 };
-// addToShelf({ files: [_id!] });
+
 interface FilesProps {
   files: FilesQuery["listUserFiles"]["files"];
   show: boolean;

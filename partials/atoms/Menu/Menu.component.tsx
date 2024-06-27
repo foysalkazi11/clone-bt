@@ -12,6 +12,7 @@ import Popover from "@popperjs/core";
 export type TMenu = {
   title: string;
   icon?: IconDefinition;
+  iconColor?: string;
   url?: string;
   handler?: any;
   submenu?: TMenu[];
@@ -85,8 +86,7 @@ const MenuItem = ({ menu, setShow = () => {} }: MenuProp) => {
           setShow(false);
         }}
       >
-        {menu?.icon && <Icon icon={menu.icon} className="mr-10" />}
-        {menu.title}
+        <IconAndText menu={menu} />
       </Link>
     );
   }
@@ -102,9 +102,18 @@ const MenuItem = ({ menu, setShow = () => {} }: MenuProp) => {
         setShow(false);
       }}
     >
-      {menu?.icon && <Icon icon={menu.icon} className="mr-10" />}
-      {menu.title}
+      <IconAndText menu={menu} />
     </div>
+  );
+};
+
+const IconAndText = ({ menu }: { menu: TMenu }) => {
+  const { icon = "", iconColor = "", title = "" } = menu;
+  return (
+    <>
+      {icon && <Icon icon={icon} color={iconColor || ""} className="mr-10" />}
+      {title}
+    </>
   );
 };
 
