@@ -3,11 +3,14 @@ import ApolloProvider from "context/Apollo.context";
 import { Inter, Roboto } from "next/font/google";
 
 import "react-toastify/dist/ReactToastify.css";
+import "@fortawesome/fontawesome-svg-core/styles.css";
+import "styles/main.scss";
 
 import type { Metadata } from "next";
-import "styles/main.scss";
 import { ToastContainer } from "react-toastify";
 import getUser from "utils/server/getUser";
+import { config } from "@fortawesome/fontawesome-svg-core";
+config.autoAddCss = false;
 
 const inter = Inter({
   subsets: ["latin"],
