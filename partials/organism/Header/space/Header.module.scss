@@ -38,6 +38,10 @@
     & a {
       display: flex;
       align-items: center;
+      transition: 0.2s ease-out;
+      &:hover {
+        color: var(--primary-color);
+      }
       &:not(:last-child) {
         margin-right: 0.75rem;
       }
