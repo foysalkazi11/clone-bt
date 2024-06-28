@@ -13,6 +13,7 @@ export const GET_ARCHIVES = gql(`
     getAllSpaceArchives(input: {roomSlug: $roomId, spaceId: $spaceId}) {
       _id
       archiveName
+      files
     }
   }
 `);

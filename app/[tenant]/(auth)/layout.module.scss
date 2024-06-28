@@ -124,7 +124,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 100%;
+  max-width: 53rem;
   padding: 0 2rem;
   @include respond(sm) {
     padding: 0 1rem;

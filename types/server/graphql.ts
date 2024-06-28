@@ -2376,6 +2376,7 @@ export type GetArchivesQuery = {
     __typename?: "SimpleSpaceArchive";
     _id: string;
     archiveName: string;
+    files?: Array<string> | null;
   }>;
 };
 
@@ -6071,6 +6072,7 @@ export const GetArchivesDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "archiveName" } },
+                { kind: "Field", name: { kind: "Name", value: "files" } },
               ],
             },
           },
