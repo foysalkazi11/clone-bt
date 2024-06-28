@@ -137,7 +137,7 @@ const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
         {children}
       </div>
       <Panel
-        width="33%"
+        width="36.93%"
         always
         direction="right"
         icon={faMessagePen}
