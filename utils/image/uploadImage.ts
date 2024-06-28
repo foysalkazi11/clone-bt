@@ -13,9 +13,18 @@ interface UploadOptions {
   folderName: string;
   request_id?: string | number;
   config?: Options;
+  onUploadProgress?: (progress: any) => void;
 }
-export async function uploadImage(args: UploadOptions): Promise<AxiosResponse<AImage, any>> {
-  const { file, folderName = "tenant", request_id, config } = args;
+export async function uploadImage(
+  args: UploadOptions,
+): Promise<AxiosResponse<AImage, any>> {
+  const {
+    file,
+    folderName = "tenant",
+    request_id,
+    config,
+    onUploadProgress = () => {},
+  } = args;
 
   const fileName = file.name;
   const options: Options = {
@@ -34,11 +43,16 @@ export async function uploadImage(args: UploadOptions): Promise<AxiosResponse<AI
       },
       url: `https://eqcdhpo7l3.execute-api.us-east-1.amazonaws.com/prod/api/v1/image/convert-webp?image_name=${fileName}&folder_name=${folderName}&request_id=${request_id}`,
       data: file,
+      onUploadProgress,
     }),
   );
 }
 
-export async function uploadImageByPath(file: File, path: string = "tenant", config?: Options) {
+export async function uploadImageByPath(
+  file: File,
+  path: string = "tenant",
+  config?: Options,
+) {
   const options: Options = {
     maxSizeMB: 1,
     maxWidthOrHeight: 1200,

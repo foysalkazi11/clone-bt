@@ -2560,6 +2560,15 @@ export type AddOrRemoveContentsToASpaceArchiveMutation = {
   addOrRemoveContentsToASpaceArchive: string;
 };
 
+export type CreateNewMediaDataMutationVariables = Exact<{
+  input: NewMediaDataInput;
+}>;
+
+export type CreateNewMediaDataMutation = {
+  __typename?: "Mutation";
+  createNewMediaData: string;
+};
+
 export type BlogFragment = {
   __typename?: "SpaceBlog";
   _id: string;
@@ -6504,6 +6513,54 @@ export const AddOrRemoveContentsToASpaceArchiveDocument = {
 } as unknown as DocumentNode<
   AddOrRemoveContentsToASpaceArchiveMutation,
   AddOrRemoveContentsToASpaceArchiveMutationVariables
+>;
+export const CreateNewMediaDataDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "CreateNewMediaData" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "NewMediaDataInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createNewMediaData" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  CreateNewMediaDataMutation,
+  CreateNewMediaDataMutationVariables
 >;
 export const CreateBlogDocument = {
   kind: "Document",
