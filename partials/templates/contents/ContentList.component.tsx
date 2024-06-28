@@ -1,0 +1,225 @@
+import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import Menu from "@atomic/atoms/Menu/Menu.component";
+import { TModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
+import {
+  faInfo,
+  faCommentLines,
+  faShelves,
+  faFolders,
+  faTrash,
+  faEllipsisV,
+} from "@fortawesome/pro-light-svg-icons";
+import { FilesQuery, MediaTypeEnum } from "@type/graphql";
+import { FILE_TYPE_ICONS } from "data/icons";
+import Link from "next/link";
+import React, { Fragment, useMemo } from "react";
+import routes from "routes";
+import getDateDistance from "utils/date/getDateDistance";
+
+import styles from "./ContentList.module.scss";
+import MediaModal, {
+  useModal,
+} from "@atomic/molecules/Modal/Media/MediaModal.component";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import useNavigation from "hooks/useNavigation";
+import { useApolloClient } from "@apollo/client";
+import { GET_ARCHIVES } from "@graphql/archive.graphql";
+import { useRoom } from "context/Room.context";
+import { useSpace } from "context/Space.context";
+import useShelf from "hooks/api/useShelf";
+import createNumArray from "utils/arrar/createNumArray";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
+
+interface ContentListProps {
+  loading: boolean;
+  contents: FilesQuery["listUserFileBundle"]["mediaData"];
+  observer: (node: any) => (() => void | undefined) | undefined;
+}
+const ContentList = (props: ContentListProps) => {
+  const { contents, loading } = props;
+  const { id: spaceId } = useSpace();
+  const { slug: roomId } = useRoom();
+
+  const navigation = useNavigation();
+
+  const client = useApolloClient();
+  const shelves = client.readQuery({
+    query: GET_ARCHIVES,
+    variables: { spaceId, roomId },
+  });
+  const folders = shelves?.getAllSpaceArchives ?? [];
+
+  const modal = useModal();
+  const addToShelf = useShelf(shelves);
+  const isMobile = useMediaQuery("sm");
+
+  return (
+    <section className={styles.images}>
+      <MediaModal {...modal} />
+      {loading ? (
+        <ImageLoading />
+      ) : (
+        contents.map((item, index) => {
+          const { _id, senderInfo, roomInfo, spaceInfo, createdAt, media } =
+            item;
+          const { thumbnail, icon } = getImage(media);
+          const timestamp = createdAt && getDateDistance(+createdAt);
+          const isLastItem = index + 1 === contents.length;
+          return (
+            <figure
+              key={_id + media.url + Math.random()}
+              ref={isLastItem ? props.observer : undefined}
+              className={styles.image}
+            >
+              <IconButton
+                variant="white"
+                icon={faInfo}
+                className={styles.image__info}
+                size={20}
+                iconSize={14}
+                title={spaceInfo?.name!}
+              />
+              <img
+                onClick={() => getDetails(media, modal.onShow)}
+                src={thumbnail}
+                alt=""
+              />
+              <figcaption>
+                <h6>
+                  <Icon size={20}>{icon}</Icon>
+                  {media.name}
+                </h6>
+                <div
+                  className={
+                    styles[`image__caption--${isMobile ? "mobile" : "desktop"}`]
+                  }
+                >
+                  <Avatar
+                    src={senderInfo?.image}
+                    size="1.6rem"
+                    className="mr-10"
+                  />
+                  {!isMobile && <p>{timestamp}</p>}
+                  <span>
+                    <Link
+                      href={navigation.toSpace({
+                        page: routes.library.contents,
+                        space: spaceInfo?.slug,
+                        spaceType: spaceInfo?.spaceType,
+                        queryParams: {
+                          [SearchParams.MESSAGE_POINTER]: _id,
+                        },
+                      })}
+                      className="mr-5"
+                    >
+                      <IconButton
+                        variant="white"
+                        icon={faCommentLines}
+                        size={25}
+                        iconSize={16}
+                      />
+                    </Link>
+
+                    <Menu
+                      items={[
+                        ...(folders?.length
+                          ? [
+                              {
+                                title: "Add to Shelf",
+                                icon: faShelves,
+                                submenu: folders.map((folder) => ({
+                                  title: folder.archiveName,
+                                  icon: faFolders,
+                                  iconColor: folder.files?.includes(_id || "")
+                                    ? "#fe5d1f"
+                                    : "",
+                                  handler: () =>
+                                    addToShelf({
+                                      files: [_id!],
+                                      archiveId: folder._id,
+                                      spaceId,
+                                    }),
+                                })),
+                              },
+                            ]
+                          : []),
+                        {
+                          title: "Delete",
+                          icon: faTrash,
+                          handler: () => {},
+                        },
+                      ]}
+                    >
+                      <IconButton icon={faEllipsisV} size={25} iconSize={16} />
+                    </Menu>
+                  </span>
+                </div>
+                {isMobile && (
+                  <p className={styles.image__createDate}>{timestamp}</p>
+                )}
+              </figcaption>
+            </figure>
+          );
+        })
+      )}
+    </section>
+  );
+};
+
+export default ContentList;
+
+type Media = FilesQuery["listUserFileBundle"]["mediaData"][number]["media"];
+
+function getImage(media: Media): {
+  thumbnail: string;
+  icon: string;
+} {
+  const { mediaType: type } = media;
+  if (type === MediaTypeEnum.Image) {
+    return { thumbnail: media.url!, icon: "gallery" };
+  } else if (type === MediaTypeEnum.File) {
+    return {
+      thumbnail: `/icons/${FILE_TYPE_ICONS[media.type!]}.svg`,
+      icon: FILE_TYPE_ICONS[media.type!],
+    };
+  } else if (type === MediaTypeEnum.Link) {
+    return { thumbnail: media.image ?? "", icon: "audio" };
+  } else {
+    return { thumbnail: media.image!, icon: "unknown" };
+  }
+}
+
+const getDetails = (media: Media, onShow: (modal: TModal) => void) => {
+  const { name, url = "", type, mediaType } = media;
+
+  if (mediaType === MediaTypeEnum.Image) {
+    onShow({ image: url ?? "" });
+  } else if (mediaType === MediaTypeEnum.File) {
+    onShow({
+      file: {
+        url: url ?? "",
+        name: name ?? "",
+        type: type ?? "",
+      },
+    });
+  } else if (mediaType === MediaTypeEnum.Link) {
+    window.open(url!, "_blank");
+  }
+};
+
+const ImageSkeleton = () => {
+  return (
+    <div className={styles.gridSkeleton}>
+      <Skeleton className={styles.gridSkeleton__image} />
+      <div className={styles.gridSkeleton__content}>
+        <Skeleton line={1} width={"50%"} />
+        <Skeleton line={1} width={"75%"} />
+      </div>
+    </div>
+  );
+};
+const ImageLoading = () =>
+  createNumArray(10).map((num) => <ImageSkeleton key={num} />);

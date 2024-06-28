@@ -4,7 +4,11 @@ import routes from "routes";
 
 type NotificationKey = keyof typeof routes.library;
 
-export function addNotification(cache: ApolloCache<object>, space: string, key: NotificationKey) {
+export function addNotification(
+  cache: ApolloCache<object>,
+  space: string,
+  key: NotificationKey,
+) {
   cache.updateQuery(
     {
       query: NOTIFICATIONS,
@@ -15,6 +19,7 @@ export function addNotification(cache: ApolloCache<object>, space: string, key: 
       return {
         listNotification: {
           ...cache.listNotification,
+          //@ts-ignore
           [key]: cache.listNotification[key] + 1,
         },
       };
@@ -22,7 +27,11 @@ export function addNotification(cache: ApolloCache<object>, space: string, key: 
   );
 }
 
-export function resetNotification(cache: ApolloCache<object>, space: string, key: NotificationKey) {
+export function resetNotification(
+  cache: ApolloCache<object>,
+  space: string,
+  key: NotificationKey,
+) {
   cache.updateQuery(
     {
       query: NOTIFICATIONS,
