@@ -8,6 +8,7 @@ import { GET_ARCHIVES } from "@graphql/archive.graphql";
 import { SpaceQuery, SpaceType } from "@type/graphql";
 import { ApolloQueryResult } from "@apollo/client";
 import RoomProvider from "context/Room.context";
+import { GET_TENANT_SUMMARY } from "@graphql/tenant.graphql";
 
 interface SpaceLayoutProps {
   params: Params;
@@ -36,6 +37,12 @@ async function SpaceLayout({ children, params }: SpaceLayoutProps) {
       spaceId: space,
     },
   });
+  const { data: tenantData } = await client.query({
+    query: GET_TENANT_SUMMARY,
+    variables: {
+      tenantId: tenant,
+    },
+  });
 
   // const { id, existInTenant } = useUser();
 
@@ -50,7 +57,12 @@ async function SpaceLayout({ children, params }: SpaceLayoutProps) {
   return (
     <SpaceProvider params={params} data={data!?.getSpaceById}>
       <div className={styles.container}>
-        <Header isHome={isHome} tenant={tenant} space={data!.getSpaceById} />
+        <Header
+          isHome={isHome}
+          tenant={tenant}
+          tenantName={tenantData?.getATenantByTenantId?.tenantName!}
+          space={data!.getSpaceById}
+        />
         <Menu
           isHome={isHome}
           params={params}

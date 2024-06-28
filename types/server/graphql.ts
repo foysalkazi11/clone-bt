@@ -75,7 +75,7 @@ export type AddNewMemberToASpaceRoomInput = {
 
 export type AddOrRemoveBlogsToASpaceArchiveInput = {
   archiveId: Scalars["String"]["input"];
-  files?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  files?: InputMaybe<Array<MediaFileInput>>;
   spaceBlogIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   spaceId: Scalars["String"]["input"];
 };
@@ -521,6 +521,7 @@ export type FileInfo = {
   chatId?: Maybe<Scalars["String"]["output"]>;
   createdAt?: Maybe<Scalars["String"]["output"]>;
   file: FileType;
+  messageId?: Maybe<Scalars["String"]["output"]>;
   room?: Maybe<Scalars["String"]["output"]>;
   roomInfo?: Maybe<BasicRoom>;
   senderInfo?: Maybe<UserProfile>;
@@ -665,6 +666,7 @@ export type ImageInfo = {
   chatId?: Maybe<Scalars["String"]["output"]>;
   createdAt?: Maybe<Scalars["String"]["output"]>;
   image?: Maybe<ImageWithHash>;
+  messageId?: Maybe<Scalars["String"]["output"]>;
   room?: Maybe<Scalars["String"]["output"]>;
   roomInfo?: Maybe<BasicRoom>;
   senderInfo?: Maybe<UserProfile>;
@@ -754,16 +756,41 @@ export type MediaDataType = {
   url?: Maybe<Scalars["String"]["output"]>;
 };
 
+export type MediaFileInput = {
+  chatId?: InputMaybe<Scalars["String"]["input"]>;
+  createdAt?: InputMaybe<Scalars["String"]["input"]>;
+  /**  1 */
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  hash?: InputMaybe<Scalars["String"]["input"]>;
+  image?: InputMaybe<Scalars["String"]["input"]>;
+  link?: InputMaybe<Scalars["String"]["input"]>;
+  mediaId: Scalars["String"]["input"];
+  mediaType: MediaTypeEnum;
+  messageId?: InputMaybe<Scalars["String"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  platform?: InputMaybe<PlatformInput>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId?: InputMaybe<Scalars["String"]["input"]>;
+  /**  2 */
+  title?: InputMaybe<Scalars["String"]["input"]>;
+  /**  2 */
+  type?: InputMaybe<Scalars["String"]["input"]>;
+  /**  1 */
+  url?: InputMaybe<Scalars["String"]["input"]>;
+  userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
 export type MediaType = {
   __typename?: "MediaType";
   _id: Scalars["String"]["output"];
   chatId?: Maybe<Scalars["String"]["output"]>;
   createdAt?: Maybe<Scalars["String"]["output"]>;
   media: MediaDataType;
-  nextToken?: Maybe<Scalars["String"]["output"]>;
+  messageId?: Maybe<Scalars["String"]["output"]>;
   roomInfo?: Maybe<BasicRoom>;
   senderInfo?: Maybe<UserProfile>;
   spaceInfo?: Maybe<BasicSpace>;
+  userId?: Maybe<Scalars["String"]["output"]>;
 };
 
 export enum MediaTypeEnum {
@@ -771,6 +798,12 @@ export enum MediaTypeEnum {
   Image = "IMAGE",
   Link = "LINK",
 }
+
+export type MediaTypesWithNextToken = {
+  __typename?: "MediaTypesWithNextToken";
+  mediaData: Array<MediaType>;
+  nextToken?: Maybe<Scalars["String"]["output"]>;
+};
 
 export type Meetup = {
   __typename?: "Meetup";
@@ -1321,6 +1354,13 @@ export type NewGroupItemsCount = {
   slug?: Maybe<Scalars["String"]["output"]>;
 };
 
+export type NewMediaDataInput = {
+  archiveId: Scalars["String"]["input"];
+  files?: InputMaybe<Array<FileInput>>;
+  images?: InputMaybe<Array<ImageInput>>;
+  link?: InputMaybe<UrlMetaDataInput>;
+};
+
 export type Notification = {
   __typename?: "Notification";
   apps: Scalars["Int"]["output"];
@@ -1418,6 +1458,11 @@ export type Platform = {
   name?: Maybe<Scalars["String"]["output"]>;
 };
 
+export type PlatformInput = {
+  favicon?: InputMaybe<Scalars["String"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
+};
+
 export type PopulatedSpaceArchive = {
   __typename?: "PopulatedSpaceArchive";
   _id: Scalars["ID"]["output"];
@@ -1437,6 +1482,8 @@ export type Query = {
   checkAuthExample: Scalars["String"]["output"];
   checkTenantId: Scalars["Boolean"]["output"];
   checkUserExistence: StatusType;
+  /**   Media Data */
+  createNewMediaData: Scalars["String"]["output"];
   filterUser: UserProfileWithPagination;
   getAMeetup: Meetup;
   getASingleUserByEmail: UserProfile;
@@ -1499,6 +1546,7 @@ export type Query = {
    * OnlineOfflineStatus
    */
   getUsersStatus?: Maybe<UsersActiveStatus>;
+  linkPreview: UrlMetaData;
   listChatsUsers: ChatList;
   listMentions: MentionedMessagesList;
   /**   dynamodb lambda resolver */
@@ -1510,7 +1558,7 @@ export type Query = {
   listPinMessages: PinMessageList;
   listReplyMessages: Array<Message>;
   listSearchContext: MessageConnection;
-  listUserFileBundle: Array<MediaType>;
+  listUserFileBundle: MediaTypesWithNextToken;
   listUserFiles: UserFiles;
   listUserImages: UserImages;
   listUserTenantInfo: Array<UserTenant>;
@@ -1528,6 +1576,10 @@ export type QueryCheckTenantIdArgs = {
 
 export type QueryCheckUserExistenceArgs = {
   input: CheckUserExistenceInput;
+};
+
+export type QueryCreateNewMediaDataArgs = {
+  input: NewMediaDataInput;
 };
 
 export type QueryFilterUserArgs = {
@@ -1660,6 +1712,10 @@ export type QueryGetUsersForSpaceInviteListArgs = {
 
 export type QueryGetUsersStatusArgs = {
   input: MongoQueryInput;
+};
+
+export type QueryLinkPreviewArgs = {
+  link?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type QueryListChatsUsersArgs = {
@@ -2133,6 +2189,15 @@ export type UrlMetaData = {
   link?: Maybe<Scalars["String"]["output"]>;
   platform?: Maybe<Platform>;
   title?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type UrlMetaDataInput = {
+  _id?: InputMaybe<Scalars["String"]["input"]>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  image?: InputMaybe<Scalars["String"]["input"]>;
+  link?: InputMaybe<Scalars["String"]["input"]>;
+  platform?: InputMaybe<PlatformInput>;
+  title?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type UserChat = {
@@ -2725,28 +2790,31 @@ export type FilesQueryVariables = Exact<{
 
 export type FilesQuery = {
   __typename?: "Query";
-  listUserFileBundle: Array<{
-    __typename?: "MediaType";
-    _id: string;
-    createdAt?: string | null;
+  listUserFileBundle: {
+    __typename?: "MediaTypesWithNextToken";
     nextToken?: string | null;
-    media: {
-      __typename?: "MediaDataType";
-      name?: string | null;
-      url?: string | null;
-      type?: string | null;
-      image?: string | null;
-      mediaType: MediaTypeEnum;
-    };
-    spaceInfo?: {
-      __typename?: "BasicSpace";
-      name: string;
-      slug: string;
-      spaceType: string;
-    } | null;
-    roomInfo?: { __typename?: "BasicRoom"; slug: string } | null;
-    senderInfo?: { __typename?: "UserProfile"; image?: string | null } | null;
-  }>;
+    mediaData: Array<{
+      __typename?: "MediaType";
+      _id: string;
+      createdAt?: string | null;
+      media: {
+        __typename?: "MediaDataType";
+        name?: string | null;
+        url?: string | null;
+        type?: string | null;
+        image?: string | null;
+        mediaType: MediaTypeEnum;
+      };
+      spaceInfo?: {
+        __typename?: "BasicSpace";
+        name: string;
+        slug: string;
+        spaceType: string;
+      } | null;
+      roomInfo?: { __typename?: "BasicRoom"; slug: string } | null;
+      senderInfo?: { __typename?: "UserProfile"; image?: string | null } | null;
+    }>;
+  };
 };
 
 export type EmojiFragmentFragment = {
@@ -4221,6 +4289,15 @@ export type GetATenantByTenantIdQuery = {
     replyToEmail?: string | null;
     banner?: string | null;
   };
+};
+
+export type TenantSummaryQueryVariables = Exact<{
+  tenantId: Scalars["String"]["input"];
+}>;
+
+export type TenantSummaryQuery = {
+  __typename?: "Query";
+  getATenantByTenantId: { __typename?: "Tenant"; tenantName?: string | null };
 };
 
 export type EditATenantMutationVariables = Exact<{
@@ -7433,60 +7510,96 @@ export const FilesDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "media" },
+                  name: { kind: "Name", value: "mediaData" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
-                      { kind: "Field", name: { kind: "Name", value: "name" } },
-                      { kind: "Field", name: { kind: "Name", value: "url" } },
-                      { kind: "Field", name: { kind: "Name", value: "type" } },
-                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
                       {
                         kind: "Field",
-                        name: { kind: "Name", value: "mediaType" },
+                        name: { kind: "Name", value: "media" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "name" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "url" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "type" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "image" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "mediaType" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaceInfo" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "name" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "slug" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "spaceType" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "roomInfo" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "slug" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "senderInfo" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "image" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "createdAt" },
                       },
                     ],
                   },
                 },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "spaceInfo" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "name" } },
-                      { kind: "Field", name: { kind: "Name", value: "slug" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "spaceType" },
-                      },
-                    ],
-                  },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "roomInfo" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "slug" } },
-                    ],
-                  },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "senderInfo" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "image" } },
-                    ],
-                  },
-                },
-                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
                 { kind: "Field", name: { kind: "Name", value: "nextToken" } },
               ],
             },
@@ -11609,6 +11722,57 @@ export const GetATenantByTenantIdDocument = {
   GetATenantByTenantIdQuery,
   GetATenantByTenantIdQueryVariables
 >;
+export const TenantSummaryDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "TenantSummary" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "tenantId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getATenantByTenantId" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "tenantId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "tenantId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "tenantName" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<TenantSummaryQuery, TenantSummaryQueryVariables>;
 export const EditATenantDocument = {
   kind: "Document",
   definitions: [

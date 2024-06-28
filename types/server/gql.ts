@@ -49,7 +49,7 @@ const documents = {
     types.ViewItemsInAUserGroupDocument,
   "\n  query Images($input: UserImagesInput!) {\n    listUserImages(input: $input) {\n      images {\n        _id\n        chatId\n        image {\n          hash\n          url\n          fileName\n        }\n        spaceInfo{\n\n          slug\n          name\n        }\n        roomInfo {\n          slug\n        }\n        senderInfo{\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n":
     types.ImagesDocument,
-  "\n  query Files($input: UserFileBundleInput!) {\n    listUserFileBundle(input: $input) {\n      _id\n      media {\n        name\n        url\n        type\n        image\n        mediaType\n      }\n      spaceInfo {\n        name\n        slug\n        spaceType\n      }\n      roomInfo {\n        slug\n      }\n      senderInfo {\n        image\n      }\n      createdAt\n      nextToken\n    }\n  }\n":
+  "\n  query Files($input: UserFileBundleInput!) {\n    listUserFileBundle(input: $input) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n        }\n        roomInfo {\n          slug\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n":
     types.FilesDocument,
   "\n  fragment EmojiFragment on Emoji {\n    name\n    emoji\n    emojiCode\n    image\n    skinTone\n    userList {\n      userId {\n        _id\n        displayName\n      }\n    }\n  }\n":
     types.EmojiFragmentFragmentDoc,
@@ -151,6 +151,8 @@ const documents = {
     types.TenantDocument,
   "\n  query GetATenantByTenantId($tenantId: String!) {\n    getATenantByTenantId(tenantId: $tenantId) {\n      tenantName\n      tenantId\n      description\n      logo\n      primaryColor\n      secondaryColor\n      replyToEmail\n      banner\n    }\n  }\n":
     types.GetATenantByTenantIdDocument,
+  "\n  query TenantSummary($tenantId: String!) {\n    getATenantByTenantId(tenantId: $tenantId) {\n      tenantName\n    }\n  }\n":
+    types.TenantSummaryDocument,
   "\n  mutation EditATenant($input: EditTenant!) {\n    editATenant(input: $input) {\n      _id\n    }\n  }\n":
     types.EditATenantDocument,
   "\n  query ListUserTenantInfo($email: String!) {\n  listUserTenantInfo(email: $email) {\n    _id\n    banner\n    description\n    lastVisit\n    logo\n    tenantId\n    tenantName\n    tenantPackage\n    totalMembers\n    userRole\n  }\n}\n":
@@ -317,8 +319,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query Files($input: UserFileBundleInput!) {\n    listUserFileBundle(input: $input) {\n      _id\n      media {\n        name\n        url\n        type\n        image\n        mediaType\n      }\n      spaceInfo {\n        name\n        slug\n        spaceType\n      }\n      roomInfo {\n        slug\n      }\n      senderInfo {\n        image\n      }\n      createdAt\n      nextToken\n    }\n  }\n",
-): (typeof documents)["\n  query Files($input: UserFileBundleInput!) {\n    listUserFileBundle(input: $input) {\n      _id\n      media {\n        name\n        url\n        type\n        image\n        mediaType\n      }\n      spaceInfo {\n        name\n        slug\n        spaceType\n      }\n      roomInfo {\n        slug\n      }\n      senderInfo {\n        image\n      }\n      createdAt\n      nextToken\n    }\n  }\n"];
+  source: "\n  query Files($input: UserFileBundleInput!) {\n    listUserFileBundle(input: $input) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n        }\n        roomInfo {\n          slug\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n",
+): (typeof documents)["\n  query Files($input: UserFileBundleInput!) {\n    listUserFileBundle(input: $input) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n        }\n        roomInfo {\n          slug\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -619,6 +621,12 @@ export function gql(
 export function gql(
   source: "\n  query GetATenantByTenantId($tenantId: String!) {\n    getATenantByTenantId(tenantId: $tenantId) {\n      tenantName\n      tenantId\n      description\n      logo\n      primaryColor\n      secondaryColor\n      replyToEmail\n      banner\n    }\n  }\n",
 ): (typeof documents)["\n  query GetATenantByTenantId($tenantId: String!) {\n    getATenantByTenantId(tenantId: $tenantId) {\n      tenantName\n      tenantId\n      description\n      logo\n      primaryColor\n      secondaryColor\n      replyToEmail\n      banner\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query TenantSummary($tenantId: String!) {\n    getATenantByTenantId(tenantId: $tenantId) {\n      tenantName\n    }\n  }\n",
+): (typeof documents)["\n  query TenantSummary($tenantId: String!) {\n    getATenantByTenantId(tenantId: $tenantId) {\n      tenantName\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

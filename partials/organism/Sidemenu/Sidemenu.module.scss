@@ -1,6 +1,5 @@
 @import "mixins";
 
-$headerHeight: 6.5rem;
 @mixin title {
   font-size: 2.1rem;
   font-weight: 400;
@@ -11,7 +10,7 @@ $headerHeight: 6.5rem;
 }
 
 .menu {
-  height: calc(100vh - $headerHeight);
+  height: calc(100vh - var(--header));
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -23,7 +22,7 @@ $headerHeight: 6.5rem;
     padding: 1rem;
   }
   &__header {
-    height: $headerHeight;
+    height: var(--thread-header);
     padding: 0 1.25rem;
     border-bottom: 1px solid #e2e8f0;
     display: flex;

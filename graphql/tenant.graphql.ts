@@ -49,6 +49,14 @@ export const GET_TENANT = gql(`
   }
 `);
 
+export const GET_TENANT_SUMMARY = gql(`
+  query TenantSummary($tenantId: String!) {
+    getATenantByTenantId(tenantId: $tenantId) {
+      tenantName
+    }
+  }
+`);
+
 export const EDIT_TENANT = gql(`
   mutation EditATenant($input: EditTenant!) {
     editATenant(input: $input) {

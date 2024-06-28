@@ -42,7 +42,7 @@ import routes from "routes";
 import { GET_ARCHIVES } from "@graphql/archive.graphql";
 import { ImageLoading } from "./partials/Skeleton.component";
 
-type Media = FilesQuery["listUserFileBundle"][number]["media"];
+type Media = FilesQuery["listUserFileBundle"]["mediaData"][number]["media"];
 
 const Files = () => {
   const { id } = useSpace();
@@ -93,6 +93,7 @@ const Files = () => {
   }) => {
     const toastId = notificationLoading();
     try {
+      // @ts-ignore
       await addToShelf({ files, archiveId, spaceId: id });
       await client.writeQuery({
         query: GET_ARCHIVES,
@@ -130,7 +131,7 @@ const Files = () => {
       </Actionbar>
       <div className={styles.wrapper}>
         <header className={styles.actions}>
-          <span>{data?.listUserFileBundle.length} Results</span>
+          <span>{data?.listUserFileBundle.mediaData.length} Results</span>
           <button className={styles.actions__sort}>
             <Icon icon={faArrowDownArrowUp} size={15} /> Sort
           </button>
@@ -139,7 +140,7 @@ const Files = () => {
           {loading ? (
             <ImageLoading />
           ) : (
-            data?.listUserFileBundle.map((item) => {
+            data?.listUserFileBundle.mediaData.map((item) => {
               const { _id, senderInfo, roomInfo, spaceInfo, createdAt, media } =
                 item;
               const { thumbnail, icon } = getImage(media);
