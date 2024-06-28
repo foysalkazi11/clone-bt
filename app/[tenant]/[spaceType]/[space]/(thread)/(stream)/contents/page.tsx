@@ -7,18 +7,18 @@ import React, { Fragment } from "react";
 import { useQuery } from "@apollo/client";
 
 import styles from "./page.module.scss";
-import { GET_FILES } from "@graphql/files.graphql";
+import { GET_CONTENTS } from "@graphql/files.graphql";
 import { useSpace } from "context/Space.context";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useRoom } from "context/Room.context";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import ContentList from "@atomic/templates/contents/ContentList.component";
 
-const Files = () => {
+const Contents = () => {
   const { id } = useSpace();
   const { slug: room } = useRoom();
 
-  const { data, loading, fetchMore } = useQuery(GET_FILES, {
+  const { data, loading, fetchMore } = useQuery(GET_CONTENTS, {
     variables: {
       input: {
         limit: 10,
@@ -46,7 +46,7 @@ const Files = () => {
   const observer = useIntersectionObserver(onFetchMore);
   return (
     <Fragment>
-      <Actionbar title="Files">
+      <Actionbar title="Contents">
         <IconButton variant="outline" icon={faSearch} />
       </Actionbar>
       <div className={styles.wrapper}>
@@ -66,4 +66,4 @@ const Files = () => {
   );
 };
 
-export default Files;
+export default Contents;

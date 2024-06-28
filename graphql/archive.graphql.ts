@@ -31,6 +31,10 @@ export const GET_ARCHIVE = gql(`
   }
 `);
 
+// export const GET_ARCHIVE_CONTENTS = gql`
+
+// `
+
 export const UPDATE_SHELF = gql(`
   mutation AddOrRemoveContentsToASpaceArchive(
     $input: AddOrRemoveBlogsToASpaceArchiveInput!

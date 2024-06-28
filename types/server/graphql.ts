@@ -757,6 +757,8 @@ export type Media = {
   messageId?: Maybe<Scalars["String"]["output"]>;
   name?: Maybe<Scalars["String"]["output"]>;
   platform?: Maybe<Platform>;
+  roomId?: Maybe<Scalars["String"]["output"]>;
+  spaceId?: Maybe<Scalars["String"]["output"]>;
   title?: Maybe<Scalars["String"]["output"]>;
   type?: Maybe<Scalars["String"]["output"]>;
   url?: Maybe<Scalars["String"]["output"]>;
@@ -828,6 +830,7 @@ export type MediaTypesWithNextToken = {
   __typename?: "MediaTypesWithNextToken";
   mediaData: Array<MediaType>;
   nextToken?: Maybe<Scalars["String"]["output"]>;
+  total?: Maybe<Scalars["Float"]["output"]>;
 };
 
 export type MediaWithPagination = {
@@ -1534,7 +1537,7 @@ export type Query = {
   getAllGroupsForASpace: Array<Group>;
   /**   Group */
   getAllGroupsForATenant: Array<Group>;
-  getAllMediaDataByArchiveId: MediaWithPagination;
+  getAllMediaDataByArchiveId: MediaTypesWithNextToken;
   /**
    *   Meetup
    *  getAMeetup(meetupId: String!): Meetup!
@@ -2265,6 +2268,7 @@ export type UserFileBundleInput = {
   queryType?: InputMaybe<QueryType>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
+  userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type UserFiles = {
@@ -2794,42 +2798,11 @@ export type ViewItemsInAUserGroupQuery = {
   };
 };
 
-export type ImagesQueryVariables = Exact<{
-  input: UserImagesInput;
-}>;
-
-export type ImagesQuery = {
-  __typename?: "Query";
-  listUserImages: {
-    __typename?: "UserImages";
-    nextToken?: string | null;
-    images: Array<{
-      __typename?: "ImageInfo";
-      _id?: string | null;
-      chatId?: string | null;
-      createdAt?: string | null;
-      image?: {
-        __typename?: "ImageWithHash";
-        hash?: string | null;
-        url?: string | null;
-        fileName?: string | null;
-      } | null;
-      spaceInfo?: {
-        __typename?: "BasicSpace";
-        slug: string;
-        name: string;
-      } | null;
-      roomInfo?: { __typename?: "BasicRoom"; slug: string } | null;
-      senderInfo?: { __typename?: "UserProfile"; image?: string | null } | null;
-    }>;
-  };
-};
-
-export type FilesQueryVariables = Exact<{
+export type ContentsQueryVariables = Exact<{
   input: UserFileBundleInput;
 }>;
 
-export type FilesQuery = {
+export type ContentsQuery = {
   __typename?: "Query";
   listUserFileBundle: {
     __typename?: "MediaTypesWithNextToken";
@@ -7378,146 +7351,13 @@ export const ViewItemsInAUserGroupDocument = {
   ViewItemsInAUserGroupQuery,
   ViewItemsInAUserGroupQueryVariables
 >;
-export const ImagesDocument = {
+export const ContentsDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "query",
-      name: { kind: "Name", value: "Images" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "input" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "UserImagesInput" },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "listUserImages" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "input" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "input" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "images" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "chatId" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "image" },
-                        selectionSet: {
-                          kind: "SelectionSet",
-                          selections: [
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "hash" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "url" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "fileName" },
-                            },
-                          ],
-                        },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "spaceInfo" },
-                        selectionSet: {
-                          kind: "SelectionSet",
-                          selections: [
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "slug" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "name" },
-                            },
-                          ],
-                        },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "roomInfo" },
-                        selectionSet: {
-                          kind: "SelectionSet",
-                          selections: [
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "slug" },
-                            },
-                          ],
-                        },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "senderInfo" },
-                        selectionSet: {
-                          kind: "SelectionSet",
-                          selections: [
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "image" },
-                            },
-                          ],
-                        },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "createdAt" },
-                      },
-                    ],
-                  },
-                },
-                { kind: "Field", name: { kind: "Name", value: "nextToken" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<ImagesQuery, ImagesQueryVariables>;
-export const FilesDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "Files" },
+      name: { kind: "Name", value: "Contents" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
@@ -7651,7 +7491,7 @@ export const FilesDocument = {
       },
     },
   ],
-} as unknown as DocumentNode<FilesQuery, FilesQueryVariables>;
+} as unknown as DocumentNode<ContentsQuery, ContentsQueryVariables>;
 export const GetTenantInviteInfoDocument = {
   kind: "Document",
   definitions: [

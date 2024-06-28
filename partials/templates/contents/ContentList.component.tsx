@@ -12,7 +12,7 @@ import {
   faTrash,
   faEllipsisV,
 } from "@fortawesome/pro-light-svg-icons";
-import { FilesQuery, MediaTypeEnum } from "@type/graphql";
+import { ContentsQuery, MediaTypeEnum } from "@type/graphql";
 import { FILE_TYPE_ICONS } from "data/icons";
 import Link from "next/link";
 import React, { Fragment, useMemo } from "react";
@@ -35,7 +35,7 @@ import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 
 interface ContentListProps {
   loading: boolean;
-  contents: FilesQuery["listUserFileBundle"]["mediaData"];
+  contents: ContentsQuery["listUserFileBundle"]["mediaData"];
   observer: (node: any) => (() => void | undefined) | undefined;
 }
 const ContentList = (props: ContentListProps) => {
@@ -171,7 +171,7 @@ const ContentList = (props: ContentListProps) => {
 
 export default ContentList;
 
-type Media = FilesQuery["listUserFileBundle"]["mediaData"][number]["media"];
+type Media = ContentsQuery["listUserFileBundle"]["mediaData"][number]["media"];
 
 function getImage(media: Media): {
   thumbnail: string;
