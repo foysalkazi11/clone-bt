@@ -68,3 +68,9 @@ export const UPDATE_SHELF = gql(`
     addOrRemoveContentsToASpaceArchive(input: $input)
   }
 `);
+
+export const CREATE_NEW_MEDIA_DATA = gql(`
+  mutation CreateNewMediaData($input: NewMediaDataInput!) {
+  createNewMediaData(input: $input)
+}
+`);
