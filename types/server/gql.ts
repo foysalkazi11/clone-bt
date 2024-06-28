@@ -19,6 +19,8 @@ const documents = {
     types.GetArchivesDocument,
   "\n  query GetArchive($archiveId: ID!) {\n    getASpaceArchiveById(spaceArchiveId: $archiveId) {\n      archiveName\n      spaceBlogs {\n        ...Blog\n      }\n    }\n  }\n":
     types.GetArchiveDocument,
+  "\n  query GetAllMediaDataByArchiveId($input: GetAllMediaDataByArchiveId!) {\n    getAllMediaDataByArchiveId(input: $input) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n        }\n        roomInfo {\n          slug\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n":
+    types.GetAllMediaDataByArchiveIdDocument,
   "\n  mutation AddOrRemoveContentsToASpaceArchive(\n    $input: AddOrRemoveBlogsToASpaceArchiveInput!\n  ) {\n    addOrRemoveContentsToASpaceArchive(input: $input)\n  }\n":
     types.AddOrRemoveContentsToASpaceArchiveDocument,
   "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n    author {\n      displayName\n      image\n    }\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n":
@@ -223,6 +225,12 @@ export function gql(
 export function gql(
   source: "\n  query GetArchive($archiveId: ID!) {\n    getASpaceArchiveById(spaceArchiveId: $archiveId) {\n      archiveName\n      spaceBlogs {\n        ...Blog\n      }\n    }\n  }\n",
 ): (typeof documents)["\n  query GetArchive($archiveId: ID!) {\n    getASpaceArchiveById(spaceArchiveId: $archiveId) {\n      archiveName\n      spaceBlogs {\n        ...Blog\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetAllMediaDataByArchiveId($input: GetAllMediaDataByArchiveId!) {\n    getAllMediaDataByArchiveId(input: $input) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n        }\n        roomInfo {\n          slug\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n",
+): (typeof documents)["\n  query GetAllMediaDataByArchiveId($input: GetAllMediaDataByArchiveId!) {\n    getAllMediaDataByArchiveId(input: $input) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n        }\n        roomInfo {\n          slug\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

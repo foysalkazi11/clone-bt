@@ -5,7 +5,7 @@ import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
 import ContentList from "@atomic/templates/contents/ContentList.component";
 import { faPlus } from "@fortawesome/pro-light-svg-icons";
-import { GET_ARCHIVE } from "@graphql/archive.graphql";
+import { GET_ARCHIVE, GET_ARCHIVE_CONTENTS } from "@graphql/archive.graphql";
 import { GET_CONTENTS } from "@graphql/files.graphql";
 import { useRoom } from "context/Room.context";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
@@ -22,25 +22,24 @@ const ArchiveListPage = ({
   const { data: archive } = useQuery(GET_ARCHIVE, { variables: { archiveId } });
   const router = useRouter();
 
-  const { data, loading, fetchMore } = useQuery(GET_CONTENTS, {
+  const { data, loading, fetchMore } = useQuery(GET_ARCHIVE_CONTENTS, {
     variables: {
       input: {
         limit: 10,
-        space,
-        room: roomId,
-        nextToken: null,
+        archiveId,
+        page: 1,
       },
     },
   });
 
   const onFetchMore = () => {
     if (loading || !data) return;
-    const hasMoreData = data.listUserFileBundle.nextToken !== "";
-    if (data.listUserFileBundle && hasMoreData) {
+    const hasMoreData = data.getAllMediaDataByArchiveId.nextToken !== "";
+    if (data.getAllMediaDataByArchiveId && hasMoreData) {
       fetchMore({
         variables: {
           input: {
-            nextToken: data.listUserFileBundle.nextToken,
+            nextToken: data.getAllMediaDataByArchiveId.nextToken,
           },
         },
       });
@@ -63,7 +62,7 @@ const ArchiveListPage = ({
         <div className="ml-20 mr-20 mt-20 mb-20">
           <ContentList
             loading={loading}
-            contents={data?.listUserFileBundle.mediaData ?? []}
+            contents={data?.getAllMediaDataByArchiveId.mediaData ?? []}
             observer={observer}
           />
         </div>

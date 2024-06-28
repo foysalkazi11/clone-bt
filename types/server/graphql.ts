@@ -2518,6 +2518,39 @@ export type GetArchiveQuery = {
   };
 };
 
+export type GetAllMediaDataByArchiveIdQueryVariables = Exact<{
+  input: GetAllMediaDataByArchiveId;
+}>;
+
+export type GetAllMediaDataByArchiveIdQuery = {
+  __typename?: "Query";
+  getAllMediaDataByArchiveId: {
+    __typename?: "MediaTypesWithNextToken";
+    nextToken?: string | null;
+    mediaData: Array<{
+      __typename?: "MediaType";
+      _id: string;
+      createdAt?: string | null;
+      media: {
+        __typename?: "MediaDataType";
+        name?: string | null;
+        url?: string | null;
+        type?: string | null;
+        image?: string | null;
+        mediaType: MediaTypeEnum;
+      };
+      spaceInfo?: {
+        __typename?: "BasicSpace";
+        name: string;
+        slug: string;
+        spaceType: string;
+      } | null;
+      roomInfo?: { __typename?: "BasicRoom"; slug: string } | null;
+      senderInfo?: { __typename?: "UserProfile"; image?: string | null } | null;
+    }>;
+  };
+};
+
 export type AddOrRemoveContentsToASpaceArchiveMutationVariables = Exact<{
   input: AddOrRemoveBlogsToASpaceArchiveInput;
 }>;
@@ -6277,6 +6310,150 @@ export const GetArchiveDocument = {
     },
   ],
 } as unknown as DocumentNode<GetArchiveQuery, GetArchiveQueryVariables>;
+export const GetAllMediaDataByArchiveIdDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAllMediaDataByArchiveId" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetAllMediaDataByArchiveId" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllMediaDataByArchiveId" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "mediaData" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "media" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "name" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "url" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "type" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "image" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "mediaType" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaceInfo" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "name" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "slug" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "spaceType" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "roomInfo" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "slug" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "senderInfo" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "image" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "createdAt" },
+                      },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "nextToken" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetAllMediaDataByArchiveIdQuery,
+  GetAllMediaDataByArchiveIdQueryVariables
+>;
 export const AddOrRemoveContentsToASpaceArchiveDocument = {
   kind: "Document",
   definitions: [

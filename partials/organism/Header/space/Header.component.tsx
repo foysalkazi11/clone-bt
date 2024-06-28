@@ -31,7 +31,7 @@ const Header = async (props: HeaderProps) => {
           <h2>{tenantName}</h2>
         </Link>
         <div className={styles.header__breadcrumbs}>
-          <Link href={`/${tenant}/space/home/participants`}>
+          <Link href={`/${tenant}`}>
             <Icon icon={faHome} size={16} />
           </Link>
           <Link
