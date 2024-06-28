@@ -1,6 +1,10 @@
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Menu from "@atomic/atoms/Menu/Menu.component";
-import { faEdit, faEllipsisV, faTrash } from "@fortawesome/pro-regular-svg-icons";
+import {
+  faEdit,
+  faEllipsisV,
+  faTrash,
+} from "@fortawesome/pro-regular-svg-icons";
 import React from "react";
 
 interface OptionsProps {

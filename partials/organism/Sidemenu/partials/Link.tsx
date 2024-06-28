@@ -9,6 +9,9 @@ import styles from "../Sidemenu.module.scss";
 import Anchor from "@atomic/atoms/Anchor/Anchor.component";
 import { useTenant } from "context/Tenant.context";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import Menu from "@atomic/atoms/Menu/Menu.component";
+import Options from "@atomic/molecules/Options.component";
 
 interface LinkProps extends TLink {
   /** If the menu is active */
@@ -21,6 +24,9 @@ interface LinkProps extends TLink {
   onResetNotification?: () => void;
   /** If the menu is in library or space settings menu mainly targeted for three column window */
   rightPanel?: boolean;
+
+  /** If the menu is in library or space settings menu mainly targeted for three column window */
+  isShelf?: boolean;
 }
 const Link = (props: LinkProps) => {
   const {
@@ -29,6 +35,7 @@ const Link = (props: LinkProps) => {
     icon,
     active,
     notification,
+    isShelf,
     onResetNotification = () => {},
   } = props;
 
@@ -46,6 +53,7 @@ const Link = (props: LinkProps) => {
       ) : (
         ""
       )}
+      {isShelf && <Options />}
     </Anchor>
   );
 };

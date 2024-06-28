@@ -3,7 +3,7 @@
 import { useSpace } from "context/Space.context";
 import React, { Fragment } from "react";
 
-import { useApolloClient } from "@apollo/client";
+import { useApolloClient, useQuery } from "@apollo/client";
 import { faFolders } from "@fortawesome/pro-light-svg-icons";
 import { NOTIFICATIONS } from "@graphql/notification.graphql";
 import {
@@ -20,6 +20,7 @@ import createNumArray from "utils/arrar/createNumArray";
 import useNavigation from "hooks/useNavigation";
 import { useRoom } from "context/Room.context";
 import routes from "routes";
+import { GET_ARCHIVES } from "@graphql/archive.graphql";
 
 interface MenuLinkProps {
   activeMenu: string;
@@ -64,7 +65,7 @@ export const SpaceMenu = (props: { spaces: MySpacesQuery["getMySpaces"] }) => {
 
 type TMenuKey = keyof NotificationsQuery["listNotification"];
 const LibraryMenu = (props: MenuLinkProps) => {
-  const { activeMenu, spaceType, archives } = props;
+  const { activeMenu, spaceType } = props;
 
   const { id } = useSpace();
   const { isRoom, slug } = useRoom();
@@ -79,7 +80,13 @@ const LibraryMenu = (props: MenuLinkProps) => {
       },
     },
   });
-
+  const { data } = useQuery(GET_ARCHIVES, {
+    variables: {
+      spaceId: id,
+      roomId: slug,
+    },
+  });
+  const archives = data?.getAllSpaceArchives;
   return (
     <Fragment>
       {archives?.map((archive) => (
@@ -93,6 +100,7 @@ const LibraryMenu = (props: MenuLinkProps) => {
           rightPanel
           icon={faFolders}
           active={false}
+          isShelf
         />
       ))}
       {LIBRARY_MENU.map((menu) =>

@@ -556,6 +556,12 @@ export type GetASpaceBlogById = {
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type GetAllMediaDataByArchiveId = {
+  archiveId: Scalars["String"]["input"];
+  limit?: InputMaybe<Scalars["Float"]["input"]>;
+  page?: InputMaybe<Scalars["Float"]["input"]>;
+};
+
 export type GetAllMeetupsForASpaceInput = {
   currentDate: Scalars["String"]["input"];
   currentTime?: InputMaybe<Scalars["String"]["input"]>;
@@ -738,6 +744,25 @@ export type LastMessage = {
   senderId?: Maybe<Scalars["String"]["output"]>;
 };
 
+export type Media = {
+  __typename?: "Media";
+  chatId?: Maybe<Scalars["String"]["output"]>;
+  createdAt?: Maybe<Scalars["String"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  hash?: Maybe<Scalars["String"]["output"]>;
+  image?: Maybe<Scalars["String"]["output"]>;
+  link?: Maybe<Scalars["String"]["output"]>;
+  mediaId: Scalars["String"]["output"];
+  mediaType: MediaTypeEnum;
+  messageId?: Maybe<Scalars["String"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
+  platform?: Maybe<Platform>;
+  title?: Maybe<Scalars["String"]["output"]>;
+  type?: Maybe<Scalars["String"]["output"]>;
+  url?: Maybe<Scalars["String"]["output"]>;
+  userId?: Maybe<Scalars["ID"]["output"]>;
+};
+
 export type MediaDataType = {
   __typename?: "MediaDataType";
   /**  1 */
@@ -803,6 +828,12 @@ export type MediaTypesWithNextToken = {
   __typename?: "MediaTypesWithNextToken";
   mediaData: Array<MediaType>;
   nextToken?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type MediaWithPagination = {
+  __typename?: "MediaWithPagination";
+  mediaData: Array<Media>;
+  total: Scalars["Float"]["output"];
 };
 
 export type Meetup = {
@@ -1031,6 +1062,8 @@ export type Mutation = {
   createMessageNotification?: Maybe<Notification>;
   /**   Group */
   createNewGroup: Group;
+  /**   Media Data */
+  createNewMediaData: Scalars["String"]["output"];
   /**   Meetup */
   createNewMeetup: Scalars["String"]["output"];
   /**   Space */
@@ -1161,6 +1194,10 @@ export type MutationCreateMessageNotificationArgs = {
 
 export type MutationCreateNewGroupArgs = {
   input: GroupInput;
+};
+
+export type MutationCreateNewMediaDataArgs = {
+  input: NewMediaDataInput;
 };
 
 export type MutationCreateNewMeetupArgs = {
@@ -1358,7 +1395,7 @@ export type NewMediaDataInput = {
   archiveId: Scalars["String"]["input"];
   files?: InputMaybe<Array<FileInput>>;
   images?: InputMaybe<Array<ImageInput>>;
-  link?: InputMaybe<UrlMetaDataInput>;
+  links?: InputMaybe<Array<UrlMetaDataInput>>;
 };
 
 export type Notification = {
@@ -1482,8 +1519,6 @@ export type Query = {
   checkAuthExample: Scalars["String"]["output"];
   checkTenantId: Scalars["Boolean"]["output"];
   checkUserExistence: StatusType;
-  /**   Media Data */
-  createNewMediaData: Scalars["String"]["output"];
   filterUser: UserProfileWithPagination;
   getAMeetup: Meetup;
   getASingleUserByEmail: UserProfile;
@@ -1499,6 +1534,7 @@ export type Query = {
   getAllGroupsForASpace: Array<Group>;
   /**   Group */
   getAllGroupsForATenant: Array<Group>;
+  getAllMediaDataByArchiveId: MediaWithPagination;
   /**
    *   Meetup
    *  getAMeetup(meetupId: String!): Meetup!
@@ -1578,10 +1614,6 @@ export type QueryCheckUserExistenceArgs = {
   input: CheckUserExistenceInput;
 };
 
-export type QueryCreateNewMediaDataArgs = {
-  input: NewMediaDataInput;
-};
-
 export type QueryFilterUserArgs = {
   input: UserFilterInput;
 };
@@ -1620,6 +1652,10 @@ export type QueryGetAUserChatArgs = {
 
 export type QueryGetAllGroupsForASpaceArgs = {
   spaceId: Scalars["String"]["input"];
+};
+
+export type QueryGetAllMediaDataByArchiveIdArgs = {
+  input: GetAllMediaDataByArchiveId;
 };
 
 export type QueryGetAllMeetupsForASpaceArgs = {
@@ -2427,7 +2463,12 @@ export type CreateArchiveMutationVariables = Exact<{
 
 export type CreateArchiveMutation = {
   __typename?: "Mutation";
-  createNewSpaceArchive: { __typename?: "SimpleSpaceArchive"; _id: string };
+  createNewSpaceArchive: {
+    __typename?: "SimpleSpaceArchive";
+    _id: string;
+    archiveName: string;
+    files?: Array<string> | null;
+  };
 };
 
 export type GetArchivesQueryVariables = Exact<{
@@ -6069,6 +6110,8 @@ export const CreateArchiveDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "archiveName" } },
+                { kind: "Field", name: { kind: "Name", value: "files" } },
               ],
             },
           },

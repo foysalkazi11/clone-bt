@@ -31,28 +31,12 @@ async function SpaceLayout({ children, params }: SpaceLayoutProps) {
   const { data: mySpaces } = await client.query({
     query: GET_MY_SPACES,
   });
-  const { data: archives } = await client.query({
-    query: GET_ARCHIVES,
-    variables: {
-      spaceId: space,
-    },
-  });
   const { data: tenantData } = await client.query({
     query: GET_TENANT_SUMMARY,
     variables: {
       tenantId: tenant,
     },
   });
-
-  // const { id, existInTenant } = useUser();
-
-  // const router = useRouter();
-  // useNotification(space);
-
-  /** When user doesn't exist in tenant but tries to visit space level pages */
-  // if (!existInTenant && id !== "") {
-  //   router.push(`/${tenant}`);
-  // }
 
   return (
     <SpaceProvider params={params} data={data!?.getSpaceById}>
@@ -67,7 +51,7 @@ async function SpaceLayout({ children, params }: SpaceLayoutProps) {
           isHome={isHome}
           params={params}
           spaces={mySpaces["getMySpaces"]}
-          archives={archives["getAllSpaceArchives"]}
+          archives={[]}
         />
         {children}
       </div>

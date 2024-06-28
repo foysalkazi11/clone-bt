@@ -1,11 +1,9 @@
 "use client";
 
-import { faBooks, faGear, faGrid } from "@fortawesome/pro-light-svg-icons";
-import { faPlus } from "@fortawesome/pro-regular-svg-icons";
+import { faBooks, faGear } from "@fortawesome/pro-light-svg-icons";
 import {
   faCircleArrowDown,
   faCircleArrowUp,
-  faChartNetwork,
   faHome,
 } from "@fortawesome/pro-solid-svg-icons";
 import React, { useState } from "react";
@@ -13,34 +11,25 @@ import React, { useState } from "react";
 import styles from "./Sidemenu.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { usePathname } from "next/navigation";
-import { useSpace, useSpaceDispatch } from "context/Space.context";
-import { SettingsMenu, SpaceMenu } from "./partials/Navbar";
-import LibraryMenu from "./partials/Navbar";
+import LibraryMenu, { SettingsMenu, SpaceMenu } from "./partials/Navbar";
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import Link from "next/link";
 import routes from "routes";
 import { TSpaceType } from "data/menu";
-import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { useRouter } from "next/navigation";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useUser } from "context/Auth.context";
 import useNavigation from "hooks/useNavigation";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import {
   faBtHub,
   faSpaceNofill,
-  faSpaceSolid,
 } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import useSwipe from "library/swipeable";
 import AddToArchive from "./partials/Archive";
-import {
-  GetArchiveQuery,
-  GetArchivesQuery,
-  MySpacesQuery,
-  Space,
-} from "@type/graphql";
+import { GetArchivesQuery, MySpacesQuery, Space } from "@type/graphql";
 import { useRoom } from "context/Room.context";
 import { usePanel } from "context/Panel.context";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
@@ -60,7 +49,7 @@ interface SidemenuProps {
 
 const Sidemenu: React.FC<SidemenuProps> = (props) => {
   const { isHome, params, spaces, archives } = props;
-  const { tenant, space, spaceType } = params;
+  const { space, spaceType } = params;
 
   const { image } = useUser();
   const { left, toggle } = usePanel();

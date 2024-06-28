@@ -4,6 +4,8 @@ export const CREATE_ARCHIVE = gql(`
   mutation CreateArchive($data: CreateNewSpaceArchive!) {
     createNewSpaceArchive(input: $data) {
       _id
+      archiveName
+      files
     }
   }
 `);

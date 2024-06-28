@@ -46,7 +46,17 @@ const ArchiveForm = (props: ArchiveFormProps) => {
     defaultValues: archiveDefault,
   });
 
-  const [createArchive, createState] = useMutation(CREATE_ARCHIVE);
+  const [createArchive, createState] = useMutation(CREATE_ARCHIVE, {
+    update: (cache, { data }) => {
+      cache.modify({
+        fields: {
+          getAllSpaceArchives(existing = []) {
+            return [...existing, data?.createNewSpaceArchive];
+          },
+        },
+      });
+    },
+  });
 
   const onCreate: SubmitHandler<TArchive> = async (data) => {
     await Publish({
