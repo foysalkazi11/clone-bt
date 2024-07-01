@@ -41,53 +41,6 @@ $offsetX: 30rem;
   }
 }
 
-.hero {
-  margin-top: 2px;
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: center;
-  height: 26rem;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 2rem;
-  @include respond(md) {
-    display: none;
-  }
-  &__box {
-    height: 17rem;
-    width: 100%;
-    max-width: 102rem;
-    padding: 0 2rem;
-    text-align: center;
-    background: #ffffff 0% 0% no-repeat padding-box;
-    border-radius: 29px;
-    opacity: 0.76;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    h2 {
-      font-size: 45px;
-      color: #fd5109;
-      font-weight: 400;
-      margin-bottom: 1rem;
-      @include respond(lg) {
-        font-size: 40px;
-      }
-    }
-    p {
-      font-size: 45px;
-      color: #fd5109;
-      font-weight: 200;
-      @include respond(lg) {
-        font-size: 40px;
-      }
-    }
-  }
-}
-
 .headlineBottomBorder {
   width: 60%;
   border-bottom: 1px solid #ddd;
@@ -279,13 +232,9 @@ $offsetX: 30rem;
   }
 
   &__card {
-    width: 32.8rem;
-    height: auto;
     flex-shrink: 0;
     padding-right: 2rem;
     @include respond(md) {
-      width: 24.5rem;
-      height: auto;
       padding-right: 1.6rem;
     }
   }

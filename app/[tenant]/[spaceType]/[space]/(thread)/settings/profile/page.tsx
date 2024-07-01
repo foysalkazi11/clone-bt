@@ -198,7 +198,7 @@ const TenantProfile = ({ params }: PageProps) => {
                   <div>
                     <fieldset className={styles.upload}>
                       <h5>Banner</h5>
-                      <p>Recommended 1200x280</p>
+                      <p>Recommended 1200x360</p>
                       <label>
                         <p>
                           Drag and drop file here or <i>browse</i> to choose

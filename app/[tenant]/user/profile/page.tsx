@@ -44,6 +44,8 @@ type CityInfoType = {
 
 const cities: CityInfoType[] = require("cities.json");
 import admin1 from "../../../../node_modules/cities.json/admin1.json";
+import { useTenant } from "context/Tenant.context";
+import Hero from "@atomic/organism/Hero/Hero.component";
 
 const adminOneObj: any = {};
 admin1.forEach((code) => {
@@ -174,12 +176,7 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
     <Fragment>
       <Header tenant={params.tenant} />
       <div className="mb-30">
-        <div className={styles.hero}>
-          <div className={styles.hero__box}>
-            <h2>Blending101 Spaces</h2>
-            <p>Where you learn to blend life into your lifestyle</p>
-          </div>
-        </div>
+        <Hero />
         <div className="container">
           <FormProvider {...methods}>
             <div className={styles.userContentContainer}>
