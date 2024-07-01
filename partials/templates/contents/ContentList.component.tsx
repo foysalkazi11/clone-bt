@@ -138,7 +138,19 @@ const ContentList = (props: ContentListProps) => {
                                     : "",
                                   handler: () =>
                                     addToShelf({
-                                      files: [_id!],
+                                      files: [
+                                        {
+                                          mediaId: _id!,
+                                          mediaType: media.mediaType,
+                                          spaceId: spaceInfo?._id || "",
+                                          createdAt,
+                                          roomId: roomInfo?._id,
+                                          url: media.url,
+                                          name: media.name,
+                                          hash: media.hash || "",
+                                          title: media.title || "",
+                                        },
+                                      ],
                                       archiveId: folder._id,
                                       spaceId,
                                     }),

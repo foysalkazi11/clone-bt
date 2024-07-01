@@ -19,6 +19,12 @@
     text-align: center;
     transform: translateX(-50%);
   }
+
+  &__browseText {
+    color: var(--secondary-color);
+    text-decoration: underline;
+    cursor: pointer;
+  }
 }
 
 .filesSummeryContainer {
