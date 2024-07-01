@@ -71,3 +71,11 @@ export const GET_BLOG = gql(`
     }
   }
 `);
+
+export const GET_BLOG_META = gql(`
+  query BlogMeta($input: GetASpaceBlogById!) {
+    getASpaceBlogById(input: $input) {
+      title
+    }
+  }
+`);

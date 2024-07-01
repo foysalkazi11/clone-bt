@@ -150,15 +150,23 @@
       border-color: var(--secondary-color);
     }
   }
-  &__submit {
+  &__submit,
+  &__cancel {
     height: 5rem;
-    background-color: var(--secondary-color);
     color: white;
     font-size: 1.6rem;
     width: 20rem;
     border-radius: 10rem;
-    margin: 2rem auto 2rem;
     display: block;
+    margin: 3rem 0 2.5rem;
+  }
+  &__submit {
+    background-color: var(--secondary-color);
+  }
+  &__cancel {
+    background-color: var(--bg-dark);
+    color: #333;
+    margin-right: 2rem;
   }
 }
 

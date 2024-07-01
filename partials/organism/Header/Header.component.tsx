@@ -19,7 +19,7 @@ const Header = (props: HeaderProps) => {
         <img className={styles.header__logo} src={logo} alt="Header" />
       </Link>
       <nav className={styles.header__navigation}>
-        <HideOnMobile>
+        {/* <HideOnMobile>
           <div className={styles.header__social}>
             <IconButton variant="white" size={30}>
               <img src="/social/facebook.svg" alt="Icons" height="20px" />
@@ -37,7 +37,7 @@ const Header = (props: HeaderProps) => {
               <img src="/social/twitter.svg" alt="Icons" height="20px" />
             </IconButton>
           </div>
-        </HideOnMobile>
+        </HideOnMobile> */}
 
         <UserMenu />
       </nav>

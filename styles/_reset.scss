@@ -198,3 +198,9 @@ image {
   background-size: cover;
   shape-margin: 0.75rem;
 }
+
+textarea,
+input {
+  font-family: var(--roboto);
+  color: gray;
+}

@@ -328,9 +328,12 @@ const Profile = ({
               </div>
             </div>
 
-            <fieldset className="col-12">
+            <fieldset className="col-12 flex jc-center">
+              <button type="submit" className={styles.profile__cancel}>
+                Cancel
+              </button>
               <button type="submit" className={styles.profile__submit}>
-                {loading ? <Spinner /> : "Update Profile"}
+                {loading ? <Spinner /> : "Update"}
               </button>
             </fieldset>
           </form>

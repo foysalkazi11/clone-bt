@@ -8,6 +8,7 @@
     padding: 2rem;
 
     overflow: auto;
+    @include autoScrollbar(5px);
     @include respond(md) {
       padding: 2rem;
     }

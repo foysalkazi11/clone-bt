@@ -559,6 +559,7 @@ export type GetASpaceBlogById = {
 export type GetAllMediaDataByArchiveId = {
   archiveId: Scalars["String"]["input"];
   limit?: InputMaybe<Scalars["Float"]["input"]>;
+  nextToken?: InputMaybe<Scalars["String"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
 };
 
@@ -746,6 +747,7 @@ export type LastMessage = {
 
 export type Media = {
   __typename?: "Media";
+  _id: Scalars["ID"]["output"];
   chatId?: Maybe<Scalars["String"]["output"]>;
   createdAt?: Maybe<Scalars["String"]["output"]>;
   description?: Maybe<Scalars["String"]["output"]>;
@@ -1405,7 +1407,7 @@ export type Notification = {
   __typename?: "Notification";
   apps: Scalars["Int"]["output"];
   blogs: Scalars["Int"]["output"];
-  files: Scalars["Int"]["output"];
+  contents: Scalars["Int"]["output"];
   meetups: Scalars["Int"]["output"];
   mentions: Scalars["Int"]["output"];
   messages: Scalars["Int"]["output"];
@@ -2687,6 +2689,15 @@ export type GetASpaceBlogByIdQuery = {
   };
 };
 
+export type BlogMetaQueryVariables = Exact<{
+  input: GetASpaceBlogById;
+}>;
+
+export type BlogMetaQuery = {
+  __typename?: "Query";
+  getASpaceBlogById: { __typename?: "SpaceBlog"; title: string };
+};
+
 export type GetAllGroupsForATenantQueryVariables = Exact<{
   [key: string]: never;
 }>;
@@ -3616,7 +3627,7 @@ export type NotificationFragment = {
   mentions: number;
   messages: number;
   apps: number;
-  files: number;
+  contents: number;
   blogs: number;
 };
 
@@ -3638,7 +3649,7 @@ export type NotificationsQuery = {
     mentions: number;
     messages: number;
     apps: number;
-    files: number;
+    contents: number;
     blogs: number;
   };
 };
@@ -3663,7 +3674,7 @@ export type OnNotificationSubscription = {
     mentions: number;
     messages: number;
     apps: number;
-    files: number;
+    contents: number;
     blogs: number;
   };
 };
@@ -5998,7 +6009,7 @@ export const NotificationFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "mentions" } },
           { kind: "Field", name: { kind: "Name", value: "messages" } },
           { kind: "Field", name: { kind: "Name", value: "apps" } },
-          { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "contents" } },
           { kind: "Field", name: { kind: "Name", value: "blogs" } },
         ],
       },
@@ -7041,6 +7052,57 @@ export const GetASpaceBlogByIdDocument = {
   GetASpaceBlogByIdQuery,
   GetASpaceBlogByIdQueryVariables
 >;
+export const BlogMetaDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "BlogMeta" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetASpaceBlogById" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getASpaceBlogById" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<BlogMetaQuery, BlogMetaQueryVariables>;
 export const GetAllGroupsForATenantDocument = {
   kind: "Document",
   definitions: [
@@ -9343,7 +9405,7 @@ export const NotificationsDocument = {
           { kind: "Field", name: { kind: "Name", value: "mentions" } },
           { kind: "Field", name: { kind: "Name", value: "messages" } },
           { kind: "Field", name: { kind: "Name", value: "apps" } },
-          { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "contents" } },
           { kind: "Field", name: { kind: "Name", value: "blogs" } },
         ],
       },
@@ -9457,7 +9519,7 @@ export const OnNotificationDocument = {
           { kind: "Field", name: { kind: "Name", value: "mentions" } },
           { kind: "Field", name: { kind: "Name", value: "messages" } },
           { kind: "Field", name: { kind: "Name", value: "apps" } },
-          { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "contents" } },
           { kind: "Field", name: { kind: "Name", value: "blogs" } },
         ],
       },
