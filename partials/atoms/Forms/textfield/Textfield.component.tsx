@@ -6,10 +6,17 @@ import { FieldError, useFormContext } from "react-hook-form";
 interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   /** Optional label for the text field. */
   label?: string;
+  variant?: "primary" | "secondary";
 }
 
 const Textfield: React.FC<TextFieldProps> = (props) => {
-  const { name = "", label = "Label", className, ...textfieldProps } = props;
+  const {
+    name = "",
+    label = "Label",
+    className,
+    variant = "primary",
+    ...textfieldProps
+  } = props;
 
   // const {
   //   formState: { errors },
@@ -30,6 +37,7 @@ const Textfield: React.FC<TextFieldProps> = (props) => {
         type="text"
         {...textfieldProps}
         {...register(name || label)}
+        className={`${styles.field__input} ${styles[`field__input__${variant}`]}`}
       />
       <label>{label}</label>
       {error && (

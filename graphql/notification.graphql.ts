@@ -12,7 +12,7 @@ gql(`
     mentions
     messages
     apps
-    files
+    contents
     blogs
   }
 `);

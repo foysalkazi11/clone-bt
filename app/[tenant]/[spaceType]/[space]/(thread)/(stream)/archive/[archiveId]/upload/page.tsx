@@ -13,6 +13,9 @@ import FileUpload, {
 } from "@atomic/organism/Upload/FileUpload/FileUpload.component";
 import useCreateNewMediaData from "hooks/api/useCreateNewMediaData";
 import { NewMediaDataInput } from "@type/graphql";
+import LinkUpload, {
+  TLinkInfo,
+} from "@atomic/organism/Upload/LinkUpload/LinkUpload.component";
 
 const ArchiveListPage = ({
   params: { archiveId },
@@ -25,6 +28,25 @@ const ArchiveListPage = ({
   const { toSpace } = useNavigation();
   const addToNewMediaData = useCreateNewMediaData();
 
+  // link upload to backend
+  const onLinkUploadToBacked = async (linkInfos: TLinkInfo[]) => {
+    const links: NewMediaDataInput["links"] = linkInfos?.map((link) => {
+      const { __typename, isUpdatedBackend, ...rest } = link;
+      return {
+        ...rest,
+      };
+    });
+    console.log(links);
+
+    try {
+      await addToNewMediaData({ archiveId, links });
+      return;
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  // file upload to backend
   const onFileUploadToBacked = async (mediaFiles: TFileInfo[]) => {
     const files: NewMediaDataInput["files"] = [];
     const images: NewMediaDataInput["images"] = [];
@@ -36,14 +58,14 @@ const ArchiveListPage = ({
           hash,
           url,
           fileName: file.name,
-          _id: id,
+          // _id: id,
         });
       } else {
         files.push({
           type: file.type,
           name: file.name,
           url,
-          _id: id,
+          // _id: id,
         });
       }
     });
@@ -80,11 +102,13 @@ const ArchiveListPage = ({
           />
         </div>
         <div className={styles.addContentContainer__content}>
-          {toggler && (
+          {toggler ? (
             <FileUpload
               imageUploadFolder={archiveId}
               onFileUploadToBacked={onFileUploadToBacked}
             />
+          ) : (
+            <LinkUpload onLinkUploadToBacked={onLinkUploadToBacked} />
           )}
         </div>
       </Fragment>
