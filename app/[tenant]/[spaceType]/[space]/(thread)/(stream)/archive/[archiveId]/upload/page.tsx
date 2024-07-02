@@ -31,12 +31,15 @@ const ArchiveListPage = ({
   // link upload to backend
   const onLinkUploadToBacked = async (linkInfos: TLinkInfo[]) => {
     const links: NewMediaDataInput["links"] = linkInfos?.map((link) => {
-      const { __typename, isUpdatedBackend, ...rest } = link;
+      const { __typename, isUpdatedBackend, platform, ...rest } = link;
       return {
         ...rest,
+        platform: {
+          name: platform?.name,
+          favicon: platform?.favicon,
+        },
       };
     });
-    console.log(links);
 
     try {
       await addToNewMediaData({ archiveId, links });

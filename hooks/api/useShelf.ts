@@ -17,9 +17,9 @@ interface AddToShelf {
 }
 const useShelf = (shelves: GetArchivesQuery | null) => {
   const [updateShelf] = useMutation(UPDATE_SHELF, {
-    onCompleted() {
-      toastSuccess("Added to shelf");
-    },
+    // onCompleted() {
+    //   toastSuccess("Added to shelf");
+    // },
   });
   const addToShelf = async (input: AddOrRemoveBlogsToASpaceArchiveInput) => {
     const { files, archiveId, spaceId } = input;

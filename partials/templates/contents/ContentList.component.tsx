@@ -50,7 +50,10 @@ const ContentList = (props: ContentListProps) => {
     query: GET_ARCHIVES,
     variables: { spaceId, roomId },
   });
-  const folders = shelves?.getAllSpaceArchives ?? [];
+  const folders = useMemo(
+    () => shelves?.getAllSpaceArchives ?? [],
+    [shelves?.getAllSpaceArchives],
+  );
 
   const modal = useModal();
   const addToShelf = useShelf(shelves);
