@@ -4,6 +4,7 @@ import { faBooks, faGear } from "@fortawesome/pro-light-svg-icons";
 import {
   faCircleArrowDown,
   faCircleArrowUp,
+  faGridRound,
   faHome,
 } from "@fortawesome/pro-solid-svg-icons";
 import React, { useState } from "react";
@@ -34,7 +35,7 @@ const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
 
 const PARENT_MENU_ICONS = {
-  Spaces: faSpaceNofill,
+  Spaces: faGridRound,
   Library: faBooks,
   Settings: faGear,
 };
