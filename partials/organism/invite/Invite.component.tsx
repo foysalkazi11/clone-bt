@@ -236,13 +236,6 @@ const Invite = ({
             padding: "15px 5px",
           }}
         />
-
-        {/* <RadioButton
-          onChange={(e) => setRadioOption(e.target.value)}
-          selected={radioOption}
-          options={radioButtons}
-          name="invite"
-        /> */}
       </div>
 
       {toggler ? (

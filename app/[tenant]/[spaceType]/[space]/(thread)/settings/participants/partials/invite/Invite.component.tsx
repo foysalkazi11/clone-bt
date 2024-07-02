@@ -27,6 +27,9 @@ import { useEffect, useMemo, useState } from "react";
 import { GET_USERS_FOR_SPACE_INVITE_LIST } from "@graphql/tenant.graphql";
 import useHideOnClickOutside from "hooks/interface/useHideOnClickOutside";
 import useInviteUser from "hooks/api/useInviteUser";
+import InviteUser, {
+  UseData,
+} from "@atomic/organism/invite/InviteUser/InviteUser.component";
 
 const inviteSchema = z.object({
   // firstName: z.string(),
@@ -73,30 +76,40 @@ const InviteModal = ({
     setShowSuggestionBox(false),
   );
 
-  const onSubmit: SubmitHandler<TInvite> = async (data) => {
-    let input: InviteInput = {} as InviteInput;
+  // const onSubmit: SubmitHandler<TInvite> = async (data) => {
+  const onSubmit = async ({ users }: { users: UseData[] }) => {
+    let input: InviteInput[] = [];
+    users.forEach((user) => {
+      input.push({
+        email: user.email || "",
+        message: user.message || "",
+        role: user.role as RoleType,
+        inviteType: spaceSlug ? InviteType.Space : InviteType.Tenant,
+        userId: user._id,
+      });
+    });
 
-    if (spaceSlug) {
-      if (!selectedSuggestion._id || selectedSuggestion.email !== data.email)
-        return notification(
-          "error",
-          "You must have to select email from the suggestion list",
-        );
-      input = {
-        ...data,
-        spaceId: spaceSlug,
-        inviteType: InviteType.Space,
-        userId: selectedSuggestion._id,
-      };
-    } else {
-      input = {
-        ...data,
-        inviteType: InviteType.Tenant,
-      };
-    }
+    // if (spaceSlug) {
+    //   if (!selectedSuggestion._id || selectedSuggestion.email !== data.email)
+    //     return notification(
+    //       "error",
+    //       "You must have to select email from the suggestion list",
+    //     );
+    //   input = {
+    //     ...data,
+    //     spaceId: spaceSlug,
+    //     inviteType: InviteType.Space,
+    //     userId: selectedSuggestion._id,
+    //   };
+    // } else {
+    //   input = {
+    //     ...data,
+    //     inviteType: InviteType.Tenant,
+    //   };
+    // }
     try {
-      await handleInviteUser({ invites: [input] });
-      notification("success", "Invite successfully to " + data?.email);
+      await handleInviteUser({ invites: input, notRegisteredEmails: [] });
+      notification("success", "Invite successfully");
       onHide();
     } catch (error: any) {
       notification("error", error?.message || "Failed to invite");
@@ -144,6 +157,14 @@ const InviteModal = ({
           onClick={onHide}
         />
         <Headline title="Invite User" icon={faUserGear} className="mb-30" />
+        <InviteUser
+          handleInviteSubmit={onSubmit}
+          role={spaceSlug ? SPACE_USER_TYPE : TENANT_USER_TYPE}
+          inviteLabel={spaceSlug ? "space" : "tenant"}
+          inviteSubmittedLoading={loading}
+        />
+
+        {/* 
         <FormProvider {...methods}>
           <form className="row" onSubmit={methods.handleSubmit(onSubmit)}>
             <fieldset className={styles.radioButtonContainer}>
@@ -154,12 +175,7 @@ const InviteModal = ({
                 selected={userRole}
               />
             </fieldset>
-            {/* <fieldset className="col-6">
-              <Textfield name="firstName" label="First Name" />
-            </fieldset>
-            <fieldset className="col-6">
-              <Textfield name="lastName" label="Last Name" />
-            </fieldset> */}
+            
             <div style={{ position: "relative" }}>
               <fieldset className="col-12">
                 <Textfield
@@ -197,7 +213,7 @@ const InviteModal = ({
               </Button>
             </fieldset>
           </form>
-        </FormProvider>
+        </FormProvider> */}
       </div>
     </Modal>
   );
