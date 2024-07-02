@@ -42,6 +42,7 @@ const tenantDefault: TTenant = {
 };
 
 const TenantProfile = ({ params }: PageProps) => {
+  const router = useRouter();
   const methods = useForm<TTenant>({
     resolver: zodResolver(tenantSchema),
     defaultValues: tenantDefault,
@@ -63,7 +64,11 @@ const TenantProfile = ({ params }: PageProps) => {
       setBanner(tenant?.banner!);
     },
   });
-  const [editTenant, { loading }] = useMutation(EDIT_TENANT);
+  const [editTenant, { loading }] = useMutation(EDIT_TENANT, {
+    onCompleted: () => {
+      router.refresh();
+    },
+  });
 
   const [logo, setLogo] = useState<File | string>("");
   const [banner, setBanner] = useState<File | string>("");
@@ -101,15 +106,10 @@ const TenantProfile = ({ params }: PageProps) => {
   };
 
   const { toSpace } = useNavigation();
-  const router = useRouter();
-
   const participants = toSpace({
     spaceType: params?.spaceType,
     space: params?.space,
     page: routes.library.participants,
-    //  queryParams: {
-    //    space: params?.space,
-    //  },
   });
 
   return (

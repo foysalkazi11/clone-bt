@@ -54,6 +54,7 @@ const defaultSolutions = {
 };
 
 const CreateSpace = ({ searchParams, params }: PageProps) => {
+  const router = useRouter();
   const methods = useForm<TSpace>({
     resolver: zodResolver(spaceSchema),
     defaultValues: spaceDefault,
@@ -85,18 +86,8 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
   });
 
   const [createSpace, { loading }] = useMutation(CREATE_SPACE, {
-    update(cache, { data }) {
-      if (!data) return;
-      const cacheId = cache.identify(data.createNewSpace);
-      if (!cacheId) return;
-
-      cache.modify({
-        fields: {
-          getMySpaces: (prevSpaces = [], { toReference }) => {
-            return [...prevSpaces, toReference(cacheId)];
-          },
-        },
-      });
+    onCompleted: () => {
+      router.refresh();
     },
   });
 
@@ -147,7 +138,6 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
   };
 
   const { toSpace } = useNavigation();
-  const router = useRouter();
   const spaces = toSpace({
     spaceType: params?.spaceType,
     space: params?.space,
