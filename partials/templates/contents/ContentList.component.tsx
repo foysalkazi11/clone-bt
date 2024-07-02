@@ -186,7 +186,7 @@ function getImage(media: Media): {
       icon: FILE_TYPE_ICONS[media.type!],
     };
   } else if (type === MediaTypeEnum.Link) {
-    return { thumbnail: media.image ?? "", icon: "audio" };
+    return { thumbnail: media.image ?? "", icon: "link" };
   } else {
     return { thumbnail: media.image!, icon: "unknown" };
   }

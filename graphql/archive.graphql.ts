@@ -1,21 +1,42 @@
 import { gql } from "@type";
 
+gql(`
+  fragment Shelf on SimpleSpaceArchive {
+    _id
+    archiveName
+    files
+    spaceId {
+      slug
+    }
+  }
+`);
+
 export const CREATE_ARCHIVE = gql(`
   mutation CreateArchive($data: CreateNewSpaceArchive!) {
     createNewSpaceArchive(input: $data) {
-      _id
-      archiveName
-      files
+      ...Shelf
     }
+  }
+`);
+
+export const EDIT_SHELF = gql(`
+  mutation EditShelf($input: EditSpaceArchive!) {
+    editSpaceArchive(input: $input) {
+      ...Shelf
+    }
+  }
+`);
+
+export const DELETE_SHELF = gql(`
+  mutation DeleteShelf($input: DeleteSpaceArchiveInput!) {
+    deleteSpaceArchive(input: $input)
   }
 `);
 
 export const GET_ARCHIVES = gql(`
   query GetArchives($spaceId: String!, $roomId: String) {
     getAllSpaceArchives(input: {roomSlug: $roomId, spaceId: $spaceId}) {
-      _id
-      archiveName
-      files
+      ...Shelf
     }
   }
 `);
@@ -23,10 +44,7 @@ export const GET_ARCHIVES = gql(`
 export const GET_ARCHIVE = gql(`
   query GetArchive($archiveId: ID!) {
     getASpaceArchiveById(spaceArchiveId: $archiveId) {
-      archiveName
-      spaceBlogs {
-        ...Blog
-      }
+      ...Shelf
     }
   }
 `);

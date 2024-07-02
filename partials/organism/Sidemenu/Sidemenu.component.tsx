@@ -15,7 +15,6 @@ import LibraryMenu, { SettingsMenu, SpaceMenu } from "./partials/Navbar";
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import Link from "next/link";
 import routes from "routes";
-import { TSpaceType } from "data/menu";
 import { useRouter } from "next/navigation";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useUser } from "context/Auth.context";

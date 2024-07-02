@@ -13,9 +13,15 @@ import { TypedDocumentNode as DocumentNode } from "@graphql-typed-document-node/
  * Therefore it is highly recommended to use the babel or swc plugin for production.
  */
 const documents = {
-  "\n  mutation CreateArchive($data: CreateNewSpaceArchive!) {\n    createNewSpaceArchive(input: $data) {\n      _id\n      archiveName\n      files\n    }\n  }\n":
+  "\n  fragment Shelf on SimpleSpaceArchive {\n    _id\n    archiveName\n    files\n  }\n":
+    types.ShelfFragmentDoc,
+  "\n  mutation CreateArchive($data: CreateNewSpaceArchive!) {\n    createNewSpaceArchive(input: $data) {\n      ...Shelf\n    }\n  }\n":
     types.CreateArchiveDocument,
-  "\n  query GetArchives($spaceId: String!, $roomId: String) {\n    getAllSpaceArchives(input: {roomSlug: $roomId, spaceId: $spaceId}) {\n      _id\n      archiveName\n      files\n    }\n  }\n":
+  "\n  mutation EditShelf($input: EditSpaceArchive!) {\n    editSpaceArchive(input: $input) {\n      ...Shelf\n    }\n  }\n":
+    types.EditShelfDocument,
+  "\n  mutation DeleteShelf($input: DeleteSpaceArchiveInput!) {\n    deleteSpaceArchive(input: $input)\n  }\n":
+    types.DeleteShelfDocument,
+  "\n  query GetArchives($spaceId: String!, $roomId: String) {\n    getAllSpaceArchives(input: {roomSlug: $roomId, spaceId: $spaceId}) {\n      ...Shelf\n    }\n  }\n":
     types.GetArchivesDocument,
   "\n  query GetArchive($archiveId: ID!) {\n    getASpaceArchiveById(spaceArchiveId: $archiveId) {\n      archiveName\n      spaceBlogs {\n        ...Blog\n      }\n    }\n  }\n":
     types.GetArchiveDocument,
@@ -213,14 +219,32 @@ export function gql(source: string): unknown;
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation CreateArchive($data: CreateNewSpaceArchive!) {\n    createNewSpaceArchive(input: $data) {\n      _id\n      archiveName\n      files\n    }\n  }\n",
-): (typeof documents)["\n  mutation CreateArchive($data: CreateNewSpaceArchive!) {\n    createNewSpaceArchive(input: $data) {\n      _id\n      archiveName\n      files\n    }\n  }\n"];
+  source: "\n  fragment Shelf on SimpleSpaceArchive {\n    _id\n    archiveName\n    files\n  }\n",
+): (typeof documents)["\n  fragment Shelf on SimpleSpaceArchive {\n    _id\n    archiveName\n    files\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetArchives($spaceId: String!, $roomId: String) {\n    getAllSpaceArchives(input: {roomSlug: $roomId, spaceId: $spaceId}) {\n      _id\n      archiveName\n      files\n    }\n  }\n",
-): (typeof documents)["\n  query GetArchives($spaceId: String!, $roomId: String) {\n    getAllSpaceArchives(input: {roomSlug: $roomId, spaceId: $spaceId}) {\n      _id\n      archiveName\n      files\n    }\n  }\n"];
+  source: "\n  mutation CreateArchive($data: CreateNewSpaceArchive!) {\n    createNewSpaceArchive(input: $data) {\n      ...Shelf\n    }\n  }\n",
+): (typeof documents)["\n  mutation CreateArchive($data: CreateNewSpaceArchive!) {\n    createNewSpaceArchive(input: $data) {\n      ...Shelf\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation EditShelf($input: EditSpaceArchive!) {\n    editSpaceArchive(input: $input) {\n      ...Shelf\n    }\n  }\n",
+): (typeof documents)["\n  mutation EditShelf($input: EditSpaceArchive!) {\n    editSpaceArchive(input: $input) {\n      ...Shelf\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation DeleteShelf($input: DeleteSpaceArchiveInput!) {\n    deleteSpaceArchive(input: $input)\n  }\n",
+): (typeof documents)["\n  mutation DeleteShelf($input: DeleteSpaceArchiveInput!) {\n    deleteSpaceArchive(input: $input)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetArchives($spaceId: String!, $roomId: String) {\n    getAllSpaceArchives(input: {roomSlug: $roomId, spaceId: $spaceId}) {\n      ...Shelf\n    }\n  }\n",
+): (typeof documents)["\n  query GetArchives($spaceId: String!, $roomId: String) {\n    getAllSpaceArchives(input: {roomSlug: $roomId, spaceId: $spaceId}) {\n      ...Shelf\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

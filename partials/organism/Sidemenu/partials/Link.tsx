@@ -53,7 +53,6 @@ const Link = (props: LinkProps) => {
       ) : (
         ""
       )}
-      {isShelf && <Options />}
     </Anchor>
   );
 };

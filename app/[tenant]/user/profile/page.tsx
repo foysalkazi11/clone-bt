@@ -46,6 +46,7 @@ const cities: CityInfoType[] = require("cities.json");
 import admin1 from "../../../../node_modules/cities.json/admin1.json";
 import { useTenant } from "context/Tenant.context";
 import Hero from "@atomic/organism/Hero/Hero.component";
+import { useRouter } from "next/navigation";
 
 const adminOneObj: any = {};
 admin1.forEach((code) => {
@@ -239,6 +240,7 @@ const Profile = ({
   loading: boolean;
   onSubmit: SubmitHandler<TUser>;
 }) => {
+  const router = useRouter();
   const [tabValue, setTabValue] = useState<(typeof Menu)[number]>("About");
   const [showLocationSuggestionsBox, setShowLocationSuggestionsBox] =
     useState(false);
@@ -326,7 +328,11 @@ const Profile = ({
             </div>
 
             <fieldset className="col-12 flex jc-center">
-              <button type="submit" className={styles.profile__cancel}>
+              <button
+                type="submit"
+                className={styles.profile__cancel}
+                onClick={() => router.back()}
+              >
                 Cancel
               </button>
               <button type="submit" className={styles.profile__submit}>

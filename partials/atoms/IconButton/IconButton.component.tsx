@@ -5,9 +5,15 @@ import React, { CSSProperties, InputHTMLAttributes, forwardRef } from "react";
 
 import styles from "./IconButton.module.scss";
 
-export const IconButtonVariants = ["outline", "fade", "white", "primary", "secondary"] as const;
+export const IconButtonVariants = [
+  "outline",
+  "fade",
+  "white",
+  "primary",
+  "secondary",
+] as const;
 
-interface IconButtonProps {
+export interface IconButtonProps {
   /** Different icon style for different variant */
   variant?: (typeof IconButtonVariants)[number];
   /** Background color for the button; Must be in hexa code. i.e #eee | #333 */
@@ -37,76 +43,78 @@ interface IconButtonProps {
   onClick?: (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => any;
 }
 
-const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>((props, ref) => {
-  let {
-    variant = "fade",
-    title,
-    size,
-    style,
-    color,
-    icon,
-    iconSize,
-    iconColor,
-    className,
-    onClick,
-    active,
-    disabled,
-    children,
-    type,
-  } = props;
+const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
+  (props, ref) => {
+    let {
+      variant = "fade",
+      title,
+      size,
+      style,
+      color,
+      icon,
+      iconSize,
+      iconColor,
+      className,
+      onClick,
+      active,
+      disabled,
+      children,
+      type,
+    } = props;
 
-  let variantClass: string = "";
-  switch (variant) {
-    case "outline":
-      variantClass = styles["btn-icon-outline"];
-      break;
-    case "fade":
-      variantClass = styles["btn-icon-fade"];
-      break;
-    case "white":
-      variantClass = styles["btn-icon-white"];
-      break;
-    case "primary":
-      variantClass = styles["btn-icon-primary"];
-      break;
-    case "secondary":
-      variantClass = styles["btn-icon-secondary"];
-      break;
-  }
+    let variantClass: string = "";
+    switch (variant) {
+      case "outline":
+        variantClass = styles["btn-icon-outline"];
+        break;
+      case "fade":
+        variantClass = styles["btn-icon-fade"];
+        break;
+      case "white":
+        variantClass = styles["btn-icon-white"];
+        break;
+      case "primary":
+        variantClass = styles["btn-icon-primary"];
+        break;
+      case "secondary":
+        variantClass = styles["btn-icon-secondary"];
+        break;
+    }
 
-  return (
-    <button
-      ref={ref}
-      type={type}
-      aria-label={title}
-      title={title}
-      className={`${variantClass} ${className} ${active ? styles["btn-icon-active"] : ""} ${
-        disabled ? styles["btn-icon-disabled"] : ""
-      }`}
-      onClick={onClick}
-      style={{
-        width: size,
-        height: size,
-        backgroundColor: variant !== "fade" ? getColor(color) : "auto",
-        ...style,
-      }}
-      disabled={disabled}
-    >
-      {children ? (
-        children
-      ) : (
-        <FontAwesomeIcon
-          icon={icon!}
-          color={getColor(iconColor)}
-          style={{
-            width: iconSize,
-            height: iconSize,
-          }}
-        />
-      )}
-    </button>
-  );
-});
+    return (
+      <button
+        ref={ref}
+        type={type}
+        aria-label={title}
+        title={title}
+        className={`${variantClass} ${className} ${active ? styles["btn-icon-active"] : ""} ${
+          disabled ? styles["btn-icon-disabled"] : ""
+        }`}
+        onClick={onClick}
+        style={{
+          width: size,
+          height: size,
+          backgroundColor: variant !== "fade" ? getColor(color) : "auto",
+          ...style,
+        }}
+        disabled={disabled}
+      >
+        {children ? (
+          children
+        ) : (
+          <FontAwesomeIcon
+            icon={icon!}
+            color={getColor(iconColor)}
+            style={{
+              width: iconSize,
+              height: iconSize,
+            }}
+          />
+        )}
+      </button>
+    );
+  },
+);
 
 IconButton.displayName = "IconButton";
 

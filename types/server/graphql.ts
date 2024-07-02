@@ -2463,6 +2463,13 @@ export type InviteInputData = {
   notRegisteredEmails?: InputMaybe<Array<Scalars["String"]["input"]>>;
 };
 
+export type ShelfFragment = {
+  __typename?: "SimpleSpaceArchive";
+  _id: string;
+  archiveName: string;
+  files?: Array<string> | null;
+};
+
 export type CreateArchiveMutationVariables = Exact<{
   data: CreateNewSpaceArchive;
 }>;
@@ -2475,6 +2482,29 @@ export type CreateArchiveMutation = {
     archiveName: string;
     files?: Array<string> | null;
   };
+};
+
+export type EditShelfMutationVariables = Exact<{
+  input: EditSpaceArchive;
+}>;
+
+export type EditShelfMutation = {
+  __typename?: "Mutation";
+  editSpaceArchive: {
+    __typename?: "SimpleSpaceArchive";
+    _id: string;
+    archiveName: string;
+    files?: Array<string> | null;
+  };
+};
+
+export type DeleteShelfMutationVariables = Exact<{
+  input: DeleteSpaceArchiveInput;
+}>;
+
+export type DeleteShelfMutation = {
+  __typename?: "Mutation";
+  deleteSpaceArchive: string;
 };
 
 export type GetArchivesQueryVariables = Exact<{
@@ -5278,6 +5308,27 @@ export type SpaceRoleQuery = {
   getMySpaceRole: SpaceRoleType;
 };
 
+export const ShelfFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Shelf" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SimpleSpaceArchive" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveName" } },
+          { kind: "Field", name: { kind: "Name", value: "files" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<ShelfFragment, unknown>;
 export const BlogFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -6126,12 +6177,29 @@ export const CreateArchiveDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "archiveName" } },
-                { kind: "Field", name: { kind: "Name", value: "files" } },
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Shelf" },
+                },
               ],
             },
           },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Shelf" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SimpleSpaceArchive" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveName" } },
+          { kind: "Field", name: { kind: "Name", value: "files" } },
         ],
       },
     },
@@ -6140,6 +6208,121 @@ export const CreateArchiveDocument = {
   CreateArchiveMutation,
   CreateArchiveMutationVariables
 >;
+export const EditShelfDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "EditShelf" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "EditSpaceArchive" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "editSpaceArchive" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Shelf" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Shelf" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SimpleSpaceArchive" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveName" } },
+          { kind: "Field", name: { kind: "Name", value: "files" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<EditShelfMutation, EditShelfMutationVariables>;
+export const DeleteShelfDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "DeleteShelf" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "DeleteSpaceArchiveInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "deleteSpaceArchive" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<DeleteShelfMutation, DeleteShelfMutationVariables>;
 export const GetArchivesDocument = {
   kind: "Document",
   definitions: [
@@ -6207,12 +6390,29 @@ export const GetArchivesDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "archiveName" } },
-                { kind: "Field", name: { kind: "Name", value: "files" } },
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Shelf" },
+                },
               ],
             },
           },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Shelf" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SimpleSpaceArchive" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveName" } },
+          { kind: "Field", name: { kind: "Name", value: "files" } },
         ],
       },
     },
