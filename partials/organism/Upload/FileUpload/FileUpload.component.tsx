@@ -82,11 +82,9 @@ const FileUpload = ({
         }
       }
 
-      await onFileUploadToBacked(
-        localFiles.filter((file) => !file.isUpdatedBacked && file.url),
-      );
-      setUploadedFiles(
-        localFiles.map((file) => ({ ...file, isUpdatedBacked: true })),
+      await onFileUploadToBacked(localFiles.filter((file) => file.url));
+      setUploadedFiles((pre) =>
+        pre.map((file) => ({ ...file, isUpdatedBacked: true })),
       );
     } catch (error) {
       console.error("Error uploading files:", error);
@@ -106,7 +104,7 @@ const FileUpload = ({
         isUpdatedBacked: false,
       }));
 
-      setUploadedFiles((prev) => [...prev, ...newFiles]);
+      setUploadedFiles((prev) => [...newFiles, ...prev]);
       onUpload(newFiles);
     }
   };
