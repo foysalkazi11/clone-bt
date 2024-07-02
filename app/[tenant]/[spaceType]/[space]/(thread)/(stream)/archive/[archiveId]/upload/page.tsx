@@ -1,15 +1,21 @@
 "use client";
-import { useQuery } from "@apollo/client";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
-import { faPlus, faTimes } from "@fortawesome/pro-light-svg-icons";
-import { GET_ARCHIVE } from "@graphql/shelf.graphql";
+import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import React, { Fragment } from "react";
 import styles from "./page.module.scss";
 import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
 import { useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
+import FileUpload, {
+  TFileInfo,
+} from "@atomic/organism/Upload/FileUpload/FileUpload.component";
+import useCreateNewMediaData from "hooks/api/useCreateNewMediaData";
+import { NewMediaDataInput } from "@type/graphql";
+import LinkUpload, {
+  TLinkInfo,
+} from "@atomic/organism/Upload/LinkUpload/LinkUpload.component";
 
 const ArchiveListPage = ({
   params: { archiveId },
@@ -20,6 +26,59 @@ const ArchiveListPage = ({
   const [toggler, setToggler] = React.useState(true);
   const router = useRouter();
   const { toSpace } = useNavigation();
+  const addToNewMediaData = useCreateNewMediaData();
+
+  // link upload to backend
+  const onLinkUploadToBacked = async (linkInfos: TLinkInfo[]) => {
+    const links: NewMediaDataInput["links"] = linkInfos?.map((link) => {
+      const { __typename, isUpdatedBackend, platform, ...rest } = link;
+      return {
+        ...rest,
+        platform: {
+          name: platform?.name,
+          favicon: platform?.favicon,
+        },
+      };
+    });
+
+    try {
+      await addToNewMediaData({ archiveId, links });
+      return;
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  // file upload to backend
+  const onFileUploadToBacked = async (mediaFiles: TFileInfo[]) => {
+    const files: NewMediaDataInput["files"] = [];
+    const images: NewMediaDataInput["images"] = [];
+
+    mediaFiles.forEach((singleFile) => {
+      const { file, url, hash, id } = singleFile;
+      if (file.type.startsWith("image")) {
+        images.push({
+          hash,
+          url,
+          fileName: file.name,
+          // _id: id,
+        });
+      } else {
+        files.push({
+          type: file.type,
+          name: file.name,
+          url,
+          // _id: id,
+        });
+      }
+    });
+    try {
+      await addToNewMediaData({ archiveId, files, images });
+      return;
+    } catch (error) {
+      console.log(error);
+    }
+  };
   return (
     <SpaceWrapper>
       <Fragment>
@@ -38,14 +97,23 @@ const ArchiveListPage = ({
             noRoute
             toggler={toggler}
             setTogglerFunc={setToggler}
-            leftToggleHeading="Scheduled"
-            rightToggleHeading="Past"
+            leftToggleHeading="Files"
+            rightToggleHeading="Links"
             headingStyle={{
               padding: "15px 5px",
             }}
           />
         </div>
-        <div className={styles.addContentContainer__content}>hello world</div>
+        <div className={styles.addContentContainer__content}>
+          {toggler ? (
+            <FileUpload
+              imageUploadFolder={archiveId}
+              onFileUploadToBacked={onFileUploadToBacked}
+            />
+          ) : (
+            <LinkUpload onLinkUploadToBacked={onLinkUploadToBacked} />
+          )}
+        </div>
       </Fragment>
     </SpaceWrapper>
   );

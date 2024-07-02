@@ -11,14 +11,18 @@ export const GET_CONTENTS = gql(`
           type
           image
           mediaType
+          hash
+          title
         }
         spaceInfo {
           name
           slug
           spaceType
+          _id
         }
         roomInfo {
           slug
+          _id
         }
         senderInfo {
           image

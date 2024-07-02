@@ -58,14 +58,18 @@ export const GET_ARCHIVE_CONTENTS = gql(`
           type
           image
           mediaType
+          hash
+          title
         }
         spaceInfo {
           name
           slug
           spaceType
+          _id
         }
         roomInfo {
           slug
+          _id
         }
         senderInfo {
           image
@@ -83,4 +87,25 @@ export const UPDATE_SHELF = gql(`
   ) {
     addOrRemoveContentsToASpaceArchive(input: $input)
   }
+`);
+
+export const CREATE_NEW_MEDIA_DATA = gql(`
+  mutation CreateNewMediaData($input: NewMediaDataInput!) {
+  createNewMediaData(input: $input)
+}
+`);
+export const LINK_PREVIEW = gql(`
+ query LinkPreview($link: String) {
+  linkPreview(link: $link) {
+    _id
+		link
+		title
+		description
+		image
+		platform{
+			name
+			favicon
+		}
+  }
+}
 `);

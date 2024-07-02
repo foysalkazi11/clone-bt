@@ -50,7 +50,10 @@ const ContentList = (props: ContentListProps) => {
     query: GET_ARCHIVES,
     variables: { spaceId, roomId },
   });
-  const folders = shelves?.getAllSpaceArchives ?? [];
+  const folders = useMemo(
+    () => shelves?.getAllSpaceArchives ?? [],
+    [shelves?.getAllSpaceArchives],
+  );
 
   const modal = useModal();
   const addToShelf = useShelf(shelves);
@@ -138,7 +141,19 @@ const ContentList = (props: ContentListProps) => {
                                     : "",
                                   handler: () =>
                                     addToShelf({
-                                      files: [_id!],
+                                      files: [
+                                        {
+                                          mediaId: _id!,
+                                          mediaType: media.mediaType,
+                                          spaceId: spaceInfo?._id || "",
+                                          createdAt,
+                                          roomId: roomInfo?._id,
+                                          url: media.url,
+                                          name: media.name,
+                                          hash: media.hash || "",
+                                          title: media.title || "",
+                                        },
+                                      ],
                                       archiveId: folder._id,
                                       spaceId,
                                     }),

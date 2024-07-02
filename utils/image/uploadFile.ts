@@ -3,9 +3,10 @@ import axios from "axios";
 interface UploadOptions {
   file: File;
   request_id?: string | number;
+  onUploadProgress?: (progress: any) => void;
 }
 export async function uploadFile(args: UploadOptions) {
-  const { file, request_id } = args;
+  const { file, request_id, onUploadProgress = () => {} } = args;
   const fileName = file.name;
   const fileType = file.type;
   const response = await axios({
@@ -16,6 +17,7 @@ export async function uploadFile(args: UploadOptions) {
     headers: {
       "Content-Type": fileType,
     },
+    onUploadProgress,
   });
   return response.data.filePath;
 }

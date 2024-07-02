@@ -2771,14 +2771,21 @@ export type ContentsQuery = {
         type?: string | null;
         image?: string | null;
         mediaType: MediaTypeEnum;
+        hash?: string | null;
+        title?: string | null;
       };
       spaceInfo?: {
         __typename?: "BasicSpace";
         name: string;
         slug: string;
         spaceType: string;
+        _id: string;
       } | null;
-      roomInfo?: { __typename?: "BasicRoom"; slug: string } | null;
+      roomInfo?: {
+        __typename?: "BasicRoom";
+        slug: string;
+        _id?: string | null;
+      } | null;
       senderInfo?: { __typename?: "UserProfile"; image?: string | null } | null;
     }>;
   };
@@ -4017,14 +4024,21 @@ export type GetAllMediaDataByArchiveIdQuery = {
         type?: string | null;
         image?: string | null;
         mediaType: MediaTypeEnum;
+        hash?: string | null;
+        title?: string | null;
       };
       spaceInfo?: {
         __typename?: "BasicSpace";
         name: string;
         slug: string;
         spaceType: string;
+        _id: string;
       } | null;
-      roomInfo?: { __typename?: "BasicRoom"; slug: string } | null;
+      roomInfo?: {
+        __typename?: "BasicRoom";
+        slug: string;
+        _id?: string | null;
+      } | null;
       senderInfo?: { __typename?: "UserProfile"; image?: string | null } | null;
     }>;
   };
@@ -4037,6 +4051,36 @@ export type AddOrRemoveContentsToASpaceArchiveMutationVariables = Exact<{
 export type AddOrRemoveContentsToASpaceArchiveMutation = {
   __typename?: "Mutation";
   addOrRemoveContentsToASpaceArchive: string;
+};
+
+export type CreateNewMediaDataMutationVariables = Exact<{
+  input: NewMediaDataInput;
+}>;
+
+export type CreateNewMediaDataMutation = {
+  __typename?: "Mutation";
+  createNewMediaData: string;
+};
+
+export type LinkPreviewQueryVariables = Exact<{
+  link?: InputMaybe<Scalars["String"]["input"]>;
+}>;
+
+export type LinkPreviewQuery = {
+  __typename?: "Query";
+  linkPreview: {
+    __typename?: "UrlMetaData";
+    _id?: string | null;
+    link?: string | null;
+    title?: string | null;
+    description?: string | null;
+    image?: string | null;
+    platform?: {
+      __typename?: "Platform";
+      name?: string | null;
+      favicon?: string | null;
+    } | null;
+  };
 };
 
 export type SpaceFragment = {
@@ -7287,6 +7331,14 @@ export const ContentsDocument = {
                               kind: "Field",
                               name: { kind: "Name", value: "mediaType" },
                             },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "hash" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "title" },
+                            },
                           ],
                         },
                       },
@@ -7308,6 +7360,10 @@ export const ContentsDocument = {
                               kind: "Field",
                               name: { kind: "Name", value: "spaceType" },
                             },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
                           ],
                         },
                       },
@@ -7320,6 +7376,10 @@ export const ContentsDocument = {
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "slug" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
                             },
                           ],
                         },
@@ -10632,6 +10692,14 @@ export const GetAllMediaDataByArchiveIdDocument = {
                               kind: "Field",
                               name: { kind: "Name", value: "mediaType" },
                             },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "hash" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "title" },
+                            },
                           ],
                         },
                       },
@@ -10653,6 +10721,10 @@ export const GetAllMediaDataByArchiveIdDocument = {
                               kind: "Field",
                               name: { kind: "Name", value: "spaceType" },
                             },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
                           ],
                         },
                       },
@@ -10665,6 +10737,10 @@ export const GetAllMediaDataByArchiveIdDocument = {
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "slug" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
                             },
                           ],
                         },
@@ -10752,6 +10828,114 @@ export const AddOrRemoveContentsToASpaceArchiveDocument = {
   AddOrRemoveContentsToASpaceArchiveMutation,
   AddOrRemoveContentsToASpaceArchiveMutationVariables
 >;
+export const CreateNewMediaDataDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "CreateNewMediaData" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "NewMediaDataInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createNewMediaData" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  CreateNewMediaDataMutation,
+  CreateNewMediaDataMutationVariables
+>;
+export const LinkPreviewDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "LinkPreview" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "link" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "linkPreview" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "link" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "link" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<LinkPreviewQuery, LinkPreviewQueryVariables>;
 export const SpaceDocument = {
   kind: "Document",
   definitions: [

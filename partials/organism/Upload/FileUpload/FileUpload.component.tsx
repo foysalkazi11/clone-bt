@@ -1,1 +1,198 @@
+import React, { useEffect, useState } from "react";
+import { useDropzone } from "react-dropzone";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { FILE_TYPE_ICONS } from "data/icons";
+import { uploadFile } from "utils/image/uploadFile";
+import { uploadImage } from "utils/image/uploadImage";
+import { faCheckCircle } from "@fortawesome/pro-solid-svg-icons";
+import { faCloudArrowUp } from "@fortawesome/pro-light-svg-icons";
+import styles from "./FileUpload.module.scss";
 
+export type TFileInfo = {
+  uploadProgress: number;
+  id: string;
+  url: string;
+  hash: string;
+  file: File;
+  isUpdatedBacked: boolean;
+};
+
+type FileUploadProps = {
+  imageUploadFolder: string;
+  onFileUploadToBacked: (file: TFileInfo[]) => Promise<void>;
+};
+
+const FileUpload = ({
+  imageUploadFolder = "",
+  onFileUploadToBacked = async () => {},
+}: FileUploadProps) => {
+  const [uploadedFiles, setUploadedFiles] = useState<TFileInfo[]>([]);
+
+  const updateUploadedFiles = (
+    id: string,
+    updateObj: { url: string; hash?: string },
+  ) => {
+    setUploadedFiles((prev) =>
+      prev.map((file) => (file.id === id ? { ...file, ...updateObj } : file)),
+    );
+  };
+
+  const onUpload = async (files: TFileInfo[]) => {
+    if (!files) return;
+    let localFiles: TFileInfo[] = [...files];
+
+    const updateLocalFiles = (
+      id: string,
+      updateObj: { url: string; hash?: string; uploadProgress: number },
+    ) => {
+      localFiles = localFiles.map((file) =>
+        file.id === id ? { ...file, ...updateObj } : file,
+      );
+    };
+
+    try {
+      for (let file of files) {
+        const { id, file: fileObj, url } = file;
+        const { type } = fileObj;
+
+        if (!url) {
+          if (type.includes("image")) {
+            const response = await uploadImage({
+              file: fileObj,
+              folderName: imageUploadFolder,
+              request_id: id,
+              onUploadProgress: (arg) => onUploadProgress(arg, id),
+            });
+            const { blurhash_code, file_url } = response.data.data;
+            updateUploadedFiles(id, { url: file_url, hash: blurhash_code });
+            updateLocalFiles(id, {
+              url: file_url,
+              hash: blurhash_code,
+              uploadProgress: 100,
+            });
+          } else {
+            const url = await uploadFile({
+              file: fileObj,
+              request_id: id,
+              onUploadProgress: (arg) => onUploadProgress(arg, id),
+            });
+            updateUploadedFiles(id, { url });
+            updateLocalFiles(id, { url, uploadProgress: 100 });
+          }
+        }
+      }
+
+      await onFileUploadToBacked(localFiles.filter((file) => file.url));
+      setUploadedFiles((pre) =>
+        pre.map((file) => ({ ...file, isUpdatedBacked: true })),
+      );
+    } catch (error) {
+      console.error("Error uploading files:", error);
+    }
+  };
+
+  const onDrop = (acceptedFiles: File[], fileRejections: any[]) => {
+    if (fileRejections.length > 0) return;
+
+    if (acceptedFiles.length > 0) {
+      const newFiles: TFileInfo[] = acceptedFiles.map((file, i) => ({
+        uploadProgress: 0,
+        url: "",
+        hash: "",
+        id: `${Date.now()}-${i}-${file.name}`,
+        file,
+        isUpdatedBacked: false,
+      }));
+
+      setUploadedFiles((prev) => [...newFiles, ...prev]);
+      onUpload(newFiles);
+    }
+  };
+
+  const { getRootProps, getInputProps, open } = useDropzone({
+    onDrop,
+    noClick: true,
+    noKeyboard: true,
+  });
+
+  const onUploadProgress = (progressEvent: any, id: string) => {
+    const { loaded, total } = progressEvent;
+    const percent = Math.floor((loaded * 100) / total);
+    setUploadedFiles((prev) =>
+      prev.map((file) =>
+        file.id === id ? { ...file, uploadProgress: percent } : file,
+      ),
+    );
+  };
+
+  // useEffect(() => {
+  //   console.log({ uploadedFiles });
+  // }, [uploadedFiles]);
+
+  return (
+    <div>
+      <div
+        {...getRootProps()}
+        className={styles.fileUploadContainer}
+        // onClick={open}
+      >
+        <Icon size={50} icon={faCloudArrowUp} color="#28C397" />
+        <input {...getInputProps()} />
+        <p className={styles.fileUploadContainer__uploadText}>
+          Drag and drop files here or click to{" "}
+          <span
+            className={styles.fileUploadContainer__browseText}
+            onClick={open}
+          >
+            browse
+          </span>
+          .
+        </p>
+      </div>
+
+      <ul className={styles.filesSummeryContainer}>
+        {uploadedFiles.map((file) => (
+          <FileSummery key={file.id} singleFile={file} />
+        ))}
+      </ul>
+    </div>
+  );
+};
+
+const FileSummery = ({ singleFile }: { singleFile: TFileInfo }) => {
+  const { uploadProgress, file } = singleFile;
+  const fileType = file.name.split(".").pop() ?? "";
+  const fileTypeIcon = file.type.startsWith("image")
+    ? "gallery"
+    : FILE_TYPE_ICONS[fileType] || "unknown";
+
+  return (
+    <li className={styles.filesSummeryContainer__singleFile}>
+      <Icon size={34}>{fileTypeIcon}</Icon>
+      <div className={styles.filesSummeryContainer__singleFileContent}>
+        <div className={styles.filesSummeryContainer__singleFileHeader}>
+          <p className={styles.filesSummeryContainer__singleFileName}>
+            {file.name}
+          </p>
+          <Icon
+            size={12}
+            icon={faCheckCircle}
+            color={uploadProgress === 100 ? "#28c397" : "#D1CECE"}
+          />
+        </div>
+        <ProgressBar uploadProgress={uploadProgress} />
+      </div>
+    </li>
+  );
+};
+
+const ProgressBar = ({ uploadProgress = 0 }) => (
+  <div className={styles.progressBarContainer}>
+    <div
+      className={styles.progressBarContainer__progressBar}
+      style={{ width: `${uploadProgress}%` }}
+    ></div>
+  </div>
+);
+
+export default FileUpload;

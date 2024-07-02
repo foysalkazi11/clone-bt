@@ -1,6 +1,13 @@
 import { useMutation } from "@apollo/client";
+import {
+  notificationLoading,
+  notificationUpdate,
+} from "@atomic/atoms/Notification.component";
 import { GET_ARCHIVES, UPDATE_SHELF } from "@graphql/shelf.graphql";
-import { GetArchivesQuery } from "@type/graphql";
+import {
+  AddOrRemoveBlogsToASpaceArchiveInput,
+  GetArchivesQuery,
+} from "@type/graphql";
 import { toastSuccess } from "library/toast";
 
 interface AddToShelf {
@@ -10,42 +17,49 @@ interface AddToShelf {
 }
 const useShelf = (shelves: GetArchivesQuery | null) => {
   const [updateShelf] = useMutation(UPDATE_SHELF, {
-    onCompleted() {
-      toastSuccess("Added to shelf");
-    },
+    // onCompleted() {
+    //   toastSuccess("Added to shelf");
+    // },
   });
-  const addToShelf = async (input: AddToShelf) => {
+  const addToShelf = async (input: AddOrRemoveBlogsToASpaceArchiveInput) => {
     const { files, archiveId, spaceId } = input;
-    await updateShelf({
-      variables: {
-        input: {
-          files: [],
-          archiveId,
-          spaceId,
+    const tostId = notificationLoading();
+    try {
+      await updateShelf({
+        variables: {
+          input,
         },
-      },
-      update(client) {
-        client.writeQuery({
-          query: GET_ARCHIVES,
-          variables: { spaceId },
-          data: {
-            getAllSpaceArchives:
-              shelves?.getAllSpaceArchives.map((archive) =>
-                archive._id === archiveId
-                  ? {
-                      ...archive,
-                      files: archive?.files?.includes(files?.[0] || "")
-                        ? archive.files?.filter(
-                            (file) => file !== files?.[0] || "",
-                          )
-                        : [...(archive.files || []), ...(files || [])],
-                    }
-                  : archive,
-              ) || [],
-          },
-        });
-      },
-    });
+        update(client) {
+          client.writeQuery({
+            query: GET_ARCHIVES,
+            variables: { spaceId: spaceId! },
+            data: {
+              getAllSpaceArchives:
+                shelves?.getAllSpaceArchives.map((archive) =>
+                  archive._id === archiveId
+                    ? {
+                        ...archive,
+                        files: archive?.files?.includes(
+                          files?.[0].mediaId || "",
+                        )
+                          ? archive.files?.filter(
+                              (file) => file !== files?.[0].mediaId || "",
+                            )
+                          : [
+                              ...(archive.files || []),
+                              ...(files?.map((file) => file?.mediaId) || []),
+                            ],
+                      }
+                    : archive,
+                ) || [],
+            },
+          });
+        },
+      });
+      notificationUpdate(tostId, "Updated successfully", "success");
+    } catch (error) {
+      notificationUpdate(tostId, "Failed to update", "error");
+    }
   };
   return addToShelf;
 };
