@@ -1,9 +1,12 @@
 import { useMutation, useQuery } from "@apollo/client";
 import {
   faArrowDownArrowUp,
+  faBarsStaggered,
   faEllipsisV,
+  faFolders,
   faPen,
   faPlus,
+  faShelves,
   faTrash,
   faUserPlus,
 } from "@fortawesome/pro-light-svg-icons";
@@ -27,6 +30,8 @@ import createNumArray from "utils/arrar/createNumArray";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { useRoom } from "context/Room.context";
 import { usePanel } from "context/Panel.context";
+import useShelf, { useShelves } from "hooks/api/useShelf";
+import useStream from "hooks/api/useStream";
 const numberArray = createNumArray(5);
 
 const BlogList = () => {
@@ -97,6 +102,11 @@ const Blog = (props: BlogsQuery["getAllSpaceBlogs"][number]) => {
   } = props;
   const { slug: roomId } = useRoom();
 
+  const shelves = useShelves();
+  const addToShelf = useShelf(shelves);
+
+  const { addToStream } = useStream();
+
   const { navigate } = usePanel();
   const { toSpace } = useNavigation();
   const blogRoute = toSpace({
@@ -151,6 +161,37 @@ const Blog = (props: BlogsQuery["getAllSpaceBlogs"][number]) => {
       </div>
       <Menu
         items={[
+          ...(shelves?.length
+            ? [
+                {
+                  title: "Add to Shelf",
+                  icon: faShelves,
+                  submenu: shelves.map((folder) => ({
+                    title: folder.archiveName,
+                    icon: faFolders,
+                    iconColor: folder.files?.includes(_id || "")
+                      ? "#fe5d1f"
+                      : "",
+                    handler: () =>
+                      addToShelf({
+                        spaceBlogIds: [_id],
+                        archiveId: folder._id,
+                        spaceId: spaceId.slug,
+                      }),
+                  })),
+                },
+              ]
+            : []),
+          {
+            icon: faBarsStaggered,
+            title: "Add To Stream",
+            handler: () =>
+              addToStream({
+                content: "",
+                space: spaceId.slug,
+                link: `${process.env.NEXT_PUBLIC_HOSTING_DOMAIN}/${blogRoute}`,
+              }),
+          },
           {
             icon: faPen,
             title: "Edit",
