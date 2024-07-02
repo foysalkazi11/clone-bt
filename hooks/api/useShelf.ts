@@ -1,5 +1,5 @@
 import { useMutation } from "@apollo/client";
-import { GET_ARCHIVES, UPDATE_SHELF } from "@graphql/archive.graphql";
+import { GET_ARCHIVES, UPDATE_SHELF } from "@graphql/shelf.graphql";
 import { GetArchivesQuery } from "@type/graphql";
 import { toastSuccess } from "library/toast";
 

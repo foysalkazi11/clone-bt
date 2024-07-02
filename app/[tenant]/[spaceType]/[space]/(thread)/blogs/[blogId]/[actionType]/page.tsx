@@ -5,7 +5,7 @@ import { useUser } from "context/Auth.context";
 import React, { useState } from "react";
 
 import styles from "./page.module.scss";
-import { GET_ARCHIVES } from "@graphql/archive.graphql";
+import { GET_ARCHIVES } from "@graphql/shelf.graphql";
 import {
   CREATE_SPACE_BLOG,
   EDIT_SPACE_BLOG,

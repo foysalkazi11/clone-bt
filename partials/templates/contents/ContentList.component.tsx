@@ -26,7 +26,7 @@ import MediaModal, {
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useNavigation from "hooks/useNavigation";
 import { useApolloClient } from "@apollo/client";
-import { GET_ARCHIVES } from "@graphql/archive.graphql";
+import { GET_ARCHIVES } from "@graphql/shelf.graphql";
 import { useRoom } from "context/Room.context";
 import { useSpace } from "context/Space.context";
 import useShelf from "hooks/api/useShelf";

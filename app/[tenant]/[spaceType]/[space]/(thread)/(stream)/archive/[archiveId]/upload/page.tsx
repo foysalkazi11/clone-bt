@@ -4,7 +4,7 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
 import { faPlus, faTimes } from "@fortawesome/pro-light-svg-icons";
-import { GET_ARCHIVE } from "@graphql/archive.graphql";
+import { GET_ARCHIVE } from "@graphql/shelf.graphql";
 import React, { Fragment } from "react";
 import styles from "./page.module.scss";
 import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";

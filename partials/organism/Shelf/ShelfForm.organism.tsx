@@ -1,0 +1,152 @@
+"use client";
+
+import { useQuery, useMutation } from "@apollo/client";
+import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
+import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
+import Modal, { ModalProps } from "@atomic/molecules/Modal/Modal.component";
+import { CREATE_ARCHIVE, EDIT_SHELF } from "@graphql/shelf.graphql";
+import React, { Fragment, useEffect, useState } from "react";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { faTimes } from "@fortawesome/pro-regular-svg-icons";
+
+import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
+import { toastSuccess } from "library/toast";
+
+import styles from "./ShelfForm.module.scss";
+
+const archiveSchema = z.object({
+  name: z.string(),
+  description: z.string(),
+  isPrivate: z.boolean(),
+});
+type TArchive = z.infer<typeof archiveSchema>;
+const archiveDefault: TArchive = {
+  name: "",
+  description: "",
+  isPrivate: false,
+};
+
+interface AddShelfForm {}
+
+interface EditShelfForm {}
+
+type ArchiveFormProps = {
+  spaceId: string;
+  isEdit?: boolean;
+  shelf?: (TArchive & { id: string }) | null;
+  hideModal?: ModalProps["hideModal"];
+  onSuccess?: () => void;
+};
+
+const ShelfForm = (props: ArchiveFormProps) => {
+  const { isEdit, spaceId, shelf, hideModal, onSuccess } = props;
+
+  const methods = useForm<TArchive>({
+    resolver: zodResolver(archiveSchema),
+    defaultValues: archiveDefault,
+  });
+
+  const [createShelf] = useMutation(CREATE_ARCHIVE, {
+    update: (cache, { data }) => {
+      cache.modify({
+        fields: {
+          getAllSpaceArchives(existing = []) {
+            return [...existing, data?.createNewSpaceArchive];
+          },
+        },
+      });
+    },
+  });
+  const [editShelf] = useMutation(EDIT_SHELF, {
+    update: (cache, { data }) => {
+      cache.modify({
+        id: `SpaceArchive:${shelf?.id}`,
+        fields: {
+          getASpaceArchiveById(existing) {
+            return {
+              ...existing,
+            };
+          },
+        },
+      });
+    },
+  });
+
+  useEffect(() => {
+    if (isEdit && shelf) {
+      methods.reset(shelf);
+    }
+  }, [isEdit, shelf, methods]);
+
+  const onCreate: SubmitHandler<TArchive> = async (data) => {
+    try {
+      if (isEdit && shelf?.id) {
+        await editShelf({
+          variables: {
+            input: {
+              archiveId: shelf.id,
+              editableObject: {
+                archiveName: data.name,
+                description: data.description,
+                isPrivate: data.isPrivate,
+              },
+            },
+          },
+        });
+      } else {
+        await createShelf({
+          variables: {
+            data: {
+              spaceSlug: spaceId,
+              archiveName: data.name,
+              description: data.description,
+              isPrivate: data.isPrivate,
+            },
+          },
+        });
+      }
+      if (hideModal) hideModal();
+      if (onSuccess) onSuccess();
+      toastSuccess(`${isEdit ? "Edited" : "Created"} shelf successfully`);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  return (
+    <div className={styles.shelf}>
+      {hideModal && (
+        <IconButton
+          size={24}
+          iconSize={16}
+          variant="fade"
+          className={styles.shelf__close}
+          icon={faTimes}
+          onClick={hideModal}
+        />
+      )}
+      <h3 className={styles.shelf__title}>
+        {isEdit ? "Edit" : "Create"} Shelf
+      </h3>
+      <FormProvider {...methods}>
+        <Textfield label="Name" name="name" className="mb-20" />
+        <Textarea label="Description" name="description" />
+        <fieldset className={styles.shelf__checkbox}>
+          <Checkbox name="isPrivate" />
+          Private Shelf
+        </fieldset>
+        <button
+          className={styles.shelf__btn}
+          onClick={methods.handleSubmit(onCreate)}
+        >
+          Save Shelf
+        </button>
+      </FormProvider>
+    </div>
+  );
+};
+
+export default ShelfForm;

@@ -4,7 +4,7 @@ import styles from "./layout.module.scss";
 import { GET_MY_SPACES, GET_SPACE_BY_ID } from "@graphql/space.graphql";
 import SpaceProvider from "context/Space.context";
 import { getClient } from "library/apollo/server";
-import { GET_ARCHIVES } from "@graphql/archive.graphql";
+import { GET_ARCHIVES } from "@graphql/shelf.graphql";
 import { SpaceQuery, SpaceType } from "@type/graphql";
 import { ApolloQueryResult } from "@apollo/client";
 import RoomProvider from "context/Room.context";

@@ -21,11 +21,12 @@ interface ActionbarProps {
   onSave?: () => void;
   /* If there is any custom functionality on clicking back arrow*/
   onBack?: () => string;
+  onCustomBack?: (() => void) | null;
   children?: React.ReactNode;
 }
 
 const Actionbar = (props: ActionbarProps) => {
-  const { children, title, onBack, onSearch } = props;
+  const { children, title, onBack, onCustomBack, onSearch } = props;
 
   const isMobile = useMediaQuery("md");
   const { toggle } = usePanel();
@@ -46,7 +47,7 @@ const Actionbar = (props: ActionbarProps) => {
   return (
     <header className={styles.header}>
       <h2>
-        {(isMobile || onBack) && (
+        {(isMobile || onBack || onCustomBack) && (
           <IconButton
             icon={faArrowLeft}
             size={30}
@@ -55,6 +56,7 @@ const Actionbar = (props: ActionbarProps) => {
             onClick={() => {
               //Custom back button
               if (onBack) router.push(onBack());
+              else if (onCustomBack) onCustomBack();
               else toggle("right");
             }}
           />

@@ -4,10 +4,8 @@ gql(`
   fragment Shelf on SimpleSpaceArchive {
     _id
     archiveName
+    description
     files
-    spaceId {
-      slug
-    }
   }
 `);
 
