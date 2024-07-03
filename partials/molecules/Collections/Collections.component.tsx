@@ -23,7 +23,12 @@ import {
 } from "@graphql/collection.graphql";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
-import { CreateEditGroup, GetAllGroupsForASpaceQuery, GetAllGroupsForATenantQuery, GroupInput } from "@type/graphql";
+import {
+  CreateEditGroup,
+  GetAllGroupsForASpaceQuery,
+  GetAllGroupsForATenantQuery,
+  GroupInput,
+} from "@type/graphql";
 import { z } from "zod";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -31,7 +36,10 @@ import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import Button from "@atomic/atoms/Button/Button.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import notification, { notificationLoading, notificationUpdate } from "@atomic/atoms/Notification.component";
+import notification, {
+  notificationLoading,
+  notificationUpdate,
+} from "@atomic/atoms/Notification.component";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import {
   useReadSpaceCollection,
@@ -40,7 +48,10 @@ import {
   useWriteTenantCollection,
 } from "./partials/hooks";
 
-type TEditableObjectOfCollection = CreateEditGroup & { slug?: string; isEditCollection?: boolean };
+type TEditableObjectOfCollection = CreateEditGroup & {
+  slug?: string;
+  isEditCollection?: boolean;
+};
 type TCollectionData = {
   items?: string[];
   liveFilters?: boolean;
@@ -81,13 +92,18 @@ const Collections = ({
   showCollectionCheckbox = false,
   activeCollectionSlug = "",
 }: CollectionsProps) => {
-  const [getAllGroupsForASpace, { data: allCollectionsForSpace }] = useLazyQuery(GET_ALL_GROUPS_FOR_A_SPACE);
-  const [getAllGroupsForATenant, { data: allCollectionsForTenant }] = useLazyQuery(GET_ALL_GROUPS_FOR_A_TENANT);
+  const [getAllGroupsForASpace, { data: allCollectionsForSpace }] =
+    useLazyQuery(GET_ALL_GROUPS_FOR_A_SPACE);
+  const [getAllGroupsForATenant, { data: allCollectionsForTenant }] =
+    useLazyQuery(GET_ALL_GROUPS_FOR_A_TENANT);
   const [collectionComponentState, setCollectionComponentState] =
     useState<TCollectionComponentState>("showCollections");
-  const [editableObjectOfCollection, setEditableObjectOfCollection] = useState<TEditableObjectOfCollection>({});
+  const [editableObjectOfCollection, setEditableObjectOfCollection] =
+    useState<TEditableObjectOfCollection>({});
 
-  const handleOpenCollectionFormForEdit = (editableObject: TEditableObjectOfCollection) => {
+  const handleOpenCollectionFormForEdit = (
+    editableObject: TEditableObjectOfCollection,
+  ) => {
     setEditableObjectOfCollection(editableObject);
     setCollectionComponentState("showCollectionCreateForm");
   };
@@ -114,7 +130,11 @@ const Collections = ({
       return allCollectionsForSpace?.getAllGroupsForASpace;
     }
     return allCollectionsForTenant?.getAllGroupsForATenant;
-  }, [allCollectionsForSpace?.getAllGroupsForASpace, allCollectionsForTenant?.getAllGroupsForATenant, spaceId]);
+  }, [
+    allCollectionsForSpace?.getAllGroupsForASpace,
+    allCollectionsForTenant?.getAllGroupsForATenant,
+    spaceId,
+  ]);
 
   useEffect(() => {
     if (isOpenCollectionPanel) {
@@ -124,13 +144,20 @@ const Collections = ({
         getAllGroupsForATenant();
       }
     }
-  }, [getAllGroupsForASpace, getAllGroupsForATenant, isOpenCollectionPanel, spaceId]);
+  }, [
+    getAllGroupsForASpace,
+    getAllGroupsForATenant,
+    isOpenCollectionPanel,
+    spaceId,
+  ]);
 
   return (
     <div>
       <CollectionHeader
         onClosePanel={toggleCollectionPanel}
-        isOpenCollectionForm={collectionComponentState === "showCollectionCreateForm"}
+        isOpenCollectionForm={
+          collectionComponentState === "showCollectionCreateForm"
+        }
         onOpenCollectionForm={toggleCollectionComponentState}
       />
       {collectionComponentState === "showCollectionCreateForm" && (
@@ -167,7 +194,7 @@ type FilterHeaderProps = {
   onClosePanel?: () => void;
   onOpenCollectionForm?: (state: TCollectionComponentState) => void;
 };
-const CollectionHeader = ({
+export const CollectionHeader = ({
   isOpenCollectionForm = false,
   onClosePanel = () => {},
   onOpenCollectionForm = () => {},
@@ -176,7 +203,13 @@ const CollectionHeader = ({
     <div className={styles.collectionHeaderContainer}>
       <div className={styles.collectionHeaderContainer__header}>
         <div className={styles.collectionHeaderContainer__header__leftSide}>
-          <IconButton icon={faTags} variant="fade" size={36} iconSize={24} iconColor="#fe5d1f" />
+          <IconButton
+            icon={faTags}
+            variant="fade"
+            size={36}
+            iconSize={24}
+            iconColor="#fe5d1f"
+          />
           <p className={styles.collectionHeaderContainer__title}>Collection</p>
         </div>
         {!isOpenCollectionForm && (
@@ -197,6 +230,7 @@ const CollectionHeader = ({
           size={26}
           iconSize={16}
           onClick={onClosePanel}
+          type="button"
         />
       </div>
     </div>
@@ -208,7 +242,9 @@ type CollectionContainerProps = {
   selectedEntry?: FilterUser[];
   unSelectedEntry?: FilterUser[];
   updateSingleCollectionItems?: TShowCollectionData;
-  handleOpenCollectionFormForEdit: (editableObject: TEditableObjectOfCollection) => void;
+  handleOpenCollectionFormForEdit: (
+    editableObject: TEditableObjectOfCollection,
+  ) => void;
   dynamicFilterClient?: string;
   dynamicFilterServer?: string;
   showCollectionCheckbox?: boolean;
@@ -273,7 +309,11 @@ const CollectionContainer = ({
               }
               return group;
             });
-            writeSpaceCollection(cache, { getAllGroupsForASpace: updatedGroups }, spaceId);
+            writeSpaceCollection(
+              cache,
+              { getAllGroupsForASpace: updatedGroups },
+              spaceId,
+            );
             notificationUpdate(tostId, "Updated successfully", "success");
             return;
           }
@@ -287,7 +327,9 @@ const CollectionContainer = ({
             }
             return group;
           });
-          writeTenantCollection(cache, { getAllGroupsForATenant: updatedGroups });
+          writeTenantCollection(cache, {
+            getAllGroupsForATenant: updatedGroups,
+          });
         },
       });
       notificationUpdate(tostId, "Updated successfully", "success");
@@ -308,7 +350,9 @@ const CollectionContainer = ({
             writeSpaceCollection(
               cache,
               {
-                getAllGroupsForASpace: getAllGroupsForASpace?.filter((group) => group.slug !== slug),
+                getAllGroupsForASpace: getAllGroupsForASpace?.filter(
+                  (group) => group.slug !== slug,
+                ),
               },
               spaceId,
             );
@@ -317,7 +361,9 @@ const CollectionContainer = ({
           }
           const getAllGroupsForATenant = readTenantCollection(cache);
           writeTenantCollection(cache, {
-            getAllGroupsForATenant: getAllGroupsForATenant?.filter((group) => group.slug !== slug),
+            getAllGroupsForATenant: getAllGroupsForATenant?.filter(
+              (group) => group.slug !== slug,
+            ),
           });
         },
       });
@@ -329,7 +375,11 @@ const CollectionContainer = ({
     }
   };
 
-  const handleAddOrRemoveItemsOnGroups = async (slug: string, addItems: string[], removeItems: string[]) => {
+  const handleAddOrRemoveItemsOnGroups = async (
+    slug: string,
+    addItems: string[],
+    removeItems: string[],
+  ) => {
     const tostId = notificationLoading();
     try {
       await addOrRemoveItemsOnGroups({
@@ -342,7 +392,9 @@ const CollectionContainer = ({
         },
         update: (cache, { data }) => {
           if (!data) return;
-          const findCollection = data.addOrRemoveItemsOnGroups.find((collection) => collection.slug === slug);
+          const findCollection = data.addOrRemoveItemsOnGroups.find(
+            (collection) => collection.slug === slug,
+          );
           if (spaceId) {
             const getAllGroupsForASpace = readSpaceCollection(cache, spaceId);
             const updateCache = getAllGroupsForASpace.map((collection) =>
@@ -388,7 +440,10 @@ const CollectionContainer = ({
   const handleUpdateCollectionItems = async (
     slug: string,
     liveFilters: boolean,
-    dynamicFilters?: { dynamicFilterClient: string; dynamicFilterServer: string },
+    dynamicFilters?: {
+      dynamicFilterClient: string;
+      dynamicFilterServer: string;
+    },
   ) => {
     const selectedEntryIds = selectedEntry.map((entry) => entry._id);
     const unSelectedEntryIds = unSelectedEntry.map((entry) => entry._id);
@@ -405,14 +460,21 @@ const CollectionContainer = ({
       return;
     }
 
-    await handleAddOrRemoveItemsOnGroups(slug, selectedEntryIds, unSelectedEntryIds);
+    await handleAddOrRemoveItemsOnGroups(
+      slug,
+      selectedEntryIds,
+      unSelectedEntryIds,
+    );
   };
 
   const handleClickCheckbox = async (
     isChecked: boolean,
     slug: string,
     liveFilters: boolean,
-    dynamicFilters?: { dynamicFilterClient: string; dynamicFilterServer: string },
+    dynamicFilters?: {
+      dynamicFilterClient: string;
+      dynamicFilterServer: string;
+    },
   ) => {
     const selectedEntryIds = selectedEntry.map((entry) => entry._id);
 
@@ -428,7 +490,11 @@ const CollectionContainer = ({
       return;
     }
 
-    await handleAddOrRemoveItemsOnGroups(slug, isChecked ? selectedEntryIds : [], !isChecked ? selectedEntryIds : []);
+    await handleAddOrRemoveItemsOnGroups(
+      slug,
+      isChecked ? selectedEntryIds : [],
+      !isChecked ? selectedEntryIds : [],
+    );
   };
   return (
     <>
@@ -451,27 +517,36 @@ const CollectionContainer = ({
   );
 };
 
-type SingleCollectionProps = GetAllGroupsForATenantQuery["getAllGroupsForATenant"][number] & {
-  handleChecked?: (
-    isChecked: boolean,
-    slug: string,
-    liveFilters: boolean,
-    dynamicFilters: { dynamicFilterClient: string; dynamicFilterServer: string },
-  ) => void;
-  handleUpdateCollectionItems?: (
-    slug: string,
-    liveFilters: boolean,
-    dynamicFilters: { dynamicFilterClient: string; dynamicFilterServer: string },
-  ) => void;
-  isExpandedByDefault?: boolean;
-  showCheckbox?: boolean;
-  onClickCollection?: TShowCollectionData;
-  handleUpdateAGroup?: (editableObject: TEditableObjectOfCollection) => void;
-  handleDeleteAGroup?: (slug: string) => Promise<void>;
-  isCollectionActive?: boolean;
-};
+type SingleCollectionProps =
+  GetAllGroupsForATenantQuery["getAllGroupsForATenant"][number] & {
+    handleChecked?: (
+      isChecked: boolean,
+      slug: string,
+      liveFilters: boolean,
+      dynamicFilters: {
+        dynamicFilterClient: string;
+        dynamicFilterServer: string;
+      },
+    ) => void;
+    handleUpdateCollectionItems?: (
+      slug: string,
+      liveFilters: boolean,
+      dynamicFilters: {
+        dynamicFilterClient: string;
+        dynamicFilterServer: string;
+      },
+    ) => void;
+    isExpandedByDefault?: boolean;
+    showCheckbox?: boolean;
+    onClickCollection?: TShowCollectionData;
+    handleUpdateAGroup?: (editableObject: TEditableObjectOfCollection) => void;
+    handleDeleteAGroup?: (slug: string) => Promise<void>;
+    isCollectionActive?: boolean;
+    showMoreMenu?: boolean;
+    checked?: boolean | undefined;
+  };
 
-const SingleCollection = (props: SingleCollectionProps) => {
+export const SingleCollection = (props: SingleCollectionProps) => {
   const {
     handleChecked = () => {},
     handleUpdateCollectionItems = () => {},
@@ -488,6 +563,8 @@ const SingleCollection = (props: SingleCollectionProps) => {
     slug,
     isCollectionActive = false,
     itemCount,
+    showMoreMenu = true,
+    checked = undefined,
   } = props;
   const [isExpand, setIsExpand] = useState(false);
 
@@ -554,6 +631,7 @@ const SingleCollection = (props: SingleCollectionProps) => {
         <div className={styles.singleCollectionContainer__leftSide}>
           {showCheckbox && (
             <Checkbox
+              checked={checked}
               disabled={liveFilters || false}
               onChange={(e) =>
                 handleChecked(e.target.checked, slug, liveFilters || false, {
@@ -565,7 +643,10 @@ const SingleCollection = (props: SingleCollectionProps) => {
           )}
           {!showCheckbox &&
             (isCollectionActive ? (
-              <FontAwesomeIcon className={styles.singleCollectionContainer__blotIcon} icon={faCheck} />
+              <FontAwesomeIcon
+                className={styles.singleCollectionContainer__blotIcon}
+                icon={faCheck}
+              />
             ) : (
               <div className={styles.singleCollectionContainer__blotIcon}></div>
             ))}
@@ -586,14 +667,26 @@ const SingleCollection = (props: SingleCollectionProps) => {
           >
             {groupName}
           </p>
-          {liveFilters && <FontAwesomeIcon icon={faBolt} className={styles.singleCollectionContainer__blotIcon} />}
+          {liveFilters && (
+            <FontAwesomeIcon
+              icon={faBolt}
+              className={styles.singleCollectionContainer__blotIcon}
+            />
+          )}
         </div>
 
         <div className="flex ai-center">
           <p className={styles.singleCollectionContainer__items}>{itemCount}</p>
-          <Menu items={dotMenus}>
-            <IconButton icon={faEllipsisVertical} variant="fade" size={36} iconSize={16} />
-          </Menu>
+          {showMoreMenu && (
+            <Menu items={dotMenus}>
+              <IconButton
+                icon={faEllipsisVertical}
+                variant="fade"
+                size={36}
+                iconSize={16}
+              />
+            </Menu>
+          )}
         </div>
       </div>
     </div>
@@ -648,9 +741,13 @@ const CreateCollectionForm = ({
 
   const selectedEntryIds = selectedEntry.map((entry) => entry._id);
 
-  const [updateAGroup, { loading: collectionUpdateLoading }] = useMutation(UPDATE_A_GROUP);
+  const [updateAGroup, { loading: collectionUpdateLoading }] =
+    useMutation(UPDATE_A_GROUP);
 
-  const handleUpdateAGroup = async (slug: string, editableObject: CreateEditGroup) => {
+  const handleUpdateAGroup = async (
+    slug: string,
+    editableObject: CreateEditGroup,
+  ) => {
     await updateAGroup({
       variables: { input: { slug, editableObject } },
       update: (cache, { data }) => {
@@ -666,7 +763,11 @@ const CreateCollectionForm = ({
             }
             return group;
           });
-          writeSpaceCollection(cache, { getAllGroupsForASpace: updatedGroups }, spaceId);
+          writeSpaceCollection(
+            cache,
+            { getAllGroupsForASpace: updatedGroups },
+            spaceId,
+          );
           return;
         }
         const getAllGroupsForATenant = readTenantCollection(cache);
@@ -692,7 +793,10 @@ const CreateCollectionForm = ({
         writeSpaceCollection(
           cache,
           {
-            getAllGroupsForASpace: [...getAllGroupsForASpace, data?.createNewGroup],
+            getAllGroupsForASpace: [
+              ...getAllGroupsForASpace,
+              data?.createNewGroup,
+            ],
           },
           spaceId,
         );
@@ -701,7 +805,10 @@ const CreateCollectionForm = ({
 
       const getAllGroupsForATenant = readTenantCollection(cache);
       writeTenantCollection(cache, {
-        getAllGroupsForATenant: [...getAllGroupsForATenant, data?.createNewGroup],
+        getAllGroupsForATenant: [
+          ...getAllGroupsForATenant,
+          data?.createNewGroup,
+        ],
       });
     },
   });
@@ -771,12 +878,20 @@ const CreateCollectionForm = ({
           <fieldset className="col-12">
             <Textarea name="description" label="Description" />
           </fieldset>
-          <fieldset className={`col-12 ${styles.createCollectionFormContainer__checkbox}`}>
+          <fieldset
+            className={`col-12 ${styles.createCollectionFormContainer__checkbox}`}
+          >
             <Checkbox name="liveFilters" label="Live Filters" />
           </fieldset>
 
           <fieldset className="col-12 mt-20 flex jc-center">
-            <Button type="submit" align="center" variant="contained" color="secondary" width={200}>
+            <Button
+              type="submit"
+              align="center"
+              variant="contained"
+              color="secondary"
+              width={200}
+            >
               {loading || collectionUpdateLoading ? (
                 <Spinner />
               ) : (

@@ -1,5 +1,5 @@
 "use client";
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useMemo, useState } from "react";
 import styles from "./page.module.scss";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
@@ -14,16 +14,18 @@ import {
   EDIT_SPACE,
   GET_SPACE_BY_ID,
 } from "@graphql/space.graphql";
-import { SpaceType } from "@type/graphql";
+import { GetAllGroupsForATenantQuery, SpaceType } from "@type/graphql";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import {
   faArrowLeft,
   faCircleXmark,
   faPlus,
   faSearch,
+  faTags,
+  faTimes,
 } from "@fortawesome/pro-light-svg-icons";
 import Chips from "@atomic/molecules/Chips/Chips.component";
-import { SPACE_TYPE } from "data/spaces";
+import { SPACE_TYPE, SPACE_VISIBILITY } from "data/spaces";
 import SaveButton from "@atomic/atoms/Button/Save.component";
 import { useParams, useRouter } from "next/navigation";
 import notification from "@atomic/atoms/Notification.component";
@@ -32,18 +34,29 @@ import { faGridRound } from "@fortawesome/pro-solid-svg-icons";
 import { HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
-import { faTimes } from "@fortawesome/pro-regular-svg-icons";
+import {
+  GET_ALL_GROUPS_FOR_A_SPACE,
+  GET_ALL_GROUPS_FOR_A_TENANT,
+} from "@graphql/collection.graphql";
+import AbsolutePanelPanel from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePanel.component";
+import {
+  CollectionHeader,
+  SingleCollection,
+} from "@atomic/molecules/Collections/Collections.component";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 
 const spaceSchema = z.object({
-  name: z.string(),
-  description: z.string(),
+  name: z.string().trim().min(1, { message: "Required" }),
+  description: z.string().trim().min(1, { message: "Required" }),
   spaceType: z.nativeEnum(SpaceType),
+  spaceVisibility: z.string(),
 });
 type TSpace = z.infer<typeof spaceSchema>;
 const spaceDefault: TSpace = {
   name: "",
   description: "",
   spaceType: SpaceType.Community,
+  spaceVisibility: "OPEN",
 };
 
 const defaultSolutions = {
@@ -59,8 +72,14 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
     resolver: zodResolver(spaceSchema),
     defaultValues: spaceDefault,
   });
-  const [solutions, setSolutions] = useState(defaultSolutions);
+  const [selectedCollections, setSelectedCollections] = useState<
+    TSelectedCollection[]
+  >([]);
 
+  const typeWatch = methods.watch("spaceType");
+  const visibilityWatch = methods.watch("spaceVisibility");
+
+  const [solutions, setSolutions] = useState(defaultSolutions);
   const spaceId = searchParams?.slug;
 
   const [updateSpace, { loading: updateSpaceLoading }] =
@@ -92,6 +111,7 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
   });
 
   const onSpaceCreate: SubmitHandler<TSpace> = async (data) => {
+    const groupIds = selectedCollections.map((group) => group?._id);
     try {
       if (spaceId) {
         await updateSpace({
@@ -99,7 +119,9 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
             data: {
               editId: spaceId,
               editableObject: {
-                ...data,
+                name: data.name,
+                description: data.description,
+                spaceType: data.spaceType,
                 meetupSolutions: solutions,
               },
             },
@@ -109,8 +131,11 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
         await createSpace({
           variables: {
             data: {
-              ...data,
+              name: data.name,
+              description: data.description,
+              spaceType: data.spaceType,
               meetupSolutions: solutions,
+              groupIds,
             },
           },
           optimisticResponse: {
@@ -174,7 +199,11 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
                 <h2 className={styles.spaceform__title}>About Space</h2>
                 <fieldset className={styles.spaceform__type}>
                   <label>Type: </label>
-                  <RadioButton options={SPACE_TYPE} name="spaceType" />
+                  <RadioButton
+                    selected={typeWatch}
+                    options={SPACE_TYPE}
+                    name="spaceType"
+                  />
                 </fieldset>
                 <Textfield name="name" label="Name" className="mb-30" />
                 <Textarea
@@ -209,7 +238,24 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
                   ))}
                 </ul>
               </div>
-              <Group />
+              <div>
+                <div>
+                  <h2 className={styles.spaceform__title}>Access</h2>
+                  <fieldset className={styles.spaceform__type}>
+                    <label>Visibility: </label>
+                    <RadioButton
+                      options={SPACE_VISIBILITY}
+                      name="spaceVisibility"
+                      selected={visibilityWatch}
+                    />
+                  </fieldset>
+                </div>
+                <Group
+                  selectedCollections={selectedCollections}
+                  setSelectedCollections={setSelectedCollections}
+                  spaceId={spaceId}
+                />
+              </div>
             </div>
             <div className={styles.bottomSaveBtn}>
               <SaveButton
@@ -224,15 +270,98 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
   );
 };
 
-const Group = () => {
+type TSelectedCollection =
+  GetAllGroupsForATenantQuery["getAllGroupsForATenant"][number];
+type GroupProps = {
+  selectedCollections: TSelectedCollection[];
+  setSelectedCollections: React.Dispatch<
+    React.SetStateAction<TSelectedCollection[]>
+  >;
+  spaceId: string;
+};
+const Group = ({
+  selectedCollections = [],
+  setSelectedCollections = () => {},
+  spaceId = "",
+}: GroupProps) => {
+  const [isOpenCollectionPanel, setIsOpenCollectionPanel] =
+    useState<boolean>(false);
+  const { data: allCollectionsForSpace } = useQuery(
+    GET_ALL_GROUPS_FOR_A_SPACE,
+    { skip: spaceId ? false : true },
+  );
+  const { data: allCollectionsForTenant } = useQuery(
+    GET_ALL_GROUPS_FOR_A_TENANT,
+    { skip: spaceId ? true : false },
+  );
+
+  const collections = useMemo(() => {
+    if (spaceId) {
+      return allCollectionsForSpace?.getAllGroupsForASpace;
+    }
+    return allCollectionsForTenant?.getAllGroupsForATenant;
+  }, [
+    allCollectionsForSpace?.getAllGroupsForASpace,
+    allCollectionsForTenant?.getAllGroupsForATenant,
+    spaceId,
+  ]);
+
+  const handleAddSelectedCollection = (collection: TSelectedCollection) => {
+    setSelectedCollections((prev) => [...prev, collection]);
+  };
+  const handleRemoveSelectedCollection = (slug: string) => {
+    setSelectedCollections((prev) =>
+      prev.filter((collection) => collection.slug !== slug),
+    );
+  };
+
+  // toggle collection panel
+  const toggleCollectionPanel = () => {
+    setIsOpenCollectionPanel(!isOpenCollectionPanel);
+  };
+
+  const handleFindCollection = (slug: string) =>
+    collections?.find((collection) => collection?.slug === slug);
+
+  const handleChecked = (
+    isChecked: boolean,
+    slug: string,
+    liveFilters: boolean,
+    dynamicFilters: {
+      dynamicFilterClient: string;
+      dynamicFilterServer: string;
+    },
+  ) => {
+    if (isChecked) {
+      const findCollection = handleFindCollection(slug);
+      if (findCollection) {
+        handleAddSelectedCollection(findCollection);
+      }
+    } else {
+      handleRemoveSelectedCollection(slug);
+    }
+  };
   return (
     <div>
-      <h2 className={styles.spaceform__title}>Assign Groups</h2>
-      <p className={styles.spaceform__subtitle}>
-        Add participant and space collections
-      </p>
+      <div className={styles.spaceform__heading}>
+        <div>
+          <h2 className={styles.spaceform__title}>Assign Groups</h2>
+          <p className={styles.spaceform__subtitle}>
+            Add participant and space collections
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={toggleCollectionPanel}
+          className={styles.spaceform__addBtn}
+        >
+          <Icon icon={faPlus} size={16} />
+          Add
+        </button>
+      </div>
+
       <fieldset className={styles.group}>
-        <label className={styles.group__field}>
+        {/* <label className={styles.group__field}>
           <Icon icon={faSearch} className={styles.group__search} size={20} />
           <input
             type="text"
@@ -243,19 +372,86 @@ const Group = () => {
             <Icon icon={faPlus} size={16} />
             Add
           </button>
-        </label>
+        </label> */}
         <fieldset className={styles.group__list}>
           <legend>Groups</legend>
-          <Chips
+          <div className={styles.group__selectedCollectionContainer}>
+            {selectedCollections?.map((collection) => (
+              <SingleSelectCollection
+                key={collection?._id}
+                collection={collection}
+                onDelete={(collection) =>
+                  handleRemoveSelectedCollection(collection?.slug)
+                }
+              />
+            ))}
+          </div>
+          {/* <Chips
             chips={[
               "30 Day Blending Challenge",
               "Workout with Me",
               "Fitness Pal",
               "Glowing Health",
             ]}
-          />
+          /> */}
         </fieldset>
       </fieldset>
+
+      <AbsolutePanelPanel
+        open={isOpenCollectionPanel}
+        onToggle={toggleCollectionPanel}
+        onOpen={() => setIsOpenCollectionPanel(true)}
+        direction="right"
+        always={false}
+        icon={faTags}
+      >
+        <CollectionHeader
+          isOpenCollectionForm={true}
+          onClosePanel={toggleCollectionPanel}
+        />
+
+        {collections?.map((collection) => {
+          const isCollectionExist = selectedCollections.find(
+            (item) => item?.slug === collection?.slug,
+          );
+          return (
+            <SingleCollection
+              {...collection}
+              key={collection?._id}
+              showMoreMenu={false}
+              showCheckbox={true}
+              handleChecked={handleChecked}
+              checked={!!isCollectionExist}
+            />
+          );
+        })}
+      </AbsolutePanelPanel>
+    </div>
+  );
+};
+
+type SingleSelectCollectionProps = {
+  onDelete: (arg: TSelectedCollection) => void;
+  collection: TSelectedCollection;
+};
+
+const SingleSelectCollection = ({
+  collection,
+  onDelete,
+}: SingleSelectCollectionProps) => {
+  return (
+    <div className={styles.selectedCollection} key={collection._id}>
+      <p className={styles.selectedCollection__name}>{collection?.groupName}</p>
+      <div className={styles.selectedCollection__removeIcon}>
+        <IconButton
+          onClick={() => onDelete(collection)}
+          icon={faTimes}
+          size={18}
+          variant="outline"
+          iconSize={12}
+          type="button"
+        />
+      </div>
     </div>
   );
 };

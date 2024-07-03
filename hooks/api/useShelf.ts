@@ -25,7 +25,7 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
     // },
   });
   const addToShelf = async (input: AddOrRemoveBlogsToASpaceArchiveInput) => {
-    const { files, archiveId, spaceId } = input;
+    const { files, archiveId, spaceId = "" } = input;
     const tostId = notificationLoading();
     try {
       await updateShelf({
@@ -35,7 +35,7 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
         update(client) {
           client.writeQuery({
             query: GET_ARCHIVES,
-            variables: { spaceId: spaceId! },
+            variables: { spaceId: spaceId || "" },
             data: {
               getAllSpaceArchives:
                 shelves?.map((archive) =>
