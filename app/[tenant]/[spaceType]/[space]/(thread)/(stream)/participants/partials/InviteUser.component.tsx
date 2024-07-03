@@ -1,5 +1,6 @@
 import notification from "@atomic/atoms/Notification.component";
-import Invite, { UseData } from "@atomic/organism/invite/Invite.component";
+import Invite from "@atomic/organism/invite/Invite.component";
+import { UseData } from "@atomic/organism/invite/InviteUser/InviteUser.component";
 import {
   InviteInputData,
   InviteInput,

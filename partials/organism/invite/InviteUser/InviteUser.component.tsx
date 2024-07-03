@@ -49,12 +49,12 @@ export type UseData = {
   name: string;
   _id: string;
 };
-
+export type TInviteLabel = "tenant" | "space" | "room";
 type InviteProps = {
-  handleInviteSubmit: (value: any) => void;
+  handleInviteSubmit: (value: { users: UseData[] }) => void;
   role?: Option[];
   inviteSubmittedLoading?: boolean;
-  inviteLabel: "tenant" | "space" | "room";
+  inviteLabel: TInviteLabel;
 };
 
 const InviteUser = ({

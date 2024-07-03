@@ -77,7 +77,7 @@ export type AddOrRemoveBlogsToASpaceArchiveInput = {
   archiveId: Scalars["String"]["input"];
   files?: InputMaybe<Array<MediaFileInput>>;
   spaceBlogIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
-  spaceId: Scalars["String"]["input"];
+  spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type AddOrRemoveItemsOnAGroupInput = {
@@ -182,11 +182,13 @@ export type CreateEditSpace = {
   description?: InputMaybe<Scalars["String"]["input"]>;
   duration?: InputMaybe<Scalars["Float"]["input"]>;
   isEnabledJoin?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
   isPublishedToDiscovery?: InputMaybe<Scalars["Boolean"]["input"]>;
   meetupSolutions?: InputMaybe<MeetupSolutionsInput>;
   members?: InputMaybe<Array<FacilitatorInput>>;
   name?: InputMaybe<Scalars["String"]["input"]>;
   participantsSettings?: InputMaybe<ParticipantsSettingsInput>;
+  requestAccess?: InputMaybe<Scalars["Boolean"]["input"]>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
   spaceImage?: InputMaybe<ImageInput>;
   spaceType?: InputMaybe<SpaceType>;
@@ -199,6 +201,7 @@ export type CreateEditSpaceArchive = {
   description?: InputMaybe<Scalars["String"]["input"]>;
   files?: InputMaybe<Array<Scalars["String"]["input"]>>;
   icon?: InputMaybe<Scalars["String"]["input"]>;
+  isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
   spaceBlogs?: InputMaybe<Array<Scalars["ID"]["input"]>>;
 };
 
@@ -207,6 +210,7 @@ export type CreateEditSpaceBlog = {
   category?: InputMaybe<Scalars["String"]["input"]>;
   coverImage?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  images?: InputMaybe<Array<Scalars["String"]["input"]>>;
   isPublished?: InputMaybe<Scalars["Boolean"]["input"]>;
   keywords?: InputMaybe<Array<Scalars["String"]["input"]>>;
   mediaLength?: InputMaybe<Scalars["Float"]["input"]>;
@@ -227,10 +231,15 @@ export type CreateEditSpaceEvent = {
 };
 
 export type CreateEditSpaceRoom = {
+  accessTo?: InputMaybe<AccessToType>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   isActive?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
+  meetupSolutions?: InputMaybe<MeetupSolutionsInput>;
   members?: InputMaybe<Array<FacilitatorInput>>;
   name?: InputMaybe<Scalars["String"]["input"]>;
+  participantsSettings?: InputMaybe<ParticipantsSettingsInput>;
+  requestAccess?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
 export type CreateEditTenant = {
@@ -276,12 +285,15 @@ export type CreateNewSpace = {
   createdBy?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   duration?: InputMaybe<Scalars["Float"]["input"]>;
+  groupIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   isEnabledJoin?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
   isPublishedToDiscovery?: InputMaybe<Scalars["Boolean"]["input"]>;
   meetupSolutions: MeetupSolutionsInput;
   members?: InputMaybe<Array<FacilitatorInput>>;
   name: Scalars["String"]["input"];
   participantsSettings?: InputMaybe<ParticipantsSettingsInput>;
+  requestAccess?: InputMaybe<Scalars["Boolean"]["input"]>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
   spaceImage?: InputMaybe<ImageInput>;
   spaceType: SpaceType;
@@ -297,6 +309,7 @@ export type CreateNewSpaceArchive = {
   description?: InputMaybe<Scalars["String"]["input"]>;
   files?: InputMaybe<Array<Scalars["String"]["input"]>>;
   icon?: InputMaybe<Scalars["String"]["input"]>;
+  isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
   roomId?: InputMaybe<Scalars["ID"]["input"]>;
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   spaceBlogs?: InputMaybe<Array<Scalars["ID"]["input"]>>;
@@ -312,6 +325,7 @@ export type CreateNewSpaceBlog = {
   category?: InputMaybe<Scalars["String"]["input"]>;
   coverImage?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  images?: InputMaybe<Array<Scalars["String"]["input"]>>;
   isPublished?: InputMaybe<Scalars["Boolean"]["input"]>;
   keywords?: InputMaybe<Array<Scalars["String"]["input"]>>;
   mediaLength?: InputMaybe<Scalars["Float"]["input"]>;
@@ -327,12 +341,16 @@ export type CreateNewSpaceBlog = {
 };
 
 export type CreateNewSpaceRoom = {
+  accessTo?: InputMaybe<AccessToType>;
   createdBy?: InputMaybe<Scalars["ID"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   isActive?: InputMaybe<Scalars["Boolean"]["input"]>;
   isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
+  meetupSolutions?: InputMaybe<MeetupSolutionsInput>;
   members?: InputMaybe<Array<FacilitatorInput>>;
   name: Scalars["String"]["input"];
+  participantsSettings?: InputMaybe<ParticipantsSettingsInput>;
+  requestAccess?: InputMaybe<Scalars["Boolean"]["input"]>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   spaceSlug: Scalars["String"]["input"];
@@ -382,7 +400,7 @@ export type CreateUserReferenceInput = {
 
 export type DeleteSpaceArchiveInput = {
   archiveId: Scalars["String"]["input"];
-  spaceId: Scalars["String"]["input"];
+  spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type DynamicFilterInput = {
@@ -748,6 +766,7 @@ export type LastMessage = {
 export type Media = {
   __typename?: "Media";
   _id: Scalars["ID"]["output"];
+  author?: Maybe<Scalars["ID"]["output"]>;
   chatId?: Maybe<Scalars["String"]["output"]>;
   createdAt?: Maybe<Scalars["String"]["output"]>;
   description?: Maybe<Scalars["String"]["output"]>;
@@ -760,6 +779,7 @@ export type Media = {
   name?: Maybe<Scalars["String"]["output"]>;
   platform?: Maybe<Platform>;
   roomId?: Maybe<Scalars["String"]["output"]>;
+  slug?: Maybe<Scalars["String"]["output"]>;
   spaceId?: Maybe<Scalars["String"]["output"]>;
   title?: Maybe<Scalars["String"]["output"]>;
   type?: Maybe<Scalars["String"]["output"]>;
@@ -769,6 +789,7 @@ export type Media = {
 
 export type MediaDataType = {
   __typename?: "MediaDataType";
+  author?: Maybe<Member>;
   /**  1 */
   description?: Maybe<Scalars["String"]["output"]>;
   hash?: Maybe<Scalars["String"]["output"]>;
@@ -777,6 +798,7 @@ export type MediaDataType = {
   mediaType: MediaTypeEnum;
   name?: Maybe<Scalars["String"]["output"]>;
   platform?: Maybe<Platform>;
+  slug?: Maybe<Scalars["String"]["output"]>;
   /**  2 */
   title?: Maybe<Scalars["String"]["output"]>;
   /**  2 */
@@ -823,6 +845,7 @@ export type MediaType = {
 };
 
 export enum MediaTypeEnum {
+  Blog = "BLOG",
   File = "FILE",
   Image = "IMAGE",
   Link = "LINK",
@@ -1512,10 +1535,10 @@ export type PopulatedSpaceArchive = {
   blogsCount: Scalars["Float"]["output"];
   createdBy?: Maybe<Member>;
   description: Scalars["String"]["output"];
-  files?: Maybe<Array<Scalars["String"]["output"]>>;
+  files: Array<Scalars["String"]["output"]>;
   icon?: Maybe<Scalars["String"]["output"]>;
-  roomId?: Maybe<Scalars["ID"]["output"]>;
-  spaceBlogs?: Maybe<Array<SpaceBlog>>;
+  roomId: SpaceRoom;
+  spaceBlogs: Array<Scalars["String"]["output"]>;
   spaceId: Space;
 };
 
@@ -1915,6 +1938,7 @@ export type SimpleSpaceArchive = {
   description: Scalars["String"]["output"];
   files?: Maybe<Array<Scalars["String"]["output"]>>;
   icon?: Maybe<Scalars["String"]["output"]>;
+  isPrivate?: Maybe<Scalars["Boolean"]["output"]>;
   roomId?: Maybe<Scalars["ID"]["output"]>;
   spaceBlogs?: Maybe<Array<Scalars["ID"]["output"]>>;
   spaceId: Scalars["ID"]["output"];
@@ -1947,8 +1971,8 @@ export type SimpleSpaceRoom = {
 
 export type Space = {
   __typename?: "Space";
-  AccessToType?: Maybe<Scalars["String"]["output"]>;
   _id: Scalars["ID"]["output"];
+  accessTo?: Maybe<Scalars["String"]["output"]>;
   createdAt: Scalars["AWSDateTime"]["output"];
   createdAtDateType?: Maybe<Scalars["AWSDateTime"]["output"]>;
   createdAtStringType?: Maybe<Scalars["String"]["output"]>;
@@ -1956,6 +1980,7 @@ export type Space = {
   description?: Maybe<Scalars["String"]["output"]>;
   duration?: Maybe<Scalars["Float"]["output"]>;
   isEnabledJoin?: Maybe<Scalars["Boolean"]["output"]>;
+  isPrivate?: Maybe<Scalars["Boolean"]["output"]>;
   isPublishedToDiscovery?: Maybe<Scalars["Boolean"]["output"]>;
   meetupSolutions?: Maybe<MeetupSolutions>;
   members: Array<MemberFacilitator>;
@@ -1963,6 +1988,7 @@ export type Space = {
   name: Scalars["String"]["output"];
   participantCount?: Maybe<Scalars["Float"]["output"]>;
   participantsSettings: ParticipantsSettingsType;
+  requestAccess?: Maybe<Scalars["Boolean"]["output"]>;
   slug: Scalars["String"]["output"];
   spaceImage?: Maybe<ImageWithHash>;
   spaceType: SpaceType;
@@ -1981,6 +2007,7 @@ export type SpaceBlog = {
   coverImage?: Maybe<Scalars["String"]["output"]>;
   createdAt: Scalars["AWSDateTime"]["output"];
   description?: Maybe<Scalars["String"]["output"]>;
+  images?: Maybe<Array<Scalars["String"]["output"]>>;
   isPublished?: Maybe<Scalars["Boolean"]["output"]>;
   keywords?: Maybe<Array<Scalars["String"]["output"]>>;
   mediaLength?: Maybe<Scalars["Float"]["output"]>;
@@ -2046,13 +2073,17 @@ export enum SpaceRoleType {
 export type SpaceRoom = {
   __typename?: "SpaceRoom";
   _id: Scalars["ID"]["output"];
+  accessTo?: Maybe<Scalars["String"]["output"]>;
   createdAt: Scalars["AWSDateTime"]["output"];
   createdBy?: Maybe<Member>;
   description?: Maybe<Scalars["String"]["output"]>;
   isActive?: Maybe<Scalars["Boolean"]["output"]>;
   isPrivate?: Maybe<Scalars["Boolean"]["output"]>;
+  meetupSolutions?: Maybe<MeetupSolutions>;
   members?: Maybe<Array<MemberFacilitator>>;
   name: Scalars["String"]["output"];
+  participantsSettings?: Maybe<ParticipantsSettingsType>;
+  requestAccess?: Maybe<Scalars["Boolean"]["output"]>;
   slug: Scalars["String"]["output"];
   spaceId: Scalars["ID"]["output"];
   updatedAt: Scalars["AWSDateTime"]["output"];
@@ -2061,13 +2092,17 @@ export type SpaceRoom = {
 export type SpaceRoomPopulated = {
   __typename?: "SpaceRoomPopulated";
   _id: Scalars["ID"]["output"];
+  accessTo?: Maybe<Scalars["String"]["output"]>;
   createdAt: Scalars["AWSDateTime"]["output"];
   createdBy?: Maybe<Member>;
   description?: Maybe<Scalars["String"]["output"]>;
   isActive?: Maybe<Scalars["Boolean"]["output"]>;
   isPrivate?: Maybe<Scalars["Boolean"]["output"]>;
+  meetupSolutions?: Maybe<MeetupSolutions>;
   members?: Maybe<Array<MemberFacilitator>>;
   name: Scalars["String"]["output"];
+  participantsSettings?: Maybe<ParticipantsSettingsType>;
+  requestAccess?: Maybe<Scalars["Boolean"]["output"]>;
   slug: Scalars["String"]["output"];
   spaceId: SimpleSpace;
   updatedAt: Scalars["AWSDateTime"]["output"];

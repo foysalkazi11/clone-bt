@@ -29,6 +29,20 @@ export const SPACE_TYPE: Option[] = [
     value: SpaceType.Event,
   },
 ];
+export const SPACE_VISIBILITY: Option[] = [
+  {
+    id: "Open",
+    value: "OPEN",
+  },
+  {
+    id: "Private",
+    value: "PRIVATE",
+  },
+  {
+    id: "Secret",
+    value: "SECRET",
+  },
+];
 
 export const SPACE_ICON: { [key: string]: any } = {
   SPACE: faBtSpace,
