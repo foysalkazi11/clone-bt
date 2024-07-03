@@ -122,7 +122,7 @@ const ContentList = (props: ContentListProps) => {
                           ? [
                               {
                                 title: "Add to Shelf",
-                                icon: faShelves,
+                                icon: faFolders,
                                 submenu: shelves.map((folder) => ({
                                   title: folder.archiveName,
                                   icon: faFolders,
