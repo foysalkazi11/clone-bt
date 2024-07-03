@@ -30,12 +30,7 @@ import SaveButton from "@atomic/atoms/Button/Save.component";
 import { useParams, useRouter } from "next/navigation";
 import notification from "@atomic/atoms/Notification.component";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
-import {
-  faGear,
-  faGrid,
-  faGrid2,
-  faUserGear,
-} from "@fortawesome/pro-solid-svg-icons";
+import { faGridRound } from "@fortawesome/pro-solid-svg-icons";
 import { HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
@@ -72,6 +67,7 @@ const defaultSolutions = {
 };
 
 const CreateSpace = ({ searchParams, params }: PageProps) => {
+  const router = useRouter();
   const methods = useForm<TSpace>({
     resolver: zodResolver(spaceSchema),
     defaultValues: spaceDefault,
@@ -109,18 +105,8 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
   });
 
   const [createSpace, { loading }] = useMutation(CREATE_SPACE, {
-    update(cache, { data }) {
-      if (!data) return;
-      const cacheId = cache.identify(data.createNewSpace);
-      if (!cacheId) return;
-
-      cache.modify({
-        fields: {
-          getMySpaces: (prevSpaces = [], { toReference }) => {
-            return [...prevSpaces, toReference(cacheId)];
-          },
-        },
-      });
+    onCompleted: () => {
+      router.refresh();
     },
   });
 
@@ -177,7 +163,6 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
   };
 
   const { toSpace } = useNavigation();
-  const router = useRouter();
   const spaces = toSpace({
     spaceType: params?.spaceType,
     space: params?.space,
@@ -188,9 +173,9 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
     <Fragment>
       <AdminHeader
         onClose={() => router.push(spaces)}
-        leftIcon={spaceId ? faArrowLeft : faCircleXmark}
+        leftIcon={spaceId ? faArrowLeft : faTimes}
         middleText={`${spaceId ? "Edit" : "Create"} Space`}
-        middleIcon={faGrid2}
+        middleIcon={faGridRound}
       />
       <div className={styles.createSpaceContainer}>
         <FormProvider {...methods}>

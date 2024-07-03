@@ -28,7 +28,6 @@
   label {
     border: 1px dashed #28c397;
     background-color: #efefef;
-    height: 14rem;
     display: block;
     border-radius: 1rem;
     display: flex;
@@ -47,10 +46,21 @@
       }
     }
   }
+  &__banner {
+    > * {
+      height: 108px;
+      width: 360px;
+    }
+  }
+  &__discovery {
+    > * {
+      height: 108px;
+      width: 192px;
+    }
+  }
+
   &__preview {
     margin-top: 1rem;
-    height: 14rem;
-    max-width: 60%;
     position: relative;
     border: 1px solid #ccc;
     &:hover button {
@@ -65,7 +75,7 @@
     img {
       height: 100%;
       width: 100%;
-      object-fit: cover;
+      object-fit: contain;
     }
   }
 }

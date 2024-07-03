@@ -1,5 +1,5 @@
 import { useMutation } from "@apollo/client";
-import { CREATE_NEW_MEDIA_DATA } from "@graphql/archive.graphql";
+import { CREATE_NEW_MEDIA_DATA } from "@graphql/shelf.graphql";
 import { NewMediaDataInput } from "@type/graphql";
 
 const useCreateNewMediaData = () => {

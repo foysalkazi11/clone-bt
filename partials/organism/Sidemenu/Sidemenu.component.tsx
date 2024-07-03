@@ -4,6 +4,7 @@ import { faBooks, faGear } from "@fortawesome/pro-light-svg-icons";
 import {
   faCircleArrowDown,
   faCircleArrowUp,
+  faGridRound,
   faHome,
 } from "@fortawesome/pro-solid-svg-icons";
 import React, { useState } from "react";
@@ -15,7 +16,6 @@ import LibraryMenu, { SettingsMenu, SpaceMenu } from "./partials/Navbar";
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import Link from "next/link";
 import routes from "routes";
-import { TSpaceType } from "data/menu";
 import { useRouter } from "next/navigation";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useUser } from "context/Auth.context";
@@ -35,7 +35,7 @@ const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
 
 const PARENT_MENU_ICONS = {
-  Spaces: faSpaceNofill,
+  Spaces: faGridRound,
   Library: faBooks,
   Settings: faGear,
 };

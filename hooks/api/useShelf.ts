@@ -1,21 +1,24 @@
-import { useMutation } from "@apollo/client";
+import { useApolloClient, useMutation } from "@apollo/client";
 import {
   notificationLoading,
   notificationUpdate,
 } from "@atomic/atoms/Notification.component";
-import { GET_ARCHIVES, UPDATE_SHELF } from "@graphql/archive.graphql";
+import { GET_ARCHIVES, UPDATE_SHELF } from "@graphql/shelf.graphql";
 import {
   AddOrRemoveBlogsToASpaceArchiveInput,
   GetArchivesQuery,
 } from "@type/graphql";
+import { useRoom } from "context/Room.context";
+import { useSpace } from "context/Space.context";
 import { toastSuccess } from "library/toast";
+import { useMemo } from "react";
 
 interface AddToShelf {
   files: string[];
   archiveId: string;
   spaceId: string;
 }
-const useShelf = (shelves: GetArchivesQuery | null) => {
+const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
   const [updateShelf] = useMutation(UPDATE_SHELF, {
     // onCompleted() {
     //   toastSuccess("Added to shelf");
@@ -35,7 +38,7 @@ const useShelf = (shelves: GetArchivesQuery | null) => {
             variables: { spaceId: spaceId || "" },
             data: {
               getAllSpaceArchives:
-                shelves?.getAllSpaceArchives.map((archive) =>
+                shelves?.map((archive) =>
                   archive._id === archiveId
                     ? {
                         ...archive,
@@ -65,3 +68,15 @@ const useShelf = (shelves: GetArchivesQuery | null) => {
 };
 
 export default useShelf;
+
+export const useShelves = () => {
+  const { id: spaceId } = useSpace();
+  const { slug: roomId } = useRoom();
+
+  const client = useApolloClient();
+  const shelves = client.readQuery({
+    query: GET_ARCHIVES,
+    variables: { spaceId, roomId },
+  });
+  return shelves?.getAllSpaceArchives ?? [];
+};

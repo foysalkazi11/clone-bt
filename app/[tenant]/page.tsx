@@ -36,6 +36,7 @@ import {
 
 import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import Hero from "@atomic/organism/Hero/Hero.component";
 interface SpaceProps {
   params: {
     tenant: string;
@@ -72,17 +73,7 @@ const Space = ({ params }: PageProps) => {
       <HideOnDesktop style={{ padding: "3.5rem 2rem" }}>
         <LinkButtons />
       </HideOnDesktop>
-
-      <div
-        className={styles.hero}
-        style={{ backgroundImage: `url(${banner})` }}
-      >
-        <div className={styles.hero__box}>
-          <h2>{name} Spaces</h2>
-          <p>Where you learn to blend life into your lifestyle</p>
-        </div>
-      </div>
-
+      <Hero />
       <div className={styles.wrapper}>
         <div className={styles.wrapper__data}>
           <div className={styles.menu}>

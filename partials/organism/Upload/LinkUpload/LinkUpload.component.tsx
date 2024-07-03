@@ -5,11 +5,11 @@ import { faCheckCircle, faPlus } from "@fortawesome/pro-solid-svg-icons";
 import React, { ChangeEvent, FormEvent, FormEventHandler } from "react";
 import styles from "./LinkUpload.module.scss";
 import { useLazyQuery } from "@apollo/client";
-import { LINK_PREVIEW } from "@graphql/archive.graphql";
 import { FormProvider, useForm } from "react-hook-form";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import { LinkPreviewQuery } from "@type/graphql";
 import notification from "@atomic/atoms/Notification.component";
+import { LINK_PREVIEW } from "@graphql/shelf.graphql";
+import { LinkPreviewQuery } from "@type/graphql";
 
 const urlRegex =
   /^(https?:\/\/)?((([a-z\d]([a-z\d-]*[a-z\d])*)\.)+[a-z]{2,}|((\d{1,3}\.){3}\d{1,3}))(:\d+)?(\/[-a-z\d%_.~+]*)*(\?[;&a-z\d%_.~+=-]*)?(\#[-a-z\d_]*)?$/i;

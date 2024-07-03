@@ -42,6 +42,7 @@ const tenantDefault: TTenant = {
 };
 
 const TenantProfile = ({ params }: PageProps) => {
+  const router = useRouter();
   const methods = useForm<TTenant>({
     resolver: zodResolver(tenantSchema),
     defaultValues: tenantDefault,
@@ -63,7 +64,11 @@ const TenantProfile = ({ params }: PageProps) => {
       setBanner(tenant?.banner!);
     },
   });
-  const [editTenant, { loading }] = useMutation(EDIT_TENANT);
+  const [editTenant, { loading }] = useMutation(EDIT_TENANT, {
+    onCompleted: () => {
+      router.refresh();
+    },
+  });
 
   const [logo, setLogo] = useState<File | string>("");
   const [banner, setBanner] = useState<File | string>("");
@@ -101,15 +106,10 @@ const TenantProfile = ({ params }: PageProps) => {
   };
 
   const { toSpace } = useNavigation();
-  const router = useRouter();
-
   const participants = toSpace({
     spaceType: params?.spaceType,
     space: params?.space,
     page: routes.library.participants,
-    //  queryParams: {
-    //    space: params?.space,
-    //  },
   });
 
   return (
@@ -198,7 +198,7 @@ const TenantProfile = ({ params }: PageProps) => {
                   <div>
                     <fieldset className={styles.upload}>
                       <h5>Banner</h5>
-                      <p>Recommended 1200x280</p>
+                      <p>Recommended 1200x360</p>
                       <label>
                         <p>
                           Drag and drop file here or <i>browse</i> to choose

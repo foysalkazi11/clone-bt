@@ -28,7 +28,7 @@ import React, { ChangeEvent, Fragment, useEffect, useState } from "react";
 
 import styles from "./index.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { GET_ARCHIVES } from "@graphql/archive.graphql";
+import { GET_ARCHIVES } from "@graphql/shelf.graphql";
 import { useSpace } from "context/Space.context";
 import { TippyPopover } from "library/tippy";
 

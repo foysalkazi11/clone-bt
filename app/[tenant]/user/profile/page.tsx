@@ -44,6 +44,9 @@ type CityInfoType = {
 
 const cities: CityInfoType[] = require("cities.json");
 import admin1 from "../../../../node_modules/cities.json/admin1.json";
+import { useTenant } from "context/Tenant.context";
+import Hero from "@atomic/organism/Hero/Hero.component";
+import { useRouter } from "next/navigation";
 
 const adminOneObj: any = {};
 admin1.forEach((code) => {
@@ -174,12 +177,7 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
     <Fragment>
       <Header tenant={params.tenant} />
       <div className="mb-30">
-        <div className={styles.hero}>
-          <div className={styles.hero__box}>
-            <h2>Blending101 Spaces</h2>
-            <p>Where you learn to blend life into your lifestyle</p>
-          </div>
-        </div>
+        <Hero />
         <div className="container">
           <FormProvider {...methods}>
             <div className={styles.userContentContainer}>
@@ -242,6 +240,7 @@ const Profile = ({
   loading: boolean;
   onSubmit: SubmitHandler<TUser>;
 }) => {
+  const router = useRouter();
   const [tabValue, setTabValue] = useState<(typeof Menu)[number]>("About");
   const [showLocationSuggestionsBox, setShowLocationSuggestionsBox] =
     useState(false);
@@ -328,9 +327,16 @@ const Profile = ({
               </div>
             </div>
 
-            <fieldset className="col-12">
+            <fieldset className="col-12 flex jc-center">
+              <button
+                type="submit"
+                className={styles.profile__cancel}
+                onClick={() => router.back()}
+              >
+                Cancel
+              </button>
               <button type="submit" className={styles.profile__submit}>
-                {loading ? <Spinner /> : "Update Profile"}
+                {loading ? <Spinner /> : "Update"}
               </button>
             </fieldset>
           </form>

@@ -22,7 +22,7 @@ import { GET_ALL_SPACES_FOR_ADMIN } from "@graphql/space.graphql";
 import { columns } from "./partials/table/Space.table";
 import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/FilterResultWithMenu.component";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
-import { faGrid2 } from "@fortawesome/pro-solid-svg-icons";
+import { faGridRound } from "@fortawesome/pro-solid-svg-icons";
 
 const AdminParticipant = ({ params }: PageProps) => {
   const router = useRouter();
@@ -89,7 +89,7 @@ const AdminParticipant = ({ params }: PageProps) => {
     <Fragment>
       <AdminHeader
         onClose={() => router.push(participants)}
-        middleIcon={faGrid2}
+        middleIcon={faGridRound}
         middleText="Space"
       />
       <div className={styles.spaceContainer}>

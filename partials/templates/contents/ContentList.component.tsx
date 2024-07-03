@@ -26,10 +26,10 @@ import MediaModal, {
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useNavigation from "hooks/useNavigation";
 import { useApolloClient } from "@apollo/client";
-import { GET_ARCHIVES } from "@graphql/archive.graphql";
+import { GET_ARCHIVES } from "@graphql/shelf.graphql";
 import { useRoom } from "context/Room.context";
 import { useSpace } from "context/Space.context";
-import useShelf from "hooks/api/useShelf";
+import useShelf, { useShelves } from "hooks/api/useShelf";
 import createNumArray from "utils/arrar/createNumArray";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 
@@ -41,21 +41,11 @@ interface ContentListProps {
 const ContentList = (props: ContentListProps) => {
   const { contents, loading } = props;
   const { id: spaceId } = useSpace();
-  const { slug: roomId } = useRoom();
 
   const navigation = useNavigation();
 
-  const client = useApolloClient();
-  const shelves = client.readQuery({
-    query: GET_ARCHIVES,
-    variables: { spaceId, roomId },
-  });
-  const folders = useMemo(
-    () => shelves?.getAllSpaceArchives ?? [],
-    [shelves?.getAllSpaceArchives],
-  );
-
   const modal = useModal();
+  const shelves = useShelves();
   const addToShelf = useShelf(shelves);
   const isMobile = useMediaQuery("sm");
 
@@ -128,12 +118,12 @@ const ContentList = (props: ContentListProps) => {
 
                     <Menu
                       items={[
-                        ...(folders?.length
+                        ...(shelves?.length
                           ? [
                               {
                                 title: "Add to Shelf",
                                 icon: faShelves,
-                                submenu: folders.map((folder) => ({
+                                submenu: shelves.map((folder) => ({
                                   title: folder.archiveName,
                                   icon: faFolders,
                                   iconColor: folder.files?.includes(_id || "")
@@ -201,7 +191,9 @@ function getImage(media: Media): {
       icon: FILE_TYPE_ICONS[media.type!],
     };
   } else if (type === MediaTypeEnum.Link) {
-    return { thumbnail: media.image ?? "", icon: "audio" };
+    return { thumbnail: media.image ?? "", icon: "link" };
+  } else if (type === MediaTypeEnum.Blog) {
+    return { thumbnail: media.image ?? "/placeholder/blog.png", icon: "blog" };
   } else {
     return { thumbnail: media.image!, icon: "unknown" };
   }

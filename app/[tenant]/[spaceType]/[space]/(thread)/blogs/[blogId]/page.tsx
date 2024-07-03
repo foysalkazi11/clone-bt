@@ -1,22 +1,26 @@
-"use client";
-
-import React, { Fragment, useMemo } from "react";
+import React, { Fragment } from "react";
 import styles from "./page.module.scss";
-import { generateHTML } from "@tiptap/react";
-import { useQuery } from "@apollo/client";
-import { GET_BLOG } from "@graphql/blog.graphql";
-import StarterKit from "@tiptap/starter-kit";
-import Link from "@tiptap/extension-link";
-import TextAlign from "@tiptap/extension-text-align";
-import { useParams } from "next/navigation";
+import { GET_BLOG, GET_BLOG_META } from "@graphql/blog.graphql";
 import { convertToRelativeTime } from "utils/date/converToRelativeTime";
-import Image from "@tiptap/extension-image";
-import ImageResize from "tiptap-extension-resize-image";
+import { getClient } from "library/apollo/server";
+import Markup from "./partials/Markup.partial";
+import { Metadata, ResolvingMetadata } from "next";
 
-const BlogDetails = () => {
-  const { space, blogId } = useParams<{ space: string; blogId: string }>();
+interface BlogDetailsProps {
+  params: Params & {
+    blogId: string;
+  };
+}
 
-  const { data, loading } = useQuery(GET_BLOG, {
+export async function generateMetadata(
+  { params }: BlogDetailsProps,
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
+  const { space, blogId } = params;
+
+  const client = getClient();
+  const result = await client.query({
+    query: GET_BLOG_META,
     variables: {
       input: {
         spaceId: space,
@@ -24,36 +28,43 @@ const BlogDetails = () => {
       },
     },
   });
-  const blog = data?.getASpaceBlogById ?? null;
-  const markup = useMemo(() => {
-    if (!blog || !blog.body) return;
+  const blog = result.data?.getASpaceBlogById ?? null;
 
-    const content = JSON.parse(blog.body);
-    return generateHTML(content, [
-      StarterKit,
-      Link,
-      TextAlign,
-      Image,
-      ImageResize,
-    ]);
-  }, [blog]);
+  // optionally access and extend (rather than replace) parent metadata
+  const previousImages = (await parent).openGraph?.images || [];
+
+  return {
+    title: blog.title + " | Blog",
+    openGraph: {
+      images: ["/some-specific-page-image.jpg", ...previousImages],
+    },
+  };
+}
+
+const BlogDetails = async (props: BlogDetailsProps) => {
+  const { space, blogId } = props.params;
+
+  const client = getClient();
+  const result = await client.query({
+    query: GET_BLOG,
+    variables: {
+      input: {
+        spaceId: space,
+        spaceBlogId: blogId,
+      },
+    },
+  });
+  const blog = result.data?.getASpaceBlogById ?? null;
 
   return (
     <Fragment>
       <div className={styles.blog__details}>
-        {!loading && (
-          <div className={styles.blog}>
-            <h3 className={styles.blog__title}>{blog?.title}</h3>
-            <div className={styles.blog__info}>
-              <img src={blog?.author?.image!} alt="Author" />
-              <span>{convertToRelativeTime(blog?.createdAt)}</span>
-            </div>
-            <div
-              className={styles.blog__content}
-              dangerouslySetInnerHTML={{ __html: markup! }}
-            />
-          </div>
-        )}
+        <h3 className={styles.blog__title}>{blog?.title}</h3>
+        <div className={styles.blog__info}>
+          <img src={blog?.author?.image!} alt="Author" />
+          <span>{convertToRelativeTime(blog?.createdAt)}</span>
+        </div>
+        <Markup blog={blog} />
       </div>
     </Fragment>
   );

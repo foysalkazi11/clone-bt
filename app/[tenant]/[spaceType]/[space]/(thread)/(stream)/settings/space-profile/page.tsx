@@ -124,57 +124,65 @@ const SpaceProfile = ({ params }: SpaceProfileProps) => {
             <div>
               <fieldset className={styles.upload}>
                 <h3 className={styles.form__title}>Banner</h3>
-                <p>Recommended 1200x280</p>
-                {banner ? (
-                  <div className={styles.upload__preview}>
-                    <IconButton
-                      icon={faTimes}
-                      variant="primary"
-                      size={20}
-                      iconSize={12}
-                      onClick={() => setBanner("")}
-                    />
-                    <img src={getImage(banner)} alt="" />
-                  </div>
-                ) : (
-                  <label>
-                    <p>
-                      Drag and drop file here or <i>browse</i> to choose file
-                    </p>
-                    <input
-                      type="file"
-                      onChange={(e) => setBanner(e.target.files?.[0]!)}
-                    />
-                  </label>
-                )}
+                <p>
+                  Recommended <strong>1200x360</strong>
+                </p>
+                <div className={styles.upload__banner}>
+                  {banner ? (
+                    <div className={styles.upload__preview}>
+                      <IconButton
+                        icon={faTimes}
+                        variant="primary"
+                        size={20}
+                        iconSize={12}
+                        onClick={() => setBanner("")}
+                      />
+                      <img src={getImage(banner)} alt="" />
+                    </div>
+                  ) : (
+                    <label>
+                      <p>
+                        Drag and drop file here or <i>browse</i> to choose file
+                      </p>
+                      <input
+                        type="file"
+                        onChange={(e) => setBanner(e.target.files?.[0]!)}
+                      />
+                    </label>
+                  )}
+                </div>
               </fieldset>
             </div>
             <div>
               <fieldset className={styles.upload}>
                 <h3 className={styles.form__title}>Discovery</h3>
-                <p>Recommended 1200x280</p>
-                {discoveryImg ? (
-                  <div className={styles.upload__preview}>
-                    <IconButton
-                      icon={faTimes}
-                      variant="primary"
-                      size={20}
-                      iconSize={12}
-                      onClick={() => setBanner("")}
-                    />
-                    <img src={getImage(discoveryImg)} alt="" />
-                  </div>
-                ) : (
-                  <label>
-                    <p>
-                      Drag and drop file here or <i>browse</i> to choose file
-                    </p>
-                    <input
-                      type="file"
-                      onChange={(e) => setDiscoveryImg(e.target.files?.[0]!)}
-                    />
-                  </label>
-                )}
+                <p>
+                  Recommended <strong>640x360</strong>
+                </p>
+                <div className={styles.upload__discovery}>
+                  {discoveryImg ? (
+                    <div className={styles.upload__preview}>
+                      <IconButton
+                        icon={faTimes}
+                        variant="primary"
+                        size={20}
+                        iconSize={12}
+                        onClick={() => setBanner("")}
+                      />
+                      <img src={getImage(discoveryImg)} alt="" />
+                    </div>
+                  ) : (
+                    <label>
+                      <p>
+                        Drag and drop file here or <i>browse</i> to choose file
+                      </p>
+                      <input
+                        type="file"
+                        onChange={(e) => setDiscoveryImg(e.target.files?.[0]!)}
+                      />
+                    </label>
+                  )}
+                </div>
               </fieldset>
             </div>
           </div>

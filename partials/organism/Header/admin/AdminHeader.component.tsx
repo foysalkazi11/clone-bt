@@ -22,13 +22,7 @@ const AdminHeader = ({
 }: AdminHeaderProps) => {
   return (
     <div className={styles.headerContainer}>
-      <IconButton
-        onClick={onClose}
-        iconColor="#707070"
-        size={30}
-        iconSize={20}
-        icon={leftIcon}
-      />
+      <IconButton variant="outline" icon={leftIcon} onClick={onClose} />
       <div className={styles.headerContainer__middleContainer}>
         <IconButton iconColor="#fe5d1f" icon={middleIcon} iconSize={24} />
         <p className={styles.headerContainer__middleContainer__text}>
