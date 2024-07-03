@@ -16,6 +16,7 @@ export type TMenu = {
   url?: string;
   handler?: any;
   submenu?: TMenu[];
+  downloadable?: boolean;
 };
 
 interface MenuProps {
@@ -50,11 +51,9 @@ const Menu = (props: MenuProps) => {
                 {items?.map((menu) => (
                   <li key={menu.title}>
                     {menu?.submenu?.length ? (
-                      <Menu
-                        placement="right"
-                        items={menu?.submenu}
-                        children={<MenuItem menu={menu} />}
-                      />
+                      <Menu placement="right" items={menu?.submenu}>
+                        <MenuItem menu={menu} />
+                      </Menu>
                     ) : (
                       <MenuItem menu={menu} />
                     )}
@@ -81,6 +80,7 @@ const MenuItem = ({ menu, setShow = () => {} }: MenuProp) => {
       <Link
         className={styles.menu__list__item}
         href={menu.url || ""}
+        download={menu?.downloadable}
         onClick={(e) => {
           e.stopPropagation();
           setShow(false);

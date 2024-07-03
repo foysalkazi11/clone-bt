@@ -11,6 +11,9 @@ import {
   faFolders,
   faTrash,
   faEllipsisV,
+  faBarsStaggered,
+  faClipboard,
+  faArrowDownToLine,
 } from "@fortawesome/pro-light-svg-icons";
 import { ContentsQuery, MediaTypeEnum } from "@type/graphql";
 import { FILE_TYPE_ICONS } from "data/icons";
@@ -32,6 +35,7 @@ import { useSpace } from "context/Space.context";
 import useShelf, { useShelves } from "hooks/api/useShelf";
 import createNumArray from "utils/arrar/createNumArray";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
+import useStream from "hooks/api/useStream";
 
 interface ContentListProps {
   loading: boolean;
@@ -47,6 +51,7 @@ const ContentList = (props: ContentListProps) => {
   const modal = useModal();
   const shelves = useShelves();
   const addToShelf = useShelf(shelves);
+  const { addToStream } = useStream();
   const isMobile = useMediaQuery("sm");
 
   return (
@@ -58,6 +63,7 @@ const ContentList = (props: ContentListProps) => {
         contents.map((item, index) => {
           const { _id, senderInfo, roomInfo, spaceInfo, createdAt, media } =
             item;
+          const { name, hash, type, url, mediaType } = media;
           const { thumbnail, icon } = getImage(media);
           const timestamp = createdAt && getDateDistance(+createdAt);
           const isLastItem = index + 1 === contents.length;
@@ -151,6 +157,53 @@ const ContentList = (props: ContentListProps) => {
                               },
                             ]
                           : []),
+                        {
+                          icon: faBarsStaggered,
+                          title: "Add To Stream",
+                          handler: () =>
+                            addToStream({
+                              content: "",
+                              space: spaceId,
+                              images:
+                                media.mediaType === MediaTypeEnum.Image
+                                  ? [
+                                      {
+                                        fileName: name,
+                                        hash,
+                                        url: thumbnail,
+                                      },
+                                    ]
+                                  : [],
+                              files:
+                                mediaType === MediaTypeEnum.File
+                                  ? [
+                                      {
+                                        name,
+                                        type: type!,
+                                        url: url!,
+                                      },
+                                    ]
+                                  : [],
+                              link:
+                                mediaType === MediaTypeEnum.Link
+                                  ? media.url
+                                  : "",
+                            }),
+                        },
+                        media.mediaType === MediaTypeEnum.Link
+                          ? {
+                              icon: faClipboard,
+                              title: "Copy Link",
+                              handler() {
+                                navigator.clipboard.writeText(media.url ?? "");
+                              },
+                            }
+                          : {
+                              icon: faArrowDownToLine,
+                              title: "Download",
+                              url: media.url ?? "",
+                              downloadable: true,
+                            },
                         {
                           title: "Delete",
                           icon: faTrash,
