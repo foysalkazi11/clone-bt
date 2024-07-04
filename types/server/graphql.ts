@@ -181,6 +181,7 @@ export type CreateEditSpace = {
   createdAtStringType?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   duration?: InputMaybe<Scalars["Float"]["input"]>;
+  enablingAddingMembers?: InputMaybe<Scalars["Boolean"]["input"]>;
   isEnabledJoin?: InputMaybe<Scalars["Boolean"]["input"]>;
   isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
   isPublishedToDiscovery?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -190,6 +191,7 @@ export type CreateEditSpace = {
   participantsSettings?: InputMaybe<ParticipantsSettingsInput>;
   requestAccess?: InputMaybe<Scalars["Boolean"]["input"]>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
+  spaceAccess?: InputMaybe<SpaceAccessEnum>;
   spaceImage?: InputMaybe<ImageInput>;
   spaceType?: InputMaybe<SpaceType>;
   streamSettings?: InputMaybe<StreamSettingsInput>;
@@ -233,6 +235,7 @@ export type CreateEditSpaceEvent = {
 export type CreateEditSpaceRoom = {
   accessTo?: InputMaybe<AccessToType>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  enablingAddingMembers?: InputMaybe<Scalars["Boolean"]["input"]>;
   isActive?: InputMaybe<Scalars["Boolean"]["input"]>;
   isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
   meetupSolutions?: InputMaybe<MeetupSolutionsInput>;
@@ -240,6 +243,7 @@ export type CreateEditSpaceRoom = {
   name?: InputMaybe<Scalars["String"]["input"]>;
   participantsSettings?: InputMaybe<ParticipantsSettingsInput>;
   requestAccess?: InputMaybe<Scalars["Boolean"]["input"]>;
+  roomAccess?: InputMaybe<SpaceAccessEnum>;
 };
 
 export type CreateEditTenant = {
@@ -285,6 +289,7 @@ export type CreateNewSpace = {
   createdBy?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   duration?: InputMaybe<Scalars["Float"]["input"]>;
+  enablingAddingMembers?: InputMaybe<Scalars["Boolean"]["input"]>;
   groupIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   isEnabledJoin?: InputMaybe<Scalars["Boolean"]["input"]>;
   isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -295,11 +300,13 @@ export type CreateNewSpace = {
   participantsSettings?: InputMaybe<ParticipantsSettingsInput>;
   requestAccess?: InputMaybe<Scalars["Boolean"]["input"]>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
+  spaceAccess?: InputMaybe<SpaceAccessEnum>;
   spaceImage?: InputMaybe<ImageInput>;
   spaceType: SpaceType;
   streamSettings?: InputMaybe<StreamSettingsInput>;
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
   tickets?: InputMaybe<Array<EventTicket>>;
+  userIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
 };
 
 export type CreateNewSpaceArchive = {
@@ -344,6 +351,7 @@ export type CreateNewSpaceRoom = {
   accessTo?: InputMaybe<AccessToType>;
   createdBy?: InputMaybe<Scalars["ID"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  enablingAddingMembers?: InputMaybe<Scalars["Boolean"]["input"]>;
   isActive?: InputMaybe<Scalars["Boolean"]["input"]>;
   isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
   meetupSolutions?: InputMaybe<MeetupSolutionsInput>;
@@ -351,6 +359,7 @@ export type CreateNewSpaceRoom = {
   name: Scalars["String"]["input"];
   participantsSettings?: InputMaybe<ParticipantsSettingsInput>;
   requestAccess?: InputMaybe<Scalars["Boolean"]["input"]>;
+  roomAccess?: InputMaybe<SpaceAccessEnum>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   spaceSlug: Scalars["String"]["input"];
@@ -597,6 +606,7 @@ export type GetAllMembersOfASpaceInput = {
 
 export type GetAllSpaceBlogInput = {
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
+  searchTerm?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
 };
 
@@ -1979,6 +1989,7 @@ export type Space = {
   createdBy?: Maybe<Member>;
   description?: Maybe<Scalars["String"]["output"]>;
   duration?: Maybe<Scalars["Float"]["output"]>;
+  enablingAddingMembers?: Maybe<Scalars["Boolean"]["output"]>;
   isEnabledJoin?: Maybe<Scalars["Boolean"]["output"]>;
   isPrivate?: Maybe<Scalars["Boolean"]["output"]>;
   isPublishedToDiscovery?: Maybe<Scalars["Boolean"]["output"]>;
@@ -1990,6 +2001,7 @@ export type Space = {
   participantsSettings: ParticipantsSettingsType;
   requestAccess?: Maybe<Scalars["Boolean"]["output"]>;
   slug: Scalars["String"]["output"];
+  spaceAccess?: Maybe<SpaceAccessEnum>;
   spaceImage?: Maybe<ImageWithHash>;
   spaceType: SpaceType;
   streamSettings: StreamSettingsType;
@@ -1997,6 +2009,12 @@ export type Space = {
   tickets?: Maybe<Array<EventTicketType>>;
   visitationCount?: Maybe<Scalars["Float"]["output"]>;
 };
+
+export enum SpaceAccessEnum {
+  Private = "PRIVATE",
+  Public = "PUBLIC",
+  Secret = "SECRET",
+}
 
 export type SpaceBlog = {
   __typename?: "SpaceBlog";
@@ -2077,6 +2095,7 @@ export type SpaceRoom = {
   createdAt: Scalars["AWSDateTime"]["output"];
   createdBy?: Maybe<Member>;
   description?: Maybe<Scalars["String"]["output"]>;
+  enablingAddingMembers?: Maybe<Scalars["Boolean"]["output"]>;
   isActive?: Maybe<Scalars["Boolean"]["output"]>;
   isPrivate?: Maybe<Scalars["Boolean"]["output"]>;
   meetupSolutions?: Maybe<MeetupSolutions>;
@@ -2084,6 +2103,7 @@ export type SpaceRoom = {
   name: Scalars["String"]["output"];
   participantsSettings?: Maybe<ParticipantsSettingsType>;
   requestAccess?: Maybe<Scalars["Boolean"]["output"]>;
+  roomAccess?: Maybe<SpaceAccessEnum>;
   slug: Scalars["String"]["output"];
   spaceId: Scalars["ID"]["output"];
   updatedAt: Scalars["AWSDateTime"]["output"];
@@ -2096,6 +2116,7 @@ export type SpaceRoomPopulated = {
   createdAt: Scalars["AWSDateTime"]["output"];
   createdBy?: Maybe<Member>;
   description?: Maybe<Scalars["String"]["output"]>;
+  enablingAddingMembers?: Maybe<Scalars["Boolean"]["output"]>;
   isActive?: Maybe<Scalars["Boolean"]["output"]>;
   isPrivate?: Maybe<Scalars["Boolean"]["output"]>;
   meetupSolutions?: Maybe<MeetupSolutions>;
@@ -2103,6 +2124,7 @@ export type SpaceRoomPopulated = {
   name: Scalars["String"]["output"];
   participantsSettings?: Maybe<ParticipantsSettingsType>;
   requestAccess?: Maybe<Scalars["Boolean"]["output"]>;
+  roomAccess?: Maybe<SpaceAccessEnum>;
   slug: Scalars["String"]["output"];
   spaceId: SimpleSpace;
   updatedAt: Scalars["AWSDateTime"]["output"];
@@ -2323,6 +2345,7 @@ export type UserFilesInput = {
 };
 
 export type UserFilterInput = {
+  all?: InputMaybe<Scalars["Boolean"]["input"]>;
   /**  done */
   includeItems?: InputMaybe<Array<Scalars["String"]["input"]>>;
   /**  done */
@@ -4118,6 +4141,7 @@ export type SpaceFragment = {
   isEnabledJoin?: boolean | null;
   isPublishedToDiscovery?: boolean | null;
   spaceType: SpaceType;
+  spaceAccess?: SpaceAccessEnum | null;
   spaceImage?: {
     __typename?: "ImageWithHash";
     hash?: string | null;
@@ -4140,6 +4164,7 @@ export type SpaceQuery = {
     isEnabledJoin?: boolean | null;
     isPublishedToDiscovery?: boolean | null;
     spaceType: SpaceType;
+    spaceAccess?: SpaceAccessEnum | null;
     meetupSolutions?: {
       __typename?: "MeetupSolutions";
       broadCast: boolean;
@@ -4187,6 +4212,7 @@ export type GlobalSpacesQuery = {
       isEnabledJoin?: boolean | null;
       isPublishedToDiscovery?: boolean | null;
       spaceType: SpaceType;
+      spaceAccess?: SpaceAccessEnum | null;
       members: Array<{
         __typename?: "MemberFacilitator";
         email?: string | null;
@@ -4217,6 +4243,7 @@ export type GlobalUserSpacesQuery = {
       isEnabledJoin?: boolean | null;
       isPublishedToDiscovery?: boolean | null;
       spaceType: SpaceType;
+      spaceAccess?: SpaceAccessEnum | null;
       members: Array<{
         __typename?: "MemberFacilitator";
         email?: string | null;
@@ -4247,6 +4274,7 @@ export type GetAllRecentSpacesQuery = {
       isEnabledJoin?: boolean | null;
       isPublishedToDiscovery?: boolean | null;
       spaceType: SpaceType;
+      spaceAccess?: SpaceAccessEnum | null;
       members: Array<{
         __typename?: "MemberFacilitator";
         email?: string | null;
@@ -4281,6 +4309,7 @@ export type MySpacesQuery = {
     isEnabledJoin?: boolean | null;
     isPublishedToDiscovery?: boolean | null;
     spaceType: SpaceType;
+    spaceAccess?: SpaceAccessEnum | null;
     spaceImage?: {
       __typename?: "ImageWithHash";
       hash?: string | null;
@@ -4310,6 +4339,7 @@ export type CreateSpaceMutation = {
     isEnabledJoin?: boolean | null;
     isPublishedToDiscovery?: boolean | null;
     spaceType: SpaceType;
+    spaceAccess?: SpaceAccessEnum | null;
     spaceImage?: {
       __typename?: "ImageWithHash";
       hash?: string | null;
@@ -4332,6 +4362,7 @@ export type EditSpaceMutation = {
     isEnabledJoin?: boolean | null;
     isPublishedToDiscovery?: boolean | null;
     spaceType: SpaceType;
+    spaceAccess?: SpaceAccessEnum | null;
     spaceImage?: {
       __typename?: "ImageWithHash";
       hash?: string | null;
@@ -6204,6 +6235,7 @@ export const SpaceFragmentDoc = {
             name: { kind: "Name", value: "isPublishedToDiscovery" },
           },
           { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+          { kind: "Field", name: { kind: "Name", value: "spaceAccess" } },
         ],
       },
     },
@@ -11122,6 +11154,7 @@ export const SpaceDocument = {
             name: { kind: "Name", value: "isPublishedToDiscovery" },
           },
           { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+          { kind: "Field", name: { kind: "Name", value: "spaceAccess" } },
         ],
       },
     },
@@ -11232,6 +11265,7 @@ export const GlobalSpacesDocument = {
             name: { kind: "Name", value: "isPublishedToDiscovery" },
           },
           { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+          { kind: "Field", name: { kind: "Name", value: "spaceAccess" } },
         ],
       },
     },
@@ -11342,6 +11376,7 @@ export const GlobalUserSpacesDocument = {
             name: { kind: "Name", value: "isPublishedToDiscovery" },
           },
           { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+          { kind: "Field", name: { kind: "Name", value: "spaceAccess" } },
         ],
       },
     },
@@ -11455,6 +11490,7 @@ export const GetAllRecentSpacesDocument = {
             name: { kind: "Name", value: "isPublishedToDiscovery" },
           },
           { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+          { kind: "Field", name: { kind: "Name", value: "spaceAccess" } },
         ],
       },
     },
@@ -11567,6 +11603,7 @@ export const MySpacesDocument = {
             name: { kind: "Name", value: "isPublishedToDiscovery" },
           },
           { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+          { kind: "Field", name: { kind: "Name", value: "spaceAccess" } },
         ],
       },
     },
@@ -11667,6 +11704,7 @@ export const CreateSpaceDocument = {
             name: { kind: "Name", value: "isPublishedToDiscovery" },
           },
           { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+          { kind: "Field", name: { kind: "Name", value: "spaceAccess" } },
         ],
       },
     },
@@ -11751,6 +11789,7 @@ export const EditSpaceDocument = {
             name: { kind: "Name", value: "isPublishedToDiscovery" },
           },
           { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+          { kind: "Field", name: { kind: "Name", value: "spaceAccess" } },
         ],
       },
     },
