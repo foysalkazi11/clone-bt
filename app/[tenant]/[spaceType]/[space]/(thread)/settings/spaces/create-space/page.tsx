@@ -14,7 +14,11 @@ import {
   EDIT_SPACE,
   GET_SPACE_BY_ID,
 } from "@graphql/space.graphql";
-import { GetAllGroupsForATenantQuery, SpaceType } from "@type/graphql";
+import {
+  GetAllGroupsForATenantQuery,
+  SpaceAccessEnum,
+  SpaceType,
+} from "@type/graphql";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import {
   faArrowLeft,
@@ -25,7 +29,7 @@ import {
   faTimes,
 } from "@fortawesome/pro-light-svg-icons";
 import Chips from "@atomic/molecules/Chips/Chips.component";
-import { SPACE_TYPE, SPACE_VISIBILITY } from "data/spaces";
+import { SPACE_TYPE, SPACE_ACCESS } from "data/spaces";
 import SaveButton from "@atomic/atoms/Button/Save.component";
 import { useParams, useRouter } from "next/navigation";
 import notification from "@atomic/atoms/Notification.component";
@@ -49,14 +53,14 @@ const spaceSchema = z.object({
   name: z.string().trim().min(1, { message: "Required" }),
   description: z.string().trim().min(1, { message: "Required" }),
   spaceType: z.nativeEnum(SpaceType),
-  spaceVisibility: z.string(),
+  spaceAccess: z.nativeEnum(SpaceAccessEnum),
 });
 type TSpace = z.infer<typeof spaceSchema>;
 const spaceDefault: TSpace = {
   name: "",
   description: "",
   spaceType: SpaceType.Community,
-  spaceVisibility: "OPEN",
+  spaceAccess: SpaceAccessEnum.Public,
 };
 
 const defaultSolutions = {
@@ -77,7 +81,7 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
   >([]);
 
   const typeWatch = methods.watch("spaceType");
-  const visibilityWatch = methods.watch("spaceVisibility");
+  const accessWatch = methods.watch("spaceAccess");
 
   const [solutions, setSolutions] = useState(defaultSolutions);
   const spaceId = searchParams?.slug;
@@ -89,7 +93,8 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
     variables: { spaceId },
     skip: !spaceId,
     onCompleted: ({ getSpaceById }) => {
-      const { name, description, spaceType, meetupSolutions } = getSpaceById;
+      const { name, description, spaceType, meetupSolutions, spaceAccess } =
+        getSpaceById;
       methods.reset({
         name,
         spaceType,
@@ -123,6 +128,7 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
                 description: data.description,
                 spaceType: data.spaceType,
                 meetupSolutions: solutions,
+                spaceAccess: data.spaceAccess,
               },
             },
           },
@@ -135,6 +141,7 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
               description: data.description,
               spaceType: data.spaceType,
               meetupSolutions: solutions,
+              spaceAccess: data.spaceAccess,
               groupIds,
             },
           },
@@ -244,9 +251,9 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
                   <fieldset className={styles.spaceform__type}>
                     <label>Visibility: </label>
                     <RadioButton
-                      options={SPACE_VISIBILITY}
-                      name="spaceVisibility"
-                      selected={visibilityWatch}
+                      options={SPACE_ACCESS}
+                      name="spaceAccess"
+                      selected={accessWatch}
                     />
                   </fieldset>
                 </div>

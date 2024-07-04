@@ -32,9 +32,11 @@
   &__type {
     display: flex;
     // align-items: center;
+    row-gap: 2rem;
+    flex-direction: column;
     margin: 4rem 0 4rem;
     label {
-      margin-right: 2rem;
+      // margin-right: 2rem;
       font-weight: 600;
       color: #707070;
     }

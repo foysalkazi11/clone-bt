@@ -1,17 +1,14 @@
 "use client";
 
-import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
 import React from "react";
-
 import styles from "./Visibility.module.scss";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
-import { useMutation } from "@apollo/client";
-import { EDIT_SPACE } from "@graphql/space.graphql";
 import { ParticipantsSettingsInput } from "@type/graphql";
 import { useSpace, useSpaceDispatch } from "context/Space.context";
 import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
 import { useParams } from "next/navigation";
+import useEditSpace from "hooks/api/useEditSpace";
 
 interface ParticipantProps {
   params: Params;
@@ -21,41 +18,35 @@ const Visibility = () => {
   const params: Params = useParams();
   const { space } = useSpace();
   const dispatch = useSpaceDispatch();
-
   const { participantsSettings: settings } = space;
-
-  const [changeSettings] = useMutation(EDIT_SPACE);
+  const { handleEditSpace } = useEditSpace();
   const onSettingChange = async (
     e: React.ChangeEvent<HTMLInputElement>,
     key: keyof ParticipantsSettingsInput,
   ) => {
-    // dispatch({
-    //   type: "SET_SPACE",
-    //   payload: {
-    //     ...space,
-    //     participantsSettings: {
-    //       ...space.participantsSettings,
-    //       [key]: e.target.checked,
-    //     },
-    //   },
-    // });
-    // await changeSettings({
-    //   variables: {
-    //     data: {
-    //       editId: params.space,
-    //       editableObject: {
-    //         participantsSettings: {
-    //           chatHistory: settings.chatHistory,
-    //           directMessage: settings.directMessage,
-    //           meetCall: settings.meetCall,
-    //           location: settings.location,
-    //           profileView: settings.profileView,
-    //           [key]: e.target.checked,
-    //         },
-    //       },
-    //     },
-    //   },
-    // });
+    dispatch({
+      type: "SET_SPACE",
+      payload: {
+        ...space,
+        participantsSettings: {
+          ...space.participantsSettings,
+          [key]: e.target.checked,
+        },
+      },
+    });
+    await handleEditSpace({
+      editId: params.space,
+      editableObject: {
+        participantsSettings: {
+          chatHistory: settings.chatHistory,
+          directMessage: settings.directMessage,
+          meetCall: settings.meetCall,
+          location: settings.location,
+          profileView: settings.profileView,
+          [key]: e.target.checked,
+        },
+      },
+    });
   };
 
   return (
