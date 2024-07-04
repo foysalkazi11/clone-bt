@@ -5,9 +5,20 @@ gql(`
 `);
 
 export const GET_SPACE_MEMBERS = gql(`
-  query GetAllMembers($spaceId: String!, $page: Float!, $roomId: String) {
+  query GetAllMembers(
+    $spaceId: String!
+    $page: Float!
+    $roomId: String
+    $searchTerm: String
+  ) {
     getAllMembersOfASpace(
-      input: { spaceId: $spaceId, page: $page, roomId: $roomId, limit: 50 }
+      input: {
+        spaceId: $spaceId
+        page: $page
+        roomId: $roomId
+        limit: 50
+        searchTerm: $searchTerm
+      }
     ) {
       users {
         member: userId {

@@ -20,7 +20,7 @@ type Panels = "ParticipantList" | "InviteParticipant";
 
 const ParticipantsPage = ({ params, searchParams }: PageProps) => {
   const [panel, setPanel] = useState<Panels>("ParticipantList");
-  const [query, setQuery] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
 
   const router = useRouter();
   const { slug: roomId = "", isRoom, isPrivate } = useRoom();
@@ -68,11 +68,17 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
           />
         )}
         {panel !== "InviteParticipant" && (
-          <Searchbox value={query} onChange={(e) => setQuery(e.target.value)} />
+          <Searchbox
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            onReset={() => setSearchTerm("")}
+          />
         )}
       </Actionbar>
       <div className={styles.wrapper}>
-        {panel === "ParticipantList" && <ParticipantList />}
+        {panel === "ParticipantList" && (
+          <ParticipantList searchTerm={searchTerm} />
+        )}
         {panel === "InviteParticipant" && <InviteUser />}
       </div>
     </Fragment>

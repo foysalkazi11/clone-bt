@@ -14,11 +14,17 @@ import { useRoom } from "context/Room.context";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import ContentList from "@atomic/templates/contents/ContentList.component";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
+import { FileBundleSortEnum, MediaTypeEnum } from "@type/graphql";
 
 const Contents = () => {
   const { id } = useSpace();
   const { slug: room } = useRoom();
-  const [query, setQuery] = useState("");
+
+  const [searchTerm, setSearchTerm] = useState("");
+  const [mediaType, setMediaType] = useState<MediaTypeEnum>(MediaTypeEnum.All);
+  const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
+    FileBundleSortEnum.Ascending,
+  );
 
   const { data, loading, fetchMore } = useQuery(GET_CONTENTS, {
     variables: {
@@ -27,6 +33,11 @@ const Contents = () => {
         space: id,
         room,
         nextToken: null,
+        filter: {
+          sortBy,
+          searchTerm,
+          mediaType,
+        },
       },
     },
   });
@@ -49,7 +60,11 @@ const Contents = () => {
   return (
     <Fragment>
       <Actionbar hasSearch title="Contents">
-        <Searchbox onChange={() => {}} value={""} />
+        <Searchbox
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value.trim())}
+          onReset={() => setSearchTerm("")}
+        />
       </Actionbar>
       <div className={styles.wrapper}>
         <header className={styles.actions}>

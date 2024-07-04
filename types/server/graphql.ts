@@ -180,6 +180,7 @@ export type CreateEditSpace = {
   accessTo?: InputMaybe<AccessToType>;
   createdAtStringType?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  discoveryImage?: InputMaybe<Scalars["String"]["input"]>;
   duration?: InputMaybe<Scalars["Float"]["input"]>;
   enablingAddingMembers?: InputMaybe<Scalars["Boolean"]["input"]>;
   isEnabledJoin?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -288,6 +289,7 @@ export type CreateNewSpace = {
   createdAtStringType?: InputMaybe<Scalars["String"]["input"]>;
   createdBy?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  discoveryImage?: InputMaybe<Scalars["String"]["input"]>;
   duration?: InputMaybe<Scalars["Float"]["input"]>;
   enablingAddingMembers?: InputMaybe<Scalars["Boolean"]["input"]>;
   groupIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
@@ -306,7 +308,7 @@ export type CreateNewSpace = {
   streamSettings?: InputMaybe<StreamSettingsInput>;
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
   tickets?: InputMaybe<Array<EventTicket>>;
-  userIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  userIds?: InputMaybe<Array<InviteUserWhileCreatingSpaceInput>>;
 };
 
 export type CreateNewSpaceArchive = {
@@ -542,6 +544,20 @@ export type FacilitatorInput = {
   userId?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
+export type FileBundleFilter = {
+  mediaType?: InputMaybe<MediaTypeEnum>;
+  searchTerm?: InputMaybe<Scalars["String"]["input"]>;
+  sortBy?: InputMaybe<FileBundleSortEnum>;
+};
+
+export enum FileBundleSortEnum {
+  All = "ALL",
+  Ascending = "ASCENDING",
+  Descending = "DESCENDING",
+  NewFirst = "NEW_FIRST",
+  OldFirst = "OLD_FIRST",
+}
+
 export type FileInfo = {
   __typename?: "FileInfo";
   _id?: Maybe<Scalars["String"]["output"]>;
@@ -583,8 +599,14 @@ export type GetASpaceBlogById = {
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type GetAllGroupsForASpaceInput = {
+  searchTerm?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["ID"]["input"];
+};
+
 export type GetAllMediaDataByArchiveId = {
   archiveId: Scalars["String"]["input"];
+  filter?: InputMaybe<FileBundleFilter>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
@@ -757,6 +779,13 @@ export enum InviteType {
   Tenant = "TENANT",
 }
 
+export type InviteUserWhileCreatingSpaceInput = {
+  email?: InputMaybe<Scalars["String"]["input"]>;
+  message?: InputMaybe<Scalars["String"]["input"]>;
+  role: RoleType;
+  userId: Scalars["String"]["input"];
+};
+
 export type JoinDateFilterObject = {
   after?: InputMaybe<Scalars["String"]["input"]>;
   at?: InputMaybe<Scalars["String"]["input"]>;
@@ -855,6 +884,7 @@ export type MediaType = {
 };
 
 export enum MediaTypeEnum {
+  All = "ALL",
   Blog = "BLOG",
   File = "FILE",
   Image = "IMAGE",
@@ -1689,7 +1719,11 @@ export type QueryGetAUserChatArgs = {
 };
 
 export type QueryGetAllGroupsForASpaceArgs = {
-  spaceId: Scalars["String"]["input"];
+  input: GetAllGroupsForASpaceInput;
+};
+
+export type QueryGetAllGroupsForATenantArgs = {
+  searchTerm?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type QueryGetAllMediaDataByArchiveIdArgs = {
@@ -1988,6 +2022,7 @@ export type Space = {
   createdAtStringType?: Maybe<Scalars["String"]["output"]>;
   createdBy?: Maybe<Member>;
   description?: Maybe<Scalars["String"]["output"]>;
+  discoveryImage?: Maybe<Scalars["String"]["output"]>;
   duration?: Maybe<Scalars["Float"]["output"]>;
   enablingAddingMembers?: Maybe<Scalars["Boolean"]["output"]>;
   isEnabledJoin?: Maybe<Scalars["Boolean"]["output"]>;
@@ -2322,9 +2357,10 @@ export type UserFileBundle = {
 };
 
 export type UserFileBundleInput = {
+  filter?: InputMaybe<FileBundleFilter>;
   limit: Scalars["Int"]["input"];
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
-  queryType?: InputMaybe<QueryType>;
+  queryType?: InputMaybe<MediaTypeEnum>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
   userId?: InputMaybe<Scalars["String"]["input"]>;
@@ -2681,7 +2717,7 @@ export type GetAllGroupsForATenantQuery = {
 };
 
 export type GetAllGroupsForASpaceQueryVariables = Exact<{
-  spaceId: Scalars["String"]["input"];
+  input: GetAllGroupsForASpaceInput;
 }>;
 
 export type GetAllGroupsForASpaceQuery = {
@@ -3681,6 +3717,7 @@ export type GetAllMembersQueryVariables = Exact<{
   spaceId: Scalars["String"]["input"];
   page: Scalars["Float"]["input"];
   roomId?: InputMaybe<Scalars["String"]["input"]>;
+  searchTerm?: InputMaybe<Scalars["String"]["input"]>;
 }>;
 
 export type GetAllMembersQuery = {
@@ -6891,13 +6928,13 @@ export const GetAllGroupsForASpaceDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "spaceId" },
+            name: { kind: "Name", value: "input" },
           },
           type: {
             kind: "NonNullType",
             type: {
               kind: "NamedType",
-              name: { kind: "Name", value: "String" },
+              name: { kind: "Name", value: "GetAllGroupsForASpaceInput" },
             },
           },
         },
@@ -6911,10 +6948,10 @@ export const GetAllGroupsForASpaceDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "spaceId" },
+                name: { kind: "Name", value: "input" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "spaceId" },
+                  name: { kind: "Name", value: "input" },
                 },
               },
             ],
@@ -9467,6 +9504,14 @@ export const GetAllMembersDocument = {
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "searchTerm" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -9509,6 +9554,14 @@ export const GetAllMembersDocument = {
                       kind: "ObjectField",
                       name: { kind: "Name", value: "limit" },
                       value: { kind: "IntValue", value: "50" },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "searchTerm" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "searchTerm" },
+                      },
                     },
                   ],
                 },

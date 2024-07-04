@@ -139,7 +139,7 @@ const Collections = ({
   useEffect(() => {
     if (isOpenCollectionPanel) {
       if (spaceId) {
-        getAllGroupsForASpace({ variables: { spaceId } });
+        getAllGroupsForASpace({ variables: { input: { spaceId } } });
       } else {
         getAllGroupsForATenant();
       }

@@ -20,12 +20,13 @@ import { Member } from "@type/graphql";
 import { ListSkeleton, GridSkeleton } from "./Skeleton.component";
 import { List, Grid } from "./View.component";
 
-const ParticipantList = () => {
+const ParticipantList = (props: { searchTerm: string }) => {
+  const { searchTerm } = props;
   const params = useParams();
   const { id } = useSpace();
   const { slug: roomId = "", isRoom } = useRoom();
   const [showList, setShowList] = useState(false);
-  const [page, setPage] = useState(1);
+  const [page] = useState(1);
 
   const status = useReactiveVar(userStatus);
   const space = params?.space as string;
@@ -35,6 +36,7 @@ const ParticipantList = () => {
       page: page,
       spaceId: id,
       roomId,
+      searchTerm,
     },
   });
   const [updateLastSpaceAccess] = useMutation(UPDATE_LAST_SPACE_ACCESS);
