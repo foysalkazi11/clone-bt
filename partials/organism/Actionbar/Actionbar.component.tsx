@@ -1,5 +1,5 @@
 import { faArrowLeft, faSearch } from "@fortawesome/pro-regular-svg-icons";
-import React, { useMemo } from "react";
+import React, { useMemo, useRef } from "react";
 
 import styles from "./Actionbar.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -10,6 +10,7 @@ import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useSpaceDispatch } from "../../../context/Space.context";
 import { usePanel } from "context/Panel.context";
+import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 
 interface ActionbarProps {
   /** To control the header for formview */
@@ -28,6 +29,7 @@ interface ActionbarProps {
 const Actionbar = (props: ActionbarProps) => {
   const { children, title, onBack, onCustomBack, onSearch } = props;
 
+  const ref = useRef<any>(null);
   const isMobile = useMediaQuery("md");
   const { toggle } = usePanel();
 
@@ -46,7 +48,7 @@ const Actionbar = (props: ActionbarProps) => {
 
   return (
     <header className={styles.header}>
-      <h2>
+      <h2 ref={ref}>
         {(isMobile || onBack || onCustomBack) && (
           <IconButton
             icon={faArrowLeft}
@@ -68,14 +70,7 @@ const Actionbar = (props: ActionbarProps) => {
       </h2>
       <div>
         {children}
-        {onSearch && (
-          <IconButton
-            icon={faSearch}
-            variant="outline"
-            className="ml-10"
-            onClick={onSearch}
-          />
-        )}
+        {onSearch && <Searchbox parentRef={ref} onReset={() => {}} />}
       </div>
     </header>
   );

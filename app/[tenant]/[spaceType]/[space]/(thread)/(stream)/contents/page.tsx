@@ -46,8 +46,8 @@ const Contents = () => {
   const observer = useIntersectionObserver(onFetchMore);
   return (
     <Fragment>
-      <Actionbar title="Contents">
-        <IconButton variant="outline" icon={faSearch} />
+      <Actionbar title="Contents" onSearch={() => {}}>
+        {/* // <IconButton variant="outline" icon={faSearch} /> */}
       </Actionbar>
       <div className={styles.wrapper}>
         <header className={styles.actions}>

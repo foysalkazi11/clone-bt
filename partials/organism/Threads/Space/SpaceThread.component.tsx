@@ -34,6 +34,7 @@ import OptionDrawer from "../partials/Options.component";
 import { useRoom } from "context/Room.context";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { MessageParams } from "../types";
+import imagePaths from "configs/images";
 
 const SpaceThread = () => {
   const { receiver } = useParams<MessageParams>();
@@ -43,7 +44,7 @@ const SpaceThread = () => {
   const memberId = searchParams.get(SearchParams.MEMBER_ID) ?? "";
   const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
 
-  const { banner } = useTenant();
+  const { id: tenantId, banner } = useTenant();
   const { id, space, isHome } = useSpace();
   const { isRoom } = useRoom();
 
@@ -131,6 +132,7 @@ const SpaceThread = () => {
     setSelected(DEFAULT_SELECTED);
   };
 
+  console.log(space.spaceImage?.url);
   return (
     <Drawer.Root
       open={showDrawer}
@@ -149,9 +151,9 @@ const SpaceThread = () => {
           isRoom={isRoom}
           title={isHome ? "Space Hub" : space.name}
         />
-        {!isRoom && hero && ((isHome && banner) || space.spaceImage) && (
+        {!isRoom && hero && (
           <img
-            src={isHome ? banner : space.spaceImage?.url!}
+            src={isHome ? banner : imagePaths.spaces.banner(tenantId, id, true)}
             alt="Hero Image"
             className={styles.feed__hero}
           />
