@@ -1,7 +1,8 @@
 import { faSearch, faTimes } from "@fortawesome/pro-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import React, { InputHTMLAttributes, RefObject } from "react";
+import React, { InputHTMLAttributes, RefObject, useState } from "react";
 import styles from "./Searchbox.module.scss";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 
 interface SearchboxProps
   extends React.DetailedHTMLProps<
@@ -13,33 +14,16 @@ interface SearchboxProps
 }
 
 const Searchbox = (props: SearchboxProps) => {
-  const { parentRef, value, onChange, onReset } = props;
-  const hasQuery = value !== "";
-
-  // Handling the category combobox, When the search is focused/hovered it should be hidden or vice-versa
-  const handleShow = () => {
-    if (!parentRef.current) return;
-    parentRef?.current.classList.add(styles["blendType--show"]);
-    parentRef?.current.classList.remove(styles["blendType--hide"]);
-  };
-
-  const handleHide = () => {
-    parentRef?.current?.classList.remove(styles["blendType--show"]);
-    parentRef?.current?.classList.add(styles["blendType--hide"]);
-  };
-
-  const handleReset = () => {
-    document.body.focus();
-  };
+  const { value, onChange } = props;
+  const [show, setShow] = useState(false);
 
   return (
     <div className={styles.search}>
       <div
-        className={styles["search-container"]}
-        onFocus={handleHide}
-        onMouseEnter={handleHide}
-        onMouseLeave={handleShow}
-        onBlur={handleShow}
+        className={[
+          styles["search-container"],
+          show ? styles["show"] : "",
+        ].join(" ")}
       >
         <input
           placeholder="Search"
@@ -48,22 +32,12 @@ const Searchbox = (props: SearchboxProps) => {
           value={value}
           onChange={onChange}
         />
-        <button
-          className={styles.button}
-          onClick={() => {
-            hasQuery && onReset();
-            handleReset();
-            handleHide();
-          }}
-        >
-          <FontAwesomeIcon icon={hasQuery ? faTimes : faSearch} />
-        </button>
-        {/* <IconButton
-            icon={hasQuery ? faTimes : faSearch}
-            variant="outline"
-            className="ml-10"
-            onClick={onSearch}
-          /> */}
+        <IconButton
+          icon={show ? faTimes : faSearch}
+          variant="outline"
+          className="mr-5"
+          onClick={() => setShow(!show)}
+        />
       </div>
     </div>
   );
