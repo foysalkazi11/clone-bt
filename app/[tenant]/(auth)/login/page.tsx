@@ -38,19 +38,11 @@ interface PageProps {
 }
 
 const LoginPage = ({ params }: PageProps) => {
-  const router = useRouter();
   const { signIn } = useAuthMethod();
   const searchParams = useSearchParams();
-  const existingUser = searchParams.get("member") === "existing";
   const loginEmail = searchParams.get("loginEmail");
-  const redirectUrl = searchParams.get("redirectUrl");
 
-  const { existInTenant } = useUser();
-
-  //! Need to updated the logic
-  const loggedIn = false;
-
-  const { register, handleSubmit, setValue } = useForm<TLogin>({
+  const { register, handleSubmit, setValue, getValues } = useForm<TLogin>({
     resolver: zodResolver(loginSchema),
     defaultValues: loginDefault,
   });
@@ -61,24 +53,33 @@ const LoginPage = ({ params }: PageProps) => {
   });
 
   const onSuccess = async () => {
-    /** If the user exists under this tenant */
-    if (!existingUser) {
-      if (redirectUrl) return router.push(redirectUrl);
-      return window.location.reload();
-    }
-
     try {
-      /** If the user already exists in the bigtopa cognito pool */
-      // Send verification code
-      await sendUserAttributeVerificationCode({
-        userAttributeKey: "email",
+      const email = getValues("email");
+      const result = await checkUser({
+        variables: {
+          input: {
+            email,
+            tenantId: params.tenant,
+          },
+        },
       });
-      // Redirect to verification page
-      window.location.replace(
-        `/${params.tenant}/login/verification?email="${loginEmail}"`,
-      );
+      const existence = result && result.data && result.data.checkUserExistence;
+      if (existence === StatusType.CurrentTenantExist) {
+        window.location.replace(`/${params.tenant}`);
+      } else if (existence === StatusType.DifferentTenantExist) {
+        await sendUserAttributeVerificationCode({
+          userAttributeKey: "email",
+        });
+        window.location.replace(
+          `/${params.tenant}/login/verification?email=${email}`,
+        );
+      } else {
+        throw Error("Authentication failed");
+      }
     } catch (err: any) {
       toastError(err.message);
+    } finally {
+      setSigningIn(false);
     }
   };
 
@@ -86,36 +87,18 @@ const LoginPage = ({ params }: PageProps) => {
     setSigningIn(false);
   };
 
-  /**
-   * User doesn't exist
-   * User exist but on different tenant
-   * User exist on this tenant
-   */
   const onSubmit: SubmitHandler<TLogin> = async (data) => {
-    await signOut();
-    setSigningIn(true);
-    const result = await checkUser({
-      variables: {
-        input: {
-          email: data.email,
-          tenantId: params.tenant,
-        },
-      },
-    });
-    if (!result || !result.data) return;
-    const existence = result.data.checkUserExistence;
-    if (existence === StatusType.CurrentTenantExist || existingUser) {
+    try {
+      setSigningIn(true);
+      await signOut();
       await signIn(data.email, data.password, onSuccess, onError);
-    } else {
-      toastError(
-        "You dont have account in this tenant. You need to register in this tenant",
-        {
-          autoClose: 10000,
-        },
-      );
+    } catch (error: any) {
+      toastError(error.message, {
+        autoClose: 10000,
+      });
+    } finally {
       setSigningIn(false);
     }
-    // }
   };
 
   useEffect(() => {

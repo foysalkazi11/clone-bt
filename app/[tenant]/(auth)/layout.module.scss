@@ -61,6 +61,7 @@
     padding: 0 1rem;
     text-align: center;
     line-height: 2rem;
+    width: 65rem;
     @include respond(md) {
       font-size: 1.5rem;
     }

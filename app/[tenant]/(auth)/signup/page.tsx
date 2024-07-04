@@ -76,7 +76,7 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
       if (existence === StatusType.CurrentTenantExist) {
         throw new Error("User already exists in this tenant");
       } else if (existence === StatusType.DifferentTenantExist) {
-        router.push(`/${tenant}/login?member=existing`);
+        router.push(`/${tenant}/login`);
         toastError(
           "User already exists in this platform under different tenant",
           { autoClose: 5000 },
