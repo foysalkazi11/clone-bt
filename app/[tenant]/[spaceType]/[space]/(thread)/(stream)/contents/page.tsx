@@ -3,7 +3,7 @@
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faArrowDownArrowUp, faSearch } from "@fortawesome/pro-light-svg-icons";
-import React, { Fragment } from "react";
+import React, { Fragment, useState } from "react";
 import { useQuery } from "@apollo/client";
 
 import styles from "./page.module.scss";
@@ -13,10 +13,12 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useRoom } from "context/Room.context";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import ContentList from "@atomic/templates/contents/ContentList.component";
+import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 
 const Contents = () => {
   const { id } = useSpace();
   const { slug: room } = useRoom();
+  const [query, setQuery] = useState("");
 
   const { data, loading, fetchMore } = useQuery(GET_CONTENTS, {
     variables: {
@@ -46,8 +48,8 @@ const Contents = () => {
   const observer = useIntersectionObserver(onFetchMore);
   return (
     <Fragment>
-      <Actionbar title="Contents" onSearch={() => {}}>
-        {/* // <IconButton variant="outline" icon={faSearch} /> */}
+      <Actionbar hasSearch title="Contents">
+        <Searchbox onChange={() => {}} value={""} />
       </Actionbar>
       <div className={styles.wrapper}>
         <header className={styles.actions}>

@@ -1,99 +1,44 @@
 $gutter-gap: 2rem;
 
-.search {
-  width: 100%;
-  overflow: hidden;
-}
 .search-container {
+  display: flex;
+  align-items: center;
+  // width: 32px;
+  // margin-left: 45px;
+  // width: calc(100% - 2 * $gutter-gap);
+
   position: absolute;
   right: $gutter-gap;
   top: 50%;
   transform: translateY(-50%);
   z-index: 1;
   overflow: hidden;
-  float: right;
-  // width: 4rem;
-  // height: 4rem;
   border-radius: 2rem;
-  box-shadow: 0 0 5px #dddddd;
-  transition: all 0.35s;
 }
 
 .show {
-  width: calc(100% - 2 * $gutter-gap);
   outline: none;
-  display: flex;
-  align-items: center;
-  height: 4rem;
+  box-shadow: 0 0 5px #dddddd;
+  width: calc(100% - 2 * $gutter-gap);
+
   & > input {
-    display: inline-block;
     width: calc(100% - $gutter-gap);
-    padding: 10px;
+    transform: scaleX(1);
+    padding: 13px;
   }
 }
-
-// .search-container:hover,
-// .search-container:focus,
-// .search-container:focus-within {
-//   width: calc(100% - 2 * $gutter-gap);
-//   outline: none;
-//   display: flex;
-//   align-items: center;
-//   height: 4rem;
-// }
-// .search-container:hover input,
-// .search-container:focus input,
-// .search-container:focus-within input {
-//   display: inline-block;
-//   width: calc(100% - $gutter-gap);
-//   padding: 10px;
-// }
 
 .input {
-  -moz-appearance: none;
-  -webkit-appearance: none;
-  appearance: none;
-  float: left;
+  display: inline-block;
   width: 0;
-  height: 3rem;
+  transform: scaleX(0);
+  transform-origin: right center;
+  // width: 100%;
   background: #fff;
   color: #6a5d4f;
-  padding: 0px;
   border: 0;
-  transition: all 0.25s;
+  transition: transform 0.5s ease-out;
   &:focus {
     outline: none;
-  }
-}
-.button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  float: right;
-  // width: 3.5rem;
-  height: 3.5rem;
-  // margin: 0.2rem;
-  text-align: center;
-  font-size: 2rem;
-  color: var(--primary-color);
-  border-radius: 50%;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-.button:active {
-  border: 0 !important;
-  text-shadow: 0 0 0;
-}
-.button i {
-  font-size: 85%;
-}
-
-.reset {
-  width: 4rem !important;
-  border-radius: 2rem !important;
-  & input {
-    width: 0 !important;
-    padding: 0 !important;
   }
 }

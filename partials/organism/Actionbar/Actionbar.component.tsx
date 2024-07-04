@@ -8,7 +8,6 @@ import { TSpaceType, SETTINGS_MENU, LIBRARY_MENU } from "data/menu";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { useSpaceDispatch } from "../../../context/Space.context";
 import { usePanel } from "context/Panel.context";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 
@@ -16,6 +15,7 @@ interface ActionbarProps {
   /** To control the header for formview */
   isForm?: boolean;
   title?: string;
+  hasSearch?: boolean;
   onAdd?: () => void;
   onSearch?: () => void;
   onClose?: () => void;
@@ -27,7 +27,7 @@ interface ActionbarProps {
 }
 
 const Actionbar = (props: ActionbarProps) => {
-  const { children, title, onBack, onCustomBack, onSearch } = props;
+  const { children, title, onBack, onCustomBack, hasSearch } = props;
 
   const ref = useRef<any>(null);
   const isMobile = useMediaQuery("md");
@@ -68,10 +68,7 @@ const Actionbar = (props: ActionbarProps) => {
         )}
         {title}
       </h2>
-      <div>
-        {children}
-        {onSearch && <Searchbox parentRef={ref} onReset={() => {}} />}
-      </div>
+      <div style={{ paddingRight: hasSearch ? 37 : "0" }}>{children}</div>
     </header>
   );
 };
