@@ -12,6 +12,7 @@ export const SPACE_FRAGMENT = gql(`
     isEnabledJoin
     isPublishedToDiscovery
     spaceType
+    spaceAccess
   }
 `);
 

@@ -33,6 +33,7 @@ const DefaultSpace: TSpace = {
     spaceImage: null,
     slug: "",
     spaceType: SpaceType.Community,
+    spaceAccess: null,
     participantsSettings: {
       chatHistory: false,
       directMessage: false,
@@ -123,6 +124,7 @@ export const useSpaceDispatch = () => {
 
 function reducer(state: TSpace, action: TSpaceAction) {
   const { type, payload } = action;
+
   switch (type) {
     case "TOGGLE_PANEL":
       return {

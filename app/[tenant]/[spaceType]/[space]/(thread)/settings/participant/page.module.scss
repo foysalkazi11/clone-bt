@@ -1,0 +1,64 @@
+@import "mixins";
+.participantContainer {
+  @include adminWrapperMiddlePortion;
+}
+
+.sidePanelContainer {
+  &__toggle {
+    padding: 0 2rem;
+    @include respond(400px) {
+      padding: 0 1rem;
+    }
+  }
+  &__content {
+    @include sidePanelPaddingWrapper;
+  }
+}
+
+.close {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2rem;
+}
+
+.settings {
+  max-width: 114rem;
+  margin-top: 2rem;
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+    margin-bottom: 1rem;
+  }
+  &__headerLeft {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 6.2rem;
+  }
+
+  &__button {
+    display: flex;
+    align-items: center;
+    border: 1px solid #d6d6d6;
+    padding: 1rem 2rem;
+    border-radius: 5px;
+    color: #1c1c1c;
+    text-wrap: nowrap;
+    svg {
+      color: var(--secondary-color);
+    }
+    @include respond(md) {
+      &__text {
+        display: none;
+      }
+    }
+    &__text {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-left: 1rem;
+    }
+  }
+}

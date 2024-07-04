@@ -127,7 +127,7 @@ const documents = {
     types.CreateNewMediaDataDocument,
   "\n query LinkPreview($link: String) {\n  linkPreview(link: $link) {\n    _id\n\t\tlink\n\t\ttitle\n\t\tdescription\n\t\timage\n\t\tplatform{\n\t\t\tname\n\t\t\tfavicon\n\t\t}\n  }\n}\n":
     types.LinkPreviewDocument,
-  "\n  fragment Space on Space {\n    _id\n    name\n    slug\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n    spaceType\n  }\n":
+  "\n  fragment Space on Space {\n    _id\n    name\n    slug\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n    spaceType\n    spaceAccess\n  }\n":
     types.SpaceFragmentDoc,
   "\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n      description\n      meetupSolutions {\n      broadCast\n      meet\n      meetings\n      webinars\n    }\n      participantsSettings {\n        chatHistory\n        directMessage\n        location\n        meetCall\n        profileView\n      }\n      streamSettings {\n        createPosts\n        createRooms\n        inviteParticipants\n        libraryCollections\n      }\n    }\n  }\n":
     types.SpaceDocument,
@@ -565,8 +565,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Space on Space {\n    _id\n    name\n    slug\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n    spaceType\n  }\n",
-): (typeof documents)["\n  fragment Space on Space {\n    _id\n    name\n    slug\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n    spaceType\n  }\n"];
+  source: "\n  fragment Space on Space {\n    _id\n    name\n    slug\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n    spaceType\n    spaceAccess\n  }\n",
+): (typeof documents)["\n  fragment Space on Space {\n    _id\n    name\n    slug\n    spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n    spaceType\n    spaceAccess\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

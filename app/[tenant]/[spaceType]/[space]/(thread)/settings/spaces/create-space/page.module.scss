@@ -4,6 +4,9 @@
 }
 .spaceform {
   &__heading {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
     color: var(--secondary-color);
     font-size: 2.4rem;
     // margin-bottom: 3rem;
@@ -29,9 +32,11 @@
   &__type {
     display: flex;
     // align-items: center;
+    row-gap: 2rem;
+    flex-direction: column;
     margin: 4rem 0 4rem;
     label {
-      margin-right: 2rem;
+      // margin-right: 2rem;
       font-weight: 600;
       color: #707070;
     }
@@ -58,6 +63,27 @@
         font-weight: 200;
         color: #777;
       }
+    }
+  }
+
+  &__addBtn {
+    // position: absolute;
+    // right: 5px;
+    // top: 50%;
+    // transform: translateY(-50%);
+    background-color: var(--secondary-color);
+    color: white;
+    height: calc(100% - 10px);
+    width: 10rem;
+    height: 4rem;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    border-radius: 5px;
+    svg {
+      margin-right: 1rem;
     }
   }
 }
@@ -116,6 +142,19 @@
       font-size: 1.4rem;
     }
   }
+  &__selectedCollectionContainer {
+    width: 100%;
+    display: flex;
+    //align-items: center;
+    height: auto;
+    //min-height: 13rem;
+    // border: 1px solid #d6d6d6;
+    padding: 1rem;
+    // border-radius: 0.5rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+    // margin-top: 2rem;
+  }
 }
 
 .spaceContentContainer {
@@ -138,5 +177,36 @@
   align-items: center;
   @include respond(md) {
     display: flex;
+  }
+}
+
+.selectedCollection {
+  display: flex;
+  align-items: center;
+  border: 1px solid #d6d6d6;
+  border-radius: 3rem;
+  padding: 0.5rem 1rem;
+  gap: 1rem;
+  height: 3.5rem;
+  color: var(--primary-color);
+  transition: all 0.3s;
+  &:hover {
+    background-color: #ffa079;
+    color: var(--color-white);
+  }
+  &:hover .selectedCollection__removeIcon {
+    visibility: visible;
+  }
+
+  &__name {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 18.62px;
+    // color: #0c152e;
+  }
+
+  &__removeIcon {
+    transition: all 0.3s;
+    visibility: hidden;
   }
 }

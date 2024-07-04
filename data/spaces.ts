@@ -5,7 +5,7 @@ import {
   faUser,
   faUsers,
 } from "@fortawesome/pro-light-svg-icons";
-import { SpaceType } from "@type/graphql";
+import { SpaceAccessEnum, SpaceType } from "@type/graphql";
 import {
   faBtHub,
   faBtSpace,
@@ -27,6 +27,20 @@ export const SPACE_TYPE: Option[] = [
   {
     id: "Event",
     value: SpaceType.Event,
+  },
+];
+export const SPACE_ACCESS: Option[] = [
+  {
+    id: "Public",
+    value: SpaceAccessEnum.Public,
+  },
+  {
+    id: "Private",
+    value: SpaceAccessEnum.Private,
+  },
+  {
+    id: "Secret",
+    value: SpaceAccessEnum.Secret,
   },
 ];
 
