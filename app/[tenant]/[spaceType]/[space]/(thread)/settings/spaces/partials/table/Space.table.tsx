@@ -1,9 +1,6 @@
-import Icon from "@atomic/atoms/Icon/Icon.component";
-import { faEllipsisH } from "@fortawesome/pro-light-svg-icons";
 import { createColumnHelper } from "@tanstack/react-table";
 import { GetAllSpacesForAdminQuery } from "@type/graphql";
 import { format, parseISO } from "date-fns";
-import { Fragment } from "react";
 import styles from "./Space.module.scss";
 import useNavigation from "hooks/useNavigation";
 import Link from "next/link";
@@ -22,7 +19,13 @@ const columnHelper =
     GetAllSpacesForAdminQuery["getAllSpacesForAdmin"]["spaces"][number]
   >();
 
-export const columns = [
+export const columns = ({
+  pageIndex,
+  pageSize,
+}: {
+  pageIndex: number;
+  pageSize: number;
+}) => [
   columnHelper.accessor("name", {
     cell: (info) => {
       // eslint-disable-next-line react-hooks/rules-of-hooks
@@ -92,26 +95,28 @@ export const columns = [
             update: (cache, { data }) => {
               const dataAllSpaces = cache.readQuery({
                 query: GET_ALL_SPACES_FOR_ADMIN,
+                variables: { input: { page: pageIndex, limit: pageSize } },
               });
-              console.log(dataAllSpaces);
 
-              // cache.modify({
-              //   id: `Space:${spaceId}`,
-              //   fields: {
-              //     participantCount: (count) => count - 1,
-              //   },
-              // });
+              if (!dataAllSpaces?.getAllSpacesForAdmin) return;
+              cache.writeQuery({
+                query: GET_ALL_SPACES_FOR_ADMIN,
+                variables: { input: { page: pageIndex, limit: pageSize } },
+                data: {
+                  getAllSpacesForAdmin: {
+                    ...dataAllSpaces?.getAllSpacesForAdmin,
+                    spaces: dataAllSpaces.getAllSpacesForAdmin.spaces.filter(
+                      (space) => space.slug !== spaceId,
+                    ),
+                  },
+                },
+              });
             },
           });
           notificationUpdate(tostId, "Removed successfully", "success");
-        } catch (error) {}
-        // removeASpace({ variables: { id: info.row.original._id } })
-        //  .then(() => {
-        //     router.push(participants);
-        //   })
-        //  .catch((error) => console.error(error));
-
-        notificationUpdate(tostId, "Failed to remove", "error");
+        } catch (error) {
+          notificationUpdate(tostId, "Failed to remove", "error");
+        }
       };
 
       return (

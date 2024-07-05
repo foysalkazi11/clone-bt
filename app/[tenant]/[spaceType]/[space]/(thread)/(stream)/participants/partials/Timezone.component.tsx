@@ -79,7 +79,11 @@ export const LocationAndTime = ({
           </div>
         </Tippy>
       )}
-      {timeZone && <Clock {...JSON.parse(timeZone)} />}
+      {timeZone ? (
+        <Clock {...JSON.parse(timeZone)} />
+      ) : (
+        <p style={{ height: "30px" }}></p>
+      )}
     </div>
   );
 };

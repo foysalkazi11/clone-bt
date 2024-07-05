@@ -8,7 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
-import { useLazyQuery, useMutation, useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
 import {
   CREATE_SPACE,
   EDIT_SPACE,
@@ -17,17 +17,13 @@ import {
 import {
   CreateNewSpace,
   GetAllGroupsForATenantQuery,
-  InviteUserWhileCreatingSpaceInput,
   RoleType,
   SpaceAccessEnum,
   SpaceType,
 } from "@type/graphql";
-import Icon from "@atomic/atoms/Icon/Icon.component";
 import {
   faArrowLeft,
-  faCircleXmark,
-  faPlus,
-  faSearch,
+  faGrid2,
   faTags,
   faTimes,
   faUsers,
@@ -218,7 +214,7 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
         onClose={() => router.push(spaces)}
         leftIcon={spaceId ? faArrowLeft : faTimes}
         middleText={`${spaceId ? "Edit" : "Create"} Space`}
-        middleIcon={faGridRound}
+        middleIcon={faGrid2}
       />
       <div className={styles.createSpaceContainer}>
         <FormProvider {...methods}>

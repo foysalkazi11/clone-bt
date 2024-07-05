@@ -330,7 +330,7 @@ const Profile = ({
 
             <fieldset className="col-12 flex jc-center">
               <button
-                type="submit"
+                type="button"
                 className={styles.profile__cancel}
                 onClick={() => router.back()}
               >
