@@ -31,11 +31,11 @@ export const COMMON_SPACE_DETAILS_SETTINGS_MENU = [
     title: "Profile",
     icon: faChartColumn,
   },
-  {
-    link: routes.settings.community.access,
-    title: "Access",
-    icon: faCircleUser,
-  },
+  // {
+  //   link: routes.settings.community.access,
+  //   title: "Access",
+  //   icon: faCircleUser,
+  // },
   {
     link: routes.settings.community.participant,
     title: "Participant",

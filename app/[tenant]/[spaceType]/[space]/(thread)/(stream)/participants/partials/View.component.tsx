@@ -47,9 +47,11 @@ export const Grid = (props: IParticipants) => {
           <img src={member.image!} alt={member.displayName!} />
         </Link>
         <figcaption className={styles.member__content}>
+          <Status className="mr-10" online={onlineStatus[member._id]} />{" "}
           <h3>
-            <Status className="mr-10" online={onlineStatus[member._id]} />{" "}
-            {member.displayName}
+            {`${member.firstName || ""}${member.lastName || ""}`
+              ? `${member.firstName || ""} ${member.lastName || ""}`
+              : member.displayName || member.email}
           </h3>
           <LocationAndTime
             location={member?.location || ""}

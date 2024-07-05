@@ -49,13 +49,15 @@
   &__banner {
     > * {
       height: 108px;
-      width: 360px;
+      // width: 360px;
+      width: 100%;
     }
   }
   &__discovery {
     > * {
       height: 108px;
-      width: 192px;
+      // width: 192px;
+      width: 100%;
     }
   }
 
@@ -84,9 +86,9 @@
   width: 100%;
   height: auto;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1fr 1fr;
   grid-template-rows: auto;
-  @include respond(lg) {
+  @include respond(xxl) {
     grid-template-columns: 1fr;
   }
   @include respond(md) {
