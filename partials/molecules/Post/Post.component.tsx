@@ -48,20 +48,22 @@ interface PostProps extends Message {
   parentMessage?: Message;
   /** To track the last post */
   postRef?: any;
+  /** To show action menu */
+  hasActions?: boolean;
   /** Handler for opening file or image in modal */
-  onModal: EModal;
+  onModal?: EModal;
   /** Handler for replying to a post */
   onReply?: () => void;
   /** Handler for displaying menu on mobile version */
-  onShowOptions: (message: Message) => void;
+  onShowOptions?: (message: Message) => void;
   /** Handler to pin message */
-  onPinMessage: (message: Message) => void;
+  onPinMessage?: (message: Message) => void;
   /** Handler to edit message */
-  onEdit: (message: Message) => void;
+  onEdit?: (message: Message) => void;
   /** Handler to delete message */
-  onDelete: (id: string) => void;
+  onDelete?: (id: string) => void;
   /** Handler to react to message */
-  onReact: (id: string, emoji: Partial<EmojiClickData>) => void;
+  onReact?: (id: string, emoji: Partial<EmojiClickData>) => void;
 }
 
 const Post = (props: PostProps) => {
@@ -69,13 +71,14 @@ const Post = (props: PostProps) => {
     isReply,
     parentMessage,
     postRef,
-    onModal,
+    hasActions = true,
+    onModal = () => {},
     onReply,
     onShowOptions,
-    onPinMessage,
-    onEdit,
-    onDelete,
-    onReact,
+    onPinMessage = () => {},
+    onEdit = () => {},
+    onDelete = () => {},
+    onReact = () => {},
     ...message
   } = props;
 
@@ -106,7 +109,7 @@ const Post = (props: PostProps) => {
   let touchTimer: any;
   const onTouchStart = () => {
     touchTimer = setTimeout(() => {
-      onShowOptions(message);
+      onShowOptions!(message);
       touchTimer = null;
     }, 1000);
   };
@@ -124,9 +127,7 @@ const Post = (props: PostProps) => {
       ref={postRef}
       className={styles.post}
       style={isReply ? { padding: "1rem 2rem 1rem 8rem" } : {}}
-      onTouchStart={onTouchStart}
-      onTouchEnd={onTouchEnd}
-      onTouchMove={onTouchEnd}
+      {...(onShowOptions ? { onTouchStart, onTouchEnd } : {})}
     >
       <button onClick={() => navigate("right", participantURL)}>
         <Link href={participantURL}>
@@ -157,44 +158,46 @@ const Post = (props: PostProps) => {
                 <span>(@{siblingMessage?.senderProfile?.displayName})</span>
               )}
             </div>
-            <div id="post" className={styles.post__action}>
-              <IconButton
-                icon={isPinned ? faThumbTackSolid : faThumbTack}
-                size={25}
-                iconSize={15}
-                style={isPinned ? { visibility: "visible", opacity: 1 } : {}}
-                onClick={() => onPinMessage(message)}
-              />
-              <EmojiKeyboard id={_id!} onReact={onReact} />
-              <IconButton
-                icon={faReply}
-                size={25}
-                iconSize={15}
-                onClick={onReply}
-              />
-              {senderProfile?._id === userId && (
-                <Menu
-                  items={[
-                    ...(senderProfile?._id === userId
-                      ? [
-                          {
-                            title: "Edit",
-                            icon: faEdit,
-                            handler: () => onEdit(message),
-                          },
-                          {
-                            title: "Delete",
-                            icon: faTrash,
-                            handler: () => onDelete(_id!),
-                          },
-                        ]
-                      : []),
-                  ]}
-                >
-                  <IconButton icon={faEllipsis} size={25} iconSize={15} />
-                </Menu>
-              )}
-            </div>
+            {hasActions && (
+              <div id="post" className={styles.post__action}>
+                <IconButton
+                  icon={isPinned ? faThumbTackSolid : faThumbTack}
+                  size={25}
+                  iconSize={15}
+                  style={isPinned ? { visibility: "visible", opacity: 1 } : {}}
+                  onClick={() => onPinMessage(message)}
+                />
+                <EmojiKeyboard id={_id!} onReact={onReact} />
+                <IconButton
+                  icon={faReply}
+                  size={25}
+                  iconSize={15}
+                  onClick={onReply}
+                />
+                {senderProfile?._id === userId && (
+                  <Menu
+                    items={[
+                      ...(senderProfile?._id === userId
+                        ? [
+                            {
+                              title: "Edit",
+                              icon: faEdit,
+                              handler: () => onEdit(message),
+                            },
+                            {
+                              title: "Delete",
+                              icon: faTrash,
+                              handler: () => onDelete(_id!),
+                            },
+                          ]
+                        : []),
+                    ]}
+                  >
+                    <IconButton icon={faEllipsis} size={25} iconSize={15} />
+                  </Menu>
+                )}
+              </div>
+            )}
           </header>
           <p
             className={styles.post__message}

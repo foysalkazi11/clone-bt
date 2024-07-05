@@ -44,6 +44,8 @@ const SpaceThread = () => {
   const memberId = searchParams.get(SearchParams.MEMBER_ID) ?? "";
   const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
 
+  console.log({ messagePointer });
+
   const { id: tenantId, banner } = useTenant();
   const { id, space, isHome } = useSpace();
   const { isRoom } = useRoom();

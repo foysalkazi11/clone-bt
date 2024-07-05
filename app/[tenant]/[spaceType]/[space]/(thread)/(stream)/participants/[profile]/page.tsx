@@ -19,6 +19,7 @@ import Link from "next/link";
 import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
 import Post from "@atomic/molecules/Post/Post.component";
 import Posts from "@atomic/organism/Threads/partials/Streams.component";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
 
 interface PageProps {
   params: { profile: string; space: string };
@@ -107,8 +108,18 @@ const ProfileFeed = ({ params }: PageProps) => {
         <h4 className={styles.divider}>Latest Posts</h4>
         <div className={styles.latestPostContainer}>
           {data?.listMessagesForSpace.items.map((post) => (
-            // @ts-ignore
-            <Post key={post._id} {...post} />
+            <Link
+              key={post._id}
+              href={navigation.toSpace({
+                spaceType: post.spaceInfo?.spaceType,
+                space: post.spaceInfo?.slug,
+                page: routes.library.participants,
+                extension: [member?._id!],
+                queryParams: { [SearchParams.MESSAGE_POINTER]: post._id! },
+              })}
+            >
+              <Post {...post} hasActions={false} />
+            </Link>
           ))}
         </div>
       </Fragment>
