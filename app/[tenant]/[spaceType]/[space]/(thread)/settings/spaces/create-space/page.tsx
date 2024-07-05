@@ -150,7 +150,7 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
               _id: "TEMP_SPACE",
               name: data.name,
               slug: "blending-workspace",
-              spaceImage: null,
+              image: null,
               isEnabledJoin: true,
               isPublishedToDiscovery: true,
               spaceType: data.spaceType,

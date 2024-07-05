@@ -17,3 +17,17 @@ const imagePaths = {
 };
 
 export default imagePaths;
+
+interface IImagePaths {
+  isSrc: boolean;
+  tenant: string;
+  space?: string;
+}
+
+export function getImageUrl(extension: string, typepath: IImagePaths) {
+  const { isSrc, tenant, space } = typepath;
+  const domain = isSrc ? process.env.NEXT_PUBLIC_IMAGE_UPLOAD_API : "";
+  const spaceSlug = space ? `/${space}` : "";
+
+  return `${domain}${tenant}${spaceSlug}/${extension}`;
+}
