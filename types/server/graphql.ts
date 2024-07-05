@@ -2030,7 +2030,7 @@ export type Space = {
   discoveryImage?: Maybe<Scalars["String"]["output"]>;
   duration?: Maybe<Scalars["Float"]["output"]>;
   enablingAddingMembers?: Maybe<Scalars["Boolean"]["output"]>;
-  groupIds?: Maybe<Array<Scalars["ID"]["output"]>>;
+  groupIds?: Maybe<Array<Group>>;
   isEnabledJoin?: Maybe<Scalars["Boolean"]["output"]>;
   isPrivate?: Maybe<Scalars["Boolean"]["output"]>;
   isPublishedToDiscovery?: Maybe<Scalars["Boolean"]["output"]>;
