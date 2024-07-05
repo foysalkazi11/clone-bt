@@ -4533,6 +4533,8 @@ export type GetAllSpacesForAdminQuery = {
       slug: string;
       spaceType: SpaceType;
       createdAt: any;
+      participantCount?: number | null;
+      visitationCount?: number | null;
     }>;
   };
 };
@@ -12382,6 +12384,14 @@ export const GetAllSpacesForAdminDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "createdAt" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "participantCount" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "visitationCount" },
                       },
                     ],
                   },
