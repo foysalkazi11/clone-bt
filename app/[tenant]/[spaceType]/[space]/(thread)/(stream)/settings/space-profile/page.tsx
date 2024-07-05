@@ -8,7 +8,6 @@ import { faSave } from "@fortawesome/pro-regular-svg-icons";
 import React, { useEffect, useState } from "react";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import { useSpace } from "context/Space.context";
-
 import styles from "./page.module.scss";
 import getImage from "utils/image/getImage";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
@@ -20,7 +19,6 @@ import { uploadImageByPath } from "utils/image/uploadImage";
 import imagePaths from "configs/images";
 import axios from "axios";
 import { toast } from "react-toastify";
-import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
 
 const spaceProfileSchema = z.object({
   name: z.string(),
@@ -50,7 +48,7 @@ const SpaceProfile = ({ params }: SpaceProfileProps) => {
   useEffect(() => {
     methods.reset({
       name: space?.name || "",
-      description: "",
+      description: space?.description || "",
     });
   }, [methods, space]);
 

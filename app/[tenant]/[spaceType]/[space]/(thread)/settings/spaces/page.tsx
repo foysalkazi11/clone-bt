@@ -22,7 +22,7 @@ import { GET_ALL_SPACES_FOR_ADMIN } from "@graphql/space.graphql";
 import { columns } from "./partials/table/Space.table";
 import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/FilterResultWithMenu.component";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
-import { faGridRound } from "@fortawesome/pro-solid-svg-icons";
+import { faGrid2 } from "@fortawesome/pro-light-svg-icons";
 
 const AdminParticipant = ({ params }: PageProps) => {
   const router = useRouter();
@@ -35,13 +35,14 @@ const AdminParticipant = ({ params }: PageProps) => {
   });
   const { data } = useQuery(GET_ALL_SPACES_FOR_ADMIN, {
     variables: { input: { page: pageIndex, limit: pageSize } },
+    fetchPolicy: "cache-and-network",
   });
 
   const navigation = useNavigation();
 
   const table = useReactTable({
     data: data?.getAllSpacesForAdmin.spaces ?? [],
-    columns: columns,
+    columns: columns({ pageIndex, pageSize }),
     manualPagination: true,
     pageCount: -1,
     onPaginationChange: setPagination,
@@ -89,7 +90,7 @@ const AdminParticipant = ({ params }: PageProps) => {
     <Fragment>
       <AdminHeader
         onClose={() => router.push(participants)}
-        middleIcon={faGridRound}
+        middleIcon={faGrid2}
         middleText="Space"
       />
       <div className={styles.spaceContainer}>
