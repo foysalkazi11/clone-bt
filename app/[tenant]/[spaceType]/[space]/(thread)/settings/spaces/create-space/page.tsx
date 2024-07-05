@@ -113,18 +113,26 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
     variables: { spaceId },
     skip: !spaceId,
     onCompleted: ({ getSpaceById }) => {
-      const { name, description, spaceType, meetupSolutions, spaceAccess } =
-        getSpaceById;
+      const {
+        name,
+        description,
+        spaceType,
+        meetupSolutions,
+        spaceAccess,
+        isEnabledJoin,
+      } = getSpaceById;
       methods.reset({
         name,
         spaceType,
-        description: (description || "") as string,
+        description: description || "",
+        spaceAccess: spaceAccess as SpaceAccessEnum | undefined,
+        isEnabledJoin: isEnabledJoin as boolean,
       });
       setSolutions({
-        meet: meetupSolutions?.meet || false,
-        meetings: meetupSolutions?.meetings || false,
-        webinars: meetupSolutions?.webinars || false,
-        broadCast: meetupSolutions?.broadCast || false,
+        meet: meetupSolutions?.meet as boolean,
+        meetings: meetupSolutions?.meetings as boolean,
+        webinars: meetupSolutions?.webinars as boolean,
+        broadCast: meetupSolutions?.broadCast as boolean,
       });
     },
   });
@@ -155,6 +163,8 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
               editableObject: {
                 ...data,
                 meetupSolutions: solutions,
+                // groupIds,
+                // userIds,
               },
             },
           },
@@ -258,10 +268,11 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
                         checked={
                           solutions[solution.id as keyof typeof solutions]
                         }
+                        name={solution.id}
                         onChange={(e) =>
                           setSolutions((prev) => ({
                             ...prev,
-                            [solution.id]: e.target.checked,
+                            [e.target.name]: e.target.checked,
                           }))
                         }
                       />
@@ -632,7 +643,7 @@ const SOLUTIONS = [
     description: "Small group of host presenting to a large audience",
   },
   {
-    id: "broadcast",
+    id: "broadCast",
     title: "Broadcast",
     description: "A single high quality stream broadcast to large audience",
   },

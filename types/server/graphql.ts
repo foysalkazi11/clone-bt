@@ -549,7 +549,6 @@ export type FacilitatorInput = {
 export type FileBundleFilter = {
   mediaType?: InputMaybe<MediaTypeEnum>;
   searchTerm?: InputMaybe<Scalars["String"]["input"]>;
-  sortBy?: InputMaybe<FileBundleSortEnum>;
 };
 
 export enum FileBundleSortEnum {
@@ -2031,7 +2030,7 @@ export type Space = {
   discoveryImage?: Maybe<Scalars["String"]["output"]>;
   duration?: Maybe<Scalars["Float"]["output"]>;
   enablingAddingMembers?: Maybe<Scalars["Boolean"]["output"]>;
-  groupIds?: Maybe<Array<Scalars["ID"]["output"]>>;
+  groupIds?: Maybe<Array<Group>>;
   isEnabledJoin?: Maybe<Scalars["Boolean"]["output"]>;
   isPrivate?: Maybe<Scalars["Boolean"]["output"]>;
   isPublishedToDiscovery?: Maybe<Scalars["Boolean"]["output"]>;
@@ -4466,6 +4465,8 @@ export type GetAllSpacesForAdminQuery = {
       slug: string;
       spaceType: SpaceType;
       createdAt: any;
+      participantCount?: number | null;
+      visitationCount?: number | null;
     }>;
   };
 };
@@ -12066,6 +12067,14 @@ export const GetAllSpacesForAdminDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "createdAt" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "participantCount" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "visitationCount" },
                       },
                     ],
                   },
