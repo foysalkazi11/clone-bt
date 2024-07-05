@@ -44,7 +44,7 @@ const SpaceThread = () => {
   const memberId = searchParams.get(SearchParams.MEMBER_ID) ?? "";
   const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
 
-  console.log({ messagePointer });
+  // console.log({ messagePointer });
 
   const { id: tenantId, banner } = useTenant();
   const { id, space, isHome } = useSpace();
@@ -77,19 +77,23 @@ const SpaceThread = () => {
       notifyOnNetworkStatusChange: true,
       onCompleted() {
         if (initialFetch.current) {
+          console.log(postsRef, postsRef.current[messagePointer]);
+          // window.scrollTo(postsRef.current[messagePointer].scrollHeight, 0);
+          postsRef.current[messagePointer].style.backgroundColor = "#fff8f6";
           postsRef.current[messagePointer]?.scrollIntoView({
-            behavior: "instant",
-            block: "nearest",
+            behavior: "auto",
+            block: "center",
           });
           initialFetch.current = false;
-        } else {
-          if (prevPosition.current) {
-            postsRef.current[prevPosition.current]?.scrollIntoView({
-              behavior: "instant",
-              block: "end",
-            });
-          }
         }
+        // else {
+        //   if (prevPosition.current) {
+        //     postsRef.current[prevPosition.current]?.scrollIntoView({
+        //       behavior: "instant",
+        //       block: "end",
+        //     });
+        //   }
+        // }
       },
     },
   );
@@ -134,7 +138,7 @@ const SpaceThread = () => {
     setSelected(DEFAULT_SELECTED);
   };
 
-  console.log(space.spaceImage?.url);
+  // console.log(space.spaceImage?.url);
   return (
     <Drawer.Root
       open={showDrawer}
@@ -153,13 +157,13 @@ const SpaceThread = () => {
           isRoom={isRoom}
           title={isHome ? "Space Hub" : space.name}
         />
-        {!isRoom && hero && (
+        {/* {!isRoom && hero && (
           <img
             src={isHome ? banner : imagePaths.spaces.banner(tenantId, id, true)}
             alt="Hero Image"
             className={styles.feed__hero}
           />
-        )}
+        )} */}
         <div
           ref={wrapperRef}
           className={styles.feed__content}

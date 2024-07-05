@@ -14,7 +14,7 @@ export const GET_SPACE_MESSAGES = gql(`
   ) {
     listMessagesForSpace(
       input: {
-        limit: 50
+        limit: 20
         order: $order
         space: $space
         userId: $user

@@ -20,6 +20,7 @@ import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
 import Post from "@atomic/molecules/Post/Post.component";
 import Posts from "@atomic/organism/Threads/partials/Streams.component";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
+import { GET_USER_SPECIFIC_POST } from "@graphql/participant.graphql";
 
 interface PageProps {
   params: { profile: string; space: string };
@@ -36,7 +37,7 @@ const ProfileFeed = ({ params }: PageProps) => {
     variables: { userId: params.profile },
     skip: !params.profile,
   });
-  const { data, fetchMore } = useQuery(GET_SPACE_MESSAGES, {
+  const { data, fetchMore } = useQuery(GET_USER_SPECIFIC_POST, {
     variables: { nextToken: "", space: params.space, user: params.profile },
   });
 
