@@ -183,6 +183,7 @@ export type CreateEditSpace = {
   discoveryImage?: InputMaybe<Scalars["String"]["input"]>;
   duration?: InputMaybe<Scalars["Float"]["input"]>;
   enablingAddingMembers?: InputMaybe<Scalars["Boolean"]["input"]>;
+  groupIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   isEnabledJoin?: InputMaybe<Scalars["Boolean"]["input"]>;
   isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
   isPublishedToDiscovery?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -197,6 +198,7 @@ export type CreateEditSpace = {
   spaceType?: InputMaybe<SpaceType>;
   streamSettings?: InputMaybe<StreamSettingsInput>;
   tickets?: InputMaybe<Array<EventTicket>>;
+  userIds?: InputMaybe<Array<InviteUserWhileCreatingSpaceInput>>;
 };
 
 export type CreateEditSpaceArchive = {
@@ -610,6 +612,7 @@ export type GetAllMediaDataByArchiveId = {
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
+  sortBy?: InputMaybe<FileBundleSortEnum>;
 };
 
 export type GetAllMeetupsForASpaceInput = {
@@ -1028,6 +1031,8 @@ export type MentionsQueryInput = {
 export type Message = ICommonMessage & {
   __typename?: "Message";
   _id?: Maybe<Scalars["String"]["output"]>;
+  blogIds?: Maybe<Array<Scalars["String"]["output"]>>;
+  blogs?: Maybe<Array<SpaceBlog>>;
   content?: Maybe<Scalars["String"]["output"]>;
   createdAt?: Maybe<Scalars["String"]["output"]>;
   emojis: Array<Emoji>;
@@ -1066,6 +1071,7 @@ export type MessageConnection = {
 };
 
 export type MessageInput = {
+  blogIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   content: Scalars["String"]["input"];
   files?: InputMaybe<Array<FileInput>>;
   images?: InputMaybe<Array<InputMaybe<ImageInput>>>;
@@ -2025,6 +2031,7 @@ export type Space = {
   discoveryImage?: Maybe<Scalars["String"]["output"]>;
   duration?: Maybe<Scalars["Float"]["output"]>;
   enablingAddingMembers?: Maybe<Scalars["Boolean"]["output"]>;
+  groupIds?: Maybe<Array<Scalars["ID"]["output"]>>;
   isEnabledJoin?: Maybe<Scalars["Boolean"]["output"]>;
   isPrivate?: Maybe<Scalars["Boolean"]["output"]>;
   isPublishedToDiscovery?: Maybe<Scalars["Boolean"]["output"]>;
@@ -2042,6 +2049,7 @@ export type Space = {
   streamSettings: StreamSettingsType;
   tenant?: Maybe<Tenant>;
   tickets?: Maybe<Array<EventTicketType>>;
+  userIds?: Maybe<Array<UserInviteData>>;
   visitationCount?: Maybe<Scalars["Float"]["output"]>;
 };
 
@@ -2362,6 +2370,7 @@ export type UserFileBundleInput = {
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   queryType?: InputMaybe<MediaTypeEnum>;
   room?: InputMaybe<Scalars["String"]["input"]>;
+  sortBy?: InputMaybe<FileBundleSortEnum>;
   space: Scalars["String"]["input"];
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
@@ -2414,7 +2423,16 @@ export type UserImagesInput = {
   space: Scalars["String"]["input"];
 };
 
+export type UserInviteData = {
+  __typename?: "UserInviteData";
+  email?: Maybe<Scalars["String"]["output"]>;
+  message?: Maybe<Scalars["String"]["output"]>;
+  role?: Maybe<RoleType>;
+  userId?: Maybe<Scalars["ID"]["output"]>;
+};
+
 export type UserMessageInput = {
+  blogIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   content: Scalars["String"]["input"];
   files?: InputMaybe<Array<FileInput>>;
   images?: InputMaybe<Array<InputMaybe<ImageInput>>>;

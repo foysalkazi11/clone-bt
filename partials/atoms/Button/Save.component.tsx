@@ -2,14 +2,14 @@ import React from "react";
 import styles from "./Save.module.scss";
 import Spinner from "../Spinner/Spinner.component";
 
-interface SaveButtonProps {
+type SaveButtonProps = React.ComponentPropsWithoutRef<"button"> & {
   loading?: boolean;
   butText?: string;
-}
+};
 const SaveButton = (props: SaveButtonProps) => {
-  const { loading = false, butText = "Save" } = props;
+  const { loading = false, butText = "Save", ...buttonProps } = props;
   return (
-    <button type="submit" className={styles.save}>
+    <button className={styles.save} {...buttonProps}>
       {loading ? <Spinner size={25} /> : butText}
     </button>
   );

@@ -18,7 +18,7 @@ export const GET_ALL_GROUPS_FOR_A_TENANT = gql(`
 }
 `);
 export const GET_ALL_GROUPS_FOR_A_SPACE = gql(`
-  query GetAllGroupsForASpace($input: GetAllGroupsForASpaceInput!){
+  query GetAllGroupsForASpace($input: GetAllGroupsForASpaceInput!) {
   getAllGroupsForASpace(input: $input) {
     _id
     description
