@@ -55,13 +55,23 @@ export const MESSAGE_FRAGMENT = gql(`
       name
       spaceType
     }
-    siblingMessage{
-			senderProfile{
-				displayName
-			}
-		}
+    siblingMessage {
+      senderProfile {
+        displayName
+      }
+    }
     emojis {
       ...EmojiFragment
+    }
+    blogs {
+      slug
+      title
+      images
+      description
+      author {
+        displayName
+        image
+      }
     }
   }
   fragment Message on Message {
