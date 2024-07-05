@@ -71,6 +71,7 @@ const SpaceProvider = (props: SpaceProviderProps) => {
   const [state, dispatch] = useReducer(reducer, DefaultSpace);
 
   useEffect(() => {
+    console.log(data);
     dispatch({
       type: "SET_SPACE_INFO",
       payload: {

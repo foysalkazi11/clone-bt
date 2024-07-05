@@ -23,7 +23,6 @@ import routes from "routes";
 import { useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
 import { SpaceFragment } from "@type/graphql";
-import Header from "@atomic/organism/Header/Header.component";
 import useNavigation from "hooks/useNavigation";
 import {
   HideOnDesktop,
@@ -37,6 +36,7 @@ import {
 import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import Hero from "@atomic/organism/Hero/Hero.component";
+import Header from "@atomic/organism/Header/space/Header.component";
 interface SpaceProps {
   params: {
     tenant: string;
@@ -69,7 +69,7 @@ const Space = ({ params }: PageProps) => {
   );
   return (
     <Fragment>
-      <Header tenant={params.tenant} />
+      <Header type="DISCOVERY" tenant={params.tenant} tenantName={name} />
       <HideOnDesktop style={{ padding: "3.5rem 2rem" }}>
         <LinkButtons />
       </HideOnDesktop>

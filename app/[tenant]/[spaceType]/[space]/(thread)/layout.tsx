@@ -42,6 +42,7 @@ async function SpaceLayout({ children, params }: SpaceLayoutProps) {
     <SpaceProvider params={params} data={data!?.getSpaceById}>
       <div className={styles.container}>
         <Header
+          type="SPACE"
           isHome={isHome}
           tenant={tenant}
           tenantName={tenantData?.getATenantByTenantId?.tenantName!}

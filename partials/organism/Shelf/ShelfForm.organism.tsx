@@ -16,6 +16,7 @@ import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import { toastSuccess } from "library/toast";
 
 import styles from "./ShelfForm.module.scss";
+import { useRoom } from "context/Room.context";
 
 const archiveSchema = z.object({
   name: z.string(),
@@ -43,6 +44,7 @@ type ArchiveFormProps = {
 
 const ShelfForm = (props: ArchiveFormProps) => {
   const { isEdit, spaceId, shelf, hideModal, onSuccess } = props;
+  const { slug: roomSlug } = useRoom();
 
   const methods = useForm<TArchive>({
     resolver: zodResolver(archiveSchema),
@@ -101,6 +103,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
           variables: {
             data: {
               spaceSlug: spaceId,
+              roomSlug,
               archiveName: data.name,
               description: data.description,
               isPrivate: data.isPrivate,

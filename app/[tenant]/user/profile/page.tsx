@@ -12,7 +12,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { faAngleDown, faCamera } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
-import Header from "@atomic/organism/Header/Header.component";
+import Header from "@atomic/organism/Header/space/Header.component";
 import { useMutation, useQuery } from "@apollo/client";
 import { GET_USER, UPDATE_USER } from "@graphql/user.graphql";
 import { UserQuery } from "@type/graphql";
@@ -112,6 +112,7 @@ const userDefault: TUser = {
 };
 
 const UserProfile = ({ params }: { params: { tenant: string } }) => {
+  const { name } = useTenant();
   const methods = useForm({
     defaultValues: userDefault,
     resolver: zodResolver(userSchema),
@@ -175,7 +176,7 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
 
   return (
     <Fragment>
-      <Header tenant={params.tenant} />
+      <Header type="DISCOVERY" tenant={params.tenant} tenantName={name} />
       <div className="mb-30">
         <Hero />
         <div className="container">

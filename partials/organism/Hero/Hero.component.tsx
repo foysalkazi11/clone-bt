@@ -7,10 +7,10 @@ const Hero = () => {
 
   return (
     <div className={styles.hero} style={{ backgroundImage: `url(${banner})` }}>
-      <div className={styles.hero__box}>
+      {/* <div className={styles.hero__box}>
         <h2>{name} Spaces</h2>
         <p>Where you learn to blend life into your lifestyle</p>
-      </div>
+      </div> */}
     </div>
   );
 };

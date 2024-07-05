@@ -9,7 +9,6 @@ export async function middleware(request: NextRequest) {
   const rootRedirect = NextResponse.redirect(new URL("https://bigtopa.com/"));
 
   const { pathname } = request.nextUrl;
-  console.log(pathname);
 
   // Filtering only document type network request
   const match = pathname.match(/^\/(\w+)(\/|$)/);
@@ -55,8 +54,6 @@ export async function middleware(request: NextRequest) {
     const token = session?.tokens?.idToken?.toString() || "global";
 
     response.headers.set("token", token);
-
-    console.log(user);
 
     // If the user exists in this tenant and is logged in
     if (user) {

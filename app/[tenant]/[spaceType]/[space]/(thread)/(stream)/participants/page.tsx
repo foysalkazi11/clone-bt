@@ -14,13 +14,16 @@ import InviteUser from "./partials/InviteUser.component";
 import { useRoom } from "context/Room.context";
 import { useRouter } from "next/navigation";
 import routes from "routes";
+import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 
 type Panels = "ParticipantList" | "InviteParticipant";
 
 const ParticipantsPage = ({ params, searchParams }: PageProps) => {
   const [panel, setPanel] = useState<Panels>("ParticipantList");
-  const { slug: roomId = "", isRoom, isPrivate } = useRoom();
+  const [searchTerm, setSearchTerm] = useState("");
+
   const router = useRouter();
+  const { slug: roomId = "", isRoom, isPrivate } = useRoom();
 
   const updatePanel = (panel: Panels) => {
     setPanel(panel);
@@ -45,35 +48,40 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
       onClick={handleChangeView}
       variant="outline"
       icon={isTenant ? faUserGear : faUserPlus}
+      className="mr-10"
     />
   );
 
   const isPrivateRoom = roomId && isPrivate;
 
   return (
-    <SpaceWrapper>
-      <Fragment>
-        <Actionbar
-          title="Participants"
-          onSearch={panel === "InviteParticipant" ? undefined : () => {}}
-        >
-          {/* {panel === "ParticipantList" && inviteUserBtn} */}
-          {panel === "ParticipantList" &&
-            (!roomId ? inviteUserBtn : isPrivateRoom ? inviteUserBtn : null)}
-          {panel === "InviteParticipant" && (
-            <IconButton
-              onClick={() => updatePanel("ParticipantList")}
-              variant="outline"
-              icon={faTimes}
-            />
-          )}
-        </Actionbar>
-        <div className={styles.wrapper}>
-          {panel === "ParticipantList" && <ParticipantList />}
-          {panel === "InviteParticipant" && <InviteUser />}
-        </div>
-      </Fragment>
-    </SpaceWrapper>
+    <Fragment>
+      <Actionbar title="Participants" hasSearch>
+        {/* {panel === "ParticipantList" && inviteUserBtn} */}
+        {panel === "ParticipantList" &&
+          (!roomId ? inviteUserBtn : isPrivateRoom ? inviteUserBtn : null)}
+        {panel === "InviteParticipant" && (
+          <IconButton
+            onClick={() => updatePanel("ParticipantList")}
+            variant="outline"
+            icon={faTimes}
+          />
+        )}
+        {panel !== "InviteParticipant" && (
+          <Searchbox
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            onReset={() => setSearchTerm("")}
+          />
+        )}
+      </Actionbar>
+      <div className={styles.wrapper}>
+        {panel === "ParticipantList" && (
+          <ParticipantList searchTerm={searchTerm} />
+        )}
+        {panel === "InviteParticipant" && <InviteUser />}
+      </div>
+    </Fragment>
   );
 };
 

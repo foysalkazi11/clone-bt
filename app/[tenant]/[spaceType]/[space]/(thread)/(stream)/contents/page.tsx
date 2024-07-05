@@ -3,7 +3,7 @@
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faArrowDownArrowUp, faSearch } from "@fortawesome/pro-light-svg-icons";
-import React, { Fragment } from "react";
+import React, { Fragment, useState } from "react";
 import { useQuery } from "@apollo/client";
 
 import styles from "./page.module.scss";
@@ -13,10 +13,18 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useRoom } from "context/Room.context";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import ContentList from "@atomic/templates/contents/ContentList.component";
+import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
+import { FileBundleSortEnum, MediaTypeEnum } from "@type/graphql";
 
 const Contents = () => {
   const { id } = useSpace();
   const { slug: room } = useRoom();
+
+  const [searchTerm, setSearchTerm] = useState("");
+  const [mediaType, setMediaType] = useState<MediaTypeEnum>(MediaTypeEnum.All);
+  const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
+    FileBundleSortEnum.Ascending,
+  );
 
   const { data, loading, fetchMore } = useQuery(GET_CONTENTS, {
     variables: {
@@ -25,6 +33,11 @@ const Contents = () => {
         space: id,
         room,
         nextToken: null,
+        filter: {
+          sortBy,
+          searchTerm,
+          mediaType,
+        },
       },
     },
   });
@@ -46,8 +59,12 @@ const Contents = () => {
   const observer = useIntersectionObserver(onFetchMore);
   return (
     <Fragment>
-      <Actionbar title="Contents">
-        <IconButton variant="outline" icon={faSearch} />
+      <Actionbar hasSearch title="Contents">
+        <Searchbox
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value.trim())}
+          onReset={() => setSearchTerm("")}
+        />
       </Actionbar>
       <div className={styles.wrapper}>
         <header className={styles.actions}>

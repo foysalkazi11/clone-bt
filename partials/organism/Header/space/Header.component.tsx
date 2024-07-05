@@ -11,13 +11,15 @@ import Breadcrumb from "./partials/Breadcrumb";
 import { faHome } from "@fortawesome/pro-solid-svg-icons";
 
 interface HeaderProps {
-  isHome: boolean;
+  isHome?: boolean;
   tenant: string;
   tenantName: string;
-  space: SpaceQuery["getSpaceById"];
+  space?: SpaceQuery["getSpaceById"];
+  type: "DISCOVERY" | "SPACE";
 }
-const Header = async (props: HeaderProps) => {
-  const { isHome, tenant, tenantName } = props;
+
+const Header = (props: HeaderProps) => {
+  const { isHome, tenant, tenantName, type } = props;
   return (
     <header className={styles.header}>
       <div className={styles.header__wrapper}>
@@ -30,19 +32,21 @@ const Header = async (props: HeaderProps) => {
           />
           <h2>{tenantName}</h2>
         </Link>
-        <div className={styles.header__breadcrumbs}>
-          <Link href={`/${tenant}`}>
-            <Icon icon={faHome} size={16} />
-          </Link>
-          <Link
-            className={isHome ? styles.active : ""}
-            href={`/${tenant}/space/home/participants`}
-          >
-            <Icon icon={faChevronRight} size={16} />
-            Space Hub
-          </Link>
-          <Breadcrumb isHome={isHome} space={props.space} />
-        </div>
+        {type === "SPACE" && (
+          <div className={styles.header__breadcrumbs}>
+            <Link href={`/${tenant}`}>
+              <Icon icon={faHome} size={16} />
+            </Link>
+            <Link
+              className={isHome ? styles.active : ""}
+              href={`/${tenant}/space/home/participants`}
+            >
+              <Icon icon={faChevronRight} size={16} />
+              Space Hub
+            </Link>
+            <Breadcrumb isHome={isHome!} space={props.space!} />
+          </div>
+        )}
       </div>
       <UserMenu />
     </header>
