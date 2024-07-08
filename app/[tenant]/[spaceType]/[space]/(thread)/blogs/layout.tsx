@@ -65,7 +65,12 @@ const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
       cache.updateQuery(
         {
           query: GET_SPACE_BLOGS,
-          variables: { spaceId: space, roomId: roomId },
+          variables: {
+            input: {
+              spaceId: space,
+              roomSlug: roomId,
+            },
+          },
         },
         (prevCache) => {
           if (!prevCache) return;

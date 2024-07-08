@@ -102,8 +102,14 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
   const [solutions, setSolutions] = useState(defaultSolutions);
   const spaceId = searchParams?.slug;
 
-  const [updateSpace, { loading: updateSpaceLoading }] =
-    useMutation(EDIT_SPACE);
+  const [updateSpace, { loading: updateSpaceLoading }] = useMutation(
+    EDIT_SPACE,
+    {
+      onCompleted: () => {
+        router.refresh();
+      },
+    },
+  );
 
   useQuery(GET_SPACE_BY_ID, {
     variables: { spaceId },

@@ -111,7 +111,9 @@ const IconAndText = ({ menu }: { menu: TMenu }) => {
   const { icon = "", iconColor = "", title = "" } = menu;
   return (
     <>
-      {icon && <Icon icon={icon} color={iconColor || ""} className="mr-10" />}
+      {icon && (
+        <Icon icon={icon} color={iconColor || ""} size={16} className="mr-10" />
+      )}
       {title}
     </>
   );

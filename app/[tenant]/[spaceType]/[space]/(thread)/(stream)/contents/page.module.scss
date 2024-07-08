@@ -11,6 +11,15 @@
   @include flex(between);
   color: #2d3748;
   margin-bottom: 3rem;
+  &__filter {
+    border: 1px solid #a9a7a7;
+    width: 10rem;
+    padding: 8px;
+    display: flex;
+    justify-content: space-between;
+    border-radius: 6px;
+    text-transform: capitalize;
+  }
   &__sort {
     color: #2d3748;
     display: flex;
@@ -18,58 +27,5 @@
       color: #2d3748;
       margin-right: 5px;
     }
-  }
-  &__menu {
-    display: flex;
-    border-bottom: 1px solid var(--bg-dark);
-    li {
-      transition: 0.3s color;
-      &:not(:last-child) {
-        margin-right: 1rem;
-      }
-      &.active button,
-      &:hover button {
-        &::before {
-          content: "";
-          position: absolute;
-          bottom: -2px;
-          left: 0;
-          width: 100%;
-          border-bottom: 3px solid var(--primary-color, #fe5d1f);
-        }
-      }
-    }
-    button {
-      display: inline-block;
-      width: 10rem;
-      font-family: inherit;
-      font-size: 1.6rem;
-      position: relative;
-      padding-bottom: 5px;
-      color: var(--color-text-light);
-    }
-  }
-}
-
-.gridSkeleton {
-  width: 100%;
-
-  &__image {
-    height: 15rem;
-    border-top-right-radius: 1.2rem;
-    border-top-left-radius: 1.2rem;
-  }
-  &__content {
-    padding-top: 0.5rem;
-    height: 4.3rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  &__menu {
-    height: 3.5rem;
-    display: flex;
-    align-items: center;
-    gap: 2rem;
   }
 }

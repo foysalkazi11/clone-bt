@@ -100,8 +100,10 @@ const BlogEditor = (props: BlogDetailsProps) => {
           {
             query: GET_SPACE_BLOGS,
             variables: {
-              spaceId: space,
-              roomId: roomId,
+              input: {
+                spaceId: space,
+                roomSlug: roomId,
+              },
             },
           },
           (prevCache) => {
