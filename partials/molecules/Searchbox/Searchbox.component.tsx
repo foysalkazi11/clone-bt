@@ -5,23 +5,28 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import styles from "./Searchbox.module.scss";
 import { debounce } from "../../../utils/debounce";
 
-interface SearchboxProps
-  extends React.DetailedHTMLProps<
-    InputHTMLAttributes<HTMLInputElement>,
-    HTMLDivElement
-  > {
+type SearchboxProps = React.ComponentPropsWithoutRef<"input"> & {
   onReset?: () => void;
-}
+  searchContainerClassName?: string;
+};
 
 const Searchbox = (props: SearchboxProps) => {
-  const { value, onChange, onReset } = props;
+  const {
+    value,
+    onChange,
+    onReset,
+    searchContainerClassName = "",
+    ...rest
+  } = props;
   const [show, setShow] = useState(false);
 
   return (
     <div
-      className={[styles["search-container"], show ? styles["show"] : ""].join(
-        " ",
-      )}
+      className={[
+        styles["search-container"],
+        show ? styles["show"] : "",
+        searchContainerClassName,
+      ].join(" ")}
     >
       <input
         placeholder="Search"
@@ -29,6 +34,7 @@ const Searchbox = (props: SearchboxProps) => {
         className={styles.input}
         value={value}
         onChange={onChange}
+        {...rest}
       />
       <IconButton
         icon={show ? faTimes : faSearch}
