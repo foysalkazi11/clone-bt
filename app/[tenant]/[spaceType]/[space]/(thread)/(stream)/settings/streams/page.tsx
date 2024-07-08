@@ -10,6 +10,7 @@ import { useMutation } from "@apollo/client";
 import { EDIT_SPACE } from "@graphql/space.graphql";
 import { ParticipantsSettingsInput, StreamSettingsInput } from "@type/graphql";
 import { useSpace, useSpaceDispatch } from "context/Space.context";
+import { useRouter } from "next/navigation";
 
 const StreamsSettings = (props: { params: Params }) => {
   const { params } = props;
@@ -18,7 +19,13 @@ const StreamsSettings = (props: { params: Params }) => {
 
   const { streamSettings: settings } = space;
 
-  const [changeSettings] = useMutation(EDIT_SPACE);
+  const router = useRouter();
+  const [changeSettings] = useMutation(EDIT_SPACE, {
+    onCompleted() {
+      router.refresh();
+    },
+  });
+
   const onSettingChange = async (
     e: React.ChangeEvent<HTMLInputElement>,
     key: keyof StreamSettingsInput,
