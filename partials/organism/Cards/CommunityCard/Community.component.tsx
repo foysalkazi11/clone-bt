@@ -7,7 +7,12 @@ import React, { Component, useState } from "react";
 
 import styles from "./Community.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import { GET_ALL_SPACES, GET_MY_SPACES, GET_MY_SPACE_COUNT, JOIN_SPACE } from "@graphql/space.graphql";
+import {
+  GET_ALL_SPACES,
+  GET_MY_SPACES,
+  GET_MY_SPACE_COUNT,
+  JOIN_SPACE,
+} from "@graphql/space.graphql";
 import { useParams, useRouter } from "next/navigation";
 import routes from "routes";
 import { toastError } from "library/toast";
@@ -17,6 +22,7 @@ import useNavigation from "hooks/useNavigation";
 import Link from "next/link";
 import Tippy from "library/tippy";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
+import getSpaceImage from "utils/image/getSpaceImage";
 
 interface CommunityProps {
   space: SpaceFragment & {
@@ -28,7 +34,7 @@ interface CommunityProps {
 }
 const CommunityCard = (props: CommunityProps) => {
   const { space, spaceCardType = "user" } = props;
-  const { _id, slug, name, spaceType, spaceImage, members } = space;
+  const { _id, slug, name, spaceType, image, members } = space;
 
   const { id: userId } = useUser();
   const router = useRouter();
@@ -50,7 +56,9 @@ const CommunityCard = (props: CommunityProps) => {
       cache.updateQuery({ query: GET_MY_SPACES }, (prevSpaces) => {
         if (!prevSpaces) return prevSpaces;
 
-        const isExisting = prevSpaces?.getMySpaces?.some((space) => space?._id === _id);
+        const isExisting = prevSpaces?.getMySpaces?.some(
+          (space) => space?._id === _id,
+        );
         if (isExisting) return prevSpaces;
 
         return {
@@ -60,7 +68,10 @@ const CommunityCard = (props: CommunityProps) => {
       });
       // Removing the current joined space from the global space cache
       cache.updateQuery({ query: GET_ALL_SPACES }, (prevSpaces) => {
-        const filterSpace = prevSpaces?.getAllSpaces.spaces!?.filter((space) => space?._id !== _id) ?? [];
+        const filterSpace =
+          prevSpaces?.getAllSpaces.spaces!?.filter(
+            (space) => space?._id !== _id,
+          ) ?? [];
         return {
           ...prevSpaces,
           getAllSpaces: {
@@ -81,7 +92,9 @@ const CommunityCard = (props: CommunityProps) => {
           spaceId: slug,
         },
       });
-      router.push(`/${navigation.tenant}/${spaceType.toLowerCase()}/${slug}/${routes.library.participants}`);
+      router.push(
+        `/${navigation.tenant}/${spaceType.toLowerCase()}/${slug}/${routes.library.participants}`,
+      );
     } catch (error: any) {
       setJoining(false);
       toastError("Error joining space: ", error.message);
@@ -96,8 +109,13 @@ const CommunityCard = (props: CommunityProps) => {
       >
         <Tippy content={name}>
           <div className={styles.community__hero}>
-            <img src={spaceImage?.url || "/background/smoothies.jpg"} alt="Card" />
-            <IconButton className={styles.action__share} icon={faShareNodes} variant="white" size={30} />
+            <img src={image?.url || getSpaceImage(spaceType)} alt="Card" />
+            <IconButton
+              className={styles.action__share}
+              icon={faShareNodes}
+              variant="white"
+              size={30}
+            />
           </div>
         </Tippy>
         <div className={styles.community__content}>
@@ -111,11 +129,16 @@ const CommunityCard = (props: CommunityProps) => {
   return (
     <article className={styles.community}>
       <div className={styles.community__hero}>
-        <img src={spaceImage?.url || "/background/smoothies.jpg"} alt="Card" />
+        <img src={image?.url || getSpaceImage(spaceType)} alt="Card" />
         <button className={styles.action__join} onClick={onJoin}>
           {joining ? <Spinner size={20} dense="10" /> : "Join"}
         </button>
-        <IconButton className={styles.action__share} icon={faShareNodes} variant="white" size={30} />
+        <IconButton
+          className={styles.action__share}
+          icon={faShareNodes}
+          variant="white"
+          size={30}
+        />
       </div>
       <div className={styles.community__content}>
         <span className="text-small">{members.length ?? 0} Members</span>

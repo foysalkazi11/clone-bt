@@ -132,7 +132,6 @@ const SpaceThread = () => {
     setSelected(DEFAULT_SELECTED);
   };
 
-  console.log(space.spaceImage?.url);
   return (
     <Drawer.Root
       open={showDrawer}
@@ -151,9 +150,9 @@ const SpaceThread = () => {
           isRoom={isRoom}
           title={isHome ? "Space Hub" : space.name}
         />
-        {!isRoom && hero && (
+        {!isRoom && hero && (space.banner || banner) && (
           <img
-            src={isHome ? banner : imagePaths.spaces.banner(tenantId, id, true)}
+            src={isHome ? banner : space.banner ?? ""}
             alt="Hero Image"
             className={styles.feed__hero}
           />

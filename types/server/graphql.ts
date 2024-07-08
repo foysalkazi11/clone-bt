@@ -549,10 +549,10 @@ export type FacilitatorInput = {
 export type FileBundleFilter = {
   mediaType?: InputMaybe<MediaTypeEnum>;
   searchTerm?: InputMaybe<Scalars["String"]["input"]>;
+  sortBy?: InputMaybe<FileBundleSortEnum>;
 };
 
 export enum FileBundleSortEnum {
-  All = "ALL",
   Ascending = "ASCENDING",
   Descending = "DESCENDING",
   NewFirst = "NEW_FIRST",
@@ -2367,7 +2367,6 @@ export type UserFileBundleInput = {
   filter?: InputMaybe<FileBundleFilter>;
   limit: Scalars["Int"]["input"];
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
-  queryType?: InputMaybe<MediaTypeEnum>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
   space: Scalars["String"]["input"];
@@ -2975,6 +2974,18 @@ export type MessageFragmentFragment = {
       };
     }>;
   }>;
+  blogs?: Array<{
+    __typename?: "SpaceBlog";
+    slug: string;
+    title: string;
+    images?: Array<string> | null;
+    description?: string | null;
+    author: {
+      __typename?: "Member";
+      displayName?: string | null;
+      image?: string | null;
+    };
+  }> | null;
 };
 
 export type MessageFragment = {
@@ -3054,6 +3065,18 @@ export type MessageFragment = {
         };
       }>;
     }>;
+    blogs?: Array<{
+      __typename?: "SpaceBlog";
+      slug: string;
+      title: string;
+      images?: Array<string> | null;
+      description?: string | null;
+      author: {
+        __typename?: "Member";
+        displayName?: string | null;
+        image?: string | null;
+      };
+    }> | null;
   }> | null;
   senderProfile?: {
     __typename?: "UserProfile";
@@ -3114,6 +3137,18 @@ export type MessageFragment = {
       };
     }>;
   }>;
+  blogs?: Array<{
+    __typename?: "SpaceBlog";
+    slug: string;
+    title: string;
+    images?: Array<string> | null;
+    description?: string | null;
+    author: {
+      __typename?: "Member";
+      displayName?: string | null;
+      image?: string | null;
+    };
+  }> | null;
 };
 
 export type GetTenantInviteInfoQueryVariables = Exact<{
@@ -3934,6 +3969,18 @@ export type ListMessagesForRoomQuery = {
             };
           }>;
         }>;
+        blogs?: Array<{
+          __typename?: "SpaceBlog";
+          slug: string;
+          title: string;
+          images?: Array<string> | null;
+          description?: string | null;
+          author: {
+            __typename?: "Member";
+            displayName?: string | null;
+            image?: string | null;
+          };
+        }> | null;
       }> | null;
       senderProfile?: {
         __typename?: "UserProfile";
@@ -3994,6 +4041,18 @@ export type ListMessagesForRoomQuery = {
           };
         }>;
       }>;
+      blogs?: Array<{
+        __typename?: "SpaceBlog";
+        slug: string;
+        title: string;
+        images?: Array<string> | null;
+        description?: string | null;
+        author: {
+          __typename?: "Member";
+          displayName?: string | null;
+          image?: string | null;
+        };
+      }> | null;
     }>;
   };
 };
@@ -4196,7 +4255,8 @@ export type SpaceFragment = {
   isPublishedToDiscovery?: boolean | null;
   spaceType: SpaceType;
   spaceAccess?: SpaceAccessEnum | null;
-  spaceImage?: {
+  banner?: string | null;
+  image?: {
     __typename?: "ImageWithHash";
     hash?: string | null;
     url?: string | null;
@@ -4219,6 +4279,7 @@ export type SpaceQuery = {
     isPublishedToDiscovery?: boolean | null;
     spaceType: SpaceType;
     spaceAccess?: SpaceAccessEnum | null;
+    banner?: string | null;
     meetupSolutions?: {
       __typename?: "MeetupSolutions";
       broadCast: boolean;
@@ -4241,7 +4302,7 @@ export type SpaceQuery = {
       inviteParticipants: boolean;
       libraryCollections: boolean;
     };
-    spaceImage?: {
+    image?: {
       __typename?: "ImageWithHash";
       hash?: string | null;
       url?: string | null;
@@ -4267,11 +4328,12 @@ export type GlobalSpacesQuery = {
       isPublishedToDiscovery?: boolean | null;
       spaceType: SpaceType;
       spaceAccess?: SpaceAccessEnum | null;
+      banner?: string | null;
       members: Array<{
         __typename?: "MemberFacilitator";
         email?: string | null;
       }>;
-      spaceImage?: {
+      image?: {
         __typename?: "ImageWithHash";
         hash?: string | null;
         url?: string | null;
@@ -4298,11 +4360,12 @@ export type GlobalUserSpacesQuery = {
       isPublishedToDiscovery?: boolean | null;
       spaceType: SpaceType;
       spaceAccess?: SpaceAccessEnum | null;
+      banner?: string | null;
       members: Array<{
         __typename?: "MemberFacilitator";
         email?: string | null;
       }>;
-      spaceImage?: {
+      image?: {
         __typename?: "ImageWithHash";
         hash?: string | null;
         url?: string | null;
@@ -4329,11 +4392,12 @@ export type GetAllRecentSpacesQuery = {
       isPublishedToDiscovery?: boolean | null;
       spaceType: SpaceType;
       spaceAccess?: SpaceAccessEnum | null;
+      banner?: string | null;
       members: Array<{
         __typename?: "MemberFacilitator";
         email?: string | null;
       }>;
-      spaceImage?: {
+      image?: {
         __typename?: "ImageWithHash";
         hash?: string | null;
         url?: string | null;
@@ -4364,7 +4428,8 @@ export type MySpacesQuery = {
     isPublishedToDiscovery?: boolean | null;
     spaceType: SpaceType;
     spaceAccess?: SpaceAccessEnum | null;
-    spaceImage?: {
+    banner?: string | null;
+    image?: {
       __typename?: "ImageWithHash";
       hash?: string | null;
       url?: string | null;
@@ -4394,7 +4459,8 @@ export type CreateSpaceMutation = {
     isPublishedToDiscovery?: boolean | null;
     spaceType: SpaceType;
     spaceAccess?: SpaceAccessEnum | null;
-    spaceImage?: {
+    banner?: string | null;
+    image?: {
       __typename?: "ImageWithHash";
       hash?: string | null;
       url?: string | null;
@@ -4417,7 +4483,8 @@ export type EditSpaceMutation = {
     isPublishedToDiscovery?: boolean | null;
     spaceType: SpaceType;
     spaceAccess?: SpaceAccessEnum | null;
-    spaceImage?: {
+    banner?: string | null;
+    image?: {
       __typename?: "ImageWithHash";
       hash?: string | null;
       url?: string | null;
@@ -4732,6 +4799,18 @@ export type SpaceMessageQuery = {
             };
           }>;
         }>;
+        blogs?: Array<{
+          __typename?: "SpaceBlog";
+          slug: string;
+          title: string;
+          images?: Array<string> | null;
+          description?: string | null;
+          author: {
+            __typename?: "Member";
+            displayName?: string | null;
+            image?: string | null;
+          };
+        }> | null;
       }> | null;
       senderProfile?: {
         __typename?: "UserProfile";
@@ -4792,6 +4871,18 @@ export type SpaceMessageQuery = {
           };
         }>;
       }>;
+      blogs?: Array<{
+        __typename?: "SpaceBlog";
+        slug: string;
+        title: string;
+        images?: Array<string> | null;
+        description?: string | null;
+        author: {
+          __typename?: "Member";
+          displayName?: string | null;
+          image?: string | null;
+        };
+      }> | null;
     }>;
   };
 };
@@ -4879,6 +4970,18 @@ export type RepliesQuery = {
           };
         }>;
       }>;
+      blogs?: Array<{
+        __typename?: "SpaceBlog";
+        slug: string;
+        title: string;
+        images?: Array<string> | null;
+        description?: string | null;
+        author: {
+          __typename?: "Member";
+          displayName?: string | null;
+          image?: string | null;
+        };
+      }> | null;
     }> | null;
     senderProfile?: {
       __typename?: "UserProfile";
@@ -4939,6 +5042,18 @@ export type RepliesQuery = {
         };
       }>;
     }>;
+    blogs?: Array<{
+      __typename?: "SpaceBlog";
+      slug: string;
+      title: string;
+      images?: Array<string> | null;
+      description?: string | null;
+      author: {
+        __typename?: "Member";
+        displayName?: string | null;
+        image?: string | null;
+      };
+    }> | null;
   }>;
 };
 
@@ -5025,6 +5140,18 @@ export type OnSpaceMessageSubscription = {
           };
         }>;
       }>;
+      blogs?: Array<{
+        __typename?: "SpaceBlog";
+        slug: string;
+        title: string;
+        images?: Array<string> | null;
+        description?: string | null;
+        author: {
+          __typename?: "Member";
+          displayName?: string | null;
+          image?: string | null;
+        };
+      }> | null;
     }> | null;
     senderProfile?: {
       __typename?: "UserProfile";
@@ -5085,6 +5212,18 @@ export type OnSpaceMessageSubscription = {
         };
       }>;
     }>;
+    blogs?: Array<{
+      __typename?: "SpaceBlog";
+      slug: string;
+      title: string;
+      images?: Array<string> | null;
+      description?: string | null;
+      author: {
+        __typename?: "Member";
+        displayName?: string | null;
+        image?: string | null;
+      };
+    }> | null;
   };
 };
 
@@ -5171,6 +5310,18 @@ export type CreatePostMutation = {
           };
         }>;
       }>;
+      blogs?: Array<{
+        __typename?: "SpaceBlog";
+        slug: string;
+        title: string;
+        images?: Array<string> | null;
+        description?: string | null;
+        author: {
+          __typename?: "Member";
+          displayName?: string | null;
+          image?: string | null;
+        };
+      }> | null;
     }> | null;
     senderProfile?: {
       __typename?: "UserProfile";
@@ -5231,6 +5382,18 @@ export type CreatePostMutation = {
         };
       }>;
     }>;
+    blogs?: Array<{
+      __typename?: "SpaceBlog";
+      slug: string;
+      title: string;
+      images?: Array<string> | null;
+      description?: string | null;
+      author: {
+        __typename?: "Member";
+        displayName?: string | null;
+        image?: string | null;
+      };
+    }> | null;
   } | null;
 };
 
@@ -5317,6 +5480,18 @@ export type EditPostMutation = {
           };
         }>;
       }>;
+      blogs?: Array<{
+        __typename?: "SpaceBlog";
+        slug: string;
+        title: string;
+        images?: Array<string> | null;
+        description?: string | null;
+        author: {
+          __typename?: "Member";
+          displayName?: string | null;
+          image?: string | null;
+        };
+      }> | null;
     }> | null;
     senderProfile?: {
       __typename?: "UserProfile";
@@ -5377,6 +5552,18 @@ export type EditPostMutation = {
         };
       }>;
     }>;
+    blogs?: Array<{
+      __typename?: "SpaceBlog";
+      slug: string;
+      title: string;
+      images?: Array<string> | null;
+      description?: string | null;
+      author: {
+        __typename?: "Member";
+        displayName?: string | null;
+        image?: string | null;
+      };
+    }> | null;
   };
 };
 
@@ -5688,6 +5875,33 @@ export const MessageFragmentFragmentDoc = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "blogs" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "images" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "author" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -5931,6 +6145,33 @@ export const MessageFragmentDoc = {
                 {
                   kind: "FragmentSpread",
                   name: { kind: "Name", value: "EmojiFragment" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "blogs" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "images" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "author" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                    ],
+                  },
                 },
               ],
             },
@@ -6276,6 +6517,12 @@ export const SpaceFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
+            alias: { kind: "Name", value: "banner" },
+            name: { kind: "Name", value: "discoveryImage" },
+          },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "image" },
             name: { kind: "Name", value: "spaceImage" },
             selectionSet: {
               kind: "SelectionSet",
@@ -10231,6 +10478,33 @@ export const ListMessagesForRoomDocument = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "blogs" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "images" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "author" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -11211,6 +11485,12 @@ export const SpaceDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
+            alias: { kind: "Name", value: "banner" },
+            name: { kind: "Name", value: "discoveryImage" },
+          },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "image" },
             name: { kind: "Name", value: "spaceImage" },
             selectionSet: {
               kind: "SelectionSet",
@@ -11322,6 +11602,12 @@ export const GlobalSpacesDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
+            alias: { kind: "Name", value: "banner" },
+            name: { kind: "Name", value: "discoveryImage" },
+          },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "image" },
             name: { kind: "Name", value: "spaceImage" },
             selectionSet: {
               kind: "SelectionSet",
@@ -11433,6 +11719,12 @@ export const GlobalUserSpacesDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
+            alias: { kind: "Name", value: "banner" },
+            name: { kind: "Name", value: "discoveryImage" },
+          },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "image" },
             name: { kind: "Name", value: "spaceImage" },
             selectionSet: {
               kind: "SelectionSet",
@@ -11547,6 +11839,12 @@ export const GetAllRecentSpacesDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
+            alias: { kind: "Name", value: "banner" },
+            name: { kind: "Name", value: "discoveryImage" },
+          },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "image" },
             name: { kind: "Name", value: "spaceImage" },
             selectionSet: {
               kind: "SelectionSet",
@@ -11660,6 +11958,12 @@ export const MySpacesDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
+            alias: { kind: "Name", value: "banner" },
+            name: { kind: "Name", value: "discoveryImage" },
+          },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "image" },
             name: { kind: "Name", value: "spaceImage" },
             selectionSet: {
               kind: "SelectionSet",
@@ -11761,6 +12065,12 @@ export const CreateSpaceDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
+            alias: { kind: "Name", value: "banner" },
+            name: { kind: "Name", value: "discoveryImage" },
+          },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "image" },
             name: { kind: "Name", value: "spaceImage" },
             selectionSet: {
               kind: "SelectionSet",
@@ -11846,6 +12156,12 @@ export const EditSpaceDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
+            alias: { kind: "Name", value: "banner" },
+            name: { kind: "Name", value: "discoveryImage" },
+          },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "image" },
             name: { kind: "Name", value: "spaceImage" },
             selectionSet: {
               kind: "SelectionSet",
@@ -13119,6 +13435,33 @@ export const SpaceMessageDocument = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "blogs" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "images" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "author" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -13370,6 +13713,33 @@ export const RepliesDocument = {
                 {
                   kind: "FragmentSpread",
                   name: { kind: "Name", value: "EmojiFragment" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "blogs" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "images" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "author" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                    ],
+                  },
                 },
               ],
             },
@@ -13629,6 +13999,33 @@ export const OnSpaceMessageDocument = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "blogs" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "images" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "author" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -13884,6 +14281,33 @@ export const CreatePostDocument = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "blogs" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "images" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "author" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -14135,6 +14559,33 @@ export const EditPostDocument = {
                 {
                   kind: "FragmentSpread",
                   name: { kind: "Name", value: "EmojiFragment" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "blogs" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "images" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "author" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                    ],
+                  },
                 },
               ],
             },

@@ -6,6 +6,7 @@ declare global {
   type Dispatch<T> = SetState<SetStateAction<T>>;
   type Ref<T> = React.MutableRefObject<T>;
   type Size = number | `${number}${"px" | "rem" | "%"}`;
+
   interface Image {
     __typename?: any;
     hash?: string;

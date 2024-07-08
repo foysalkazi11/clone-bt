@@ -98,6 +98,7 @@ const TenantProfile = ({ params }: PageProps) => {
           editableObject: {
             ...data,
             logo: logoUrl,
+            banner: bannerUrl,
           },
         },
       },

@@ -34,11 +34,10 @@ const Contents = () => {
         room,
         nextToken: null,
         filter: {
-          //@ts-ignore
-          sortBy,
           searchTerm,
           mediaType,
         },
+        sortBy,
       },
     },
   });

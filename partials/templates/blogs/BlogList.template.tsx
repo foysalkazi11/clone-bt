@@ -189,7 +189,7 @@ const Blog = (props: BlogsQuery["getAllSpaceBlogs"][number]) => {
               addToStream({
                 content: "",
                 space: spaceId.slug,
-                link: `${process.env.NEXT_PUBLIC_HOSTING_DOMAIN}/${blogRoute}`,
+                blogIds: [_id],
               }),
           },
           {

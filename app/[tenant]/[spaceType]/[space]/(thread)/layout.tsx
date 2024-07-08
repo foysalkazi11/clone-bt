@@ -69,7 +69,7 @@ const DEFAULT_SPACE: Partial<ApolloQueryResult<SpaceQuery>> = {
       name: "",
       isEnabledJoin: false,
       isPublishedToDiscovery: false,
-      spaceImage: null,
+      image: null,
       slug: "",
       spaceType: SpaceType.Community,
       participantsSettings: {
