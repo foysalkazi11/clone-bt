@@ -518,7 +518,10 @@ const CollectionGroup = ({
   return (
     <>
       <fieldset className={styles.group}>
-        <div className={styles.suggestionInputContainer__userSearch}>
+        <div
+          className={styles.suggestionInputContainer__userSearch}
+          ref={hideOnClickOutsideRef}
+        >
           <Textfield
             onFocus={handleInputFocus}
             // onBlur={handleInputBlur}
@@ -526,18 +529,16 @@ const CollectionGroup = ({
             onChange={(e) => setGroupSearch(e.target.value)}
             label="Search Group"
           />
-          <div ref={hideOnClickOutsideRef}>
-            {showSuggestionBox && (
-              <Suggestion
-                suggestions={filteredCollections}
-                onSuggestionClick={(value) => handleChecked(true, value?.slug)}
-                loading={allCollectionsForTenantLoading}
-              >
-                {/* @ts-ignore */}
-                {(value) => list(value)}
-              </Suggestion>
-            )}
-          </div>
+
+          <Suggestion
+            suggestions={filteredCollections}
+            onSuggestionClick={(value) => handleChecked(true, value?.slug)}
+            loading={allCollectionsForTenantLoading}
+            isShowSuggestions={showSuggestionBox}
+          >
+            {/* @ts-ignore */}
+            {(value) => list(value)}
+          </Suggestion>
         </div>
         {/* <label className={styles.group__field}>
           <Icon icon={faSearch} className={styles.group__search} size={20} />

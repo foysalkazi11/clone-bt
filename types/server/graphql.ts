@@ -443,6 +443,7 @@ export type EditMessageInput = {
   files?: InputMaybe<Array<FileInput>>;
   images?: InputMaybe<Array<InputMaybe<ImageInput>>>;
   link?: InputMaybe<Scalars["String"]["input"]>;
+  linkData?: InputMaybe<LinkData>;
   mentions?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
   parentId?: InputMaybe<Scalars["String"]["input"]>;
   replySiblingId?: InputMaybe<Scalars["String"]["input"]>;
@@ -804,6 +805,16 @@ export type LastMessage = {
   senderId?: Maybe<Scalars["String"]["output"]>;
 };
 
+export type LinkData = {
+  link: Scalars["String"]["input"];
+  linkType: LinkTypeEnum;
+};
+
+export enum LinkTypeEnum {
+  Blog = "BLOG",
+  Link = "LINK",
+}
+
 export type Media = {
   __typename?: "Media";
   _id: Scalars["ID"]["output"];
@@ -836,6 +847,7 @@ export type MediaDataType = {
   hash?: Maybe<Scalars["String"]["output"]>;
   image?: Maybe<Scalars["String"]["output"]>;
   link?: Maybe<Scalars["String"]["output"]>;
+  linkType?: Maybe<LinkTypeEnum>;
   mediaType: MediaTypeEnum;
   name?: Maybe<Scalars["String"]["output"]>;
   platform?: Maybe<Platform>;
@@ -856,6 +868,7 @@ export type MediaFileInput = {
   hash?: InputMaybe<Scalars["String"]["input"]>;
   image?: InputMaybe<Scalars["String"]["input"]>;
   link?: InputMaybe<Scalars["String"]["input"]>;
+  linkType?: InputMaybe<LinkTypeEnum>;
   mediaId: Scalars["String"]["input"];
   mediaType: MediaTypeEnum;
   messageId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1070,11 +1083,11 @@ export type MessageConnection = {
 };
 
 export type MessageInput = {
-  blogIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   content: Scalars["String"]["input"];
   files?: InputMaybe<Array<FileInput>>;
   images?: InputMaybe<Array<InputMaybe<ImageInput>>>;
   link?: InputMaybe<Scalars["String"]["input"]>;
+  linkData?: InputMaybe<LinkData>;
   mentions?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
   parentId?: InputMaybe<Scalars["String"]["input"]>;
   receiverId?: InputMaybe<Scalars["ID"]["input"]>;
@@ -2324,10 +2337,15 @@ export enum TenantRoleType {
 export type UrlMetaData = {
   __typename?: "UrlMetaData";
   _id?: Maybe<Scalars["String"]["output"]>;
+  /**  title */
   description?: Maybe<Scalars["String"]["output"]>;
+  /**  description */
   image?: Maybe<Scalars["String"]["output"]>;
   link?: Maybe<Scalars["String"]["output"]>;
+  /**  images[0] */
+  linkType?: Maybe<LinkTypeEnum>;
   platform?: Maybe<Platform>;
+  /**  slug */
   title?: Maybe<Scalars["String"]["output"]>;
 };
 
@@ -2435,6 +2453,7 @@ export type UserMessageInput = {
   files?: InputMaybe<Array<FileInput>>;
   images?: InputMaybe<Array<InputMaybe<ImageInput>>>;
   link?: InputMaybe<Scalars["String"]["input"]>;
+  linkData?: InputMaybe<LinkData>;
   mentions?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
   receiverId: Scalars["ID"]["input"];
   space: Scalars["String"]["input"];
@@ -3666,6 +3685,28 @@ export type OnDirectMessageSubscription = {
       displayName?: string | null;
       image?: string | null;
     } | null;
+  };
+};
+
+export type SearchMessageQueryVariables = Exact<{
+  input: SearchContextInput;
+}>;
+
+export type SearchMessageQuery = {
+  __typename?: "Query";
+  listSearchContext: {
+    __typename?: "MessageConnection";
+    items: Array<{
+      __typename?: "Message";
+      _id?: string | null;
+      content?: string | null;
+      senderProfile?: {
+        __typename?: "UserProfile";
+        _id: string;
+        displayName?: string | null;
+        image?: string | null;
+      } | null;
+    }>;
   };
 };
 
@@ -9377,6 +9418,91 @@ export const OnDirectMessageDocument = {
   OnDirectMessageSubscription,
   OnDirectMessageSubscriptionVariables
 >;
+export const SearchMessageDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "SearchMessage" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "SearchContextInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "listSearchContext" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "items" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "content" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "senderProfile" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "displayName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "image" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SearchMessageQuery, SearchMessageQueryVariables>;
 export const NotificationsDocument = {
   kind: "Document",
   definitions: [

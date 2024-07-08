@@ -5,6 +5,7 @@ type SuggestionProps = React.ComponentPropsWithoutRef<"ul"> & {
   suggestions: any[];
   onSuggestionClick: (value: any) => void;
   children: (value: any) => React.ReactNode;
+  isShowSuggestions: boolean;
   loading?: boolean;
 };
 
@@ -13,11 +14,15 @@ const Suggestion = ({
   onSuggestionClick = () => {},
   children,
   loading = false,
+  isShowSuggestions = false,
   ...rest
 }: SuggestionProps) => {
   if (loading)
     return (
-      <ul className={styles.dropdownContainer} {...rest}>
+      <ul
+        className={`${styles.dropdownContainer} ${isShowSuggestions && styles.dropdownContainer__show}`}
+        {...rest}
+      >
         <li
           className={styles.dropdownContainer__item}
           style={{ textAlign: "center" }}
@@ -29,7 +34,10 @@ const Suggestion = ({
 
   if (!suggestions.length) return null;
   return (
-    <ul className={styles.dropdownContainer} {...rest}>
+    <ul
+      className={`${styles.dropdownContainer} ${isShowSuggestions && styles.dropdownContainer__show}`}
+      {...rest}
+    >
       {suggestions.map((suggestion) => (
         <li
           className={styles.dropdownContainer__item}

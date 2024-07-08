@@ -189,7 +189,7 @@ const Blog = (props: BlogsQuery["getAllSpaceBlogs"][number]) => {
               addToStream({
                 content: "",
                 space: spaceId.slug,
-                blogIds: [_id],
+                // blogIds: [_id],
               }),
           },
           {

@@ -77,6 +77,8 @@ const documents = {
     types.ConversationsDocument,
   "\n  subscription OnDirectMessage($space: String!, $targetUserId: String!) {\n    onUserMessageCreatedByParticipant(space: $space, targetUserId: $targetUserId) {\n      ...Participant\n    }\n  }\n":
     types.OnDirectMessageDocument,
+  "\n  query SearchMessage($input: SearchContextInput!) {\n  listSearchContext(input: $input) {\n    items {\n      _id\n      content\n      senderProfile {\n        _id\n        displayName\n        image\n      }\n    }\n  }\n}\n":
+    types.SearchMessageDocument,
   "\n  fragment Notification on Notification {\n    space\n    userId\n    type\n    meetups\n    rooms\n    participants\n    saved\n    mentions\n    messages\n    apps\n    contents\n    blogs\n  }\n":
     types.NotificationFragmentDoc,
   "\n  query Notifications($input: NotificationInput!) {\n    listNotification(input: $input) {\n      ...Notification\n    }\n  }\n":
@@ -411,6 +413,12 @@ export function gql(
 export function gql(
   source: "\n  subscription OnDirectMessage($space: String!, $targetUserId: String!) {\n    onUserMessageCreatedByParticipant(space: $space, targetUserId: $targetUserId) {\n      ...Participant\n    }\n  }\n",
 ): (typeof documents)["\n  subscription OnDirectMessage($space: String!, $targetUserId: String!) {\n    onUserMessageCreatedByParticipant(space: $space, targetUserId: $targetUserId) {\n      ...Participant\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query SearchMessage($input: SearchContextInput!) {\n  listSearchContext(input: $input) {\n    items {\n      _id\n      content\n      senderProfile {\n        _id\n        displayName\n        image\n      }\n    }\n  }\n}\n",
+): (typeof documents)["\n  query SearchMessage($input: SearchContextInput!) {\n  listSearchContext(input: $input) {\n    items {\n      _id\n      content\n      senderProfile {\n        _id\n        displayName\n        image\n      }\n    }\n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

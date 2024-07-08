@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import styles from "./Header.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -23,7 +23,22 @@ import { SearchParams } from "../types/enums";
 import { useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
+import Suggestion from "@atomic/organism/Suggestion/Suggestion.component";
+import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import useDebounce from "hooks/useDebounce";
+import { useLazyQuery } from "@apollo/client";
+import { SEARCH_MESSAGE } from "@graphql/message.graphql";
+import { useIsMounted } from "hooks/interface/useIsMounted";
+import { SearchMessageQuery } from "@type/graphql";
+import { JSONContent, generateHTML } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import Image from "@tiptap/extension-image";
+import TextAlign from "@tiptap/extension-text-align";
+import Link from "@tiptap/extension-link";
+import Mention from "@tiptap/extension-mention";
 
+type TList = SearchMessageQuery["listSearchContext"]["items"][number];
 interface ThreadHeaderProps {
   isRoom: boolean;
   title?: string;
@@ -32,12 +47,41 @@ interface ThreadHeaderProps {
 const ThreadHeader = (props: ThreadHeaderProps) => {
   const { title = "Unknown" } = props;
   const router = useRouter();
-  const { spaceType, receiver } = useParams<Params & MessageParams>();
+  const { spaceType, receiver, space } = useParams<Params & MessageParams>();
   const searchParams = useSearchParams();
   const pathName = usePathname();
-
-  const { isRoom, name, exitRoom } = useRoom();
+  const { isRoom, name, exitRoom, slug: roomSlug = "" } = useRoom();
   const isMobile = useMediaQuery("md");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [showSuggestionBox, setShowSuggestionBox] = useState(false);
+  const debounceValue = useDebounce(searchTerm, 300);
+  const isMounted = useIsMounted();
+  const [searchMessage, { data, loading }] = useLazyQuery(SEARCH_MESSAGE);
+
+  const suggestions = useMemo(() => {
+    return data?.listSearchContext?.items.filter((list) => list?.content) || [];
+  }, [data?.listSearchContext?.items]);
+
+  const handleSearchMessage = async (searchText: string) => {
+    try {
+      await searchMessage({
+        variables: {
+          input: {
+            context: searchText,
+            space,
+            room: roomSlug,
+            limit: 20,
+          },
+        },
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  React.useEffect(() => {
+    handleSearchMessage(debounceValue);
+  }, [debounceValue]);
 
   const { headline, icon, onGoBack } = useMemo(() => {
     let headline = title;
@@ -65,26 +109,117 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     title,
   ]);
 
-  return (
-    <header className={styles.header}>
-      <h3>
-        {onGoBack && (
-          <IconButton
-            icon={faArrowLeft}
-            variant="fade"
-            onClick={onGoBack}
-            className="mr-20"
+  const closeSuggestion = () => {
+    setShowSuggestionBox(false);
+  };
+
+  const handleInputFocus = (e: React.FocusEvent<HTMLInputElement, Element>) => {
+    setShowSuggestionBox(true); // Set isInputFocused to true when input is focused
+  };
+  const handleInputBlur = (e: React.FocusEvent<HTMLInputElement, Element>) => {
+    closeSuggestion(); // Set isInputFocused to true when input is focused
+  };
+
+  // message List
+  const list = React.useCallback((value: TList) => {
+    const { content, senderProfile } = value;
+    // console.log(content && JSON.parse(content));
+
+    if (!content) {
+      return "";
+    }
+    let html = "";
+
+    try {
+      const perseContent: JSONContent = JSON.parse(content);
+      html = generateHTML(perseContent, [
+        StarterKit,
+        TextAlign,
+        Link,
+        Image,
+        Mention.configure({
+          HTMLAttributes: {
+            class: "mention",
+          },
+        }),
+      ]);
+    } catch (error) {
+      html = content;
+    }
+
+    // console.log(html);
+
+    return (
+      <div className={styles.userInfo}>
+        <div className="flex ai-center">
+          <Avatar
+            src={senderProfile?.image || ""}
+            className="mr-10"
+            size={28}
           />
+          <p
+            className={styles.userInfo__name}
+            dangerouslySetInnerHTML={{ __html: html }}
+          ></p>
+        </div>
+      </div>
+    );
+  }, []);
+
+  const onSuggestionClick = (suggestion: TList) => {
+    router.push(
+      `${pathName}?${SearchParams.MESSAGE_POINTER}=${suggestion?._id}`,
+    );
+    closeSuggestion(); // Close suggestion box when suggestion is clicked
+  };
+
+  return (
+    <>
+      <header className={styles.header}>
+        <h3>
+          {onGoBack && (
+            <IconButton
+              icon={faArrowLeft}
+              variant="fade"
+              onClick={onGoBack}
+              className="mr-20"
+            />
+          )}
+          <Icon icon={icon} size={20} color="#fd5109" />
+          {headline || <Skeleton width={300} />}
+        </h3>
+        <Searchbox
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          onReset={() => {
+            router.push(pathName);
+            setSearchTerm("");
+            closeSuggestion();
+          }}
+          searchContainerClassName={styles.searchInput}
+          onFocus={handleInputFocus}
+          // onBlur={handleInputBlur}
+        />
+
+        {!isMobile && (
+          <Menu items={[{ title: "Archive", icon: faHome }]}>
+            <IconButton icon={faEllipsisV} variant="fade" />
+          </Menu>
         )}
-        <Icon icon={icon} size={20} color="#fd5109" />
-        {headline || <Skeleton width={300} />}
-      </h3>
-      {!isMobile && (
-        <Menu items={[{ title: "Archive", icon: faHome }]}>
-          <IconButton icon={faEllipsisV} variant="fade" />
-        </Menu>
-      )}
-    </header>
+      </header>
+      <div className={styles.searchContainer}>
+        <Suggestion
+          suggestions={suggestions}
+          onSuggestionClick={onSuggestionClick}
+          loading={loading}
+          isShowSuggestions={showSuggestionBox}
+          style={{ top: 0 }}
+        >
+          {/* @ts-ignore */}
+          {list}
+        </Suggestion>
+      </div>
+    </>
   );
 };
 
