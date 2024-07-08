@@ -153,7 +153,7 @@ const documents = {
     types.JoinSpaceDocument,
   "\n  query GetSpaceEmbed($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      _id\n      name\n    }\n  }\n":
     types.GetSpaceEmbedDocument,
-  "\n  query GetAllSpacesForAdmin($input: GetSpaceInput!) {\n    getAllSpacesForAdmin(input: $input) {\n      spaces {\n        _id\n        name\n        slug\n        spaceType\n        createdAt\n      }\n      total\n    }\n  }\n":
+  "\n  query GetAllSpacesForAdmin($input: GetSpaceInput!) {\n    getAllSpacesForAdmin(input: $input) {\n      spaces {\n        _id\n        name\n        slug\n        spaceType\n        createdAt\n        participantCount\n        visitationCount\n      }\n      total\n    }\n  }\n":
     types.GetAllSpacesForAdminDocument,
   "\n  mutation CreateTenant($input: CreateNewTenantInput!) {\n    createNewTenant(input: $input) {\n      ownerInfo {\n        _id\n        displayName\n        email\n        image\n        role\n      }\n    }\n  }\n":
     types.CreateTenantDocument,
@@ -643,8 +643,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetAllSpacesForAdmin($input: GetSpaceInput!) {\n    getAllSpacesForAdmin(input: $input) {\n      spaces {\n        _id\n        name\n        slug\n        spaceType\n        createdAt\n      }\n      total\n    }\n  }\n",
-): (typeof documents)["\n  query GetAllSpacesForAdmin($input: GetSpaceInput!) {\n    getAllSpacesForAdmin(input: $input) {\n      spaces {\n        _id\n        name\n        slug\n        spaceType\n        createdAt\n      }\n      total\n    }\n  }\n"];
+  source: "\n  query GetAllSpacesForAdmin($input: GetSpaceInput!) {\n    getAllSpacesForAdmin(input: $input) {\n      spaces {\n        _id\n        name\n        slug\n        spaceType\n        createdAt\n        participantCount\n        visitationCount\n      }\n      total\n    }\n  }\n",
+): (typeof documents)["\n  query GetAllSpacesForAdmin($input: GetSpaceInput!) {\n    getAllSpacesForAdmin(input: $input) {\n      spaces {\n        _id\n        name\n        slug\n        spaceType\n        createdAt\n        participantCount\n        visitationCount\n      }\n      total\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

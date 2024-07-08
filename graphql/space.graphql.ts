@@ -150,6 +150,8 @@ export const GET_ALL_SPACES_FOR_ADMIN = gql(`
         slug
         spaceType
         createdAt
+        participantCount
+        visitationCount
       }
       total
     }
