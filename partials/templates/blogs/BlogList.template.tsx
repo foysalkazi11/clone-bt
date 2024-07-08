@@ -11,7 +11,7 @@ import {
   faUserPlus,
 } from "@fortawesome/pro-light-svg-icons";
 import Link from "next/link";
-import React, { Fragment } from "react";
+import React, { Fragment, useState } from "react";
 
 import styles from "./BlogList.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -21,7 +21,12 @@ import { DELETE_SPACE_BLOG, GET_SPACE_BLOGS } from "@graphql/blog.graphql";
 import { useSpace } from "context/Space.context";
 import routes from "routes";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
-import { BlogsQuery } from "@type/graphql";
+import {
+  BlogsQuery,
+  FileBundleSortEnum,
+  LinkTypeEnum,
+  MediaTypeEnum,
+} from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 import usePanelNavigation from "hooks/usePanelNavigation";
 import { convertToRelativeTime } from "utils/date/converToRelativeTime";
@@ -32,6 +37,8 @@ import { useRoom } from "context/Room.context";
 import { usePanel } from "context/Panel.context";
 import useShelf, { useShelves } from "hooks/api/useShelf";
 import useStream from "hooks/api/useStream";
+import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
+import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 const numberArray = createNumArray(5);
 
 const BlogList = () => {
@@ -40,15 +47,22 @@ const BlogList = () => {
   const navigation = useNavigation();
   const navigate = usePanelNavigation("center");
 
+  const [searchTerm, setSearchTerm] = useState("");
+  const [mediaType, setMediaType] = useState<MediaTypeEnum>(MediaTypeEnum.All);
+  const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
+    FileBundleSortEnum.Ascending,
+  );
+
   const { data, loading } = useQuery(GET_SPACE_BLOGS, {
-    variables: { spaceId: id, roomId },
+    variables: { input: { spaceId: id, roomSlug: roomId, searchTerm } },
   });
 
   const blogs = data?.getAllSpaceBlogs ?? [];
   return (
     <Fragment>
-      <Actionbar title="Blogs">
+      <Actionbar hasSearch title="Blogs">
         <Link
+          className="mr-10"
           href={navigation.toSpace({
             page: routes.library.blogs,
             extension: ["blog/create"],
@@ -67,14 +81,17 @@ const BlogList = () => {
             }
           />
         </Link>
+        <Searchbox
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value.trim())}
+          onReset={() => setSearchTerm("")}
+        />
       </Actionbar>
 
       <div className={styles.wrapper}>
         <div className={styles.actions}>
           <span>{blogs?.length || 0} Results</span>
-          <button>
-            <Icon icon={faArrowDownArrowUp} size={15} /> Sort
-          </button>
+          <SortBy onChange={(sortBy) => setSortBy(sortBy)} />
         </div>
         {loading ? (
           <BlogListSkeleton />
@@ -121,7 +138,7 @@ const Blog = (props: BlogsQuery["getAllSpaceBlogs"][number]) => {
       cache.updateQuery(
         {
           query: GET_SPACE_BLOGS,
-          variables: { spaceId: spaceId.slug, roomId: roomId },
+          variables: { input: { spaceId: spaceId.slug, roomSlug: roomId } },
         },
         (prevCache) => {
           if (!prevCache) return;
@@ -189,6 +206,10 @@ const Blog = (props: BlogsQuery["getAllSpaceBlogs"][number]) => {
               addToStream({
                 content: "",
                 space: spaceId.slug,
+                linkData: {
+                  link: blogRoute,
+                  linkType: LinkTypeEnum.Blog,
+                },
                 // blogIds: [_id],
               }),
           },

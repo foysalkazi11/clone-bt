@@ -74,9 +74,13 @@ export const columns = ({
     enableSorting: false,
     cell: (info) => {
       // eslint-disable-next-line react-hooks/rules-of-hooks
-      const [removeASpace] = useMutation(DELETE_SPACE);
-      // eslint-disable-next-line react-hooks/rules-of-hooks
       const router = useRouter();
+      // eslint-disable-next-line react-hooks/rules-of-hooks
+      const [removeASpace] = useMutation(DELETE_SPACE, {
+        onCompleted() {
+          router.refresh();
+        },
+      });
       // eslint-disable-next-line react-hooks/rules-of-hooks
       const navigation = useNavigation();
       const route = navigation.toSpace({

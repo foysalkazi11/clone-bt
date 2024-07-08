@@ -2671,8 +2671,7 @@ export type DeleteBlogMutation = {
 };
 
 export type BlogsQueryVariables = Exact<{
-  spaceId: Scalars["String"]["input"];
-  roomId?: InputMaybe<Scalars["String"]["input"]>;
+  input: GetAllSpaceBlogInput;
 }>;
 
 export type BlogsQuery = {
@@ -6913,23 +6912,15 @@ export const BlogsDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "spaceId" },
+            name: { kind: "Name", value: "input" },
           },
           type: {
             kind: "NonNullType",
             type: {
               kind: "NamedType",
-              name: { kind: "Name", value: "String" },
+              name: { kind: "Name", value: "GetAllSpaceBlogInput" },
             },
           },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "roomId" },
-          },
-          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
       ],
       selectionSet: {
@@ -6943,25 +6934,8 @@ export const BlogsDocument = {
                 kind: "Argument",
                 name: { kind: "Name", value: "input" },
                 value: {
-                  kind: "ObjectValue",
-                  fields: [
-                    {
-                      kind: "ObjectField",
-                      name: { kind: "Name", value: "roomSlug" },
-                      value: {
-                        kind: "Variable",
-                        name: { kind: "Name", value: "roomId" },
-                      },
-                    },
-                    {
-                      kind: "ObjectField",
-                      name: { kind: "Name", value: "spaceId" },
-                      value: {
-                        kind: "Variable",
-                        name: { kind: "Name", value: "spaceId" },
-                      },
-                    },
-                  ],
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
                 },
               },
             ],

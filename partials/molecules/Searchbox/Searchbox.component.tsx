@@ -1,5 +1,5 @@
 import React, { InputHTMLAttributes, RefObject, useState } from "react";
-import { faTimes, faSearch } from "@fortawesome/pro-regular-svg-icons";
+import { faTimes, faSearch } from "@fortawesome/pro-light-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 
 import styles from "./Searchbox.module.scss";

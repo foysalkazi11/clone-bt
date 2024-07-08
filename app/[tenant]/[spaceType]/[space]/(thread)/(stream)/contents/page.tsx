@@ -2,7 +2,16 @@
 
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import { faArrowDownArrowUp, faSearch } from "@fortawesome/pro-light-svg-icons";
+import {
+  faArrowDownArrowUp,
+  faChevronDown,
+  faFile,
+  faImage,
+  faLink,
+  faMessagePen,
+  faSearch,
+  faSquareList,
+} from "@fortawesome/pro-light-svg-icons";
 import React, { Fragment, useState } from "react";
 import { useQuery } from "@apollo/client";
 
@@ -15,6 +24,8 @@ import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import ContentList from "@atomic/templates/contents/ContentList.component";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import { FileBundleSortEnum, MediaTypeEnum } from "@type/graphql";
+import Menu from "@atomic/atoms/Menu/Menu.component";
+import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 
 const Contents = () => {
   const { id } = useSpace();
@@ -69,9 +80,42 @@ const Contents = () => {
       <div className={styles.wrapper}>
         <header className={styles.actions}>
           <span>{data?.listUserFileBundle.mediaData.length} Results</span>
-          <button className={styles.actions__sort}>
-            <Icon icon={faArrowDownArrowUp} size={15} /> Sort
-          </button>
+          <Menu
+            placement="bottom-end"
+            items={[
+              {
+                title: "All",
+                icon: faSquareList,
+                handler: () => setMediaType(MediaTypeEnum.All),
+              },
+              {
+                title: "Image",
+                icon: faImage,
+                handler: () => setMediaType(MediaTypeEnum.Image),
+              },
+              {
+                title: "File",
+                icon: faFile,
+                handler: () => setMediaType(MediaTypeEnum.File),
+              },
+              {
+                title: "Links",
+                icon: faLink,
+                handler: () => setMediaType(MediaTypeEnum.Link),
+              },
+              {
+                title: "Blogs",
+                icon: faMessagePen,
+                handler: () => setMediaType(MediaTypeEnum.Blog),
+              },
+            ]}
+          >
+            <button className={styles.actions__filter}>
+              {mediaType.toLowerCase()}
+              <Icon icon={faChevronDown} size={15} />
+            </button>
+          </Menu>
+          <SortBy onChange={(sortBy) => setSortBy(sortBy)} />
         </header>
         <ContentList
           loading={loading}

@@ -150,7 +150,7 @@ const SpaceThread = () => {
           isRoom={isRoom}
           title={isHome ? "Space Hub" : space.name}
         />
-        {!isRoom && hero && (space.banner || banner) && (
+        {!isRoom && hero && (space.banner || (isHome && banner)) && (
           <img
             src={isHome ? banner : space.banner ?? ""}
             alt="Hero Image"
