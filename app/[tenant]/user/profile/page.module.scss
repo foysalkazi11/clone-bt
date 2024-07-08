@@ -61,7 +61,7 @@
 .summary {
   @include flex(center);
   flex-direction: column;
-  padding: 7rem 0;
+  padding: 6.25rem 0;
   &__image {
     position: relative;
     display: inline-block;
@@ -135,6 +135,7 @@
       font-size: 1.4rem;
       color: gray;
       margin-bottom: 1rem;
+      position: absolute;
     }
     input {
       font-size: 1.4rem;

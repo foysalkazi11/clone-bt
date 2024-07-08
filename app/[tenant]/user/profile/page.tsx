@@ -47,6 +47,7 @@ import admin1 from "../../../../node_modules/cities.json/admin1.json";
 import { useTenant } from "context/Tenant.context";
 import Hero from "@atomic/organism/Hero/Hero.component";
 import { useRouter } from "next/navigation";
+import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 
 const adminOneObj: any = {};
 admin1.forEach((code) => {
@@ -277,55 +278,46 @@ const Profile = ({
       >
         <TabContent id="About" value={tabValue} className="mt-50">
           <form className="row" onSubmit={handleSubmit(onSubmit)}>
-            <div className={styles.userAboutContainer}>
-              <fieldset className={` ${styles.profile__field}`}>
-                <label>First Name</label>
-                <input type="text" {...register("firstName")} />
-              </fieldset>
-              <fieldset className={` ${styles.profile__field}`}>
-                <label>Last Name</label>
-                <input type="text" {...register("lastName")} />
-              </fieldset>
-              <fieldset className={` ${styles.profile__field}`}>
-                <label>Display Name</label>
-                <input type="text" {...register("displayName")} />
-              </fieldset>
-              <fieldset className={` ${styles.profile__field}`}>
-                <label>Role</label>
-                <input type="text" {...register("role")} disabled />
-              </fieldset>
-              <fieldset className={` ${styles.profile__field}`}>
-                <label>Email</label>
-                <input type="email" {...register("email")} disabled />
-              </fieldset>
-              <div className={``} style={{ position: "relative" }}>
-                <fieldset className={`${styles.profile__field}`}>
-                  <label>Location</label>
-                  <GeneralTextFieldComponent
-                    onClick={() => setShowLocationSuggestionsBox((pre) => !pre)}
-                    type="text"
-                    name="location"
-                    readOnly
-                    icon={<FontAwesomeIcon icon={faAngleDown} size="sm" />}
-                    placeholder="Select location"
-                  />
-                </fieldset>
-
-                <ShowSuggestion
-                  list={optionsListForCities}
-                  handleClickList={(list) => handleLocationSelect(list)}
-                  style={{
-                    display: showLocationSuggestionsBox ? "block" : "none",
-                    top: "110%",
-                  }}
-                  placeholder="Search City"
-                  closeSuggestionBox={() =>
-                    setShowLocationSuggestionsBox(false)
-                  }
-                  ref={timezoneRef}
-                  virtualized
+            <div className="col-6 mb-20">
+              <Textfield label="First Name" name="firstName" />
+            </div>
+            <div className="col-6 mb-20">
+              <Textfield label="Last Name" name="lastName" />
+            </div>
+            <div className="col-6 mb-20">
+              <Textfield label="Display Name" name="displayName" />
+            </div>
+            <div className="col-6 mb-20">
+              <Textfield label="Role" name="role" />
+            </div>
+            <div className="col-6 mb-20">
+              <Textfield label="Email" name="email" type="email" />
+            </div>
+            <div className="col-6 mb-20" style={{ position: "relative" }}>
+              <fieldset className={styles.profile__field}>
+                {/* <label>Location</label> */}
+                <GeneralTextFieldComponent
+                  onClick={() => setShowLocationSuggestionsBox((pre) => !pre)}
+                  type="text"
+                  name="location"
+                  readOnly
+                  icon={<FontAwesomeIcon icon={faAngleDown} size="sm" />}
+                  placeholder="Select location"
                 />
-              </div>
+              </fieldset>
+
+              <ShowSuggestion
+                list={optionsListForCities}
+                handleClickList={(list) => handleLocationSelect(list)}
+                style={{
+                  display: showLocationSuggestionsBox ? "block" : "none",
+                  top: "110%",
+                }}
+                placeholder="Search City"
+                closeSuggestionBox={() => setShowLocationSuggestionsBox(false)}
+                ref={timezoneRef}
+                virtualized
+              />
             </div>
 
             <fieldset className="col-12 flex jc-center">
