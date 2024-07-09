@@ -70,6 +70,16 @@ const cache: InMemoryCacheConfig = {
             return newItems;
           },
         },
+        getAllMediaDataByArchiveId: {
+          merge(existing, incoming) {
+            const items = existing?.mediaData || [];
+            const newItems = {
+              ...incoming,
+              mediaData: [...incoming.mediaData, ...items],
+            };
+            return newItems;
+          },
+        },
       },
     },
   },

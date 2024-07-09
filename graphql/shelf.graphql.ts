@@ -47,8 +47,8 @@ export const GET_ARCHIVE = gql(`
   }
 `);
 
-export const GET_ARCHIVE_CONTENTS = gql(`
-  query GetAllMediaDataByArchiveId($input: GetAllMediaDataByArchiveId!) {
+export const GET_SHELF_CONTENT = gql(`
+  query ShelfContent($input: GetAllMediaDataByArchiveId!) {
     getAllMediaDataByArchiveId(input: $input) {
       mediaData {
         _id

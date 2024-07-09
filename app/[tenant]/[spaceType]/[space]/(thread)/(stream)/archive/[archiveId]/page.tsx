@@ -17,7 +17,7 @@ import {
 import {
   DELETE_SHELF,
   GET_ARCHIVE,
-  GET_ARCHIVE_CONTENTS,
+  GET_SHELF_CONTENT,
 } from "@graphql/shelf.graphql";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import { useRouter } from "next/navigation";
@@ -49,7 +49,7 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
   const { data: shelfdata } = useQuery(GET_ARCHIVE, {
     variables: { archiveId },
   });
-  const { data, loading, fetchMore } = useQuery(GET_ARCHIVE_CONTENTS, {
+  const { data, loading, fetchMore } = useQuery(GET_SHELF_CONTENT, {
     variables: {
       input: {
         limit: 10,
@@ -75,6 +75,8 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
       fetchMore({
         variables: {
           input: {
+            archiveId,
+            limit: 10,
             nextToken: data.getAllMediaDataByArchiveId.nextToken,
           },
         },

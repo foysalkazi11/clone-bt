@@ -4223,11 +4223,11 @@ export type GetArchiveQuery = {
   };
 };
 
-export type GetAllMediaDataByArchiveIdQueryVariables = Exact<{
+export type ShelfContentQueryVariables = Exact<{
   input: GetAllMediaDataByArchiveId;
 }>;
 
-export type GetAllMediaDataByArchiveIdQuery = {
+export type ShelfContentQuery = {
   __typename?: "Query";
   getAllMediaDataByArchiveId: {
     __typename?: "MediaTypesWithNextToken";
@@ -11148,13 +11148,13 @@ export const GetArchiveDocument = {
     },
   ],
 } as unknown as DocumentNode<GetArchiveQuery, GetArchiveQueryVariables>;
-export const GetAllMediaDataByArchiveIdDocument = {
+export const ShelfContentDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "query",
-      name: { kind: "Name", value: "GetAllMediaDataByArchiveId" },
+      name: { kind: "Name", value: "ShelfContent" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
@@ -11304,10 +11304,7 @@ export const GetAllMediaDataByArchiveIdDocument = {
       },
     },
   ],
-} as unknown as DocumentNode<
-  GetAllMediaDataByArchiveIdQuery,
-  GetAllMediaDataByArchiveIdQueryVariables
->;
+} as unknown as DocumentNode<ShelfContentQuery, ShelfContentQueryVariables>;
 export const AddOrRemoveContentsToASpaceArchiveDocument = {
   kind: "Document",
   definitions: [
