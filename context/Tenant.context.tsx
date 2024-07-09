@@ -1,8 +1,7 @@
 "use client";
 import React, { createContext, useContext } from "react";
-import { useQuery } from "@apollo/client";
-import { GET_TENANT_INFO } from "@graphql/tenant.graphql";
 import useActivitiyStatus from "hooks/api/useActivitiyStatus";
+import { TenantQuery } from "@type/graphql";
 
 interface TenantContext {
   id: string;
@@ -24,20 +23,13 @@ const TenantContext = createContext<TenantContext>({
 
 interface TenantProviderProps {
   slug: string;
+  tenant: TenantQuery["getATenantByTenantIdGlobal"];
   children: React.ReactNode;
 }
 
 const TenantProvider: React.FC<TenantProviderProps> = (props) => {
-  const { slug, children } = props;
-  const { data, loading } = useQuery(GET_TENANT_INFO, {
-    variables: {
-      tenantId: slug,
-    },
-  });
-  const tenant = data?.getATenantByTenantIdGlobal;
-
+  const { slug, tenant, children } = props;
   useActivitiyStatus(slug);
-
   return (
     <TenantContext.Provider
       value={{
@@ -50,7 +42,6 @@ const TenantProvider: React.FC<TenantProviderProps> = (props) => {
       }}
     >
       {children}
-      {/* {loading ? <Loader /> : children} */}
     </TenantContext.Provider>
   );
 };
