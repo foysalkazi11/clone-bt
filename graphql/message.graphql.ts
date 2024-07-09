@@ -23,6 +23,7 @@ gql(`
       name
       type
       url
+      thumbnail
     }
     link {
       title

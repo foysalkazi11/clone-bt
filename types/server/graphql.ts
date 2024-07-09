@@ -576,6 +576,7 @@ export type FileInfo = {
 export type FileInput = {
   _id?: InputMaybe<Scalars["String"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
+  thumbnail?: InputMaybe<Scalars["String"]["input"]>;
   type: Scalars["String"]["input"];
   url: Scalars["String"]["input"];
 };
@@ -740,6 +741,7 @@ export type ImageInput = {
   _id?: InputMaybe<Scalars["String"]["input"]>;
   fileName?: InputMaybe<Scalars["String"]["input"]>;
   hash?: InputMaybe<Scalars["String"]["input"]>;
+  thumbnail?: InputMaybe<Scalars["String"]["input"]>;
   url?: InputMaybe<Scalars["String"]["input"]>;
 };
 
@@ -855,6 +857,7 @@ export type MediaDataType = {
   name?: Maybe<Scalars["String"]["output"]>;
   platform?: Maybe<Platform>;
   slug?: Maybe<Scalars["String"]["output"]>;
+  thumbnail?: Maybe<Scalars["String"]["output"]>;
   /**  2 */
   title?: Maybe<Scalars["String"]["output"]>;
   /**  2 */
