@@ -2,21 +2,22 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import { faPen, faTimes, faUser } from "@fortawesome/pro-light-svg-icons";
 import React, { useState } from "react";
-
 import styles from "./Profile.module.scss";
 import Summary from "./partials/Summary";
 import EditUser from "./partials/Edit";
 import Headline from "@atomic/molecules/Headline/Headline.component";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import { UserFilterInput } from "@type/graphql";
 
 interface UserProfileProps {
   show: boolean;
   member: FilterUser;
   onHide: () => void;
+  userFilterInput?: UserFilterInput;
 }
 
 const UserProfile = (props: UserProfileProps) => {
-  const { show, member, onHide } = props;
+  const { show, member, onHide, userFilterInput = {} } = props;
   const [showEdit, setShowEdit] = useState(false);
 
   const hideHandler = () => {
@@ -28,9 +29,18 @@ const UserProfile = (props: UserProfileProps) => {
   return (
     <Modal show={show} hideModal={hideHandler}>
       <div className={styles.modal}>
-        <IconButton icon={faTimes} size={24} iconSize={18} className={styles.modal__close} onClick={onHide} />
+        <IconButton
+          icon={faTimes}
+          size={24}
+          iconSize={18}
+          className={styles.modal__close}
+          onClick={onHide}
+        />
         <div className={styles.modal__header}>
-          <Headline title={showEdit ? "Edit User" : "Member Profile"} icon={faUser} />
+          <Headline
+            title={showEdit ? "Edit User" : "Member Profile"}
+            icon={faUser}
+          />
           {showEdit ? null : (
             <IconButton
               icon={faPen}
@@ -41,7 +51,11 @@ const UserProfile = (props: UserProfileProps) => {
             />
           )}
         </div>
-        {member && showEdit ? <EditUser {...member} /> : <Summary {...member!} />}
+        {member && showEdit ? (
+          <EditUser member={member} userFilterInput={userFilterInput} />
+        ) : (
+          <Summary {...member!} />
+        )}
       </div>
     </Modal>
   );

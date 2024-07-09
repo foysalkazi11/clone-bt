@@ -57,6 +57,7 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
         nextToken: "",
       },
     },
+    fetchPolicy: "cache-and-network",
   });
 
   const shelf = shelfdata?.getASpaceArchiveById || null;

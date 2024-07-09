@@ -276,7 +276,10 @@ export const InviteForm = ({
           )} */}
 
           <div className={styles.suggestionInputContainer}>
-            <div className={styles.suggestionInputContainer__userSearch}>
+            <div
+              className={styles.suggestionInputContainer__userSearch}
+              ref={hideOnClickOutsideRef}
+            >
               <Textfield
                 onFocus={handleInputFocus}
                 // onBlur={handleInputBlur}
@@ -285,18 +288,18 @@ export const InviteForm = ({
                 name="email"
                 label="Enter Name or Email"
               />
-              <div ref={hideOnClickOutsideRef}>
-                {inviteLabel !== "tenant" && showSuggestionBox && (
-                  <Suggestion
-                    suggestions={suggestions}
-                    onSuggestionClick={handleSuggestionClick}
-                    loading={loading}
-                  >
-                    {/*  @ts-ignore */}
-                    {(value) => list(value)}
-                  </Suggestion>
-                )}
-              </div>
+
+              <Suggestion
+                suggestions={suggestions}
+                onSuggestionClick={handleSuggestionClick}
+                loading={loading}
+                isShowSuggestions={
+                  showSuggestionBox && inviteLabel !== "tenant"
+                }
+              >
+                {/*  @ts-ignore */}
+                {(value) => list(value)}
+              </Suggestion>
             </div>
 
             {role?.length ? (
