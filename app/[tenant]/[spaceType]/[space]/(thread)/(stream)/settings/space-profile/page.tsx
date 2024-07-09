@@ -165,7 +165,7 @@ const SpaceProfile = ({ params }: SpaceProfileProps) => {
                         variant="primary"
                         size={20}
                         iconSize={12}
-                        onClick={() => setBanner("")}
+                        onClick={() => setImage(null)}
                       />
                       <img src={getImage(image)} alt="" />
                     </div>
