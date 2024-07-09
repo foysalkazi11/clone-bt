@@ -165,7 +165,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
       });
       toastSuccess("Blog created successfully");
       if (blog.data)
-        router.push(
+        window.location.replace(
           navigator.toSpace({
             page: routes.library.blogs,
             extension: [blog?.data?.createNewSpaceBlog.slug],
@@ -176,30 +176,34 @@ const BlogEditor = (props: BlogDetailsProps) => {
 
   return (
     <div className={styles.editor}>
-      <input
-        className={styles.editor__title}
-        type="text"
-        placeholder="Title"
-        autoComplete="false"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-      />
-      <div className={styles.editor__info}>
-        <Avatar
-          src={blog?.author?.image || image}
-          size="2.5rem"
-          className="mr-20"
-        />
-        <span>{isEdit ? blog?.author?.displayName : name}</span>
-      </div>
+      <header className={styles.editor__header}>
+        <div>
+          <input
+            className={styles.editor__title}
+            type="text"
+            placeholder="Title"
+            autoComplete="false"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+          <div className={styles.editor__info}>
+            <Avatar
+              src={blog?.author?.image || image}
+              size="2.5rem"
+              className="mr-20"
+            />
+            <span>{isEdit ? blog?.author?.displayName : name}</span>
+          </div>
+        </div>
+        <button
+          className={styles.editor__button}
+          onClick={onSubmit}
+          disabled={!Boolean(editor?.state.doc.textContent.trim().length)}
+        >
+          {createLoading || editLoading ? <Spinner /> : "Save"}
+        </button>
+      </header>
       <DocumentEditor editor={editor} archiveState={[archive, setArchive]} />
-      <button
-        className={styles.editor__button}
-        onClick={onSubmit}
-        disabled={!Boolean(editor?.state.doc.textContent.trim().length)}
-      >
-        {createLoading || editLoading ? <Spinner /> : "Save"}
-      </button>
     </div>
   );
 };
