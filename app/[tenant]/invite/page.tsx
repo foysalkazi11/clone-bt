@@ -2,7 +2,10 @@
 import React, { useMemo } from "react";
 import styles from "./page.module.scss";
 import { useApolloClient, useMutation } from "@apollo/client";
-import { ACCEPT_SPACE_INVITE, ACCEPT_TENANT_INVITE } from "@graphql/tenant.graphql";
+import {
+  ACCEPT_SPACE_INVITE,
+  ACCEPT_TENANT_INVITE,
+} from "@graphql/tenant.graphql";
 import notification from "@atomic/atoms/Notification.component";
 import { useRouter } from "next/navigation";
 import routes from "routes";
@@ -17,33 +20,52 @@ interface PageProps {
 }
 
 const TenantInvite = ({ searchParams, params }: PageProps) => {
-  const [acceptTenantInvite, { loading: loadingTenantInvite }] = useMutation(ACCEPT_TENANT_INVITE);
-  const [acceptSpaceInvite, { loading: loadingSpaceInvite }] = useMutation(ACCEPT_SPACE_INVITE);
+  const [acceptTenantInvite, { loading: loadingTenantInvite }] =
+    useMutation(ACCEPT_TENANT_INVITE);
+  const [acceptSpaceInvite, { loading: loadingSpaceInvite }] =
+    useMutation(ACCEPT_SPACE_INVITE);
   const { itk: token, email = "", spaceType = "", space = "" } = searchParams;
   const tenant = params?.tenant;
   const user = useUser();
   const authMethods = useAuthMethod();
   const isUser = useMemo(() => user?.id, [user?.id]);
-  const isCurrentUser = useMemo(() => user?.email === email, [email, user?.email]);
+  const isCurrentUser = useMemo(
+    () => user?.email === email,
+    [email, user?.email],
+  );
   const router = useRouter();
   const client = useApolloClient();
   const spaceRedirectUrl = `/${tenant}/${spaceType}/${space}/participants`;
+  const tenantRedirectUrl = `/${tenant}`;
 
   const handleSpaceAccept = async () => {
-    if (!token || !tenant) return notification("error", "Invalid token or tenant");
+    if (!token || !tenant)
+      return notification("error", "Invalid token or tenant");
     try {
-      await acceptSpaceInvite({ variables: { token: token } });
-      router.push(spaceRedirectUrl);
+      const data = await acceptSpaceInvite({ variables: { token: token } });
+      //  const encodedRedirectUrl = encodeURIComponent(redirectUrl);
+      if (user) {
+        router.push(spaceRedirectUrl);
+      } else {
+        router.push(
+          `/${tenant}/login?loginEmail=${email}&redirectUrl=${spaceRedirectUrl}`,
+        );
+      }
     } catch (error: any) {
       notification("error", error?.message || "Failed to accept invite");
     }
   };
 
   const handleTenantAccept = async () => {
-    if (!token || !tenant) return notification("error", "Invalid token or tenant");
+    if (!token || !tenant)
+      return notification("error", "Invalid token or tenant");
     try {
       await acceptTenantInvite({ variables: { token: token } });
-      router.push(`/${tenant}/signup?signupEmail=${email}`);
+      if (user) {
+        router.push(tenantRedirectUrl);
+      } else {
+        router.push(`/${tenant}/signup?signupEmail=${email}`);
+      }
     } catch (error: any) {
       notification("error", error?.message || "Failed to accept invite");
     }
@@ -54,13 +76,17 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
       await authMethods.signOut();
       await client.clearStore();
       await signOut();
-      if (space) {
-        const redirectUrl = `/${tenant}/invite?itk=${token}&spaceType=${spaceType}&space=${space}&email=${email}`;
-        const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
-        router.push(`/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`);
-      } else {
-        router.push(`/${tenant}/signup?signupEmail=${email}`);
-      }
+      // if (space) {
+      //   const redirectUrl = `/${tenant}/invite?itk=${token}&spaceType=${spaceType}&space=${space}&email=${email}`;
+      //   const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
+      //   router.push(
+      //     `/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
+      //   );
+      // }
+
+      // else {
+      //   router.push(`/${tenant}/signup?signupEmail=${email}`);
+      // }
     } catch (error) {
       notification("error", "Failed to sign out");
     }
@@ -72,8 +98,15 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
 
   const message = (text: string) => <strong>{text}</strong>;
 
-  const acceptBtn = (handleAccept = () => {}, loading = false, btnText = "Accept") => (
-    <button onClick={handleAccept} className={styles.tenantInviteContainer__button}>
+  const acceptBtn = (
+    handleAccept = () => {},
+    loading = false,
+    btnText = "Accept",
+  ) => (
+    <button
+      onClick={handleAccept}
+      className={styles.tenantInviteContainer__button}
+    >
       {loading ? <Spinner /> : btnText}
     </button>
   );
@@ -87,7 +120,12 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
     </button>
   );
 
-  const btnContainer = (handleAccept = () => {}, loading = false, messageText = "", btnText = "Accept") => (
+  const btnContainer = (
+    handleAccept = () => {},
+    loading = false,
+    messageText = "",
+    btnText = "Accept",
+  ) => (
     <>
       {message(messageText)}
       <div className={styles.tenantInviteContainer__buttonContainer}>
@@ -140,7 +178,11 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
 
   return (
     <InviteContainer>
-      {btnContainer(handleTenantAccept, loadingTenantInvite, `You are invited to join  this "${tenant}" tenant`)}
+      {btnContainer(
+        handleTenantAccept,
+        loadingTenantInvite,
+        `You are invited to join  this "${tenant}" tenant`,
+      )}
     </InviteContainer>
   );
 };
@@ -153,7 +195,11 @@ const InviteContainer = ({ children }: InviteContainerProps) => {
   return (
     <div className={styles.tenantInviteContainer}>
       <div className={styles.tenantInviteContainer__content}>
-        <img className={styles.tenantInviteContainer__logo} src="/BigTopa_logo_with_name.svg" alt="logo" />
+        <img
+          className={styles.tenantInviteContainer__logo}
+          src="/BigTopa_logo_with_name.svg"
+          alt="logo"
+        />
         {children}
       </div>
     </div>
