@@ -630,8 +630,11 @@ export type GetAllMembersOfASpaceInput = {
 };
 
 export type GetAllSpaceBlogInput = {
+  filter?: InputMaybe<FileBundleFilter>;
+  limit?: InputMaybe<Scalars["Float"]["input"]>;
+  page?: InputMaybe<Scalars["Float"]["input"]>;
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
-  searchTerm?: InputMaybe<Scalars["String"]["input"]>;
+  sortBy?: InputMaybe<FileBundleSortEnum>;
   spaceId: Scalars["String"]["input"];
 };
 
@@ -1631,7 +1634,7 @@ export type Query = {
   /**   SpaceArchive */
   getAllSpaceArchives: Array<SimpleSpaceArchive>;
   /**   SpaceBlog */
-  getAllSpaceBlogs: Array<SpaceBlog>;
+  getAllSpaceBlogs: SpaceBlogsWithTotal;
   getAllSpaceEventSuggestions: Array<SimpleSpaceEvent>;
   /**   Space Event */
   getAllSpaceEventsForASpace: Array<SimpleSpaceEvent>;
@@ -2090,6 +2093,12 @@ export type SpaceBlog = {
   title: Scalars["String"]["output"];
   type?: Maybe<Scalars["String"]["output"]>;
   updatedAt: Scalars["AWSDateTime"]["output"];
+};
+
+export type SpaceBlogsWithTotal = {
+  __typename?: "SpaceBlogsWithTotal";
+  blogs: Array<SpaceBlog>;
+  total: Scalars["Float"]["output"];
 };
 
 export type SpaceEvent = {
@@ -2676,22 +2685,26 @@ export type BlogsQueryVariables = Exact<{
 
 export type BlogsQuery = {
   __typename?: "Query";
-  getAllSpaceBlogs: Array<{
-    __typename?: "SpaceBlog";
-    _id: string;
-    slug: string;
-    title: string;
-    body?: string | null;
-    description?: string | null;
-    createdAt: any;
-    updatedAt: any;
-    author: {
-      __typename?: "Member";
-      displayName?: string | null;
-      image?: string | null;
-    };
-    spaceId: { __typename?: "Space"; slug: string; spaceType: SpaceType };
-  }>;
+  getAllSpaceBlogs: {
+    __typename?: "SpaceBlogsWithTotal";
+    total: number;
+    blogs: Array<{
+      __typename?: "SpaceBlog";
+      _id: string;
+      slug: string;
+      title: string;
+      body?: string | null;
+      description?: string | null;
+      createdAt: any;
+      updatedAt: any;
+      author: {
+        __typename?: "Member";
+        displayName?: string | null;
+        image?: string | null;
+      };
+      spaceId: { __typename?: "Space"; slug: string; spaceType: SpaceType };
+    }>;
+  };
 };
 
 export type GetASpaceBlogByIdQueryVariables = Exact<{
@@ -6921,9 +6934,19 @@ export const BlogsDocument = {
               kind: "SelectionSet",
               selections: [
                 {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "Blog" },
+                  kind: "Field",
+                  name: { kind: "Name", value: "blogs" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "Blog" },
+                      },
+                    ],
+                  },
                 },
+                { kind: "Field", name: { kind: "Name", value: "total" } },
               ],
             },
           },

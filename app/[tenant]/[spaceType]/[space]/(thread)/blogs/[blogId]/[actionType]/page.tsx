@@ -108,10 +108,13 @@ const BlogEditor = (props: BlogDetailsProps) => {
           },
           (prevCache) => {
             return {
-              getAllSpaceBlogs: [
-                ...(prevCache?.getAllSpaceBlogs || []),
-                createNewSpaceBlog,
-              ],
+              getAllSpaceBlogs: {
+                ...prevCache?.getAllSpaceBlogs!,
+                blogs: [
+                  ...(prevCache?.getAllSpaceBlogs.blogs || []),
+                  createNewSpaceBlog,
+                ],
+              },
             };
           },
         );

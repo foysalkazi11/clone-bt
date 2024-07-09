@@ -76,9 +76,12 @@ const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
           if (!prevCache) return;
           cache.evict({ id: `${blog?.__typename}:${blog?._id}` });
           return {
-            getAllSpaceBlogs: prevCache.getAllSpaceBlogs.filter((item) => {
-              return item._id !== blog?._id;
-            }),
+            getAllSpaceBlogs: {
+              ...prevCache.getAllSpaceBlogs,
+              blogs: prevCache.getAllSpaceBlogs.blogs.filter((item) => {
+                return item._id !== blog?._id;
+              }),
+            },
           };
         },
       );

@@ -21,7 +21,7 @@ const documents = {
     types.EditBlogDocument,
   "\n  mutation DeleteBlog($input: GetASpaceBlogById!) {\n    deleteSpaceBlog(input: $input)\n  }\n":
     types.DeleteBlogDocument,
-  "\n  query Blogs($input: GetAllSpaceBlogInput!) {\n    getAllSpaceBlogs(input: $input) {\n      ...Blog\n    }\n  }\n":
+  "\n  query Blogs($input: GetAllSpaceBlogInput!) {\n    getAllSpaceBlogs(input: $input) {\n      blogs {\n        ...Blog\n      }\n      total\n    }\n  }\n":
     types.BlogsDocument,
   "\n  query GetASpaceBlogById($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      ...Blog\n    }\n  }\n":
     types.GetASpaceBlogByIdDocument,
@@ -247,8 +247,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query Blogs($input: GetAllSpaceBlogInput!) {\n    getAllSpaceBlogs(input: $input) {\n      ...Blog\n    }\n  }\n",
-): (typeof documents)["\n  query Blogs($input: GetAllSpaceBlogInput!) {\n    getAllSpaceBlogs(input: $input) {\n      ...Blog\n    }\n  }\n"];
+  source: "\n  query Blogs($input: GetAllSpaceBlogInput!) {\n    getAllSpaceBlogs(input: $input) {\n      blogs {\n        ...Blog\n      }\n      total\n    }\n  }\n",
+): (typeof documents)["\n  query Blogs($input: GetAllSpaceBlogInput!) {\n    getAllSpaceBlogs(input: $input) {\n      blogs {\n        ...Blog\n      }\n      total\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

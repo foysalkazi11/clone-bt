@@ -218,7 +218,7 @@ const Post = (props: PostProps) => {
             dangerouslySetInnerHTML={{ __html: output }}
           />
         </div>
-        {link || blog ? <LinkPreview {...(link ?? blog)} /> : null}
+        {link && <LinkPreview {...link} />}
         {images && images.length > 0 ? (
           <Images images={images as Image[]} onModal={onModal} />
         ) : null}
