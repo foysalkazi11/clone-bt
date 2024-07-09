@@ -1,6 +1,5 @@
 "use client";
 import React, { createContext, useContext } from "react";
-import useActivitiyStatus from "hooks/api/useActivitiyStatus";
 import { TenantQuery } from "@type/graphql";
 
 interface TenantContext {
@@ -29,7 +28,6 @@ interface TenantProviderProps {
 
 const TenantProvider: React.FC<TenantProviderProps> = (props) => {
   const { slug, tenant, children } = props;
-  useActivitiyStatus(slug);
   return (
     <TenantContext.Provider
       value={{
