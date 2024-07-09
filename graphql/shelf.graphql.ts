@@ -60,6 +60,7 @@ export const GET_SHELF_CONTENT = gql(`
           mediaType
           hash
           title
+          thumbnail
         }
         spaceInfo {
           name

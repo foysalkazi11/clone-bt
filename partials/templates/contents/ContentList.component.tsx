@@ -265,7 +265,8 @@ function getImage(media: Media): {
     return { thumbnail: media.url!, icon: "gallery" };
   } else if (type === MediaTypeEnum.File) {
     return {
-      thumbnail: `/icons/${FILE_TYPE_ICONS[media.type!]}.svg`,
+      thumbnail:
+        media.thumbnail ?? `/icons/${FILE_TYPE_ICONS[media.type!]}.svg`,
       icon: FILE_TYPE_ICONS[media.type!],
     };
   } else if (type === MediaTypeEnum.Link) {

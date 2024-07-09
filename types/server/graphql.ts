@@ -585,6 +585,7 @@ export type FileType = {
   __typename?: "FileType";
   _id?: Maybe<Scalars["String"]["output"]>;
   name?: Maybe<Scalars["String"]["output"]>;
+  thumbnail?: Maybe<Scalars["String"]["output"]>;
   type: Scalars["String"]["output"];
   url: Scalars["String"]["output"];
 };
@@ -2909,6 +2910,7 @@ export type ContentsQuery = {
         mediaType: MediaTypeEnum;
         hash?: string | null;
         title?: string | null;
+        thumbnail?: string | null;
       };
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -4245,6 +4247,7 @@ export type ShelfContentQuery = {
         mediaType: MediaTypeEnum;
         hash?: string | null;
         title?: string | null;
+        thumbnail?: string | null;
       };
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -7742,6 +7745,10 @@ export const ContentsDocument = {
                               kind: "Field",
                               name: { kind: "Name", value: "title" },
                             },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "thumbnail" },
+                            },
                           ],
                         },
                       },
@@ -11230,6 +11237,10 @@ export const ShelfContentDocument = {
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "title" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "thumbnail" },
                             },
                           ],
                         },
