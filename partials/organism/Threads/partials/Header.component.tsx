@@ -192,9 +192,9 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           onReset={() => {
-            router.push(pathName);
             setSearchTerm("");
-            closeSuggestion();
+            setShowSuggestionBox(false);
+            router.push(pathName);
           }}
           searchContainerClassName={styles.searchInput}
           onFocus={handleInputFocus}

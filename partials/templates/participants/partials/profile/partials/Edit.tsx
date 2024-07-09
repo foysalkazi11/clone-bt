@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { InputMaybe, InviteType, RoleType } from "@type/graphql";
-import React, { useEffect, useRef, useState } from "react";
+import { RoleType, UserFilterInput } from "@type/graphql";
+import React, { useEffect } from "react";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";
 import Button from "@atomic/atoms/Button/Button.component";
@@ -14,6 +14,7 @@ import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
 import { SPACE_USER_TYPE, TENANT_USER_TYPE } from "data/users";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import notification from "@atomic/atoms/Notification.component";
+import { FILTER_USER } from "@graphql/tenant.graphql";
 
 const userSchema = z.object({
   firstName: z.string().optional().nullable(),
@@ -35,7 +36,9 @@ const userDefault: TUser = {
   location: "",
 };
 
-const Edituser = (member: FilterUser) => {
+type EditUserProps = { member: FilterUser; userFilterInput?: UserFilterInput };
+
+const Edituser = ({ member, userFilterInput = {} }: EditUserProps) => {
   const params = useParams();
   const { tenant = "", spaceType = "", space = "" } = params;
   const { slug: roomId = "", isRoom } = useRoom();
@@ -89,6 +92,25 @@ const Edituser = (member: FilterUser) => {
               location: data.location,
             },
           },
+        },
+        update(cache) {
+          const participantData = cache.readQuery({
+            query: FILTER_USER,
+            variables: { input: userFilterInput },
+          });
+          if (!participantData) return;
+          cache.writeQuery({
+            query: FILTER_USER,
+            variables: { input: userFilterInput },
+            data: {
+              filterUser: {
+                ...participantData.filterUser,
+                users: participantData.filterUser.users.map((user) =>
+                  user._id === member?._id ? { ...user, ...data } : user,
+                ),
+              },
+            },
+          });
         },
       });
       notification("success", "Profile updated successfully");

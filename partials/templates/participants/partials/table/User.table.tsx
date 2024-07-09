@@ -7,6 +7,7 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faEllipsisH } from "@fortawesome/pro-regular-svg-icons";
 import UserProfile from "../profile/Profile.component";
 import { format, parseISO } from "date-fns";
+import { UserFilterInput } from "@type/graphql";
 
 const formateUserName = (user: FilterUser) => {
   let name = "";
@@ -23,7 +24,7 @@ const formateUserName = (user: FilterUser) => {
 };
 
 const columnHelper = createColumnHelper<FilterUser>();
-export const columns = [
+export const columns = (userFilterInput: UserFilterInput = {}) => [
   columnHelper.accessor("_id", {
     enableSorting: false,
     header: ({ table }) => (
@@ -58,7 +59,9 @@ export const columns = [
         <div className={styles.nameContainer}>
           <Avatar src={member?.image} size={30} />
           <p>
-            <span className={styles.nameContainer__name}>{formateUserName(member)}</span>
+            <span className={styles.nameContainer__name}>
+              {formateUserName(member)}
+            </span>
             <span className={styles.nameContainer__email}>{member?.email}</span>
           </p>
         </div>
@@ -104,7 +107,12 @@ export const columns = [
           <button className={styles.menu} onClick={() => setShow(true)}>
             <Icon icon={faEllipsisH} />
           </button>
-          <UserProfile show={show} onHide={() => setShow(false)} member={info.row.original} />
+          <UserProfile
+            show={show}
+            onHide={() => setShow(false)}
+            member={info.row.original}
+            userFilterInput={userFilterInput}
+          />
         </Fragment>
       );
     },
@@ -126,5 +134,12 @@ function IndeterminateCheckbox({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ref, indeterminate]);
 
-  return <input type="checkbox" ref={ref} className={className + " cursor-pointer"} {...rest} />;
+  return (
+    <input
+      type="checkbox"
+      ref={ref}
+      className={className + " cursor-pointer"}
+      {...rest}
+    />
+  );
 }

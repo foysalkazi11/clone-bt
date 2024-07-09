@@ -61,7 +61,7 @@ function Clock({ status = "", gmtOffset = 0 }: TimeZoneDataType) {
 }
 
 export const LocationAndTime = ({
-  location = "",
+  location = "Not found",
   timeZone = "",
 }: {
   location: string;
@@ -71,19 +71,18 @@ export const LocationAndTime = ({
 
   return (
     <div className={styles.timeAndLocationContainer}>
-      {location && (
-        <Tippy content={<LocationUnderTooltip location={location} />}>
-          <div className={styles.timeAndLocationContainer__location}>
-            <FontAwesomeIcon icon={faLocationDot} />
-            <p>{keepTillComma(location)}</p>
-          </div>
-        </Tippy>
-      )}
-      {timeZone ? (
-        <Clock {...JSON.parse(timeZone)} />
-      ) : (
-        <p style={{ height: "30px" }}></p>
-      )}
+      <Tippy
+        content={
+          <LocationUnderTooltip location={location || "Not found !!!"} />
+        }
+      >
+        <div className={styles.timeAndLocationContainer__location}>
+          <FontAwesomeIcon icon={faLocationDot} />
+          <p>{keepTillComma(location || "Not found")}</p>
+        </div>
+      </Tippy>
+
+      {timeZone && <Clock {...JSON.parse(timeZone)} />}
     </div>
   );
 };

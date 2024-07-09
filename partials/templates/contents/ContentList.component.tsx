@@ -87,10 +87,13 @@ const ContentList = (props: ContentListProps) => {
                 alt=""
               />
               <figcaption>
-                <h6>
-                  <Icon size={20}>{icon}</Icon>
-                  {media.name}
-                </h6>
+                <div className="flex ai-center">
+                  <Icon size={20} className="mr-5">
+                    {icon}
+                  </Icon>
+                  <h6>{media.name}</h6>
+                </div>
+
                 <div
                   className={
                     styles[`image__caption--${isMobile ? "mobile" : "desktop"}`]
