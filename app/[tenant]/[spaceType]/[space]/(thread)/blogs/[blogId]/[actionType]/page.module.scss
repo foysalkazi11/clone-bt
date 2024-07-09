@@ -5,9 +5,19 @@
   background-color: white;
   height: calc(100vh - 115px);
   overflow: auto;
+  @include autoScrollbar(5px);
   @include respond(md) {
     padding: 1rem 0.5rem;
     height: calc(100vh - 65px);
+  }
+  &__header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 3rem;
+    div {
+      flex: 1;
+    }
   }
   &__menu {
     @include flex(between);
@@ -36,7 +46,7 @@
 
   &__title {
     width: 100%;
-    margin-bottom: 2rem;
+    margin-bottom: 1rem;
     font-size: 2.4rem;
     @include respond(md) {
       font-size: 2rem;
@@ -51,10 +61,10 @@
   &__info {
     display: flex;
     align-items: center;
-    margin-bottom: 3rem;
-    @include respond(md) {
-      margin-bottom: 1.5rem;
-    }
+    // margin-bottom: 3rem;
+    // @include respond(md) {
+    //   margin-bottom: 1.5rem;
+    // }
     > img {
       height: 3rem;
       width: 3rem;
@@ -68,14 +78,13 @@
   }
   &__button {
     color: white;
-    width: 15rem;
-    height: 5rem;
+    width: 8rem;
+    height: 4rem;
     display: block;
     margin: auto;
     border-radius: 5px;
     font-size: 1.6rem;
     display: block;
-    margin-top: 3rem;
     background: var(--primary-color);
     &:disabled {
       background: rgb(141, 141, 141);

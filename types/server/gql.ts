@@ -21,7 +21,7 @@ const documents = {
     types.EditBlogDocument,
   "\n  mutation DeleteBlog($input: GetASpaceBlogById!) {\n    deleteSpaceBlog(input: $input)\n  }\n":
     types.DeleteBlogDocument,
-  "\n  query Blogs($input: GetAllSpaceBlogInput!) {\n    getAllSpaceBlogs(input: $input) {\n      ...Blog\n    }\n  }\n":
+  "\n  query Blogs($input: GetAllSpaceBlogInput!) {\n    getAllSpaceBlogs(input: $input) {\n      blogs {\n        ...Blog\n      }\n      total\n    }\n  }\n":
     types.BlogsDocument,
   "\n  query GetASpaceBlogById($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      ...Blog\n    }\n  }\n":
     types.GetASpaceBlogByIdDocument,
@@ -41,7 +41,7 @@ const documents = {
     types.DeleteAGroupDocument,
   "\n query ViewItemsInAUserGroup($input: ViewGroupItemsInput!) {\n  viewItemsInAUserGroup(input: $input) {\n    users {\n      _id\n      createdAt\n      displayName\n      email\n      firstName\n      image\n      lastName\n      location\n      phoneNumber\n      role\n    }\n    total\n    dynamicFilterServer\n    dynamicFilterClient\n  }\n}\n":
     types.ViewItemsInAUserGroupDocument,
-  "\n  query Contents($input: UserFileBundleInput!) {\n    listUserFileBundle(input: $input) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n":
+  "\n  query Contents($input: UserFileBundleInput!) {\n    listUserFileBundle(input: $input) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title\n          thumbnail\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n":
     types.ContentsDocument,
   "\n  fragment EmojiFragment on Emoji {\n    name\n    emoji\n    emojiCode\n    image\n    skinTone\n    userList {\n      userId {\n        _id\n        displayName\n      }\n    }\n  }\n":
     types.EmojiFragmentFragmentDoc,
@@ -121,8 +121,8 @@ const documents = {
     types.GetArchivesDocument,
   "\n  query GetArchive($archiveId: ID!) {\n    getASpaceArchiveById(spaceArchiveId: $archiveId) {\n      ...Shelf\n    }\n  }\n":
     types.GetArchiveDocument,
-  "\n  query GetAllMediaDataByArchiveId($input: GetAllMediaDataByArchiveId!) {\n    getAllMediaDataByArchiveId(input: $input) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n":
-    types.GetAllMediaDataByArchiveIdDocument,
+  "\n  query ShelfContent($input: GetAllMediaDataByArchiveId!) {\n    getAllMediaDataByArchiveId(input: $input) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title\n          thumbnail\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n":
+    types.ShelfContentDocument,
   "\n  mutation AddOrRemoveContentsToASpaceArchive(\n    $input: AddOrRemoveBlogsToASpaceArchiveInput!\n  ) {\n    addOrRemoveContentsToASpaceArchive(input: $input)\n  }\n":
     types.AddOrRemoveContentsToASpaceArchiveDocument,
   "\n  mutation CreateNewMediaData($input: NewMediaDataInput!) {\n  createNewMediaData(input: $input)\n}\n":
@@ -249,8 +249,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query Blogs($input: GetAllSpaceBlogInput!) {\n    getAllSpaceBlogs(input: $input) {\n      ...Blog\n    }\n  }\n",
-): (typeof documents)["\n  query Blogs($input: GetAllSpaceBlogInput!) {\n    getAllSpaceBlogs(input: $input) {\n      ...Blog\n    }\n  }\n"];
+  source: "\n  query Blogs($input: GetAllSpaceBlogInput!) {\n    getAllSpaceBlogs(input: $input) {\n      blogs {\n        ...Blog\n      }\n      total\n    }\n  }\n",
+): (typeof documents)["\n  query Blogs($input: GetAllSpaceBlogInput!) {\n    getAllSpaceBlogs(input: $input) {\n      blogs {\n        ...Blog\n      }\n      total\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -309,8 +309,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query Contents($input: UserFileBundleInput!) {\n    listUserFileBundle(input: $input) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n",
-): (typeof documents)["\n  query Contents($input: UserFileBundleInput!) {\n    listUserFileBundle(input: $input) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n"];
+  source: "\n  query Contents($input: UserFileBundleInput!) {\n    listUserFileBundle(input: $input) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title\n          thumbnail\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n",
+): (typeof documents)["\n  query Contents($input: UserFileBundleInput!) {\n    listUserFileBundle(input: $input) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title\n          thumbnail\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -549,8 +549,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetAllMediaDataByArchiveId($input: GetAllMediaDataByArchiveId!) {\n    getAllMediaDataByArchiveId(input: $input) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n",
-): (typeof documents)["\n  query GetAllMediaDataByArchiveId($input: GetAllMediaDataByArchiveId!) {\n    getAllMediaDataByArchiveId(input: $input) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n"];
+  source: "\n  query ShelfContent($input: GetAllMediaDataByArchiveId!) {\n    getAllMediaDataByArchiveId(input: $input) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title\n          thumbnail\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n",
+): (typeof documents)["\n  query ShelfContent($input: GetAllMediaDataByArchiveId!) {\n    getAllMediaDataByArchiveId(input: $input) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title\n          thumbnail\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -1,14 +1,11 @@
-import { faChevronRight } from "@fortawesome/pro-regular-svg-icons";
 import Link from "next/link";
 import React from "react";
 
 import styles from "./Header.module.scss";
-import Icon from "@atomic/atoms/Icon/Icon.component";
 import UserMenu from "../../UserMenu/User.component";
 import imagePaths from "configs/images";
 import { SpaceQuery } from "@type/graphql";
 import Breadcrumb from "./partials/Breadcrumb";
-import { faHome } from "@fortawesome/pro-solid-svg-icons";
 
 interface HeaderProps {
   isHome?: boolean;
@@ -19,7 +16,7 @@ interface HeaderProps {
 }
 
 const Header = (props: HeaderProps) => {
-  const { isHome, tenant, tenantName, type } = props;
+  const { tenant, tenantName } = props;
   return (
     <header className={styles.header}>
       <div className={styles.header__wrapper}>
@@ -32,21 +29,7 @@ const Header = (props: HeaderProps) => {
           />
           <h2>{tenantName}</h2>
         </Link>
-        {type === "SPACE" && (
-          <div className={styles.header__breadcrumbs}>
-            <Link href={`/${tenant}`}>
-              <Icon icon={faHome} size={16} />
-            </Link>
-            <Link
-              className={isHome ? styles.active : ""}
-              href={`/${tenant}/space/home/participants`}
-            >
-              <Icon icon={faChevronRight} size={16} />
-              Space Hub
-            </Link>
-            <Breadcrumb isHome={isHome!} space={props.space!} />
-          </div>
-        )}
+        <Breadcrumb />
       </div>
       <UserMenu />
     </header>

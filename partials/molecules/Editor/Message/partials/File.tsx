@@ -15,6 +15,7 @@ export interface FileState {
   url: string;
   size?: number;
   uploadUrl: string;
+  thumbnail?: string;
 }
 
 interface FileToolProps {
@@ -26,7 +27,9 @@ const FileTool = (props: FileToolProps) => {
 
   useEffect(() => {
     axios.interceptors.response.use((response) => {
-      const isGetReq = response.request.responseURL.includes(process.env.NEXT_PUBLIC_FILE_UPLOAD_API);
+      const isGetReq = response.request.responseURL.includes(
+        process.env.NEXT_PUBLIC_FILE_UPLOAD_API,
+      );
       if (isGetReq) {
         setFiles((files) =>
           files.map((file) => {
@@ -35,6 +38,7 @@ const FileTool = (props: FileToolProps) => {
                 ...file,
                 url: response.data.filePath,
                 uploadUrl: response.data.uploadUrl,
+                thumbnail: response.data.thumbnail,
               };
             }
             return file;
@@ -75,6 +79,7 @@ const FileTool = (props: FileToolProps) => {
           url: "",
           uploadUrl: "",
           loading: true,
+          thumbnail: "",
         },
       ]);
     }
@@ -87,7 +92,13 @@ const FileTool = (props: FileToolProps) => {
         <label htmlFor="file-upload" className={getBtnClass()}>
           <Icon icon={faFilePlus} size={13} />
         </label>
-        <input ref={fileRef} type="file" id="file-upload" multiple onChange={onUpload} />
+        <input
+          ref={fileRef}
+          type="file"
+          id="file-upload"
+          multiple
+          onChange={onUpload}
+        />
       </div>
     </Tippy>
   );

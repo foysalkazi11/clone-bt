@@ -42,7 +42,7 @@ export type UseData = {
   role: string;
   image: string;
   name: string;
-  _id: string;
+  _id: string | null;
 };
 export type TInviteLabel = "tenant" | "space" | "room";
 type InviteProps = {
@@ -170,7 +170,7 @@ export const InviteForm = ({
       role: data?.role || "",
       name: "",
       image: "",
-      _id: "",
+      _id: null,
     };
 
     if (role.length) {
@@ -183,7 +183,7 @@ export const InviteForm = ({
               `${findUser.firstName} ${findUser.lastName}` ||
               findUser.email,
             image: findUser.image || "",
-            _id: findUser?._id || "",
+            _id: findUser?._id || null,
           };
           addUser(newData);
         }
@@ -202,7 +202,7 @@ export const InviteForm = ({
             findUser.email,
           // role: findUser.role || "",
           image: findUser.image || "",
-          _id: findUser?._id || "",
+          _id: findUser?._id || null,
         };
         addUser(newData);
       } else if (!userExist) {

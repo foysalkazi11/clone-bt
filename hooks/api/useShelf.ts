@@ -24,7 +24,7 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
     //   toastSuccess("Added to shelf");
     // },
   });
-  const addToShelf = async (input: AddOrRemoveBlogsToASpaceArchiveInput) => {
+  const toggleShelf = async (input: AddOrRemoveBlogsToASpaceArchiveInput) => {
     const { files, archiveId, spaceId = "" } = input;
     const tostId = notificationLoading();
     try {
@@ -64,7 +64,7 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
       notificationUpdate(tostId, "Failed to update", "error");
     }
   };
-  return addToShelf;
+  return toggleShelf;
 };
 
 export default useShelf;

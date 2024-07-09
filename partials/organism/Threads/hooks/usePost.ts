@@ -30,11 +30,14 @@ const usePostMessage = (selected: TSelectedMessage, onReset: () => void) => {
       if (content.files.some((file) => file.loading)) return;
       if (content.images.some((image) => image.loading)) return;
 
+      console.log(content.files);
+
       const createdAt = getTimestamp();
       const files = content.files.map((file) => ({
         type: file.type,
         name: file.name,
         url: file.url,
+        thumbnail: file.thumbnail,
       }));
       const images = content.images.map((image) => ({
         hash: image.hash,

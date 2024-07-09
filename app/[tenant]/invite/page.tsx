@@ -44,7 +44,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
     try {
       const data = await acceptSpaceInvite({ variables: { token: token } });
       //  const encodedRedirectUrl = encodeURIComponent(redirectUrl);
-      if (user) {
+      if (isUser) {
         router.push(spaceRedirectUrl);
       } else {
         router.push(
@@ -61,7 +61,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
       return notification("error", "Invalid token or tenant");
     try {
       await acceptTenantInvite({ variables: { token: token } });
-      if (user) {
+      if (isUser) {
         router.push(tenantRedirectUrl);
       } else {
         router.push(`/${tenant}/signup?signupEmail=${email}`);

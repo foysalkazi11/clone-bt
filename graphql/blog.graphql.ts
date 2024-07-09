@@ -59,7 +59,10 @@ export const DELETE_SPACE_BLOG = gql(`
 export const GET_SPACE_BLOGS = gql(`
   query Blogs($input: GetAllSpaceBlogInput!) {
     getAllSpaceBlogs(input: $input) {
-      ...Blog
+      blogs {
+        ...Blog
+      }
+      total
     }
   }
 `);

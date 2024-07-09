@@ -36,21 +36,25 @@ import useShelf, { useShelves } from "hooks/api/useShelf";
 import createNumArray from "utils/arrar/createNumArray";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import useStream from "hooks/api/useStream";
+import { useParams } from "next/navigation";
 
 interface ContentListProps {
   loading: boolean;
   contents: ContentsQuery["listUserFileBundle"]["mediaData"];
+
   observer: (node: any) => (() => void | undefined) | undefined;
 }
 const ContentList = (props: ContentListProps) => {
   const { contents, loading } = props;
-  const { id: spaceId } = useSpace();
+  const { id: spaceId, isHome } = useSpace();
+
+  const params = useParams<{ archiveId: string }>();
 
   const navigation = useNavigation();
 
   const modal = useModal();
   const shelves = useShelves();
-  const addToShelf = useShelf(shelves);
+  const toggleShelf = useShelf(shelves);
   const { addToStream } = useStream();
   const isMobile = useMediaQuery("sm");
 
@@ -139,7 +143,7 @@ const ContentList = (props: ContentListProps) => {
                                     ? "#fe5d1f"
                                     : "",
                                   handler: () =>
-                                    addToShelf({
+                                    toggleShelf({
                                       files: [
                                         {
                                           mediaId: _id!,
@@ -160,39 +164,43 @@ const ContentList = (props: ContentListProps) => {
                               },
                             ]
                           : []),
-                        {
-                          icon: faBarsStaggered,
-                          title: "Add To Stream",
-                          handler: () =>
-                            addToStream({
-                              content: "",
-                              space: spaceId,
-                              images:
-                                media.mediaType === MediaTypeEnum.Image
-                                  ? [
-                                      {
-                                        fileName: name,
-                                        hash,
-                                        url: thumbnail,
-                                      },
-                                    ]
-                                  : [],
-                              files:
-                                mediaType === MediaTypeEnum.File
-                                  ? [
-                                      {
-                                        name,
-                                        type: type!,
-                                        url: url!,
-                                      },
-                                    ]
-                                  : [],
-                              link:
-                                mediaType === MediaTypeEnum.Link
-                                  ? media.url
-                                  : "",
-                            }),
-                        },
+                        ...(isHome
+                          ? []
+                          : [
+                              {
+                                icon: faBarsStaggered,
+                                title: "Add To Stream",
+                                handler: () =>
+                                  addToStream({
+                                    content: "",
+                                    space: spaceId,
+                                    images:
+                                      media.mediaType === MediaTypeEnum.Image
+                                        ? [
+                                            {
+                                              fileName: name,
+                                              hash,
+                                              url: thumbnail,
+                                            },
+                                          ]
+                                        : [],
+                                    files:
+                                      mediaType === MediaTypeEnum.File
+                                        ? [
+                                            {
+                                              name,
+                                              type: type!,
+                                              url: url!,
+                                            },
+                                          ]
+                                        : [],
+                                    link:
+                                      mediaType === MediaTypeEnum.Link
+                                        ? media.url
+                                        : "",
+                                  }),
+                              },
+                            ]),
                         media.mediaType === MediaTypeEnum.Link
                           ? {
                               icon: faClipboard,
@@ -207,11 +215,25 @@ const ContentList = (props: ContentListProps) => {
                               url: media.url ?? "",
                               downloadable: true,
                             },
-                        {
-                          title: "Delete",
-                          icon: faTrash,
-                          handler: () => {},
-                        },
+                        ...(params.archiveId
+                          ? [
+                              {
+                                title: "Delete",
+                                icon: faTrash,
+                                handler: () =>
+                                  toggleShelf({
+                                    files: [
+                                      {
+                                        mediaId: _id!,
+                                        mediaType: media.mediaType,
+                                      },
+                                    ],
+                                    archiveId: params.archiveId,
+                                    spaceId,
+                                  }),
+                              },
+                            ]
+                          : []),
                       ]}
                     >
                       <IconButton icon={faEllipsisV} size={25} iconSize={16} />
@@ -243,7 +265,8 @@ function getImage(media: Media): {
     return { thumbnail: media.url!, icon: "gallery" };
   } else if (type === MediaTypeEnum.File) {
     return {
-      thumbnail: `/icons/${FILE_TYPE_ICONS[media.type!]}.svg`,
+      thumbnail:
+        media.thumbnail ?? `/icons/${FILE_TYPE_ICONS[media.type!]}.svg`,
       icon: FILE_TYPE_ICONS[media.type!],
     };
   } else if (type === MediaTypeEnum.Link) {

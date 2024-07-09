@@ -13,6 +13,7 @@ export const GET_CONTENTS = gql(`
           mediaType
           hash
           title
+          thumbnail
         }
         spaceInfo {
           name

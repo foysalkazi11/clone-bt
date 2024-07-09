@@ -69,7 +69,6 @@ const Space = ({ params }: PageProps) => {
   );
   return (
     <Fragment>
-      <Header type="DISCOVERY" tenant={params.tenant} tenantName={name} />
       <HideOnDesktop style={{ padding: "3.5rem 2rem" }}>
         <LinkButtons />
       </HideOnDesktop>

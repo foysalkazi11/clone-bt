@@ -54,10 +54,12 @@ const BlogList = () => {
   );
 
   const { data, loading } = useQuery(GET_SPACE_BLOGS, {
-    variables: { input: { spaceId: id, roomSlug: roomId, searchTerm } },
+    variables: {
+      input: { spaceId: id, roomSlug: roomId, filter: { searchTerm }, sortBy },
+    },
   });
 
-  const blogs = data?.getAllSpaceBlogs ?? [];
+  const blogs = data?.getAllSpaceBlogs.blogs ?? [];
   return (
     <Fragment>
       <Actionbar hasSearch title="Blogs">
@@ -106,7 +108,7 @@ const BlogList = () => {
 const BlogListSkeleton = () =>
   numberArray.map((num) => <Blog.Skeleton key={num} />);
 
-const Blog = (props: BlogsQuery["getAllSpaceBlogs"][number]) => {
+const Blog = (props: BlogsQuery["getAllSpaceBlogs"]["blogs"][number]) => {
   const {
     __typename,
     _id,
@@ -117,6 +119,7 @@ const Blog = (props: BlogsQuery["getAllSpaceBlogs"][number]) => {
     spaceId,
     createdAt,
   } = props;
+  const { isHome } = useSpace();
   const { slug: roomId } = useRoom();
 
   const shelves = useShelves();
@@ -144,9 +147,12 @@ const Blog = (props: BlogsQuery["getAllSpaceBlogs"][number]) => {
           if (!prevCache) return;
           cache.evict({ id: `${__typename}:${_id}` });
           return {
-            getAllSpaceBlogs: prevCache.getAllSpaceBlogs.filter((blog) => {
-              return blog._id !== _id;
-            }),
+            getAllSpaceBlogs: {
+              ...prevCache.getAllSpaceBlogs,
+              blogs: prevCache.getAllSpaceBlogs.blogs?.filter((blog) => {
+                return blog._id !== _id;
+              }),
+            },
           };
         },
       );
@@ -199,20 +205,24 @@ const Blog = (props: BlogsQuery["getAllSpaceBlogs"][number]) => {
                 },
               ]
             : []),
-          {
-            icon: faBarsStaggered,
-            title: "Add To Stream",
-            handler: () =>
-              addToStream({
-                content: "",
-                space: spaceId.slug,
-                linkData: {
-                  link: blogRoute,
-                  linkType: LinkTypeEnum.Blog,
+          ...(isHome
+            ? []
+            : [
+                {
+                  icon: faBarsStaggered,
+                  title: "Add To Stream",
+                  handler: () =>
+                    addToStream({
+                      content: "",
+                      space: spaceId.slug,
+                      linkData: {
+                        link: _id,
+                        linkType: LinkTypeEnum.Blog,
+                      },
+                      // blogIds: [_id],
+                    }),
                 },
-                // blogIds: [_id],
-              }),
-          },
+              ]),
           {
             icon: faPen,
             title: "Edit",

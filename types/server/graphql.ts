@@ -576,6 +576,7 @@ export type FileInfo = {
 export type FileInput = {
   _id?: InputMaybe<Scalars["String"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
+  thumbnail?: InputMaybe<Scalars["String"]["input"]>;
   type: Scalars["String"]["input"];
   url: Scalars["String"]["input"];
 };
@@ -584,6 +585,7 @@ export type FileType = {
   __typename?: "FileType";
   _id?: Maybe<Scalars["String"]["output"]>;
   name?: Maybe<Scalars["String"]["output"]>;
+  thumbnail?: Maybe<Scalars["String"]["output"]>;
   type: Scalars["String"]["output"];
   url: Scalars["String"]["output"];
 };
@@ -630,8 +632,11 @@ export type GetAllMembersOfASpaceInput = {
 };
 
 export type GetAllSpaceBlogInput = {
+  filter?: InputMaybe<FileBundleFilter>;
+  limit?: InputMaybe<Scalars["Float"]["input"]>;
+  page?: InputMaybe<Scalars["Float"]["input"]>;
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
-  searchTerm?: InputMaybe<Scalars["String"]["input"]>;
+  sortBy?: InputMaybe<FileBundleSortEnum>;
   spaceId: Scalars["String"]["input"];
 };
 
@@ -737,6 +742,7 @@ export type ImageInput = {
   _id?: InputMaybe<Scalars["String"]["input"]>;
   fileName?: InputMaybe<Scalars["String"]["input"]>;
   hash?: InputMaybe<Scalars["String"]["input"]>;
+  thumbnail?: InputMaybe<Scalars["String"]["input"]>;
   url?: InputMaybe<Scalars["String"]["input"]>;
 };
 
@@ -786,7 +792,7 @@ export type InviteUserWhileCreatingSpaceInput = {
   email?: InputMaybe<Scalars["String"]["input"]>;
   message?: InputMaybe<Scalars["String"]["input"]>;
   role: RoleType;
-  userId: Scalars["String"]["input"];
+  userId?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
 export type JoinDateFilterObject = {
@@ -852,6 +858,7 @@ export type MediaDataType = {
   name?: Maybe<Scalars["String"]["output"]>;
   platform?: Maybe<Platform>;
   slug?: Maybe<Scalars["String"]["output"]>;
+  thumbnail?: Maybe<Scalars["String"]["output"]>;
   /**  2 */
   title?: Maybe<Scalars["String"]["output"]>;
   /**  2 */
@@ -1631,7 +1638,7 @@ export type Query = {
   /**   SpaceArchive */
   getAllSpaceArchives: Array<SimpleSpaceArchive>;
   /**   SpaceBlog */
-  getAllSpaceBlogs: Array<SpaceBlog>;
+  getAllSpaceBlogs: SpaceBlogsWithTotal;
   getAllSpaceEventSuggestions: Array<SimpleSpaceEvent>;
   /**   Space Event */
   getAllSpaceEventsForASpace: Array<SimpleSpaceEvent>;
@@ -2090,6 +2097,12 @@ export type SpaceBlog = {
   title: Scalars["String"]["output"];
   type?: Maybe<Scalars["String"]["output"]>;
   updatedAt: Scalars["AWSDateTime"]["output"];
+};
+
+export type SpaceBlogsWithTotal = {
+  __typename?: "SpaceBlogsWithTotal";
+  blogs: Array<SpaceBlog>;
+  total: Scalars["Float"]["output"];
 };
 
 export type SpaceEvent = {
@@ -2676,22 +2689,26 @@ export type BlogsQueryVariables = Exact<{
 
 export type BlogsQuery = {
   __typename?: "Query";
-  getAllSpaceBlogs: Array<{
-    __typename?: "SpaceBlog";
-    _id: string;
-    slug: string;
-    title: string;
-    body?: string | null;
-    description?: string | null;
-    createdAt: any;
-    updatedAt: any;
-    author: {
-      __typename?: "Member";
-      displayName?: string | null;
-      image?: string | null;
-    };
-    spaceId: { __typename?: "Space"; slug: string; spaceType: SpaceType };
-  }>;
+  getAllSpaceBlogs: {
+    __typename?: "SpaceBlogsWithTotal";
+    total: number;
+    blogs: Array<{
+      __typename?: "SpaceBlog";
+      _id: string;
+      slug: string;
+      title: string;
+      body?: string | null;
+      description?: string | null;
+      createdAt: any;
+      updatedAt: any;
+      author: {
+        __typename?: "Member";
+        displayName?: string | null;
+        image?: string | null;
+      };
+      spaceId: { __typename?: "Space"; slug: string; spaceType: SpaceType };
+    }>;
+  };
 };
 
 export type GetASpaceBlogByIdQueryVariables = Exact<{
@@ -2893,6 +2910,7 @@ export type ContentsQuery = {
         mediaType: MediaTypeEnum;
         hash?: string | null;
         title?: string | null;
+        thumbnail?: string | null;
       };
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -4207,11 +4225,11 @@ export type GetArchiveQuery = {
   };
 };
 
-export type GetAllMediaDataByArchiveIdQueryVariables = Exact<{
+export type ShelfContentQueryVariables = Exact<{
   input: GetAllMediaDataByArchiveId;
 }>;
 
-export type GetAllMediaDataByArchiveIdQuery = {
+export type ShelfContentQuery = {
   __typename?: "Query";
   getAllMediaDataByArchiveId: {
     __typename?: "MediaTypesWithNextToken";
@@ -4229,6 +4247,7 @@ export type GetAllMediaDataByArchiveIdQuery = {
         mediaType: MediaTypeEnum;
         hash?: string | null;
         title?: string | null;
+        thumbnail?: string | null;
       };
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -6943,9 +6962,19 @@ export const BlogsDocument = {
               kind: "SelectionSet",
               selections: [
                 {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "Blog" },
+                  kind: "Field",
+                  name: { kind: "Name", value: "blogs" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "Blog" },
+                      },
+                    ],
+                  },
                 },
+                { kind: "Field", name: { kind: "Name", value: "total" } },
               ],
             },
           },
@@ -7715,6 +7744,10 @@ export const ContentsDocument = {
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "title" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "thumbnail" },
                             },
                           ],
                         },
@@ -11122,13 +11155,13 @@ export const GetArchiveDocument = {
     },
   ],
 } as unknown as DocumentNode<GetArchiveQuery, GetArchiveQueryVariables>;
-export const GetAllMediaDataByArchiveIdDocument = {
+export const ShelfContentDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "query",
-      name: { kind: "Name", value: "GetAllMediaDataByArchiveId" },
+      name: { kind: "Name", value: "ShelfContent" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
@@ -11205,6 +11238,10 @@ export const GetAllMediaDataByArchiveIdDocument = {
                               kind: "Field",
                               name: { kind: "Name", value: "title" },
                             },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "thumbnail" },
+                            },
                           ],
                         },
                       },
@@ -11278,10 +11315,7 @@ export const GetAllMediaDataByArchiveIdDocument = {
       },
     },
   ],
-} as unknown as DocumentNode<
-  GetAllMediaDataByArchiveIdQuery,
-  GetAllMediaDataByArchiveIdQueryVariables
->;
+} as unknown as DocumentNode<ShelfContentQuery, ShelfContentQueryVariables>;
 export const AddOrRemoveContentsToASpaceArchiveDocument = {
   kind: "Document",
   definitions: [

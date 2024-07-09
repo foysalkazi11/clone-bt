@@ -176,24 +176,21 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
   };
 
   return (
-    <Fragment>
-      <Header type="DISCOVERY" tenant={params.tenant} tenantName={name} />
-      <div className="mb-30">
-        <Hero />
-        <div className="container">
-          <FormProvider {...methods}>
-            <div className={styles.userContentContainer}>
-              <div className={styles.userContentContainer__left}>
-                <Summary {...user?.getUserInfo!} />
-              </div>
-              <div className={styles.userContentContainer__right}>
-                <Profile loading={loading} onSubmit={onUserUpdate} />
-              </div>
+    <div className="mb-30">
+      <Hero />
+      <div className="container">
+        <FormProvider {...methods}>
+          <div className={styles.userContentContainer}>
+            <div className={styles.userContentContainer__left}>
+              <Summary {...user?.getUserInfo!} />
             </div>
-          </FormProvider>
-        </div>
+            <div className={styles.userContentContainer__right}>
+              <Profile loading={loading} onSubmit={onUserUpdate} />
+            </div>
+          </div>
+        </FormProvider>
       </div>
-    </Fragment>
+    </div>
   );
 };
 
