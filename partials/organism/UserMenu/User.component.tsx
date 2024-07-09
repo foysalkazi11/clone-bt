@@ -2,8 +2,11 @@
 import { useApolloClient } from "@apollo/client";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
-import { faUser, faRightFromBracket, faRightToBracket } from "@fortawesome/pro-light-svg-icons";
-import { signOut } from "aws-amplify/auth";
+import {
+  faUser,
+  faRightFromBracket,
+  faRightToBracket,
+} from "@fortawesome/pro-light-svg-icons";
 import imagePaths from "configs/images";
 import { useAuthMethod, useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
@@ -20,6 +23,8 @@ import { faBell } from "@fortawesome/pro-solid-svg-icons";
 const UserMenu = () => {
   const { id: tenant } = useTenant();
   const { id: user, existInTenant } = useUser();
+  const { signOut } = useAuthMethod();
+
   const isMd = useMediaQuery("md");
   const menus = useMemo(() => {
     let menu: TMenu[] = [];
@@ -34,10 +39,7 @@ const UserMenu = () => {
         {
           title: "Log Out",
           icon: faRightFromBracket,
-          handler: async () => {
-            await signOut();
-            window.location.replace(`/${tenant}`);
-          },
+          handler: () => signOut(`/${tenant}`),
         },
       ];
     }
@@ -50,7 +52,7 @@ const UserMenu = () => {
       ];
     }
     return menu;
-  }, [isMd, tenant, user]);
+  }, [isMd, signOut, tenant, user]);
 
   if (!existInTenant && !isMd) {
     return (

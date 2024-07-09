@@ -9,17 +9,10 @@ import React, { Fragment } from "react";
 
 import styles from "../Header.module.scss";
 import { useRoom } from "context/Room.context";
-import { SpaceQuery } from "@type/graphql";
-import { useTenant } from "context/Tenant.context";
 import { useParams } from "next/navigation";
-import { useSpace } from "context/Space.context";
 
 const Breadcrumb = () => {
   const { tenant, space, spaceType } = useParams<Params>();
-  const {
-    space: { name: spaceName },
-  } = useSpace();
-  console.log(useSpace());
   const { id, name, exitRoom, isRoom } = useRoom();
 
   const isTenant = !space && !spaceType;

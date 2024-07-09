@@ -792,7 +792,7 @@ export type InviteUserWhileCreatingSpaceInput = {
   email?: InputMaybe<Scalars["String"]["input"]>;
   message?: InputMaybe<Scalars["String"]["input"]>;
   role: RoleType;
-  userId: Scalars["String"]["input"];
+  userId?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
 export type JoinDateFilterObject = {
