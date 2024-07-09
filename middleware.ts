@@ -112,6 +112,8 @@ function isPublicPath(path: string, tenant: string) {
     `/account/join`,
     `/account/register`,
     `/account/verification`,
+    `/invite`,
+    `/invite/room`,
   ];
   return (
     GLOBAL_AUTH_PAGES.includes(path) ||
