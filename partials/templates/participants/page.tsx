@@ -73,26 +73,6 @@ type TFilterCriteriaOption = {
 type ParticipantsProps = {
   spaceSlug: string;
   moreMenu?: React.ReactNode;
-  // tenantId?: string;
-  // spaceId?: string;
-  // inviteModal?: boolean;
-  // setInviteModal?: (isOpen: boolean) => void;
-  // sorting?: SortingState;
-  // setSorting?: (sorting: SortingState) => void;
-  // participantSearchInput?: string;
-  // setParticipantSearchInput?: (input: string) => void;
-  // isOpenFilterPanel?: boolean;
-  // setIsOpenFilterPanel?: (isOpen: boolean) => void;
-  // isOpenCollectionPanel?: boolean;
-  // setIsOpenCollectionPanel?: (isOpen: boolean) => void;
-  // allTags?: TUserFilterCriteria[];
-  // setTags?: (tags: TUserFilterCriteria[]) => void;
-  // pageIndex?: number;
-  // setPagination?: (pagination: PaginationState) => void;
-  // rowSelection?: Record<string, boolean>;
-  // setRowSelection?: (rowSelection: Record<string, boolean>) => void;
-  // singleCollectionItems?: string[];
-  // setSingleCollectionItems?: (value: string[]) => void;
 };
 
 const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
@@ -307,26 +287,6 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
     setTags(filteredTags);
   };
 
-  const table = useReactTable({
-    data: filteredEntries?.users ?? [],
-    columns: columns,
-    manualPagination: true,
-    pageCount: -1,
-    onPaginationChange: setPagination,
-    enableMultiSort: true,
-    onSortingChange: setSorting,
-    getSortedRowModel: getSortedRowModel(),
-    getCoreRowModel: getCoreRowModel(),
-    onRowSelectionChange: setRowSelection,
-    // autoResetPageIndex: true,
-
-    state: {
-      pagination: { pageIndex, pageSize },
-      sorting,
-      rowSelection,
-    },
-  });
-
   // useEffect(() => {
   //   fetchMore({
   //     variables: {
@@ -381,12 +341,39 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
     return userFilterInput;
   };
 
+  const filterInput = useMemo(() => {
+    return {
+      ...handleArrangeUserFilterInput(spaceSlug, allTags),
+      page: pageIndex,
+      limit: pageSize,
+    };
+  }, [allTags, spaceSlug, pageIndex, pageSize]);
+
+  const table = useReactTable({
+    data: filteredEntries?.users ?? [],
+    columns: columns(filterInput),
+    manualPagination: true,
+    pageCount: -1,
+    onPaginationChange: setPagination,
+    enableMultiSort: true,
+    onSortingChange: setSorting,
+    getSortedRowModel: getSortedRowModel(),
+    getCoreRowModel: getCoreRowModel(),
+    onRowSelectionChange: setRowSelection,
+    // autoResetPageIndex: true,
+
+    state: {
+      pagination: { pageIndex, pageSize },
+      sorting,
+      rowSelection,
+    },
+  });
+
   useEffect(() => {
-    const input = handleArrangeUserFilterInput(spaceSlug, allTags);
     filterTenantUserByOptions({
-      input: { ...input, page: pageIndex, limit: pageSize },
+      input: filterInput,
     });
-  }, [filterTenantUserByOptions, allTags, spaceSlug, pageIndex, pageSize]);
+  }, [filterTenantUserByOptions, filterInput]);
 
   // filter criteria options
   const participantFilterCriteria: TFilterCriteriaOption[] = useMemo(() => {
