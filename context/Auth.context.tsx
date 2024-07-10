@@ -66,9 +66,9 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
 
   const signOut = async (redirect?: string) => {
     socket?.close();
-    // setProfile(DEFAULT_USER);
-    // await awsSignOut();
-    // if (redirect) window.location.replace(redirect);
+    setProfile(DEFAULT_USER);
+    await awsSignOut();
+    if (redirect) window.location.replace(redirect);
   };
 
   return (

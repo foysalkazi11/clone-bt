@@ -36,7 +36,7 @@ const ParticipantList = (props: { searchTerm: string }) => {
       page: page,
       spaceId: id,
       roomId,
-      searchTerm,
+      // searchTerm,
     },
   });
   const [updateLastSpaceAccess] = useMutation(UPDATE_LAST_SPACE_ACCESS);

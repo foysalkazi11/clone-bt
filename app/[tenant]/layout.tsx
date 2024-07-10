@@ -3,8 +3,6 @@ import { GET_TENANT_INFO } from "@graphql/tenant.graphql";
 import TenantProvider from "context/Tenant.context";
 import { getClient } from "library/apollo/server";
 import React from "react";
-import { AcceptRoomInviteMutation } from "../../types/server/graphql";
-
 interface TenantLayoutProps {
   params: {
     tenant: string;

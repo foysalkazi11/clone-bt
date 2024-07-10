@@ -8,6 +8,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-shrink: 0;
   box-shadow:
     0 1px 3px 0 rgba(0, 0, 0, 0.1),
     0 1px 2px 0 rgba(0, 0, 0, 0.06);
@@ -60,6 +61,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
 
   &__name {
     font-size: 14px;
@@ -72,6 +74,7 @@
     font-size: 11px;
     font-weight: 400;
     color: #70778b;
+    text-wrap: nowrap;
     // line-height: 14.63px;
     // padding: 0.5rem 1rem;
     // background-color: var(--bg);
