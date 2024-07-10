@@ -169,7 +169,7 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
               <Icon icon={faChevronDown} size={15} />
             </button>
           </Menu>
-          <SortBy onChange={(sortBy) => setSortBy(sortBy)} />
+          <SortBy onChange={(sortBy) => setSortBy(sortBy)} sortBy={sortBy} />
         </header>
 
         <ContentList

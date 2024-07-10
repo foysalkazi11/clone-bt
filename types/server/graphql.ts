@@ -623,11 +623,12 @@ export type GetAllMeetupsForASpaceInput = {
 };
 
 export type GetAllMembersOfASpaceInput = {
+  filter?: InputMaybe<FileBundleFilter>;
   forFacilitators?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
-  searchTerm?: InputMaybe<Scalars["String"]["input"]>;
+  sortBy?: InputMaybe<FileBundleSortEnum>;
   spaceId: Scalars["String"]["input"];
 };
 
@@ -3717,6 +3718,7 @@ export type SearchMessageQuery = {
       __typename?: "Message";
       _id?: string | null;
       content?: string | null;
+      createdAt?: string | null;
       senderProfile?: {
         __typename?: "UserProfile";
         _id: string;
@@ -3827,7 +3829,6 @@ export type GetAllMembersQueryVariables = Exact<{
   spaceId: Scalars["String"]["input"];
   page: Scalars["Float"]["input"];
   roomId?: InputMaybe<Scalars["String"]["input"]>;
-  searchTerm?: InputMaybe<Scalars["String"]["input"]>;
 }>;
 
 export type GetAllMembersQuery = {
@@ -9480,6 +9481,10 @@ export const SearchMessageDocument = {
                       },
                       {
                         kind: "Field",
+                        name: { kind: "Name", value: "createdAt" },
+                      },
+                      {
+                        kind: "Field",
                         name: { kind: "Name", value: "senderProfile" },
                         selectionSet: {
                           kind: "SelectionSet",
@@ -9903,14 +9908,6 @@ export const GetAllMembersDocument = {
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "searchTerm" },
-          },
-          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
-        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -9953,14 +9950,6 @@ export const GetAllMembersDocument = {
                       kind: "ObjectField",
                       name: { kind: "Name", value: "limit" },
                       value: { kind: "IntValue", value: "50" },
-                    },
-                    {
-                      kind: "ObjectField",
-                      name: { kind: "Name", value: "searchTerm" },
-                      value: {
-                        kind: "Variable",
-                        name: { kind: "Name", value: "searchTerm" },
-                      },
                     },
                   ],
                 },
