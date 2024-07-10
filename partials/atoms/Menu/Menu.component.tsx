@@ -11,10 +11,11 @@ import Popover from "@popperjs/core";
 
 export type TMenu = {
   title: string;
+  value?: string;
+  isSelected?: boolean;
   icon?: IconDefinition;
-  iconColor?: string;
   url?: string;
-  handler?: any;
+  handler?: (value?: TMenu) => void;
   submenu?: TMenu[];
   downloadable?: boolean;
 };
@@ -27,22 +28,16 @@ interface MenuProps {
 
 const Menu = (props: MenuProps) => {
   const { children, items = [], placement = "auto" } = props;
-  const [show, setShow] = useState(false);
-  const ref = useHideOnClickOutside(() => {
-    setShow(false);
-  });
+  // const [show, setShow] = useState(false);
+  // const ref = useHideOnClickOutside(() => {
+  //   setShow(false);
+  // });
 
   return (
     <TippyPopover
       placement={placement}
       content={
-        <div
-        // ref={ref}
-        // className={styles.menu}
-        // onClick={() => {
-        //   setShow(true);
-        // }}
-        >
+        <div>
           {items?.length ? (
             <div
               className={`${styles.menu__list} ${styles["menu__list--show"]}`}
@@ -70,15 +65,15 @@ const Menu = (props: MenuProps) => {
   );
 };
 
-type MenuProp = {
+type MenuItemProp = {
   menu: TMenu;
   setShow?: (value: React.SetStateAction<boolean>) => void;
 };
-const MenuItem = ({ menu, setShow = () => {} }: MenuProp) => {
+const MenuItem = ({ menu, setShow = () => {} }: MenuItemProp) => {
   if (menu?.url) {
     return (
       <Link
-        className={styles.menu__list__item}
+        className={`${styles.menu__list__item} ${menu?.isSelected && styles["menu__list__item--active"]}`}
         href={menu.url || ""}
         download={menu?.downloadable}
         onClick={(e) => {
@@ -92,12 +87,12 @@ const MenuItem = ({ menu, setShow = () => {} }: MenuProp) => {
   }
   return (
     <div
-      className={styles.menu__list__item}
+      className={`${styles.menu__list__item} ${menu?.isSelected && styles["menu__list__item--active"]}`}
       onClick={(e) => {
         e.stopPropagation();
         if (menu && menu?.handler) {
           e.preventDefault();
-          menu.handler(e);
+          menu.handler(menu);
         }
         setShow(false);
       }}
@@ -108,12 +103,10 @@ const MenuItem = ({ menu, setShow = () => {} }: MenuProp) => {
 };
 
 const IconAndText = ({ menu }: { menu: TMenu }) => {
-  const { icon = "", iconColor = "", title = "" } = menu;
+  const { icon = "", title = "", value = "" } = menu;
   return (
     <>
-      {icon && (
-        <Icon icon={icon} color={iconColor || ""} size={16} className="mr-10" />
-      )}
+      {icon && <Icon icon={icon} size={16} className="mr-10" />}
       {title}
     </>
   );

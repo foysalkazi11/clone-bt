@@ -139,9 +139,7 @@ const ContentList = (props: ContentListProps) => {
                                 submenu: shelves.map((folder) => ({
                                   title: folder.archiveName,
                                   icon: faFolders,
-                                  iconColor: folder.files?.includes(_id || "")
-                                    ? "#fe5d1f"
-                                    : "",
+                                  isSelected: folder.files?.includes(_id || ""),
                                   handler: () =>
                                     toggleShelf({
                                       files: [

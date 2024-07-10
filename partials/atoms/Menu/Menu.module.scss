@@ -34,6 +34,9 @@
         margin-right: 1rem;
       }
     }
+    &__item--active {
+      color: var(--primary-color, #fe5d1f);
+    }
 
     .stats {
       border: 0;

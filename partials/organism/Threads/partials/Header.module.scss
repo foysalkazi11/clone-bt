@@ -68,15 +68,15 @@
     color: #0c152e;
   }
 
-  &__role {
+  &__timestamp {
     font-size: 11px;
     font-weight: 400;
-    line-height: 14.63px;
     color: #70778b;
-    padding: 0.5rem 1rem;
+    // line-height: 14.63px;
+    // padding: 0.5rem 1rem;
+    // background-color: var(--bg);
+    // border-radius: 2rem;
     //background-color: #e8e5e5;
-    background-color: var(--bg);
     // opacity: 0.5;
-    border-radius: 2rem;
   }
 }

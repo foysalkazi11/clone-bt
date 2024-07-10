@@ -148,7 +148,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     }
 
     // console.log(html);
-
+    // const timestamp = createdAt && getDateDistance(+createdAt);
     return (
       <div className={styles.userInfo}>
         <div className="flex ai-center">
