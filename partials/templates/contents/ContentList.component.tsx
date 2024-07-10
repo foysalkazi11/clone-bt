@@ -122,7 +122,7 @@ const ContentList = (props: ContentListProps) => {
                       className="mr-5"
                     >
                       <IconButton
-                        variant="white"
+                        variant="fade"
                         icon={faCommentLines}
                         size={25}
                         iconSize={16}
@@ -234,7 +234,12 @@ const ContentList = (props: ContentListProps) => {
                           : []),
                       ]}
                     >
-                      <IconButton icon={faEllipsisV} size={25} iconSize={16} />
+                      <IconButton
+                        variant="fade"
+                        icon={faEllipsisV}
+                        size={25}
+                        iconSize={16}
+                      />
                     </Menu>
                   </span>
                 </div>
