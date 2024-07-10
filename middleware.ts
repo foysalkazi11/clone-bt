@@ -34,7 +34,7 @@ export async function middleware(request: NextRequest) {
 
     const email = session?.tokens?.idToken?.payload?.email as string;
 
-    // For non-tenant specific pages
+    // For non-tenant specific protected pages like tenant dashboard
     if (GLOBAL_PROTECTED_PAGES.includes(pathname)) {
       response.headers.set("email", email);
       return response;
@@ -52,7 +52,6 @@ export async function middleware(request: NextRequest) {
     }
 
     const token = session?.tokens?.idToken?.toString() || "global";
-
     response.headers.set("token", token);
 
     // If the user exists in this tenant and is logged in
@@ -89,13 +88,15 @@ export const config = {
   ],
 };
 
+// To handle only global auth pages
+const GLOBAL_AUTH_PAGES = [`/account`, `/account/join`, `/account/register`];
+// To handle only global protected pages here we would only have email and token not tenant specific info
 const GLOBAL_PROTECTED_PAGES = [
   "/account/dashboard",
   "/account/complete-profile",
 ];
 
-const GLOBAL_AUTH_PAGES = [`/account`, `/account/join`, `/account/register`];
-
+// To handle only tenant specific auth pages
 const isAuthPath = (path: string, tenant: string) => {
   const authPaths = [
     `/${tenant}/login`,
@@ -106,13 +107,9 @@ const isAuthPath = (path: string, tenant: string) => {
   return authPaths.includes(path);
 };
 
+// Superset of everything, Its checking if the page is public or not including global pages
 function isPublicPath(path: string, tenant: string) {
-  const publicPaths = [
-    `/${tenant}`,
-    `/account/join`,
-    `/account/register`,
-    `/account/verification`,
-  ];
+  const publicPaths = [`/${tenant}`, `/${tenant}/invite`];
   return (
     GLOBAL_AUTH_PAGES.includes(path) ||
     isAuthPath(path, tenant) ||
