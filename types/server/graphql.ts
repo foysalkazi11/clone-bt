@@ -3722,6 +3722,8 @@ export type SearchMessageQuery = {
       senderProfile?: {
         __typename?: "UserProfile";
         _id: string;
+        firstName?: string | null;
+        lastName?: string | null;
         displayName?: string | null;
         image?: string | null;
       } | null;
@@ -9492,6 +9494,14 @@ export const SearchMessageDocument = {
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "firstName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "lastName" },
                             },
                             {
                               kind: "Field",

@@ -41,7 +41,7 @@ const Searchbox = (props: SearchboxProps) => {
         variant="outline"
         className="mr-5"
         onClick={() => {
-          if (!show && onReset) {
+          if (show && onReset) {
             onReset();
           }
           setShow(!show);

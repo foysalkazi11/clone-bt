@@ -125,8 +125,10 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   // message List
   const list = React.useCallback((value: TList) => {
     const { content, senderProfile, createdAt } = value;
-    // console.log(content && JSON.parse(content));
 
+    const userName = `${senderProfile?.firstName}${senderProfile?.lastName}`
+      ? `${senderProfile?.firstName} ${senderProfile?.lastName}`
+      : senderProfile?.displayName;
     if (!content) {
       return "";
     }
@@ -169,10 +171,13 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
             className="mr-10"
             size={28}
           />
-          <p
-            className={styles.userInfo__name}
-            dangerouslySetInnerHTML={{ __html: html }}
-          ></p>
+          <div className="flex direction-col gap-5">
+            <p
+              className={`${styles.userInfo__description} truncate line-clamp-one`}
+              dangerouslySetInnerHTML={{ __html: html }}
+            />
+            <p className={styles.userInfo__timestamp}>{userName || ""}</p>
+          </div>
         </div>
         <p className={styles.userInfo__timestamp}>{timestamp}</p>
       </div>
