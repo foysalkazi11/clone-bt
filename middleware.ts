@@ -89,7 +89,12 @@ export const config = {
 };
 
 // To handle only global auth pages
-const GLOBAL_AUTH_PAGES = [`/account`, `/account/join`, `/account/register`];
+const GLOBAL_AUTH_PAGES = [
+  `/account`,
+  `/account/join`,
+  `/account/register`,
+  `/account/verification`,
+];
 // To handle only global protected pages here we would only have email and token not tenant specific info
 const GLOBAL_PROTECTED_PAGES = [
   "/account/dashboard",

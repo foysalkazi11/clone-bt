@@ -1,8 +1,17 @@
 "use client";
-import { HideOnDesktop, HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
+import {
+  HideOnDesktop,
+  HideOnMobile,
+} from "@atomic/atoms/Responsive/Responsive.component";
 import Header from "@atomic/organism/Header/Header.component";
 import Link from "next/link";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import styles from "../../page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useUser } from "context/Auth.context";
@@ -11,10 +20,19 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { faCameraWeb } from "@fortawesome/pro-light-svg-icons";
 import { useQuery } from "@apollo/client";
-import { GET_ALL_RECENT_SPACES, GET_ALL_SPACES, GET_GLOBAL_SPACES, GET_MY_SPACE_COUNT } from "@graphql/space.graphql";
+import {
+  GET_ALL_RECENT_SPACES,
+  GET_ALL_SPACES,
+  GET_GLOBAL_SPACES,
+  GET_MY_SPACE_COUNT,
+} from "@graphql/space.graphql";
 import { SpaceFragment } from "@type/graphql";
 import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
-import { faFlagPennant, faSearch, faSliders } from "@fortawesome/pro-regular-svg-icons";
+import {
+  faFlagPennant,
+  faSearch,
+  faSliders,
+} from "@fortawesome/pro-regular-svg-icons";
 import useInViewPort from "hooks/interface/useInViewPort";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
@@ -106,9 +124,11 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
     const total = viewAllData.total;
     const hasMoreData = total > limit * page;
     if (hasMoreData) {
-      viewAllData.fetchMore({ variables: { input: { page: page + 1, limit } } }).then(() => {
-        setPage((prev) => prev + 1);
-      });
+      viewAllData
+        .fetchMore({ variables: { input: { page: page + 1, limit } } })
+        .then(() => {
+          setPage((prev) => prev + 1);
+        });
     }
   }, [page, viewAllData]);
 
@@ -126,12 +146,12 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
         <LinkButtons />
       </HideOnDesktop>
       {/* banner */}
-      <div className={styles.hero} style={{ backgroundImage: `url(${banner})` }}>
+      {/* <div className={styles.hero} style={{ backgroundImage: `url(${banner})` }}>
         <div className={styles.hero__box}>
           <h2>{name} Spaces</h2>
           <p>Where you learn to blend life into your lifestyle</p>
         </div>
-      </div>
+      </div> */}
 
       <div className={styles.wrapper}>
         <div className={styles.wrapper__data}>
@@ -148,7 +168,9 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
               <LinkButtons />
             </HideOnMobile>
           </div>
-          <div className={`${styles.discovery} ${styles.discovery__viewAllPageContainer}`}>
+          <div
+            className={`${styles.discovery} ${styles.discovery__viewAllPageContainer}`}
+          >
             <div>
               <div className={styles.headline}>
                 <h3>{`${viewAllData?.categoryName}`}</h3>
@@ -218,7 +240,10 @@ const LinkBtn = ({
   icon = "",
   isMobile = false,
 }: LinkButProps) => (
-  <Link href={href} className={`${styles.menu__mybutton} ${isMobile ? styles.menu__mybutton__mobile : ""}`}>
+  <Link
+    href={href}
+    className={`${styles.menu__mybutton} ${isMobile ? styles.menu__mybutton__mobile : ""}`}
+  >
     {counter ? <span>{counter}</span> : null}
     {icon}
 

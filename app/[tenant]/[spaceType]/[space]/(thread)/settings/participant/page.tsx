@@ -1,12 +1,11 @@
 "use client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
 import AbsolutePanelPanel, {
   PanelHeader,
 } from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePanel.component";
 import Participants from "@atomic/templates/participants/page";
-import { faCircleUser, faGear } from "@fortawesome/pro-light-svg-icons";
+import { faGear } from "@fortawesome/pro-light-svg-icons";
 import React, { useState } from "react";
 import styles from "./page.module.scss";
 import Access from "./partials/access/Access.component";
