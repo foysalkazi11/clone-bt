@@ -239,7 +239,7 @@ export const InviteForm = ({
             {displayName || `${firstName} ${lastName}` || email}
           </p>
         </div>
-        {role && <p className={styles.userInfo__role}>{role}</p>}
+        {/* {role && <p className={styles.userInfo__role}>{role}</p>} */}
       </div>
     );
   }, []);

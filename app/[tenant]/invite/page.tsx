@@ -38,24 +38,33 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
   const spaceRedirectUrl = `/${tenant}/${spaceType}/${space}/participants`;
   const tenantRedirectUrl = `/${tenant}`;
 
+  // for accept space invite first need to login tenant (if not already)
+  const tenantLoginWithRedirectLink = () => {
+    notification("warning", `You first need to login in ${tenant} tenant.`);
+    const redirectUrl = `/${tenant}/invite?itk=${token}&spaceType=${spaceType}&space=${space}&email=${email}`;
+    const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
+    router.push(
+      `/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
+    );
+  };
+
+  // accept space invite
   const handleSpaceAccept = async () => {
     if (!token || !tenant)
       return notification("error", "Invalid token or tenant");
     try {
-      const data = await acceptSpaceInvite({ variables: { token: token } });
-      //  const encodedRedirectUrl = encodeURIComponent(redirectUrl);
       if (isUser) {
+        const data = await acceptSpaceInvite({ variables: { token: token } });
         router.push(spaceRedirectUrl);
       } else {
-        router.push(
-          `/${tenant}/login?loginEmail=${email}&redirectUrl=${spaceRedirectUrl}`,
-        );
+        tenantLoginWithRedirectLink();
       }
     } catch (error: any) {
       notification("error", error?.message || "Failed to accept invite");
     }
   };
 
+  // accept tenant invite
   const handleTenantAccept = async () => {
     if (!token || !tenant)
       return notification("error", "Invalid token or tenant");
@@ -71,18 +80,15 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
     }
   };
 
+  // sigh out if logged in with different email address
   const handleSingOut = async () => {
     try {
       await authMethods.signOut();
       await client.clearStore();
       await signOut();
-      // if (space) {
-      //   const redirectUrl = `/${tenant}/invite?itk=${token}&spaceType=${spaceType}&space=${space}&email=${email}`;
-      //   const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
-      //   router.push(
-      //     `/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
-      //   );
-      // }
+      if (space) {
+        tenantLoginWithRedirectLink();
+      }
 
       // else {
       //   router.push(`/${tenant}/signup?signupEmail=${email}`);
