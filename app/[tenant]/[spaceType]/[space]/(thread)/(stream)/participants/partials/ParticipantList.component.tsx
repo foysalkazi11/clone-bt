@@ -19,6 +19,7 @@ import {
 import { Member } from "@type/graphql";
 import { ListSkeleton, GridSkeleton } from "./Skeleton.component";
 import { List, Grid } from "./View.component";
+import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 
 const ParticipantList = (props: { searchTerm: string }) => {
   const { searchTerm } = props;
@@ -88,9 +89,7 @@ const ParticipantList = (props: { searchTerm: string }) => {
             </button>
           </li>
         </menu>
-        <button>
-          <Icon icon={faArrowDownArrowUp} size={15} /> Sort
-        </button>
+        {/* <SortBy /> */}
       </header>
 
       <section className={styles.container}>

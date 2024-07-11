@@ -80,6 +80,16 @@ const cache: InMemoryCacheConfig = {
             return newItems;
           },
         },
+        listUserFileBundle: {
+          // keyArgs: (args, context) => {
+          //   console.log(args, context);
+          //   return [args!.input.filter.searchTerm];
+          // },
+          keyArgs: ["$input"],
+          merge(existing, incoming) {
+            return incoming;
+          },
+        },
       },
     },
   },

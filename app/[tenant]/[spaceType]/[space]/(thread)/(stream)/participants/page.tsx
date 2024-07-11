@@ -15,6 +15,7 @@ import { useRoom } from "context/Room.context";
 import { useRouter } from "next/navigation";
 import routes from "routes";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
+import { debounce } from "utils/debounce";
 
 type Panels = "ParticipantList" | "InviteParticipant";
 
@@ -70,7 +71,9 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
         {panel !== "InviteParticipant" && (
           <Searchbox
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) =>
+              debounce(() => setSearchTerm(e.target.value), 2000)
+            }
             onReset={() => setSearchTerm("")}
           />
         )}

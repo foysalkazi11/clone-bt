@@ -623,11 +623,12 @@ export type GetAllMeetupsForASpaceInput = {
 };
 
 export type GetAllMembersOfASpaceInput = {
+  filter?: InputMaybe<FileBundleFilter>;
   forFacilitators?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
-  searchTerm?: InputMaybe<Scalars["String"]["input"]>;
+  sortBy?: InputMaybe<FileBundleSortEnum>;
   spaceId: Scalars["String"]["input"];
 };
 
@@ -3828,6 +3829,7 @@ export type GetAllMembersQueryVariables = Exact<{
   page: Scalars["Float"]["input"];
   roomId?: InputMaybe<Scalars["String"]["input"]>;
   searchTerm?: InputMaybe<Scalars["String"]["input"]>;
+  sortBy?: InputMaybe<FileBundleSortEnum>;
 }>;
 
 export type GetAllMembersQuery = {
@@ -9911,6 +9913,17 @@ export const GetAllMembersDocument = {
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "sortBy" },
+          },
+          type: {
+            kind: "NamedType",
+            name: { kind: "Name", value: "FileBundleSortEnum" },
+          },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -9956,10 +9969,27 @@ export const GetAllMembersDocument = {
                     },
                     {
                       kind: "ObjectField",
-                      name: { kind: "Name", value: "searchTerm" },
+                      name: { kind: "Name", value: "filter" },
+                      value: {
+                        kind: "ObjectValue",
+                        fields: [
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "searchTerm" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "searchTerm" },
+                            },
+                          },
+                        ],
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "sortBy" },
                       value: {
                         kind: "Variable",
-                        name: { kind: "Name", value: "searchTerm" },
+                        name: { kind: "Name", value: "sortBy" },
                       },
                     },
                   ],

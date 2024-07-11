@@ -25,7 +25,6 @@ import useCopyMessage from "../hooks/useCopyMessage";
 
 import styles from "./SpaceThread.module.scss";
 import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
-import Modal from "@atomic/molecules/Modal/Modal.component";
 import usePagination from "../hooks/usePagination";
 import useSubscribe from "../hooks/useSubscribe";
 import usePinMessage from "../hooks/usePin";
@@ -35,6 +34,7 @@ import { useRoom } from "context/Room.context";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { MessageParams } from "../types";
 import imagePaths from "configs/images";
+import MediaModal from "@atomic/molecules/Modal/Media/MediaModal.component";
 
 const SpaceThread = () => {
   const { receiver } = useParams<MessageParams>();
@@ -125,7 +125,7 @@ const SpaceThread = () => {
   const onViewReplies = useReplies();
   const onPinMessage = usePinMessage();
 
-  const { content, show, onShow, onHide } = useModal();
+  const modal = useModal();
 
   const onHideDrawer = () => {
     setShowDrawer(false);
@@ -138,13 +138,7 @@ const SpaceThread = () => {
       onClose={onHideDrawer}
       onRelease={onHideDrawer}
     >
-      <Modal className={styles.modal} show={show} hideModal={onHide}>
-        {content.image ? (
-          <img src={content.image} alt="" className={styles.modal__image} />
-        ) : (
-          <Docviewer file={content.file} onHide={onHide} />
-        )}
-      </Modal>
+      <MediaModal {...modal} />
       <div className={styles.feed}>
         <ThreadHeader
           isRoom={isRoom}
@@ -169,7 +163,7 @@ const SpaceThread = () => {
               key={post._id}
               selected={selected}
               posts={postsRef.current}
-              onModal={onShow}
+              onModal={modal.onShow}
               onReply={handleReply}
               onViewReply={onViewReplies}
               onSubscribe={onSubscribe}
