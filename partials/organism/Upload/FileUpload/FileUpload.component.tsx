@@ -12,6 +12,7 @@ export type TFileInfo = {
   uploadProgress: number;
   id: string;
   url: string;
+  thumbnail: string;
   hash: string;
   file: File;
   isUpdatedBacked: boolean;
@@ -30,7 +31,7 @@ const FileUpload = ({
 
   const updateUploadedFiles = (
     id: string,
-    updateObj: { url: string; hash?: string },
+    updateObj: { url: string; thumbnail: string; hash?: string },
   ) => {
     setUploadedFiles((prev) =>
       prev.map((file) => (file.id === id ? { ...file, ...updateObj } : file)),
@@ -43,7 +44,12 @@ const FileUpload = ({
 
     const updateLocalFiles = (
       id: string,
-      updateObj: { url: string; hash?: string; uploadProgress: number },
+      updateObj: {
+        url: string;
+        thumbnail: string;
+        uploadProgress: number;
+        hash?: string;
+      },
     ) => {
       localFiles = localFiles.map((file) =>
         file.id === id ? { ...file, ...updateObj } : file,
@@ -63,21 +69,31 @@ const FileUpload = ({
               request_id: id,
               onUploadProgress: (arg) => onUploadProgress(arg, id),
             });
+
             const { blurhash_code, file_url } = response.data.data;
-            updateUploadedFiles(id, { url: file_url, hash: blurhash_code });
+            updateUploadedFiles(id, {
+              url: file_url,
+              hash: blurhash_code,
+              thumbnail: "",
+            });
             updateLocalFiles(id, {
               url: file_url,
               hash: blurhash_code,
               uploadProgress: 100,
+              thumbnail: "",
             });
           } else {
-            const url = await uploadFile({
+            const { url, thumbnail } = await uploadFile({
               file: fileObj,
               request_id: id,
               onUploadProgress: (arg) => onUploadProgress(arg, id),
             });
-            updateUploadedFiles(id, { url });
-            updateLocalFiles(id, { url, uploadProgress: 100 });
+            updateUploadedFiles(id, { url, thumbnail });
+            updateLocalFiles(id, {
+              url,
+              thumbnail,
+              uploadProgress: 100,
+            });
           }
         }
       }
@@ -99,6 +115,7 @@ const FileUpload = ({
         uploadProgress: 0,
         url: "",
         hash: "",
+        thumbnail: "",
         id: `${Date.now()}-${i}-${file.name}`,
         file,
         isUpdatedBacked: false,

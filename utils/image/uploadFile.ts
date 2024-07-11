@@ -19,5 +19,8 @@ export async function uploadFile(args: UploadOptions) {
     },
     onUploadProgress,
   });
-  return response.data.filePath;
+  return {
+    url: response.data.filePath || "",
+    thumbnail: response.data.thumbnail || "",
+  };
 }
