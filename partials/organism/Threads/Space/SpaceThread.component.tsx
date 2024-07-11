@@ -1,4 +1,4 @@
-import React, { Fragment, useRef, useState } from "react";
+import React, { Fragment, useEffect, useRef, useState } from "react";
 import { Drawer } from "vaul";
 
 import Posts from "../partials/Streams.component";
@@ -131,6 +131,10 @@ const SpaceThread = () => {
     setShowDrawer(false);
     setSelected(DEFAULT_SELECTED);
   };
+
+  useEffect(() => {
+    onSubscribe();
+  }, [onSubscribe]);
 
   return (
     <Drawer.Root
