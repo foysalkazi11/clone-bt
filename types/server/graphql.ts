@@ -3738,9 +3738,12 @@ export type SearchMessageQuery = {
       __typename?: "Message";
       _id?: string | null;
       content?: string | null;
+      createdAt?: string | null;
       senderProfile?: {
         __typename?: "UserProfile";
         _id: string;
+        firstName?: string | null;
+        lastName?: string | null;
         displayName?: string | null;
         image?: string | null;
       } | null;
@@ -9628,6 +9631,10 @@ export const SearchMessageDocument = {
                       },
                       {
                         kind: "Field",
+                        name: { kind: "Name", value: "createdAt" },
+                      },
+                      {
+                        kind: "Field",
                         name: { kind: "Name", value: "senderProfile" },
                         selectionSet: {
                           kind: "SelectionSet",
@@ -9635,6 +9642,14 @@ export const SearchMessageDocument = {
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "firstName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "lastName" },
                             },
                             {
                               kind: "Field",

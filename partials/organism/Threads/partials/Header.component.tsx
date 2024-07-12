@@ -37,6 +37,8 @@ import Image from "@tiptap/extension-image";
 import TextAlign from "@tiptap/extension-text-align";
 import Link from "@tiptap/extension-link";
 import Mention from "@tiptap/extension-mention";
+import getDateDistance from "utils/date/getDateDistance";
+import { format, isToday } from "date-fns";
 
 type TList = SearchMessageQuery["listSearchContext"]["items"][number];
 interface ThreadHeaderProps {
@@ -122,11 +124,25 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
 
   // message List
   const list = React.useCallback((value: TList) => {
-    const { content, senderProfile } = value;
-    // console.log(content && JSON.parse(content));
+    const { content, senderProfile, createdAt } = value;
 
+    const userName = `${senderProfile?.firstName}${senderProfile?.lastName}`
+      ? `${senderProfile?.firstName} ${senderProfile?.lastName}`
+      : senderProfile?.displayName;
     if (!content) {
       return "";
+    }
+    let timestamp = "";
+    if (createdAt) {
+      // Convert the timestamp to a Date object
+      const date = new Date(+createdAt);
+      if (isToday(date)) {
+        // Format the date to "h:mm a" (e.g., "9:32 AM")
+        timestamp = format(date, "h:mm a");
+      } else {
+        // Format the date to "MMM dd" (e.g., "Jul 20")
+        timestamp = format(date, "MMM dd");
+      }
     }
     let html = "";
 
@@ -147,8 +163,6 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
       html = content;
     }
 
-    // console.log(html);
-
     return (
       <div className={styles.userInfo}>
         <div className="flex ai-center">
@@ -157,11 +171,15 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
             className="mr-10"
             size={28}
           />
-          <p
-            className={styles.userInfo__name}
-            dangerouslySetInnerHTML={{ __html: html }}
-          ></p>
+          <div className="flex direction-col gap-5">
+            <p
+              className={`${styles.userInfo__description} truncate line-clamp-one`}
+              dangerouslySetInnerHTML={{ __html: html }}
+            />
+            <p className={styles.userInfo__timestamp}>{userName || ""}</p>
+          </div>
         </div>
+        <p className={styles.userInfo__timestamp}>{timestamp}</p>
       </div>
     );
   }, []);

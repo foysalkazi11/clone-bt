@@ -19,6 +19,8 @@ import { uploadImage, uploadImageByPath } from "utils/image/uploadImage";
 import imagePaths from "configs/images";
 import axios from "axios";
 import { toast } from "react-toastify";
+import Button from "@atomic/atoms/Button/Button.component";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 const spaceProfileSchema = z.object({
   name: z.string(),
@@ -40,7 +42,8 @@ const SpaceProfile = ({ params }: SpaceProfileProps) => {
     defaultValues: spaceProfileDefault,
   });
 
-  const [changeSettings] = useMutation(EDIT_SPACE);
+  const [changeSettings, { loading: editSpaceLoading }] =
+    useMutation(EDIT_SPACE);
 
   const [banner, setBanner] = useState<File | string>("");
   const [image, setImage] = useState<File | Image | null>(null);
@@ -108,13 +111,16 @@ const SpaceProfile = ({ params }: SpaceProfileProps) => {
     <SpaceWrapper>
       <FormProvider {...methods}>
         <Actionbar title="Space Profile">
-          <IconButton
+          {/* <IconButton
             icon={faSave}
             variant="outline"
             onClick={methods.handleSubmit(onSpaceChange)}
-          />
+          /> */}
         </Actionbar>
-        <form className={styles.form}>
+        <form
+          className={styles.form}
+          onSubmit={methods.handleSubmit(onSpaceChange)}
+        >
           <h3 className={styles.form__title}>About Space</h3>
           <Textfield name="name" label="Space Name" className="mt-40 mb-30" />
           <Textarea name="description" label="Description" className="mb-40" />
@@ -183,6 +189,19 @@ const SpaceProfile = ({ params }: SpaceProfileProps) => {
                 </div>
               </fieldset>
             </div>
+          </div>
+          <div className={styles.submitBtn}>
+            <Button
+              type="submit"
+              align="center"
+              variant="contained"
+              color="secondary"
+              width={220}
+              // onClick={handleInvite}
+              disabled={editSpaceLoading}
+            >
+              {editSpaceLoading ? <Spinner size={24} /> : "Save Profile"}
+            </Button>
           </div>
         </form>
       </FormProvider>

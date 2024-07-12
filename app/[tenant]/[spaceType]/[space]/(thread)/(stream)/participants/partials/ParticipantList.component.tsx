@@ -96,7 +96,7 @@ const ParticipantList = (props: { searchTerm: string }) => {
             </button>
           </li>
         </menu>
-        <SortBy onChange={setSortBy} />
+        <SortBy sortBy={sortBy} onChange={setSortBy} />
       </header>
 
       <section className={styles.container}>

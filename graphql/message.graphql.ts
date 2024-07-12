@@ -114,10 +114,14 @@ export const SEARCH_MESSAGE = gql(`
     items {
       _id
       content
+      createdAt
       senderProfile {
         _id
+        firstName
+        lastName
         displayName
         image
+        
       }
     }
   }

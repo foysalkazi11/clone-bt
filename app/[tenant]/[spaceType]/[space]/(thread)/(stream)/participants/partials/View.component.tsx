@@ -48,7 +48,7 @@ export const Grid = (props: IParticipants) => {
         </Link>
         <figcaption className={styles.member__content}>
           <div className="flex ai-center pb-5">
-            <Status className="mr-10" online={onlineStatus[member._id]} />{" "}
+            <Status className="mr-5" online={onlineStatus[member._id]} />{" "}
             <h3>
               {`${member.firstName || ""}${member.lastName || ""}`
                 ? `${member.firstName || ""} ${member.lastName || ""}`

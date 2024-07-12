@@ -2,13 +2,8 @@
 import React, { useMemo } from "react";
 import styles from "./page.module.scss";
 import { useApolloClient, useMutation } from "@apollo/client";
-import {
-  ACCEPT_SPACE_INVITE,
-  ACCEPT_TENANT_INVITE,
-} from "@graphql/tenant.graphql";
 import notification from "@atomic/atoms/Notification.component";
 import { useRouter } from "next/navigation";
-import routes from "routes";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useAuthMethod, useUser } from "context/Auth.context";
 import { signOut } from "aws-amplify/auth";
@@ -41,16 +36,30 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
   );
   const router = useRouter();
   const client = useApolloClient();
-  const spaceRedirectUrl = `/${tenant}/${spaceType}/${space}/participants`;
 
+  // for accept space invite first need to login tenant (if not already)
+  const tenantLoginWithRedirectLink = () => {
+    notification("warning", `You first need to login in ${tenant} tenant.`);
+    const redirectUrl = `/${tenant}/invite?itk=${token}&spaceType=${spaceType}&space=${space}&email=${email}`;
+    const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
+    router.push(
+      `/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
+    );
+  };
+
+  // accept room invite
   const handleRoomInviteAccept = async () => {
     if (!token || !tenant)
       return notification("error", "Invalid token or tenant");
     try {
-      await acceptRoomInvite({ variables: { token: token } });
-      router.push(
-        `/${tenant}/${spaceType}/${space}/participants?room=${roomId}`,
-      );
+      if (isUser) {
+        await acceptRoomInvite({ variables: { token: token } });
+        router.push(
+          `/${tenant}/${spaceType}/${space}/participants?room=${roomId}`,
+        );
+      } else {
+        tenantLoginWithRedirectLink();
+      }
     } catch (error: any) {
       notification("error", error?.message || "Failed to accept invite");
     }
@@ -62,14 +71,11 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
       await client.clearStore();
       await signOut();
       if (space) {
-        const redirectUrl = `/${tenant}/invite/room?roomId=${roomId}itk=${token}&spaceType=${spaceType}&space=${space}&email=${email}`;
-        const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
-        router.push(
-          `/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
-        );
-      } else {
-        router.push(`/${tenant}/signup?signupEmail=${email}`);
+        tenantLoginWithRedirectLink();
       }
+      // else {
+      //   router.push(`/${tenant}/signup?signupEmail=${email}`);
+      // }
     } catch (error) {
       notification("error", "Failed to sign out");
     }

@@ -76,7 +76,7 @@ const RoomList = ({ showForm }: RoomListProps) => {
           {/* <button>
             <Icon icon={faArrowDownArrowUp} size={15} /> Sort
           </button> */}
-          <SortBy onChange={setSortBy} />
+          <SortBy sortBy={sortBy} onChange={setSortBy} />
         </div>
         {loading ? (
           <RoomListSkeleton />

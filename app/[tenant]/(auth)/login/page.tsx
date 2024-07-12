@@ -41,6 +41,7 @@ const LoginPage = ({ params }: PageProps) => {
   const { signIn } = useAuthMethod();
   const searchParams = useSearchParams();
   const loginEmail = searchParams.get("loginEmail");
+  const redirectUrl = searchParams.get("redirectUrl");
 
   const { register, handleSubmit, setValue, getValues } = useForm<TLogin>({
     resolver: zodResolver(loginSchema),
@@ -65,7 +66,12 @@ const LoginPage = ({ params }: PageProps) => {
       });
       const existence = result && result.data && result.data.checkUserExistence;
       if (existence === StatusType.CurrentTenantExist) {
-        window.location.replace(`/${params.tenant}`);
+        // if redirectUrl (used for redirect invite page after login)
+        if (redirectUrl) {
+          window.location.replace(redirectUrl);
+        } else {
+          window.location.replace(`/${params.tenant}`);
+        }
       } else if (existence === StatusType.DifferentTenantExist) {
         await sendUserAttributeVerificationCode({
           userAttributeKey: "email",

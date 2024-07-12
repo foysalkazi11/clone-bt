@@ -100,7 +100,7 @@ const BlogList = () => {
       <div className={styles.wrapper}>
         <div className={styles.actions}>
           <span>{blogs?.length || 0} Results</span>
-          <SortBy onChange={(sortBy) => setSortBy(sortBy)} />
+          <SortBy onChange={(sortBy) => setSortBy(sortBy)} sortBy={sortBy} />
         </div>
         {loading ? (
           <BlogListSkeleton />

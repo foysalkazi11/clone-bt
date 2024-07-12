@@ -44,7 +44,6 @@ export const TippyPopover = ({
       placement={placement}
       animation="fade"
       arrow={true}
-      hideOnClick={true}
       //theme="light-border"
       // Need to ensure it can be tabbed to directly after with no clipping issues
       appendTo="parent"
@@ -52,18 +51,6 @@ export const TippyPopover = ({
       onHide={() => setAriaExpanded(false)}
       content={content}
       {...props}
-      // render={(attrs) => (
-      //   <div
-      //     id="tooltip"
-      //     role="tooltip"
-      //     tabIndex={-1}
-      //     {...attrs}
-      //     data-popper-placement={placement}
-      //   >
-      //     {content}
-      //     <div id="arrow" data-popper-arrow />
-      //   </div>
-      // )}
     >
       <div aria-haspopup={true} aria-expanded={ariaExpanded}>
         {children}
