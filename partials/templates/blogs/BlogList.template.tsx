@@ -39,6 +39,7 @@ import useShelf, { useShelves } from "hooks/api/useShelf";
 import useStream from "hooks/api/useStream";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
+import useDebounce from "hooks/useDebounce";
 const numberArray = createNumArray(5);
 
 const BlogList = () => {
@@ -53,9 +54,15 @@ const BlogList = () => {
     FileBundleSortEnum.Ascending,
   );
 
+  const query = useDebounce(searchTerm, 500);
   const { data, loading } = useQuery(GET_SPACE_BLOGS, {
     variables: {
-      input: { spaceId: id, roomSlug: roomId, filter: { searchTerm }, sortBy },
+      input: {
+        spaceId: id,
+        roomSlug: roomId,
+        filter: { searchTerm: query },
+        sortBy,
+      },
     },
   });
 

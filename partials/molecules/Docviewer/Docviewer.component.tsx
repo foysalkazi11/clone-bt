@@ -1,7 +1,13 @@
+/* eslint-disable react-hooks/rules-of-hooks */
 "use client";
-import React, { Fragment } from "react";
+import React, { Fragment, useMemo } from "react";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import { faArrowDownToLine, faEllipsisV, faShareNodes, faTimes } from "@fortawesome/pro-regular-svg-icons";
+import {
+  faArrowDownToLine,
+  faEllipsisV,
+  faShareNodes,
+  faTimes,
+} from "@fortawesome/pro-regular-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { FILE_TYPE_ICONS } from "data/icons";
 
@@ -16,7 +22,31 @@ interface DocviewerProps {
 }
 const Docviewer = (props: DocviewerProps) => {
   const { file, onHide } = props;
-  if (!file) return;
+
+  if (!file || file == null) return;
+
+  const type = useMemo(() => {
+    if (file.type === "mp4") {
+      return "video";
+    } else if (file.type === "mp3") {
+      return "audio";
+    } else {
+      return "document";
+    }
+  }, [file.type]);
+
+  console.log(file.type);
+
+  if (type === "audio") {
+    return (
+      <audio controls>
+        <source src={file.url} type="audio/ogg" />
+        <source src={file.url} type="audio/mpeg" />
+        Your browser does not support the audio element.
+      </audio>
+    );
+  }
+
   return (
     <Fragment>
       <header className={styles.file__header}>
@@ -42,11 +72,20 @@ const Docviewer = (props: DocviewerProps) => {
           <IconButton icon={faEllipsisV} />
         </span>
       </header>
-      <iframe
-        className={styles.file__frame}
-        // frameBorder={"0"}
-        src={file !== null ? `https://docs.google.com/gview?url=${encodeURI(file.url)}&embedded=true` : ""}
-      />
+      {type === "document" && (
+        <iframe
+          className={styles.file__frame}
+          src={`https://docs.google.com/gview?url=${encodeURI(file.url)}&embedded=true`}
+        />
+      )}
+      {type === "video" && (
+        <video
+          controls
+          className={styles.file__frame}
+          autoPlay={false}
+          src={file.url}
+        />
+      )}
     </Fragment>
   );
 };

@@ -32,6 +32,7 @@ import Menu from "@atomic/atoms/Menu/Menu.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 
 import styles from "./page.module.scss";
+import useDebounce from "hooks/useDebounce";
 
 const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
   const { archiveId, space } = props.params;
@@ -46,18 +47,20 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
     FileBundleSortEnum.Ascending,
   );
 
+  const query = useDebounce(searchTerm, 500);
+
   const { data: shelfdata } = useQuery(GET_ARCHIVE, {
     variables: { archiveId },
   });
   const { data, loading, fetchMore } = useQuery(GET_SHELF_CONTENT, {
     variables: {
-      input: {
-        limit: 10,
-        archiveId,
-        nextToken: "",
-      },
+      limit: 10,
+      archiveId,
+      mediaType,
+      searchTerm: query,
+      sortBy,
+      nextToken: null,
     },
-    fetchPolicy: "cache-and-network",
   });
 
   const shelf = shelfdata?.getASpaceArchiveById || null;
@@ -74,11 +77,7 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
     if (data.getAllMediaDataByArchiveId && hasMoreData) {
       fetchMore({
         variables: {
-          input: {
-            archiveId,
-            limit: 10,
-            nextToken: data.getAllMediaDataByArchiveId.nextToken,
-          },
+          nextToken: data.getAllMediaDataByArchiveId.nextToken,
         },
       });
     }

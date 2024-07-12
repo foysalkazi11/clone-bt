@@ -27,6 +27,7 @@ import { useSpace } from "context/Space.context";
 import { useQuery } from "@apollo/client";
 import { GET_ALL_ROOMS } from "@graphql/room.graphql";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
+import useDebounce from "hooks/useDebounce";
 
 type TRoom = GetAllRoomsQuery["getAllSpaceRooms"][number];
 const numberArray = createNumArray(5);
@@ -37,15 +38,18 @@ interface RoomListProps {
 
 const RoomList = ({ showForm }: RoomListProps) => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [mediaType, setMediaType] = useState<MediaTypeEnum>(MediaTypeEnum.All);
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
     FileBundleSortEnum.Ascending,
   );
 
+  const query = useDebounce(searchTerm, 500);
+
   const { id: spaceId } = useSpace();
 
   const { data, loading } = useQuery(GET_ALL_ROOMS, {
-    variables: { input: { spaceId, searchTerm } },
+    variables: {
+      input: { spaceId, filter: { searchTerm: query }, sortBy },
+    },
   });
 
   return (
@@ -72,7 +76,7 @@ const RoomList = ({ showForm }: RoomListProps) => {
           {/* <button>
             <Icon icon={faArrowDownArrowUp} size={15} /> Sort
           </button> */}
-          <SortBy onChange={(sortBy) => setSortBy(sortBy)} sortBy={sortBy} />
+          <SortBy sortBy={sortBy} onChange={setSortBy} />
         </div>
         {loading ? (
           <RoomListSkeleton />

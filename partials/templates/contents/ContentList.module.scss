@@ -2,7 +2,7 @@
 
 .images {
   display: grid;
-  gap: 2rem;
+  gap: 1rem;
   grid-template-columns: repeat(3, 1fr);
   margin: auto;
   @include respond(sm) {

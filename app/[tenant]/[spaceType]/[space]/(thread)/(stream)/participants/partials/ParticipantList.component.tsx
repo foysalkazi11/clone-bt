@@ -16,16 +16,23 @@ import {
   faBars,
   faArrowDownArrowUp,
 } from "@fortawesome/pro-light-svg-icons";
-import { Member } from "@type/graphql";
+import { FileBundleSortEnum, Member } from "@type/graphql";
 import { ListSkeleton, GridSkeleton } from "./Skeleton.component";
 import { List, Grid } from "./View.component";
+import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 
 const ParticipantList = (props: { searchTerm: string }) => {
   const { searchTerm } = props;
   const params = useParams();
   const { id } = useSpace();
-  const { slug: roomId = "", isRoom } = useRoom();
+  const { slug: roomId = "" } = useRoom();
+
   const [showList, setShowList] = useState(false);
+  const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
+    FileBundleSortEnum.Ascending,
+  );
+  console.log(sortBy);
+
   const [page] = useState(1);
 
   const status = useReactiveVar(userStatus);
@@ -36,7 +43,8 @@ const ParticipantList = (props: { searchTerm: string }) => {
       page: page,
       spaceId: id,
       roomId,
-      // searchTerm,
+      searchTerm,
+      sortBy,
     },
   });
   const [updateLastSpaceAccess] = useMutation(UPDATE_LAST_SPACE_ACCESS);
@@ -88,9 +96,7 @@ const ParticipantList = (props: { searchTerm: string }) => {
             </button>
           </li>
         </menu>
-        <button>
-          <Icon icon={faArrowDownArrowUp} size={15} /> Sort
-        </button>
+        <SortBy sortBy={sortBy} onChange={setSortBy} />
       </header>
 
       <section className={styles.container}>

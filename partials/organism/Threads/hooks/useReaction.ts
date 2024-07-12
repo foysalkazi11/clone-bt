@@ -64,7 +64,7 @@ const useReactionOnMessage = () => {
                 return newReactions;
               }
 
-              const isUserReactExist = item!.userList.some(
+              const isUserReactExist = item!.userList!.some(
                 (user) => readField("_id", user.userId) === userId,
               );
 
@@ -73,10 +73,10 @@ const useReactionOnMessage = () => {
                 const newReactions: Message["emojis"] = [];
                 emojis.forEach((emoji) => {
                   if (emoji.emojiCode === code) {
-                    if (emoji.userList.length === 1) return;
+                    if (emoji.userList!.length === 1) return;
                     newReactions.push({
                       ...emoji,
-                      userList: emoji.userList.filter(
+                      userList: emoji.userList!.filter(
                         (user) => user.userId._id !== userId,
                       ),
                     });
@@ -89,7 +89,7 @@ const useReactionOnMessage = () => {
                     ? {
                         ...emoji,
                         userList: [
-                          ...emoji.userList,
+                          ...emoji.userList!,
                           { userId: { _id: userId, displayName: name } },
                         ],
                       }
