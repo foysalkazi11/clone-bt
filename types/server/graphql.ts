@@ -1161,7 +1161,7 @@ export type Mutation = {
   /**   Group */
   createNewGroup: Group;
   /**   Media Data */
-  createNewMediaData: Scalars["String"]["output"];
+  createNewMediaData: MediaTypesWithNextToken;
   /**   Meetup */
   createNewMeetup: Scalars["String"]["output"];
   /**   Space */
@@ -4311,7 +4311,38 @@ export type CreateNewMediaDataMutationVariables = Exact<{
 
 export type CreateNewMediaDataMutation = {
   __typename?: "Mutation";
-  createNewMediaData: string;
+  createNewMediaData: {
+    __typename?: "MediaTypesWithNextToken";
+    mediaData: Array<{
+      __typename?: "MediaType";
+      _id: string;
+      createdAt?: string | null;
+      media: {
+        __typename?: "MediaDataType";
+        name?: string | null;
+        url?: string | null;
+        type?: string | null;
+        image?: string | null;
+        mediaType: MediaTypeEnum;
+        hash?: string | null;
+        title?: string | null;
+        thumbnail?: string | null;
+      };
+      spaceInfo?: {
+        __typename?: "BasicSpace";
+        name: string;
+        slug: string;
+        spaceType: string;
+        _id: string;
+      } | null;
+      roomInfo?: {
+        __typename?: "BasicRoom";
+        slug: string;
+        _id?: string | null;
+      } | null;
+      senderInfo?: { __typename?: "UserProfile"; image?: string | null } | null;
+    }>;
+  };
 };
 
 export type LinkPreviewQueryVariables = Exact<{
@@ -11704,6 +11735,121 @@ export const CreateNewMediaDataDocument = {
                 },
               },
             ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "mediaData" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "media" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "name" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "url" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "type" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "image" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "mediaType" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "hash" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "title" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "thumbnail" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaceInfo" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "name" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "slug" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "spaceType" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "roomInfo" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "slug" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "senderInfo" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "image" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "createdAt" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
           },
         ],
       },
