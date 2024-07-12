@@ -125,7 +125,7 @@ const documents = {
     types.ShelfContentDocument,
   "\n  mutation AddOrRemoveContentsToASpaceArchive(\n    $input: AddOrRemoveBlogsToASpaceArchiveInput!\n  ) {\n    addOrRemoveContentsToASpaceArchive(input: $input)\n  }\n":
     types.AddOrRemoveContentsToASpaceArchiveDocument,
-  "\n  mutation CreateNewMediaData($input: NewMediaDataInput!) {\n  createNewMediaData(input: $input)\n}\n":
+  "\n mutation CreateNewMediaData($input: NewMediaDataInput!) {\n  createNewMediaData(input: $input) {\n     mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title\n          thumbnail\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n  }\n}\n":
     types.CreateNewMediaDataDocument,
   "\n query LinkPreview($link: String) {\n  linkPreview(link: $link) {\n    _id\n\t\tlink\n\t\ttitle\n\t\tdescription\n\t\timage\n\t\tplatform{\n\t\t\tname\n\t\t\tfavicon\n\t\t}\n  }\n}\n":
     types.LinkPreviewDocument,
@@ -561,8 +561,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation CreateNewMediaData($input: NewMediaDataInput!) {\n  createNewMediaData(input: $input)\n}\n",
-): (typeof documents)["\n  mutation CreateNewMediaData($input: NewMediaDataInput!) {\n  createNewMediaData(input: $input)\n}\n"];
+  source: "\n mutation CreateNewMediaData($input: NewMediaDataInput!) {\n  createNewMediaData(input: $input) {\n     mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title\n          thumbnail\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n  }\n}\n",
+): (typeof documents)["\n mutation CreateNewMediaData($input: NewMediaDataInput!) {\n  createNewMediaData(input: $input) {\n     mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title\n          thumbnail\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
