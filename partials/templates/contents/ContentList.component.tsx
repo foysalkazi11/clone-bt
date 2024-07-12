@@ -7,7 +7,6 @@ import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import {
   faInfo,
   faCommentLines,
-  faShelves,
   faFolders,
   faTrash,
   faEllipsisV,
@@ -18,25 +17,23 @@ import {
 import { ContentsQuery, MediaTypeEnum } from "@type/graphql";
 import { FILE_TYPE_ICONS } from "data/icons";
 import Link from "next/link";
-import React, { Fragment, useMemo } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import routes from "routes";
 import getDateDistance from "utils/date/getDateDistance";
-
 import styles from "./ContentList.module.scss";
 import MediaModal, {
   useModal,
 } from "@atomic/molecules/Modal/Media/MediaModal.component";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useNavigation from "hooks/useNavigation";
-import { useApolloClient } from "@apollo/client";
-import { GET_ARCHIVES } from "@graphql/shelf.graphql";
-import { useRoom } from "context/Room.context";
 import { useSpace } from "context/Space.context";
 import useShelf, { useShelves } from "hooks/api/useShelf";
 import createNumArray from "utils/arrar/createNumArray";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import useStream from "hooks/api/useStream";
 import { useParams } from "next/navigation";
+import getFileExtension from "utils/string/getFileExtension";
+import TippyTooltip from "library/tippy";
 
 interface ContentListProps {
   loading: boolean;
@@ -47,11 +44,8 @@ interface ContentListProps {
 const ContentList = (props: ContentListProps) => {
   const { contents, loading } = props;
   const { id: spaceId, isHome } = useSpace();
-
   const params = useParams<{ archiveId: string }>();
-
   const navigation = useNavigation();
-
   const modal = useModal();
   const shelves = useShelves();
   const toggleShelf = useShelf(shelves);
@@ -71,6 +65,7 @@ const ContentList = (props: ContentListProps) => {
           const { thumbnail, icon } = getImage(media);
           const timestamp = createdAt && getDateDistance(+createdAt);
           const isLastItem = index + 1 === contents.length;
+
           return (
             <figure
               key={_id + media.url + Math.random()}
@@ -95,7 +90,7 @@ const ContentList = (props: ContentListProps) => {
                   <Icon size={20} className="mr-5">
                     {icon}
                   </Icon>
-                  <h6>{media.name}</h6>
+                  <MediaHeading name={media.name || ""} />
                 </div>
 
                 <div
@@ -257,6 +252,31 @@ const ContentList = (props: ContentListProps) => {
 
 export default ContentList;
 
+function MediaHeading({ name }: { name: string }) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const [isTruncatedHeading, setIsTruncatedHeading] = useState(false);
+
+  useEffect(() => {
+    const element = headingRef?.current;
+
+    if (element) {
+      setIsTruncatedHeading(element.scrollWidth > element.clientWidth);
+    }
+  }, [name]); // Re-run effect if name changes
+
+  return (
+    <>
+      {isTruncatedHeading ? (
+        <TippyTooltip content={name}>
+          <h6 ref={headingRef}>{name}</h6>
+        </TippyTooltip>
+      ) : (
+        <h6 ref={headingRef}>{name}</h6>
+      )}
+    </>
+  );
+}
+
 type Media = ContentsQuery["listUserFileBundle"]["mediaData"][number]["media"];
 
 function getImage(media: Media): {
@@ -267,10 +287,12 @@ function getImage(media: Media): {
   if (type === MediaTypeEnum.Image) {
     return { thumbnail: media.url!, icon: "gallery" };
   } else if (type === MediaTypeEnum.File) {
+    const fileIcon =
+      FILE_TYPE_ICONS[media.type!] ||
+      FILE_TYPE_ICONS[getFileExtension(media.name || "unknown")];
     return {
-      thumbnail:
-        media.thumbnail ?? `/icons/${FILE_TYPE_ICONS[media.type!]}.svg`,
-      icon: FILE_TYPE_ICONS[media.type!],
+      thumbnail: media.thumbnail ?? `/icons/${fileIcon}.svg`,
+      icon: fileIcon,
     };
   } else if (type === MediaTypeEnum.Link) {
     return { thumbnail: media.image ?? "", icon: "link" };
