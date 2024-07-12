@@ -44,7 +44,7 @@ const SpaceThread = () => {
   const memberId = searchParams.get(SearchParams.MEMBER_ID) ?? "";
   const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
 
-  const { id: tenantId, banner } = useTenant();
+  const { hubCover } = useTenant();
   const { id, space, isHome } = useSpace();
   const { isRoom } = useRoom();
 
@@ -148,9 +148,9 @@ const SpaceThread = () => {
           isRoom={isRoom}
           title={isHome ? "Space Hub" : space.name}
         />
-        {!isRoom && hero && (space.banner || (isHome && banner)) && (
+        {!isRoom && hero && (space.banner || (isHome && hubCover)) && (
           <img
-            src={isHome ? banner : space.banner ?? ""}
+            src={isHome ? hubCover : space.banner ?? ""}
             alt="Hero Image"
             className={styles.feed__hero}
           />

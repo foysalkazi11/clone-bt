@@ -37,6 +37,16 @@ const Docviewer = (props: DocviewerProps) => {
 
   console.log(file.type);
 
+  if (type === "audio") {
+    return (
+      <audio controls>
+        <source src={file.url} type="audio/ogg" />
+        <source src={file.url} type="audio/mpeg" />
+        Your browser does not support the audio element.
+      </audio>
+    );
+  }
+
   return (
     <Fragment>
       <header className={styles.file__header}>
@@ -68,21 +78,12 @@ const Docviewer = (props: DocviewerProps) => {
           src={`https://docs.google.com/gview?url=${encodeURI(file.url)}&embedded=true`}
         />
       )}
-      {type === "audio" && (
-        <div>
-          {/* <img
-            src="/background/Apps-Player-Audio-icon.png"
-            alt="Audio Player Background"
-          /> */}
-          <audio className={styles.file__frame} controls src={file.url} />
-        </div>
-      )}
       {type === "video" && (
         <video
           controls
           className={styles.file__frame}
           autoPlay={false}
-          src={"/856787-hd_1920_1080_30fps.mp4"}
+          src={file.url}
         />
       )}
     </Fragment>

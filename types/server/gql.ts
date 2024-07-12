@@ -41,7 +41,7 @@ const documents = {
     types.DeleteAGroupDocument,
   "\n query ViewItemsInAUserGroup($input: ViewGroupItemsInput!) {\n  viewItemsInAUserGroup(input: $input) {\n    users {\n      _id\n      createdAt\n      displayName\n      email\n      firstName\n      image\n      lastName\n      location\n      phoneNumber\n      role\n    }\n    total\n    dynamicFilterServer\n    dynamicFilterClient\n  }\n}\n":
     types.ViewItemsInAUserGroupDocument,
-  "\n  query Contents($input: UserFileBundleInput!) {\n    listUserFileBundle(input: $input) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title\n          thumbnail\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n":
+  "\n  query Contents(\n    $limit: Int!\n    $space: String!\n    $room: String\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n  ) {\n    listUserFileBundle(\n      input: {\n        limit: $limit\n        space: $space\n        room: $room\n        filter: { mediaType: $mediaType, searchTerm: $searchTerm }\n        sortBy: $sortBy\n        nextToken: $nextToken\n      }\n    ) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title\n          thumbnail\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n":
     types.ContentsDocument,
   "\n  fragment EmojiFragment on Emoji {\n    name\n    emoji\n    emojiCode\n    image\n    skinTone\n    userList {\n      userId {\n        _id\n        displayName\n      }\n    }\n  }\n":
     types.EmojiFragmentFragmentDoc,
@@ -161,7 +161,7 @@ const documents = {
     types.CreateTenantDocument,
   "\n  mutation CreateNewTenantUser($input: CreateNewTenantUserInput!) {\n  createNewTenantUser(input: $input)\n}\n":
     types.CreateNewTenantUserDocument,
-  "\n  query Tenant($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n      tenantId\n      tenantName\n      logo\n      banner\n      primaryColor\n      secondaryColor\n    }\n  }\n":
+  "\n  query Tenant($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n      tenantId\n      tenantName\n      logo\n      banner\n      primaryColor\n      secondaryColor\n      hubCover\n    }\n  }\n":
     types.TenantDocument,
   "\n  query GetATenantByTenantId($tenantId: String!) {\n    getATenantByTenantId(tenantId: $tenantId) {\n      tenantName\n      tenantId\n      description\n      logo\n      primaryColor\n      secondaryColor\n      replyToEmail\n      banner\n    }\n  }\n":
     types.GetATenantByTenantIdDocument,
@@ -309,8 +309,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query Contents($input: UserFileBundleInput!) {\n    listUserFileBundle(input: $input) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title\n          thumbnail\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n",
-): (typeof documents)["\n  query Contents($input: UserFileBundleInput!) {\n    listUserFileBundle(input: $input) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title\n          thumbnail\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n"];
+  source: "\n  query Contents(\n    $limit: Int!\n    $space: String!\n    $room: String\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n  ) {\n    listUserFileBundle(\n      input: {\n        limit: $limit\n        space: $space\n        room: $room\n        filter: { mediaType: $mediaType, searchTerm: $searchTerm }\n        sortBy: $sortBy\n        nextToken: $nextToken\n      }\n    ) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title\n          thumbnail\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n",
+): (typeof documents)["\n  query Contents(\n    $limit: Int!\n    $space: String!\n    $room: String\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n  ) {\n    listUserFileBundle(\n      input: {\n        limit: $limit\n        space: $space\n        room: $room\n        filter: { mediaType: $mediaType, searchTerm: $searchTerm }\n        sortBy: $sortBy\n        nextToken: $nextToken\n      }\n    ) {\n      mediaData {\n        _id\n        media {\n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title\n          thumbnail\n        }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n        }\n        createdAt\n      }\n      nextToken\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -669,8 +669,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query Tenant($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n      tenantId\n      tenantName\n      logo\n      banner\n      primaryColor\n      secondaryColor\n    }\n  }\n",
-): (typeof documents)["\n  query Tenant($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n      tenantId\n      tenantName\n      logo\n      banner\n      primaryColor\n      secondaryColor\n    }\n  }\n"];
+  source: "\n  query Tenant($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n      tenantId\n      tenantName\n      logo\n      banner\n      primaryColor\n      secondaryColor\n      hubCover\n    }\n  }\n",
+): (typeof documents)["\n  query Tenant($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n      tenantId\n      tenantName\n      logo\n      banner\n      primaryColor\n      secondaryColor\n      hubCover\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

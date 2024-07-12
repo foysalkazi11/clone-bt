@@ -3,7 +3,7 @@ import { faTimes, faSearch } from "@fortawesome/pro-light-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 
 import styles from "./Searchbox.module.scss";
-import { debounce } from "../../../utils/debounce";
+import useDebounce from "hooks/useDebounce";
 
 type SearchboxProps = React.ComponentPropsWithoutRef<"input"> & {
   onReset?: () => void;

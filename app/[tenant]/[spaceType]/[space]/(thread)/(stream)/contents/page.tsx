@@ -16,7 +16,7 @@ import React, { Fragment, useState } from "react";
 import { useQuery } from "@apollo/client";
 
 import styles from "./page.module.scss";
-import { GET_CONTENTS } from "@graphql/files.graphql";
+import { GET_CONTENTS } from "@graphql/contents.graphql";
 import { useSpace } from "context/Space.context";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useRoom } from "context/Room.context";
@@ -26,6 +26,7 @@ import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import { FileBundleSortEnum, MediaTypeEnum } from "@type/graphql";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
+import useDebounce from "hooks/useDebounce";
 
 const Contents = () => {
   const { id } = useSpace();
@@ -37,19 +38,17 @@ const Contents = () => {
     FileBundleSortEnum.Ascending,
   );
 
+  const query = useDebounce(searchTerm, 1000);
+
   const { data, loading, fetchMore } = useQuery(GET_CONTENTS, {
     variables: {
-      input: {
-        limit: 10,
-        space: id,
-        room,
-        nextToken: null,
-        filter: {
-          searchTerm,
-          mediaType,
-        },
-        sortBy,
-      },
+      limit: 5,
+      space: id,
+      room,
+      searchTerm: query,
+      mediaType,
+      sortBy,
+      nextToken: null,
     },
   });
 
@@ -59,9 +58,7 @@ const Contents = () => {
     if (data.listUserFileBundle && hasMoreData) {
       fetchMore({
         variables: {
-          input: {
-            nextToken: data.listUserFileBundle.nextToken,
-          },
+          nextToken: data.listUserFileBundle.nextToken,
         },
       });
     }

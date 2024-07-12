@@ -30,6 +30,7 @@ export const GET_TENANT_INFO = gql(`
       banner
       primaryColor
       secondaryColor
+      hubCover
     }
   }
 `);

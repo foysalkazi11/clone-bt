@@ -16,12 +16,15 @@ import { useRouter } from "next/navigation";
 import routes from "routes";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import { debounce } from "utils/debounce";
+import useDebounce from "hooks/useDebounce";
 
 type Panels = "ParticipantList" | "InviteParticipant";
 
 const ParticipantsPage = ({ params, searchParams }: PageProps) => {
   const [panel, setPanel] = useState<Panels>("ParticipantList");
   const [searchTerm, setSearchTerm] = useState("");
+
+  const debouncedSearchTerm = useDebounce(searchTerm, 500);
 
   const router = useRouter();
   const { slug: roomId = "", isRoom, isPrivate } = useRoom();
@@ -71,16 +74,14 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
         {panel !== "InviteParticipant" && (
           <Searchbox
             value={searchTerm}
-            onChange={(e) =>
-              debounce(() => setSearchTerm(e.target.value), 2000)
-            }
+            onChange={(e) => setSearchTerm(e.target.value)}
             onReset={() => setSearchTerm("")}
           />
         )}
       </Actionbar>
       <div className={styles.wrapper}>
         {panel === "ParticipantList" && (
-          <ParticipantList searchTerm={searchTerm} />
+          <ParticipantList searchTerm={debouncedSearchTerm} />
         )}
         {panel === "InviteParticipant" && <InviteUser />}
       </div>

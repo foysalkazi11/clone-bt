@@ -3,6 +3,7 @@ import { InMemoryCache, InMemoryCacheConfig } from "@apollo/client";
 import USER_POLICIES from "./_users";
 import { QUERY_POLICIES as MESSAGE_QUERY_POLICIES } from "./_message";
 import { SPACE_POLICIES } from "./_space";
+import { CONTENT_POLICIES } from "./_content";
 
 const cache: InMemoryCacheConfig = {
   typePolicies: {
@@ -12,10 +13,11 @@ const cache: InMemoryCacheConfig = {
     },
     Query: {
       fields: {
-        ...MESSAGE_QUERY_POLICIES,
         ...SPACE_POLICIES,
+        ...CONTENT_POLICIES,
+        ...MESSAGE_QUERY_POLICIES,
         getAllMembersOfASpace: {
-          keyArgs: ["$spaceId", "$roomId", "$searchTerm"],
+          keyArgs: ["$spaceId", "$roomId", "$searchTerm", "$sortBy"],
           merge(existing, incoming) {
             const users = [...(existing?.users || [])];
             incoming?.users.forEach((incoming: any) => {
@@ -78,16 +80,6 @@ const cache: InMemoryCacheConfig = {
               mediaData: [...incoming.mediaData, ...items],
             };
             return newItems;
-          },
-        },
-        listUserFileBundle: {
-          // keyArgs: (args, context) => {
-          //   console.log(args, context);
-          //   return [args!.input.filter.searchTerm];
-          // },
-          keyArgs: ["$input"],
-          merge(existing, incoming) {
-            return incoming;
           },
         },
       },

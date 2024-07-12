@@ -110,7 +110,7 @@ const TenantProfile = ({ params }: PageProps) => {
             ...data,
             logo: logoUrl,
             banner: bannerUrl,
-            // hubCover: hubCoverUrl,
+            hubCover: hubCoverUrl,
           },
         },
       },
