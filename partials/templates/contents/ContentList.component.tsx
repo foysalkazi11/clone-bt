@@ -63,7 +63,7 @@ const ContentList = (props: ContentListProps) => {
             item;
           const { name, hash, type, url, mediaType } = media;
           const { thumbnail, icon } = getImage(media);
-          const timestamp = createdAt && getDateDistance(+createdAt);
+          const timestamp = createdAt && getDateDistance(createdAt);
           const isLastItem = index + 1 === contents.length;
 
           return (
