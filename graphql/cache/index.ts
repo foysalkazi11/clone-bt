@@ -73,6 +73,7 @@ const cache: InMemoryCacheConfig = {
           },
         },
         getAllMediaDataByArchiveId: {
+          keyArgs: ["$archiveId", "$sortBy", "$mediaType", "$searchTerm"],
           merge(existing, incoming) {
             const items = existing?.mediaData || [];
             const newItems = {

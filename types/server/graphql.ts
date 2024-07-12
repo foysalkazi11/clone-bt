@@ -644,7 +644,8 @@ export type GetAllSpaceBlogInput = {
 };
 
 export type GetAllSpaceRoomInput = {
-  searchTerm?: InputMaybe<Scalars["String"]["input"]>;
+  filter?: InputMaybe<FileBundleFilter>;
+  sortBy?: InputMaybe<FileBundleSortEnum>;
   spaceId: Scalars["String"]["input"];
 };
 
@@ -1961,6 +1962,7 @@ export enum RoleType {
   Organizer = "ORGANIZER",
   Owner = "OWNER",
   Participant = "PARTICIPANT",
+  Restricted = "RESTRICTED",
   Unauthorized = "UNAUTHORIZED",
   User = "USER",
 }
@@ -2158,6 +2160,7 @@ export enum SpaceRoleType {
   Guest = "GUEST",
   Moderator = "MODERATOR",
   Participant = "PARTICIPANT",
+  Restricted = "RESTRICTED",
 }
 
 export type SpaceRoom = {
@@ -2201,6 +2204,12 @@ export type SpaceRoomPopulated = {
   spaceId: SimpleSpace;
   updatedAt: Scalars["AWSDateTime"]["output"];
 };
+
+export enum SpaceRoomRoleType {
+  Facilitator = "FACILITATOR",
+  Guest = "GUEST",
+  Participant = "PARTICIPANT",
+}
 
 export enum SpaceType {
   All = "ALL",
@@ -4239,7 +4248,12 @@ export type GetArchiveQuery = {
 };
 
 export type ShelfContentQueryVariables = Exact<{
-  input: GetAllMediaDataByArchiveId;
+  limit: Scalars["Float"]["input"];
+  archiveId: Scalars["String"]["input"];
+  nextToken?: InputMaybe<Scalars["String"]["input"]>;
+  sortBy?: InputMaybe<FileBundleSortEnum>;
+  mediaType?: InputMaybe<MediaTypeEnum>;
+  searchTerm?: InputMaybe<Scalars["String"]["input"]>;
 }>;
 
 export type ShelfContentQuery = {
@@ -11329,15 +11343,64 @@ export const ShelfContentDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "input" },
+            name: { kind: "Name", value: "limit" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "Float" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "archiveId" },
           },
           type: {
             kind: "NonNullType",
             type: {
               kind: "NamedType",
-              name: { kind: "Name", value: "GetAllMediaDataByArchiveId" },
+              name: { kind: "Name", value: "String" },
             },
           },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "nextToken" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "sortBy" },
+          },
+          type: {
+            kind: "NamedType",
+            name: { kind: "Name", value: "FileBundleSortEnum" },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "mediaType" },
+          },
+          type: {
+            kind: "NamedType",
+            name: { kind: "Name", value: "MediaTypeEnum" },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "searchTerm" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
       ],
       selectionSet: {
@@ -11351,8 +11414,66 @@ export const ShelfContentDocument = {
                 kind: "Argument",
                 name: { kind: "Name", value: "input" },
                 value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "input" },
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "archiveId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "archiveId" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "limit" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "limit" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "filter" },
+                      value: {
+                        kind: "ObjectValue",
+                        fields: [
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "mediaType" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "mediaType" },
+                            },
+                          },
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "searchTerm" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "searchTerm" },
+                            },
+                          },
+                        ],
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "sortBy" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "sortBy" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "nextToken" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "nextToken" },
+                      },
+                    },
+                  ],
                 },
               },
             ],
