@@ -65,7 +65,7 @@ export const LIBRARY_MENU: TLink[] = [
     icon: faMessageDots,
   },
   { link: routes.library.apps, title: "Apps", icon: faRocket },
-  { link: routes.library.contents, title: "Contents", icon: faLayerGroup },
+  { link: routes.library.contents, title: "Content", icon: faLayerGroup },
   { link: routes.library.blogs, title: "Blogs", icon: faMessagePen },
 ];
 

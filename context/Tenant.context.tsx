@@ -7,6 +7,7 @@ interface TenantContext {
   name: string;
   logo: string;
   banner: string;
+  hubCover: string;
   primaryColor: string;
   secondaryColor: string;
 }
@@ -16,6 +17,7 @@ const TenantContext = createContext<TenantContext>({
   name: "",
   logo: "",
   banner: "",
+  hubCover: "",
   primaryColor: "",
   secondaryColor: "",
 });
@@ -35,6 +37,7 @@ const TenantProvider: React.FC<TenantProviderProps> = (props) => {
         name: tenant?.tenantName ?? "",
         logo: tenant?.logo ?? "",
         banner: tenant?.banner ?? "",
+        hubCover: tenant?.hubCover ?? "",
         primaryColor: tenant?.primaryColor ?? "",
         secondaryColor: tenant?.secondaryColor ?? "",
       }}

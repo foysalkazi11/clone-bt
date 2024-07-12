@@ -48,8 +48,23 @@ export const GET_ARCHIVE = gql(`
 `);
 
 export const GET_SHELF_CONTENT = gql(`
-  query ShelfContent($input: GetAllMediaDataByArchiveId!) {
-    getAllMediaDataByArchiveId(input: $input) {
+  query ShelfContent(
+    $limit: Float!
+    $archiveId: String!
+    $nextToken: String
+    $sortBy: FileBundleSortEnum
+    $mediaType: MediaTypeEnum
+    $searchTerm: String
+  ) {
+    getAllMediaDataByArchiveId(
+      input: {
+        archiveId: $archiveId
+        limit: $limit
+        filter: { mediaType: $mediaType, searchTerm: $searchTerm }
+        sortBy: $sortBy
+        nextToken: $nextToken
+      }
+    ) {
       mediaData {
         _id
         media {

@@ -13,6 +13,7 @@ export const FILE_TYPE_ICONS: { [key: string]: string } = {
   rar: "compress-18",
   pdfx: "compress-18",
   mp3: "audio",
+  mp4: "video",
   html: "html",
   psd: "psd",
 };

@@ -10,6 +10,11 @@
     padding: 0;
     margin: 0;
   }
+  &:has(> audio) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
   // If the modal is image type
   img {
     max-height: 80vh;
