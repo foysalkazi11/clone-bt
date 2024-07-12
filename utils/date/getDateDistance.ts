@@ -2,7 +2,17 @@ import { formatDistanceToNow } from "date-fns";
 
 function getDateDistance(date: string | number) {
   if (!date) return;
-  const eventDate = new Date(+date);
+
+  let eventDate;
+  // Check if the date is a Unix timestamp or a string date
+  if (typeof date === "number" || !isNaN(Number(date))) {
+    // Unix timestamp (milliseconds)
+    eventDate = new Date(Number(date));
+  } else {
+    // String date
+    eventDate = new Date(date);
+  }
+
   return formatDistanceToNow(eventDate, { addSuffix: true })
     ?.replace("about ", "")
     ?.replace(" ago", "");
