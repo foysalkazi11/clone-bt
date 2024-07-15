@@ -1,6 +1,13 @@
 import { useMutation } from "@apollo/client";
-import { CREATE_NEW_MEDIA_DATA } from "@graphql/shelf.graphql";
-import { NewMediaDataInput } from "@type/graphql";
+import {
+  CREATE_NEW_MEDIA_DATA,
+  GET_SHELF_CONTENT,
+} from "@graphql/shelf.graphql";
+import {
+  FileBundleSortEnum,
+  MediaTypeEnum,
+  NewMediaDataInput,
+} from "@type/graphql";
 
 const useCreateNewMediaData = () => {
   const [updateShelf] = useMutation(CREATE_NEW_MEDIA_DATA);
@@ -8,6 +15,34 @@ const useCreateNewMediaData = () => {
     await updateShelf({
       variables: {
         input,
+      },
+      update(cache, mediaData) {
+        // if (!data) return;
+        cache.updateQuery(
+          {
+            query: GET_SHELF_CONTENT,
+            variables: {
+              archiveId: input.archiveId,
+              limit: 10,
+              mediaType: MediaTypeEnum.All,
+              searchTerm: "",
+              sortBy: FileBundleSortEnum.Ascending,
+              nextToken: null,
+            },
+          },
+          (data) => {
+            if (!data) return;
+            return {
+              getAllMediaDataByArchiveId: {
+                ...data.getAllMediaDataByArchiveId,
+                mediaData: [
+                  ...(mediaData?.data?.createNewMediaData?.mediaData || []),
+                  // ...data.getAllMediaDataByArchiveId.mediaData,
+                ],
+              },
+            };
+          },
+        );
       },
     });
   };

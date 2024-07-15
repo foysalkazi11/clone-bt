@@ -23,6 +23,7 @@
 
   &__btns {
     display: flex;
+    overflow: auto;
     & > *:not(:last-child) {
       margin-right: 0.7rem;
       @include respond(md) {
