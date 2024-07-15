@@ -106,8 +106,36 @@ export const UPDATE_SHELF = gql(`
 `);
 
 export const CREATE_NEW_MEDIA_DATA = gql(`
-  mutation CreateNewMediaData($input: NewMediaDataInput!) {
-  createNewMediaData(input: $input)
+ mutation CreateNewMediaData($input: NewMediaDataInput!) {
+  createNewMediaData(input: $input) {
+     mediaData {
+        _id
+        media {
+          name
+          url
+          type
+          image
+          mediaType
+          hash
+          title
+          thumbnail
+        }
+        spaceInfo {
+          name
+          slug
+          spaceType
+          _id
+        }
+        roomInfo {
+          slug
+          _id
+        }
+        senderInfo {
+          image
+        }
+        createdAt
+      }
+  }
 }
 `);
 export const LINK_PREVIEW = gql(`
