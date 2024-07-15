@@ -8,25 +8,25 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
-import { useLazyQuery, useMutation, useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
 import {
   CREATE_SPACE,
   EDIT_SPACE,
   GET_SPACE_BY_ID,
 } from "@graphql/space.graphql";
 import {
+  CreateNewSpace,
   GetAllGroupsForATenantQuery,
+  RoleType,
   SpaceAccessEnum,
   SpaceType,
 } from "@type/graphql";
-import Icon from "@atomic/atoms/Icon/Icon.component";
 import {
   faArrowLeft,
-  faCircleXmark,
-  faPlus,
-  faSearch,
+  faGrid2,
   faTags,
   faTimes,
+  faUsers,
 } from "@fortawesome/pro-light-svg-icons";
 import Chips from "@atomic/molecules/Chips/Chips.component";
 import { SPACE_TYPE, SPACE_ACCESS } from "data/spaces";
@@ -48,12 +48,23 @@ import {
   SingleCollection,
 } from "@atomic/molecules/Collections/Collections.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
+import useHideOnClickOutside from "hooks/interface/useHideOnClickOutside";
+import useDebounce from "hooks/useDebounce";
+import Suggestion from "@atomic/organism/Suggestion/Suggestion.component";
+import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
+import {
+  InviteForm,
+  UseData,
+} from "@atomic/organism/invite/InviteUser/InviteUser.component";
+import { SPACE_USER_TYPE } from "data/users";
 
 const spaceSchema = z.object({
   name: z.string().trim().min(1, { message: "Required" }),
   description: z.string().trim().min(1, { message: "Required" }),
   spaceType: z.nativeEnum(SpaceType),
   spaceAccess: z.nativeEnum(SpaceAccessEnum),
+  isEnabledJoin: z.boolean(),
 });
 type TSpace = z.infer<typeof spaceSchema>;
 const spaceDefault: TSpace = {
@@ -61,6 +72,7 @@ const spaceDefault: TSpace = {
   description: "",
   spaceType: SpaceType.Community,
   spaceAccess: SpaceAccessEnum.Public,
+  isEnabledJoin: false,
 };
 
 const defaultSolutions = {
@@ -69,6 +81,9 @@ const defaultSolutions = {
   webinars: false,
   broadCast: false,
 };
+
+type TSelectedCollection =
+  GetAllGroupsForATenantQuery["getAllGroupsForATenant"][number];
 
 const CreateSpace = ({ searchParams, params }: PageProps) => {
   const router = useRouter();
@@ -79,32 +94,47 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
   const [selectedCollections, setSelectedCollections] = useState<
     TSelectedCollection[]
   >([]);
-
-  const typeWatch = methods.watch("spaceType");
-  const accessWatch = methods.watch("spaceAccess");
+  const [selectedUser, setSelectedUser] = React.useState<UseData[]>([]);
+  const handleRemoveSelectUser = (value: UseData) => {
+    setSelectedUser((pre) => pre.filter((item) => item.email !== value.email));
+  };
 
   const [solutions, setSolutions] = useState(defaultSolutions);
   const spaceId = searchParams?.slug;
 
-  const [updateSpace, { loading: updateSpaceLoading }] =
-    useMutation(EDIT_SPACE);
+  const [updateSpace, { loading: updateSpaceLoading }] = useMutation(
+    EDIT_SPACE,
+    {
+      onCompleted: () => {
+        router.refresh();
+      },
+    },
+  );
 
   useQuery(GET_SPACE_BY_ID, {
     variables: { spaceId },
     skip: !spaceId,
     onCompleted: ({ getSpaceById }) => {
-      const { name, description, spaceType, meetupSolutions, spaceAccess } =
-        getSpaceById;
+      const {
+        name,
+        description,
+        spaceType,
+        meetupSolutions,
+        spaceAccess,
+        isEnabledJoin,
+      } = getSpaceById;
       methods.reset({
         name,
         spaceType,
-        description: (description || "") as string,
+        description: description || "",
+        spaceAccess: spaceAccess as SpaceAccessEnum | undefined,
+        isEnabledJoin: isEnabledJoin as boolean,
       });
       setSolutions({
-        meet: meetupSolutions?.meet || false,
-        meetings: meetupSolutions?.meetings || false,
-        webinars: meetupSolutions?.webinars || false,
-        broadCast: meetupSolutions?.broadCast || false,
+        meet: meetupSolutions?.meet as boolean,
+        meetings: meetupSolutions?.meetings as boolean,
+        webinars: meetupSolutions?.webinars as boolean,
+        broadCast: meetupSolutions?.broadCast as boolean,
       });
     },
   });
@@ -116,7 +146,16 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
   });
 
   const onSpaceCreate: SubmitHandler<TSpace> = async (data) => {
-    const groupIds = selectedCollections.map((group) => group?._id);
+    const groupIds: CreateNewSpace["groupIds"] = selectedCollections.map(
+      (group) => group?._id,
+    );
+    const userIds: CreateNewSpace["userIds"] = selectedUser.map((user) => ({
+      email: user?.email,
+      message: user?.message,
+      role: user?.role as RoleType,
+      userId: user?._id,
+    }));
+
     try {
       if (spaceId) {
         await updateSpace({
@@ -124,11 +163,10 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
             data: {
               editId: spaceId,
               editableObject: {
-                name: data.name,
-                description: data.description,
-                spaceType: data.spaceType,
+                ...data,
                 meetupSolutions: solutions,
-                spaceAccess: data.spaceAccess,
+                // groupIds,
+                // userIds,
               },
             },
           },
@@ -137,12 +175,10 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
         await createSpace({
           variables: {
             data: {
-              name: data.name,
-              description: data.description,
-              spaceType: data.spaceType,
+              ...data,
               meetupSolutions: solutions,
-              spaceAccess: data.spaceAccess,
               groupIds,
+              userIds,
             },
           },
           optimisticResponse: {
@@ -150,7 +186,7 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
               _id: "TEMP_SPACE",
               name: data.name,
               slug: "blending-workspace",
-              spaceImage: null,
+              image: null,
               isEnabledJoin: true,
               isPublishedToDiscovery: true,
               spaceType: data.spaceType,
@@ -164,6 +200,8 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
         "success",
         `${spaceId ? "Edited" : "Created"} space successfully`,
       );
+      setSelectedUser([]);
+      setSelectedCollections([]);
     } catch (error) {
       notification("error", `Failed to ${spaceId ? "edit" : "create"} space`);
     }
@@ -182,7 +220,7 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
         onClose={() => router.push(spaces)}
         leftIcon={spaceId ? faArrowLeft : faTimes}
         middleText={`${spaceId ? "Edit" : "Create"} Space`}
-        middleIcon={faGridRound}
+        middleIcon={faGrid2}
       />
       <div className={styles.createSpaceContainer}>
         <FormProvider {...methods}>
@@ -196,6 +234,8 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
                   className={styles.spaceform__heading}
                 >{`${spaceId ? "Edit" : "Create"} Space`}</h1>
                 <SaveButton
+                  type="submit"
+                  // onClick={() => methods.handleSubmit(onSpaceCreate)}
                   butText={"Save"}
                   loading={loading || updateSpaceLoading}
                 />
@@ -207,7 +247,7 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
                 <fieldset className={styles.spaceform__type}>
                   <label>Type: </label>
                   <RadioButton
-                    selected={typeWatch}
+                    selected={methods.watch("spaceType")}
                     options={SPACE_TYPE}
                     name="spaceType"
                   />
@@ -230,10 +270,11 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
                         checked={
                           solutions[solution.id as keyof typeof solutions]
                         }
+                        name={solution.id}
                         onChange={(e) =>
                           setSolutions((prev) => ({
                             ...prev,
-                            [solution.id]: e.target.checked,
+                            [e.target.name]: e.target.checked,
                           }))
                         }
                       />
@@ -253,21 +294,34 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
                     <RadioButton
                       options={SPACE_ACCESS}
                       name="spaceAccess"
-                      selected={accessWatch}
+                      selected={methods.watch("spaceAccess")}
                     />
                   </fieldset>
                 </div>
                 <Group
                   selectedCollections={selectedCollections}
                   setSelectedCollections={setSelectedCollections}
+                  selectedUser={selectedUser}
+                  setSelectedUser={setSelectedUser}
+                  handleRemoveSelectUser={handleRemoveSelectUser}
                   spaceId={spaceId}
                 />
+
+                <fieldset className={styles.participant__field}>
+                  <label>Enable adding Members from space</label>
+                  <Togglebutton
+                    name="isEnabledJoin"
+                    checked={methods.watch("isEnabledJoin")}
+                  />
+                </fieldset>
               </div>
             </div>
             <div className={styles.bottomSaveBtn}>
               <SaveButton
+                type="submit"
                 butText={"Save"}
                 loading={loading || updateSpaceLoading}
+                // onClick={() => methods.handleSubmit(onSpaceCreate)}
               />
             </div>
           </form>
@@ -277,41 +331,159 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
   );
 };
 
-type TSelectedCollection =
-  GetAllGroupsForATenantQuery["getAllGroupsForATenant"][number];
 type GroupProps = {
   selectedCollections: TSelectedCollection[];
   setSelectedCollections: React.Dispatch<
     React.SetStateAction<TSelectedCollection[]>
   >;
-  spaceId: string;
+  selectedUser: UseData[];
+  setSelectedUser: React.Dispatch<React.SetStateAction<UseData[]>>;
+  handleRemoveSelectUser?: (value: UseData) => void;
+  spaceId?: string;
 };
+
 const Group = ({
-  selectedCollections = [],
-  setSelectedCollections = () => {},
-  spaceId = "",
+  selectedCollections,
+  setSelectedCollections,
+  selectedUser,
+  setSelectedUser,
+  handleRemoveSelectUser = () => {},
 }: GroupProps) => {
   const [isOpenCollectionPanel, setIsOpenCollectionPanel] =
     useState<boolean>(false);
-  const { data: allCollectionsForSpace } = useQuery(
-    GET_ALL_GROUPS_FOR_A_SPACE,
-    { skip: spaceId ? false : true },
+  const [toggler, setToggler] = React.useState(true);
+
+  // toggle collection panel
+  const toggleCollectionPanel = () => {
+    setIsOpenCollectionPanel(!isOpenCollectionPanel);
+  };
+
+  return (
+    <div>
+      <div className={styles.spaceform__heading}>
+        <div>
+          <h2 className={styles.spaceform__title}>Assign Groups</h2>
+          <p className={styles.spaceform__subtitle}>
+            Add participant and space collections
+          </p>
+        </div>
+        <div className="flex ai-center gap-10">
+          {/* <Togglebutton
+            checked={isShowCollection}
+            onChange={(e) => setIsShowCollection(e.target.checked)}
+          /> */}
+          <IconButton
+            type="button"
+            icon={toggler ? faTags : faUsers}
+            // color="primary"
+            variant="outline"
+            onClick={toggler ? toggleCollectionPanel : () => {}}
+          />
+        </div>
+      </div>
+      <div className={styles.togglerContainer}>
+        <ToggleCard
+          noRoute
+          toggler={toggler}
+          setTogglerFunc={setToggler}
+          leftToggleHeading="Groups"
+          rightToggleHeading="Participants"
+          headingStyle={{
+            padding: "15px 5px",
+          }}
+        />
+      </div>
+
+      {toggler ? (
+        <CollectionGroup
+          toggleCollectionPanel={toggleCollectionPanel}
+          selectedCollections={selectedCollections}
+          setSelectedCollections={setSelectedCollections}
+          isOpenCollectionPanel={isOpenCollectionPanel}
+        />
+      ) : (
+        <>
+          <InviteForm
+            // handleInviteSubmit={handleInviteSubmit}
+            // role={role}
+            // inviteSubmittedLoading={inviteSubmittedLoading}
+            // messageBoxPlacement={messageBoxPlacement}
+            role={SPACE_USER_TYPE}
+            inviteLabel={"space"}
+            spaceId={"home"}
+            selectedUser={selectedUser}
+            setSelectedUser={setSelectedUser}
+            handleRemoveSelectUser={handleRemoveSelectUser}
+          />
+        </>
+      )}
+    </div>
   );
-  const { data: allCollectionsForTenant } = useQuery(
-    GET_ALL_GROUPS_FOR_A_TENANT,
-    { skip: spaceId ? true : false },
+};
+
+type CollectionGroupProps = {
+  selectedCollections: TSelectedCollection[];
+  setSelectedCollections: React.Dispatch<
+    React.SetStateAction<TSelectedCollection[]>
+  >;
+  toggleCollectionPanel?: () => void;
+  isOpenCollectionPanel?: boolean;
+};
+const CollectionGroup = ({
+  selectedCollections = [],
+  setSelectedCollections = () => {},
+  toggleCollectionPanel = () => {},
+  isOpenCollectionPanel = false,
+}: CollectionGroupProps) => {
+  const [showSuggestionBox, setShowSuggestionBox] = React.useState(false);
+  const hideOnClickOutsideRef = useHideOnClickOutside(() =>
+    setShowSuggestionBox(false),
   );
+  const [groupSearch, setGroupSearch] = useState("");
+  const debounceValue = useDebounce(groupSearch, 300);
+  //  const { data: allCollectionsForSpace,refetch } = useQuery(
+  //    GET_ALL_GROUPS_FOR_A_SPACE,
+  //    { skip: spaceId ? false : true },
+  //  );
+  const {
+    data: allCollectionsForTenant,
+    loading: allCollectionsForTenantLoading,
+  } = useQuery(GET_ALL_GROUPS_FOR_A_TENANT);
+
+  // const [getUsersList, { data, loading }] = useLazyQuery(
+  //   GET_USERS_FOR_SPACE_INVITE_LIST,
+  // );
+
+  // // use list suggestion
+  // const suggestions = React.useMemo(
+  //   () => data?.getUsersForSpaceInviteList || [],
+  //   [data?.getUsersForSpaceInviteList],
+  // );
 
   const collections = useMemo(() => {
-    if (spaceId) {
-      return allCollectionsForSpace?.getAllGroupsForASpace;
-    }
-    return allCollectionsForTenant?.getAllGroupsForATenant;
-  }, [
-    allCollectionsForSpace?.getAllGroupsForASpace,
-    allCollectionsForTenant?.getAllGroupsForATenant,
-    spaceId,
-  ]);
+    // if (spaceId) {
+    //   return allCollectionsForSpace?.getAllGroupsForASpace;
+    // }
+
+    return allCollectionsForTenant?.getAllGroupsForATenant || [];
+  }, [allCollectionsForTenant?.getAllGroupsForATenant]);
+
+  const filteredCollections = useMemo(() => {
+    if (debounceValue)
+      return collections.filter((group) =>
+        group.groupName?.toLowerCase().includes(debounceValue.toLowerCase()),
+      );
+    return collections;
+  }, [debounceValue, collections]);
+
+  // user list
+  const list = React.useCallback((group: TSelectedCollection) => {
+    return (
+      <div className={styles.userInfo}>
+        <p className={styles.userInfo__name}>{group.groupName}</p>
+      </div>
+    );
+  }, []);
 
   const handleAddSelectedCollection = (collection: TSelectedCollection) => {
     setSelectedCollections((prev) => [...prev, collection]);
@@ -322,9 +494,8 @@ const Group = ({
     );
   };
 
-  // toggle collection panel
-  const toggleCollectionPanel = () => {
-    setIsOpenCollectionPanel(!isOpenCollectionPanel);
+  const handleInputFocus = (e: React.FocusEvent<HTMLInputElement, Element>) => {
+    setShowSuggestionBox(true); // Set isInputFocused to true when input is focused
   };
 
   const handleFindCollection = (slug: string) =>
@@ -333,8 +504,8 @@ const Group = ({
   const handleChecked = (
     isChecked: boolean,
     slug: string,
-    liveFilters: boolean,
-    dynamicFilters: {
+    liveFilters?: boolean,
+    dynamicFilters?: {
       dynamicFilterClient: string;
       dynamicFilterServer: string;
     },
@@ -347,27 +518,34 @@ const Group = ({
     } else {
       handleRemoveSelectedCollection(slug);
     }
+
+    setShowSuggestionBox(false);
   };
   return (
-    <div>
-      <div className={styles.spaceform__heading}>
-        <div>
-          <h2 className={styles.spaceform__title}>Assign Groups</h2>
-          <p className={styles.spaceform__subtitle}>
-            Add participant and space collections
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={toggleCollectionPanel}
-          className={styles.spaceform__addBtn}
-        >
-          <Icon icon={faPlus} size={16} />
-          Add
-        </button>
-      </div>
-
+    <>
       <fieldset className={styles.group}>
+        <div
+          className={styles.suggestionInputContainer__userSearch}
+          ref={hideOnClickOutsideRef}
+        >
+          <Textfield
+            onFocus={handleInputFocus}
+            // onBlur={handleInputBlur}
+            value={groupSearch}
+            onChange={(e) => setGroupSearch(e.target.value)}
+            label="Search Group"
+          />
+
+          <Suggestion
+            suggestions={filteredCollections}
+            onSuggestionClick={(value) => handleChecked(true, value?.slug)}
+            loading={allCollectionsForTenantLoading}
+            isShowSuggestions={showSuggestionBox}
+          >
+            {/* @ts-ignore */}
+            {(value) => list(value)}
+          </Suggestion>
+        </div>
         {/* <label className={styles.group__field}>
           <Icon icon={faSearch} className={styles.group__search} size={20} />
           <input
@@ -393,21 +571,13 @@ const Group = ({
               />
             ))}
           </div>
-          {/* <Chips
-            chips={[
-              "30 Day Blending Challenge",
-              "Workout with Me",
-              "Fitness Pal",
-              "Glowing Health",
-            ]}
-          /> */}
         </fieldset>
       </fieldset>
 
       <AbsolutePanelPanel
         open={isOpenCollectionPanel}
         onToggle={toggleCollectionPanel}
-        onOpen={() => setIsOpenCollectionPanel(true)}
+        onOpen={() => toggleCollectionPanel}
         direction="right"
         always={false}
         icon={faTags}
@@ -433,7 +603,7 @@ const Group = ({
           );
         })}
       </AbsolutePanelPanel>
-    </div>
+    </>
   );
 };
 
@@ -476,7 +646,7 @@ const SOLUTIONS = [
     description: "Small group of host presenting to a large audience",
   },
   {
-    id: "broadcast",
+    id: "broadCast",
     title: "Broadcast",
     description: "A single high quality stream broadcast to large audience",
   },

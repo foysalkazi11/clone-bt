@@ -137,6 +137,8 @@
     margin-top: 3rem;
     border: 1px solid #d6d6d6;
     padding: 1rem;
+    border-radius: 5px;
+    min-height: 10rem;
     legend {
       color: #70778b;
       font-size: 1.4rem;
@@ -145,16 +147,17 @@
   &__selectedCollectionContainer {
     width: 100%;
     display: flex;
-    //align-items: center;
     height: auto;
-    //min-height: 13rem;
-    // border: 1px solid #d6d6d6;
-    padding: 1rem;
-    // border-radius: 0.5rem;
     flex-wrap: wrap;
     gap: 1rem;
-    // margin-top: 2rem;
   }
+}
+
+.togglerContainer {
+  width: 100%;
+  max-width: 100%;
+  margin: auto;
+  padding: 2rem 0;
 }
 
 .spaceContentContainer {
@@ -208,5 +211,30 @@
   &__removeIcon {
     transition: all 0.3s;
     visibility: hidden;
+  }
+}
+
+.participant {
+  &__field {
+    // border: 1px solid #d6d6d6;
+    border-radius: 5px;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 3rem;
+  }
+}
+
+.suggestionInputContainer {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  row-gap: 2rem;
+  column-gap: 1rem;
+
+  &__userSearch {
+    position: relative;
+    width: 100%;
   }
 }

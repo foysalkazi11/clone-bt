@@ -1,6 +1,6 @@
 import React from "react";
 import styles from "./Invite.module.scss";
-import SentInvite from "./partials/sentInvite/SentInvite.component";
+import SentInvite from "./sentInvite/SentInvite.component";
 import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
 import InviteUser from "./InviteUser/InviteUser.component";
 
@@ -33,14 +33,12 @@ const Invite = ({
       </div>
 
       {toggler ? (
-        <>
-          <InviteUser
-            handleInviteSubmit={handleInviteSubmit}
-            role={role}
-            inviteLabel="space"
-            inviteSubmittedLoading={inviteSubmittedLoading}
-          />
-        </>
+        <InviteUser
+          handleInviteSubmit={handleInviteSubmit}
+          role={role}
+          inviteLabel="space"
+          inviteSubmittedLoading={inviteSubmittedLoading}
+        />
       ) : (
         <SentInvite />
       )}

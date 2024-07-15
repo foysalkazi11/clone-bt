@@ -41,13 +41,6 @@ async function SpaceLayout({ children, params }: SpaceLayoutProps) {
   return (
     <SpaceProvider params={params} data={data!?.getSpaceById}>
       <div className={styles.container}>
-        <Header
-          type="SPACE"
-          isHome={isHome}
-          tenant={tenant}
-          tenantName={tenantData?.getATenantByTenantId?.tenantName!}
-          space={data!.getSpaceById}
-        />
         <Menu
           isHome={isHome}
           params={params}
@@ -69,7 +62,7 @@ const DEFAULT_SPACE: Partial<ApolloQueryResult<SpaceQuery>> = {
       name: "",
       isEnabledJoin: false,
       isPublishedToDiscovery: false,
-      spaceImage: null,
+      image: null,
       slug: "",
       spaceType: SpaceType.Community,
       participantsSettings: {

@@ -41,7 +41,7 @@ export async function uploadImage(
       headers: {
         "content-type": "image/png",
       },
-      url: `https://eqcdhpo7l3.execute-api.us-east-1.amazonaws.com/prod/api/v1/image/convert-webp?image_name=${fileName}&folder_name=${folderName}&request_id=${request_id}`,
+      url: `https://eqcdhpo7l3.execute-api.us-east-1.amazonaws.com/prod/api/v1/image/convert-webp?image_name=${fileName}&folder_name=${folderName}&request_for=bigtopa&request_id=${request_id}`,
       data: file,
       onUploadProgress,
     }),

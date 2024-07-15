@@ -11,18 +11,10 @@ const RoomsPage = () => {
   const { id: spaceId } = useSpace();
   const [showForm, setShowForm] = useState(false);
 
-  const { data, loading } = useQuery(GET_ALL_ROOMS, {
-    variables: { input: { spaceId } },
-  });
-
   return showForm ? (
     <RoomForm spaceId={spaceId} onClose={() => setShowForm(false)} />
   ) : (
-    <RoomList
-      loading={loading}
-      rooms={data?.getAllSpaceRooms || []}
-      showForm={() => setShowForm(true)}
-    />
+    <RoomList showForm={() => setShowForm(true)} />
   );
 };
 

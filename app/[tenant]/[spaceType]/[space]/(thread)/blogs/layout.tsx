@@ -33,7 +33,11 @@ import { useRoom } from "context/Room.context";
 
 const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
   const { children } = props;
-  const { space, blogId } = useParams<{ space: string; blogId: string }>();
+  const { space, blogId, actionType } = useParams<{
+    space: string;
+    blogId: string;
+    actionType: string;
+  }>();
 
   const { slug: roomId } = useRoom();
 
@@ -65,15 +69,23 @@ const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
       cache.updateQuery(
         {
           query: GET_SPACE_BLOGS,
-          variables: { spaceId: space, roomId: roomId },
+          variables: {
+            input: {
+              spaceId: space,
+              roomSlug: roomId,
+            },
+          },
         },
         (prevCache) => {
           if (!prevCache) return;
           cache.evict({ id: `${blog?.__typename}:${blog?._id}` });
           return {
-            getAllSpaceBlogs: prevCache.getAllSpaceBlogs.filter((item) => {
-              return item._id !== blog?._id;
-            }),
+            getAllSpaceBlogs: {
+              ...prevCache.getAllSpaceBlogs,
+              blogs: prevCache.getAllSpaceBlogs.blogs.filter((item) => {
+                return item._id !== blog?._id;
+              }),
+            },
           };
         },
       );
@@ -108,7 +120,15 @@ const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
       >
         <AdminHeader
           middleText="Blog"
-          onClose={() => toSpace({ page: routes.library.blogs })}
+          onClose={() => {
+            router.push(
+              toSpace({
+                page: routes.library.blogs,
+                ...(actionType ? { extension: [blogId] } : {}),
+              }),
+            );
+          }}
+          // onClose={() => }
           middleIcon={faMessagePen}
           rightSide={
             <Menu

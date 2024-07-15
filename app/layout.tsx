@@ -35,9 +35,9 @@ async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={[inter.variable, roboto.variable].join(" ")}>
       <body>
-        <AuthProvider user={user}>
-          <ApolloProvider>{children}</ApolloProvider>
-        </AuthProvider>
+        <ApolloProvider token={user.token}>
+          <AuthProvider user={user}>{children}</AuthProvider>
+        </ApolloProvider>
         <ToastContainer />
         <div id="modal-portal" />
         <div id="tooltip-portal" />

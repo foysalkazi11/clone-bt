@@ -1,14 +1,13 @@
-import { faChevronRight } from "@fortawesome/pro-regular-svg-icons";
+"use client";
 import Link from "next/link";
 import React from "react";
 
 import styles from "./Header.module.scss";
-import Icon from "@atomic/atoms/Icon/Icon.component";
 import UserMenu from "../../UserMenu/User.component";
 import imagePaths from "configs/images";
 import { SpaceQuery } from "@type/graphql";
 import Breadcrumb from "./partials/Breadcrumb";
-import { faHome } from "@fortawesome/pro-solid-svg-icons";
+import { useParams, usePathname } from "next/navigation";
 
 interface HeaderProps {
   isHome?: boolean;
@@ -19,9 +18,18 @@ interface HeaderProps {
 }
 
 const Header = (props: HeaderProps) => {
-  const { isHome, tenant, tenantName, type } = props;
+  const { tenant, tenantName } = props;
+
+  // if it is login page or invite page, don't show header
+  const { space } = useParams<Params>();
+  const pathName = usePathname();
+  const showHeader = pathName === `/${tenant}` || space;
+  if (!showHeader) return <></>;
+
   return (
-    <header className={styles.header}>
+    <header
+      className={`${styles.header} ${space ? styles["header--space"] : ""}`}
+    >
       <div className={styles.header__wrapper}>
         <Link href={`/${tenant}`} className={styles.header__logo}>
           <img
@@ -32,21 +40,7 @@ const Header = (props: HeaderProps) => {
           />
           <h2>{tenantName}</h2>
         </Link>
-        {type === "SPACE" && (
-          <div className={styles.header__breadcrumbs}>
-            <Link href={`/${tenant}`}>
-              <Icon icon={faHome} size={16} />
-            </Link>
-            <Link
-              className={isHome ? styles.active : ""}
-              href={`/${tenant}/space/home/participants`}
-            >
-              <Icon icon={faChevronRight} size={16} />
-              Space Hub
-            </Link>
-            <Breadcrumb isHome={isHome!} space={props.space!} />
-          </div>
-        )}
+        <Breadcrumb />
       </div>
       <UserMenu />
     </header>

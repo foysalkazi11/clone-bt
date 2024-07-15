@@ -30,7 +30,8 @@ const DefaultSpace: TSpace = {
     name: "",
     isEnabledJoin: false,
     isPublishedToDiscovery: false,
-    spaceImage: null,
+    image: null,
+    banner: "",
     slug: "",
     spaceType: SpaceType.Community,
     spaceAccess: null,
@@ -71,7 +72,6 @@ const SpaceProvider = (props: SpaceProviderProps) => {
   const [state, dispatch] = useReducer(reducer, DefaultSpace);
 
   useEffect(() => {
-    console.log(data);
     dispatch({
       type: "SET_SPACE_INFO",
       payload: {

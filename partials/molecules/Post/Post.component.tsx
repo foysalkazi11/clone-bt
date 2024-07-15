@@ -94,6 +94,7 @@ const Post = (props: PostProps) => {
     isPinned,
     link,
     emojis,
+    blogs,
   } = message;
 
   const { receiver } = useParams<MessageParams>();
@@ -122,6 +123,22 @@ const Post = (props: PostProps) => {
     extension: [senderProfile?._id!],
   });
 
+  const data = (blogs && blogs?.length > 0 && blogs[0]) || null;
+  const blog: typeof link = {
+    title: data?.title,
+    description: data?.description,
+    image: (data?.images && data?.images[0]) || `/placeholder/blog.png`,
+    link: navigation.toSpace({
+      space: spaceInfo?.slug,
+      spaceType: spaceInfo?.spaceType,
+      page: routes.library.blogs,
+      extension: [data?.slug!],
+    }),
+    platform: {
+      name: data?.author?.displayName,
+      favicon: data?.author?.image,
+    },
+  };
   return (
     <article
       ref={postRef}
@@ -204,7 +221,7 @@ const Post = (props: PostProps) => {
             dangerouslySetInnerHTML={{ __html: output }}
           />
         </div>
-        {link ? <LinkPreview {...link} /> : null}
+        {link && <LinkPreview {...link} />}
         {images && images.length > 0 ? (
           <Images images={images as Image[]} onModal={onModal} />
         ) : null}

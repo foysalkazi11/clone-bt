@@ -11,6 +11,7 @@ import { EDIT_SPACE } from "@graphql/space.graphql";
 import { ParticipantsSettingsInput } from "@type/graphql";
 import { useSpace, useSpaceDispatch } from "context/Space.context";
 import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
+import { useRouter } from "next/navigation";
 
 interface ParticipantProps {
   params: Params;
@@ -23,7 +24,13 @@ const ParticipantSettings = (props: ParticipantProps) => {
 
   const { participantsSettings: settings } = space;
 
-  const [changeSettings] = useMutation(EDIT_SPACE);
+  const router = useRouter();
+  const [changeSettings] = useMutation(EDIT_SPACE, {
+    onCompleted() {
+      router.refresh();
+    },
+  });
+
   const onSettingChange = async (
     e: React.ChangeEvent<HTMLInputElement>,
     key: keyof ParticipantsSettingsInput,

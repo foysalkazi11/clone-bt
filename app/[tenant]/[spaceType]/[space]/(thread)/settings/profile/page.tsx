@@ -24,8 +24,6 @@ import { useRouter } from "next/navigation";
 const tenantSchema = z.object({
   tenantName: z.string(),
   description: z.string(),
-  logo: z.string().optional(),
-  banner: z.string().optional(),
   replyToEmail: z.string().email(),
   primaryColor: z.string(),
   secondaryColor: z.string(),
@@ -34,8 +32,6 @@ type TTenant = z.infer<typeof tenantSchema>;
 const tenantDefault: TTenant = {
   tenantName: "",
   description: "",
-  logo: "",
-  banner: "",
   replyToEmail: "",
   primaryColor: "#fe5d1f",
   secondaryColor: "#28c397",
@@ -64,6 +60,7 @@ const TenantProfile = ({ params }: PageProps) => {
       setBanner(tenant?.banner!);
     },
   });
+
   const [editTenant, { loading }] = useMutation(EDIT_TENANT, {
     onCompleted: () => {
       router.refresh();
@@ -72,9 +69,10 @@ const TenantProfile = ({ params }: PageProps) => {
 
   const [logo, setLogo] = useState<File | string>("");
   const [banner, setBanner] = useState<File | string>("");
+  const [hubCover, setHubCover] = useState<File | string>("");
 
   const onEditTenant: SubmitHandler<TTenant> = async (data) => {
-    let logoUrl, bannerUrl;
+    let logoUrl, bannerUrl, hubCoverUrl;
     if (logo instanceof File) {
       const { data } = await uploadImageByPath(
         logo,
@@ -82,7 +80,8 @@ const TenantProfile = ({ params }: PageProps) => {
         { maxWidthOrHeight: 200 },
       );
       logoUrl = data?.data?.image;
-    }
+    } else logoUrl = logo;
+
     if (banner instanceof File) {
       const { data } = await uploadImageByPath(
         banner,
@@ -90,7 +89,19 @@ const TenantProfile = ({ params }: PageProps) => {
         { maxSizeMB: 1 },
       );
       bannerUrl = data?.data?.image;
-    }
+    } else bannerUrl = banner;
+
+    if (hubCover instanceof File) {
+      const { data } = await uploadImageByPath(
+        hubCover,
+        imagePaths.tenant.hubCover(params.tenant),
+        { maxSizeMB: 1 },
+      );
+      hubCoverUrl = data?.data?.image;
+    } else hubCoverUrl = hubCover;
+
+    console.log({ logoUrl, bannerUrl, hubCoverUrl });
+
     await editTenant({
       variables: {
         input: {
@@ -98,6 +109,8 @@ const TenantProfile = ({ params }: PageProps) => {
           editableObject: {
             ...data,
             logo: logoUrl,
+            banner: bannerUrl,
+            hubCover: hubCoverUrl,
           },
         },
       },
@@ -172,52 +185,29 @@ const TenantProfile = ({ params }: PageProps) => {
                 <div
                   className={`${styles.gridLayout} ${styles.gridLayout__responsiveMd}`}
                 >
-                  <div>
-                    <fieldset className={styles.upload}>
-                      <h5>Logo</h5>
-                      <p>Recommended 48x48</p>
-                      <label>
-                        <p>
-                          Drag and drop file here or <i>browse</i> to choose
-                          file
-                        </p>
-                        <input
-                          type="file"
-                          onChange={(e) => setLogo(e.target.files?.[0]!)}
-                        />
-                      </label>
-                      {logo && (
-                        <img
-                          className={styles.upload__preview}
-                          src={getImage(logo)}
-                          alt=""
-                        />
-                      )}
-                    </fieldset>
-                  </div>
-                  <div>
-                    <fieldset className={styles.upload}>
-                      <h5>Banner</h5>
-                      <p>Recommended 1200x360</p>
-                      <label>
-                        <p>
-                          Drag and drop file here or <i>browse</i> to choose
-                          file
-                        </p>
-                        <input
-                          type="file"
-                          onChange={(e) => setBanner(e.target.files?.[0]!)}
-                        />
-                      </label>
-                      {banner && (
-                        <img
-                          className={styles.upload__preview}
-                          src={getImage(banner)}
-                          alt=""
-                        />
-                      )}
-                    </fieldset>
-                  </div>
+                  <TenantImage
+                    title="Logo"
+                    recommended="48x48"
+                    state={logo}
+                    setState={setLogo}
+                  />
+                  <TenantImage
+                    title="Banner"
+                    recommended="1920x280"
+                    state={banner}
+                    setState={setBanner}
+                  />
+                </div>
+                <div
+                  className={`${styles.gridLayout} ${styles.gridLayout__responsiveMd}`}
+                >
+                  <div>&nbsp;</div>
+                  <TenantImage
+                    title="Space Hub Banner"
+                    recommended="1200x280"
+                    state={hubCover}
+                    setState={setHubCover}
+                  />
                 </div>
               </div>
             </div>
@@ -232,3 +222,21 @@ const TenantProfile = ({ params }: PageProps) => {
 };
 
 export default TenantProfile;
+
+const TenantImage = ({ title, recommended, state, setState }: any) => {
+  return (
+    <fieldset className={styles.upload}>
+      <h5>{title}</h5>
+      <p>Recommended {recommended}</p>
+      <label>
+        <p>
+          Drag and drop file here or <i>browse</i> to choose file
+        </p>
+        <input type="file" onChange={(e) => setState(e.target.files?.[0]!)} />
+      </label>
+      {state && (
+        <img className={styles.upload__preview} src={getImage(state)} alt="" />
+      )}
+    </fieldset>
+  );
+};

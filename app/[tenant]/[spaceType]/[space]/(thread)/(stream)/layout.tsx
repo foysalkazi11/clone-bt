@@ -11,7 +11,7 @@ import isClient from "utils/server/isClient";
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import getCenterWidth from "utils/ui/getCenterWidth";
-import { faFolders } from "@fortawesome/pro-light-svg-icons";
+import { faCommentLines, faFolders } from "@fortawesome/pro-light-svg-icons";
 
 const StreamLayout = ({ children }: any) => {
   const isMd = useMediaQuery("md");
@@ -31,9 +31,14 @@ const StreamLayout = ({ children }: any) => {
     const activeMenu = pathname?.split(`${params.space}/`)[1] || "";
     const isSettingsMenu = pathname.includes("/settings");
     const isArchive = pathname.includes("/archive");
+    const comments = pathname.includes("/comments");
+    if (isArchive && comments) {
+      return faCommentLines;
+    }
     if (isArchive) {
       return faFolders;
     }
+
     const menulist = isSettingsMenu
       ? SETTINGS_MENU[params.spaceType]
       : LIBRARY_MENU;

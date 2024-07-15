@@ -9,6 +9,7 @@ import { EDIT_SPACE, GET_SPACE_BY_ID } from "@graphql/space.graphql";
 import { useApolloClient, useMutation } from "@apollo/client";
 import { useSpace, useSpaceDispatch } from "context/Space.context";
 import { CreateEditSpace } from "@type/graphql";
+import { useRouter } from "next/navigation";
 
 interface SpaceAccessProps {
   params: Params;
@@ -19,7 +20,12 @@ const SpaceAccess = ({ params }: SpaceAccessProps) => {
 
   const { shareLink, embedLink } = getAccess(params);
 
-  const [changeSettings] = useMutation(EDIT_SPACE);
+  const router = useRouter();
+  const [changeSettings] = useMutation(EDIT_SPACE, {
+    onCompleted() {
+      router.refresh();
+    },
+  });
 
   const onAccessChange = async (
     e: React.ChangeEvent<HTMLInputElement>,

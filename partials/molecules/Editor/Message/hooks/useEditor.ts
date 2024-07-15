@@ -50,6 +50,7 @@ const useEditorHandler = (props: EditorProps) => {
           uploadUrl: "",
           type: file.type,
           size: 0,
+          thumbnail: "",
         })) ?? [];
       setFiles(files);
 
@@ -71,7 +72,9 @@ const useEditorHandler = (props: EditorProps) => {
       return text;
     },
     setPlaceholder(placeholder: string) {
-      const placeholderExtension = editor?.extensionManager?.extensions?.find((ext) => ext.name === "placeholder");
+      const placeholderExtension = editor?.extensionManager?.extensions?.find(
+        (ext) => ext.name === "placeholder",
+      );
       if (placeholderExtension) {
         placeholderExtension.options.placeholder = placeholder;
       }

@@ -2,7 +2,7 @@
 
 .images {
   display: grid;
-  gap: 2rem;
+  gap: 1rem;
   grid-template-columns: repeat(3, 1fr);
   margin: auto;
   @include respond(sm) {
@@ -51,7 +51,7 @@
     border-radius: 9px;
   }
   figcaption {
-    padding: 7px 5px 7px 1rem;
+    padding: 1rem;
     h6 {
       color: var(--color-text-dark);
       flex-grow: 1;
@@ -61,11 +61,6 @@
       line-height: 2rem;
       width: 150px;
       white-space: nowrap;
-      display: flex;
-      align-items: center;
-      > img {
-        margin-right: 5px;
-      }
     }
     span {
       display: flex;

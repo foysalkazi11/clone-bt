@@ -4,50 +4,86 @@ import {
   faPlus,
 } from "@fortawesome/pro-light-svg-icons";
 import { faChevronRight } from "@fortawesome/pro-light-svg-icons";
-import React, { Fragment } from "react";
+import React, { Fragment, useState } from "react";
 
 import styles from "./List.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Link from "next/link";
-import { GetAllRoomsQuery } from "@type/graphql";
+import {
+  FileBundleSortEnum,
+  GetAllRoomsQuery,
+  MediaTypeEnum,
+} from "@type/graphql";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import createNumArray from "utils/arrar/createNumArray";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import SortBy from "@atomic/molecules/SortBy/SortBy.component";
+import { useSpace } from "context/Space.context";
+import { useQuery } from "@apollo/client";
+import { GET_ALL_ROOMS } from "@graphql/room.graphql";
+import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
+import useDebounce from "hooks/useDebounce";
 
 type TRoom = GetAllRoomsQuery["getAllSpaceRooms"][number];
 const numberArray = createNumArray(5);
 
 interface RoomListProps {
-  rooms: TRoom[];
   showForm: () => void;
-  loading?: boolean;
 }
 
-const RoomList = ({ rooms, showForm, loading = false }: RoomListProps) => {
+const RoomList = ({ showForm }: RoomListProps) => {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
+    FileBundleSortEnum.Ascending,
+  );
+
+  const query = useDebounce(searchTerm, 500);
+
+  const { id: spaceId } = useSpace();
+
+  const { data, loading } = useQuery(GET_ALL_ROOMS, {
+    variables: {
+      input: { spaceId, filter: { searchTerm: query }, sortBy },
+    },
+  });
+
   return (
     <Fragment>
-      <Actionbar title="Rooms" onSearch={() => {}}>
-        <IconButton icon={faPlus} variant="outline" onClick={showForm} />
+      <Actionbar hasSearch title="Rooms">
+        <IconButton
+          className="mr-10"
+          icon={faPlus}
+          variant="outline"
+          onClick={showForm}
+        />
+        <Searchbox
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value.trim())}
+          onReset={() => setSearchTerm("")}
+        />
       </Actionbar>
       <div className={styles.wrapper}>
         <div className={styles.actions}>
-          <span>{rooms?.length || 0} Results</span>
+          <span>{data?.getAllSpaceRooms?.length || 0} Results</span>
           <button>
             <Icon icon={faFilter} size={15} /> Filter
           </button>
-          <button>
+          {/* <button>
             <Icon icon={faArrowDownArrowUp} size={15} /> Sort
-          </button>
+          </button> */}
+          <SortBy sortBy={sortBy} onChange={setSortBy} />
         </div>
         {loading ? (
           <RoomListSkeleton />
         ) : (
-          rooms.map((room) => <Room key={room?._id} {...room} />)
+          data?.getAllSpaceRooms.map((room) => (
+            <Room key={room?._id} {...room} />
+          ))
         )}
       </div>
     </Fragment>

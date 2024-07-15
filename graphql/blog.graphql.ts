@@ -57,9 +57,12 @@ export const DELETE_SPACE_BLOG = gql(`
 `);
 
 export const GET_SPACE_BLOGS = gql(`
-  query Blogs($spaceId: String!, $roomId: String) {
-    getAllSpaceBlogs(input: {roomSlug: $roomId, spaceId: $spaceId}) {
-      ...Blog
+  query Blogs($input: GetAllSpaceBlogInput!) {
+    getAllSpaceBlogs(input: $input) {
+      blogs {
+        ...Blog
+      }
+      total
     }
   }
 `);

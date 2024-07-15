@@ -1,14 +1,24 @@
 import { makeVar, useQuery, useSubscription } from "@apollo/client";
-import { GET_ACTIVITY_STATUS, SUBSCRIBE_USER_STATUS } from "@graphql/notification.graphql";
-import { useUser } from "context/Auth.context";
-import { useEffect, useRef } from "react";
+import {
+  GET_ACTIVITY_STATUS,
+  SUBSCRIBE_USER_STATUS,
+} from "@graphql/notification.graphql";
+import { useEffect, useRef, useState } from "react";
+import { ITenantUser } from "utils/server/getUser";
 
 export const userStatus = makeVar<{ [key: string]: boolean }>({});
 
-const useActivitiyStatus = (tenantId: string) => {
-  const { token, id: userId } = useUser();
+// const breakInteral = 2 * 60 * 1000;
+const breakInteral = 1000;
 
+const useActivitiyStatus = (tenantId: string, profile: ITenantUser) => {
+  const { token, id: userId } = profile;
+
+  const [socket, setSocket] = useState<WebSocket | null>(null);
+
+  // To get all users activity status
   useQuery(GET_ACTIVITY_STATUS, {
+    skip: !tenantId,
     onCompleted(data) {
       if (data && data.getUsersStatus?.users) {
         const users = JSON.parse(data.getUsersStatus?.users);
@@ -17,10 +27,12 @@ const useActivitiyStatus = (tenantId: string) => {
     },
   });
 
+  // To get notified whenever someone is online
   useSubscription(SUBSCRIBE_USER_STATUS, {
     variables: {
       tenantId,
     },
+    skip: !tenantId,
     onData({ data }) {
       const status = data.data?.onUpdateUserStatus;
       if (!status || !status.userId) return;
@@ -31,14 +43,12 @@ const useActivitiyStatus = (tenantId: string) => {
     },
   });
 
-  const socketRef = useRef<WebSocket>();
+  // To make myself available online
   useEffect(() => {
-    let socket = socketRef.current;
-    if (socket || token === process.env.NEXT_PUBLIC_TOKEN || tenantId === "" || userId === "") return;
-
+    if (!tenantId) return;
     let interval: NodeJS.Timeout;
 
-    socket = new WebSocket(
+    const socket = new WebSocket(
       `wss://urp4qt0wxb.execute-api.us-east-1.amazonaws.com/prod/?tenant=${tenantId}&authToken=${token}`,
     );
 
@@ -48,19 +58,34 @@ const useActivitiyStatus = (tenantId: string) => {
 
         const channelOpen = socket && socket.readyState === WebSocket.OPEN;
         if (channelOpen) {
-          socket.send(JSON.stringify({ action: "message", type: "heartbeat", message: "send heartbeat " }));
-        } else {
-          socket.close();
+          socket.send(
+            JSON.stringify({
+              action: "message",
+              type: "heartbeat",
+              message: "ping",
+            }),
+          );
         }
-      }, 1000);
+      }, breakInteral);
     };
 
+    setSocket(socket);
+
+    // Cleanup on component unmount
     return () => {
-      if (socket) {
-        socket.close();
-      }
+      clearInterval(interval);
+      socket.close();
     };
   }, [userId, tenantId, token]);
+
+  return socket;
 };
 
 export default useActivitiyStatus;
+
+/**
+ * Logout
+ * Close socket.send when browser is minimized
+ *--- Browser inactive for more than 10 minutes
+ *--- Reconnect on API REQUEST
+ */

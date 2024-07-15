@@ -10,6 +10,7 @@ export const GET_SPACE_MEMBERS = gql(`
     $page: Float!
     $roomId: String
     $searchTerm: String
+    $sortBy: FileBundleSortEnum
   ) {
     getAllMembersOfASpace(
       input: {
@@ -17,7 +18,8 @@ export const GET_SPACE_MEMBERS = gql(`
         page: $page
         roomId: $roomId
         limit: 50
-        searchTerm: $searchTerm
+        filter: { searchTerm: $searchTerm }
+        sortBy: $sortBy
       }
     ) {
       users {

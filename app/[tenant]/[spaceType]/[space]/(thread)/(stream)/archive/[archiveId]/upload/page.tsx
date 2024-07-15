@@ -17,11 +17,7 @@ import LinkUpload, {
   TLinkInfo,
 } from "@atomic/organism/Upload/LinkUpload/LinkUpload.component";
 
-const ArchiveListPage = ({
-  params: { archiveId },
-}: {
-  params: { archiveId: string };
-}) => {
+const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
   //   const { data } = useQuery(GET_ARCHIVE, { variables: { archiveId } });
   const [toggler, setToggler] = React.useState(true);
   const router = useRouter();
@@ -55,7 +51,7 @@ const ArchiveListPage = ({
     const images: NewMediaDataInput["images"] = [];
 
     mediaFiles.forEach((singleFile) => {
-      const { file, url, hash, id } = singleFile;
+      const { file, url, hash, thumbnail, id } = singleFile;
       if (file.type.startsWith("image")) {
         images.push({
           hash,
@@ -67,6 +63,7 @@ const ArchiveListPage = ({
         files.push({
           type: file.type,
           name: file.name,
+          thumbnail: thumbnail,
           url,
           // _id: id,
         });

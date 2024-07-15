@@ -1,14 +1,13 @@
 "use client";
 import React, { createContext, useContext } from "react";
-import { useQuery } from "@apollo/client";
-import { GET_TENANT_INFO } from "@graphql/tenant.graphql";
-import useActivitiyStatus from "hooks/api/useActivitiyStatus";
+import { TenantQuery } from "@type/graphql";
 
 interface TenantContext {
   id: string;
   name: string;
   logo: string;
   banner: string;
+  hubCover: string;
   primaryColor: string;
   secondaryColor: string;
 }
@@ -18,26 +17,19 @@ const TenantContext = createContext<TenantContext>({
   name: "",
   logo: "",
   banner: "",
+  hubCover: "",
   primaryColor: "",
   secondaryColor: "",
 });
 
 interface TenantProviderProps {
   slug: string;
+  tenant: TenantQuery["getATenantByTenantIdGlobal"];
   children: React.ReactNode;
 }
 
 const TenantProvider: React.FC<TenantProviderProps> = (props) => {
-  const { slug, children } = props;
-  const { data, loading } = useQuery(GET_TENANT_INFO, {
-    variables: {
-      tenantId: slug,
-    },
-  });
-  const tenant = data?.getATenantByTenantIdGlobal;
-
-  useActivitiyStatus(slug);
-
+  const { slug, tenant, children } = props;
   return (
     <TenantContext.Provider
       value={{
@@ -45,12 +37,12 @@ const TenantProvider: React.FC<TenantProviderProps> = (props) => {
         name: tenant?.tenantName ?? "",
         logo: tenant?.logo ?? "",
         banner: tenant?.banner ?? "",
+        hubCover: tenant?.hubCover ?? "",
         primaryColor: tenant?.primaryColor ?? "",
         secondaryColor: tenant?.secondaryColor ?? "",
       }}
     >
       {children}
-      {/* {loading ? <Loader /> : children} */}
     </TenantContext.Provider>
   );
 };

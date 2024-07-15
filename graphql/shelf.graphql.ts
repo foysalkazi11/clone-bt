@@ -47,9 +47,24 @@ export const GET_ARCHIVE = gql(`
   }
 `);
 
-export const GET_ARCHIVE_CONTENTS = gql(`
-  query GetAllMediaDataByArchiveId($input: GetAllMediaDataByArchiveId!) {
-    getAllMediaDataByArchiveId(input: $input) {
+export const GET_SHELF_CONTENT = gql(`
+  query ShelfContent(
+    $limit: Float!
+    $archiveId: String!
+    $nextToken: String
+    $sortBy: FileBundleSortEnum
+    $mediaType: MediaTypeEnum
+    $searchTerm: String
+  ) {
+    getAllMediaDataByArchiveId(
+      input: {
+        archiveId: $archiveId
+        limit: $limit
+        filter: { mediaType: $mediaType, searchTerm: $searchTerm }
+        sortBy: $sortBy
+        nextToken: $nextToken
+      }
+    ) {
       mediaData {
         _id
         media {
@@ -60,6 +75,7 @@ export const GET_ARCHIVE_CONTENTS = gql(`
           mediaType
           hash
           title
+          thumbnail
         }
         spaceInfo {
           name
@@ -90,8 +106,36 @@ export const UPDATE_SHELF = gql(`
 `);
 
 export const CREATE_NEW_MEDIA_DATA = gql(`
-  mutation CreateNewMediaData($input: NewMediaDataInput!) {
-  createNewMediaData(input: $input)
+ mutation CreateNewMediaData($input: NewMediaDataInput!) {
+  createNewMediaData(input: $input) {
+     mediaData {
+        _id
+        media {
+          name
+          url
+          type
+          image
+          mediaType
+          hash
+          title
+          thumbnail
+        }
+        spaceInfo {
+          name
+          slug
+          spaceType
+          _id
+        }
+        roomInfo {
+          slug
+          _id
+        }
+        senderInfo {
+          image
+        }
+        createdAt
+      }
+  }
 }
 `);
 export const LINK_PREVIEW = gql(`

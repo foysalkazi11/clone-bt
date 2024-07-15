@@ -1,4 +1,4 @@
-import React, { Fragment, useRef, useState } from "react";
+import React, { Fragment, useEffect, useRef, useState } from "react";
 import { Drawer } from "vaul";
 
 import Posts from "../partials/Streams.component";
@@ -25,7 +25,6 @@ import useCopyMessage from "../hooks/useCopyMessage";
 
 import styles from "./SpaceThread.module.scss";
 import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
-import Modal from "@atomic/molecules/Modal/Modal.component";
 import usePagination from "../hooks/usePagination";
 import useSubscribe from "../hooks/useSubscribe";
 import usePinMessage from "../hooks/usePin";
@@ -35,6 +34,7 @@ import { useRoom } from "context/Room.context";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { MessageParams } from "../types";
 import imagePaths from "configs/images";
+import MediaModal from "@atomic/molecules/Modal/Media/MediaModal.component";
 
 const SpaceThread = () => {
   const { receiver } = useParams<MessageParams>();
@@ -44,9 +44,7 @@ const SpaceThread = () => {
   const memberId = searchParams.get(SearchParams.MEMBER_ID) ?? "";
   const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
 
-  // console.log({ messagePointer });
-
-  const { id: tenantId, banner } = useTenant();
+  const { hubCover } = useTenant();
   const { id, space, isHome } = useSpace();
   const { isRoom } = useRoom();
 
@@ -131,39 +129,36 @@ const SpaceThread = () => {
   const onViewReplies = useReplies();
   const onPinMessage = usePinMessage();
 
-  const { content, show, onShow, onHide } = useModal();
+  const modal = useModal();
 
   const onHideDrawer = () => {
     setShowDrawer(false);
     setSelected(DEFAULT_SELECTED);
   };
 
-  // console.log(space.spaceImage?.url);
+  useEffect(() => {
+    onSubscribe();
+  }, [onSubscribe]);
+
   return (
     <Drawer.Root
       open={showDrawer}
       onClose={onHideDrawer}
       onRelease={onHideDrawer}
     >
-      <Modal className={styles.modal} show={show} hideModal={onHide}>
-        {content.image ? (
-          <img src={content.image} alt="" className={styles.modal__image} />
-        ) : (
-          <Docviewer file={content.file} onHide={onHide} />
-        )}
-      </Modal>
+      <MediaModal {...modal} />
       <div className={styles.feed}>
         <ThreadHeader
           isRoom={isRoom}
           title={isHome ? "Space Hub" : space.name}
         />
-        {/* {!isRoom && hero && (
+        {!isRoom && hero && (space.banner || (isHome && hubCover)) && (
           <img
-            src={isHome ? banner : imagePaths.spaces.banner(tenantId, id, true)}
+            src={isHome ? hubCover : space.banner ?? ""}
             alt="Hero Image"
             className={styles.feed__hero}
           />
-        )} */}
+        )}
         <div
           ref={wrapperRef}
           className={styles.feed__content}
@@ -176,7 +171,7 @@ const SpaceThread = () => {
               key={post._id}
               selected={selected}
               posts={postsRef.current}
-              onModal={onShow}
+              onModal={modal.onShow}
               onReply={handleReply}
               onViewReply={onViewReplies}
               onSubscribe={onSubscribe}

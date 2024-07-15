@@ -21,6 +21,7 @@ import useNavigation from "hooks/useNavigation";
 import { useRoom } from "context/Room.context";
 import routes from "routes";
 import { GET_ARCHIVES } from "@graphql/shelf.graphql";
+import { useParams } from "next/navigation";
 
 interface MenuLinkProps {
   activeMenu: string;
@@ -67,22 +68,22 @@ type TMenuKey = keyof NotificationsQuery["listNotification"];
 const LibraryMenu = (props: MenuLinkProps) => {
   const { activeMenu, spaceType } = props;
 
-  const { id } = useSpace();
-  const { isRoom, slug } = useRoom();
   const navigate = useNavigation();
+  const { isRoom, slug } = useRoom();
+  const { space, archiveId } = useParams<Params & { archiveId: string }>();
 
   const { cache } = useApolloClient();
   const notification = cache.readQuery({
     query: NOTIFICATIONS,
     variables: {
       input: {
-        space: id,
+        space,
       },
     },
   });
   const { data } = useQuery(GET_ARCHIVES, {
     variables: {
-      spaceId: id,
+      spaceId: space,
       roomId: slug,
     },
   });
@@ -99,7 +100,7 @@ const LibraryMenu = (props: MenuLinkProps) => {
           })}
           rightPanel
           icon={faFolders}
-          active={false}
+          active={archiveId === archive._id}
           isShelf
         />
       ))}
@@ -128,7 +129,7 @@ const LibraryMenu = (props: MenuLinkProps) => {
                 : 0
             }
             onResetNotification={() =>
-              resetNotification(cache, id, menu.link as any)
+              resetNotification(cache, space, menu.link as any)
             }
           />
         ),
