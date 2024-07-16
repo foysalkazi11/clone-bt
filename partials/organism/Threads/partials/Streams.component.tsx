@@ -14,7 +14,7 @@ interface PostsProps extends Message {
   onViewReply?: (id: string) => void;
   onSubscribe?: () => void;
   onEdit: (message: Message) => void;
-  onDelete: (id: string) => void;
+  onDelete: (id: string, space: string) => void;
   onCopyText: (content: string) => void;
   onReact: (id: string, emoji: Partial<EmojiClickData>) => void;
   onPin: (message: Message) => void;

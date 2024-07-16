@@ -13,7 +13,7 @@ import {
 import { useTenant } from "context/Tenant.context";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import { useParams, useSearchParams } from "next/navigation";
-import { useQuery } from "@apollo/client";
+import { useApolloClient, useQuery } from "@apollo/client";
 import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
 import { MessageOrderType } from "@type/graphql";
 
@@ -37,11 +37,12 @@ import imagePaths from "configs/images";
 import MediaModal from "@atomic/molecules/Modal/Media/MediaModal.component";
 
 const SpaceThread = () => {
-  const { receiver } = useParams<MessageParams>();
+  const { receiver = "" } = useParams<MessageParams>();
 
   const searchParams = useSearchParams();
   const room = searchParams.get(SearchParams.ROOM) ?? "";
   const memberId = searchParams.get(SearchParams.MEMBER_ID) ?? "";
+  const memberName = searchParams.get(SearchParams.MEMBER_NAME) ?? "";
   const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
 
   const { hubCover } = useTenant();
@@ -59,19 +60,20 @@ const SpaceThread = () => {
   // Id of the last message of previously fetched list
   const prevPosition = useRef("");
 
+  const variables = {
+    order: MessageOrderType.Ascending,
+    nextToken: "",
+    prevToken: "",
+    space: id,
+    room,
+    user: memberId,
+    messageId: messagePointer,
+    receiver,
+  };
   const { data, loading, fetchMore, subscribeToMore } = useQuery(
     GET_SPACE_MESSAGES,
     {
-      variables: {
-        order: MessageOrderType.Ascending,
-        nextToken: "",
-        prevToken: "",
-        space: id,
-        room,
-        user: memberId,
-        messageId: messagePointer,
-        receiver,
-      },
+      variables,
       notifyOnNetworkStatusChange: true,
       onCompleted() {
         if (initialFetch.current) {
@@ -122,15 +124,23 @@ const SpaceThread = () => {
   };
 
   const posts = data?.listMessagesForSpace?.items ?? [];
-  const onPostMessage = usePost(selected, handleReset);
   const onCopyMessage = useCopyMessage(editorRef);
   const onDeleteMessage = useDelete();
   const onReactMessage = useReaction();
   const onViewReplies = useReplies();
   const onPinMessage = usePinMessage();
+  const onPostMessage = usePost(
+    handleReset,
+    {
+      selected,
+      receiver,
+      memberId,
+      messagePointer,
+    },
+    variables,
+  );
 
   const modal = useModal();
-
   const onHideDrawer = () => {
     setShowDrawer(false);
     setSelected(DEFAULT_SELECTED);
@@ -150,15 +160,18 @@ const SpaceThread = () => {
       <div className={styles.feed}>
         <ThreadHeader
           isRoom={isRoom}
-          title={isHome ? "Space Hub" : space.name}
+          title={memberName ?? isHome ? "Space Hub" : space.name}
         />
-        {!isRoom && hero && (space.banner || (isHome && hubCover)) && (
-          <img
-            src={isHome ? hubCover : space.banner ?? ""}
-            alt="Hero Image"
-            className={styles.feed__hero}
-          />
-        )}
+        {!isRoom &&
+          !receiver &&
+          hero &&
+          (space.banner || (isHome && hubCover)) && (
+            <img
+              src={isHome ? hubCover : space.banner ?? ""}
+              alt="Hero Image"
+              className={styles.feed__hero}
+            />
+          )}
         <div
           ref={wrapperRef}
           className={styles.feed__content}

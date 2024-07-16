@@ -1,25 +1,84 @@
-import { useMutation } from "@apollo/client";
+import { useApolloClient, useMutation } from "@apollo/client";
 import { MessageContent } from "@atomic/molecules/Editor/Message/Message.component";
 import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
 import { addMessageToThread } from "@graphql/cache/_thread";
-import { CREATE_POST, EDIT_POST } from "@graphql/thread.graphql";
+import {
+  CREATE_POST,
+  EDIT_POST,
+  GET_SPACE_MESSAGES,
+} from "@graphql/thread.graphql";
 import { useUser } from "context/Auth.context";
 import { useSpace } from "context/Space.context";
 import { useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import getTimestamp from "utils/date/getTimestamp";
+import { MessageOrderType } from "@type/graphql";
+import Message from "../../../../app/[tenant]/[spaceType]/[space]/(thread)/(stream)/messages/partials/Message.component";
 
-const usePostMessage = (selected: TSelectedMessage, onReset: () => void) => {
+interface IUsePost {
+  selected: TSelectedMessage;
+  receiver?: string | undefined;
+  memberId?: string | undefined;
+  messagePointer?: string | undefined;
+}
+const usePostMessage = (
+  onReset: () => void,
+  data: IUsePost,
+  variables: any,
+) => {
+  const { receiver, selected, memberId, messagePointer } = data;
   const { id, name, image } = useUser();
   const { space, id: spaceId } = useSpace();
 
   const searchParams = useSearchParams();
   const room = searchParams.get(SearchParams.ROOM) ?? "";
 
+  const client = useApolloClient();
+
   const [postMessage] = useMutation(CREATE_POST, {
     update(cache, { data }) {
       if (!data || !data?.createMessage) return;
+      // // const messageds = cache.readQuery({
+      // //   query: GET_SPACE_MESSAGES,
+      // //   variables,
+      // // });
+      // // console.log(messageds);
+
+      // const message = data?.createMessage;
+      // // console.log(message);
+
+      // if (message.parentId === "") {
+      //   console.log("first");
+      //   cache.updateQuery(
+      //     {
+      //       query: GET_SPACE_MESSAGES,
+      //       // variables: {
+      //       //   space: id,
+      //       //   user: memberId ?? "",
+      //       //   room: room ?? "",
+      //       //   messageId: messagePointer ?? "",
+      //       //   receiver: receiver ?? "",
+      //       //   order: MessageOrderType.Ascending,
+      //       // },
+      //       variables,
+      //     },
+      //     (data) => {
+      //       console.log(data);
+
+      //       if (!data?.listMessagesForSpace) return;
+      //       const messages = data?.listMessagesForSpace;
+      //       console.log(messages);
+      //       return {
+      //         listMessagesForSpace: {
+      //           ...messages,
+      //           items: [...messages.items, message],
+      //         },
+      //       };
+      //     },
+      //   );
+      // } else {
+      // }
       addMessageToThread(cache, data?.createMessage);
     },
   });
@@ -30,8 +89,6 @@ const usePostMessage = (selected: TSelectedMessage, onReset: () => void) => {
       if (content.files.some((file) => file.loading)) return;
       if (content.images.some((image) => image.loading)) return;
 
-      console.log(content.files);
-
       const createdAt = getTimestamp();
       const files = content.files.map((file) => ({
         type: file.type,
@@ -39,6 +96,7 @@ const usePostMessage = (selected: TSelectedMessage, onReset: () => void) => {
         url: file.url,
         thumbnail: file.thumbnail,
       }));
+
       const images = content.images.map((image) => ({
         hash: image.hash,
         url: image.url,
@@ -46,7 +104,7 @@ const usePostMessage = (selected: TSelectedMessage, onReset: () => void) => {
       }));
 
       const optimisticPost: Message = {
-        createdAt,
+        __typename: "Message",
         _id: "UNKNOWN" + createdAt,
         space: spaceId,
         content: content.content,
@@ -75,14 +133,16 @@ const usePostMessage = (selected: TSelectedMessage, onReset: () => void) => {
                 senderProfile: selected.sibling.senderProfile,
               }
             : null,
-        __typename: "Message",
         replies: [],
         emojis: [],
+        blogs: [],
+        createdAt,
       };
 
       const post = {
         room,
         space: spaceId,
+
         parentId: selected.parent?._id,
         replySiblingId: selected.sibling?._id,
         ...content,
@@ -102,7 +162,7 @@ const usePostMessage = (selected: TSelectedMessage, onReset: () => void) => {
       } else {
         postMessage({
           variables: {
-            input: post,
+            input: { ...post, receiverId: receiver },
           },
           optimisticResponse: {
             createMessage: optimisticPost,
@@ -124,6 +184,7 @@ const usePostMessage = (selected: TSelectedMessage, onReset: () => void) => {
       onReset,
       editMessage,
       postMessage,
+      receiver,
     ],
   );
   return handlePost;

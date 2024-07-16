@@ -61,7 +61,7 @@ interface PostProps extends Message {
   /** Handler to edit message */
   onEdit?: (message: Message) => void;
   /** Handler to delete message */
-  onDelete?: (id: string) => void;
+  onDelete?: (id: string, space: string) => void;
   /** Handler to react to message */
   onReact?: (id: string, emoji: Partial<EmojiClickData>) => void;
 }
@@ -204,7 +204,7 @@ const Post = (props: PostProps) => {
                             {
                               title: "Delete",
                               icon: faTrash,
-                              handler: () => onDelete(_id!),
+                              handler: () => onDelete(_id!, spaceInfo?.slug!),
                             },
                           ]
                         : []),

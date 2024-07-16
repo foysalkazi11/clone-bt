@@ -37,6 +37,7 @@ const cache: InMemoryCacheConfig = {
             "$messageId",
             "$receiver",
             "$messageId",
+            "$order",
           ],
           merge(existing, incoming, { args }) {
             const items = existing?.items || [];

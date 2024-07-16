@@ -85,7 +85,7 @@ const ProfileFeed = ({ params }: PageProps) => {
                   page: routes.library.messages,
                   extension: [member?._id!],
                   queryParams: {
-                    user: member?.displayName!,
+                    [SearchParams.MEMBER_NAME]: member?.displayName!,
                   },
                 })}
               >
