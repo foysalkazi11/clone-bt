@@ -175,6 +175,7 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
           loading={loading}
           contents={data?.getAllMediaDataByArchiveId.mediaData ?? []}
           observer={observer}
+          contentFrom="archive"
         />
       </div>
       {isEdit && (

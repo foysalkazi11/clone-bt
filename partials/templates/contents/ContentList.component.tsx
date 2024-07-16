@@ -38,13 +38,18 @@ import TippyTooltip from "library/tippy";
 interface ContentListProps {
   loading: boolean;
   contents: ContentsQuery["listUserFileBundle"]["mediaData"];
-
   observer: (node: any) => (() => void | undefined) | undefined;
+  contentFrom?: "archive" | "pageContent";
 }
 const ContentList = (props: ContentListProps) => {
-  const { contents, loading } = props;
+  const { contents, loading, contentFrom } = props;
   const { id: spaceId, isHome } = useSpace();
-  const params = useParams<{ archiveId: string }>();
+  const params = useParams<{
+    archiveId: string;
+    space: string;
+    spaceType: string;
+    tenant: string;
+  }>();
   const navigation = useNavigation();
   const modal = useModal();
   const shelves = useShelves();
@@ -53,7 +58,7 @@ const ContentList = (props: ContentListProps) => {
   const isMobile = useMediaQuery("sm");
 
   return (
-    <section className={styles.images}>
+    <section className={styles.contentContainer}>
       <MediaModal {...modal} />
       {loading ? (
         <ImageLoading />
@@ -106,14 +111,18 @@ const ContentList = (props: ContentListProps) => {
                   {!isMobile && <p>{timestamp}</p>}
                   <span>
                     <Link
-                      href={navigation.toSpace({
-                        page: routes.library.contents,
-                        space: spaceInfo?.slug,
-                        spaceType: spaceInfo?.spaceType,
-                        queryParams: {
-                          [SearchParams.MESSAGE_POINTER]: _id,
-                        },
-                      })}
+                      href={
+                        contentFrom === "archive"
+                          ? `${params?.archiveId}/comments/${_id}`
+                          : navigation.toSpace({
+                              page: routes.library.contents,
+                              space: spaceInfo?.slug,
+                              spaceType: spaceInfo?.spaceType,
+                              queryParams: {
+                                [SearchParams.MESSAGE_POINTER]: _id,
+                              },
+                            })
+                      }
                       className="mr-5"
                     >
                       <IconButton

@@ -1,14 +1,18 @@
 @import "mixins";
 
-.images {
+.contentContainer {
   display: grid;
   gap: 1rem;
   grid-template-columns: repeat(3, 1fr);
   margin: auto;
-  @include respond(sm) {
-    gap: 1rem;
+
+  @include respond(xl) {
+    grid-template-columns: repeat(2, 1fr);
   }
-  @include respond(420px) {
+  @include respond(lg) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  @include respond(sm) {
     grid-template-columns: repeat(2, 1fr);
   }
   &__preview {
@@ -59,7 +63,7 @@
       text-overflow: ellipsis;
       overflow: hidden;
       line-height: 2rem;
-      width: 150px;
+      width: 120px;
       white-space: nowrap;
     }
     span {
