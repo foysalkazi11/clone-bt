@@ -51,7 +51,14 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
     const images: NewMediaDataInput["images"] = [];
 
     mediaFiles.forEach((singleFile) => {
-      const { file, url, hash, thumbnail, id } = singleFile;
+      const {
+        file,
+        url,
+        hash,
+        thumbnail,
+        downloadPath: downloadUrl,
+        id,
+      } = singleFile;
       if (file.type.startsWith("image")) {
         images.push({
           hash,
@@ -63,8 +70,9 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
         files.push({
           type: file.type,
           name: file.name,
-          thumbnail: thumbnail,
+          thumbnail,
           url,
+          downloadUrl,
           // _id: id,
         });
       }

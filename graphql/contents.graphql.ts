@@ -9,13 +9,15 @@ export const GET_CONTENTS = gql(`
     $sortBy: FileBundleSortEnum
     $mediaType: MediaTypeEnum
     $searchTerm: String
+    $fileType: String
+    $userId: String
   ) {
     listUserFileBundle(
       input: {
         limit: $limit
         space: $space
         room: $room
-        filter: { mediaType: $mediaType, searchTerm: $searchTerm }
+        filter: { mediaType: $mediaType, searchTerm: $searchTerm,fileType: $fileType, userId: $userId}
         sortBy: $sortBy
         nextToken: $nextToken
       }
@@ -31,6 +33,7 @@ export const GET_CONTENTS = gql(`
           hash
           title
           thumbnail
+          downloadUrl
         }
         spaceInfo {
           name
@@ -44,6 +47,10 @@ export const GET_CONTENTS = gql(`
         }
         senderInfo {
           image
+          displayName
+          firstName
+          lastName
+          _id
         }
         createdAt
       }

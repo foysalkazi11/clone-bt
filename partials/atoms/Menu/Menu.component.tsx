@@ -7,6 +7,7 @@ import { TippyPopover } from "library/tippy";
 //import "tippy.js/themes/light-border.css";
 import Popover from "@popperjs/core";
 import { Instance } from "tippy.js";
+import { faChevronRight } from "@fortawesome/pro-light-svg-icons";
 
 export type TMenu = {
   title: string;
@@ -96,7 +97,7 @@ const MenuItem = ({
           closeMenu && tippyInstanceRef?.current?.hide();
         }}
       >
-        <IconAndText menu={menu} />
+        <IconAndText menu={menu} subMenu={!closeMenu} />
       </Link>
     );
   }
@@ -112,17 +113,24 @@ const MenuItem = ({
         closeMenu && tippyInstanceRef?.current?.hide();
       }}
     >
-      <IconAndText menu={menu} />
+      <IconAndText menu={menu} subMenu={!closeMenu} />
     </div>
   );
 };
 
-const IconAndText = ({ menu }: { menu: TMenu }) => {
+const IconAndText = ({
+  menu,
+  subMenu = false,
+}: {
+  menu: TMenu;
+  subMenu?: boolean;
+}) => {
   const { icon = "", title = "", value = "" } = menu;
   return (
     <>
       {icon && <Icon icon={icon} size={16} className="mr-10" />}
       {title}
+      {subMenu && <Icon icon={faChevronRight} size={16} className="ml-10" />}
     </>
   );
 };
