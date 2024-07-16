@@ -1,5 +1,5 @@
 "use client";
-import { useMutation, useQuery } from "@apollo/client";
+import { useLazyQuery, useMutation, useQuery } from "@apollo/client";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Options from "@atomic/molecules/Options.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
@@ -21,7 +21,7 @@ import {
 } from "@graphql/shelf.graphql";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import { useRouter } from "next/navigation";
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import useNavigation from "hooks/useNavigation";
 import ShelfForm from "@atomic/organism/Shelf/ShelfForm.organism";
 import routes from "routes";
@@ -33,6 +33,7 @@ import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 
 import styles from "./page.module.scss";
 import useDebounce from "hooks/useDebounce";
+import useFilterContent from "hooks/api/useFilterContent";
 
 const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
   const { archiveId, space } = props.params;
@@ -42,11 +43,7 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
   const [isEdit, setIsEdit] = useState(false);
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [mediaType, setMediaType] = useState<MediaTypeEnum>(MediaTypeEnum.All);
-  const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
-    FileBundleSortEnum.Ascending,
-  );
-
+  const { mediaFilterCriteria, updateFilterCriteria } = useFilterContent();
   const query = useDebounce(searchTerm, 500);
 
   const { data: shelfdata } = useQuery(GET_ARCHIVE, {
@@ -56,10 +53,12 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
     variables: {
       limit: 10,
       archiveId,
-      mediaType,
+      mediaType: mediaFilterCriteria.mediaType,
       searchTerm: query,
-      sortBy,
+      sortBy: mediaFilterCriteria.sortBy,
       nextToken: null,
+      userId: mediaFilterCriteria.userId,
+      fileType: mediaFilterCriteria.fileType,
     },
   });
 
@@ -139,36 +138,53 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
               {
                 title: "All",
                 icon: faSquareList,
-                handler: () => setMediaType(MediaTypeEnum.All),
+                handler: () =>
+                  updateFilterCriteria("mediaType", MediaTypeEnum.All),
+                isSelected: mediaFilterCriteria.mediaType === MediaTypeEnum.All,
               },
               {
                 title: "Image",
                 icon: faImage,
-                handler: () => setMediaType(MediaTypeEnum.Image),
+                handler: () =>
+                  updateFilterCriteria("mediaType", MediaTypeEnum.Image),
+                isSelected:
+                  mediaFilterCriteria.mediaType === MediaTypeEnum.Image,
               },
               {
                 title: "File",
                 icon: faFile,
-                handler: () => setMediaType(MediaTypeEnum.File),
+                handler: () =>
+                  updateFilterCriteria("mediaType", MediaTypeEnum.File),
+                isSelected:
+                  mediaFilterCriteria.mediaType === MediaTypeEnum.File,
               },
               {
                 title: "Links",
                 icon: faLink,
-                handler: () => setMediaType(MediaTypeEnum.Link),
+                handler: () =>
+                  updateFilterCriteria("mediaType", MediaTypeEnum.Link),
+                isSelected:
+                  mediaFilterCriteria.mediaType === MediaTypeEnum.Link,
               },
               {
                 title: "Blogs",
                 icon: faMessagePen,
-                handler: () => setMediaType(MediaTypeEnum.Blog),
+                handler: () =>
+                  updateFilterCriteria("mediaType", MediaTypeEnum.Blog),
+                isSelected:
+                  mediaFilterCriteria.mediaType === MediaTypeEnum.Blog,
               },
             ]}
           >
             <button className={styles.actions__filter}>
-              {mediaType.toLowerCase()}
+              {mediaFilterCriteria.mediaType}
               <Icon icon={faChevronDown} size={15} />
             </button>
           </Menu>
-          <SortBy onChange={(sortBy) => setSortBy(sortBy)} sortBy={sortBy} />
+          <SortBy
+            onChange={(sortBy) => updateFilterCriteria("sortBy", sortBy)}
+            sortBy={mediaFilterCriteria.sortBy}
+          />
         </header>
 
         <ContentList
@@ -176,6 +192,8 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
           contents={data?.getAllMediaDataByArchiveId.mediaData ?? []}
           observer={observer}
           contentFrom="archive"
+          onAvatarClick={(value) => updateFilterCriteria("userId", value)}
+          onFileIconClick={(value) => updateFilterCriteria("fileType", value)}
         />
       </div>
       {isEdit && (

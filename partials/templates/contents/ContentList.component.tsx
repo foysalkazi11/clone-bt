@@ -40,9 +40,17 @@ interface ContentListProps {
   contents: ContentsQuery["listUserFileBundle"]["mediaData"];
   observer: (node: any) => (() => void | undefined) | undefined;
   contentFrom?: "archive" | "pageContent";
+  onAvatarClick?: (value: string) => void;
+  onFileIconClick?: (value: string) => void;
 }
 const ContentList = (props: ContentListProps) => {
-  const { contents, loading, contentFrom } = props;
+  const {
+    contents,
+    loading,
+    contentFrom,
+    onAvatarClick = () => {},
+    onFileIconClick = () => {},
+  } = props;
   const { id: spaceId, isHome } = useSpace();
   const params = useParams<{
     archiveId: string;
@@ -70,6 +78,9 @@ const ContentList = (props: ContentListProps) => {
           const { thumbnail, icon } = getImage(media);
           const timestamp = createdAt && getDateDistance(createdAt);
           const isLastItem = index + 1 === contents.length;
+          const useName = senderInfo?.firstName
+            ? `${senderInfo?.firstName} ${senderInfo?.lastName}`
+            : senderInfo?.displayName;
 
           return (
             <figure
@@ -92,7 +103,13 @@ const ContentList = (props: ContentListProps) => {
               />
               <figcaption>
                 <div className="flex ai-center">
-                  <Icon size={20} className="mr-5">
+                  <Icon
+                    size={20}
+                    className="mr-5"
+                    onClick={() =>
+                      onFileIconClick(getFileExtension(media?.url || ""))
+                    }
+                  >
                     {icon}
                   </Icon>
                   <MediaHeading name={media.name || ""} />
@@ -107,6 +124,8 @@ const ContentList = (props: ContentListProps) => {
                     src={senderInfo?.image}
                     size="1.6rem"
                     className="mr-10"
+                    userName={useName || ""}
+                    avatarClick={() => onAvatarClick(senderInfo?._id || "")}
                   />
                   {!isMobile && <p>{timestamp}</p>}
                   <span>
@@ -214,7 +233,7 @@ const ContentList = (props: ContentListProps) => {
                           : {
                               icon: faArrowDownToLine,
                               title: "Download",
-                              url: media.url ?? "",
+                              url: media?.downloadUrl || media.url || "",
                               downloadable: true,
                             },
                         ...(params.archiveId

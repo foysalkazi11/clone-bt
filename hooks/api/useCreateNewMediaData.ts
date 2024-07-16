@@ -28,6 +28,8 @@ const useCreateNewMediaData = () => {
               searchTerm: "",
               sortBy: FileBundleSortEnum.Ascending,
               nextToken: null,
+              userId: "",
+              fileType: "",
             },
           },
           (data) => {
