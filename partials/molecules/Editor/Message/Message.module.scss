@@ -1,5 +1,6 @@
 @import "mixins";
 @import "components/editor/file.scss";
+@import "components/editor/document.scss";
 
 .toolbar {
   display: flex;
@@ -121,131 +122,10 @@
     background-color: #fff;
     padding: 2rem;
     overflow: auto;
+    @include EditorContent();
     @include scrollbar(4px);
     @include respond(md) {
       padding: 1rem;
-    }
-    &::-webkit-scrollbar-thumb {
-      background: #aaa;
-    }
-    & > div:focus-visible {
-      outline: none;
-    }
-
-    & * {
-      font-size: 1.5rem;
-      line-height: 2rem;
-    }
-
-    // Regular
-    p {
-      color: #707070;
-      font-size: 1.6rem;
-      line-height: 2rem;
-    }
-
-    // Headline
-    h1,
-    h2,
-    h3,
-    h4,
-    h5,
-    h6 {
-      line-height: 1.1;
-    }
-
-    h1 {
-      font-size: 3rem;
-      font-weight: 900;
-    }
-
-    h2 {
-      font-size: 2.8rem;
-      font-weight: 800;
-    }
-
-    h3 {
-      font-size: 2.4rem;
-      font-weight: 600;
-    }
-
-    h4 {
-      font-size: 2rem;
-      font-weight: 500;
-    }
-
-    h5 {
-      font-size: 1.8rem;
-      font-weight: 500;
-    }
-
-    h6 {
-      font-size: 1.6rem;
-      font-weight: 500;
-    }
-
-    // Bold
-    strong {
-      font-weight: bold;
-    }
-
-    // Italic
-    em {
-      font-style: italic;
-    }
-
-    ul,
-    ol {
-      line-height: 2.4rem;
-      p {
-        display: inline;
-      }
-    }
-
-    // Bullet List
-    ul {
-      list-style-type: disc;
-      margin-left: 4rem;
-    }
-
-    //Numbered List
-    ol {
-      margin-left: 3.5rem;
-      counter-reset: item;
-    }
-
-    code {
-      background-color: rgba(#616161, 0.1);
-      color: #616161;
-    }
-
-    pre {
-      background: #0d0d0d;
-      color: #fff;
-      font-family: "JetBrainsMono", monospace;
-      padding: 0.75rem 1rem;
-      border-radius: 0.5rem;
-
-      code {
-        color: inherit;
-        padding: 0;
-        background: none;
-        font-size: 0.8rem;
-      }
-    }
-
-    img {
-      max-height: 40rem;
-    }
-
-    blockquote {
-      padding-left: 1rem;
-      border-left: 2px solid rgba(#0d0d0d, 0.1);
-    }
-
-    a {
-      text-decoration: underline;
-      color: var(--primary-color, #fe5d1f);
     }
   }
 }

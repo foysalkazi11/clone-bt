@@ -1,5 +1,5 @@
 "use client";
-import { faGripLines, faTimes } from "@fortawesome/pro-light-svg-icons";
+import { faCode, faGripLines, faTimes } from "@fortawesome/pro-light-svg-icons";
 import {
   faArrowTurnDownRight,
   faBold,
@@ -16,6 +16,7 @@ import Link from "@tiptap/extension-link";
 import Mention from "@tiptap/extension-mention";
 import TextAlign from "@tiptap/extension-text-align";
 import Placeholder from "@tiptap/extension-placeholder";
+import CodeBlock from "@tiptap/extension-code-block";
 import { Editor, EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import React, {
@@ -115,7 +116,25 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
           placeholder,
         }),
         Image,
+        CodeBlock.configure({}),
       ],
+      editorProps: {
+        handleDrop: function (view, event, slice, moved) {
+          if (
+            !moved &&
+            event.dataTransfer &&
+            event.dataTransfer.files &&
+            event.dataTransfer.files[0]
+          ) {
+            // if dropping external files
+            const file = event.dataTransfer.files[0];
+            console.log(file);
+            // handle the image upload
+            return true; // handled
+          }
+          return false; // not handled use default behaviour
+        },
+      },
       autofocus: false,
       content: ``,
     });
@@ -331,6 +350,14 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
                   }
                 >
                   <Icon icon={faListUl} size={13} />
+                </button>
+              </Tippy>
+              <Tippy content="Codeblock">
+                <button
+                  className={getBtnClass(editor?.isActive("codeBlock"))}
+                  onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+                >
+                  <Icon icon={faCode} size={13} />
                 </button>
               </Tippy>
               <LinkTool editor={editor} />
