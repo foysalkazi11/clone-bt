@@ -31,7 +31,6 @@ const ParticipantList = (props: { searchTerm: string }) => {
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
     FileBundleSortEnum.Ascending,
   );
-  console.log(sortBy);
 
   const [page] = useState(1);
 

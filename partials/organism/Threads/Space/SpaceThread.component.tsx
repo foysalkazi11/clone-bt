@@ -35,6 +35,7 @@ import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { MessageParams } from "../types";
 import imagePaths from "configs/images";
 import MediaModal from "@atomic/molecules/Modal/Media/MediaModal.component";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 
 const SpaceThread = () => {
   const { receiver = "" } = useParams<MessageParams>();
@@ -77,7 +78,7 @@ const SpaceThread = () => {
       notifyOnNetworkStatusChange: true,
       onCompleted() {
         if (initialFetch.current) {
-          console.log(postsRef, postsRef.current[messagePointer]);
+          // console.log(postsRef, postsRef.current[messagePointer]);
           // window.scrollTo(postsRef.current[messagePointer].scrollHeight, 0);
           postsRef.current[messagePointer].style.backgroundColor = "#fff8f6";
           postsRef.current[messagePointer]?.scrollIntoView({
@@ -178,6 +179,7 @@ const SpaceThread = () => {
           onScroll={() => setHero(false)}
         >
           <div id="bottom" ref={bottomRef} />
+          {/* {loading && <MessageSkeleton />} */}
           {posts.map((post) => (
             <Posts
               {...post}
@@ -200,6 +202,7 @@ const SpaceThread = () => {
             />
           ))}
           <div id="top" ref={topRef} />
+          {/* {loading && <MessageSkeleton />} */}
         </div>
         {!isHome && (
           <div className={styles.feed__editor}>
@@ -222,3 +225,24 @@ const SpaceThread = () => {
 };
 
 export default SpaceThread;
+
+const MessageSkeleton = () => {
+  return [...new Array(5)].map((_, index) => (
+    <div key={index} className={styles.postSkeleton}>
+      <div className={styles.postSkeleton__image}>
+        <Skeleton circle width={40} height={40} />
+      </div>
+      <div className={styles.postSkeleton__content}>
+        <Skeleton line={1} width={"40%"} />
+        <Skeleton line={1} width={"100%"} />
+        <Skeleton line={1} width={"100%"} />
+        <Skeleton line={1} width={"60%"} />
+      </div>
+    </div>
+  ));
+};
+
+/**
+ * Upore Scroll korte thakle -> NextToken
+ * Niche Scroll korte thakle -> PrevToken
+ */
