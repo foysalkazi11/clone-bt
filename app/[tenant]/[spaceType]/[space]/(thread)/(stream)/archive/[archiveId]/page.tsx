@@ -43,7 +43,8 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
   const [isEdit, setIsEdit] = useState(false);
 
   const [searchTerm, setSearchTerm] = useState("");
-  const { mediaFilterCriteria, updateFilterCriteria } = useFilterContent();
+  const { menuItems, mediaFilterCriteria, updateFilterCriteria } =
+    useFilterContent();
   const query = useDebounce(searchTerm, 500);
 
   const { data: shelfdata } = useQuery(GET_ARCHIVE, {
@@ -132,50 +133,7 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
           <span>
             {data?.getAllMediaDataByArchiveId.mediaData.length} Results
           </span>
-          <Menu
-            placement="bottom-end"
-            items={[
-              {
-                title: "All",
-                icon: faSquareList,
-                handler: () =>
-                  updateFilterCriteria("mediaType", MediaTypeEnum.All),
-                isSelected: mediaFilterCriteria.mediaType === MediaTypeEnum.All,
-              },
-              {
-                title: "Image",
-                icon: faImage,
-                handler: () =>
-                  updateFilterCriteria("mediaType", MediaTypeEnum.Image),
-                isSelected:
-                  mediaFilterCriteria.mediaType === MediaTypeEnum.Image,
-              },
-              {
-                title: "File",
-                icon: faFile,
-                handler: () =>
-                  updateFilterCriteria("mediaType", MediaTypeEnum.File),
-                isSelected:
-                  mediaFilterCriteria.mediaType === MediaTypeEnum.File,
-              },
-              {
-                title: "Links",
-                icon: faLink,
-                handler: () =>
-                  updateFilterCriteria("mediaType", MediaTypeEnum.Link),
-                isSelected:
-                  mediaFilterCriteria.mediaType === MediaTypeEnum.Link,
-              },
-              {
-                title: "Blogs",
-                icon: faMessagePen,
-                handler: () =>
-                  updateFilterCriteria("mediaType", MediaTypeEnum.Blog),
-                isSelected:
-                  mediaFilterCriteria.mediaType === MediaTypeEnum.Blog,
-              },
-            ]}
-          >
+          <Menu placement="bottom-end" items={menuItems}>
             <button className={styles.actions__filter}>
               {mediaFilterCriteria.mediaType}
               <Icon icon={faChevronDown} size={15} />

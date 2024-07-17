@@ -1890,7 +1890,7 @@ export type QueryListMessagesForSpaceArgs = {
 };
 
 export type QueryListMessagesForSpaceCopyArgs = {
-  input: QueryInput;
+  input: SpaceMessageInput;
 };
 
 export type QueryListMessagesForUserArgs = {
