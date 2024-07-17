@@ -55,12 +55,14 @@ export const GET_SHELF_CONTENT = gql(`
     $sortBy: FileBundleSortEnum
     $mediaType: MediaTypeEnum
     $searchTerm: String
+    $fileType: String
+    $userId: String
   ) {
     getAllMediaDataByArchiveId(
       input: {
         archiveId: $archiveId
         limit: $limit
-        filter: { mediaType: $mediaType, searchTerm: $searchTerm }
+        filter: { mediaType: $mediaType, searchTerm: $searchTerm,fileType: $fileType, userId: $userId}
         sortBy: $sortBy
         nextToken: $nextToken
       }
@@ -76,6 +78,7 @@ export const GET_SHELF_CONTENT = gql(`
           hash
           title
           thumbnail
+          downloadUrl
         }
         spaceInfo {
           name
@@ -89,6 +92,10 @@ export const GET_SHELF_CONTENT = gql(`
         }
         senderInfo {
           image
+          displayName
+          firstName
+          lastName
+          _id
         }
         createdAt
       }
@@ -119,6 +126,7 @@ export const CREATE_NEW_MEDIA_DATA = gql(`
           hash
           title
           thumbnail
+          downloadUrl
         }
         spaceInfo {
           name
@@ -132,6 +140,10 @@ export const CREATE_NEW_MEDIA_DATA = gql(`
         }
         senderInfo {
           image
+          displayName
+          firstName
+          lastName
+          _id
         }
         createdAt
       }

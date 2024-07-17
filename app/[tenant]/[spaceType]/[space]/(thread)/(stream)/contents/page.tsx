@@ -27,17 +27,13 @@ import { FileBundleSortEnum, MediaTypeEnum } from "@type/graphql";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import useDebounce from "hooks/useDebounce";
+import useFilterContent from "hooks/api/useFilterContent";
 
 const Contents = () => {
   const { id } = useSpace();
   const { slug: room } = useRoom();
-
   const [searchTerm, setSearchTerm] = useState("");
-  const [mediaType, setMediaType] = useState<MediaTypeEnum>(MediaTypeEnum.All);
-  const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
-    FileBundleSortEnum.Ascending,
-  );
-
+  const { mediaFilterCriteria, updateFilterCriteria } = useFilterContent();
   const query = useDebounce(searchTerm, 1000);
 
   const { data, loading, fetchMore } = useQuery(GET_CONTENTS, {
@@ -45,10 +41,12 @@ const Contents = () => {
       limit: 5,
       space: id,
       room,
+      mediaType: mediaFilterCriteria.mediaType,
       searchTerm: query,
-      mediaType,
-      sortBy,
+      sortBy: mediaFilterCriteria.sortBy,
       nextToken: null,
+      userId: mediaFilterCriteria.userId,
+      fileType: mediaFilterCriteria.fileType,
     },
   });
 
@@ -83,41 +81,60 @@ const Contents = () => {
               {
                 title: "All",
                 icon: faSquareList,
-                handler: () => setMediaType(MediaTypeEnum.All),
+                handler: () =>
+                  updateFilterCriteria("mediaType", MediaTypeEnum.All),
+                isSelected: mediaFilterCriteria.mediaType === MediaTypeEnum.All,
               },
               {
                 title: "Image",
                 icon: faImage,
-                handler: () => setMediaType(MediaTypeEnum.Image),
+                handler: () =>
+                  updateFilterCriteria("mediaType", MediaTypeEnum.Image),
+                isSelected:
+                  mediaFilterCriteria.mediaType === MediaTypeEnum.Image,
               },
               {
                 title: "File",
                 icon: faFile,
-                handler: () => setMediaType(MediaTypeEnum.File),
+                handler: () =>
+                  updateFilterCriteria("mediaType", MediaTypeEnum.File),
+                isSelected:
+                  mediaFilterCriteria.mediaType === MediaTypeEnum.File,
               },
               {
                 title: "Links",
                 icon: faLink,
-                handler: () => setMediaType(MediaTypeEnum.Link),
+                handler: () =>
+                  updateFilterCriteria("mediaType", MediaTypeEnum.Link),
+                isSelected:
+                  mediaFilterCriteria.mediaType === MediaTypeEnum.Link,
               },
               {
                 title: "Blogs",
                 icon: faMessagePen,
-                handler: () => setMediaType(MediaTypeEnum.Blog),
+                handler: () =>
+                  updateFilterCriteria("mediaType", MediaTypeEnum.Blog),
+                isSelected:
+                  mediaFilterCriteria.mediaType === MediaTypeEnum.Blog,
               },
             ]}
           >
             <button className={styles.actions__filter}>
-              {mediaType.toLowerCase()}
+              {mediaFilterCriteria.mediaType.toLowerCase()}
               <Icon icon={faChevronDown} size={15} />
             </button>
           </Menu>
-          <SortBy onChange={(sortBy) => setSortBy(sortBy)} sortBy={sortBy} />
+          <SortBy
+            onChange={(sortBy) => updateFilterCriteria("sortBy", sortBy)}
+            sortBy={mediaFilterCriteria.sortBy}
+          />
         </header>
         <ContentList
           loading={loading}
           observer={observer}
           contents={data?.listUserFileBundle.mediaData ?? []}
+          onAvatarClick={(value) => updateFilterCriteria("userId", value)}
+          onFileIconClick={(value) => updateFilterCriteria("fileType", value)}
         />
       </div>
     </Fragment>

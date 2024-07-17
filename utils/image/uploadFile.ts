@@ -22,5 +22,6 @@ export async function uploadFile(args: UploadOptions) {
   return {
     url: response.data.filePath || "",
     thumbnail: response.data.thumbnail || "",
+    downloadPath: response.data.downloadPath || "",
   };
 }
