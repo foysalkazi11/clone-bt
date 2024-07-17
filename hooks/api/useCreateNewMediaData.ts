@@ -23,7 +23,7 @@ const useCreateNewMediaData = () => {
             query: GET_SHELF_CONTENT,
             variables: {
               archiveId: input.archiveId,
-              limit: 10,
+              limit: 5,
               mediaType: MediaTypeEnum.All,
               searchTerm: "",
               sortBy: FileBundleSortEnum.Ascending,

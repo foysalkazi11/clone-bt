@@ -24,7 +24,7 @@ import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import ContentList from "@atomic/templates/contents/ContentList.component";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import { FileBundleSortEnum, MediaTypeEnum } from "@type/graphql";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import useDebounce from "hooks/useDebounce";
 import useFilterContent from "hooks/api/useFilterContent";
@@ -33,7 +33,8 @@ const Contents = () => {
   const { id } = useSpace();
   const { slug: room } = useRoom();
   const [searchTerm, setSearchTerm] = useState("");
-  const { mediaFilterCriteria, updateFilterCriteria } = useFilterContent();
+  const { menuItems, mediaFilterCriteria, updateFilterCriteria } =
+    useFilterContent();
   const query = useDebounce(searchTerm, 1000);
 
   const { data, loading, fetchMore } = useQuery(GET_CONTENTS, {
@@ -48,6 +49,7 @@ const Contents = () => {
       userId: mediaFilterCriteria.userId,
       fileType: mediaFilterCriteria.fileType,
     },
+    fetchPolicy: "cache-and-network",
   });
 
   const onFetchMore = () => {
@@ -75,50 +77,7 @@ const Contents = () => {
       <div className={styles.wrapper}>
         <header className={styles.actions}>
           <span>{data?.listUserFileBundle.mediaData.length} Results</span>
-          <Menu
-            placement="bottom-end"
-            items={[
-              {
-                title: "All",
-                icon: faSquareList,
-                handler: () =>
-                  updateFilterCriteria("mediaType", MediaTypeEnum.All),
-                isSelected: mediaFilterCriteria.mediaType === MediaTypeEnum.All,
-              },
-              {
-                title: "Image",
-                icon: faImage,
-                handler: () =>
-                  updateFilterCriteria("mediaType", MediaTypeEnum.Image),
-                isSelected:
-                  mediaFilterCriteria.mediaType === MediaTypeEnum.Image,
-              },
-              {
-                title: "File",
-                icon: faFile,
-                handler: () =>
-                  updateFilterCriteria("mediaType", MediaTypeEnum.File),
-                isSelected:
-                  mediaFilterCriteria.mediaType === MediaTypeEnum.File,
-              },
-              {
-                title: "Links",
-                icon: faLink,
-                handler: () =>
-                  updateFilterCriteria("mediaType", MediaTypeEnum.Link),
-                isSelected:
-                  mediaFilterCriteria.mediaType === MediaTypeEnum.Link,
-              },
-              {
-                title: "Blogs",
-                icon: faMessagePen,
-                handler: () =>
-                  updateFilterCriteria("mediaType", MediaTypeEnum.Blog),
-                isSelected:
-                  mediaFilterCriteria.mediaType === MediaTypeEnum.Blog,
-              },
-            ]}
-          >
+          <Menu placement="bottom-end" items={menuItems}>
             <button className={styles.actions__filter}>
               {mediaFilterCriteria.mediaType.toLowerCase()}
               <Icon icon={faChevronDown} size={15} />
