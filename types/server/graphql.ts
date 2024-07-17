@@ -1091,6 +1091,7 @@ export type Message = ICommonMessage & {
 
 export type MessageConnection = {
   __typename?: "MessageConnection";
+  isFirstPage?: Maybe<Scalars["Boolean"]["output"]>;
   items: Array<Message>;
   nextToken?: Maybe<Scalars["String"]["output"]>;
   prevToken?: Maybe<Scalars["String"]["output"]>;
@@ -1168,6 +1169,8 @@ export type Mutation = {
   createNewMediaData: MediaTypesWithNextToken;
   /**   Meetup */
   createNewMeetup: Scalars["String"]["output"];
+  /**   Message Copy */
+  createNewMessageCopy?: Maybe<Message>;
   /**   Space */
   createNewSpace: Space;
   /**   SpaceArchive */
@@ -1304,6 +1307,10 @@ export type MutationCreateNewMediaDataArgs = {
 
 export type MutationCreateNewMeetupArgs = {
   input: CreateNewMeetupInput;
+};
+
+export type MutationCreateNewMessageCopyArgs = {
+  input?: InputMaybe<MessageInput>;
 };
 
 export type MutationCreateNewSpaceArgs = {
@@ -1691,6 +1698,8 @@ export type Query = {
   listMessagesForAllSpace: MessageConnection;
   listMessagesForRoom: MessageConnection;
   listMessagesForSpace: MessageConnection;
+  /**  Messages Copy */
+  listMessagesForSpaceCopy: MessageConnection;
   listMessagesForUser: MessageConnection;
   listNotification: Notification;
   listPinMessages: PinMessageList;
@@ -1878,6 +1887,10 @@ export type QueryListMessagesForRoomArgs = {
 
 export type QueryListMessagesForSpaceArgs = {
   input: SpaceMessageInput;
+};
+
+export type QueryListMessagesForSpaceCopyArgs = {
+  input: QueryInput;
 };
 
 export type QueryListMessagesForUserArgs = {
@@ -3937,6 +3950,185 @@ export type MembersQuery = {
   };
 };
 
+export type UserMessagesQueryVariables = Exact<{
+  order?: InputMaybe<MessageOrderType>;
+  space: Scalars["String"]["input"];
+  room?: InputMaybe<Scalars["String"]["input"]>;
+  user?: InputMaybe<Scalars["String"]["input"]>;
+  nextToken?: InputMaybe<Scalars["String"]["input"]>;
+}>;
+
+export type UserMessagesQuery = {
+  __typename?: "Query";
+  listMessagesForSpace: {
+    __typename?: "MessageConnection";
+    nextToken?: string | null;
+    prevToken?: string | null;
+    items: Array<{
+      __typename?: "Message";
+      _id?: string | null;
+      space?: string | null;
+      content?: string | null;
+      createdAt?: string | null;
+      parentId?: string | null;
+      isPinned?: boolean | null;
+      totalReplies?: number | null;
+      replies?: Array<{
+        __typename?: "Message";
+        _id?: string | null;
+        space?: string | null;
+        content?: string | null;
+        createdAt?: string | null;
+        parentId?: string | null;
+        isPinned?: boolean | null;
+        totalReplies?: number | null;
+        senderProfile?: {
+          __typename?: "UserProfile";
+          _id: string;
+          displayName?: string | null;
+          image?: string | null;
+        } | null;
+        images?: Array<{
+          __typename?: "ImageWithHash";
+          fileName?: string | null;
+          hash?: string | null;
+          url?: string | null;
+        }> | null;
+        files?: Array<{
+          __typename?: "FileType";
+          name?: string | null;
+          type: string;
+          url: string;
+        }> | null;
+        link?: {
+          __typename?: "UrlMetaData";
+          title?: string | null;
+          image?: string | null;
+          description?: string | null;
+          link?: string | null;
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
+        spaceInfo?: {
+          __typename?: "BasicSpace";
+          slug: string;
+          name: string;
+          spaceType: string;
+        } | null;
+        siblingMessage?: {
+          __typename?: "Message";
+          senderProfile?: {
+            __typename?: "UserProfile";
+            displayName?: string | null;
+          } | null;
+        } | null;
+        emojis?: Array<{
+          __typename?: "Emoji";
+          name: string;
+          emoji: string;
+          emojiCode: string;
+          image: string;
+          skinTone: string;
+          userList?: Array<{
+            __typename?: "EmojiUserList";
+            userId: {
+              __typename?: "Member";
+              _id: string;
+              displayName?: string | null;
+            };
+          }> | null;
+        }> | null;
+        blogs?: Array<{
+          __typename?: "SpaceBlog";
+          slug: string;
+          title: string;
+          images?: Array<string> | null;
+          description?: string | null;
+          author: {
+            __typename?: "Member";
+            displayName?: string | null;
+            image?: string | null;
+          };
+        }> | null;
+      }> | null;
+      senderProfile?: {
+        __typename?: "UserProfile";
+        _id: string;
+        displayName?: string | null;
+        image?: string | null;
+      } | null;
+      images?: Array<{
+        __typename?: "ImageWithHash";
+        fileName?: string | null;
+        hash?: string | null;
+        url?: string | null;
+      }> | null;
+      files?: Array<{
+        __typename?: "FileType";
+        name?: string | null;
+        type: string;
+        url: string;
+      }> | null;
+      link?: {
+        __typename?: "UrlMetaData";
+        title?: string | null;
+        image?: string | null;
+        description?: string | null;
+        link?: string | null;
+        platform?: {
+          __typename?: "Platform";
+          name?: string | null;
+          favicon?: string | null;
+        } | null;
+      } | null;
+      spaceInfo?: {
+        __typename?: "BasicSpace";
+        slug: string;
+        name: string;
+        spaceType: string;
+      } | null;
+      siblingMessage?: {
+        __typename?: "Message";
+        senderProfile?: {
+          __typename?: "UserProfile";
+          displayName?: string | null;
+        } | null;
+      } | null;
+      emojis?: Array<{
+        __typename?: "Emoji";
+        name: string;
+        emoji: string;
+        emojiCode: string;
+        image: string;
+        skinTone: string;
+        userList?: Array<{
+          __typename?: "EmojiUserList";
+          userId: {
+            __typename?: "Member";
+            _id: string;
+            displayName?: string | null;
+          };
+        }> | null;
+      }> | null;
+      blogs?: Array<{
+        __typename?: "SpaceBlog";
+        slug: string;
+        title: string;
+        images?: Array<string> | null;
+        description?: string | null;
+        author: {
+          __typename?: "Member";
+          displayName?: string | null;
+          image?: string | null;
+        };
+      }> | null;
+    }>;
+  };
+};
+
 export type RoomFragment = {
   __typename?: "SpaceRoomPopulated";
   _id: string;
@@ -4890,6 +5082,7 @@ export type SpaceMessageQuery = {
     __typename?: "MessageConnection";
     nextToken?: string | null;
     prevToken?: string | null;
+    isFirstPage?: boolean | null;
     items: Array<{
       __typename?: "Message";
       _id?: string | null;
@@ -10483,6 +10676,374 @@ export const MembersDocument = {
     },
   ],
 } as unknown as DocumentNode<MembersQuery, MembersQueryVariables>;
+export const UserMessagesDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "UserMessages" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "order" },
+          },
+          type: {
+            kind: "NamedType",
+            name: { kind: "Name", value: "MessageOrderType" },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "space" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "room" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "user" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "nextToken" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "listMessagesForSpace" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "limit" },
+                      value: { kind: "IntValue", value: "50" },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "order" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "order" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "space" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "space" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "room" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "room" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "userId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "user" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "nextToken" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "nextToken" },
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "nextToken" } },
+                { kind: "Field", name: { kind: "Name", value: "prevToken" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "items" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "Message" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "EmojiFragment" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Emoji" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "emoji" } },
+          { kind: "Field", name: { kind: "Name", value: "emojiCode" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "skinTone" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "userId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MessageFragment" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Message" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "space" } },
+          { kind: "Field", name: { kind: "Name", value: "content" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "senderProfile" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "images" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "fileName" } },
+                { kind: "Field", name: { kind: "Name", value: "hash" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "files" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "type" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "parentId" } },
+          { kind: "Field", name: { kind: "Name", value: "isPinned" } },
+          { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "link" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "siblingMessage" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "senderProfile" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "emojis" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "EmojiFragment" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "blogs" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "images" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "author" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Message" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Message" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "FragmentSpread",
+            name: { kind: "Name", value: "MessageFragment" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "replies" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MessageFragment" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<UserMessagesQuery, UserMessagesQueryVariables>;
 export const GetAllRoomsDocument = {
   kind: "Document",
   definitions: [
@@ -13933,7 +14494,7 @@ export const SpaceMessageDocument = {
                     {
                       kind: "ObjectField",
                       name: { kind: "Name", value: "limit" },
-                      value: { kind: "IntValue", value: "50" },
+                      value: { kind: "IntValue", value: "20" },
                     },
                     {
                       kind: "ObjectField",
@@ -14008,6 +14569,7 @@ export const SpaceMessageDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "nextToken" } },
                 { kind: "Field", name: { kind: "Name", value: "prevToken" } },
+                { kind: "Field", name: { kind: "Name", value: "isFirstPage" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "items" },

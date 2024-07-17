@@ -63,3 +63,30 @@ export const GET_ALL_MEMBERS = gql(`
     }
   }
 `);
+
+export const GET_USER_SPECIFIC_POST = gql(`
+  query UserMessages(
+    $order: MessageOrderType
+    $space: String!
+    $room: String
+    $user: String
+    $nextToken: String
+  ) {
+    listMessagesForSpace(
+      input: {
+        limit: 50
+        order: $order
+        space: $space
+        room: $room
+        userId: $user
+        nextToken: $nextToken
+      }
+    ) {
+      nextToken
+      prevToken
+      items {
+        ...Message
+      }
+    }
+  }
+`);

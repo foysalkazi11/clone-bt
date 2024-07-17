@@ -42,9 +42,6 @@ const Comments = ({ params, searchParams }: PageProps) => {
     setSelected(DEFAULT_SELECTED);
   };
 
-  // const posts = data?.listMessagesForSpace?.items ?? [];
-  const onPostMessage = usePost(selected, handleReset);
-
   return (
     <div>
       <Actionbar title="Comments">

@@ -1,5 +1,5 @@
 "use client";
-import { faGripLines, faTimes } from "@fortawesome/pro-light-svg-icons";
+import { faCode, faGripLines, faTimes } from "@fortawesome/pro-light-svg-icons";
 import {
   faArrowTurnDownRight,
   faBold,
@@ -10,12 +10,14 @@ import {
   faQuoteRight,
   faSend,
   faStrikethrough,
+  faImage,
 } from "@fortawesome/pro-regular-svg-icons";
 import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
 import Mention from "@tiptap/extension-mention";
 import TextAlign from "@tiptap/extension-text-align";
 import Placeholder from "@tiptap/extension-placeholder";
+import CodeBlock from "@tiptap/extension-code-block";
 import { Editor, EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import React, {
@@ -27,6 +29,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { Plugin } from "prosemirror-state";
 
 import styles from "./Message.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -46,8 +49,9 @@ import { FILE_TYPE_ICONS } from "data/icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useEditorHandler, { EditorRef } from "./hooks/useEditor";
-import useResizeMessageBox from "./partials/useResizeMessageBox";
+import useEditorResize from "./hooks/useEditorResize";
 import Tippy from "library/tippy";
+import useImageUpload from "./hooks/useImageUpload";
 
 export interface MessageContent {
   content: string;
@@ -72,19 +76,8 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
 
     const [images, setImages] = useState<ImageState[]>([]);
     const [files, setFiles] = useState<FileState[]>([]);
-    const submitBtnRef = useRef<HTMLButtonElement>(null);
-    // const editorRef: React.MutableRefObject<Editor | null> = useRef(null);
 
-    const {
-      handleTouchEnd,
-      handleTouchMove,
-      handleTouchStart,
-      height,
-      setHeight,
-      resizeIconRef,
-      inputRef,
-    } = useResizeMessageBox();
-
+    const { fileRef, onUpload } = useImageUpload({ tenant, setImages });
     const [getSuggestion] = useLazyQuery(GET_MENTION_SUGGESTION, {
       variables: {
         input: {
@@ -114,17 +107,75 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
           // Use a placeholder:
           placeholder,
         }),
-        Image,
+        Image.extend({
+          addProseMirrorPlugins() {
+            return [
+              new Plugin({
+                props: {
+                  handleDOMEvents: {
+                    paste(view, event) {
+                      const hasFiles =
+                        event.clipboardData &&
+                        event.clipboardData.files &&
+                        event.clipboardData.files.length;
+
+                      if (!hasFiles) {
+                        return;
+                      }
+                      event.preventDefault();
+                      onUpload(event.clipboardData.files);
+                      return true; // handled
+                    },
+                  },
+                },
+              }),
+            ];
+          },
+        }),
+        CodeBlock.configure({}),
       ],
+      editorProps: {
+        handleDrop: function (view, event, slice, moved) {
+          if (
+            !moved &&
+            event.dataTransfer &&
+            event.dataTransfer.files &&
+            event.dataTransfer.files[0]
+          ) {
+            onUpload(event.dataTransfer.files);
+            return true; // handled
+          }
+          return false; // not handled use default behaviour
+        },
+      },
       autofocus: false,
       content: ``,
     });
+
+    const {
+      handleTouchEnd,
+      handleTouchMove,
+      handleTouchStart,
+      height,
+      setHeight,
+      resizeIconRef,
+    } = useEditorResize();
+
     const editId = useEditorHandler({
       ref: ref,
       editor: editor,
       setImages: setImages,
       setFiles: setFiles,
     });
+
+    const submitBtnRef = useRef<HTMLButtonElement>(null);
+    useEffect(() => {
+      if (!editor?.isFocused && editor?.isEmpty && submitBtnRef.current) {
+        submitBtnRef.current.style.top = `${10}px`;
+      } else if (editor?.isFocused && submitBtnRef.current) {
+        submitBtnRef.current.style.top = `${height + 10}px`;
+      }
+    }, [editor?.isEmpty, editor?.isFocused, height]);
 
     const onEnterPress = (e: React.KeyboardEvent<HTMLDivElement>) => {
       /**
@@ -171,14 +222,6 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
     //   }
     // }, [editor, editor?.isFocused]);
 
-    useEffect(() => {
-      if (!editor?.isFocused && editor?.isEmpty && submitBtnRef.current) {
-        submitBtnRef.current.style.top = `${10}px`;
-      } else if (editor?.isFocused && submitBtnRef.current) {
-        submitBtnRef.current.style.top = `${height + 10}px`;
-      }
-    }, [editor?.isEmpty, editor?.isFocused, height]);
-
     if (!editor) return <Fragment />;
     // editorRef.current = editor;
 
@@ -186,6 +229,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       <Fragment>
         <div
           className={`${styles.editor} ${isMd && styles.editor__positionFixed}`}
+          onDragEnter={() => editor?.chain().focus()}
         >
           <div
             className={styles.editor__grip}
@@ -333,8 +377,32 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
                   <Icon icon={faListUl} size={13} />
                 </button>
               </Tippy>
+              <Tippy content="Codeblock">
+                <button
+                  className={getBtnClass(editor?.isActive("codeBlock"))}
+                  onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+                >
+                  <Icon icon={faCode} size={13} />
+                </button>
+              </Tippy>
               <LinkTool editor={editor} />
-              <ImageTool tenant={tenant} setImages={setImages} />
+              {/* <ImageTool tenant={tenant} setImages={setImages} /> */}
+              <Tippy content="Image">
+                <div className={styles.upload}>
+                  <label htmlFor="image-upload" className={getBtnClass()}>
+                    <Icon icon={faImage} size={13} />
+                  </label>
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    id="image-upload"
+                    onChange={(e) => onUpload(e.target.files!)}
+                  />
+                </div>
+              </Tippy>
+
               <FileTool setFiles={setFiles} />
             </div>
             {!isMd && (

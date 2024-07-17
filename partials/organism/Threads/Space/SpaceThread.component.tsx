@@ -13,7 +13,7 @@ import {
 import { useTenant } from "context/Tenant.context";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import { useParams, useSearchParams } from "next/navigation";
-import { useQuery } from "@apollo/client";
+import { useApolloClient, useQuery } from "@apollo/client";
 import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
 import { MessageOrderType } from "@type/graphql";
 
@@ -35,13 +35,16 @@ import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { MessageParams } from "../types";
 import imagePaths from "configs/images";
 import MediaModal from "@atomic/molecules/Modal/Media/MediaModal.component";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
+import { useRouter } from "next/navigation";
 
 const SpaceThread = () => {
-  const { receiver } = useParams<MessageParams>();
+  const { receiver = "" } = useParams<MessageParams>();
 
   const searchParams = useSearchParams();
   const room = searchParams.get(SearchParams.ROOM) ?? "";
   const memberId = searchParams.get(SearchParams.MEMBER_ID) ?? "";
+  const memberName = searchParams.get(SearchParams.MEMBER_NAME) ?? "";
   const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
 
   const { hubCover } = useTenant();
@@ -54,39 +57,51 @@ const SpaceThread = () => {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   // Storing all the currently rendered messages
   const postsRef = useRef<{ [key: string]: HTMLDivElement }>({});
-  // To check if the first fetch is done
-  const initialFetch = useRef(true);
+  // const initialFetch = useRef(true);
+
   // Id of the last message of previously fetched list
   const prevPosition = useRef("");
 
+  const variables = {
+    order: MessageOrderType.Ascending,
+    nextToken: "",
+    prevToken: "",
+    space: id,
+    room,
+    user: memberId,
+    messageId: messagePointer,
+    receiver,
+  };
   const { data, loading, fetchMore, subscribeToMore } = useQuery(
     GET_SPACE_MESSAGES,
     {
-      variables: {
-        order: MessageOrderType.Ascending,
-        nextToken: "",
-        prevToken: "",
-        space: id,
-        room,
-        user: memberId,
-        messageId: messagePointer,
-        receiver,
-      },
+      variables,
       notifyOnNetworkStatusChange: true,
-      onCompleted() {
-        if (initialFetch.current) {
+      onCompleted(data) {
+        /**
+         * To navigate to the pointed message at the first page render
+         * After displaying the message by scrollIntoView from the first page the pagination should work as it is
+         * From the second page initialFetch should be set to false so that message is not pointed again on each fetch
+         **/
+        if (data.listMessagesForSpace.isFirstPage && messagePointer) {
+          postsRef.current[messagePointer].style.backgroundColor = "#fff8f6";
           postsRef.current[messagePointer]?.scrollIntoView({
-            behavior: "instant",
-            block: "nearest",
+            behavior: "auto",
+            block: "center",
           });
-          initialFetch.current = false;
-        } else {
-          if (prevPosition.current) {
-            postsRef.current[prevPosition.current]?.scrollIntoView({
-              behavior: "instant",
-              block: "end",
-            });
-          }
+          return;
+        }
+
+        /**
+         * When we fetch message list by messagePointer, while fetching prevPage by prevToken then problem occurs
+         * It keeps fetching until to the last position of the list
+         * We want to restrict that, It should fetch one page at a time unless we reach the last position
+         */
+        if (prevPosition.current) {
+          postsRef.current[prevPosition.current]?.scrollIntoView({
+            behavior: "instant",
+            block: "end",
+          });
         }
       },
     },
@@ -102,6 +117,7 @@ const SpaceThread = () => {
     fetchMore,
     prevPosition,
   );
+  const router = useRouter();
 
   const handleReply = (post: TSelectedMessage) => {
     setSelected(post);
@@ -118,15 +134,23 @@ const SpaceThread = () => {
   };
 
   const posts = data?.listMessagesForSpace?.items ?? [];
-  const onPostMessage = usePost(selected, handleReset);
   const onCopyMessage = useCopyMessage(editorRef);
   const onDeleteMessage = useDelete();
   const onReactMessage = useReaction();
   const onViewReplies = useReplies();
   const onPinMessage = usePinMessage();
+  const onPostMessage = usePost(
+    handleReset,
+    {
+      selected,
+      receiver,
+      memberId,
+      messagePointer,
+    },
+    variables,
+  );
 
   const modal = useModal();
-
   const onHideDrawer = () => {
     setShowDrawer(false);
     setSelected(DEFAULT_SELECTED);
@@ -146,20 +170,24 @@ const SpaceThread = () => {
       <div className={styles.feed}>
         <ThreadHeader
           isRoom={isRoom}
-          title={isHome ? "Space Hub" : space.name}
+          title={memberName ?? isHome ? "Space Hub" : space.name}
         />
-        {!isRoom && hero && (space.banner || (isHome && hubCover)) && (
-          <img
-            src={isHome ? hubCover : space.banner ?? ""}
-            alt="Hero Image"
-            className={styles.feed__hero}
-          />
-        )}
+        {!isRoom &&
+          !receiver &&
+          hero &&
+          (space.banner || (isHome && hubCover)) && (
+            <img
+              src={isHome ? hubCover : space.banner ?? ""}
+              alt="Hero Image"
+              className={styles.feed__hero}
+            />
+          )}
         <div
           ref={wrapperRef}
           className={styles.feed__content}
           onScroll={() => setHero(false)}
         >
+          {loading && data?.listMessagesForSpace.prevToken && <PostSkeleton />}
           <div id="bottom" ref={bottomRef} />
           {posts.map((post) => (
             <Posts
@@ -183,6 +211,7 @@ const SpaceThread = () => {
             />
           ))}
           <div id="top" ref={topRef} />
+          {loading && data?.listMessagesForSpace.nextToken && <PostSkeleton />}
         </div>
         {!isHome && (
           <div className={styles.feed__editor}>
@@ -205,3 +234,18 @@ const SpaceThread = () => {
 };
 
 export default SpaceThread;
+
+const PostSkeleton = () => {
+  return [...new Array(1)].map((_, index) => (
+    <div key={index} className={styles.postSkeleton}>
+      <div className={styles.postSkeleton__image}>
+        <Skeleton circle width={40} height={40} />
+      </div>
+      <div className={styles.postSkeleton__content}>
+        <Skeleton line={1} width={"50%"} />
+        <Skeleton line={1} width={"100%"} />
+        <Skeleton line={1} width={"75%"} />
+      </div>
+    </div>
+  ));
+};

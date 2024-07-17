@@ -10,6 +10,7 @@ import {
 } from "@type/graphql";
 import { useRoom } from "context/Room.context";
 import { useSpace } from "context/Space.context";
+import { el } from "date-fns/locale";
 import { toastSuccess } from "library/toast";
 import { useMemo } from "react";
 
@@ -24,7 +25,10 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
     //   toastSuccess("Added to shelf");
     // },
   });
-  const toggleShelf = async (input: AddOrRemoveBlogsToASpaceArchiveInput) => {
+  const toggleShelf = async (
+    input: AddOrRemoveBlogsToASpaceArchiveInput,
+    action: "ADD" | "REMOVE" = "ADD",
+  ) => {
     const { files, archiveId, spaceId = "" } = input;
     const tostId = notificationLoading();
     try {
@@ -33,6 +37,15 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
           input,
         },
         update(client) {
+          console.log(files);
+          if (action === "REMOVE" && files?.[0]) {
+            return client.evict({
+              id: client.identify({
+                __typename: "MediaType",
+                _id: files[0].mediaId,
+              }),
+            });
+          }
           client.writeQuery({
             query: GET_ARCHIVES,
             variables: { spaceId: spaceId || "" },

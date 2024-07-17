@@ -28,7 +28,7 @@ interface DrawerProps {
   /** Handler to edit message */
   onEdit: (message: Message) => void;
   /** Handler to delete message */
-  onDelete: (id: string) => void;
+  onDelete: (id: string, space: string) => void;
   /** Handler for copy message */
   onCopyText: (content: string) => void;
   /**  Handler for Reaction */
@@ -117,7 +117,7 @@ const OptionDrawer: React.FC<DrawerProps> = (props) => {
             <li>
               <button
                 onClick={() => {
-                  onDelete(message!._id!);
+                  onDelete(message!._id!, message?.spaceInfo?.slug!);
                   onHide();
                 }}
               >

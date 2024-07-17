@@ -1,17 +1,23 @@
 import { ApolloCache } from "@apollo/client";
 
-export function addMessageToThread(cache: ApolloCache<object>, message: Message) {
+export function addMessageToThread(
+  cache: ApolloCache<object>,
+  message: Message,
+) {
   const cacheId = cache.identify(message);
   if (!cacheId) return;
-
   if (message.parentId === "") {
+    console.log("Called");
     // Updating the cache for direct posts
     cache.modify({
       fields: {
-        listMessagesForSpace: (prevMessages = [], { toReference }) => ({
-          ...prevMessages,
-          items: [toReference(cacheId), ...prevMessages.items],
-        }),
+        listMessagesForSpace: (prevMessages = [], args) => {
+          console.log(args);
+          return {
+            ...prevMessages,
+            items: [args.toReference(cacheId), ...prevMessages.items],
+          };
+        },
       },
     });
   } else {
@@ -20,7 +26,7 @@ export function addMessageToThread(cache: ApolloCache<object>, message: Message)
       id: `${message?.__typename}:${message?.parentId}`,
       fields: {
         totalReplies: (prev) => prev + 1,
-        replies(prevReplies = [], { toReference }) {
+        replies(prevReplies = [], { toReference, storeFieldName }) {
           return [...prevReplies, toReference(cacheId)];
         },
       },
@@ -28,4 +34,7 @@ export function addMessageToThread(cache: ApolloCache<object>, message: Message)
   }
 }
 
-export function editMessageToThread(cache: ApolloCache<object>, message: Message) {}
+export function editMessageToThread(
+  cache: ApolloCache<object>,
+  message: Message,
+) {}
