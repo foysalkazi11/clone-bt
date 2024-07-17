@@ -16,7 +16,7 @@ import { useRouter } from "next/navigation";
 import React, { SetStateAction, useRef, useState } from "react";
 import getImage from "utils/image/getImage";
 import styles from "./page.module.scss";
-import StarRating from "@atomic/atoms/starRating/StarRating";
+import StarRating from "@atomic/atoms/StarRating/StarRating";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import useHover from "hooks/interface/useHover";
 import { faThumbTack as faThumbTackSolid } from "@fortawesome/pro-solid-svg-icons";

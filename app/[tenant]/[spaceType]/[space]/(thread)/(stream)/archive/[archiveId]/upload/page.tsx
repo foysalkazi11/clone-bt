@@ -96,7 +96,6 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
             }
           />
         </Actionbar>
-        {/* <BlogList /> */}
         <div className={styles.addContentContainer__toggle}>
           <ToggleCard
             noRoute

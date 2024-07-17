@@ -13,7 +13,7 @@ import { TypedDocumentNode as DocumentNode } from "@graphql-typed-document-node/
  * Therefore it is highly recommended to use the babel or swc plugin for production.
  */
 const documents = {
-  "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n    author {\n      displayName\n      image\n    }\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n":
+  "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n     coverImage\n      images\n    author {\n      displayName\n      image\n    }\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n":
     types.BlogFragmentDoc,
   "\n  mutation CreateBlog(\n    $space: String!\n    $archive: ID!\n    $title: String!\n    $body: String\n    $description: String\n  ) {\n    createNewSpaceBlog(\n      input: {\n        spaceSlug: $space\n        title: $title\n        body: $body\n        description: $description\n        archiveId: $archive\n      }\n    ) {\n      ...Blog\n    }\n  }\n":
     types.CreateBlogDocument,
@@ -227,8 +227,8 @@ export function gql(source: string): unknown;
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n    author {\n      displayName\n      image\n    }\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n",
-): (typeof documents)["\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n    author {\n      displayName\n      image\n    }\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n"];
+  source: "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n     coverImage\n      images\n    author {\n      displayName\n      image\n    }\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n",
+): (typeof documents)["\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n     coverImage\n      images\n    author {\n      displayName\n      image\n    }\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -1,0 +1,13 @@
+.toggle {
+  display: flex;
+  li {
+    transition: 0.3s color;
+    &:not(:last-child) {
+      margin-right: 1rem;
+    }
+    &.active svg,
+    &:hover svg {
+      color: var(--primary-color, #fe5d1f);
+    }
+  }
+}
