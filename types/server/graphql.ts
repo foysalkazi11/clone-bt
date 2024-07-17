@@ -1091,6 +1091,7 @@ export type Message = ICommonMessage & {
 
 export type MessageConnection = {
   __typename?: "MessageConnection";
+  isFirstPage?: Maybe<Scalars["Boolean"]["output"]>;
   items: Array<Message>;
   nextToken?: Maybe<Scalars["String"]["output"]>;
   prevToken?: Maybe<Scalars["String"]["output"]>;
@@ -1168,6 +1169,8 @@ export type Mutation = {
   createNewMediaData: MediaTypesWithNextToken;
   /**   Meetup */
   createNewMeetup: Scalars["String"]["output"];
+  /**   Message Copy */
+  createNewMessageCopy?: Maybe<Message>;
   /**   Space */
   createNewSpace: Space;
   /**   SpaceArchive */
@@ -1304,6 +1307,10 @@ export type MutationCreateNewMediaDataArgs = {
 
 export type MutationCreateNewMeetupArgs = {
   input: CreateNewMeetupInput;
+};
+
+export type MutationCreateNewMessageCopyArgs = {
+  input?: InputMaybe<MessageInput>;
 };
 
 export type MutationCreateNewSpaceArgs = {
@@ -1691,6 +1698,8 @@ export type Query = {
   listMessagesForAllSpace: MessageConnection;
   listMessagesForRoom: MessageConnection;
   listMessagesForSpace: MessageConnection;
+  /**  Messages Copy */
+  listMessagesForSpaceCopy: MessageConnection;
   listMessagesForUser: MessageConnection;
   listNotification: Notification;
   listPinMessages: PinMessageList;
@@ -1878,6 +1887,10 @@ export type QueryListMessagesForRoomArgs = {
 
 export type QueryListMessagesForSpaceArgs = {
   input: SpaceMessageInput;
+};
+
+export type QueryListMessagesForSpaceCopyArgs = {
+  input: QueryInput;
 };
 
 export type QueryListMessagesForUserArgs = {
@@ -5059,6 +5072,7 @@ export type SpaceMessageQuery = {
     __typename?: "MessageConnection";
     nextToken?: string | null;
     prevToken?: string | null;
+    isFirstPage?: boolean | null;
     items: Array<{
       __typename?: "Message";
       _id?: string | null;
@@ -14535,6 +14549,7 @@ export const SpaceMessageDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "nextToken" } },
                 { kind: "Field", name: { kind: "Name", value: "prevToken" } },
+                { kind: "Field", name: { kind: "Name", value: "isFirstPage" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "items" },

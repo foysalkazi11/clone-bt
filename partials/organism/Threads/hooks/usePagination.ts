@@ -21,18 +21,14 @@ const usePagination = (
             prevPosition.current = "";
             fetchMore({
               variables: {
-                messageId: "",
-                prevToken: "",
-                nextToken: nextToken,
+                nextToken,
               },
             });
           } else if (id === "bottom" && prevToken && !loading) {
             prevPosition.current = items[0]._id!;
             fetchMore({
               variables: {
-                messageId: "",
-                prevToken: prevToken,
-                nextToken: "",
+                prevToken,
               },
             });
           }
