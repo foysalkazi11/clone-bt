@@ -10,31 +10,22 @@ import { GET_SPACE_MEMBERS } from "@graphql/participant.graphql";
 import { UPDATE_LAST_SPACE_ACCESS } from "@graphql/space.graphql";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import routes from "routes";
-import Icon from "@atomic/atoms/Icon/Icon.component";
-import {
-  faTableCellsLarge,
-  faBars,
-  faArrowDownArrowUp,
-} from "@fortawesome/pro-light-svg-icons";
 import { FileBundleSortEnum, Member } from "@type/graphql";
 import { ListSkeleton, GridSkeleton } from "./Skeleton.component";
 import { List, Grid } from "./View.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
+import ToggleGridAndList from "@atomic/atoms/ToggleGridAndList/ToggleGridAndList.component";
 
 const ParticipantList = (props: { searchTerm: string }) => {
   const { searchTerm } = props;
   const params = useParams();
   const { id } = useSpace();
   const { slug: roomId = "" } = useRoom();
-
-  const [showList, setShowList] = useState(false);
+  const [showGridView, setShowGridView] = useState(true);
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
     FileBundleSortEnum.Ascending,
   );
-  console.log(sortBy);
-
   const [page] = useState(1);
-
   const status = useReactiveVar(userStatus);
   const space = params?.space as string;
 
@@ -84,48 +75,16 @@ const ParticipantList = (props: { searchTerm: string }) => {
             <Skeleton width={80} />
           )}
         </span>
-        <menu className={styles.toggle}>
-          <li className={showList ? "" : styles.active}>
-            <button onClick={() => setShowList(false)}>
-              <Icon icon={faTableCellsLarge} size={16} />
-            </button>
-          </li>
-          <li className={!showList ? "" : styles.active}>
-            <button onClick={() => setShowList(true)}>
-              <Icon icon={faBars} />
-            </button>
-          </li>
-        </menu>
+        <ToggleGridAndList
+          showGridView={showGridView}
+          setShowGridView={setShowGridView}
+        />
+
         <SortBy sortBy={sortBy} onChange={setSortBy} />
       </header>
 
       <section className={styles.container}>
-        {showList ? (
-          <ul className={styles.list}>
-            {loading ? (
-              <ListSkeleton />
-            ) : (
-              data?.getAllMembersOfASpace?.users.map(
-                ({ member, postCount }, index) => (
-                  <li
-                    key={member!._id}
-                    ref={
-                      index + 1 === data?.getAllMembersOfASpace?.users.length
-                        ? observer
-                        : null
-                    }
-                  >
-                    <List
-                      {...(member as Member)}
-                      postCount={postCount}
-                      onlineStatus={status}
-                    />
-                  </li>
-                ),
-              )
-            )}
-          </ul>
-        ) : (
+        {showGridView ? (
           <ul className={styles.participants}>
             {loading ? (
               <GridSkeleton />
@@ -141,6 +100,31 @@ const ParticipantList = (props: { searchTerm: string }) => {
                     }
                   >
                     <Grid
+                      {...(member as Member)}
+                      postCount={postCount}
+                      onlineStatus={status}
+                    />
+                  </li>
+                ),
+              )
+            )}
+          </ul>
+        ) : (
+          <ul className={styles.list}>
+            {loading ? (
+              <ListSkeleton />
+            ) : (
+              data?.getAllMembersOfASpace?.users.map(
+                ({ member, postCount }, index) => (
+                  <li
+                    key={member!._id}
+                    ref={
+                      index + 1 === data?.getAllMembersOfASpace?.users.length
+                        ? observer
+                        : null
+                    }
+                  >
+                    <List
                       {...(member as Member)}
                       postCount={postCount}
                       onlineStatus={status}

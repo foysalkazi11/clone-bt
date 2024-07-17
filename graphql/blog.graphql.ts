@@ -9,6 +9,8 @@ export const SPACE_BLOG = gql(`
     description
     createdAt
     updatedAt
+     coverImage
+      images
     author {
       displayName
       image

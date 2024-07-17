@@ -2638,6 +2638,8 @@ export type BlogFragment = {
   description?: string | null;
   createdAt: any;
   updatedAt: any;
+  coverImage?: string | null;
+  images?: Array<string> | null;
   author: {
     __typename?: "Member";
     displayName?: string | null;
@@ -2665,6 +2667,8 @@ export type CreateBlogMutation = {
     description?: string | null;
     createdAt: any;
     updatedAt: any;
+    coverImage?: string | null;
+    images?: Array<string> | null;
     author: {
       __typename?: "Member";
       displayName?: string | null;
@@ -2689,6 +2693,8 @@ export type EditBlogMutation = {
     description?: string | null;
     createdAt: any;
     updatedAt: any;
+    coverImage?: string | null;
+    images?: Array<string> | null;
     author: {
       __typename?: "Member";
       displayName?: string | null;
@@ -2725,6 +2731,8 @@ export type BlogsQuery = {
       description?: string | null;
       createdAt: any;
       updatedAt: any;
+      coverImage?: string | null;
+      images?: Array<string> | null;
       author: {
         __typename?: "Member";
         displayName?: string | null;
@@ -2750,6 +2758,8 @@ export type GetASpaceBlogByIdQuery = {
     description?: string | null;
     createdAt: any;
     updatedAt: any;
+    coverImage?: string | null;
+    images?: Array<string> | null;
     author: {
       __typename?: "Member";
       displayName?: string | null;
@@ -5830,6 +5840,8 @@ export const BlogFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "coverImage" } },
+          { kind: "Field", name: { kind: "Name", value: "images" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
@@ -6850,6 +6862,8 @@ export const CreateBlogDocument = {
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "coverImage" } },
+          { kind: "Field", name: { kind: "Name", value: "images" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
@@ -6946,6 +6960,8 @@ export const EditBlogDocument = {
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "coverImage" } },
+          { kind: "Field", name: { kind: "Name", value: "images" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
@@ -7097,6 +7113,8 @@ export const BlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "coverImage" } },
+          { kind: "Field", name: { kind: "Name", value: "images" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
@@ -7193,6 +7211,8 @@ export const GetASpaceBlogByIdDocument = {
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "coverImage" } },
+          { kind: "Field", name: { kind: "Name", value: "images" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
