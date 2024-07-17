@@ -16,7 +16,6 @@ import { useRouter } from "next/navigation";
 import React, { SetStateAction, useRef, useState } from "react";
 import getImage from "utils/image/getImage";
 import styles from "./page.module.scss";
-import StarRating from "@atomic/atoms/StarRating/StarRating";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import useHover from "hooks/interface/useHover";
 import { faThumbTack as faThumbTackSolid } from "@fortawesome/pro-solid-svg-icons";
@@ -26,6 +25,7 @@ import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import { DEFAULT_SELECTED } from "@atomic/molecules/Post/Post.component";
 import usePost from "@atomic/organism/Threads/hooks/usePost";
+import StarRating from "@atomic/atoms/starRating/StarRating";
 
 const Comments = ({ params, searchParams }: PageProps) => {
   const { archiveId, commentsId } = params;
