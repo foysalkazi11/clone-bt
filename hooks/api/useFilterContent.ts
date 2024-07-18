@@ -22,11 +22,6 @@ const useFilterContent = () => {
     mediaType: MediaTypeEnum.All,
   });
 
-  // const [mediaType, setMediaType] = useState(MediaTypeEnum.All);
-  // const [sortBy, setSortBy] = useState(FileBundleSortEnum.Ascending);
-  // const [fileType, setFileType] = useState("");
-  // const [userId, setUserId] = useState("");
-
   // Define a type that maps each key to its corresponding value type
   type MediaFilterCriteria = typeof mediaFilterCriteria;
 
@@ -41,26 +36,13 @@ const useFilterContent = () => {
     if (!key || !value) return;
 
     let copyMediaFilterCriteria = { ...mediaFilterCriteria };
-    if (key === "sortBy") {
+    if (key === "sortBy" || key === "mediaType") {
       copyMediaFilterCriteria = {
         ...copyMediaFilterCriteria,
         fileType: "",
         userId: "",
         [key]: value,
       };
-      // setFileType("");
-      // setUserId("");
-      // setSortBy(value as FileBundleSortEnum);
-    } else if (key === "mediaType") {
-      copyMediaFilterCriteria = {
-        ...copyMediaFilterCriteria,
-        fileType: "",
-        userId: "",
-        [key]: value,
-      };
-      // setFileType("");
-      // setUserId("");
-      // setMediaType(value as MediaTypeEnum);
     } else if (key === "fileType") {
       copyMediaFilterCriteria = {
         ...copyMediaFilterCriteria,
@@ -68,15 +50,11 @@ const useFilterContent = () => {
         userId: "",
         [key]: value,
       };
-      // setUserId("");
-      // setMediaType(MediaTypeEnum.File);
-      // setFileType(value);
     } else {
       copyMediaFilterCriteria = {
         ...copyMediaFilterCriteria,
         [key]: value,
       };
-      // setUserId(value);
     }
 
     setAMediaFilterCriteria(copyMediaFilterCriteria);
@@ -144,12 +122,6 @@ const useFilterContent = () => {
     return menu;
   }, [mediaFilterCriteria?.userId, mediaFilterCriteria?.fileType]);
 
-  //  {
-  //     userId,
-  //     fileType,
-  //     sortBy,
-  //     mediaType,
-  //   }
   return {
     menuItems,
     mediaFilterCriteria,

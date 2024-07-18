@@ -49,7 +49,6 @@ const Contents = () => {
       userId: mediaFilterCriteria.userId,
       fileType: mediaFilterCriteria.fileType,
     },
-    fetchPolicy: "cache-and-network",
   });
 
   const onFetchMore = () => {
