@@ -17,7 +17,6 @@ import createNumArray from "utils/arrar/createNumArray";
 import { format, parseISO } from "date-fns";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import useInviteUser from "hooks/api/useInviteUser";
-import { TInviteUser } from "app/[tenant]/[spaceType]/[space]/(thread)/settings/invited/page";
 import {
   GetSpaceInviteInfoQuery,
   InviteInput,
@@ -30,7 +29,8 @@ import {
 } from "@atomic/atoms/Notification.component";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import useWithdrawInvite from "hooks/api/useWithdrawInvite";
-import { updateSpaceInviteList } from "app/[tenant]/[spaceType]/[space]/(thread)/settings/invited/partials/utils";
+import { TInviteUser } from "app/[tenant]/spaceType/[space]/(thread)/settings/invited/page";
+import { updateSpaceInviteList } from "app/[tenant]/spaceType/[space]/(thread)/settings/invited/partials/utils";
 const numArray = createNumArray(7);
 
 const convertDate = (info: string) => {
