@@ -93,6 +93,7 @@ const Contents = () => {
           contents={data?.listUserFileBundle.mediaData ?? []}
           onAvatarClick={(value) => updateFilterCriteria("userId", value)}
           onFileIconClick={(value) => updateFilterCriteria("fileType", value)}
+          contentFrom="pageContent"
         />
       </div>
     </Fragment>

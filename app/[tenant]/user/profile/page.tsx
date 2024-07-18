@@ -48,6 +48,8 @@ import { useTenant } from "context/Tenant.context";
 import Hero from "@atomic/organism/Hero/Hero.component";
 import { useRouter } from "next/navigation";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import BottomDrawer from "@atomic/molecules/BottomDrawer/BottomDrawer.component";
 
 const adminOneObj: any = {};
 admin1.forEach((code) => {
@@ -176,7 +178,7 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
   };
 
   return (
-    <div className="mb-30">
+    <div className={styles.useProfileContainer}>
       <Hero />
       <div className="container">
         <FormProvider {...methods}>
@@ -303,17 +305,10 @@ const Profile = ({
                 />
               </fieldset>
 
-              <ShowSuggestion
-                list={optionsListForCities}
-                handleClickList={(list) => handleLocationSelect(list)}
-                style={{
-                  display: showLocationSuggestionsBox ? "block" : "none",
-                  top: "110%",
-                }}
-                placeholder="Search City"
-                closeSuggestionBox={() => setShowLocationSuggestionsBox(false)}
-                ref={timezoneRef}
-                virtualized
+              <LocationSearch
+                setShowLocationSuggestionsBox={setShowLocationSuggestionsBox}
+                showLocationSuggestionsBox={showLocationSuggestionsBox}
+                handleLocationSelect={handleLocationSelect}
               />
             </div>
 
@@ -333,6 +328,54 @@ const Profile = ({
         </TabContent>
       </TabMenu>
     </div>
+  );
+};
+
+type LocationSearchProps = {
+  showLocationSuggestionsBox: boolean;
+  setShowLocationSuggestionsBox: (state: boolean) => void;
+  handleLocationSelect: (value: TDropdownListObj) => void;
+};
+const LocationSearch = ({
+  showLocationSuggestionsBox,
+  setShowLocationSuggestionsBox,
+  handleLocationSelect,
+}: LocationSearchProps) => {
+  const isMd = useMediaQuery("md");
+  const onClose = () => setShowLocationSuggestionsBox(false);
+  if (isMd) {
+    return (
+      <BottomDrawer
+        open={showLocationSuggestionsBox}
+        onClose={onClose}
+        onRelease={onClose}
+      >
+        <ShowSuggestion
+          list={optionsListForCities}
+          handleClickList={handleLocationSelect}
+          placeholder="Search City"
+          closeSuggestionBox={onClose}
+          // ref={timezoneRef}
+          virtualized
+        />
+      </BottomDrawer>
+    );
+  }
+
+  return (
+    <ShowSuggestion
+      list={optionsListForCities}
+      handleClickList={handleLocationSelect}
+      style={{
+        position: "absolute",
+        display: showLocationSuggestionsBox ? "block" : "none",
+        top: "100%",
+      }}
+      placeholder="Search City"
+      closeSuggestionBox={() => setShowLocationSuggestionsBox(false)}
+      // ref={timezoneRef}
+      virtualized
+    />
   );
 };
 export default UserProfile;
