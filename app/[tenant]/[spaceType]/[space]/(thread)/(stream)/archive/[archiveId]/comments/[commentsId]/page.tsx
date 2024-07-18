@@ -24,7 +24,7 @@ import Menu from "@atomic/atoms/Menu/Menu.component";
 import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import { DEFAULT_SELECTED } from "@atomic/molecules/Post/Post.component";
-import StarRating from "@atomic/atoms/StarRating/StarRating.component";
+import StarRating from "@atomic/atoms/starRating/StarRating.component";
 
 const Comments = ({ params, searchParams }: PageProps) => {
   const { archiveId, commentsId } = params;
