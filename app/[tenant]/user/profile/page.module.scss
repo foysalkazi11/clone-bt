@@ -160,6 +160,13 @@
     border-radius: 10rem;
     display: block;
     margin: 3rem 0 2.5rem;
+
+    @include respond(md) {
+      width: 16rem;
+    }
+    @include respond(sm) {
+      width: 12rem;
+    }
   }
   &__submit {
     background-color: var(--secondary-color);
