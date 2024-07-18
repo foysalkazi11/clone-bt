@@ -58,6 +58,7 @@ import {
   UseData,
 } from "@atomic/organism/invite/InviteUser/InviteUser.component";
 import { SPACE_USER_TYPE } from "data/users";
+import ParticipantList from "./partials/participantList/ParticipantList.component";
 
 const spaceSchema = z.object({
   name: z.string().trim().min(1, { message: "Required" }),
@@ -351,11 +352,17 @@ const Group = ({
 }: GroupProps) => {
   const [isOpenCollectionPanel, setIsOpenCollectionPanel] =
     useState<boolean>(false);
+  const [isOpenParticipantListPanel, setIsOpenParticipantListPanel] =
+    useState<boolean>(false);
   const [toggler, setToggler] = React.useState(true);
 
   // toggle collection panel
   const toggleCollectionPanel = () => {
     setIsOpenCollectionPanel(!isOpenCollectionPanel);
+  };
+  // toggle collection panel
+  const toggleParticipantListPanel = () => {
+    setIsOpenParticipantListPanel(!isOpenParticipantListPanel);
   };
 
   return (
@@ -377,7 +384,9 @@ const Group = ({
             icon={toggler ? faTags : faUsers}
             // color="primary"
             variant="outline"
-            onClick={toggler ? toggleCollectionPanel : () => {}}
+            onClick={
+              toggler ? toggleCollectionPanel : toggleParticipantListPanel
+            }
           />
         </div>
       </div>
@@ -403,17 +412,16 @@ const Group = ({
         />
       ) : (
         <>
-          <InviteForm
+          <ParticipantList
             // handleInviteSubmit={handleInviteSubmit}
             // role={role}
             // inviteSubmittedLoading={inviteSubmittedLoading}
             // messageBoxPlacement={messageBoxPlacement}
-            role={SPACE_USER_TYPE}
-            inviteLabel={"space"}
-            spaceId={"home"}
             selectedUser={selectedUser}
             setSelectedUser={setSelectedUser}
             handleRemoveSelectUser={handleRemoveSelectUser}
+            toggleParticipantListPanel={toggleParticipantListPanel}
+            isOpenParticipantListPanel={isOpenParticipantListPanel}
           />
         </>
       )}
