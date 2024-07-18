@@ -146,7 +146,11 @@ const ContentList = (props: ContentListProps) => {
                     >
                       <IconButton
                         variant="fade"
-                        icon={faCommentLines}
+                        icon={
+                          contentFrom === "archive"
+                            ? faCommentLines
+                            : faBarsStaggered
+                        }
                         size={25}
                         iconSize={16}
                       />
