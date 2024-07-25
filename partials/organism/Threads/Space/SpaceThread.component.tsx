@@ -35,6 +35,8 @@ import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { MessageParams } from "../types";
 import imagePaths from "configs/images";
 import MediaModal from "@atomic/molecules/Modal/Media/MediaModal.component";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
+import { useRouter } from "next/navigation";
 
 const SpaceThread = () => {
   const { receiver = "" } = useParams<MessageParams>();
@@ -55,8 +57,8 @@ const SpaceThread = () => {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   // Storing all the currently rendered messages
   const postsRef = useRef<{ [key: string]: HTMLDivElement }>({});
-  // To check if the first fetch is done
-  const initialFetch = useRef(true);
+  // const initialFetch = useRef(true);
+
   // Id of the last message of previously fetched list
   const prevPosition = useRef("");
 
@@ -75,25 +77,32 @@ const SpaceThread = () => {
     {
       variables,
       notifyOnNetworkStatusChange: true,
-      onCompleted() {
-        if (initialFetch.current) {
-          console.log(postsRef, postsRef.current[messagePointer]);
-          // window.scrollTo(postsRef.current[messagePointer].scrollHeight, 0);
+      onCompleted(data) {
+        /**
+         * To navigate to the pointed message at the first page render
+         * After displaying the message by scrollIntoView from the first page the pagination should work as it is
+         * From the second page initialFetch should be set to false so that message is not pointed again on each fetch
+         **/
+        if (data.listMessagesForSpace.isFirstPage && messagePointer) {
           postsRef.current[messagePointer].style.backgroundColor = "#fff8f6";
           postsRef.current[messagePointer]?.scrollIntoView({
             behavior: "auto",
             block: "center",
           });
-          initialFetch.current = false;
+          return;
         }
-        // else {
-        //   if (prevPosition.current) {
-        //     postsRef.current[prevPosition.current]?.scrollIntoView({
-        //       behavior: "instant",
-        //       block: "end",
-        //     });
-        //   }
-        // }
+
+        /**
+         * When we fetch message list by messagePointer, while fetching prevPage by prevToken then problem occurs
+         * It keeps fetching until to the last position of the list
+         * We want to restrict that, It should fetch one page at a time unless we reach the last position
+         */
+        if (prevPosition.current) {
+          postsRef.current[prevPosition.current]?.scrollIntoView({
+            behavior: "instant",
+            block: "end",
+          });
+        }
       },
     },
   );
@@ -108,6 +117,7 @@ const SpaceThread = () => {
     fetchMore,
     prevPosition,
   );
+  const router = useRouter();
 
   const handleReply = (post: TSelectedMessage) => {
     setSelected(post);
@@ -177,6 +187,7 @@ const SpaceThread = () => {
           className={styles.feed__content}
           onScroll={() => setHero(false)}
         >
+          {loading && data?.listMessagesForSpace.prevToken && <PostSkeleton />}
           <div id="bottom" ref={bottomRef} />
           {posts.map((post) => (
             <Posts
@@ -200,6 +211,7 @@ const SpaceThread = () => {
             />
           ))}
           <div id="top" ref={topRef} />
+          {loading && data?.listMessagesForSpace.nextToken && <PostSkeleton />}
         </div>
         {!isHome && (
           <div className={styles.feed__editor}>
@@ -222,3 +234,18 @@ const SpaceThread = () => {
 };
 
 export default SpaceThread;
+
+const PostSkeleton = () => {
+  return [...new Array(1)].map((_, index) => (
+    <div key={index} className={styles.postSkeleton}>
+      <div className={styles.postSkeleton__image}>
+        <Skeleton circle width={40} height={40} />
+      </div>
+      <div className={styles.postSkeleton__content}>
+        <Skeleton line={1} width={"50%"} />
+        <Skeleton line={1} width={"100%"} />
+        <Skeleton line={1} width={"75%"} />
+      </div>
+    </div>
+  ));
+};

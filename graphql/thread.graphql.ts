@@ -27,6 +27,7 @@ export const GET_SPACE_MESSAGES = gql(`
     ) {
       nextToken
       prevToken
+      isFirstPage 
       items {
         ...Message
       }

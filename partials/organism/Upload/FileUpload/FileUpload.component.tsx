@@ -13,6 +13,7 @@ export type TFileInfo = {
   id: string;
   url: string;
   thumbnail: string;
+  downloadPath: string;
   hash: string;
   file: File;
   isUpdatedBacked: boolean;
@@ -31,7 +32,12 @@ const FileUpload = ({
 
   const updateUploadedFiles = (
     id: string,
-    updateObj: { url: string; thumbnail: string; hash?: string },
+    updateObj: {
+      url: string;
+      thumbnail: string;
+      downloadPath: string;
+      hash?: string;
+    },
   ) => {
     setUploadedFiles((prev) =>
       prev.map((file) => (file.id === id ? { ...file, ...updateObj } : file)),
@@ -47,6 +53,7 @@ const FileUpload = ({
       updateObj: {
         url: string;
         thumbnail: string;
+        downloadPath: string;
         uploadProgress: number;
         hash?: string;
       },
@@ -75,23 +82,26 @@ const FileUpload = ({
               url: file_url,
               hash: blurhash_code,
               thumbnail: "",
+              downloadPath: "",
             });
             updateLocalFiles(id, {
               url: file_url,
               hash: blurhash_code,
               uploadProgress: 100,
               thumbnail: "",
+              downloadPath: "",
             });
           } else {
-            const { url, thumbnail } = await uploadFile({
+            const { url, thumbnail, downloadPath } = await uploadFile({
               file: fileObj,
               request_id: id,
               onUploadProgress: (arg) => onUploadProgress(arg, id),
             });
-            updateUploadedFiles(id, { url, thumbnail });
+            updateUploadedFiles(id, { url, thumbnail, downloadPath });
             updateLocalFiles(id, {
               url,
               thumbnail,
+              downloadPath,
               uploadProgress: 100,
             });
           }
@@ -116,6 +126,7 @@ const FileUpload = ({
         url: "",
         hash: "",
         thumbnail: "",
+        downloadPath: "",
         id: `${Date.now()}-${i}-${file.name}`,
         file,
         isUpdatedBacked: false,
