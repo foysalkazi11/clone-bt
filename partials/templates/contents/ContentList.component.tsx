@@ -41,7 +41,7 @@ interface ContentListProps {
   observer: (node: any) => (() => void | undefined) | undefined;
   contentFrom?: "archive" | "pageContent";
   onAvatarClick?: (value: string) => void;
-  onFileIconClick?: (value: string) => void;
+  onFileIconClick?: (value: string, mediaType: MediaTypeEnum) => void;
 }
 const ContentList = (props: ContentListProps) => {
   const {
@@ -107,7 +107,10 @@ const ContentList = (props: ContentListProps) => {
                     size={20}
                     className="mr-5"
                     onClick={() =>
-                      onFileIconClick(getFileExtension(media?.url || ""))
+                      onFileIconClick(
+                        getFileExtension(media?.url || ""),
+                        mediaType,
+                      )
                     }
                   >
                     {icon}

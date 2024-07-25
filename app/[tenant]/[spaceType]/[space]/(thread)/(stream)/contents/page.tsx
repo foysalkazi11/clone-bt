@@ -1,17 +1,6 @@
 "use client";
-
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import {
-  faArrowDownArrowUp,
-  faChevronDown,
-  faFile,
-  faImage,
-  faLink,
-  faMessagePen,
-  faSearch,
-  faSquareList,
-} from "@fortawesome/pro-light-svg-icons";
+import { faChevronDown } from "@fortawesome/pro-light-svg-icons";
 import React, { Fragment, useState } from "react";
 import { useQuery } from "@apollo/client";
 
@@ -23,8 +12,7 @@ import { useRoom } from "context/Room.context";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import ContentList from "@atomic/templates/contents/ContentList.component";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
-import { FileBundleSortEnum, MediaTypeEnum } from "@type/graphql";
-import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
+import Menu from "@atomic/atoms/Menu/Menu.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import useDebounce from "hooks/useDebounce";
 import useFilterContent from "hooks/api/useFilterContent";
@@ -92,7 +80,13 @@ const Contents = () => {
           observer={observer}
           contents={data?.listUserFileBundle.mediaData ?? []}
           onAvatarClick={(value) => updateFilterCriteria("userId", value)}
-          onFileIconClick={(value) => updateFilterCriteria("fileType", value)}
+          onFileIconClick={(value, mediaType) => {
+            if (mediaType !== "FILE") {
+              updateFilterCriteria("mediaType", mediaType);
+            } else {
+              updateFilterCriteria("fileType", value);
+            }
+          }}
           contentFrom="pageContent"
         />
       </div>

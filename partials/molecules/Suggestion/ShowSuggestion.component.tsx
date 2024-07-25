@@ -42,7 +42,10 @@ const ShowSuggestion = (
   const optionsList = useMemo(() => {
     let results: Option[] = [];
     list.filter((option) => {
-      const selected = fuzzySearch(option?.value?.toLowerCase(), inputDebounceValue?.toLowerCase());
+      const selected = fuzzySearch(
+        option?.value?.toLowerCase(),
+        inputDebounceValue?.toLowerCase(),
+      );
       if (selected !== "") results.push(option);
     });
 
@@ -63,9 +66,16 @@ const ShowSuggestion = (
         border={border}
       />
       {virtualized ? (
-        <VirtualizedList optionsList={optionsList} handleClickList={handleListClick} />
+        <VirtualizedList
+          optionsList={optionsList}
+          handleClickList={handleListClick}
+        />
       ) : (
-        <NormalList optionsList={optionsList} handleClickList={handleListClick} inputValue={inputDebounceValue} />
+        <NormalList
+          optionsList={optionsList}
+          handleClickList={handleListClick}
+          inputValue={inputDebounceValue}
+        />
       )}
     </div>
   );
@@ -77,7 +87,11 @@ type ListPops = {
   inputValue?: string;
 };
 
-const NormalList = ({ optionsList = [], handleClickList = () => {}, inputValue = "" }: ListPops) => {
+const NormalList = ({
+  optionsList = [],
+  handleClickList = () => {},
+  inputValue = "",
+}: ListPops) => {
   return (
     <ul className={styles.suggestionBox__listContainer}>
       {optionsList?.map((option, index) => (
@@ -99,13 +113,25 @@ type RowProps = {
   optionsList?: Option[];
   handleClickList?: (value: Option) => void;
 };
-const Row = ({ index, style, optionsList = [], handleClickList = () => {} }: RowProps) => (
-  <div className={`${styles.suggestionBox__list}`} style={style} onClick={() => handleClickList(optionsList[index])}>
+const Row = ({
+  index,
+  style,
+  optionsList = [],
+  handleClickList = () => {},
+}: RowProps) => (
+  <div
+    className={`${styles.suggestionBox__list}`}
+    style={style}
+    onClick={() => handleClickList(optionsList[index])}
+  >
     {optionsList[index].label}
   </div>
 );
 
-const VirtualizedList = ({ optionsList = [], handleClickList = () => {} }: ListPops) => {
+const VirtualizedList = ({
+  optionsList = [],
+  handleClickList = () => {},
+}: ListPops) => {
   return (
     <List
       className={styles.suggestionBox__listContainer}
@@ -115,7 +141,12 @@ const VirtualizedList = ({ optionsList = [], handleClickList = () => {} }: ListP
       itemSize={35}
     >
       {({ index, style }) => (
-        <Row index={index} style={style} optionsList={optionsList} handleClickList={handleClickList} />
+        <Row
+          index={index}
+          style={style}
+          optionsList={optionsList}
+          handleClickList={handleClickList}
+        />
       )}
     </List>
   );
