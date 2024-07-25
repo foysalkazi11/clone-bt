@@ -31,7 +31,7 @@ import useShelf, { useShelves } from "hooks/api/useShelf";
 import createNumArray from "utils/arrar/createNumArray";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import useStream from "hooks/api/useStream";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import getFileExtension from "utils/string/getFileExtension";
 import TippyTooltip from "library/tippy";
 
@@ -64,6 +64,7 @@ const ContentList = (props: ContentListProps) => {
   const toggleShelf = useShelf(shelves);
   const { addToStream } = useStream();
   const isMobile = useMediaQuery("sm");
+  const router = useRouter();
 
   return (
     <section className={styles.contentContainer}>
@@ -95,6 +96,9 @@ const ContentList = (props: ContentListProps) => {
                 size={20}
                 iconSize={14}
                 title={spaceInfo?.name!}
+                onClick={() =>
+                  router.push(`${params?.archiveId}/details/${_id}`)
+                }
               />
               <img
                 onClick={() => getDetails(media, modal.onShow)}
