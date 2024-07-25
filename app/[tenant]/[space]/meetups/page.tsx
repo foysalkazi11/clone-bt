@@ -28,7 +28,7 @@ const MeetupsPage = () => {
     }
   }, [activeMeetupPanel]);
 
-  return <SpaceWrapper>{activePanel}</SpaceWrapper>;
+  return activePanel;
 };
 
 export default MeetupsPage;

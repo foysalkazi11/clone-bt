@@ -49,7 +49,8 @@ interface ThreadHeaderProps {
 const ThreadHeader = (props: ThreadHeaderProps) => {
   const { title = "Unknown" } = props;
   const router = useRouter();
-  const { spaceType, receiver, space } = useParams<Params & MessageParams>();
+  const { receiver, space } = useParams<Params & MessageParams>();
+  const spaceType = "community";
   const searchParams = useSearchParams();
   const pathName = usePathname();
   const { isRoom, name, exitRoom, slug: roomSlug = "" } = useRoom();

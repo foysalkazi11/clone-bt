@@ -1,4 +1,3 @@
-import Header from "@atomic/organism/Header/space/Header.component";
 import Menu from "@atomic/organism/Sidemenu/Sidemenu.component";
 import styles from "./layout.module.scss";
 import { GET_MY_SPACES, GET_SPACE_BY_ID } from "@graphql/space.graphql";
@@ -9,13 +8,15 @@ import { ApolloQueryResult } from "@apollo/client";
 import RoomProvider from "context/Room.context";
 import { GET_TENANT_SUMMARY } from "@graphql/tenant.graphql";
 import PanelProvider from "context/Panel.context";
+import StreamLayout from "./Wrapper";
 
 interface SpaceLayoutProps {
   params: Params;
   children: React.ReactNode;
+  center: React.ReactNode;
 }
-async function SpaceLayout({ children, params }: SpaceLayoutProps) {
-  const { space, tenant, spaceType } = params;
+async function SpaceLayout({ children, center, params }: SpaceLayoutProps) {
+  const { space, tenant } = params;
   const isHome = space === "home";
 
   const client = getClient();
@@ -49,7 +50,8 @@ async function SpaceLayout({ children, params }: SpaceLayoutProps) {
               spaces={mySpaces["getMySpaces"]}
               archives={[]}
             />
-            {children}
+            {center}
+            <StreamLayout>{children}</StreamLayout>
           </div>
         </SpaceProvider>
       </RoomProvider>
