@@ -40,6 +40,7 @@ import useStream from "hooks/api/useStream";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import useDebounce from "hooks/useDebounce";
+import { useParams } from "next/navigation";
 const numberArray = createNumArray(5);
 
 const BlogList = () => {
@@ -47,6 +48,9 @@ const BlogList = () => {
   const { slug: roomId } = useRoom();
   const navigation = useNavigation();
   const navigate = usePanelNavigation("center");
+
+  const params = useParams();
+  console.log(params);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [mediaType, setMediaType] = useState<MediaTypeEnum>(MediaTypeEnum.All);

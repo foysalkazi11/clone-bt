@@ -48,7 +48,7 @@ const useNavigation = () => {
 
       const queryParams = queries.length ? `?${queries.join("&")}` : "";
 
-      return `/${tenant}/${spaceType}/${space}/${page}/${extension}${queryParams}`;
+      return `/${tenant}/${space}/${page}/${extension}${queryParams}`;
     },
   };
 };
