@@ -3,6 +3,7 @@ import { faBolt, faTags } from "@fortawesome/pro-solid-svg-icons";
 import React, { useEffect, useMemo, useState } from "react";
 import styles from "./Collections.module.scss";
 import {
+  IconDefinition,
   faCheck,
   faChevronLeft,
   faCirclePlus,
@@ -47,6 +48,7 @@ import {
   useWriteSpaceCollection,
   useWriteTenantCollection,
 } from "./partials/hooks";
+import Icon from "@atomic/atoms/Icon/Icon.component";
 
 type TEditableObjectOfCollection = CreateEditGroup & {
   slug?: string;
@@ -193,24 +195,28 @@ type FilterHeaderProps = {
   isOpenCollectionForm?: boolean;
   onClosePanel?: () => void;
   onOpenCollectionForm?: (state: TCollectionComponentState) => void;
+  title?: string;
+  icon?: IconDefinition;
 };
 export const CollectionHeader = ({
   isOpenCollectionForm = false,
   onClosePanel = () => {},
   onOpenCollectionForm = () => {},
+  title = "Collection",
+  icon = faTags,
 }: FilterHeaderProps) => {
   return (
     <div className={styles.collectionHeaderContainer}>
       <div className={styles.collectionHeaderContainer__header}>
         <div className={styles.collectionHeaderContainer__header__leftSide}>
           <IconButton
-            icon={faTags}
+            icon={icon}
             variant="fade"
             size={36}
             iconSize={24}
             iconColor="#fe5d1f"
           />
-          <p className={styles.collectionHeaderContainer__title}>Collection</p>
+          <p className={styles.collectionHeaderContainer__title}>{title}</p>
         </div>
         {!isOpenCollectionForm && (
           <IconButton
@@ -223,12 +229,10 @@ export const CollectionHeader = ({
           />
         )}
 
-        <IconButton
+        <Icon
           className={styles.collectionHeaderContainer__header__rightSide}
           icon={faClose}
-          variant="fade"
-          size={26}
-          iconSize={16}
+          size={16}
           onClick={onClosePanel}
           type="button"
         />

@@ -93,6 +93,8 @@ const ParticipantList = ({
         <CollectionHeader
           isOpenCollectionForm={true}
           onClosePanel={toggleParticipantListPanel}
+          title="Participants"
+          icon={faUsers}
         />
 
         {data?.getUsersForSpaceInviteList?.map((participant) => {
