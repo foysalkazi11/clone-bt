@@ -1,0 +1,18 @@
+.singleParticipantWithCheckBox {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 1.5rem;
+  padding-left: 2.2rem;
+  padding-right: 3.6rem;
+  border-bottom: 1px solid var(--bg);
+  gap: 0.6rem;
+
+  &__title {
+    // font-family: Inter;
+    font-size: 1.6rem;
+    font-weight: 400;
+    line-height: 1.9rem;
+    color: var(--color-grey-1);
+  }
+}

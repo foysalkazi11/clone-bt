@@ -24,6 +24,7 @@ import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useRoom } from "context/Room.context";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import notification from "@atomic/atoms/Notification.component";
+import getUserName from "utils/string/userName";
 
 const inviteSchema = z.object({
   email: z.string().email(),
@@ -178,10 +179,7 @@ export const InviteForm = ({
         if (!userExist) {
           newData = {
             ...newData,
-            name:
-              findUser.displayName ||
-              `${findUser.firstName} ${findUser.lastName}` ||
-              findUser.email,
+            name: getUserName(findUser),
             image: findUser.image || "",
             _id: findUser?._id || null,
           };
@@ -196,10 +194,7 @@ export const InviteForm = ({
       if (findUser && !userExist) {
         newData = {
           ...newData,
-          name:
-            findUser.displayName ||
-            `${findUser.firstName} ${findUser.lastName}` ||
-            findUser.email,
+          name: getUserName(findUser),
           // role: findUser.role || "",
           image: findUser.image || "",
           _id: findUser?._id || null,
