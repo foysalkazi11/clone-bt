@@ -9,6 +9,7 @@ export async function middleware(request: NextRequest) {
   const rootRedirect = NextResponse.redirect(new URL("https://bigtopa.com/"));
 
   const { pathname } = request.nextUrl;
+  response.headers.set("Pathname", pathname);
 
   // Filtering only document type network request
   const match = pathname.match(/^\/(\w+)(\/|$)/);
@@ -61,6 +62,7 @@ export async function middleware(request: NextRequest) {
       response.headers.set("name", user?.dN);
       response.headers.set("email", email);
       response.headers.set("existing", "yes");
+
       return response;
     } else {
       if (isPublicPath(pathname, tenant)) return response;

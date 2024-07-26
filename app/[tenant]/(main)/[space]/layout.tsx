@@ -1,27 +1,28 @@
-import Menu from "@atomic/organism/Sidemenu/Sidemenu.component";
-import styles from "./layout.module.scss";
-import { GET_MY_SPACES, GET_SPACE_BY_ID } from "@graphql/space.graphql";
-import SpaceProvider from "context/Space.context";
+import { GET_SPACE_BY_ID } from "@graphql/space.graphql";
+import SpaceProvider, { HomeSpace } from "context/Space.context";
 import { getClient } from "library/apollo/server";
 import { SpaceQuery, SpaceType } from "@type/graphql";
 import { ApolloQueryResult } from "@apollo/client";
 import RoomProvider from "context/Room.context";
-import { GET_TENANT_SUMMARY } from "@graphql/tenant.graphql";
-import PanelProvider from "context/Panel.context";
 import StreamLayout from "./wrapper";
+import { headers } from "next/headers";
+import { GET_ROOM } from "@graphql/room.graphql";
 
 interface SpaceLayoutProps {
   params: Params;
   children: React.ReactNode;
+  left: React.ReactNode;
   center: React.ReactNode;
   right: React.ReactNode;
 }
+const regex = /rooms\/([^\/]+)/;
 async function SpaceLayout(props: SpaceLayoutProps) {
-  const { children, params, center, right } = props;
-  const { space, tenant } = params;
-  const isHome = space === "home";
+  const { children, params, left, center, right } = props;
+  const { space } = params;
 
-  console.log({ right });
+  const header = headers();
+  const room = header.get("Pathname")?.match(regex)?.[1];
+
   const client = getClient();
   const { data } =
     space === "home"
@@ -32,33 +33,25 @@ async function SpaceLayout(props: SpaceLayoutProps) {
             spaceId: space,
           },
         });
-  const { data: mySpaces } = await client.query({
-    query: GET_MY_SPACES,
-  });
-  const { data: tenantData } = await client.query({
-    query: GET_TENANT_SUMMARY,
-    variables: {
-      tenantId: tenant,
-    },
-  });
+  const { data: roomData } = room
+    ? await client.query({
+        query: GET_ROOM,
+        variables: {
+          input: {
+            spaceId: space,
+            spaceRoomId: room,
+          },
+        },
+      })
+    : { data: { getSpaceRoomById: null } };
 
   return (
-    <PanelProvider>
-      <RoomProvider space={params.space}>
-        <SpaceProvider params={params} data={data!?.getSpaceById}>
-          <div className={styles.container}>
-            <Menu
-              isHome={isHome}
-              params={params}
-              spaces={mySpaces["getMySpaces"]}
-              archives={[]}
-            />
-            {center}
-            <StreamLayout>{children}</StreamLayout>
-          </div>
-        </SpaceProvider>
+    <SpaceProvider params={params} data={data!?.getSpaceById}>
+      <RoomProvider slug={room ?? ""} data={roomData?.getSpaceRoomById}>
+        {center}
+        <StreamLayout>{children}</StreamLayout>
       </RoomProvider>
-    </PanelProvider>
+    </SpaceProvider>
   );
 }
 
@@ -66,27 +59,6 @@ export default SpaceLayout;
 
 const DEFAULT_SPACE: Partial<ApolloQueryResult<SpaceQuery>> = {
   data: {
-    getSpaceById: {
-      _id: "home",
-      name: "",
-      isEnabledJoin: false,
-      isPublishedToDiscovery: false,
-      image: null,
-      slug: "",
-      spaceType: SpaceType.Community,
-      participantsSettings: {
-        chatHistory: false,
-        directMessage: false,
-        location: false,
-        meetCall: false,
-        profileView: false,
-      },
-      streamSettings: {
-        createPosts: false,
-        createRooms: false,
-        inviteParticipants: false,
-        libraryCollections: false,
-      },
-    },
+    getSpaceById: HomeSpace,
   },
 };

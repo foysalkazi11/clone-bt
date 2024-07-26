@@ -4,64 +4,59 @@ import { useQuery } from "@apollo/client";
 import { GET_ROOM } from "../graphql/room.graphql";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
+import { GetSpaceRoomByIdQuery } from "@type/graphql";
 
-interface IRoomContext {
-  isRoom: boolean;
-  id: string;
-  name: string;
+type TRoom = GetSpaceRoomByIdQuery["getSpaceRoomById"];
+interface IRoomContext extends TRoom {
   slug: string;
-  description: string;
-  isPrivate: boolean;
+  roomSlug: string;
+  isRoom: boolean;
   exitRoom?: () => void;
 }
 
-export const DEFAULT_ROOM = {
-  isRoom: false,
-  id: "",
+export const DEFAULT_ROOM: IRoomContext = {
+  __typename: "SpaceRoom",
+  _id: "",
   name: "",
   slug: "",
+  roomSlug: "",
   description: "",
   isPrivate: false,
+  isRoom: false,
 };
 
 export const RoomContext = createContext<IRoomContext>(DEFAULT_ROOM);
 
-const RoomProvider = (props: React.PropsWithChildren<{ space: string }>) => {
-  const { children, space } = props;
+interface RoomProviderProps {
+  slug: string;
+  data: GetSpaceRoomByIdQuery["getSpaceRoomById"] | null;
+  children: React.ReactNode;
+}
+const RoomProvider = (props: RoomProviderProps) => {
+  const { children, slug, data } = props;
 
   const router = useRouter();
-  const pathName = usePathname();
-  const searchParams = useSearchParams();
-  const spaceRoomId = searchParams.get("room") ?? "";
-
-  const [room, setRoom] = useState<IRoomContext>(DEFAULT_ROOM);
-  const exitRoom = () => {
-    setRoom(DEFAULT_ROOM);
-    router.push(pathName);
-  };
-
-  useQuery(GET_ROOM, {
-    variables: {
-      input: {
-        spaceId: space,
-        spaceRoomId,
-      },
-    },
-    skip: !space || !spaceRoomId,
-    onCompleted(data) {
-      setRoom({
-        isRoom: true,
-        id: data.getSpaceRoomById._id,
-        name: data.getSpaceRoomById.name,
-        slug: data.getSpaceRoomById.slug,
-        description: data.getSpaceRoomById.description ?? "",
-        isPrivate: data.getSpaceRoomById.isPrivate || false,
-      });
-    },
+  const [room, setRoom] = useState<IRoomContext>({
+    _id: data?._id ?? "",
+    name: data?.name ?? "",
+    slug: slug,
+    roomSlug: slug,
+    description: data?.description ?? "",
+    isPrivate: data?.isPrivate ?? false,
+    isRoom: data !== null,
   });
 
+  const exitRoom = () => {
+    setRoom(DEFAULT_ROOM);
+  };
+
   return (
-    <RoomContext.Provider value={{ ...room, exitRoom }}>
+    <RoomContext.Provider
+      value={{
+        ...room,
+        exitRoom,
+      }}
+    >
       {children}
     </RoomContext.Provider>
   );

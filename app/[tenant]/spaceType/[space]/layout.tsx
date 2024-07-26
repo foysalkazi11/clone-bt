@@ -8,11 +8,7 @@ interface SpaceLayoutProps {
 }
 const SpaceLayout = (props: SpaceLayoutProps) => {
   const { children, params } = props;
-  return (
-    <PanelProvider>
-      <RoomProvider space={params.space}>{children}</RoomProvider>
-    </PanelProvider>
-  );
+  return <PanelProvider></PanelProvider>;
 };
 
 export default SpaceLayout;

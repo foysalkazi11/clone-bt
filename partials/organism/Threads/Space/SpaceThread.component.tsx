@@ -42,14 +42,20 @@ const SpaceThread = () => {
   const { receiver = "" } = useParams<MessageParams>();
 
   const searchParams = useSearchParams();
-  const room = searchParams.get(SearchParams.ROOM) ?? "";
   const memberId = searchParams.get(SearchParams.MEMBER_ID) ?? "";
   const memberName = searchParams.get(SearchParams.MEMBER_NAME) ?? "";
   const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
 
   const { hubCover } = useTenant();
   const { id, space, isHome } = useSpace();
-  const { isRoom } = useRoom();
+  console.log({
+    isHome,
+    memberName,
+    title: memberName !== "" ? memberName : space.name,
+    // space: space.name,
+    space,
+  });
+  const { roomSlug, isRoom } = useRoom();
 
   // Exposing imperative editor relevant methods
   const editorRef = useRef<EditorRef>(null);
@@ -67,7 +73,7 @@ const SpaceThread = () => {
     nextToken: "",
     prevToken: "",
     space: id,
-    room,
+    room: roomSlug,
     user: memberId,
     messageId: messagePointer,
     receiver,
@@ -170,7 +176,7 @@ const SpaceThread = () => {
       <div className={styles.feed}>
         <ThreadHeader
           isRoom={isRoom}
-          title={memberName ?? isHome ? "Space Hub" : space.name}
+          title={memberName !== "" ? memberName : space.name}
         />
         {!isRoom &&
           !receiver &&

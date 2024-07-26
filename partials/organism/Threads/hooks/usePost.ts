@@ -13,8 +13,6 @@ import { useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import getTimestamp from "utils/date/getTimestamp";
-import { MessageOrderType } from "@type/graphql";
-import Message from "../../../../app/[tenant]/[spaceType]/[space]/(thread)/(stream)/messages/partials/Message.component";
 
 interface IUsePost {
   selected: TSelectedMessage;

@@ -103,8 +103,8 @@ const Room = (props: TRoom) => {
   const roomRoute = navigation.toSpace({
     spaceType: spaceId.spaceType,
     space: spaceId.slug,
-    page: routes.library.participants,
-    queryParams: { room: slug },
+    page: routes.library.rooms,
+    extension: [slug, routes.library.participants],
   });
   return (
     <div className={styles.room}>

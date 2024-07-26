@@ -13,7 +13,7 @@ import { useParams } from "next/navigation";
 
 const Breadcrumb = () => {
   const { tenant, space, spaceType } = useParams<Params>();
-  const { id, name, exitRoom, isRoom } = useRoom();
+  const { _id, name, exitRoom, isRoom } = useRoom();
 
   const isTenant = !space && !spaceType;
   const isHome = space === "home" && spaceType === "space";
@@ -44,7 +44,7 @@ const Breadcrumb = () => {
             </Link>
           </button>
         )}
-        {id && (
+        {_id && (
           <Link className={styles.active} href={"#"}>
             <Icon icon={faChevronRight} size={16} />
             {name}

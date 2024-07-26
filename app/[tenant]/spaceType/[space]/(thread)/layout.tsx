@@ -2,7 +2,7 @@ import Header from "@atomic/organism/Header/space/Header.component";
 import Menu from "@atomic/organism/Sidemenu/Sidemenu.component";
 import styles from "./layout.module.scss";
 import { GET_MY_SPACES, GET_SPACE_BY_ID } from "@graphql/space.graphql";
-import SpaceProvider from "context/Space.context";
+import SpaceProvider, { HomeSpace } from "context/Space.context";
 import { getClient } from "library/apollo/server";
 import { SpaceQuery, SpaceType } from "@type/graphql";
 import { ApolloQueryResult } from "@apollo/client";
@@ -56,27 +56,6 @@ export default SpaceLayout;
 
 const DEFAULT_SPACE: Partial<ApolloQueryResult<SpaceQuery>> = {
   data: {
-    getSpaceById: {
-      _id: "home",
-      name: "",
-      isEnabledJoin: false,
-      isPublishedToDiscovery: false,
-      image: null,
-      slug: "",
-      spaceType: SpaceType.Community,
-      participantsSettings: {
-        chatHistory: false,
-        directMessage: false,
-        location: false,
-        meetCall: false,
-        profileView: false,
-      },
-      streamSettings: {
-        createPosts: false,
-        createRooms: false,
-        inviteParticipants: false,
-        libraryCollections: false,
-      },
-    },
+    getSpaceById: HomeSpace,
   },
 };

@@ -15,7 +15,32 @@ const windowObj =
     ? { matchMedia: () => ({ matches: true }) }
     : window;
 
-const DefaultSpace: TSpace = {
+export const HomeSpace: TSpaceData = {
+  _id: "home",
+  name: "Space Hub",
+  isEnabledJoin: false,
+  isPublishedToDiscovery: false,
+  image: null,
+  banner: "",
+  slug: "home",
+  spaceType: SpaceType.All,
+  spaceAccess: null,
+  participantsSettings: {
+    chatHistory: false,
+    directMessage: false,
+    location: false,
+    meetCall: false,
+    profileView: false,
+  },
+  streamSettings: {
+    createPosts: false,
+    createRooms: false,
+    inviteParticipants: false,
+    libraryCollections: false,
+  },
+};
+
+const DefaultSpaceContext: TSpace = {
   id: "home",
   tenant: "",
   isHome: true,
@@ -25,30 +50,7 @@ const DefaultSpace: TSpace = {
     center: true,
     right: false,
   },
-  space: {
-    _id: "home",
-    name: "",
-    isEnabledJoin: false,
-    isPublishedToDiscovery: false,
-    image: null,
-    banner: "",
-    slug: "",
-    spaceType: SpaceType.Community,
-    spaceAccess: null,
-    participantsSettings: {
-      chatHistory: false,
-      directMessage: false,
-      location: false,
-      meetCall: false,
-      profileView: false,
-    },
-    streamSettings: {
-      createPosts: false,
-      createRooms: false,
-      inviteParticipants: false,
-      libraryCollections: false,
-    },
-  },
+  space: HomeSpace,
 };
 
 interface ISpaceContext {
@@ -56,7 +58,7 @@ interface ISpaceContext {
   dispatch: React.Dispatch<TSpaceAction>;
 }
 export const SpaceContext = createContext<ISpaceContext>({
-  state: DefaultSpace,
+  state: DefaultSpaceContext,
   dispatch: () => {},
 });
 
@@ -69,7 +71,7 @@ const SpaceProvider = (props: SpaceProviderProps) => {
   const { children, params, data } = props;
   const { space, tenant } = params;
 
-  const [state, dispatch] = useReducer(reducer, DefaultSpace);
+  const [state, dispatch] = useReducer(reducer, DefaultSpaceContext);
 
   useEffect(() => {
     dispatch({
