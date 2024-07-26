@@ -93,7 +93,6 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
 
   const { headline, icon, onGoBack } = useMemo(() => {
     let headline = title;
-    console.log({ title });
     let icon = SPACE_ICON[spaceType.toLocaleUpperCase()];
     let onGoBack = null;
     if (receiver) {
@@ -197,8 +196,6 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     );
     closeSuggestion(); // Close suggestion box when suggestion is clicked
   };
-
-  console.log({ headline });
 
   return (
     <>

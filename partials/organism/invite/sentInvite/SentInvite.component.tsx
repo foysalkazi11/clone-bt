@@ -29,8 +29,8 @@ import {
 } from "@atomic/atoms/Notification.component";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import useWithdrawInvite from "hooks/api/useWithdrawInvite";
-import { TInviteUser } from "app/[tenant]/spaceType/[space]/(thread)/settings/invited/page";
-import { updateSpaceInviteList } from "app/[tenant]/spaceType/[space]/(thread)/settings/invited/partials/utils";
+import { TInviteUser } from "app/[tenant]/[space]/@center/settings/invited/page";
+import { updateSpaceInviteList } from "app/[tenant]/[space]/@center/settings/invited/partials/utils";
 const numArray = createNumArray(7);
 
 const convertDate = (info: string) => {

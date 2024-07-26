@@ -48,13 +48,6 @@ const SpaceThread = () => {
 
   const { hubCover } = useTenant();
   const { id, space, isHome } = useSpace();
-  console.log({
-    isHome,
-    memberName,
-    title: memberName !== "" ? memberName : space.name,
-    // space: space.name,
-    space,
-  });
   const { roomSlug, isRoom } = useRoom();
 
   // Exposing imperative editor relevant methods
