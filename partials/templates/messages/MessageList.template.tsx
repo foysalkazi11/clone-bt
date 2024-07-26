@@ -10,7 +10,7 @@ import { useParams } from "next/navigation";
 import React, { Fragment } from "react";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import createNumArray from "utils/arrar/createNumArray";
-import Message from "app/[tenant]/(main)/[space]/messages/partials/Message.component";
+import Message from "app/[tenant]/[space]/messages/partials/Message.component";
 
 const MessageList = () => {
   const params = useParams<{ space: string; receiverId: string }>();

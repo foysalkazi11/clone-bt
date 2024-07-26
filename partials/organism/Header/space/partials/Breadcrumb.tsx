@@ -10,13 +10,14 @@ import React, { Fragment } from "react";
 import styles from "../Header.module.scss";
 import { useRoom } from "context/Room.context";
 import { useParams } from "next/navigation";
+import { useSpace } from "context/Space.context";
 
 const Breadcrumb = () => {
-  const { tenant, space, spaceType } = useParams<Params>();
+  const { tenant, space } = useParams<Params>();
+  const { isHome } = useSpace();
   const { _id, name, exitRoom, isRoom } = useRoom();
 
-  const isTenant = !space && !spaceType;
-  const isHome = space === "home" && spaceType === "space";
+  const isTenant = !space;
 
   if (isTenant) return <Fragment />;
 
@@ -37,7 +38,7 @@ const Breadcrumb = () => {
           <button onClick={exitRoom}>
             <Link
               className={isRoom ? "" : styles.active}
-              href={`/${tenant}/${spaceType}/${space}/participants`}
+              href={`/${tenant}/${space}/participants`}
             >
               <Icon icon={faChevronRight} size={16} />
               {space}

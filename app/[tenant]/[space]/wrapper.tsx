@@ -8,6 +8,7 @@ import Panel from "@atomic/molecules/Panel/Panel.component";
 import { useParams, usePathname } from "next/navigation";
 import { usePanel } from "context/Panel.context";
 import useSwipe from "library/swipeable";
+import { useSpace } from "context/Space.context";
 
 const StreamLayout = ({ children }: any) => {
   const { right, toggle } = usePanel();
@@ -20,10 +21,12 @@ const StreamLayout = ({ children }: any) => {
     onSwipedRight: () => toggle("right"),
   });
 
-  const params = useParams<{ spaceType: TSpaceType; space: string }>();
+  const {
+    space: { slug, spaceType },
+  } = useSpace();
   const pathname = usePathname();
   const icon = useMemo(() => {
-    const activeMenu = pathname?.split(`${params.space}/`)[1] || "";
+    const activeMenu = pathname?.split(`${slug}/`)[1] || "";
     const isSettingsMenu = pathname.includes("/settings");
     const isArchive = pathname.includes("/archive");
     const comments = pathname.includes("/comments");
@@ -34,12 +37,10 @@ const StreamLayout = ({ children }: any) => {
       return faFolders;
     }
 
-    const menulist = isSettingsMenu
-      ? SETTINGS_MENU[params.spaceType]
-      : LIBRARY_MENU;
+    const menulist = isSettingsMenu ? SETTINGS_MENU[spaceType] : LIBRARY_MENU;
 
     return menulist.find((item) => item.link === activeMenu)?.icon;
-  }, [params, pathname]);
+  }, [pathname, slug, spaceType]);
 
   return (
     <Panel

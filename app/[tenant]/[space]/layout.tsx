@@ -1,4 +1,4 @@
-import { GET_SPACE_BY_ID } from "@graphql/space.graphql";
+import { GET_MY_SPACES, GET_SPACE_BY_ID } from "@graphql/space.graphql";
 import SpaceProvider, { HomeSpace } from "context/Space.context";
 import { getClient } from "library/apollo/server";
 import { SpaceQuery, SpaceType } from "@type/graphql";
@@ -7,6 +7,11 @@ import RoomProvider from "context/Room.context";
 import StreamLayout from "./wrapper";
 import { headers } from "next/headers";
 import { GET_ROOM } from "@graphql/room.graphql";
+import Menu from "@atomic/atoms/Menu/Menu.component";
+import PanelProvider from "context/Panel.context";
+
+import styles from "./layout.module.scss";
+import Sidemenu from "@atomic/organism/Sidemenu/Sidemenu.component";
 
 interface SpaceLayoutProps {
   params: Params;
@@ -23,16 +28,23 @@ async function SpaceLayout(props: SpaceLayoutProps) {
   const header = headers();
   const room = header.get("Pathname")?.match(regex)?.[1];
 
+  const isHome = space === "home";
+
   const client = getClient();
-  const { data } =
-    space === "home"
-      ? DEFAULT_SPACE
-      : await client.query({
-          query: GET_SPACE_BY_ID,
-          variables: {
-            spaceId: space,
-          },
-        });
+
+  const { data: mySpaces } = await client.query({
+    query: GET_MY_SPACES,
+  });
+
+  const { data } = isHome
+    ? DEFAULT_SPACE
+    : await client.query({
+        query: GET_SPACE_BY_ID,
+        variables: {
+          spaceId: space,
+        },
+      });
+
   const { data: roomData } = room
     ? await client.query({
         query: GET_ROOM,
@@ -48,8 +60,18 @@ async function SpaceLayout(props: SpaceLayoutProps) {
   return (
     <SpaceProvider params={params} data={data!?.getSpaceById}>
       <RoomProvider slug={room ?? ""} data={roomData?.getSpaceRoomById}>
-        {center}
-        <StreamLayout>{children}</StreamLayout>
+        <PanelProvider>
+          <div className={styles.container}>
+            <Sidemenu
+              isHome={isHome}
+              params={params}
+              spaces={mySpaces["getMySpaces"]}
+              archives={[]}
+            />
+            {center}
+            {right || <StreamLayout>{children}</StreamLayout>}
+          </div>
+        </PanelProvider>
       </RoomProvider>
     </SpaceProvider>
   );

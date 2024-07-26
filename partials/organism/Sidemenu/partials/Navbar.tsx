@@ -10,10 +10,16 @@ import {
   GetArchivesQuery,
   MySpacesQuery,
   NotificationsQuery,
+  SpaceType,
 } from "@type/graphql";
 import { resetNotification } from "@graphql/cache/_notification";
 import { SPACE_ICON } from "data/spaces";
-import { LIBRARY_MENU, SETTINGS_MENU, TSpaceType } from "data/menu";
+import {
+  LIBRARY_MENU,
+  ROOM_SETTINGS_MENU,
+  SETTINGS_MENU,
+  TSpaceType,
+} from "data/menu";
 
 import Link from "./Link";
 import createNumArray from "utils/arrar/createNumArray";
@@ -138,14 +144,14 @@ const LibraryMenu = (props: MenuLinkProps) => {
   );
 };
 
-export const SettingsMenu = ({
-  activeMenu,
-  spaceType,
-  space,
-}: MenuLinkProps) => {
+export const SettingsMenu = ({ activeMenu, space }: MenuLinkProps) => {
   const navigate = useNavigation();
-
-  return SETTINGS_MENU[spaceType].map((menu) => (
+  const {
+    space: { spaceType },
+  } = useSpace();
+  const { isRoom } = useRoom();
+  const menus = isRoom ? ROOM_SETTINGS_MENU : SETTINGS_MENU[spaceType];
+  return menus.map((menu) => (
     <Link
       key={menu.link}
       title={menu.title}
@@ -155,7 +161,7 @@ export const SettingsMenu = ({
         page: menu.link,
       })}
       icon={menu.icon}
-      rightPanel={spaceType !== "space"}
+      rightPanel={spaceType !== SpaceType.All}
       active={menu.link === activeMenu}
     />
   ));

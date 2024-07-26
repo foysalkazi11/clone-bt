@@ -10,6 +10,7 @@ import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { usePanel } from "context/Panel.context";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
+import { useSpace } from "context/Space.context";
 
 interface ActionbarProps {
   /** To control the header for formview */
@@ -33,18 +34,19 @@ const Actionbar = (props: ActionbarProps) => {
   const isMobile = useMediaQuery("md");
   const { toggle } = usePanel();
 
+  const {
+    space: { slug, spaceType },
+  } = useSpace();
+
   const router = useRouter();
-  const params = useParams<{ spaceType: TSpaceType; space: string }>();
   const pathname = usePathname();
   const icon = useMemo(() => {
-    const activeMenu = pathname?.split(`${params.space}/`)[1] || "";
+    const activeMenu = pathname?.split(`${slug}/`)[1] || "";
     const isSettingsMenu = pathname.includes("/settings");
-    const menulist = isSettingsMenu
-      ? SETTINGS_MENU[params.spaceType]
-      : LIBRARY_MENU;
+    const menulist = isSettingsMenu ? SETTINGS_MENU[spaceType] : LIBRARY_MENU;
 
     return menulist.find((item) => item.link === activeMenu)?.icon;
-  }, [params, pathname]);
+  }, [pathname, slug, spaceType]);
 
   return (
     <header className={styles.header}>

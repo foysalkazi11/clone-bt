@@ -123,13 +123,12 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
           ) : null}
         </nav>
         <footer className={styles.menu__footer}>
-          {!isRoom &&
-            PARENT_MENU.filter((menu) => menu !== open).map((menu) => (
-              <button key={menu} onClick={() => setOpen(menu)}>
-                <Icon icon={faCircleArrowUp} size={24} color="#707070" />
-                {menu}
-              </button>
-            ))}
+          {PARENT_MENU.filter((menu) => menu !== open).map((menu) => (
+            <button key={menu} onClick={() => setOpen(menu)}>
+              <Icon icon={faCircleArrowUp} size={24} color="#707070" />
+              {menu}
+            </button>
+          ))}
           {isMobile && (
             <button
               onClick={() =>
