@@ -12,13 +12,14 @@ import PanelProvider from "context/Panel.context";
 
 import styles from "./layout.module.scss";
 import Sidemenu from "@atomic/organism/Sidemenu/Sidemenu.component";
+import React from "react";
 
 interface SpaceLayoutProps {
   params: Params;
   children: React.ReactNode;
   left: React.ReactNode;
   center: React.ReactNode;
-  right: React.ReactNode;
+  right: JSX.Element;
 }
 const regex = /rooms\/([^\/]+)/;
 async function SpaceLayout(props: SpaceLayoutProps) {
@@ -72,11 +73,16 @@ async function SpaceLayout(props: SpaceLayoutProps) {
               archives={[]}
             />
             {center}
-            {isHome && pathname?.includes("settings") ? (
+            <StreamLayout>{children}</StreamLayout>
+
+            {/* <Wrapper>{children}</Wrapper> */}
+            {/* {React.cloneElement(right, {})} */}
+            {/* <Wrapper>{children}</Wrapper> */}
+            {/* {right} */}
+            {/* {isHome && pathname?.includes("settings") ? (
               right
             ) : (
-              <StreamLayout>{children}</StreamLayout>
-            )}
+            )} */}
           </div>
         </PanelProvider>
       </RoomProvider>

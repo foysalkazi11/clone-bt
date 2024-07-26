@@ -1,5 +1,5 @@
 "use client";
-import React, { useMemo } from "react";
+import React, { Fragment, useMemo } from "react";
 
 import { faCommentLines, faFolders } from "@fortawesome/pro-light-svg-icons";
 import { TSpaceType, SETTINGS_MENU, LIBRARY_MENU } from "data/menu";
@@ -9,22 +9,20 @@ import { useParams, usePathname } from "next/navigation";
 import { usePanel } from "context/Panel.context";
 import useSwipe from "library/swipeable";
 import { useSpace } from "context/Space.context";
+import useNavigation from "hooks/useNavigation";
 
 const StreamLayout = ({ children }: any) => {
   const { right, toggle } = usePanel();
-
-  const centerPanel = useSwipe({
-    onSwipedLeft: () => toggle("right"),
-    onSwipedRight: () => toggle("left"),
-  });
   const rightPanel = useSwipe({
     onSwipedRight: () => toggle("right"),
   });
 
   const {
+    isHome,
     space: { slug, spaceType },
   } = useSpace();
   const pathname = usePathname();
+
   const icon = useMemo(() => {
     const activeMenu = pathname?.split(`${slug}/`)[1] || "";
     const isSettingsMenu = pathname.includes("/settings");
@@ -41,6 +39,8 @@ const StreamLayout = ({ children }: any) => {
 
     return menulist.find((item) => item.link === activeMenu)?.icon;
   }, [pathname, slug, spaceType]);
+
+  if (isHome && pathname.includes("settings")) return <Fragment></Fragment>;
 
   return (
     <Panel
