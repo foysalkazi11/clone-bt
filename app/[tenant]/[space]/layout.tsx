@@ -26,6 +26,8 @@ async function SpaceLayout(props: SpaceLayoutProps) {
   const { space } = params;
 
   const header = headers();
+  // PATHNAME IS NOT GETTING REFRESHED
+  const pathname = header.get("Pathname");
   const room = header.get("Pathname")?.match(regex)?.[1];
 
   const isHome = space === "home";
@@ -57,6 +59,8 @@ async function SpaceLayout(props: SpaceLayoutProps) {
       })
     : { data: { getSpaceRoomById: null } };
 
+  console.log({ right });
+
   return (
     <SpaceProvider params={params} data={data!?.getSpaceById}>
       <RoomProvider slug={room ?? ""} data={roomData?.getSpaceRoomById}>
@@ -69,7 +73,11 @@ async function SpaceLayout(props: SpaceLayoutProps) {
               archives={[]}
             />
             {center}
-            {right || <StreamLayout>{children}</StreamLayout>}
+            {isHome && pathname?.includes("settings") ? (
+              right
+            ) : (
+              <StreamLayout>{children}</StreamLayout>
+            )}
           </div>
         </PanelProvider>
       </RoomProvider>
