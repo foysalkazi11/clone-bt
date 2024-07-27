@@ -18,18 +18,14 @@ import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import getLocaleDateString from "utils/date/getLocaleDateString";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import { MediaInfo } from "@atomic/templates/contents/partials/MediaRollOverInfo.component";
+import useGetAMediaData from "hooks/interface/useGetAMediaData";
 
 const ContentDetails = ({ params, searchParams }: PageProps) => {
   const { archiveId, mediaId } = params;
   const router = useRouter();
   const { toSpace } = useNavigation();
-  const { data, loading } = useQuery(GET_A_MEDIA_DATA, {
-    variables: { mediaId },
-  });
-  const media = data?.getAMediaData?.media;
-  const { thumbnail = "", icon = "" } = getImage(media as MediaDataType);
-  const userName = getUserName(data?.getAMediaData?.senderInfo);
-  const userImage = data?.getAMediaData?.senderInfo?.image;
+  const { media, thumbnail, icon, userName, userImage, data, loading } =
+    useGetAMediaData();
 
   return (
     <div>
@@ -109,7 +105,11 @@ const ContentDetails = ({ params, searchParams }: PageProps) => {
                   ),
                 },
                 { "Added by": userName },
-                { Access: media?.access?.toLowerCase() || "" },
+                {
+                  Access: capitalizeFirstLetter(
+                    media?.access?.toLowerCase() || "",
+                  ),
+                },
               ]}
             />
           </div>

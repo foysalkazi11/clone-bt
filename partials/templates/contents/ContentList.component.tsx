@@ -33,7 +33,7 @@ import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import useStream from "hooks/api/useStream";
 import { useParams, useRouter } from "next/navigation";
 import getFileExtension from "utils/string/getFileExtension";
-import TippyTooltip, { TippyPopover } from "library/tippy";
+import TippyTooltip from "library/tippy";
 import MediaRollOverInfo from "./partials/MediaRollOverInfo.component";
 import getUserName from "utils/string/userName";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
