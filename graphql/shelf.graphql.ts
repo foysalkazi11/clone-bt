@@ -79,6 +79,8 @@ export const GET_SHELF_CONTENT = gql(`
           title
           thumbnail
           downloadUrl
+          location
+          size
         }
         spaceInfo {
           name
@@ -98,6 +100,7 @@ export const GET_SHELF_CONTENT = gql(`
           _id
         }
         createdAt
+        modifiedAt
       }
       nextToken
     }
@@ -127,6 +130,8 @@ export const CREATE_NEW_MEDIA_DATA = gql(`
           title
           thumbnail
           downloadUrl
+            location
+          size
         }
         spaceInfo {
           name
@@ -146,6 +151,7 @@ export const CREATE_NEW_MEDIA_DATA = gql(`
           _id
         }
         createdAt
+        modifiedAt
       }
   }
 }
@@ -162,6 +168,89 @@ export const LINK_PREVIEW = gql(`
 			name
 			favicon
 		}
+  }
+}
+`);
+
+export const GET_A_MEDIA_DATA = gql(`
+query GetAMediaData($mediaId: String!) {
+  getAMediaData(mediaId: $mediaId) {
+    _id
+    createdAt
+    modifiedAt
+     senderInfo {
+      _id
+      displayName
+        firstName
+        lastName
+        image
+    }
+    media {
+      access
+      description
+        name
+        url
+        type
+        image
+        mediaType
+        hash
+        title
+        thumbnail
+      location
+      size
+      customThumbnail
+      tags
+      groupIds {
+        _id
+        groupName
+      }
+      pricing {
+        cost
+        currency
+        discount
+      }
+    }
+  }
+}
+`);
+export const EDIT_A_MEDIA_DATA = gql(`
+mutation EditAMediaData($input: EditMediaFileInput!) {
+  editAMediaData(input: $input) {
+     _id
+    createdAt
+    modifiedAt
+    senderInfo {
+      _id
+      displayName
+        firstName
+        lastName
+        image
+    }
+    media {
+      access
+      description
+        name
+        url
+        type
+        image
+        mediaType
+        hash
+        title
+        thumbnail
+      location
+      size
+      customThumbnail
+      tags
+      groupIds {
+        _id
+        groupName
+      }
+      pricing {
+        cost
+        currency
+        discount
+      }
+    }
   }
 }
 `);

@@ -1,6 +1,11 @@
 import { IconDefinition } from "@fortawesome/fontawesome-common-types";
 import Link from "next/link";
-import React, { JSXElementConstructor, ReactElement, useRef } from "react";
+import React, {
+  JSXElementConstructor,
+  ReactElement,
+  useEffect,
+  useRef,
+} from "react";
 import Icon from "../Icon/Icon.component";
 import styles from "./Menu.module.scss";
 import { TippyPopover } from "library/tippy";
@@ -30,9 +35,9 @@ const Menu = (props: MenuProps) => {
   const { children, items = [], placement = "auto" } = props;
   const tippyInstanceRef = useRef<Instance | null>(null);
 
-  useRef(() => {
+  useEffect(() => {
     return () => tippyInstanceRef.current?.destroy();
-  });
+  }, []);
   return (
     <TippyPopover
       placement={placement}

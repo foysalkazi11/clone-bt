@@ -34,6 +34,8 @@ export const GET_CONTENTS = gql(`
           title
           thumbnail
           downloadUrl
+          location
+          size
         }
         spaceInfo {
           name
@@ -53,6 +55,7 @@ export const GET_CONTENTS = gql(`
           _id
         }
         createdAt
+        modifiedAt
       }
       nextToken
     }

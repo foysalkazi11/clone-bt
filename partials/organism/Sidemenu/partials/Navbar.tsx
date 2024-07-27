@@ -2,7 +2,6 @@
 
 import { useSpace } from "context/Space.context";
 import React, { Fragment } from "react";
-
 import { useApolloClient, useQuery } from "@apollo/client";
 import { faFolders } from "@fortawesome/pro-light-svg-icons";
 import { NOTIFICATIONS } from "@graphql/notification.graphql";
@@ -144,6 +143,8 @@ export const SettingsMenu = ({
   space,
 }: MenuLinkProps) => {
   const navigate = useNavigation();
+  const { isRoom } = useRoom();
+  const menus = isRoom ? SETTINGS_MENU : SETTINGS_MENU[spaceType];
 
   return SETTINGS_MENU[spaceType].map((menu) => (
     <Link
