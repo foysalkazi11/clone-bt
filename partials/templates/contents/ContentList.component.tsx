@@ -33,7 +33,11 @@ import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import useStream from "hooks/api/useStream";
 import { useParams, useRouter } from "next/navigation";
 import getFileExtension from "utils/string/getFileExtension";
-import TippyTooltip from "library/tippy";
+import TippyTooltip, { TippyPopover } from "library/tippy";
+import MediaRollOverInfo from "./partials/MediaRollOverInfo.component";
+import getUserName from "utils/string/userName";
+import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
+import getLocaleDateString from "utils/date/getLocaleDateString";
 
 interface ContentListProps {
   loading: boolean;
@@ -73,15 +77,20 @@ const ContentList = (props: ContentListProps) => {
         <ImageLoading />
       ) : (
         contents.map((item, index) => {
-          const { _id, senderInfo, roomInfo, spaceInfo, createdAt, media } =
-            item;
+          const {
+            _id,
+            senderInfo,
+            roomInfo,
+            spaceInfo,
+            createdAt,
+            media,
+            modifiedAt,
+          } = item;
           const { name, hash, type, url, mediaType } = media;
           const { thumbnail, icon } = getImage(media);
           const timestamp = createdAt && getDateDistance(createdAt);
           const isLastItem = index + 1 === contents.length;
-          const useName = senderInfo?.firstName
-            ? `${senderInfo?.firstName} ${senderInfo?.lastName}`
-            : senderInfo?.displayName;
+          const userName = getUserName(senderInfo);
 
           return (
             <figure
@@ -89,17 +98,52 @@ const ContentList = (props: ContentListProps) => {
               ref={isLastItem ? props.observer : undefined}
               className={styles.image}
             >
-              <IconButton
-                variant="white"
-                icon={faInfo}
-                className={styles.image__info}
-                size={20}
-                iconSize={14}
-                title={spaceInfo?.name!}
-                onClick={() =>
-                  router.push(`${params?.archiveId}/details/${_id}`)
+              <TippyTooltip
+                arrow={false}
+                content={
+                  <MediaRollOverInfo
+                    thumbnail={thumbnail}
+                    name={name || ""}
+                    info={[
+                      { Size: media?.size || "" },
+                      {
+                        Formate: capitalizeFirstLetter(
+                          mediaType?.toLowerCase() || "",
+                        ),
+                      },
+                      {
+                        "Date Added": getLocaleDateString(
+                          new Date(createdAt || ""),
+                        ),
+                      },
+                      {
+                        "Date Modified": getLocaleDateString(
+                          new Date(modifiedAt || createdAt || ""),
+                        ),
+                      },
+                      {
+                        "Date Created": getLocaleDateString(
+                          new Date(createdAt || ""),
+                        ),
+                      },
+                      { "Added by": userName },
+                    ]}
+                  />
                 }
-              />
+              >
+                <IconButton
+                  variant="white"
+                  icon={faInfo}
+                  className={styles.image__info}
+                  size={20}
+                  iconSize={14}
+                  title={spaceInfo?.name!}
+                  onClick={() =>
+                    contentFrom === "archive" &&
+                    router.push(`${params?.archiveId}/details/${_id}`)
+                  }
+                />
+              </TippyTooltip>
               <img
                 onClick={() => getDetails(media, modal.onShow)}
                 src={thumbnail}
@@ -131,7 +175,7 @@ const ContentList = (props: ContentListProps) => {
                     src={senderInfo?.image}
                     size="1.6rem"
                     className="mr-10"
-                    userName={useName || ""}
+                    userName={userName || ""}
                     avatarClick={() => onAvatarClick(senderInfo?._id || "")}
                   />
                   {!isMobile && <p>{timestamp}</p>}
@@ -318,11 +362,12 @@ function MediaHeading({ name }: { name: string }) {
 
 type Media = ContentsQuery["listUserFileBundle"]["mediaData"][number]["media"];
 
-function getImage(media: Media): {
+export function getImage(media: Media): {
   thumbnail: string;
   icon: string;
 } {
-  const { mediaType: type } = media;
+  const type = media?.mediaType;
+  if (!type) return { thumbnail: "", icon: "unknown" };
   if (type === MediaTypeEnum.Image) {
     return { thumbnail: media.url!, icon: "gallery" };
   } else if (type === MediaTypeEnum.File) {
@@ -338,7 +383,7 @@ function getImage(media: Media): {
   } else if (type === MediaTypeEnum.Blog) {
     return { thumbnail: media.image ?? "/placeholder/blog.png", icon: "blog" };
   } else {
-    return { thumbnail: media.image!, icon: "unknown" };
+    return { thumbnail: media.image! || "", icon: "unknown" };
   }
 }
 
