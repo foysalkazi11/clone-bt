@@ -1,0 +1,6 @@
+@import "mixins";
+
+.mediaEditContainer {
+  @include sidePanelPaddingWrapper;
+  @include autoScrollbar(5px);
+}

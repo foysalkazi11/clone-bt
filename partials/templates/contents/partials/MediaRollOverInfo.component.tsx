@@ -4,12 +4,16 @@ import styles from "../ContentList.module.scss";
 type MediaInfoProps = {
   info: { [key: string]: string }[];
 };
+type MediaRollOverInfoProps = MediaInfoProps & {
+  name: string;
+  thumbnail: string;
+};
 
 const MediaRollOverInfo = ({
   info,
   name,
   thumbnail,
-}: MediaInfoProps & { name: string; thumbnail: string }) => {
+}: MediaRollOverInfoProps) => {
   return (
     <div className={styles.mediaRollOverInfoContainer}>
       <div className={styles.mediaRollOverInfoContainer__header}>

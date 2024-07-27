@@ -22,11 +22,13 @@ export type TFileInfo = {
 type FileUploadProps = {
   imageUploadFolder: string;
   onFileUploadToBacked: (file: TFileInfo[]) => Promise<void>;
+  uploadBoxStyle?: React.CSSProperties;
 };
 
 const FileUpload = ({
   imageUploadFolder = "",
   onFileUploadToBacked = async () => {},
+  uploadBoxStyle = {},
 }: FileUploadProps) => {
   const [uploadedFiles, setUploadedFiles] = useState<TFileInfo[]>([]);
 
@@ -162,6 +164,7 @@ const FileUpload = ({
       <div
         {...getRootProps()}
         className={styles.fileUploadContainer}
+        style={uploadBoxStyle}
         // onClick={open}
       >
         <Icon size={50} icon={faCloudArrowUp} color="#28C397" />
@@ -177,12 +180,13 @@ const FileUpload = ({
           .
         </p>
       </div>
-
-      <ul className={styles.filesSummeryContainer}>
-        {uploadedFiles.map((file) => (
-          <FileSummery key={file.id} singleFile={file} />
-        ))}
-      </ul>
+      {uploadedFiles?.length ? (
+        <ul className={styles.filesSummeryContainer}>
+          {uploadedFiles.map((file) => (
+            <FileSummery key={file.id} singleFile={file} />
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 };
