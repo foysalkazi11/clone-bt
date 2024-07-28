@@ -9,9 +9,13 @@ import React, { Fragment } from "react";
 
 import styles from "../Header.module.scss";
 import { useRoom } from "context/Room.context";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
 
 const Breadcrumb = () => {
+  const searchParams = useSearchParams();
+  const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
+
   const { tenant, space, spaceType } = useParams<Params>();
   const { id, name, exitRoom, isRoom } = useRoom();
 
@@ -45,9 +49,15 @@ const Breadcrumb = () => {
           </button>
         )}
         {id && (
-          <Link className={styles.active} href={"#"}>
+          <Link href={"#"}>
             <Icon icon={faChevronRight} size={16} />
             {name}
+          </Link>
+        )}
+        {messagePointer && (
+          <Link href={"#"}>
+            <Icon icon={faChevronRight} size={16} />
+            {messagePointer}
           </Link>
         )}
       </div>
