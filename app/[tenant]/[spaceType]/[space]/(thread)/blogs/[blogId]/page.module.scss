@@ -3,7 +3,7 @@
 
 .blog {
   &__details {
-    height: 100%;
+    height: calc(100vh - (var(--center-panel-header) + var(--header)));
     background-color: #fff;
     padding: 2rem;
 

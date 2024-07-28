@@ -463,6 +463,7 @@ export type EditMessageInput = {
   link?: InputMaybe<Scalars["String"]["input"]>;
   linkData?: InputMaybe<LinkData>;
   mentions?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  messageId: Scalars["ID"]["input"];
   parentId?: InputMaybe<Scalars["String"]["input"]>;
   replySiblingId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
@@ -1157,6 +1158,8 @@ export type MessageInput = {
   parentId?: InputMaybe<Scalars["String"]["input"]>;
   receiverId?: InputMaybe<Scalars["ID"]["input"]>;
   replySiblingId?: InputMaybe<Scalars["String"]["input"]>;
+  /**  should be removed */
+  replySiblingParentId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
 };
@@ -1240,6 +1243,7 @@ export type Mutation = {
   createUserMessage?: Maybe<Message>;
   deleteAGroup: Scalars["String"]["output"];
   deleteAMessage: Scalars["String"]["output"];
+  deleteAMessageCopy: Scalars["String"]["output"];
   deleteMessagesBySpaceId?: Maybe<Scalars["Boolean"]["output"]>;
   deleteSpaceArchive: Scalars["String"]["output"];
   deleteSpaceBlog: Scalars["String"]["output"];
@@ -1248,6 +1252,7 @@ export type Mutation = {
   editAMediaData: MediaType;
   editAMeetup: Meetup;
   editAMessage: Message;
+  editAMessageCopy: Message;
   editASpace: Space;
   editASpaceBlog: SpaceBlog;
   editASpaceEvent: SimpleSpaceEvent;
@@ -1418,6 +1423,10 @@ export type MutationDeleteAMessageArgs = {
   input: PinMessageInput;
 };
 
+export type MutationDeleteAMessageCopyArgs = {
+  messageId: Scalars["String"]["input"];
+};
+
 export type MutationDeleteMessagesBySpaceIdArgs = {
   spaceId: Scalars["String"]["input"];
 };
@@ -1447,6 +1456,10 @@ export type MutationEditAMeetupArgs = {
 };
 
 export type MutationEditAMessageArgs = {
+  input: EditMessageInput;
+};
+
+export type MutationEditAMessageCopyArgs = {
   input: EditMessageInput;
 };
 
