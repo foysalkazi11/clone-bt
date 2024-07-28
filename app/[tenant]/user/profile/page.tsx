@@ -50,6 +50,7 @@ import { useRouter } from "next/navigation";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import BottomDrawer from "@atomic/molecules/BottomDrawer/BottomDrawer.component";
+import Upload from "@atomic/organism/Upload/Upload.component";
 
 const adminOneObj: any = {};
 admin1.forEach((code) => {
@@ -204,23 +205,22 @@ const Summary = (props: UserQuery["getUserInfo"]) => {
       ? URL.createObjectURL(picture)
       : props?.image || "/default-user.jpg";
 
-  const onImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files) return;
-    const file = e.target.files[0];
-    setValue("image", file);
+  const onImageUpload = (files: FileList) => {
+    setValue("image", files[0]);
   };
 
   return (
     <div className={styles.summary}>
-      <figure className={styles.summary__image}>
-        <img src={image} alt="Profile Image" />
-        <span className={styles.summary__upload}>
-          <input id="profilePicture" type="file" onChange={onImageUpload} />
-          <label htmlFor="profilePicture">
-            <Icon icon={faCamera} size={16} />
-          </label>
-        </span>
-      </figure>
+      <Upload className={styles.summary__image} onUpload={onImageUpload}>
+        {() => (
+          <Fragment>
+            <img src={image} alt="Profile Image" />
+            <span className={styles.summary__upload}>
+              <Icon icon={faCamera} size={16} />
+            </span>
+          </Fragment>
+        )}
+      </Upload>
       <div className={styles.summary__info}>
         <h2>{props?.displayName}</h2>
         <p>{props?.email}</p>

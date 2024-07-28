@@ -87,18 +87,14 @@
     bottom: 12px;
     right: -4px;
     cursor: pointer;
-    label {
-      @include flex(center);
-      background-color: var(--secondary-color);
-      height: 26px;
-      width: 26px;
-      border-radius: 50%;
-      svg {
-        color: #fff;
-      }
-    }
-    input {
-      display: none;
+    display: block;
+    @include flex(center);
+    background-color: var(--secondary-color);
+    height: 26px;
+    width: 26px;
+    border-radius: 50%;
+    svg {
+      color: #fff;
     }
   }
 
