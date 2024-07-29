@@ -6,12 +6,17 @@ import FileUpload from "@atomic/organism/Upload/FileUpload/FileUpload.component"
 import { faPlus } from "@fortawesome/pro-regular-svg-icons";
 import React from "react";
 import styles from "./MediaDetails.module.scss";
+import { useFormContext } from "react-hook-form";
+import Tag from "@atomic/atoms/Tag/Tag.component";
 
 const MediaDetailsForEdit = () => {
+  const formContext = useFormContext();
+  const tagsWatch: string[] = formContext.watch("tags");
+
   return (
     <div className={styles.mediaEditContentContainer}>
-      <Textfield label="Name" />
-      <Textarea label="Description" />
+      <Textfield label="Name" name="name" />
+      <Textarea label="Description" name="description" />
       <div>
         <div className={styles.mediaEditContentContainer__fileUploadHeading}>
           <h6 className={styles.mediaEditContentContainer__fileUploadTitle}>
@@ -24,14 +29,18 @@ const MediaDetailsForEdit = () => {
 
         <FileUpload
           imageUploadFolder="shelf"
-          onFileUploadToBacked={async () => {}}
+          onFileUploadToBacked={async (value) => {
+            formContext.setValue("customThumbnail", value[0]?.url);
+            return;
+          }}
           uploadBoxStyle={{ maxHeight: "14rem", maxWidth: "100%" }}
+          dropzoneOptions={{ multiple: false }}
         />
       </div>
       <div>
         <h6 className={styles.mediaEditContentContainer__tagTitle}>Tags</h6>
         <div className="flex ai-center gap-10">
-          <Textfield label="Add tags" />
+          <Textfield label="Add tags" name="tag" />
           <Button
             type="button"
             align="center"
@@ -39,11 +48,18 @@ const MediaDetailsForEdit = () => {
             color="secondary"
             // width={42}
             // height={42}
-            // onClick={methods.handleSubmit(onSubmit)}
+            onClick={() => {
+              const newTags = [...tagsWatch, formContext.getValues().tag];
+              formContext.setValue("tags", newTags);
+              formContext.setValue("tag", "");
+            }}
             //   className={styles.suggestionInputContainer__submitBtn}
           >
             <Icon icon={faPlus} size={24} />
           </Button>
+        </div>
+        <div className={styles.mediaEditContentContainer__tagsContainer}>
+          {tagsWatch?.map((tag, index) => <Tag key={tag} tagName={tag} />)}
         </div>
       </div>
     </div>

@@ -1,6 +1,5 @@
 "use client";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Options from "@atomic/molecules/Options.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
@@ -10,21 +9,115 @@ import React from "react";
 import MediaDetailsHeader from "../../partials/header/MediaDetailsHeader.component";
 import styles from "./page.module.scss";
 import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
-import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
-import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
-import FileUpload from "@atomic/organism/Upload/FileUpload/FileUpload.component";
 import Button from "@atomic/atoms/Button/Button.component";
-import Icon from "@atomic/atoms/Icon/Icon.component";
-import { faPlus } from "@fortawesome/pro-regular-svg-icons";
 import MediaDetails from "./partials/details/MediaDetails.component";
+import { z } from "zod";
+import { SpaceAccessEnum } from "@type/graphql";
+import { FormProvider, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import getFileExtension, {
+  fileNameWithoutExtension,
+} from "utils/string/getFileExtension";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import MediaOptionsForEdit from "./partials/options/MediaOptions.component";
+import { useMutation } from "@apollo/client";
+import { EDIT_A_MEDIA_DATA } from "@graphql/shelf.graphql";
+import notification from "@atomic/atoms/Notification.component";
+
+const mediaEditSchema = z.object({
+  name: z.string(),
+  description: z.string(),
+  customThumbnail: z.string(),
+  access: z.nativeEnum(SpaceAccessEnum),
+  tag: z.string(),
+  tags: z.array(z.string()),
+  groupIds: z.array(z.string()),
+  pricing: z.object({
+    cost: z.coerce.number().min(1, "numberField is required"),
+    currency: z.string().optional(),
+    discount: z.coerce.number().min(1, "numberField is required"),
+  }),
+});
+type TMediaEdit = z.infer<typeof mediaEditSchema>;
+const mediaEditDefault: TMediaEdit = {
+  name: "",
+  description: "",
+  customThumbnail: "",
+  tag: "",
+  access: SpaceAccessEnum.Public,
+  tags: [],
+  groupIds: [],
+  pricing: {
+    cost: 0,
+    currency: "USD",
+    discount: 0,
+  },
+};
 
 const ContentEdit = ({ params, searchParams }: PageProps) => {
   const router = useRouter();
   const { archiveId, mediaId } = params;
   const { toSpace } = useNavigation();
-  const { media, thumbnail, icon, userName, userImage, data, loading } =
+  const { media, thumbnail, icon, userName, userImage, data } =
     useGetAMediaData();
   const [toggleTab, setToggleTab] = React.useState(true);
+  // const [editMediaState,setEditMediaState] = React.useState()
+  const [updateAMediaData, { loading: mediaDateEditLoading }] =
+    useMutation(EDIT_A_MEDIA_DATA);
+
+  const methods = useForm({
+    resolver: zodResolver(mediaEditSchema),
+    defaultValues: React.useMemo(() => {
+      return mediaEditDefault;
+    }, []),
+  });
+
+  const groupIdsWatch = methods.watch("groupIds");
+
+  const onSubmit = async (values: TMediaEdit) => {
+    const { tag, ...rest } = values;
+
+    try {
+      await updateAMediaData({
+        variables: {
+          input: {
+            editId: archiveId,
+            editableObject: {
+              ...rest,
+              name: rest.name + "." + getFileExtension(media?.name || "") || "",
+              pricing: {
+                ...rest.pricing,
+                currency: rest.pricing.currency || "USD",
+              },
+            },
+          },
+        },
+      });
+      // router.push(
+      //   `${toSpace({ page: "archive", extension: [archiveId, "details", mediaId] })}`,
+      // );
+      notification("success", "Successfully updated");
+    } catch (error) {
+      console.error(error);
+      notification("error", "Failed updated");
+    }
+  };
+
+  React.useEffect(() => {
+    if (media) {
+      methods.reset({
+        name: fileNameWithoutExtension(media?.name || ""),
+        description: media?.description || "",
+        customThumbnail: media?.customThumbnail || "",
+        access: media?.access as SpaceAccessEnum,
+        tags: media?.tags || [],
+        // groupIds: (media?.groupIds as string[] | undefined) || [],
+        pricing: media?.pricing || {},
+        tag: "",
+      });
+    }
+  }, [media, methods]);
+
   return (
     <div>
       <Actionbar title="Edit Info">
@@ -56,7 +149,24 @@ const ContentEdit = ({ params, searchParams }: PageProps) => {
             padding: "15px 5px",
           }}
         />
-        <MediaDetails />
+        <FormProvider {...methods}>
+          {/* <form onSubmit={methods.handleSubmit(onSubmit)}> </form> */}
+          {toggleTab ? <MediaDetails /> : <MediaOptionsForEdit />}
+        </FormProvider>
+
+        <div className={styles.submitBtn}>
+          <Button
+            type="submit"
+            align="center"
+            variant="contained"
+            color="secondary"
+            width={220}
+            disabled={mediaDateEditLoading}
+            onClick={methods.handleSubmit(onSubmit)}
+          >
+            {mediaDateEditLoading ? <Spinner size={24} /> : "Save"}
+          </Button>
+        </div>
       </div>
     </div>
   );

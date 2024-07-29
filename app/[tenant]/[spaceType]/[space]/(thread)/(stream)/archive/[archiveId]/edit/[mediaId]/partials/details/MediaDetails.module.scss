@@ -4,6 +4,7 @@
   flex-direction: column;
   gap: 2rem;
   justify-content: center;
+  padding: 2rem 0;
 
   &__fileUploadHeading {
     width: 100%;
@@ -27,5 +28,13 @@
     font-weight: 400;
     color: var(--color-black-1);
     padding-bottom: 1rem;
+  }
+
+  &__tagsContainer {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 2rem;
   }
 }
