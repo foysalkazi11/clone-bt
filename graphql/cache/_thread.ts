@@ -7,7 +7,6 @@ export function addMessageToThread(
   const cacheId = cache.identify(message);
   if (!cacheId) return;
   if (message.parentId === "") {
-    console.log("Called");
     // Updating the cache for direct posts
     cache.modify({
       fields: {

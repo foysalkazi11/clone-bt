@@ -3,6 +3,7 @@ import { addMessageToThread } from "@graphql/cache/_thread";
 import { SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
 import { useUser } from "context/Auth.context";
 import { useSpace } from "context/Space.context";
+import pushNotification from "utils/ui/pushNotification";
 
 const useSubscribe = (subscribeToMore: any) => {
   const { id: space } = useSpace();
@@ -22,7 +23,8 @@ const useSubscribe = (subscribeToMore: any) => {
         const isMyMessage = message.senderProfile?._id === id;
         if (isMyMessage) return prev;
 
-        addMessageToThread(cache, message);
+        console.log(message);
+        // addMessageToThread(cache, message);
       },
     });
   };

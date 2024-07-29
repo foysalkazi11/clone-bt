@@ -37,6 +37,7 @@ import imagePaths from "configs/images";
 import MediaModal from "@atomic/molecules/Modal/Media/MediaModal.component";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { useRouter } from "next/navigation";
+import pushNotification from "utils/ui/pushNotification";
 
 const SpaceThread = () => {
   const { receiver = "" } = useParams<MessageParams>();
@@ -168,6 +169,18 @@ const SpaceThread = () => {
     >
       <MediaModal {...modal} />
       <div className={styles.feed}>
+        <button
+          onClick={() => {
+            Notification.requestPermission().then((permission) => {
+              // If the user accepts, let's create a notification
+              if (permission === "granted") {
+                new Notification("Hi there!");
+              }
+            });
+          }}
+        >
+          Hurrah!!!
+        </button>
         <ThreadHeader
           isRoom={isRoom}
           title={memberName ?? isHome ? "Space Hub" : space.name}
