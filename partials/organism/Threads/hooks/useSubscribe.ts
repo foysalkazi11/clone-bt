@@ -3,13 +3,13 @@ import { addMessageToThread } from "@graphql/cache/_thread";
 import { SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
 import { useUser } from "context/Auth.context";
 import { useSpace } from "context/Space.context";
+import { useCallback } from "react";
 import pushNotification from "utils/ui/pushNotification";
 
-const useSubscribe = (subscribeToMore: any) => {
-  const { id: space } = useSpace();
+const useSubscribe = (space: string, subscribeToMore: any) => {
   const { id } = useUser();
   const { cache } = useApolloClient();
-  const onSubscribe = () => {
+  const onSubscribe = useCallback(() => {
     subscribeToMore({
       document: SUBCRIBE_SPACE_MESSAGE,
       variables: { space },
@@ -19,15 +19,13 @@ const useSubscribe = (subscribeToMore: any) => {
         if (!subscriptionData.data) return prev;
         const message = subscriptionData.data?.onCreateMessageBySpaceId;
 
-        // For my own message cache shouldn't update for websocket ping
         const isMyMessage = message.senderProfile?._id === id;
         if (isMyMessage) return prev;
 
-        console.log(message);
-        // addMessageToThread(cache, message);
+        addMessageToThread(cache, message);
       },
     });
-  };
+  }, [cache, id, space, subscribeToMore]);
   return onSubscribe;
 };
 
