@@ -463,7 +463,6 @@ export type EditMessageInput = {
   link?: InputMaybe<Scalars["String"]["input"]>;
   linkData?: InputMaybe<LinkData>;
   mentions?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  messageId: Scalars["ID"]["input"];
   parentId?: InputMaybe<Scalars["String"]["input"]>;
   replySiblingId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
