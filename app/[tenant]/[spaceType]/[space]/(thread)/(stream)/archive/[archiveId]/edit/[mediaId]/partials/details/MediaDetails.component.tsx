@@ -13,6 +13,12 @@ const MediaDetailsForEdit = () => {
   const formContext = useFormContext();
   const tagsWatch: string[] = formContext.watch("tags");
 
+  const addTag = () => {
+    const newTags = [...tagsWatch, formContext.getValues().tag];
+    formContext.setValue("tags", newTags);
+    formContext.setValue("tag", "");
+  };
+
   return (
     <div className={styles.mediaEditContentContainer}>
       <Textfield label="Name" name="name" />
@@ -40,7 +46,15 @@ const MediaDetailsForEdit = () => {
       <div>
         <h6 className={styles.mediaEditContentContainer__tagTitle}>Tags</h6>
         <div className="flex ai-center gap-10">
-          <Textfield label="Add tags" name="tag" />
+          <Textfield
+            label="Add tags"
+            name="tag"
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                addTag();
+              }
+            }}
+          />
           <Button
             type="button"
             align="center"
@@ -48,11 +62,7 @@ const MediaDetailsForEdit = () => {
             color="secondary"
             // width={42}
             // height={42}
-            onClick={() => {
-              const newTags = [...tagsWatch, formContext.getValues().tag];
-              formContext.setValue("tags", newTags);
-              formContext.setValue("tag", "");
-            }}
+            onClick={addTag}
             //   className={styles.suggestionInputContainer__submitBtn}
           >
             <Icon icon={faPlus} size={24} />

@@ -36,6 +36,7 @@ export const GET_CONTENTS = gql(`
           downloadUrl
           location
           size
+          customThumbnail
         }
         spaceInfo {
           name

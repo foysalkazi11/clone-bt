@@ -2,19 +2,13 @@ import { useApolloClient, useMutation } from "@apollo/client";
 import { MessageContent } from "@atomic/molecules/Editor/Message/Message.component";
 import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
 import { addMessageToThread } from "@graphql/cache/_thread";
-import {
-  CREATE_POST,
-  EDIT_POST,
-  GET_SPACE_MESSAGES,
-} from "@graphql/thread.graphql";
+import { CREATE_POST, EDIT_POST } from "@graphql/thread.graphql";
 import { useUser } from "context/Auth.context";
 import { useSpace } from "context/Space.context";
 import { useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import getTimestamp from "utils/date/getTimestamp";
-import { MessageOrderType } from "@type/graphql";
-import Message from "../../../../app/[tenant]/[spaceType]/[space]/(thread)/(stream)/messages/partials/Message.component";
 
 interface IUsePost {
   selected: TSelectedMessage;

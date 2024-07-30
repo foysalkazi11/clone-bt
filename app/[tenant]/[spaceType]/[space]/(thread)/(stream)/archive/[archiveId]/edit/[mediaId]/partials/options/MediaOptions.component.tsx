@@ -23,9 +23,9 @@ const MediaOptionsForEdit = () => {
   }, [media?.groupIds]);
 
   React.useEffect(() => {
-    const groupIds = media?.groupIds?.map((group) => group?._id);
+    const groupIds = selectedCollections?.map((group) => group?._id);
     formContext.setValue("groupIds", groupIds);
-  }, [selectedCollections, media?.groupIds, formContext]);
+  }, [selectedCollections, formContext]);
 
   return (
     <div className={styles.mediaOptionsEditContainer}>

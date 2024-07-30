@@ -463,7 +463,6 @@ export type EditMessageInput = {
   link?: InputMaybe<Scalars["String"]["input"]>;
   linkData?: InputMaybe<LinkData>;
   mentions?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  messageId: Scalars["ID"]["input"];
   parentId?: InputMaybe<Scalars["String"]["input"]>;
   replySiblingId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
@@ -1198,6 +1197,7 @@ export type Mutation = {
   acceptTenantInvite: Scalars["String"]["output"];
   /**   Emoji */
   addEmojis: Scalars["String"]["output"];
+  addEmojisCopy: Scalars["String"]["output"];
   addEmojisX: Scalars["String"]["output"];
   addNewBlogToSpaceArchive: Scalars["String"]["output"];
   addNewMemberToASpace: Scalars["String"]["output"];
@@ -1266,6 +1266,7 @@ export type Mutation = {
   removeMemberFromASpaceRoom: Scalars["String"]["output"];
   removeUserFromTenant: Scalars["String"]["output"];
   togglePinMessage?: Maybe<Scalars["Boolean"]["output"]>;
+  togglePinMessageCopy?: Maybe<Scalars["Boolean"]["output"]>;
   toggleUserOnlineStatus?: Maybe<UserOnlineStatus>;
   updateAGroup: Group;
   updateLastSpaceAccess: Scalars["String"]["output"];
@@ -1300,6 +1301,10 @@ export type MutationAcceptTenantInviteArgs = {
 };
 
 export type MutationAddEmojisArgs = {
+  input: AddEmojiInput;
+};
+
+export type MutationAddEmojisCopyArgs = {
   input: AddEmojiInput;
 };
 
@@ -1513,6 +1518,10 @@ export type MutationRemoveUserFromTenantArgs = {
 
 export type MutationTogglePinMessageArgs = {
   input?: InputMaybe<PinMessageInput>;
+};
+
+export type MutationTogglePinMessageCopyArgs = {
+  messageId: Scalars["String"]["input"];
 };
 
 export type MutationToggleUserOnlineStatusArgs = {
@@ -3049,6 +3058,7 @@ export type ContentsQuery = {
         downloadUrl?: string | null;
         location?: string | null;
         size?: string | null;
+        customThumbnail?: string | null;
       };
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -4587,6 +4597,7 @@ export type ShelfContentQuery = {
         downloadUrl?: string | null;
         location?: string | null;
         size?: string | null;
+        customThumbnail?: string | null;
       };
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -4647,6 +4658,7 @@ export type CreateNewMediaDataMutation = {
         downloadUrl?: string | null;
         location?: string | null;
         size?: string | null;
+        customThumbnail?: string | null;
       };
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -4732,6 +4744,7 @@ export type GetAMediaDataQuery = {
         __typename?: "Group";
         _id: string;
         groupName: string;
+        slug: string;
       }> | null;
       pricing?: {
         __typename?: "PricingType";
@@ -4782,6 +4795,7 @@ export type EditAMediaDataMutation = {
         __typename?: "Group";
         _id: string;
         groupName: string;
+        slug: string;
       }> | null;
       pricing?: {
         __typename?: "PricingType";
@@ -8412,6 +8426,10 @@ export const ContentsDocument = {
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "size" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "customThumbnail" },
                             },
                           ],
                         },
@@ -12485,6 +12503,10 @@ export const ShelfContentDocument = {
                               kind: "Field",
                               name: { kind: "Name", value: "size" },
                             },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "customThumbnail" },
+                            },
                           ],
                         },
                       },
@@ -12728,6 +12750,10 @@ export const CreateNewMediaDataDocument = {
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "size" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "customThumbnail" },
                             },
                           ],
                         },
@@ -13005,6 +13031,10 @@ export const GetAMediaDataDocument = {
                               kind: "Field",
                               name: { kind: "Name", value: "groupName" },
                             },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "slug" },
+                            },
                           ],
                         },
                       },
@@ -13159,6 +13189,10 @@ export const EditAMediaDataDocument = {
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "groupName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "slug" },
                             },
                           ],
                         },

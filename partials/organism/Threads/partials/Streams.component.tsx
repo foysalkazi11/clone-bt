@@ -3,7 +3,7 @@ import styles from "./Streams.module.scss";
 import { EmojiClickData } from "emoji-picker-react";
 import { EModal } from "../Space/SpaceThread.types";
 
-interface PostsProps extends Message {
+export interface PostProps extends Message {
   /** Selected message */
   selected?: TSelectedMessage;
   /** HTML List for all the rendered posts */
@@ -22,7 +22,7 @@ interface PostsProps extends Message {
   onShowOptions: (message: Message) => void;
 }
 
-const Posts = (props: PostsProps) => {
+const Posts = (props: PostProps) => {
   const {
     selected,
     posts = {},

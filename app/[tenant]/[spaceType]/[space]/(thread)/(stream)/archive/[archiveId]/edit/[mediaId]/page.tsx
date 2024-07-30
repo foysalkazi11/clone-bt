@@ -1,10 +1,7 @@
 "use client";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import useNavigation from "hooks/useNavigation";
-import { useRouter } from "next/navigation";
 import React from "react";
 import MediaDetailsHeader from "../../partials/header/MediaDetailsHeader.component";
 import styles from "./page.module.scss";
@@ -33,9 +30,9 @@ const mediaEditSchema = z.object({
   tags: z.array(z.string()),
   groupIds: z.array(z.string()),
   pricing: z.object({
-    cost: z.coerce.number().min(1, "numberField is required"),
-    currency: z.string().optional(),
-    discount: z.coerce.number().min(1, "numberField is required"),
+    cost: z.coerce.number(),
+    currency: z.string(),
+    discount: z.coerce.number(),
   }),
 });
 type TMediaEdit = z.infer<typeof mediaEditSchema>;
@@ -54,37 +51,33 @@ const mediaEditDefault: TMediaEdit = {
   },
 };
 
-const ContentEdit = ({ params, searchParams }: PageProps) => {
-  const router = useRouter();
+const ContentEdit = ({ params }: PageProps) => {
   const { archiveId, mediaId } = params;
   const { toSpace } = useNavigation();
-  const { media, thumbnail, icon, userName, userImage, data } =
-    useGetAMediaData();
+  const { media, thumbnail, icon, userName, userImage } = useGetAMediaData();
   const [toggleTab, setToggleTab] = React.useState(true);
-  // const [editMediaState,setEditMediaState] = React.useState()
   const [updateAMediaData, { loading: mediaDateEditLoading }] =
     useMutation(EDIT_A_MEDIA_DATA);
 
   const methods = useForm({
     resolver: zodResolver(mediaEditSchema),
-    defaultValues: React.useMemo(() => {
-      return mediaEditDefault;
-    }, []),
+    defaultValues: React.useMemo(() => mediaEditDefault, []),
   });
-
-  const groupIdsWatch = methods.watch("groupIds");
 
   const onSubmit = async (values: TMediaEdit) => {
     const { tag, ...rest } = values;
-
+    let name = values.name;
+    if (media?.mediaType === "FILE" || media?.mediaType === "IMAGE") {
+      name = name + "." + getFileExtension(media?.name || "") || "";
+    }
     try {
       await updateAMediaData({
         variables: {
           input: {
-            editId: archiveId,
+            editId: mediaId,
             editableObject: {
               ...rest,
-              name: rest.name + "." + getFileExtension(media?.name || "") || "",
+              name,
               pricing: {
                 ...rest.pricing,
                 currency: rest.pricing.currency || "USD",
@@ -93,9 +86,7 @@ const ContentEdit = ({ params, searchParams }: PageProps) => {
           },
         },
       });
-      // router.push(
-      //   `${toSpace({ page: "archive", extension: [archiveId, "details", mediaId] })}`,
-      // );
+
       notification("success", "Successfully updated");
     } catch (error) {
       console.error(error);
@@ -106,7 +97,10 @@ const ContentEdit = ({ params, searchParams }: PageProps) => {
   React.useEffect(() => {
     if (media) {
       methods.reset({
-        name: fileNameWithoutExtension(media?.name || ""),
+        name:
+          media?.mediaType === "FILE" || media?.mediaType === "IMAGE"
+            ? fileNameWithoutExtension(media?.name || "")
+            : media?.name || "",
         description: media?.description || "",
         customThumbnail: media?.customThumbnail || "",
         access: media?.access as SpaceAccessEnum,
@@ -120,17 +114,12 @@ const ContentEdit = ({ params, searchParams }: PageProps) => {
 
   return (
     <div>
-      <Actionbar title="Edit Info">
-        <IconButton
-          variant="outline"
-          icon={faTimes}
-          onClick={() =>
-            router.push(
-              `${toSpace({ page: "archive", extension: [archiveId, "details", mediaId] })}`,
-            )
-          }
-        />
-      </Actionbar>
+      <Actionbar
+        onBack={() =>
+          `${toSpace({ page: "archive", extension: [archiveId, "details", mediaId] })}`
+        }
+        title="Edit Info"
+      ></Actionbar>
       <MediaDetailsHeader
         icon={icon}
         thumbnail={thumbnail}

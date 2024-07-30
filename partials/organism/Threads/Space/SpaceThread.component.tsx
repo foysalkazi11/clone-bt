@@ -1,7 +1,7 @@
 import React, { Fragment, useEffect, useRef, useState } from "react";
 import { Drawer } from "vaul";
 
-import Posts from "../partials/Streams.component";
+import Post, { PostProps } from "../partials/Streams.component";
 import ThreadHeader from "../partials/Header.component";
 import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
 
@@ -15,7 +15,7 @@ import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import { useParams, useSearchParams } from "next/navigation";
 import { useApolloClient, useQuery } from "@apollo/client";
 import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
-import { MessageOrderType } from "@type/graphql";
+import { MessageOrderType, SpaceMessageQuery } from "@type/graphql";
 
 import usePost from "../hooks/usePost";
 import useDelete from "../hooks/useDelete";
@@ -37,6 +37,7 @@ import imagePaths from "configs/images";
 import MediaModal from "@atomic/molecules/Modal/Media/MediaModal.component";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { useRouter } from "next/navigation";
+import pushNotification from "utils/ui/pushNotification";
 
 const SpaceThread = () => {
   const { receiver = "" } = useParams<MessageParams>();
@@ -47,8 +48,9 @@ const SpaceThread = () => {
   const memberName = searchParams.get(SearchParams.MEMBER_NAME) ?? "";
   const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
 
+  const { space: id } = useParams<Params>();
   const { hubCover } = useTenant();
-  const { id, space, isHome } = useSpace();
+  const { space, isHome } = useSpace();
   const { isRoom } = useRoom();
 
   // Exposing imperative editor relevant methods
@@ -110,14 +112,16 @@ const SpaceThread = () => {
   const [hero, setHero] = useState(true);
   const [selected, setSelected] = useState(DEFAULT_SELECTED);
   const [showDrawer, setShowDrawer] = useState(false);
-  const onSubscribe = useSubscribe(subscribeToMore);
+
+  const onSubscribe = useSubscribe(id, subscribeToMore);
   const { topRef, bottomRef } = usePagination(
     data,
     loading,
     fetchMore,
     prevPosition,
   );
-  const router = useRouter();
+
+  const posts = data?.listMessagesForSpace.items || [];
 
   const handleReply = (post: TSelectedMessage) => {
     setSelected(post);
@@ -133,7 +137,6 @@ const SpaceThread = () => {
     setSelected(DEFAULT_SELECTED);
   };
 
-  const posts = data?.listMessagesForSpace?.items ?? [];
   const onCopyMessage = useCopyMessage(editorRef);
   const onDeleteMessage = useDelete();
   const onReactMessage = useReaction();
@@ -157,8 +160,8 @@ const SpaceThread = () => {
   };
 
   useEffect(() => {
-    onSubscribe();
-  }, [onSubscribe]);
+    if (id !== "home") onSubscribe();
+  }, [id, onSubscribe]);
 
   return (
     <Drawer.Root
@@ -189,30 +192,28 @@ const SpaceThread = () => {
         >
           {loading && data?.listMessagesForSpace.prevToken && <PostSkeleton />}
           <div id="bottom" ref={bottomRef} />
-          {posts.map((post) => (
-            <Posts
-              {...post}
-              key={post._id}
-              selected={selected}
-              posts={postsRef.current}
-              onModal={modal.onShow}
-              onReply={handleReply}
-              onViewReply={onViewReplies}
-              onSubscribe={onSubscribe}
-              onDelete={onDeleteMessage}
-              onCopyText={onCopyMessage}
-              onReact={onReactMessage}
-              onPin={onPinMessage}
-              onEdit={(message) => editorRef.current?.edit(message)}
-              onShowOptions={(message) => {
-                setSelected({ parent: message, sibling: null });
-                setShowDrawer(true);
-              }}
-            />
-          ))}
+          <Streams
+            streams={posts}
+            selected={selected}
+            posts={postsRef.current}
+            onModal={modal.onShow}
+            onReply={handleReply}
+            onViewReply={onViewReplies}
+            onSubscribe={onSubscribe}
+            onDelete={onDeleteMessage}
+            onCopyText={onCopyMessage}
+            onReact={onReactMessage}
+            onPin={onPinMessage}
+            onEdit={(message) => editorRef.current?.edit(message)}
+            onShowOptions={(message) => {
+              setSelected({ parent: message, sibling: null });
+              setShowDrawer(true);
+            }}
+          />
           <div id="top" ref={topRef} />
           {loading && data?.listMessagesForSpace.nextToken && <PostSkeleton />}
         </div>
+
         {!isHome && (
           <div className={styles.feed__editor}>
             <MessageForm ref={editorRef} onClick={onPostMessage} />
@@ -234,6 +235,19 @@ const SpaceThread = () => {
 };
 
 export default SpaceThread;
+
+interface StreamsProps extends PostProps {
+  streams: SpaceMessageQuery["listMessagesForSpace"]["items"];
+}
+const Streams = (props: StreamsProps) => {
+  const { streams, onSubscribe, ...postProps } = props;
+  useEffect(() => {
+    if (onSubscribe) onSubscribe();
+  });
+  return streams.map((stream) => (
+    <Post key={stream._id} {...stream} {...postProps} />
+  ));
+};
 
 const PostSkeleton = () => {
   return [...new Array(1)].map((_, index) => (

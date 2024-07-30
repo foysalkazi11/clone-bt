@@ -2,6 +2,9 @@
 .mediaDetailsContainer {
   @include sidePanelPaddingWrapper;
   @include autoScrollbar(5px);
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
 
   &__title {
     font-size: 1.6rem;
@@ -13,7 +16,7 @@
     font-size: 1.4rem;
     font-weight: 400;
     color: #70778b;
-    padding-bottom: 2rem;
+
     line-height: 1.8rem;
   }
 
@@ -22,14 +25,12 @@
     display: flex;
     align-items: center;
     gap: 1rem;
-    padding-bottom: 2rem;
   }
   &__pricingContainer {
     width: 100%;
     display: flex;
     align-items: center;
     gap: 2rem;
-    padding-bottom: 2rem;
   }
   &__propertiesContainer {
     width: 100%;

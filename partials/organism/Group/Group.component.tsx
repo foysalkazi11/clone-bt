@@ -92,6 +92,9 @@ const Group = ({
   const handleFindCollection = (slug: string) =>
     collections?.find((collection) => collection?.slug === slug);
 
+  const handleFindSelectedCollection = (slug: string) =>
+    selectedCollections?.find((collection) => collection?.slug === slug);
+
   const handleChecked = (
     isChecked: boolean,
     slug: string,
@@ -133,7 +136,12 @@ const Group = ({
 
           <Suggestion
             suggestions={filteredCollections}
-            onSuggestionClick={(value) => handleChecked(true, value?.slug)}
+            onSuggestionClick={(value) => {
+              const isExist = handleFindSelectedCollection(value?.slug);
+              isExist
+                ? setShowSuggestionBox(false)
+                : handleChecked(true, value?.slug);
+            }}
             loading={allCollectionsForTenantLoading}
             isShowSuggestions={showSuggestionBox}
           >
