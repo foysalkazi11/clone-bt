@@ -373,7 +373,7 @@ export function getImage(media: Media): {
   } else if (type === MediaTypeEnum.File) {
     const fileIcon =
       FILE_TYPE_ICONS[media.type!] ||
-      FILE_TYPE_ICONS[getFileExtension(media.name || "unknown")];
+      FILE_TYPE_ICONS[getFileExtension(media.url || "unknown")];
     return {
       thumbnail:
         media?.customThumbnail || media.thumbnail || `/icons/${fileIcon}.svg`,

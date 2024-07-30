@@ -14,6 +14,7 @@ import { FILE_TYPE_ICONS } from "data/icons";
 import styles from "./Docviewer.module.scss";
 import { TFile } from "../Post/partials/File";
 import Link from "next/link";
+import getFileExtension from "utils/string/getFileExtension";
 
 export type DocsType = { uri: string; name: string; type: string };
 interface DocviewerProps {
@@ -22,20 +23,18 @@ interface DocviewerProps {
 }
 const Docviewer = (props: DocviewerProps) => {
   const { file, onHide } = props;
-
   if (!file || file == null) return;
 
   const type = useMemo(() => {
-    if (file.type === "mp4") {
+    const fileExtension = getFileExtension(file.url);
+    if (fileExtension === "mp4") {
       return "video";
-    } else if (file.type === "mp3") {
+    } else if (fileExtension === "mp3") {
       return "audio";
     } else {
       return "document";
     }
-  }, [file.type]);
-
-  console.log(file.type);
+  }, [file.url]);
 
   if (type === "audio") {
     return (
