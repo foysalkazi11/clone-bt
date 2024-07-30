@@ -1,7 +1,7 @@
 .fileUploadContainer {
   position: relative;
   width: 100%;
-  max-width: 49rem;
+  max-width: 100%;
   height: 24rem;
   display: flex;
   flex-direction: column;
@@ -31,7 +31,7 @@
 
 .filesSummeryContainer {
   width: 100%;
-  max-width: 49rem;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   gap: 1.3rem;

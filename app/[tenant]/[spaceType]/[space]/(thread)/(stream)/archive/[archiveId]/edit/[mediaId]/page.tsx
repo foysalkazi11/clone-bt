@@ -20,6 +20,9 @@ import MediaOptionsForEdit from "./partials/options/MediaOptions.component";
 import { useMutation } from "@apollo/client";
 import { EDIT_A_MEDIA_DATA } from "@graphql/shelf.graphql";
 import notification from "@atomic/atoms/Notification.component";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { faTimes } from "@fortawesome/pro-light-svg-icons";
+import { useRouter } from "next/navigation";
 
 const mediaEditSchema = z.object({
   name: z.string(),
@@ -58,6 +61,7 @@ const ContentEdit = ({ params }: PageProps) => {
   const [toggleTab, setToggleTab] = React.useState(true);
   const [updateAMediaData, { loading: mediaDateEditLoading }] =
     useMutation(EDIT_A_MEDIA_DATA);
+  const router = useRouter();
 
   const methods = useForm({
     resolver: zodResolver(mediaEditSchema),
@@ -115,11 +119,21 @@ const ContentEdit = ({ params }: PageProps) => {
   return (
     <div>
       <Actionbar
-        onBack={() =>
-          `${toSpace({ page: "archive", extension: [archiveId, "details", mediaId] })}`
-        }
+        // onBack={() =>
+        //   `${toSpace({ page: "archive", extension: [archiveId, "details", mediaId] })}`
+        // }
         title="Edit Info"
-      ></Actionbar>
+      >
+        <IconButton
+          variant="outline"
+          icon={faTimes}
+          onClick={() =>
+            router.push(
+              `${toSpace({ page: "archive", extension: [archiveId, "details", mediaId] })}`,
+            )
+          }
+        />
+      </Actionbar>
       <MediaDetailsHeader
         icon={icon}
         thumbnail={thumbnail}
