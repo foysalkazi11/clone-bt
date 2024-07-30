@@ -10,3 +10,6 @@ function getFileExtension(filename: string) {
 }
 
 export default getFileExtension;
+
+export const fileNameWithoutExtension = (name: string): string =>
+  name.replace(/\.[^/.]+$/, "");

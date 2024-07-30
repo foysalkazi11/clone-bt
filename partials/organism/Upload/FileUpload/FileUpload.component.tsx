@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useDropzone } from "react-dropzone";
+import { DropzoneOptions, useDropzone } from "react-dropzone";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { FILE_TYPE_ICONS } from "data/icons";
 import { uploadFile } from "utils/image/uploadFile";
@@ -23,12 +23,14 @@ type FileUploadProps = {
   imageUploadFolder: string;
   onFileUploadToBacked: (file: TFileInfo[]) => Promise<void>;
   uploadBoxStyle?: React.CSSProperties;
+  dropzoneOptions?: DropzoneOptions;
 };
 
 const FileUpload = ({
   imageUploadFolder = "",
   onFileUploadToBacked = async () => {},
   uploadBoxStyle = {},
+  dropzoneOptions = {},
 }: FileUploadProps) => {
   const [uploadedFiles, setUploadedFiles] = useState<TFileInfo[]>([]);
 
@@ -143,6 +145,7 @@ const FileUpload = ({
     onDrop,
     noClick: true,
     noKeyboard: true,
+    ...dropzoneOptions,
   });
 
   const onUploadProgress = (progressEvent: any, id: string) => {

@@ -81,6 +81,7 @@ export const GET_SHELF_CONTENT = gql(`
           downloadUrl
           location
           size
+          customThumbnail
         }
         spaceInfo {
           name
@@ -130,8 +131,9 @@ export const CREATE_NEW_MEDIA_DATA = gql(`
           title
           thumbnail
           downloadUrl
-            location
+          location
           size
+          customThumbnail
         }
         spaceInfo {
           name
@@ -203,6 +205,7 @@ query GetAMediaData($mediaId: String!) {
       groupIds {
         _id
         groupName
+        slug
       }
       pricing {
         cost
@@ -244,6 +247,7 @@ mutation EditAMediaData($input: EditMediaFileInput!) {
       groupIds {
         _id
         groupName
+        slug
       }
       pricing {
         cost
