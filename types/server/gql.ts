@@ -99,10 +99,14 @@ const documents = {
     types.UserMessagesDocument,
   "\n  fragment Room on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n":
     types.RoomFragmentDoc,
+  "\n  fragment RoomDetails on SpaceRoomPopulated {\n     _id\n      slug\n      name\n      description\n      isPrivate\n    roomImage {\n      hash\n      url\n    }\n    discoveryImage\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n":
+    types.RoomDetailsFragmentDoc,
   "\n  query GetAllRooms($input: GetAllSpaceRoomInput!) {\n    getAllSpaceRooms(input: $input) {\n      ...Room\n    }\n  }\n":
     types.GetAllRoomsDocument,
-  "\n  query GetSpaceRoomById($input: GetSpaceRoomByIdInput!) {\n    getSpaceRoomById(input: $input) {\n      _id\n      slug\n      name\n      description\n      isPrivate\n    }\n  }\n":
+  "\n  query GetSpaceRoomById($input: GetSpaceRoomByIdInput!) {\n    getSpaceRoomById(input: $input) {\n      ...RoomDetails\n    }\n  }\n":
     types.GetSpaceRoomByIdDocument,
+  "\n mutation EditASpaceRoom($input: EditSpaceRoom!) {\n  editASpaceRoom(input: $input) {\n      ...RoomDetails\n    }\n  }\n":
+    types.EditASpaceRoomDocument,
   "\n  mutation CreateRoom($data: CreateNewSpaceRoom!) {\n    createNewSpaceRoom(input: $data) {\n      ...Room\n    }\n  }\n":
     types.CreateRoomDocument,
   "\n  query ListMessagesForRoom($input: RoomMessageInput!) {\n  listMessagesForRoom(input: $input) {\n    roomInfo {\n      name\n    }\n    items {\n      ...Message\n    }\n    nextToken\n  }\n}\n":
@@ -489,14 +493,26 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
+  source: "\n  fragment RoomDetails on SpaceRoomPopulated {\n     _id\n      slug\n      name\n      description\n      isPrivate\n    roomImage {\n      hash\n      url\n    }\n    discoveryImage\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n",
+): (typeof documents)["\n  fragment RoomDetails on SpaceRoomPopulated {\n     _id\n      slug\n      name\n      description\n      isPrivate\n    roomImage {\n      hash\n      url\n    }\n    discoveryImage\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
   source: "\n  query GetAllRooms($input: GetAllSpaceRoomInput!) {\n    getAllSpaceRooms(input: $input) {\n      ...Room\n    }\n  }\n",
 ): (typeof documents)["\n  query GetAllRooms($input: GetAllSpaceRoomInput!) {\n    getAllSpaceRooms(input: $input) {\n      ...Room\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetSpaceRoomById($input: GetSpaceRoomByIdInput!) {\n    getSpaceRoomById(input: $input) {\n      _id\n      slug\n      name\n      description\n      isPrivate\n    }\n  }\n",
-): (typeof documents)["\n  query GetSpaceRoomById($input: GetSpaceRoomByIdInput!) {\n    getSpaceRoomById(input: $input) {\n      _id\n      slug\n      name\n      description\n      isPrivate\n    }\n  }\n"];
+  source: "\n  query GetSpaceRoomById($input: GetSpaceRoomByIdInput!) {\n    getSpaceRoomById(input: $input) {\n      ...RoomDetails\n    }\n  }\n",
+): (typeof documents)["\n  query GetSpaceRoomById($input: GetSpaceRoomByIdInput!) {\n    getSpaceRoomById(input: $input) {\n      ...RoomDetails\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n mutation EditASpaceRoom($input: EditSpaceRoom!) {\n  editASpaceRoom(input: $input) {\n      ...RoomDetails\n    }\n  }\n",
+): (typeof documents)["\n mutation EditASpaceRoom($input: EditSpaceRoom!) {\n  editASpaceRoom(input: $input) {\n      ...RoomDetails\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

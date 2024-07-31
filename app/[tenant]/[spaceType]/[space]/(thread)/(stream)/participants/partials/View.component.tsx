@@ -19,6 +19,7 @@ import { keepTillComma } from "utils/string/split";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
+import getUserName from "utils/string/userName";
 
 interface IParticipants extends Member {
   onlineStatus: {
@@ -49,11 +50,7 @@ export const Grid = (props: IParticipants) => {
         <figcaption className={styles.member__content}>
           <div className="flex ai-center pb-5">
             <Status className="mr-5" online={onlineStatus[member._id]} />{" "}
-            <h3>
-              {`${member.firstName || ""}${member.lastName || ""}`
-                ? `${member.firstName || ""} ${member.lastName || ""}`
-                : member.displayName || member.email}
-            </h3>
+            <h3 className="truncate line-clamp-one">{getUserName(member)}</h3>
           </div>
 
           <LocationAndTime

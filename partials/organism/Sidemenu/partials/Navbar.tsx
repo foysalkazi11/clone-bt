@@ -12,10 +12,14 @@ import {
 } from "@type/graphql";
 import { resetNotification } from "@graphql/cache/_notification";
 import { SPACE_ICON } from "data/spaces";
-import { LIBRARY_MENU, SETTINGS_MENU, TSpaceType } from "data/menu";
+import {
+  LIBRARY_MENU,
+  SETTINGS_MENU,
+  SETTINGS_MENU_FOR_ROOM,
+  TSpaceType,
+} from "data/menu";
 
 import Link from "./Link";
-import createNumArray from "utils/arrar/createNumArray";
 import useNavigation from "hooks/useNavigation";
 import { useRoom } from "context/Room.context";
 import routes from "routes";
@@ -144,9 +148,9 @@ export const SettingsMenu = ({
 }: MenuLinkProps) => {
   const navigate = useNavigation();
   const { isRoom } = useRoom();
-  const menus = isRoom ? SETTINGS_MENU : SETTINGS_MENU[spaceType];
+  const menus = isRoom ? SETTINGS_MENU_FOR_ROOM : SETTINGS_MENU[spaceType];
 
-  return SETTINGS_MENU[spaceType].map((menu) => (
+  return menus.map((menu) => (
     <Link
       key={menu.link}
       title={menu.title}

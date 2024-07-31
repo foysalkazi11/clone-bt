@@ -96,6 +96,20 @@ export const SETTINGS_MENU = {
   work: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
 };
 
+export const SETTINGS_MENU_FOR_ROOM: TLink[] = [
+  {
+    link: routes.settings.room.profile,
+    title: "Profile",
+    icon: faChartColumn,
+  },
+
+  {
+    link: routes.settings.room.participant,
+    title: "Participant",
+    icon: faCircleUser,
+  },
+];
+
 // meetup menus
 export const LIBRARY_MENU_FOR_MEETUP: TLink[] = [
   { link: routes.library_meetup.agenda, title: "Agenda", icon: faSquarePen },
