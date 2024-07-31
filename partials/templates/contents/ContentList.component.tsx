@@ -369,21 +369,32 @@ export function getImage(media: Media): {
   const type = media?.mediaType;
   if (!type) return { thumbnail: "", icon: "unknown" };
   if (type === MediaTypeEnum.Image) {
-    return { thumbnail: media.url!, icon: "gallery" };
+    return { thumbnail: media?.customThumbnail || media.url!, icon: "gallery" };
   } else if (type === MediaTypeEnum.File) {
     const fileIcon =
       FILE_TYPE_ICONS[media.type!] ||
-      FILE_TYPE_ICONS[getFileExtension(media.name || "unknown")];
+      FILE_TYPE_ICONS[getFileExtension(media.url || "unknown")];
     return {
-      thumbnail: media.thumbnail ?? `/icons/${fileIcon}.svg`,
+      thumbnail:
+        media?.customThumbnail || media.thumbnail || `/icons/${fileIcon}.svg`,
       icon: fileIcon,
     };
   } else if (type === MediaTypeEnum.Link) {
-    return { thumbnail: media.image ?? "", icon: "link" };
+    return {
+      thumbnail: media?.customThumbnail || media.image || "",
+      icon: "link",
+    };
   } else if (type === MediaTypeEnum.Blog) {
-    return { thumbnail: media.image ?? "/placeholder/blog.png", icon: "blog" };
+    return {
+      thumbnail:
+        media?.customThumbnail || media.image || "/placeholder/blog.png",
+      icon: "blog",
+    };
   } else {
-    return { thumbnail: media.image! || "", icon: "unknown" };
+    return {
+      thumbnail: media?.customThumbnail || media.image! || "",
+      icon: "unknown",
+    };
   }
 }
 

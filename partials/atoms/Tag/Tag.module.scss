@@ -1,0 +1,30 @@
+.tag {
+  display: flex;
+  align-items: center;
+  border: 1px solid #d6d6d6;
+  border-radius: 3rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  gap: 0.5rem;
+  height: 3.5rem;
+  color: var(--primary-color);
+  transition: all 0.3s;
+  &:hover {
+    background-color: #ffa079;
+    color: var(--color-white);
+  }
+  &:hover .tag__removeIcon {
+    visibility: visible;
+  }
+
+  &__name {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 18.62px;
+    // color: #0c152e;
+  }
+
+  &__removeIcon {
+    transition: all 0.3s;
+    visibility: hidden;
+  }
+}

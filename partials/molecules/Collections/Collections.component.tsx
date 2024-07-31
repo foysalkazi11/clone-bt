@@ -569,6 +569,7 @@ export const SingleCollection = (props: SingleCollectionProps) => {
     itemCount,
     showMoreMenu = true,
     checked = undefined,
+    _id,
   } = props;
   const [isExpand, setIsExpand] = useState(false);
 
