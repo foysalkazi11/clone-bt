@@ -108,12 +108,14 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
         render: "Space is updated successfully",
         type: "success",
         isLoading: false,
+        autoClose: 3000,
       });
     } catch (error: any) {
       toast.update(id, {
         render: error.message || "Space  updated failed",
         type: "error",
         isLoading: false,
+        autoClose: 3000,
       });
     }
   };
@@ -224,4 +226,4 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
   );
 };
 
-export default ProfileSettings;
+export default React.memo(ProfileSettings);

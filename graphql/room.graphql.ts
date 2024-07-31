@@ -55,6 +55,28 @@ export const EDIT_ROOM = gql(`
     }
   }
 `);
+export const GET_A_ROOM_PARTICIPANTS = gql(`
+ query GetARoomParticipants($input: GetSpaceRoomByIdInput!) {
+  getSpaceRoomById(input: $input) {
+    members {
+      userId {
+        displayName
+        email
+        firstName
+        image
+        lastName
+        location
+        phoneNumber
+        role
+        timeZone
+      }
+      email
+      roleType
+      timeZone
+    }
+  }
+}
+`);
 
 export const CREATE_ROOM = gql(`
   mutation CreateRoom($data: CreateNewSpaceRoom!) {

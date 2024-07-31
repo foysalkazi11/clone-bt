@@ -91,9 +91,15 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
           icon={faPlus}
           onClick={() => router.push(`${archiveId}/upload`)}
         />
+
+        <Searchbox
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value.trim())}
+          onReset={() => setSearchTerm("")}
+          className="mr-10"
+        />
         <Options
           variant="outline"
-          className="mr-10"
           icon={faEllipsisV}
           size={32}
           onEdit={() => setIsEdit(!isEdit)}
@@ -111,11 +117,6 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
               }),
             );
           }}
-        />
-        <Searchbox
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value.trim())}
-          onReset={() => setSearchTerm("")}
         />
       </Actionbar>
       <div
