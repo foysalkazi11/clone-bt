@@ -4,6 +4,7 @@ import { useQuery } from "@apollo/client";
 import { GET_ROOM } from "../graphql/room.graphql";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
+import { string } from "zod";
 
 interface IRoomContext {
   isRoom: boolean;
@@ -13,6 +14,15 @@ interface IRoomContext {
   description: string;
   isPrivate: boolean;
   exitRoom?: () => void;
+  roomImage: {
+    hash: string;
+    url: string;
+  };
+  discoveryImage: string;
+  spaceId: {
+    slug: string;
+    spaceType: string;
+  };
 }
 
 export const DEFAULT_ROOM = {
@@ -22,6 +32,15 @@ export const DEFAULT_ROOM = {
   slug: "",
   description: "",
   isPrivate: false,
+  roomImage: {
+    hash: "",
+    url: "",
+  },
+  discoveryImage: "",
+  spaceId: {
+    slug: "",
+    spaceType: "",
+  },
 };
 
 export const RoomContext = createContext<IRoomContext>(DEFAULT_ROOM);
@@ -56,6 +75,15 @@ const RoomProvider = (props: React.PropsWithChildren<{ space: string }>) => {
         slug: data.getSpaceRoomById.slug,
         description: data.getSpaceRoomById.description ?? "",
         isPrivate: data.getSpaceRoomById.isPrivate || false,
+        roomImage: {
+          hash: data.getSpaceRoomById.roomImage?.hash || "",
+          url: data.getSpaceRoomById.roomImage?.url || "",
+        },
+        discoveryImage: data.getSpaceRoomById.discoveryImage || "",
+        spaceId: {
+          slug: data.getSpaceRoomById.spaceId?.slug || "",
+          spaceType: data.getSpaceRoomById.spaceId?.spaceType || "",
+        },
       });
     },
   });
