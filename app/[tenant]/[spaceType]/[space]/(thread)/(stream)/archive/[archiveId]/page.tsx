@@ -81,16 +81,15 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
   return (
     <Fragment>
       <Actionbar
-        hasSearch
         title={shelf?.archiveName}
         onCustomBack={isEdit ? () => setIsEdit(false) : null}
       >
-        {/* <Searchbox
+        <Searchbox
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value.trim())}
           onReset={() => setSearchTerm("")}
-          className="mr-10"
-        /> */}
+          containerStyle={{ right: "10.5rem", maxWidth: "calc(100% - 12rem)" }}
+        />
         <IconButton
           className="mr-10"
           variant="outline"

@@ -23,6 +23,8 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
   const router = useRouter();
   const { toSpace } = useNavigation();
   const addToNewMediaData = useCreateNewMediaData();
+  const [uploadedFiles, setUploadedFiles] = React.useState<TFileInfo[]>([]);
+  const [linkInfo, setLinkInfo] = React.useState<TLinkInfo[]>([]);
 
   // link upload to backend
   const onLinkUploadToBacked = async (linkInfos: TLinkInfo[]) => {
@@ -113,9 +115,15 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
             <FileUpload
               imageUploadFolder={archiveId}
               onFileUploadToBacked={onFileUploadToBacked}
+              uploadedFiles={uploadedFiles}
+              setUploadedFiles={setUploadedFiles}
             />
           ) : (
-            <LinkUpload onLinkUploadToBacked={onLinkUploadToBacked} />
+            <LinkUpload
+              onLinkUploadToBacked={onLinkUploadToBacked}
+              linkInfo={linkInfo}
+              setLinkInfo={setLinkInfo}
+            />
           )}
         </div>
       </Fragment>
