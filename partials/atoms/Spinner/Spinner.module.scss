@@ -1,10 +1,28 @@
-// Here is where the magic happens
-
 $offset: 187;
 $duration: 1.4s;
 
 .spinner {
   animation: rotator $duration linear infinite;
+
+  &.primary .path {
+    stroke: var(--primary-color);
+  }
+
+  &.secondary .path {
+    stroke: var(--secondary-color);
+  }
+
+  &.red .path {
+    stroke: var(--color-red);
+  }
+
+  &.orange .path {
+    stroke: var(--color-orange);
+  }
+
+  &.white .path {
+    stroke: var(--color-white);
+  }
 }
 
 @keyframes rotator {
@@ -20,8 +38,9 @@ $duration: 1.4s;
   stroke-dasharray: $offset;
   stroke-dashoffset: 0;
   transform-origin: center;
-  // stroke: white;
-  animation: dash $duration ease-in-out infinite;
+  animation:
+    dash $duration ease-in-out infinite,
+    colors $duration ease-in-out infinite;
 }
 
 @keyframes colors {
@@ -47,7 +66,7 @@ $duration: 1.4s;
     stroke-dashoffset: $offset;
   }
   50% {
-    stroke-dashoffset: $offset/4;
+    stroke-dashoffset: $offset / 4;
     transform: rotate(135deg);
   }
   100% {

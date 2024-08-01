@@ -22,6 +22,8 @@ export type TFileInfo = {
 type FileUploadProps = {
   imageUploadFolder: string;
   onFileUploadToBacked: (file: TFileInfo[]) => Promise<void>;
+  uploadedFiles: TFileInfo[];
+  setUploadedFiles?: React.Dispatch<React.SetStateAction<TFileInfo[]>>;
   uploadBoxStyle?: React.CSSProperties;
   dropzoneOptions?: DropzoneOptions;
 };
@@ -29,10 +31,12 @@ type FileUploadProps = {
 const FileUpload = ({
   imageUploadFolder = "",
   onFileUploadToBacked = async () => {},
+  uploadedFiles = [],
+  setUploadedFiles = () => {},
   uploadBoxStyle = {},
   dropzoneOptions = {},
 }: FileUploadProps) => {
-  const [uploadedFiles, setUploadedFiles] = useState<TFileInfo[]>([]);
+  // const [uploadedFiles, setUploadedFiles] = useState<TFileInfo[]>([]);
 
   const updateUploadedFiles = (
     id: string,

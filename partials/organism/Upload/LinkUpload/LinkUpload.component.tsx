@@ -30,12 +30,16 @@ export type TLinkInfo = LinkPreviewQuery["linkPreview"] & {
   isUpdatedBackend: boolean;
 };
 type LinkUploadProps = {
-  onLinkUploadToBacked: (file: TLinkInfo[]) => Promise<void>;
+  onLinkUploadToBacked?: (file: TLinkInfo[]) => Promise<void>;
+  linkInfo: TLinkInfo[];
+  setLinkInfo: React.Dispatch<React.SetStateAction<TLinkInfo[]>>;
 };
 const LinkUpload = ({
   onLinkUploadToBacked = async () => {},
+  linkInfo,
+  setLinkInfo,
 }: LinkUploadProps) => {
-  const [linkInfo, setLinkInfo] = React.useState<TLinkInfo[]>([]);
+  // const [linkInfo, setLinkInfo] = React.useState<TLinkInfo[]>([]);
   const methods = useForm({
     defaultValues,
   });
