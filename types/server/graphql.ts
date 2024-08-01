@@ -4035,8 +4035,10 @@ export type GetAllMembersQuery = {
         lastName?: string | null;
         email: string;
         displayName?: string | null;
+        phoneNumber?: string | null;
         location?: string | null;
         timeZone?: string | null;
+        createdAt?: any | null;
       };
     }>;
   };
@@ -10851,7 +10853,7 @@ export const GetAllMembersDocument = {
                     {
                       kind: "ObjectField",
                       name: { kind: "Name", value: "limit" },
-                      value: { kind: "IntValue", value: "50" },
+                      value: { kind: "IntValue", value: "10" },
                     },
                     {
                       kind: "ObjectField",
@@ -10924,11 +10926,19 @@ export const GetAllMembersDocument = {
                             },
                             {
                               kind: "Field",
+                              name: { kind: "Name", value: "phoneNumber" },
+                            },
+                            {
+                              kind: "Field",
                               name: { kind: "Name", value: "location" },
                             },
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "timeZone" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "createdAt" },
                             },
                           ],
                         },

@@ -85,6 +85,12 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
         title={shelf?.archiveName}
         onCustomBack={isEdit ? () => setIsEdit(false) : null}
       >
+        {/* <Searchbox
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value.trim())}
+          onReset={() => setSearchTerm("")}
+          className="mr-10"
+        /> */}
         <IconButton
           className="mr-10"
           variant="outline"
@@ -92,12 +98,6 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
           onClick={() => router.push(`${archiveId}/upload`)}
         />
 
-        <Searchbox
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value.trim())}
-          onReset={() => setSearchTerm("")}
-          className="mr-10"
-        />
         <Options
           variant="outline"
           icon={faEllipsisV}

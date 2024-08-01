@@ -8,20 +8,7 @@ import { faEllipsisH } from "@fortawesome/pro-regular-svg-icons";
 import UserProfile from "../profile/Profile.component";
 import { format, parseISO } from "date-fns";
 import { UserFilterInput } from "@type/graphql";
-
-const formateUserName = (user: FilterUser) => {
-  let name = "";
-  if (user.firstName && user.lastName) {
-    name = `${user.firstName} ${user.lastName}`;
-  } else if (user.firstName) {
-    name = `${user.firstName}`;
-  } else if (user.lastName) {
-    name = `${user.lastName}`;
-  } else {
-    name = user?.displayName || "";
-  }
-  return name;
-};
+import getUserName from "utils/string/userName";
 
 const columnHelper = createColumnHelper<FilterUser>();
 export const columns = (userFilterInput: UserFilterInput = {}) => [
@@ -60,7 +47,7 @@ export const columns = (userFilterInput: UserFilterInput = {}) => [
           <Avatar src={member?.image} size={30} />
           <p>
             <span className={styles.nameContainer__name}>
-              {formateUserName(member)}
+              {getUserName(member)}
             </span>
             <span className={styles.nameContainer__email}>{member?.email}</span>
           </p>

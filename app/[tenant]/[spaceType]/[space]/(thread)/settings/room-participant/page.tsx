@@ -1,52 +1,50 @@
 "use client";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import { faPlus, faUsersGear } from "@fortawesome/pro-light-svg-icons";
-import { useRouter } from "next/navigation";
 import React from "react";
 import styles from "./page.module.scss";
 import FilterWithInput from "@atomic/molecules/Filter/FilterWithInput/FilterWithInput.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Table from "@atomic/molecules/Table/Table.component";
-import { useQuery } from "@apollo/client";
-import { GET_A_ROOM_PARTICIPANTS } from "@graphql/room.graphql";
-import { useRoom } from "context/Room.context";
-import { useReactTable } from "@tanstack/react-table";
-import { columns } from "@atomic/templates/participants/partials/table/User.table";
+import { getCoreRowModel, useReactTable } from "@tanstack/react-table";
+import useDebounce from "hooks/useDebounce";
+import useGetAllSpaceMembers from "hooks/api/useGetAllSpaceMembers";
+import { columns } from "./partials/table/User.table";
+import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/FilterResultWithMenu.component";
 
 const RoomParticipant = ({ params }: PageProps) => {
-  const router = useRouter();
-  const { slug } = useRoom();
+  const [participantSearchInput, setParticipantSearchInput] =
+    React.useState<string>("");
+  const debounceValue = useDebounce(participantSearchInput, 300);
 
-  const { data } = useQuery(GET_A_ROOM_PARTICIPANTS, {
-    variables: {
-      input: {
-        spaceId: params?.space,
-        spaceRoomId: slug,
-      },
+  const { data, loading, onFetchMore, pagination } =
+    useGetAllSpaceMembers(debounceValue);
+
+  const table = useReactTable({
+    //@ts-ignore
+    data: data?.getAllMembersOfASpace?.users || [],
+    // @ts-ignore
+    columns: columns,
+    manualPagination: true,
+    pageCount: -1,
+    // @ts-ignore
+    onPaginationChange: (value) => {
+      console.log(value);
+      onFetchMore();
+    },
+    //  enableMultiSort: true,
+    //  onSortingChange: setSorting,
+    //  getSortedRowModel: getSortedRowModel(),
+    getCoreRowModel: getCoreRowModel(),
+    //  onRowSelectionChange: setRowSelection,
+    // autoResetPageIndex: true,
+
+    state: {
+      pagination,
+      //  sorting,
+      //  rowSelection,
     },
   });
-  console.log(data);
-
-  // const table = useReactTable({
-
-  //   data: data?.getSpaceRoomById.members || [],
-  //   columns: columns({} as any),
-  //    manualPagination: true,
-  //    pageCount: -1,
-  //    onPaginationChange: setPagination,
-  //    enableMultiSort: true,
-  //    onSortingChange: setSorting,
-  //    getSortedRowModel: getSortedRowModel(),
-  //    getCoreRowModel: getCoreRowModel(),
-  //    onRowSelectionChange: setRowSelection,
-  //   autoResetPageIndex: true,
-
-  //    state: {
-  //      pagination: { pageIndex, pageSize },
-  //      sorting,
-  //      rowSelection,
-  //    },
-  // });
 
   return (
     <div>
@@ -60,9 +58,9 @@ const RoomParticipant = ({ params }: PageProps) => {
           <div className={styles.settings__header}>
             <div className={styles.settings__headerLeft}>
               <FilterWithInput
-              // value={participantSearchInput}
-              // onChange={(e) => setParticipantSearchInput(e.target.value)}
-              // handleFilterButtonClick={toggleFilterPanel}
+                value={participantSearchInput}
+                onChange={(e) => setParticipantSearchInput(e.target.value)}
+                // handleFilterButtonClick={toggleFilterPanel}
               />
             </div>
             <button
@@ -74,12 +72,15 @@ const RoomParticipant = ({ params }: PageProps) => {
             </button>
           </div>
         </div>
-        {/* 
+        <FilterResultWithMenu
+          filterResults={data?.getAllMembersOfASpace.total}
+        />
+
         <Table
           table={table}
-           pagination={true}
-           totalCount={filteredEntries?.total}
-        /> */}
+          pagination={true}
+          totalCount={data?.getAllMembersOfASpace.total}
+        />
       </div>
     </div>
   );

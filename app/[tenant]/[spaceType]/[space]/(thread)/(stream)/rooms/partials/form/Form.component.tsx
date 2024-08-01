@@ -68,6 +68,12 @@ const RoomForm = ({
 
   const onSubmit = async (data: TCreateRoom) => {
     const { isRequestAccess, isSendNotification, ...rest } = data;
+    const meetupSolutions = {
+      meet: false,
+      meetings: true,
+      webinars: false,
+      broadCast: false,
+    };
 
     await publish({
       mutate: createRoom,
@@ -76,6 +82,7 @@ const RoomForm = ({
         data: {
           createdBy: id,
           spaceSlug: spaceId,
+          meetupSolutions,
           // isActive,
           ...rest,
         },
