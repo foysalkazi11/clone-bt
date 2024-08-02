@@ -20,20 +20,23 @@ import {
   faBarsStaggered,
   faSquareUser,
 } from "@fortawesome/pro-light-svg-icons";
+import { faIconSpaceSq } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import routes from "routes";
 
 export type TSpaceType = keyof typeof SETTINGS_MENU;
 export type TLink = {
   link: string;
   title: string;
-  icon: IconDefinition;
+  icon: IconDefinition | string;
+  size?: number;
 };
 
 export const COMMON_SPACE_DETAILS_SETTINGS_MENU = [
   {
     link: routes.settings.community.profile,
     title: "Profile",
-    icon: faSquareUser,
+    icon: "profile_single",
+    size: 30,
   },
   // {
   //   link: routes.settings.community.access,
@@ -83,7 +86,8 @@ export const SETTINGS_MENU = {
     {
       link: routes.settings.space.profile,
       title: "Profile",
-      icon: faSquareUser,
+      icon: "profile_multiple",
+      size: 30,
     },
     { link: routes.settings.space.spaces, title: "Spaces", icon: faGrid2 },
     {
@@ -108,7 +112,8 @@ export const SETTINGS_MENU_FOR_ROOM: TLink[] = [
   {
     link: routes.settings.room.profile,
     title: "Profile",
-    icon: faSquareUser,
+    icon: "profile_single",
+    size: 30,
   },
 
   {

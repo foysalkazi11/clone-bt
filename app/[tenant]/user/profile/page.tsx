@@ -39,7 +39,6 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faClose, faUserGear } from "@fortawesome/pro-light-svg-icons";
 import Button from "@atomic/atoms/Button/Button.component";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
-import { faIconSpaceSq } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
 const cities: CityInfoType[] = require("cities.json");
 

@@ -91,9 +91,12 @@
     align-items: center;
   }
   // Icon
-  svg {
+  &__icon {
     margin-right: 2rem;
   }
+  // svg {
+  //   margin-right: 2rem;
+  // }
   // Menu title
   h4 {
     font-size: 1.6rem;
