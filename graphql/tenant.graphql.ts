@@ -34,6 +34,15 @@ export const GET_TENANT_INFO = gql(`
     }
   }
 `);
+export const GET_TENANT_META_INFO = gql(`
+  query TenantMetaInfo($tenantId: String!) {
+  getATenantByTenantIdGlobal(tenantId: $tenantId) {
+    tenantName
+    description
+    logo
+  }
+}
+`);
 
 export const GET_TENANT = gql(`
   query GetATenantByTenantId($tenantId: String!) {
