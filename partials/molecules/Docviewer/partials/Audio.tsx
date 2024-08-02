@@ -80,21 +80,20 @@ const Audio = ({ file }: { file: TFile | null }) => {
             <source src={file.url} type="audio/mpeg" />
             Your browser does not support the audio element.
           </audio>
-          <div className={styles.audio__progress}>
-            <input
-              type="range"
-              min="0"
-              max={duration}
-              step="1"
-              value={currentTime}
-              onChange={(e) => {
-                if (!audioRef.current) return;
+          <input
+            type="range"
+            min={0}
+            className={styles.progress}
+            max={duration}
+            step="1"
+            value={currentTime}
+            onChange={(e) => {
+              if (!audioRef.current) return;
 
-                setCurrentTime(e.target.valueAsNumber);
-                audioRef.current.currentTime = e.target.valueAsNumber;
-              }}
-            />
-          </div>
+              setCurrentTime(e.target.valueAsNumber);
+              audioRef.current.currentTime = e.target.valueAsNumber;
+            }}
+          />
           <div className={styles.audio__timeline}>
             <span>{formatTime(currentTime)}</span>
             <span>{formatTime(duration)}</span>

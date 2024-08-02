@@ -24,6 +24,7 @@ import Audio from "./partials/Audio";
 import Video from "./partials/Video";
 import Unsupported from "./partials/Unsupported";
 import Document from "./partials/Document";
+import Image from "./partials/Image";
 
 type ViewerProps = ReturnType<typeof useModal>;
 const Viewer = (props: ViewerProps) => {
@@ -84,7 +85,7 @@ const Frame = (props: ViewerProps["content"]) => {
   if (type === "video" && file) return <Video file={file} />;
   else if (type === "audio" && file) return <Audio file={file} />;
   else if (type === "document" && file) return <Document file={file} />;
-  else if (image) return;
+  else if (image) return <Image image={"/background/background.jpg"} alt="" />;
   else return <Unsupported />;
 };
 
