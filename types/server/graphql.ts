@@ -1277,6 +1277,7 @@ export type Mutation = {
   editSpaceArchiveNameOrIcon: SimpleSpaceArchive;
   joinASpace: Scalars["String"]["output"];
   removeASpace: Scalars["String"]["output"];
+  removeAUser: Scalars["String"]["output"];
   removeMemberFromASpace: Scalars["String"]["output"];
   removeMemberFromASpaceRoom: Scalars["String"]["output"];
   removeUserFromTenant: Scalars["String"]["output"];
@@ -1517,6 +1518,10 @@ export type MutationJoinASpaceArgs = {
 
 export type MutationRemoveASpaceArgs = {
   spaceId: Scalars["String"]["input"];
+};
+
+export type MutationRemoveAUserArgs = {
+  userId: Scalars["String"]["input"];
 };
 
 export type MutationRemoveMemberFromASpaceArgs = {
@@ -1793,6 +1798,7 @@ export type Query = {
   linkPreview: UrlMetaData;
   listChatsUsers: ChatList;
   listMentions: MentionedMessagesList;
+  listMentionsCopy: MentionedMessagesList;
   /**   dynamodb lambda resolver */
   listMessagesForAllSpace: MessageConnection;
   listMessagesForRoom: MessageConnection;
@@ -1978,6 +1984,10 @@ export type QueryListChatsUsersArgs = {
 };
 
 export type QueryListMentionsArgs = {
+  input: MentionsQueryInput;
+};
+
+export type QueryListMentionsCopyArgs = {
   input: MentionsQueryInput;
 };
 
@@ -2342,6 +2352,7 @@ export enum SpaceRoomRoleType {
   Facilitator = "FACILITATOR",
   Guest = "GUEST",
   Participant = "PARTICIPANT",
+  Restricted = "RESTRICTED",
 }
 
 export enum SpaceType {
@@ -6297,6 +6308,7 @@ export type UserQuery = {
     description?: string | null;
     timeZone?: string | null;
     postCount?: number | null;
+    phoneNumber?: string | null;
   };
 };
 
@@ -17097,6 +17109,7 @@ export const UserDocument = {
                 { kind: "Field", name: { kind: "Name", value: "description" } },
                 { kind: "Field", name: { kind: "Name", value: "timeZone" } },
                 { kind: "Field", name: { kind: "Name", value: "postCount" } },
+                { kind: "Field", name: { kind: "Name", value: "phoneNumber" } },
               ],
             },
           },
