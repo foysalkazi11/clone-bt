@@ -80,7 +80,7 @@ const Audio = ({ file }: { file: TFile | null }) => {
             <source src={file.url} type="audio/mpeg" />
             Your browser does not support the audio element.
           </audio>
-          <div className={styles.audio__progress}>
+          <div className={styles.progress}>
             <input
               type="range"
               min="0"
