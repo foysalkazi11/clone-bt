@@ -1,0 +1,174 @@
+@import "mixins";
+
+.viewer {
+  background-color: #d9d9d9;
+  width: calc(100% - 10rem) !important;
+  height: calc(100vh - 10rem) !important;
+  overflow: hidden;
+  padding: 0;
+  margin: 0;
+  &__header {
+    @include flex(between);
+    height: var(--header);
+    padding: 0 1rem 0 2rem;
+    background-color: #fff;
+    > h3 {
+      @include flex(center);
+      font-size: 24px;
+    }
+  }
+  &__body {
+    @include flex(center);
+    flex-direction: column;
+    height: calc(100% - (var(--header)));
+  }
+}
+
+.document {
+  height: 100%;
+  width: 100%;
+  border: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.audio {
+  background-color: #fff;
+  width: 100rem;
+  height: 50rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5rem;
+  & > * {
+    width: 50%;
+  }
+  &__art {
+    height: 100%;
+    padding-right: 5rem;
+  }
+  &__main {
+    height: 100%;
+    padding: 2rem;
+  }
+  &__header {
+    margin-bottom: 4rem;
+    h2 {
+      font-size: 35px;
+      font-weight: 700;
+      color: #575757;
+      margin-bottom: 5px;
+    }
+    p {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a265380;
+    }
+  }
+  &__progress {
+    input {
+      --c: var(--primary-color); /* active color */
+      --g: 8px; /* the gap */
+      --l: 5px; /* line thickness*/
+      --s: 30px; /* thumb size*/
+
+      width: 100%;
+      height: var(--s); /* needed for Firefox*/
+      --_c: color-mix(in srgb, var(--c), #000 var(--p, 0%));
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      background: none;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    input:focus-visible,
+    input:hover {
+      --p: 25%;
+    }
+    input:active,
+    input:focus-visible {
+      --_b: var(--s);
+    }
+    /* chromium */
+    input[type="range" i]::-webkit-slider-thumb {
+      height: var(--s);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      box-shadow: 0 0 0 var(--_b, var(--l)) inset var(--_c);
+      border-image: linear-gradient(90deg, var(--_c) 50%, #ababab 0) 0 1 /
+        calc(50% - var(--l) / 2) 100vw/0 calc(100vw + var(--g));
+      -webkit-appearance: none;
+      appearance: none;
+      transition: 0.3s;
+    }
+    /* Firefox */
+    input[type="range"]::-moz-range-thumb {
+      height: var(--s);
+      width: var(--s);
+      background: none;
+      border-radius: 50%;
+      box-shadow: 0 0 0 var(--_b, var(--l)) inset var(--_c);
+      border-image: linear-gradient(90deg, var(--_c) 50%, #ababab 0) 0 1 /
+        calc(50% - var(--l) / 2) 100vw/0 calc(100vw + var(--g));
+      -moz-appearance: none;
+      appearance: none;
+      transition: 0.3s;
+    }
+    @supports not (color: color-mix(in srgb, red, red)) {
+      input {
+        --_c: var(--c);
+      }
+    }
+
+    // position: relative;
+    // height: 4px;
+    // margin-bottom: 10px;
+    // border-radius: 5px;
+    // width: 100%;
+    // background-color: #3e516640;
+    // &__bar {
+    //   position: absolute;
+    //   left: 0;
+    //   top: 50%;
+    //   transform: translate(-50%, -50%);
+    //   background-color: var(--primary-color);
+    //   width: 10%;
+    //   height: 100%;
+    //   z-index: 1;
+    // }
+  }
+  &__timeline {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  &__menu {
+    margin: 4rem 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    svg {
+      color: var(--primary-color);
+    }
+  }
+  &__control__play {
+    align-self: start;
+    background-color: var(--primary-color) !important;
+    border-radius: 20px;
+    margin: 0 4rem;
+    svg {
+      color: white;
+    }
+    &:hover {
+      background-color: var(--primary-color);
+    }
+  }
+
+  &__settings {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+}

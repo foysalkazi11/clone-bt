@@ -24,7 +24,7 @@ import useReplies from "../hooks/useReplies";
 import useCopyMessage from "../hooks/useCopyMessage";
 
 import styles from "./SpaceThread.module.scss";
-import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
+import Docviewer from "@atomic/molecules/Docviewer/Viewer.component";
 import usePagination from "../hooks/usePagination";
 import useSubscribe from "../hooks/useSubscribe";
 import usePinMessage from "../hooks/usePin";
@@ -33,11 +33,8 @@ import OptionDrawer from "../partials/Options.component";
 import { useRoom } from "context/Room.context";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { MessageParams } from "../types";
-import imagePaths from "configs/images";
-import MediaModal from "@atomic/molecules/Modal/Media/MediaModal.component";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
-import { useRouter } from "next/navigation";
-import pushNotification from "utils/ui/pushNotification";
+import Viewer from "@atomic/molecules/Docviewer/Viewer.component";
 
 const SpaceThread = () => {
   const { receiver = "" } = useParams<MessageParams>();
@@ -169,7 +166,7 @@ const SpaceThread = () => {
       onClose={onHideDrawer}
       onRelease={onHideDrawer}
     >
-      <MediaModal {...modal} />
+      <Viewer {...modal} />
       <div className={styles.feed}>
         <ThreadHeader
           isRoom={isRoom}
