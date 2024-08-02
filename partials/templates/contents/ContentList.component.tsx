@@ -176,7 +176,13 @@ const ContentList = (props: ContentListProps) => {
                     userName={userName || ""}
                     avatarClick={() => onAvatarClick(senderInfo?._id || "")}
                   />
-                  {!isMobile && <p>{timestamp}</p>}
+                  {!isMobile && (
+                    <p>
+                      {timestamp === "less than a minute"
+                        ? "Seconds ago"
+                        : timestamp}
+                    </p>
+                  )}
                   <span>
                     <Link
                       href={
@@ -191,7 +197,7 @@ const ContentList = (props: ContentListProps) => {
                               },
                             })
                       }
-                      className="mr-5"
+                      // className="mr-5"
                     >
                       <IconButton
                         variant="fade"
@@ -200,7 +206,7 @@ const ContentList = (props: ContentListProps) => {
                             ? faCommentLines
                             : faBarsStaggered
                         }
-                        size={25}
+                        size={20}
                         iconSize={16}
                       />
                     </Link>
@@ -313,7 +319,7 @@ const ContentList = (props: ContentListProps) => {
                       <IconButton
                         variant="fade"
                         icon={faEllipsisV}
-                        size={25}
+                        size={20}
                         iconSize={16}
                       />
                     </Menu>
