@@ -63,9 +63,15 @@ const Actionbar = (props: ActionbarProps) => {
             }}
           />
         )}
-        {isMobile && icon && (
-          <Icon icon={icon} className="mr-10" color="primary" size={24} />
-        )}
+        {isMobile &&
+          icon &&
+          (typeof icon === "string" ? (
+            <Icon className="mr-10" color="primary" size={24}>
+              {icon}
+            </Icon>
+          ) : (
+            <Icon icon={icon} className="mr-10" color="primary" size={24} />
+          ))}
         {title}
       </h2>
       <div style={{ paddingRight: hasSearch ? 37 : "0" }}>{children}</div>

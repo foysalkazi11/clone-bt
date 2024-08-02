@@ -87,7 +87,7 @@ const MeetupMenu = ({ activeMenu = "" }: MeetupMenuProps) => {
 
 type MenuItemProps = {
   title: string;
-  icon: IconDefinition;
+  icon: IconDefinition | string;
   link: string;
   active: boolean;
   notification?: number | string;
@@ -108,7 +108,14 @@ const MenuItem = ({
       className={`${styles.link} ${active ? styles["link--active"] : ""} `}
       // onClick={() => onClick(title)}
     >
-      <Icon icon={icon} size={20} color="#fd5109" />
+      {typeof icon === "string" ? (
+        <Icon size={20} color="#fd5109">
+          {icon}
+        </Icon>
+      ) : (
+        <Icon icon={icon} size={20} color="#fd5109" />
+      )}
+
       <h4>{title}</h4>
       {notification && +notification !== 0 ? (
         <span className={styles.link__notification}>{notification}</span>

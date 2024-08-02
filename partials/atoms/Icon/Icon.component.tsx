@@ -1,5 +1,8 @@
 import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
-import { FontAwesomeIcon, FontAwesomeIconProps } from "@fortawesome/react-fontawesome";
+import {
+  FontAwesomeIcon,
+  FontAwesomeIconProps,
+} from "@fortawesome/react-fontawesome";
 import getColor from "utils/colors/getColor";
 import React, { HTMLAttributes } from "react";
 
@@ -19,7 +22,9 @@ import React, { HTMLAttributes } from "react";
 // };
 
 //@ts-ignore
-interface IconProps extends Partial<HTMLAttributes<HTMLImageElement>>, FontAwesomeIconProps {
+interface IconProps
+  extends Partial<HTMLAttributes<HTMLImageElement>>,
+    FontAwesomeIconProps {
   /** For accessibility and testing */
   title?: string;
   /** Fontawesome icon */
@@ -39,7 +44,8 @@ interface IconProps extends Partial<HTMLAttributes<HTMLImageElement>>, FontAweso
 }
 
 function Icon(props: IconProps): JSX.Element {
-  const { title, size, style, className, icon, color, children, ...others } = props;
+  const { title, size, style, className, icon, color, children, ...others } =
+    props;
 
   if (icon) {
     return (
@@ -67,6 +73,7 @@ function Icon(props: IconProps): JSX.Element {
       style={{
         width: size,
         height: size,
+        color: getColor(color),
         ...style,
       }}
       className={className}
