@@ -1,4 +1,4 @@
-import { ApolloCache } from "@apollo/client";
+import { ApolloCache, Reference } from "@apollo/client";
 
 export function addMessageToThread(
   cache: ApolloCache<object>,
@@ -13,7 +13,7 @@ export function addMessageToThread(
         listMessagesForSpace: (prevMessages, { readField, toReference }) => {
           // Checking if there is any message with this id already exists
           const isExisting = prevMessages?.items.some(
-            (ref: any) => readField("_id", ref) === message._id,
+            (ref: Reference) => readField("_id", ref) === message._id,
           );
           if (isExisting) {
             return prevMessages;
@@ -32,7 +32,7 @@ export function addMessageToThread(
       id: `${message?.__typename}:${message?.parentId}`,
       fields: {
         totalReplies: (prev) => prev + 1,
-        replies(prevReplies = [], { toReference, storeFieldName }) {
+        replies(prevReplies = [], { toReference }) {
           return [...prevReplies, toReference(cacheId)];
         },
       },

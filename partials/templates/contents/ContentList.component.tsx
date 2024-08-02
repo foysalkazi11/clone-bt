@@ -21,9 +21,6 @@ import React, { useEffect, useRef, useState } from "react";
 import routes from "routes";
 import getDateDistance from "utils/date/getDateDistance";
 import styles from "./ContentList.module.scss";
-import MediaModal, {
-  useModal,
-} from "@atomic/molecules/Modal/Media/MediaModal.component";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useNavigation from "hooks/useNavigation";
 import { useSpace } from "context/Space.context";
@@ -38,6 +35,7 @@ import MediaRollOverInfo from "./partials/MediaRollOverInfo.component";
 import getUserName from "utils/string/userName";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import getLocaleDateString from "utils/date/getLocaleDateString";
+import Viewer, { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 
 interface ContentListProps {
   loading: boolean;
@@ -72,7 +70,7 @@ const ContentList = (props: ContentListProps) => {
 
   return (
     <section className={styles.contentContainer}>
-      <MediaModal {...modal} />
+      <Viewer {...modal} />
       {loading ? (
         <ImageLoading />
       ) : (

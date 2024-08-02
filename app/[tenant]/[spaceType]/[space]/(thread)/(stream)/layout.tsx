@@ -1,17 +1,18 @@
 "use client";
-import SpaceThread from "@atomic/organism/Threads/Space/SpaceThread.component";
 import React, { Fragment, useMemo } from "react";
-
-import styles from "./layout.module.scss";
+import SpaceThread from "@atomic/organism/Threads/Space/SpaceThread.component";
 import Panel from "@atomic/molecules/Panel/Panel.component";
+
 import { TSpaceType, SETTINGS_MENU, LIBRARY_MENU } from "data/menu";
-import useSwipe from "library/swipeable";
 import { useParams, usePathname } from "next/navigation";
-import isClient from "utils/server/isClient";
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import getCenterWidth from "utils/ui/getCenterWidth";
 import { faCommentLines, faFolders } from "@fortawesome/pro-light-svg-icons";
+
+import useSwipe from "library/swipeable";
+import getCenterWidth from "utils/ui/getCenterWidth";
+
+import styles from "./layout.module.scss";
 
 const StreamLayout = ({ children }: any) => {
   const isMd = useMediaQuery("md");
@@ -27,6 +28,7 @@ const StreamLayout = ({ children }: any) => {
 
   const params = useParams<{ spaceType: TSpaceType; space: string }>();
   const pathname = usePathname();
+
   const icon = useMemo(() => {
     const activeMenu = pathname?.split(`${params.space}/`)[1] || "";
     const isSettingsMenu = pathname.includes("/settings");
