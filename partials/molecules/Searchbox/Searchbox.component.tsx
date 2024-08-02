@@ -8,6 +8,7 @@ import useDebounce from "hooks/useDebounce";
 type SearchboxProps = React.ComponentPropsWithoutRef<"input"> & {
   onReset?: () => void;
   searchContainerClassName?: string;
+  containerStyle?: React.CSSProperties;
 };
 
 const Searchbox = (props: SearchboxProps) => {
@@ -16,6 +17,7 @@ const Searchbox = (props: SearchboxProps) => {
     onChange,
     onReset,
     searchContainerClassName = "",
+    containerStyle = {},
     ...rest
   } = props;
   const [show, setShow] = useState(false);
@@ -27,11 +29,12 @@ const Searchbox = (props: SearchboxProps) => {
         show ? styles["show"] : "",
         searchContainerClassName,
       ].join(" ")}
+      style={containerStyle}
     >
       <input
         placeholder="Search"
         type="text"
-        className={styles.input}
+        className={styles.inputBox}
         value={value}
         onChange={onChange}
         {...rest}
@@ -39,7 +42,7 @@ const Searchbox = (props: SearchboxProps) => {
       <IconButton
         icon={show ? faTimes : faSearch}
         variant="outline"
-        className="mr-5"
+        // className="mr-5"
         onClick={() => {
           if (onReset) {
             onReset();

@@ -15,6 +15,10 @@ import {
   faSquarePen,
   faCommentDots,
   faTableLayout,
+  faSackDollar,
+  faMegaphone,
+  faBarsStaggered,
+  faSquareUser,
 } from "@fortawesome/pro-light-svg-icons";
 import routes from "routes";
 
@@ -29,7 +33,7 @@ export const COMMON_SPACE_DETAILS_SETTINGS_MENU = [
   {
     link: routes.settings.community.profile,
     title: "Profile",
-    icon: faChartColumn,
+    icon: faSquareUser,
   },
   // {
   //   link: routes.settings.community.access,
@@ -44,9 +48,9 @@ export const COMMON_SPACE_DETAILS_SETTINGS_MENU = [
   {
     link: routes.settings.community.streams,
     title: "Streams",
-    icon: faLayerGroup,
+    icon: faBarsStaggered,
   },
-  { link: routes.settings.space.market, title: "Meetups", icon: faLayerGroup },
+  { link: routes.settings.space.market, title: "Meetups", icon: faCameraWeb },
 ];
 
 export const LIBRARY_MENU: TLink[] = [
@@ -76,7 +80,11 @@ export const SETTINGS_MENU = {
       title: "Dashboard",
       icon: faChartColumn,
     },
-    { link: routes.settings.space.profile, title: "Profile", icon: faBuilding },
+    {
+      link: routes.settings.space.profile,
+      title: "Profile",
+      icon: faSquareUser,
+    },
     { link: routes.settings.space.spaces, title: "Spaces", icon: faGrid2 },
     {
       link: routes.settings.space.participants,
@@ -86,15 +94,29 @@ export const SETTINGS_MENU = {
     {
       link: routes.settings.space.monetize,
       title: "Monetize",
-      icon: faLayerGroup,
+      icon: faSackDollar,
     },
-    { link: routes.settings.space.market, title: "Market", icon: faLayerGroup },
+    { link: routes.settings.space.market, title: "Market", icon: faMegaphone },
   ],
   community: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
   event: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
   provider: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
   work: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
 };
+
+export const SETTINGS_MENU_FOR_ROOM: TLink[] = [
+  {
+    link: routes.settings.room.profile,
+    title: "Profile",
+    icon: faSquareUser,
+  },
+
+  {
+    link: routes.settings.room.participant,
+    title: "Participant",
+    icon: faCircleUser,
+  },
+];
 
 // meetup menus
 export const LIBRARY_MENU_FOR_MEETUP: TLink[] = [

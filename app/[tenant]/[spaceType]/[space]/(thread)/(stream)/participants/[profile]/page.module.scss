@@ -21,6 +21,11 @@
     //     margin-left: 1rem;
     //   }
     // }
+
+    &__text {
+      font-size: 1.4rem;
+      color: var(--color-text-light);
+    }
   }
   &__menu {
     display: flex;

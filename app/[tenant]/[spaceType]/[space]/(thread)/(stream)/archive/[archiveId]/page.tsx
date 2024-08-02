@@ -81,19 +81,24 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
   return (
     <Fragment>
       <Actionbar
-        hasSearch
         title={shelf?.archiveName}
         onCustomBack={isEdit ? () => setIsEdit(false) : null}
       >
+        <Searchbox
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value.trim())}
+          onReset={() => setSearchTerm("")}
+          containerStyle={{ right: "10.5rem", maxWidth: "calc(100% - 12rem)" }}
+        />
         <IconButton
           className="mr-10"
           variant="outline"
           icon={faPlus}
           onClick={() => router.push(`${archiveId}/upload`)}
         />
+
         <Options
           variant="outline"
-          className="mr-10"
           icon={faEllipsisV}
           size={32}
           onEdit={() => setIsEdit(!isEdit)}
@@ -111,11 +116,6 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
               }),
             );
           }}
-        />
-        <Searchbox
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value.trim())}
-          onReset={() => setSearchTerm("")}
         />
       </Actionbar>
       <div

@@ -26,6 +26,22 @@ import ShowSuggestion from "@atomic/molecules/Suggestion/ShowSuggestion.componen
 import GeneralTextFieldComponent from "@atomic/atoms/Forms/textfield/generalTextfield/GeneralTextField.component";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import getGeoTimeZone, { getLocalTime } from "utils/date/geotimezone";
+import admin1 from "../../../../node_modules/cities.json/admin1.json";
+import { useTenant } from "context/Tenant.context";
+import Hero from "@atomic/organism/Hero/Hero.component";
+import { useRouter } from "next/navigation";
+import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import BottomDrawer from "@atomic/molecules/BottomDrawer/BottomDrawer.component";
+import Upload from "@atomic/organism/Upload/Upload.component";
+import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { faClose, faUserGear } from "@fortawesome/pro-light-svg-icons";
+import Button from "@atomic/atoms/Button/Button.component";
+import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
+import { faIconSpaceSq } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+
+const cities: CityInfoType[] = require("cities.json");
 
 type TDropdownListObj = {
   label: string;
@@ -41,16 +57,6 @@ type CityInfoType = {
   admin1: string;
   admin2: string;
 };
-
-const cities: CityInfoType[] = require("cities.json");
-import admin1 from "../../../../node_modules/cities.json/admin1.json";
-import { useTenant } from "context/Tenant.context";
-import Hero from "@atomic/organism/Hero/Hero.component";
-import { useRouter } from "next/navigation";
-import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
-import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import BottomDrawer from "@atomic/molecules/BottomDrawer/BottomDrawer.component";
-import Upload from "@atomic/organism/Upload/Upload.component";
 
 const adminOneObj: any = {};
 admin1.forEach((code) => {
@@ -80,27 +86,31 @@ const optionsListForCities = cities.map((city) => {
     value: JSON.stringify(city),
   };
 });
-const optionsListForTimeZone = listForTimeZone.map(([index, timezone]) => {
-  let name = timezone?.name;
-  let countryName = timezone?.continentName;
-  const GMT = `(GMT ${timezone?.rawFormat?.slice(0, 5)})`;
-  let label = `${name}, ${countryName} ${GMT}`;
-  return {
-    label,
-    value: label?.toLowerCase(),
-  };
-});
+// const optionsListForTimeZone = listForTimeZone.map(([index, timezone]) => {
+//   let name = timezone?.name;
+//   let countryName = timezone?.continentName;
+//   const GMT = `(GMT ${timezone?.rawFormat?.slice(0, 5)})`;
+//   let label = `${name}, ${countryName} ${GMT}`;
+//   return {
+//     label,
+//     value: label?.toLowerCase(),
+//   };
+// });
 
 const userSchema = z.object({
   displayName: z.string().nullable(),
   firstName: z.string().nullable(),
   lastName: z.string().nullable(),
   image: z.any(),
-  role: z.string(),
+  role: z.string().nullable(),
   email: z.string().email(),
   location: z.string().nullable(),
   description: z.string().nullable(),
   timeZone: z.string().nullable(),
+  phoneNumber: z
+    .string()
+    .regex(/^(\+?[1-9]\d{1,14}|[0-9]{10,15})$/)
+    .or(z.literal("")),
 });
 type TUser = z.infer<typeof userSchema>;
 const userDefault: TUser = {
@@ -113,6 +123,7 @@ const userDefault: TUser = {
   location: "",
   description: "",
   timeZone: "",
+  phoneNumber: "",
 };
 
 const UserProfile = ({ params }: { params: { tenant: string } }) => {
@@ -121,6 +132,7 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
     defaultValues: userDefault,
     resolver: zodResolver(userSchema),
   });
+  const router = useRouter();
   const { data: user } = useQuery(GET_USER, {
     onCompleted(data) {
       if (!data?.getUserInfo) return;
@@ -136,6 +148,7 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
         location: user?.location,
         description: user?.description,
         timeZone: user?.timeZone,
+        phoneNumber: user?.phoneNumber!,
       });
     },
   });
@@ -171,6 +184,7 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
             location: data.location,
             description: data.description,
             timeZone: data.timeZone,
+            phoneNumber: data.phoneNumber,
           },
         },
       },
@@ -180,6 +194,11 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
 
   return (
     <div className={styles.useProfileContainer}>
+      <AdminHeader
+        onClose={() => router.back()}
+        middleIcon={faUserGear}
+        middleText="Pofile"
+      />
       <Hero />
       <div className="container">
         <FormProvider {...methods}>
@@ -188,6 +207,12 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
               <Summary {...user?.getUserInfo!} />
             </div>
             <div className={styles.userContentContainer__right}>
+              <IconButton
+                icon={faClose}
+                variant="outline"
+                className={styles.userContentContainer__right__closeBtn}
+              />
+
               <Profile loading={loading} onSubmit={onUserUpdate} />
             </div>
           </div>
@@ -223,6 +248,7 @@ const Summary = (props: UserQuery["getUserInfo"]) => {
       </Upload>
       <div className={styles.summary__info}>
         <h2>{props?.displayName}</h2>
+        <p>{capitalizeFirstLetter(props?.role?.toLowerCase() || "")}</p>
         <p>{props?.email}</p>
       </div>
       <div className={styles.summary__about}>
@@ -276,23 +302,26 @@ const Profile = ({
         setTabValue={setTabValue}
       >
         <TabContent id="About" value={tabValue} className="mt-50">
-          <form className="row" onSubmit={handleSubmit(onSubmit)}>
-            <div className="col-6 mb-20">
+          <form
+            className={styles.userAboutContainer}
+            onSubmit={handleSubmit(onSubmit)}
+          >
+            <div className="">
               <Textfield label="First Name" name="firstName" />
             </div>
-            <div className="col-6 mb-20">
+            <div className="">
               <Textfield label="Last Name" name="lastName" />
             </div>
-            <div className="col-6 mb-20">
+            <div className="">
               <Textfield label="Display Name" name="displayName" />
             </div>
-            <div className="col-6 mb-20">
-              <Textfield label="Role" name="role" />
+            <div className="">
+              <Textfield label="Phone Number" name="phoneNumber" />
             </div>
-            <div className="col-6 mb-20">
-              <Textfield label="Email" name="email" type="email" />
+            <div className="">
+              <Textfield label="Email" name="email" type="email" readOnly />
             </div>
-            <div className="col-6 mb-20" style={{ position: "relative" }}>
+            <div className="" style={{ position: "relative" }}>
               <fieldset className={styles.profile__field}>
                 {/* <label>Location</label> */}
                 <GeneralTextFieldComponent
@@ -312,17 +341,24 @@ const Profile = ({
               />
             </div>
 
-            <fieldset className="col-12 flex jc-center">
-              <button
+            <fieldset className="flex jc-center">
+              {/* <Button
                 type="button"
                 className={styles.profile__cancel}
                 onClick={() => router.back()}
+                variant="outlined"
+                color="secondary"
               >
-                Cancel
-              </button>
-              <button type="submit" className={styles.profile__submit}>
+                Close
+              </Button> */}
+              <Button
+                variant="contained"
+                color="secondary"
+                type="submit"
+                className={styles.profile__submit}
+              >
                 {loading ? <Spinner /> : "Update"}
-              </button>
+              </Button>
             </fieldset>
           </form>
         </TabContent>

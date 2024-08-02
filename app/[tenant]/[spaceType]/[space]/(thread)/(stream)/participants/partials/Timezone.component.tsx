@@ -63,14 +63,16 @@ function Clock({ status = "", gmtOffset = 0 }: TimeZoneDataType) {
 export const LocationAndTime = ({
   location = "Not found",
   timeZone = "",
+  containerStyle = {},
 }: {
   location: string;
   timeZone: string;
+  containerStyle?: React.CSSProperties;
 }) => {
   // const tooltip = useTooltip("#post", { content: "Hello world", trigger: "click" });
 
   return (
-    <div className={styles.timeAndLocationContainer}>
+    <div className={styles.timeAndLocationContainer} style={containerStyle}>
       <Tippy
         content={
           <LocationUnderTooltip location={location || "Not found !!!"} />

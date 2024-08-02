@@ -2,7 +2,9 @@ import Button from "@atomic/atoms/Button/Button.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import FileUpload from "@atomic/organism/Upload/FileUpload/FileUpload.component";
+import FileUpload, {
+  TFileInfo,
+} from "@atomic/organism/Upload/FileUpload/FileUpload.component";
 import { faPlus } from "@fortawesome/pro-regular-svg-icons";
 import React from "react";
 import styles from "./MediaDetails.module.scss";
@@ -12,6 +14,7 @@ import Tag from "@atomic/atoms/Tag/Tag.component";
 const MediaDetailsForEdit = () => {
   const formContext = useFormContext();
   const tagsWatch: string[] = formContext.watch("tags");
+  const [uploadedFiles, setUploadedFiles] = React.useState<TFileInfo[]>([]);
 
   const addTag = () => {
     const newTags = [...tagsWatch, formContext.getValues().tag];
@@ -41,6 +44,8 @@ const MediaDetailsForEdit = () => {
           }}
           uploadBoxStyle={{ maxHeight: "14rem", maxWidth: "100%" }}
           dropzoneOptions={{ multiple: false }}
+          uploadedFiles={uploadedFiles}
+          setUploadedFiles={setUploadedFiles}
         />
       </div>
       <div>
