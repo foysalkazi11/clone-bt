@@ -27,6 +27,8 @@ interface LinkProps extends TLink {
 
   /** If the menu is in library or space settings menu mainly targeted for three column window */
   isShelf?: boolean;
+  /** Size of icon if not provided the apply default value */
+  size?: number;
 }
 const Link = (props: LinkProps) => {
   const {
@@ -37,6 +39,7 @@ const Link = (props: LinkProps) => {
     notification,
     isShelf,
     onResetNotification = () => {},
+    size = 20,
   } = props;
 
   return (
@@ -46,7 +49,19 @@ const Link = (props: LinkProps) => {
       className={`${styles.link} ${active ? styles["link--active"] : ""} `}
       onClick={onResetNotification}
     >
-      <Icon icon={icon} size={20} color="#fd5109" />
+      {typeof icon === "string" ? (
+        <Icon className={styles.link__icon} size={size} color="#fd5109">
+          {icon}
+        </Icon>
+      ) : (
+        <Icon
+          className={styles.link__icon}
+          icon={icon}
+          size={size}
+          color="#fd5109"
+        />
+      )}
+
       <h4>{title}</h4>
       {notification && +notification !== 0 ? (
         <span className={styles.link__notification}>{notification}</span>
