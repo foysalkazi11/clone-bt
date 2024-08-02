@@ -67,8 +67,9 @@
 .summary {
   @include flex(center);
   flex-direction: column;
-  padding: 6.25rem 0;
+  padding: 4rem 0;
   @include respond(md) {
+    padding: 6.25rem 0;
     padding-bottom: 3rem;
   }
   &__image {
@@ -159,7 +160,7 @@
   &__submit,
   &__cancel {
     height: 5rem;
-    color: white;
+    // color: white;
     font-size: 1.6rem;
     width: 20rem;
     border-radius: 10rem;
@@ -169,17 +170,20 @@
     @include respond(md) {
       width: 16rem;
     }
-    @include respond(sm) {
-      width: 12rem;
-    }
+    // @include respond(sm) {
+    //   width: 12rem;
+    // }
   }
   &__submit {
     background-color: var(--secondary-color);
   }
   &__cancel {
-    background-color: var(--bg-dark);
-    color: #333;
+    // background-color: var(--bg-dark);
+    // color: #333;
     margin-right: 2rem;
+    @include respond(md) {
+      display: none;
+    }
   }
 }
 
@@ -193,11 +197,23 @@
 
   &__left {
     flex: 1; /* Initial width of 250px for left side */
-    min-width: 250px; /* Minimum width for left side */
+    min-width: 300px; /* Minimum width for left side */
   }
 
   &__right {
     flex: 2; /* Flex grow factor of 2 for right side */
+    position: relative;
+
+    &__closeBtn {
+      position: absolute;
+      top: -3rem;
+      right: 1rem;
+      display: none;
+
+      // cursor: pointer;
+      // font-size: 2rem;
+      // color: var(--bg-dark);
+    }
   }
 }
 
@@ -205,13 +221,17 @@
   width: 100%;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 2rem;
+  gap: 3rem;
 
   @include respond(sm) {
     grid-template-columns: 1fr;
   }
 
-  & > *:last-child {
-    grid-template-columns: 1fr;
+  > :last-child {
+    grid-column: span 2;
+
+    @include respond(sm) {
+      grid-column: span 1;
+    }
   }
 }
