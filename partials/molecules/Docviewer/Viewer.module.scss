@@ -104,15 +104,25 @@
   height: calc(100% - 12rem);
   width: calc(100% - 24rem);
   background-color: #eee;
+  position: relative;
+  overflow: hidden;
   video {
-    height: calc(100% - 8rem);
-    margin: auto;
+    height: 100%;
     display: block;
     overflow: hidden;
     border: none;
-    margin: 1rem auto;
+    margin: 0rem auto;
+  }
+  &:hover &__menu {
+    transform: translateY(0);
   }
   &__menu {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    transform: translateY(100%);
+    transition: all 0.5s;
     display: flex;
     justify-content: space-between;
     align-items: center;

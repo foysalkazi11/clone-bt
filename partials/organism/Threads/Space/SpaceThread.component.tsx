@@ -170,7 +170,7 @@ const SpaceThread = () => {
       <div className={styles.feed}>
         <ThreadHeader
           isRoom={isRoom}
-          title={memberName ?? isHome ? "Space Hub" : space.name}
+          title={memberName ? memberName : isHome ? "Space Hub" : space.name}
         />
         {!isRoom &&
           !receiver &&

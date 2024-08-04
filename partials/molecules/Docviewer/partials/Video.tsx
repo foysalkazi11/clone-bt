@@ -70,7 +70,6 @@ const Video = ({ file }: { file: TFile | null }) => {
       <video
         ref={videRef}
         onClick={onPlayPause}
-        // controls
         className={styles.file__frame}
         autoPlay={false}
         src={file.url}

@@ -45,7 +45,7 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
           }
           client.writeQuery({
             query: GET_ARCHIVES,
-            variables: { spaceId: spaceId || "" },
+            variables: { roomId: "", spaceId: spaceId || "" },
             data: {
               getAllSpaceArchives:
                 shelves?.map((archive) =>
