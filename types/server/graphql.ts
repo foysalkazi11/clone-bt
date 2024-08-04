@@ -5287,6 +5287,20 @@ export type TenantQuery = {
   };
 };
 
+export type TenantMetaInfoQueryVariables = Exact<{
+  tenantId: Scalars["String"]["input"];
+}>;
+
+export type TenantMetaInfoQuery = {
+  __typename?: "Query";
+  getATenantByTenantIdGlobal: {
+    __typename?: "TenantGlobal";
+    tenantName?: string | null;
+    description?: string | null;
+    logo?: string | null;
+  };
+};
+
 export type GetATenantByTenantIdQueryVariables = Exact<{
   tenantId: Scalars["String"]["input"];
 }>;
@@ -14930,6 +14944,59 @@ export const TenantDocument = {
     },
   ],
 } as unknown as DocumentNode<TenantQuery, TenantQueryVariables>;
+export const TenantMetaInfoDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "TenantMetaInfo" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "tenantId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getATenantByTenantIdGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "tenantId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "tenantId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "tenantName" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "logo" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<TenantMetaInfoQuery, TenantMetaInfoQueryVariables>;
 export const GetATenantByTenantIdDocument = {
   kind: "Document",
   definitions: [
