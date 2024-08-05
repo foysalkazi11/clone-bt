@@ -1,7 +1,11 @@
 "use client";
 
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { faChevronRight } from "@fortawesome/pro-light-svg-icons";
+import {
+  faChevronRight,
+  faDoorClosed,
+  faGrid,
+} from "@fortawesome/pro-light-svg-icons";
 import { faHome } from "@fortawesome/pro-solid-svg-icons";
 
 import Link from "next/link";
@@ -11,10 +15,12 @@ import styles from "../Header.module.scss";
 import { useRoom } from "context/Room.context";
 import { useParams, useSearchParams } from "next/navigation";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
+import { faBtSpace } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
 const Breadcrumb = () => {
   const searchParams = useSearchParams();
   const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
+  const roomId = searchParams.get("room") ?? "";
 
   const { tenant, space, spaceType } = useParams<Params>();
   const { id, name, exitRoom, isRoom } = useRoom();
@@ -35,7 +41,10 @@ const Breadcrumb = () => {
           href={`/${tenant}/space/home/participants`}
         >
           <Icon icon={faChevronRight} size={16} />
-          Space Hub
+          <div>
+            <Icon icon={faBtSpace} size={16} className="mr-5" />
+            Space Hub
+          </div>
         </Link>
         {!isHome && (
           <button onClick={exitRoom}>
@@ -44,16 +53,25 @@ const Breadcrumb = () => {
               href={`/${tenant}/${spaceType}/${space}/participants`}
             >
               <Icon icon={faChevronRight} size={16} />
-              {space}
+              <div>
+                <Icon icon={faGrid} size={16} className="mr-5" />
+                {space}
+              </div>
             </Link>
           </button>
         )}
-        {id && (
-          <Link href={"#"}>
-            <Icon icon={faChevronRight} size={16} />
-            {name}
-          </Link>
-        )}
+        {id ||
+          (roomId && (
+            <Link
+              href={`/${tenant}/${spaceType}/${space}/participants?room=${id || roomId}`}
+            >
+              <Icon icon={faChevronRight} size={16} />
+              <div>
+                <Icon icon={faDoorClosed} size={16} className="mr-5" />
+                {id || roomId}
+              </div>
+            </Link>
+          ))}
         {messagePointer && (
           <Link href={"#"}>
             <Icon icon={faChevronRight} size={16} />
