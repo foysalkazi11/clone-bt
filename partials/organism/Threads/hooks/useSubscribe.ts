@@ -23,6 +23,9 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
         if (isMyMessage) return prev;
 
         addMessageToThread(cache, message);
+        pushNotification(
+          `You have a new Message from ${message.senderProfile?.name} in ${message.space?.name}`,
+        );
       },
     });
   }, [cache, id, space, subscribeToMore]);
