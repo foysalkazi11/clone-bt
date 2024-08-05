@@ -355,10 +355,14 @@ function MediaHeading({ name }: { name: string }) {
     <>
       {isTruncatedHeading ? (
         <TippyTooltip content={name}>
-          <h6 ref={headingRef}>{name}</h6>
+          <h6 className="truncate line-clamp-one" ref={headingRef}>
+            {name}
+          </h6>
         </TippyTooltip>
       ) : (
-        <h6 ref={headingRef}>{name}</h6>
+        <h6 className="truncate line-clamp-one" ref={headingRef}>
+          {name}
+        </h6>
       )}
     </>
   );
