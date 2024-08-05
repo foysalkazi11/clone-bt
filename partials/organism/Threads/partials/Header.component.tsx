@@ -54,7 +54,6 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   const searchParams = useSearchParams();
   const pathName = usePathname();
   const { isRoom, name, exitRoom, slug: roomSlug = "" } = useRoom();
-  console.log(receiver, exitRoom);
   const isMobile = useMediaQuery("md");
   const [searchTerm, setSearchTerm] = useState("");
   const [showSuggestionBox, setShowSuggestionBox] = useState(false);
