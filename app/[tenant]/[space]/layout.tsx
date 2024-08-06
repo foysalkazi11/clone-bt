@@ -74,15 +74,6 @@ async function SpaceLayout(props: SpaceLayoutProps) {
             />
             {center}
             <StreamLayout>{children}</StreamLayout>
-
-            {/* <Wrapper>{children}</Wrapper> */}
-            {/* {React.cloneElement(right, {})} */}
-            {/* <Wrapper>{children}</Wrapper> */}
-            {/* {right} */}
-            {/* {isHome && pathname?.includes("settings") ? (
-              right
-            ) : (
-            )} */}
           </div>
         </PanelProvider>
       </RoomProvider>

@@ -2,14 +2,15 @@
 import React, { Fragment, useMemo } from "react";
 
 import { faCommentLines, faFolders } from "@fortawesome/pro-light-svg-icons";
-import { TSpaceType, SETTINGS_MENU, LIBRARY_MENU } from "data/menu";
+import { SETTINGS_MENU, LIBRARY_MENU } from "data/menu";
 
 import Panel from "@atomic/molecules/Panel/Panel.component";
-import { useParams, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { usePanel } from "context/Panel.context";
 import useSwipe from "library/swipeable";
 import { useSpace } from "context/Space.context";
-import useNavigation from "hooks/useNavigation";
+
+import styles from "./wrapper.module.scss";
 
 const StreamLayout = ({ children }: any) => {
   const { right, toggle } = usePanel();
@@ -21,11 +22,12 @@ const StreamLayout = ({ children }: any) => {
     isHome,
     space: { slug, spaceType },
   } = useSpace();
+
   const pathname = usePathname();
+  const isSettingsMenu = pathname.includes("/settings");
 
   const icon = useMemo(() => {
     const activeMenu = pathname?.split(`${slug}/`)[1] || "";
-    const isSettingsMenu = pathname.includes("/settings");
     const isArchive = pathname.includes("/archive");
     const comments = pathname.includes("/comments");
     if (isArchive && comments) {
@@ -38,12 +40,12 @@ const StreamLayout = ({ children }: any) => {
     const menulist = isSettingsMenu ? SETTINGS_MENU[spaceType] : LIBRARY_MENU;
 
     return menulist.find((item) => item.link === activeMenu)?.icon;
-  }, [pathname, slug, spaceType]);
+  }, [isSettingsMenu, pathname, slug, spaceType]);
 
-  // if (isHome && pathname.includes("settings")) return <Fragment></Fragment>;
+  const Wrapper = isHome && pathname.includes("settings") ? Fragment : Panel;
 
   return (
-    <Panel
+    <Wrapper
       width={right ? "33%" : "0%"}
       icon={icon}
       always
@@ -51,10 +53,10 @@ const StreamLayout = ({ children }: any) => {
       open={right}
       onToggle={() => toggle("right")}
     >
-      <div style={{ height: "100%" }} {...rightPanel}>
+      <div className={styles.rightPanel} {...rightPanel}>
         {children}
       </div>
-    </Panel>
+    </Wrapper>
   );
 };
 
