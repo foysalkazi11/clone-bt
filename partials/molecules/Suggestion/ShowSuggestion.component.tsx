@@ -7,6 +7,7 @@ import GeneralTextFieldComponent from "@atomic/atoms/Forms/textfield/generalText
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMagnifyingGlass } from "@fortawesome/pro-light-svg-icons";
 import { FixedSizeList as List } from "react-window";
+import { useIsMounted } from "hooks/interface/useIsMounted";
 
 type Option = { label: string; value: string; [key: string]: string };
 
@@ -33,24 +34,52 @@ const ShowSuggestion = (
   const [input, setInput] = useState("");
   const inputDebounceValue = useDebounce(input, 300);
   const suggestionBoxRef = useHideOnClickOutside(closeSuggestionBox);
+  const isMount = useIsMounted();
 
-  const handleListClick = (option: Option) => {
-    handleClickList(option);
-    closeSuggestionBox();
-  };
+  const handleListClick = React.useCallback(
+    (option: Option) => {
+      handleClickList(option);
+      closeSuggestionBox();
+    },
+    [handleClickList, closeSuggestionBox],
+  );
+
+  // const optionsList = useMemo(() => {
+
+  //   let results: Option[] = [];
+  //   list.filter((option) => {
+  //     const selected = fuzzySearch(
+  //       option?.value?.toLowerCase(),
+  //       inputDebounceValue?.toLowerCase(),
+  //     );
+  //     if (selected !== "") results.push(option);
+  //   });
+
+  //   return results;
+  // }, [inputDebounceValue, list]);
+
+  // const optionsList = useMemo(() => {
+  //   if (!isMount) return list || [];
+
+  //   return list.filter((option) => {
+  //     const searchField = option?.[option?.searchBy] || option?.value;
+  //     return fuzzySearch(
+  //       searchField?.toLowerCase(),
+  //       inputDebounceValue?.toLowerCase(),
+  //     );
+  //   });
+  // }, [inputDebounceValue]);
 
   const optionsList = useMemo(() => {
-    let results: Option[] = [];
-    list.filter((option) => {
-      const selected = fuzzySearch(
-        option?.value?.toLowerCase(),
-        inputDebounceValue?.toLowerCase(),
-      );
-      if (selected !== "") results.push(option);
-    });
+    if (!isMount) return list || [];
 
-    return results;
-  }, [inputDebounceValue, list]);
+    return list.filter((option) => {
+      const searchField = option?.[option?.searchBy] || option?.value;
+      return searchField
+        ?.toLowerCase()
+        .includes(inputDebounceValue?.toLowerCase());
+    });
+  }, [inputDebounceValue]);
 
   return (
     <div className={styles.suggestionBox} ref={suggestionBoxRef} {...rest}>
