@@ -301,16 +301,19 @@ const ContentList = (props: ContentListProps) => {
                                 title: "Delete",
                                 icon: faTrash,
                                 handler: () =>
-                                  toggleShelf({
-                                    files: [
-                                      {
-                                        mediaId: _id!,
-                                        mediaType: media.mediaType,
-                                      },
-                                    ],
-                                    archiveId: params.archiveId,
-                                    spaceId,
-                                  }),
+                                  toggleShelf(
+                                    {
+                                      files: [
+                                        {
+                                          mediaId: _id!,
+                                          mediaType: media.mediaType,
+                                        },
+                                      ],
+                                      archiveId: params.archiveId,
+                                      spaceId,
+                                    },
+                                    "REMOVE",
+                                  ),
                               },
                             ]
                           : []),
