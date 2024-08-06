@@ -1,3 +1,4 @@
+"use client";
 import React, { Fragment, useEffect, useRef, useState } from "react";
 import { Drawer } from "vaul";
 

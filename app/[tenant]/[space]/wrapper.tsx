@@ -40,7 +40,7 @@ const StreamLayout = ({ children }: any) => {
     return menulist.find((item) => item.link === activeMenu)?.icon;
   }, [pathname, slug, spaceType]);
 
-  if (isHome && pathname.includes("settings")) return <Fragment></Fragment>;
+  // if (isHome && pathname.includes("settings")) return <Fragment></Fragment>;
 
   return (
     <Panel

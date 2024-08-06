@@ -1,8 +1,5 @@
-import Participants from "@atomic/templates/participants/page";
-import React from "react";
-
-const AdminParticipant = () => {
-  return <Participants spaceSlug="" />;
+const DefaultHubSettingsSlot = () => {
+  return null;
 };
 
-export default AdminParticipant;
+export default DefaultHubSettingsSlot;
