@@ -2,12 +2,21 @@ import { useQuery, useSubscription } from "@apollo/client";
 import { addConversation } from "@graphql/cache/_message";
 import { addNotification } from "@graphql/cache/_notification";
 import { SUBSCRIBE_MENTION } from "@graphql/mentions.graphql";
-import { GET_CONVERSATION, SUBSCRIBE_CONVERSATION } from "@graphql/message.graphql";
+import {
+  GET_CONVERSATION,
+  SUBSCRIBE_CONVERSATION,
+} from "@graphql/message.graphql";
 import { NOTIFICATIONS } from "@graphql/notification.graphql";
 import { useUser } from "context/Auth.context";
 
 const useNotification = (space: string) => {
   const { id } = useUser();
+
+  // Add push notification for new message
+  if (Notification.permission === "denied") {
+    Notification.requestPermission();
+  }
+
   useQuery(NOTIFICATIONS, {
     variables: {
       input: {

@@ -110,6 +110,8 @@ const ContentEdit = ({ params }: PageProps) => {
         access: media?.access as SpaceAccessEnum,
         tags: media?.tags || [],
         // groupIds: (media?.groupIds as string[] | undefined) || [],
+
+        //@ts-ignore
         pricing: media?.pricing || {},
         tag: "",
       });

@@ -74,7 +74,7 @@ export const GET_USER_SPECIFIC_POST = gql(`
     $user: String
     $nextToken: String
   ) {
-    listMessagesForSpace(
+    userSpecificPosts: listMessagesForSpace(
       input: {
         limit: 50
         order: $order
