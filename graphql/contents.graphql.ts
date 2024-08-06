@@ -1,4 +1,5 @@
 import { gql } from "@type";
+import { MediaType } from "@type/graphql";
 
 export const GET_CONTENTS = gql(`
   query Contents(

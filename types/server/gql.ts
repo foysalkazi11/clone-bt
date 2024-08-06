@@ -95,7 +95,7 @@ const documents = {
     types.GetAllMembersDocument,
   "\n  query Members($input: GetAllMembersOfASpaceInput!) {\n    getAllUsers:getAllMembersOfASpace(input: $input) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n           location\n        timeZone\n          phoneNumber\n          createdAt\n          role\n        }\n      }\n      total\n    }\n  }\n":
     types.MembersDocument,
-  "\n  query UserMessages(\n    $order: MessageOrderType\n    $space: String!\n    $room: String\n    $user: String\n    $nextToken: String\n  ) {\n    listMessagesForSpace(\n      input: {\n        limit: 50\n        order: $order\n        space: $space\n        room: $room\n        userId: $user\n        nextToken: $nextToken\n      }\n    ) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n":
+  "\n  query UserMessages(\n    $order: MessageOrderType\n    $space: String!\n    $room: String\n    $user: String\n    $nextToken: String\n  ) {\n    userSpecificPosts: listMessagesForSpace(\n      input: {\n        limit: 50\n        order: $order\n        space: $space\n        room: $room\n        userId: $user\n        nextToken: $nextToken\n      }\n    ) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n":
     types.UserMessagesDocument,
   "\n  fragment Room on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n":
     types.RoomFragmentDoc,
@@ -485,8 +485,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query UserMessages(\n    $order: MessageOrderType\n    $space: String!\n    $room: String\n    $user: String\n    $nextToken: String\n  ) {\n    listMessagesForSpace(\n      input: {\n        limit: 50\n        order: $order\n        space: $space\n        room: $room\n        userId: $user\n        nextToken: $nextToken\n      }\n    ) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query UserMessages(\n    $order: MessageOrderType\n    $space: String!\n    $room: String\n    $user: String\n    $nextToken: String\n  ) {\n    listMessagesForSpace(\n      input: {\n        limit: 50\n        order: $order\n        space: $space\n        room: $room\n        userId: $user\n        nextToken: $nextToken\n      }\n    ) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n"];
+  source: "\n  query UserMessages(\n    $order: MessageOrderType\n    $space: String!\n    $room: String\n    $user: String\n    $nextToken: String\n  ) {\n    userSpecificPosts: listMessagesForSpace(\n      input: {\n        limit: 50\n        order: $order\n        space: $space\n        room: $room\n        userId: $user\n        nextToken: $nextToken\n      }\n    ) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query UserMessages(\n    $order: MessageOrderType\n    $space: String!\n    $room: String\n    $user: String\n    $nextToken: String\n  ) {\n    userSpecificPosts: listMessagesForSpace(\n      input: {\n        limit: 50\n        order: $order\n        space: $space\n        room: $room\n        userId: $user\n        nextToken: $nextToken\n      }\n    ) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

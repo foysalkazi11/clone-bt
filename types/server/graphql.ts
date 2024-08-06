@@ -1223,6 +1223,8 @@ export type Mutation = {
   createInvite: Scalars["String"]["output"];
   /**   dynamo lambda resolver */
   createMessage?: Maybe<Message>;
+  /**   Message Copy */
+  createMessageCopy?: Maybe<Message>;
   createMessageMention?: Maybe<MentionedMessages>;
   /**
    *   START: private mutations
@@ -1235,8 +1237,6 @@ export type Mutation = {
   createNewMediaData: MediaTypesWithNextToken;
   /**   Meetup */
   createNewMeetup: Scalars["String"]["output"];
-  /**   Message Copy */
-  createNewMessageCopy?: Maybe<Message>;
   /**   Space */
   createNewSpace: Space;
   /**   SpaceArchive */
@@ -1356,6 +1356,10 @@ export type MutationCreateMessageArgs = {
   input?: InputMaybe<MessageInput>;
 };
 
+export type MutationCreateMessageCopyArgs = {
+  input?: InputMaybe<MessageInput>;
+};
+
 export type MutationCreateMessageMentionArgs = {
   _id?: InputMaybe<Scalars["String"]["input"]>;
   content?: InputMaybe<Scalars["String"]["input"]>;
@@ -1382,10 +1386,6 @@ export type MutationCreateNewMediaDataArgs = {
 
 export type MutationCreateNewMeetupArgs = {
   input: CreateNewMeetupInput;
-};
-
-export type MutationCreateNewMessageCopyArgs = {
-  input?: InputMaybe<MessageInput>;
 };
 
 export type MutationCreateNewSpaceArgs = {
@@ -1722,7 +1722,7 @@ export type PricingType = {
   __typename?: "PricingType";
   cost: Scalars["Float"]["output"];
   currency: Scalars["String"]["output"];
-  discount: Scalars["Float"]["output"];
+  discount: Scalars["String"]["output"];
 };
 
 export type Query = {
@@ -1797,6 +1797,7 @@ export type Query = {
   getUsersStatus?: Maybe<UsersActiveStatus>;
   linkPreview: UrlMetaData;
   listChatsUsers: ChatList;
+  listChatsUsersCopy: ChatList;
   listMentions: MentionedMessagesList;
   listMentionsCopy: MentionedMessagesList;
   /**   dynamodb lambda resolver */
@@ -1980,6 +1981,10 @@ export type QueryLinkPreviewArgs = {
 };
 
 export type QueryListChatsUsersArgs = {
+  input: ChatUsersQueryInput;
+};
+
+export type QueryListChatsUsersCopyArgs = {
   input: ChatUsersQueryInput;
 };
 
@@ -4094,7 +4099,7 @@ export type UserMessagesQueryVariables = Exact<{
 
 export type UserMessagesQuery = {
   __typename?: "Query";
-  listMessagesForSpace: {
+  userSpecificPosts: {
     __typename?: "MessageConnection";
     nextToken?: string | null;
     prevToken?: string | null;
@@ -4891,7 +4896,7 @@ export type GetAMediaDataQuery = {
         __typename?: "PricingType";
         cost: number;
         currency: string;
-        discount: number;
+        discount: string;
       } | null;
     };
   };
@@ -4942,7 +4947,7 @@ export type EditAMediaDataMutation = {
         __typename?: "PricingType";
         cost: number;
         currency: string;
-        discount: number;
+        discount: string;
       } | null;
     };
   };
@@ -11161,6 +11166,7 @@ export const UserMessagesDocument = {
         selections: [
           {
             kind: "Field",
+            alias: { kind: "Name", value: "userSpecificPosts" },
             name: { kind: "Name", value: "listMessagesForSpace" },
             arguments: [
               {

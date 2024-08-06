@@ -50,14 +50,14 @@ const ProfileFeed = ({ params }: PageProps) => {
   });
 
   const handleFetch = useCallback(async () => {
-    if (data?.listMessagesForSpace?.nextToken !== "") {
+    if (data?.userSpecificPosts?.nextToken !== "") {
       fetchMore({
         variables: {
-          nextToken: data?.listMessagesForSpace?.nextToken,
+          nextToken: data?.userSpecificPosts?.nextToken,
         },
       });
     }
-  }, [data?.listMessagesForSpace?.nextToken, fetchMore]);
+  }, [data?.userSpecificPosts?.nextToken, fetchMore]);
 
   const member = user?.getUserInfo;
   return (
@@ -136,7 +136,7 @@ const ProfileFeed = ({ params }: PageProps) => {
         </div>
         <h4 className={styles.divider}>Latest Posts</h4>
         <div className={styles.latestPostContainer}>
-          {data?.listMessagesForSpace.items.map((post) => (
+          {data?.userSpecificPosts.items.map((post) => (
             <Link
               key={post._id}
               href={navigation.toSpace({
