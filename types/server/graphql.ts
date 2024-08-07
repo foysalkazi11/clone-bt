@@ -608,7 +608,6 @@ export type FileInfo = {
 };
 
 export type FileInput = {
-  _id?: InputMaybe<Scalars["String"]["input"]>;
   downloadUrl?: InputMaybe<Scalars["String"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
   thumbnail?: InputMaybe<Scalars["String"]["input"]>;
@@ -777,8 +776,8 @@ export type ImageInfo = {
 
 export type ImageInput = {
   _id?: InputMaybe<Scalars["String"]["input"]>;
-  fileName?: InputMaybe<Scalars["String"]["input"]>;
-  hash?: InputMaybe<Scalars["String"]["input"]>;
+  imageHash?: InputMaybe<Scalars["String"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
   url?: InputMaybe<Scalars["String"]["input"]>;
 };
 
@@ -870,9 +869,9 @@ export type Media = {
   groupIds?: Maybe<Array<Group>>;
   hash?: Maybe<Scalars["String"]["output"]>;
   image?: Maybe<Scalars["String"]["output"]>;
+  imageHash?: Maybe<Scalars["String"]["output"]>;
   link?: Maybe<Scalars["String"]["output"]>;
   location?: Maybe<Scalars["String"]["output"]>;
-  mediaId: Scalars["String"]["output"];
   mediaType: MediaTypeEnum;
   messageId?: Maybe<Scalars["String"]["output"]>;
   modifiedAt?: Maybe<Scalars["String"]["output"]>;
@@ -922,15 +921,16 @@ export type MediaDataType = {
 };
 
 export type MediaFileInput = {
+  _id: Scalars["String"]["input"];
   chatId?: InputMaybe<Scalars["String"]["input"]>;
   createdAt?: InputMaybe<Scalars["String"]["input"]>;
   /**  1 */
   description?: InputMaybe<Scalars["String"]["input"]>;
   hash?: InputMaybe<Scalars["String"]["input"]>;
   image?: InputMaybe<Scalars["String"]["input"]>;
+  imageHash?: InputMaybe<Scalars["String"]["input"]>;
   link?: InputMaybe<Scalars["String"]["input"]>;
   linkType?: InputMaybe<LinkTypeEnum>;
-  mediaId: Scalars["String"]["input"];
   mediaType: MediaTypeEnum;
   messageId?: InputMaybe<Scalars["String"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
@@ -1162,10 +1162,12 @@ export type MessageConnection = {
 };
 
 export type MessageInput = {
+  blogId?: InputMaybe<Scalars["String"]["input"]>;
   content: Scalars["String"]["input"];
   files?: InputMaybe<Array<FileInput>>;
   images?: InputMaybe<Array<InputMaybe<ImageInput>>>;
   link?: InputMaybe<Scalars["String"]["input"]>;
+  /**  Should be removed */
   linkData?: InputMaybe<LinkData>;
   mentions?: InputMaybe<Array<Scalars["String"]["input"]>>;
   parentId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1812,6 +1814,7 @@ export type Query = {
   listPinMessagesCopy: PinMessageList;
   listReplyMessages: Array<Message>;
   listSearchContext: MessageConnection;
+  listSingleUserMessages: MessageConnection;
   listUserFileBundle: MediaTypesWithNextToken;
   listUserFiles: UserFiles;
   listUserImages: UserImages;
@@ -2036,6 +2039,10 @@ export type QueryListSearchContextArgs = {
   input: SearchContextInput;
 };
 
+export type QueryListSingleUserMessagesArgs = {
+  input: SingleUserMessagesInput;
+};
+
 export type QueryListUserFileBundleArgs = {
   input: UserFileBundleInput;
 };
@@ -2184,6 +2191,14 @@ export type SimpleSpaceRoom = {
   updatedAt: Scalars["AWSDateTime"]["output"];
 };
 
+export type SingleUserMessagesInput = {
+  limit: Scalars["Int"]["input"];
+  nextToken?: InputMaybe<Scalars["String"]["input"]>;
+  room?: InputMaybe<Scalars["String"]["input"]>;
+  space: Scalars["String"]["input"];
+  userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
 export type Space = {
   __typename?: "Space";
   _id: Scalars["ID"]["output"];
@@ -2284,6 +2299,8 @@ export type SpaceInvitesWithPagination = {
 };
 
 export type SpaceMessageInput = {
+  blogId?: InputMaybe<Scalars["String"]["input"]>;
+  filter?: InputMaybe<FileBundleFilter>;
   limit: Scalars["Int"]["input"];
   messageId?: InputMaybe<Scalars["String"]["input"]>;
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
@@ -2526,18 +2543,18 @@ export type UrlMetaData = {
   link?: Maybe<Scalars["String"]["output"]>;
   /**  images[0] */
   linkType?: Maybe<LinkTypeEnum>;
-  platform?: Maybe<Platform>;
   /**  slug */
-  title?: Maybe<Scalars["String"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
+  platform?: Maybe<Platform>;
 };
 
 export type UrlMetaDataInput = {
-  _id?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   image?: InputMaybe<Scalars["String"]["input"]>;
   link?: InputMaybe<Scalars["String"]["input"]>;
+  linkType?: InputMaybe<LinkTypeEnum>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
   platform?: InputMaybe<PlatformInput>;
-  title?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type UserChat = {
@@ -3171,10 +3188,10 @@ export type MessageFragmentFragment = {
   }> | null;
   link?: {
     __typename?: "UrlMetaData";
-    title?: string | null;
     image?: string | null;
     description?: string | null;
     link?: string | null;
+    title?: string | null;
     platform?: {
       __typename?: "Platform";
       name?: string | null;
@@ -3262,10 +3279,10 @@ export type MessageFragment = {
     }> | null;
     link?: {
       __typename?: "UrlMetaData";
-      title?: string | null;
       image?: string | null;
       description?: string | null;
       link?: string | null;
+      title?: string | null;
       platform?: {
         __typename?: "Platform";
         name?: string | null;
@@ -3334,10 +3351,10 @@ export type MessageFragment = {
   }> | null;
   link?: {
     __typename?: "UrlMetaData";
-    title?: string | null;
     image?: string | null;
     description?: string | null;
     link?: string | null;
+    title?: string | null;
     platform?: {
       __typename?: "Platform";
       name?: string | null;
@@ -3584,10 +3601,10 @@ export type DirectMessageFragment = {
   }> | null;
   link?: {
     __typename?: "UrlMetaData";
-    title?: string | null;
     image?: string | null;
     description?: string | null;
     link?: string | null;
+    title?: string | null;
     platform?: {
       __typename?: "Platform";
       name?: string | null;
@@ -3677,10 +3694,10 @@ export type DirectMessagesQuery = {
       }> | null;
       link?: {
         __typename?: "UrlMetaData";
-        title?: string | null;
         image?: string | null;
         description?: string | null;
         link?: string | null;
+        title?: string | null;
         platform?: {
           __typename?: "Platform";
           name?: string | null;
@@ -3747,10 +3764,10 @@ export type PostDirectMessageMutation = {
     }> | null;
     link?: {
       __typename?: "UrlMetaData";
-      title?: string | null;
       image?: string | null;
       description?: string | null;
       link?: string | null;
+      title?: string | null;
       platform?: {
         __typename?: "Platform";
         name?: string | null;
@@ -3818,10 +3835,10 @@ export type OnDirectMessageListSubscription = {
     }> | null;
     link?: {
       __typename?: "UrlMetaData";
-      title?: string | null;
       image?: string | null;
       description?: string | null;
       link?: string | null;
+      title?: string | null;
       platform?: {
         __typename?: "Platform";
         name?: string | null;
@@ -4141,10 +4158,10 @@ export type UserMessagesQuery = {
         }> | null;
         link?: {
           __typename?: "UrlMetaData";
-          title?: string | null;
           image?: string | null;
           description?: string | null;
           link?: string | null;
+          title?: string | null;
           platform?: {
             __typename?: "Platform";
             name?: string | null;
@@ -4213,10 +4230,10 @@ export type UserMessagesQuery = {
       }> | null;
       link?: {
         __typename?: "UrlMetaData";
-        title?: string | null;
         image?: string | null;
         description?: string | null;
         link?: string | null;
+        title?: string | null;
         platform?: {
           __typename?: "Platform";
           name?: string | null;
@@ -4472,10 +4489,10 @@ export type ListMessagesForRoomQuery = {
         }> | null;
         link?: {
           __typename?: "UrlMetaData";
-          title?: string | null;
           image?: string | null;
           description?: string | null;
           link?: string | null;
+          title?: string | null;
           platform?: {
             __typename?: "Platform";
             name?: string | null;
@@ -4544,10 +4561,10 @@ export type ListMessagesForRoomQuery = {
       }> | null;
       link?: {
         __typename?: "UrlMetaData";
-        title?: string | null;
         image?: string | null;
         description?: string | null;
         link?: string | null;
+        title?: string | null;
         platform?: {
           __typename?: "Platform";
           name?: string | null;
@@ -4738,12 +4755,12 @@ export type ShelfContentQuery = {
         image?: string | null;
         mediaType: MediaTypeEnum;
         hash?: string | null;
-        title?: string | null;
         thumbnail?: string | null;
         downloadUrl?: string | null;
         location?: string | null;
         size?: string | null;
         customThumbnail?: string | null;
+        title?: string | null;
       };
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -4799,12 +4816,12 @@ export type CreateNewMediaDataMutation = {
         image?: string | null;
         mediaType: MediaTypeEnum;
         hash?: string | null;
-        title?: string | null;
         thumbnail?: string | null;
         downloadUrl?: string | null;
         location?: string | null;
         size?: string | null;
         customThumbnail?: string | null;
+        title?: string | null;
       };
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -4840,9 +4857,9 @@ export type LinkPreviewQuery = {
     __typename?: "UrlMetaData";
     _id?: string | null;
     link?: string | null;
-    title?: string | null;
     description?: string | null;
     image?: string | null;
+    title?: string | null;
     platform?: {
       __typename?: "Platform";
       name?: string | null;
@@ -4880,12 +4897,12 @@ export type GetAMediaDataQuery = {
       image?: string | null;
       mediaType: MediaTypeEnum;
       hash?: string | null;
-      title?: string | null;
       thumbnail?: string | null;
       location?: string | null;
       size?: string | null;
       customThumbnail?: string | null;
       tags?: Array<string> | null;
+      title?: string | null;
       groupIds?: Array<{
         __typename?: "Group";
         _id: string;
@@ -4931,12 +4948,12 @@ export type EditAMediaDataMutation = {
       image?: string | null;
       mediaType: MediaTypeEnum;
       hash?: string | null;
-      title?: string | null;
       thumbnail?: string | null;
       location?: string | null;
       size?: string | null;
       customThumbnail?: string | null;
       tags?: Array<string> | null;
+      title?: string | null;
       groupIds?: Array<{
         __typename?: "Group";
         _id: string;
@@ -5483,10 +5500,10 @@ export type SpaceMessageQuery = {
         }> | null;
         link?: {
           __typename?: "UrlMetaData";
-          title?: string | null;
           image?: string | null;
           description?: string | null;
           link?: string | null;
+          title?: string | null;
           platform?: {
             __typename?: "Platform";
             name?: string | null;
@@ -5555,10 +5572,10 @@ export type SpaceMessageQuery = {
       }> | null;
       link?: {
         __typename?: "UrlMetaData";
-        title?: string | null;
         image?: string | null;
         description?: string | null;
         link?: string | null;
+        title?: string | null;
         platform?: {
           __typename?: "Platform";
           name?: string | null;
@@ -5654,10 +5671,10 @@ export type RepliesQuery = {
       }> | null;
       link?: {
         __typename?: "UrlMetaData";
-        title?: string | null;
         image?: string | null;
         description?: string | null;
         link?: string | null;
+        title?: string | null;
         platform?: {
           __typename?: "Platform";
           name?: string | null;
@@ -5726,10 +5743,10 @@ export type RepliesQuery = {
     }> | null;
     link?: {
       __typename?: "UrlMetaData";
-      title?: string | null;
       image?: string | null;
       description?: string | null;
       link?: string | null;
+      title?: string | null;
       platform?: {
         __typename?: "Platform";
         name?: string | null;
@@ -5824,10 +5841,10 @@ export type OnSpaceMessageSubscription = {
       }> | null;
       link?: {
         __typename?: "UrlMetaData";
-        title?: string | null;
         image?: string | null;
         description?: string | null;
         link?: string | null;
+        title?: string | null;
         platform?: {
           __typename?: "Platform";
           name?: string | null;
@@ -5896,10 +5913,10 @@ export type OnSpaceMessageSubscription = {
     }> | null;
     link?: {
       __typename?: "UrlMetaData";
-      title?: string | null;
       image?: string | null;
       description?: string | null;
       link?: string | null;
+      title?: string | null;
       platform?: {
         __typename?: "Platform";
         name?: string | null;
@@ -5994,10 +6011,10 @@ export type CreatePostMutation = {
       }> | null;
       link?: {
         __typename?: "UrlMetaData";
-        title?: string | null;
         image?: string | null;
         description?: string | null;
         link?: string | null;
+        title?: string | null;
         platform?: {
           __typename?: "Platform";
           name?: string | null;
@@ -6066,10 +6083,10 @@ export type CreatePostMutation = {
     }> | null;
     link?: {
       __typename?: "UrlMetaData";
-      title?: string | null;
       image?: string | null;
       description?: string | null;
       link?: string | null;
+      title?: string | null;
       platform?: {
         __typename?: "Platform";
         name?: string | null;
@@ -6164,10 +6181,10 @@ export type EditPostMutation = {
       }> | null;
       link?: {
         __typename?: "UrlMetaData";
-        title?: string | null;
         image?: string | null;
         description?: string | null;
         link?: string | null;
+        title?: string | null;
         platform?: {
           __typename?: "Platform";
           name?: string | null;
@@ -6236,10 +6253,10 @@ export type EditPostMutation = {
     }> | null;
     link?: {
       __typename?: "UrlMetaData";
-      title?: string | null;
       image?: string | null;
       description?: string | null;
       link?: string | null;
+      title?: string | null;
       platform?: {
         __typename?: "Platform";
         name?: string | null;
@@ -6533,7 +6550,11 @@ export const MessageFragmentFragmentDoc = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "title" } },
+                {
+                  kind: "Field",
+                  alias: { kind: "Name", value: "title" },
+                  name: { kind: "Name", value: "name" },
+                },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
                 { kind: "Field", name: { kind: "Name", value: "link" } },
@@ -6807,7 +6828,11 @@ export const MessageFragmentDoc = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "title" } },
+                {
+                  kind: "Field",
+                  alias: { kind: "Name", value: "title" },
+                  name: { kind: "Name", value: "name" },
+                },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
                 { kind: "Field", name: { kind: "Name", value: "link" } },
@@ -7010,7 +7035,11 @@ export const DirectMessageFragmentDoc = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "title" } },
+                {
+                  kind: "Field",
+                  alias: { kind: "Name", value: "title" },
+                  name: { kind: "Name", value: "name" },
+                },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
                 { kind: "Field", name: { kind: "Name", value: "link" } },
@@ -9585,7 +9614,11 @@ export const DirectMessagesDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "title" } },
+                {
+                  kind: "Field",
+                  alias: { kind: "Name", value: "title" },
+                  name: { kind: "Name", value: "name" },
+                },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
                 { kind: "Field", name: { kind: "Name", value: "link" } },
@@ -9784,7 +9817,11 @@ export const PostDirectMessageDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "title" } },
+                {
+                  kind: "Field",
+                  alias: { kind: "Name", value: "title" },
+                  name: { kind: "Name", value: "name" },
+                },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
                 { kind: "Field", name: { kind: "Name", value: "link" } },
@@ -10033,7 +10070,11 @@ export const OnDirectMessageListDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "title" } },
+                {
+                  kind: "Field",
+                  alias: { kind: "Name", value: "title" },
+                  name: { kind: "Name", value: "name" },
+                },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
                 { kind: "Field", name: { kind: "Name", value: "link" } },
@@ -11348,7 +11389,11 @@ export const UserMessagesDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "title" } },
+                {
+                  kind: "Field",
+                  alias: { kind: "Name", value: "title" },
+                  name: { kind: "Name", value: "name" },
+                },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
                 { kind: "Field", name: { kind: "Name", value: "link" } },
@@ -12123,7 +12168,11 @@ export const ListMessagesForRoomDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "title" } },
+                {
+                  kind: "Field",
+                  alias: { kind: "Name", value: "title" },
+                  name: { kind: "Name", value: "name" },
+                },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
                 { kind: "Field", name: { kind: "Name", value: "link" } },
@@ -12955,7 +13004,8 @@ export const ShelfContentDocument = {
                             },
                             {
                               kind: "Field",
-                              name: { kind: "Name", value: "title" },
+                              alias: { kind: "Name", value: "title" },
+                              name: { kind: "Name", value: "name" },
                             },
                             {
                               kind: "Field",
@@ -13203,7 +13253,8 @@ export const CreateNewMediaDataDocument = {
                             },
                             {
                               kind: "Field",
-                              name: { kind: "Name", value: "title" },
+                              alias: { kind: "Name", value: "title" },
+                              name: { kind: "Name", value: "name" },
                             },
                             {
                               kind: "Field",
@@ -13356,7 +13407,11 @@ export const LinkPreviewDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "link" } },
-                { kind: "Field", name: { kind: "Name", value: "title" } },
+                {
+                  kind: "Field",
+                  alias: { kind: "Name", value: "title" },
+                  name: { kind: "Name", value: "name" },
+                },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 {
@@ -13472,7 +13527,11 @@ export const GetAMediaDataDocument = {
                         name: { kind: "Name", value: "mediaType" },
                       },
                       { kind: "Field", name: { kind: "Name", value: "hash" } },
-                      { kind: "Field", name: { kind: "Name", value: "title" } },
+                      {
+                        kind: "Field",
+                        alias: { kind: "Name", value: "title" },
+                        name: { kind: "Name", value: "name" },
+                      },
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "thumbnail" },
@@ -13631,7 +13690,11 @@ export const EditAMediaDataDocument = {
                         name: { kind: "Name", value: "mediaType" },
                       },
                       { kind: "Field", name: { kind: "Name", value: "hash" } },
-                      { kind: "Field", name: { kind: "Name", value: "title" } },
+                      {
+                        kind: "Field",
+                        alias: { kind: "Name", value: "title" },
+                        name: { kind: "Name", value: "name" },
+                      },
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "thumbnail" },
@@ -15783,7 +15846,11 @@ export const SpaceMessageDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "title" } },
+                {
+                  kind: "Field",
+                  alias: { kind: "Name", value: "title" },
+                  name: { kind: "Name", value: "name" },
+                },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
                 { kind: "Field", name: { kind: "Name", value: "link" } },
@@ -16065,7 +16132,11 @@ export const RepliesDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "title" } },
+                {
+                  kind: "Field",
+                  alias: { kind: "Name", value: "title" },
+                  name: { kind: "Name", value: "name" },
+                },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
                 { kind: "Field", name: { kind: "Name", value: "link" } },
@@ -16347,7 +16418,11 @@ export const OnSpaceMessageDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "title" } },
+                {
+                  kind: "Field",
+                  alias: { kind: "Name", value: "title" },
+                  name: { kind: "Name", value: "name" },
+                },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
                 { kind: "Field", name: { kind: "Name", value: "link" } },
@@ -16629,7 +16704,11 @@ export const CreatePostDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "title" } },
+                {
+                  kind: "Field",
+                  alias: { kind: "Name", value: "title" },
+                  name: { kind: "Name", value: "name" },
+                },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
                 { kind: "Field", name: { kind: "Name", value: "link" } },
@@ -16911,7 +16990,11 @@ export const EditPostDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "title" } },
+                {
+                  kind: "Field",
+                  alias: { kind: "Name", value: "title" },
+                  name: { kind: "Name", value: "name" },
+                },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
                 { kind: "Field", name: { kind: "Name", value: "link" } },

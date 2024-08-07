@@ -25,7 +25,7 @@ gql(`
       url
     }
     link {
-      title
+      title: name
       image
       description
       link

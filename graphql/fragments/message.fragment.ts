@@ -41,7 +41,7 @@ export const MESSAGE_FRAGMENT = gql(`
     isPinned
     totalReplies
     link {
-      title
+      title: name
       image
       description
       link

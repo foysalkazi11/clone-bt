@@ -76,7 +76,7 @@ export const GET_SHELF_CONTENT = gql(`
           image
           mediaType
           hash
-          title
+          title: name
           thumbnail
           downloadUrl
           location
@@ -128,7 +128,7 @@ export const CREATE_NEW_MEDIA_DATA = gql(`
           image
           mediaType
           hash
-          title
+          title: name
           thumbnail
           downloadUrl
           location
@@ -163,7 +163,7 @@ export const LINK_PREVIEW = gql(`
   linkPreview(link: $link) {
     _id
 		link
-		title
+		title: name
 		description
 		image
 		platform{
@@ -196,7 +196,7 @@ query GetAMediaData($mediaId: String!) {
         image
         mediaType
         hash
-        title
+        title: name
         thumbnail
       location
       size
@@ -238,7 +238,7 @@ mutation EditAMediaData($input: EditMediaFileInput!) {
         image
         mediaType
         hash
-        title
+        title: name
         thumbnail
       location
       size
