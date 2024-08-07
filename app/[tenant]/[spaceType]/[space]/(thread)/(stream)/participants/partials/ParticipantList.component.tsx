@@ -81,6 +81,7 @@ const ParticipantList = (props: { searchTerm: string }) => {
                         ? observer
                         : null
                     }
+                    // className={styles.gridContainer}
                   >
                     <Grid
                       {...(member as Member)}
