@@ -82,7 +82,7 @@ const ParticipantList = (props: { searchTerm: string }) => {
       </header>
 
       <section className={styles.container}>
-        {showList ? (
+        {!showList ? (
           <ul className={styles.list}>
             {loading ? (
               <ListSkeleton />
@@ -121,6 +121,7 @@ const ParticipantList = (props: { searchTerm: string }) => {
                         ? observer
                         : null
                     }
+                    // className={styles.gridContainer}
                   >
                     <Grid
                       {...(member as Member)}
