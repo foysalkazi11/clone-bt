@@ -1,0 +1,53 @@
+@import "mixins";
+.mediaDetailsContainer {
+  @include sidePanelPaddingWrapper;
+  @include autoScrollbar(5px);
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+
+  &__title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--color-black-1);
+    padding-bottom: 2rem;
+  }
+  &__descriptionBody {
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: #70778b;
+
+    line-height: 1.8rem;
+  }
+
+  &__tagsContainer {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  &__pricingContainer {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+  &__propertiesContainer {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+    font-size: 1.4rem;
+    color: var(--color-black-1);
+    padding-bottom: 0.5rem;
+    gap: 1rem;
+
+    &--property {
+      font-weight: 600;
+      text-align: end;
+    }
+    &--value {
+      font-weight: 400;
+    }
+  }
+}
