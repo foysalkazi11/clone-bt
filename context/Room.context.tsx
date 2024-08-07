@@ -6,6 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { GetSpaceRoomByIdQuery } from "@type/graphql";
 
+const regex = /rooms\/([^\/]+)/;
 type TRoom = GetSpaceRoomByIdQuery["getSpaceRoomById"];
 interface IRoomContext extends TRoom {
   slug: string;
@@ -28,21 +29,34 @@ export const DEFAULT_ROOM: IRoomContext = {
 export const RoomContext = createContext<IRoomContext>(DEFAULT_ROOM);
 
 interface RoomProviderProps {
-  slug: string;
-  data: GetSpaceRoomByIdQuery["getSpaceRoomById"] | null;
+  // slug: string;
+  // data: GetSpaceRoomByIdQuery["getSpaceRoomById"] | null;
+  space: string;
   children: React.ReactNode;
 }
 const RoomProvider = (props: RoomProviderProps) => {
-  const { children, slug, data } = props;
+  const { children, space } = props;
 
-  const [room, setRoom] = useState<IRoomContext>({
-    _id: data?._id ?? "",
-    name: data?.name ?? "",
-    slug: slug,
-    roomSlug: slug,
-    description: data?.description ?? "",
-    isPrivate: data?.isPrivate ?? false,
-    isRoom: true,
+  const pathName = usePathname();
+  const roomSlug = pathName.match(regex)?.[1];
+
+  const [room, setRoom] = useState<IRoomContext>(DEFAULT_ROOM);
+
+  useQuery(GET_ROOM, {
+    variables: {
+      input: {
+        spaceId: space,
+        spaceRoomId: roomSlug!,
+      },
+    },
+    skip: !roomSlug,
+    onCompleted: ({ getSpaceRoomById }) => {
+      setRoom({
+        ...getSpaceRoomById,
+        roomSlug: getSpaceRoomById.slug,
+        isRoom: true,
+      });
+    },
   });
 
   const exitRoom = () => {

@@ -8,7 +8,6 @@ import { faEllipsisH } from "@fortawesome/pro-regular-svg-icons";
 import { format, parseISO } from "date-fns";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import { faPaperPlane, faTrash } from "@fortawesome/pro-light-svg-icons";
-import { TInviteUser } from "../../page";
 import { InviteInput, InviteType, RoleType } from "@type/graphql";
 import useInviteUser from "hooks/api/useInviteUser";
 import {
@@ -19,6 +18,7 @@ import { useMutation } from "@apollo/client";
 import { WITHDRAW_INVITE } from "@graphql/invited.graphql";
 import { updateSpaceInviteList, updateTenantInviteList } from "../utils";
 import useWithdrawInvite from "hooks/api/useWithdrawInvite";
+import { TInviteUser } from "@atomic/organism/invite/sentInvite/SentInvite.component";
 
 function getUserName(email: string) {
   // Define common separators

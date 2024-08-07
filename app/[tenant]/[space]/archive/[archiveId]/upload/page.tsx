@@ -63,6 +63,7 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
       } = singleFile;
       if (file.type.startsWith("image")) {
         images.push({
+          // @ts-ignore
           hash,
           url,
           fileName: file.name,

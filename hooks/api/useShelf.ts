@@ -39,7 +39,7 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
             return client.evict({
               id: client.identify({
                 __typename: "MediaType",
-                _id: files[0].mediaId,
+                _id: files[0]._id,
               }),
             });
           }
@@ -52,15 +52,13 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
                   archive._id === archiveId
                     ? {
                         ...archive,
-                        files: archive?.files?.includes(
-                          files?.[0].mediaId || "",
-                        )
+                        files: archive?.files?.includes(files?.[0]._id || "")
                           ? archive.files?.filter(
-                              (file) => file !== files?.[0].mediaId || "",
+                              (file) => file !== files?.[0]._id || "",
                             )
                           : [
                               ...(archive.files || []),
-                              ...(files?.map((file) => file?.mediaId) || []),
+                              ...(files?.map((file) => file?._id) || []),
                             ],
                       }
                     : archive,
