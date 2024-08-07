@@ -1,14 +1,18 @@
 import { useApolloClient } from "@apollo/client";
 import { addMessageToThread } from "@graphql/cache/_thread";
 import { SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
+import { OnSpaceMessageSubscription } from "@type/graphql";
 import { useUser } from "context/Auth.context";
 import { useSpace } from "context/Space.context";
+import { useTenant } from "context/Tenant.context";
+import { useCallback } from "react";
+import pushNotification from "utils/ui/pushNotification";
 
-const useSubscribe = (subscribeToMore: any) => {
-  const { id: space } = useSpace();
+const useSubscribe = (space: string, subscribeToMore: any) => {
   const { id } = useUser();
+  const { name } = useTenant();
   const { cache } = useApolloClient();
-  const onSubscribe = () => {
+  const onSubscribe = useCallback(() => {
     subscribeToMore({
       document: SUBCRIBE_SPACE_MESSAGE,
       variables: { space },
@@ -16,16 +20,22 @@ const useSubscribe = (subscribeToMore: any) => {
       updateQuery: (prev, { subscriptionData }) => {
         if (!subscriptionData) return prev;
         if (!subscriptionData.data) return prev;
-        const message = subscriptionData.data?.onCreateMessageBySpaceId;
+        const message = (subscriptionData.data as OnSpaceMessageSubscription)
+          ?.onCreateMessageBySpaceId;
 
-        // For my own message cache shouldn't update for websocket ping
         const isMyMessage = message.senderProfile?._id === id;
         if (isMyMessage) return prev;
 
         addMessageToThread(cache, message);
+        pushNotification(`${name} : ${message.spaceInfo?.name}`, {
+          body: `You have a new message`,
+          image: message.senderProfile?.image ?? "/default-user.jpg",
+          icon: message.senderProfile?.image ?? "/default-user.jpg",
+          tag: "message",
+        });
       },
     });
-  };
+  }, [cache, id, name, space, subscribeToMore]);
   return onSubscribe;
 };
 

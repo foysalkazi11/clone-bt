@@ -1,7 +1,11 @@
 "use client";
 
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { faChevronRight } from "@fortawesome/pro-light-svg-icons";
+import {
+  faChevronRight,
+  faDoorClosed,
+  faGrid,
+} from "@fortawesome/pro-light-svg-icons";
 import { faHome } from "@fortawesome/pro-solid-svg-icons";
 
 import Link from "next/link";
@@ -11,6 +15,7 @@ import styles from "../Header.module.scss";
 import { useRoom } from "context/Room.context";
 import { useParams } from "next/navigation";
 import { useSpace } from "context/Space.context";
+import { faBtSpace } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
 const Breadcrumb = () => {
   const { tenant, space } = useParams<Params>();
@@ -32,7 +37,10 @@ const Breadcrumb = () => {
           href={`/${tenant}/space/home/participants`}
         >
           <Icon icon={faChevronRight} size={16} />
-          Space Hub
+          <div>
+            <Icon icon={faBtSpace} size={16} className="mr-5" />
+            Space Hub
+          </div>
         </Link>
         {!isHome && (
           <button onClick={exitRoom}>
@@ -41,16 +49,22 @@ const Breadcrumb = () => {
               href={`/${tenant}/${space}/participants`}
             >
               <Icon icon={faChevronRight} size={16} />
-              {space}
+              <div>
+                <Icon icon={faGrid} size={16} className="mr-5" />
+                {space}
+              </div>
             </Link>
           </button>
         )}
-        {_id && (
-          <Link className={styles.active} href={"#"}>
-            <Icon icon={faChevronRight} size={16} />
+        (roomId && (
+        <Link href={`/${tenant}/${space}/participants`}>
+          <Icon icon={faChevronRight} size={16} />
+          <div>
+            <Icon icon={faDoorClosed} size={16} className="mr-5" />
             {name}
-          </Link>
-        )}
+          </div>
+        </Link>
+        ))
       </div>
     </Fragment>
   );

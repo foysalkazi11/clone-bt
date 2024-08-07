@@ -2,7 +2,6 @@
 
 import { useSpace } from "context/Space.context";
 import React, { Fragment } from "react";
-
 import { useApolloClient, useQuery } from "@apollo/client";
 import { faFolders } from "@fortawesome/pro-light-svg-icons";
 import { NOTIFICATIONS } from "@graphql/notification.graphql";
@@ -22,7 +21,6 @@ import {
 } from "data/menu";
 
 import Link from "./Link";
-import createNumArray from "utils/arrar/createNumArray";
 import useNavigation from "hooks/useNavigation";
 import { useRoom } from "context/Room.context";
 import routes from "routes";

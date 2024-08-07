@@ -43,7 +43,7 @@ interface SpaceProps {
   };
 }
 const Space = ({ params }: PageProps) => {
-  const { existInTenant, id: user } = useUser();
+  const { id: user, existInTenant } = useUser();
   const { name, banner } = useTenant();
 
   const { data: globalSpaces, loading: globalSpacesLoading } = useQuery(
@@ -101,7 +101,6 @@ const Space = ({ params }: PageProps) => {
                   </Link>
                 </div>
                 <div className={styles.headlineBottomBorder}> </div>
-
                 <CarouselContainer>
                   <Spaces
                     loading={recentSpacesLoading}

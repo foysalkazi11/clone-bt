@@ -21,9 +21,6 @@ import React, { useEffect, useRef, useState } from "react";
 import routes from "routes";
 import getDateDistance from "utils/date/getDateDistance";
 import styles from "./ContentList.module.scss";
-import MediaModal, {
-  useModal,
-} from "@atomic/molecules/Modal/Media/MediaModal.component";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useNavigation from "hooks/useNavigation";
 import { useSpace } from "context/Space.context";
@@ -31,9 +28,14 @@ import useShelf, { useShelves } from "hooks/api/useShelf";
 import createNumArray from "utils/arrar/createNumArray";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import useStream from "hooks/api/useStream";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import getFileExtension from "utils/string/getFileExtension";
 import TippyTooltip from "library/tippy";
+import MediaRollOverInfo from "./partials/MediaRollOverInfo.component";
+import getUserName from "utils/string/userName";
+import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
+import getLocaleDateString from "utils/date/getLocaleDateString";
+import Viewer, { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 
 interface ContentListProps {
   loading: boolean;
@@ -41,7 +43,7 @@ interface ContentListProps {
   observer: (node: any) => (() => void | undefined) | undefined;
   contentFrom?: "archive" | "pageContent";
   onAvatarClick?: (value: string) => void;
-  onFileIconClick?: (value: string) => void;
+  onFileIconClick?: (value: string, mediaType: MediaTypeEnum) => void;
 }
 const ContentList = (props: ContentListProps) => {
   const {
@@ -64,23 +66,29 @@ const ContentList = (props: ContentListProps) => {
   const toggleShelf = useShelf(shelves);
   const { addToStream } = useStream();
   const isMobile = useMediaQuery("sm");
+  const router = useRouter();
 
   return (
     <section className={styles.contentContainer}>
-      <MediaModal {...modal} />
+      <Viewer {...modal} />
       {loading ? (
         <ImageLoading />
       ) : (
         contents.map((item, index) => {
-          const { _id, senderInfo, roomInfo, spaceInfo, createdAt, media } =
-            item;
+          const {
+            _id,
+            senderInfo,
+            roomInfo,
+            spaceInfo,
+            createdAt,
+            media,
+            modifiedAt,
+          } = item;
           const { name, hash, type, url, mediaType } = media;
           const { thumbnail, icon } = getImage(media);
           const timestamp = createdAt && getDateDistance(createdAt);
           const isLastItem = index + 1 === contents.length;
-          const useName = senderInfo?.firstName
-            ? `${senderInfo?.firstName} ${senderInfo?.lastName}`
-            : senderInfo?.displayName;
+          const userName = getUserName(senderInfo);
 
           return (
             <figure
@@ -88,14 +96,52 @@ const ContentList = (props: ContentListProps) => {
               ref={isLastItem ? props.observer : undefined}
               className={styles.image}
             >
-              <IconButton
-                variant="white"
-                icon={faInfo}
-                className={styles.image__info}
-                size={20}
-                iconSize={14}
-                title={spaceInfo?.name!}
-              />
+              <TippyTooltip
+                arrow={false}
+                content={
+                  <MediaRollOverInfo
+                    thumbnail={thumbnail}
+                    name={name || ""}
+                    info={[
+                      { Size: media?.size || "" },
+                      {
+                        Formate: capitalizeFirstLetter(
+                          mediaType?.toLowerCase() || "",
+                        ),
+                      },
+                      {
+                        "Date Added": getLocaleDateString(
+                          new Date(createdAt || ""),
+                        ),
+                      },
+                      {
+                        "Date Modified": getLocaleDateString(
+                          new Date(modifiedAt || createdAt || ""),
+                        ),
+                      },
+                      {
+                        "Date Created": getLocaleDateString(
+                          new Date(createdAt || ""),
+                        ),
+                      },
+                      { "Added by": userName },
+                    ]}
+                  />
+                }
+              >
+                <IconButton
+                  variant="white"
+                  icon={faInfo}
+                  className={styles.image__info}
+                  size={20}
+                  iconSize={14}
+                  title={spaceInfo?.name!}
+                  onClick={() =>
+                    contentFrom === "archive" &&
+                    router.push(`${params?.archiveId}/details/${_id}`)
+                  }
+                />
+              </TippyTooltip>
               <img
                 onClick={() => getDetails(media, modal.onShow)}
                 src={thumbnail}
@@ -107,7 +153,10 @@ const ContentList = (props: ContentListProps) => {
                     size={20}
                     className="mr-5"
                     onClick={() =>
-                      onFileIconClick(getFileExtension(media?.url || ""))
+                      onFileIconClick(
+                        getFileExtension(media?.url || ""),
+                        mediaType,
+                      )
                     }
                   >
                     {icon}
@@ -124,10 +173,16 @@ const ContentList = (props: ContentListProps) => {
                     src={senderInfo?.image}
                     size="1.6rem"
                     className="mr-10"
-                    userName={useName || ""}
+                    userName={userName || ""}
                     avatarClick={() => onAvatarClick(senderInfo?._id || "")}
                   />
-                  {!isMobile && <p>{timestamp}</p>}
+                  {!isMobile && (
+                    <p>
+                      {timestamp === "less than a minute"
+                        ? "Seconds ago"
+                        : timestamp}
+                    </p>
+                  )}
                   <span>
                     <Link
                       href={
@@ -142,12 +197,16 @@ const ContentList = (props: ContentListProps) => {
                               },
                             })
                       }
-                      className="mr-5"
+                      // className="mr-5"
                     >
                       <IconButton
                         variant="fade"
-                        icon={faCommentLines}
-                        size={25}
+                        icon={
+                          contentFrom === "archive"
+                            ? faCommentLines
+                            : faBarsStaggered
+                        }
+                        size={20}
                         iconSize={16}
                       />
                     </Link>
@@ -242,16 +301,19 @@ const ContentList = (props: ContentListProps) => {
                                 title: "Delete",
                                 icon: faTrash,
                                 handler: () =>
-                                  toggleShelf({
-                                    files: [
-                                      {
-                                        mediaId: _id!,
-                                        mediaType: media.mediaType,
-                                      },
-                                    ],
-                                    archiveId: params.archiveId,
-                                    spaceId,
-                                  }),
+                                  toggleShelf(
+                                    {
+                                      files: [
+                                        {
+                                          mediaId: _id!,
+                                          mediaType: media.mediaType,
+                                        },
+                                      ],
+                                      archiveId: params.archiveId,
+                                      spaceId,
+                                    },
+                                    "REMOVE",
+                                  ),
                               },
                             ]
                           : []),
@@ -260,7 +322,7 @@ const ContentList = (props: ContentListProps) => {
                       <IconButton
                         variant="fade"
                         icon={faEllipsisV}
-                        size={25}
+                        size={20}
                         iconSize={16}
                       />
                     </Menu>
@@ -296,10 +358,14 @@ function MediaHeading({ name }: { name: string }) {
     <>
       {isTruncatedHeading ? (
         <TippyTooltip content={name}>
-          <h6 ref={headingRef}>{name}</h6>
+          <h6 className="truncate line-clamp-one" ref={headingRef}>
+            {name}
+          </h6>
         </TippyTooltip>
       ) : (
-        <h6 ref={headingRef}>{name}</h6>
+        <h6 className="truncate line-clamp-one" ref={headingRef}>
+          {name}
+        </h6>
       )}
     </>
   );
@@ -307,27 +373,39 @@ function MediaHeading({ name }: { name: string }) {
 
 type Media = ContentsQuery["listUserFileBundle"]["mediaData"][number]["media"];
 
-function getImage(media: Media): {
+export function getImage(media: Media): {
   thumbnail: string;
   icon: string;
 } {
-  const { mediaType: type } = media;
+  const type = media?.mediaType;
+  if (!type) return { thumbnail: "", icon: "unknown" };
   if (type === MediaTypeEnum.Image) {
-    return { thumbnail: media.url!, icon: "gallery" };
+    return { thumbnail: media?.customThumbnail || media.url!, icon: "gallery" };
   } else if (type === MediaTypeEnum.File) {
     const fileIcon =
       FILE_TYPE_ICONS[media.type!] ||
-      FILE_TYPE_ICONS[getFileExtension(media.name || "unknown")];
+      FILE_TYPE_ICONS[getFileExtension(media.url || "unknown")];
     return {
-      thumbnail: media.thumbnail ?? `/icons/${fileIcon}.svg`,
+      thumbnail:
+        media?.customThumbnail || media.thumbnail || `/icons/${fileIcon}.svg`,
       icon: fileIcon,
     };
   } else if (type === MediaTypeEnum.Link) {
-    return { thumbnail: media.image ?? "", icon: "link" };
+    return {
+      thumbnail: media?.customThumbnail || media.image || "",
+      icon: "link",
+    };
   } else if (type === MediaTypeEnum.Blog) {
-    return { thumbnail: media.image ?? "/placeholder/blog.png", icon: "blog" };
+    return {
+      thumbnail:
+        media?.customThumbnail || media.image || "/placeholder/blog.png",
+      icon: "blog",
+    };
   } else {
-    return { thumbnail: media.image!, icon: "unknown" };
+    return {
+      thumbnail: media?.customThumbnail || media.image! || "",
+      icon: "unknown",
+    };
   }
 }
 

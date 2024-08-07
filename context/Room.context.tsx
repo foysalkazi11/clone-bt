@@ -15,7 +15,7 @@ interface IRoomContext extends TRoom {
 }
 
 export const DEFAULT_ROOM: IRoomContext = {
-  __typename: "SpaceRoom",
+  __typename: "SpaceRoomPopulated",
   _id: "",
   name: "",
   slug: "",

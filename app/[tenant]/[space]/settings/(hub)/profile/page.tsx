@@ -20,6 +20,9 @@ import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { useRouter } from "next/navigation";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { faCloudArrowUp, faUpload } from "@fortawesome/pro-regular-svg-icons";
+import Upload from "@atomic/organism/Upload/Upload.component";
 
 const tenantSchema = z.object({
   tenantName: z.string(),
@@ -224,16 +227,25 @@ const TenantProfile = ({ params }: PageProps) => {
 export default TenantProfile;
 
 const TenantImage = ({ title, recommended, state, setState }: any) => {
+  const onUpload = (files: FileList) => {
+    setState(files[0]);
+  };
+
   return (
     <fieldset className={styles.upload}>
       <h5>{title}</h5>
       <p>Recommended {recommended}</p>
-      <label>
-        <p>
-          Drag and drop file here or <i>browse</i> to choose file
-        </p>
-        <input type="file" onChange={(e) => setState(e.target.files?.[0]!)} />
-      </label>
+      <Upload dragClass={styles.upload_dragging} onUpload={onUpload}>
+        {(isDragging) =>
+          isDragging ? (
+            <Icon icon={faCloudArrowUp} size={50} />
+          ) : (
+            <p>
+              Drag and drop file here or <i>browse</i> to choose file
+            </p>
+          )
+        }
+      </Upload>
       {state && (
         <img className={styles.upload__preview} src={getImage(state)} alt="" />
       )}

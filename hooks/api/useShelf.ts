@@ -10,9 +10,6 @@ import {
 } from "@type/graphql";
 import { useRoom } from "context/Room.context";
 import { useSpace } from "context/Space.context";
-import { el } from "date-fns/locale";
-import { toastSuccess } from "library/toast";
-import { useMemo } from "react";
 
 interface AddToShelf {
   files: string[];
@@ -48,7 +45,7 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
           }
           client.writeQuery({
             query: GET_ARCHIVES,
-            variables: { spaceId: spaceId || "" },
+            variables: { roomId: "", spaceId: spaceId || "" },
             data: {
               getAllSpaceArchives:
                 shelves?.map((archive) =>

@@ -167,6 +167,17 @@ export type CreateEditGroup = {
   liveFilters?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
+export type CreateEditMediaFileInput = {
+  access?: InputMaybe<SpaceAccessEnum>;
+  customThumbnail?: InputMaybe<Scalars["String"]["input"]>;
+  /**  1 */
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  groupIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  pricing?: InputMaybe<MediaPricingInput>;
+  tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
+};
+
 export type CreateEditMeetup = {
   description?: InputMaybe<Scalars["String"]["input"]>;
   meetupDateString?: InputMaybe<Scalars["String"]["input"]>;
@@ -238,15 +249,22 @@ export type CreateEditSpaceEvent = {
 export type CreateEditSpaceRoom = {
   accessTo?: InputMaybe<AccessToType>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  discoveryImage?: InputMaybe<Scalars["String"]["input"]>;
   enablingAddingMembers?: InputMaybe<Scalars["Boolean"]["input"]>;
-  isActive?: InputMaybe<Scalars["Boolean"]["input"]>;
+  groupIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  isEnabledJoin?: InputMaybe<Scalars["Boolean"]["input"]>;
   isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isPublishedToDiscovery?: InputMaybe<Scalars["Boolean"]["input"]>;
   meetupSolutions?: InputMaybe<MeetupSolutionsInput>;
   members?: InputMaybe<Array<FacilitatorInput>>;
   name?: InputMaybe<Scalars["String"]["input"]>;
   participantsSettings?: InputMaybe<ParticipantsSettingsInput>;
   requestAccess?: InputMaybe<Scalars["Boolean"]["input"]>;
   roomAccess?: InputMaybe<SpaceAccessEnum>;
+  roomImage?: InputMaybe<ImageInput>;
+  slug?: InputMaybe<Scalars["String"]["input"]>;
+  streamSettings?: InputMaybe<StreamSettingsInput>;
+  userIds?: InputMaybe<Array<InviteUserWhileCreatingSpaceInput>>;
 };
 
 export type CreateEditTenant = {
@@ -354,21 +372,28 @@ export type CreateNewSpaceBlog = {
 
 export type CreateNewSpaceRoom = {
   accessTo?: InputMaybe<AccessToType>;
-  createdBy?: InputMaybe<Scalars["ID"]["input"]>;
+  createdBy?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  discoveryImage?: InputMaybe<Scalars["String"]["input"]>;
+  duration?: InputMaybe<Scalars["Float"]["input"]>;
   enablingAddingMembers?: InputMaybe<Scalars["Boolean"]["input"]>;
-  isActive?: InputMaybe<Scalars["Boolean"]["input"]>;
+  groupIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  isEnabledJoin?: InputMaybe<Scalars["Boolean"]["input"]>;
   isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
-  meetupSolutions?: InputMaybe<MeetupSolutionsInput>;
+  isPublishedToDiscovery?: InputMaybe<Scalars["Boolean"]["input"]>;
+  meetupSolutions: MeetupSolutionsInput;
   members?: InputMaybe<Array<FacilitatorInput>>;
   name: Scalars["String"]["input"];
   participantsSettings?: InputMaybe<ParticipantsSettingsInput>;
   requestAccess?: InputMaybe<Scalars["Boolean"]["input"]>;
   roomAccess?: InputMaybe<SpaceAccessEnum>;
+  roomImage?: InputMaybe<ImageInput>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
-  spaceId?: InputMaybe<Scalars["ID"]["input"]>;
+  spaceId?: InputMaybe<Scalars["String"]["input"]>;
   spaceSlug: Scalars["String"]["input"];
+  streamSettings?: InputMaybe<StreamSettingsInput>;
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
+  userIds?: InputMaybe<Array<InviteUserWhileCreatingSpaceInput>>;
 };
 
 export type CreateNewTenantInput = {
@@ -434,6 +459,11 @@ export type EditGroup = {
   slug: Scalars["String"]["input"];
 };
 
+export type EditMediaFileInput = {
+  editId: Scalars["String"]["input"];
+  editableObject: CreateEditMediaFileInput;
+};
+
 export type EditMeetup = {
   editableObject: CreateEditMeetup;
   slug: Scalars["String"]["input"];
@@ -446,7 +476,7 @@ export type EditMessageInput = {
   images?: InputMaybe<Array<InputMaybe<ImageInput>>>;
   link?: InputMaybe<Scalars["String"]["input"]>;
   linkData?: InputMaybe<LinkData>;
-  mentions?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  mentions?: InputMaybe<Array<Scalars["String"]["input"]>>;
   parentId?: InputMaybe<Scalars["String"]["input"]>;
   replySiblingId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
@@ -830,22 +860,30 @@ export enum LinkTypeEnum {
 export type Media = {
   __typename?: "Media";
   _id: Scalars["ID"]["output"];
+  access?: Maybe<SpaceAccessEnum>;
   author?: Maybe<Scalars["ID"]["output"]>;
   chatId?: Maybe<Scalars["String"]["output"]>;
   createdAt?: Maybe<Scalars["String"]["output"]>;
+  customThumbnail?: Maybe<Scalars["String"]["output"]>;
   description?: Maybe<Scalars["String"]["output"]>;
   downloadUrl?: Maybe<Scalars["String"]["output"]>;
+  groupIds?: Maybe<Array<Group>>;
   hash?: Maybe<Scalars["String"]["output"]>;
   image?: Maybe<Scalars["String"]["output"]>;
   link?: Maybe<Scalars["String"]["output"]>;
+  location?: Maybe<Scalars["String"]["output"]>;
   mediaId: Scalars["String"]["output"];
   mediaType: MediaTypeEnum;
   messageId?: Maybe<Scalars["String"]["output"]>;
+  modifiedAt?: Maybe<Scalars["String"]["output"]>;
   name?: Maybe<Scalars["String"]["output"]>;
   platform?: Maybe<Platform>;
+  pricing?: Maybe<PricingType>;
   roomId?: Maybe<Scalars["String"]["output"]>;
+  size?: Maybe<Scalars["String"]["output"]>;
   slug?: Maybe<Scalars["String"]["output"]>;
   spaceId?: Maybe<Scalars["String"]["output"]>;
+  tags?: Maybe<Array<Scalars["String"]["output"]>>;
   thumbnail?: Maybe<Scalars["String"]["output"]>;
   title?: Maybe<Scalars["String"]["output"]>;
   type?: Maybe<Scalars["String"]["output"]>;
@@ -855,18 +893,25 @@ export type Media = {
 
 export type MediaDataType = {
   __typename?: "MediaDataType";
+  access?: Maybe<SpaceAccessEnum>;
   author?: Maybe<Member>;
+  customThumbnail?: Maybe<Scalars["String"]["output"]>;
   /**  1 */
   description?: Maybe<Scalars["String"]["output"]>;
   downloadUrl?: Maybe<Scalars["String"]["output"]>;
+  groupIds?: Maybe<Array<Group>>;
   hash?: Maybe<Scalars["String"]["output"]>;
   image?: Maybe<Scalars["String"]["output"]>;
   link?: Maybe<Scalars["String"]["output"]>;
   linkType?: Maybe<LinkTypeEnum>;
+  location?: Maybe<Scalars["String"]["output"]>;
   mediaType: MediaTypeEnum;
   name?: Maybe<Scalars["String"]["output"]>;
   platform?: Maybe<Platform>;
+  pricing?: Maybe<PricingType>;
+  size?: Maybe<Scalars["String"]["output"]>;
   slug?: Maybe<Scalars["String"]["output"]>;
+  tags?: Maybe<Array<Scalars["String"]["output"]>>;
   thumbnail?: Maybe<Scalars["String"]["output"]>;
   /**  2 */
   title?: Maybe<Scalars["String"]["output"]>;
@@ -901,6 +946,12 @@ export type MediaFileInput = {
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type MediaPricingInput = {
+  cost: Scalars["Float"]["input"];
+  currency: Scalars["String"]["input"];
+  discount: Scalars["Float"]["input"];
+};
+
 export type MediaType = {
   __typename?: "MediaType";
   _id: Scalars["String"]["output"];
@@ -908,6 +959,7 @@ export type MediaType = {
   createdAt?: Maybe<Scalars["String"]["output"]>;
   media: MediaDataType;
   messageId?: Maybe<Scalars["String"]["output"]>;
+  modifiedAt?: Maybe<Scalars["String"]["output"]>;
   roomInfo?: Maybe<BasicRoom>;
   senderInfo?: Maybe<UserProfile>;
   spaceInfo?: Maybe<BasicSpace>;
@@ -1064,6 +1116,7 @@ export type Message = ICommonMessage & {
   content?: Maybe<Scalars["String"]["output"]>;
   createdAt?: Maybe<Scalars["String"]["output"]>;
   emojis?: Maybe<Array<Emoji>>;
+  /**  siblingMessage must be removed */
   files?: Maybe<Array<FileType>>;
   hasReply?: Maybe<Scalars["Boolean"]["output"]>;
   images?: Maybe<Array<ImageWithHash>>;
@@ -1073,17 +1126,26 @@ export type Message = ICommonMessage & {
   modifiedAt?: Maybe<Scalars["String"]["output"]>;
   parentId?: Maybe<Scalars["String"]["output"]>;
   pinnedBy?: Maybe<Array<Scalars["String"]["output"]>>;
+  /**  must be removed */
   receiverId?: Maybe<Scalars["String"]["output"]>;
+  /**  sender profile must be removed */
+  receiverInfo?: Maybe<UserProfile>;
+  /**  receiverProfile must be removed */
   receiverProfile?: Maybe<UserProfile>;
   replies?: Maybe<Array<Message>>;
   replySiblingId?: Maybe<Scalars["String"]["output"]>;
+  replySiblingParentId?: Maybe<Message>;
+  /**  must be removed */
   room?: Maybe<Scalars["String"]["output"]>;
   roomInfo?: Maybe<BasicRoom>;
   seenBy?: Maybe<Array<Scalars["String"]["output"]>>;
   senderId?: Maybe<Scalars["String"]["output"]>;
+  senderInfo?: Maybe<UserProfile>;
+  /**  must be removed */
   senderProfile?: Maybe<UserProfile>;
   siblingMessage?: Maybe<Message>;
   space?: Maybe<Scalars["String"]["output"]>;
+  /**  must be removed */
   spaceInfo?: Maybe<BasicSpace>;
   tenantId?: Maybe<Scalars["String"]["output"]>;
   totalReplies?: Maybe<Scalars["Int"]["output"]>;
@@ -1105,10 +1167,13 @@ export type MessageInput = {
   images?: InputMaybe<Array<InputMaybe<ImageInput>>>;
   link?: InputMaybe<Scalars["String"]["input"]>;
   linkData?: InputMaybe<LinkData>;
-  mentions?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  mentions?: InputMaybe<Array<Scalars["String"]["input"]>>;
   parentId?: InputMaybe<Scalars["String"]["input"]>;
+  plainContent?: InputMaybe<Scalars["String"]["input"]>;
   receiverId?: InputMaybe<Scalars["ID"]["input"]>;
   replySiblingId?: InputMaybe<Scalars["String"]["input"]>;
+  /**  should be removed */
+  replySiblingParentId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
 };
@@ -1147,6 +1212,7 @@ export type Mutation = {
   acceptTenantInvite: Scalars["String"]["output"];
   /**   Emoji */
   addEmojis: Scalars["String"]["output"];
+  addEmojisCopy: Scalars["String"]["output"];
   addEmojisX: Scalars["String"]["output"];
   addNewBlogToSpaceArchive: Scalars["String"]["output"];
   addNewMemberToASpace: Scalars["String"]["output"];
@@ -1157,6 +1223,8 @@ export type Mutation = {
   createInvite: Scalars["String"]["output"];
   /**   dynamo lambda resolver */
   createMessage?: Maybe<Message>;
+  /**   Message Copy */
+  createMessageCopy?: Maybe<Message>;
   createMessageMention?: Maybe<MentionedMessages>;
   /**
    *   START: private mutations
@@ -1169,8 +1237,6 @@ export type Mutation = {
   createNewMediaData: MediaTypesWithNextToken;
   /**   Meetup */
   createNewMeetup: Scalars["String"]["output"];
-  /**   Message Copy */
-  createNewMessageCopy?: Maybe<Message>;
   /**   Space */
   createNewSpace: Space;
   /**   SpaceArchive */
@@ -1192,13 +1258,16 @@ export type Mutation = {
   createUserMessage?: Maybe<Message>;
   deleteAGroup: Scalars["String"]["output"];
   deleteAMessage: Scalars["String"]["output"];
+  deleteAMessageCopy: Scalars["String"]["output"];
   deleteMessagesBySpaceId?: Maybe<Scalars["Boolean"]["output"]>;
   deleteSpaceArchive: Scalars["String"]["output"];
   deleteSpaceBlog: Scalars["String"]["output"];
   deleteSpaceEvent: Scalars["String"]["output"];
   deleteSpaceRoom: Scalars["String"]["output"];
+  editAMediaData: MediaType;
   editAMeetup: Meetup;
   editAMessage: Message;
+  editAMessageCopy: Message;
   editASpace: Space;
   editASpaceBlog: SpaceBlog;
   editASpaceEvent: SimpleSpaceEvent;
@@ -1208,10 +1277,12 @@ export type Mutation = {
   editSpaceArchiveNameOrIcon: SimpleSpaceArchive;
   joinASpace: Scalars["String"]["output"];
   removeASpace: Scalars["String"]["output"];
+  removeAUser: Scalars["String"]["output"];
   removeMemberFromASpace: Scalars["String"]["output"];
   removeMemberFromASpaceRoom: Scalars["String"]["output"];
   removeUserFromTenant: Scalars["String"]["output"];
   togglePinMessage?: Maybe<Scalars["Boolean"]["output"]>;
+  togglePinMessageCopy: Scalars["Boolean"]["output"];
   toggleUserOnlineStatus?: Maybe<UserOnlineStatus>;
   updateAGroup: Group;
   updateLastSpaceAccess: Scalars["String"]["output"];
@@ -1249,6 +1320,10 @@ export type MutationAddEmojisArgs = {
   input: AddEmojiInput;
 };
 
+export type MutationAddEmojisCopyArgs = {
+  input: AddEmojiInput;
+};
+
 export type MutationAddEmojisXArgs = {
   input: AddEmojiInput;
 };
@@ -1281,6 +1356,10 @@ export type MutationCreateMessageArgs = {
   input?: InputMaybe<MessageInput>;
 };
 
+export type MutationCreateMessageCopyArgs = {
+  input?: InputMaybe<MessageInput>;
+};
+
 export type MutationCreateMessageMentionArgs = {
   _id?: InputMaybe<Scalars["String"]["input"]>;
   content?: InputMaybe<Scalars["String"]["input"]>;
@@ -1307,10 +1386,6 @@ export type MutationCreateNewMediaDataArgs = {
 
 export type MutationCreateNewMeetupArgs = {
   input: CreateNewMeetupInput;
-};
-
-export type MutationCreateNewMessageCopyArgs = {
-  input?: InputMaybe<MessageInput>;
 };
 
 export type MutationCreateNewSpaceArgs = {
@@ -1369,6 +1444,10 @@ export type MutationDeleteAMessageArgs = {
   input: PinMessageInput;
 };
 
+export type MutationDeleteAMessageCopyArgs = {
+  messageId: Scalars["String"]["input"];
+};
+
 export type MutationDeleteMessagesBySpaceIdArgs = {
   spaceId: Scalars["String"]["input"];
 };
@@ -1389,11 +1468,19 @@ export type MutationDeleteSpaceRoomArgs = {
   input: GetSpaceRoomByIdInput;
 };
 
+export type MutationEditAMediaDataArgs = {
+  input: EditMediaFileInput;
+};
+
 export type MutationEditAMeetupArgs = {
   input: EditMeetup;
 };
 
 export type MutationEditAMessageArgs = {
+  input: EditMessageInput;
+};
+
+export type MutationEditAMessageCopyArgs = {
   input: EditMessageInput;
 };
 
@@ -1433,6 +1520,10 @@ export type MutationRemoveASpaceArgs = {
   spaceId: Scalars["String"]["input"];
 };
 
+export type MutationRemoveAUserArgs = {
+  userId: Scalars["String"]["input"];
+};
+
 export type MutationRemoveMemberFromASpaceArgs = {
   spaceId: Scalars["String"]["input"];
 };
@@ -1447,6 +1538,10 @@ export type MutationRemoveUserFromTenantArgs = {
 
 export type MutationTogglePinMessageArgs = {
   input?: InputMaybe<PinMessageInput>;
+};
+
+export type MutationTogglePinMessageCopyArgs = {
+  messageId: Scalars["String"]["input"];
 };
 
 export type MutationToggleUserOnlineStatusArgs = {
@@ -1623,12 +1718,20 @@ export type PopulatedSpaceArchive = {
   spaceId: Space;
 };
 
+export type PricingType = {
+  __typename?: "PricingType";
+  cost: Scalars["Float"]["output"];
+  currency: Scalars["String"]["output"];
+  discount: Scalars["String"]["output"];
+};
+
 export type Query = {
   __typename?: "Query";
   checkAuthExample: Scalars["String"]["output"];
   checkTenantId: Scalars["Boolean"]["output"];
   checkUserExistence: StatusType;
   filterUser: UserProfileWithPagination;
+  getAMediaData: MediaType;
   getAMeetup: Meetup;
   getASingleUserByEmail: UserProfile;
   getASpaceArchiveById: SimpleSpaceArchive;
@@ -1643,6 +1746,7 @@ export type Query = {
   getAllGroupsForASpace: Array<Group>;
   /**   Group */
   getAllGroupsForATenant: Array<Group>;
+  /**  Media */
   getAllMediaDataByArchiveId: MediaTypesWithNextToken;
   /**
    *   Meetup
@@ -1674,7 +1778,7 @@ export type Query = {
   getRoomInviteInfo: SpaceInvitesWithPagination;
   getSpaceById: Space;
   getSpaceInviteInfo: SpaceInvitesWithPagination;
-  getSpaceRoomById: SpaceRoom;
+  getSpaceRoomById: SpaceRoomPopulated;
   /**   Space Invite */
   getTenantInviteInfo: TenantInvitesWithPagination;
   /**
@@ -1693,7 +1797,9 @@ export type Query = {
   getUsersStatus?: Maybe<UsersActiveStatus>;
   linkPreview: UrlMetaData;
   listChatsUsers: ChatList;
+  listChatsUsersCopy: ChatList;
   listMentions: MentionedMessagesList;
+  listMentionsCopy: MentionedMessagesList;
   /**   dynamodb lambda resolver */
   listMessagesForAllSpace: MessageConnection;
   listMessagesForRoom: MessageConnection;
@@ -1703,6 +1809,7 @@ export type Query = {
   listMessagesForUser: MessageConnection;
   listNotification: Notification;
   listPinMessages: PinMessageList;
+  listPinMessagesCopy: PinMessageList;
   listReplyMessages: Array<Message>;
   listSearchContext: MessageConnection;
   listUserFileBundle: MediaTypesWithNextToken;
@@ -1727,6 +1834,10 @@ export type QueryCheckUserExistenceArgs = {
 
 export type QueryFilterUserArgs = {
   input: UserFilterInput;
+};
+
+export type QueryGetAMediaDataArgs = {
+  mediaId: Scalars["String"]["input"];
 };
 
 export type QueryGetAMeetupArgs = {
@@ -1873,7 +1984,15 @@ export type QueryListChatsUsersArgs = {
   input: ChatUsersQueryInput;
 };
 
+export type QueryListChatsUsersCopyArgs = {
+  input: ChatUsersQueryInput;
+};
+
 export type QueryListMentionsArgs = {
+  input: MentionsQueryInput;
+};
+
+export type QueryListMentionsCopyArgs = {
   input: MentionsQueryInput;
 };
 
@@ -1890,7 +2009,7 @@ export type QueryListMessagesForSpaceArgs = {
 };
 
 export type QueryListMessagesForSpaceCopyArgs = {
-  input: QueryInput;
+  input: SpaceMessageInput;
 };
 
 export type QueryListMessagesForUserArgs = {
@@ -1902,6 +2021,10 @@ export type QueryListNotificationArgs = {
 };
 
 export type QueryListPinMessagesArgs = {
+  input: PinQueryInput;
+};
+
+export type QueryListPinMessagesCopyArgs = {
   input: PinQueryInput;
 };
 
@@ -2208,24 +2331,33 @@ export type SpaceRoomPopulated = {
   createdAt: Scalars["AWSDateTime"]["output"];
   createdBy?: Maybe<Member>;
   description?: Maybe<Scalars["String"]["output"]>;
+  discoveryImage?: Maybe<Scalars["String"]["output"]>;
   enablingAddingMembers?: Maybe<Scalars["Boolean"]["output"]>;
-  isActive?: Maybe<Scalars["Boolean"]["output"]>;
+  groupIds?: Maybe<Array<Group>>;
+  isEnabledJoin?: Maybe<Scalars["Boolean"]["output"]>;
   isPrivate?: Maybe<Scalars["Boolean"]["output"]>;
+  isPublishedToDiscovery?: Maybe<Scalars["Boolean"]["output"]>;
   meetupSolutions?: Maybe<MeetupSolutions>;
-  members?: Maybe<Array<MemberFacilitator>>;
+  members: Array<MemberFacilitator>;
   name: Scalars["String"]["output"];
-  participantsSettings?: Maybe<ParticipantsSettingsType>;
+  participantCount?: Maybe<Scalars["Float"]["output"]>;
+  participantsSettings: ParticipantsSettingsType;
   requestAccess?: Maybe<Scalars["Boolean"]["output"]>;
   roomAccess?: Maybe<SpaceAccessEnum>;
+  roomImage?: Maybe<ImageWithHash>;
   slug: Scalars["String"]["output"];
-  spaceId: SimpleSpace;
-  updatedAt: Scalars["AWSDateTime"]["output"];
+  spaceId?: Maybe<BasicSpace>;
+  streamSettings: StreamSettingsType;
+  tenant?: Maybe<Tenant>;
+  userIds?: Maybe<Array<UserInviteData>>;
+  visitationCount?: Maybe<Scalars["Float"]["output"]>;
 };
 
 export enum SpaceRoomRoleType {
   Facilitator = "FACILITATOR",
   Guest = "GUEST",
   Participant = "PARTICIPANT",
+  Restricted = "RESTRICTED",
 }
 
 export enum SpaceType {
@@ -2504,7 +2636,8 @@ export type UserMessageInput = {
   images?: InputMaybe<Array<InputMaybe<ImageInput>>>;
   link?: InputMaybe<Scalars["String"]["input"]>;
   linkData?: InputMaybe<LinkData>;
-  mentions?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  mentions?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  parentId?: InputMaybe<Scalars["String"]["input"]>;
   receiverId: Scalars["ID"]["input"];
   space: Scalars["String"]["input"];
 };
@@ -2956,6 +3089,7 @@ export type ContentsQuery = {
       __typename?: "MediaType";
       _id: string;
       createdAt?: string | null;
+      modifiedAt?: string | null;
       media: {
         __typename?: "MediaDataType";
         name?: string | null;
@@ -2967,6 +3101,9 @@ export type ContentsQuery = {
         title?: string | null;
         thumbnail?: string | null;
         downloadUrl?: string | null;
+        location?: string | null;
+        size?: string | null;
+        customThumbnail?: string | null;
       };
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -3914,8 +4051,10 @@ export type GetAllMembersQuery = {
         lastName?: string | null;
         email: string;
         displayName?: string | null;
+        phoneNumber?: string | null;
         location?: string | null;
         timeZone?: string | null;
+        createdAt?: any | null;
       };
     }>;
   };
@@ -3960,7 +4099,7 @@ export type UserMessagesQueryVariables = Exact<{
 
 export type UserMessagesQuery = {
   __typename?: "Query";
-  listMessagesForSpace: {
+  userSpecificPosts: {
     __typename?: "MessageConnection";
     nextToken?: string | null;
     prevToken?: string | null;
@@ -4135,7 +4274,31 @@ export type RoomFragment = {
   slug: string;
   name: string;
   description?: string | null;
-  spaceId: { __typename?: "SimpleSpace"; slug: string; spaceType: string };
+  spaceId?: {
+    __typename?: "BasicSpace";
+    slug: string;
+    spaceType: string;
+  } | null;
+};
+
+export type RoomDetailsFragment = {
+  __typename?: "SpaceRoomPopulated";
+  _id: string;
+  slug: string;
+  name: string;
+  description?: string | null;
+  isPrivate?: boolean | null;
+  discoveryImage?: string | null;
+  roomImage?: {
+    __typename?: "ImageWithHash";
+    hash?: string | null;
+    url?: string | null;
+  } | null;
+  spaceId?: {
+    __typename?: "BasicSpace";
+    slug: string;
+    spaceType: string;
+  } | null;
 };
 
 export type GetAllRoomsQueryVariables = Exact<{
@@ -4150,7 +4313,11 @@ export type GetAllRoomsQuery = {
     slug: string;
     name: string;
     description?: string | null;
-    spaceId: { __typename?: "SimpleSpace"; slug: string; spaceType: string };
+    spaceId?: {
+      __typename?: "BasicSpace";
+      slug: string;
+      spaceType: string;
+    } | null;
   }>;
 };
 
@@ -4161,12 +4328,79 @@ export type GetSpaceRoomByIdQueryVariables = Exact<{
 export type GetSpaceRoomByIdQuery = {
   __typename?: "Query";
   getSpaceRoomById: {
-    __typename?: "SpaceRoom";
+    __typename?: "SpaceRoomPopulated";
     _id: string;
     slug: string;
     name: string;
     description?: string | null;
     isPrivate?: boolean | null;
+    discoveryImage?: string | null;
+    roomImage?: {
+      __typename?: "ImageWithHash";
+      hash?: string | null;
+      url?: string | null;
+    } | null;
+    spaceId?: {
+      __typename?: "BasicSpace";
+      slug: string;
+      spaceType: string;
+    } | null;
+  };
+};
+
+export type EditASpaceRoomMutationVariables = Exact<{
+  input: EditSpaceRoom;
+}>;
+
+export type EditASpaceRoomMutation = {
+  __typename?: "Mutation";
+  editASpaceRoom: {
+    __typename?: "SpaceRoomPopulated";
+    _id: string;
+    slug: string;
+    name: string;
+    description?: string | null;
+    isPrivate?: boolean | null;
+    discoveryImage?: string | null;
+    roomImage?: {
+      __typename?: "ImageWithHash";
+      hash?: string | null;
+      url?: string | null;
+    } | null;
+    spaceId?: {
+      __typename?: "BasicSpace";
+      slug: string;
+      spaceType: string;
+    } | null;
+  };
+};
+
+export type GetARoomParticipantsQueryVariables = Exact<{
+  input: GetSpaceRoomByIdInput;
+}>;
+
+export type GetARoomParticipantsQuery = {
+  __typename?: "Query";
+  getSpaceRoomById: {
+    __typename?: "SpaceRoomPopulated";
+    members: Array<{
+      __typename?: "MemberFacilitator";
+      email?: string | null;
+      roleType: RoleType;
+      timeZone?: string | null;
+      userId: {
+        __typename?: "Member";
+        displayName?: string | null;
+        email: string;
+        firstName?: string | null;
+        image?: string | null;
+        lastName?: string | null;
+        location?: string | null;
+        phoneNumber?: string | null;
+        role?: RoleType | null;
+        timeZone?: string | null;
+      };
+    }>;
   };
 };
 
@@ -4182,7 +4416,11 @@ export type CreateRoomMutation = {
     slug: string;
     name: string;
     description?: string | null;
-    spaceId: { __typename?: "SimpleSpace"; slug: string; spaceType: string };
+    spaceId?: {
+      __typename?: "BasicSpace";
+      slug: string;
+      spaceType: string;
+    } | null;
   };
 };
 
@@ -4491,6 +4729,7 @@ export type ShelfContentQuery = {
       __typename?: "MediaType";
       _id: string;
       createdAt?: string | null;
+      modifiedAt?: string | null;
       media: {
         __typename?: "MediaDataType";
         name?: string | null;
@@ -4502,6 +4741,9 @@ export type ShelfContentQuery = {
         title?: string | null;
         thumbnail?: string | null;
         downloadUrl?: string | null;
+        location?: string | null;
+        size?: string | null;
+        customThumbnail?: string | null;
       };
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -4548,6 +4790,7 @@ export type CreateNewMediaDataMutation = {
       __typename?: "MediaType";
       _id: string;
       createdAt?: string | null;
+      modifiedAt?: string | null;
       media: {
         __typename?: "MediaDataType";
         name?: string | null;
@@ -4559,6 +4802,9 @@ export type CreateNewMediaDataMutation = {
         title?: string | null;
         thumbnail?: string | null;
         downloadUrl?: string | null;
+        location?: string | null;
+        size?: string | null;
+        customThumbnail?: string | null;
       };
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -4602,6 +4848,108 @@ export type LinkPreviewQuery = {
       name?: string | null;
       favicon?: string | null;
     } | null;
+  };
+};
+
+export type GetAMediaDataQueryVariables = Exact<{
+  mediaId: Scalars["String"]["input"];
+}>;
+
+export type GetAMediaDataQuery = {
+  __typename?: "Query";
+  getAMediaData: {
+    __typename?: "MediaType";
+    _id: string;
+    createdAt?: string | null;
+    modifiedAt?: string | null;
+    senderInfo?: {
+      __typename?: "UserProfile";
+      _id: string;
+      displayName?: string | null;
+      firstName?: string | null;
+      lastName?: string | null;
+      image?: string | null;
+    } | null;
+    media: {
+      __typename?: "MediaDataType";
+      access?: SpaceAccessEnum | null;
+      description?: string | null;
+      name?: string | null;
+      url?: string | null;
+      type?: string | null;
+      image?: string | null;
+      mediaType: MediaTypeEnum;
+      hash?: string | null;
+      title?: string | null;
+      thumbnail?: string | null;
+      location?: string | null;
+      size?: string | null;
+      customThumbnail?: string | null;
+      tags?: Array<string> | null;
+      groupIds?: Array<{
+        __typename?: "Group";
+        _id: string;
+        groupName: string;
+        slug: string;
+      }> | null;
+      pricing?: {
+        __typename?: "PricingType";
+        cost: number;
+        currency: string;
+        discount: string;
+      } | null;
+    };
+  };
+};
+
+export type EditAMediaDataMutationVariables = Exact<{
+  input: EditMediaFileInput;
+}>;
+
+export type EditAMediaDataMutation = {
+  __typename?: "Mutation";
+  editAMediaData: {
+    __typename?: "MediaType";
+    _id: string;
+    createdAt?: string | null;
+    modifiedAt?: string | null;
+    senderInfo?: {
+      __typename?: "UserProfile";
+      _id: string;
+      displayName?: string | null;
+      firstName?: string | null;
+      lastName?: string | null;
+      image?: string | null;
+    } | null;
+    media: {
+      __typename?: "MediaDataType";
+      access?: SpaceAccessEnum | null;
+      description?: string | null;
+      name?: string | null;
+      url?: string | null;
+      type?: string | null;
+      image?: string | null;
+      mediaType: MediaTypeEnum;
+      hash?: string | null;
+      title?: string | null;
+      thumbnail?: string | null;
+      location?: string | null;
+      size?: string | null;
+      customThumbnail?: string | null;
+      tags?: Array<string> | null;
+      groupIds?: Array<{
+        __typename?: "Group";
+        _id: string;
+        groupName: string;
+        slug: string;
+      }> | null;
+      pricing?: {
+        __typename?: "PricingType";
+        cost: number;
+        currency: string;
+        discount: string;
+      } | null;
+    };
   };
 };
 
@@ -4941,6 +5289,20 @@ export type TenantQuery = {
     primaryColor?: string | null;
     secondaryColor?: string | null;
     hubCover?: string | null;
+  };
+};
+
+export type TenantMetaInfoQueryVariables = Exact<{
+  tenantId: Scalars["String"]["input"];
+}>;
+
+export type TenantMetaInfoQuery = {
+  __typename?: "Query";
+  getATenantByTenantIdGlobal: {
+    __typename?: "TenantGlobal";
+    tenantName?: string | null;
+    description?: string | null;
+    logo?: string | null;
   };
 };
 
@@ -5965,6 +6327,7 @@ export type UserQuery = {
     description?: string | null;
     timeZone?: string | null;
     postCount?: number | null;
+    phoneNumber?: string | null;
   };
 };
 
@@ -6840,6 +7203,52 @@ export const RoomFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<RoomFragment, unknown>;
+export const RoomDetailsFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "RoomDetails" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SpaceRoomPopulated" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomImage" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "hash" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "discoveryImage" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<RoomDetailsFragment, unknown>;
 export const ShelfFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -8217,6 +8626,18 @@ export const ContentsDocument = {
                               kind: "Field",
                               name: { kind: "Name", value: "downloadUrl" },
                             },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "location" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "size" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "customThumbnail" },
+                            },
                           ],
                         },
                       },
@@ -8294,6 +8715,10 @@ export const ContentsDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "createdAt" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "modifiedAt" },
                       },
                     ],
                   },
@@ -10459,7 +10884,7 @@ export const GetAllMembersDocument = {
                     {
                       kind: "ObjectField",
                       name: { kind: "Name", value: "limit" },
-                      value: { kind: "IntValue", value: "50" },
+                      value: { kind: "IntValue", value: "10" },
                     },
                     {
                       kind: "ObjectField",
@@ -10532,11 +10957,19 @@ export const GetAllMembersDocument = {
                             },
                             {
                               kind: "Field",
+                              name: { kind: "Name", value: "phoneNumber" },
+                            },
+                            {
+                              kind: "Field",
                               name: { kind: "Name", value: "location" },
                             },
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "timeZone" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "createdAt" },
                             },
                           ],
                         },
@@ -10733,6 +11166,7 @@ export const UserMessagesDocument = {
         selections: [
           {
             kind: "Field",
+            alias: { kind: "Name", value: "userSpecificPosts" },
             name: { kind: "Name", value: "listMessagesForSpace" },
             arguments: [
               {
@@ -11168,11 +11602,51 @@ export const GetSpaceRoomByIdDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "RoomDetails" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "RoomDetails" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SpaceRoomPopulated" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomImage" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "hash" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "discoveryImage" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-                { kind: "Field", name: { kind: "Name", value: "description" } },
-                { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
               ],
             },
           },
@@ -11183,6 +11657,220 @@ export const GetSpaceRoomByIdDocument = {
 } as unknown as DocumentNode<
   GetSpaceRoomByIdQuery,
   GetSpaceRoomByIdQueryVariables
+>;
+export const EditASpaceRoomDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "EditASpaceRoom" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "EditSpaceRoom" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "editASpaceRoom" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "RoomDetails" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "RoomDetails" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SpaceRoomPopulated" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomImage" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "hash" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "discoveryImage" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  EditASpaceRoomMutation,
+  EditASpaceRoomMutationVariables
+>;
+export const GetARoomParticipantsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetARoomParticipants" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetSpaceRoomByIdInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getSpaceRoomById" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "members" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "userId" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "displayName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "email" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "firstName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "image" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "lastName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "location" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "phoneNumber" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "role" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "timeZone" },
+                            },
+                          ],
+                        },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "email" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "roleType" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "timeZone" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetARoomParticipantsQuery,
+  GetARoomParticipantsQueryVariables
 >;
 export const CreateRoomDocument = {
   kind: "Document",
@@ -12277,6 +12965,18 @@ export const ShelfContentDocument = {
                               kind: "Field",
                               name: { kind: "Name", value: "downloadUrl" },
                             },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "location" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "size" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "customThumbnail" },
+                            },
                           ],
                         },
                       },
@@ -12354,6 +13054,10 @@ export const ShelfContentDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "createdAt" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "modifiedAt" },
                       },
                     ],
                   },
@@ -12509,6 +13213,18 @@ export const CreateNewMediaDataDocument = {
                               kind: "Field",
                               name: { kind: "Name", value: "downloadUrl" },
                             },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "location" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "size" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "customThumbnail" },
+                            },
                           ],
                         },
                       },
@@ -12587,6 +13303,10 @@ export const CreateNewMediaDataDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "createdAt" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "modifiedAt" },
+                      },
                     ],
                   },
                 },
@@ -12661,6 +13381,327 @@ export const LinkPreviewDocument = {
     },
   ],
 } as unknown as DocumentNode<LinkPreviewQuery, LinkPreviewQueryVariables>;
+export const GetAMediaDataDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAMediaData" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "mediaId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAMediaData" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "mediaId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "mediaId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+                { kind: "Field", name: { kind: "Name", value: "modifiedAt" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "senderInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "media" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "access" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "description" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      { kind: "Field", name: { kind: "Name", value: "url" } },
+                      { kind: "Field", name: { kind: "Name", value: "type" } },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "mediaType" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "hash" } },
+                      { kind: "Field", name: { kind: "Name", value: "title" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "thumbnail" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "location" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "size" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "customThumbnail" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "tags" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "groupIds" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "groupName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "slug" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "pricing" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "cost" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "currency" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "discount" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetAMediaDataQuery, GetAMediaDataQueryVariables>;
+export const EditAMediaDataDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "EditAMediaData" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "EditMediaFileInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "editAMediaData" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+                { kind: "Field", name: { kind: "Name", value: "modifiedAt" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "senderInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "media" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "access" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "description" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      { kind: "Field", name: { kind: "Name", value: "url" } },
+                      { kind: "Field", name: { kind: "Name", value: "type" } },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "mediaType" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "hash" } },
+                      { kind: "Field", name: { kind: "Name", value: "title" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "thumbnail" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "location" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "size" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "customThumbnail" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "tags" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "groupIds" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "groupName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "slug" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "pricing" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "cost" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "currency" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "discount" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  EditAMediaDataMutation,
+  EditAMediaDataMutationVariables
+>;
 export const SpaceDocument = {
   kind: "Document",
   definitions: [
@@ -13909,6 +14950,59 @@ export const TenantDocument = {
     },
   ],
 } as unknown as DocumentNode<TenantQuery, TenantQueryVariables>;
+export const TenantMetaInfoDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "TenantMetaInfo" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "tenantId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getATenantByTenantIdGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "tenantId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "tenantId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "tenantName" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "logo" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<TenantMetaInfoQuery, TenantMetaInfoQueryVariables>;
 export const GetATenantByTenantIdDocument = {
   kind: "Document",
   definitions: [
@@ -16088,6 +17182,7 @@ export const UserDocument = {
                 { kind: "Field", name: { kind: "Name", value: "description" } },
                 { kind: "Field", name: { kind: "Name", value: "timeZone" } },
                 { kind: "Field", name: { kind: "Name", value: "postCount" } },
+                { kind: "Field", name: { kind: "Name", value: "phoneNumber" } },
               ],
             },
           },

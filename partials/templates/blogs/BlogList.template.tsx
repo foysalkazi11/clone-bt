@@ -280,7 +280,7 @@ const BlogView = (
     <article className={`${styles[`${blogView}__contentContainer`]}`}>
       <img
         className={`${styles[`${blogView}__coverImage`]}`}
-        src={coverImage || `/placeholder/view.png`}
+        src={coverImage || `/placeholder/blog.png`}
         alt={title}
       />
 

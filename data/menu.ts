@@ -15,6 +15,10 @@ import {
   faSquarePen,
   faCommentDots,
   faTableLayout,
+  faSackDollar,
+  faMegaphone,
+  faBarsStaggered,
+  faSquareUser,
 } from "@fortawesome/pro-light-svg-icons";
 import { SpaceType } from "@type/graphql";
 import routes from "routes";
@@ -23,7 +27,8 @@ export type TSpaceType = keyof typeof SETTINGS_MENU;
 export type TLink = {
   link: string;
   title: string;
-  icon: IconDefinition;
+  icon: IconDefinition | string;
+  size?: number;
 };
 
 export const LIBRARY_MENU: TLink[] = [
@@ -50,7 +55,8 @@ export const COMMON_SPACE_DETAILS_SETTINGS_MENU = [
   {
     link: routes.settings.community.profile,
     title: "Profile",
-    icon: faChartColumn,
+    icon: "profile_single",
+    size: 30,
   },
   // {
   //   link: routes.settings.community.access,
@@ -65,9 +71,9 @@ export const COMMON_SPACE_DETAILS_SETTINGS_MENU = [
   {
     link: routes.settings.community.streams,
     title: "Streams",
-    icon: faLayerGroup,
+    icon: faBarsStaggered,
   },
-  { link: routes.settings.space.market, title: "Meetups", icon: faLayerGroup },
+  { link: routes.settings.space.market, title: "Meetups", icon: faCameraWeb },
 ];
 
 export const SETTINGS_MENU = {
@@ -77,7 +83,12 @@ export const SETTINGS_MENU = {
       title: "Dashboard",
       icon: faChartColumn,
     },
-    { link: routes.settings.space.profile, title: "Profile", icon: faBuilding },
+    {
+      link: routes.settings.space.profile,
+      title: "Profile",
+      icon: "profile_multiple",
+      size: 30,
+    },
     { link: routes.settings.space.spaces, title: "Spaces", icon: faGrid2 },
     {
       link: routes.settings.space.participants,
@@ -87,9 +98,9 @@ export const SETTINGS_MENU = {
     {
       link: routes.settings.space.monetize,
       title: "Monetize",
-      icon: faLayerGroup,
+      icon: faSackDollar,
     },
-    { link: routes.settings.space.market, title: "Market", icon: faLayerGroup },
+    { link: routes.settings.space.market, title: "Market", icon: faMegaphone },
   ],
   [SpaceType.Community]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
   [SpaceType.Event]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
@@ -99,9 +110,16 @@ export const SETTINGS_MENU = {
 
 export const ROOM_SETTINGS_MENU = [
   {
-    link: routes.settings.space.monetize,
-    title: "Monetize",
-    icon: faLayerGroup,
+    link: routes.settings.room.profile,
+    title: "Profile",
+    icon: "profile_single",
+    size: 30,
+  },
+
+  {
+    link: routes.settings.room.participant,
+    title: "Participant",
+    icon: faCircleUser,
   },
 ];
 

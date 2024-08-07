@@ -20,12 +20,12 @@ import { FileBundleSortEnum, Member } from "@type/graphql";
 import { ListSkeleton, GridSkeleton } from "./Skeleton.component";
 import { List, Grid } from "./View.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
+import ToggleGridAndList from "@atomic/atoms/ToggleGridAndList/ToggleGridAndList.component";
+import useGetAllSpaceMembers from "hooks/api/useGetAllSpaceMembers";
 
 const ParticipantList = (props: { searchTerm: string }) => {
   const { searchTerm } = props;
   const params = useParams();
-  const { id } = useSpace();
-  const { slug: roomId = "" } = useRoom();
 
   const [showList, setShowList] = useState(false);
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
@@ -37,30 +37,13 @@ const ParticipantList = (props: { searchTerm: string }) => {
   const status = useReactiveVar(userStatus);
   const space = params?.space as string;
 
-  const { data, loading, fetchMore } = useQuery(GET_SPACE_MEMBERS, {
-    variables: {
-      page: page,
-      spaceId: id,
-      roomId,
-      searchTerm,
-      sortBy,
-    },
-  });
+  const { data, loading, onFetchMore } = useGetAllSpaceMembers(
+    searchTerm,
+    sortBy,
+  );
   const [updateLastSpaceAccess] = useMutation(UPDATE_LAST_SPACE_ACCESS);
 
-  const onFetchMore = () => {
-    if (loading || !data) return;
-    const fetched = data?.getAllMembersOfASpace?.users.length;
-    const total = data?.getAllMembersOfASpace?.total;
-    const hasMoreData = fetched !== total && fetched <= total;
-    // if (hasMoreData) {
-    //   fetchMore({ variables: { page: page + 1 } }).then(() => {
-    //     setPage((prev) => prev + 1);
-    //   });
-    // }
-  };
-
-  const observer = useIntersectionObserver(onFetchMore);
+  const observer = useIntersectionObserver(() => onFetchMore());
   //`space/home/settings/participants?space=${id}`
 
   let participantsRoute = routes.settings.space.participants;

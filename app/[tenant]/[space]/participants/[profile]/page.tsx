@@ -14,13 +14,21 @@ import styles from "./page.module.scss";
 import Clock, { LocationAndTime } from "../partials/Timezone.component";
 import { useSpace } from "context/Space.context";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import { faCommentLines, faCameraWeb } from "@fortawesome/pro-light-svg-icons";
+import {
+  faCommentLines,
+  faCameraWeb,
+  faPhone,
+  faPersonCircleCheck,
+} from "@fortawesome/pro-light-svg-icons";
 import Link from "next/link";
 import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
 import Post from "@atomic/molecules/Post/Post.component";
 import Posts from "@atomic/organism/Threads/partials/Streams.component";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { GET_USER_SPECIFIC_POST } from "@graphql/participant.graphql";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
+import getUserName from "utils/string/userName";
 
 interface PageProps {
   params: { profile: string; space: string };
@@ -42,14 +50,14 @@ const ProfileFeed = ({ params }: PageProps) => {
   });
 
   const handleFetch = useCallback(async () => {
-    if (data?.listMessagesForSpace?.nextToken !== "") {
+    if (data?.userSpecificPosts?.nextToken !== "") {
       fetchMore({
         variables: {
-          nextToken: data?.listMessagesForSpace?.nextToken,
+          nextToken: data?.userSpecificPosts?.nextToken,
         },
       });
     }
-  }, [data?.listMessagesForSpace?.nextToken, fetchMore]);
+  }, [data?.userSpecificPosts?.nextToken, fetchMore]);
 
   const member = user?.getUserInfo;
   return (
@@ -66,12 +74,32 @@ const ProfileFeed = ({ params }: PageProps) => {
           <div className={styles.summary__info}>
             <h3>
               <Status className="mr-10" online={status[member?._id!]} />
-              {`${member?.firstName} ${member?.lastName} (${member?.displayName})`}
+              {`${getUserName(member)}`}
             </h3>
             <LocationAndTime
               location={member?.location || ""}
               timeZone={member?.timeZone || ""}
+              containerStyle={{ fontSize: "1.4rem" }}
             />
+            {/* <div>
+              {member?.location && <p>{member?.location}</p>}
+              {member?.timeZone && <Clock cityInfo={JSON.parse(member.timeZone)} />}
+            </div> */}
+          </div>
+          <div className={styles.summary__info}>
+            {member?.phoneNumber && (
+              <p className={styles.summary__info__text}>
+                <FontAwesomeIcon icon={faPhone} className="mr-5" />
+                {`${member?.phoneNumber}`}
+              </p>
+            )}
+            {member?.role && (
+              <p className={styles.summary__info__text}>
+                <FontAwesomeIcon icon={faPersonCircleCheck} className="mr-5" />
+                {`${capitalizeFirstLetter(member?.role?.toLowerCase() || "")}`}
+              </p>
+            )}
+
             {/* <div>
               {member?.location && <p>{member?.location}</p>}
               {member?.timeZone && <Clock cityInfo={JSON.parse(member.timeZone)} />}
@@ -108,7 +136,7 @@ const ProfileFeed = ({ params }: PageProps) => {
         </div>
         <h4 className={styles.divider}>Latest Posts</h4>
         <div className={styles.latestPostContainer}>
-          {data?.listMessagesForSpace.items.map((post) => (
+          {data?.userSpecificPosts.items.map((post) => (
             <Link
               key={post._id}
               href={navigation.toSpace({

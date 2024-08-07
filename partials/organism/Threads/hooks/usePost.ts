@@ -2,11 +2,7 @@ import { useApolloClient, useMutation } from "@apollo/client";
 import { MessageContent } from "@atomic/molecules/Editor/Message/Message.component";
 import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
 import { addMessageToThread } from "@graphql/cache/_thread";
-import {
-  CREATE_POST,
-  EDIT_POST,
-  GET_SPACE_MESSAGES,
-} from "@graphql/thread.graphql";
+import { CREATE_POST, EDIT_POST } from "@graphql/thread.graphql";
 import { useUser } from "context/Auth.context";
 import { useSpace } from "context/Space.context";
 import { useSearchParams } from "next/navigation";

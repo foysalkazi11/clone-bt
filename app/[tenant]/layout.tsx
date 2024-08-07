@@ -1,13 +1,58 @@
 import Header from "@atomic/organism/Header/space/Header.component";
-import { GET_TENANT_INFO } from "@graphql/tenant.graphql";
+import { GET_TENANT_INFO, GET_TENANT_META_INFO } from "@graphql/tenant.graphql";
 import TenantProvider from "context/Tenant.context";
 import { getClient } from "library/apollo/server";
+import { Metadata, ResolvingMetadata } from "next";
 import React from "react";
 interface TenantLayoutProps {
   params: {
     tenant: string;
   };
   children: React.ReactNode;
+}
+
+export async function generateMetadata(
+  { params, searchParams }: PageProps,
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
+  // read route params
+  const { tenant } = params;
+
+  // fetch data
+  const client = getClient();
+  const { data } = await client.query({
+    query: GET_TENANT_META_INFO,
+    variables: {
+      tenantId: tenant,
+    },
+  });
+
+  // optionally access and extend (rather than replace) parent metadata
+  const previousImages = (await parent).openGraph?.images || [];
+  const metaData = data.getATenantByTenantIdGlobal;
+  const url = `https://app.bigtopa.com/${tenant}`;
+  return {
+    title: metaData.tenantName,
+    description: metaData.description,
+    icons: metaData.logo,
+
+    openGraph: {
+      type: "website",
+      url,
+      title: metaData.tenantName! || "",
+      description: metaData.description! || "",
+
+      images: [metaData.logo!, ...previousImages],
+    },
+    twitter: {
+      card: "summary_large_image",
+      site: url,
+      creator: "@bigtopa",
+      title: metaData.tenantName! || "",
+      description: metaData.description! || "",
+      images: [metaData.logo!, ...previousImages],
+    },
+  };
 }
 
 const TenantLayout = async ({ children, params }: TenantLayoutProps) => {
@@ -22,6 +67,7 @@ const TenantLayout = async ({ children, params }: TenantLayoutProps) => {
   });
 
   const result = data.getATenantByTenantIdGlobal;
+
   return (
     <TenantProvider slug={tenant} tenant={result}>
       <Header

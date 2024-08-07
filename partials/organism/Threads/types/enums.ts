@@ -7,4 +7,6 @@ export enum SearchParams {
   MEMBER_NAME = "userName",
   /** Message id of the pointed message */
   MESSAGE_POINTER = "pointer",
+  /** Message Share Pointer */
+  MESSAGE_SHARE_POINTER = "share",
 }

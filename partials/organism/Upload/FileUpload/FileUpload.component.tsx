@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useDropzone } from "react-dropzone";
+import { DropzoneOptions, useDropzone } from "react-dropzone";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { FILE_TYPE_ICONS } from "data/icons";
 import { uploadFile } from "utils/image/uploadFile";
@@ -22,13 +22,21 @@ export type TFileInfo = {
 type FileUploadProps = {
   imageUploadFolder: string;
   onFileUploadToBacked: (file: TFileInfo[]) => Promise<void>;
+  uploadedFiles: TFileInfo[];
+  setUploadedFiles?: React.Dispatch<React.SetStateAction<TFileInfo[]>>;
+  uploadBoxStyle?: React.CSSProperties;
+  dropzoneOptions?: DropzoneOptions;
 };
 
 const FileUpload = ({
   imageUploadFolder = "",
   onFileUploadToBacked = async () => {},
+  uploadedFiles = [],
+  setUploadedFiles = () => {},
+  uploadBoxStyle = {},
+  dropzoneOptions = {},
 }: FileUploadProps) => {
-  const [uploadedFiles, setUploadedFiles] = useState<TFileInfo[]>([]);
+  // const [uploadedFiles, setUploadedFiles] = useState<TFileInfo[]>([]);
 
   const updateUploadedFiles = (
     id: string,
@@ -141,6 +149,7 @@ const FileUpload = ({
     onDrop,
     noClick: true,
     noKeyboard: true,
+    ...dropzoneOptions,
   });
 
   const onUploadProgress = (progressEvent: any, id: string) => {
@@ -162,6 +171,7 @@ const FileUpload = ({
       <div
         {...getRootProps()}
         className={styles.fileUploadContainer}
+        style={uploadBoxStyle}
         // onClick={open}
       >
         <Icon size={50} icon={faCloudArrowUp} color="#28C397" />
@@ -177,12 +187,13 @@ const FileUpload = ({
           .
         </p>
       </div>
-
-      <ul className={styles.filesSummeryContainer}>
-        {uploadedFiles.map((file) => (
-          <FileSummery key={file.id} singleFile={file} />
-        ))}
-      </ul>
+      {uploadedFiles?.length ? (
+        <ul className={styles.filesSummeryContainer}>
+          {uploadedFiles.map((file) => (
+            <FileSummery key={file.id} singleFile={file} />
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 };

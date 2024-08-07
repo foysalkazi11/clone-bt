@@ -1,5 +1,18 @@
+import { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { FileBundleSortEnum, MediaTypeEnum } from "@type/graphql";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  faArrowDownArrowUp,
+  faChevronDown,
+  faCircleUser,
+  faFile,
+  faFileCircleCheck,
+  faImage,
+  faLink,
+  faMessagePen,
+  faSearch,
+  faSquareList,
+} from "@fortawesome/pro-light-svg-icons";
 
 const useFilterContent = () => {
   const [mediaFilterCriteria, setAMediaFilterCriteria] = useState({
@@ -47,7 +60,70 @@ const useFilterContent = () => {
     setAMediaFilterCriteria(copyMediaFilterCriteria);
   };
 
+  const menuItems: TMenu[] = useMemo(() => {
+    let menu = [
+      {
+        title: "All",
+        icon: faSquareList,
+        handler: () => updateFilterCriteria("mediaType", MediaTypeEnum.All),
+        isSelected:
+          mediaFilterCriteria.mediaType === MediaTypeEnum.All &&
+          mediaFilterCriteria.userId === "",
+      },
+      {
+        title: "Image",
+        icon: faImage,
+        handler: () => updateFilterCriteria("mediaType", MediaTypeEnum.Image),
+        isSelected: mediaFilterCriteria.mediaType === MediaTypeEnum.Image,
+      },
+      {
+        title: "File",
+        icon: faFile,
+        handler: () => updateFilterCriteria("mediaType", MediaTypeEnum.File),
+        isSelected:
+          mediaFilterCriteria.mediaType === MediaTypeEnum.File &&
+          mediaFilterCriteria.fileType === "",
+      },
+      {
+        title: "Links",
+        icon: faLink,
+        handler: () => updateFilterCriteria("mediaType", MediaTypeEnum.Link),
+        isSelected: mediaFilterCriteria.mediaType === MediaTypeEnum.Link,
+      },
+      {
+        title: "Blogs",
+        icon: faMessagePen,
+        handler: () => updateFilterCriteria("mediaType", MediaTypeEnum.Blog),
+        isSelected: mediaFilterCriteria.mediaType === MediaTypeEnum.Blog,
+      },
+    ];
+
+    if (mediaFilterCriteria.userId) {
+      menu.push({
+        title: "People",
+        icon: faCircleUser,
+        handler: () => {},
+        isSelected: true,
+      });
+    } else {
+      menu = menu.filter((item) => item.title !== "People");
+    }
+    if (mediaFilterCriteria.fileType) {
+      menu.push({
+        title: "Type",
+        icon: faFileCircleCheck,
+        handler: () => {},
+        isSelected: true,
+      });
+    } else {
+      menu = menu.filter((item) => item.title !== "Type");
+    }
+
+    return menu;
+  }, [mediaFilterCriteria?.userId, mediaFilterCriteria?.fileType]);
+
   return {
+    menuItems,
     mediaFilterCriteria,
     updateFilterCriteria,
   };

@@ -29,6 +29,7 @@ import { EModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
 import { usePanel } from "context/Panel.context";
 import { useParams } from "next/navigation";
 import { MessageParams } from "@atomic/organism/Threads/types";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -158,6 +159,9 @@ const Post = (props: PostProps) => {
               href={navigation.toSpace({
                 space: spaceInfo?.slug,
                 spaceType: spaceInfo?.spaceType,
+                queryParams: {
+                  [SearchParams.MESSAGE_POINTER]: _id!,
+                },
               })}
               className={styles.post__space}
             >

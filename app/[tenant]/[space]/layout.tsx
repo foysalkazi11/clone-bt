@@ -49,34 +49,20 @@ async function SpaceLayout(props: SpaceLayoutProps) {
         },
       });
 
-  const { data: roomData } = room
-    ? await client.query({
-        query: GET_ROOM,
-        variables: {
-          input: {
-            spaceId: space,
-            spaceRoomId: room,
-          },
-        },
-      })
-    : { data: { getSpaceRoomById: null } };
-
   return (
     <SpaceProvider params={params} data={data!?.getSpaceById}>
-      <RoomProvider slug={room ?? ""} data={roomData?.getSpaceRoomById}>
-        <PanelProvider>
-          <div className={styles.container}>
-            <Sidemenu
-              isHome={isHome}
-              params={params}
-              spaces={mySpaces["getMySpaces"]}
-              archives={[]}
-            />
-            {center}
-            <StreamLayout>{children}</StreamLayout>
-          </div>
-        </PanelProvider>
-      </RoomProvider>
+      <PanelProvider>
+        <div className={styles.container}>
+          <Sidemenu
+            isHome={isHome}
+            params={params}
+            spaces={mySpaces["getMySpaces"]}
+            archives={[]}
+          />
+          {center}
+          <StreamLayout>{children}</StreamLayout>
+        </div>
+      </PanelProvider>
     </SpaceProvider>
   );
 }

@@ -1,4 +1,5 @@
 import { gql } from "@type";
+import { MediaType } from "@type/graphql";
 
 export const GET_CONTENTS = gql(`
   query Contents(
@@ -34,6 +35,9 @@ export const GET_CONTENTS = gql(`
           title
           thumbnail
           downloadUrl
+          location
+          size
+          customThumbnail
         }
         spaceInfo {
           name
@@ -53,6 +57,7 @@ export const GET_CONTENTS = gql(`
           _id
         }
         createdAt
+        modifiedAt
       }
       nextToken
     }

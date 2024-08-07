@@ -2,7 +2,7 @@
 import { useMutation, useQuery } from "@apollo/client";
 import { useEditor } from "@tiptap/react";
 import { useUser } from "context/Auth.context";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import styles from "./page.module.scss";
 import { GET_ARCHIVES } from "@graphql/shelf.graphql";
@@ -28,6 +28,7 @@ import routes from "routes";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { toastSuccess } from "library/toast";
 import { useRoom } from "context/Room.context";
+import parseImage from "@atomic/molecules/Editor/utils/parseImage";
 
 interface BlogDetailsProps {
   params: {
@@ -45,12 +46,14 @@ const BlogEditor = (props: BlogDetailsProps) => {
 
   const { id: space } = useSpace();
   const { slug: roomId } = useRoom();
-  const { id: user, name, image } = useUser();
+  const { name, image } = useUser();
   const navigator = useNavigation();
 
   const [title, setTitle] = useState("");
   const [archive, setArchive] = useState("");
   const [isEditMode, setIsEditMode] = useState(false);
+
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const editor = useEditor({
     extensions: [
@@ -126,11 +129,19 @@ const BlogEditor = (props: BlogDetailsProps) => {
     refetchQueries: [GET_ARCHIVES],
   });
 
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "auto";
+      textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
+    }
+  }, [title]);
+
   const onSubmit = async () => {
-    if (!title) return;
+    if (!title || !editor) return;
     const text = editor!.getText();
     const description = text.length > 200 ? text.slice(0, 200) + "..." : text;
     const body = JSON.stringify(editor!.getJSON());
+    const coverImage = parseImage(editor);
     if (isEditMode) {
       await editBlog({
         variables: {
@@ -142,6 +153,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
               title,
               description,
               body,
+              coverImage,
             },
           },
         },
@@ -178,9 +190,9 @@ const BlogEditor = (props: BlogDetailsProps) => {
     <div className={styles.editor}>
       <header className={styles.editor__header}>
         <div>
-          <input
+          <textarea
+            ref={textareaRef}
             className={styles.editor__title}
-            type="text"
             placeholder="Title"
             autoComplete="false"
             value={title}
@@ -203,9 +215,16 @@ const BlogEditor = (props: BlogDetailsProps) => {
           {createLoading || editLoading ? <Spinner /> : "Save"}
         </button>
       </header>
-      <DocumentEditor editor={editor} archiveState={[archive, setArchive]} />
+      <DocumentEditor
+        height={`calc(100vh - (var(--header) + var(--center-panel-header) + ${padding} + 2.5rem + ${toolbarHeight} + ${textareaRef?.current?.scrollHeight}px))`}
+        editor={editor}
+        archiveState={[archive, setArchive]}
+      />
     </div>
   );
 };
+
+const padding = "6rem";
+const toolbarHeight = "5rem";
 
 export default BlogEditor;
