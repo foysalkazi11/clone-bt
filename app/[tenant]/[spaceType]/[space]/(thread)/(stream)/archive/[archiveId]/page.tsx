@@ -27,6 +27,7 @@ import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import styles from "./page.module.scss";
 import useDebounce from "hooks/useDebounce";
 import useFilterContent from "hooks/api/useFilterContent";
+import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 
 const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
   const { archiveId, space } = props.params;
@@ -128,7 +129,12 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
           </span>
           <Menu placement="bottom-end" items={menuItems}>
             <button className={styles.actions__filter}>
-              {mediaFilterCriteria.mediaType}
+              {capitalizeFirstLetter(
+                mediaFilterCriteria.mediaSelectedType.toLowerCase(),
+              ) ||
+                capitalizeFirstLetter(
+                  mediaFilterCriteria.mediaType.toLowerCase(),
+                )}
               <Icon icon={faChevronDown} size={15} />
             </button>
           </Menu>

@@ -18,7 +18,7 @@ export type TMenu = {
   title: string;
   value?: string;
   isSelected?: boolean;
-  icon?: IconDefinition;
+  icon?: string | IconDefinition;
   url?: string;
   handler?: (value?: TMenu) => void;
   submenu?: TMenu[];
@@ -133,7 +133,15 @@ const IconAndText = ({
   const { icon = "", title = "", value = "" } = menu;
   return (
     <>
-      {icon && <Icon icon={icon} size={16} className="mr-10" />}
+      {icon ? (
+        typeof icon === "string" ? (
+          <Icon size={16} className="mr-10">
+            {icon}
+          </Icon>
+        ) : (
+          <Icon icon={icon} size={16} className="mr-10" />
+        )
+      ) : null}
       {title}
       {subMenu && <Icon icon={faChevronRight} size={16} className="ml-10" />}
     </>
