@@ -13,14 +13,27 @@ import {
   faSearch,
   faSquareList,
 } from "@fortawesome/pro-light-svg-icons";
+import { FILE_TYPE_ICONS } from "data/icons";
+
+type TMediaFilterCriteria = {
+  userId: string;
+  fileType: string;
+  sortBy: FileBundleSortEnum;
+  mediaType: MediaTypeEnum;
+  mediaSelectedType: any;
+};
 
 const useFilterContent = () => {
-  const [mediaFilterCriteria, setAMediaFilterCriteria] = useState({
-    userId: "",
-    fileType: "",
-    sortBy: FileBundleSortEnum.Ascending,
-    mediaType: MediaTypeEnum.All,
-  });
+  const [mediaFilterCriteria, setAMediaFilterCriteria] =
+    useState<TMediaFilterCriteria>({
+      userId: "",
+      fileType: "",
+      sortBy: FileBundleSortEnum.Ascending,
+      mediaType: MediaTypeEnum.All,
+      mediaSelectedType: MediaTypeEnum.All,
+    });
+
+  const [fileIcon, setFileIcon] = useState<string>("");
 
   // Define a type that maps each key to its corresponding value type
   type MediaFilterCriteria = typeof mediaFilterCriteria;
@@ -35,24 +48,29 @@ const useFilterContent = () => {
   ) => {
     if (!key || !value) return;
 
-    let copyMediaFilterCriteria = { ...mediaFilterCriteria };
+    let copyMediaFilterCriteria = mediaFilterCriteria;
     if (key === "sortBy" || key === "mediaType") {
       copyMediaFilterCriteria = {
         ...copyMediaFilterCriteria,
         fileType: "",
         userId: "",
+        mediaSelectedType: value,
         [key]: value,
       };
     } else if (key === "fileType") {
       copyMediaFilterCriteria = {
         ...copyMediaFilterCriteria,
         mediaType: MediaTypeEnum.File,
+        mediaSelectedType: value.toUpperCase(),
         userId: "",
         [key]: value,
       };
+      const fileIcon = FILE_TYPE_ICONS[value] || "unknown";
+      setFileIcon(fileIcon);
     } else {
       copyMediaFilterCriteria = {
         ...copyMediaFilterCriteria,
+        mediaSelectedType: "PEOPLE",
         [key]: value,
       };
     }
@@ -66,35 +84,35 @@ const useFilterContent = () => {
         title: "All",
         icon: faSquareList,
         handler: () => updateFilterCriteria("mediaType", MediaTypeEnum.All),
-        isSelected:
-          mediaFilterCriteria.mediaType === MediaTypeEnum.All &&
-          mediaFilterCriteria.userId === "",
+        isSelected: mediaFilterCriteria.mediaSelectedType === MediaTypeEnum.All,
       },
       {
         title: "Image",
         icon: faImage,
         handler: () => updateFilterCriteria("mediaType", MediaTypeEnum.Image),
-        isSelected: mediaFilterCriteria.mediaType === MediaTypeEnum.Image,
+        isSelected:
+          mediaFilterCriteria.mediaSelectedType === MediaTypeEnum.Image,
       },
       {
         title: "File",
         icon: faFile,
         handler: () => updateFilterCriteria("mediaType", MediaTypeEnum.File),
         isSelected:
-          mediaFilterCriteria.mediaType === MediaTypeEnum.File &&
-          mediaFilterCriteria.fileType === "",
+          mediaFilterCriteria.mediaSelectedType === MediaTypeEnum.File,
       },
       {
         title: "Links",
         icon: faLink,
         handler: () => updateFilterCriteria("mediaType", MediaTypeEnum.Link),
-        isSelected: mediaFilterCriteria.mediaType === MediaTypeEnum.Link,
+        isSelected:
+          mediaFilterCriteria.mediaSelectedType === MediaTypeEnum.Link,
       },
       {
         title: "Blogs",
         icon: faMessagePen,
         handler: () => updateFilterCriteria("mediaType", MediaTypeEnum.Blog),
-        isSelected: mediaFilterCriteria.mediaType === MediaTypeEnum.Blog,
+        isSelected:
+          mediaFilterCriteria.mediaSelectedType === MediaTypeEnum.Blog,
       },
     ];
 
@@ -111,7 +129,8 @@ const useFilterContent = () => {
     if (mediaFilterCriteria.fileType) {
       menu.push({
         title: "Type",
-        icon: faFileCircleCheck,
+        //@ts-ignore
+        icon: fileIcon || faFileCircleCheck,
         handler: () => {},
         isSelected: true,
       });
@@ -120,7 +139,12 @@ const useFilterContent = () => {
     }
 
     return menu;
-  }, [mediaFilterCriteria?.userId, mediaFilterCriteria?.fileType]);
+  }, [
+    mediaFilterCriteria?.userId,
+    mediaFilterCriteria?.fileType,
+    mediaFilterCriteria?.mediaSelectedType,
+    fileIcon,
+  ]);
 
   return {
     menuItems,
