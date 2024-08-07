@@ -5,6 +5,7 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faCaretDown } from "@fortawesome/pro-solid-svg-icons";
 import ShowSuggestion from "@atomic/molecules/Suggestion/ShowSuggestion.component";
 import { FieldError, useFormContext } from "react-hook-form";
+import BottomDrawer from "@atomic/molecules/BottomDrawer/BottomDrawer.component";
 
 type TCountryCode = {
   label: string;
@@ -34,6 +35,7 @@ type InputComponentProps = {
   handleSuggestionClick?: (value: TCountryCode) => void;
   countryCodeInputName?: string;
   phoneNumberInputName?: string;
+  isMobile?: boolean;
 };
 const PhoneNumberWithCountryCodeTextfield = ({
   label = "",
@@ -44,6 +46,7 @@ const PhoneNumberWithCountryCodeTextfield = ({
   handleSuggestionClick = () => {},
   countryCodeInputName = "",
   phoneNumberInputName = "",
+  isMobile = false,
 }: InputComponentProps) => {
   const [selectedCountryCode, setSelectedCountryCode] =
     React.useState<TCountryCode>(() => countryCodeArrange[0]);
@@ -62,9 +65,12 @@ const PhoneNumberWithCountryCodeTextfield = ({
 
   const countryCodeWatch = formContext.watch(countryCodeInputName);
 
-  const error =
-    (formContext?.formState?.errors[phoneNumberInputName] as FieldError) ||
-    (formContext?.formState?.errors[countryCodeInputName] as FieldError);
+  const errorPhoneNumber = formContext?.formState?.errors[
+    phoneNumberInputName
+  ] as FieldError;
+  const errorCountryCode = formContext?.formState?.errors[
+    countryCodeInputName
+  ] as FieldError;
 
   const inputWrapperProps = {
     label,
@@ -83,6 +89,8 @@ const PhoneNumberWithCountryCodeTextfield = ({
   const toggleShowCountryCodeSuggestionsBox = () => {
     setShowCountryCodeSuggestionsBox((pre) => !pre);
   };
+
+  const onClose = () => setShowCountryCodeSuggestionsBox(false);
 
   useEffect(() => {
     if (countryCodeWatch) {
@@ -121,27 +129,42 @@ const PhoneNumberWithCountryCodeTextfield = ({
         type="text"
         {...registerPhoneNumber(phoneNumberInputName)}
       />
-      {showCountryCodeSuggestionsBox ? (
+      {showCountryCodeSuggestionsBox && !isMobile ? (
         <ShowSuggestion
           list={countryCodeArrange}
           handleClickList={handleSelectCounterCode}
           placeholder="Search Country Code"
-          closeSuggestionBox={() => setShowCountryCodeSuggestionsBox(false)}
+          closeSuggestionBox={onClose}
           // ref={timezoneRef}
           virtualized
           style={{
             top: "4.5rem",
             position: "absolute",
-            //   display: showCountryCodeSuggestionsBox ? "block" : "none",
           }}
         />
       ) : null}
+      {showCountryCodeSuggestionsBox && isMobile ? (
+        <BottomDrawer
+          open={showCountryCodeSuggestionsBox}
+          onClose={onClose}
+          onRelease={onClose}
+        >
+          <ShowSuggestion
+            list={countryCodeArrange}
+            handleClickList={handleSelectCounterCode}
+            placeholder="Search Country Code"
+            closeSuggestionBox={onClose}
+            // ref={timezoneRef}
+            virtualized
+          />
+        </BottomDrawer>
+      ) : null}
 
-      {error && (
+      {errorPhoneNumber || errorCountryCode ? (
         <p className={`${styles.phoneNumberContainer__errorMessage}`}>
-          {error?.message}
+          {errorPhoneNumber?.message || errorCountryCode?.message}
         </p>
-      )}
+      ) : null}
     </InputWrapper>
   );
 };

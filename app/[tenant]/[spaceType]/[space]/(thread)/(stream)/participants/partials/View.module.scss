@@ -2,18 +2,46 @@
 
 .member {
   // min-width: 33%;
-  background-color: #f7fafc;
-  box-shadow:
-    0 1px 3px 0 rgba(0, 0, 0, 0.1),
-    0 1px 2px 0 rgba(0, 0, 0, 0.06);
-  border-radius: 9px;
-  overflow: hidden;
+
+  // width: 100%;
+  // display: grid;
+  // gap: 1rem;
+  // grid-template-columns: repeat(3, 1fr);
+  // grid-template-rows: auto;
+  // margin: auto;
+
+  // @include respond(1750px) {
+  //   grid-template-columns: repeat(2, 1fr);
+  // }
+  // // @include respond(xl) {
+  // //   grid-template-columns: repeat(2, 1fr);
+  // // }
+  // @include respond(lg) {
+  //   grid-template-columns: repeat(1, 1fr);
+  // }
+  // @include respond(md) {
+  //   grid-template-columns: repeat(3, 1fr);
+  // }
+  // @include respond(sm) {
+  //   grid-template-columns: repeat(2, 1fr);
+  // }
+
+  &__singleParticipant {
+    background-color: #f7fafc;
+    box-shadow:
+      0 1px 3px 0 rgba(0, 0, 0, 0.1),
+      0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    border-radius: 9px;
+    overflow: hidden;
+  }
+
   &__main {
     img {
       width: 100%;
       height: 14rem;
-      min-height: 14rem;
       object-fit: cover;
+      max-width: auto;
+      min-width: 15rem;
     }
   }
   &__content {

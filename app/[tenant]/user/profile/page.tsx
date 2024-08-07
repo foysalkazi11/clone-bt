@@ -313,6 +313,7 @@ const Profile = ({
   const [showLocationSuggestionsBox, setShowLocationSuggestionsBox] =
     useState(false);
   const { handleSubmit, setValue } = useFormContext<TUser>();
+  const isMd = useMediaQuery("md");
 
   // select country code
   const handleSelectCounterCode = async (value: {
@@ -325,7 +326,6 @@ const Profile = ({
   // select location
   const handleLocationSelect = async (value: TDropdownListObj) => {
     setValue("location", value.label);
-    // setValue("timeZone", value.value);
     setShowLocationSuggestionsBox(false);
 
     const city: CityInfoType = JSON.parse(value.value);
@@ -333,10 +333,6 @@ const Profile = ({
     const latitude = parseFloat(city.lat);
     const timeZoneData = await getGeoTimeZone(longitude, latitude);
     setValue("timeZone", JSON.stringify(timeZoneData));
-
-    // const timezoneThree = getLocalTime(timeZoneData);
-
-    // console.log({ timezoneThree });
   };
 
   return (
@@ -371,6 +367,7 @@ const Profile = ({
                 handleSuggestionClick={handleSelectCounterCode}
                 phoneNumberInputName="phoneNumber"
                 countryCodeInputName="countryCode"
+                isMobile={isMd}
               />
 
               {/* <Textfield label="Phone Number" name="phoneNumber" /> */}
@@ -379,7 +376,6 @@ const Profile = ({
               <Textfield label="Email" name="email" type="email" readOnly />
             </div>
             <div className="" style={{ position: "relative" }}>
-              {/* <label>Location</label> */}
               <GeneralTextFieldComponent
                 onClick={() => setShowLocationSuggestionsBox((pre) => !pre)}
                 type="text"
@@ -435,7 +431,7 @@ const LocationSearch = ({
 }: LocationSearchProps) => {
   const isMd = useMediaQuery("md");
   const onClose = () => setShowLocationSuggestionsBox(false);
-  if (isMd) {
+  if (showLocationSuggestionsBox && isMd) {
     return (
       <BottomDrawer
         open={showLocationSuggestionsBox}
@@ -460,8 +456,7 @@ const LocationSearch = ({
       handleClickList={handleLocationSelect}
       style={{
         position: "absolute",
-        display: showLocationSuggestionsBox ? "block" : "none",
-        top: "100%",
+        top: "4.5rem",
       }}
       placeholder="Search City"
       closeSuggestionBox={() => setShowLocationSuggestionsBox(false)}
@@ -470,4 +465,5 @@ const LocationSearch = ({
     />
   ) : null;
 };
+
 export default UserProfile;

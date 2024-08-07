@@ -37,7 +37,7 @@ export const Grid = (props: IParticipants) => {
     space.participantsSettings;
 
   return (
-    <article ref={ref} className={styles.member}>
+    <article ref={ref} className={styles.member__singleParticipant}>
       <figure className={styles.member__main}>
         <Link
           href={navigation.toSpace({
