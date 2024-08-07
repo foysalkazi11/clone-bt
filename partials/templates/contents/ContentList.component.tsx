@@ -259,8 +259,7 @@ const ContentList = (props: ContentListProps) => {
                                         ? [
                                             {
                                               name,
-                                              //@ts-ignore
-                                              hash,
+                                              imageHash: hash,
                                               url: thumbnail,
                                             },
                                           ]
@@ -306,8 +305,7 @@ const ContentList = (props: ContentListProps) => {
                                     {
                                       files: [
                                         {
-                                          //@ts-ignore
-                                          mediaId: _id!,
+                                          _id: _id!,
                                           mediaType: media.mediaType,
                                         },
                                       ],

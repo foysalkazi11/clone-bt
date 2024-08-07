@@ -37,7 +37,7 @@ const Breadcrumb = () => {
         </Link>
         <Link
           className={isHome ? styles.active : ""}
-          href={`/${tenant}/space/home/participants`}
+          href={`/${tenant}/home/meetups`}
         >
           <Icon icon={faChevronRight} size={16} />
           <div>
@@ -45,7 +45,7 @@ const Breadcrumb = () => {
             Space Hub
           </div>
         </Link>
-        {!isHome && (
+        {space && !isHome && (
           <button onClick={exitRoom}>
             <Link
               className={isRoom ? "" : styles.active}

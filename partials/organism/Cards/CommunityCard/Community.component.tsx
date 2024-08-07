@@ -93,7 +93,7 @@ const CommunityCard = (props: CommunityProps) => {
         },
       });
       router.push(
-        `/${navigation.tenant}/${spaceType.toLowerCase()}/${slug}/${routes.library.participants}`,
+        `/${navigation.tenant}/${slug}/${routes.library.participants}`,
       );
     } catch (error: any) {
       setJoining(false);
@@ -104,7 +104,7 @@ const CommunityCard = (props: CommunityProps) => {
   if (spaceCardType === "recent") {
     return (
       <Link
-        href={`/${navigation.tenant}/${spaceType.toLowerCase()}/${slug}/${routes.library.participants}`}
+        href={`/${navigation.tenant}/${slug}/${routes.library.participants}`}
         className={styles.community}
       >
         <Tippy content={name}>
