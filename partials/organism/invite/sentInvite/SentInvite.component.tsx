@@ -29,9 +29,24 @@ import {
 } from "@atomic/atoms/Notification.component";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import useWithdrawInvite from "hooks/api/useWithdrawInvite";
-import { TInviteUser } from "app/[tenant]/[space]/settings/(hub)/invited/page";
 import { updateSpaceInviteList } from "app/[tenant]/[space]/settings/(hub)/invited/partials/utils";
 const numArray = createNumArray(7);
+
+export type TInviteUser = {
+  _id?: string | null | undefined;
+  email?: string | null | undefined;
+  firstName?: string | null | undefined;
+  lastName?: string | null | undefined;
+  status?: string | null | undefined;
+  displayName?: string | null | undefined;
+  role?: string | null | undefined;
+  image?: string | null | undefined;
+  createdAt?: string;
+  message?: string | null | undefined;
+  spaceId?: string | null | undefined;
+  userId?: string | null | undefined;
+};
+
 
 const convertDate = (info: string) => {
   const inputDate = parseISO(info);

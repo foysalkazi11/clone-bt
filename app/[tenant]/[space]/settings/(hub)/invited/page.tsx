@@ -35,21 +35,7 @@ import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import { faUserGear } from "@fortawesome/pro-solid-svg-icons";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
-
-export type TInviteUser = {
-  _id?: string | null | undefined;
-  email?: string | null | undefined;
-  firstName?: string | null | undefined;
-  lastName?: string | null | undefined;
-  status?: string | null | undefined;
-  displayName?: string | null | undefined;
-  role?: string | null | undefined;
-  image?: string | null | undefined;
-  createdAt?: string;
-  message?: string | null | undefined;
-  spaceId?: string | null | undefined;
-  userId?: string | null | undefined;
-};
+import { TInviteUser } from "@atomic/organism/invite/sentInvite/SentInvite.component";
 
 const InvitedList = ({ params, searchParams }: PageProps) => {
   const [searchInput, setSearchInput] = React.useState<string>("");

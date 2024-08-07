@@ -35,7 +35,6 @@ interface RoomProviderProps {
 const RoomProvider = (props: RoomProviderProps) => {
   const { children, slug, data } = props;
 
-  const router = useRouter();
   const [room, setRoom] = useState<IRoomContext>({
     _id: data?._id ?? "",
     name: data?.name ?? "",
@@ -43,7 +42,7 @@ const RoomProvider = (props: RoomProviderProps) => {
     roomSlug: slug,
     description: data?.description ?? "",
     isPrivate: data?.isPrivate ?? false,
-    isRoom: data !== null,
+    isRoom: true,
   });
 
   const exitRoom = () => {

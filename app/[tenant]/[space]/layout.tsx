@@ -3,11 +3,8 @@ import SpaceProvider, { HomeSpace } from "context/Space.context";
 import { getClient } from "library/apollo/server";
 import { SpaceQuery, SpaceType } from "@type/graphql";
 import { ApolloQueryResult } from "@apollo/client";
-import RoomProvider from "context/Room.context";
 import StreamLayout from "./wrapper";
 import { headers } from "next/headers";
-import { GET_ROOM } from "@graphql/room.graphql";
-import Menu from "@atomic/atoms/Menu/Menu.component";
 import PanelProvider from "context/Panel.context";
 
 import styles from "./layout.module.scss";
@@ -27,10 +24,6 @@ async function SpaceLayout(props: SpaceLayoutProps) {
   const { space } = params;
 
   const header = headers();
-  // PATHNAME IS NOT GETTING REFRESHED
-  const pathname = header.get("Pathname");
-  console.log({ pathname });
-  const room = header.get("Pathname")?.match(regex)?.[1];
 
   const isHome = space === "home";
 

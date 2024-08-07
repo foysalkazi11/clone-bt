@@ -49,6 +49,8 @@ const SpaceThread = () => {
   const { id, space, isHome } = useSpace();
   const { roomSlug, isRoom } = useRoom();
 
+  console.log({ roomSlug });
+
   // Exposing imperative editor relevant methods
   const editorRef = useRef<EditorRef>(null);
   // Container for the message list
