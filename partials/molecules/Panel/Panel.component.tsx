@@ -40,7 +40,7 @@ const Panel: React.FC<PanelProps> = (props) => {
         open ? styles.open : styles.close
       } ${hover && styles[`tray__${direction}`]} `}
       {...swiperHandlers}
-      style={{ width: props.width ?? "initial" }}
+      // style={{ width: props.width ?? "initial" }}
     >
       <div className={styles.image} onClick={onToggle}>
         {!open && !always ? null : (

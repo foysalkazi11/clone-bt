@@ -1,3 +1,4 @@
+"use client";
 import React, { Fragment, useEffect, useRef, useState } from "react";
 import { Drawer } from "vaul";
 
@@ -40,15 +41,15 @@ const SpaceThread = () => {
   const { receiver = "" } = useParams<MessageParams>();
 
   const searchParams = useSearchParams();
-  const room = searchParams.get(SearchParams.ROOM) ?? "";
   const memberId = searchParams.get(SearchParams.MEMBER_ID) ?? "";
   const memberName = searchParams.get(SearchParams.MEMBER_NAME) ?? "";
   const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
 
-  const { space: id } = useParams<Params>();
   const { hubCover } = useTenant();
-  const { space, isHome } = useSpace();
-  const { isRoom } = useRoom();
+  const { id, space, isHome } = useSpace();
+  const { roomSlug, isRoom } = useRoom();
+
+  console.log({ roomSlug });
 
   // Exposing imperative editor relevant methods
   const editorRef = useRef<EditorRef>(null);
@@ -66,7 +67,7 @@ const SpaceThread = () => {
     nextToken: "",
     prevToken: "",
     space: id,
-    room,
+    room: roomSlug,
     user: memberId,
     messageId: messagePointer,
     receiver,

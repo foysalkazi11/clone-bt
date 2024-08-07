@@ -9,13 +9,14 @@ import {
   GetArchivesQuery,
   MySpacesQuery,
   NotificationsQuery,
+  SpaceType,
 } from "@type/graphql";
 import { resetNotification } from "@graphql/cache/_notification";
 import { SPACE_ICON } from "data/spaces";
 import {
   LIBRARY_MENU,
+  ROOM_SETTINGS_MENU,
   SETTINGS_MENU,
-  SETTINGS_MENU_FOR_ROOM,
   TSpaceType,
 } from "data/menu";
 
@@ -73,6 +74,7 @@ const LibraryMenu = (props: MenuLinkProps) => {
 
   const navigate = useNavigation();
   const { isRoom, slug } = useRoom();
+  console.log(isRoom);
   const { space, archiveId } = useParams<Params & { archiveId: string }>();
 
   const { cache } = useApolloClient();
@@ -90,6 +92,7 @@ const LibraryMenu = (props: MenuLinkProps) => {
       roomId: slug,
     },
   });
+
   const archives = data?.getAllSpaceArchives;
   return (
     <Fragment>
@@ -141,15 +144,13 @@ const LibraryMenu = (props: MenuLinkProps) => {
   );
 };
 
-export const SettingsMenu = ({
-  activeMenu,
-  spaceType,
-  space,
-}: MenuLinkProps) => {
+export const SettingsMenu = ({ activeMenu, space }: MenuLinkProps) => {
   const navigate = useNavigation();
+  const {
+    space: { spaceType },
+  } = useSpace();
   const { isRoom } = useRoom();
-  const menus = isRoom ? SETTINGS_MENU_FOR_ROOM : SETTINGS_MENU[spaceType];
-
+  const menus = isRoom ? ROOM_SETTINGS_MENU : SETTINGS_MENU[spaceType];
   return menus.map((menu) => (
     <Link
       key={menu.link}
@@ -160,7 +161,7 @@ export const SettingsMenu = ({
         page: menu.link,
       })}
       icon={menu.icon}
-      rightPanel={spaceType !== "space"}
+      rightPanel={spaceType !== SpaceType.All}
       active={menu.link === activeMenu}
     />
   ));

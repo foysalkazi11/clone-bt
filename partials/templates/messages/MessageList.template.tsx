@@ -4,13 +4,13 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faSearch } from "@fortawesome/pro-light-svg-icons";
 import { GET_CONVERSATION } from "@graphql/message.graphql";
-import Message from "app/[tenant]/[spaceType]/[space]/(thread)/(stream)/messages/partials/Message.component";
 import useNavigation from "hooks/useNavigation";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import React, { Fragment } from "react";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import createNumArray from "utils/arrar/createNumArray";
+import Message from "app/[tenant]/[space]/messages/partials/Message.component";
 
 const MessageList = () => {
   const params = useParams<{ space: string; receiverId: string }>();

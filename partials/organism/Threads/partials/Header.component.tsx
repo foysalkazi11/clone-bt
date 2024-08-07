@@ -43,28 +43,33 @@ import { format, isToday } from "date-fns";
 type TList = SearchMessageQuery["listSearchContext"]["items"][number];
 interface ThreadHeaderProps {
   isRoom: boolean;
-  title?: string;
+  title: string;
 }
 
 const ThreadHeader = (props: ThreadHeaderProps) => {
-  const { title = "Unknown" } = props;
+  const { title } = props;
   const router = useRouter();
-  const { spaceType, receiver, space } = useParams<Params & MessageParams>();
-
+  const { receiver, space } = useParams<Params & MessageParams>();
   const searchParams = useSearchParams();
   const pathName = usePathname();
-  const { isRoom, name, exitRoom, slug: roomSlug = "" } = useRoom();
-  const isMobile = useMediaQuery("md");
+
+  const {
+    space: { spaceType },
+  } = useSpace();
+  const { name, roomSlug, isRoom, exitRoom } = useRoom();
+
   const [searchTerm, setSearchTerm] = useState("");
   const [showSuggestionBox, setShowSuggestionBox] = useState(false);
+
   const debounceValue = useDebounce(searchTerm, 300);
-  const isMounted = useIsMounted();
+
   const [searchMessage, { data, loading }] = useLazyQuery(SEARCH_MESSAGE);
 
   const suggestions = useMemo(() => {
     return data?.listSearchContext?.items.filter((list) => list?.content) || [];
   }, [data?.listSearchContext?.items]);
 
+  const isMobile = useMediaQuery("md");
   const handleSearchMessage = async (searchText: string) => {
     try {
       await searchMessage({

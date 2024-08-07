@@ -26,6 +26,7 @@ declare global {
     tenant: string;
     spaceType: TSpaceType;
     space: string;
+    room: string;
   };
 
   type TUserFilterCriteria = {
