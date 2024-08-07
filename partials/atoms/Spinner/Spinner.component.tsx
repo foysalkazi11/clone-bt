@@ -5,7 +5,7 @@ interface SpinnerProps {
   size?: number;
   dense?: string;
   stroke?: CSSProperties["stroke"];
-  variant?: "primary" | "secondary" | "red" | "orange" | "white";
+  variant?: "primary" | "secondary" | "red" | "orange" | "white" | "gray";
   className?: string;
 }
 

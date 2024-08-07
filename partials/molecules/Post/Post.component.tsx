@@ -30,6 +30,8 @@ import { usePanel } from "context/Panel.context";
 import { useParams } from "next/navigation";
 import { MessageParams } from "@atomic/organism/Threads/types";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
+import TippyTooltip from "library/tippy";
+import { formatDateDetails } from "utils/date/formateDate";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -97,6 +99,7 @@ const Post = (props: PostProps) => {
     emojis,
     blogs,
   } = message;
+  console.log(createdAt);
 
   const { receiver } = useParams<MessageParams>();
 
@@ -172,9 +175,17 @@ const Post = (props: PostProps) => {
             <div className={styles.post__info}>
               <h4>{senderProfile?.displayName}</h4>
               <a></a>
-              <span className="ml-10 mr-10">
-                {createdAt ? format(new Date(+createdAt), "h:mm a") : ""}
-              </span>
+
+              {createdAt ? (
+                <TippyTooltip content={formatDateDetails(createdAt)}>
+                  <span className="ml-10 mr-10">
+                    {format(new Date(+createdAt), "h:mm a")}
+                  </span>
+                </TippyTooltip>
+              ) : (
+                ""
+              )}
+
               {siblingMessage?.senderProfile?.displayName && (
                 <span>(@{siblingMessage?.senderProfile?.displayName})</span>
               )}
