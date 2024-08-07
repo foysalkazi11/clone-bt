@@ -24,6 +24,7 @@ import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import useDebounce from "hooks/useDebounce";
 import { MediaTypeEnum, FileBundleSortEnum } from "@type/graphql";
 import useFilterContent from "hooks/api/useFilterContent";
+import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 
 const Contents = () => {
   const { id } = useSpace();
@@ -78,7 +79,12 @@ const Contents = () => {
           <span>{data?.listUserFileBundle.mediaData.length} Results</span>
           <Menu placement="bottom-end" items={menuItems}>
             <button className={styles.actions__filter}>
-              {mediaType.toLowerCase()}
+              {capitalizeFirstLetter(
+                mediaFilterCriteria.mediaSelectedType.toLowerCase(),
+              ) ||
+                capitalizeFirstLetter(
+                  mediaFilterCriteria.mediaType.toLowerCase(),
+                )}
               <Icon icon={faChevronDown} size={15} />
             </button>
           </Menu>
