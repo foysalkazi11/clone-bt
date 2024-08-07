@@ -226,7 +226,7 @@ const ContentList = (props: ContentListProps) => {
                                     toggleShelf({
                                       files: [
                                         {
-                                          mediaId: _id!,
+                                          _id: _id!,
                                           mediaType: media.mediaType,
                                           spaceId: spaceInfo?._id || "",
                                           createdAt,
@@ -258,8 +258,8 @@ const ContentList = (props: ContentListProps) => {
                                       media.mediaType === MediaTypeEnum.Image
                                         ? [
                                             {
-                                              fileName: name,
-                                              hash,
+                                              name,
+                                              imageHash: hash,
                                               url: thumbnail,
                                             },
                                           ]
@@ -305,7 +305,7 @@ const ContentList = (props: ContentListProps) => {
                                     {
                                       files: [
                                         {
-                                          mediaId: _id!,
+                                          _id: _id!,
                                           mediaType: media.mediaType,
                                         },
                                       ],

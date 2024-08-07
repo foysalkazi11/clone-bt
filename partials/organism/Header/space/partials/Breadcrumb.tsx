@@ -18,13 +18,12 @@ import { useSpace } from "context/Space.context";
 import { faBtSpace } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
 const Breadcrumb = () => {
-  const { tenant, space } = useParams<Params>();
-  const { isHome } = useSpace();
-  const { _id, name, exitRoom, isRoom } = useRoom();
+  const params = useParams<Params>();
+  const { tenant, space } = params;
+  const { _id: roomId, name, exitRoom, isRoom } = useRoom();
+  const isHome = space === "home";
 
-  const isTenant = !space;
-
-  if (isTenant) return <Fragment />;
+  if (!tenant) return <Fragment />;
 
   return (
     <Fragment>
@@ -34,7 +33,7 @@ const Breadcrumb = () => {
         </Link>
         <Link
           className={isHome ? styles.active : ""}
-          href={`/${tenant}/space/home/participants`}
+          href={`/${tenant}/home/meetups`}
         >
           <Icon icon={faChevronRight} size={16} />
           <div>
@@ -42,7 +41,7 @@ const Breadcrumb = () => {
             Space Hub
           </div>
         </Link>
-        {!isHome && (
+        {space && !isHome && (
           <button onClick={exitRoom}>
             <Link
               className={isRoom ? "" : styles.active}
@@ -56,15 +55,15 @@ const Breadcrumb = () => {
             </Link>
           </button>
         )}
-        (roomId && (
-        <Link href={`/${tenant}/${space}/participants`}>
-          <Icon icon={faChevronRight} size={16} />
-          <div>
-            <Icon icon={faDoorClosed} size={16} className="mr-5" />
-            {name}
-          </div>
-        </Link>
-        ))
+        {roomId && (
+          <Link href={`/${tenant}/${space}/rooms/participants`}>
+            <Icon icon={faChevronRight} size={16} />
+            <div>
+              <Icon icon={faDoorClosed} size={16} className="mr-5" />
+              {name}
+            </div>
+          </Link>
+        )}
       </div>
     </Fragment>
   );
