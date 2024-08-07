@@ -1,7 +1,7 @@
-"use client";
-import BlogList from "@atomic/templates/blogs/BlogList.template";
-import React from "react";
+import React, { Fragment } from "react";
 
-const BlogsPage = () => <BlogList />;
+const BlogsPage = () => {
+  return <Fragment />;
+};
 
 export default BlogsPage;

@@ -13,7 +13,11 @@ const useNotification = (space: string) => {
   const { id } = useUser();
 
   // Add push notification for new message
-  if (Notification.permission === "denied") {
+  if (
+    typeof window !== "undefined" &&
+    "Notification" in window &&
+    Notification.permission === "denied"
+  ) {
     Notification.requestPermission();
   }
 
