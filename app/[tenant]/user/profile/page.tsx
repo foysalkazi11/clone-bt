@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Fragment, useRef, useState } from "react";
+import React, { Fragment, Validator, useRef, useState } from "react";
 import {
   FormProvider,
   SubmitHandler,
@@ -39,7 +39,9 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faClose, faUserGear } from "@fortawesome/pro-light-svg-icons";
 import Button from "@atomic/atoms/Button/Button.component";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
-import { useUser } from "context/Auth.context";
+import PhoneNumberWithCountryCodeTextfield from "@atomic/atoms/Forms/textfield/phoneNumber/PhoneNumberWithCountryCodeTextfield.component";
+import IntlTelInputField from "@atomic/atoms/Forms/textfield/phoneNumber/IntlTelInputField.component";
+import { IntlTelInputRef, intlTelInput } from "intl-tel-input/react";
 
 const cities: CityInfoType[] = require("cities.json");
 
@@ -81,19 +83,6 @@ type TimeZoneInfo = {
   rawFormat: string;
   rawOffsetInMinutes: number;
 };
-
-// const listForTimeZone: [string, TimeZoneInfo][] = Object.entries(
-//   JSON.parse(JSON.stringify(timeZones)),
-// );
-import countryCodeJson from "../../../../data/countryCode.json";
-import PhoneNumberWithCountryCodeTextfield from "@atomic/atoms/Forms/textfield/phoneNumber/PhoneNumberWithCountryCodeTextfield.component";
-
-// const countryCode = countryCodeJson.countries.map((counterCode) => {
-//   return {
-//     label: `${counterCode.emoji} ${counterCode.name}`,
-//     value: counterCode.phone,
-//   };
-// });
 
 const optionsListForCities = cities.map((city) => {
   const label = `${city.name}, ${adminOneObj[`${city.country}.${city.admin1}`] || ""} ${city.country}`;
@@ -187,8 +176,8 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
         location: user?.location,
         description: user?.description,
         timeZone: user?.timeZone,
-        phoneNumber,
-        countryCode,
+        phoneNumber: phoneNumber,
+        countryCode: countryCode,
       });
     },
   });
@@ -214,7 +203,13 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
       image = response?.data?.data?.image;
     }
 
+    const input = document.querySelector("#phone");
+    const iti = intlTelInput.getInstance(input as HTMLInputElement);
+    console.log(iti?.getNumber());
+    // etc
+
     const phoneNumber = `${data.countryCode} ${data.phoneNumber}`;
+    return;
     await updateUser({
       variables: {
         input: {
@@ -249,11 +244,11 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
               <Summary {...user?.getUserInfo!} />
             </div>
             <div className={styles.userContentContainer__right}>
-              <IconButton
+              {/* <IconButton
                 icon={faClose}
                 variant="outline"
                 className={styles.userContentContainer__right__closeBtn}
-              />
+              /> */}
 
               <Profile loading={loading} onSubmit={onUserUpdate} />
             </div>
@@ -314,7 +309,11 @@ const Profile = ({
     useState(false);
   const { handleSubmit, setValue } = useFormContext<TUser>();
   const isMd = useMediaQuery("md");
-
+  const [isValidPhoneNumber, setIsValidPhoneNumber] = useState<null | boolean>(
+    null,
+  );
+  const [phoneNumber, setPhoneNumber] = useState<string | null>(null);
+  // const phoneNumberRef = useRef<IntlTelInputRef>(null);
   // select country code
   const handleSelectCounterCode = async (value: {
     label: string;
@@ -361,15 +360,15 @@ const Profile = ({
               <Textfield label="Display Name" name="displayName" />
             </div>
             <div className="">
-              <PhoneNumberWithCountryCodeTextfield
+              {/* <PhoneNumberWithCountryCodeTextfield
                 variant="primary"
                 label="Phone Number"
                 handleSuggestionClick={handleSelectCounterCode}
                 phoneNumberInputName="phoneNumber"
                 countryCodeInputName="countryCode"
                 isMobile={isMd}
-              />
-
+              /> */}
+              <IntlTelInputField />
               {/* <Textfield label="Phone Number" name="phoneNumber" /> */}
             </div>
             <div className="">
