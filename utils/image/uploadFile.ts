@@ -23,5 +23,6 @@ export async function uploadFile(args: UploadOptions) {
     url: response.data.filePath || "",
     thumbnail: response.data.thumbnail || "",
     downloadPath: response.data.downloadPath || "",
+    fileId: response.data.request_id || "",
   };
 }
