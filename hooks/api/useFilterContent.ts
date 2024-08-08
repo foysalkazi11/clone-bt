@@ -49,7 +49,14 @@ const useFilterContent = () => {
     if (!key || !value) return;
 
     let copyMediaFilterCriteria = mediaFilterCriteria;
-    if (key === "sortBy" || key === "mediaType") {
+    if (key === "sortBy") {
+      copyMediaFilterCriteria = {
+        ...copyMediaFilterCriteria,
+        fileType: "",
+        userId: "",
+        [key]: value,
+      };
+    } else if (key === "mediaType") {
       copyMediaFilterCriteria = {
         ...copyMediaFilterCriteria,
         fileType: "",

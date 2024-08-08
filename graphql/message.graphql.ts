@@ -83,7 +83,7 @@ export const SUBSCRIBE_CONVERSATION = gql(`
 `);
 
 export const SEARCH_MESSAGE = gql(`
-  query SearchMessage($input: SearchContextInput!) {
+  query SearchMessage($input: SpaceMessageInput!) {
     listMessagesForSpace(input: $input) {
     items {
       _id

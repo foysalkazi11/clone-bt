@@ -35,7 +35,7 @@ import Mention from "@tiptap/extension-mention";
 import { format, isToday } from "date-fns";
 import { useIsMounted } from "hooks/interface/useIsMounted";
 
-type TList = SearchMessageQuery["listSearchContext"]["items"][number];
+type TList = SearchMessageQuery["listMessagesForSpace"]["items"][number];
 interface ThreadHeaderProps {
   isRoom: boolean;
   title: string;
@@ -56,8 +56,10 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   const debounceValue = useDebounce(searchTerm, 300);
   const [searchMessage, { data, loading }] = useLazyQuery(SEARCH_MESSAGE);
   const suggestions = useMemo(() => {
-    return data?.listSearchContext?.items.filter((list) => list?.content) || [];
-  }, [data?.listSearchContext?.items]);
+    return (
+      data?.listMessagesForSpace?.items.filter((list) => list?.content) || []
+    );
+  }, [data?.listMessagesForSpace?.items]);
   const isMount = useIsMounted();
 
   const isMobile = useMediaQuery("md");
@@ -66,7 +68,9 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
       await searchMessage({
         variables: {
           input: {
-            context: searchText,
+            filter: {
+              searchTerm: searchText,
+            },
             space,
             room: roomSlug,
             limit: 20,
