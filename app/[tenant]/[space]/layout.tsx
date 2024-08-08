@@ -10,6 +10,7 @@ import PanelProvider from "context/Panel.context";
 import styles from "./layout.module.scss";
 import Sidemenu from "@atomic/organism/Sidemenu/Sidemenu.component";
 import React from "react";
+import RoomProvider from "context/Room.context";
 
 interface SpaceLayoutProps {
   params: Params;
@@ -20,10 +21,8 @@ interface SpaceLayoutProps {
 }
 const regex = /rooms\/([^\/]+)/;
 async function SpaceLayout(props: SpaceLayoutProps) {
-  const { children, params, left, center, right } = props;
+  const { children, params, center } = props;
   const { space } = params;
-
-  const header = headers();
 
   const isHome = space === "home";
 
@@ -44,18 +43,20 @@ async function SpaceLayout(props: SpaceLayoutProps) {
 
   return (
     <SpaceProvider params={params} data={data!?.getSpaceById}>
-      <PanelProvider>
-        <div className={styles.container}>
-          <Sidemenu
-            isHome={isHome}
-            params={params}
-            spaces={mySpaces["getMySpaces"]}
-            archives={[]}
-          />
-          {center}
-          <StreamLayout>{children}</StreamLayout>
-        </div>
-      </PanelProvider>
+      <RoomProvider space={space}>
+        <PanelProvider>
+          <div className={styles.container}>
+            <Sidemenu
+              isHome={isHome}
+              params={params}
+              spaces={mySpaces["getMySpaces"]}
+              archives={[]}
+            />
+            {center}
+            <StreamLayout>{children}</StreamLayout>
+          </div>
+        </PanelProvider>
+      </RoomProvider>
     </SpaceProvider>
   );
 }
