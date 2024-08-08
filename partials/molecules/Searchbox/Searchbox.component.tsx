@@ -1,9 +1,7 @@
-import React, { InputHTMLAttributes, RefObject, useState } from "react";
+import React, { RefObject, useState } from "react";
 import { faTimes, faSearch } from "@fortawesome/pro-light-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-
 import styles from "./Searchbox.module.scss";
-import useDebounce from "hooks/useDebounce";
 
 type SearchboxProps = React.ComponentPropsWithoutRef<"input"> & {
   onReset?: () => void;
@@ -21,6 +19,18 @@ const Searchbox = (props: SearchboxProps) => {
     ...rest
   } = props;
   const [show, setShow] = useState(false);
+  const inputRef: RefObject<HTMLInputElement> = React.useRef(null);
+
+  const handleToggleInput = () => {
+    if (!show) {
+      setShow(true);
+      inputRef?.current?.focus();
+    } else {
+      setShow(false);
+      inputRef?.current?.blur();
+      onReset && onReset();
+    }
+  };
 
   return (
     <div
@@ -37,18 +47,14 @@ const Searchbox = (props: SearchboxProps) => {
         className={styles.inputBox}
         value={value}
         onChange={onChange}
+        ref={inputRef}
         {...rest}
       />
       <IconButton
         icon={show ? faTimes : faSearch}
         variant="outline"
         // className="mr-5"
-        onClick={() => {
-          if (onReset) {
-            onReset();
-          }
-          setShow(!show);
-        }}
+        onClick={handleToggleInput}
       />
     </div>
   );
