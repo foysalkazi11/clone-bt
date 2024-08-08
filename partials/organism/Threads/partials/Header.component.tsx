@@ -49,7 +49,7 @@ interface ThreadHeaderProps {
 const ThreadHeader = (props: ThreadHeaderProps) => {
   const { title } = props;
   const router = useRouter();
-  const { receiver, space } = useParams<Params & MessageParams>();
+  const { profile, space } = useParams<Params & MessageParams>();
   const searchParams = useSearchParams();
   const pathName = usePathname();
 
@@ -95,10 +95,10 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     let headline = title;
     let icon = SPACE_ICON[spaceType.toLocaleUpperCase()];
     let onGoBack = null;
-    if (receiver) {
+    if (profile) {
       icon = faUser;
       headline = searchParams.get(SearchParams.MEMBER_NAME) ?? "";
-      onGoBack = () => router.push(pathName.replace(receiver, ""));
+      onGoBack = () => router.push(pathName.replace(profile, ""));
     } else if (isRoom) {
       icon = faDoorOpen;
       headline = name;
@@ -110,7 +110,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     isRoom,
     name,
     pathName,
-    receiver,
+    profile,
     router,
     searchParams,
     spaceType,

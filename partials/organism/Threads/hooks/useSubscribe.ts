@@ -1,6 +1,6 @@
 import { useApolloClient } from "@apollo/client";
 import { addMessageToThread } from "@graphql/cache/_thread";
-import { SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
+import { SUBSCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
 import { OnSpaceMessageSubscription } from "@type/graphql";
 import { useUser } from "context/Auth.context";
 import { useSpace } from "context/Space.context";
@@ -14,7 +14,7 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
   const { cache } = useApolloClient();
   const onSubscribe = useCallback(() => {
     subscribeToMore({
-      document: SUBCRIBE_SPACE_MESSAGE,
+      document: SUBSCRIBE_SPACE_MESSAGE,
       variables: { space },
       //@ts-ignore -> For not returning anything in updateQuery
       updateQuery: (prev, { subscriptionData }) => {

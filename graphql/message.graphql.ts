@@ -63,33 +63,6 @@ gql(`
   }
 `);
 
-export const GET_DIRECT_MESSAGES = gql(`
-  query DirectMessages($limit: Int!, $space: String!, $receiverId: ID!, $nextToken: String) {
-    listMessagesForUser(input: { limit: $limit, space: $space, receiverId: $receiverId, nextToken: $nextToken }) {
-      items {
-        ...DirectMessage
-      }
-      nextToken
-    }
-  }
-`);
-
-export const POST_DIRECT_MESSAGE = gql(`
-  mutation PostDirectMessage($input: UserMessageInput) {
-    createUserMessage(input: $input) {
-      ...DirectMessage
-    }
-  }
-`);
-
-export const SUBSCRIBE_DIRECT_MESSAGE = gql(`
-  subscription OnDirectMessageList($senderId: String!, $receiverId: String!, $space: String!) {
-    onCreateUserMessage(senderId: $senderId, receiverId: $receiverId, space: $space) {
-      ...DirectMessage
-    }
-  }
-`);
-
 export const GET_CONVERSATION = gql(`
   query Conversations($space: String!, $nextToken: String) {
     listChatsUsers(input: { space: $space, limit: 10, nextToken: $nextToken }) {
@@ -108,9 +81,10 @@ export const SUBSCRIBE_CONVERSATION = gql(`
     }
   }
 `);
+
 export const SEARCH_MESSAGE = gql(`
   query SearchMessage($input: SearchContextInput!) {
-  listSearchContext(input: $input) {
+    listMessagesForSpace(input: $input) {
     items {
       _id
       content
@@ -121,7 +95,6 @@ export const SEARCH_MESSAGE = gql(`
         lastName
         displayName
         image
-        
       }
     }
   }
