@@ -38,7 +38,7 @@ import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import Viewer from "@atomic/molecules/Docviewer/Viewer.component";
 
 const SpaceThread = () => {
-  const { receiver = "" } = useParams<MessageParams>();
+  const { profile = "" } = useParams<MessageParams>();
 
   const searchParams = useSearchParams();
   const memberId = searchParams.get(SearchParams.MEMBER_ID) ?? "";
@@ -48,8 +48,6 @@ const SpaceThread = () => {
   const { hubCover } = useTenant();
   const { id, space, isHome } = useSpace();
   const { roomSlug, isRoom } = useRoom();
-
-  console.log({ roomSlug });
 
   // Exposing imperative editor relevant methods
   const editorRef = useRef<EditorRef>(null);
@@ -70,7 +68,7 @@ const SpaceThread = () => {
     room: roomSlug,
     user: memberId,
     messageId: messagePointer,
-    receiver,
+    receiver: profile,
   };
   const { data, loading, fetchMore, subscribeToMore } = useQuery(
     GET_SPACE_MESSAGES,
@@ -144,7 +142,7 @@ const SpaceThread = () => {
     handleReset,
     {
       selected,
-      receiver,
+      receiver: profile,
       memberId,
       messagePointer,
     },
@@ -174,7 +172,7 @@ const SpaceThread = () => {
           title={memberName ? memberName : isHome ? "Space Hub" : space.name}
         />
         {!isRoom &&
-          !receiver &&
+          !profile &&
           hero &&
           (space.banner || (isHome && hubCover)) && (
             <img

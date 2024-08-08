@@ -13,10 +13,7 @@ const usePinMessage = () => {
 
     saveMessage({
       variables: {
-        input: {
-          _id: _id!,
-          space: slug,
-        },
+        messageId: _id!,
       },
       optimisticResponse: {
         togglePinMessage: !isPinned,
