@@ -71,6 +71,7 @@ const SpaceProvider = (props: SpaceProviderProps) => {
   const { children, params, data } = props;
   const { space, tenant } = params;
 
+  console.log(tenant)
   const [state, dispatch] = useReducer(reducer, DefaultSpaceContext);
 
   useEffect(() => {
@@ -92,7 +93,7 @@ const SpaceProvider = (props: SpaceProviderProps) => {
       </SpaceContext.Provider>{" "}
       <ProgressBar
         height="2px"
-        color="#fe5d1f"
+        // color="#fe5d1f"
         options={{ showSpinner: false }}
         shallowRouting
       />

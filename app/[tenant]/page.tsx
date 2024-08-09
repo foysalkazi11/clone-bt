@@ -18,7 +18,7 @@ import {
 } from "@graphql/space.graphql";
 import styles from "./page.module.scss";
 import Link from "next/link";
-import React, { Fragment } from "react";
+import React, { Fragment, useEffect } from "react";
 import routes from "routes";
 import { useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
@@ -44,8 +44,7 @@ interface SpaceProps {
 }
 const Space = ({ params }: PageProps) => {
   const { id: user, existInTenant } = useUser();
-  const { name, banner } = useTenant();
-
+  const { name, banner, primaryColor,secondaryColor } = useTenant();
   const { data: globalSpaces, loading: globalSpacesLoading } = useQuery(
     GET_GLOBAL_SPACES,
     {
@@ -67,6 +66,13 @@ const Space = ({ params }: PageProps) => {
       variables: { input: { page: 1, limit: 8 } },
     },
   );
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--primary-color', primaryColor);
+    document.documentElement.style.setProperty('--secondary-color', secondaryColor);
+  }, []);
+
+
   return (
     <Fragment>
       <HideOnDesktop style={{ padding: "8rem 2rem 0 2rem" }}>
