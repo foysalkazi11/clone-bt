@@ -11,11 +11,7 @@ const useDeleteMessage = () => {
   const handleDelete = (id: string, space: string) => {
     deleteMessage({
       variables: {
-        input: {
-          _id: id,
-          space,
-          room: "",
-        },
+        messageId: id,
       },
       optimisticResponse: {
         deleteAMessage: id,

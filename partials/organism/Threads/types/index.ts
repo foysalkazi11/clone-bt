@@ -1,3 +1,3 @@
 export type MessageParams = {
-  receiver?: string;
+  profile?: string;
 };

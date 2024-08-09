@@ -25,6 +25,7 @@ export const NOTIFICATIONS = gql(`
   }
 `);
 
+//NEEDSREFACTOR
 export const MENTION_NOTIFICATION = gql(`
   subscription OnNotification($space: String!, $type: NotificationType!, $userId: String) {
     onCreateMessageNotification(space: $space, type: $type, userId: $userId) {
@@ -51,6 +52,7 @@ export const SET_USER_STATUS = gql(`
   }
 `);
 
+//NEEDSREFACTOR
 export const SUBSCRIBE_USER_STATUS = gql(`
   subscription OnUserActivity($tenantId: String!) {
     onUpdateUserStatus(tenantId: $tenantId) {

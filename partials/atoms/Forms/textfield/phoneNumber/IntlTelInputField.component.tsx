@@ -17,16 +17,18 @@ const IntlTelInputField = (
     setNumber = (number: string) => {},
     ...rest
   }: IntlTelInputFieldProps,
-  inputRef: any = null,
+  ref: any = null,
 ) => {
   // const ref = React.useRef<IntlTelInputRef>(null);
   return (
     <IntlTelInput
-      onChangeNumber={setNumber}
-      onChangeValidity={setIsValid}
+      // onChangeNumber={setNumber}
+      // onChangeValidity={setIsValid}
+
       initOptions={{
         initialCountry: "ca",
-        utilsScript: "path/to/utils.js",
+        utilsScript:
+          "../../../../../node_modules/intl-tel-input/build/js/utils.js",
         allowDropdown: true,
         strictMode: true,
         separateDialCode: true,
@@ -35,7 +37,7 @@ const IntlTelInputField = (
         containerClass: styles.phoneNumberContainer,
         ...rest,
       }}
-      ref={inputRef}
+      ref={ref}
     />
   );
 };

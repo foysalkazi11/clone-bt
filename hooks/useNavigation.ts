@@ -29,7 +29,6 @@ const useNavigation = () => {
     /** To navigate to space level pages */
     toSpace: (url: NavigationParams) => {
       const tenant = url.tenant ?? params.tenant;
-      const spaceType = url.spaceType?.toLowerCase() ?? params.spaceType;
       const space = url.space ?? params.space;
       const page = url.page ?? routes.library.participants;
       const extension = url.extension ? url.extension.join("/") : "";
@@ -37,18 +36,18 @@ const useNavigation = () => {
       // Object.entries(url.queryParams!).forEach(([key, value]) => {
       //   searchParam.append();
       // });
-      const qParams: QueryParams = {};
-      for (const [key, value] of searchParam.entries()) {
-        qParams[key] = value;
-      }
+      // const qParams: QueryParams = {};
+      // for (const [key, value] of searchParam.entries()) {
+      //   qParams[key] = value;
+      // }
 
-      const queries = Object.entries({ ...qParams, ...url.queryParams }).map(
-        ([key, value]) => `${key}=${value}`,
-      );
+      // const queries = Object.entries({ ...qParams, ...url.queryParams }).map(
+      //   ([key, value]) => `${key}=${value}`,
+      // );
 
-      const queryParams = queries.length ? `?${queries.join("&")}` : "";
+      // const queryParams = queries.length ? `?${queries.join("&")}` : "";
 
-      return `/${tenant}/${space}/${page}/${extension}${queryParams}`;
+      return `/${tenant}/${space}/${page}/${extension}`;
     },
   };
 };

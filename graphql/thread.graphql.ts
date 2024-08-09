@@ -35,15 +35,16 @@ export const GET_SPACE_MESSAGES = gql(`
   }
 `);
 
-export const GET_REPLIES = gql(`
-  query Replies($input: ReplyMessageInput!) {
-    listReplyMessages(input: $input) {
-      ...Message
-    }
-  }
-`);
+//NEEDSREFACTOR
+// export const GET_REPLIES = gql(`
+//   query Replies($input: ReplyMessageInput!) {
+//     listMessagesForSpace(input: $input) {
+//       ...Message
+//     }
+//   }
+// `);
 
-export const SUBCRIBE_SPACE_MESSAGE = gql(`
+export const SUBSCRIBE_SPACE_MESSAGE = gql(`
   subscription OnSpaceMessage($space: String!) {
     onCreateMessageBySpaceId(space: $space) {
       ...Message
@@ -67,9 +68,10 @@ export const EDIT_POST = gql(`
   }
 `);
 
+//NEEDSREFACTOR
 export const DELETE_POST = gql(`
-  mutation DeletePost($input: PinMessageInput!) {
-    deleteAMessage(input: $input)
+  mutation DeleteAMessage($messageId: String!) {
+    deleteAMessage(messageId: $messageId)
   }
 `);
 

@@ -7,7 +7,7 @@ import {
   useForm,
   useFormContext,
 } from "react-hook-form";
-import { z } from "zod";
+import { input, z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { faAngleDown, faCamera } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -150,6 +150,7 @@ const userDefault: TUser = {
 
 const UserProfile = ({ params }: { params: { tenant: string } }) => {
   // const { name } = useTenant();
+  const phoneNumberRef = useRef<IntlTelInputRef>(null);
 
   const methods = useForm({
     defaultValues: userDefault,
@@ -162,6 +163,7 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
       const user = data?.getUserInfo;
       const userPhoneNumber = user?.phoneNumber?.split(" ");
       // Separate the country code and phone number
+      phoneNumberRef.current?.getInstance()?.setNumber(user?.phoneNumber || "");
 
       const countryCode = userPhoneNumber?.[0] || "";
       const phoneNumber = userPhoneNumber?.[1] || "";
@@ -203,10 +205,17 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
       image = response?.data?.data?.image;
     }
 
-    const input = document.querySelector("#phone");
-    const iti = intlTelInput.getInstance(input as HTMLInputElement);
-    console.log(iti?.getNumber());
+    // const input = document.querySelector("#phone");
+    // console.log(input);
+    console.log(phoneNumberRef.current?.getInput());
+
+    const iti = intlTelInput.getInstance(
+      phoneNumberRef.current?.getInput() as HTMLInputElement,
+    );
+    console.log(iti?.id);
     // etc
+    const phoneNumberInstanceMethods = phoneNumberRef.current?.getInstance();
+    console.log("getPhone", phoneNumberInstanceMethods?.getNumber());
 
     const phoneNumber = `${data.countryCode} ${data.phoneNumber}`;
     return;
@@ -250,7 +259,11 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
                 className={styles.userContentContainer__right__closeBtn}
               /> */}
 
-              <Profile loading={loading} onSubmit={onUserUpdate} />
+              <Profile
+                loading={loading}
+                onSubmit={onUserUpdate}
+                ref={phoneNumberRef}
+              />
             </div>
           </div>
         </FormProvider>
@@ -297,70 +310,75 @@ const Summary = (props: UserQuery["getUserInfo"]) => {
 };
 
 const Menu = ["About", "Membership", "Notification"] as const;
-const Profile = ({
-  loading,
-  onSubmit,
-}: {
-  loading: boolean;
-  onSubmit: SubmitHandler<TUser>;
-}) => {
-  const [tabValue, setTabValue] = useState<(typeof Menu)[number]>("About");
-  const [showLocationSuggestionsBox, setShowLocationSuggestionsBox] =
-    useState(false);
-  const { handleSubmit, setValue } = useFormContext<TUser>();
-  const isMd = useMediaQuery("md");
-  const [isValidPhoneNumber, setIsValidPhoneNumber] = useState<null | boolean>(
-    null,
-  );
-  const [phoneNumber, setPhoneNumber] = useState<string | null>(null);
-  // const phoneNumberRef = useRef<IntlTelInputRef>(null);
-  // select country code
-  const handleSelectCounterCode = async (value: {
-    label: string;
-    value: string;
-  }) => {
-    setValue("countryCode", value.value);
-  };
+const Profile = React.forwardRef(
+  (
+    {
+      loading,
+      onSubmit,
+    }: {
+      loading: boolean;
+      onSubmit: SubmitHandler<TUser>;
+    },
+    ref,
+  ) => {
+    const [tabValue, setTabValue] = useState<(typeof Menu)[number]>("About");
+    const [showLocationSuggestionsBox, setShowLocationSuggestionsBox] =
+      useState(false);
+    const { handleSubmit, setValue } = useFormContext<TUser>();
+    const isMd = useMediaQuery("md");
+    const [isValidPhoneNumber, setIsValidPhoneNumber] = useState<
+      null | boolean
+    >(null);
+    const [phoneNumber, setPhoneNumber] = useState<string | null>(null);
 
-  // select location
-  const handleLocationSelect = async (value: TDropdownListObj) => {
-    setValue("location", value.label);
-    setShowLocationSuggestionsBox(false);
+    // const phoneNumberRef = useRef<IntlTelInputRef>(null);
+    // select country code
+    const handleSelectCounterCode = async (value: {
+      label: string;
+      value: string;
+    }) => {
+      setValue("countryCode", value.value);
+    };
 
-    const city: CityInfoType = JSON.parse(value.value);
-    const longitude = parseFloat(city.lng);
-    const latitude = parseFloat(city.lat);
-    const timeZoneData = await getGeoTimeZone(longitude, latitude);
-    setValue("timeZone", JSON.stringify(timeZoneData));
-  };
+    // select location
+    const handleLocationSelect = async (value: TDropdownListObj) => {
+      setValue("location", value.label);
+      setShowLocationSuggestionsBox(false);
 
-  return (
-    <div className={styles.profile}>
-      <TabMenu
-        fluid
-        className="mt-20 ml-20 mr-20"
-        variant="outlined"
-        size="large"
-        menus={Menu}
-        value={tabValue}
-        setTabValue={setTabValue}
-      >
-        <TabContent id="About" value={tabValue} className="mt-50">
-          <form
-            className={styles.userAboutContainer}
-            onSubmit={handleSubmit(onSubmit)}
-          >
-            <div className="">
-              <Textfield label="First Name" name="firstName" />
-            </div>
-            <div className="">
-              <Textfield label="Last Name" name="lastName" />
-            </div>
-            <div className="">
-              <Textfield label="Display Name" name="displayName" />
-            </div>
-            <div className="">
-              {/* <PhoneNumberWithCountryCodeTextfield
+      const city: CityInfoType = JSON.parse(value.value);
+      const longitude = parseFloat(city.lng);
+      const latitude = parseFloat(city.lat);
+      const timeZoneData = await getGeoTimeZone(longitude, latitude);
+      setValue("timeZone", JSON.stringify(timeZoneData));
+    };
+
+    return (
+      <div className={styles.profile}>
+        <TabMenu
+          fluid
+          className="mt-20 ml-20 mr-20"
+          variant="outlined"
+          size="large"
+          menus={Menu}
+          value={tabValue}
+          setTabValue={setTabValue}
+        >
+          <TabContent id="About" value={tabValue} className="mt-50">
+            <form
+              className={styles.userAboutContainer}
+              onSubmit={handleSubmit(onSubmit)}
+            >
+              <div className="">
+                <Textfield label="First Name" name="firstName" />
+              </div>
+              <div className="">
+                <Textfield label="Last Name" name="lastName" />
+              </div>
+              <div className="">
+                <Textfield label="Display Name" name="displayName" />
+              </div>
+              <div className="">
+                {/* <PhoneNumberWithCountryCodeTextfield
                 variant="primary"
                 label="Phone Number"
                 handleSuggestionClick={handleSelectCounterCode}
@@ -368,32 +386,36 @@ const Profile = ({
                 countryCodeInputName="countryCode"
                 isMobile={isMd}
               /> */}
-              <IntlTelInputField />
-              {/* <Textfield label="Phone Number" name="phoneNumber" /> */}
-            </div>
-            <div className="">
-              <Textfield label="Email" name="email" type="email" readOnly />
-            </div>
-            <div className="" style={{ position: "relative" }}>
-              <GeneralTextFieldComponent
-                onClick={() => setShowLocationSuggestionsBox((pre) => !pre)}
-                type="text"
-                name="location"
-                readOnly
-                icon={<FontAwesomeIcon icon={faAngleDown} size="sm" />}
-                placeholder="Select location"
-                // label="Location"
-              />
+                <IntlTelInputField
+                  // setNumber={setPhoneNumber}
+                  // setIsValid={setIsValidPhoneNumber}
+                  ref={ref}
+                />
+                {/* <Textfield label="Phone Number" name="phoneNumber" /> */}
+              </div>
+              <div className="">
+                <Textfield label="Email" name="email" type="email" readOnly />
+              </div>
+              <div className="" style={{ position: "relative" }}>
+                <GeneralTextFieldComponent
+                  onClick={() => setShowLocationSuggestionsBox((pre) => !pre)}
+                  type="text"
+                  name="location"
+                  readOnly
+                  icon={<FontAwesomeIcon icon={faAngleDown} size="sm" />}
+                  placeholder="Select location"
+                  // label="Location"
+                />
 
-              <LocationSearch
-                setShowLocationSuggestionsBox={setShowLocationSuggestionsBox}
-                showLocationSuggestionsBox={showLocationSuggestionsBox}
-                handleLocationSelect={handleLocationSelect}
-              />
-            </div>
+                <LocationSearch
+                  setShowLocationSuggestionsBox={setShowLocationSuggestionsBox}
+                  showLocationSuggestionsBox={showLocationSuggestionsBox}
+                  handleLocationSelect={handleLocationSelect}
+                />
+              </div>
 
-            <fieldset className="flex jc-center">
-              {/* <Button
+              <fieldset className="flex jc-center">
+                {/* <Button
                 type="button"
                 className={styles.profile__cancel}
                 onClick={() => router.back()}
@@ -402,21 +424,22 @@ const Profile = ({
               >
                 Close
               </Button> */}
-              <Button
-                variant="contained"
-                color="secondary"
-                type="submit"
-                className={styles.profile__submit}
-              >
-                {loading ? <Spinner /> : "Update"}
-              </Button>
-            </fieldset>
-          </form>
-        </TabContent>
-      </TabMenu>
-    </div>
-  );
-};
+                <Button
+                  variant="contained"
+                  color="secondary"
+                  type="submit"
+                  className={styles.profile__submit}
+                >
+                  {loading ? <Spinner /> : "Update"}
+                </Button>
+              </fieldset>
+            </form>
+          </TabContent>
+        </TabMenu>
+      </div>
+    );
+  },
+);
 
 type LocationSearchProps = {
   showLocationSuggestionsBox: boolean;

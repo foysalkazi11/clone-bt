@@ -27,24 +27,26 @@ export const MESSAGE_FRAGMENT = gql(`
       displayName
       image
     }
-    images {
-      fileName
-      hash
-      url
-    }
     files {
+      _id
       name
-      type
       url
+      image
+      hash
+      size
+      downloadUrl
     }
     parentId
     isPinned
     totalReplies
     link {
-      title: name
+      _id
+      name
+      url
       image
-      description
-      link
+      hash
+      size
+      downloadUrl
       platform {
         name
         favicon
