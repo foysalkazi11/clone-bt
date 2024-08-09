@@ -47,6 +47,7 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
             query: GET_ARCHIVES,
             variables: { roomId: "", spaceId: spaceId || "" },
             data: {
+              //@ts-ignore
               getAllSpaceArchives:
                 shelves?.map((archive) =>
                   archive._id === archiveId
@@ -59,7 +60,7 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
                               (file) => file !== files?.[0]._id || "", // was file[0]?.mediaId before,
                             )
                           : [
-                              ...(archive.files || []),
+                              ...(archive?.files || []),
                               ...(files?.map((file) => file?._id) || []), // was file[0]?.mediaId before,
                             ],
                       }
@@ -88,5 +89,5 @@ export const useShelves = () => {
     query: GET_ARCHIVES,
     variables: { spaceId, roomId },
   });
-  return shelves?.getAllSpaceArchives ?? [];
+  return shelves?.getAllSpaceArchives || [];
 };

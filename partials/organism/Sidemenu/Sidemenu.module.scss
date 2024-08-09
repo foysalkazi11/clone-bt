@@ -29,11 +29,17 @@
     align-items: center;
     justify-content: space-between;
     flex-shrink: 0;
+    > span > a > svg {
+      color: var(--primary-color, #fe5d1f);
+    }
     // title
     > h3 {
       @include title();
       display: flex;
       align-items: center;
+    }
+    > svg {
+      color: var(--primary-color, #fe5d1f);
     }
     > span {
       display: flex;
@@ -93,6 +99,7 @@
   // Icon
   &__icon {
     margin-right: 2rem;
+    color: var(--primary-color, #fe5d1f);
   }
   // svg {
   //   margin-right: 2rem;
@@ -109,7 +116,12 @@
   }
   &--active,
   &--active:hover {
-    background-color: rgb(252, 81, 8, 0.34);
+    // background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), var(--secondary-color);
+    // background-blend-mode: multiply;
+    // filter: brightness(70%) contrast(90%);
+
+    // background-color: var(--secondary-color);
+    // filter: brightness(90%);
   }
   &__notification {
     background-color: var(--primary-color, #fe5d1f);

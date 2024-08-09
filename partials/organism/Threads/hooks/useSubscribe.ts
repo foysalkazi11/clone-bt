@@ -3,14 +3,10 @@ import { addMessageToThread } from "@graphql/cache/_thread";
 import { SUBSCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
 import { OnSpaceMessageSubscription } from "@type/graphql";
 import { useUser } from "context/Auth.context";
-import { useSpace } from "context/Space.context";
-import { useTenant } from "context/Tenant.context";
 import { useCallback } from "react";
-import pushNotification from "utils/ui/pushNotification";
 
 const useSubscribe = (space: string, subscribeToMore: any) => {
   const { id } = useUser();
-  const { name } = useTenant();
   const { cache } = useApolloClient();
   const onSubscribe = useCallback(() => {
     subscribeToMore({
@@ -27,15 +23,9 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
         if (isMyMessage) return prev;
 
         addMessageToThread(cache, message);
-        pushNotification(`${name} : ${message.spaceInfo?.name}`, {
-          body: `You have a new message`,
-          image: message.senderProfile?.image ?? "/default-user.jpg",
-          icon: message.senderProfile?.image ?? "/default-user.jpg",
-          tag: "message",
-        });
       },
     });
-  }, [cache, id, name, space, subscribeToMore]);
+  }, [cache, id, space, subscribeToMore]);
   return onSubscribe;
 };
 

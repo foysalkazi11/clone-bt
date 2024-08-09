@@ -21,7 +21,7 @@ export const CREATE_TENANT_USER = gql(`
 `);
 
 export const GET_TENANT_INFO = gql(`
-  query Tenant($tenantId: String!) {
+  query TenantGlobalInfo($tenantId: String!) {
     getATenantByTenantIdGlobal(tenantId: $tenantId) {
       _id
       tenantId
@@ -34,6 +34,7 @@ export const GET_TENANT_INFO = gql(`
     }
   }
 `);
+
 export const GET_TENANT_META_INFO = gql(`
   query TenantMetaInfo($tenantId: String!) {
   getATenantByTenantIdGlobal(tenantId: $tenantId) {
@@ -138,4 +139,12 @@ query getUsersForSpaceInviteList($input: UsersForSpaceInviteListInput!) {
     role
   }
 }
+`);
+
+export const EDIT_TENANT_THEME = gql(`
+  query TenantEditTheme($tenantId: String!) {
+    getATenantByTenantIdGlobal(tenantId: $tenantId) {
+      _id
+    }
+  }
 `);

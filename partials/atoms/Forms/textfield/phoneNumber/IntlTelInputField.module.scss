@@ -1,3 +1,23 @@
+.labelContainer {
+  position: relative;
+
+  label {
+    position: absolute;
+    font-size: 1.4rem;
+    left: 0;
+    top: 0;
+    transform: translateY(-50%) scale(0.9);
+    // top: 50%;
+    // transform: translateY(-50%);
+    background-color: white;
+    color: gray;
+    padding: 0 0.3rem;
+    margin: 0 1.5rem;
+    transition: 0.1s ease-out;
+    transform-origin: left top;
+    pointer-events: none;
+  }
+}
 .phoneNumberContainer {
   position: relative;
   width: 100%;
@@ -29,22 +49,5 @@
       top: 0;
       transform: translateY(-50%) scale(0.9);
     }
-  }
-
-  label {
-    position: absolute;
-    font-size: 1.4rem;
-    left: 0;
-    top: 0;
-    transform: translateY(-50%) scale(0.9);
-    // top: 50%;
-    // transform: translateY(-50%);
-    background-color: white;
-    color: gray;
-    padding: 0 0.3rem;
-    margin: 0 1.5rem;
-    transition: 0.1s ease-out;
-    transform-origin: left top;
-    pointer-events: none;
   }
 }

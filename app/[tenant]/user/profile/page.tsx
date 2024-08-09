@@ -42,6 +42,7 @@ import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import PhoneNumberWithCountryCodeTextfield from "@atomic/atoms/Forms/textfield/phoneNumber/PhoneNumberWithCountryCodeTextfield.component";
 import IntlTelInputField from "@atomic/atoms/Forms/textfield/phoneNumber/IntlTelInputField.component";
 import { IntlTelInputRef, intlTelInput } from "intl-tel-input/react";
+import notification from "@atomic/atoms/Notification.component";
 
 const cities: CityInfoType[] = require("cities.json");
 
@@ -205,20 +206,15 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
       image = response?.data?.data?.image;
     }
 
-    // const input = document.querySelector("#phone");
-    // console.log(input);
-    console.log(phoneNumberRef.current?.getInput());
-
-    const iti = intlTelInput.getInstance(
-      phoneNumberRef.current?.getInput() as HTMLInputElement,
-    );
-    console.log(iti?.id);
-    // etc
     const phoneNumberInstanceMethods = phoneNumberRef.current?.getInstance();
-    console.log("getPhone", phoneNumberInstanceMethods?.getNumber());
 
-    const phoneNumber = `${data.countryCode} ${data.phoneNumber}`;
-    return;
+    const isValidPhoneNumber = phoneNumberInstanceMethods?.isValidNumber();
+    if (!isValidPhoneNumber)
+      return notification("warning", "Invalid phone number");
+
+    // const phoneNumber = `${data.countryCode} ${data.phoneNumber}`;
+    const phoneNumber = phoneNumberInstanceMethods?.getNumber();
+
     await updateUser({
       variables: {
         input: {
@@ -471,6 +467,7 @@ const LocationSearch = ({
       </BottomDrawer>
     );
   }
+  Profile.displayName = "ProfileInputs";
 
   return showLocationSuggestionsBox ? (
     <ShowSuggestion

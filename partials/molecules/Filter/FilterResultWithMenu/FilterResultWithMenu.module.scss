@@ -1,6 +1,6 @@
 @import "mixins";
 
-$primaryColor: #fd5109;
+$primaryColor: var(--primary-color);
 
 .filterResultWithMenu {
   width: 100%;
@@ -45,7 +45,7 @@ $primaryColor: #fd5109;
   cursor: pointer;
   &:hover {
     color: white;
-    background-color: lighten($color: $primaryColor, $amount: 0.5);
+    background-color: lighten($color: #fe5d1f, $amount: 0.5);
     &__remove {
       opacity: 1;
       visibility: visible;
