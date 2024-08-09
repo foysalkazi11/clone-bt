@@ -40,12 +40,12 @@ const Breadcrumb = () => {
   if (isTenant) return <Fragment />;
   if (loading) return <Skeleton height={20} width={350} className="ml-60" />;
 
-  const {
-    space = null,
-    room = null,
-    meetup = null,
-    bRoom = null,
-  } = data!.getBreadCrumb;
+  const { space, room, meetup, bRoom } = data?.getBreadCrumb || {
+    space: null,
+    room: null,
+    meetup: null,
+    bRoom: null,
+  };
 
   console.log(Boolean(room || meetup));
 
