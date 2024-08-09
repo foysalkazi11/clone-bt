@@ -37,19 +37,16 @@ import { useIsMounted } from "hooks/interface/useIsMounted";
 
 type TList = SearchMessageQuery["listMessagesForSpace"]["items"][number];
 interface ThreadHeaderProps {
-  isRoom: boolean;
-  title: string;
+  memberName: string;
 }
 
 const ThreadHeader = (props: ThreadHeaderProps) => {
-  const { title } = props;
+  const { memberName } = props;
   const router = useRouter();
-  const { profile, space } = useParams<Params & MessageParams>();
-  const searchParams = useSearchParams();
+  const { profile, space: spaceSlug } = useParams<Params & MessageParams>();
+
   const pathName = usePathname();
-  const {
-    space: { spaceType },
-  } = useSpace();
+  const { isHome, space } = useSpace();
   const { name, roomSlug, isRoom, exitRoom } = useRoom();
   const [searchTerm, setSearchTerm] = useState("");
   const [showSuggestionBox, setShowSuggestionBox] = useState(false);
@@ -71,7 +68,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
             filter: {
               searchTerm: searchText,
             },
-            space,
+            space: spaceSlug,
             room: roomSlug,
             limit: 20,
           },
@@ -89,29 +86,52 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   }, [debounceValue]);
 
   const { headline, icon, onGoBack } = useMemo(() => {
-    let headline = title;
-    let icon = SPACE_ICON[spaceType.toLocaleUpperCase()];
-    let onGoBack = null;
-    if (profile) {
-      icon = faUser;
-      headline = searchParams.get(SearchParams.MEMBER_NAME) ?? "";
-      onGoBack = () => router.push(pathName.replace(profile, ""));
-    } else if (isRoom) {
-      icon = faDoorOpen;
-      headline = name;
-      onGoBack = exitRoom!;
+    // Direct Message
+    if (profile && memberName) {
+      return {
+        headline: memberName,
+        icon: faUser,
+        onGoBack: () => router.push(pathName.replace(profile, "")),
+      };
     }
-    return { headline, icon, onGoBack };
+    // Room
+    else if (isRoom) {
+      return {
+        headline: name,
+        icon: faDoorOpen,
+        onGoBack: exitRoom!,
+      };
+    }
+    // Space
+    else if (!isHome && !isRoom) {
+      return {
+        headline: space.name,
+        icon: SPACE_ICON[space.spaceType.toLocaleUpperCase()],
+        onGoBack: null,
+      };
+    }
+    // Space Hub
+    else if (isHome) {
+      return {
+        icon: faHome,
+        headline: "Space Home",
+        onGoBack: null,
+      };
+    }
+    // Loading Screen
+    else {
+      return { headline: "", icon: null, onGoBack: null };
+    }
   }, [
     exitRoom,
+    isHome,
     isRoom,
+    memberName,
     name,
     pathName,
     profile,
     router,
-    searchParams,
-    spaceType,
-    title,
+    space,
   ]);
 
   const closeSuggestion = () => {

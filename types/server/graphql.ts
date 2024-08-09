@@ -784,8 +784,9 @@ export type ImageInput = {
 export type ImageWithHash = {
   __typename?: "ImageWithHash";
   _id?: Maybe<Scalars["String"]["output"]>;
-  fileName?: Maybe<Scalars["String"]["output"]>;
   hash?: Maybe<Scalars["String"]["output"]>;
+  imageHash?: Maybe<Scalars["String"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
   url?: Maybe<Scalars["String"]["output"]>;
 };
 
@@ -923,7 +924,7 @@ export type MediaDataType = {
 };
 
 export type MediaFileInput = {
-  _id: Scalars["String"]["input"];
+  _id?: InputMaybe<Scalars["String"]["input"]>;
   chatId?: InputMaybe<Scalars["String"]["input"]>;
   createdAt?: InputMaybe<Scalars["String"]["input"]>;
   /**  1 */
@@ -1053,6 +1054,7 @@ export type Member = {
   displayName?: Maybe<Scalars["String"]["output"]>;
   email: Scalars["String"]["output"];
   firstName?: Maybe<Scalars["String"]["output"]>;
+  hasDisabled?: Maybe<Scalars["Boolean"]["output"]>;
   image?: Maybe<Scalars["String"]["output"]>;
   lastAccess?: Maybe<Scalars["AWSDateTime"]["output"]>;
   lastName?: Maybe<Scalars["String"]["output"]>;
@@ -2240,6 +2242,7 @@ export type SpaceMessageInput = {
   messageId?: InputMaybe<Scalars["String"]["input"]>;
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   order?: InputMaybe<MessageOrderType>;
+  parentId?: InputMaybe<Scalars["String"]["input"]>;
   prevToken?: InputMaybe<Scalars["String"]["input"]>;
   receiverId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
