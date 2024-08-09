@@ -38,6 +38,10 @@ const cache: InMemoryCacheConfig = {
             "$receiver",
             "$messageId",
             "$order",
+            "$searchTerm",
+            "$fileType",
+            "$userId",
+            "$mediaType",
           ],
           merge(existing, incoming, { args }) {
             const items = existing?.items || [];

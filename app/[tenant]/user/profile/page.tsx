@@ -249,11 +249,11 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
               <Summary {...user?.getUserInfo!} />
             </div>
             <div className={styles.userContentContainer__right}>
-              <IconButton
+              {/* <IconButton
                 icon={faClose}
                 variant="outline"
                 className={styles.userContentContainer__right__closeBtn}
-              />
+              /> */}
 
               <Profile loading={loading} onSubmit={onUserUpdate} />
             </div>

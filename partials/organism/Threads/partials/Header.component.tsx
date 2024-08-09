@@ -64,14 +64,9 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     try {
       await searchMessage({
         variables: {
-          input: {
-            filter: {
-              searchTerm: searchText,
-            },
-            space: spaceSlug,
-            room: roomSlug,
-            limit: 20,
-          },
+          searchTerm: searchText,
+          space: space.slug,
+          room: roomSlug,
         },
       });
     } catch (error) {
