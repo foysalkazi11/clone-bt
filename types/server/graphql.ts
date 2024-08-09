@@ -1127,6 +1127,7 @@ export type Message = ICommonMessage & {
   images?: Maybe<Array<MediaDataType>>;
   isPinned?: Maybe<Scalars["Boolean"]["output"]>;
   link?: Maybe<MediaDataType>;
+  mediaId?: Maybe<MediaDataType>;
   mentions?: Maybe<Array<Scalars["String"]["output"]>>;
   modifiedAt?: Maybe<Scalars["String"]["output"]>;
   parentId?: Maybe<Scalars["String"]["output"]>;
@@ -3447,6 +3448,7 @@ export type MentionFragment = {
     displayName?: string | null;
     image?: string | null;
   } | null;
+  spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
 };
 
 export type MentionsQueryVariables = Exact<{
@@ -3469,6 +3471,7 @@ export type MentionsQuery = {
         displayName?: string | null;
         image?: string | null;
       } | null;
+      spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
     }>;
   };
 };
@@ -3505,6 +3508,7 @@ export type OnMentionSubscription = {
       displayName?: string | null;
       image?: string | null;
     } | null;
+    spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
   };
 };
 
@@ -3587,6 +3591,7 @@ export type ParticipantFragment = {
     displayName?: string | null;
     image?: string | null;
   } | null;
+  spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
 };
 
 export type ConversationsQueryVariables = Exact<{
@@ -3616,6 +3621,7 @@ export type ConversationsQuery = {
         displayName?: string | null;
         image?: string | null;
       } | null;
+      spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
     }>;
   };
 };
@@ -3644,6 +3650,7 @@ export type OnDirectMessageSubscription = {
       displayName?: string | null;
       image?: string | null;
     } | null;
+    spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
   };
 };
 
@@ -6331,6 +6338,16 @@ export const MentionFragmentDoc = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "space" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "targetUserId" } },
         ],
       },
@@ -6534,6 +6551,16 @@ export const ParticipantFragmentDoc = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "space" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "targetUserId" } },
         ],
       },
@@ -8584,6 +8611,16 @@ export const MentionsDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "space" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "targetUserId" } },
         ],
       },
@@ -8744,6 +8781,16 @@ export const OnMentionDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "space" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "targetUserId" } },
         ],
       },
@@ -8882,6 +8929,16 @@ export const ConversationsDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "space" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "targetUserId" } },
         ],
       },
@@ -8999,6 +9056,16 @@ export const OnDirectMessageDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "space" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "targetUserId" } },
         ],
       },

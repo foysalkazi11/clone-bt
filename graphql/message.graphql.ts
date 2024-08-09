@@ -59,6 +59,9 @@ gql(`
       image
     }
     space
+    spaceInfo {
+      name
+    }
     targetUserId
   }
 `);

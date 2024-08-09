@@ -47,6 +47,7 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
             query: GET_ARCHIVES,
             variables: { roomId: "", spaceId: spaceId || "" },
             data: {
+              //@ts-ignore
               getAllSpaceArchives:
                 shelves?.map((archive) =>
                   archive._id === archiveId
