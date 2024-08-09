@@ -83,8 +83,39 @@ export const SUBSCRIBE_CONVERSATION = gql(`
 `);
 
 export const SEARCH_MESSAGE = gql(`
-  query SearchMessage($input: SpaceMessageInput!) {
-    listMessagesForSpace(input: $input) {
+  query SearchMessage(
+    $space: String!
+    $user: String
+    $nextToken: String
+    $prevToken: String
+    $order: MessageOrderType
+    $messageId: String
+    $room: String
+    $receiver: String
+    $searchTerm: String,
+      $fileType: String,
+      $userId: String,
+      $mediaType: MediaTypeEnum
+  ) {
+    listMessagesForSpace(
+      input: {
+        limit: 20
+        order: $order
+        space: $space
+        userId: $user
+        nextToken: $nextToken
+        prevToken: $prevToken
+        messageId: $messageId
+        room: $room
+        receiverId: $receiver
+        filter: {
+      searchTerm: $searchTerm,
+      fileType: $fileType,
+      userId: $userId,
+      mediaType: $mediaType
+    }
+      }
+    ) {
     items {
       _id
       content
