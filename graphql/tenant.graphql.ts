@@ -10,6 +10,7 @@ export const CREATE_TENANT = gql(`
         image
         role
       }
+        themeName
     }
   }
 `);
@@ -19,6 +20,7 @@ export const CREATE_TENANT_USER = gql(`
   createNewTenantUser(input: $input)
 }
 `);
+
 
 export const GET_TENANT_INFO = gql(`
   query Tenant($tenantId: String!) {
@@ -138,4 +140,13 @@ query getUsersForSpaceInviteList($input: UsersForSpaceInviteListInput!) {
     role
   }
 }
+`);
+
+export const EDIT_TENANT_THEME = gql(`
+  query Tenant($tenantId: String!) {
+    getATenantByTenantIdGlobal(tenantId: $tenantId) {
+      _id
+      themeName  
+    }
+  }
 `);

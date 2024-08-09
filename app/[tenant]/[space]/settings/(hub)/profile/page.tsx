@@ -103,7 +103,7 @@ const TenantProfile = ({ params }: PageProps) => {
             hubCoverUrl = data?.data?.image;
         } else hubCoverUrl = hubCover;
 
-        console.log({ logoUrl, bannerUrl, hubCoverUrl });
+        // console.log({ logoUrl, bannerUrl, hubCoverUrl });
 
         await editTenant({
             variables: {
