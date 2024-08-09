@@ -1,11 +1,20 @@
 import { MockedProvider } from "@apollo/client/testing";
-import { render, screen, waitFor, waitForElementToBeRemoved } from "@testing-library/react";
+import {
+  render,
+  screen,
+  waitFor,
+  waitForElementToBeRemoved,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import Feed from "./SpaceThread.component";
-import { GET_SPACE_MESSAGES, CREATE_POST, SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
+import {
+  GET_SPACE_MESSAGES,
+  CREATE_POST,
+  SUBSCRIBE_SPACE_MESSAGE,
+} from "@graphql/thread.graphql";
 
 window.HTMLElement.prototype.scrollIntoView = function () {};
 document.createRange = () => {
@@ -107,14 +116,16 @@ const mocks = [
               owner: {
                 displayName: "Foysal",
                 firstName: "Md Foysal",
-                image: "https://j88wgcjqa6.execute-api.us-east-1.amazonaws.com/prod/img/first_folder/IMG_0335.JPG.webp",
+                image:
+                  "https://j88wgcjqa6.execute-api.us-east-1.amazonaws.com/prod/img/first_folder/IMG_0335.JPG.webp",
                 lastName: "Kazi",
                 __typename: "OwnerProfile",
               },
               __typename: "Message",
             },
           ],
-          nextToken: "03f188ae-599e-46ac-879b-c0041c5aa164|6541fb2b6bb5c182179337d6|2023-12-04T13:06:08.508Z",
+          nextToken:
+            "03f188ae-599e-46ac-879b-c0041c5aa164|6541fb2b6bb5c182179337d6|2023-12-04T13:06:08.508Z",
         },
       },
     },
@@ -122,7 +133,7 @@ const mocks = [
   {
     delay: 300,
     request: {
-      query: SUBCRIBE_SPACE_MESSAGE,
+      query: SUBSCRIBE_SPACE_MESSAGE,
       variables: {
         spaceId,
       },
@@ -140,7 +151,8 @@ const mocks = [
           owner: {
             displayName: "Foysal",
             firstName: "Md Foysal",
-            image: "https://j88wgcjqa6.execute-api.us-east-1.amazonaws.com/prod/img/first_folder/IMG_0335.JPG.webp",
+            image:
+              "https://j88wgcjqa6.execute-api.us-east-1.amazonaws.com/prod/img/first_folder/IMG_0335.JPG.webp",
             lastName: "Kazi",
             __typename: "OwnerProfile",
           },
@@ -171,7 +183,8 @@ const mocks = [
           owner: {
             displayName: name,
             firstName: "",
-            image: "https://j88wgcjqa6.execute-api.us-east-1.amazonaws.com/prod/img/first_folder/IMG_0335.JPG.webp",
+            image:
+              "https://j88wgcjqa6.execute-api.us-east-1.amazonaws.com/prod/img/first_folder/IMG_0335.JPG.webp",
             lastName: "",
           },
         },

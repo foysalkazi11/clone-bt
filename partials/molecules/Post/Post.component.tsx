@@ -30,6 +30,8 @@ import { usePanel } from "context/Panel.context";
 import { useParams } from "next/navigation";
 import { MessageParams } from "@atomic/organism/Threads/types";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
+import TippyTooltip from "library/tippy";
+import { formatDateDetails } from "utils/date/formateDate";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -89,7 +91,6 @@ const Post = (props: PostProps) => {
     siblingMessage,
     files,
     spaceInfo,
-    images,
     createdAt,
     content,
     isPinned,
@@ -97,8 +98,9 @@ const Post = (props: PostProps) => {
     emojis,
     blogs,
   } = message;
+  console.log(createdAt);
 
-  const { receiver } = useParams<MessageParams>();
+  const { profile } = useParams<MessageParams>();
 
   const { isHome } = useSpace();
   const { id: userId } = useUser();
@@ -125,21 +127,21 @@ const Post = (props: PostProps) => {
   });
 
   const data = (blogs && blogs?.length > 0 && blogs[0]) || null;
-  const blog: typeof link = {
-    title: data?.title,
-    description: data?.description,
-    image: (data?.images && data?.images[0]) || `/placeholder/blog.png`,
-    link: navigation.toSpace({
-      space: spaceInfo?.slug,
-      spaceType: spaceInfo?.spaceType,
-      page: routes.library.blogs,
-      extension: [data?.slug!],
-    }),
-    platform: {
-      name: data?.author?.displayName,
-      favicon: data?.author?.image,
-    },
-  };
+  // const blog: typeof link = {
+  //   title: data?.title,
+  //   description: data?.description,
+  //   image: (data?.images && data?.images[0]) || `/placeholder/blog.png`,
+  //   link: navigation.toSpace({
+  //     space: spaceInfo?.slug,
+  //     spaceType: spaceInfo?.spaceType,
+  //     page: routes.library.blogs,
+  //     extension: [data?.slug!],
+  //   }),
+  //   platform: {
+  //     name: data?.author?.displayName,
+  //     favicon: data?.author?.image,
+  //   },
+  // };
   return (
     <article
       ref={postRef}
@@ -154,7 +156,7 @@ const Post = (props: PostProps) => {
       </button>
       <div className={styles.post__content}>
         <div className={styles.post__content_main}>
-          {isHome && !isReply && !receiver ? (
+          {isHome && !isReply && !profile ? (
             <Link
               href={navigation.toSpace({
                 space: spaceInfo?.slug,
@@ -172,9 +174,17 @@ const Post = (props: PostProps) => {
             <div className={styles.post__info}>
               <h4>{senderProfile?.displayName}</h4>
               <a></a>
-              <span className="ml-10 mr-10">
-                {createdAt ? format(new Date(+createdAt), "h:mm a") : ""}
-              </span>
+
+              {createdAt ? (
+                <TippyTooltip content={formatDateDetails(createdAt)}>
+                  <span className="ml-10 mr-10">
+                    {format(new Date(+createdAt), "h:mm a")}
+                  </span>
+                </TippyTooltip>
+              ) : (
+                ""
+              )}
+
               {siblingMessage?.senderProfile?.displayName && (
                 <span>(@{siblingMessage?.senderProfile?.displayName})</span>
               )}
@@ -226,12 +236,12 @@ const Post = (props: PostProps) => {
           />
         </div>
         {link && <LinkPreview {...link} />}
-        {images && images.length > 0 ? (
+        {/* {images && images.length > 0 ? (
           <Images images={images as Image[]} onModal={onModal} />
         ) : null}
         {files && files.length > 0 ? (
           <Files files={files} onModal={onModal} />
-        ) : null}
+        ) : null} */}
         {emojis && emojis.length > 0 ? (
           <Emojis id={_id!} emojis={emojis} onReact={onReact} />
         ) : null}

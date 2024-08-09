@@ -2,8 +2,7 @@
 import React, { createContext, useContext, useState } from "react";
 import { useQuery } from "@apollo/client";
 import { GET_ROOM } from "../graphql/room.graphql";
-import { usePathname, useSearchParams } from "next/navigation";
-import { useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { GetSpaceRoomByIdQuery } from "@type/graphql";
 
 const regex = /rooms\/([^\/]+)/;

@@ -27,7 +27,7 @@ const Suggestion = ({
           className={styles.dropdownContainer__item}
           style={{ textAlign: "center" }}
         >
-          <Spinner size={20} stroke="#707070" />
+          <Spinner size={20} variant="gray" />
         </li>
       </ul>
     );

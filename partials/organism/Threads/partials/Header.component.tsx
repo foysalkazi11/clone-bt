@@ -7,10 +7,8 @@ import {
   faHome,
   faEllipsisV,
   faDoorOpen,
-  faRightFromBracket,
   faArrowLeft,
   faUser,
-  IconDefinition,
 } from "@fortawesome/pro-light-svg-icons";
 import { useSpace } from "context/Space.context";
 import { SPACE_ICON } from "data/spaces";
@@ -21,15 +19,12 @@ import { useParams, usePathname, useSearchParams } from "next/navigation";
 import { MessageParams } from "../types";
 import { SearchParams } from "../types/enums";
 import { useRouter } from "next/navigation";
-import useNavigation from "hooks/useNavigation";
-import routes from "routes";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import Suggestion from "@atomic/organism/Suggestion/Suggestion.component";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import useDebounce from "hooks/useDebounce";
 import { useLazyQuery } from "@apollo/client";
 import { SEARCH_MESSAGE } from "@graphql/message.graphql";
-import { useIsMounted } from "hooks/interface/useIsMounted";
 import { SearchMessageQuery } from "@type/graphql";
 import { JSONContent, generateHTML } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -37,10 +32,10 @@ import Image from "@tiptap/extension-image";
 import TextAlign from "@tiptap/extension-text-align";
 import Link from "@tiptap/extension-link";
 import Mention from "@tiptap/extension-mention";
-import getDateDistance from "utils/date/getDateDistance";
 import { format, isToday } from "date-fns";
+import { useIsMounted } from "hooks/interface/useIsMounted";
 
-type TList = SearchMessageQuery["listSearchContext"]["items"][number];
+type TList = SearchMessageQuery["listMessagesForSpace"]["items"][number];
 interface ThreadHeaderProps {
   isRoom: boolean;
   title: string;
@@ -49,25 +44,23 @@ interface ThreadHeaderProps {
 const ThreadHeader = (props: ThreadHeaderProps) => {
   const { title } = props;
   const router = useRouter();
-  const { receiver, space } = useParams<Params & MessageParams>();
+  const { profile, space } = useParams<Params & MessageParams>();
   const searchParams = useSearchParams();
   const pathName = usePathname();
-
   const {
     space: { spaceType },
   } = useSpace();
   const { name, roomSlug, isRoom, exitRoom } = useRoom();
-
   const [searchTerm, setSearchTerm] = useState("");
   const [showSuggestionBox, setShowSuggestionBox] = useState(false);
-
   const debounceValue = useDebounce(searchTerm, 300);
-
   const [searchMessage, { data, loading }] = useLazyQuery(SEARCH_MESSAGE);
-
   const suggestions = useMemo(() => {
-    return data?.listSearchContext?.items.filter((list) => list?.content) || [];
-  }, [data?.listSearchContext?.items]);
+    return (
+      data?.listMessagesForSpace?.items.filter((list) => list?.content) || []
+    );
+  }, [data?.listMessagesForSpace?.items]);
+  const isMount = useIsMounted();
 
   const isMobile = useMediaQuery("md");
   const handleSearchMessage = async (searchText: string) => {
@@ -75,7 +68,9 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
       await searchMessage({
         variables: {
           input: {
-            context: searchText,
+            filter: {
+              searchTerm: searchText,
+            },
             space,
             room: roomSlug,
             limit: 20,
@@ -88,17 +83,19 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   };
 
   React.useEffect(() => {
-    handleSearchMessage(debounceValue);
+    if (isMount) {
+      handleSearchMessage(debounceValue);
+    }
   }, [debounceValue]);
 
   const { headline, icon, onGoBack } = useMemo(() => {
     let headline = title;
     let icon = SPACE_ICON[spaceType.toLocaleUpperCase()];
     let onGoBack = null;
-    if (receiver) {
+    if (profile) {
       icon = faUser;
       headline = searchParams.get(SearchParams.MEMBER_NAME) ?? "";
-      onGoBack = () => router.push(pathName.replace(receiver, ""));
+      onGoBack = () => router.push(pathName.replace(profile, ""));
     } else if (isRoom) {
       icon = faDoorOpen;
       headline = name;
@@ -110,7 +107,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     isRoom,
     name,
     pathName,
-    receiver,
+    profile,
     router,
     searchParams,
     spaceType,

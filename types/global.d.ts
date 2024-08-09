@@ -54,3 +54,20 @@ declare global {
     onBlur?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   };
 }
+
+interface Content {
+  _id: string;
+  name: string;
+  url: string;
+  image: string;
+  imageHash: string;
+  mediaType: MediaType;
+  location: string;
+  size: number;
+  downloadLink: string;
+  spaceInfo: ID;
+  roomInfo: ID;
+  senderInfo: ID;
+  createdAt: string;
+  modifiedAt: string;
+}

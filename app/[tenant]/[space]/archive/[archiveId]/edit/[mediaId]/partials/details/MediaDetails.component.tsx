@@ -22,6 +22,11 @@ const MediaDetailsForEdit = () => {
     formContext.setValue("tag", "");
   };
 
+  const removeTag = (tag: string) => {
+    const newTags = tagsWatch.filter((t) => t !== tag);
+    formContext.setValue("tags", newTags);
+  };
+
   return (
     <div className={styles.mediaEditContentContainer}>
       <Textfield label="Name" name="name" />
@@ -74,7 +79,9 @@ const MediaDetailsForEdit = () => {
           </Button>
         </div>
         <div className={styles.mediaEditContentContainer__tagsContainer}>
-          {tagsWatch?.map((tag, index) => <Tag key={tag} tagName={tag} />)}
+          {tagsWatch?.map((tag, index) => (
+            <Tag key={tag} tagName={tag} item={tag} onDelete={removeTag} />
+          ))}
         </div>
       </div>
     </div>
