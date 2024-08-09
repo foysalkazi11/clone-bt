@@ -13,6 +13,8 @@ import { TypedDocumentNode as DocumentNode } from "@graphql-typed-document-node/
  * Therefore it is highly recommended to use the babel or swc plugin for production.
  */
 const documents = {
+  "\n  query Breadcrumb($space: String!, $room: String, $meetup: ID, $bRoom: ID) {\n    getBreadCrumb(\n      input: { space: $space, room: $room, meetUp: $meetup, bRoom: $bRoom }\n    ) {\n      space {\n        name\n        slug\n        spaceType\n      }\n      room {\n        name\n        slug\n      }\n      meetup {\n        slug\n        name\n      }\n      bRoom {\n        slug\n        name\n      }\n    }\n  }\n":
+    types.BreadcrumbDocument,
   "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n     coverImage\n      images\n    author {\n      displayName\n      image\n    }\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n":
     types.BlogFragmentDoc,
   "\n  mutation CreateBlog(\n    $space: String!\n    $archive: ID!\n    $title: String!\n    $body: String\n    $description: String\n  ) {\n    createNewSpaceBlog(\n      input: {\n        spaceSlug: $space\n        title: $title\n        body: $body\n        description: $description\n        archiveId: $archive\n      }\n    ) {\n      ...Blog\n    }\n  }\n":
@@ -55,7 +57,7 @@ const documents = {
     types.WithdrawInviteDocument,
   "\n  mutation AcceptRoomInvite($token: String!) {\n  acceptRoomInvite(token: $token)\n}":
     types.AcceptRoomInviteDocument,
-  "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    targetUserId\n  }\n":
+  "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n  }\n":
     types.MentionFragmentDoc,
   "\n  query Mentions($input: MentionsQueryInput!) {\n    listMentions(input: $input) {\n      items {\n        ...Mention\n      }\n    }\n  }\n":
     types.MentionsDocument,
@@ -65,7 +67,7 @@ const documents = {
     types.OnMentionDocument,
   "\n  fragment DirectMessage on Message {\n    _id\n    content\n    createdAt\n    senderProfile {\n      _id\n      displayName\n      image\n    }\n    receiverProfile {\n      _id\n      displayName\n      image\n    }\n    images {\n      hash\n      url\n    }\n    files {\n      name\n      type\n      url\n    }\n    link {\n      title: name\n      image\n      description\n      link\n      platform {\n        name\n        favicon\n      }\n    }\n    isPinned\n    space\n    receiverId\n    senderId\n    emojis {\n      ...EmojiFragment\n    }\n\n  }\n":
     types.DirectMessageFragmentDoc,
-  "\n  fragment Participant on ChatParticipant {\n    message {\n      content\n      createdAt\n      receiverId\n      senderId\n    }\n    user: userProfile {\n      _id\n      displayName\n      image\n    }\n    space\n    targetUserId\n  }\n":
+  "\n  fragment Participant on ChatParticipant {\n    message {\n      content\n      createdAt\n      receiverId\n      senderId\n    }\n    user: userProfile {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n  }\n":
     types.ParticipantFragmentDoc,
   "\n  query Conversations($space: String!, $nextToken: String) {\n    listChatsUsers(input: { space: $space, limit: 10, nextToken: $nextToken }) {\n      nextToken\n      participants {\n        ...Participant\n      }\n    }\n  }\n":
     types.ConversationsDocument,
@@ -229,6 +231,12 @@ export function gql(source: string): unknown;
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
+  source: "\n  query Breadcrumb($space: String!, $room: String, $meetup: ID, $bRoom: ID) {\n    getBreadCrumb(\n      input: { space: $space, room: $room, meetUp: $meetup, bRoom: $bRoom }\n    ) {\n      space {\n        name\n        slug\n        spaceType\n      }\n      room {\n        name\n        slug\n      }\n      meetup {\n        slug\n        name\n      }\n      bRoom {\n        slug\n        name\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query Breadcrumb($space: String!, $room: String, $meetup: ID, $bRoom: ID) {\n    getBreadCrumb(\n      input: { space: $space, room: $room, meetUp: $meetup, bRoom: $bRoom }\n    ) {\n      space {\n        name\n        slug\n        spaceType\n      }\n      room {\n        name\n        slug\n      }\n      meetup {\n        slug\n        name\n      }\n      bRoom {\n        slug\n        name\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
   source: "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n     coverImage\n      images\n    author {\n      displayName\n      image\n    }\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n",
 ): (typeof documents)["\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n     coverImage\n      images\n    author {\n      displayName\n      image\n    }\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n"];
 /**
@@ -355,8 +363,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    targetUserId\n  }\n",
-): (typeof documents)["\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    targetUserId\n  }\n"];
+  source: "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n  }\n",
+): (typeof documents)["\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -385,8 +393,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Participant on ChatParticipant {\n    message {\n      content\n      createdAt\n      receiverId\n      senderId\n    }\n    user: userProfile {\n      _id\n      displayName\n      image\n    }\n    space\n    targetUserId\n  }\n",
-): (typeof documents)["\n  fragment Participant on ChatParticipant {\n    message {\n      content\n      createdAt\n      receiverId\n      senderId\n    }\n    user: userProfile {\n      _id\n      displayName\n      image\n    }\n    space\n    targetUserId\n  }\n"];
+  source: "\n  fragment Participant on ChatParticipant {\n    message {\n      content\n      createdAt\n      receiverId\n      senderId\n    }\n    user: userProfile {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n  }\n",
+): (typeof documents)["\n  fragment Participant on ChatParticipant {\n    message {\n      content\n      createdAt\n      receiverId\n      senderId\n    }\n    user: userProfile {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

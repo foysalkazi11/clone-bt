@@ -1,5 +1,5 @@
 "use client";
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 import { useQuery } from "@apollo/client";
 import { GET_ROOM } from "../graphql/room.graphql";
 import { usePathname } from "next/navigation";
