@@ -12,13 +12,9 @@ import {
 } from "@fortawesome/pro-regular-svg-icons";
 import { faThumbTack as faThumbTackSolid } from "@fortawesome/pro-solid-svg-icons";
 import useEditorContent from "hooks/utils/useEditorContent";
-import { useSpace } from "context/Space.context";
-import Images from "./partials/Image";
 import LinkPreview from "./partials/Link";
 import Link from "next/link";
 import useNavigation from "hooks/useNavigation";
-import Files, { TFile } from "./partials/File";
-import Anchor from "@atomic/atoms/Anchor/Anchor.component";
 import routes from "routes";
 import EmojiKeyboard, { Emojis } from "./partials/Emoji";
 import Menu from "@atomic/atoms/Menu/Menu.component";
@@ -26,12 +22,14 @@ import { useUser } from "context/Auth.context";
 import { EmojiClickData } from "emoji-picker-react";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { EModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
-import { usePanel } from "context/Panel.context";
-import { useParams } from "next/navigation";
 import { MessageParams } from "@atomic/organism/Threads/types";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import TippyTooltip from "library/tippy";
 import { formatDateDetails } from "utils/date/formateDate";
+
+import { useSpace } from "context/Space.context";
+import { usePanel } from "context/Panel.context";
+import { useParams } from "next/navigation";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -89,7 +87,6 @@ const Post = (props: PostProps) => {
     _id,
     senderProfile,
     siblingMessage,
-    files,
     spaceInfo,
     createdAt,
     content,
@@ -98,7 +95,6 @@ const Post = (props: PostProps) => {
     emojis,
     blogs,
   } = message;
-  console.log(createdAt);
 
   const { profile } = useParams<MessageParams>();
 
@@ -175,7 +171,7 @@ const Post = (props: PostProps) => {
               <h4>{senderProfile?.displayName}</h4>
               <a></a>
 
-              {createdAt ? (
+              {/* {createdAt ? (
                 <TippyTooltip content={formatDateDetails(createdAt)}>
                   <span className="ml-10 mr-10">
                     {format(new Date(+createdAt), "h:mm a")}
@@ -183,7 +179,7 @@ const Post = (props: PostProps) => {
                 </TippyTooltip>
               ) : (
                 ""
-              )}
+              )} */}
 
               {siblingMessage?.senderProfile?.displayName && (
                 <span>(@{siblingMessage?.senderProfile?.displayName})</span>

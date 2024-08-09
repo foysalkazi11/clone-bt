@@ -68,7 +68,7 @@ const SpaceThread = () => {
     room: roomSlug,
     user: memberId,
     messageId: messagePointer,
-    receiver: profile,
+    receiver: memberName !== "" ? profile : "",
   };
   const { data, loading, fetchMore, subscribeToMore } = useQuery(
     GET_SPACE_MESSAGES,
@@ -167,10 +167,7 @@ const SpaceThread = () => {
     >
       <Viewer {...modal} />
       <div className={styles.feed}>
-        <ThreadHeader
-          isRoom={isRoom}
-          title={memberName ? memberName : isHome ? "Space Hub" : space.name}
-        />
+        <ThreadHeader memberName={memberName} />
         {!isRoom &&
           !profile &&
           hero &&

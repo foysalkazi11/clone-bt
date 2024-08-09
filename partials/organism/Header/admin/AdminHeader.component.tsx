@@ -24,7 +24,7 @@ const AdminHeader = ({
     <div className={styles.headerContainer}>
       <IconButton variant="outline" icon={leftIcon} onClick={onClose} />
       <div className={styles.headerContainer__middleContainer}>
-        <IconButton iconColor="#fe5d1f" icon={middleIcon} iconSize={24} />
+        <IconButton   icon={middleIcon} iconSize={24} />
         <p className={styles.headerContainer__middleContainer__text}>
           {middleText}
         </p>

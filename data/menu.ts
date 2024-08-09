@@ -1,3 +1,4 @@
+import { icon } from "@fortawesome/fontawesome-svg-core";
 import {
   faCameraWeb,
   faCircleUser,
@@ -19,6 +20,7 @@ import {
   faMegaphone,
   faBarsStaggered,
   faSquareUser,
+  faUser,
 } from "@fortawesome/pro-light-svg-icons";
 import { SpaceType } from "@type/graphql";
 import routes from "routes";
@@ -86,7 +88,8 @@ export const SETTINGS_MENU = {
     {
       link: routes.settings.space.profile,
       title: "Profile",
-      icon: "profile_multiple",
+      // icon: "profile_multiple",
+      icon :  faUser,
       size: 30,
     },
     { link: routes.settings.space.spaces, title: "Spaces", icon: faGrid2 },

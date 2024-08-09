@@ -50,7 +50,7 @@ const Link = (props: LinkProps) => {
       onClick={onResetNotification}
     >
       {typeof icon === "string" ? (
-        <Icon className={styles.link__icon} size={size} color="#fd5109">
+        <Icon className={styles.link__icon} size={size} >
           {icon}
         </Icon>
       ) : (
@@ -58,7 +58,7 @@ const Link = (props: LinkProps) => {
           className={styles.link__icon}
           icon={icon}
           size={size}
-          color="#fd5109"
+          // color="#fd5109"
         />
       )}
 

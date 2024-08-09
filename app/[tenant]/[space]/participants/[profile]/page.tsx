@@ -29,6 +29,7 @@ import { GET_USER_SPECIFIC_POST } from "@graphql/participant.graphql";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import getUserName from "utils/string/userName";
+import { usePathname } from "next/navigation";
 
 interface PageProps {
   params: { profile: string; space: string };
@@ -38,6 +39,7 @@ const ProfileFeed = ({ params }: PageProps) => {
   const { chatHistory, directMessage, location, meetCall } =
     space.participantsSettings;
 
+  const pathname = usePathname();
   const navigation = useNavigation();
   const status = useReactiveVar(userStatus);
 
@@ -81,10 +83,6 @@ const ProfileFeed = ({ params }: PageProps) => {
               timeZone={member?.timeZone || ""}
               containerStyle={{ fontSize: "1.4rem" }}
             />
-            {/* <div>
-              {member?.location && <p>{member?.location}</p>}
-              {member?.timeZone && <Clock cityInfo={JSON.parse(member.timeZone)} />}
-            </div> */}
           </div>
           <div className={styles.summary__info}>
             {member?.phoneNumber && (
@@ -99,23 +97,12 @@ const ProfileFeed = ({ params }: PageProps) => {
                 {`${capitalizeFirstLetter(member?.role?.toLowerCase() || "")}`}
               </p>
             )}
-
-            {/* <div>
-              {member?.location && <p>{member?.location}</p>}
-              {member?.timeZone && <Clock cityInfo={JSON.parse(member.timeZone)} />}
-            </div> */}
           </div>
           <menu className={styles.summary__menu}>
             {space.participantsSettings.directMessage}
             {directMessage && (
               <Link
-                href={navigation.toSpace({
-                  page: routes.library.messages,
-                  extension: [member?._id!],
-                  queryParams: {
-                    [SearchParams.MEMBER_NAME]: member?.displayName!,
-                  },
-                })}
+                href={`${pathname}/?${SearchParams.MEMBER_NAME}=${member?.displayName}`}
               >
                 <IconButton size={20} icon={faCommentLines} />
               </Link>

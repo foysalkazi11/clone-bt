@@ -60,7 +60,7 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
                               (file) => file !== files?.[0]._id || "", // was file[0]?.mediaId before,
                             )
                           : [
-                              ...(archive.files || []),
+                              ...(archive?.files || []),
                               ...(files?.map((file) => file?._id) || []), // was file[0]?.mediaId before,
                             ],
                       }
