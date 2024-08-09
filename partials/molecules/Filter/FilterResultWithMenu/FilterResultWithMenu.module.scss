@@ -1,6 +1,6 @@
 @import "mixins";
 
-$primaryColor: #fd5109;
+$primaryColor: var(--primary-color);
 
 .filterResultWithMenu {
   width: 100%;
