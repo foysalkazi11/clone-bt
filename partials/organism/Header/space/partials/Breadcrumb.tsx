@@ -1,11 +1,7 @@
 "use client";
 
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import {
-  faChevronRight,
-  faDoorClosed,
-  faGrid,
-} from "@fortawesome/pro-light-svg-icons";
+import { faChevronRight } from "@fortawesome/pro-light-svg-icons";
 import { faHome } from "@fortawesome/pro-solid-svg-icons";
 
 import Link from "next/link";
@@ -14,22 +10,44 @@ import React, { Fragment } from "react";
 import styles from "../Header.module.scss";
 import { useRoom } from "context/Room.context";
 import { useParams, useRouter } from "next/navigation";
-import { useSpace } from "context/Space.context";
 import { faBtSpace } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import { faBookmark } from "@fortawesome/pro-light-svg-icons";
 import pushNotification from "utils/ui/pushNotification";
+import { useQuery } from "@apollo/client";
+import { GET_BREADCRUMB } from "@graphql/application.graphql";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
+import { SPACE_ICON } from "data/spaces";
+import { faDoorOpen } from "@fortawesome/pro-regular-svg-icons";
 
 const Breadcrumb = () => {
-  const { tenant, space, room } = useParams<Params>();
+  const params = useParams<Params>();
   const { _id, name, exitRoom, isRoom } = useRoom();
   const router = useRouter();
 
-  const isHome = space === "home";
+  const tenant = params.tenant;
+  const isHome = params.space === "home";
+  const isTenant = !params.space;
 
-  const isTenant = !space;
+  const { data, loading } = useQuery(GET_BREADCRUMB, {
+    variables: {
+      space: params.space ?? "",
+      room: "",
+      meetup: "",
+      bRoom: "",
+    },
+    skip: isHome,
+  });
 
   if (isTenant) return <Fragment />;
+  if (loading) return <Skeleton height={20} width={350} className="ml-60" />;
+
+  const {
+    space = null,
+    room = null,
+    meetup = null,
+    bRoom = null,
+  } = data!.getBreadCrumb;
+
+  console.log(Boolean(room || meetup));
 
   return (
     <Fragment>
@@ -59,7 +77,38 @@ const Breadcrumb = () => {
             Space Hub
           </div>
         </Link>
-        {space && !isHome && (
+        {space && (
+          <Link
+            className={Boolean(room || meetup) ? "" : styles.active}
+            href={`/${tenant}/${space.slug}/participants`}
+          >
+            <Icon icon={faChevronRight} size={16} />
+            <div>
+              <Icon
+                icon={SPACE_ICON[space.spaceType.toLocaleUpperCase()]}
+                size={16}
+                className="mr-5"
+              />
+              {space.name}
+            </div>
+          </Link>
+        )}
+        {room && (
+          <button onClick={exitRoom}>
+            <Link
+              className={meetup ? "" : styles.active}
+              href={`/${tenant}/${room.slug}/participants`}
+            >
+              <Icon icon={faChevronRight} size={16} />
+              <div>
+                <Icon icon={faDoorOpen} size={16} className="mr-5" />
+                {room.name}
+              </div>
+            </Link>
+          </button>
+        )}
+
+        {/* {space && !isHome && (
           <button onClick={exitRoom}>
             <Link
               className={isRoom ? "" : styles.active}
@@ -72,7 +121,7 @@ const Breadcrumb = () => {
               </div>
             </Link>
           </button>
-        )}
+        )} */}
 
         {/* {roomId && (
           <Link href={`/${tenant}/${space}/participants`}>
