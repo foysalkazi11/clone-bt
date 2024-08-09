@@ -44,7 +44,7 @@ interface SpaceProps {
 }
 const Space = ({ params }: PageProps) => {
   const { id: user, existInTenant } = useUser();
-  const { name, banner, primaryColor,secondaryColor } = useTenant();
+  const { name, banner, primaryColor, secondaryColor } = useTenant();
   const { data: globalSpaces, loading: globalSpacesLoading } = useQuery(
     GET_GLOBAL_SPACES,
     {
@@ -68,10 +68,12 @@ const Space = ({ params }: PageProps) => {
   );
 
   useEffect(() => {
-    document.documentElement.style.setProperty('--primary-color', primaryColor);
-    document.documentElement.style.setProperty('--secondary-color', secondaryColor);
-  }, []);
-
+    document.documentElement.style.setProperty("--primary-color", primaryColor);
+    document.documentElement.style.setProperty(
+      "--secondary-color",
+      secondaryColor,
+    );
+  }, [primaryColor, secondaryColor]);
 
   return (
     <Fragment>

@@ -2,15 +2,18 @@ import { useQuery, useSubscription } from "@apollo/client";
 import { addConversation } from "@graphql/cache/_message";
 import { addNotification } from "@graphql/cache/_notification";
 import { SUBSCRIBE_MENTION } from "@graphql/mentions.graphql";
-import {
-  GET_CONVERSATION,
-  SUBSCRIBE_CONVERSATION,
-} from "@graphql/message.graphql";
+import { SUBSCRIBE_CONVERSATION } from "@graphql/message.graphql";
 import { NOTIFICATIONS } from "@graphql/notification.graphql";
 import { useUser } from "context/Auth.context";
+import { useTenant } from "context/Tenant.context";
+import { useRouter } from "next/navigation";
+import pushNotification from "utils/ui/pushNotification";
 
 const useNotification = (space: string) => {
   const { id } = useUser();
+  const { logo } = useTenant();
+
+  const router = useRouter();
 
   // Add push notification for new message
   if (
@@ -40,6 +43,15 @@ const useNotification = (space: string) => {
 
       addNotification(cache, space, "messages");
       addConversation(cache, space, conversation);
+
+      pushNotification({
+        title: `${conversation.spaceInfo?.name} : ${conversation.user?.displayName}`,
+        body: `You have a new message`,
+        icon: logo,
+        tag: "message",
+        data: `/blending/professional/participants?pointer=66b5b6a51fac717680a001ca`,
+        onClick: (link) => router.push(link),
+      });
     },
   });
 
@@ -49,10 +61,8 @@ const useNotification = (space: string) => {
       targetUserId: id,
     },
     onData({ client: { cache }, data }) {
-      const conversation = data.data?.onCreateMessageMentioned;
-      if (!conversation) return;
-
-      addNotification(cache, space, "mentions");
+      const mention = data.data?.onCreateMessageMentioned;
+      if (!mention) return;
 
       cache.modify({
         fields: {
@@ -60,15 +70,23 @@ const useNotification = (space: string) => {
             console.log(prevMentions);
             return {
               ...prevMentions,
-              items: [toReference(conversation), ...prevMentions.items],
+              items: [toReference(mention), ...prevMentions.items],
             };
           },
         },
       });
+
+      addNotification(cache, space, "mentions");
+      pushNotification({
+        title: `${mention.spaceInfo?.name} : ${mention.senderInfo?.displayName}`,
+        body: `You have a new mention`,
+        icon: logo,
+        tag: "mention",
+        data: `/blending/professional/participants?pointer=66b5b6a51fac717680a001ca`,
+        onClick: (link) => router.push(link),
+      });
     },
   });
-
-  // console.log(data, mention);
 };
 
 export default useNotification;

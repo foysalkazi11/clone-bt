@@ -12,7 +12,7 @@ import FileUpload, {
   TFileInfo,
 } from "@atomic/organism/Upload/FileUpload/FileUpload.component";
 import useCreateNewMediaData from "hooks/api/useCreateNewMediaData";
-import { NewMediaDataInput } from "@type/graphql";
+import { LinkTypeEnum, NewMediaDataInput } from "@type/graphql";
 import LinkUpload, {
   TLinkInfo,
 } from "@atomic/organism/Upload/LinkUpload/LinkUpload.component";
@@ -29,9 +29,12 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
   // link upload to backend
   const onLinkUploadToBacked = async (linkInfos: TLinkInfo[]) => {
     const links: NewMediaDataInput["links"] = linkInfos?.map((link) => {
-      const { __typename, isUpdatedBackend, platform, ...rest } = link;
+      const { __typename, isUpdatedBackend, platform, title, _id, ...rest } =
+        link;
       return {
         ...rest,
+        name: title,
+        linkType: LinkTypeEnum.Link,
         platform: {
           name: platform?.name,
           favicon: platform?.favicon,
