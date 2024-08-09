@@ -167,8 +167,8 @@ const documents = {
     types.CreateTenantDocument,
   "\n  mutation CreateNewTenantUser($input: CreateNewTenantUserInput!) {\n  createNewTenantUser(input: $input)\n}\n":
     types.CreateNewTenantUserDocument,
-  "\n  query Tenant($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n      tenantId\n      tenantName\n      logo\n      banner\n      primaryColor\n      secondaryColor\n      hubCover\n    }\n  }\n":
-    types.TenantDocument,
+  "\n  query TenantGlobalInfo($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n      tenantId\n      tenantName\n      logo\n      banner\n      primaryColor\n      secondaryColor\n      hubCover\n    }\n  }\n":
+    types.TenantGlobalInfoDocument,
   "\n  query TenantMetaInfo($tenantId: String!) {\n  getATenantByTenantIdGlobal(tenantId: $tenantId) {\n    tenantName\n    description\n    logo\n  }\n}\n":
     types.TenantMetaInfoDocument,
   "\n  query GetATenantByTenantId($tenantId: String!) {\n    getATenantByTenantId(tenantId: $tenantId) {\n      tenantName\n      tenantId\n      description\n      logo\n      primaryColor\n      secondaryColor\n      replyToEmail\n      banner\n    }\n  }\n":
@@ -187,6 +187,8 @@ const documents = {
     types.AcceptSpaceInviteDocument,
   "\nquery getUsersForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getUsersForSpaceInviteList(input: $input) {\n    _id\n    displayName\n    email\n    firstName\n    image\n    lastName\n    role\n  }\n}\n":
     types.GetUsersForSpaceInviteListDocument,
+  "\n  query TenantEditTheme($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n    }\n  }\n":
+    types.TenantEditThemeDocument,
   "\n  query SpaceMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n  ) {\n    listMessagesForSpace(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n      }\n    ) {\n      nextToken\n      prevToken\n      isFirstPage \n      items {\n        ...Message\n      }\n    }\n  }\n":
     types.SpaceMessageDocument,
   "\n  subscription OnSpaceMessage($space: String!) {\n    onCreateMessageBySpaceId(space: $space) {\n      ...Message\n    }\n  }\n":
@@ -693,8 +695,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query Tenant($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n      tenantId\n      tenantName\n      logo\n      banner\n      primaryColor\n      secondaryColor\n      hubCover\n    }\n  }\n",
-): (typeof documents)["\n  query Tenant($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n      tenantId\n      tenantName\n      logo\n      banner\n      primaryColor\n      secondaryColor\n      hubCover\n    }\n  }\n"];
+  source: "\n  query TenantGlobalInfo($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n      tenantId\n      tenantName\n      logo\n      banner\n      primaryColor\n      secondaryColor\n      hubCover\n    }\n  }\n",
+): (typeof documents)["\n  query TenantGlobalInfo($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n      tenantId\n      tenantName\n      logo\n      banner\n      primaryColor\n      secondaryColor\n      hubCover\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -749,6 +751,12 @@ export function gql(
 export function gql(
   source: "\nquery getUsersForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getUsersForSpaceInviteList(input: $input) {\n    _id\n    displayName\n    email\n    firstName\n    image\n    lastName\n    role\n  }\n}\n",
 ): (typeof documents)["\nquery getUsersForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getUsersForSpaceInviteList(input: $input) {\n    _id\n    displayName\n    email\n    firstName\n    image\n    lastName\n    role\n  }\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query TenantEditTheme($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n    }\n  }\n",
+): (typeof documents)["\n  query TenantEditTheme($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
