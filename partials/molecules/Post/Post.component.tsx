@@ -1,4 +1,4 @@
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import React from "react";
 import styles from "./Post.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
@@ -138,6 +138,7 @@ const Post = (props: PostProps) => {
   //     favicon: data?.author?.image,
   //   },
   // };
+  const date = createdAt ? parseISO(createdAt) : new Date();
   return (
     <article
       ref={postRef}
@@ -170,17 +171,13 @@ const Post = (props: PostProps) => {
             <div className={styles.post__info}>
               <h4>{senderProfile?.displayName}</h4>
               <a></a>
-
-              {/* {createdAt ? (
-                <TippyTooltip content={formatDateDetails(createdAt)}>
-                  <span className="ml-10 mr-10">
-                    {format(new Date(+createdAt), "h:mm a")}
-                  </span>
+              {createdAt ? (
+                <TippyTooltip content={formatDateDetails(date)}>
+                  <span className="ml-10 mr-10">{format(date, "h:mm a")}</span>
                 </TippyTooltip>
               ) : (
                 ""
-              )} */}
-
+              )}
               {siblingMessage?.senderProfile?.displayName && (
                 <span>(@{siblingMessage?.senderProfile?.displayName})</span>
               )}

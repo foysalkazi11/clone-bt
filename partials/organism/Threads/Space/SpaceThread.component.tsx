@@ -197,7 +197,10 @@ const SpaceThread = () => {
             onCopyText={onCopyMessage}
             onReact={onReactMessage}
             onPin={onPinMessage}
-            onEdit={(message) => editorRef.current?.edit(message)}
+            onEdit={(message) => {
+              editorRef.current?.edit(message);
+              setSelected({ parent: message, sibling: null });
+            }}
             onShowOptions={(message) => {
               setSelected({ parent: message, sibling: null });
               setShowDrawer(true);

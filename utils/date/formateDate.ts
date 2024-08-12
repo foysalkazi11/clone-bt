@@ -1,8 +1,6 @@
 import { differenceInDays, format } from "date-fns";
 
-export const formatDateDetails = (dateStr: string) => {
-  if (!dateStr) return "";
-  const date = new Date(+dateStr);
+export const formatDateDetails = (date: Date) => {
   const now = new Date();
   const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);
