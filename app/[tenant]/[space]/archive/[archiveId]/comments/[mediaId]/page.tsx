@@ -25,13 +25,14 @@ import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import { DEFAULT_SELECTED } from "@atomic/molecules/Post/Post.component";
 import StarRating from "@atomic/atoms/starRating/StarRating.component";
+import { useUser } from "context/Auth.context";
 
 const Comments = ({ params, searchParams }: PageProps) => {
   const { archiveId, commentsId } = params;
   const router = useRouter();
   const { toSpace } = useNavigation();
   const media: MediaDataType = {} as MediaDataType;
-
+  const user = useUser();
   const [selected, setSelected] = useState(DEFAULT_SELECTED);
   // Exposing imperative editor relevant methods
   const editorRef = useRef<EditorRef>(null);
@@ -53,7 +54,7 @@ const Comments = ({ params, searchParams }: PageProps) => {
         />
       </Actionbar>
       <Header media={media} />
-      <UserRating />
+      <UserRating userName={user.name} />
       <div className={styles.messagePanelContainer}>
         <div className={styles.messagePanelContainer__messagesContainer}>
           <SingleMessage />

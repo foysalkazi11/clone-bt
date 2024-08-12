@@ -1,6 +1,6 @@
 "use client";
+import { TenantGlobalInfoQuery } from "@type/graphql";
 import React, { createContext, useContext } from "react";
-import { TenantQuery } from "@type/graphql";
 
 interface TenantContext {
   id: string;
@@ -24,7 +24,7 @@ const TenantContext = createContext<TenantContext>({
 
 interface TenantProviderProps {
   slug: string;
-  tenant: TenantQuery["getATenantByTenantIdGlobal"];
+  tenant: TenantGlobalInfoQuery["getATenantByTenantIdGlobal"];
   children: React.ReactNode;
 }
 

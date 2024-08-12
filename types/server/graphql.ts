@@ -1156,7 +1156,6 @@ export type Message = ICommonMessage & {
   images?: Maybe<Array<MediaDataType>>;
   isPinned?: Maybe<Scalars["Boolean"]["output"]>;
   link?: Maybe<MediaDataType>;
-  mediaId?: Maybe<MediaDataType>;
   mentions?: Maybe<Array<Scalars["String"]["output"]>>;
   modifiedAt?: Maybe<Scalars["String"]["output"]>;
   parentId?: Maybe<Scalars["String"]["output"]>;
@@ -1192,6 +1191,7 @@ export type MessageConnection = {
   __typename?: "MessageConnection";
   isFirstPage?: Maybe<Scalars["Boolean"]["output"]>;
   items: Array<Message>;
+  mediaInfo?: Maybe<MediaType>;
   nextToken?: Maybe<Scalars["String"]["output"]>;
   prevToken?: Maybe<Scalars["String"]["output"]>;
   roomInfo?: Maybe<BasicRoom>;
@@ -4916,11 +4916,11 @@ export type CreateNewTenantUserMutation = {
   createNewTenantUser: string;
 };
 
-export type TenantQueryVariables = Exact<{
+export type TenantGlobalInfoQueryVariables = Exact<{
   tenantId: Scalars["String"]["input"];
 }>;
 
-export type TenantQuery = {
+export type TenantGlobalInfoQuery = {
   __typename?: "Query";
   getATenantByTenantIdGlobal: {
     __typename?: "TenantGlobal";
@@ -5068,6 +5068,15 @@ export type GetUsersForSpaceInviteListQuery = {
     lastName?: string | null;
     role?: RoleType | null;
   }>;
+};
+
+export type TenantEditThemeQueryVariables = Exact<{
+  tenantId: Scalars["String"]["input"];
+}>;
+
+export type TenantEditThemeQuery = {
+  __typename?: "Query";
+  getATenantByTenantIdGlobal: { __typename?: "TenantGlobal"; _id: string };
 };
 
 export type SpaceMessageQueryVariables = Exact<{
@@ -13736,13 +13745,13 @@ export const CreateNewTenantUserDocument = {
   CreateNewTenantUserMutation,
   CreateNewTenantUserMutationVariables
 >;
-export const TenantDocument = {
+export const TenantGlobalInfoDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "query",
-      name: { kind: "Name", value: "Tenant" },
+      name: { kind: "Name", value: "TenantGlobalInfo" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
@@ -13799,7 +13808,10 @@ export const TenantDocument = {
       },
     },
   ],
-} as unknown as DocumentNode<TenantQuery, TenantQueryVariables>;
+} as unknown as DocumentNode<
+  TenantGlobalInfoQuery,
+  TenantGlobalInfoQueryVariables
+>;
 export const TenantMetaInfoDocument = {
   kind: "Document",
   definitions: [
@@ -14345,6 +14357,60 @@ export const GetUsersForSpaceInviteListDocument = {
 } as unknown as DocumentNode<
   GetUsersForSpaceInviteListQuery,
   GetUsersForSpaceInviteListQueryVariables
+>;
+export const TenantEditThemeDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "TenantEditTheme" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "tenantId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getATenantByTenantIdGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "tenantId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "tenantId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  TenantEditThemeQuery,
+  TenantEditThemeQueryVariables
 >;
 export const SpaceMessageDocument = {
   kind: "Document",

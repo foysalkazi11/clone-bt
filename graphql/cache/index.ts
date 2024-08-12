@@ -45,8 +45,6 @@ const cache: InMemoryCacheConfig = {
           ],
           merge(existing, incoming, { args }) {
             const items = existing?.items || [];
-            console.log({ existing, incoming });
-
             const newItems = {
               ...incoming,
               ...(args?.input?.prevToken

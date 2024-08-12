@@ -4,6 +4,7 @@ import { Inter, Roboto } from "next/font/google";
 
 import "react-toastify/dist/ReactToastify.css";
 import "@fortawesome/fontawesome-svg-core/styles.css";
+import "intl-tel-input/styles";
 import "styles/main.scss";
 
 import type { Metadata } from "next";

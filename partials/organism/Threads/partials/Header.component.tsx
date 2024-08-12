@@ -153,7 +153,8 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     let timestamp = "";
     if (createdAt) {
       // Convert the timestamp to a Date object
-      const date = new Date(+createdAt);
+      const date = new Date(createdAt);
+
       if (isToday(date)) {
         // Format the date to "h:mm a" (e.g., "9:32 AM")
         timestamp = format(date, "h:mm a");

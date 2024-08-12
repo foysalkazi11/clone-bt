@@ -36,6 +36,7 @@ import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { MessageParams } from "../types";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import Viewer from "@atomic/molecules/Docviewer/Viewer.component";
+import useSpaceMessage from "hooks/api/useSpaceMessage";
 
 const SpaceThread = () => {
   const { profile = "" } = useParams<MessageParams>();
@@ -70,38 +71,35 @@ const SpaceThread = () => {
     messageId: messagePointer,
     receiver: memberName !== "" ? profile : "",
   };
-  const { data, loading, fetchMore, subscribeToMore } = useQuery(
-    GET_SPACE_MESSAGES,
-    {
-      variables,
-      notifyOnNetworkStatusChange: true,
-      onCompleted(data) {
-        /**
-         * To navigate to the pointed message at the first page render
-         * After displaying the message by scrollIntoView from the first page the pagination should work as it is
-         * From the second page initialFetch should be set to false so that message is not pointed again on each fetch
-         **/
-        if (data.listMessagesForSpace.isFirstPage && messagePointer) {
-          postsRef.current[messagePointer].style.backgroundColor = "#fff8f6";
-          postsRef.current[messagePointer]?.scrollIntoView({
-            behavior: "auto",
-            block: "center",
-          });
-          return;
-        }
+  const { data, loading, fetchMore, subscribeToMore } = useSpaceMessage(
+    variables,
+    true,
+    (data) => {
+      /**
+       * To navigate to the pointed message at the first page render
+       * After displaying the message by scrollIntoView from the first page the pagination should work as it is
+       * From the second page initialFetch should be set to false so that message is not pointed again on each fetch
+       **/
+      if (data.listMessagesForSpace.isFirstPage && messagePointer) {
+        postsRef.current[messagePointer].style.backgroundColor = "#fff8f6";
+        postsRef.current[messagePointer]?.scrollIntoView({
+          behavior: "auto",
+          block: "center",
+        });
+        return;
+      }
 
-        /**
-         * When we fetch message list by messagePointer, while fetching prevPage by prevToken then problem occurs
-         * It keeps fetching until to the last position of the list
-         * We want to restrict that, It should fetch one page at a time unless we reach the last position
-         */
-        if (prevPosition.current) {
-          postsRef.current[prevPosition.current]?.scrollIntoView({
-            behavior: "instant",
-            block: "end",
-          });
-        }
-      },
+      /**
+       * When we fetch message list by messagePointer, while fetching prevPage by prevToken then problem occurs
+       * It keeps fetching until to the last position of the list
+       * We want to restrict that, It should fetch one page at a time unless we reach the last position
+       */
+      if (prevPosition.current) {
+        postsRef.current[prevPosition.current]?.scrollIntoView({
+          behavior: "instant",
+          block: "end",
+        });
+      }
     },
   );
 
