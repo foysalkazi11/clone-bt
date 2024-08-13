@@ -85,7 +85,7 @@ const Post = (props: PostProps) => {
 
   const {
     _id,
-    senderProfile,
+    senderInfo,
     siblingMessage,
     spaceInfo,
     createdAt,
@@ -120,7 +120,7 @@ const Post = (props: PostProps) => {
 
   const participantURL = navigation.toSpace({
     page: routes.library.participants,
-    extension: [senderProfile?._id!],
+    extension: [senderInfo?._id!],
   });
 
   const data = (blogs && blogs?.length > 0 && blogs[0]) || null;
@@ -151,7 +151,7 @@ const Post = (props: PostProps) => {
     >
       <button onClick={() => navigate("right", participantURL)}>
         <Link href={participantURL}>
-          <Avatar size="4rem" src={senderProfile?.image} className="mr-20" />
+          <Avatar size="4rem" src={senderInfo?.image} className="mr-20" />
         </Link>
       </button>
       <div className={styles.post__content}>
@@ -165,7 +165,7 @@ const Post = (props: PostProps) => {
           )}
           <header className={styles.post__header}>
             <div className={styles.post__info}>
-              <h4>{senderProfile?.displayName}</h4>
+              <h4>{senderInfo?.displayName}</h4>
               <a></a>
               {createdAt ? (
                 <TippyTooltip content={formatDateDetails(date)}>
@@ -174,8 +174,8 @@ const Post = (props: PostProps) => {
               ) : (
                 ""
               )}
-              {siblingMessage?.senderProfile?.displayName && (
-                <span>(@{siblingMessage?.senderProfile?.displayName})</span>
+              {siblingMessage?.senderInfo?.displayName && (
+                <span>(@{siblingMessage?.senderInfo?.displayName})</span>
               )}
             </div>
             {hasActions && (
@@ -194,10 +194,10 @@ const Post = (props: PostProps) => {
                   iconSize={15}
                   onClick={onReply}
                 />
-                {senderProfile?._id === userId && (
+                {senderInfo?._id === userId && (
                   <Menu
                     items={[
-                      ...(senderProfile?._id === userId
+                      ...(senderInfo?._id === userId
                         ? [
                             {
                               title: "Edit",

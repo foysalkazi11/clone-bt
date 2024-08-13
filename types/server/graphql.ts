@@ -55,6 +55,11 @@ export type AddEmojiInput = {
   space: Scalars["String"]["input"];
 };
 
+export type AddMediaRatingInput = {
+  mediaId: Scalars["String"]["input"];
+  rating: Scalars["Float"]["input"];
+};
+
 export type AddNewBlogToSpaceArchiveInput = {
   archiveId: Scalars["String"]["input"];
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
@@ -322,8 +327,11 @@ export type CreateNewMeetupInput = {
   meetupDuration: Scalars["Float"]["input"];
   meetupName: Scalars["String"]["input"];
   meetupTime: Scalars["String"]["input"];
+  meetupType: MeetupTypeEnum;
   recording: Recording;
   slug?: InputMaybe<Scalars["String"]["input"]>;
+  space: Scalars["String"]["input"];
+  spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   tenantId?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
@@ -677,6 +685,7 @@ export type GetAllMediaDataByArchiveId = {
 export type GetAllMeetupsForASpaceInput = {
   currentDate: Scalars["String"]["input"];
   currentTime?: InputMaybe<Scalars["String"]["input"]>;
+  space: Scalars["String"]["input"];
 };
 
 export type GetAllMembersOfASpaceInput = {
@@ -989,17 +998,29 @@ export type MediaPricingInput = {
   discount: Scalars["Float"]["input"];
 };
 
+export type MediaRating = {
+  __typename?: "MediaRating";
+  averageRatings: Scalars["Float"]["output"];
+  myRating: Scalars["Float"]["output"];
+  ratingsCount: Scalars["Float"]["output"];
+  totalRatings: Scalars["Float"]["output"];
+};
+
 export type MediaType = {
   __typename?: "MediaType";
   _id: Scalars["String"]["output"];
+  averageRatings?: Maybe<Scalars["Float"]["output"]>;
   chatId?: Maybe<Scalars["String"]["output"]>;
   createdAt?: Maybe<Scalars["String"]["output"]>;
   media: MediaDataType;
   messageId?: Maybe<Scalars["String"]["output"]>;
   modifiedAt?: Maybe<Scalars["String"]["output"]>;
+  myRating?: Maybe<Scalars["Float"]["output"]>;
+  ratingsCount?: Maybe<Scalars["Float"]["output"]>;
   roomInfo?: Maybe<BasicRoom>;
   senderInfo?: Maybe<UserProfile>;
   spaceInfo?: Maybe<BasicSpace>;
+  totalRatings?: Maybe<Scalars["Float"]["output"]>;
   userId?: Maybe<Scalars["String"]["output"]>;
 };
 
@@ -1035,8 +1056,10 @@ export type Meetup = {
   meetupDuration: Scalars["Float"]["output"];
   meetupName: Scalars["String"]["output"];
   meetupTime: Scalars["String"]["output"];
+  meetupType: MeetupTypeEnum;
   recording: Recording;
   slug: Scalars["String"]["output"];
+  spaceId: BasicSpace;
   updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
 };
 
@@ -1060,6 +1083,13 @@ export type MeetupSolutionsInput = {
   meetings: Scalars["Boolean"]["input"];
   webinars: Scalars["Boolean"]["input"];
 };
+
+export enum MeetupTypeEnum {
+  Broadcast = "BROADCAST",
+  Meet = "MEET",
+  Meeting = "MEETING",
+  WebinAr = "WEBINAr",
+}
 
 /**
  *   type UserMessageConnection {
@@ -1264,6 +1294,7 @@ export type Mutation = {
   acceptSpaceInvite: Scalars["String"]["output"];
   acceptTenantInvite: Scalars["String"]["output"];
   addEmojis: Scalars["String"]["output"];
+  addMediaRating: MediaRating;
   addNewBlogToSpaceArchive: Scalars["String"]["output"];
   addNewMemberToASpace: Scalars["String"]["output"];
   addNewMemberToASpaceRoom: Scalars["String"]["output"];
@@ -1374,6 +1405,10 @@ export type MutationAcceptTenantInviteArgs = {
 
 export type MutationAddEmojisArgs = {
   input: AddEmojiInput;
+};
+
+export type MutationAddMediaRatingArgs = {
+  input: AddMediaRatingInput;
 };
 
 export type MutationAddNewBlogToSpaceArchiveArgs = {
@@ -2677,10 +2712,10 @@ export type UserProfile = {
   _id: Scalars["ID"]["output"];
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   description?: Maybe<Scalars["String"]["output"]>;
-  displayName?: Maybe<Scalars["String"]["output"]>;
+  displayName: Scalars["String"]["output"];
   email?: Maybe<Scalars["String"]["output"]>;
   firstName?: Maybe<Scalars["String"]["output"]>;
-  image?: Maybe<Scalars["String"]["output"]>;
+  image: Scalars["String"]["output"];
   lastName?: Maybe<Scalars["String"]["output"]>;
   location?: Maybe<Scalars["String"]["output"]>;
   phoneNumber?: Maybe<Scalars["String"]["output"]>;
@@ -3102,10 +3137,10 @@ export type ViewItemsInAUserGroupQuery = {
       __typename?: "UserProfile";
       _id: string;
       createdAt?: any | null;
-      displayName?: string | null;
+      displayName: string;
       email?: string | null;
       firstName?: string | null;
-      image?: string | null;
+      image: string;
       lastName?: string | null;
       location?: string | null;
       phoneNumber?: string | null;
@@ -3165,8 +3200,8 @@ export type ContentsQuery = {
       } | null;
       senderInfo?: {
         __typename?: "UserProfile";
-        image?: string | null;
-        displayName?: string | null;
+        image: string;
+        displayName: string;
         firstName?: string | null;
         lastName?: string | null;
         _id: string;
@@ -3201,8 +3236,8 @@ export type GetTenantInviteInfoQuery = {
         email?: string | null;
         firstName?: string | null;
         lastName?: string | null;
-        displayName?: string | null;
-        image?: string | null;
+        displayName: string;
+        image: string;
       } | null;
     }>;
   };
@@ -3230,18 +3265,18 @@ export type GetSpaceInviteInfoQuery = {
         __typename?: "UserProfile";
         _id: string;
         email?: string | null;
-        displayName?: string | null;
+        displayName: string;
         firstName?: string | null;
         lastName?: string | null;
-        image?: string | null;
+        image: string;
       } | null;
       createdBy?: {
         __typename?: "UserProfile";
         _id: string;
         email?: string | null;
         firstName?: string | null;
-        image?: string | null;
-        displayName?: string | null;
+        image: string;
+        displayName: string;
       } | null;
     }>;
   };
@@ -3274,8 +3309,8 @@ export type MentionFragment = {
   senderInfo?: {
     __typename?: "UserProfile";
     _id: string;
-    displayName?: string | null;
-    image?: string | null;
+    displayName: string;
+    image: string;
   } | null;
   spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
 };
@@ -3297,8 +3332,8 @@ export type MentionsQuery = {
       senderInfo?: {
         __typename?: "UserProfile";
         _id: string;
-        displayName?: string | null;
-        image?: string | null;
+        displayName: string;
+        image: string;
       } | null;
       spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
     }>;
@@ -3314,7 +3349,7 @@ export type GetUserMentionListQuery = {
   getUserMentionList: Array<{
     __typename?: "UserProfile";
     _id: string;
-    displayName?: string | null;
+    displayName: string;
   }>;
 };
 
@@ -3334,8 +3369,8 @@ export type OnMentionSubscription = {
     senderInfo?: {
       __typename?: "UserProfile";
       _id: string;
-      displayName?: string | null;
-      image?: string | null;
+      displayName: string;
+      image: string;
     } | null;
     spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
   };
@@ -3353,14 +3388,14 @@ export type DirectMessageFragment = {
   senderProfile?: {
     __typename?: "UserProfile";
     _id: string;
-    displayName?: string | null;
-    image?: string | null;
+    displayName: string;
+    image: string;
   } | null;
   receiverProfile?: {
     __typename?: "UserProfile";
     _id: string;
-    displayName?: string | null;
-    image?: string | null;
+    displayName: string;
+    image: string;
   } | null;
   images?: Array<{
     __typename?: "MediaDataType";
@@ -3417,8 +3452,8 @@ export type ParticipantFragment = {
   user?: {
     __typename?: "UserProfile";
     _id: string;
-    displayName?: string | null;
-    image?: string | null;
+    displayName: string;
+    image: string;
   } | null;
   spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
 };
@@ -3447,8 +3482,8 @@ export type ConversationsQuery = {
       user?: {
         __typename?: "UserProfile";
         _id: string;
-        displayName?: string | null;
-        image?: string | null;
+        displayName: string;
+        image: string;
       } | null;
       spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
     }>;
@@ -3476,8 +3511,8 @@ export type OnDirectMessageSubscription = {
     user?: {
       __typename?: "UserProfile";
       _id: string;
-      displayName?: string | null;
-      image?: string | null;
+      displayName: string;
+      image: string;
     } | null;
     spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
   };
@@ -3512,8 +3547,8 @@ export type SearchMessageQuery = {
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
-        displayName?: string | null;
-        image?: string | null;
+        displayName: string;
+        image: string;
       } | null;
     }>;
   };
@@ -3709,11 +3744,11 @@ export type UserMessagesQuery = {
         parentId?: string | null;
         isPinned?: boolean | null;
         totalReplies?: number | null;
-        senderProfile?: {
+        senderInfo?: {
           __typename?: "UserProfile";
           _id: string;
-          displayName?: string | null;
-          image?: string | null;
+          displayName: string;
+          image: string;
         } | null;
         files?: Array<{
           __typename?: "MediaDataType";
@@ -3753,9 +3788,9 @@ export type UserMessagesQuery = {
         } | null;
         siblingMessage?: {
           __typename?: "Message";
-          senderProfile?: {
+          senderInfo?: {
             __typename?: "UserProfile";
-            displayName?: string | null;
+            displayName: string;
           } | null;
         } | null;
         emojis?: Array<{
@@ -3793,11 +3828,11 @@ export type UserMessagesQuery = {
           breadcrumb: string;
         } | null;
       }> | null;
-      senderProfile?: {
+      senderInfo?: {
         __typename?: "UserProfile";
         _id: string;
-        displayName?: string | null;
-        image?: string | null;
+        displayName: string;
+        image: string;
       } | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -3837,10 +3872,7 @@ export type UserMessagesQuery = {
       } | null;
       siblingMessage?: {
         __typename?: "Message";
-        senderProfile?: {
-          __typename?: "UserProfile";
-          displayName?: string | null;
-        } | null;
+        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
       } | null;
       emojis?: Array<{
         __typename?: "Emoji";
@@ -4061,8 +4093,8 @@ export type SavedMessagesQuery = {
       senderInfo?: {
         __typename?: "UserProfile";
         _id: string;
-        displayName?: string | null;
-        image?: string | null;
+        displayName: string;
+        image: string;
       } | null;
     }>;
   };
@@ -4196,8 +4228,8 @@ export type ShelfContentQuery = {
       } | null;
       senderInfo?: {
         __typename?: "UserProfile";
-        image?: string | null;
-        displayName?: string | null;
+        image: string;
+        displayName: string;
         firstName?: string | null;
         lastName?: string | null;
         _id: string;
@@ -4257,8 +4289,8 @@ export type CreateNewMediaDataMutation = {
       } | null;
       senderInfo?: {
         __typename?: "UserProfile";
-        image?: string | null;
-        displayName?: string | null;
+        image: string;
+        displayName: string;
         firstName?: string | null;
         lastName?: string | null;
         _id: string;
@@ -4302,10 +4334,10 @@ export type GetAMediaDataQuery = {
     senderInfo?: {
       __typename?: "UserProfile";
       _id: string;
-      displayName?: string | null;
+      displayName: string;
       firstName?: string | null;
       lastName?: string | null;
-      image?: string | null;
+      image: string;
     } | null;
     media: {
       __typename?: "MediaDataType";
@@ -4353,10 +4385,10 @@ export type EditAMediaDataMutation = {
     senderInfo?: {
       __typename?: "UserProfile";
       _id: string;
-      displayName?: string | null;
+      displayName: string;
       firstName?: string | null;
       lastName?: string | null;
-      image?: string | null;
+      image: string;
     } | null;
     media: {
       __typename?: "MediaDataType";
@@ -4816,10 +4848,10 @@ export type FilterUserQuery = {
       __typename?: "UserProfile";
       _id: string;
       createdAt?: any | null;
-      displayName?: string | null;
+      displayName: string;
       email?: string | null;
       firstName?: string | null;
-      image?: string | null;
+      image: string;
       lastName?: string | null;
       location?: string | null;
       phoneNumber?: string | null;
@@ -4909,11 +4941,11 @@ export type SpaceMessageQuery = {
         parentId?: string | null;
         isPinned?: boolean | null;
         totalReplies?: number | null;
-        senderProfile?: {
+        senderInfo?: {
           __typename?: "UserProfile";
           _id: string;
-          displayName?: string | null;
-          image?: string | null;
+          displayName: string;
+          image: string;
         } | null;
         files?: Array<{
           __typename?: "MediaDataType";
@@ -4953,9 +4985,9 @@ export type SpaceMessageQuery = {
         } | null;
         siblingMessage?: {
           __typename?: "Message";
-          senderProfile?: {
+          senderInfo?: {
             __typename?: "UserProfile";
-            displayName?: string | null;
+            displayName: string;
           } | null;
         } | null;
         emojis?: Array<{
@@ -4993,11 +5025,11 @@ export type SpaceMessageQuery = {
           breadcrumb: string;
         } | null;
       }> | null;
-      senderProfile?: {
+      senderInfo?: {
         __typename?: "UserProfile";
         _id: string;
-        displayName?: string | null;
-        image?: string | null;
+        displayName: string;
+        image: string;
       } | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -5037,10 +5069,7 @@ export type SpaceMessageQuery = {
       } | null;
       siblingMessage?: {
         __typename?: "Message";
-        senderProfile?: {
-          __typename?: "UserProfile";
-          displayName?: string | null;
-        } | null;
+        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
       } | null;
       emojis?: Array<{
         __typename?: "Emoji";
@@ -5104,11 +5133,11 @@ export type OnSpaceMessageSubscription = {
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
-      senderProfile?: {
+      senderInfo?: {
         __typename?: "UserProfile";
         _id: string;
-        displayName?: string | null;
-        image?: string | null;
+        displayName: string;
+        image: string;
       } | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -5148,10 +5177,7 @@ export type OnSpaceMessageSubscription = {
       } | null;
       siblingMessage?: {
         __typename?: "Message";
-        senderProfile?: {
-          __typename?: "UserProfile";
-          displayName?: string | null;
-        } | null;
+        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
       } | null;
       emojis?: Array<{
         __typename?: "Emoji";
@@ -5188,11 +5214,11 @@ export type OnSpaceMessageSubscription = {
         breadcrumb: string;
       } | null;
     }> | null;
-    senderProfile?: {
+    senderInfo?: {
       __typename?: "UserProfile";
       _id: string;
-      displayName?: string | null;
-      image?: string | null;
+      displayName: string;
+      image: string;
     } | null;
     files?: Array<{
       __typename?: "MediaDataType";
@@ -5228,10 +5254,7 @@ export type OnSpaceMessageSubscription = {
     roomInfo?: { __typename?: "BasicRoom"; name: string; slug: string } | null;
     siblingMessage?: {
       __typename?: "Message";
-      senderProfile?: {
-        __typename?: "UserProfile";
-        displayName?: string | null;
-      } | null;
+      senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
     } | null;
     emojis?: Array<{
       __typename?: "Emoji";
@@ -5294,11 +5317,11 @@ export type CreatePostMutation = {
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
-      senderProfile?: {
+      senderInfo?: {
         __typename?: "UserProfile";
         _id: string;
-        displayName?: string | null;
-        image?: string | null;
+        displayName: string;
+        image: string;
       } | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -5338,10 +5361,7 @@ export type CreatePostMutation = {
       } | null;
       siblingMessage?: {
         __typename?: "Message";
-        senderProfile?: {
-          __typename?: "UserProfile";
-          displayName?: string | null;
-        } | null;
+        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
       } | null;
       emojis?: Array<{
         __typename?: "Emoji";
@@ -5378,11 +5398,11 @@ export type CreatePostMutation = {
         breadcrumb: string;
       } | null;
     }> | null;
-    senderProfile?: {
+    senderInfo?: {
       __typename?: "UserProfile";
       _id: string;
-      displayName?: string | null;
-      image?: string | null;
+      displayName: string;
+      image: string;
     } | null;
     files?: Array<{
       __typename?: "MediaDataType";
@@ -5418,10 +5438,7 @@ export type CreatePostMutation = {
     roomInfo?: { __typename?: "BasicRoom"; name: string; slug: string } | null;
     siblingMessage?: {
       __typename?: "Message";
-      senderProfile?: {
-        __typename?: "UserProfile";
-        displayName?: string | null;
-      } | null;
+      senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
     } | null;
     emojis?: Array<{
       __typename?: "Emoji";
@@ -5484,11 +5501,11 @@ export type EditPostMutation = {
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
-      senderProfile?: {
+      senderInfo?: {
         __typename?: "UserProfile";
         _id: string;
-        displayName?: string | null;
-        image?: string | null;
+        displayName: string;
+        image: string;
       } | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -5528,10 +5545,7 @@ export type EditPostMutation = {
       } | null;
       siblingMessage?: {
         __typename?: "Message";
-        senderProfile?: {
-          __typename?: "UserProfile";
-          displayName?: string | null;
-        } | null;
+        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
       } | null;
       emojis?: Array<{
         __typename?: "Emoji";
@@ -5568,11 +5582,11 @@ export type EditPostMutation = {
         breadcrumb: string;
       } | null;
     }> | null;
-    senderProfile?: {
+    senderInfo?: {
       __typename?: "UserProfile";
       _id: string;
-      displayName?: string | null;
-      image?: string | null;
+      displayName: string;
+      image: string;
     } | null;
     files?: Array<{
       __typename?: "MediaDataType";
@@ -5608,10 +5622,7 @@ export type EditPostMutation = {
     roomInfo?: { __typename?: "BasicRoom"; name: string; slug: string } | null;
     siblingMessage?: {
       __typename?: "Message";
-      senderProfile?: {
-        __typename?: "UserProfile";
-        displayName?: string | null;
-      } | null;
+      senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
     } | null;
     emojis?: Array<{
       __typename?: "Emoji";
@@ -5677,11 +5688,11 @@ export type MessageFragmentFragment = {
   parentId?: string | null;
   isPinned?: boolean | null;
   totalReplies?: number | null;
-  senderProfile?: {
+  senderInfo?: {
     __typename?: "UserProfile";
     _id: string;
-    displayName?: string | null;
-    image?: string | null;
+    displayName: string;
+    image: string;
   } | null;
   files?: Array<{
     __typename?: "MediaDataType";
@@ -5717,10 +5728,7 @@ export type MessageFragmentFragment = {
   roomInfo?: { __typename?: "BasicRoom"; name: string; slug: string } | null;
   siblingMessage?: {
     __typename?: "Message";
-    senderProfile?: {
-      __typename?: "UserProfile";
-      displayName?: string | null;
-    } | null;
+    senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
   } | null;
   emojis?: Array<{
     __typename?: "Emoji";
@@ -5776,11 +5784,11 @@ export type MessageFragment = {
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
-    senderProfile?: {
+    senderInfo?: {
       __typename?: "UserProfile";
       _id: string;
-      displayName?: string | null;
-      image?: string | null;
+      displayName: string;
+      image: string;
     } | null;
     files?: Array<{
       __typename?: "MediaDataType";
@@ -5816,10 +5824,7 @@ export type MessageFragment = {
     roomInfo?: { __typename?: "BasicRoom"; name: string; slug: string } | null;
     siblingMessage?: {
       __typename?: "Message";
-      senderProfile?: {
-        __typename?: "UserProfile";
-        displayName?: string | null;
-      } | null;
+      senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
     } | null;
     emojis?: Array<{
       __typename?: "Emoji";
@@ -5856,11 +5861,11 @@ export type MessageFragment = {
       breadcrumb: string;
     } | null;
   }> | null;
-  senderProfile?: {
+  senderInfo?: {
     __typename?: "UserProfile";
     _id: string;
-    displayName?: string | null;
-    image?: string | null;
+    displayName: string;
+    image: string;
   } | null;
   files?: Array<{
     __typename?: "MediaDataType";
@@ -5896,10 +5901,7 @@ export type MessageFragment = {
   roomInfo?: { __typename?: "BasicRoom"; name: string; slug: string } | null;
   siblingMessage?: {
     __typename?: "Message";
-    senderProfile?: {
-      __typename?: "UserProfile";
-      displayName?: string | null;
-    } | null;
+    senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
   } | null;
   emojis?: Array<{
     __typename?: "Emoji";
@@ -6565,7 +6567,7 @@ export const MessageFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "senderProfile" },
+            name: { kind: "Name", value: "senderInfo" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -6655,7 +6657,7 @@ export const MessageFragmentFragmentDoc = {
               selections: [
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "senderProfile" },
+                  name: { kind: "Name", value: "senderInfo" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
@@ -6860,7 +6862,7 @@ export const MessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "senderProfile" },
+            name: { kind: "Name", value: "senderInfo" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -6950,7 +6952,7 @@ export const MessageFragmentDoc = {
               selections: [
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "senderProfile" },
+                  name: { kind: "Name", value: "senderInfo" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
@@ -10658,7 +10660,7 @@ export const UserMessagesDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "senderProfile" },
+            name: { kind: "Name", value: "senderInfo" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -10748,7 +10750,7 @@ export const UserMessagesDocument = {
               selections: [
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "senderProfile" },
+                  name: { kind: "Name", value: "senderInfo" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
@@ -14886,7 +14888,7 @@ export const SpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "senderProfile" },
+            name: { kind: "Name", value: "senderInfo" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -14976,7 +14978,7 @@ export const SpaceMessageDocument = {
               selections: [
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "senderProfile" },
+                  name: { kind: "Name", value: "senderInfo" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
@@ -15189,7 +15191,7 @@ export const OnSpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "senderProfile" },
+            name: { kind: "Name", value: "senderInfo" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -15279,7 +15281,7 @@ export const OnSpaceMessageDocument = {
               selections: [
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "senderProfile" },
+                  name: { kind: "Name", value: "senderInfo" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
@@ -15492,7 +15494,7 @@ export const CreatePostDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "senderProfile" },
+            name: { kind: "Name", value: "senderInfo" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -15582,7 +15584,7 @@ export const CreatePostDocument = {
               selections: [
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "senderProfile" },
+                  name: { kind: "Name", value: "senderInfo" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
@@ -15795,7 +15797,7 @@ export const EditPostDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "senderProfile" },
+            name: { kind: "Name", value: "senderInfo" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -15885,7 +15887,7 @@ export const EditPostDocument = {
               selections: [
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "senderProfile" },
+                  name: { kind: "Name", value: "senderInfo" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [

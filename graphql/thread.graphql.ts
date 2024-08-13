@@ -85,7 +85,7 @@ gql(`
     space
     content
     createdAt
-    senderProfile {
+    senderInfo {
       _id
       displayName
       image
@@ -125,7 +125,7 @@ gql(`
       slug
     }
     siblingMessage {
-      senderProfile {
+      senderInfo {
         displayName
       }
     }

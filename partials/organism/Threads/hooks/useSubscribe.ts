@@ -19,7 +19,7 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
         const message = (subscriptionData.data as OnSpaceMessageSubscription)
           ?.onCreateMessageBySpaceId;
 
-        const isMyMessage = message.senderProfile?._id === id;
+        const isMyMessage = message.senderInfo?._id === id;
         if (isMyMessage) return prev;
 
         addMessageToThread(cache, message);

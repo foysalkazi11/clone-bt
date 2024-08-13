@@ -57,7 +57,7 @@ const usePostMessage = (
         _id: "UNKNOWN" + createdAt,
         space: spaceId,
         content: content.content,
-        senderProfile: {
+        senderInfo: {
           _id: id,
           displayName: name,
           image: image,
@@ -78,7 +78,7 @@ const usePostMessage = (
           selected.sibling !== null
             ? {
                 __typename: selected.sibling.__typename,
-                senderProfile: selected.sibling.senderProfile,
+                senderInfo: selected.sibling.senderInfo,
               }
             : null,
         replies: [],

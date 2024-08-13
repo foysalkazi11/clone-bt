@@ -53,7 +53,7 @@ const OptionDrawer: React.FC<DrawerProps> = (props) => {
   };
 
   const message = selected?.parent;
-  const isMyMessage = message?.senderProfile?._id === userId;
+  const isMyMessage = message?.senderInfo?._id === userId;
 
   return (
     <Drawer.Portal>
@@ -129,7 +129,7 @@ const OptionDrawer: React.FC<DrawerProps> = (props) => {
         </ul>
         <hr className={styles.drawer__divider} />
         <div className={styles.drawer__info}>
-          <h3>{message?.senderProfile?.displayName}</h3>
+          <h3>{message?.senderInfo?.displayName}</h3>
           <p>Yesterday 3:15 PM</p>
         </div>
       </Drawer.Content>

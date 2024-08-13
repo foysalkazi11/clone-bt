@@ -120,7 +120,7 @@ const SpaceThread = () => {
   const handleReply = (post: TSelectedMessage) => {
     setSelected(post);
     editorRef.current?.setPlaceholder(
-      `Reply ${post.parent?.senderProfile?.displayName}`,
+      `Reply ${post.parent?.senderInfo?.displayName}`,
     );
     editorRef.current?.focus();
   };

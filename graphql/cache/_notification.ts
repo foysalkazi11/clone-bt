@@ -14,13 +14,13 @@ export function addNotification(
       query: NOTIFICATIONS,
       variables: { input: { space } },
     },
-    (cache) => {
-      if (!cache) return cache;
+    (prevCache) => {
+      if (!prevCache) return prevCache;
+      console.log(prevCache, prevCache.listNotification[key]);
       return {
         listNotification: {
-          ...cache.listNotification,
-          //@ts-ignore
-          [key]: cache.listNotification[key] + 1,
+          ...prevCache.listNotification,
+          [key]: prevCache.listNotification[key]! + 1,
         },
       };
     },
