@@ -20,7 +20,7 @@ export function addNotification(
       return {
         listNotification: {
           ...prevCache.listNotification,
-          [key]: prevCache.listNotification[key]! + 1,
+          [key]: (prevCache.listNotification[key] || 0) + 1,
         },
       };
     },

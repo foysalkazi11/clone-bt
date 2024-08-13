@@ -38,14 +38,14 @@ const useNotification = (space: string) => {
       targetUserId: id,
     },
     onData({ client: { cache }, data }) {
-      const conversation = data.data?.onUserMessageCreatedByParticipant;
+      const conversation = data.data?.onUserMessageCreatedByParticipant.message;
       if (!conversation) return;
 
       addNotification(cache, space, "messages");
       addConversation(cache, space, conversation);
 
       pushNotification({
-        title: `${conversation.spaceInfo?.name} : ${conversation.user?.displayName}`,
+        title: `${conversation.spaceInfo?.name} : ${conversation.receiverInfo?.displayName}`,
         body: `You have a new message`,
         icon: logo,
         tag: "message",

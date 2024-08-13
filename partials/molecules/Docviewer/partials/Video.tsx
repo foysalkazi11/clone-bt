@@ -15,8 +15,10 @@ import {
   faExpand,
 } from "@fortawesome/pro-regular-svg-icons";
 import formatTime from "../utils/formatTime";
+import { ContentMedia } from "../Viewer.component";
 
-const Video = ({ file }: { file: TFile | null }) => {
+const Video = (props: ContentMedia) => {
+  const { url } = props;
   const videRef = useRef<HTMLVideoElement>(null);
 
   const [isPlaying, setIsPlaying] = useState(false);
@@ -64,7 +66,7 @@ const Video = ({ file }: { file: TFile | null }) => {
     videRef.current.requestFullscreen();
   };
 
-  if (!file || file == null) return;
+  if (!url || url == null) return;
   return (
     <section className={styles.video} onDoubleClick={onFullScreen}>
       <video
@@ -72,7 +74,7 @@ const Video = ({ file }: { file: TFile | null }) => {
         onClick={onPlayPause}
         className={styles.file__frame}
         autoPlay={false}
-        src={file.url}
+        src={url}
         onLoadedMetadata={() => setDuration(videRef.current?.duration ?? 0)}
         onTimeUpdate={() => setCurrentTime(videRef.current?.currentTime ?? 0)}
       />

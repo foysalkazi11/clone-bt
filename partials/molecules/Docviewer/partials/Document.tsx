@@ -1,17 +1,13 @@
-import { TFile } from "@atomic/molecules/Post/partials/File";
 import React from "react";
 import styles from "../Viewer.module.scss";
+import { ContentMedia } from "../Viewer.component";
 
-const Document = ({ file }: { file: TFile }) => {
-  // console.log(
-  //   `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURI(file.url || "")}`,
-  // );
-
+const Document = (props: ContentMedia) => {
+  const { url } = props;
   return (
     <iframe
       className={styles.document}
-      // src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURI(file.url || "")}`}
-      src={`https://docs.google.com/gview?url=${encodeURI(file.url || "")}&embedded=true`}
+      src={`https://docs.google.com/gview?url=${encodeURI(url || "")}&embedded=true`}
     />
   );
 };

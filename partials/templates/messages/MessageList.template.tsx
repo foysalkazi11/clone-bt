@@ -13,7 +13,7 @@ import createNumArray from "utils/arrar/createNumArray";
 import Message from "app/[tenant]/[space]/messages/partials/Message.component";
 
 const MessageList = () => {
-  const params = useParams<{ space: string; receiverId: string }>();
+  const params = useParams<{ space: string }>();
   const navigation = useNavigation();
   const { data, loading } = useQuery(GET_CONVERSATION, {
     variables: {
@@ -21,6 +21,7 @@ const MessageList = () => {
       nextToken: "",
     },
   });
+  console.log(data);
   return (
     <Fragment>
       <Actionbar title="Direct Messages">
@@ -34,10 +35,10 @@ const MessageList = () => {
             <Link
               href={navigation.toSpace({
                 page: "messages",
-                extension: [conversation.user?._id!],
+                extension: [conversation.receiverInfo?._id!],
                 queryParams: {
                   [SearchParams.MEMBER_NAME]:
-                    conversation?.user?.displayName ?? "Unknown",
+                    conversation.receiverInfo?.displayName ?? "Unknown",
                 },
               })}
               key={i}

@@ -10,8 +10,7 @@ import Status from "@atomic/atoms/Status/Status.component";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 
 type TMessage = ConversationsQuery["listChatsUsers"]["participants"][number];
-const Message = (props: TMessage) => {
-  const { message, user } = props;
+const Message = (message: TMessage) => {
   const date = getDateDistance(message?.createdAt!);
   const output = useEditorContent(message?.content);
 
@@ -19,14 +18,17 @@ const Message = (props: TMessage) => {
 
   return (
     <article className={styles.message}>
-      <Avatar size="4.5rem" src={user?.image} />
+      <Avatar size="4.5rem" src={message?.receiverInfo?.image} />
       <div className={styles.message__content}>
         <header className={styles.message__title}>
-          <Status online={status[user?._id!]} />
-          <h3>{user?.displayName}</h3>
+          <Status online={status[message?.receiverInfo?._id!]} />
+          <h3>{message?.receiverInfo?.displayName}</h3>
           <span>{date}</span>
         </header>
-        <p className={styles.message__text} dangerouslySetInnerHTML={{ __html: output }}></p>
+        <p
+          className={styles.message__text}
+          dangerouslySetInnerHTML={{ __html: output }}
+        ></p>
       </div>
     </article>
   );

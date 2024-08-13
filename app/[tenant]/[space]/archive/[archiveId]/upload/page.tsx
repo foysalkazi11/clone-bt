@@ -28,6 +28,7 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
 
   // link upload to backend
   const onLinkUploadToBacked = async (linkInfos: TLinkInfo[]) => {
+    //@ts-ignore
     const links: NewMediaDataInput["links"] = linkInfos?.map((link) => {
       const { __typename, isUpdatedBackend, platform, title, _id, ...rest } =
         link;

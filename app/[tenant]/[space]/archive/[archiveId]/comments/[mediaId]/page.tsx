@@ -34,10 +34,7 @@ import {
 import StarRating from "@atomic/atoms/starRating/StarRating.component";
 import { useUser } from "context/Auth.context";
 import useSpaceMessage, { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
-import {
-  Media,
-  getImage,
-} from "@atomic/templates/contents/ContentList.component";
+import { getImage } from "@atomic/templates/contents/ContentList.component";
 import usePostMessage from "@atomic/organism/Threads/hooks/usePost";
 import { Streams } from "@atomic/organism/Threads/Space/SpaceThread.component";
 import { TModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
@@ -47,6 +44,7 @@ import { useMutation, useQuery } from "@apollo/client";
 import { ADD_MEDIA_RATING, GET_A_MEDIA_DATA } from "@graphql/shelf.graphql";
 import notification from "@atomic/atoms/Notification.component";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
+import { ContentMedia } from "@atomic/molecules/Docviewer/Viewer.component";
 
 const dummyContent =
   '{"type":"doc","content":[{"type":"paragraph","attrs":{"textAlign":"left"},"content":[{"type":"text","text":"hello their"}]},{"type":"paragraph","attrs":{"textAlign":"left"}}]}';
@@ -112,10 +110,8 @@ const Comments = ({ params, searchParams }: PageProps) => {
           }
         />
       </Actionbar>
-      <Header
-        media={mediaData?.getAMediaData.media || ({} as Media)}
-        loading={mediaLoading}
-      />
+
+      <Header media={mediaData?.getAMediaData.media || ({} as ContentMedia)} />
       <MediaRating
         mediaId={mediaId}
         useRating={mediaData?.getAMediaData?.myRating || 0}
@@ -292,16 +288,11 @@ const MediaRating = ({
   );
 };
 
-type HeaderProps = {
-  icon?: string;
-  title?: string;
-};
-
 const Header = ({
   media,
-  loading = false,
+  loading,
 }: {
-  media: Media;
+  media: ContentMedia;
   loading?: boolean;
 }) => {
   if (loading) {
@@ -309,7 +300,6 @@ const Header = ({
   }
 
   const mediaInfo = getImage(media);
-
   return (
     <div className={styles.messagePanelHeader}>
       <Icon size={34}>{mediaInfo?.icon}</Icon>
