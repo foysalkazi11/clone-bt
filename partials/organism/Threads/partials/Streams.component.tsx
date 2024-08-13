@@ -20,6 +20,7 @@ export interface PostProps extends Message {
   onPin: (message: Message) => void;
   /** Handler for displaying menu on mobile version */
   onShowOptions: (message: Message) => void;
+  isHideReply?: boolean;
 }
 
 const Posts = (props: PostProps) => {
@@ -35,6 +36,7 @@ const Posts = (props: PostProps) => {
     onReact,
     onPin,
     onShowOptions,
+    isHideReply = false,
     ...post
   } = props;
 

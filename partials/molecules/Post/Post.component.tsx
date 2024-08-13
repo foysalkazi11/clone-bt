@@ -95,6 +95,7 @@ const Post = (props: PostProps) => {
     emojis,
     blogs,
   } = message;
+  // console.log(createdAt);
 
   const { profile } = useParams<MessageParams>();
 
@@ -174,7 +175,7 @@ const Post = (props: PostProps) => {
               {/* {createdAt ? (
                 <TippyTooltip content={formatDateDetails(createdAt)}>
                   <span className="ml-10 mr-10">
-                    {format(new Date(+createdAt), "h:mm a")}
+                    {format(new Date(createdAt), "h:mm a")}
                   </span>
                 </TippyTooltip>
               ) : (

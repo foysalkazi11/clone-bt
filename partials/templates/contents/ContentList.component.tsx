@@ -371,7 +371,8 @@ function MediaHeading({ name }: { name: string }) {
   );
 }
 
-type Media = ContentsQuery["listUserFileBundle"]["mediaData"][number]["media"];
+export type Media =
+  ContentsQuery["listUserFileBundle"]["mediaData"][number]["media"];
 
 export function getImage(media: Media): {
   thumbnail: string;

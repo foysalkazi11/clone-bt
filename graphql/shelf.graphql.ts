@@ -180,6 +180,10 @@ query GetAMediaData($mediaId: String!) {
     _id
     createdAt
     modifiedAt
+     averageRatings
+    myRating
+    ratingsCount
+    totalRatings
      senderInfo {
       _id
       displayName
@@ -222,6 +226,10 @@ mutation EditAMediaData($input: EditMediaFileInput!) {
      _id
     createdAt
     modifiedAt
+     averageRatings
+    myRating
+    ratingsCount
+    totalRatings
     senderInfo {
       _id
       displayName
@@ -255,6 +263,17 @@ mutation EditAMediaData($input: EditMediaFileInput!) {
         discount
       }
     }
+  }
+}
+`);
+
+export const ADD_MEDIA_RATING = gql(`
+ mutation AddMediaRating($input: AddMediaRatingInput!) {
+  addMediaRating(input: $input) {
+    totalRatings
+    ratingsCount
+    myRating
+    averageRatings
   }
 }
 `);
