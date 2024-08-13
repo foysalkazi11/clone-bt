@@ -30,9 +30,7 @@ const usePostMessage = (
     update(cache, { data }) {
       if (!data || !data?.createMessage) return;
       // addMessageToThread(cache, data?.createMessage);
-      mediaId
-        ? addCommentToMedia(cache, data?.createMessage, variables)
-        : addMessageToThread(cache, data?.createMessage);
+      addCommentToMedia(cache, data?.createMessage, variables);
     },
   });
   const [editMessage] = useMutation(EDIT_POST);

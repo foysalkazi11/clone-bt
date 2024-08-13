@@ -40,9 +40,10 @@ import { Streams } from "@atomic/organism/Threads/Space/SpaceThread.component";
 import { TModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
 import { EmojiClickData } from "emoji-picker-react";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
-import { useMutation } from "@apollo/client";
-import { ADD_MEDIA_RATING } from "@graphql/shelf.graphql";
+import { useMutation, useQuery } from "@apollo/client";
+import { ADD_MEDIA_RATING, GET_A_MEDIA_DATA } from "@graphql/shelf.graphql";
 import notification from "@atomic/atoms/Notification.component";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { ContentMedia } from "@atomic/molecules/Docviewer/Viewer.component";
 
 const dummyContent =
@@ -109,11 +110,13 @@ const Comments = ({ params, searchParams }: PageProps) => {
           }
         />
       </Actionbar>
+
       <Header media={mediaData?.getAMediaData.media || ({} as ContentMedia)} />
       <MediaRating
         mediaId={mediaId}
         useRating={mediaData?.getAMediaData?.myRating || 0}
         userName={user.name}
+        loading={mediaLoading}
       />
       <div className={styles.messagePanelContainer}>
         <div className={styles.messagePanelContainer__messagesContainer}>
@@ -135,13 +138,6 @@ const Comments = ({ params, searchParams }: PageProps) => {
             }}
             onEdit={() => {}}
           />
-
-          {/* <SingleMessage />
-          <SingleMessage />
-          <SingleMessage />
-          <SingleMessage />
-          <SingleMessage />
-          <SingleMessage /> */}
         </div>
         <div className={styles.messagePanelContainer__editor}>
           <MessageForm ref={editorRef} onClick={handlePost} />
@@ -228,12 +224,14 @@ type UserRatingProps = {
   userName?: string;
   useRating?: number;
   mediaId?: string;
+  loading?: boolean;
 };
 
 const MediaRating = ({
   userName = "Gabriel Braun",
   useRating = 0,
   mediaId = "",
+  loading = false,
 }: UserRatingProps) => {
   const [rating, setRating] = React.useState(0);
   const [updateMediaRation] = useMutation(ADD_MEDIA_RATING);
@@ -244,6 +242,24 @@ const MediaRating = ({
     try {
       await updateMediaRation({
         variables: { input: { mediaId, rating: newRating } },
+        update: (cache, ratingData) => {
+          cache.updateQuery(
+            { query: GET_A_MEDIA_DATA, variables: { mediaId } },
+            (data) => {
+              if (!data?.getAMediaData) return data;
+              const rating = ratingData.data?.addMediaRating;
+              return {
+                getAMediaData: {
+                  ...data.getAMediaData,
+                  myRating: rating?.myRating,
+                  averageRatings: rating?.averageRatings,
+                  totalRatings: rating?.totalRatings,
+                  ratingsCount: rating?.ratingsCount,
+                },
+              };
+            },
+          );
+        },
       });
       notification("success", "Update Media rating successfully");
     } catch (error) {
@@ -254,6 +270,15 @@ const MediaRating = ({
   React.useEffect(() => {
     setRating(useRating);
   }, [useRating]);
+
+  if (loading) {
+    return (
+      <div className={styles.userRatingContainer}>
+        <Skeleton height={"2rem"} width={"20rem"} />
+      </div>
+    );
+  }
+
   return (
     <div className={styles.userRatingContainer}>
       <p className={styles.userRatingContainer__ratingBy}>Rating By : </p>
@@ -263,20 +288,33 @@ const MediaRating = ({
   );
 };
 
-type HeaderProps = {
-  icon?: string;
-  title?: string;
-};
+const Header = ({
+  media,
+  loading,
+}: {
+  media: ContentMedia;
+  loading?: boolean;
+}) => {
+  if (loading) {
+    return <HeaderSkeleton />;
+  }
 
-const Header = ({ media }: { media: ContentMedia }) => {
   const mediaInfo = getImage(media);
-
   return (
     <div className={styles.messagePanelHeader}>
       <Icon size={34}>{mediaInfo?.icon}</Icon>
       <h6 className={styles.messagePanelHeader__title}>
         {media?.name || media?.title || "Media Title"}
       </h6>
+    </div>
+  );
+};
+
+const HeaderSkeleton = () => {
+  return (
+    <div className={styles.messagePanelHeader}>
+      <Skeleton width={34} height={34} />
+      <Skeleton style={{ marginLeft: 10 }} height={"2rem"} width={"20rem"} />
     </div>
   );
 };

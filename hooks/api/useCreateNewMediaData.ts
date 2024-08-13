@@ -17,7 +17,7 @@ const useCreateNewMediaData = () => {
         input,
       },
       update(cache, mediaData) {
-        // if (!data) return;
+        if (!mediaData) return;
         cache.updateQuery(
           {
             query: GET_SHELF_CONTENT,
