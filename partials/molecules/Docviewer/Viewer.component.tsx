@@ -25,11 +25,18 @@ import Video from "./partials/Video";
 import Unsupported from "./partials/Unsupported";
 import Document from "./partials/Document";
 import Image from "./partials/Image";
+import { ContentsQuery, MediaTypeEnum } from "@type/graphql";
 
 type ViewerProps = ReturnType<typeof useModal>;
+export type Content = ContentsQuery["listUserFileBundle"]["mediaData"][number];
+export type ContentMedia = Content["media"];
+
 const Viewer = (props: ViewerProps) => {
   const { content, show, onHide } = props;
-  if (!content.file || content.file == null) return;
+  if (!content?.media) return;
+  const { name, type = "unknown", url } = content.media;
+
+  console.log(content);
 
   return (
     <Modal className={styles.viewer} show={show} hideModal={onHide}>
@@ -37,9 +44,9 @@ const Viewer = (props: ViewerProps) => {
         <IconButton icon={faTimes} variant="outline" onClick={onHide} />
         <h3>
           <Icon size={32} className="mr-10">
-            {FILE_TYPE_ICONS[content?.file!.type] ?? "unknown"}
+            {FILE_TYPE_ICONS[type!]}
           </Icon>
-          {content?.file!.name}
+          {name}
         </h3>
         <span>
           <IconButton
@@ -48,18 +55,18 @@ const Viewer = (props: ViewerProps) => {
             icon={faBarsStaggered}
             onClick={() => {
               navigator.share({
-                text: content?.file!.url,
+                text: url || "",
               });
             }}
           />
-          <Link href={content?.file!.url} download>
+          <Link href={url || ""} download>
             <IconButton icon={faArrowDownToLine} iconSize={20} />
           </Link>
           <IconButton icon={faEllipsisV} iconSize={20} />
         </span>
       </header>
       <div className={styles.viewer__body}>
-        <Frame {...content} />
+        <Frame {...content.media} />
       </div>
     </Modal>
   );
@@ -67,48 +74,34 @@ const Viewer = (props: ViewerProps) => {
 
 export default Viewer;
 
-const Frame = (props: ViewerProps["content"]) => {
-  const { file, image } = props;
-  if (!file) return;
+const Frame = (props: ContentMedia) => {
+  const { mediaType } = props;
 
-  const type = useMemo(() => {
-    const fileExtension = getFileExtension(file.url);
-    if (fileExtension === "mp4") {
-      return "video";
-    } else if (fileExtension === "mp3") {
-      return "audio";
-    } else {
-      return "document";
-    }
-  }, [file.url]);
-
-  if (type === "video" && file) return <Video file={file} />;
-  else if (type === "audio" && file) return <Audio file={file} />;
-  else if (type === "document" && file) return <Document file={file} />;
-  else if (image) return <Image image={"/background/background.jpg"} alt="" />;
+  if (mediaType === MediaTypeEnum.Video) return <Video {...props} />;
+  else if (mediaType === MediaTypeEnum.Image)
+    return <Image image={"/background/background.jpg"} alt="" />;
+  else if (mediaType === MediaTypeEnum.Link) return <Unsupported />;
+  else if (mediaType === MediaTypeEnum.File) return <Document {...props} />;
   else return <Unsupported />;
 };
 
 export const useModal = () => {
   const [modal, setModal] = useState(false);
-  const [file, setFile] = useState<TFile | null>(null);
-  const [image, setImage] = useState("");
+  const [content, setContent] = useState<Content | null>(null);
 
-  const showModal = ({ image = "", file = null }: TModal) => {
+  const showModal = (content: Content) => {
     setModal(true);
-    setImage(image);
-    setFile(file);
+    setContent(content);
   };
 
   /** To hide modal on clicking outside or clicking on the close button */
   const hideModal = () => {
     setModal(false);
-    setFile(null);
-    setImage("");
+    setContent(null);
   };
 
   return {
-    content: { file, image },
+    content,
     show: modal,
     onShow: showModal,
     onHide: hideModal,

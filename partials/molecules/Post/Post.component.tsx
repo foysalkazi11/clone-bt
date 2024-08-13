@@ -141,7 +141,6 @@ const Post = (props: PostProps) => {
   // };
   // console.log(message);
   const date = createdAt ? parseISO(createdAt) : new Date();
-  console.log(inheritance);
   return (
     <article
       ref={postRef}

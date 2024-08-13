@@ -2,7 +2,6 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Menu from "@atomic/atoms/Menu/Menu.component";
-import { TModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import {
   faInfo,
@@ -35,7 +34,11 @@ import MediaRollOverInfo from "./partials/MediaRollOverInfo.component";
 import getUserName from "utils/string/userName";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import getLocaleDateString from "utils/date/getLocaleDateString";
-import Viewer, { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
+import Viewer, {
+  Content,
+  ContentMedia,
+  useModal,
+} from "@atomic/molecules/Docviewer/Viewer.component";
 
 interface ContentListProps {
   loading: boolean;
@@ -143,7 +146,7 @@ const ContentList = (props: ContentListProps) => {
                 />
               </TippyTooltip>
               <img
-                onClick={() => getDetails(media, modal.onShow)}
+                onClick={() => getDetails(item, modal.onShow)}
                 src={thumbnail}
                 alt=""
               />
@@ -371,9 +374,7 @@ function MediaHeading({ name }: { name: string }) {
   );
 }
 
-type Media = ContentsQuery["listUserFileBundle"]["mediaData"][number]["media"];
-
-export function getImage(media: Media): {
+export function getImage(media: ContentMedia): {
   thumbnail: string;
   icon: string;
 } {
@@ -409,22 +410,11 @@ export function getImage(media: Media): {
   }
 }
 
-const getDetails = (media: Media, onShow: (modal: TModal) => void) => {
-  const { name, url = "", type, mediaType } = media;
-
-  if (mediaType === MediaTypeEnum.Image) {
-    onShow({ image: url ?? "" });
-  } else if (mediaType === MediaTypeEnum.File) {
-    onShow({
-      file: {
-        url: url ?? "",
-        name: name ?? "",
-        type: type ?? "",
-      },
-    });
-  } else if (mediaType === MediaTypeEnum.Link) {
-    window.open(url!, "_blank");
+const getDetails = (content: Content, onShow: (content: Content) => void) => {
+  if (content.media.mediaType === MediaTypeEnum.Blog) {
+    return window.open(content.media.url, "_blank");
   }
+  onShow(content);
 };
 
 const ImageSkeleton = () => {
