@@ -6,15 +6,18 @@ import { useParams } from "next/navigation";
 import React from "react";
 import getUserName from "utils/string/userName";
 
-const useGetAMediaData = () => {
-  const params = useParams();
-  const [getAMediaData, { data, loading }] = useLazyQuery(GET_A_MEDIA_DATA);
+const useGetAMediaData = (mediaId: string) => {
+  // const params = useParams();
+  const { data, loading } = useQuery(GET_A_MEDIA_DATA, {
+    variables: { mediaId },
+  });
 
-  React.useEffect(() => {
-    if (params?.mediaId) {
-      getAMediaData({ variables: { mediaId: params?.mediaId as string } });
-    }
-  }, [params?.mediaId]);
+  // React.useEffect(() => {
+  //   if (params?.mediaId) {
+  //     getAMediaData({ variables: { mediaId: params?.mediaId as string } });
+  //   }
+  // }, [params?.mediaId]);
+
   const media = data?.getAMediaData?.media;
   const { thumbnail = "", icon = "" } = getImage(media as MediaDataType);
   const userName = getUserName(data?.getAMediaData?.senderInfo);

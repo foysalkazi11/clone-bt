@@ -4265,6 +4265,10 @@ export type GetAMediaDataQuery = {
     _id: string;
     createdAt?: string | null;
     modifiedAt?: string | null;
+    averageRatings?: number | null;
+    myRating?: number | null;
+    ratingsCount?: number | null;
+    totalRatings?: number | null;
     senderInfo?: {
       __typename?: "UserProfile";
       _id: string;
@@ -4316,6 +4320,10 @@ export type EditAMediaDataMutation = {
     _id: string;
     createdAt?: string | null;
     modifiedAt?: string | null;
+    averageRatings?: number | null;
+    myRating?: number | null;
+    ratingsCount?: number | null;
+    totalRatings?: number | null;
     senderInfo?: {
       __typename?: "UserProfile";
       _id: string;
@@ -4353,6 +4361,21 @@ export type EditAMediaDataMutation = {
         discount: string;
       } | null;
     };
+  };
+};
+
+export type AddMediaRatingMutationVariables = Exact<{
+  input: AddMediaRatingInput;
+}>;
+
+export type AddMediaRatingMutation = {
+  __typename?: "Mutation";
+  addMediaRating: {
+    __typename?: "MediaRating";
+    totalRatings: number;
+    ratingsCount: number;
+    myRating: number;
+    averageRatings: number;
   };
 };
 
@@ -4848,6 +4871,7 @@ export type SpaceMessageQueryVariables = Exact<{
   messageId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   receiver?: InputMaybe<Scalars["String"]["input"]>;
+  mediaId?: InputMaybe<Scalars["String"]["input"]>;
 }>;
 
 export type SpaceMessageQuery = {
@@ -12258,6 +12282,19 @@ export const GetAMediaDataDocument = {
                 { kind: "Field", name: { kind: "Name", value: "modifiedAt" } },
                 {
                   kind: "Field",
+                  name: { kind: "Name", value: "averageRatings" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "myRating" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "ratingsCount" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "totalRatings" },
+                },
+                {
+                  kind: "Field",
                   name: { kind: "Name", value: "senderInfo" },
                   selectionSet: {
                     kind: "SelectionSet",
@@ -12421,6 +12458,19 @@ export const EditAMediaDataDocument = {
                 { kind: "Field", name: { kind: "Name", value: "modifiedAt" } },
                 {
                   kind: "Field",
+                  name: { kind: "Name", value: "averageRatings" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "myRating" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "ratingsCount" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "totalRatings" },
+                },
+                {
+                  kind: "Field",
                   name: { kind: "Name", value: "senderInfo" },
                   selectionSet: {
                     kind: "SelectionSet",
@@ -12539,6 +12589,72 @@ export const EditAMediaDataDocument = {
 } as unknown as DocumentNode<
   EditAMediaDataMutation,
   EditAMediaDataMutationVariables
+>;
+export const AddMediaRatingDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "AddMediaRating" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "AddMediaRatingInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "addMediaRating" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "totalRatings" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "ratingsCount" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "myRating" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "averageRatings" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  AddMediaRatingMutation,
+  AddMediaRatingMutationVariables
 >;
 export const SpaceDocument = {
   kind: "Document",
@@ -14466,6 +14582,14 @@ export const SpaceMessageDocument = {
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "mediaId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -14547,6 +14671,14 @@ export const SpaceMessageDocument = {
                       value: {
                         kind: "Variable",
                         name: { kind: "Name", value: "receiver" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "mediaId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "mediaId" },
                       },
                     },
                   ],

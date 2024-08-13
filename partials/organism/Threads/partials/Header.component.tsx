@@ -142,11 +142,11 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
 
   // message List
   const list = React.useCallback((value: TList) => {
-    const { content, senderProfile, createdAt } = value;
+    const { content, senderInfo, createdAt } = value;
 
-    const userName = `${senderProfile?.firstName}${senderProfile?.lastName}`
-      ? `${senderProfile?.firstName} ${senderProfile?.lastName}`
-      : senderProfile?.displayName;
+    const userName = `${senderInfo?.firstName}${senderInfo?.lastName}`
+      ? `${senderInfo?.firstName} ${senderInfo?.lastName}`
+      : senderInfo?.displayName;
     if (!content) {
       return "";
     }
@@ -185,11 +185,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     return (
       <div className={styles.userInfo}>
         <div className="flex ai-center">
-          <Avatar
-            src={senderProfile?.image || ""}
-            className="mr-10"
-            size={28}
-          />
+          <Avatar src={senderInfo?.image || ""} className="mr-10" size={28} />
           <div className="flex direction-col gap-5">
             <p
               className={`${styles.userInfo__description} truncate line-clamp-one`}

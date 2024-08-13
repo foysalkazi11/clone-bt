@@ -1,7 +1,7 @@
 import Post, { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
 import styles from "./Streams.module.scss";
 import { EmojiClickData } from "emoji-picker-react";
-import { EModal } from "../Space/SpaceThread.types";
+import { Content } from "@atomic/molecules/Docviewer/Viewer.component";
 
 export interface PostProps extends Message {
   /** Selected message */
@@ -9,7 +9,7 @@ export interface PostProps extends Message {
   /** HTML List for all the rendered posts */
   posts?: { [key: string]: HTMLDivElement };
   /** Handler for opening file or image in modal */
-  onModal: EModal;
+  onModal: (context: Content) => void;
   onReply: (id: TSelectedMessage) => void;
   onViewReply?: (id: string) => void;
   onSubscribe?: () => void;
@@ -20,6 +20,7 @@ export interface PostProps extends Message {
   onPin: (message: Message) => void;
   /** Handler for displaying menu on mobile version */
   onShowOptions: (message: Message) => void;
+  isHideReply?: boolean;
 }
 
 const Posts = (props: PostProps) => {
@@ -35,6 +36,7 @@ const Posts = (props: PostProps) => {
     onReact,
     onPin,
     onShowOptions,
+    isHideReply = false,
     ...post
   } = props;
 

@@ -25,11 +25,12 @@ import useReplies from "../hooks/useReplies";
 import useCopyMessage from "../hooks/useCopyMessage";
 
 import styles from "./SpaceThread.module.scss";
-import Docviewer from "@atomic/molecules/Docviewer/Viewer.component";
+import Docviewer, {
+  useModal,
+} from "@atomic/molecules/Docviewer/Viewer.component";
 import usePagination from "../hooks/usePagination";
 import useSubscribe from "../hooks/useSubscribe";
 import usePinMessage from "../hooks/usePin";
-import useModal from "../hooks/useModal";
 import OptionDrawer from "../partials/Options.component";
 import { useRoom } from "context/Room.context";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
@@ -37,6 +38,7 @@ import { MessageParams } from "../types";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import Viewer from "@atomic/molecules/Docviewer/Viewer.component";
 import useSpaceMessage from "hooks/api/useSpaceMessage";
+import { addMessageToThread } from "@graphql/cache/_thread";
 
 const SpaceThread = () => {
   const { profile = "" } = useParams<MessageParams>();
@@ -233,7 +235,7 @@ export default SpaceThread;
 interface StreamsProps extends PostProps {
   streams: SpaceMessageQuery["listMessagesForSpace"]["items"];
 }
-const Streams = (props: StreamsProps) => {
+export const Streams = (props: StreamsProps) => {
   const { streams, onSubscribe, ...postProps } = props;
   useEffect(() => {
     if (onSubscribe) onSubscribe();

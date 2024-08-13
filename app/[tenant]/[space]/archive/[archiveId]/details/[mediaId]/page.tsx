@@ -25,7 +25,7 @@ const ContentDetails = ({ params, searchParams }: PageProps) => {
   const router = useRouter();
   const { toSpace } = useNavigation();
   const { media, thumbnail, icon, userName, userImage, data, loading } =
-    useGetAMediaData();
+    useGetAMediaData(mediaId);
 
   return (
     <div>

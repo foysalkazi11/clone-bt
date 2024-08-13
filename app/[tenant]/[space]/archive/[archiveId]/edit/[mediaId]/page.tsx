@@ -57,7 +57,8 @@ const mediaEditDefault: TMediaEdit = {
 const ContentEdit = ({ params }: PageProps) => {
   const { archiveId, mediaId } = params;
   const { toSpace } = useNavigation();
-  const { media, thumbnail, icon, userName, userImage } = useGetAMediaData();
+  const { media, thumbnail, icon, userName, userImage } =
+    useGetAMediaData(mediaId);
   const [toggleTab, setToggleTab] = React.useState(true);
   const [updateAMediaData, { loading: mediaDateEditLoading }] =
     useMutation(EDIT_A_MEDIA_DATA);
