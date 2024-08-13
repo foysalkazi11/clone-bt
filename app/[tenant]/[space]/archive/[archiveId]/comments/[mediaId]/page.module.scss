@@ -14,8 +14,8 @@
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 3.5rem;
-    @include sidePanelPaddingWrapper;
+    // gap: 3.5rem;
+    // @include sidePanelPaddingWrapper;
     @include autoScrollbar(5px);
   }
 
@@ -40,7 +40,7 @@
   }
 
   &__username {
-    font-size: 1.4rem;
+    font-size: 1.5rem;
     font-weight: 600;
     color: var(--color-black);
   }
@@ -56,9 +56,10 @@
     }
   }
   &__message {
-    font-size: 1.5rem;
+    font-size: 1.6rem;
     color: var(--color-grey-1);
     line-height: 2rem;
+    font-family: var(--font-roboto);
   }
   &__timestamp {
     font-size: 1.2rem;

@@ -8,12 +8,14 @@ import Group, {
 } from "@atomic/organism/Group/Group.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
+import { useParams } from "next/navigation";
 
 const MediaOptionsForEdit = () => {
   const [selectedCollections, setSelectedCollections] = React.useState<
     TSelectedCollection[]
   >([]);
-  const { media } = useGetAMediaData();
+  const params = useParams();
+  const { media } = useGetAMediaData(params?.mediaId as string);
   const formContext = useFormContext();
 
   React.useEffect(() => {

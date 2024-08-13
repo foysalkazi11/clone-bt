@@ -9,6 +9,7 @@ export const GET_SPACE_MESSAGES = gql(`
     $messageId: String
     $room: String
     $receiver: String
+    $mediaId: String
   ) {
     listMessagesForSpace(
       input: {
@@ -21,6 +22,7 @@ export const GET_SPACE_MESSAGES = gql(`
         messageId: $messageId
         room: $room
         receiverId: $receiver
+        mediaId: $mediaId
       }
     ) {
       nextToken
@@ -29,9 +31,27 @@ export const GET_SPACE_MESSAGES = gql(`
       items {
         ...Message
       }
+    
     }
   }
 `);
+
+//  mediaInfo {
+//     media {
+//          name
+//         url
+//         type
+//         image
+//         mediaType
+//         hash
+//         title: name
+//         thumbnail
+//         downloadUrl
+//         location
+//         size
+//         customThumbnail
+//     }
+//   }
 
 //NEEDSREFACTOR
 // export const GET_REPLIES = gql(`

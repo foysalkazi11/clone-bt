@@ -1,7 +1,7 @@
-import { useMutation } from "@apollo/client";
+import { ApolloCache, useMutation } from "@apollo/client";
 import { MessageContent } from "@atomic/molecules/Editor/Message/Message.component";
 import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
-import { addMessageToThread } from "@graphql/cache/_thread";
+import { addCommentToMedia, addMessageToThread } from "@graphql/cache/_thread";
 import { CREATE_POST, EDIT_POST } from "@graphql/thread.graphql";
 import { useUser } from "context/Auth.context";
 import { useSpace } from "context/Space.context";
@@ -14,13 +14,14 @@ interface IUsePost {
   receiver?: string | undefined;
   memberId?: string | undefined;
   messagePointer?: string | undefined;
+  mediaId?: string;
 }
 const usePostMessage = (
   onReset: () => void,
   data: IUsePost,
   variables: any,
 ) => {
-  const { receiver, selected, memberId, messagePointer } = data;
+  const { receiver, selected, memberId, messagePointer, mediaId = "" } = data;
   const { id, name, image } = useUser();
   const { space, id: spaceId } = useSpace();
   const { roomSlug } = useRoom();
@@ -28,7 +29,10 @@ const usePostMessage = (
   const [postMessage] = useMutation(CREATE_POST, {
     update(cache, { data }) {
       if (!data || !data?.createMessage) return;
-      addMessageToThread(cache, data?.createMessage);
+      // addMessageToThread(cache, data?.createMessage);
+      mediaId
+        ? addCommentToMedia(cache, data?.createMessage, variables)
+        : addMessageToThread(cache, data?.createMessage);
     },
   });
   const [editMessage] = useMutation(EDIT_POST);
@@ -99,6 +103,7 @@ const usePostMessage = (
         parentId: selected.parent?._id,
         replySiblingId: selected.sibling?._id,
         ...content,
+
         // files,
         // images,
       };
@@ -115,11 +120,21 @@ const usePostMessage = (
       } else {
         postMessage({
           variables: {
-            input: { ...post, receiverId: receiver },
+            input: { ...post, receiverId: receiver, mediaId },
           },
           optimisticResponse: {
             createMessage: optimisticPost,
           },
+          // update(cache, { data }) {
+          //   if (!data || !data?.createMessage) return;
+          //   mediaId
+          //     ? addCommentToMedia(cache, data?.createMessage, {
+          //         ...post,
+          //         receiverId: receiver,
+          //         mediaId,
+          //       })
+          //     : addMessageToThread(cache, data?.createMessage);
+          // },
         });
       }
       onReset();

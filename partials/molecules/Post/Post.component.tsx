@@ -96,6 +96,7 @@ const Post = (props: PostProps) => {
     blogs,
     inheritance,
   } = message;
+  // console.log(createdAt);
 
   const { profile } = useParams<MessageParams>();
 

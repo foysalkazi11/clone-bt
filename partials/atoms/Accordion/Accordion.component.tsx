@@ -7,7 +7,10 @@ type AccordionProps = React.ComponentPropsWithoutRef<"div"> & {
   /** Title of the accordion */
   title?: string;
   /** Custom header if don't use default header  */
-  customHeader?: (arg: boolean, setExpanded: (arg: boolean) => void) => React.ReactNode | string;
+  customHeader?: (
+    arg: boolean,
+    setExpanded: (arg: boolean) => void,
+  ) => React.ReactNode | string;
   /** Is accordion open by default  */
   expandByDefault?: boolean;
   /** Accordion content */
@@ -18,13 +21,15 @@ const Accordion: React.FC<AccordionProps> = ({
   title,
   children,
   style = {},
-  customHeader = () => {},
+  customHeader,
   expandByDefault = false,
   ...rest
 }) => {
   const [expanded, setExpanded] = useState<boolean>(false);
   const contentRef = useRef<HTMLDivElement>(null);
-  const [height, setHeight] = useState<number | undefined>(expanded ? undefined : 0);
+  const [height, setHeight] = useState<number | undefined>(
+    expanded ? undefined : 0,
+  );
 
   useEffect(() => {
     if (expandByDefault) {
@@ -50,16 +55,20 @@ const Accordion: React.FC<AccordionProps> = ({
 
   return (
     <div className={styles.accordion} {...rest}>
-      <div
-        className={`${styles.iconRight} ${expanded ? styles.active : ""}`}
-        onClick={() => {
-          setExpanded(!expanded);
-        }}
-      >
-        <p className={styles.title}>{title}</p>
+      {customHeader ? (
+        customHeader(expanded, setExpanded)
+      ) : (
+        <div
+          className={`${styles.iconRight} ${expanded ? styles.active : ""}`}
+          onClick={() => {
+            setExpanded(!expanded);
+          }}
+        >
+          <p className={styles.title}>{title}</p>
 
-        <FontAwesomeIcon icon={faChevronRight} className={styles.arrowIcon} />
-      </div>
+          <FontAwesomeIcon icon={faChevronRight} className={styles.arrowIcon} />
+        </div>
+      )}
 
       <div className={styles.contentParent} style={{ height }}>
         <div ref={contentRef as React.RefObject<HTMLDivElement>}>
