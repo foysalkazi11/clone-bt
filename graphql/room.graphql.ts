@@ -1,5 +1,4 @@
 import { gql } from "@type";
-import "./fragments/message.fragment";
 
 export const ROOM_FRAGMENT = gql(`
   fragment Room on SpaceRoomPopulated {

@@ -94,6 +94,7 @@ const Post = (props: PostProps) => {
     link,
     emojis,
     blogs,
+    inheritance,
   } = message;
 
   const { profile } = useParams<MessageParams>();
@@ -138,7 +139,9 @@ const Post = (props: PostProps) => {
   //     favicon: data?.author?.image,
   //   },
   // };
+  // console.log(message);
   const date = createdAt ? parseISO(createdAt) : new Date();
+  console.log(inheritance);
   return (
     <article
       ref={postRef}
@@ -153,20 +156,13 @@ const Post = (props: PostProps) => {
       </button>
       <div className={styles.post__content}>
         <div className={styles.post__content_main}>
-          {isHome && !isReply && !profile ? (
-            <Link
-              href={navigation.toSpace({
-                space: spaceInfo?.slug,
-                spaceType: spaceInfo?.spaceType,
-                queryParams: {
-                  [SearchParams.MESSAGE_POINTER]: _id!,
-                },
-              })}
-              className={styles.post__space}
-            >
-              {spaceInfo?.name}
-            </Link>
-          ) : null}
+          {inheritance?.link && !isReply && !profile && (
+            <TippyTooltip content={inheritance.breadcrumb}>
+              <Link href={inheritance?.link} className={styles.post__space}>
+                {inheritance?.source}
+              </Link>
+            </TippyTooltip>
+          )}
           <header className={styles.post__header}>
             <div className={styles.post__info}>
               <h4>{senderProfile?.displayName}</h4>

@@ -10,15 +10,17 @@ const config: CodegenConfig = {
     "./types/server/": {
       schema: [
         {
-          "https://o3lllnub7bec7ijumsxih7frsm.appsync-api.us-east-1.amazonaws.com/graphql": {
-            // @ts-ignore
-            headers: {
-              Accept: "application/json",
-              "Content-Type": "application/json",
-              Authorization: TOKEN,
+          "https://o3lllnub7bec7ijumsxih7frsm.appsync-api.us-east-1.amazonaws.com/graphql":
+            {
+              // @ts-ignore
+              headers: {
+                Accept: "application/json",
+                "Content-Type": "application/json",
+                Authorization: TOKEN,
+              },
             },
-          },
         },
+        "./graphql/schema/client.graphql",
       ],
       documents: ["./graphql/**/*.{ts,tsx}", "!./graphql/aws/**/*.{ts,tsx}"],
       preset: "client",

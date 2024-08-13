@@ -85,6 +85,12 @@ const usePostMessage = (
         emojis: [],
         blogs: [],
         createdAt,
+        inheritance: {
+          breadcrumb: "",
+          link: "",
+          source: "",
+          __typename: "MessageInheritance",
+        },
       };
 
       const post = {

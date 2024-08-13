@@ -1,6 +1,4 @@
 import { gql } from "@type";
-import "./fragments/message.fragment";
-
 export const GET_SPACE_MESSAGES = gql(`
   query SpaceMessage(
     $space: String!
@@ -78,5 +76,98 @@ export const DELETE_POST = gql(`
 export const REACT_POST = gql(`
   mutation ToggleReaction($input: AddEmojiInput!) {
     toggleReaction: addEmojis(input: $input)
+  }
+`);
+
+gql(`
+  fragment MessageFragment on Message {
+    _id
+    space
+    content
+    createdAt
+    senderProfile {
+      _id
+      displayName
+      image
+    }
+    files {
+      _id
+      name
+      url
+      image
+      hash
+      size
+      downloadUrl
+    }
+    parentId
+    isPinned
+    totalReplies
+    link {
+      _id
+      name
+      url
+      image
+      hash
+      size
+      downloadUrl
+      platform {
+        name
+        favicon
+      }
+    }
+    spaceInfo {
+      slug
+      name
+      spaceType
+    }
+    roomInfo {
+      name
+      slug
+    }
+    siblingMessage {
+      senderProfile {
+        displayName
+      }
+    }
+    emojis {
+      ...EmojiFragment
+    }
+    blogs {
+      slug
+      title
+      images
+      description
+      author {
+        displayName
+        image
+      }
+    }
+    inheritance @client{
+      source
+      link
+      breadcrumb
+    }
+  }
+  fragment Message on Message {
+    ...MessageFragment
+    replies {
+      ...MessageFragment
+    }
+  }
+`);
+
+gql(`
+  fragment EmojiFragment on Emoji {
+    name
+    emoji
+    emojiCode
+    image
+    skinTone
+    userList {
+      userId {
+        _id
+        displayName
+      }
+    }
   }
 `);

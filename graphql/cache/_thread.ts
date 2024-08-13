@@ -1,4 +1,99 @@
-import { ApolloCache, Reference } from "@apollo/client";
+import { ApolloCache, FieldFunctionOptions, Reference } from "@apollo/client";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
+import routes from "routes";
+
+export const QUERY_POLICIES = {
+  listMessagesForSpace: {
+    keyArgs: [
+      "$space",
+      "$user",
+      "$room",
+      "$messageId",
+      "$receiver",
+      "$messageId",
+      "$order",
+      "$searchTerm",
+      "$fileType",
+      "$userId",
+      "$mediaType",
+    ],
+    merge(existing: any, incoming: any, { args }: any) {
+      const items = existing?.items || [];
+      const newItems = {
+        ...incoming,
+        ...(args?.input?.prevToken
+          ? {
+              prevToken: incoming.prevToken,
+              nextToken: existing.nextToken,
+            }
+          : {}),
+        ...(args?.input?.nextToken
+          ? {
+              nextToken: incoming.nextToken,
+              prevToken: existing.prevToken,
+            }
+          : {}),
+        items: args?.input?.nextToken
+          ? [...items, ...incoming.items]
+          : [...incoming.items, ...items],
+      };
+      return newItems;
+    },
+  },
+};
+
+export const TYPE_POLICIES = {
+  Message: {
+    fields: {
+      inheritance: {
+        read(_: undefined, { variables, readField }: FieldFunctionOptions) {
+          const { space = "", room = "" } = variables as any;
+          const spaceInfo: Message["spaceInfo"] = readField("spaceInfo");
+          const roomInfo: Message["roomInfo"] = readField("roomInfo");
+
+          const commonParams = `${routes.library.participants}?${SearchParams.MESSAGE_POINTER}=${readField("_id")}`;
+          const spaceRoute = `/blending/${spaceInfo?.slug}/${commonParams}`;
+          const roomRoute = `/blending/${spaceInfo?.slug}/${routes.library.rooms}/${roomInfo?.slug}/${commonParams}`;
+
+          // Room Level
+          if (room && space) {
+            return { source: "", link: "", breadcrumb: "" };
+          }
+          // Space Level
+          if (space !== "home") {
+            if (roomInfo) {
+              return {
+                source: roomInfo.name,
+                link: roomRoute,
+                breadcrumb: "",
+              };
+            } else {
+              return { source: "", link: "", breadcrumb: "" };
+            }
+          }
+          // Hub Level
+          if (space === "home") {
+            if (roomInfo) {
+              return {
+                source: roomInfo.name,
+                link: roomRoute,
+                breadcrumb: `${spaceInfo?.name}`,
+              };
+            } else if (spaceInfo) {
+              return {
+                source: spaceInfo.name,
+                link: spaceRoute,
+                breadcrumb: "",
+              };
+            } else {
+              return { source: "", link: "", breadcrumb: "" };
+            }
+          }
+        },
+      },
+    },
+  },
+};
 
 export function addMessageToThread(
   cache: ApolloCache<object>,
@@ -40,8 +135,3 @@ export function addMessageToThread(
     });
   }
 }
-
-export function editMessageToThread(
-  cache: ApolloCache<object>,
-  message: Message,
-) {}
