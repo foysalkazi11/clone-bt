@@ -39,7 +39,7 @@ const suggestion = (
       },
     });
     return [
-      { _id: "65ac7e596192856279e252a9", displayName: "space" },
+      { _id: "space", displayName: "Space" },
       ...(suggestion.data?.getUserMentionList ?? []),
     ];
   },

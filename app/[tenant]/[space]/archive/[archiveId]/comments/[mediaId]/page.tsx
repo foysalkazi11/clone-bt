@@ -43,6 +43,9 @@ import { Streams } from "@atomic/organism/Threads/Space/SpaceThread.component";
 import { TModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
 import { EmojiClickData } from "emoji-picker-react";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
+import { useMutation } from "@apollo/client";
+import { ADD_MEDIA_RATING } from "@graphql/shelf.graphql";
+import notification from "@atomic/atoms/Notification.component";
 
 const dummyContent =
   '{"type":"doc","content":[{"type":"paragraph","attrs":{"textAlign":"left"},"content":[{"type":"text","text":"hello their"}]},{"type":"paragraph","attrs":{"textAlign":"left"}}]}';
@@ -71,10 +74,14 @@ const Comments = ({ params, searchParams }: PageProps) => {
     space,
     mediaId,
   };
-  const { media, thumbnail, icon, userName, userImage } = useGetAMediaData();
+  const { data: mediaData, loading: mediaLoading } = useGetAMediaData(mediaId);
 
-  const { data, loading, fetchMore, subscribeToMore } =
-    useSpaceMessage(variables);
+  const {
+    data,
+    loading: commentsLoading,
+    fetchMore,
+    subscribeToMore,
+  } = useSpaceMessage(variables);
 
   const posts = data?.listMessagesForSpace?.items || [];
 
@@ -82,7 +89,7 @@ const Comments = ({ params, searchParams }: PageProps) => {
   const handleReply = (post: TSelectedMessage) => {
     setSelected(post);
     editorRef.current?.setPlaceholder(
-      `Reply ${post.parent?.senderProfile?.displayName}`,
+      `Reply ${post.parent?.senderInfo?.displayName}`,
     );
     editorRef.current?.focus();
   };
@@ -104,8 +111,12 @@ const Comments = ({ params, searchParams }: PageProps) => {
           }
         />
       </Actionbar>
-      <Header media={media || ({} as Media)} />
-      <UserRating userName={user.name} />
+      <Header media={mediaData?.getAMediaData.media || ({} as Media)} />
+      <MediaRating
+        mediaId={mediaId}
+        useRating={mediaData?.getAMediaData?.myRating || 0}
+        userName={user.name}
+      />
       <div className={styles.messagePanelContainer}>
         <div className={styles.messagePanelContainer__messagesContainer}>
           <Streams
@@ -217,22 +228,39 @@ const MessageAction = () => {
 
 type UserRatingProps = {
   userName?: string;
-  rating?: number;
-  setRating?: Dispatch<SetStateAction<number>>;
-  isAbleToSetRating?: boolean;
+  useRating?: number;
+  mediaId?: string;
 };
 
-const UserRating = ({
+const MediaRating = ({
   userName = "Gabriel Braun",
-  rating = 0,
-  setRating = () => {},
-  isAbleToSetRating = true,
+  useRating = 0,
+  mediaId = "",
 }: UserRatingProps) => {
+  const [rating, setRating] = React.useState(0);
+  const [updateMediaRation] = useMutation(ADD_MEDIA_RATING);
+
+  const handleChangeUserRating = async (newRating: number) => {
+    const prevRating = rating;
+    setRating(newRating);
+    try {
+      await updateMediaRation({
+        variables: { input: { mediaId, rating: newRating } },
+      });
+      notification("success", "Update Media rating successfully");
+    } catch (error) {
+      notification("error", "Failed to update Media rating");
+      setRating(prevRating);
+    }
+  };
+  React.useEffect(() => {
+    setRating(useRating);
+  }, [useRating]);
   return (
     <div className={styles.userRatingContainer}>
       <p className={styles.userRatingContainer__ratingBy}>Rating By : </p>
       <p className={styles.userRatingContainer__username}>{userName} </p>
-      <StarRating rating={rating} setRating={setRating} />
+      <StarRating rating={rating} setRating={handleChangeUserRating} />
     </div>
   );
 };
@@ -249,7 +277,7 @@ const Header = ({ media }: { media: Media }) => {
     <div className={styles.messagePanelHeader}>
       <Icon size={34}>{mediaInfo?.icon}</Icon>
       <h6 className={styles.messagePanelHeader__title}>
-        {media?.name || media?.title}
+        {media?.name || media?.title || "Media Title"}
       </h6>
     </div>
   );

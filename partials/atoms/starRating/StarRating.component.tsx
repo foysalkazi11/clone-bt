@@ -5,7 +5,7 @@ import { faStar } from "@fortawesome/pro-light-svg-icons";
 
 type StarRatingProps = {
   rating?: number;
-  setRating?: Dispatch<SetStateAction<number>>;
+  setRating?: (rating: number) => void;
   isAbleToSetRating?: boolean;
 };
 

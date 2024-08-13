@@ -6,6 +6,7 @@ const TippyTooltip = (props: TippyProps) => {
   const { content, placement = "top", arrow = true, ...rest } = props;
   return (
     <TippyComponent
+      disabled={!content}
       delay={500}
       placement={placement}
       {...rest}

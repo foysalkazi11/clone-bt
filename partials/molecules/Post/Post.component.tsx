@@ -1,4 +1,4 @@
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import React from "react";
 import styles from "./Post.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
@@ -85,7 +85,7 @@ const Post = (props: PostProps) => {
 
   const {
     _id,
-    senderProfile,
+    senderInfo,
     siblingMessage,
     spaceInfo,
     createdAt,
@@ -94,6 +94,7 @@ const Post = (props: PostProps) => {
     link,
     emojis,
     blogs,
+    inheritance,
   } = message;
   // console.log(createdAt);
 
@@ -120,7 +121,7 @@ const Post = (props: PostProps) => {
 
   const participantURL = navigation.toSpace({
     page: routes.library.participants,
-    extension: [senderProfile?._id!],
+    extension: [senderInfo?._id!],
   });
 
   const data = (blogs && blogs?.length > 0 && blogs[0]) || null;
@@ -139,6 +140,9 @@ const Post = (props: PostProps) => {
   //     favicon: data?.author?.image,
   //   },
   // };
+  // console.log(message);
+  const date = createdAt ? parseISO(createdAt) : new Date();
+  console.log(inheritance);
   return (
     <article
       ref={postRef}
@@ -148,42 +152,31 @@ const Post = (props: PostProps) => {
     >
       <button onClick={() => navigate("right", participantURL)}>
         <Link href={participantURL}>
-          <Avatar size="4rem" src={senderProfile?.image} className="mr-20" />
+          <Avatar size="4rem" src={senderInfo?.image} className="mr-20" />
         </Link>
       </button>
       <div className={styles.post__content}>
         <div className={styles.post__content_main}>
-          {isHome && !isReply && !profile ? (
-            <Link
-              href={navigation.toSpace({
-                space: spaceInfo?.slug,
-                spaceType: spaceInfo?.spaceType,
-                queryParams: {
-                  [SearchParams.MESSAGE_POINTER]: _id!,
-                },
-              })}
-              className={styles.post__space}
-            >
-              {spaceInfo?.name}
-            </Link>
-          ) : null}
+          {inheritance?.link && !isReply && !profile && (
+            <TippyTooltip content={inheritance.breadcrumb}>
+              <Link href={inheritance?.link} className={styles.post__space}>
+                {inheritance?.source}
+              </Link>
+            </TippyTooltip>
+          )}
           <header className={styles.post__header}>
             <div className={styles.post__info}>
-              <h4>{senderProfile?.displayName}</h4>
+              <h4>{senderInfo?.displayName}</h4>
               <a></a>
-
-              {/* {createdAt ? (
-                <TippyTooltip content={formatDateDetails(createdAt)}>
-                  <span className="ml-10 mr-10">
-                    {format(new Date(createdAt), "h:mm a")}
-                  </span>
+              {createdAt ? (
+                <TippyTooltip content={formatDateDetails(date)}>
+                  <span className="ml-10 mr-10">{format(date, "h:mm a")}</span>
                 </TippyTooltip>
               ) : (
                 ""
-              )} */}
-
-              {siblingMessage?.senderProfile?.displayName && (
-                <span>(@{siblingMessage?.senderProfile?.displayName})</span>
+              )}
+              {siblingMessage?.senderInfo?.displayName && (
+                <span>(@{siblingMessage?.senderInfo?.displayName})</span>
               )}
             </div>
             {hasActions && (
@@ -202,10 +195,10 @@ const Post = (props: PostProps) => {
                   iconSize={15}
                   onClick={onReply}
                 />
-                {senderProfile?._id === userId && (
+                {senderInfo?._id === userId && (
                   <Menu
                     items={[
-                      ...(senderProfile?._id === userId
+                      ...(senderInfo?._id === userId
                         ? [
                             {
                               title: "Edit",

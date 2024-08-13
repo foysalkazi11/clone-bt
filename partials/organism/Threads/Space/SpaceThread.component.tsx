@@ -121,7 +121,7 @@ const SpaceThread = () => {
   const handleReply = (post: TSelectedMessage) => {
     setSelected(post);
     editorRef.current?.setPlaceholder(
-      `Reply ${post.parent?.senderProfile?.displayName}`,
+      `Reply ${post.parent?.senderInfo?.displayName}`,
     );
     editorRef.current?.focus();
   };
@@ -196,7 +196,10 @@ const SpaceThread = () => {
             onCopyText={onCopyMessage}
             onReact={onReactMessage}
             onPin={onPinMessage}
-            onEdit={(message) => editorRef.current?.edit(message)}
+            onEdit={(message) => {
+              editorRef.current?.edit(message);
+              setSelected({ parent: message, sibling: null });
+            }}
             onShowOptions={(message) => {
               setSelected({ parent: message, sibling: null });
               setShowDrawer(true);
