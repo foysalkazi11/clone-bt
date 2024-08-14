@@ -28,7 +28,6 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
 
   // link upload to backend
   const onLinkUploadToBacked = async (linkInfos: TLinkInfo[]) => {
-    //@ts-ignore
     const links: NewMediaDataInput["links"] = linkInfos?.map((link) => {
       const { __typename, isUpdatedBackend, platform, title, _id, ...rest } =
         link;
@@ -36,6 +35,8 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
         ...rest,
         name: title,
         linkType: LinkTypeEnum.Link,
+        thumbnail: rest.image || "",
+        url: rest.link || "",
         platform: {
           name: platform?.name,
           favicon: platform?.favicon,

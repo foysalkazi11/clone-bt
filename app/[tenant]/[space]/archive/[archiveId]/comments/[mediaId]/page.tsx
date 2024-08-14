@@ -36,7 +36,10 @@ import { useUser } from "context/Auth.context";
 import useSpaceMessage, { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 import { getImage } from "@atomic/templates/contents/ContentList.component";
 import usePostMessage from "@atomic/organism/Threads/hooks/usePost";
-import { Streams } from "@atomic/organism/Threads/Space/SpaceThread.component";
+import {
+  PostSkeleton,
+  Streams,
+} from "@atomic/organism/Threads/Space/SpaceThread.component";
 import { TModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
 import { EmojiClickData } from "emoji-picker-react";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
@@ -44,7 +47,16 @@ import { useMutation, useQuery } from "@apollo/client";
 import { ADD_MEDIA_RATING, GET_A_MEDIA_DATA } from "@graphql/shelf.graphql";
 import notification from "@atomic/atoms/Notification.component";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
-import { ContentMedia } from "@atomic/molecules/Docviewer/Viewer.component";
+import Viewer, {
+  ContentMedia,
+  useModal,
+} from "@atomic/molecules/Docviewer/Viewer.component";
+import useDelete from "@atomic/organism/Threads/hooks/useDelete";
+import usePagination from "@atomic/organism/Threads/hooks/usePagination";
+import useCopyMessage from "@atomic/organism/Threads/hooks/useCopyMessage";
+import useReaction from "@atomic/organism/Threads/hooks/useReaction";
+import useReplies from "@atomic/organism/Threads/hooks/useReplies";
+import usePinMessage from "@atomic/organism/Threads/hooks/usePin";
 
 const dummyContent =
   '{"type":"doc","content":[{"type":"paragraph","attrs":{"textAlign":"left"},"content":[{"type":"text","text":"hello their"}]},{"type":"paragraph","attrs":{"textAlign":"left"}}]}';
@@ -59,6 +71,9 @@ const Comments = ({ params, searchParams }: PageProps) => {
   const editorRef = useRef<EditorRef>(null);
   // Storing all the currently rendered messages
   const postsRef = useRef<{ [key: string]: HTMLDivElement }>({});
+
+  // Id of the last message of previously fetched list
+  const prevPosition = useRef("");
 
   const handleReset = () => {
     editorRef.current?.setPlaceholder("Write a message...");
@@ -75,12 +90,29 @@ const Comments = ({ params, searchParams }: PageProps) => {
   };
   const { data: mediaData, loading: mediaLoading } = useGetAMediaData(mediaId);
 
-  const {
+  const { data, loading, fetchMore, subscribeToMore } = useSpaceMessage(
+    variables,
+    true,
+    () => {
+      /**
+       * When we fetch message list by messagePointer, while fetching prevPage by prevToken then problem occurs
+       * It keeps fetching until to the last position of the list
+       * We want to restrict that, It should fetch one page at a time unless we reach the last position
+       */
+      if (prevPosition.current) {
+        postsRef.current[prevPosition.current]?.scrollIntoView({
+          behavior: "instant",
+          block: "end",
+        });
+      }
+    },
+  );
+  const { topRef, bottomRef } = usePagination(
     data,
-    loading: commentsLoading,
+    loading,
     fetchMore,
-    subscribeToMore,
-  } = useSpaceMessage(variables);
+    prevPosition,
+  );
 
   const posts = data?.listMessagesForSpace?.items || [];
 
@@ -92,7 +124,12 @@ const Comments = ({ params, searchParams }: PageProps) => {
     );
     editorRef.current?.focus();
   };
-
+  const modal = useModal();
+  const onCopyMessage = useCopyMessage(editorRef);
+  const onDeleteMessage = useDelete();
+  const onReactMessage = useReaction();
+  const onViewReplies = useReplies();
+  const onPinMessage = usePinMessage();
   const handlePost = usePostMessage(
     handleReset,
     { selected, mediaId },
@@ -101,6 +138,7 @@ const Comments = ({ params, searchParams }: PageProps) => {
 
   return (
     <div>
+      <Viewer {...modal} />
       <Actionbar title="Comments">
         <IconButton
           variant="outline"
@@ -120,24 +158,31 @@ const Comments = ({ params, searchParams }: PageProps) => {
       />
       <div className={styles.messagePanelContainer}>
         <div className={styles.messagePanelContainer__messagesContainer}>
+          {loading && data?.listMessagesForSpace.prevToken && <PostSkeleton />}
+          <div id="bottom" ref={bottomRef} />
           <Streams
             streams={posts}
             selected={selected}
             posts={postsRef.current}
-            onModal={() => {}}
+            onModal={modal.onShow}
             onReply={handleReply}
             // onViewReply={onViewReplies}//
             // onSubscribe={onSubscribe}//
-            onDelete={() => {}}
-            onCopyText={() => {}}
-            onReact={() => {}}
-            onPin={() => {}}
+            onDelete={onDeleteMessage}
+            onCopyText={onCopyMessage}
+            onReact={onReactMessage}
+            onPin={onPinMessage}
             onShowOptions={(message) => {
               setSelected({ parent: message, sibling: null });
               //  setShowDrawer(true);
             }}
-            onEdit={() => {}}
+            onEdit={(message) => {
+              editorRef.current?.edit(message);
+              setSelected({ parent: message, sibling: null });
+            }}
           />
+          <div id="top" ref={topRef} />
+          {loading && data?.listMessagesForSpace.nextToken && <PostSkeleton />}
         </div>
         <div className={styles.messagePanelContainer__editor}>
           <MessageForm ref={editorRef} onClick={handlePost} />
