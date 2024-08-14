@@ -12,7 +12,7 @@ import FileUpload, {
   TFileInfo,
 } from "@atomic/organism/Upload/FileUpload/FileUpload.component";
 import useCreateNewMediaData from "hooks/api/useCreateNewMediaData";
-import { LinkTypeEnum, NewMediaDataInput } from "@type/graphql";
+import { LinkTypeEnum, MediaTypeEnum, NewMediaDataInput } from "@type/graphql";
 import LinkUpload, {
   TLinkInfo,
 } from "@atomic/organism/Upload/LinkUpload/LinkUpload.component";
@@ -28,14 +28,16 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
 
   // link upload to backend
   const onLinkUploadToBacked = async (linkInfos: TLinkInfo[]) => {
-    //@ts-ignore
-    const links: NewMediaDataInput["links"] = linkInfos?.map((link) => {
+    const links: NewMediaDataInput["files"] = linkInfos?.map((link) => {
       const { __typename, isUpdatedBackend, platform, title, _id, ...rest } =
         link;
       return {
         ...rest,
         name: title,
         linkType: LinkTypeEnum.Link,
+        thumbnail: rest.image || "",
+        url: rest.link || "",
+        mediaType: MediaTypeEnum.Link,
         platform: {
           name: platform?.name,
           favicon: platform?.favicon,
@@ -44,7 +46,7 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
     });
 
     try {
-      await addToNewMediaData({ archiveId, links });
+      await addToNewMediaData({ archiveId, files: links });
       return;
     } catch (error) {
       console.log(error);
@@ -54,7 +56,7 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
   // file upload to backend
   const onFileUploadToBacked = async (mediaFiles: TFileInfo[]) => {
     const files: NewMediaDataInput["files"] = [];
-    const images: NewMediaDataInput["images"] = [];
+    const images: NewMediaDataInput["files"] = [];
 
     mediaFiles.forEach((singleFile) => {
       const {
@@ -70,21 +72,24 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
           imageHash: hash,
           url,
           name: file.name,
+          mediaType: MediaTypeEnum.Image,
           // _id: id,
         });
       } else {
         files.push({
           type: file.type,
           name: file.name,
-          thumbnail,
+          image: thumbnail,
           url,
-          downloadUrl,
+          // downloadUrl,
+          mediaType: MediaTypeEnum.File,
+
           // _id: id,
         });
       }
     });
     try {
-      await addToNewMediaData({ archiveId, files, images });
+      await addToNewMediaData({ archiveId, files: files.concat(images) });
       return;
     } catch (error) {
       console.log(error);

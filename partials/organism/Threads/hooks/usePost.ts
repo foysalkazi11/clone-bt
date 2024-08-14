@@ -101,8 +101,8 @@ const usePostMessage = (
         parentId: selected.parent?._id,
         replySiblingId: selected.sibling?._id,
         ...content,
+        files: [], //! put extra for remove error for now [important]
 
-        // files,
         // images,
       };
 

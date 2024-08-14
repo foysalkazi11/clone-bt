@@ -1,5 +1,4 @@
 import { gql } from "@type";
-import { MediaType } from "@type/graphql";
 
 export const GET_CONTENTS = gql(`
   query Contents(
@@ -25,7 +24,7 @@ export const GET_CONTENTS = gql(`
     ) {
       mediaData {
         _id
-        media {
+      
           name
           url
           type
@@ -38,7 +37,7 @@ export const GET_CONTENTS = gql(`
           location
           size
           customThumbnail
-        }
+        
         spaceInfo {
           name
           slug

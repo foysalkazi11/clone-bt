@@ -77,16 +77,16 @@ const ContentList = (props: ContentListProps) => {
       {loading ? (
         <ImageLoading />
       ) : (
-        contents.map((item, index) => {
+        contents.map((media, index) => {
           const {
             _id,
             senderInfo,
             roomInfo,
             spaceInfo,
             createdAt,
-            media,
+            //media,
             modifiedAt,
-          } = item;
+          } = media;
           const { name, hash, type, url, mediaType } = media;
           const { thumbnail, icon } = getImage(media);
           const timestamp = createdAt && getDateDistance(createdAt);
@@ -146,7 +146,7 @@ const ContentList = (props: ContentListProps) => {
                 />
               </TippyTooltip>
               <img
-                onClick={() => getDetails(item, modal.onShow)}
+                onClick={() => getDetails(media, modal.onShow)}
                 src={thumbnail}
                 alt=""
               />
@@ -233,7 +233,7 @@ const ContentList = (props: ContentListProps) => {
                                           mediaType: media.mediaType,
                                           spaceId: spaceInfo?._id || "",
                                           createdAt,
-                                          roomId: roomInfo?._id,
+                                          // roomId: roomInfo?._id,
                                           url: media.url,
                                           name: media.name,
                                           hash: media.hash || "",
@@ -257,23 +257,27 @@ const ContentList = (props: ContentListProps) => {
                                   addToStream({
                                     content: "",
                                     space: spaceId,
-                                    images:
-                                      media.mediaType === MediaTypeEnum.Image
-                                        ? [
-                                            {
-                                              name,
-                                              imageHash: hash,
-                                              url: thumbnail,
-                                            },
-                                          ]
-                                        : [],
+                                    // files:
+                                    //   media.mediaType === MediaTypeEnum.Image
+                                    //     ? [
+                                    //         {
+                                    //           name,
+                                    //           imageHash: hash,
+                                    //           url: thumbnail,
+                                    //         },
+                                    //       ]
+                                    //     : [],
                                     files:
-                                      mediaType === MediaTypeEnum.File
+                                      mediaType === MediaTypeEnum.File ||
+                                      media.mediaType === MediaTypeEnum.Image
                                         ? [
                                             {
                                               name,
                                               type: type!,
                                               url: url!,
+                                              image: media.image,
+                                              downloadUrl: media.downloadUrl,
+                                              thumbnail: media.thumbnail,
                                             },
                                           ]
                                         : [],
@@ -411,8 +415,8 @@ export function getImage(media: ContentMedia): {
 }
 
 const getDetails = (content: Content, onShow: (content: Content) => void) => {
-  if (content.media.mediaType === MediaTypeEnum.Blog) {
-    return window.open(content.media.url, "_blank");
+  if (content.mediaType === MediaTypeEnum.Blog) {
+    return window.open(content.url, "_blank");
   }
   onShow(content);
 };

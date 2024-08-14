@@ -244,7 +244,7 @@ export const Streams = (props: StreamsProps) => {
   ));
 };
 
-const PostSkeleton = () => {
+export const PostSkeleton = () => {
   return [...new Array(1)].map((_, index) => (
     <div key={index} className={styles.postSkeleton}>
       <div className={styles.postSkeleton__image}>

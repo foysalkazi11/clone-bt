@@ -30,12 +30,12 @@ import { ContentsQuery, MediaTypeEnum } from "@type/graphql";
 
 type ViewerProps = ReturnType<typeof useModal>;
 export type Content = ContentsQuery["listUserFileBundle"]["mediaData"][number];
-export type ContentMedia = Content["media"];
+export type ContentMedia = Content;
 
 const Viewer = (props: ViewerProps) => {
   const { content, show, onHide } = props;
-  if (!content?.media) return;
-  const { name, type = "unknown", url } = content.media;
+  if (!content) return;
+  const { name, type = "unknown", url } = content;
 
   console.log(content);
 
@@ -67,7 +67,7 @@ const Viewer = (props: ViewerProps) => {
         </span>
       </header>
       <div className={styles.viewer__body}>
-        <Frame {...content.media} />
+        <Frame {...content} />
       </div>
     </Modal>
   );
