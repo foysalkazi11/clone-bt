@@ -45,30 +45,16 @@ const cache: InMemoryCacheConfig = {
             "$fileType",
           ],
           merge(existing, incoming) {
-            // Create a Set with the __ref values from the existing mediaData
-            const existingRefs = new Set(
-              existing.mediaData.map((item: any) => item.__ref),
-            );
+            const existingMedia = [...(existing?.mediaData || [])];
 
-            // Filter incoming mediaData to only include items not present in existingRefs
-            const newItems = incoming.mediaData.filter(
-              (item: any) => !existingRefs.has(item.__ref),
-            );
+            incoming?.mediaData.forEach((iMedia: any) => {
+              const isExisting = existingMedia.some(
+                (eMedia: any) => eMedia.__ref === incoming.__ref,
+              );
+              if (!isExisting) existingMedia.push(iMedia);
+            });
 
-            //Concatenate existing mediaData with the new items from incoming
-            return [...newItems, ...existing.mediaData];
-
-            // const existingMedia = existing?.mediaData || [];
-            // const incomingMedia = incoming?.mediaData || [];
-
-            // incomingMedia.forEach((iMedia: any) => {
-            //   const isExisting = existingMedia.some(
-            //     (eMedia: any) => eMedia.__ref === incoming.__ref,
-            //   );
-            //   if (!isExisting) existingMedia.push(iMedia);
-            // });
-
-            // return existingMedia;
+            return { ...incoming, mediaData: existingMedia };
           },
         },
       },
