@@ -1,3 +1,4 @@
+import React, { useEffect, useRef, useState } from "react";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -13,10 +14,9 @@ import {
   faClipboard,
   faArrowDownToLine,
 } from "@fortawesome/pro-light-svg-icons";
-import { ContentsQuery, MediaTypeEnum } from "@type/graphql";
+import { MediaTypeEnum } from "@type/graphql";
 import { FILE_TYPE_ICONS } from "data/icons";
 import Link from "next/link";
-import React, { useEffect, useRef, useState } from "react";
 import routes from "routes";
 import getDateDistance from "utils/date/getDateDistance";
 import styles from "./ContentList.module.scss";
@@ -42,7 +42,7 @@ import Viewer, {
 
 interface ContentListProps {
   loading: boolean;
-  contents: ContentsQuery["listUserFileBundle"]["mediaData"];
+  contents: Content[];
   observer: (node: any) => (() => void | undefined) | undefined;
   contentFrom?: "archive" | "pageContent";
   onAvatarClick?: (value: string) => void;
@@ -77,16 +77,16 @@ const ContentList = (props: ContentListProps) => {
       {loading ? (
         <ImageLoading />
       ) : (
-        contents.map((item, index) => {
+        contents.map((media, index) => {
           const {
             _id,
             senderInfo,
             roomInfo,
             spaceInfo,
             createdAt,
-            media,
+            //media,
             modifiedAt,
-          } = item;
+          } = media;
           const { name, hash, type, url, mediaType } = media;
           const { thumbnail, icon } = getImage(media);
           const timestamp = createdAt && getDateDistance(createdAt);
@@ -146,7 +146,7 @@ const ContentList = (props: ContentListProps) => {
                 />
               </TippyTooltip>
               <img
-                onClick={() => getDetails(item, modal.onShow)}
+                onClick={() => getDetails(media, modal.onShow)}
                 src={thumbnail}
                 alt=""
               />
@@ -233,7 +233,7 @@ const ContentList = (props: ContentListProps) => {
                                           mediaType: media.mediaType,
                                           spaceId: spaceInfo?._id || "",
                                           createdAt,
-                                          roomId: roomInfo?._id,
+                                          // roomId: roomInfo?._id,
                                           url: media.url,
                                           name: media.name,
                                           hash: media.hash || "",
@@ -257,23 +257,27 @@ const ContentList = (props: ContentListProps) => {
                                   addToStream({
                                     content: "",
                                     space: spaceId,
-                                    images:
-                                      media.mediaType === MediaTypeEnum.Image
-                                        ? [
-                                            {
-                                              name,
-                                              imageHash: hash,
-                                              url: thumbnail,
-                                            },
-                                          ]
-                                        : [],
+                                    // files:
+                                    //   media.mediaType === MediaTypeEnum.Image
+                                    //     ? [
+                                    //         {
+                                    //           name,
+                                    //           imageHash: hash,
+                                    //           url: thumbnail,
+                                    //         },
+                                    //       ]
+                                    //     : [],
                                     files:
-                                      mediaType === MediaTypeEnum.File
+                                      mediaType === MediaTypeEnum.File ||
+                                      media.mediaType === MediaTypeEnum.Image
                                         ? [
                                             {
                                               name,
                                               type: type!,
                                               url: url!,
+                                              image: media.image,
+                                              downloadUrl: media.downloadUrl,
+                                              thumbnail: media.thumbnail,
                                             },
                                           ]
                                         : [],
@@ -411,8 +415,8 @@ export function getImage(media: ContentMedia): {
 }
 
 const getDetails = (content: Content, onShow: (content: Content) => void) => {
-  if (content.media.mediaType === MediaTypeEnum.Blog) {
-    return window.open(content.media.url, "_blank");
+  if (content.mediaType === MediaTypeEnum.Blog) {
+    return window.open(content.url, "_blank");
   }
   onShow(content);
 };

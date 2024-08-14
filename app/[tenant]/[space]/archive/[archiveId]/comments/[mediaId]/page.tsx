@@ -149,7 +149,7 @@ const Comments = ({ params, searchParams }: PageProps) => {
         />
       </Actionbar>
 
-      <Header media={mediaData?.getAMediaData.media || ({} as ContentMedia)} />
+      <Header media={mediaData?.getAMediaData || ({} as ContentMedia)} />
       <MediaRating
         mediaId={mediaId}
         useRating={mediaData?.getAMediaData?.myRating || 0}

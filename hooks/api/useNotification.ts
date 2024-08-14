@@ -34,11 +34,11 @@ const useNotification = (space: string) => {
 
   useSubscription(SUBSCRIBE_CONVERSATION, {
     variables: {
-      space,
-      targetUserId: id,
+      userSpace: space,
+      receiverId: id,
     },
     onData({ client: { cache }, data }) {
-      const conversation = data.data?.onUserMessageCreatedByParticipant.message;
+      const conversation = data.data?.onUserMessageCreatedByParticipant;
       if (!conversation) return;
 
       addNotification(cache, space, "messages");

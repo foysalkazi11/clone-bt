@@ -69,7 +69,7 @@ export const GET_SHELF_CONTENT = gql(`
     ) {
       mediaData {
         _id
-        media {
+        
           name
           url
           type
@@ -82,7 +82,7 @@ export const GET_SHELF_CONTENT = gql(`
           location
           size
           customThumbnail
-        }
+        
         spaceInfo {
           name
           slug
@@ -104,6 +104,7 @@ export const GET_SHELF_CONTENT = gql(`
         modifiedAt
       }
       nextToken
+      total
     }
   }
 `);
@@ -121,7 +122,7 @@ export const CREATE_NEW_MEDIA_DATA = gql(`
   createNewMediaData(input: $input) {
      mediaData {
         _id
-        media {
+        
           name
           url
           type
@@ -134,7 +135,7 @@ export const CREATE_NEW_MEDIA_DATA = gql(`
           location
           size
           customThumbnail
-        }
+        
         spaceInfo {
           name
           slug
@@ -191,7 +192,7 @@ query GetAMediaData($mediaId: String!) {
         lastName
         image
     }
-    media {
+    
       access
       description
         name
@@ -216,7 +217,7 @@ query GetAMediaData($mediaId: String!) {
         currency
         discount
       }
-    }
+    
   }
 }
 `);
@@ -237,7 +238,7 @@ mutation EditAMediaData($input: EditMediaFileInput!) {
         lastName
         image
     }
-    media {
+    
       access
       description
         name
@@ -262,7 +263,7 @@ mutation EditAMediaData($input: EditMediaFileInput!) {
         currency
         discount
       }
-    }
+    
   }
 }
 `);
