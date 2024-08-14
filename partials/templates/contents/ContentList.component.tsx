@@ -1,3 +1,4 @@
+import React, { useEffect, useRef, useState } from "react";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -13,10 +14,9 @@ import {
   faClipboard,
   faArrowDownToLine,
 } from "@fortawesome/pro-light-svg-icons";
-import { ContentsQuery, MediaTypeEnum } from "@type/graphql";
+import { MediaTypeEnum } from "@type/graphql";
 import { FILE_TYPE_ICONS } from "data/icons";
 import Link from "next/link";
-import React, { useEffect, useRef, useState } from "react";
 import routes from "routes";
 import getDateDistance from "utils/date/getDateDistance";
 import styles from "./ContentList.module.scss";
@@ -42,7 +42,7 @@ import Viewer, {
 
 interface ContentListProps {
   loading: boolean;
-  contents: ContentsQuery["listUserFileBundle"]["mediaData"];
+  contents: Content[];
   observer: (node: any) => (() => void | undefined) | undefined;
   contentFrom?: "archive" | "pageContent";
   onAvatarClick?: (value: string) => void;

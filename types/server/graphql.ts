@@ -161,12 +161,13 @@ export type ChatList = {
 
 export type ChatParticipant = {
   __typename?: "ChatParticipant";
-  message: Message;
+  content?: Maybe<Scalars["String"]["output"]>;
+  messageId?: Maybe<Scalars["String"]["output"]>;
+  senderId?: Maybe<Scalars["String"]["output"]>;
+  senderInfo?: Maybe<UserProfile>;
   space?: Maybe<Scalars["String"]["output"]>;
   spaceInfo?: Maybe<BasicSpace>;
   targetUserId?: Maybe<Scalars["String"]["output"]>;
-  userId?: Maybe<Scalars["String"]["output"]>;
-  userProfile?: Maybe<UserProfile>;
 };
 
 export type ChatUsersQueryInput = {
@@ -1033,6 +1034,7 @@ export type MediaType = {
 
 export enum MediaTypeEnum {
   All = "ALL",
+  Audio = "AUDIO",
   Blog = "BLOG",
   File = "FILE",
   Image = "IMAGE",
@@ -1207,7 +1209,7 @@ export type Message = ICommonMessage & {
   /**  must be removed */
   receiverId?: Maybe<Scalars["String"]["output"]>;
   /**
-   *  must be removed
+   *  Don't remove and its related for subscription
    *  senderProfile: UserProfile #receiverProfile must be removed
    *  receiverProfile: UserProfile #sender profile must be removed
    */
@@ -1216,7 +1218,7 @@ export type Message = ICommonMessage & {
   replySiblingId?: Maybe<Scalars["String"]["output"]>;
   /**  MediaDataType */
   replySiblingParentId?: Maybe<Message>;
-  /**  must be removed */
+  /**  Don't remove and its related for subscription */
   room?: Maybe<Scalars["String"]["output"]>;
   roomInfo?: Maybe<BasicRoom>;
   seenBy?: Maybe<Array<Scalars["String"]["output"]>>;
@@ -1225,10 +1227,12 @@ export type Message = ICommonMessage & {
   senderInfo?: Maybe<UserProfile>;
   siblingMessage?: Maybe<Message>;
   space?: Maybe<Scalars["String"]["output"]>;
-  /**  must be removed */
+  /**  Don't remove and its related for subscription */
   spaceInfo?: Maybe<BasicSpace>;
   tenantId?: Maybe<Scalars["String"]["output"]>;
   totalReplies?: Maybe<Scalars["Int"]["output"]>;
+  /**  Don't remove and its related for subscription */
+  userSpace?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type MessageConnection = {
@@ -1512,11 +1516,13 @@ export type MutationCreateNewUserReferenceArgs = {
 };
 
 export type MutationCreateParticipantUserMessageArgs = {
-  message?: InputMaybe<UserProfileInput>;
+  content?: InputMaybe<Scalars["String"]["input"]>;
+  messageId?: InputMaybe<Scalars["String"]["input"]>;
+  senderId?: InputMaybe<Scalars["String"]["input"]>;
+  senderInfo?: InputMaybe<UserProfileInput>;
+  space?: InputMaybe<Scalars["String"]["input"]>;
   spaceInfo?: InputMaybe<BasicSpaceInput>;
   targetUserId?: InputMaybe<Scalars["String"]["input"]>;
-  userId?: InputMaybe<Scalars["String"]["input"]>;
-  userProfile?: InputMaybe<UserProfileInput>;
 };
 
 export type MutationCreateThumbUploadNotificationArgs = {
@@ -1702,12 +1708,11 @@ export enum NotificationType {
 }
 
 export type ParticipantMessageInput = {
-  _id?: InputMaybe<Scalars["String"]["input"]>;
   content?: InputMaybe<Scalars["String"]["input"]>;
-  createdAt?: InputMaybe<Scalars["String"]["input"]>;
+  messageId?: InputMaybe<Scalars["String"]["input"]>;
   receiverId?: InputMaybe<Scalars["String"]["input"]>;
   senderId?: InputMaybe<Scalars["String"]["input"]>;
-  senderProfile?: InputMaybe<UserProfileInput>;
+  senderInfo?: InputMaybe<UserProfileInput>;
   space?: InputMaybe<Scalars["String"]["input"]>;
 };
 
@@ -2466,8 +2471,13 @@ export type Subscription = {
    *    senderId: String!
    *    receiverId: String!
    *  ): Message! @aws_subscribe(mutations: ["createUserMessage"])
+   *  onUserMessageCreatedByParticipant(
+   *    space: String!
+   *    targetUserId: String!
+   *  ): ChatParticipant!
+   *    @aws_subscribe(mutations: ["createParticipantUserMessage"])
    */
-  onUserMessageCreatedByParticipant: ChatParticipant;
+  onUserMessageCreatedByParticipant: Message;
 };
 
 export type SubscriptionOnCreateMessageByRoomArgs = {
@@ -2499,8 +2509,8 @@ export type SubscriptionOnUpdateUserStatusArgs = {
 };
 
 export type SubscriptionOnUserMessageCreatedByParticipantArgs = {
-  space: Scalars["String"]["input"];
-  targetUserId: Scalars["String"]["input"];
+  receiverId: Scalars["String"]["input"];
+  userSpace: Scalars["String"]["input"];
 };
 
 export type Tenant = {
@@ -2756,8 +2766,8 @@ export type UserProfileAndGroupWithPagination = {
 };
 
 export type UserProfileInput = {
-  _id?: InputMaybe<Scalars["ID"]["input"]>;
-  displayName?: InputMaybe<Scalars["String"]["input"]>;
+  _id: Scalars["ID"]["input"];
+  displayName: Scalars["String"]["input"];
   firstName?: InputMaybe<Scalars["String"]["input"]>;
   image?: InputMaybe<Scalars["String"]["input"]>;
   lastName?: InputMaybe<Scalars["String"]["input"]>;
@@ -3428,27 +3438,24 @@ export type ConversationsQuery = {
 };
 
 export type OnDirectMessageSubscriptionVariables = Exact<{
-  space: Scalars["String"]["input"];
-  targetUserId: Scalars["String"]["input"];
+  userSpace: Scalars["String"]["input"];
+  receiverId: Scalars["String"]["input"];
 }>;
 
 export type OnDirectMessageSubscription = {
   __typename?: "Subscription";
   onUserMessageCreatedByParticipant: {
-    __typename?: "ChatParticipant";
-    message: {
-      __typename?: "Message";
-      content?: string | null;
-      createdAt?: any | null;
-      _id?: string | null;
-      receiverInfo?: {
-        __typename?: "UserProfile";
-        _id: string;
-        displayName: string;
-        image?: string | null;
-      } | null;
-      spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
-    };
+    __typename?: "Message";
+    content?: string | null;
+    createdAt?: any | null;
+    _id?: string | null;
+    receiverInfo?: {
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+      image?: string | null;
+    } | null;
+    spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
   };
 };
 
@@ -9167,7 +9174,7 @@ export const OnDirectMessageDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "space" },
+            name: { kind: "Name", value: "userSpace" },
           },
           type: {
             kind: "NonNullType",
@@ -9181,7 +9188,7 @@ export const OnDirectMessageDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "targetUserId" },
+            name: { kind: "Name", value: "receiverId" },
           },
           type: {
             kind: "NonNullType",
@@ -9201,18 +9208,18 @@ export const OnDirectMessageDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "space" },
+                name: { kind: "Name", value: "userSpace" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "space" },
+                  name: { kind: "Name", value: "userSpace" },
                 },
               },
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "targetUserId" },
+                name: { kind: "Name", value: "receiverId" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "targetUserId" },
+                  name: { kind: "Name", value: "receiverId" },
                 },
               },
             ],
@@ -9220,17 +9227,8 @@ export const OnDirectMessageDocument = {
               kind: "SelectionSet",
               selections: [
                 {
-                  kind: "Field",
-                  name: { kind: "Name", value: "message" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "FragmentSpread",
-                        name: { kind: "Name", value: "ChatParticipant" },
-                      },
-                    ],
-                  },
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "ChatParticipant" },
                 },
               ],
             },

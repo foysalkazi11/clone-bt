@@ -28,14 +28,12 @@ export const GET_CONVERSATION = gql(`
 `);
 
 export const SUBSCRIBE_CONVERSATION = gql(`
-  subscription OnDirectMessage($space: String!, $targetUserId: String!) {
+  subscription OnDirectMessage($userSpace: String!, $receiverId: String!) {
     onUserMessageCreatedByParticipant(
-      space: $space
-      targetUserId: $targetUserId
+      userSpace: $userSpace
+      receiverId: $receiverId
     ) {
-      message {
-        ...ChatParticipant
-      }
+      ...ChatParticipant
     }
   }
 `);
