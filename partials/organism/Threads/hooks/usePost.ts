@@ -8,6 +8,7 @@ import { useSpace } from "context/Space.context";
 import { useCallback } from "react";
 import getTimestamp from "utils/date/getTimestamp";
 import { useRoom } from "context/Room.context";
+import { MessageInput } from "@type/graphql";
 
 interface IUsePost {
   selected: TSelectedMessage;
@@ -95,7 +96,7 @@ const usePostMessage = (
         },
       };
 
-      const post = {
+      const post: MessageInput = {
         space: spaceId,
         room: roomSlug,
         parentId: selected.parent?._id,

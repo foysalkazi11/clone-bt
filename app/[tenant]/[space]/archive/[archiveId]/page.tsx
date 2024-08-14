@@ -125,7 +125,7 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
       >
         <header className={styles.actions}>
           <span>
-            {data?.getAllMediaDataByArchiveId.mediaData.length} Results
+            {data?.getAllMediaDataByArchiveId?.mediaData?.length} Results
           </span>
           <Menu placement="bottom-end" items={menuItems}>
             <button className={styles.actions__filter}>
