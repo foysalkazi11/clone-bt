@@ -38,7 +38,6 @@ import { MessageParams } from "../types";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import Viewer from "@atomic/molecules/Docviewer/Viewer.component";
 import useSpaceMessage from "hooks/api/useSpaceMessage";
-import { addMessageToThread } from "@graphql/cache/_thread";
 
 const SpaceThread = () => {
   const { profile = "" } = useParams<MessageParams>();

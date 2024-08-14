@@ -20,6 +20,7 @@ import { TFile } from "../Post/partials/File";
 import Link from "next/link";
 import getFileExtension from "utils/string/getFileExtension";
 
+import ExternalLink from "./partials/ExternalLink";
 import Audio from "./partials/Audio";
 import Video from "./partials/Video";
 import Unsupported from "./partials/Unsupported";
@@ -80,7 +81,7 @@ const Frame = (props: ContentMedia) => {
   if (mediaType === MediaTypeEnum.Video) return <Video {...props} />;
   else if (mediaType === MediaTypeEnum.Image)
     return <Image image={"/background/background.jpg"} alt="" />;
-  else if (mediaType === MediaTypeEnum.Link) return <Unsupported />;
+  else if (mediaType === MediaTypeEnum.Link) return <ExternalLink {...props} />;
   else if (mediaType === MediaTypeEnum.File) return <Document {...props} />;
   else return <Unsupported />;
 };

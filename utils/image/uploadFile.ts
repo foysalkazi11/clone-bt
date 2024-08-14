@@ -11,7 +11,7 @@ export async function uploadFile(args: UploadOptions) {
   const fileType = file.type;
   const response = await axios({
     method: "get",
-    url: `${process.env.NEXT_PUBLIC_FILE_UPLOAD_API}?file_name=${fileName}&content_type=${fileType}&request_for=bigtopa&request_id=${request_id}`,
+    url: `${process.env.NEXT_PUBLIC_FILE_UPLOAD_API}?file_name=${fileName}&content_type=${fileType}&request_for=bigtopa`,
   });
   await axios.put(response.data.uploadUrl, file, {
     headers: {
@@ -19,6 +19,7 @@ export async function uploadFile(args: UploadOptions) {
     },
     onUploadProgress,
   });
+  console.log(response);
   return {
     url: response.data.filePath || "",
     thumbnail: response.data.thumbnail || "",

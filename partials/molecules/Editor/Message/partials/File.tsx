@@ -6,6 +6,7 @@ import getBtnClass from "../utils/getBtnClass";
 import { uploadFile } from "utils/image/uploadFile";
 import axios from "axios";
 import Tippy from "library/tippy";
+import { ContentMedia } from "@atomic/molecules/Docviewer/Viewer.component";
 
 export interface FileState {
   id: string;
@@ -19,47 +20,11 @@ export interface FileState {
 }
 
 interface FileToolProps {
-  setFiles: Dispatch<FileState[]>;
+  setContents: Dispatch<ContentMedia[]>;
 }
 
 const FileTool = (props: FileToolProps) => {
-  const { setFiles } = props;
-
-  useEffect(() => {
-    axios.interceptors.response.use((response) => {
-      const isGetReq = response.request.responseURL.includes(
-        process.env.NEXT_PUBLIC_FILE_UPLOAD_API,
-      );
-      if (isGetReq) {
-        setFiles((files) =>
-          files.map((file) => {
-            if (response.data.request_id === file.id) {
-              return {
-                ...file,
-                url: response.data.filePath,
-                uploadUrl: response.data.uploadUrl,
-                thumbnail: response.data.thumbnail,
-              };
-            }
-            return file;
-          }),
-        );
-      } else {
-        setFiles((files) =>
-          files.map((file) => {
-            if (response.request.responseURL === file.uploadUrl) {
-              return {
-                ...file,
-                loading: false,
-              };
-            }
-            return file;
-          }),
-        );
-      }
-      return response;
-    });
-  }, [setFiles]);
+  const { setContents } = props;
 
   const fileRef = useRef<HTMLInputElement | null>(null);
   const onUpload = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -68,20 +33,20 @@ const FileTool = (props: FileToolProps) => {
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
       const fileId = Date.now() + i + file.name;
-      uploadFile({ file: files[i], request_id: fileId });
-      setFiles((prev) => [
-        ...prev,
-        {
-          id: fileId,
-          name: file.name,
-          type: file.name.split(".").pop() ?? "",
-          size: file.size,
-          url: "",
-          uploadUrl: "",
-          loading: true,
-          thumbnail: "",
-        },
-      ]);
+      const data = await uploadFile({ file: files[i], request_id: fileId });
+      // setFiles((prev) => [
+      //   ...prev,
+      //   {
+      //     id: fileId,
+      //     name: file.name,
+      //     type: file.name.split(".").pop() ?? "",
+      //     size: file.size,
+      //     url: "",
+      //     uploadUrl: "",
+      //     loading: true,
+      //     thumbnail: "",
+      //   },
+      // ]);
     }
     if (fileRef.current) fileRef.current.value = "";
   };

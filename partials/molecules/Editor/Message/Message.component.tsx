@@ -18,14 +18,13 @@ import Mention from "@tiptap/extension-mention";
 import TextAlign from "@tiptap/extension-text-align";
 import Placeholder from "@tiptap/extension-placeholder";
 import CodeBlock from "@tiptap/extension-code-block";
-import { Editor, EditorContent, useEditor } from "@tiptap/react";
+import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import React, {
   Fragment,
   LegacyRef,
   forwardRef,
   useEffect,
-  useImperativeHandle,
   useRef,
   useState,
 } from "react";
@@ -35,7 +34,7 @@ import styles from "./Message.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import suggestion from "./partials/Mentions";
 import getBtnClass from "./utils/getBtnClass";
-import ImageTool, { ImageState } from "./partials/Image";
+import { ImageState } from "./partials/Image";
 import LinkTool from "./partials/Link";
 import { useLazyQuery } from "@apollo/client";
 import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
@@ -52,6 +51,7 @@ import useEditorHandler, { EditorRef } from "./hooks/useEditor";
 import useEditorResize from "./hooks/useEditorResize";
 import Tippy from "library/tippy";
 import useImageUpload from "./hooks/useImageUpload";
+import { ContentMedia } from "@atomic/molecules/Docviewer/Viewer.component";
 
 export interface MessageContent {
   content: string;
@@ -74,6 +74,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
     const { id: space } = useSpace();
     const { id: tenant } = useTenant();
 
+    const [contents, setContents] = useState<ContentMedia[]>([]);
     const [images, setImages] = useState<ImageState[]>([]);
     const [files, setFiles] = useState<FileState[]>([]);
 
@@ -386,7 +387,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
                 </button>
               </Tippy>
               <LinkTool editor={editor} />
-              <FileTool setFiles={setFiles} />
+              <FileTool setContents={setContents} />
 
               {/* <ImageTool tenant={tenant} setImages={setImages} /> */}
               {/* <Tippy content="Image">
