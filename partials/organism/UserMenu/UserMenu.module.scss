@@ -33,6 +33,10 @@
 .counterContainer {
   position: relative;
   margin-right: 1.6rem;
+  background: unset;
+  &__bgcolor {
+    background: unset;
+  }
   &__counter {
     position: absolute;
     right: -0.8rem;

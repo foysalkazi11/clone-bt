@@ -43,7 +43,7 @@
     width: 26px;
     left: 4px;
     bottom: 4px;
-    background-color: white;
+    background-color: light-dark(var(--light-bg), var(--dark-bg));
     -webkit-transition: 0.4s;
     transition: 0.4s;
     border-radius: 50%;

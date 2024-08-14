@@ -52,7 +52,7 @@ $radioButtonSize: 2.5rem;
       width: $radioButtonSize;
       height: $radioButtonSize;
       border: 2px solid var(--secondary-color);
-      background-color: white;
+      background-color: light-dark(var(--light-bg), var(--dark-bg));
       border-radius: 50%;
       left: 0;
       top: 0;

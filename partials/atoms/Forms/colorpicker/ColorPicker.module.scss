@@ -12,7 +12,7 @@
     left: 0;
     top: 0%;
     transform: translateY(-50%);
-    background-color: white;
+    background-color: light-dark(var(--light-bg), var(--dark-bg));
     color: gray;
     padding: 0 0.3rem;
     margin: 0 1.5rem;

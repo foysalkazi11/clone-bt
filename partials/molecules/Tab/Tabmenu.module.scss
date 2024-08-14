@@ -1,5 +1,5 @@
 .custom-tabs__links {
-  background-color: white;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
   box-shadow: 1px 2px 4px var(--bg);
   border: 1px solid var(--bg-light);
   border-radius: 0.8rem;

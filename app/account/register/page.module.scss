@@ -14,7 +14,7 @@
   }
   // For verification and complete profile page
   &__wrapper {
-    background-color: white;
+    background-color: light-dark(var(--light-bg), var(--dark-bg));
     width: 35rem;
     height: 46.5rem;
     display: flex;
@@ -66,7 +66,7 @@
 }
 
 .form {
-  background-color: white;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
   display: flex;
   align-items: center;
   justify-content: center;

@@ -4,7 +4,8 @@
 .blog {
   &__details {
     height: calc(100vh - (var(--center-panel-header) + var(--header)));
-    background-color: #fff;
+    background-color: light-dark(var(--light-bg), var(--dark-bg));
+
     padding: 2rem;
 
     overflow: auto;
@@ -15,7 +16,7 @@
   }
   &__iconContainer {
     position: sticky;
-    background-color: #fff;
+    // background-color: #fff;
 
     top: 0;
     display: flex;
@@ -25,9 +26,11 @@
     // padding-top: 2.2rem;
     // padding-bottom: 3rem;
     min-height: 6.5rem;
-    box-shadow:
-      0 1px 3px 0 rgba(0, 0, 0, 0.1),
-      0 1px 2px 0 rgba(0, 0, 0, 0.06);
+     box-shadow: light-dark(
+    var(--light-box-shadow-theme),
+    var(--dark-box-shadow-theme)
+  );
+
     // display: none;
     // @include respond(md) {
     //   display: flex;

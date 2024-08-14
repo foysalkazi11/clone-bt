@@ -35,7 +35,7 @@
   &__main {
     @include flex(center);
     flex-direction: column;
-    background-color: white;
+    background-color: light-dark(var(--light-bg), var(--dark-bg));
   }
   &__logo {
     width: 100%;

@@ -58,7 +58,11 @@
 
 .summary,
 .profile {
-  background-color: #fff;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
+
+
+  border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
+
   border-radius: 20px;
   padding: 2rem;
   margin-top: -4rem;

@@ -1,7 +1,10 @@
 @import "mixins";
 
 .header {
-  box-shadow: 0px 3px 6px 0px #00000029;
+   box-shadow: light-dark(
+    var(--light-box-shadow-theme),
+    var(--dark-box-shadow-theme)
+  );
   display: flex;
   justify-content: space-between;
   align-items: center;

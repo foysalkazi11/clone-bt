@@ -40,7 +40,7 @@
   &__action {
     display: flex;
     justify-content: space-around;
-    background-color: white;
+    background-color: light-dark(var(--light-bg), var(--dark-bg));
     padding: 0.75rem 2rem;
   }
   &__badge {

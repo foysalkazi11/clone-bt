@@ -44,7 +44,7 @@
       width: 2rem;
       height: 2rem;
       border: 1px solid var(--secondary-color);
-      background-color: white;
+      background-color: light-dark(var(--light-bg), var(--dark-bg));
       left: 0;
       top: 0;
     }

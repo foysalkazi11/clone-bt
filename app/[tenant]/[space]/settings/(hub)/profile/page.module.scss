@@ -1,10 +1,10 @@
 @import "mixins";
 .spaceform {
-  background-color: white;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
   margin-top: 5rem;
   width: 100%;
   &__heading {
-    color: var(--secondary-color);
+    color: light-dark(var(--light-color), var(--dark-color));
     font-size: 2.4rem;
     // margin-bottom: 3rem;
     // @include respond(md) {
@@ -14,7 +14,8 @@
   &__title {
     font-size: 1.8rem;
     font-weight: 700;
-    color: #1c1c1c;
+    color: light-dark(var(--light-color), var(--dark-color));
+
     margin-bottom: 2rem;
   }
   &__subtitle {
@@ -78,7 +79,7 @@
   }
   label {
     border: 1px dashed var(--secondary-color);
-    background-color: #efefef;
+    // background-color: #efefef;
     height: 11.2rem;
     width: 100%;
     display: block;

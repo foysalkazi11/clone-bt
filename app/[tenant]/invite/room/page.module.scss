@@ -6,7 +6,7 @@
   width: 100%;
   padding: 5rem;
   &__content {
-    background-color: white;
+    background-color: light-dark(var(--light-bg), var(--dark-bg));
     width: 32.2rem;
     height: 46.5rem;
     display: flex;
@@ -58,7 +58,7 @@
     width: 14rem;
     height: 4.5rem;
     &--outline {
-      background-color: white;
+      background-color: light-dark(var(--light-bg), var(--dark-bg));
       border: 1px solid var(--primary-color);
       color: var(--primary-color);
     }

@@ -42,7 +42,7 @@
   height: 32px;
   width: 32px;
   color: var(--color-text);
-  background-color: white;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
   transition: border-color 0.3s ease-out;
   border: 1px solid var(--color-text);
   @include respond(md) {
@@ -90,7 +90,7 @@
 .btn-icon-white {
   @extend .btn-icon;
   color: var(--color-text);
-  background-color: white;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
   box-shadow: 1px 2px 4px var(--bg);
   &:hover {
     background-color: darken($color: white, $amount: 10);
@@ -100,7 +100,7 @@
 .btn-icon-active {
   @extend .btn-icon;
   color: var(--primary-color, #fe5d1f);
-  background-color: white;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
   box-shadow: 1px 1px 6px #d8d8d8;
   &:hover {
     background-color: darken($color: white, $amount: 10);

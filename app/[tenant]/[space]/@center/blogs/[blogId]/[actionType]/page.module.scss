@@ -1,7 +1,7 @@
 @import "mixins";
 
 .editor {
-  background-color: white;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
   overflow: auto;
   // padding: 3rem 0;
 

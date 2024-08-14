@@ -3,7 +3,7 @@
   cursor: pointer;
   & input {
     cursor: pointer;
-    background-color: white;
+    background-color: light-dark(var(--light-bg), var(--dark-bg));
   }
   &__icon {
     position: absolute;

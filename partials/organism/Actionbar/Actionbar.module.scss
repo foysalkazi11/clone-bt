@@ -6,7 +6,7 @@ $headerHeight: 6.5rem;
   @include flex(between);
   position: relative;
   padding: 1rem 2rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
   height: var(--center-panel-header);
   flex-shrink: 0;
   > h2 {

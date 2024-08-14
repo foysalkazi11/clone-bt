@@ -98,7 +98,7 @@ $offsetX: 30rem;
     margin-left: 8rem;
     width: 35%;
     max-height: 80rem;
-    background-color: white;
+    background-color: light-dark(var(--light-bg), var(--dark-bg));
   }
 }
 

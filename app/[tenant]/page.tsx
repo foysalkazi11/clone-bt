@@ -8,6 +8,7 @@ import {
   faFlagPennant,
   faSearch,
   faSliders,
+  faSun,
   faUser,
 } from "@fortawesome/pro-regular-svg-icons";
 import {
@@ -69,12 +70,57 @@ const Space = ({ params }: PageProps) => {
 
   useEffect(() => {
     document.documentElement.style.setProperty("--primary-color", primaryColor);
-    document.documentElement.style.setProperty(
-      "--secondary-color",
-      secondaryColor,
-    );
+    document.documentElement.style.setProperty("--secondary-color", secondaryColor);
   }, [primaryColor, secondaryColor]);
+  // useEffect(() => {
+  //   setTimeout(() => {
+  //     if (localStorage.getItem('theme')) {
+  //       const getTheme = localStorage.getItem('theme');
+  //       if (getTheme) {
+  //         document.documentElement.setAttribute('data-theme', getTheme);
+  //         document.body.classList.add(`${getTheme}-theme`);
+  //       }
+  //     } else {
+  //       document.documentElement.setAttribute('data-theme', 'dark');
+  //       document.body.classList.add(`dark-theme`);
+  //     }
+  //   }, 1000);
+  // }, []);
 
+  // const removeOldClass = async () => {
+  //   let initialTheme: any;
+  //   if (typeof window !== 'undefined') {
+  //     if (localStorage.getItem('theme')) {
+  //       initialTheme = await localStorage.getItem('theme');
+  //       document.body.classList.remove(`${initialTheme}-theme`);
+  //     }
+  //   }
+  // };
+
+  const toggleTheme = async () => {
+    if (document.documentElement.classList.contains('dark')) {
+      document.documentElement.classList.remove('dark');
+      document.documentElement.classList.add('light');
+    } else {
+      document.documentElement.classList.remove('light');
+      document.documentElement.classList.add('dark');
+    }
+    // const getTheme = localStorage.getItem('theme');
+    // const currentTheme = getTheme === 'light' ? 'dark' : 'light';
+    // removeOldClass();
+    // localStorage.setItem('theme', currentTheme);
+    // document.documentElement.setAttribute('data-theme', currentTheme);
+    // document.body.classList.add(`${currentTheme}-theme`);
+  };
+  function setLightTheme() {
+    document.documentElement.classList.remove('dark');
+    document.documentElement.classList.add('light');
+  }
+
+  function setDarkTheme() {
+    document.documentElement.classList.remove('light');
+    document.documentElement.classList.add('dark');
+  }
   return (
     <Fragment>
       <HideOnDesktop style={{ padding: "8rem 2rem 0 2rem" }}>
@@ -91,6 +137,11 @@ const Space = ({ params }: PageProps) => {
               <button className={styles.menu__search}>
                 <Icon icon={faSearch} size={16} />
               </button>
+
+              <button className={styles.menu__search} onClick={() => toggleTheme()}>
+                <Icon icon={faSun} size={16} />
+              </button>
+
             </div>
             <HideOnMobile>
               <LinkButtons />

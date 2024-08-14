@@ -6,7 +6,7 @@
 }
 .table {
   width: 100%;
-  background-color: white;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
   table-layout: fixed;
   border-collapse: separate;
   font: inherit;
@@ -44,7 +44,7 @@
         top: 0;
         left: 0;
         z-index: 1;
-        background-color: white;
+        background-color: light-dark(var(--light-bg), var(--dark-bg));
         // &:hover {
         //   background-color: #f2f2f2;
         // }
@@ -54,7 +54,7 @@
         top: 0;
         left: 40px;
         z-index: 1;
-        background-color: white;
+        background-color: light-dark(var(--light-bg), var(--dark-bg));
         // &:hover {
         //   background-color: #f2f2f2;
         // }
@@ -96,7 +96,7 @@
       &:hover {
         background-color: #f2f2f2;
         @include respond(md) {
-          background-color: white;
+          background-color: light-dark(var(--light-bg), var(--dark-bg));
         }
       }
     }

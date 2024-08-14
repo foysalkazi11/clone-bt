@@ -1,5 +1,5 @@
 .tabContainer {
-  background-color: white;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
   box-shadow: 1px 2px 4px #ececec;
   border: 1px solid #f6f6f6;
   padding: 8px;

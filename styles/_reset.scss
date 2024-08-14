@@ -99,7 +99,7 @@ html {
 }
 
 body {
-  background-color: #f8f8f8;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
   min-height: 100vh;
   width: 100%;
   overflow-x: hidden;
@@ -107,15 +107,27 @@ body {
   font-family: var(--font-inter), Arial, Helvetica, sans-serif;
   color: var(--color-text);
 }
+:root {
+  /* this has to be set to switch between light or dark */
+  color-scheme: light dark;
+}
+* {
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
+  // color: light-dark(var(--light-color), var(--dark-color)); // dont add here direct becuse add in icon also so 
+}
+svg{
+  // color: transparent;
+  background: unset;
+}
 
-// h1,
-// h2,
-// h3,
-// h4,
-// h5,
-// h6 {
-//   color: var(--color-text-dark);
-// }
+.light {
+  /* forces light color-scheme */
+  color-scheme: light;
+}
+.dark {
+  /* forces dark color-scheme */
+  color-scheme: dark;
+}
 
 ul,
 menu {

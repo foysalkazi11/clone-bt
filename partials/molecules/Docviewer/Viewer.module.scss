@@ -300,5 +300,5 @@
   height: calc(100% - 4rem);
   padding: 2rem;
   margin: 2rem;
-  background-color: white;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
 }

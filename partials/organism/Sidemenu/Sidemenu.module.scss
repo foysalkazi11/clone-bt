@@ -24,7 +24,7 @@
   &__header {
     height: var(--center-panel-header);
     padding: 0 var(--padding-left);
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -70,7 +70,7 @@
       text-align: left;
       padding: 1rem 1.25rem;
       box-shadow: none;
-      border-top: 1px solid #e2e8f0;
+      border-top: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
       color: #707070;
       &:hover > svg {
         color: var(--primary-color, #fe5d1f);

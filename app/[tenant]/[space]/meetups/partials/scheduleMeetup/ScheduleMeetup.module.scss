@@ -1,7 +1,7 @@
 @import "mixins";
 
 .meetups {
-  background-color: white;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
   // min-height: 100vh;
   &__header {
     @include flex(between);

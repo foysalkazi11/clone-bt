@@ -43,7 +43,7 @@
 .btn-tabs {
   box-shadow: 1px 2px 4px var(--bg);
   border: 1px solid var(--bg-light);
-  background-color: white;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
   border-radius: 0.8rem;
   display: flex;
   > * {
@@ -107,7 +107,7 @@
 
 .btn-white {
   @extend %btn;
-  background-color: white;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
   color: var(--primary-color, #fe5d1f);
   border: 1px solid transparent;
   &:hover {
@@ -128,7 +128,7 @@
 // Outline Buttons
 %btn-outline {
   @extend %btn;
-  background-color: white;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
   border: 1px solid transparent;
 }
 
