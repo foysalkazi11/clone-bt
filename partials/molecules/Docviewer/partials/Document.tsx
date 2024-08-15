@@ -1,8 +1,8 @@
 import React from "react";
 import styles from "../Viewer.module.scss";
-import { ContentMedia } from "../Viewer.component";
+import { ContentFragment } from "@type/graphql";
 
-const Document = (props: ContentMedia) => {
+const Document = (props: ContentFragment) => {
   const { url } = props;
   return (
     <iframe

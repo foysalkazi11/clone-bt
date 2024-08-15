@@ -15,9 +15,9 @@ import {
   faExpand,
 } from "@fortawesome/pro-regular-svg-icons";
 import formatTime from "../utils/formatTime";
-import { ContentMedia } from "../Viewer.component";
+import { ContentFragment } from "@type/graphql";
 
-const Video = (props: ContentMedia) => {
+const Video = (props: ContentFragment) => {
   const { url } = props;
   const videRef = useRef<HTMLVideoElement>(null);
 

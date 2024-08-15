@@ -1,5 +1,20 @@
 import { gql } from "@type";
 
+gql(`
+  fragment Content on MediaDataType {
+    _id
+    name
+    url
+    image
+    hash
+    thumbnail
+    downloadUrl
+    loading
+    type
+    mediaType
+  }
+`);
+
 export const GET_CONTENTS = gql(`
   query Contents(
     $limit: Int!
@@ -17,27 +32,22 @@ export const GET_CONTENTS = gql(`
         limit: $limit
         space: $space
         room: $room
-        filter: { mediaType: $mediaType, searchTerm: $searchTerm,fileType: $fileType, userId: $userId}
+        filter: {
+          mediaType: $mediaType
+          searchTerm: $searchTerm
+          fileType: $fileType
+          userId: $userId
+        }
         sortBy: $sortBy
         nextToken: $nextToken
       }
     ) {
       mediaData {
-        _id
-      
-          name
-          url
-          type
-          image
-          mediaType
-          hash
-          title
-          thumbnail
-          downloadUrl
-          location
-          size
-          customThumbnail
-        
+        ...Content
+        type
+        location
+        size
+        customThumbnail
         spaceInfo {
           name
           slug
@@ -59,6 +69,16 @@ export const GET_CONTENTS = gql(`
         modifiedAt
       }
       nextToken
+    }
+  }
+`);
+
+export const SUBSCRIBE_CONTENT_UPLOAD = gql(`
+  subscription OnContentUpload($fileId: String!) {
+    onThumbnailUploadConfirmed(fileId: $fileId) {
+      fileId
+      success
+      thumbnailUrl
     }
   }
 `);

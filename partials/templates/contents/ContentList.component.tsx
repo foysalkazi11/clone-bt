@@ -14,7 +14,7 @@ import {
   faClipboard,
   faArrowDownToLine,
 } from "@fortawesome/pro-light-svg-icons";
-import { MediaTypeEnum } from "@type/graphql";
+import { ContentsQuery, MediaTypeEnum } from "@type/graphql";
 import { FILE_TYPE_ICONS } from "data/icons";
 import Link from "next/link";
 import routes from "routes";
@@ -34,12 +34,9 @@ import MediaRollOverInfo from "./partials/MediaRollOverInfo.component";
 import getUserName from "utils/string/userName";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import getLocaleDateString from "utils/date/getLocaleDateString";
-import Viewer, {
-  Content,
-  ContentMedia,
-  useModal,
-} from "@atomic/molecules/Docviewer/Viewer.component";
+import Viewer, { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 
+type Content = ContentsQuery["listUserFileBundle"]["mediaData"][number];
 interface ContentListProps {
   loading: boolean;
   contents: Content[];
@@ -237,7 +234,7 @@ const ContentList = (props: ContentListProps) => {
                                           url: media.url,
                                           name: media.name,
                                           hash: media.hash || "",
-                                          title: media.title || "",
+                                          title: media.name || "",
                                         },
                                       ],
                                       archiveId: folder._id,
@@ -378,7 +375,7 @@ function MediaHeading({ name }: { name: string }) {
   );
 }
 
-export function getImage(media: ContentMedia): {
+export function getImage(media: Content): {
   thumbnail: string;
   icon: string;
 } {

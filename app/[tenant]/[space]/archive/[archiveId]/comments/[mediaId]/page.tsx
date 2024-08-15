@@ -11,6 +11,7 @@ import {
   faTrash,
 } from "@fortawesome/pro-light-svg-icons";
 import {
+  ContentFragment,
   ContentsQuery,
   MediaDataType,
   MessageOrderType,
@@ -47,10 +48,7 @@ import { useMutation, useQuery } from "@apollo/client";
 import { ADD_MEDIA_RATING, GET_A_MEDIA_DATA } from "@graphql/shelf.graphql";
 import notification from "@atomic/atoms/Notification.component";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
-import Viewer, {
-  ContentMedia,
-  useModal,
-} from "@atomic/molecules/Docviewer/Viewer.component";
+import Viewer, { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import useDelete from "@atomic/organism/Threads/hooks/useDelete";
 import usePagination from "@atomic/organism/Threads/hooks/usePagination";
 import useCopyMessage from "@atomic/organism/Threads/hooks/useCopyMessage";
@@ -149,7 +147,7 @@ const Comments = ({ params, searchParams }: PageProps) => {
         />
       </Actionbar>
 
-      <Header media={mediaData?.getAMediaData || ({} as ContentMedia)} />
+      <Header media={mediaData?.getAMediaData || ({} as ContentFragment)} />
       <MediaRating
         mediaId={mediaId}
         useRating={mediaData?.getAMediaData?.myRating || 0}
@@ -337,7 +335,7 @@ const Header = ({
   media,
   loading,
 }: {
-  media: ContentMedia;
+  media: ContentFragment;
   loading?: boolean;
 }) => {
   if (loading) {
@@ -349,7 +347,7 @@ const Header = ({
     <div className={styles.messagePanelHeader}>
       <Icon size={34}>{mediaInfo?.icon}</Icon>
       <h6 className={styles.messagePanelHeader__title}>
-        {media?.name || media?.title || "Media Title"}
+        {media?.name || "Media Title"}
       </h6>
     </div>
   );

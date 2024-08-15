@@ -6,7 +6,7 @@ import getBtnClass from "../utils/getBtnClass";
 import { uploadFile } from "utils/image/uploadFile";
 import axios from "axios";
 import Tippy from "library/tippy";
-import { ContentMedia } from "@atomic/molecules/Docviewer/Viewer.component";
+import { ContentFragment, MediaTypeEnum } from "@type/graphql";
 
 export interface FileState {
   id: string;
@@ -20,7 +20,7 @@ export interface FileState {
 }
 
 interface FileToolProps {
-  setContents: Dispatch<ContentMedia[]>;
+  setContents: Dispatch<ContentFragment[]>;
 }
 
 const FileTool = (props: FileToolProps) => {
@@ -32,21 +32,20 @@ const FileTool = (props: FileToolProps) => {
     if (!files) return;
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
-      const fileId = Date.now() + i + file.name;
-      const data = await uploadFile({ file: files[i], request_id: fileId });
-      // setFiles((prev) => [
-      //   ...prev,
-      //   {
-      //     id: fileId,
-      //     name: file.name,
-      //     type: file.name.split(".").pop() ?? "",
-      //     size: file.size,
-      //     url: "",
-      //     uploadUrl: "",
-      //     loading: true,
-      //     thumbnail: "",
-      //   },
-      // ]);
+      const extension = file.name.split(".").pop();
+      const data = await uploadFile({ file: files[i] });
+      setContents((prev) => [
+        ...prev,
+        {
+          _id: data.fileId,
+          name: file.name,
+          image: data.thumbnail,
+          url: data.url,
+          loading: true,
+          type: extension,
+          mediaType: getMediaType(file.type),
+        },
+      ]);
     }
     if (fileRef.current) fileRef.current.value = "";
   };
@@ -70,3 +69,16 @@ const FileTool = (props: FileToolProps) => {
 };
 
 export default FileTool;
+
+function getMediaType(fileType: string) {
+  if (fileType.startsWith("image")) {
+    return MediaTypeEnum.Image;
+  }
+  if (fileType.startsWith("video")) {
+    return MediaTypeEnum.Video;
+  }
+  if (fileType.startsWith("audio")) {
+    return MediaTypeEnum.Audio;
+  }
+  return MediaTypeEnum.File;
+}

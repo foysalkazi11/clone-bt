@@ -37,8 +37,8 @@ const usePostMessage = (
 
   const handlePost = useCallback(
     async (content: MessageContent, editId: string) => {
-      if (content.files.some((file) => file.loading)) return;
-      if (content.images.some((image) => image.loading)) return;
+      // if (content.files.some((file) => file.loading)) return;
+      // if (content.images.some((image) => image.loading)) return;
 
       const createdAt = getTimestamp();
       // const files = content.files.map((file) => ({
@@ -101,7 +101,7 @@ const usePostMessage = (
         parentId: selected.parent?._id,
         replySiblingId: selected.sibling?._id,
         ...content,
-        files: [], //! put extra for remove error for now [important]
+        // files: content., //! put extra for remove error for now [important]
 
         // images,
       };
@@ -123,16 +123,16 @@ const usePostMessage = (
           optimisticResponse: {
             createMessage: optimisticPost,
           },
-          // update(cache, { data }) {
-          //   if (!data || !data?.createMessage) return;
-          //   mediaId
-          //     ? addCommentToMedia(cache, data?.createMessage, {
-          //         ...post,
-          //         receiverId: receiver,
-          //         mediaId,
-          //       })
-          //     : addMessageToThread(cache, data?.createMessage);
-          // },
+          update(cache, { data }) {
+            if (!data || !data?.createMessage) return;
+            mediaId
+              ? addCommentToMedia(cache, data?.createMessage, {
+                  ...post,
+                  receiver,
+                  mediaId,
+                })
+              : addMessageToThread(cache, data?.createMessage);
+          },
         });
       }
       onReset();
@@ -142,15 +142,14 @@ const usePostMessage = (
       id,
       name,
       image,
-      selected.parent?._id,
-      selected.sibling,
-      space.name,
-      space.spaceType,
+      selected,
+      space,
       roomSlug,
       onReset,
       editMessage,
       postMessage,
       receiver,
+      mediaId,
     ],
   );
   return handlePost;

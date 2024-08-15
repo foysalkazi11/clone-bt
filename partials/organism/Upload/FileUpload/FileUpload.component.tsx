@@ -102,7 +102,6 @@ const FileUpload = ({
           } else {
             const { url, thumbnail, downloadPath } = await uploadFile({
               file: fileObj,
-              request_id: id,
               onUploadProgress: (arg) => onUploadProgress(arg, id),
             });
             updateUploadedFiles(id, { url, thumbnail, downloadPath });
