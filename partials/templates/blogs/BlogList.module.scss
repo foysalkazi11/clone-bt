@@ -18,10 +18,11 @@
 }
 
 .blogGridViewContainer {
-  width: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 23rem) minmax(0, 23rem);
-  gap: 2rem;
+  // width: 100%;
+  // display: grid;
+  // grid-template-columns: minmax(0, 23rem) minmax(0, 23rem);
+  // gap: 2rem;
+  @include contentGridLayout;
 
   &__coverImage {
     width: 100%;
@@ -52,6 +53,7 @@
     display: flex;
     align-items: flex-start;
     text-align: left;
+    height: 3.6rem; /* Fixed height to accommodate two lines */
   }
   &__footer {
     width: 100%;

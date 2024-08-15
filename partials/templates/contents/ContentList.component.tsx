@@ -426,7 +426,7 @@ const getDetails = (content: Content, onShow: (content: Content) => void) => {
   onShow(content);
 };
 
-const ImageSkeleton = () => {
+export const ImageSkeleton = () => {
   return (
     <div className={styles.gridSkeleton}>
       <Skeleton className={styles.gridSkeleton__image} />
