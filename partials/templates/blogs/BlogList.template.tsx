@@ -48,7 +48,7 @@ const BlogList = () => {
   const navigation = useNavigation();
   const navigate = usePanelNavigation("center");
   const [searchTerm, setSearchTerm] = useState("");
-  const [mediaType, setMediaType] = useState<MediaTypeEnum>(MediaTypeEnum.All);
+  // const [mediaType, setMediaType] = useState<MediaTypeEnum>(MediaTypeEnum.All);
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
     FileBundleSortEnum.NewFirst,
   );

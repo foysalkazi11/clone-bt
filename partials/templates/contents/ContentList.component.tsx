@@ -236,6 +236,7 @@ const ContentList = (props: ContentListProps) => {
                                             name: media.name,
                                             hash: media.hash || "",
                                             title: media.name || "",
+                                            image: media.image || "",
                                           },
                                         ],
                                         archiveId: folder._id,
@@ -315,9 +316,13 @@ const ContentList = (props: ContentListProps) => {
                                     {
                                       files: [
                                         {
-                                          _id: _id!,
+                                          name,
+                                          type: type!,
+                                          url: url!,
+                                          image: media.image,
+                                          downloadUrl: media.downloadUrl,
+                                          imageHash: media.thumbnail,
                                           mediaType: media.mediaType,
-                                          url: "",
                                         },
                                       ],
                                       archiveId: params.archiveId,
