@@ -104,7 +104,7 @@
   li {
     a {
       color: var(--primary-color, #fe5d1f);
-      border: 1px solid var(--primary-color, #fe5d1f);
+      border: 1px solid rgba(var(--primary-color));
       padding: 0 15px;
       width: calc(100% / 3);
       height: 70px;

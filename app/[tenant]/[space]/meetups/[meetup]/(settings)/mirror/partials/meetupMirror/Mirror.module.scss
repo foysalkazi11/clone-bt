@@ -97,7 +97,7 @@
   @include flex(C);
   margin-top: 1rem;
   font-size: 1.4rem;
-  border: 1px solid var(--primary-color, #fe5d1f);
+  border: 1px solid rgba(var(--primary-color));
   padding: 7px 15px;
   color: var(--primary-color, #fe5d1f);
   border-radius: 5px;

@@ -154,7 +154,7 @@ const Space = ({ params }: PageProps) => {
                   type="checkbox"
                   className={styles.customCheckbox}
                   id="customCheckbox"
-                  checked={isDarkTheme}
+                  checked={!isDarkTheme}
                   onChange={() => toggleTheme()}
                 />
                 <label htmlFor="customCheckbox" className={styles.customLabel}>

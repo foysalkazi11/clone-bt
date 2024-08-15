@@ -20,7 +20,7 @@ $offsetX: 30rem;
     color: var(--primary-color, #fe5d1f);
   }
   &:hover {
-    border: 1px solid var(--primary-color, #fe5d1f);
+    border: 1px solid rgba(var(--primary-color));
   }
 }
 @mixin search {
@@ -37,7 +37,7 @@ $offsetX: 30rem;
     color: var(--primary-color, #fe5d1f);
   }
   &:hover {
-    border: 1px solid var(--primary-color, #fe5d1f);
+    border: 1px solid rgba(var(--primary-color));
   }
 }
 
@@ -280,6 +280,7 @@ $offsetX: 30rem;
 
 .customLabel {
   background-color: #111;
+  border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
   width: 60px; /* Set width to 60px */
   height: 30px; /* Adjust height for proportional scaling */
   border-radius: 50px;
@@ -294,7 +295,7 @@ $offsetX: 30rem;
 
 .customIconMoon,
 .customIconSun {
-  font-size: 1.2rem; /* Slightly increase icon size for new width */
+  font-size: 2.0rem; /* Slightly increase icon size for new width */
   color: #fff;
 }
 

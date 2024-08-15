@@ -53,7 +53,7 @@
 //     border: 1px solid transparent;
 //     transition: border 0.2s ease-in-out;
 //     &:hover {
-//       border: 1px solid var(--primary-color, #fe5d1f);
+//       border: 1px solid rgba(var(--primary-color));
 //     }
 //   }
 //   &__signup {
