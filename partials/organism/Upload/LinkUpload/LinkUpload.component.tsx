@@ -106,7 +106,11 @@ const LinkUpload = ({
             disabled={loading}
             // onClick={(e) => handleSubmit(e)}
           >
-            {loading ? <Spinner size={24} /> : <Icon icon={faPlus} size={24} />}
+            {loading ? (
+              <Spinner size={24} variant="white" />
+            ) : (
+              <Icon icon={faPlus} size={24} />
+            )}
           </Button>
         </form>
       </FormProvider>

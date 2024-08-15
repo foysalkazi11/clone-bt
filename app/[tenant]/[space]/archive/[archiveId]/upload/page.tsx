@@ -35,7 +35,7 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
         ...rest,
         name: title,
         linkType: LinkTypeEnum.Link,
-        thumbnail: rest.image || "",
+        // thumbnail: rest.image || "",
         url: rest.link || "",
         mediaType: MediaTypeEnum.Link,
         platform: {
@@ -81,7 +81,7 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
           name: file.name,
           image: thumbnail,
           url,
-          // downloadUrl,
+          downloadUrl,
           mediaType: MediaTypeEnum.File,
 
           // _id: id,

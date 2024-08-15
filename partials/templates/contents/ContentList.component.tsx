@@ -223,23 +223,28 @@ const ContentList = (props: ContentListProps) => {
                                   icon: faFolders,
                                   isSelected: folder.files?.includes(_id || ""),
                                   handler: () =>
-                                    toggleShelf({
-                                      files: [
-                                        {
-                                          _id: _id!,
-                                          mediaType: media.mediaType,
-                                          spaceId: spaceInfo?._id || "",
-                                          createdAt,
-                                          // roomId: roomInfo?._id,
-                                          url: media.url,
-                                          name: media.name,
-                                          hash: media.hash || "",
-                                          title: media.name || "",
-                                        },
-                                      ],
-                                      archiveId: folder._id,
-                                      spaceId,
-                                    }),
+                                    toggleShelf(
+                                      {
+                                        files: [
+                                          {
+                                            _id: _id!,
+                                            mediaType: media.mediaType,
+                                            spaceId: spaceInfo?._id || "",
+                                            createdAt,
+                                            // roomId: roomInfo?._id,
+                                            url: media.url,
+                                            name: media.name,
+                                            hash: media.hash || "",
+                                            title: media.name || "",
+                                          },
+                                        ],
+                                        archiveId: folder._id,
+                                        spaceId,
+                                      },
+                                      "ADD",
+                                      //@ts-ignore
+                                      [media],
+                                    ),
                                 })),
                               },
                             ]
@@ -274,7 +279,8 @@ const ContentList = (props: ContentListProps) => {
                                               url: url!,
                                               image: media.image,
                                               downloadUrl: media.downloadUrl,
-                                              thumbnail: media.thumbnail,
+                                              imageHash: media.thumbnail,
+                                              mediaType: media.mediaType,
                                             },
                                           ]
                                         : [],
@@ -311,6 +317,7 @@ const ContentList = (props: ContentListProps) => {
                                         {
                                           _id: _id!,
                                           mediaType: media.mediaType,
+                                          url: "",
                                         },
                                       ],
                                       archiveId: params.archiveId,
@@ -418,7 +425,7 @@ const getDetails = (content: Content, onShow: (content: Content) => void) => {
   onShow(content);
 };
 
-const ImageSkeleton = () => {
+export const ImageSkeleton = () => {
   return (
     <div className={styles.gridSkeleton}>
       <Skeleton className={styles.gridSkeleton__image} />

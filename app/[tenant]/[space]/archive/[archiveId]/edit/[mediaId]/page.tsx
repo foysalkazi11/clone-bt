@@ -25,17 +25,17 @@ import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import { useRouter } from "next/navigation";
 
 const mediaEditSchema = z.object({
-  name: z.string(),
-  description: z.string(),
-  customThumbnail: z.string(),
-  access: z.nativeEnum(SpaceAccessEnum),
-  tag: z.string(),
-  tags: z.array(z.string()),
-  groupIds: z.array(z.string()),
+  name: z.string().optional(), // Make optional
+  description: z.string().optional(), // Make optional
+  customThumbnail: z.string().optional(), // Make optional
+  access: z.nativeEnum(SpaceAccessEnum).optional(), // Make optional
+  tag: z.string().optional(), // Make optional
+  tags: z.array(z.string()).optional(), // Make optional
+  groupIds: z.array(z.string()).optional(), // Make optional
   pricing: z.object({
-    cost: z.coerce.number(),
-    currency: z.string(),
-    discount: z.coerce.number(),
+    cost: z.coerce.number().optional(), // Make optional
+    currency: z.string().optional(), // Make optional
+    discount: z.coerce.number().optional(), // Make optional
   }),
 });
 type TMediaEdit = z.infer<typeof mediaEditSchema>;
@@ -84,8 +84,9 @@ const ContentEdit = ({ params }: PageProps) => {
               ...rest,
               name,
               pricing: {
-                ...rest.pricing,
-                currency: rest.pricing.currency || "USD",
+                currency: rest?.pricing?.currency || "USD",
+                cost: rest?.pricing?.cost || 0,
+                discount: rest?.pricing?.discount || 0,
               },
             },
           },
