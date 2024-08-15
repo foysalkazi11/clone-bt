@@ -138,18 +138,44 @@ const Space = ({ params }: PageProps) => {
               {/* <button className={styles.menu__search} onClick={() => toggleTheme()}>
                 <Icon icon={isDarkTheme ? faMoon : faSun} size={16} />
               </button> */}
-              <div className={styles.menu__Theme}>
+              {/* <div className={styles.menu__Theme}>
                 <div className={styles.toggleButtonWrapper}>
                   <Togglebutton
-                    checked={isDarkTheme}
                     label="Profile View"
+                    checked={isDarkTheme}
                     onChange={() => toggleTheme()}
                   />
                   <Icon icon={isDarkTheme ? faMoon : faSun} size={20} />
                 </div>
+              </div> */}
+
+              <div className={styles.menu__Theme}>
+                <input
+                  type="checkbox"
+                  className={styles.customCheckbox}
+                  id="customCheckbox"
+                  checked={isDarkTheme}
+                  onChange={() => toggleTheme()}
+                />
+                <label htmlFor="customCheckbox" className={styles.customLabel}>
+
+                  {/* Sun icon */}
+                  <FontAwesomeIcon
+                    icon={faSun}
+                    className={styles.customIconSun}
+                  />
+
+                  {/* Moon icon */}
+                  <FontAwesomeIcon
+                    icon={faMoon}
+                    className={styles.customIconMoon}
+                  />
+                  {/* The ball that moves */}
+                  <span className={styles.customBall}></span>
+                </label>
               </div>
             </div>
-            
+
             <HideOnMobile>
               <LinkButtons />
             </HideOnMobile>
@@ -218,7 +244,7 @@ const Space = ({ params }: PageProps) => {
           </div>
         </div>
       </div>
-    </Fragment>
+    </Fragment >
   );
 };
 
