@@ -226,23 +226,28 @@ const ContentList = (props: ContentListProps) => {
                                   icon: faFolders,
                                   isSelected: folder.files?.includes(_id || ""),
                                   handler: () =>
-                                    toggleShelf({
-                                      files: [
-                                        {
-                                          _id: _id!,
-                                          mediaType: media.mediaType,
-                                          spaceId: spaceInfo?._id || "",
-                                          createdAt,
-                                          // roomId: roomInfo?._id,
-                                          url: media.url,
-                                          name: media.name,
-                                          hash: media.hash || "",
-                                          title: media.title || "",
-                                        },
-                                      ],
-                                      archiveId: folder._id,
-                                      spaceId,
-                                    }),
+                                    toggleShelf(
+                                      {
+                                        files: [
+                                          {
+                                            _id: _id!,
+                                            mediaType: media.mediaType,
+                                            spaceId: spaceInfo?._id || "",
+                                            createdAt,
+                                            // roomId: roomInfo?._id,
+                                            url: media.url,
+                                            name: media.name,
+                                            hash: media.hash || "",
+                                            title: media.title || "",
+                                          },
+                                        ],
+                                        archiveId: folder._id,
+                                        spaceId,
+                                      },
+                                      "ADD",
+                                      //@ts-ignore
+                                      [media],
+                                    ),
                                 })),
                               },
                             ]
