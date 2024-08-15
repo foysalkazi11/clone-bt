@@ -26,11 +26,9 @@ import Video from "./partials/Video";
 import Unsupported from "./partials/Unsupported";
 import Document from "./partials/Document";
 import Image from "./partials/Image";
-import { ContentsQuery, MediaTypeEnum } from "@type/graphql";
+import { ContentFragment, MediaTypeEnum } from "@type/graphql";
 
 type ViewerProps = ReturnType<typeof useModal>;
-export type Content = ContentsQuery["listUserFileBundle"]["mediaData"][number];
-export type ContentMedia = Content;
 
 const Viewer = (props: ViewerProps) => {
   const { content, show, onHide } = props;
@@ -75,7 +73,7 @@ const Viewer = (props: ViewerProps) => {
 
 export default Viewer;
 
-const Frame = (props: ContentMedia) => {
+const Frame = (props: ContentFragment) => {
   const { mediaType } = props;
 
   if (mediaType === MediaTypeEnum.Video) return <Video {...props} />;
@@ -88,9 +86,9 @@ const Frame = (props: ContentMedia) => {
 
 export const useModal = () => {
   const [modal, setModal] = useState(false);
-  const [content, setContent] = useState<Content | null>(null);
+  const [content, setContent] = useState<ContentFragment | null>(null);
 
-  const showModal = (content: Content) => {
+  const showModal = (content: ContentFragment) => {
     setModal(true);
     setContent(content);
   };

@@ -73,6 +73,7 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
           url,
           name: file.name,
           mediaType: MediaTypeEnum.Image,
+          image: thumbnail,
           // _id: id,
         });
       } else {

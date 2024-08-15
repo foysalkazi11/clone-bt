@@ -111,13 +111,7 @@ gql(`
       image
     }
     files {
-      _id
-      name
-      url
-      image
-      hash
-      size
-      downloadUrl
+      ...Content
     }
     parentId
     isPinned

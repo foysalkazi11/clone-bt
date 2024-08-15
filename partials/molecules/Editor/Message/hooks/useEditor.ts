@@ -2,6 +2,7 @@ import React, { ForwardedRef, useImperativeHandle, useState } from "react";
 import { ImageState } from "../partials/Image";
 import { FileState } from "../partials/File";
 import { Editor } from "@tiptap/react";
+import { ContentFragment } from "@type/graphql";
 
 export interface EditorRef {
   focus: () => void;
@@ -14,11 +15,10 @@ export interface EditorRef {
 interface EditorProps {
   ref: ForwardedRef<EditorRef | null>;
   editor: Editor | null;
-  setImages: Dispatch<ImageState[]>;
-  setFiles: Dispatch<FileState[]>;
+  setContents: Dispatch<ContentFragment[]>;
 }
 const useEditorHandler = (props: EditorProps) => {
-  const { ref, editor, setImages, setFiles } = props;
+  const { ref, editor, setContents } = props;
   const [editId, setEditId] = useState("");
   useImperativeHandle(ref, () => ({
     focus() {
@@ -59,8 +59,7 @@ const useEditorHandler = (props: EditorProps) => {
     reset() {
       setEditId("");
       editor?.commands.clearContent();
-      setImages([]);
-      setFiles([]);
+      setContents([]);
     },
     getText(message: string) {
       /** Temporary storing text in the editor */

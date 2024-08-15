@@ -30,7 +30,7 @@ import { formatDateDetails } from "utils/date/formateDate";
 import { useSpace } from "context/Space.context";
 import { usePanel } from "context/Panel.context";
 import { useParams } from "next/navigation";
-import { Content } from "../Docviewer/Viewer.component";
+import { ContentFragment } from "@type/graphql";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -53,7 +53,7 @@ interface PostProps extends Message {
   /** To show action menu */
   hasActions?: boolean;
   /** Handler for opening file or image in modal */
-  onModal?: (context: Content) => void;
+  onModal?: (context: ContentFragment) => void;
   /** Handler for replying to a post */
   onReply?: () => void;
   /** Handler for displaying menu on mobile version */

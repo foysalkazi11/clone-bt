@@ -1,7 +1,7 @@
 import React from "react";
-import { ContentMedia } from "../Viewer.component";
+import { ContentFragment } from "@type/graphql";
 
-const ExternalLink = (props: ContentMedia) => {
+const ExternalLink = (props: ContentFragment) => {
   const { name, url } = props;
   return (
     <iframe
