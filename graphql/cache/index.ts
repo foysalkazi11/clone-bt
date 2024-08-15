@@ -46,7 +46,6 @@ const cache: InMemoryCacheConfig = {
           ],
           merge(existing, incoming) {
             const existingMedia = [...(existing?.mediaData || [])];
-
             incoming?.mediaData.forEach((iMedia: any) => {
               const isExisting = existingMedia.some(
                 (eMedia: any) => eMedia.__ref === incoming.__ref,
