@@ -31,6 +31,7 @@ import { useSpace } from "context/Space.context";
 import { usePanel } from "context/Panel.context";
 import { useParams } from "next/navigation";
 import { ContentFragment } from "@type/graphql";
+import ContentPreview from "../Editor/Message/partials/ContentPreview";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -96,6 +97,7 @@ const Post = (props: PostProps) => {
     emojis,
     blogs,
     inheritance,
+    files,
   } = message;
   // console.log(createdAt);
 
@@ -226,12 +228,13 @@ const Post = (props: PostProps) => {
           />
         </div>
         {link && <LinkPreview {...link} />}
-        {/* {images && images.length > 0 ? (
-          <Images images={images as Image[]} onModal={onModal} />
-        ) : null}
-        {files && files.length > 0 ? (
-          <Files files={files} onModal={onModal} />
-        ) : null} */}
+        <section className={styles.files}>
+          {files &&
+            files.length > 0 &&
+            files.map((file) => (
+              <ContentPreview key={file._id} content={file} onModal={onModal} />
+            ))}
+        </section>
         {emojis && emojis.length > 0 ? (
           <Emojis id={_id!} emojis={emojis} onReact={onReact} />
         ) : null}

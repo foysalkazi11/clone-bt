@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/alt-text */
 /* eslint-disable react-hooks/rules-of-hooks */
 "use client";
 import React, { Fragment, useMemo, useState } from "react";
@@ -77,10 +78,10 @@ const Frame = (props: ContentFragment) => {
   const { mediaType } = props;
 
   if (mediaType === MediaTypeEnum.Video) return <Video {...props} />;
-  else if (mediaType === MediaTypeEnum.Image)
-    return <Image image={"/background/background.jpg"} alt="" />;
+  else if (mediaType === MediaTypeEnum.Image) return <Image {...props} />;
   else if (mediaType === MediaTypeEnum.Link) return <ExternalLink {...props} />;
   else if (mediaType === MediaTypeEnum.File) return <Document {...props} />;
+  else if (mediaType === MediaTypeEnum.Audio) return <Audio {...props} />;
   else return <Unsupported />;
 };
 
@@ -89,6 +90,7 @@ export const useModal = () => {
   const [content, setContent] = useState<ContentFragment | null>(null);
 
   const showModal = (content: ContentFragment) => {
+    console.log(content);
     setModal(true);
     setContent(content);
   };

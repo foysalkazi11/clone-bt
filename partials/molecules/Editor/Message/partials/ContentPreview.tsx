@@ -8,26 +8,32 @@ import React from "react";
 import { useSubscription } from "@apollo/client";
 import { SUBSCRIBE_CONTENT_UPLOAD } from "@graphql/contents.graphql";
 import { ContentFragment, MediaTypeEnum } from "@type/graphql";
+import { EModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
 
 interface ContentPreviewProps {
   content: ContentFragment;
-  setContents: Dispatch<ContentFragment[]>;
-  onRemoveFile: (file: ContentFragment) => void;
+  setContents?: Dispatch<ContentFragment[]>;
+  onRemoveFile?: (file: ContentFragment) => void;
+  onModal?: EModal;
 }
 const ContentPreview = (props: ContentPreviewProps) => {
-  const { content, setContents, onRemoveFile } = props;
+  const { content, setContents, onModal, onRemoveFile } = props;
   useSubscription(SUBSCRIBE_CONTENT_UPLOAD, {
     variables: { fileId: content._id },
     onData({ data }) {
-      setContents((prevContents) =>
-        prevContents.map((c) =>
-          c._id === content._id ? { ...c, loading: false } : c,
-        ),
-      );
+      setContents &&
+        setContents((prevContents) =>
+          prevContents.map((c) =>
+            c._id === content._id ? { ...c, loading: false } : c,
+          ),
+        );
     },
   });
   return (
-    <figure className={styles.files}>
+    <figure
+      className={styles.files}
+      onClick={() => onModal && onModal(content)}
+    >
       <Icon>
         {
           FILE_TYPE_ICONS[
@@ -44,13 +50,15 @@ const ContentPreview = (props: ContentPreviewProps) => {
       {content.loading ? (
         <Spinner size={16} variant="primary" className={styles.loader} />
       ) : null}
-      <button
-        title="Remove file"
-        className={styles.closebutton}
-        onClick={() => onRemoveFile(content)}
-      >
-        <Icon icon={faTimes} size={12} />
-      </button>
+      {onRemoveFile && (
+        <button
+          title="Remove file"
+          className={styles.closebutton}
+          onClick={() => onRemoveFile(content)}
+        >
+          <Icon icon={faTimes} size={12} />
+        </button>
+      )}
     </figure>
   );
 };
