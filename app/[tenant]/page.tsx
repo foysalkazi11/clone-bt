@@ -6,6 +6,7 @@ import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.compon
 import {
   IconDefinition,
   faFlagPennant,
+  faMoon,
   faSearch,
   faSliders,
   faSun,
@@ -19,7 +20,7 @@ import {
 } from "@graphql/space.graphql";
 import styles from "./page.module.scss";
 import Link from "next/link";
-import React, { Fragment, useEffect } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import routes from "routes";
 import { useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
@@ -38,6 +39,8 @@ import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import Hero from "@atomic/organism/Hero/Hero.component";
 import Header from "@atomic/organism/Header/space/Header.component";
+import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 interface SpaceProps {
   params: {
     tenant: string;
@@ -96,31 +99,25 @@ const Space = ({ params }: PageProps) => {
   //     }
   //   }
   // };
+  const [isDarkTheme, setIsDarkTheme] = useState(false);
 
+  useEffect(() => {
+    // Initialize the theme based on the current class
+    setIsDarkTheme(document.documentElement.classList.contains('dark'));
+  }, []);
   const toggleTheme = async () => {
     if (document.documentElement.classList.contains('dark')) {
       document.documentElement.classList.remove('dark');
       document.documentElement.classList.add('light');
+      setIsDarkTheme(false);
     } else {
       document.documentElement.classList.remove('light');
       document.documentElement.classList.add('dark');
+      setIsDarkTheme(true);
     }
-    // const getTheme = localStorage.getItem('theme');
-    // const currentTheme = getTheme === 'light' ? 'dark' : 'light';
-    // removeOldClass();
-    // localStorage.setItem('theme', currentTheme);
-    // document.documentElement.setAttribute('data-theme', currentTheme);
-    // document.body.classList.add(`${currentTheme}-theme`);
-  };
-  function setLightTheme() {
-    document.documentElement.classList.remove('dark');
-    document.documentElement.classList.add('light');
-  }
 
-  function setDarkTheme() {
-    document.documentElement.classList.remove('light');
-    document.documentElement.classList.add('dark');
-  }
+  };
+
   return (
     <Fragment>
       <HideOnDesktop style={{ padding: "8rem 2rem 0 2rem" }}>
@@ -138,11 +135,21 @@ const Space = ({ params }: PageProps) => {
                 <Icon icon={faSearch} size={16} />
               </button>
 
-              <button className={styles.menu__search} onClick={() => toggleTheme()}>
-                <Icon icon={faSun} size={16} />
-              </button>
-
+              {/* <button className={styles.menu__search} onClick={() => toggleTheme()}>
+                <Icon icon={isDarkTheme ? faMoon : faSun} size={16} />
+              </button> */}
+              <div className={styles.menu__Theme}>
+                <div className={styles.toggleButtonWrapper}>
+                  <Togglebutton
+                    checked={isDarkTheme}
+                    label="Profile View"
+                    onChange={() => toggleTheme()}
+                  />
+                  <Icon icon={isDarkTheme ? faMoon : faSun} size={20} />
+                </div>
+              </div>
             </div>
+            
             <HideOnMobile>
               <LinkButtons />
             </HideOnMobile>

@@ -106,15 +106,25 @@ body {
   font-size: 1.6rem;
   font-family: var(--font-inter), Arial, Helvetica, sans-serif;
   color: var(--color-text);
+  // SCSS fallback for when the CSS variable is not available
+  // $primary-color-fallback: #228be6; // Hex color for SCSS
+  // $lighter-color: lighten($primary-color-fallback, 100%); // SCSS lightened fallback
+
+  // .Sidemenu_link--active {
+  //   background-color: var(--primary-color, $lighter-color);
+  
+  // }
 }
+
+
 :root {
   /* this has to be set to switch between light or dark */
   color-scheme: light dark;
 }
-* {
-  background-color: light-dark(var(--light-bg), var(--dark-bg));
-  // color: light-dark(var(--light-color), var(--dark-color)); // dont add here direct becuse add in icon also so 
-}
+// * {
+//   background-color: light-dark(var(--light-bg), var(--dark-bg));
+//   // color: light-dark(var(--light-color), var(--dark-color)); // dont add here direct becuse add in icon also so 
+// }
 svg{
   // color: transparent;
   background: unset;

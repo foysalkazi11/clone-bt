@@ -36,8 +36,8 @@ const tenantDefault: TTenant = {
     tenantName: "",
     description: "",
     replyToEmail: "",
-    primaryColor: "#fe5d1f",
-    secondaryColor: "#28c397",
+    primaryColor: "",
+    secondaryColor: "",
 };
 
 const TenantProfile = ({ params }: PageProps) => {
@@ -74,6 +74,21 @@ const TenantProfile = ({ params }: PageProps) => {
     const [banner, setBanner] = useState<File | string>("");
     const [hubCover, setHubCover] = useState<File | string>("");
 
+    const converttoRGB = (hex: string) => {
+        if (hex.startsWith('#')) {
+            hex = hex.slice(1);
+        }
+        // Ensure the hex string is exactly 6 characters long
+        if (hex.length !== 6) {
+            throw new Error("Invalid hex color format");
+        }
+        const r = parseInt(hex.substring(0, 2), 16);
+        const g = parseInt(hex.substring(2, 4), 16);
+        const b = parseInt(hex.substring(4, 6), 16);
+        return `${r}, ${g}, ${b}`;
+    }
+
+
     const onEditTenant: SubmitHandler<TTenant> = async (data) => {
         let logoUrl, bannerUrl, hubCoverUrl;
         if (logo instanceof File) {
@@ -104,7 +119,10 @@ const TenantProfile = ({ params }: PageProps) => {
         } else hubCoverUrl = hubCover;
 
         // console.log({ logoUrl, bannerUrl, hubCoverUrl });
-
+        const primaryColorSend = await converttoRGB(data.primaryColor);
+        console.log(primaryColorSend);
+        
+        const secondaryColorSend = await converttoRGB(data.secondaryColor);
         await editTenant({
             variables: {
                 input: {
@@ -114,13 +132,17 @@ const TenantProfile = ({ params }: PageProps) => {
                         logo: logoUrl,
                         banner: bannerUrl,
                         hubCover: hubCoverUrl,
+                        primaryColor: primaryColorSend,
+                        secondaryColor: secondaryColorSend,
                     },
                 },
             },
         });
         toastSuccess("Successfully updated the tenant");
-        document.documentElement.style.setProperty('--primary-color', data.primaryColor);
-        document.documentElement.style.setProperty('--secondary-color', data.secondaryColor);
+        // document.documentElement.style.setProperty('--primary-color', data.primaryColor);
+        // document.documentElement.style.setProperty('--secondary-color', data.secondaryColor);
+        document.documentElement.style.setProperty('--primary-color', primaryColorSend);
+        document.documentElement.style.setProperty('--secondary-color', secondaryColorSend);
 
     };
 

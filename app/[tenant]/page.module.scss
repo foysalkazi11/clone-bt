@@ -59,7 +59,7 @@ $offsetX: 30rem;
 }
 
 .headline {
-  color: #303030;
+  color: light-dark(var(--light-color), var(--dark-color));
   font-size: 1.8rem;
   font-weight: 500;
   padding: 1.5rem 0.5rem;
@@ -123,6 +123,25 @@ $offsetX: 30rem;
     @include search;
     margin-left: 2rem;
   }
+  &__Theme{
+    margin-left: 2rem;
+  }
+  &__toggleButtonWrapper{
+    
+    &__toggleButton {
+      margin-right: 2rem;
+      background-color: var(--primary-color, #fe5d1f);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 5px;
+      font-size: 1.6rem;
+      cursor: pointer;
+      &:hover {
+        background-color: var(--primary-opacity);
+      }
+    }
+  }
   &__mybutton {
     @include button;
     color: var(--primary-color, #fe5d1f);
@@ -148,6 +167,7 @@ $offsetX: 30rem;
       @include flex(center);
       border-radius: 50%;
     }
+   
   }
 }
 
@@ -238,4 +258,13 @@ $offsetX: 30rem;
       padding-right: 1.6rem;
     }
   }
+}
+
+.toggleButtonWrapper {
+  display: flex;
+  align-items: center;
+}
+
+.toggleButtonWrapper .fa-icon {
+  margin-left: 8px; // Adjust the spacing as needed
 }

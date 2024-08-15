@@ -6,7 +6,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: #f7fafc;
+  // background-color: #f7fafc;
   padding: 10px 30px;
   border-top: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
   transition: all 0.01s;
@@ -40,7 +40,8 @@
     border-radius: 7px;
     &:hover,
     &--active {
-      background-color: #e1f3ff;
+      background-color: light-dark(var(--light-border-theme), var(--dark-border-theme));;
+      // background-color: #e1f3ff;
     }
   }
   &__folders {
@@ -87,7 +88,7 @@
 }
 
 .editor {
-  border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
+  border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
   background-color: #f8f8f8;
   overflow: hidden;
   transition: all 0.3s;
@@ -118,8 +119,8 @@
   &__field {
     // When the editor hook has not run yet
     min-height: 6rem;
-    border-radius: 9px;
-    background-color: #fff;
+    // border-radius: 9px;
+    // background-color: #fff;
     padding: 2rem;
     overflow: auto;
     @include EditorContent();
