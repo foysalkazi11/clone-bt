@@ -130,7 +130,7 @@ $offsetX: 30rem;
     
     &__toggleButton {
       margin-right: 2rem;
-      background-color: var(--primary-color, #fe5d1f);
+      background-color: rgba(var(--primary-color));
       color: white;
       border: none;
       padding: 0.5rem 1rem;
@@ -160,7 +160,7 @@ $offsetX: 30rem;
       position: absolute;
       right: -1rem;
       top: -1rem;
-      background-color: var(--primary-color, #fe5d1f);
+      background-color: rgba(var(--primary-color));
       color: white;
       height: 2rem;
       width: 2rem;

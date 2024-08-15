@@ -93,7 +93,7 @@ $sideTrayWidth: 39rem;
   background-color: var(--color-white);
   &:hover {
     color: var(--color-white);
-    background-color: var(--primary-color, #fe5d1f);
+    background-color: rgba(var(--primary-color));
   }
 }
 

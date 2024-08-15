@@ -81,7 +81,7 @@ $sideTrayWidth: 0px;
   }
   &__right:hover .button {
     color: var(--color-white);
-    background-color: var(--primary-color, #fe5d1f);
+    background-color: rgba(var(--primary-color));
   }
 
   &__left:hover .image {
@@ -89,7 +89,7 @@ $sideTrayWidth: 0px;
   }
   &__left:hover .button {
     color: var(--color-white);
-    background-color: var(--primary-color, #fe5d1f);
+    background-color: rgba(var(--primary-color));
   }
 }
 
@@ -122,14 +122,17 @@ $sideTrayWidth: 0px;
   border-top-right-radius: 7px;
   border-bottom-right-radius: 7px;
   border: 1px solid rgba(var(--primary-color));
-  // background-color: var(--primary-color, #fe5d1f);
+  // background-color: rgba(var(--primary-color));
   // background-color: var(--color-white);
 
+  svg{
+    color: unset;
+  }
   @include respond(md) {
     width: 30px;
     height: 30px;
     color: var(--color-white);
-    background-color: var(--primary-color, #fe5d1f);
+    background-color: rgba(var(--primary-color));
 
     > svg {
       height: 16px !important;
@@ -138,7 +141,7 @@ $sideTrayWidth: 0px;
   }
   &:hover {
     color: var(--color-white);
-    background-color: var(--primary-color, #fe5d1f);
+    background-color: rgba(var(--primary-color));
   }
 }
 

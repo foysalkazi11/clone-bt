@@ -123,14 +123,15 @@
     text-align: left;
   }
   &:hover {
-    background-color: rgba(var(--primary-color), 0.3);
+
+    background-color: rgba(var(--primary-color), 0.5);
   }
   &--active,
   &--active:hover {
     background-color: rgba(var(--primary-color), 0.3);
   }
   &__notification {
-    background-color: var(--primary-color, #fe5d1f);
+    background-color: rgba(var(--primary-color));
     display: block;
     padding: 3px 10px;
     border-radius: 10px;

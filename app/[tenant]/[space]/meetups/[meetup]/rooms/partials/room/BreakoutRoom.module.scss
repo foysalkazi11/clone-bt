@@ -59,7 +59,7 @@
     border-radius: 15px;
     flex-shrink: 0;
     > svg {
-      background-color: var(--primary-color, #fe5d1f);
+      background-color: rgba(var(--primary-color));
       padding: 5px;
       color: white;
       border-radius: 50%;
