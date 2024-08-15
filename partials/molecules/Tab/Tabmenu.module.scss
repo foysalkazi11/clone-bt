@@ -51,7 +51,7 @@
       background-color: transparent;
       font-size: 1.6rem;
       &.active {
-        border-color: var(--secondary-color);
+        border-color: rgba(var(--secondary-color));
         color: #333;
       }
     }

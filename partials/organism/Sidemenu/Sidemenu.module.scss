@@ -8,7 +8,6 @@
   );
 }
 
-
 @mixin title {
   font-size: 2.1rem;
   font-weight: 400;
@@ -40,7 +39,7 @@
     justify-content: space-between;
     flex-shrink: 0;
     > span > a > svg {
-      color: var(--primary-color, #fe5d1f);
+      color: rgb(var(--primary-color));
     }
     // title
     > h3 {
@@ -68,7 +67,7 @@
         width: 24px;
       }
       &:hover svg {
-        color: var(--primary-color);
+        color: rgba(var(--primary-color));
       }
     }
   }
@@ -110,7 +109,8 @@
   // Icon
   &__icon {
     margin-right: 2rem;
-    color: var(--sec-color, #fe5d1f);
+    color: rgba(var(--primary-color));
+    // color: var(--sec-color, #fe5d1f);
   }
   // svg {
   //   margin-right: 2rem;
@@ -123,17 +123,11 @@
     text-align: left;
   }
   &:hover {
-    background-color: rgba(var(--primary-color));
-
-    // background-color: var(--primary-color); /* Use the color directly */
-    // filter: brightness(180%); /* Lighten the color by 60% */
-    // background-color: rgba(from var(--primary-color) r g b / 1.6);
+    background-color: rgba(var(--primary-color), 0.3);
   }
   &--active,
   &--active:hover {
-    background-color: rgba(var(--primary-color));
-    // background-color: rgba(var(--primary-color),0.9);
-
+    background-color: rgba(var(--primary-color), 0.3);
   }
   &__notification {
     background-color: var(--primary-color, #fe5d1f);
@@ -158,4 +152,3 @@
     width: 100%;
   }
 }
-

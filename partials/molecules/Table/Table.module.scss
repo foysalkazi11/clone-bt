@@ -92,9 +92,9 @@
   tbody {
     tr {
       font-size: 1.4rem;
-      color: #70778b;
+      color: light-dark(#8a8a8a, #f2f2f2);;
       &:hover {
-        background-color: #f2f2f2;
+        background-color: light-dark(#f2f2f2, #8a8a8a);
         @include respond(md) {
           background-color: light-dark(var(--light-bg), var(--dark-bg));
         }

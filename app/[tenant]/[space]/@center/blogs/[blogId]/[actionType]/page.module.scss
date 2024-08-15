@@ -91,7 +91,7 @@
     border-radius: 5px;
     font-size: 1.6rem;
     display: block;
-    background: var(--primary-color);
+    background: rgba(var(--primary-color));
     &:disabled {
       background: rgb(141, 141, 141);
       cursor: not-allowed;

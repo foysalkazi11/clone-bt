@@ -135,7 +135,7 @@ const Link = (props: LinkProps) => {
 
   return (
     <div
-     style={active ? { backgroundColor: baseColor } : {}}
+    //  style={active ? { backgroundColor: baseColor } : {}}
     >
       <Anchor
         panel="right"

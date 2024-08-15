@@ -35,10 +35,10 @@
     transform: translateY(-50%) scale(0.9);
   }
   &__input__secondary:focus {
-    border-color: var(--secondary-color);
+    border-color: rgba(var(--secondary-color));
   }
   &__input__secondary:focus + label {
-    color: var(--secondary-color);
+    color: rgba(var(--secondary-color));
     top: 0;
     transform: translateY(-50%) scale(0.9);
   }

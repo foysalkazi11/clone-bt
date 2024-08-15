@@ -52,7 +52,7 @@ $headerHeight: 6.5rem;
         width: 24px;
       }
       &:hover svg {
-        color: var(--primary-color);
+        color: rgba(var(--primary-color));
       }
     }
   }

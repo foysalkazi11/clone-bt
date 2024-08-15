@@ -75,7 +75,7 @@ $offsetX: 30rem;
     font-size: 1.6rem;
     font-weight: 400;
     line-height: 1.9rem;
-    color: var(--primary-color);
+    color: rgba(var(--primary-color));
     align-items: end;
   }
 }
@@ -218,7 +218,7 @@ $offsetX: 30rem;
       font-size: 1.6rem;
       font-weight: 400;
       line-height: 1.9rem;
-      color: var(--primary-color);
+      color: rgba(var(--primary-color));
     }
   }
 

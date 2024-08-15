@@ -56,9 +56,9 @@
     transition: color 0.3s ease-out;
   }
   &:hover {
-    border-color: var(--primary-color);
+    border-color: rgba(var(--primary-color));
     svg {
-      color: var(--primary-color);
+      color: rgba(var(--primary-color));
     }
   }
 }
@@ -129,8 +129,8 @@
 
 .btn-icon-secondary {
   @extend .btn-icon;
-  border-color: var(--secondary-color);
-  background-color: var(--secondary-color);
+  border-color: rgba(var(--secondary-color));
+  background-color: rgba(var(--secondary-color));
   color: white;
   &:hover {
     // background-color: lighten($color: var(--secondary-color), $amount: 5);

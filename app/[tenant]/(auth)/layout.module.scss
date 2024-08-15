@@ -138,11 +138,11 @@
     border-radius: 9px;
     border: 2px solid #aaa;
     &:focus {
-      border-color: var(--primary-color);
+      border-color: rgba(var(--primary-color));
     }
   }
   button {
-    background-color: var(--primary-color);
+    background-color: rgba(var(--primary-color));
     color: white;
     font-size: 1.6rem;
     height: 5rem;

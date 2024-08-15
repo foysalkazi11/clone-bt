@@ -89,7 +89,7 @@
 
 .btn-secondary {
   @extend %btn;
-  background: var(--secondary-color);
+  background: rgba(var(--secondary-color));
   color: white;
   &:hover {
     // background-color: lighten($color: var(--secondary-color), $amount: 5);
@@ -98,7 +98,7 @@
 
 .btn-tertiary {
   @extend %btn;
-  background: var(--secondary-color);
+  background: rgba(var(--secondary-color));
   color: white;
   &:hover {
     // background-color: lighten($color:  var(--secondary-color), $amount: 5);
@@ -149,11 +149,11 @@
 
 .btn-outline-secondary {
   @extend %btn-outline;
-  border-color: var(--secondary-color);
-  color: var(--secondary-color);
+  border-color: rgba(var(--secondary-color));
+  color: rgba(var(--secondary-color));
   transition: 0.3s;
   &:hover {
-    background-color: var(--secondary-color);
+    background-color: rgba(var(--secondary-color));
     color: white;
     border: 1px solid transparent;
   }

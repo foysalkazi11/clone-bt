@@ -36,7 +36,7 @@
     // color: #1c1c1c;
     text-wrap: nowrap;
     svg {
-      color: var(--secondary-color);
+      color: rgba(var(--secondary-color));
     }
     @include respond(md) {
       &__text {

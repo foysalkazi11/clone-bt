@@ -99,9 +99,9 @@ $sideTrayWidth: 0px;
   cursor: pointer;
   transition: all;
   transition-duration: 0.2s;
-  color: var(--primary-color);
+  color: rgba(var(--primary-color));
   img {
-    color: var(--primary-color);
+    color: rgba(var(--primary-color));
     width: 50px;
   }
   @include respond(md) {

@@ -78,7 +78,7 @@
     margin: 5px 0;
   }
   label {
-    border: 1px dashed var(--secondary-color);
+    border: 1px dashed rgba(var(--secondary-color));
     // background-color: #efefef;
     height: 11.2rem;
     width: 100%;
@@ -93,7 +93,7 @@
       font-size: 1.4rem;
       line-height: 2rem;
       i {
-        color: var(--secondary-color);
+        color: rgba(var(--secondary-color));
       }
     }
   }
