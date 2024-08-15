@@ -51,7 +51,7 @@ const cache: InMemoryCacheConfig = {
               const isExisting = existingMedia.some(
                 (eMedia: any) => eMedia.__ref === incoming.__ref,
               );
-              if (!isExisting) existingMedia.push(iMedia);
+              if (!isExisting) existingMedia.unshift(iMedia);
             });
 
             return { ...incoming, mediaData: existingMedia };

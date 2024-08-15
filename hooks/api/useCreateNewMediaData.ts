@@ -1,4 +1,4 @@
-import { useMutation } from "@apollo/client";
+import { ApolloCache, useMutation } from "@apollo/client";
 import {
   CREATE_NEW_MEDIA_DATA,
   GET_SHELF_CONTENT,
@@ -7,10 +7,12 @@ import {
   FileBundleSortEnum,
   MediaTypeEnum,
   NewMediaDataInput,
+  ShelfContentQuery,
 } from "@type/graphql";
 
 const useCreateNewMediaData = () => {
   const [updateShelf] = useMutation(CREATE_NEW_MEDIA_DATA);
+  const updateShelfData = useUpdateShelfDate();
   const addToNewMediaData = async (input: NewMediaDataInput) => {
     await updateShelf({
       variables: {
@@ -18,37 +20,54 @@ const useCreateNewMediaData = () => {
       },
       update(cache, mediaData) {
         if (!mediaData) return;
-        cache.updateQuery(
-          {
-            query: GET_SHELF_CONTENT,
-            variables: {
-              archiveId: input.archiveId,
-              limit: 5,
-              mediaType: MediaTypeEnum.All,
-              searchTerm: "",
-              sortBy: FileBundleSortEnum.Ascending,
-              nextToken: null,
-              userId: "",
-              fileType: "",
-            },
-          },
-          (data) => {
-            if (!data) return;
-            return {
-              getAllMediaDataByArchiveId: {
-                ...data.getAllMediaDataByArchiveId,
-                mediaData: [
-                  ...(mediaData?.data?.createNewMediaData?.mediaData || []),
-                  // ...data.getAllMediaDataByArchiveId.mediaData,
-                ],
-              },
-            };
-          },
+        updateShelfData(
+          input.archiveId,
+          cache,
+          mediaData?.data?.createNewMediaData?.mediaData || [],
         );
       },
     });
   };
   return addToNewMediaData;
+};
+export type TNewMediaData =
+  ShelfContentQuery["getAllMediaDataByArchiveId"]["mediaData"];
+export const useUpdateShelfDate = () => {
+  const updateShelfData = (
+    archiveId: string,
+    cache: ApolloCache<any>,
+    newData: TNewMediaData,
+  ) => {
+    cache.updateQuery(
+      {
+        query: GET_SHELF_CONTENT,
+        variables: {
+          archiveId: archiveId,
+          limit: 5,
+          mediaType: MediaTypeEnum.All,
+          searchTerm: "",
+          sortBy: FileBundleSortEnum.Ascending,
+          nextToken: null,
+          userId: "",
+          fileType: "",
+        },
+      },
+      (data) => {
+        if (!data) return;
+        return {
+          getAllMediaDataByArchiveId: {
+            ...data.getAllMediaDataByArchiveId,
+            mediaData: [
+              ...(newData || []),
+              // ...data.getAllMediaDataByArchiveId.mediaData,
+            ],
+          },
+        };
+      },
+    );
+  };
+
+  return updateShelfData;
 };
 
 export default useCreateNewMediaData;
