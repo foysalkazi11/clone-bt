@@ -50,10 +50,15 @@ const LinkUpload = ({
       const { data } = await handleLinkPreview({
         variables: { link: inputData?.link },
       });
-      const response: LinkPreviewQuery["linkPreview"] | undefined =
-        data?.linkPreview;
+      const response = data?.linkPreview;
 
-      let newLink = { ...response, isUpdatedBackend: false };
+      let newLink: TLinkInfo = {
+        ...response,
+        isUpdatedBackend: false,
+        link: response?.link || "",
+        image: response?.image || "",
+        title: response?.title || "",
+      };
       setLinkInfo((pre) => [newLink, ...(pre || [])]);
       methods.reset();
       await onLinkUploadToBacked([newLink]);
@@ -106,11 +111,7 @@ const LinkUpload = ({
             disabled={loading}
             // onClick={(e) => handleSubmit(e)}
           >
-            {loading ? (
-              <Spinner size={24} variant="white" />
-            ) : (
-              <Icon icon={faPlus} size={24} />
-            )}
+            {loading ? <Spinner size={24} /> : <Icon icon={faPlus} size={24} />}
           </Button>
         </form>
       </FormProvider>

@@ -124,16 +124,6 @@ const usePostMessage = (
           optimisticResponse: {
             createMessage: optimisticPost,
           },
-          update(cache, { data }) {
-            if (!data || !data?.createMessage) return;
-            mediaId
-              ? addCommentToMedia(cache, data?.createMessage, {
-                  ...post,
-                  receiver,
-                  mediaId,
-                })
-              : addMessageToThread(cache, data?.createMessage);
-          },
         });
       }
       onReset();
