@@ -28,7 +28,7 @@ const useFilterContent = () => {
     useState<TMediaFilterCriteria>({
       userId: "",
       fileType: "",
-      sortBy: FileBundleSortEnum.Ascending,
+      sortBy: FileBundleSortEnum.NewFirst,
       mediaType: MediaTypeEnum.All,
       mediaSelectedType: MediaTypeEnum.All,
     });
