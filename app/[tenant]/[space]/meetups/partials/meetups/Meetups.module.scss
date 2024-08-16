@@ -14,7 +14,7 @@
   }
   &__actions {
     > button {
-      border: 1px solid #707070;
+      border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
       border-radius: 50%;
       padding: 8px;
       &:not(:last-child) {
