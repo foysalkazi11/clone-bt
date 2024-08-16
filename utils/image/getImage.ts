@@ -5,3 +5,7 @@ function getImage(image: string | File | Image) {
 }
 
 export default getImage;
+
+export const getPlaceholderImage = () => {
+  return "/placeholder/view.png";
+};
