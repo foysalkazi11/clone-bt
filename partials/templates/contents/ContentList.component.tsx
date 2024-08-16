@@ -78,6 +78,10 @@ const ContentList = (props: ContentListProps) => {
         contents.map((media, index) => {
           const {
             _id,
+            name,
+            type,
+            url,
+            mediaType,
             senderInfo,
             roomInfo,
             spaceInfo,
@@ -85,7 +89,6 @@ const ContentList = (props: ContentListProps) => {
             //media,
             modifiedAt,
           } = media;
-          const { name, hash, type, url, mediaType } = media;
           const { thumbnail, icon } = getImage(media);
           const timestamp = createdAt && getDateDistance(createdAt);
           const isLastItem = index + 1 === contents.length;
@@ -388,40 +391,15 @@ function MediaHeading({ name }: { name: string }) {
   );
 }
 
-export function getImage(media: Content): {
-  thumbnail: string;
-  icon: string;
-} {
-  const type = media?.mediaType;
-  if (!type) return { thumbnail: "", icon: "unknown" };
-  if (type === MediaTypeEnum.Image) {
-    return { thumbnail: media?.customThumbnail || media.url!, icon: "gallery" };
-  } else if (type === MediaTypeEnum.File) {
-    const fileIcon =
-      FILE_TYPE_ICONS[media.type!] ||
-      FILE_TYPE_ICONS[getFileExtension(media.url || "unknown")];
-    return {
-      thumbnail:
-        media?.customThumbnail || media.thumbnail || `/icons/${fileIcon}.svg`,
-      icon: fileIcon,
-    };
-  } else if (type === MediaTypeEnum.Link) {
-    return {
-      thumbnail: media?.customThumbnail || media.image || "",
-      icon: "link",
-    };
-  } else if (type === MediaTypeEnum.Blog) {
-    return {
-      thumbnail:
-        media?.customThumbnail || media.image || "/placeholder/blog.png",
-      icon: "blog",
-    };
-  } else {
-    return {
-      thumbnail: media?.customThumbnail || media.image! || "",
-      icon: "unknown",
-    };
-  }
+export function getImage(media: Content) {
+  return {
+    thumbnail: media.customThumbnail || media?.image,
+    icon: FILE_TYPE_ICONS[
+      media.mediaType === MediaTypeEnum.File
+        ? media.type ?? "unknown"
+        : media.mediaType
+    ],
+  };
 }
 
 const getDetails = (content: Content, onShow: (content: Content) => void) => {
