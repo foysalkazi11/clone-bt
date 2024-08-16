@@ -2,7 +2,7 @@
   font: inherit;
   font-size: 1.6rem;
   outline: none;
-  border: 1px solid #d6d6d6;
+  border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
   border-radius: 5px;
   padding: 1rem 1.5rem;
   color: gray;
@@ -34,7 +34,7 @@
   display: flex;
   align-items: center;
   // background: #fbfbfb;
-  border: 1px solid #d6d6d6;
+  border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
   border-radius: 5px;
   transition: 0.1s ease-out;
   position: relative;
@@ -51,7 +51,7 @@
   }
 
   .icon {
-    color: #d6d6d6;
+    color: light-dark(var(--light-border-theme), var(--dark-border-theme));;
     margin-right: 16px;
     // font-size: 24px;
   }

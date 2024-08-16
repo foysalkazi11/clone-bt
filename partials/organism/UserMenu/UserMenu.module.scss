@@ -13,7 +13,7 @@
     border-radius: 5px;
   }
   &__login {
-    color: var(--primary-color, #fe5d1f);
+    color: rgba(var(--primary-color));
     margin-right: 2rem;
     border: 1px solid transparent;
     transition: border 0.2s ease-in-out;

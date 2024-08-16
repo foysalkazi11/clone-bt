@@ -114,7 +114,7 @@
       font-size: 1.4rem;
     }
     a {
-      color: var(--primary-color, #fe5d1f);
+      color: rgba(var(--primary-color));
       font-weight: 600;
     }
   }

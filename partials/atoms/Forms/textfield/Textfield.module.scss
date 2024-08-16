@@ -19,7 +19,7 @@
     font: inherit;
     font-size: 1.6rem;
     outline: none;
-    border: 1px solid #d6d6d6;
+    border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
     border-radius: 5px;
     padding: 1rem 1.5rem;
     color: gray;
@@ -27,10 +27,10 @@
     transition: 0.1s ease-out;
   }
   &__input__primary:focus {
-    border-color: var(--primary-color, #fe5d1f);
+    border-color: rgba(var(--primary-color));
   }
   &__input__primary:focus + label {
-    color: var(--primary-color, #fe5d1f);
+    color: rgba(var(--primary-color));
     top: 0;
     transform: translateY(-50%) scale(0.9);
   }

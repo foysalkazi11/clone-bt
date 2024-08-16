@@ -21,7 +21,9 @@
     }
   }
   &.offline {
-    background-color: #ebebeb;
+    // background-color: #ebebeb;
+    background-color:  light-dark(var(--light-bg), var(--dark-bg));
+
     &::before {
       background-color: #d1cece;
     }

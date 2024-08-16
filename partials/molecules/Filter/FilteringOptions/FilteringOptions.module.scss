@@ -83,7 +83,7 @@
     cursor: pointer;
     &__active {
       border: 1px solid rgba(var(--primary-color));
-      color: var(--primary-color, #fe5d1f);
+      color: rgba(var(--primary-color));
     }
   }
 }

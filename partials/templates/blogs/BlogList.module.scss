@@ -121,7 +121,7 @@
   }
   &__content {
     > button {
-      color: var(--primary-color, #fe5d1f);
+      color: rgba(var(--primary-color));
       margin-bottom: 1rem;
       font-size: 1.6rem;
       text-align: left;

@@ -40,7 +40,7 @@ $primaryColor: rgba(var(--primary-color));
   text-align: center;
   display: inline-flex;
   position: relative;
-  border: 1px solid #d6d6d6;
+  border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
   justify-content: center;
   cursor: pointer;
   &:hover {

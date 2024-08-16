@@ -99,7 +99,7 @@
 
 .btn-icon-active {
   @extend .btn-icon;
-  color: var(--primary-color, #fe5d1f);
+  color: rgba(var(--primary-color));
   background-color: light-dark(var(--light-bg), var(--dark-bg));
   box-shadow: 1px 1px 6px #d8d8d8;
   &:hover {
@@ -109,7 +109,7 @@
 
 .btn-icon-filled {
   @extend .btn-icon;
-  border-color: var(--primary-color, #fe5d1f);
+  border-color: rgba(var(--primary-color));
   background-color: rgba(var(--primary-color));
   color: white;
   &:hover {
@@ -119,7 +119,7 @@
 
 .btn-icon-primary {
   @extend .btn-icon;
-  border-color: var(--primary-color, #fe5d1f);
+  border-color: rgba(var(--primary-color));
   background-color: rgba(var(--primary-color));
   color: white;
   &:hover {
@@ -149,7 +149,7 @@
   @extend .btn-icon;
   &--primary {
     &:hover svg {
-      color: var(--primary-color, #fe5d1f);
+      color: rgba(var(--primary-color));
     }
   }
 }

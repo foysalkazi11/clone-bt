@@ -10,14 +10,14 @@ $offsetX: 30rem;
   line-height: 20px;
   font-weight: 400;
   cursor: pointer;
-  border: 1px solid #d6d6d6;
+  border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
   padding: 7px 14px;
   border-radius: 6px;
   font-family: inherit;
   @include flex(c);
   > svg {
     margin-right: 5px;
-    color: var(--primary-color, #fe5d1f);
+    color: rgba(var(--primary-color));
   }
   &:hover {
     border: 1px solid rgba(var(--primary-color));
@@ -34,7 +34,7 @@ $offsetX: 30rem;
   background-color: transparent;
   cursor: pointer;
   > svg {
-    color: var(--primary-color, #fe5d1f);
+    color: rgba(var(--primary-color));
   }
   &:hover {
     border: 1px solid rgba(var(--primary-color));
@@ -144,7 +144,7 @@ $offsetX: 30rem;
   }
   &__mybutton {
     @include button;
-    color: var(--primary-color, #fe5d1f);
+    color: rgba(var(--primary-color));
     width: 16.4rem;
     height: 4.2rem;
     position: relative;

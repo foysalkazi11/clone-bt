@@ -108,7 +108,7 @@
 .btn-white {
   @extend %btn;
   background-color: light-dark(var(--light-bg), var(--dark-bg));
-  color: var(--primary-color, #fe5d1f);
+  color: rgba(var(--primary-color));
   border: 1px solid transparent;
   &:hover {
     background-color: darken($color: white, $amount: 5);
@@ -134,8 +134,8 @@
 
 .btn-outline-primary {
   @extend %btn-outline;
-  border-color: var(--primary-color, #fe5d1f);
-  color: var(--primary-color, #fe5d1f);
+  border-color: rgba(var(--primary-color));
+  color: rgba(var(--primary-color));
   transition: 0.3s;
   &:hover {
     background-color: rgba(var(--primary-color));
@@ -174,7 +174,7 @@
 .btn-outline-weight {
   @extend %btn-outline;
   border-color: var(--bg-dark);
-  color: var(--primary-color, #fe5d1f);
+  color: rgba(var(--primary-color));
   transition: 0.3s;
   &:hover {
     background-color: rgba(var(--primary-color));

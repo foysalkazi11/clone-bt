@@ -8,10 +8,14 @@
   align-items: center;
   // background-color: #f7fafc;
   padding: 10px 30px;
-  border-top: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
+  border-top: 1px solid
+    light-dark(var(--light-border-theme), var(--dark-border-theme));
   transition: all 0.01s;
   position: relative;
 
+  svg {
+    background-color: unset;
+  }
   &__hideToolbar {
     display: none;
   }
@@ -25,6 +29,9 @@
   &__btns {
     display: flex;
     overflow: auto;
+    svg{
+      color: unset;
+    }
     & > *:not(:last-child) {
       margin-right: 0.7rem;
       @include respond(md) {
@@ -40,7 +47,10 @@
     border-radius: 7px;
     &:hover,
     &--active {
-      background-color: light-dark(var(--light-border-theme), var(--dark-border-theme));;
+      background-color: light-dark(
+        var(--light-border-theme),
+        var(--dark-border-theme)
+      );
       // background-color: #e1f3ff;
     }
   }
@@ -66,6 +76,9 @@
     // top: 10;
     // right: 10px;
     // transition: all 0.3s ease;
+    svg{
+      color: unset;
+    }
   }
 }
 
@@ -88,8 +101,9 @@
 }
 
 .editor {
-  border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
-  background-color: #f8f8f8;
+  border: 1px solid
+    light-dark(var(--light-border-theme), var(--dark-border-theme));
+  background-color: transparent;
   overflow: hidden;
   transition: all 0.3s;
   position: relative;

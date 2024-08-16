@@ -24,10 +24,10 @@
     transition: 0.1s ease-out;
 
     &:focus {
-      border-color: var(--primary-color, #fe5d1f);
+      border-color: rgba(var(--primary-color));
     }
     &:focus + label {
-      color: var(--primary-color, #fe5d1f);
+      color: rgba(var(--primary-color));
       top: 0;
       transform: translateY(-50%) scale(0.9);
     }
