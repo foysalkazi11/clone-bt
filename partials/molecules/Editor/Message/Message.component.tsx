@@ -59,6 +59,7 @@ export interface MessageContent {
   files: ContentFragment[];
   link: string;
   mentions: string[];
+  plainContent: string;
 }
 interface DocumentEditorProps {
   onClick: (content: MessageContent, editId: string) => void;
@@ -191,12 +192,15 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
     const onSubmit = async () => {
       if (!editor) return;
       const content = editor.getJSON();
+      const plainContent = editor.getText();
+
       onClick(
         {
           content: JSON.stringify(content),
           link: parseLink(editor),
           mentions: parseMentions(content),
           files: contents,
+          plainContent,
         },
         editId,
       );

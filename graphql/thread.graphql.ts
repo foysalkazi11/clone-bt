@@ -27,7 +27,7 @@ export const GET_SPACE_MESSAGES = gql(`
     ) {
       nextToken
       prevToken
-      isFirstPage 
+      isFirstPage
       items {
         ...Message
       }
@@ -105,6 +105,8 @@ gql(`
     space
     content
     createdAt
+    mediaId
+    blogId
     senderInfo {
       _id
       displayName
