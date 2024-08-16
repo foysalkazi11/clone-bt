@@ -1,19 +1,15 @@
 import { useMutation, useQuery } from "@apollo/client";
 import {
-  faArrowDownArrowUp,
   faBarsStaggered,
   faCommentLines,
   faEllipsisV,
   faFolders,
   faPen,
   faPlus,
-  faShelves,
   faTrash,
-  faUserPlus,
 } from "@fortawesome/pro-light-svg-icons";
 import Link from "next/link";
 import React, { Fragment, useMemo, useState } from "react";
-
 import styles from "./BlogList.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -31,7 +27,6 @@ import {
 import useNavigation from "hooks/useNavigation";
 import usePanelNavigation from "hooks/usePanelNavigation";
 import { convertToRelativeTime } from "utils/date/converToRelativeTime";
-import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import createNumArray from "utils/arrar/createNumArray";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { useRoom } from "context/Room.context";
@@ -41,9 +36,9 @@ import useStream from "hooks/api/useStream";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import useDebounce from "hooks/useDebounce";
-import { useParams } from "next/navigation";
 import ToggleGridAndList from "@atomic/atoms/ToggleGridAndList/ToggleGridAndList.component";
-const numberArray = createNumArray(5);
+import { ImageSkeleton } from "../contents/ContentList.component";
+const numberArray = createNumArray(6);
 
 type TSingleBlog = BlogsQuery["getAllSpaceBlogs"]["blogs"][number];
 
@@ -52,14 +47,10 @@ const BlogList = () => {
   const { slug: roomId } = useRoom();
   const navigation = useNavigation();
   const navigate = usePanelNavigation("center");
-
-  const params = useParams();
-  console.log(params);
-
   const [searchTerm, setSearchTerm] = useState("");
-  const [mediaType, setMediaType] = useState<MediaTypeEnum>(MediaTypeEnum.All);
+  // const [mediaType, setMediaType] = useState<MediaTypeEnum>(MediaTypeEnum.All);
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
-    FileBundleSortEnum.Ascending,
+    FileBundleSortEnum.NewFirst,
   );
   const [showGridView, setShowGridView] = useState(true);
 
@@ -315,19 +306,19 @@ const BlogView = (
   );
 };
 
-const BlogSkeleton = () => {
-  return (
-    <div className={styles.blogSkeleton}>
-      <Skeleton line={1} width={"50%"} />
-      <div className={styles.blogSkeleton__content}>
-        <Skeleton line={1} width={"100%"} />
-        <Skeleton line={1} width={"75%"} />
-      </div>
-      <Skeleton circle width={20} height={20} />
-    </div>
-  );
-};
+// const BlogSkeleton = () => {
+//   return (
+//     <div className={styles.blogSkeleton}>
+//       <Skeleton line={1} width={"50%"} />
+//       <div className={styles.blogSkeleton__content}>
+//         <Skeleton line={1} width={"100%"} />
+//         <Skeleton line={1} width={"75%"} />
+//       </div>
+//       <Skeleton circle width={20} height={20} />
+//     </div>
+//   );
+// };
 
-BlogView.Skeleton = BlogSkeleton;
+BlogView.Skeleton = ImageSkeleton;
 
 export default BlogList;

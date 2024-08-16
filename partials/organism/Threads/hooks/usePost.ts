@@ -8,6 +8,7 @@ import { useSpace } from "context/Space.context";
 import { useCallback } from "react";
 import getTimestamp from "utils/date/getTimestamp";
 import { useRoom } from "context/Room.context";
+import { MessageInput } from "@type/graphql";
 
 interface IUsePost {
   selected: TSelectedMessage;
@@ -30,17 +31,15 @@ const usePostMessage = (
     update(cache, { data }) {
       if (!data || !data?.createMessage) return;
       // addMessageToThread(cache, data?.createMessage);
-      mediaId
-        ? addCommentToMedia(cache, data?.createMessage, variables)
-        : addMessageToThread(cache, data?.createMessage);
+      addCommentToMedia(cache, data?.createMessage, variables);
     },
   });
   const [editMessage] = useMutation(EDIT_POST);
 
   const handlePost = useCallback(
     async (content: MessageContent, editId: string) => {
-      if (content.files.some((file) => file.loading)) return;
-      if (content.images.some((image) => image.loading)) return;
+      // if (content.files.some((file) => file.loading)) return;
+      // if (content.images.some((image) => image.loading)) return;
 
       const createdAt = getTimestamp();
       // const files = content.files.map((file) => ({
@@ -97,14 +96,14 @@ const usePostMessage = (
         },
       };
 
-      const post = {
+      const post: MessageInput = {
         space: spaceId,
         room: roomSlug,
         parentId: selected.parent?._id,
         replySiblingId: selected.sibling?._id,
         ...content,
+        // files: content., //! put extra for remove error for now [important]
 
-        // files,
         // images,
       };
 
@@ -125,16 +124,6 @@ const usePostMessage = (
           optimisticResponse: {
             createMessage: optimisticPost,
           },
-          // update(cache, { data }) {
-          //   if (!data || !data?.createMessage) return;
-          //   mediaId
-          //     ? addCommentToMedia(cache, data?.createMessage, {
-          //         ...post,
-          //         receiverId: receiver,
-          //         mediaId,
-          //       })
-          //     : addMessageToThread(cache, data?.createMessage);
-          // },
         });
       }
       onReset();
@@ -144,15 +133,14 @@ const usePostMessage = (
       id,
       name,
       image,
-      selected.parent?._id,
-      selected.sibling,
-      space.name,
-      space.spaceType,
+      selected,
+      space,
       roomSlug,
       onReset,
       editMessage,
       postMessage,
       receiver,
+      mediaId,
     ],
   );
   return handlePost;

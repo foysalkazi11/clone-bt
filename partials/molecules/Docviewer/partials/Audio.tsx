@@ -12,8 +12,10 @@ import {
 } from "@fortawesome/pro-solid-svg-icons";
 import { faSlidersUp, faVolume } from "@fortawesome/pro-light-svg-icons";
 import formatTime from "../utils/formatTime";
+import { ContentFragment } from "@type/graphql";
 
-const Audio = ({ file }: { file: TFile | null }) => {
+const Audio = (content: ContentFragment) => {
+  const { name, url } = content;
   const audioRef = useRef<HTMLAudioElement>(null);
 
   const [isPlaying, setIsPlaying] = useState(false);
@@ -21,7 +23,7 @@ const Audio = ({ file }: { file: TFile | null }) => {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
 
-  if (!file || file == null) return;
+  if (!url || url == null) return;
 
   const onPlayPause = () => {
     if (isPlaying) {
@@ -63,7 +65,7 @@ const Audio = ({ file }: { file: TFile | null }) => {
       <img className={styles.audio__art} src="/background/music.png" alt="" />
       <aside className={styles.audio__main}>
         <header className={styles.audio__header}>
-          <h2>Life Versioning</h2>
+          <h2>{name}</h2>
           <p>Gabriel Braun</p>
         </header>
         <div>
@@ -76,8 +78,8 @@ const Audio = ({ file }: { file: TFile | null }) => {
               setCurrentTime(audioRef.current?.currentTime ?? 0)
             }
           >
-            <source src={file.url} type="audio/ogg" />
-            <source src={file.url} type="audio/mpeg" />
+            <source src={url} type="audio/ogg" />
+            <source src={url} type="audio/mpeg" />
             Your browser does not support the audio element.
           </audio>
           <input

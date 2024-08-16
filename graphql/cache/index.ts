@@ -45,12 +45,15 @@ const cache: InMemoryCacheConfig = {
             "$fileType",
           ],
           merge(existing, incoming) {
-            const items = existing?.mediaData || [];
-            const newItems = {
-              ...incoming,
-              mediaData: [...incoming.mediaData, ...items],
-            };
-            return newItems;
+            const existingMedia = [...(existing?.mediaData || [])];
+            incoming?.mediaData.forEach((iMedia: any) => {
+              const isExisting = existingMedia.some(
+                (eMedia: any) => eMedia.__ref === incoming.__ref,
+              );
+              if (!isExisting) existingMedia.unshift(iMedia);
+            });
+
+            return { ...incoming, mediaData: existingMedia };
           },
         },
       },

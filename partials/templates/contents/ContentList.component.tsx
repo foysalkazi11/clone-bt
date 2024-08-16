@@ -1,8 +1,8 @@
+import React, { useEffect, useRef, useState } from "react";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Menu from "@atomic/atoms/Menu/Menu.component";
-import { TModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import {
   faInfo,
@@ -17,7 +17,6 @@ import {
 import { ContentsQuery, MediaTypeEnum } from "@type/graphql";
 import { FILE_TYPE_ICONS } from "data/icons";
 import Link from "next/link";
-import React, { useEffect, useRef, useState } from "react";
 import routes from "routes";
 import getDateDistance from "utils/date/getDateDistance";
 import styles from "./ContentList.module.scss";
@@ -37,9 +36,10 @@ import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import getLocaleDateString from "utils/date/getLocaleDateString";
 import Viewer, { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 
+type Content = ContentsQuery["listUserFileBundle"]["mediaData"][number];
 interface ContentListProps {
   loading: boolean;
-  contents: ContentsQuery["listUserFileBundle"]["mediaData"];
+  contents: Content[];
   observer: (node: any) => (() => void | undefined) | undefined;
   contentFrom?: "archive" | "pageContent";
   onAvatarClick?: (value: string) => void;
@@ -74,16 +74,16 @@ const ContentList = (props: ContentListProps) => {
       {loading ? (
         <ImageLoading />
       ) : (
-        contents.map((item, index) => {
+        contents.map((media, index) => {
           const {
             _id,
             senderInfo,
             roomInfo,
             spaceInfo,
             createdAt,
-            media,
+            //media,
             modifiedAt,
-          } = item;
+          } = media;
           const { name, hash, type, url, mediaType } = media;
           const { thumbnail, icon } = getImage(media);
           const timestamp = createdAt && getDateDistance(createdAt);
@@ -223,23 +223,29 @@ const ContentList = (props: ContentListProps) => {
                                   icon: faFolders,
                                   isSelected: folder.files?.includes(_id || ""),
                                   handler: () =>
-                                    toggleShelf({
-                                      files: [
-                                        {
-                                          _id: _id!,
-                                          mediaType: media.mediaType,
-                                          spaceId: spaceInfo?._id || "",
-                                          createdAt,
-                                          roomId: roomInfo?._id,
-                                          url: media.url,
-                                          name: media.name,
-                                          hash: media.hash || "",
-                                          title: media.title || "",
-                                        },
-                                      ],
-                                      archiveId: folder._id,
-                                      spaceId,
-                                    }),
+                                    toggleShelf(
+                                      {
+                                        files: [
+                                          {
+                                            _id: _id!,
+                                            mediaType: media.mediaType,
+                                            spaceId: spaceInfo?._id || "",
+                                            createdAt,
+                                            // roomId: roomInfo?._id,
+                                            url: media.url,
+                                            name: media.name,
+                                            hash: media.hash || "",
+                                            title: media.name || "",
+                                            image: media.image || "",
+                                          },
+                                        ],
+                                        archiveId: folder._id,
+                                        spaceId,
+                                      },
+                                      "ADD",
+                                      //@ts-ignore
+                                      [media],
+                                    ),
                                 })),
                               },
                             ]
@@ -254,23 +260,28 @@ const ContentList = (props: ContentListProps) => {
                                   addToStream({
                                     content: "",
                                     space: spaceId,
-                                    images:
-                                      media.mediaType === MediaTypeEnum.Image
-                                        ? [
-                                            {
-                                              name,
-                                              imageHash: hash,
-                                              url: thumbnail,
-                                            },
-                                          ]
-                                        : [],
+                                    // files:
+                                    //   media.mediaType === MediaTypeEnum.Image
+                                    //     ? [
+                                    //         {
+                                    //           name,
+                                    //           imageHash: hash,
+                                    //           url: thumbnail,
+                                    //         },
+                                    //       ]
+                                    //     : [],
                                     files:
-                                      mediaType === MediaTypeEnum.File
+                                      mediaType === MediaTypeEnum.File ||
+                                      media.mediaType === MediaTypeEnum.Image
                                         ? [
                                             {
                                               name,
                                               type: type!,
                                               url: url!,
+                                              image: media.image,
+                                              downloadUrl: media.downloadUrl,
+                                              imageHash: media.thumbnail,
+                                              mediaType: media.mediaType,
                                             },
                                           ]
                                         : [],
@@ -305,7 +316,12 @@ const ContentList = (props: ContentListProps) => {
                                     {
                                       files: [
                                         {
-                                          _id: _id!,
+                                          name,
+                                          type: type!,
+                                          url: url!,
+                                          image: media.image,
+                                          downloadUrl: media.downloadUrl,
+                                          imageHash: media.thumbnail,
                                           mediaType: media.mediaType,
                                         },
                                       ],
@@ -371,10 +387,7 @@ function MediaHeading({ name }: { name: string }) {
   );
 }
 
-export type Media =
-  ContentsQuery["listUserFileBundle"]["mediaData"][number]["media"];
-
-export function getImage(media: Media): {
+export function getImage(media: Content): {
   thumbnail: string;
   icon: string;
 } {
@@ -410,25 +423,14 @@ export function getImage(media: Media): {
   }
 }
 
-const getDetails = (media: Media, onShow: (modal: TModal) => void) => {
-  const { name, url = "", type, mediaType } = media;
-
-  if (mediaType === MediaTypeEnum.Image) {
-    onShow({ image: url ?? "" });
-  } else if (mediaType === MediaTypeEnum.File) {
-    onShow({
-      file: {
-        url: url ?? "",
-        name: name ?? "",
-        type: type ?? "",
-      },
-    });
-  } else if (mediaType === MediaTypeEnum.Link) {
-    window.open(url!, "_blank");
+const getDetails = (content: Content, onShow: (content: Content) => void) => {
+  if (content.mediaType === MediaTypeEnum.Blog) {
+    return window.open(content.url, "_blank");
   }
+  onShow(content);
 };
 
-const ImageSkeleton = () => {
+export const ImageSkeleton = () => {
   return (
     <div className={styles.gridSkeleton}>
       <Skeleton className={styles.gridSkeleton__image} />

@@ -34,8 +34,8 @@ const useNotification = (space: string) => {
 
   useSubscription(SUBSCRIBE_CONVERSATION, {
     variables: {
-      space,
-      targetUserId: id,
+      userSpace: space,
+      receiverId: id,
     },
     onData({ client: { cache }, data }) {
       const conversation = data.data?.onUserMessageCreatedByParticipant;
@@ -45,7 +45,7 @@ const useNotification = (space: string) => {
       addConversation(cache, space, conversation);
 
       pushNotification({
-        title: `${conversation.spaceInfo?.name} : ${conversation.user?.displayName}`,
+        title: `${conversation.spaceInfo?.name} : ${conversation.receiverInfo?.displayName}`,
         body: `You have a new message`,
         icon: logo,
         tag: "message",

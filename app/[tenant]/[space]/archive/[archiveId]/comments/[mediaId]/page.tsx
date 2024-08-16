@@ -11,6 +11,7 @@ import {
   faTrash,
 } from "@fortawesome/pro-light-svg-icons";
 import {
+  ContentFragment,
   ContentsQuery,
   MediaDataType,
   MessageOrderType,
@@ -34,18 +35,26 @@ import {
 import StarRating from "@atomic/atoms/starRating/StarRating.component";
 import { useUser } from "context/Auth.context";
 import useSpaceMessage, { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
-import {
-  Media,
-  getImage,
-} from "@atomic/templates/contents/ContentList.component";
+import { getImage } from "@atomic/templates/contents/ContentList.component";
 import usePostMessage from "@atomic/organism/Threads/hooks/usePost";
-import { Streams } from "@atomic/organism/Threads/Space/SpaceThread.component";
+import {
+  PostSkeleton,
+  Streams,
+} from "@atomic/organism/Threads/Space/SpaceThread.component";
 import { TModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
 import { EmojiClickData } from "emoji-picker-react";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
-import { useMutation } from "@apollo/client";
-import { ADD_MEDIA_RATING } from "@graphql/shelf.graphql";
+import { useMutation, useQuery } from "@apollo/client";
+import { ADD_MEDIA_RATING, GET_A_MEDIA_DATA } from "@graphql/shelf.graphql";
 import notification from "@atomic/atoms/Notification.component";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
+import Viewer, { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
+import useDelete from "@atomic/organism/Threads/hooks/useDelete";
+import usePagination from "@atomic/organism/Threads/hooks/usePagination";
+import useCopyMessage from "@atomic/organism/Threads/hooks/useCopyMessage";
+import useReaction from "@atomic/organism/Threads/hooks/useReaction";
+import useReplies from "@atomic/organism/Threads/hooks/useReplies";
+import usePinMessage from "@atomic/organism/Threads/hooks/usePin";
 
 const dummyContent =
   '{"type":"doc","content":[{"type":"paragraph","attrs":{"textAlign":"left"},"content":[{"type":"text","text":"hello their"}]},{"type":"paragraph","attrs":{"textAlign":"left"}}]}';
@@ -60,6 +69,9 @@ const Comments = ({ params, searchParams }: PageProps) => {
   const editorRef = useRef<EditorRef>(null);
   // Storing all the currently rendered messages
   const postsRef = useRef<{ [key: string]: HTMLDivElement }>({});
+
+  // Id of the last message of previously fetched list
+  const prevPosition = useRef("");
 
   const handleReset = () => {
     editorRef.current?.setPlaceholder("Write a message...");
@@ -76,12 +88,29 @@ const Comments = ({ params, searchParams }: PageProps) => {
   };
   const { data: mediaData, loading: mediaLoading } = useGetAMediaData(mediaId);
 
-  const {
+  const { data, loading, fetchMore, subscribeToMore } = useSpaceMessage(
+    variables,
+    true,
+    () => {
+      /**
+       * When we fetch message list by messagePointer, while fetching prevPage by prevToken then problem occurs
+       * It keeps fetching until to the last position of the list
+       * We want to restrict that, It should fetch one page at a time unless we reach the last position
+       */
+      if (prevPosition.current) {
+        postsRef.current[prevPosition.current]?.scrollIntoView({
+          behavior: "instant",
+          block: "end",
+        });
+      }
+    },
+  );
+  const { topRef, bottomRef } = usePagination(
     data,
-    loading: commentsLoading,
+    loading,
     fetchMore,
-    subscribeToMore,
-  } = useSpaceMessage(variables);
+    prevPosition,
+  );
 
   const posts = data?.listMessagesForSpace?.items || [];
 
@@ -93,7 +122,12 @@ const Comments = ({ params, searchParams }: PageProps) => {
     );
     editorRef.current?.focus();
   };
-
+  const modal = useModal();
+  const onCopyMessage = useCopyMessage(editorRef);
+  const onDeleteMessage = useDelete();
+  const onReactMessage = useReaction();
+  const onViewReplies = useReplies();
+  const onPinMessage = usePinMessage();
   const handlePost = usePostMessage(
     handleReset,
     { selected, mediaId },
@@ -102,6 +136,7 @@ const Comments = ({ params, searchParams }: PageProps) => {
 
   return (
     <div>
+      <Viewer {...modal} />
       <Actionbar title="Comments">
         <IconButton
           variant="outline"
@@ -111,39 +146,41 @@ const Comments = ({ params, searchParams }: PageProps) => {
           }
         />
       </Actionbar>
-      <Header media={mediaData?.getAMediaData.media || ({} as Media)} />
+
+      <Header media={mediaData?.getAMediaData || ({} as ContentFragment)} />
       <MediaRating
         mediaId={mediaId}
         useRating={mediaData?.getAMediaData?.myRating || 0}
         userName={user.name}
+        loading={mediaLoading}
       />
       <div className={styles.messagePanelContainer}>
         <div className={styles.messagePanelContainer__messagesContainer}>
+          {loading && data?.listMessagesForSpace.prevToken && <PostSkeleton />}
+          <div id="bottom" ref={bottomRef} />
           <Streams
             streams={posts}
             selected={selected}
             posts={postsRef.current}
-            onModal={() => {}}
+            onModal={modal.onShow}
             onReply={handleReply}
             // onViewReply={onViewReplies}//
             // onSubscribe={onSubscribe}//
-            onDelete={() => {}}
-            onCopyText={() => {}}
-            onReact={() => {}}
-            onPin={() => {}}
+            onDelete={onDeleteMessage}
+            onCopyText={onCopyMessage}
+            onReact={onReactMessage}
+            onPin={onPinMessage}
             onShowOptions={(message) => {
               setSelected({ parent: message, sibling: null });
               //  setShowDrawer(true);
             }}
-            onEdit={() => {}}
+            onEdit={(message) => {
+              editorRef.current?.edit(message);
+              setSelected({ parent: message, sibling: null });
+            }}
           />
-
-          {/* <SingleMessage />
-          <SingleMessage />
-          <SingleMessage />
-          <SingleMessage />
-          <SingleMessage />
-          <SingleMessage /> */}
+          <div id="top" ref={topRef} />
+          {loading && data?.listMessagesForSpace.nextToken && <PostSkeleton />}
         </div>
         <div className={styles.messagePanelContainer__editor}>
           <MessageForm ref={editorRef} onClick={handlePost} />
@@ -230,12 +267,14 @@ type UserRatingProps = {
   userName?: string;
   useRating?: number;
   mediaId?: string;
+  loading?: boolean;
 };
 
 const MediaRating = ({
   userName = "Gabriel Braun",
   useRating = 0,
   mediaId = "",
+  loading = false,
 }: UserRatingProps) => {
   const [rating, setRating] = React.useState(0);
   const [updateMediaRation] = useMutation(ADD_MEDIA_RATING);
@@ -246,6 +285,24 @@ const MediaRating = ({
     try {
       await updateMediaRation({
         variables: { input: { mediaId, rating: newRating } },
+        update: (cache, ratingData) => {
+          cache.updateQuery(
+            { query: GET_A_MEDIA_DATA, variables: { mediaId } },
+            (data) => {
+              if (!data?.getAMediaData) return data;
+              const rating = ratingData.data?.addMediaRating;
+              return {
+                getAMediaData: {
+                  ...data.getAMediaData,
+                  myRating: rating?.myRating,
+                  averageRatings: rating?.averageRatings,
+                  totalRatings: rating?.totalRatings,
+                  ratingsCount: rating?.ratingsCount,
+                },
+              };
+            },
+          );
+        },
       });
       notification("success", "Update Media rating successfully");
     } catch (error) {
@@ -256,6 +313,15 @@ const MediaRating = ({
   React.useEffect(() => {
     setRating(useRating);
   }, [useRating]);
+
+  if (loading) {
+    return (
+      <div className={styles.userRatingContainer}>
+        <Skeleton height={"2rem"} width={"20rem"} />
+      </div>
+    );
+  }
+
   return (
     <div className={styles.userRatingContainer}>
       <p className={styles.userRatingContainer__ratingBy}>Rating By : </p>
@@ -265,20 +331,33 @@ const MediaRating = ({
   );
 };
 
-type HeaderProps = {
-  icon?: string;
-  title?: string;
-};
+const Header = ({
+  media,
+  loading,
+}: {
+  media: ContentFragment;
+  loading?: boolean;
+}) => {
+  if (loading) {
+    return <HeaderSkeleton />;
+  }
 
-const Header = ({ media }: { media: Media }) => {
   const mediaInfo = getImage(media);
-
   return (
     <div className={styles.messagePanelHeader}>
       <Icon size={34}>{mediaInfo?.icon}</Icon>
       <h6 className={styles.messagePanelHeader__title}>
-        {media?.name || media?.title || "Media Title"}
+        {media?.name || "Media Title"}
       </h6>
+    </div>
+  );
+};
+
+const HeaderSkeleton = () => {
+  return (
+    <div className={styles.messagePanelHeader}>
+      <Skeleton width={34} height={34} />
+      <Skeleton style={{ marginLeft: 10 }} height={"2rem"} width={"20rem"} />
     </div>
   );
 };

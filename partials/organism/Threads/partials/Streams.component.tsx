@@ -1,7 +1,7 @@
 import Post, { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
 import styles from "./Streams.module.scss";
 import { EmojiClickData } from "emoji-picker-react";
-import { EModal } from "../Space/SpaceThread.types";
+import { ContentFragment } from "@type/graphql";
 
 export interface PostProps extends Message {
   /** Selected message */
@@ -9,7 +9,7 @@ export interface PostProps extends Message {
   /** HTML List for all the rendered posts */
   posts?: { [key: string]: HTMLDivElement };
   /** Handler for opening file or image in modal */
-  onModal: EModal;
+  onModal: (context: ContentFragment) => void;
   onReply: (id: TSelectedMessage) => void;
   onViewReply?: (id: string) => void;
   onSubscribe?: () => void;

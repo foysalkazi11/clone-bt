@@ -13,8 +13,11 @@
   padding: 1rem;
   border: 1px solid  light-dark(var(--light-border-theme), var(--dark-border-theme));
   // background-color: #fff;
+  // border: 1px solid #ccc;
+  background-color: #fff;
   // box-shadow: rgba(0, 0, 0, 0.15) 0px 5px 15px 0px;
-  box-shadow: rgba(0, 0, 0, 0.2) 0px 0px 10px 0px;
+  // box-shadow: rgba(0, 0, 0, 0.2) 0px 0px 10px 0px;
+  box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.2);
   border-radius: 0.5rem;
 
   &--desktopView {

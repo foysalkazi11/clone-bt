@@ -18,14 +18,13 @@ import Mention from "@tiptap/extension-mention";
 import TextAlign from "@tiptap/extension-text-align";
 import Placeholder from "@tiptap/extension-placeholder";
 import CodeBlock from "@tiptap/extension-code-block";
-import { Editor, EditorContent, useEditor } from "@tiptap/react";
+import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import React, {
   Fragment,
   LegacyRef,
   forwardRef,
   useEffect,
-  useImperativeHandle,
   useRef,
   useState,
 } from "react";
@@ -35,7 +34,7 @@ import styles from "./Message.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import suggestion from "./partials/Mentions";
 import getBtnClass from "./utils/getBtnClass";
-import ImageTool, { ImageState } from "./partials/Image";
+import { ImageState } from "./partials/Image";
 import LinkTool from "./partials/Link";
 import { useLazyQuery } from "@apollo/client";
 import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
@@ -52,11 +51,12 @@ import useEditorHandler, { EditorRef } from "./hooks/useEditor";
 import useEditorResize from "./hooks/useEditorResize";
 import Tippy from "library/tippy";
 import useImageUpload from "./hooks/useImageUpload";
+import ContentPreview from "./partials/ContentPreview";
+import { ContentFragment } from "@type/graphql";
 
 export interface MessageContent {
   content: string;
-  images: ImageState[];
-  files: FileState[];
+  files: ContentFragment[];
   link: string;
   mentions: string[];
 }
@@ -74,6 +74,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
     const { id: space } = useSpace();
     const { id: tenant } = useTenant();
 
+    const [contents, setContents] = useState<ContentFragment[]>([]);
     const [images, setImages] = useState<ImageState[]>([]);
     const [files, setFiles] = useState<FileState[]>([]);
 
@@ -164,8 +165,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
     const editId = useEditorHandler({
       ref: ref,
       editor: editor,
-      setImages: setImages,
-      setFiles: setFiles,
+      setContents,
     });
 
     const submitBtnRef = useRef<HTMLButtonElement>(null);
@@ -195,9 +195,8 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         {
           content: JSON.stringify(content),
           link: parseLink(editor),
-          images,
           mentions: parseMentions(content),
-          files,
+          files: contents,
         },
         editId,
       );
@@ -205,14 +204,9 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       setHeight(initialHeight);
     };
 
-    const onRemoveImage = (image: string) => {
-      const newImages = images.filter((img) => img.url !== image);
-      setImages(newImages);
-    };
-
-    const onRemoveFile = (file: FileState) => {
-      const newFiles = files.filter((f) => f.id !== file.id);
-      setFiles(newFiles);
+    const onRemoveFile = (content: ContentFragment) => {
+      const newContents = contents.filter((media) => media._id !== content._id);
+      setContents(newContents);
     };
     const isMd = useMediaQuery("md");
 
@@ -258,57 +252,16 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
             onClick={() => !editor.isFocused && editor.chain().focus()}
             onKeyDown={onEnterPress}
           />
-
-          {images.length > 0 || files.length > 0 ? (
-            <section className={styles.images}>
-              {images.map((image, idx) => {
-                return (
-                  <figure key={idx} className={styles.images__figure}>
-                    <img src={image.objectUrl || image.url} alt="" />
-                    {image.loading ? (
-                      <Spinner
-                        size={16}
-                        stroke="blue"
-                        className={styles.loader}
-                      />
-                    ) : null}
-                    <button
-                      title="Remove image"
-                      className={styles.closebutton}
-                      onClick={() => onRemoveImage(image.url!)}
-                    >
-                      <Icon icon={faTimes} size={12} />
-                    </button>
-                  </figure>
-                );
-              })}
-              {files.map((file, idx) => {
-                return (
-                  <figure key={idx} className={styles.files}>
-                    <Icon>{FILE_TYPE_ICONS[file.type] ?? "unknown"}</Icon>
-                    <div>
-                      <h4>{file.name} </h4>
-                      <p>{file.type.toUpperCase()}</p>
-                    </div>
-                    {file.loading ? (
-                      <Spinner
-                        size={16}
-                        stroke="blue"
-                        className={styles.loader}
-                      />
-                    ) : null}
-                    <button
-                      title="Remove file"
-                      className={styles.closebutton}
-                      onClick={() => onRemoveFile(file)}
-                    >
-                      <Icon icon={faTimes} size={12} />
-                    </button>
-                  </figure>
-                );
-              })}
-            </section>
-          ) : null}
+          <section className={styles.images}>
+            {contents.map((content, idx) => (
+              <ContentPreview
+                key={idx}
+                content={content}
+                setContents={setContents}
+                onRemoveFile={onRemoveFile}
+              />
+            ))}
+          </section>
           <div
             className={`${styles.toolbar} ${isMd && styles.toolbar__hideToolbar} ${
               isMd && editor.isFocused && styles.toolbar__isFocused
@@ -386,8 +339,10 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
                 </button>
               </Tippy>
               <LinkTool editor={editor} />
+              <FileTool setContents={setContents} />
+
               {/* <ImageTool tenant={tenant} setImages={setImages} /> */}
-              <Tippy content="Image">
+              {/* <Tippy content="Image">
                 <div className={styles.upload}>
                   <label htmlFor="image-upload" className={getBtnClass()}>
                     <Icon icon={faImage} size={13} />
@@ -401,9 +356,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
                     onChange={(e) => onUpload(e.target.files!)}
                   />
                 </div>
-              </Tippy>
-
-              <FileTool setFiles={setFiles} />
+              </Tippy> */}
             </div>
             {!isMd && (
               <SubmitButton

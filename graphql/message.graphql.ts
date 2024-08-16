@@ -1,68 +1,18 @@
 import { gql } from "@type/gql";
 
 gql(`
-  fragment DirectMessage on Message {
-    _id
+  fragment ChatParticipant on Message {
     content
     createdAt
-    senderProfile {
+    receiverInfo {
       _id
       displayName
       image
     }
-    receiverProfile {
-      _id
-      displayName
-      image
-    }
-    images {
-      hash
-      url
-    }
-    files {
-      name
-      type
-      url
-    }
-    link {
-      title: name
-      image
-      description
-      link
-      platform {
-        name
-        favicon
-      }
-    }
-    isPinned
-    space
-    receiverId
-    senderId
-    emojis {
-      ...EmojiFragment
-    }
-
-  }
-`);
-
-gql(`
-  fragment Participant on ChatParticipant {
-    message {
-      content
-      createdAt
-      receiverId
-      senderId
-    }
-    user: userProfile {
-      _id
-      displayName
-      image
-    }
-    space
     spaceInfo {
       name
     }
-    targetUserId
+    _id
   }
 `);
 
@@ -71,16 +21,19 @@ export const GET_CONVERSATION = gql(`
     listChatsUsers(input: { space: $space, limit: 10, nextToken: $nextToken }) {
       nextToken
       participants {
-        ...Participant
+        ...ChatParticipant
       }
     }
   }
 `);
 
 export const SUBSCRIBE_CONVERSATION = gql(`
-  subscription OnDirectMessage($space: String!, $targetUserId: String!) {
-    onUserMessageCreatedByParticipant(space: $space, targetUserId: $targetUserId) {
-      ...Participant
+  subscription OnDirectMessage($userSpace: String!, $receiverId: String!) {
+    onUserMessageCreatedByParticipant(
+      userSpace: $userSpace
+      receiverId: $receiverId
+    ) {
+      ...ChatParticipant
     }
   }
 `);
@@ -95,10 +48,10 @@ export const SEARCH_MESSAGE = gql(`
     $messageId: String
     $room: String
     $receiver: String
-    $searchTerm: String,
-      $fileType: String,
-      $userId: String,
-      $mediaType: MediaTypeEnum
+    $searchTerm: String
+    $fileType: String
+    $userId: String
+    $mediaType: MediaTypeEnum
   ) {
     listMessagesForSpace(
       input: {
@@ -112,25 +65,25 @@ export const SEARCH_MESSAGE = gql(`
         room: $room
         receiverId: $receiver
         filter: {
-      searchTerm: $searchTerm,
-      fileType: $fileType,
-      userId: $userId,
-      mediaType: $mediaType
-    }
+          searchTerm: $searchTerm
+          fileType: $fileType
+          userId: $userId
+          mediaType: $mediaType
+        }
       }
     ) {
-    items {
-      _id
-      content
-      createdAt
-      senderProfile {
+      items {
         _id
-        firstName
-        lastName
-        displayName
-        image
+        content
+        createdAt
+        senderInfo {
+          _id
+          firstName
+          lastName
+          displayName
+          image
+        }
       }
     }
   }
-}
 `);

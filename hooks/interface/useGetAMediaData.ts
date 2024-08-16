@@ -18,7 +18,7 @@ const useGetAMediaData = (mediaId: string) => {
   //   }
   // }, [params?.mediaId]);
 
-  const media = data?.getAMediaData?.media;
+  const media = data?.getAMediaData;
   const { thumbnail = "", icon = "" } = getImage(media as MediaDataType);
   const userName = getUserName(data?.getAMediaData?.senderInfo);
   const userImage = data?.getAMediaData?.senderInfo?.image;

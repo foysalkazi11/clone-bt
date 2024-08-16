@@ -28,7 +28,10 @@ const SpaceProfile = ({ params }: PageProps) => {
             editableObject: {
               name: value.name,
               description: value.description,
-              spaceImage: value.image,
+              spaceImage: {
+                imageHash: space.image?.hash ?? "",
+                url: space.image?.url ?? "",
+              },
               discoveryImage: value.discoveryImage,
             },
           },

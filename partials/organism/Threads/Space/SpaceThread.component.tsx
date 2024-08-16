@@ -14,8 +14,6 @@ import {
 import { useTenant } from "context/Tenant.context";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import { useParams, useSearchParams } from "next/navigation";
-import { useApolloClient, useQuery } from "@apollo/client";
-import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
 import { MessageOrderType, SpaceMessageQuery } from "@type/graphql";
 
 import usePost from "../hooks/usePost";
@@ -25,19 +23,19 @@ import useReplies from "../hooks/useReplies";
 import useCopyMessage from "../hooks/useCopyMessage";
 
 import styles from "./SpaceThread.module.scss";
-import Docviewer from "@atomic/molecules/Docviewer/Viewer.component";
 import usePagination from "../hooks/usePagination";
 import useSubscribe from "../hooks/useSubscribe";
 import usePinMessage from "../hooks/usePin";
-import useModal from "../hooks/useModal";
 import OptionDrawer from "../partials/Options.component";
-import { useRoom } from "context/Room.context";
+
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { MessageParams } from "../types";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import Viewer from "@atomic/molecules/Docviewer/Viewer.component";
+
 import useSpaceMessage from "hooks/api/useSpaceMessage";
-import { addMessageToThread } from "@graphql/cache/_thread";
+import { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
+import { useRoom } from "context/Room.context";
 
 const SpaceThread = () => {
   const { profile = "" } = useParams<MessageParams>();
@@ -244,7 +242,7 @@ export const Streams = (props: StreamsProps) => {
   ));
 };
 
-const PostSkeleton = () => {
+export const PostSkeleton = () => {
   return [...new Array(1)].map((_, index) => (
     <div key={index} className={styles.postSkeleton}>
       <div className={styles.postSkeleton__image}>
