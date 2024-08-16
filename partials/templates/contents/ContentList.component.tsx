@@ -393,11 +393,11 @@ function MediaHeading({ name }: { name: string }) {
 
 export function getImage(media: Content) {
   return {
-    thumbnail: media.customThumbnail || media?.image,
+    thumbnail: media?.customThumbnail || media?.image,
     icon: FILE_TYPE_ICONS[
-      media.mediaType === MediaTypeEnum.File
+      media?.mediaType === MediaTypeEnum.File
         ? media.type ?? "unknown"
-        : media.mediaType
+        : media?.mediaType
     ],
   };
 }
