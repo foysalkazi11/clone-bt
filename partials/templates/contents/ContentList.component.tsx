@@ -35,6 +35,7 @@ import getUserName from "utils/string/userName";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import getLocaleDateString from "utils/date/getLocaleDateString";
 import Viewer, { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
+import { getPlaceholderImage } from "utils/image/getImage";
 
 type Content = ContentsQuery["listUserFileBundle"]["mediaData"][number];
 interface ContentListProps {
@@ -100,7 +101,7 @@ const ContentList = (props: ContentListProps) => {
                 arrow={false}
                 content={
                   <MediaRollOverInfo
-                    thumbnail={thumbnail}
+                    thumbnail={thumbnail || getPlaceholderImage()}
                     name={name || ""}
                     info={[
                       { Size: media?.size || "" },
@@ -144,7 +145,7 @@ const ContentList = (props: ContentListProps) => {
               </TippyTooltip>
               <img
                 onClick={() => getDetails(media, modal.onShow)}
-                src={thumbnail}
+                src={thumbnail || getPlaceholderImage()}
                 alt=""
               />
               <figcaption>
