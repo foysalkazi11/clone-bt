@@ -25,14 +25,14 @@
         top: 0;
         left: 0;
         z-index: 1;
-        background-color:  light-dark(#707070, #b8b8b8);
+        background-color:  light-dark(#707070, #2f2f2f);
       }
       &:nth-child(2) {
         position: sticky;
         top: 0;
         left: 40px;
         z-index: 1;
-        background-color:  light-dark(#707070, #b8b8b8);
+        background-color:  light-dark(#707070, #2f2f2f);
       }
     }
   }
@@ -80,8 +80,8 @@
     }
   }
   thead {
-    background-color:  light-dark(#707070, #b8b8b8);
-    color: white;
+    background-color:  light-dark(#707070, #2f2f2f);
+    color:  light-dark(#484848, #ded5d5);
     th {
       font-weight: 500;
       text-transform: uppercase;
@@ -92,9 +92,10 @@
   tbody {
     tr {
       font-size: 1.4rem;
-      color: light-dark(#8a8a8a, #f2f2f2);;
+      color: light-dark(#8a8a8a, #8f8f8f);;
       &:hover {
         background-color: light-dark(#f2f2f2, #8a8a8a);
+        color: light-dark(#3b3b3b, #e6e3e3);
         @include respond(md) {
           background-color: light-dark(var(--light-bg), var(--dark-bg));
         }
