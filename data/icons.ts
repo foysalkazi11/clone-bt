@@ -20,4 +20,5 @@ export const FILE_TYPE_ICONS: { [key: string]: string } = {
   [MediaTypeEnum.Image]: "gallery",
   [MediaTypeEnum.Video]: "video",
   [MediaTypeEnum.Audio]: "audio",
+  [MediaTypeEnum.Link]: "link",
 };

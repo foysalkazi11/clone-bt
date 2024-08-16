@@ -32,6 +32,7 @@ import { usePanel } from "context/Panel.context";
 import { useParams } from "next/navigation";
 import { ContentFragment } from "@type/graphql";
 import ContentPreview from "../Editor/Message/partials/ContentPreview";
+import Content from "../Content/Content.component";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -232,7 +233,7 @@ const Post = (props: PostProps) => {
           {files &&
             files.length > 0 &&
             files.map((file) => (
-              <ContentPreview key={file._id} content={file} onModal={onModal} />
+              <Content key={file._id} content={file} onViewContent={onModal} />
             ))}
         </section>
         {emojis && emojis.length > 0 ? (

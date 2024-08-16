@@ -44,7 +44,13 @@ const Viewer = (props: ViewerProps) => {
         <IconButton icon={faTimes} variant="outline" onClick={onHide} />
         <h3>
           <Icon size={32} className="mr-10">
-            {FILE_TYPE_ICONS[type!]}
+            {
+              FILE_TYPE_ICONS[
+                content.mediaType === MediaTypeEnum.File
+                  ? content.type ?? "unknown"
+                  : content.mediaType
+              ]
+            }
           </Icon>
           {name}
         </h3>

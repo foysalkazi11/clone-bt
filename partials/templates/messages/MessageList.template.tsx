@@ -11,6 +11,7 @@ import React, { Fragment } from "react";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import createNumArray from "utils/arrar/createNumArray";
 import Message from "app/[tenant]/[space]/messages/partials/Message.component";
+import routes from "routes";
 
 const MessageList = () => {
   const params = useParams<{ space: string }>();
@@ -21,7 +22,6 @@ const MessageList = () => {
       nextToken: "",
     },
   });
-  console.log(data);
   return (
     <Fragment>
       <Actionbar title="Direct Messages">
@@ -34,7 +34,7 @@ const MessageList = () => {
           data?.listChatsUsers.participants.map((conversation, i) => (
             <Link
               href={navigation.toSpace({
-                page: "messages",
+                page: routes.library.messages,
                 extension: [conversation.receiverInfo?._id!],
                 queryParams: {
                   [SearchParams.MEMBER_NAME]:
