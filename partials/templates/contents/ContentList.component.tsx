@@ -292,6 +292,7 @@ const ContentList = (props: ContentListProps) => {
                                     {
                                       files: [
                                         {
+                                          _id: _id!,
                                           name,
                                           type: type!,
                                           url: url!,

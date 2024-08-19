@@ -154,7 +154,7 @@ const Comments = ({ params }: PageProps) => {
             posts={postsRef.current}
             onModal={modal.onShow}
             onReply={handleReply}
-            // onViewReply={onViewReplies}//
+            onViewReply={() => {}} //
             // onSubscribe={onSubscribe}//
             onDelete={onDeleteMessage}
             onCopyText={onCopyMessage}

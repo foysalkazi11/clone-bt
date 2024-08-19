@@ -200,6 +200,7 @@ query GetAMediaData($mediaId: String!) {
         type
         image
         mediaType
+        linkType
         hash
         title: name
         thumbnail

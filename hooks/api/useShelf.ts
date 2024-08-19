@@ -38,11 +38,10 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
           input,
         },
         update(client) {
-          console.log(files);
           if (action === "REMOVE" && files?.[0]) {
             return client.evict({
               id: client.identify({
-                __typename: "MediaType",
+                __typename: "MediaDataType",
                 _id: files[0]._id, // was file[0]?.mediaId before,
               }),
             });
@@ -72,8 +71,9 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
                 ) || [],
             },
           });
-
-          updateShelfData(archiveId, client, media);
+          if (action !== "REMOVE") {
+            updateShelfData(archiveId, client, media);
+          }
         },
       });
       notificationUpdate(tostId, "Updated successfully", "success");
