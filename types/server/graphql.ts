@@ -3886,6 +3886,8 @@ export type UserMessagesQuery = {
       space?: string | null;
       content?: string | null;
       createdAt?: any | null;
+      mediaId?: string | null;
+      blogId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
@@ -3895,6 +3897,8 @@ export type UserMessagesQuery = {
         space?: string | null;
         content?: string | null;
         createdAt?: any | null;
+        mediaId?: string | null;
+        blogId?: string | null;
         parentId?: string | null;
         isPinned?: boolean | null;
         totalReplies?: number | null;
@@ -5103,6 +5107,8 @@ export type SpaceMessageQuery = {
       space?: string | null;
       content?: string | null;
       createdAt?: any | null;
+      mediaId?: string | null;
+      blogId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
@@ -5112,6 +5118,8 @@ export type SpaceMessageQuery = {
         space?: string | null;
         content?: string | null;
         createdAt?: any | null;
+        mediaId?: string | null;
+        blogId?: string | null;
         parentId?: string | null;
         isPinned?: boolean | null;
         totalReplies?: number | null;
@@ -5301,6 +5309,8 @@ export type OnSpaceMessageSubscription = {
     space?: string | null;
     content?: string | null;
     createdAt?: any | null;
+    mediaId?: string | null;
+    blogId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
@@ -5310,6 +5320,8 @@ export type OnSpaceMessageSubscription = {
       space?: string | null;
       content?: string | null;
       createdAt?: any | null;
+      mediaId?: string | null;
+      blogId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
@@ -5491,6 +5503,8 @@ export type CreatePostMutation = {
     space?: string | null;
     content?: string | null;
     createdAt?: any | null;
+    mediaId?: string | null;
+    blogId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
@@ -5500,6 +5514,8 @@ export type CreatePostMutation = {
       space?: string | null;
       content?: string | null;
       createdAt?: any | null;
+      mediaId?: string | null;
+      blogId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
@@ -5681,6 +5697,8 @@ export type EditPostMutation = {
     space?: string | null;
     content?: string | null;
     createdAt?: any | null;
+    mediaId?: string | null;
+    blogId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
@@ -5690,6 +5708,8 @@ export type EditPostMutation = {
       space?: string | null;
       content?: string | null;
       createdAt?: any | null;
+      mediaId?: string | null;
+      blogId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
@@ -5883,6 +5903,8 @@ export type MessageFragmentFragment = {
   space?: string | null;
   content?: string | null;
   createdAt?: any | null;
+  mediaId?: string | null;
+  blogId?: string | null;
   parentId?: string | null;
   isPinned?: boolean | null;
   totalReplies?: number | null;
@@ -5973,6 +5995,8 @@ export type MessageFragment = {
   space?: string | null;
   content?: string | null;
   createdAt?: any | null;
+  mediaId?: string | null;
+  blogId?: string | null;
   parentId?: string | null;
   isPinned?: boolean | null;
   totalReplies?: number | null;
@@ -5982,6 +6006,8 @@ export type MessageFragment = {
     space?: string | null;
     content?: string | null;
     createdAt?: any | null;
+    mediaId?: string | null;
+    blogId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
@@ -6631,6 +6657,8 @@ export const MessageFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "space" } },
           { kind: "Field", name: { kind: "Name", value: "content" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaId" } },
+          { kind: "Field", name: { kind: "Name", value: "blogId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -6954,6 +6982,8 @@ export const MessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "space" } },
           { kind: "Field", name: { kind: "Name", value: "content" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaId" } },
+          { kind: "Field", name: { kind: "Name", value: "blogId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -10769,6 +10799,8 @@ export const UserMessagesDocument = {
           { kind: "Field", name: { kind: "Name", value: "space" } },
           { kind: "Field", name: { kind: "Name", value: "content" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaId" } },
+          { kind: "Field", name: { kind: "Name", value: "blogId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -15006,6 +15038,8 @@ export const SpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "space" } },
           { kind: "Field", name: { kind: "Name", value: "content" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaId" } },
+          { kind: "Field", name: { kind: "Name", value: "blogId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -15313,6 +15347,8 @@ export const OnSpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "space" } },
           { kind: "Field", name: { kind: "Name", value: "content" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaId" } },
+          { kind: "Field", name: { kind: "Name", value: "blogId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -15620,6 +15656,8 @@ export const CreatePostDocument = {
           { kind: "Field", name: { kind: "Name", value: "space" } },
           { kind: "Field", name: { kind: "Name", value: "content" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaId" } },
+          { kind: "Field", name: { kind: "Name", value: "blogId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -15927,6 +15965,8 @@ export const EditPostDocument = {
           { kind: "Field", name: { kind: "Name", value: "space" } },
           { kind: "Field", name: { kind: "Name", value: "content" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaId" } },
+          { kind: "Field", name: { kind: "Name", value: "blogId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },

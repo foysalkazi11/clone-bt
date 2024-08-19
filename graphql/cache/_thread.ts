@@ -163,6 +163,11 @@ export const addCommentToMedia = (
       { query: GET_SPACE_MESSAGES, variables: input },
       (data) => {
         if (!data?.listMessagesForSpace) return;
+        const isExisting = data?.listMessagesForSpace.items.some(
+          (item) => item._id === message._id,
+        );
+
+        if (isExisting) return;
         return {
           listMessagesForSpace: {
             ...data?.listMessagesForSpace,

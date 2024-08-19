@@ -79,6 +79,8 @@ gql(`
     space
     content
     createdAt
+    mediaId
+    blogId
     senderInfo {
       _id
       displayName

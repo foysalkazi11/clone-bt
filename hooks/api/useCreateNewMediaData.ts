@@ -43,10 +43,10 @@ export const useUpdateShelfDate = () => {
         query: GET_SHELF_CONTENT,
         variables: {
           archiveId: archiveId,
-          limit: 5,
+          limit: 10,
           mediaType: MediaTypeEnum.All,
           searchTerm: "",
-          sortBy: FileBundleSortEnum.Ascending,
+          sortBy: FileBundleSortEnum.NewFirst,
           nextToken: null,
           userId: "",
           fileType: "",
