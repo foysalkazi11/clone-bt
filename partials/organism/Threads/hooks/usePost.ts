@@ -22,7 +22,7 @@ const usePostMessage = (
   data: IUsePost,
   variables: any,
 ) => {
-  const { receiver, selected, memberId, messagePointer, mediaId = "" } = data;
+  const { receiver, selected, mediaId = "" } = data;
   const { id, name, image } = useUser();
   const { space, id: spaceId } = useSpace();
   const { roomSlug } = useRoom();
@@ -102,9 +102,6 @@ const usePostMessage = (
         parentId: selected.parent?._id,
         replySiblingId: selected.sibling?._id,
         ...content,
-        // files: content., //! put extra for remove error for now [important]
-
-        // images,
       };
 
       if (editId !== "") {

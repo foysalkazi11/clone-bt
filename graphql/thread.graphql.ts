@@ -10,6 +10,7 @@ export const GET_SPACE_MESSAGES = gql(`
     $room: String
     $receiver: String
     $mediaId: String
+    $parentId: String
   ) {
     listMessagesForSpace(
       input: {
@@ -23,44 +24,18 @@ export const GET_SPACE_MESSAGES = gql(`
         room: $room
         receiverId: $receiver
         mediaId: $mediaId
+        parentId: $parentId
       }
     ) {
       nextToken
       prevToken
-      isFirstPage 
+      isFirstPage
       items {
         ...Message
       }
-    
     }
   }
 `);
-
-//  mediaInfo {
-//     media {
-//          name
-//         url
-//         type
-//         image
-//         mediaType
-//         hash
-//         title: name
-//         thumbnail
-//         downloadUrl
-//         location
-//         size
-//         customThumbnail
-//     }
-//   }
-
-//NEEDSREFACTOR
-// export const GET_REPLIES = gql(`
-//   query Replies($input: ReplyMessageInput!) {
-//     listMessagesForSpace(input: $input) {
-//       ...Message
-//     }
-//   }
-// `);
 
 export const SUBSCRIBE_SPACE_MESSAGE = gql(`
   subscription OnSpaceMessage($space: String!) {
@@ -86,7 +61,6 @@ export const EDIT_POST = gql(`
   }
 `);
 
-//NEEDSREFACTOR
 export const DELETE_POST = gql(`
   mutation DeleteAMessage($messageId: String!) {
     deleteAMessage(messageId: $messageId)
@@ -117,17 +91,7 @@ gql(`
     isPinned
     totalReplies
     link {
-      _id
-      name
-      url
-      image
-      hash
-      size
-      downloadUrl
-      platform {
-        name
-        favicon
-      }
+      ...Content
     }
     spaceInfo {
       slug

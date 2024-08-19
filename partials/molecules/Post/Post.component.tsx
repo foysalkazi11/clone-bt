@@ -100,11 +100,7 @@ const Post = (props: PostProps) => {
     inheritance,
     files,
   } = message;
-  // console.log(createdAt);
-
   const { profile } = useParams<MessageParams>();
-
-  const { isHome } = useSpace();
   const { id: userId } = useUser();
 
   const { navigate } = usePanel();

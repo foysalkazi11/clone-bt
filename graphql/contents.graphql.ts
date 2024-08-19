@@ -12,6 +12,7 @@ gql(`
     loading
     type
     mediaType
+    size
   }
 `);
 

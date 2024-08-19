@@ -194,9 +194,9 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       onClick(
         {
           content: JSON.stringify(content),
+          files: contents,
           link: parseLink(editor),
           mentions: parseMentions(content),
-          files: contents,
         },
         editId,
       );

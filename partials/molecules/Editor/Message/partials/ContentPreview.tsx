@@ -52,7 +52,7 @@ const ContentPreview = (props: ContentPreviewProps) => {
       ) : null}
       {onRemoveFile && (
         <button
-          title="Remove file"
+          title="Remove"
           className={styles.closebutton}
           onClick={() => onRemoveFile(content)}
         >
