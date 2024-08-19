@@ -183,8 +183,11 @@ export const addCommentToMedia = (
     cache.modify({
       id: `${message?.__typename}:${message?.parentId}`,
       fields: {
-        totalReplies: (prev) => prev + 1,
-        replies(prevReplies = [], { toReference }) {
+        replies(prevReplies = [], { toReference, readField }) {
+          const isExisting = prevReplies?.some(
+            (ref: Reference) => readField("_id", ref) === message._id,
+          );
+          if (isExisting) return prevReplies;
           return [...prevReplies, toReference(cacheId)];
         },
       },

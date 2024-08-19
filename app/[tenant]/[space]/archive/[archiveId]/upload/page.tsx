@@ -67,13 +67,16 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
         downloadPath: downloadUrl,
         id,
       } = singleFile;
+
       if (file.type.startsWith("image")) {
-        images.push({
+        files.push({
           imageHash: hash,
           url,
           name: file.name,
           mediaType: MediaTypeEnum.Image,
-          image: thumbnail,
+          image: thumbnail || url,
+          downloadUrl,
+          type: file.type,
           // _id: id,
         });
       } else {
@@ -90,7 +93,7 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
       }
     });
     try {
-      await addToNewMediaData({ archiveId, files: files.concat(images) });
+      await addToNewMediaData({ archiveId, files });
       return;
     } catch (error) {
       console.log(error);
