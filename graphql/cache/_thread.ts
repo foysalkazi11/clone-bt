@@ -23,6 +23,8 @@ export const QUERY_POLICIES = {
     ],
     merge(existing: any, incoming: any, { args }: any) {
       // args can be an use to data structure based on different input
+      // console.log({ existing, incoming, args });
+
       const items = existing?.items || [];
       const newItems = {
         ...incoming,
@@ -160,6 +162,11 @@ export const addCommentToMedia = (
       { query: GET_SPACE_MESSAGES, variables: input },
       (data) => {
         if (!data?.listMessagesForSpace) return;
+        const isExisting = data?.listMessagesForSpace.items.some(
+          (item) => item._id === message._id,
+        );
+
+        if (isExisting) return;
         return {
           listMessagesForSpace: {
             ...data?.listMessagesForSpace,
@@ -175,8 +182,11 @@ export const addCommentToMedia = (
     cache.modify({
       id: `${message?.__typename}:${message?.parentId}`,
       fields: {
-        totalReplies: (prev) => prev + 1,
-        replies(prevReplies = [], { toReference }) {
+        replies(prevReplies = [], { toReference, readField }) {
+          const isExisting = prevReplies?.some(
+            (ref: Reference) => readField("_id", ref) === message._id,
+          );
+          if (isExisting) return prevReplies;
           return [...prevReplies, toReference(cacheId)];
         },
       },

@@ -5,7 +5,7 @@ const ExternalLink = (props: ContentFragment) => {
   const { name, url } = props;
   return (
     <iframe
-      src={"https://tillcarlos.com/install-docmost/?ref=dailydev"}
+      src={url}
       title={name}
       width="100%"
       height="100%"

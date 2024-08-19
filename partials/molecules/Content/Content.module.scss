@@ -1,0 +1,145 @@
+@import "mixins";
+
+$height: 12rem;
+$width: 12rem;
+$footerHeight: 3rem;
+
+.content {
+  width: 157px;
+  overflow: hidden;
+  // height: $height;
+  // width: $width;
+  box-shadow:
+    rgba(17, 17, 26, 0.05) 0px 1px 0px,
+    rgba(17, 17, 26, 0.1) 0px 0px 8px;
+  border-radius: 9px;
+  cursor: pointer;
+  position: relative;
+  > img {
+    margin-top: 5px;
+    height: $height;
+    width: 100%;
+    object-fit: contain;
+    border-radius: 9px;
+  }
+  figcaption {
+    padding: 0 5px;
+    height: $footerHeight;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    h6 {
+      color: var(--color-text-dark);
+      font-size: 1.3rem;
+      flex-grow: 1;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+      line-height: 2rem;
+      width: 120px;
+    }
+    span {
+      display: flex;
+      align-items: center;
+    }
+  }
+  &__caption {
+    &--mobile {
+      @include flex(between);
+    }
+    &--desktop {
+      padding: 0.5rem 0;
+      display: flex;
+      align-items: center;
+      @include flex(between);
+      > p {
+        flex-grow: 1;
+        font-size: 1.3rem;
+      }
+    }
+  }
+
+  &__createDate {
+    font-size: 1.2rem !important;
+  }
+}
+
+.gridSkeleton {
+  width: 100%;
+  &__image {
+    height: 14rem;
+  }
+  &__content {
+    padding-top: 0.5rem;
+    height: 4.3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  &__menu {
+    height: 3.5rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+}
+
+.mediaRollOverInfoContainer {
+  width: 100%;
+  max-width: 30rem;
+  height: auto;
+  // box-shadow: 5px 5px 5px #d4d4d4;
+  background-color: var(--color-white);
+  &__header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border-bottom: 1px solid #d4d4d4;
+  }
+  &__headerTitle {
+    font-size: 1.8rem;
+    color: var(--color-black);
+  }
+  &__headerImage {
+    width: 6rem;
+    height: 6rem;
+    border-radius: 0.6rem;
+    flex-shrink: 0;
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 0.6rem;
+    }
+  }
+
+  &__properties {
+    padding: 1rem;
+  }
+  &__propertiesTitle {
+    font-size: 1.8rem;
+    color: var(--color-black-1);
+    padding-bottom: 2rem;
+  }
+}
+
+.propertiesContainer {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  grid-template-rows: auto;
+  font-size: 1.4rem;
+  color: var(--color-black-1);
+  padding-bottom: 0.5rem;
+  gap: 1rem;
+
+  &--property {
+    font-weight: 600;
+    text-align: end;
+  }
+  &--value {
+    font-weight: 400;
+  }
+}
