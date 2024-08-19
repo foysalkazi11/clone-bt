@@ -22,8 +22,6 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
 
         const isMyMessage = message.senderInfo?._id === id;
         if (isMyMessage) return prev;
-        console.log({ message, isMyMessage });
-
         if (message.mediaId) {
           const variables: TSpaceMessageQuery = {
             order: MessageOrderType.Ascending,

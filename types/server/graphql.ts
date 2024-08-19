@@ -1087,6 +1087,7 @@ export type MediaDataType = {
 export type MediaFileInput = {
   _id?: InputMaybe<Scalars["String"]["input"]>;
   audioMetaData?: InputMaybe<AudioMetaDataInput>;
+  blogId?: InputMaybe<Scalars["String"]["input"]>;
   createdAt?: InputMaybe<Scalars["String"]["input"]>;
   /**  1 */
   description?: InputMaybe<Scalars["String"]["input"]>;
@@ -2756,6 +2757,7 @@ export type ThumbUploadConfirmation = {
 export type UrlMetaData = {
   __typename?: "UrlMetaData";
   _id?: Maybe<Scalars["String"]["output"]>;
+  blogId?: Maybe<Scalars["String"]["output"]>;
   /**  title */
   description?: Maybe<Scalars["String"]["output"]>;
   /**  description */
@@ -4498,6 +4500,7 @@ export type GetAMediaDataQuery = {
     type?: string | null;
     image: string;
     mediaType: MediaTypeEnum;
+    linkType?: LinkTypeEnum | null;
     hash?: string | null;
     thumbnail?: string | null;
     location?: string | null;
@@ -12664,6 +12667,7 @@ export const GetAMediaDataDocument = {
                 { kind: "Field", name: { kind: "Name", value: "type" } },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+                { kind: "Field", name: { kind: "Name", value: "linkType" } },
                 { kind: "Field", name: { kind: "Name", value: "hash" } },
                 {
                   kind: "Field",
