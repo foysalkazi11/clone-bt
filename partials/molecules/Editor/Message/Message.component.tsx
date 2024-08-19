@@ -53,6 +53,9 @@ import Tippy from "library/tippy";
 import useImageUpload from "./hooks/useImageUpload";
 import ContentPreview from "./partials/ContentPreview";
 import { ContentFragment } from "@type/graphql";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
+import { useSearchParams } from "next/navigation";
+import { GET_CONTENT_BY_ID } from "@graphql/contents.graphql";
 
 export interface MessageContent {
   content: string;
@@ -72,14 +75,15 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
   (props, ref) => {
     const { onClick, placeholder = "Write message..." } = props;
 
+    const searchParams = useSearchParams();
+    const contentId =
+      searchParams.get(SearchParams.MESSAGE_SHARE_POINTER) ?? "";
+
     const { id: space } = useSpace();
-    const { id: tenant } = useTenant();
 
     const [contents, setContents] = useState<ContentFragment[]>([]);
-    const [images, setImages] = useState<ImageState[]>([]);
-    const [files, setFiles] = useState<FileState[]>([]);
 
-    const { fileRef, onUpload } = useImageUpload({ tenant, setImages });
+    const [getContent] = useLazyQuery(GET_CONTENT_BY_ID);
     const [getSuggestion] = useLazyQuery(GET_MENTION_SUGGESTION, {
       variables: {
         input: {
@@ -125,7 +129,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
                         return;
                       }
                       event.preventDefault();
-                      onUpload(event.clipboardData.files);
+                      // onUpload(event.clipboardData.files);
                       return true; // handled
                     },
                   },
@@ -144,7 +148,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
             event.dataTransfer.files &&
             event.dataTransfer.files[0]
           ) {
-            onUpload(event.dataTransfer.files);
+            // onUpload(event.dataTransfer.files);
             return true; // handled
           }
           return false; // not handled use default behaviour
@@ -177,6 +181,23 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         submitBtnRef.current.style.top = `${height + 10}px`;
       }
     }, [editor?.isEmpty, editor?.isFocused, height]);
+
+    useEffect(() => {
+      if (contentId) {
+        getContent({
+          variables: {
+            mediaId: contentId,
+          },
+        }).then(({ data }) => {
+          if (data?.getAMediaData) {
+            delete data.getAMediaData.__typename;
+            //@ts-ignore
+            delete data.getAMediaData._id;
+            setContents([{ ...data.getAMediaData, loading: false }]);
+          }
+        });
+      }
+    }, [contentId, getContent]);
 
     const onEnterPress = (e: React.KeyboardEvent<HTMLDivElement>) => {
       /**
@@ -247,7 +268,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
               height: isMd ? `${height}px` : "auto",
               maxHeight: isMd
                 ? "auto"
-                : images.length > 0
+                : contents.length > 0
                   ? "calc(25rem - 60px)"
                   : "25rem",
             }}

@@ -148,7 +148,7 @@ const SpaceThread = () => {
             const prevReplies = data.listMessagesForSpace.items.map((message) =>
               toReference(message),
             );
-            return [...prevReplies, ...latestReplies];
+            return prevReplies;
           },
         },
       });

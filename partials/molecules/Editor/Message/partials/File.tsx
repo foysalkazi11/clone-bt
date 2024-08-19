@@ -44,6 +44,7 @@ const FileTool = (props: FileToolProps) => {
           loading: true,
           type: extension.pop(),
           mediaType: getMediaType(file.type),
+          // size: `` + file.size,
         },
       ]);
     }

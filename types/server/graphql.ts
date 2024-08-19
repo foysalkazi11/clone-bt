@@ -1416,8 +1416,9 @@ export type MessageInput = {
   content: Scalars["String"]["input"];
   files?: InputMaybe<Array<MediaFileInput>>;
   link?: InputMaybe<Scalars["String"]["input"]>;
-  /**  Should be removed */
   linkData?: InputMaybe<LinkData>;
+  /**  Should be removed */
+  linkUrls?: InputMaybe<Array<Scalars["String"]["input"]>>;
   mediaId?: InputMaybe<Scalars["String"]["input"]>;
   /**   images: [ImageInput] */
   mentions?: InputMaybe<Array<Scalars["String"]["input"]>>;
@@ -3363,13 +3364,10 @@ export type ContentFragment = {
   name: string;
   url: string;
   image: string;
-  hash?: string | null;
-  thumbnail?: string | null;
   downloadUrl?: string | null;
   loading?: boolean | null;
   type?: string | null;
   mediaType: MediaTypeEnum;
-  size?: string | null;
 };
 
 export type ContentsQueryVariables = Exact<{
@@ -3401,8 +3399,6 @@ export type ContentsQuery = {
       name: string;
       url: string;
       image: string;
-      hash?: string | null;
-      thumbnail?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       mediaType: MediaTypeEnum;
@@ -3441,6 +3437,25 @@ export type OnContentUploadSubscription = {
     fileId: string;
     success?: boolean | null;
     thumbnailUrl?: string | null;
+  };
+};
+
+export type GetContentQueryVariables = Exact<{
+  mediaId: Scalars["String"]["input"];
+}>;
+
+export type GetContentQuery = {
+  __typename?: "Query";
+  getAMediaData: {
+    __typename?: "MediaDataType";
+    _id: string;
+    name: string;
+    url: string;
+    image: string;
+    downloadUrl?: string | null;
+    loading?: boolean | null;
+    type?: string | null;
+    mediaType: MediaTypeEnum;
   };
 };
 
@@ -3914,13 +3929,10 @@ export type UserMessagesQuery = {
           name: string;
           url: string;
           image: string;
-          hash?: string | null;
-          thumbnail?: string | null;
           downloadUrl?: string | null;
           loading?: boolean | null;
           type?: string | null;
           mediaType: MediaTypeEnum;
-          size?: string | null;
         }> | null;
         link?: {
           __typename?: "MediaDataType";
@@ -3928,13 +3940,10 @@ export type UserMessagesQuery = {
           name: string;
           url: string;
           image: string;
-          hash?: string | null;
-          thumbnail?: string | null;
           downloadUrl?: string | null;
           loading?: boolean | null;
           type?: string | null;
           mediaType: MediaTypeEnum;
-          size?: string | null;
         } | null;
         spaceInfo?: {
           __typename?: "BasicSpace";
@@ -4001,13 +4010,10 @@ export type UserMessagesQuery = {
         name: string;
         url: string;
         image: string;
-        hash?: string | null;
-        thumbnail?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
-        size?: string | null;
       }> | null;
       link?: {
         __typename?: "MediaDataType";
@@ -4015,13 +4021,10 @@ export type UserMessagesQuery = {
         name: string;
         url: string;
         image: string;
-        hash?: string | null;
-        thumbnail?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
-        size?: string | null;
       } | null;
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -5135,13 +5138,10 @@ export type SpaceMessageQuery = {
           name: string;
           url: string;
           image: string;
-          hash?: string | null;
-          thumbnail?: string | null;
           downloadUrl?: string | null;
           loading?: boolean | null;
           type?: string | null;
           mediaType: MediaTypeEnum;
-          size?: string | null;
         }> | null;
         link?: {
           __typename?: "MediaDataType";
@@ -5149,13 +5149,10 @@ export type SpaceMessageQuery = {
           name: string;
           url: string;
           image: string;
-          hash?: string | null;
-          thumbnail?: string | null;
           downloadUrl?: string | null;
           loading?: boolean | null;
           type?: string | null;
           mediaType: MediaTypeEnum;
-          size?: string | null;
         } | null;
         spaceInfo?: {
           __typename?: "BasicSpace";
@@ -5222,13 +5219,10 @@ export type SpaceMessageQuery = {
         name: string;
         url: string;
         image: string;
-        hash?: string | null;
-        thumbnail?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
-        size?: string | null;
       }> | null;
       link?: {
         __typename?: "MediaDataType";
@@ -5236,13 +5230,10 @@ export type SpaceMessageQuery = {
         name: string;
         url: string;
         image: string;
-        hash?: string | null;
-        thumbnail?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
-        size?: string | null;
       } | null;
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -5337,13 +5328,10 @@ export type OnSpaceMessageSubscription = {
         name: string;
         url: string;
         image: string;
-        hash?: string | null;
-        thumbnail?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
-        size?: string | null;
       }> | null;
       link?: {
         __typename?: "MediaDataType";
@@ -5351,13 +5339,10 @@ export type OnSpaceMessageSubscription = {
         name: string;
         url: string;
         image: string;
-        hash?: string | null;
-        thumbnail?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
-        size?: string | null;
       } | null;
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -5421,13 +5406,10 @@ export type OnSpaceMessageSubscription = {
       name: string;
       url: string;
       image: string;
-      hash?: string | null;
-      thumbnail?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
-      size?: string | null;
     }> | null;
     link?: {
       __typename?: "MediaDataType";
@@ -5435,13 +5417,10 @@ export type OnSpaceMessageSubscription = {
       name: string;
       url: string;
       image: string;
-      hash?: string | null;
-      thumbnail?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
-      size?: string | null;
     } | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
@@ -5531,13 +5510,10 @@ export type CreatePostMutation = {
         name: string;
         url: string;
         image: string;
-        hash?: string | null;
-        thumbnail?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
-        size?: string | null;
       }> | null;
       link?: {
         __typename?: "MediaDataType";
@@ -5545,13 +5521,10 @@ export type CreatePostMutation = {
         name: string;
         url: string;
         image: string;
-        hash?: string | null;
-        thumbnail?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
-        size?: string | null;
       } | null;
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -5615,13 +5588,10 @@ export type CreatePostMutation = {
       name: string;
       url: string;
       image: string;
-      hash?: string | null;
-      thumbnail?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
-      size?: string | null;
     }> | null;
     link?: {
       __typename?: "MediaDataType";
@@ -5629,13 +5599,10 @@ export type CreatePostMutation = {
       name: string;
       url: string;
       image: string;
-      hash?: string | null;
-      thumbnail?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
-      size?: string | null;
     } | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
@@ -5725,13 +5692,10 @@ export type EditPostMutation = {
         name: string;
         url: string;
         image: string;
-        hash?: string | null;
-        thumbnail?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
-        size?: string | null;
       }> | null;
       link?: {
         __typename?: "MediaDataType";
@@ -5739,13 +5703,10 @@ export type EditPostMutation = {
         name: string;
         url: string;
         image: string;
-        hash?: string | null;
-        thumbnail?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
-        size?: string | null;
       } | null;
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -5809,13 +5770,10 @@ export type EditPostMutation = {
       name: string;
       url: string;
       image: string;
-      hash?: string | null;
-      thumbnail?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
-      size?: string | null;
     }> | null;
     link?: {
       __typename?: "MediaDataType";
@@ -5823,13 +5781,10 @@ export type EditPostMutation = {
       name: string;
       url: string;
       image: string;
-      hash?: string | null;
-      thumbnail?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
-      size?: string | null;
     } | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
@@ -5920,13 +5875,10 @@ export type MessageFragmentFragment = {
     name: string;
     url: string;
     image: string;
-    hash?: string | null;
-    thumbnail?: string | null;
     downloadUrl?: string | null;
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
-    size?: string | null;
   }> | null;
   link?: {
     __typename?: "MediaDataType";
@@ -5934,13 +5886,10 @@ export type MessageFragmentFragment = {
     name: string;
     url: string;
     image: string;
-    hash?: string | null;
-    thumbnail?: string | null;
     downloadUrl?: string | null;
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
-    size?: string | null;
   } | null;
   spaceInfo?: {
     __typename?: "BasicSpace";
@@ -6023,13 +5972,10 @@ export type MessageFragment = {
       name: string;
       url: string;
       image: string;
-      hash?: string | null;
-      thumbnail?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
-      size?: string | null;
     }> | null;
     link?: {
       __typename?: "MediaDataType";
@@ -6037,13 +5983,10 @@ export type MessageFragment = {
       name: string;
       url: string;
       image: string;
-      hash?: string | null;
-      thumbnail?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
-      size?: string | null;
     } | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
@@ -6103,13 +6046,10 @@ export type MessageFragment = {
     name: string;
     url: string;
     image: string;
-    hash?: string | null;
-    thumbnail?: string | null;
     downloadUrl?: string | null;
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
-    size?: string | null;
   }> | null;
   link?: {
     __typename?: "MediaDataType";
@@ -6117,13 +6057,10 @@ export type MessageFragment = {
     name: string;
     url: string;
     image: string;
-    hash?: string | null;
-    thumbnail?: string | null;
     downloadUrl?: string | null;
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
-    size?: string | null;
   } | null;
   spaceInfo?: {
     __typename?: "BasicSpace";
@@ -6582,13 +6519,10 @@ export const ContentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "url" } },
           { kind: "Field", name: { kind: "Name", value: "image" } },
-          { kind: "Field", name: { kind: "Name", value: "hash" } },
-          { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
-          { kind: "Field", name: { kind: "Name", value: "size" } },
         ],
       },
     },
@@ -6817,13 +6751,10 @@ export const MessageFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "url" } },
           { kind: "Field", name: { kind: "Name", value: "image" } },
-          { kind: "Field", name: { kind: "Name", value: "hash" } },
-          { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
-          { kind: "Field", name: { kind: "Name", value: "size" } },
         ],
       },
     },
@@ -6917,13 +6848,10 @@ export const MessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "url" } },
           { kind: "Field", name: { kind: "Name", value: "image" } },
-          { kind: "Field", name: { kind: "Name", value: "hash" } },
-          { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
-          { kind: "Field", name: { kind: "Name", value: "size" } },
         ],
       },
     },
@@ -8666,13 +8594,10 @@ export const ContentsDocument = {
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "url" } },
           { kind: "Field", name: { kind: "Name", value: "image" } },
-          { kind: "Field", name: { kind: "Name", value: "hash" } },
-          { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
-          { kind: "Field", name: { kind: "Name", value: "size" } },
         ],
       },
     },
@@ -8737,6 +8662,81 @@ export const OnContentUploadDocument = {
   OnContentUploadSubscription,
   OnContentUploadSubscriptionVariables
 >;
+export const GetContentDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetContent" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "mediaId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAMediaData" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "mediaId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "mediaId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Content" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Content" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "MediaDataType" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "url" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "loading" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetContentQuery, GetContentQueryVariables>;
 export const GetTenantInviteInfoDocument = {
   kind: "Document",
   definitions: [
@@ -10734,13 +10734,10 @@ export const UserMessagesDocument = {
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "url" } },
           { kind: "Field", name: { kind: "Name", value: "image" } },
-          { kind: "Field", name: { kind: "Name", value: "hash" } },
-          { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
-          { kind: "Field", name: { kind: "Name", value: "size" } },
         ],
       },
     },
@@ -14973,13 +14970,10 @@ export const SpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "url" } },
           { kind: "Field", name: { kind: "Name", value: "image" } },
-          { kind: "Field", name: { kind: "Name", value: "hash" } },
-          { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
-          { kind: "Field", name: { kind: "Name", value: "size" } },
         ],
       },
     },
@@ -15282,13 +15276,10 @@ export const OnSpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "url" } },
           { kind: "Field", name: { kind: "Name", value: "image" } },
-          { kind: "Field", name: { kind: "Name", value: "hash" } },
-          { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
-          { kind: "Field", name: { kind: "Name", value: "size" } },
         ],
       },
     },
@@ -15591,13 +15582,10 @@ export const CreatePostDocument = {
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "url" } },
           { kind: "Field", name: { kind: "Name", value: "image" } },
-          { kind: "Field", name: { kind: "Name", value: "hash" } },
-          { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
-          { kind: "Field", name: { kind: "Name", value: "size" } },
         ],
       },
     },
@@ -15900,13 +15888,10 @@ export const EditPostDocument = {
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "url" } },
           { kind: "Field", name: { kind: "Name", value: "image" } },
-          { kind: "Field", name: { kind: "Name", value: "hash" } },
-          { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
-          { kind: "Field", name: { kind: "Name", value: "size" } },
         ],
       },
     },
