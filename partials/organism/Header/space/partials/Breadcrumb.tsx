@@ -47,8 +47,6 @@ const Breadcrumb = () => {
     bRoom: null,
   };
 
-  console.log(Boolean(room || meetup));
-
   return (
     <Fragment>
       <div className={styles.header__breadcrumbs}>

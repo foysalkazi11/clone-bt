@@ -84,6 +84,7 @@ const Comments = ({
   dataFetchingProps,
 }: CommentsProps) => {
   const { variables } = dataFetchingProps;
+
   const { editorRef } = editorProps;
   //   const params = useParams();
   //   const { tenant = "", space = "", archiveId = "", mediaId = "" } = params;
@@ -295,7 +296,6 @@ const MessageAction = () => {
 type UserRatingProps = {
   userName?: string;
   useRating?: number;
-  mediaId?: string;
   loading?: boolean;
   updateRating?: (rating: number) => void;
 };
@@ -303,7 +303,6 @@ type UserRatingProps = {
 const MediaRating = ({
   userName = "Gabriel Braun",
   useRating = 0,
-  mediaId = "",
   loading = false,
   updateRating = async () => {},
 }: UserRatingProps) => {

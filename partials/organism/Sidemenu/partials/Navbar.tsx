@@ -74,7 +74,6 @@ const LibraryMenu = (props: MenuLinkProps) => {
 
   const navigate = useNavigation();
   const { isRoom, slug } = useRoom();
-  console.log(isRoom);
   const { space, archiveId } = useParams<Params & { archiveId: string }>();
 
   const { cache } = useApolloClient();

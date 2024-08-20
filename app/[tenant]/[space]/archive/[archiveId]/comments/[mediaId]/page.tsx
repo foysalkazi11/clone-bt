@@ -10,7 +10,12 @@ import {
   faTimes,
   faTrash,
 } from "@fortawesome/pro-light-svg-icons";
-import { ContentFragment, MessageOrderType, UserProfile } from "@type/graphql";
+import {
+  ContentFragment,
+  LinkTypeEnum,
+  MessageOrderType,
+  UserProfile,
+} from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 import { useRouter } from "next/navigation";
 import React, { useRef, useState } from "react";
@@ -49,6 +54,7 @@ import usePinMessage from "@atomic/organism/Threads/hooks/usePin";
 import Comments, {
   CommentsProps,
 } from "@atomic/templates/comments/Comments.component";
+import useUpdateMediaRating from "hooks/api/useUpdateMediaRating";
 
 const dummyContent =
   '{"type":"doc","content":[{"type":"paragraph","attrs":{"textAlign":"left"},"content":[{"type":"text","text":"hello their"}]},{"type":"paragraph","attrs":{"textAlign":"left"}}]}';
@@ -66,37 +72,20 @@ const MediaComments = ({ params, searchParams }: PageProps) => {
 
   // Id of the last message of previously fetched list
   const prevPosition = useRef("");
+  const {
+    data: mediaData,
+    loading: mediaLoading,
+    icon,
+  } = useGetAMediaData(mediaId);
+  const isBlog = mediaData?.getAMediaData?.linkType === LinkTypeEnum.Blog;
 
-  const [updateMediaRation] = useMutation(ADD_MEDIA_RATING);
-
-  const handleChangeUserRating = async (newRating: number) => {
-    try {
-      await updateMediaRation({
-        variables: { input: { mediaId, rating: newRating } },
-        update: (cache, ratingData) => {
-          cache.updateQuery(
-            { query: GET_A_MEDIA_DATA, variables: { mediaId } },
-            (data) => {
-              if (!data?.getAMediaData) return data;
-              const rating = ratingData.data?.addMediaRating;
-              return {
-                getAMediaData: {
-                  ...data.getAMediaData,
-                  myRating: rating?.myRating,
-                  averageRatings: rating?.averageRatings,
-                  totalRatings: rating?.totalRatings,
-                  ratingsCount: rating?.ratingsCount,
-                },
-              };
-            },
-          );
-        },
-      });
-      notification("success", "Update Media rating successfully");
-    } catch (error) {
-      notification("error", "Failed to update Media rating");
-    }
-  };
+  const updateUserRating = useUpdateMediaRating();
+  const handleChangeUserRating = React.useCallback(
+    (newRating: number) => {
+      updateUserRating({ mediaId, rating: newRating, isBlogRating: isBlog });
+    },
+    [mediaId, isBlog, updateUserRating],
+  );
 
   const handleReset = () => {
     editorRef.current?.setPlaceholder("Write a message...");
@@ -113,13 +102,8 @@ const MediaComments = ({ params, searchParams }: PageProps) => {
       mediaId,
       blogId: "",
     }),
-    [],
+    [space, mediaId],
   );
-  const {
-    data: mediaData,
-    loading: mediaLoading,
-    icon,
-  } = useGetAMediaData(mediaId);
 
   // const { data, loading, fetchMore, subscribeToMore } = useSpaceMessage(
   //   variables,
@@ -155,41 +139,19 @@ const MediaComments = ({ params, searchParams }: PageProps) => {
     );
     editorRef.current?.focus();
   };
-  const modal = useModal();
-  const onCopyMessage = useCopyMessage(editorRef);
-  const onDeleteMessage = useDelete();
-  const onReactMessage = useReaction();
-  const onPinMessage = usePinMessage();
-  const handlePost = usePostMessage(
-    handleReset,
-    { selected, mediaId },
-    variables,
-  );
+  // const modal = useModal();
+  // const onCopyMessage = useCopyMessage(editorRef);
+  // const onDeleteMessage = useDelete();
+  // const onReactMessage = useReaction();
+  // const onPinMessage = usePinMessage();
+  // const handlePost = usePostMessage(
+  //   handleReset,
+  //   { selected, mediaId },
+  //   variables,
+  // );
 
   const commentsProps: CommentsProps = React.useMemo(() => {
     return {
-      // streamsProps: {
-      //   streams: [],
-      //   selected: selected,
-      //   posts: postsRef.current,
-      //   onModal: modal.onShow,
-      //   onReply: handleReply,
-      //   onViewReply: () => {}, //
-      //   // onSubscribe={onSubscribe}//
-      //   onDelete: onDeleteMessage,
-      //   onCopyText: onCopyMessage,
-      //   onReact: onReactMessage,
-      //   onPin: onPinMessage,
-      //   onShowOptions: (message) => {
-      //     setSelected({ parent: message, sibling: null });
-      //     //  setShowDrawer(true);
-      //   },
-      //   onEdit: (message) => {
-      //     editorRef.current?.edit(message);
-      //     setSelected({ parent: message, sibling: null });
-      //   },
-      //   variables,
-      // },
       editorProps: {
         editorRef,
       },
@@ -208,9 +170,26 @@ const MediaComments = ({ params, searchParams }: PageProps) => {
         userName: user.name,
         updateRating: handleChangeUserRating,
       },
-      dataFetchingProps: { variables },
+      dataFetchingProps: {
+        variables: {
+          ...variables,
+          mediaId: isBlog ? "" : mediaId,
+          blogId: isBlog ? mediaData?.getAMediaData?._id : "",
+        },
+      },
     };
-  }, [mediaData?.getAMediaData]);
+  }, [
+    mediaData?.getAMediaData,
+    handleChangeUserRating,
+    mediaLoading,
+    user.name,
+    variables,
+    isBlog,
+    mediaId,
+    toSpace,
+    archiveId,
+    icon,
+  ]);
 
   return (
     <div>

@@ -56,6 +56,7 @@ export type AddEmojiInput = {
 };
 
 export type AddMediaRatingInput = {
+  isBlogRating?: InputMaybe<Scalars["Boolean"]["input"]>;
   mediaId: Scalars["String"]["input"];
   rating: Scalars["Float"]["input"];
 };
@@ -719,6 +720,13 @@ export type FileMetaDataInput = {
   title?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type FileRequiredFieldsInput = {
+  image: Scalars["String"]["input"];
+  name: Scalars["String"]["input"];
+  /**  1 */
+  url: Scalars["String"]["input"];
+};
+
 export type FileType = {
   __typename?: "FileType";
   _id?: Maybe<Scalars["String"]["output"]>;
@@ -1109,6 +1117,7 @@ export type MediaFileInput = {
   platform?: InputMaybe<PlatformInput>;
   roomInfo?: InputMaybe<Scalars["ID"]["input"]>;
   senderInfo?: InputMaybe<Scalars["String"]["input"]>;
+  size?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
   spaceInfo?: InputMaybe<Scalars["ID"]["input"]>;
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1395,6 +1404,7 @@ export type Message = ICommonMessage & {
 
 export type MessageConnection = {
   __typename?: "MessageConnection";
+  blogInfo?: Maybe<SpaceBlog>;
   isFirstPage?: Maybe<Scalars["Boolean"]["output"]>;
   items: Array<Message>;
   mediaInfo?: Maybe<MediaDataType>;
@@ -1520,6 +1530,7 @@ export type Mutation = {
   createThumbUploadNotification?: Maybe<ThumbUploadConfirmation>;
   deleteAGroup: Scalars["String"]["output"];
   deleteAMessage: Scalars["String"]["output"];
+  deleteFileInfo: Scalars["String"]["output"];
   deleteSpaceArchive: Scalars["String"]["output"];
   deleteSpaceBlog: Scalars["String"]["output"];
   deleteSpaceEvent: Scalars["String"]["output"];
@@ -1543,6 +1554,7 @@ export type Mutation = {
   togglePinMessage: Scalars["Boolean"]["output"];
   toggleUserOnlineStatus?: Maybe<UserOnlineStatus>;
   updateAGroup: Group;
+  updateFileInfo: Scalars["String"]["output"];
   updateLastSpaceAccess: Scalars["String"]["output"];
   updateSystemRole: Scalars["String"]["output"];
   updateUser: Scalars["String"]["output"];
@@ -1698,6 +1710,10 @@ export type MutationDeleteAMessageArgs = {
   messageId: Scalars["String"]["input"];
 };
 
+export type MutationDeleteFileInfoArgs = {
+  mediaId: Scalars["String"]["input"];
+};
+
 export type MutationDeleteSpaceArchiveArgs = {
   input: DeleteSpaceArchiveInput;
 };
@@ -1790,6 +1806,10 @@ export type MutationToggleUserOnlineStatusArgs = {
 
 export type MutationUpdateAGroupArgs = {
   input: EditGroup;
+};
+
+export type MutationUpdateFileInfoArgs = {
+  input: UpdateFileInfoInput;
 };
 
 export type MutationUpdateLastSpaceAccessArgs = {
@@ -2444,6 +2464,7 @@ export type SpaceBlog = {
   __typename?: "SpaceBlog";
   _id: Scalars["ID"]["output"];
   author: Member;
+  averageRatings?: Maybe<Scalars["Float"]["output"]>;
   body?: Maybe<Scalars["String"]["output"]>;
   category?: Maybe<Scalars["String"]["output"]>;
   coverImage?: Maybe<Scalars["String"]["output"]>;
@@ -2454,9 +2475,12 @@ export type SpaceBlog = {
   keywords?: Maybe<Array<Scalars["String"]["output"]>>;
   mediaLength?: Maybe<Scalars["Float"]["output"]>;
   mediaUrl?: Maybe<Scalars["String"]["output"]>;
+  myRating?: Maybe<Scalars["Float"]["output"]>;
+  ratingsCount?: Maybe<Scalars["Float"]["output"]>;
   slug: Scalars["String"]["output"];
   spaceId: Space;
   title: Scalars["String"]["output"];
+  totalRatings?: Maybe<Scalars["Float"]["output"]>;
   type?: Maybe<Scalars["String"]["output"]>;
   updatedAt: Scalars["AWSDateTime"]["output"];
 };
@@ -2755,10 +2779,24 @@ export type ThumbUploadConfirmation = {
   thumbnailUrl?: Maybe<Scalars["String"]["output"]>;
 };
 
+export type UpdateFileInfoInput = {
+  audioMetaData?: InputMaybe<AudioMetaDataInput>;
+  fileMetaData?: InputMaybe<FileMetaDataInput>;
+  fileRequiredFields?: InputMaybe<FileRequiredFieldsInput>;
+  imageMetaData?: InputMaybe<ImageMetaDataInput>;
+  linkMetaData?: InputMaybe<LinkMetaDataInput>;
+  loading: Scalars["Boolean"]["input"];
+  mediaId: Scalars["String"]["input"];
+  mediaType: MediaTypeEnum;
+  videoMetaData?: InputMaybe<VideoMetaDataInput>;
+};
+
 export type UrlMetaData = {
   __typename?: "UrlMetaData";
   _id?: Maybe<Scalars["String"]["output"]>;
   blogId?: Maybe<Scalars["String"]["output"]>;
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  createdBy?: Maybe<Scalars["ID"]["output"]>;
   /**  title */
   description?: Maybe<Scalars["String"]["output"]>;
   /**  description */
@@ -3076,6 +3114,11 @@ export type BlogFragment = {
   updatedAt: any;
   coverImage?: string | null;
   images?: Array<string> | null;
+  averageRatings?: number | null;
+  ratingsCount?: number | null;
+  totalRatings?: number | null;
+  myRating?: number | null;
+  type?: string | null;
   author: {
     __typename?: "Member";
     displayName?: string | null;
@@ -3105,6 +3148,11 @@ export type CreateBlogMutation = {
     updatedAt: any;
     coverImage?: string | null;
     images?: Array<string> | null;
+    averageRatings?: number | null;
+    ratingsCount?: number | null;
+    totalRatings?: number | null;
+    myRating?: number | null;
+    type?: string | null;
     author: {
       __typename?: "Member";
       displayName?: string | null;
@@ -3131,6 +3179,11 @@ export type EditBlogMutation = {
     updatedAt: any;
     coverImage?: string | null;
     images?: Array<string> | null;
+    averageRatings?: number | null;
+    ratingsCount?: number | null;
+    totalRatings?: number | null;
+    myRating?: number | null;
+    type?: string | null;
     author: {
       __typename?: "Member";
       displayName?: string | null;
@@ -3169,6 +3222,11 @@ export type BlogsQuery = {
       updatedAt: any;
       coverImage?: string | null;
       images?: Array<string> | null;
+      averageRatings?: number | null;
+      ratingsCount?: number | null;
+      totalRatings?: number | null;
+      myRating?: number | null;
+      type?: string | null;
       author: {
         __typename?: "Member";
         displayName?: string | null;
@@ -3196,6 +3254,11 @@ export type GetASpaceBlogByIdQuery = {
     updatedAt: any;
     coverImage?: string | null;
     images?: Array<string> | null;
+    averageRatings?: number | null;
+    ratingsCount?: number | null;
+    totalRatings?: number | null;
+    myRating?: number | null;
+    type?: string | null;
     author: {
       __typename?: "Member";
       displayName?: string | null;
@@ -5096,6 +5159,7 @@ export type SpaceMessageQueryVariables = Exact<{
   receiver?: InputMaybe<Scalars["String"]["input"]>;
   mediaId?: InputMaybe<Scalars["String"]["input"]>;
   parentId?: InputMaybe<Scalars["String"]["input"]>;
+  blogId?: InputMaybe<Scalars["String"]["input"]>;
 }>;
 
 export type SpaceMessageQuery = {
@@ -6213,6 +6277,11 @@ export const BlogFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
           { kind: "Field", name: { kind: "Name", value: "coverImage" } },
           { kind: "Field", name: { kind: "Name", value: "images" } },
+          { kind: "Field", name: { kind: "Name", value: "averageRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "ratingsCount" } },
+          { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "myRating" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
@@ -7361,6 +7430,11 @@ export const CreateBlogDocument = {
           { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
           { kind: "Field", name: { kind: "Name", value: "coverImage" } },
           { kind: "Field", name: { kind: "Name", value: "images" } },
+          { kind: "Field", name: { kind: "Name", value: "averageRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "ratingsCount" } },
+          { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "myRating" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
@@ -7459,6 +7533,11 @@ export const EditBlogDocument = {
           { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
           { kind: "Field", name: { kind: "Name", value: "coverImage" } },
           { kind: "Field", name: { kind: "Name", value: "images" } },
+          { kind: "Field", name: { kind: "Name", value: "averageRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "ratingsCount" } },
+          { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "myRating" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
@@ -7612,6 +7691,11 @@ export const BlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
           { kind: "Field", name: { kind: "Name", value: "coverImage" } },
           { kind: "Field", name: { kind: "Name", value: "images" } },
+          { kind: "Field", name: { kind: "Name", value: "averageRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "ratingsCount" } },
+          { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "myRating" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
@@ -7710,6 +7794,11 @@ export const GetASpaceBlogByIdDocument = {
           { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
           { kind: "Field", name: { kind: "Name", value: "coverImage" } },
           { kind: "Field", name: { kind: "Name", value: "images" } },
+          { kind: "Field", name: { kind: "Name", value: "averageRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "ratingsCount" } },
+          { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "myRating" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
@@ -14830,6 +14919,14 @@ export const SpaceMessageDocument = {
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "blogId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -14927,6 +15024,14 @@ export const SpaceMessageDocument = {
                       value: {
                         kind: "Variable",
                         name: { kind: "Name", value: "parentId" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "blogId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "blogId" },
                       },
                     },
                   ],
