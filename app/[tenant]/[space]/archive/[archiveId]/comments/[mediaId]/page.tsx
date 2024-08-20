@@ -10,16 +10,10 @@ import {
   faTimes,
   faTrash,
 } from "@fortawesome/pro-light-svg-icons";
-import {
-  ContentFragment,
-  ContentsQuery,
-  MediaDataType,
-  MessageOrderType,
-  UserProfile,
-} from "@type/graphql";
+import { ContentFragment, MessageOrderType, UserProfile } from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 import { useRouter } from "next/navigation";
-import React, { SetStateAction, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import styles from "./page.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import useHover from "hooks/interface/useHover";
@@ -41,10 +35,8 @@ import {
   PostSkeleton,
   Streams,
 } from "@atomic/organism/Threads/Space/SpaceThread.component";
-import { TModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
-import { EmojiClickData } from "emoji-picker-react";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
-import { useMutation, useQuery } from "@apollo/client";
+import { useMutation } from "@apollo/client";
 import { ADD_MEDIA_RATING, GET_A_MEDIA_DATA } from "@graphql/shelf.graphql";
 import notification from "@atomic/atoms/Notification.component";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
@@ -53,7 +45,6 @@ import useDelete from "@atomic/organism/Threads/hooks/useDelete";
 import usePagination from "@atomic/organism/Threads/hooks/usePagination";
 import useCopyMessage from "@atomic/organism/Threads/hooks/useCopyMessage";
 import useReaction from "@atomic/organism/Threads/hooks/useReaction";
-import useReplies from "@atomic/organism/Threads/hooks/useReplies";
 import usePinMessage from "@atomic/organism/Threads/hooks/usePin";
 import Comments, {
   CommentsProps,
@@ -168,7 +159,6 @@ const MediaComments = ({ params, searchParams }: PageProps) => {
   const onCopyMessage = useCopyMessage(editorRef);
   const onDeleteMessage = useDelete();
   const onReactMessage = useReaction();
-  const onViewReplies = useReplies();
   const onPinMessage = usePinMessage();
   const handlePost = usePostMessage(
     handleReset,

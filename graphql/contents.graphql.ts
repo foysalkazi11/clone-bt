@@ -6,8 +6,6 @@ gql(`
     name
     url
     image
-    hash
-    thumbnail
     downloadUrl
     loading
     type
@@ -79,6 +77,14 @@ export const SUBSCRIBE_CONTENT_UPLOAD = gql(`
       fileId
       success
       thumbnailUrl
+    }
+  }
+`);
+
+export const GET_CONTENT_BY_ID = gql(`
+  query GetContent($mediaId: String!) {
+    getAMediaData(mediaId: $mediaId) {
+      ...Content
     }
   }
 `);

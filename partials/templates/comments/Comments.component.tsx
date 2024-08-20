@@ -56,7 +56,7 @@ import useDelete from "@atomic/organism/Threads/hooks/useDelete";
 import usePagination from "@atomic/organism/Threads/hooks/usePagination";
 import useCopyMessage from "@atomic/organism/Threads/hooks/useCopyMessage";
 import useReaction from "@atomic/organism/Threads/hooks/useReaction";
-import useReplies from "@atomic/organism/Threads/hooks/useReplies";
+// import useReplies from "@atomic/organism/Threads/hooks/useReplies";
 import usePinMessage from "@atomic/organism/Threads/hooks/usePin";
 
 export type CommentsProps = {
@@ -154,7 +154,7 @@ const Comments = ({
   const onCopyMessage = useCopyMessage(editorRef);
   const onDeleteMessage = useDelete();
   const onReactMessage = useReaction();
-  const onViewReplies = useReplies();
+  // const onViewReplies = useReplies();
   const onPinMessage = usePinMessage();
   const handlePost = usePostMessage(
     handleReset,

@@ -54,6 +54,21 @@ $editor: 14rem;
     width: 100%;
     padding: 1.5rem;
     box-shadow: 0 -7px 7px -1px rgba(0, 0, 0, 0.04);
+    transition: height 0.2s ease-out;
+    &__hub {
+      // position: absolute;
+      // z-index: 100;
+      // bottom: -100%;
+      // background: white;
+      // transform: scaleY(0);
+      height: 0;
+      padding: 0;
+    }
+    &__active {
+      height: auto;
+      padding: 1.5rem;
+      // transform: scaleY(1);
+    }
   }
 }
 
@@ -70,5 +85,10 @@ $editor: 14rem;
     display: flex;
     flex-direction: column;
     gap: 1rem;
+  }
+}
+
+.hub {
+  &--active {
   }
 }

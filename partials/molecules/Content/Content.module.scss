@@ -1,40 +1,52 @@
 @import "mixins";
 
-$height: 12rem;
-$width: 12rem;
-$footerHeight: 3rem;
+$height: 13rem;
+$width: 23rem;
+$footerHeight: 5rem;
 
 .content {
-  width: 157px;
-  overflow: hidden;
-  // height: $height;
-  // width: $width;
-  box-shadow:
-    rgba(17, 17, 26, 0.05) 0px 1px 0px,
-    rgba(17, 17, 26, 0.1) 0px 0px 8px;
-  border-radius: 9px;
-  cursor: pointer;
-  position: relative;
-  > img {
-    margin-top: 5px;
-    height: $height;
-    width: 100%;
-    object-fit: contain;
-    border-radius: 9px;
+  list-style: none;
+  &__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding: 0 5px;
+    span {
+      display: flex;
+      align-items: center;
+      font-size: 1.4rem;
+    }
+  }
+  figure {
+    width: $width;
+    overflow: hidden;
+    border: 1px solid #d1cece;
+    border-radius: 5px;
+    cursor: pointer;
+    position: relative;
+    > img {
+      aspect-ratio: 16/9;
+      height: $height;
+      width: 100%;
+      object-fit: cover;
+      border-bottom: 1px solid #d1cece;
+    }
   }
   figcaption {
-    padding: 0 5px;
     height: $footerHeight;
     display: flex;
     align-items: center;
-    overflow: hidden;
+    padding: 1rem;
     h6 {
       color: var(--color-text-dark);
-      font-size: 1.3rem;
+      font-weight: 600;
+      font-size: 1.4rem;
       flex-grow: 1;
-      text-overflow: ellipsis;
-      overflow: hidden;
-      white-space: nowrap;
+      word-wrap: break-word;
+      // text-overflow: ellipsis;
+      // overflow: hidden;
+      // white-space: nowrap;
       line-height: 2rem;
       width: 120px;
     }

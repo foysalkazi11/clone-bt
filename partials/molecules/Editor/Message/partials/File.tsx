@@ -32,18 +32,19 @@ const FileTool = (props: FileToolProps) => {
     if (!files) return;
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
-      const extension = file.name.split(".").pop();
+      const [name, ...extension] = file.name.split(".");
       const data = await uploadFile({ file: files[i] });
       setContents((prev) => [
         ...prev,
         {
           _id: data.fileId,
-          name: file.name,
+          name,
           image: data.thumbnail,
           url: data.url,
           loading: true,
-          type: extension,
+          type: extension.pop(),
           mediaType: getMediaType(file.type),
+          // size: `` + file.size,
         },
       ]);
     }

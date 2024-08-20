@@ -238,7 +238,6 @@ const ContentList = (props: ContentListProps) => {
                                             // roomId: roomInfo?._id,
                                             url: media.url,
                                             name: media.name,
-                                            hash: media.hash || "",
                                             title: media.name || "",
                                             image: media.image || "",
                                           },
@@ -260,40 +259,13 @@ const ContentList = (props: ContentListProps) => {
                               {
                                 icon: faBarsStaggered,
                                 title: "Add To Stream",
-                                handler: () =>
-                                  addToStream({
-                                    content: "",
-                                    space: spaceId,
-                                    // files:
-                                    //   media.mediaType === MediaTypeEnum.Image
-                                    //     ? [
-                                    //         {
-                                    //           name,
-                                    //           imageHash: hash,
-                                    //           url: thumbnail,
-                                    //         },
-                                    //       ]
-                                    //     : [],
-                                    files:
-                                      mediaType === MediaTypeEnum.File ||
-                                      media.mediaType === MediaTypeEnum.Image
-                                        ? [
-                                            {
-                                              name,
-                                              type: type!,
-                                              url: url!,
-                                              image: media.image,
-                                              downloadUrl: media.downloadUrl,
-                                              imageHash: media.thumbnail,
-                                              mediaType: media.mediaType,
-                                            },
-                                          ]
-                                        : [],
-                                    link:
-                                      mediaType === MediaTypeEnum.Link
-                                        ? media.url
-                                        : "",
-                                  }),
+                                url: navigation.toSpace({
+                                  page: routes.library.contents,
+                                  space: spaceInfo?.slug,
+                                  queryParams: {
+                                    [SearchParams.MESSAGE_SHARE_POINTER]: _id,
+                                  },
+                                }),
                               },
                             ]),
                         media.mediaType === MediaTypeEnum.Link
@@ -326,7 +298,6 @@ const ContentList = (props: ContentListProps) => {
                                           url: url!,
                                           image: media.image,
                                           downloadUrl: media.downloadUrl,
-                                          imageHash: media.thumbnail,
                                           mediaType: media.mediaType,
                                         },
                                       ],

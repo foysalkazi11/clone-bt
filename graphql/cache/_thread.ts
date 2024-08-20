@@ -1,5 +1,5 @@
 import { CREATE_POST, GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
-import { MessageInput } from "@type/graphql";
+import { MessageInput, SpaceMessageInput } from "@type/graphql";
 import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 import { ApolloCache, FieldFunctionOptions, Reference } from "@apollo/client";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
@@ -20,11 +20,12 @@ export const QUERY_POLICIES = {
       "$userId",
       "$mediaType",
       "$mediaId",
+      "$parentId",
     ],
     merge(existing: any, incoming: any, { args }: any) {
-      // args can be an use to data structure based on different input
-      // console.log({ existing, incoming, args });
-
+      if (args.input.parentId) {
+        return [];
+      }
       const items = existing?.items || [];
       const newItems = {
         ...incoming,
@@ -86,9 +87,9 @@ export const TYPE_POLICIES = {
                 link: roomRoute,
                 breadcrumb: `${spaceInfo?.name}`,
               };
-            } else if (spaceInfo) {
+            } else if (spaceInfo?.slug !== "home") {
               return {
-                source: spaceInfo.name,
+                source: spaceInfo!.name,
                 link: spaceRoute,
                 breadcrumb: "",
               };
