@@ -116,12 +116,7 @@
   }
   &--active,
   &--active:hover {
-    // background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), var(--secondary-color);
-    // background-blend-mode: multiply;
-    // filter: brightness(70%) contrast(90%);
-
-    // background-color: var(--secondary-color);
-    // filter: brightness(90%);
+    background: rgba(#fe5d1f, 0.4);
   }
   &__notification {
     background-color: var(--primary-color, #fe5d1f);
