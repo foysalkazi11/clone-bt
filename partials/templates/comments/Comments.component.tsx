@@ -26,7 +26,9 @@ import useHover from "hooks/interface/useHover";
 import { faThumbTack as faThumbTackSolid } from "@fortawesome/pro-solid-svg-icons";
 import EmojiKeyboard from "@atomic/molecules/Post/partials/Emoji";
 import Menu from "@atomic/atoms/Menu/Menu.component";
-import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
+import MessageForm, {
+  MessageContent,
+} from "@atomic/molecules/Editor/Message/Message.component";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import {
   DEFAULT_SELECTED,
@@ -40,6 +42,7 @@ import usePostMessage from "@atomic/organism/Threads/hooks/usePost";
 import {
   PostSkeleton,
   Streams,
+  StreamsProps,
 } from "@atomic/organism/Threads/Space/SpaceThread.component";
 import { TModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
 import { EmojiClickData } from "emoji-picker-react";
@@ -53,17 +56,44 @@ import useDelete from "@atomic/organism/Threads/hooks/useDelete";
 import usePagination from "@atomic/organism/Threads/hooks/usePagination";
 import useCopyMessage from "@atomic/organism/Threads/hooks/useCopyMessage";
 import useReaction from "@atomic/organism/Threads/hooks/useReaction";
+// import useReplies from "@atomic/organism/Threads/hooks/useReplies";
 import usePinMessage from "@atomic/organism/Threads/hooks/usePin";
 
-const Comments = () => {
-  const params = useParams();
-  const { tenant = "", space = "", archiveId = "", mediaId = "" } = params;
+export type CommentsProps = {
+  // streamsProps: StreamsProps & { variables: TSpaceMessageQuery };
+  dataFetchingProps: {
+    variables: TSpaceMessageQuery;
+  };
+  userRatingProps: UserRatingProps;
+  mediaInfoProps: HeaderProps;
+  headerProps: {
+    backString?: string;
+  };
+  editorProps: {
+    editorRef: React.RefObject<EditorRef>;
+    // onClick: (content: MessageContent, editId: string) => void;
+  };
+};
+
+const Comments = ({
+  // streamsProps,
+  mediaInfoProps,
+  userRatingProps,
+  editorProps,
+  headerProps,
+  dataFetchingProps,
+}: CommentsProps) => {
+  const { variables } = dataFetchingProps;
+
+  const { editorRef } = editorProps;
+  //   const params = useParams();
+  //   const { tenant = "", space = "", archiveId = "", mediaId = "" } = params;
   const router = useRouter();
-  const { toSpace } = useNavigation();
-  const user = useUser();
+  //   const { toSpace } = useNavigation();
+  //   const user = useUser();
   const [selected, setSelected] = useState(DEFAULT_SELECTED);
-  // Exposing imperative editor relevant methods
-  const editorRef = useRef<EditorRef>(null);
+  //   // Exposing imperative editor relevant methods
+  //   const editorRef = useRef<EditorRef>(null);
   // Storing all the currently rendered messages
   const postsRef = useRef<{ [key: string]: HTMLDivElement }>({});
 
@@ -76,16 +106,16 @@ const Comments = () => {
     setSelected(DEFAULT_SELECTED);
   };
 
-  const variables: TSpaceMessageQuery = {
-    order: MessageOrderType.Ascending,
-    nextToken: "",
-    prevToken: "",
-    space: space as string,
-    mediaId: mediaId as string,
-  };
-  const { data: mediaData, loading: mediaLoading } = useGetAMediaData(
-    mediaId as string,
-  );
+  //   const variables: TSpaceMessageQuery = {
+  //     order: MessageOrderType.Ascending,
+  //     nextToken: "",
+  //     prevToken: "",
+  //     space: space as string,
+  //     mediaId: mediaId as string,
+  //   };
+  //   const { data: mediaData, loading: mediaLoading } = useGetAMediaData(
+  //     mediaId as string,
+  //   );
 
   const { data, loading, fetchMore, subscribeToMore } = useSpaceMessage(
     variables,
@@ -125,10 +155,15 @@ const Comments = () => {
   const onCopyMessage = useCopyMessage(editorRef);
   const onDeleteMessage = useDelete();
   const onReactMessage = useReaction();
+  // const onViewReplies = useReplies();
   const onPinMessage = usePinMessage();
   const handlePost = usePostMessage(
     handleReset,
-    { selected, mediaId: mediaId as string },
+    {
+      selected,
+      mediaId: variables.mediaId || "",
+      blogId: variables.blogId || "",
+    },
     variables,
   );
 
@@ -140,18 +175,15 @@ const Comments = () => {
           variant="outline"
           icon={faTimes}
           onClick={() =>
-            router.push(`${toSpace({ page: "archive" })}/${archiveId}`)
+            headerProps.backString
+              ? router.push(headerProps.backString)
+              : router.back()
           }
         />
       </Actionbar>
 
-      <Header media={mediaData?.getAMediaData || ({} as ContentFragment)} />
-      <MediaRating
-        mediaId={mediaId as string}
-        useRating={mediaData?.getAMediaData?.myRating || 0}
-        userName={user.name}
-        loading={mediaLoading}
-      />
+      <Header {...mediaInfoProps} />
+      <MediaRating {...userRatingProps} />
       <div className={styles.messagePanelContainer}>
         <div className={styles.messagePanelContainer__messagesContainer}>
           {loading && data?.listMessagesForSpace.prevToken && <PostSkeleton />}
@@ -188,30 +220,30 @@ const Comments = () => {
   );
 };
 
-const SingleMessage = () => {
-  const [ref, hover] = useHover();
-  return (
-    <div className={styles.singleMessageContainer} ref={ref}>
-      <div className={styles.singleMessageContainer__messageHeader}>
-        <div className="flex ai-center gap-20">
-          <Avatar size="3rem" src={""} />
-          <p className={styles.singleMessageContainer__username}>
-            Gabriel Braun
-          </p>
-        </div>
-        <p className={styles.singleMessageContainer__timestamp}>
-          {" "}
-          {hover ? <MessageAction /> : "30 day ago"}
-        </p>
-      </div>
-      <p className={styles.singleMessageContainer__message}>
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere,
-        lectus vel elementum suscipit, justo eros commodo lectus, in consectetur
-        enim mi vel neque.
-      </p>
-    </div>
-  );
-};
+// const SingleMessage = () => {
+//   const [ref, hover] = useHover();
+//   return (
+//     <div className={styles.singleMessageContainer} ref={ref}>
+//       <div className={styles.singleMessageContainer__messageHeader}>
+//         <div className="flex ai-center gap-20">
+//           <Avatar size="3rem" src={""} />
+//           <p className={styles.singleMessageContainer__username}>
+//             Gabriel Braun
+//           </p>
+//         </div>
+//         <p className={styles.singleMessageContainer__timestamp}>
+//           {" "}
+//           {hover ? <MessageAction /> : "30 day ago"}
+//         </p>
+//       </div>
+//       <p className={styles.singleMessageContainer__message}>
+//         Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere,
+//         lectus vel elementum suscipit, justo eros commodo lectus, in consectetur
+//         enim mi vel neque.
+//       </p>
+//     </div>
+//   );
+// };
 
 const MessageAction = () => {
   const isPinned = false;
@@ -264,47 +296,49 @@ const MessageAction = () => {
 type UserRatingProps = {
   userName?: string;
   useRating?: number;
-  mediaId?: string;
   loading?: boolean;
+  updateRating?: (rating: number) => void;
 };
 
 const MediaRating = ({
   userName = "Gabriel Braun",
   useRating = 0,
-  mediaId = "",
   loading = false,
+  updateRating = async () => {},
 }: UserRatingProps) => {
   const [rating, setRating] = React.useState(0);
-  const [updateMediaRation] = useMutation(ADD_MEDIA_RATING);
+  //   const [updateMediaRation] = useMutation(ADD_MEDIA_RATING);
 
   const handleChangeUserRating = async (newRating: number) => {
     const prevRating = rating;
     setRating(newRating);
     try {
-      await updateMediaRation({
-        variables: { input: { mediaId, rating: newRating } },
-        update: (cache, ratingData) => {
-          cache.updateQuery(
-            { query: GET_A_MEDIA_DATA, variables: { mediaId } },
-            (data) => {
-              if (!data?.getAMediaData) return data;
-              const rating = ratingData.data?.addMediaRating;
-              return {
-                getAMediaData: {
-                  ...data.getAMediaData,
-                  myRating: rating?.myRating,
-                  averageRatings: rating?.averageRatings,
-                  totalRatings: rating?.totalRatings,
-                  ratingsCount: rating?.ratingsCount,
-                },
-              };
-            },
-          );
-        },
-      });
-      notification("success", "Update Media rating successfully");
+      await updateRating(newRating);
+
+      //   await updateMediaRation({
+      //     variables: { input: { mediaId, rating: newRating } },
+      //     update: (cache, ratingData) => {
+      //       cache.updateQuery(
+      //         { query: GET_A_MEDIA_DATA, variables: { mediaId } },
+      //         (data) => {
+      //           if (!data?.getAMediaData) return data;
+      //           const rating = ratingData.data?.addMediaRating;
+      //           return {
+      //             getAMediaData: {
+      //               ...data.getAMediaData,
+      //               myRating: rating?.myRating,
+      //               averageRatings: rating?.averageRatings,
+      //               totalRatings: rating?.totalRatings,
+      //               ratingsCount: rating?.ratingsCount,
+      //             },
+      //           };
+      //         },
+      //       );
+      //     },
+      //   });
+      // notification("success", "Update Media rating successfully");
     } catch (error) {
-      notification("error", "Failed to update Media rating");
+      // notification("error", "Failed to update Media rating");
       setRating(prevRating);
     }
   };
@@ -329,23 +363,24 @@ const MediaRating = ({
   );
 };
 
-const Header = ({
-  media,
-  loading,
-}: {
-  media: ContentFragment;
+type HeaderProps = {
+  // media: ContentFragment;
+  icon: string;
+  name?: string;
   loading?: boolean;
-}) => {
+};
+
+const Header = ({ icon, name, loading }: HeaderProps) => {
   if (loading) {
     return <HeaderSkeleton />;
   }
 
-  const mediaInfo = getImage(media);
+  //   const mediaInfo = getImage(media);
   return (
     <div className={styles.messagePanelHeader}>
-      <Icon size={34}>{mediaInfo?.icon}</Icon>
+      <Icon size={34}>{icon}</Icon>
       <h6 className={styles.messagePanelHeader__title}>
-        {media?.name || "Media Title"}
+        {name || "Media Title"}
       </h6>
     </div>
   );

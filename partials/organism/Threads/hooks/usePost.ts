@@ -16,13 +16,21 @@ interface IUsePost {
   memberId?: string | undefined;
   messagePointer?: string | undefined;
   mediaId?: string;
+  blogId?: string;
 }
 const usePostMessage = (
   onReset: () => void,
   data: IUsePost,
   variables: any,
 ) => {
-  const { receiver, selected, mediaId = "" } = data;
+  const {
+    receiver,
+    selected,
+    memberId,
+    messagePointer,
+    mediaId = "",
+    blogId = "",
+  } = data;
   const { id, name, image } = useUser();
   const { space, id: spaceId } = useSpace();
   const { roomSlug } = useRoom();
@@ -100,7 +108,7 @@ const usePostMessage = (
       } else {
         postMessage({
           variables: {
-            input: { ...post, receiverId: receiver, mediaId },
+            input: { ...post, receiverId: receiver, mediaId, blogId },
           },
           optimisticResponse: {
             createMessage: optimisticPost,
