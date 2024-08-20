@@ -38,6 +38,7 @@ import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import useDebounce from "hooks/useDebounce";
 import ToggleGridAndList from "@atomic/atoms/ToggleGridAndList/ToggleGridAndList.component";
 import { ImageSkeleton } from "../contents/ContentList.component";
+import { useRouter } from "next/navigation";
 const numberArray = createNumArray(6);
 
 type TSingleBlog = BlogsQuery["getAllSpaceBlogs"]["blogs"][number];
@@ -266,6 +267,12 @@ const BlogView = (
   } = props;
   const { navigate } = usePanel();
   const { menuItems, blogRoute } = useBlogFunctionality(props);
+  const router = useRouter();
+  const navigation = useNavigation();
+  const blogCommentsRoute = navigation.toSpace({
+    page: routes.library.blogs,
+    extension: [`comments/${_id}`],
+  });
 
   return (
     <article className={`${styles[`${blogView}__contentContainer`]}`}>
@@ -294,7 +301,12 @@ const BlogView = (
             <span>{convertToRelativeTime(createdAt)}</span>
           </div>
           <div className="flex ai-center gap-20">
-            <Icon icon={faCommentLines} />
+            <Icon
+              icon={faCommentLines}
+              onClick={() => {
+                router.push(blogCommentsRoute);
+              }}
+            />
 
             <Menu items={menuItems}>
               <Icon icon={faEllipsisV} />

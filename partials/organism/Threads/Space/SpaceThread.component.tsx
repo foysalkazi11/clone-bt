@@ -229,7 +229,7 @@ const SpaceThread = () => {
 
 export default SpaceThread;
 
-interface StreamsProps extends PostProps {
+export interface StreamsProps extends PostProps {
   streams: SpaceMessageQuery["listMessagesForSpace"]["items"];
 }
 export const Streams = (props: StreamsProps) => {

@@ -12,6 +12,7 @@ export type TSpaceMessageQuery = {
   room?: string | undefined;
   receiver?: string | undefined;
   mediaId?: string | undefined;
+  blogId?: string | undefined;
 };
 type TOnCompleted = (data: SpaceMessageQuery) => void;
 
