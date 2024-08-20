@@ -71,7 +71,6 @@ const SpaceProvider = (props: SpaceProviderProps) => {
   const { children, params, data } = props;
   const { space, tenant } = params;
 
-  console.log(tenant)
   const [state, dispatch] = useReducer(reducer, DefaultSpaceContext);
 
   useEffect(() => {

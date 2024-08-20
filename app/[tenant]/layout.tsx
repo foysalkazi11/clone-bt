@@ -1,5 +1,6 @@
 import Header from "@atomic/organism/Header/space/Header.component";
 import { GET_TENANT_INFO, GET_TENANT_META_INFO } from "@graphql/tenant.graphql";
+import NotificationProvider from "context/Notification.context";
 import TenantProvider from "context/Tenant.context";
 import { getClient } from "library/apollo/server";
 import { Metadata, ResolvingMetadata } from "next";
@@ -70,12 +71,14 @@ const TenantLayout = async ({ children, params }: TenantLayoutProps) => {
 
   return (
     <TenantProvider slug={tenant} tenant={result}>
-      <Header
-        type="DISCOVERY"
-        tenant={params.tenant}
-        tenantName={result.tenantName!}
-      />
-      {children}
+      <NotificationProvider>
+        <Header
+          type="DISCOVERY"
+          tenant={params.tenant}
+          tenantName={result.tenantName!}
+        />
+        {children}
+      </NotificationProvider>
     </TenantProvider>
   );
 };
