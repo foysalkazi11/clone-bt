@@ -16,6 +16,7 @@ const usePagination = (
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           const { id } = entry.target;
+          console.log(id);
           const { items, nextToken, prevToken } = data?.listMessagesForSpace!;
           if (id === "top" && nextToken && !loading) {
             prevPosition.current = "";

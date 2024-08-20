@@ -16,7 +16,6 @@ export function addNotification(
     },
     (prevCache) => {
       if (!prevCache) return prevCache;
-      console.log(prevCache, prevCache.listNotification[key]);
       return {
         listNotification: {
           ...prevCache.listNotification,
