@@ -9,10 +9,10 @@
 
 .actions {
   @include flex(between);
-  color: #2d3748;
+  color:  light-dark(#2d3748, #a6a4a4);
   margin-bottom: 3rem;
   &__filter {
-    border: 1px solid #a9a7a7;
+    border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
     width: 10rem;
     padding: 8px;
     display: flex;
@@ -21,10 +21,10 @@
     text-transform: capitalize;
   }
   &__sort {
-    color: #2d3748;
+    color:  light-dark(#2d3748, #a6a4a4);
     display: flex;
     > svg {
-      color: #2d3748;
+      color:  light-dark(#2d3748, #a6a4a4);
       margin-right: 5px;
     }
   }

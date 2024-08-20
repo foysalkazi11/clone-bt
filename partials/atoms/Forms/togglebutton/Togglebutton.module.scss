@@ -10,11 +10,11 @@
     height: 0;
   }
   input:checked + .slider {
-    background-color: var(--secondary-color);
+    background-color: rgba(var(--secondary-color));
   }
 
   input:focus + .slider {
-    box-shadow: 0 0 1px var(--secondary-color);
+    box-shadow: 0 0 1px rgba(var(--secondary-color));
   }
 
   input:checked + .slider:before {
@@ -43,7 +43,7 @@
     width: 26px;
     left: 4px;
     bottom: 4px;
-    background-color: white;
+    background-color: light-dark(var(--light-bg), var(--dark-bg));
     -webkit-transition: 0.4s;
     transition: 0.4s;
     border-radius: 50%;

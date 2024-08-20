@@ -5,7 +5,7 @@
 
   &__name {
     text-transform: capitalize;
-    color: #0c152e;
+    // color: #0c152e;
     font-weight: 500;
     display: flex;
     align-items: center;
@@ -32,7 +32,7 @@
 }
 
 .menu {
-  border: 1px solid #707070;
+  border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
   border-radius: 50%;
   height: 2.8rem;
   width: 2.8rem;
@@ -40,6 +40,6 @@
   justify-content: center;
   align-items: center;
   svg {
-    color: #707070;
+    color:  light-dark(#707070, #b8b8b8);
   }
 }

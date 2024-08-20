@@ -5,7 +5,7 @@ $headerHeight: 6.5rem;
 .header {
   @include flex(between);
   padding: 1rem 2rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
   height: $headerHeight;
   h2 {
     line-height: 3rem;
@@ -13,7 +13,7 @@ $headerHeight: 6.5rem;
     display: flex;
     align-items: center;
     @include respond(md) {
-      color: var(--primary-color);
+      color: rgba(var(--primary-color));
     }
   }
 }

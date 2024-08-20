@@ -10,14 +10,14 @@
   &__input {
     font-size: 1.4rem;
     outline: none;
-    border: 1px solid #d6d6d6;
+    border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
     border-radius: 5px;
     padding: 1rem 1.5rem;
     color: gray;
     width: 50%;
     transition: 0.1s ease-out;
     &:focus {
-      border-color: var(--secondary-color);
+      border-color: rgba(var(--secondary-color));
     }
     &--hide {
       display: none;

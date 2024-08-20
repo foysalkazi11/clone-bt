@@ -63,7 +63,7 @@
     }
     > button {
       font-weight: 600;
-      color: var(--primary-color, #fe5d1f);
+      color: rgba(var(--primary-color));
       margin-top: 1rem;
     }
   }

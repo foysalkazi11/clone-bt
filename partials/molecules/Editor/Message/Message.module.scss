@@ -6,12 +6,16 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: #f7fafc;
+  // background-color: #f7fafc;
   padding: 10px 30px;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid
+    light-dark(var(--light-border-theme), var(--dark-border-theme));
   transition: all 0.01s;
   position: relative;
 
+  svg {
+    background-color: unset;
+  }
   &__hideToolbar {
     display: none;
   }
@@ -25,6 +29,9 @@
   &__btns {
     display: flex;
     overflow: auto;
+    svg{
+      color: unset;
+    }
     & > *:not(:last-child) {
       margin-right: 0.7rem;
       @include respond(md) {
@@ -40,7 +47,11 @@
     border-radius: 7px;
     &:hover,
     &--active {
-      background-color: #e1f3ff;
+      background-color: light-dark(
+        var(--light-border-theme),
+        var(--dark-border-theme)
+      );
+      // background-color: #e1f3ff;
     }
   }
   &__folders {
@@ -55,7 +66,7 @@
     }
   }
   &__send {
-    background-color: var(--primary-color, #fe5d1f);
+    background-color: rgba(var(--primary-color));
     color: white;
     height: 3rem;
     width: 3rem;
@@ -65,6 +76,9 @@
     // top: 10;
     // right: 10px;
     // transition: all 0.3s ease;
+    svg{
+      color: unset;
+    }
   }
 }
 
@@ -87,8 +101,9 @@
 }
 
 .editor {
-  border: 1px solid #e2e8f0;
-  background-color: #f8f8f8;
+  border: 1px solid
+    light-dark(var(--light-border-theme), var(--dark-border-theme));
+  background-color: transparent;
   overflow: hidden;
   transition: all 0.3s;
   position: relative;
@@ -112,14 +127,14 @@
     @include respond(md) {
       display: block;
     }
-    // border-bottom: 2px solid #707070;
+    // border-bottom: 2px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
     // width: 2.5rem;
   }
   &__field {
     // When the editor hook has not run yet
     min-height: 6rem;
-    border-radius: 9px;
-    background-color: #fff;
+    // border-radius: 9px;
+    // background-color: #fff;
     padding: 2rem;
     overflow: auto;
     @include EditorContent();
@@ -131,7 +146,7 @@
 }
 
 .images {
-  background-color: #fff;
+  // background-color: #fff;
   padding: 1rem 2rem 1rem;
   display: flex;
   gap: 15px;
@@ -278,7 +293,7 @@
 }
 
 .fakeSentBut {
-  background-color: var(--primary-color, #fe5d1f);
+  background-color: rgba(var(--primary-color));
   color: white;
   height: 3rem;
   width: 3rem;

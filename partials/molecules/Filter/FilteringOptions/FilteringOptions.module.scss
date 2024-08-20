@@ -82,8 +82,8 @@
     color: var(--color-black);
     cursor: pointer;
     &__active {
-      border: 1px solid var(--primary-color, #fe5d1f);
-      color: var(--primary-color, #fe5d1f);
+      border: 1px solid rgba(var(--primary-color));
+      color: rgba(var(--primary-color));
     }
   }
 }

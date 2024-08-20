@@ -14,7 +14,7 @@
     // font-family: Segoe UI;
     font-size: 1.5rem;
     font-weight: 400;
-    color: var(--primary-color);
+    color: rgba(var(--primary-color));
   }
   &__description {
     // font-family: Segoe UI;
@@ -53,13 +53,13 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border: 1px solid #e2e8f0;
+    border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
     font-size: 16px;
     padding: 0 0px 0 20px;
     border-radius: 15px;
     flex-shrink: 0;
     > svg {
-      background-color: var(--primary-color, #fe5d1f);
+      background-color: rgba(var(--primary-color));
       padding: 5px;
       color: white;
       border-radius: 50%;

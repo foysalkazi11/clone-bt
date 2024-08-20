@@ -2,7 +2,8 @@
 
 .member {
   // min-width: 33%;
-  background-color: #f7fafc;
+  // background-color: #f7fafc;
+  background-color:  light-dark(#f7fafc, #2d2d2d);
   box-shadow:
     0 1px 3px 0 rgba(0, 0, 0, 0.1),
     0 1px 2px 0 rgba(0, 0, 0, 0.06);
@@ -40,13 +41,13 @@
   &__action {
     display: flex;
     justify-content: space-around;
-    background-color: white;
+    background-color: light-dark(var(--light-bg), var(--dark-bg));
     padding: 0.75rem 2rem;
   }
   &__badge {
     @include flex(center);
     padding: 5px 5px;
-    border: 1px solid #707070;
+    border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
     font-size: 1.2rem;
     border-radius: 50%;
   }
@@ -110,7 +111,7 @@
   &__badge {
     @include flex(center);
     padding: 3px 10px;
-    border: 1px solid #707070;
+    border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
     font-size: 1.2rem;
     border-radius: 1rem;
   }
@@ -144,7 +145,7 @@
     padding-left: 0.3rem;
 
     &:hover {
-      color: var(--primary-color);
+      color: rgba(var(--primary-color));
     }
   }
 }

@@ -1,5 +1,5 @@
 .custom-tabs__links {
-  background-color: white;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
   box-shadow: 1px 2px 4px var(--bg);
   border: 1px solid var(--bg-light);
   border-radius: 0.8rem;
@@ -26,7 +26,7 @@
     cursor: pointer;
     &.active {
       opacity: 1;
-      background-color: var(--primary-color, #fe5d1f);
+      background-color: rgba(var(--primary-color));
       color: white;
       pointer-events: none;
     }
@@ -51,7 +51,7 @@
       background-color: transparent;
       font-size: 1.6rem;
       &.active {
-        border-color: var(--secondary-color);
+        border-color: rgba(var(--secondary-color));
         color: #333;
       }
     }
@@ -103,8 +103,8 @@
   }
   li {
     a {
-      color: var(--primary-color, #fe5d1f);
-      border: 1px solid var(--primary-color, #fe5d1f);
+      color: rgba(var(--primary-color));
+      border: 1px solid rgba(var(--primary-color));
       padding: 0 15px;
       width: calc(100% / 3);
       height: 70px;

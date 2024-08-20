@@ -1,6 +1,6 @@
 @import "mixins";
 
-$primaryColor: var(--primary-color);
+$primaryColor: rgba(var(--primary-color));
 
 .filterResultWithMenu {
   width: 100%;
@@ -34,13 +34,13 @@ $primaryColor: var(--primary-color);
 }
 
 .chip {
-  background-color: white;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
   padding: 1rem;
   border-radius: 2.5rem;
   text-align: center;
   display: inline-flex;
   position: relative;
-  border: 1px solid #d6d6d6;
+  border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
   justify-content: center;
   cursor: pointer;
   &:hover {
@@ -74,7 +74,7 @@ $primaryColor: var(--primary-color);
     visibility: hidden;
 
     &:hover {
-      background-color: var(--primary-color);
+      background-color: rgba(var(--primary-color));
       color: white;
     }
   }

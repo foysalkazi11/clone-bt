@@ -6,7 +6,7 @@
 }
 .table {
   width: 100%;
-  background-color: white;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
   table-layout: fixed;
   border-collapse: separate;
   font: inherit;
@@ -25,14 +25,14 @@
         top: 0;
         left: 0;
         z-index: 1;
-        background-color: #707070;
+        background-color:  light-dark(#707070, #2f2f2f);
       }
       &:nth-child(2) {
         position: sticky;
         top: 0;
         left: 40px;
         z-index: 1;
-        background-color: #707070;
+        background-color:  light-dark(#707070, #2f2f2f);
       }
     }
   }
@@ -44,7 +44,7 @@
         top: 0;
         left: 0;
         z-index: 1;
-        background-color: white;
+        background-color: light-dark(var(--light-bg), var(--dark-bg));
         // &:hover {
         //   background-color: #f2f2f2;
         // }
@@ -54,7 +54,7 @@
         top: 0;
         left: 40px;
         z-index: 1;
-        background-color: white;
+        background-color: light-dark(var(--light-bg), var(--dark-bg));
         // &:hover {
         //   background-color: #f2f2f2;
         // }
@@ -80,8 +80,8 @@
     }
   }
   thead {
-    background-color: #707070;
-    color: white;
+    background-color:  light-dark(#707070, #2f2f2f);
+    color:  light-dark(#484848, #ded5d5);
     th {
       font-weight: 500;
       text-transform: uppercase;
@@ -92,16 +92,17 @@
   tbody {
     tr {
       font-size: 1.4rem;
-      color: #70778b;
+      color: light-dark(#8a8a8a, #8f8f8f);;
       &:hover {
-        background-color: #f2f2f2;
+        background-color: light-dark(#f2f2f2, #8a8a8a);
+        color: light-dark(#3b3b3b, #e6e3e3);
         @include respond(md) {
-          background-color: white;
+          background-color: light-dark(var(--light-bg), var(--dark-bg));
         }
       }
     }
     td {
-      border-bottom: 1px solid #d6d6d6;
+      border-bottom: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
     }
   }
   &__pagination {

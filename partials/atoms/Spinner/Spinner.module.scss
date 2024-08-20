@@ -88,11 +88,11 @@
 }
 
 .primary {
-  stroke: var(--primary-color);
+  stroke: rgba(var(--primary-color));
 }
 
 .secondary {
-  stroke: var(--secondary-color);
+  stroke: rgba(var(--secondary-color));
 }
 
 .red {

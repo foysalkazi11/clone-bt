@@ -43,7 +43,7 @@
 .btn-tabs {
   box-shadow: 1px 2px 4px var(--bg);
   border: 1px solid var(--bg-light);
-  background-color: white;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
   border-radius: 0.8rem;
   display: flex;
   > * {
@@ -51,7 +51,7 @@
     flex: 1;
 
     &.active {
-      background-color: var(--primary-color, #fe5d1f);
+      background-color: rgba(var(--primary-color));
       color: white;
       pointer-events: none;
     }
@@ -89,7 +89,7 @@
 
 .btn-secondary {
   @extend %btn;
-  background: var(--secondary-color);
+  background: rgba(var(--secondary-color));
   color: white;
   &:hover {
     // background-color: lighten($color: var(--secondary-color), $amount: 5);
@@ -98,7 +98,7 @@
 
 .btn-tertiary {
   @extend %btn;
-  background: var(--secondary-color);
+  background: rgba(var(--secondary-color));
   color: white;
   &:hover {
     // background-color: lighten($color:  var(--secondary-color), $amount: 5);
@@ -107,8 +107,8 @@
 
 .btn-white {
   @extend %btn;
-  background-color: white;
-  color: var(--primary-color, #fe5d1f);
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
+  color: rgba(var(--primary-color));
   border: 1px solid transparent;
   &:hover {
     background-color: darken($color: white, $amount: 5);
@@ -128,17 +128,17 @@
 // Outline Buttons
 %btn-outline {
   @extend %btn;
-  background-color: white;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
   border: 1px solid transparent;
 }
 
 .btn-outline-primary {
   @extend %btn-outline;
-  border-color: var(--primary-color, #fe5d1f);
-  color: var(--primary-color, #fe5d1f);
+  border-color: rgba(var(--primary-color));
+  color: rgba(var(--primary-color));
   transition: 0.3s;
   &:hover {
-    background-color: var(--primary-color, #fe5d1f);
+    background-color: rgba(var(--primary-color));
     color: white !important;
     border: 1px solid transparent;
     & a {
@@ -149,11 +149,11 @@
 
 .btn-outline-secondary {
   @extend %btn-outline;
-  border-color: var(--secondary-color);
-  color: var(--secondary-color);
+  border-color: rgba(var(--secondary-color));
+  color: rgba(var(--secondary-color));
   transition: 0.3s;
   &:hover {
-    background-color: var(--secondary-color);
+    background-color: rgba(var(--secondary-color));
     color: white;
     border: 1px solid transparent;
   }
@@ -174,10 +174,10 @@
 .btn-outline-weight {
   @extend %btn-outline;
   border-color: var(--bg-dark);
-  color: var(--primary-color, #fe5d1f);
+  color: rgba(var(--primary-color));
   transition: 0.3s;
   &:hover {
-    background-color: var(--primary-color, #fe5d1f);
+    background-color: rgba(var(--primary-color));
     color: white;
     border: 1px solid transparent;
   }

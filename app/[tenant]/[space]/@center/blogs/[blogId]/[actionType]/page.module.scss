@@ -1,7 +1,7 @@
 @import "mixins";
 
 .editor {
-  background-color: white;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
   overflow: auto;
   // padding: 3rem 0;
 
@@ -91,7 +91,7 @@
     border-radius: 5px;
     font-size: 1.6rem;
     display: block;
-    background: var(--primary-color);
+    background: rgba(var(--primary-color));
     &:disabled {
       background: rgb(141, 141, 141);
       cursor: not-allowed;

@@ -5,7 +5,10 @@
   min-width: 50%;
   margin: 0 5rem;
   height: 100%;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+   box-shadow: light-dark(
+    var(--light-box-shadow-theme),
+    var(--dark-box-shadow-theme)
+  );
   @include respond(md) {
     margin: 0;
   }
@@ -14,8 +17,11 @@
 // For 2 column layout
 .wrapper {
   margin-left: 4rem;
-  background-color: white;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
+   box-shadow: light-dark(
+    var(--light-box-shadow-theme),
+    var(--dark-box-shadow-theme)
+  );
   height: 100%;
   overflow: auto;
   @include respond(md) {

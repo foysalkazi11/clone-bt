@@ -33,7 +33,7 @@
     height: 100%;
     background-color: #fff;
     overflow: hidden;
-    border: 1px solid #d6d6d6;
+    border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
     // box-shadow: 1px 2px 4px var(--bg);
     border-radius: 10px;
     transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out, -webkit-box-shadow 0.15s ease-in-out,

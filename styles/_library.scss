@@ -4,7 +4,7 @@
   ************************
 */
 $color1: rgba(0, 0, 0, 0.7);
-$color2: var(--secondary-color);
+$color2: rgba(var(--secondary-color));
 $tooltip-shadow: rgba(85, 85, 85, 0.2);
 $tooltip-arrow-width: 8px;
 $tooltip-arrow-width-before: -4px;

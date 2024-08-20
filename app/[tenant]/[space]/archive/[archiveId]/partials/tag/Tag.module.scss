@@ -1,5 +1,5 @@
 .tag {
-  border: 1px solid var(--primary-color);
+  border: 1px solid rgba(var(--primary-color));
   padding: 1rem 2rem;
   display: flex;
   align-items: center;
@@ -7,6 +7,6 @@
   border-radius: 2rem;
   &__text {
     font-size: 1.4rem;
-    color: var(--primary-color);
+    color: rgba(var(--primary-color));
   }
 }

@@ -1,6 +1,6 @@
 :root {
-  --primary-color: #fe5d1f;
-  --secondary-color: #28c397;
+  --primary-color: 255, 99, 71;
+  --secondary-color: 0, 128, 0;
 
   --color-red: #c62727;
   --color-orange: #80c627;
@@ -30,4 +30,15 @@
   // Padding for the space panel
   --padding-left: 1.25rem;
   --padding-right: 3rem;
+
+  --light-bg: #f8f8f8;
+  --light-color: #131414;
+  --light-border-theme: #b3b5b9;
+  --light-box-shadow-theme: 0 1px 3px 0 rgba(0, 0, 0, 0.1),
+    0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  --dark-bg: #161719;
+  --dark-color: #f9f9f9;
+  --dark-border-theme: #242529;
+  --dark-box-shadow-theme: 0 1px 3px 0 rgba(255, 255, 255, 0.1),
+    0 1px 2px 0 rgba(255, 255, 255, 0.06);
 }

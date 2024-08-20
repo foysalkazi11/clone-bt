@@ -8,7 +8,7 @@
   }
   &__subtitle {
     font-size: 1.4rem;
-    color: #707070;
+    color:  light-dark(#707070, #b8b8b8);
     margin-top: 1rem;
     margin-bottom: 3rem;
   }
@@ -27,7 +27,7 @@
   }
   label {
     border: 1px dashed #28c397;
-    background-color: #efefef;
+    background-color: unset;
     display: block;
     border-radius: 1rem;
     display: flex;

@@ -6,12 +6,12 @@
 
 .actions {
   @include flex(between);
-  color: #2d3748;
+  color:  light-dark(#2d3748, #a6a4a4);
   margin-bottom: 3rem;
   & > button {
-    color: #2d3748;
+    color:  light-dark(#2d3748, #a6a4a4);
     > svg {
-      color: #2d3748;
+      color:  light-dark(#2d3748, #a6a4a4);
       margin-right: 5px;
     }
   }
@@ -123,7 +123,7 @@
   }
   &__content {
     > button {
-      color: var(--primary-color, #fe5d1f);
+      color: rgba(var(--primary-color));
       margin-bottom: 1rem;
       font-size: 1.6rem;
       text-align: left;

@@ -10,7 +10,7 @@
   cursor: pointer;
 }
 .on {
-  color: var(--primary-color);
+  color: rgba(var(--primary-color));
 }
 .off {
   color: #ccc;

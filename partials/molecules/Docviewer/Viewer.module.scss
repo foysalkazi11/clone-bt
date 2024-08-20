@@ -77,7 +77,7 @@
     justify-content: space-between;
     align-items: center;
     svg {
-      color: var(--primary-color);
+      color: rgba(var(--primary-color));
     }
   }
   &__control__play {
@@ -89,7 +89,7 @@
       color: white;
     }
     &:hover {
-      background-color: var(--primary-color);
+      background-color: rgba(var(--primary-color));
     }
   }
 
@@ -136,7 +136,7 @@
     align-items: center;
     width: 30%;
     svg {
-      color: var(--primary-color);
+      color: rgba(var(--primary-color));
     }
     &__play {
       align-self: start;
@@ -146,7 +146,7 @@
         color: white;
       }
       &:hover {
-        background-color: var(--primary-color);
+        background-color: rgba(var(--primary-color));
       }
     }
   }
@@ -166,7 +166,7 @@
 }
 
 .progress {
-  --c: var(--primary-color); /* active color */
+  --c: rgba(var(--primary-color)); /* active color */
   --g: 2px; /* the gap */
   --l: 5px; /* line thickness*/
   --s: 20px; /* thumb size*/
@@ -224,7 +224,7 @@
 }
 .progress {
   input {
-    --c: var(--primary-color); /* active color */
+    --c: rgba(var(--primary-color)); /* active color */
     --g: 8px; /* the gap */
     --l: 5px; /* line thickness*/
     --s: 20px; /* thumb size*/
@@ -289,7 +289,7 @@
   //   left: 0;
   //   top: 50%;
   //   transform: translate(-50%, -50%);
-  //   background-color: var(--primary-color);
+  //   background-color: rgba(var(--primary-color));
   //   width: 10%;
   //   height: 100%;
   //   z-index: 1;
@@ -300,5 +300,5 @@
   height: calc(100% - 4rem);
   padding: 2rem;
   margin: 2rem;
-  background-color: white;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
 }

@@ -14,7 +14,7 @@
   }
   // For verification and complete profile page
   &__wrapper {
-    background-color: white;
+    background-color: light-dark(var(--light-bg), var(--dark-bg));
     width: 35rem;
     height: 46.5rem;
     display: flex;
@@ -39,7 +39,7 @@
 }
 
 .cover {
-  background-color: var(--primary-color);
+  background-color: rgba(var(--primary-color));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -66,7 +66,7 @@
 }
 
 .form {
-  background-color: white;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -111,7 +111,7 @@
     color: #9b9a9a;
     input {
       margin-right: 1rem;
-      accent-color: var(--primary-color);
+      accent-color: rgba(var(--primary-color));
     }
   }
   &__button {
@@ -124,7 +124,7 @@
     width: 16rem;
     border-radius: 3rem;
     margin-top: 5rem;
-    background-color: var(--primary-color);
+    background-color: rgba(var(--primary-color));
   }
 }
 

@@ -27,7 +27,7 @@
     > span {
       font-size: 1.4rem;
       transform: translateY(-2px);
-      color: #707070;
+      color:  light-dark(#707070, #b8b8b8);
     }
   }
   &__checkbox {

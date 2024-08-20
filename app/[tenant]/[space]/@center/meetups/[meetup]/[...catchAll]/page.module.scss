@@ -19,7 +19,8 @@
 }
 
 .toolbarContainer {
-  background-color: #fff;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
+
   position: absolute;
   max-width: 90.5rem;
   top: 3rem;

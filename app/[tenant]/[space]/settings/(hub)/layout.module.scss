@@ -4,7 +4,9 @@
   width: 100%;
   &__wrapper {
     margin-left: 4.5rem;
-    background-color: white;
+    background-color: light-dark(var(--light-bg), var(--dark-bg));
+    border-left: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
+
     box-shadow:
       0 1px 3px 0 rgba(0, 0, 0, 0.1),
       0 1px 2px 0 rgba(0, 0, 0, 0.06);

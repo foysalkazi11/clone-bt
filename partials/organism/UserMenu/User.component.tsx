@@ -70,78 +70,11 @@ const UserMenu = () => {
             </div>
         );
     }
-
-    const removeOldClass = async () => {
-        let initialTheme: any;
-        if (typeof window !== 'undefined') {
-            if (localStorage.getItem('theme')) {
-                initialTheme = await localStorage.getItem('theme');
-                document.body.classList.remove(`${initialTheme}-theme`);
-            }
-        }
-    };
-
-
-    // useEffect(() => {
-    //     setTimeout(() => {
-    //         if (localStorage.getItem('theme')) {
-    //             const getTheme = localStorage.getItem('theme');
-    //             if (getTheme) {
-    //                 document.documentElement.setAttribute('data-theme', getTheme);
-    //                 document.body.classList.add(`${getTheme}-theme`);
-    //             }
-    //         }
-    //     }, 1000);
-    // }, []);
-
-    // const [editTenantTheme, { loading }] = useMutation( EDIT_TENANT_THEME , {
-    //     onCompleted: () => {
-    //         router.refresh();
-    //     },
-    // });
-
-    const toggleTheme = async () => {
-        // await editTenantTheme({
-        //     variables: {
-        //         input: {
-        //             editId: tenant,
-        //             editableObject: {                    
-        //                 themeName: 'light',
-        //             },
-        //         },
-        //     },
-        // });
-
-        const getTheme = localStorage.getItem('theme');
-        const currentTheme = getTheme === 'light' ? 'dark' : 'light';
-        removeOldClass();
-        // dispatch(setThemeIs(currentTheme));
-        // localStorage.setItem('theme', currentTheme);
-        // document.documentElement.setAttribute('data-theme', currentTheme);
-        // document.body.classList.add(`${currentTheme}-theme`);
-    };
-
-
-
-
     return (
         <div className="d-flex ai-center">
+         
             <div className={styles.counterContainer}>
-                <div className='mt-2'>
-                    <span className="cursor-pointer" onClick={() => toggleTheme()}>
-                        <IconButton size={"3.5rem"} style={{ backgroundColor: "#D9D9D9" }}>
-                            {/* {
-                                localStorage.getItem('theme') === 'light' ? <FontAwesomeIcon icon={faSun}   /> : <FontAwesomeIcon icon={faMoon}   />
-                            } */}
-
-                            <FontAwesomeIcon icon={faSun} />
-
-                        </IconButton>
-                    </span>
-                </div>
-            </div>
-            <div className={styles.counterContainer}>
-                <IconButton size={"3.5rem"} style={{ backgroundColor: "#D9D9D9" }}>
+                <IconButton className={styles.counterContainer__bgcolor} size={"3.5rem"} style={{ backgroundColor: "#D9D9D9" }}>
                     <FontAwesomeIcon icon={faBell} color="#3E3E3E" />
                 </IconButton>
                 <span className={styles.counterContainer__counter}>{2}</span>

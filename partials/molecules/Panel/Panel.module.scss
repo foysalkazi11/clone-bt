@@ -55,16 +55,21 @@ $sideTrayWidth: 0px;
   .button {
     border-top-left-radius: 7px;
     border-bottom-left-radius: 7px;
+    border-bottom-left-radius: 7px;
+
   }
 }
 
 .tray {
   position: relative;
   z-index: 999;
-  box-shadow:
-    0 1px 3px 0 rgba(0, 0, 0, 0.1),
-    0 1px 2px 0 rgba(0, 0, 0, 0.06);
-  background-color: #fff;
+   box-shadow: light-dark(
+    var(--light-box-shadow-theme),
+    var(--dark-box-shadow-theme)
+  );
+  border-right: 0.2px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
+
+  // background-color: #fff;
   height: 100vh;
   @include respond(md) {
     position: fixed !important;
@@ -76,7 +81,7 @@ $sideTrayWidth: 0px;
   }
   &__right:hover .button {
     color: var(--color-white);
-    background-color: var(--primary-color, #fe5d1f);
+    background-color: rgba(var(--primary-color));
   }
 
   &__left:hover .image {
@@ -84,7 +89,7 @@ $sideTrayWidth: 0px;
   }
   &__left:hover .button {
     color: var(--color-white);
-    background-color: var(--primary-color, #fe5d1f);
+    background-color: rgba(var(--primary-color));
   }
 }
 
@@ -94,7 +99,9 @@ $sideTrayWidth: 0px;
   cursor: pointer;
   transition: all;
   transition-duration: 0.2s;
+  color: rgba(var(--primary-color));
   img {
+    color: rgba(var(--primary-color));
     width: 50px;
   }
   @include respond(md) {
@@ -114,15 +121,18 @@ $sideTrayWidth: 0px;
   align-items: center;
   border-top-right-radius: 7px;
   border-bottom-right-radius: 7px;
-  border: 1px solid var(--primary-color, #fe5d1f);
-  color: var(--primary-color, #fe5d1f);
-  background-color: var(--color-white);
+  border: 1px solid rgba(var(--primary-color));
+  // background-color: rgba(var(--primary-color));
+  // background-color: var(--color-white);
 
+  svg{
+    color: unset;
+  }
   @include respond(md) {
     width: 30px;
     height: 30px;
     color: var(--color-white);
-    background-color: var(--primary-color, #fe5d1f);
+    background-color: rgba(var(--primary-color));
 
     > svg {
       height: 16px !important;
@@ -131,14 +141,14 @@ $sideTrayWidth: 0px;
   }
   &:hover {
     color: var(--color-white);
-    background-color: var(--primary-color, #fe5d1f);
+    background-color: rgba(var(--primary-color));
   }
 }
 
 .overlay {
   position: absolute;
   z-index: 100;
-  background-color: white;
+  background-color: light-dark(var(--light-bg), var(--dark-bg));
   height: calc(100% - 5rem);
   width: 100%;
   // padding-top: 5rem;
