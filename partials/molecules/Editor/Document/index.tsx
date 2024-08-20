@@ -37,12 +37,13 @@ const getBtnClass = (isActive?: boolean, customClass?: string) => {
 };
 
 interface DocumentEditorProps {
+  height?: string;
   editor: any;
   archiveState: [string, Dispatch<string>];
 }
 
 const DocumentEditor = (props: DocumentEditorProps) => {
-  const { editor, archiveState } = props;
+  const { height, editor, archiveState } = props;
   const [archive, setArchive] = archiveState;
 
   const { id: spaceId } = useSpace();
@@ -111,6 +112,7 @@ const DocumentEditor = (props: DocumentEditorProps) => {
       </div>
       <EditorContent
         editor={editor}
+        style={{ height: height || "auto" }}
         className={styles.editor__field}
         onClick={() => !editor?.isFocused && editor?.chain().focus()}
       />

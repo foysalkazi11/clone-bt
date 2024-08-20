@@ -7,12 +7,11 @@ import { GET_ARCHIVES, UPDATE_SHELF } from "@graphql/shelf.graphql";
 import {
   AddOrRemoveBlogsToASpaceArchiveInput,
   GetArchivesQuery,
+  MediaDataType,
 } from "@type/graphql";
 import { useRoom } from "context/Room.context";
 import { useSpace } from "context/Space.context";
-import { el } from "date-fns/locale";
-import { toastSuccess } from "library/toast";
-import { useMemo } from "react";
+import { TNewMediaData, useUpdateShelfDate } from "./useCreateNewMediaData";
 
 interface AddToShelf {
   files: string[];
@@ -28,48 +27,53 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
   const toggleShelf = async (
     input: AddOrRemoveBlogsToASpaceArchiveInput,
     action: "ADD" | "REMOVE" = "ADD",
+    media: TNewMediaData = [],
   ) => {
     const { files, archiveId, spaceId = "" } = input;
     const tostId = notificationLoading();
+    const updateShelfData = useUpdateShelfDate();
     try {
       await updateShelf({
         variables: {
           input,
         },
         update(client) {
-          console.log(files);
           if (action === "REMOVE" && files?.[0]) {
             return client.evict({
               id: client.identify({
-                __typename: "MediaType",
-                _id: files[0].mediaId,
+                __typename: "MediaDataType",
+                _id: files[0]._id, // was file[0]?.mediaId before,
               }),
             });
           }
           client.writeQuery({
             query: GET_ARCHIVES,
-            variables: { spaceId: spaceId || "" },
+            variables: { roomId: "", spaceId: spaceId || "" },
             data: {
+              //@ts-ignore
               getAllSpaceArchives:
                 shelves?.map((archive) =>
                   archive._id === archiveId
                     ? {
                         ...archive,
                         files: archive?.files?.includes(
-                          files?.[0].mediaId || "",
+                          files?.[0]._id || "", // was file[0]?.mediaId before,
                         )
                           ? archive.files?.filter(
-                              (file) => file !== files?.[0].mediaId || "",
+                              (file) => file !== files?.[0]._id || "", // was file[0]?.mediaId before,
                             )
                           : [
-                              ...(archive.files || []),
-                              ...(files?.map((file) => file?.mediaId) || []),
+                              ...(archive?.files || []),
+                              ...(files?.map((file) => file?._id) || []), // was file[0]?.mediaId before,
                             ],
                       }
                     : archive,
                 ) || [],
             },
           });
+          if (action !== "REMOVE") {
+            updateShelfData(archiveId, client, media);
+          }
         },
       });
       notificationUpdate(tostId, "Updated successfully", "success");
@@ -91,5 +95,5 @@ export const useShelves = () => {
     query: GET_ARCHIVES,
     variables: { spaceId, roomId },
   });
-  return shelves?.getAllSpaceArchives ?? [];
+  return shelves?.getAllSpaceArchives || [];
 };

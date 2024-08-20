@@ -1,0 +1,40 @@
+.mediaEditContentContainer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  justify-content: center;
+  padding: 2rem 0;
+
+  &__fileUploadHeading {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-bottom: 1rem;
+  }
+  &__fileUploadTitle {
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: var(--color-black-1);
+  }
+  &__fileUploadSubTitle {
+    font-size: 1.2rem;
+    font-weight: 400;
+    color: #70778b;
+  }
+  &__tagTitle {
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: var(--color-black-1);
+    padding-bottom: 1rem;
+  }
+
+  &__tagsContainer {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 2rem;
+  }
+}

@@ -1,3 +1,5 @@
+import { MediaTypeEnum } from "@type/graphql";
+
 export const FILE_TYPE_ICONS: { [key: string]: string } = {
   pdf: "pdf-105",
   ai: "ai-61",
@@ -12,8 +14,11 @@ export const FILE_TYPE_ICONS: { [key: string]: string } = {
   zip: "compress-18",
   rar: "compress-18",
   pdfx: "compress-18",
-  mp3: "audio",
-  mp4: "video",
   html: "html",
   psd: "psd",
+  unknown: "unknown",
+  [MediaTypeEnum.Image]: "gallery",
+  [MediaTypeEnum.Video]: "video",
+  [MediaTypeEnum.Audio]: "audio",
+  [MediaTypeEnum.Link]: "link",
 };

@@ -1,13 +1,13 @@
 "use client";
 
-import React, { Fragment, useRef, useState } from "react";
+import React, { Fragment, Validator, useRef, useState } from "react";
 import {
   FormProvider,
   SubmitHandler,
   useForm,
   useFormContext,
 } from "react-hook-form";
-import { z } from "zod";
+import { input, z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { faAngleDown, faCamera } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -26,6 +26,25 @@ import ShowSuggestion from "@atomic/molecules/Suggestion/ShowSuggestion.componen
 import GeneralTextFieldComponent from "@atomic/atoms/Forms/textfield/generalTextfield/GeneralTextField.component";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import getGeoTimeZone, { getLocalTime } from "utils/date/geotimezone";
+import admin1 from "../../../../node_modules/cities.json/admin1.json";
+import { useTenant } from "context/Tenant.context";
+import Hero from "@atomic/organism/Hero/Hero.component";
+import { useRouter } from "next/navigation";
+import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import BottomDrawer from "@atomic/molecules/BottomDrawer/BottomDrawer.component";
+import Upload from "@atomic/organism/Upload/Upload.component";
+import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { faClose, faUserGear } from "@fortawesome/pro-light-svg-icons";
+import Button from "@atomic/atoms/Button/Button.component";
+import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
+import PhoneNumberWithCountryCodeTextfield from "@atomic/atoms/Forms/textfield/phoneNumber/PhoneNumberWithCountryCodeTextfield.component";
+import IntlTelInputField from "@atomic/atoms/Forms/textfield/phoneNumber/IntlTelInputField.component";
+import { IntlTelInputRef, intlTelInput } from "intl-tel-input/react";
+import notification from "@atomic/atoms/Notification.component";
+
+const cities: CityInfoType[] = require("cities.json");
 
 type TDropdownListObj = {
   label: string;
@@ -42,12 +61,11 @@ type CityInfoType = {
   admin2: string;
 };
 
-const cities: CityInfoType[] = require("cities.json");
-import admin1 from "../../../../node_modules/cities.json/admin1.json";
-import { useTenant } from "context/Tenant.context";
-import Hero from "@atomic/organism/Hero/Hero.component";
-import { useRouter } from "next/navigation";
-import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
+type TCountryCode = {
+  name: string;
+  phone: string;
+  emoji: string;
+};
 
 const adminOneObj: any = {};
 admin1.forEach((code) => {
@@ -67,9 +85,6 @@ type TimeZoneInfo = {
   rawOffsetInMinutes: number;
 };
 
-const listForTimeZone: [string, TimeZoneInfo][] = Object.entries(
-  JSON.parse(JSON.stringify(timeZones)),
-);
 const optionsListForCities = cities.map((city) => {
   const label = `${city.name}, ${adminOneObj[`${city.country}.${city.admin1}`] || ""} ${city.country}`;
   return {
@@ -77,28 +92,48 @@ const optionsListForCities = cities.map((city) => {
     value: JSON.stringify(city),
   };
 });
-const optionsListForTimeZone = listForTimeZone.map(([index, timezone]) => {
-  let name = timezone?.name;
-  let countryName = timezone?.continentName;
-  const GMT = `(GMT ${timezone?.rawFormat?.slice(0, 5)})`;
-  let label = `${name}, ${countryName} ${GMT}`;
-  return {
-    label,
-    value: label?.toLowerCase(),
-  };
-});
+// const optionsListForTimeZone = listForTimeZone.map(([index, timezone]) => {
+//   let name = timezone?.name;
+//   let countryName = timezone?.continentName;
+//   const GMT = `(GMT ${timezone?.rawFormat?.slice(0, 5)})`;
+//   let label = `${name}, ${countryName} ${GMT}`;
+//   return {
+//     label,
+//     value: label?.toLowerCase(),
+//   };
+// });
 
-const userSchema = z.object({
-  displayName: z.string().nullable(),
-  firstName: z.string().nullable(),
-  lastName: z.string().nullable(),
-  image: z.any(),
-  role: z.string(),
-  email: z.string().email(),
-  location: z.string().nullable(),
-  description: z.string().nullable(),
-  timeZone: z.string().nullable(),
-});
+const userSchema = z
+  .object({
+    displayName: z.string().nullable(),
+    firstName: z.string().nullable(),
+    lastName: z.string().nullable(),
+    image: z.any(),
+    role: z.string().nullable(),
+    email: z.string().email(),
+    location: z.string().nullable(),
+    description: z.string().nullable(),
+    timeZone: z.string().nullable(),
+    phoneNumber: z
+      .string()
+      .regex(/^[0-9]{10}$/)
+      .or(z.literal("")),
+    countryCode: z
+      .string()
+      .regex(/^\+\d+$/)
+      .or(z.literal("")),
+  })
+  .refine(
+    (data) => {
+      // Both fields can be empty, but if one is filled, the other must be filled as well
+      const { countryCode, phoneNumber } = data;
+      return (!countryCode && !phoneNumber) || (countryCode && phoneNumber);
+    },
+    {
+      message: "Both country code and phone number must be filled",
+      path: ["countryCode", "phoneNumber"],
+    },
+  );
 type TUser = z.infer<typeof userSchema>;
 const userDefault: TUser = {
   displayName: "",
@@ -110,18 +145,29 @@ const userDefault: TUser = {
   location: "",
   description: "",
   timeZone: "",
+  phoneNumber: "",
+  countryCode: "",
 };
 
 const UserProfile = ({ params }: { params: { tenant: string } }) => {
-  const { name } = useTenant();
+  // const { name } = useTenant();
+  const phoneNumberRef = useRef<IntlTelInputRef>(null);
+
   const methods = useForm({
     defaultValues: userDefault,
     resolver: zodResolver(userSchema),
   });
+  const router = useRouter();
   const { data: user } = useQuery(GET_USER, {
     onCompleted(data) {
       if (!data?.getUserInfo) return;
       const user = data?.getUserInfo;
+      const userPhoneNumber = user?.phoneNumber?.split(" ");
+      // Separate the country code and phone number
+      phoneNumberRef.current?.getInstance()?.setNumber(user?.phoneNumber || "");
+
+      const countryCode = userPhoneNumber?.[0] || "";
+      const phoneNumber = userPhoneNumber?.[1] || "";
 
       methods.reset({
         displayName: user?.displayName,
@@ -133,6 +179,8 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
         location: user?.location,
         description: user?.description,
         timeZone: user?.timeZone,
+        phoneNumber: phoneNumber,
+        countryCode: countryCode,
       });
     },
   });
@@ -157,6 +205,16 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
       );
       image = response?.data?.data?.image;
     }
+
+    const phoneNumberInstanceMethods = phoneNumberRef.current?.getInstance();
+
+    const isValidPhoneNumber = phoneNumberInstanceMethods?.isValidNumber();
+    if (!isValidPhoneNumber)
+      return notification("warning", "Invalid phone number");
+
+    // const phoneNumber = `${data.countryCode} ${data.phoneNumber}`;
+    const phoneNumber = phoneNumberInstanceMethods?.getNumber();
+
     await updateUser({
       variables: {
         input: {
@@ -168,6 +226,7 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
             location: data.location,
             description: data.description,
             timeZone: data.timeZone,
+            phoneNumber,
           },
         },
       },
@@ -176,7 +235,12 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
   };
 
   return (
-    <div className="mb-30">
+    <div className={styles.useProfileContainer}>
+      <AdminHeader
+        onClose={() => router.back()}
+        middleIcon={faUserGear}
+        middleText="Pofile"
+      />
       <Hero />
       <div className="container">
         <FormProvider {...methods}>
@@ -185,7 +249,17 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
               <Summary {...user?.getUserInfo!} />
             </div>
             <div className={styles.userContentContainer__right}>
-              <Profile loading={loading} onSubmit={onUserUpdate} />
+              {/* <IconButton
+                icon={faClose}
+                variant="outline"
+                className={styles.userContentContainer__right__closeBtn}
+              /> */}
+
+              <Profile
+                loading={loading}
+                onSubmit={onUserUpdate}
+                ref={phoneNumberRef}
+              />
             </div>
           </div>
         </FormProvider>
@@ -202,25 +276,25 @@ const Summary = (props: UserQuery["getUserInfo"]) => {
       ? URL.createObjectURL(picture)
       : props?.image || "/default-user.jpg";
 
-  const onImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files) return;
-    const file = e.target.files[0];
-    setValue("image", file);
+  const onImageUpload = (files: FileList) => {
+    setValue("image", files[0]);
   };
 
   return (
     <div className={styles.summary}>
-      <figure className={styles.summary__image}>
-        <img src={image} alt="Profile Image" />
-        <span className={styles.summary__upload}>
-          <input id="profilePicture" type="file" onChange={onImageUpload} />
-          <label htmlFor="profilePicture">
-            <Icon icon={faCamera} size={16} />
-          </label>
-        </span>
-      </figure>
+      <Upload className={styles.summary__image} onUpload={onImageUpload}>
+        {() => (
+          <Fragment>
+            <img src={image} alt="Profile Image" />
+            <span className={styles.summary__upload}>
+              <Icon icon={faCamera} size={16} />
+            </span>
+          </Fragment>
+        )}
+      </Upload>
       <div className={styles.summary__info}>
         <h2>{props?.displayName}</h2>
+        <p>{capitalizeFirstLetter(props?.role?.toLowerCase() || "")}</p>
         <p>{props?.email}</p>
       </div>
       <div className={styles.summary__about}>
@@ -232,67 +306,93 @@ const Summary = (props: UserQuery["getUserInfo"]) => {
 };
 
 const Menu = ["About", "Membership", "Notification"] as const;
-const Profile = ({
-  loading,
-  onSubmit,
-}: {
-  loading: boolean;
-  onSubmit: SubmitHandler<TUser>;
-}) => {
-  const router = useRouter();
-  const [tabValue, setTabValue] = useState<(typeof Menu)[number]>("About");
-  const [showLocationSuggestionsBox, setShowLocationSuggestionsBox] =
-    useState(false);
-  const timezoneRef = useRef<HTMLInputElement>(null);
-  const { register, handleSubmit, setValue } = useFormContext<TUser>();
+const Profile = React.forwardRef(
+  (
+    {
+      loading,
+      onSubmit,
+    }: {
+      loading: boolean;
+      onSubmit: SubmitHandler<TUser>;
+    },
+    ref,
+  ) => {
+    const [tabValue, setTabValue] = useState<(typeof Menu)[number]>("About");
+    const [showLocationSuggestionsBox, setShowLocationSuggestionsBox] =
+      useState(false);
+    const { handleSubmit, setValue } = useFormContext<TUser>();
+    const isMd = useMediaQuery("md");
+    const [isValidPhoneNumber, setIsValidPhoneNumber] = useState<
+      null | boolean
+    >(null);
+    const [phoneNumber, setPhoneNumber] = useState<string | null>(null);
 
-  const handleLocationSelect = async (value: TDropdownListObj) => {
-    setValue("location", value.label);
-    // setValue("timeZone", value.value);
-    setShowLocationSuggestionsBox(false);
+    // const phoneNumberRef = useRef<IntlTelInputRef>(null);
+    // select country code
+    const handleSelectCounterCode = async (value: {
+      label: string;
+      value: string;
+    }) => {
+      setValue("countryCode", value.value);
+    };
 
-    const city: CityInfoType = JSON.parse(value.value);
-    const longitude = parseFloat(city.lng);
-    const latitude = parseFloat(city.lat);
-    const timeZoneData = await getGeoTimeZone(longitude, latitude);
-    setValue("timeZone", JSON.stringify(timeZoneData));
+    // select location
+    const handleLocationSelect = async (value: TDropdownListObj) => {
+      setValue("location", value.label);
+      setShowLocationSuggestionsBox(false);
 
-    // const timezoneThree = getLocalTime(timeZoneData);
+      const city: CityInfoType = JSON.parse(value.value);
+      const longitude = parseFloat(city.lng);
+      const latitude = parseFloat(city.lat);
+      const timeZoneData = await getGeoTimeZone(longitude, latitude);
+      setValue("timeZone", JSON.stringify(timeZoneData));
+    };
 
-    // console.log({ timezoneThree });
-  };
-
-  return (
-    <div className={styles.profile}>
-      <TabMenu
-        fluid
-        className="mt-20 ml-20 mr-20"
-        variant="outlined"
-        size="large"
-        menus={Menu}
-        value={tabValue}
-        setTabValue={setTabValue}
-      >
-        <TabContent id="About" value={tabValue} className="mt-50">
-          <form className="row" onSubmit={handleSubmit(onSubmit)}>
-            <div className="col-6 mb-20">
-              <Textfield label="First Name" name="firstName" />
-            </div>
-            <div className="col-6 mb-20">
-              <Textfield label="Last Name" name="lastName" />
-            </div>
-            <div className="col-6 mb-20">
-              <Textfield label="Display Name" name="displayName" />
-            </div>
-            <div className="col-6 mb-20">
-              <Textfield label="Role" name="role" />
-            </div>
-            <div className="col-6 mb-20">
-              <Textfield label="Email" name="email" type="email" />
-            </div>
-            <div className="col-6 mb-20" style={{ position: "relative" }}>
-              <fieldset className={styles.profile__field}>
-                {/* <label>Location</label> */}
+    return (
+      <div className={styles.profile}>
+        <TabMenu
+          fluid
+          className="mt-20 ml-20 mr-20"
+          variant="outlined"
+          size="large"
+          menus={Menu}
+          value={tabValue}
+          setTabValue={setTabValue}
+        >
+          <TabContent id="About" value={tabValue} className="mt-50">
+            <form
+              className={styles.userAboutContainer}
+              onSubmit={handleSubmit(onSubmit)}
+            >
+              <div className="">
+                <Textfield label="First Name" name="firstName" />
+              </div>
+              <div className="">
+                <Textfield label="Last Name" name="lastName" />
+              </div>
+              <div className="">
+                <Textfield label="Display Name" name="displayName" />
+              </div>
+              <div className="">
+                {/* <PhoneNumberWithCountryCodeTextfield
+                variant="primary"
+                label="Phone Number"
+                handleSuggestionClick={handleSelectCounterCode}
+                phoneNumberInputName="phoneNumber"
+                countryCodeInputName="countryCode"
+                isMobile={isMd}
+              /> */}
+                <IntlTelInputField
+                  // setNumber={setPhoneNumber}
+                  // setIsValid={setIsValidPhoneNumber}
+                  ref={ref}
+                />
+                {/* <Textfield label="Phone Number" name="phoneNumber" /> */}
+              </div>
+              <div className="">
+                <Textfield label="Email" name="email" type="email" readOnly />
+              </div>
+              <div className="" style={{ position: "relative" }}>
                 <GeneralTextFieldComponent
                   onClick={() => setShowLocationSuggestionsBox((pre) => !pre)}
                   type="text"
@@ -300,39 +400,89 @@ const Profile = ({
                   readOnly
                   icon={<FontAwesomeIcon icon={faAngleDown} size="sm" />}
                   placeholder="Select location"
+                  // label="Location"
                 />
-              </fieldset>
 
-              <ShowSuggestion
-                list={optionsListForCities}
-                handleClickList={(list) => handleLocationSelect(list)}
-                style={{
-                  display: showLocationSuggestionsBox ? "block" : "none",
-                  top: "110%",
-                }}
-                placeholder="Search City"
-                closeSuggestionBox={() => setShowLocationSuggestionsBox(false)}
-                ref={timezoneRef}
-                virtualized
-              />
-            </div>
+                <LocationSearch
+                  setShowLocationSuggestionsBox={setShowLocationSuggestionsBox}
+                  showLocationSuggestionsBox={showLocationSuggestionsBox}
+                  handleLocationSelect={handleLocationSelect}
+                />
+              </div>
 
-            <fieldset className="col-12 flex jc-center">
-              <button
+              <fieldset className="flex jc-center">
+                {/* <Button
                 type="button"
                 className={styles.profile__cancel}
                 onClick={() => router.back()}
+                variant="outlined"
+                color="secondary"
               >
-                Cancel
-              </button>
-              <button type="submit" className={styles.profile__submit}>
-                {loading ? <Spinner /> : "Update"}
-              </button>
-            </fieldset>
-          </form>
-        </TabContent>
-      </TabMenu>
-    </div>
-  );
+                Close
+              </Button> */}
+                <Button
+                  variant="contained"
+                  color="secondary"
+                  type="submit"
+                  className={styles.profile__submit}
+                >
+                  {loading ? <Spinner /> : "Update"}
+                </Button>
+              </fieldset>
+            </form>
+          </TabContent>
+        </TabMenu>
+      </div>
+    );
+  },
+);
+
+type LocationSearchProps = {
+  showLocationSuggestionsBox: boolean;
+  setShowLocationSuggestionsBox: (state: boolean) => void;
+  handleLocationSelect: (value: TDropdownListObj) => void;
 };
+const LocationSearch = ({
+  showLocationSuggestionsBox,
+  setShowLocationSuggestionsBox,
+  handleLocationSelect,
+}: LocationSearchProps) => {
+  const isMd = useMediaQuery("md");
+  const onClose = () => setShowLocationSuggestionsBox(false);
+  if (showLocationSuggestionsBox && isMd) {
+    return (
+      <BottomDrawer
+        open={showLocationSuggestionsBox}
+        onClose={onClose}
+        onRelease={onClose}
+      >
+        <ShowSuggestion
+          list={optionsListForCities}
+          handleClickList={handleLocationSelect}
+          placeholder="Search City"
+          closeSuggestionBox={onClose}
+          // ref={timezoneRef}
+          virtualized
+        />
+      </BottomDrawer>
+    );
+  }
+  Profile.displayName = "ProfileInputs";
+
+  return showLocationSuggestionsBox ? (
+    <ShowSuggestion
+      list={optionsListForCities}
+      handleClickList={handleLocationSelect}
+      style={{
+        position: "absolute",
+        top: "4.5rem",
+      }}
+      placeholder="Search City"
+      closeSuggestionBox={() => setShowLocationSuggestionsBox(false)}
+      // ref={timezoneRef}
+      virtualized
+    />
+  ) : null;
+};
+
 export default UserProfile;

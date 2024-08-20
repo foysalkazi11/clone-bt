@@ -2,7 +2,6 @@
 
 import { useSpace } from "context/Space.context";
 import React, { Fragment } from "react";
-
 import { useApolloClient, useQuery } from "@apollo/client";
 import { faFolders } from "@fortawesome/pro-light-svg-icons";
 import { NOTIFICATIONS } from "@graphql/notification.graphql";
@@ -10,13 +9,18 @@ import {
   GetArchivesQuery,
   MySpacesQuery,
   NotificationsQuery,
+  SpaceType,
 } from "@type/graphql";
 import { resetNotification } from "@graphql/cache/_notification";
 import { SPACE_ICON } from "data/spaces";
-import { LIBRARY_MENU, SETTINGS_MENU, TSpaceType } from "data/menu";
+import {
+  LIBRARY_MENU,
+  ROOM_SETTINGS_MENU,
+  SETTINGS_MENU,
+  TSpaceType,
+} from "data/menu";
 
 import Link from "./Link";
-import createNumArray from "utils/arrar/createNumArray";
 import useNavigation from "hooks/useNavigation";
 import { useRoom } from "context/Room.context";
 import routes from "routes";
@@ -70,6 +74,7 @@ const LibraryMenu = (props: MenuLinkProps) => {
 
   const navigate = useNavigation();
   const { isRoom, slug } = useRoom();
+  console.log(isRoom);
   const { space, archiveId } = useParams<Params & { archiveId: string }>();
 
   const { cache } = useApolloClient();
@@ -87,6 +92,7 @@ const LibraryMenu = (props: MenuLinkProps) => {
       roomId: slug,
     },
   });
+
   const archives = data?.getAllSpaceArchives;
   return (
     <Fragment>
@@ -138,14 +144,14 @@ const LibraryMenu = (props: MenuLinkProps) => {
   );
 };
 
-export const SettingsMenu = ({
-  activeMenu,
-  spaceType,
-  space,
-}: MenuLinkProps) => {
+export const SettingsMenu = ({ activeMenu, space }: MenuLinkProps) => {
   const navigate = useNavigation();
-
-  return SETTINGS_MENU[spaceType].map((menu) => (
+  const {
+    space: { spaceType },
+  } = useSpace();
+  const { isRoom } = useRoom();
+  const menus = isRoom ? ROOM_SETTINGS_MENU : SETTINGS_MENU[spaceType];
+  return menus.map((menu) => (
     <Link
       key={menu.link}
       title={menu.title}
@@ -155,7 +161,7 @@ export const SettingsMenu = ({
         page: menu.link,
       })}
       icon={menu.icon}
-      rightPanel={spaceType !== "space"}
+      rightPanel={spaceType !== SpaceType.All}
       active={menu.link === activeMenu}
     />
   ));

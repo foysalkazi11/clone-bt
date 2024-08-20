@@ -6,6 +6,7 @@ import getBtnClass from "../utils/getBtnClass";
 import { uploadFile } from "utils/image/uploadFile";
 import axios from "axios";
 import Tippy from "library/tippy";
+import { ContentFragment, MediaTypeEnum } from "@type/graphql";
 
 export interface FileState {
   id: string;
@@ -19,47 +20,11 @@ export interface FileState {
 }
 
 interface FileToolProps {
-  setFiles: Dispatch<FileState[]>;
+  setContents: Dispatch<ContentFragment[]>;
 }
 
 const FileTool = (props: FileToolProps) => {
-  const { setFiles } = props;
-
-  useEffect(() => {
-    axios.interceptors.response.use((response) => {
-      const isGetReq = response.request.responseURL.includes(
-        process.env.NEXT_PUBLIC_FILE_UPLOAD_API,
-      );
-      if (isGetReq) {
-        setFiles((files) =>
-          files.map((file) => {
-            if (response.data.request_id === file.id) {
-              return {
-                ...file,
-                url: response.data.filePath,
-                uploadUrl: response.data.uploadUrl,
-                thumbnail: response.data.thumbnail,
-              };
-            }
-            return file;
-          }),
-        );
-      } else {
-        setFiles((files) =>
-          files.map((file) => {
-            if (response.request.responseURL === file.uploadUrl) {
-              return {
-                ...file,
-                loading: false,
-              };
-            }
-            return file;
-          }),
-        );
-      }
-      return response;
-    });
-  }, [setFiles]);
+  const { setContents } = props;
 
   const fileRef = useRef<HTMLInputElement | null>(null);
   const onUpload = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -67,19 +32,19 @@ const FileTool = (props: FileToolProps) => {
     if (!files) return;
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
-      const fileId = Date.now() + i + file.name;
-      uploadFile({ file: files[i], request_id: fileId });
-      setFiles((prev) => [
+      const [name, ...extension] = file.name.split(".");
+      const data = await uploadFile({ file: files[i] });
+      setContents((prev) => [
         ...prev,
         {
-          id: fileId,
-          name: file.name,
-          type: file.name.split(".").pop() ?? "",
-          size: file.size,
-          url: "",
-          uploadUrl: "",
+          _id: data.fileId,
+          name,
+          image: data.thumbnail,
+          url: data.url,
           loading: true,
-          thumbnail: "",
+          type: extension.pop(),
+          mediaType: getMediaType(file.type),
+          // size: `` + file.size,
         },
       ]);
     }
@@ -105,3 +70,16 @@ const FileTool = (props: FileToolProps) => {
 };
 
 export default FileTool;
+
+function getMediaType(fileType: string) {
+  if (fileType.startsWith("image")) {
+    return MediaTypeEnum.Image;
+  }
+  if (fileType.startsWith("video")) {
+    return MediaTypeEnum.Video;
+  }
+  if (fileType.startsWith("audio")) {
+    return MediaTypeEnum.Audio;
+  }
+  return MediaTypeEnum.File;
+}

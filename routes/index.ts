@@ -7,7 +7,7 @@ const routes = Object.freeze({
     verification: "/account/verification",
     completeProfile: "/account/complete-profile",
   },
-  hub: `/space/home/meetups`,
+  hub: `home/meetups`,
   auth: {
     login: "/login",
     signup: "/signup",
@@ -54,6 +54,12 @@ const routes = Object.freeze({
       access: "settings/access",
       participant: "settings/participant",
       streams: "settings/streams",
+    },
+    room: {
+      profile: "settings/room-profile",
+      access: "settings/room-access",
+      participant: "settings/room-participant",
+      streams: "settings/room-streams",
     },
   },
   userProfile: "user/profile",

@@ -1,0 +1,12 @@
+.tag {
+  border: 1px solid var(--primary-color);
+  padding: 1rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2rem;
+  &__text {
+    font-size: 1.4rem;
+    color: var(--primary-color);
+  }
+}

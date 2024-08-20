@@ -1,31 +1,43 @@
 import { useApolloClient } from "@apollo/client";
-import { addMessageToThread } from "@graphql/cache/_thread";
-import { SUBCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
+import { addCommentToMedia, addMessageToThread } from "@graphql/cache/_thread";
+import { SUBSCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
+import { MessageOrderType, OnSpaceMessageSubscription } from "@type/graphql";
 import { useUser } from "context/Auth.context";
-import { useSpace } from "context/Space.context";
+import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
+import { useCallback } from "react";
 
-const useSubscribe = (subscribeToMore: any) => {
-  const { id: space } = useSpace();
+const useSubscribe = (space: string, subscribeToMore: any) => {
   const { id } = useUser();
   const { cache } = useApolloClient();
-  const onSubscribe = () => {
+  const onSubscribe = useCallback(() => {
     subscribeToMore({
-      document: SUBCRIBE_SPACE_MESSAGE,
+      document: SUBSCRIBE_SPACE_MESSAGE,
       variables: { space },
       //@ts-ignore -> For not returning anything in updateQuery
       updateQuery: (prev, { subscriptionData }) => {
         if (!subscriptionData) return prev;
         if (!subscriptionData.data) return prev;
-        const message = subscriptionData.data?.onCreateMessageBySpaceId;
+        const message = (subscriptionData.data as OnSpaceMessageSubscription)
+          ?.onCreateMessageBySpaceId;
 
-        // For my own message cache shouldn't update for websocket ping
-        const isMyMessage = message.senderProfile?._id === id;
+        const isMyMessage = message.senderInfo?._id === id;
         if (isMyMessage) return prev;
-
-        addMessageToThread(cache, message);
+        if (message.mediaId) {
+          const variables: TSpaceMessageQuery = {
+            order: MessageOrderType.Ascending,
+            nextToken: "",
+            prevToken: "",
+            space,
+            mediaId: message.mediaId,
+          };
+          addCommentToMedia(cache, message, variables);
+        } else if (message.blogId) {
+        } else {
+          addMessageToThread(cache, message);
+        }
       },
     });
-  };
+  }, [cache, id, space, subscribeToMore]);
   return onSubscribe;
 };
 

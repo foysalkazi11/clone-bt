@@ -17,6 +17,105 @@
   }
 }
 
+.blogGridViewContainer {
+  // width: 100%;
+  // display: grid;
+  // grid-template-columns: minmax(0, 23rem) minmax(0, 23rem);
+  // gap: 2rem;
+  @include contentGridLayout;
+
+  &__coverImage {
+    width: 100%;
+    height: 13rem;
+    object-fit: cover;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+  }
+  &__contentContainer {
+    display: flex;
+    flex-direction: column;
+  }
+  &__content {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+    border: 1px solid #d1cece;
+    border-top: none;
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+    gap: 1rem;
+  }
+
+  &__title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--color-black);
+    display: flex;
+    align-items: flex-start;
+    text-align: left;
+    height: 3.6rem; /* Fixed height to accommodate two lines */
+  }
+  &__footer {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    span {
+      font-size: 1.3rem;
+      color: #666;
+    }
+  }
+}
+.blogListViewContainer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+
+  &__coverImage {
+    width: 6rem;
+    height: 6rem;
+    object-fit: cover;
+    border-radius: 5px;
+  }
+  &__contentContainer {
+    width: 100%;
+    display: flex;
+    gap: 1rem;
+  }
+  &__content {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    // padding: 1rem;
+    // border: 1px solid #d1cece;
+    // border-top: none;
+    // border-bottom-left-radius: 5px;
+    // border-bottom-right-radius: 5px;
+    gap: 1rem;
+  }
+
+  &__title {
+    width: 100%;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--color-black);
+    display: flex;
+    align-items: flex-start;
+    text-align: left;
+  }
+  &__footer {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    span {
+      font-size: 1.3rem;
+      color: #666;
+    }
+  }
+}
+
 .blog {
   @include flex(between);
   &:not(:last-child) {
@@ -53,7 +152,7 @@
       margin-right: 2rem;
     }
     > span {
-      font-size: 1.2rem;
+      font-size: 1.3rem;
       color: #666;
     }
   }

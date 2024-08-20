@@ -1,9 +1,10 @@
 import { gql } from "@type";
 
+//NEEDSREFACTOR
 export const SAVE_MESSAGE = gql(`
-  mutation SaveMessage($input: PinMessageInput) {
-    togglePinMessage(input: $input)
-  }
+  mutation TogglePinMessage($messageId: String!) {
+  togglePinMessage(messageId: $messageId)
+}
 `);
 
 export const GET_SAVED_MESSAGES = gql(`

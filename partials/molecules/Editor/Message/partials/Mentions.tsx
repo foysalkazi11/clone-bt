@@ -12,7 +12,11 @@ import { ReactRenderer } from "@tiptap/react";
 import tippy, { Instance, Props } from "tippy.js";
 
 import { LazyQueryExecFunction } from "@apollo/client";
-import { GetUserMentionListQuery, Exact, MentionListFilter } from "@type/graphql";
+import {
+  GetUserMentionListQuery,
+  Exact,
+  MentionListFilter,
+} from "@type/graphql";
 import { SuggestionOptions } from "@tiptap/suggestion";
 
 type TGetSuggestion = LazyQueryExecFunction<
@@ -21,7 +25,10 @@ type TGetSuggestion = LazyQueryExecFunction<
     input: MentionListFilter;
   }>
 >;
-const suggestion = (getSuggestion: TGetSuggestion, space: string): Omit<SuggestionOptions<any>, "editor"> => ({
+const suggestion = (
+  getSuggestion: TGetSuggestion,
+  space: string,
+): Omit<SuggestionOptions<any>, "editor"> => ({
   items: async ({ query }: { query: string }) => {
     const suggestion = await getSuggestion({
       variables: {
@@ -31,7 +38,10 @@ const suggestion = (getSuggestion: TGetSuggestion, space: string): Omit<Suggesti
         },
       },
     });
-    return suggestion.data?.getUserMentionList ?? [];
+    return [
+      { _id: "space", displayName: "Space" },
+      ...(suggestion.data?.getUserMentionList ?? []),
+    ];
   },
 
   render: () => {
@@ -111,7 +121,9 @@ const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
   };
 
   const upHandler = () => {
-    setSelectedIndex((selectedIndex + props.items.length - 1) % props.items.length);
+    setSelectedIndex(
+      (selectedIndex + props.items.length - 1) % props.items.length,
+    );
   };
 
   const downHandler = () => {
@@ -151,7 +163,9 @@ const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
         props.items.map((item, index) => (
           <button
             className={`${styles.mention__suggestion} ${
-              index === selectedIndex ? styles["mention__suggestion--selected"] : ""
+              index === selectedIndex
+                ? styles["mention__suggestion--selected"]
+                : ""
             }`}
             key={index}
             onClick={() => selectItem(index)}

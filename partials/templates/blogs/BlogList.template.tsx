@@ -1,22 +1,19 @@
 import { useMutation, useQuery } from "@apollo/client";
 import {
-  faArrowDownArrowUp,
   faBarsStaggered,
+  faCommentLines,
   faEllipsisV,
   faFolders,
   faPen,
   faPlus,
-  faShelves,
   faTrash,
-  faUserPlus,
 } from "@fortawesome/pro-light-svg-icons";
 import Link from "next/link";
-import React, { Fragment, useState } from "react";
-
+import React, { Fragment, useMemo, useState } from "react";
 import styles from "./BlogList.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { DELETE_SPACE_BLOG, GET_SPACE_BLOGS } from "@graphql/blog.graphql";
 import { useSpace } from "context/Space.context";
 import routes from "routes";
@@ -30,7 +27,6 @@ import {
 import useNavigation from "hooks/useNavigation";
 import usePanelNavigation from "hooks/usePanelNavigation";
 import { convertToRelativeTime } from "utils/date/converToRelativeTime";
-import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import createNumArray from "utils/arrar/createNumArray";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { useRoom } from "context/Room.context";
@@ -40,19 +36,23 @@ import useStream from "hooks/api/useStream";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import useDebounce from "hooks/useDebounce";
-const numberArray = createNumArray(5);
+import ToggleGridAndList from "@atomic/atoms/ToggleGridAndList/ToggleGridAndList.component";
+import { ImageSkeleton } from "../contents/ContentList.component";
+const numberArray = createNumArray(6);
+
+type TSingleBlog = BlogsQuery["getAllSpaceBlogs"]["blogs"][number];
 
 const BlogList = () => {
   const { id } = useSpace();
   const { slug: roomId } = useRoom();
   const navigation = useNavigation();
   const navigate = usePanelNavigation("center");
-
   const [searchTerm, setSearchTerm] = useState("");
-  const [mediaType, setMediaType] = useState<MediaTypeEnum>(MediaTypeEnum.All);
+  // const [mediaType, setMediaType] = useState<MediaTypeEnum>(MediaTypeEnum.All);
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
-    FileBundleSortEnum.Ascending,
+    FileBundleSortEnum.NewFirst,
   );
+  const [showGridView, setShowGridView] = useState(true);
 
   const query = useDebounce(searchTerm, 500);
   const { data, loading } = useQuery(GET_SPACE_BLOGS, {
@@ -100,41 +100,51 @@ const BlogList = () => {
       <div className={styles.wrapper}>
         <div className={styles.actions}>
           <span>{blogs?.length || 0} Results</span>
+          <ToggleGridAndList
+            showGridView={showGridView}
+            setShowGridView={setShowGridView}
+          />
           <SortBy onChange={(sortBy) => setSortBy(sortBy)} sortBy={sortBy} />
         </div>
-        {loading ? (
-          <BlogListSkeleton />
-        ) : (
-          blogs?.map((blog) => <Blog key={blog?._id} {...blog} />)
-        )}
+
+        <div
+          className={
+            styles[
+              showGridView ? "blogGridViewContainer" : "blogListViewContainer"
+            ]
+          }
+        >
+          {loading ? (
+            <BlogListSkeleton />
+          ) : (
+            blogs?.map((blog) => (
+              <BlogView
+                key={blog?._id}
+                {...blog}
+                blogView={
+                  showGridView
+                    ? "blogGridViewContainer"
+                    : "blogListViewContainer"
+                }
+              />
+            ))
+          )}
+        </div>
       </div>
     </Fragment>
   );
 };
 
 const BlogListSkeleton = () =>
-  numberArray.map((num) => <Blog.Skeleton key={num} />);
+  numberArray.map((num) => <BlogView.Skeleton key={num} />);
 
-const Blog = (props: BlogsQuery["getAllSpaceBlogs"]["blogs"][number]) => {
-  const {
-    __typename,
-    _id,
-    slug,
-    title,
-    description,
-    author,
-    spaceId,
-    createdAt,
-  } = props;
+const useBlogFunctionality = (props: TSingleBlog) => {
+  const { __typename, _id, slug, spaceId } = props;
   const { isHome } = useSpace();
   const { slug: roomId } = useRoom();
-
   const shelves = useShelves();
   const addToShelf = useShelf(shelves);
-
   const { addToStream } = useStream();
-
-  const { navigate } = usePanel();
   const { toSpace } = useNavigation();
   const blogRoute = toSpace({
     spaceType: spaceId.spaceType,
@@ -177,90 +187,138 @@ const Blog = (props: BlogsQuery["getAllSpaceBlogs"]["blogs"][number]) => {
     });
   };
 
+  const menuItems: TMenu[] = useMemo(
+    () => [
+      ...(shelves?.length
+        ? [
+            {
+              title: "Add to Shelf",
+              icon: faFolders,
+              submenu: shelves.map((folder) => ({
+                title: folder.archiveName,
+                icon: faFolders,
+                isSelected: folder.files?.includes(_id || ""),
+                handler: () =>
+                  addToShelf({
+                    spaceBlogIds: [_id],
+                    archiveId: folder._id,
+                    spaceId: spaceId.slug,
+                  }),
+              })),
+            },
+          ]
+        : []),
+      ...(isHome
+        ? []
+        : [
+            {
+              icon: faBarsStaggered,
+              title: "Add To Stream",
+              handler: () =>
+                addToStream({
+                  content: "",
+                  space: spaceId.slug,
+                  linkData: {
+                    link: _id,
+                    linkType: LinkTypeEnum.Blog,
+                  },
+                  // blogIds: [_id],
+                }),
+            },
+          ]),
+      {
+        icon: faPen,
+        title: "Edit",
+        url: `${blogRoute}/edit`,
+      },
+      {
+        icon: faTrash,
+        title: "Delete",
+        handler: onDeleteBlog,
+      },
+    ],
+    [],
+  );
+
+  return {
+    menuItems,
+    blogRoute,
+    onDeleteBlog,
+  };
+};
+
+const BlogView = (
+  props: TSingleBlog & {
+    blogView: "blogGridViewContainer" | "blogListViewContainer";
+  },
+) => {
+  const {
+    __typename,
+    _id,
+    slug,
+    title,
+    description,
+    author,
+    spaceId,
+    createdAt,
+    coverImage,
+    blogView = "blogGridViewContainer",
+  } = props;
+  const { navigate } = usePanel();
+  const { menuItems, blogRoute } = useBlogFunctionality(props);
+
   return (
-    <article className={styles.blog}>
-      <div className={styles.blog__content}>
-        <button onClick={() => navigate("center", blogRoute)}>
-          <Link href={blogRoute}>{title}</Link>
+    <article className={`${styles[`${blogView}__contentContainer`]}`}>
+      <img
+        className={`${styles[`${blogView}__coverImage`]}`}
+        src={coverImage || `/placeholder/blog.png`}
+        alt={title}
+      />
+
+      <div className={`${styles[`${blogView}__content`]}`}>
+        <button
+          className={`${styles[`${blogView}__title`]}`}
+          onClick={() => navigate("center", blogRoute)}
+        >
+          <Link
+            href={blogRoute}
+            className={`truncate ${blogView === "blogGridViewContainer" ? "line-clamp-two" : "line-clamp-one"}`}
+          >
+            {title}
+          </Link>
         </button>
-        <p>{description}</p>
-        <div className={styles.blog__details}>
-          <Avatar src={author.image!} size="2rem" className="mr-10" />
-          <span>{convertToRelativeTime(createdAt)}</span>
+        {/* <p>{description}</p> */}
+        <div className={`${styles[`${blogView}__footer`]}`}>
+          <div className="flex ai-center gap-10">
+            <Avatar src={author.image!} size="2.4rem" />
+            <span>{convertToRelativeTime(createdAt)}</span>
+          </div>
+          <div className="flex ai-center gap-20">
+            <Icon icon={faCommentLines} />
+
+            <Menu items={menuItems}>
+              <Icon icon={faEllipsisV} />
+            </Menu>
+          </div>
         </div>
       </div>
-      <Menu
-        items={[
-          ...(shelves?.length
-            ? [
-                {
-                  title: "Add to Shelf",
-                  icon: faShelves,
-                  submenu: shelves.map((folder) => ({
-                    title: folder.archiveName,
-                    icon: faFolders,
-                    iconColor: folder.files?.includes(_id || "")
-                      ? "#fe5d1f"
-                      : "",
-                    handler: () =>
-                      addToShelf({
-                        spaceBlogIds: [_id],
-                        archiveId: folder._id,
-                        spaceId: spaceId.slug,
-                      }),
-                  })),
-                },
-              ]
-            : []),
-          ...(isHome
-            ? []
-            : [
-                {
-                  icon: faBarsStaggered,
-                  title: "Add To Stream",
-                  handler: () =>
-                    addToStream({
-                      content: "",
-                      space: spaceId.slug,
-                      linkData: {
-                        link: _id,
-                        linkType: LinkTypeEnum.Blog,
-                      },
-                      // blogIds: [_id],
-                    }),
-                },
-              ]),
-          {
-            icon: faPen,
-            title: "Edit",
-            url: `${blogRoute}/edit`,
-          },
-          {
-            icon: faTrash,
-            title: "Delete",
-            handler: onDeleteBlog,
-          },
-        ]}
-      >
-        <IconButton icon={faEllipsisV} variant="fade" size={25} iconSize={18} />
-      </Menu>
     </article>
   );
 };
 
-const BlogSkeleton = () => {
-  return (
-    <div className={styles.blogSkeleton}>
-      <Skeleton line={1} width={"50%"} />
-      <div className={styles.blogSkeleton__content}>
-        <Skeleton line={1} width={"100%"} />
-        <Skeleton line={1} width={"75%"} />
-      </div>
-      <Skeleton circle width={20} height={20} />
-    </div>
-  );
-};
+// const BlogSkeleton = () => {
+//   return (
+//     <div className={styles.blogSkeleton}>
+//       <Skeleton line={1} width={"50%"} />
+//       <div className={styles.blogSkeleton__content}>
+//         <Skeleton line={1} width={"100%"} />
+//         <Skeleton line={1} width={"75%"} />
+//       </div>
+//       <Skeleton circle width={20} height={20} />
+//     </div>
+//   );
+// };
 
-Blog.Skeleton = BlogSkeleton;
+BlogView.Skeleton = ImageSkeleton;
 
 export default BlogList;

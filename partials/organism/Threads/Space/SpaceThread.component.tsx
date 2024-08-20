@@ -1,7 +1,8 @@
+"use client";
 import React, { Fragment, useEffect, useRef, useState } from "react";
 import { Drawer } from "vaul";
 
-import Posts from "../partials/Streams.component";
+import Post, { PostProps } from "../partials/Streams.component";
 import ThreadHeader from "../partials/Header.component";
 import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
 
@@ -13,42 +14,41 @@ import {
 import { useTenant } from "context/Tenant.context";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import { useParams, useSearchParams } from "next/navigation";
-import { useApolloClient, useQuery } from "@apollo/client";
-import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
-import { MessageOrderType } from "@type/graphql";
+import { MessageOrderType, SpaceMessageQuery } from "@type/graphql";
 
 import usePost from "../hooks/usePost";
 import useDelete from "../hooks/useDelete";
 import useReaction from "../hooks/useReaction";
-import useReplies from "../hooks/useReplies";
 import useCopyMessage from "../hooks/useCopyMessage";
 
 import styles from "./SpaceThread.module.scss";
-import Docviewer from "@atomic/molecules/Docviewer/Docviewer.component";
 import usePagination from "../hooks/usePagination";
 import useSubscribe from "../hooks/useSubscribe";
 import usePinMessage from "../hooks/usePin";
-import useModal from "../hooks/useModal";
 import OptionDrawer from "../partials/Options.component";
-import { useRoom } from "context/Room.context";
+
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { MessageParams } from "../types";
-import imagePaths from "configs/images";
-import MediaModal from "@atomic/molecules/Modal/Media/MediaModal.component";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
+import Viewer from "@atomic/molecules/Docviewer/Viewer.component";
+
+import useSpaceMessage from "hooks/api/useSpaceMessage";
+import { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
+import { useRoom } from "context/Room.context";
+import { useQuery } from "@apollo/client";
+import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
 
 const SpaceThread = () => {
-  const { receiver = "" } = useParams<MessageParams>();
+  const { profile = "" } = useParams<MessageParams>();
 
   const searchParams = useSearchParams();
-  const room = searchParams.get(SearchParams.ROOM) ?? "";
   const memberId = searchParams.get(SearchParams.MEMBER_ID) ?? "";
   const memberName = searchParams.get(SearchParams.MEMBER_NAME) ?? "";
   const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
 
   const { hubCover } = useTenant();
   const { id, space, isHome } = useSpace();
-  const { isRoom } = useRoom();
+  const { roomSlug, isRoom } = useRoom();
 
   // Exposing imperative editor relevant methods
   const editorRef = useRef<EditorRef>(null);
@@ -56,8 +56,8 @@ const SpaceThread = () => {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   // Storing all the currently rendered messages
   const postsRef = useRef<{ [key: string]: HTMLDivElement }>({});
-  // To check if the first fetch is done
-  const initialFetch = useRef(true);
+  // const initialFetch = useRef(true);
+
   // Id of the last message of previously fetched list
   const prevPosition = useRef("");
 
@@ -66,35 +66,43 @@ const SpaceThread = () => {
     nextToken: "",
     prevToken: "",
     space: id,
-    room,
+    room: roomSlug,
     user: memberId,
     messageId: messagePointer,
-    receiver,
+    receiver: memberName !== "" ? profile : "",
   };
-  const { data, loading, fetchMore, subscribeToMore } = useQuery(
+
+  const { data, loading, fetchMore, subscribeToMore, client } = useQuery(
     GET_SPACE_MESSAGES,
     {
       variables,
       notifyOnNetworkStatusChange: true,
-      onCompleted() {
-        if (initialFetch.current) {
-          // console.log(postsRef, postsRef.current[messagePointer]);
-          // window.scrollTo(postsRef.current[messagePointer].scrollHeight, 0);
+      onCompleted(data) {
+        /**
+         * To navigate to the pointed message at the first page render
+         * After displaying the message by scrollIntoView from the first page the pagination should work as it is
+         * From the second page initialFetch should be set to false so that message is not pointed again on each fetch
+         **/
+        if (data.listMessagesForSpace.isFirstPage && messagePointer) {
           postsRef.current[messagePointer].style.backgroundColor = "#fff8f6";
           postsRef.current[messagePointer]?.scrollIntoView({
             behavior: "auto",
             block: "center",
           });
-          initialFetch.current = false;
+          return;
         }
-        // else {
-        //   if (prevPosition.current) {
-        //     postsRef.current[prevPosition.current]?.scrollIntoView({
-        //       behavior: "instant",
-        //       block: "end",
-        //     });
-        //   }
-        // }
+
+        /**
+         * When we fetch message list by messagePointer, while fetching prevPage by prevToken then problem occurs
+         * It keeps fetching until to the last position of the list
+         * We want to restrict that, It should fetch one page at a time unless we reach the last position
+         */
+        if (prevPosition.current) {
+          postsRef.current[prevPosition.current]?.scrollIntoView({
+            behavior: "instant",
+            block: "end",
+          });
+        }
       },
     },
   );
@@ -102,7 +110,9 @@ const SpaceThread = () => {
   const [hero, setHero] = useState(true);
   const [selected, setSelected] = useState(DEFAULT_SELECTED);
   const [showDrawer, setShowDrawer] = useState(false);
-  const onSubscribe = useSubscribe(subscribeToMore);
+  const [showEditor, setShowEditor] = useState(false);
+
+  const onSubscribe = useSubscribe(id, subscribeToMore);
   const { topRef, bottomRef } = usePagination(
     data,
     loading,
@@ -110,12 +120,39 @@ const SpaceThread = () => {
     prevPosition,
   );
 
-  const handleReply = (post: TSelectedMessage) => {
+  const posts = data?.listMessagesForSpace.items || [];
+
+  const onReply = (post: TSelectedMessage) => {
+    if (isHome) {
+      setShowEditor(true);
+    }
     setSelected(post);
     editorRef.current?.setPlaceholder(
-      `Reply ${post.parent?.senderProfile?.displayName}`,
+      `Reply ${post.parent?.senderInfo?.displayName}`,
     );
     editorRef.current?.focus();
+  };
+  const onViewReplies = (parentId: string) => {
+    fetchMore({
+      variables: {
+        order: MessageOrderType.Descending,
+        parentId,
+      },
+    }).then(({ data }) => {
+      client.cache.modify({
+        id: `Message:${parentId}`,
+        fields: {
+          replies(latestReplies = [], { toReference }) {
+            if (!data || !data?.listMessagesForSpace) return latestReplies;
+
+            const prevReplies = data.listMessagesForSpace.items.map((message) =>
+              toReference(message),
+            );
+            return prevReplies;
+          },
+        },
+      });
+    });
   };
 
   const handleReset = () => {
@@ -124,17 +161,15 @@ const SpaceThread = () => {
     setSelected(DEFAULT_SELECTED);
   };
 
-  const posts = data?.listMessagesForSpace?.items ?? [];
   const onCopyMessage = useCopyMessage(editorRef);
   const onDeleteMessage = useDelete();
   const onReactMessage = useReaction();
-  const onViewReplies = useReplies();
   const onPinMessage = usePinMessage();
   const onPostMessage = usePost(
     handleReset,
     {
       selected,
-      receiver,
+      receiver: profile,
       memberId,
       messagePointer,
     },
@@ -148,8 +183,8 @@ const SpaceThread = () => {
   };
 
   useEffect(() => {
-    onSubscribe();
-  }, [onSubscribe]);
+    if (id !== "home") onSubscribe();
+  }, [id, onSubscribe]);
 
   return (
     <Drawer.Root
@@ -157,14 +192,11 @@ const SpaceThread = () => {
       onClose={onHideDrawer}
       onRelease={onHideDrawer}
     >
-      <MediaModal {...modal} />
+      <Viewer {...modal} />
       <div className={styles.feed}>
-        <ThreadHeader
-          isRoom={isRoom}
-          title={memberName ?? isHome ? "Space Hub" : space.name}
-        />
+        <ThreadHeader memberName={memberName} />
         {!isRoom &&
-          !receiver &&
+          !profile &&
           hero &&
           (space.banner || (isHome && hubCover)) && (
             <img
@@ -178,37 +210,42 @@ const SpaceThread = () => {
           className={styles.feed__content}
           onScroll={() => setHero(false)}
         >
+          {loading && data?.listMessagesForSpace.prevToken && <PostSkeleton />}
           <div id="bottom" ref={bottomRef} />
-          {/* {loading && <MessageSkeleton />} */}
-          {posts.map((post) => (
-            <Posts
-              {...post}
-              key={post._id}
-              selected={selected}
-              posts={postsRef.current}
-              onModal={modal.onShow}
-              onReply={handleReply}
-              onViewReply={onViewReplies}
-              onSubscribe={onSubscribe}
-              onDelete={onDeleteMessage}
-              onCopyText={onCopyMessage}
-              onReact={onReactMessage}
-              onPin={onPinMessage}
-              onEdit={(message) => editorRef.current?.edit(message)}
-              onShowOptions={(message) => {
-                setSelected({ parent: message, sibling: null });
-                setShowDrawer(true);
-              }}
-            />
-          ))}
+          <Streams
+            streams={posts}
+            selected={selected}
+            posts={postsRef.current}
+            onModal={modal.onShow}
+            onReply={onReply}
+            onViewReply={onViewReplies}
+            onSubscribe={onSubscribe}
+            onDelete={onDeleteMessage}
+            onCopyText={onCopyMessage}
+            onReact={onReactMessage}
+            onPin={onPinMessage}
+            onEdit={(message) => {
+              editorRef.current?.edit(message);
+              setSelected({ parent: message, sibling: null });
+            }}
+            onShowOptions={(message) => {
+              setSelected({ parent: message, sibling: null });
+              setShowDrawer(true);
+            }}
+          />
           <div id="top" ref={topRef} />
-          {/* {loading && <MessageSkeleton />} */}
+          {loading && data?.listMessagesForSpace.nextToken && <PostSkeleton />}
         </div>
-        {!isHome && (
-          <div className={styles.feed__editor}>
-            <MessageForm ref={editorRef} onClick={onPostMessage} />
-          </div>
-        )}
+
+        {/* <div
+          className={`${styles.feed__editor} ${isHome ? styles.feed__editor__hub : ""} ${showEditor ? styles.feed__editor__active : ""}`}
+        >
+          <MessageForm ref={editorRef} onClick={onPostMessage} />
+        </div> */}
+
+        <div className={`${styles.feed__editor}`}>
+          <MessageForm ref={editorRef} onClick={onPostMessage} />
+        </div>
       </div>
       <OptionDrawer
         selected={selected}
@@ -216,7 +253,7 @@ const SpaceThread = () => {
         onCopyText={onCopyMessage}
         onDelete={onDeleteMessage}
         onPinMessage={onPinMessage}
-        onReply={handleReply}
+        onReply={onReply}
         onReact={onReactMessage}
         onEdit={(message) => editorRef.current?.edit(message)}
       />
@@ -226,23 +263,30 @@ const SpaceThread = () => {
 
 export default SpaceThread;
 
-const MessageSkeleton = () => {
-  return [...new Array(5)].map((_, index) => (
+interface StreamsProps extends PostProps {
+  streams: SpaceMessageQuery["listMessagesForSpace"]["items"];
+}
+export const Streams = (props: StreamsProps) => {
+  const { streams, onSubscribe, ...postProps } = props;
+  useEffect(() => {
+    if (onSubscribe) onSubscribe();
+  });
+  return streams.map((stream) => (
+    <Post key={stream._id} {...stream} {...postProps} />
+  ));
+};
+
+export const PostSkeleton = () => {
+  return [...new Array(1)].map((_, index) => (
     <div key={index} className={styles.postSkeleton}>
       <div className={styles.postSkeleton__image}>
         <Skeleton circle width={40} height={40} />
       </div>
       <div className={styles.postSkeleton__content}>
-        <Skeleton line={1} width={"40%"} />
+        <Skeleton line={1} width={"50%"} />
         <Skeleton line={1} width={"100%"} />
-        <Skeleton line={1} width={"100%"} />
-        <Skeleton line={1} width={"60%"} />
+        <Skeleton line={1} width={"75%"} />
       </div>
     </div>
   ));
 };
-
-/**
- * Upore Scroll korte thakle -> NextToken
- * Niche Scroll korte thakle -> PrevToken
- */

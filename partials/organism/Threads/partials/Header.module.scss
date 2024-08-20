@@ -1,9 +1,10 @@
 @import "mixins";
 
 .header {
+  z-index: 1;
   width: 100%;
   background-color: white;
-  min-height: var(--thread-header);
+  min-height: var(--center-panel-header);
   padding: 0 2rem;
   display: flex;
   align-items: center;

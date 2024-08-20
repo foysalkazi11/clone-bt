@@ -10,6 +10,9 @@ gql(`
       image
     }
     space
+    spaceInfo {
+      name
+    }
     targetUserId
   }
 `);
@@ -33,6 +36,7 @@ export const GET_MENTION_SUGGESTION = gql(`
   }
 `);
 
+//NEEDSREFACTOR
 export const SUBSCRIBE_MENTION = gql(`
   subscription OnMention($space: String!, $targetUserId: String!) {
     onCreateMessageMentioned(space: $space, targetUserId: $targetUserId) {

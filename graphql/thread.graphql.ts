@@ -1,6 +1,4 @@
 import { gql } from "@type";
-import "./fragments/message.fragment";
-
 export const GET_SPACE_MESSAGES = gql(`
   query SpaceMessage(
     $space: String!
@@ -11,6 +9,8 @@ export const GET_SPACE_MESSAGES = gql(`
     $messageId: String
     $room: String
     $receiver: String
+    $mediaId: String
+    $parentId: String
   ) {
     listMessagesForSpace(
       input: {
@@ -23,10 +23,13 @@ export const GET_SPACE_MESSAGES = gql(`
         messageId: $messageId
         room: $room
         receiverId: $receiver
+        mediaId: $mediaId
+        parentId: $parentId
       }
     ) {
       nextToken
       prevToken
+      isFirstPage
       items {
         ...Message
       }
@@ -34,15 +37,7 @@ export const GET_SPACE_MESSAGES = gql(`
   }
 `);
 
-export const GET_REPLIES = gql(`
-  query Replies($input: ReplyMessageInput!) {
-    listReplyMessages(input: $input) {
-      ...Message
-    }
-  }
-`);
-
-export const SUBCRIBE_SPACE_MESSAGE = gql(`
+export const SUBSCRIBE_SPACE_MESSAGE = gql(`
   subscription OnSpaceMessage($space: String!) {
     onCreateMessageBySpaceId(space: $space) {
       ...Message
@@ -67,13 +62,92 @@ export const EDIT_POST = gql(`
 `);
 
 export const DELETE_POST = gql(`
-  mutation DeletePost($input: PinMessageInput!) {
-    deleteAMessage(input: $input)
+  mutation DeleteAMessage($messageId: String!) {
+    deleteAMessage(messageId: $messageId)
   }
 `);
 
 export const REACT_POST = gql(`
   mutation ToggleReaction($input: AddEmojiInput!) {
     toggleReaction: addEmojis(input: $input)
+  }
+`);
+
+gql(`
+  fragment MessageFragment on Message {
+    _id
+    space
+    content
+    createdAt
+    mediaId
+    blogId
+    senderInfo {
+      _id
+      displayName
+      image
+    }
+    files {
+      ...Content
+    }
+    parentId
+    isPinned
+    totalReplies
+    link {
+      ...Content
+    }
+    spaceInfo {
+      slug
+      name
+      spaceType
+    }
+    roomInfo {
+      name
+      slug
+    }
+    siblingMessage {
+      senderInfo {
+        displayName
+      }
+    }
+    emojis {
+      ...EmojiFragment
+    }
+    blogs {
+      slug
+      title
+      images
+      description
+      author {
+        displayName
+        image
+      }
+    }
+    inheritance @client{
+      source
+      link
+      breadcrumb
+    }
+  }
+  fragment Message on Message {
+    ...MessageFragment
+    replies {
+      ...MessageFragment
+    }
+  }
+`);
+
+gql(`
+  fragment EmojiFragment on Emoji {
+    name
+    emoji
+    emojiCode
+    image
+    skinTone
+    userList {
+      userId {
+        _id
+        displayName
+      }
+    }
   }
 `);

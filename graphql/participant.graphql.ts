@@ -17,7 +17,7 @@ export const GET_SPACE_MEMBERS = gql(`
         spaceId: $spaceId
         page: $page
         roomId: $roomId
-        limit: 50
+        limit: 10
         filter: { searchTerm: $searchTerm }
         sortBy: $sortBy
       }
@@ -30,8 +30,10 @@ export const GET_SPACE_MEMBERS = gql(`
           lastName
           email
           displayName
+          phoneNumber
           location
           timeZone
+          createdAt
         }
         roleType
         postCount
@@ -66,16 +68,14 @@ export const GET_ALL_MEMBERS = gql(`
 
 export const GET_USER_SPECIFIC_POST = gql(`
   query UserMessages(
-    $order: MessageOrderType
     $space: String!
     $room: String
     $user: String
     $nextToken: String
   ) {
-    listMessagesForSpace(
+    listSingleUserMessages(
       input: {
         limit: 50
-        order: $order
         space: $space
         room: $room
         userId: $user

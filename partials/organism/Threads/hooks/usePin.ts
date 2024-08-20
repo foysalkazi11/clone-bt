@@ -9,14 +9,11 @@ const usePinMessage = () => {
 
   const [saveMessage] = useMutation(SAVE_MESSAGE);
   const onPinMessage = (message: Message) => {
-    const { _id, senderProfile, content, isPinned } = message;
+    const { _id, senderInfo, content, isPinned } = message;
 
     saveMessage({
       variables: {
-        input: {
-          _id: _id!,
-          space: slug,
-        },
+        messageId: _id!,
       },
       optimisticResponse: {
         togglePinMessage: !isPinned,
@@ -40,7 +37,7 @@ const usePinMessage = () => {
                       __typename: "PinMessages" as const,
                       _id,
                       content,
-                      senderInfo: senderProfile!,
+                      senderInfo: senderInfo!,
                     },
                     ...prevMessages?.items,
                   ],

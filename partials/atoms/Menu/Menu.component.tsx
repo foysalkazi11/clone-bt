@@ -1,18 +1,24 @@
 import { IconDefinition } from "@fortawesome/fontawesome-common-types";
 import Link from "next/link";
-import React, { JSXElementConstructor, ReactElement, useRef } from "react";
+import React, {
+  JSXElementConstructor,
+  ReactElement,
+  useEffect,
+  useRef,
+} from "react";
 import Icon from "../Icon/Icon.component";
 import styles from "./Menu.module.scss";
 import { TippyPopover } from "library/tippy";
 //import "tippy.js/themes/light-border.css";
 import Popover from "@popperjs/core";
 import { Instance } from "tippy.js";
+import { faChevronRight } from "@fortawesome/pro-light-svg-icons";
 
 export type TMenu = {
   title: string;
   value?: string;
   isSelected?: boolean;
-  icon?: IconDefinition;
+  icon?: string | IconDefinition;
   url?: string;
   handler?: (value?: TMenu) => void;
   submenu?: TMenu[];
@@ -29,9 +35,9 @@ const Menu = (props: MenuProps) => {
   const { children, items = [], placement = "auto" } = props;
   const tippyInstanceRef = useRef<Instance | null>(null);
 
-  useRef(() => {
+  useEffect(() => {
     return () => tippyInstanceRef.current?.destroy();
-  });
+  }, []);
   return (
     <TippyPopover
       placement={placement}
@@ -96,7 +102,7 @@ const MenuItem = ({
           closeMenu && tippyInstanceRef?.current?.hide();
         }}
       >
-        <IconAndText menu={menu} />
+        <IconAndText menu={menu} subMenu={!closeMenu} />
       </Link>
     );
   }
@@ -112,17 +118,32 @@ const MenuItem = ({
         closeMenu && tippyInstanceRef?.current?.hide();
       }}
     >
-      <IconAndText menu={menu} />
+      <IconAndText menu={menu} subMenu={!closeMenu} />
     </div>
   );
 };
 
-const IconAndText = ({ menu }: { menu: TMenu }) => {
+const IconAndText = ({
+  menu,
+  subMenu = false,
+}: {
+  menu: TMenu;
+  subMenu?: boolean;
+}) => {
   const { icon = "", title = "", value = "" } = menu;
   return (
     <>
-      {icon && <Icon icon={icon} size={16} className="mr-10" />}
+      {icon ? (
+        typeof icon === "string" ? (
+          <Icon size={16} className="mr-10">
+            {icon}
+          </Icon>
+        ) : (
+          <Icon icon={icon} size={16} className="mr-10" />
+        )
+      ) : null}
       {title}
+      {subMenu && <Icon icon={faChevronRight} size={16} className="ml-10" />}
     </>
   );
 };

@@ -55,28 +55,34 @@ export const GET_SHELF_CONTENT = gql(`
     $sortBy: FileBundleSortEnum
     $mediaType: MediaTypeEnum
     $searchTerm: String
+    $fileType: String
+    $userId: String
   ) {
     getAllMediaDataByArchiveId(
       input: {
         archiveId: $archiveId
         limit: $limit
-        filter: { mediaType: $mediaType, searchTerm: $searchTerm }
+        filter: { mediaType: $mediaType, searchTerm: $searchTerm,fileType: $fileType, userId: $userId}
         sortBy: $sortBy
         nextToken: $nextToken
       }
     ) {
       mediaData {
         _id
-        media {
+        
           name
           url
           type
           image
           mediaType
           hash
-          title
+          title: name
           thumbnail
-        }
+          downloadUrl
+          location
+          size
+          customThumbnail
+        
         spaceInfo {
           name
           slug
@@ -89,10 +95,16 @@ export const GET_SHELF_CONTENT = gql(`
         }
         senderInfo {
           image
+          displayName
+          firstName
+          lastName
+          _id
         }
         createdAt
+        modifiedAt
       }
       nextToken
+      total
     }
   }
 `);
@@ -110,16 +122,20 @@ export const CREATE_NEW_MEDIA_DATA = gql(`
   createNewMediaData(input: $input) {
      mediaData {
         _id
-        media {
+        
           name
           url
           type
           image
           mediaType
           hash
-          title
+          title: name
           thumbnail
-        }
+          downloadUrl
+          location
+          size
+          customThumbnail
+        
         spaceInfo {
           name
           slug
@@ -132,8 +148,13 @@ export const CREATE_NEW_MEDIA_DATA = gql(`
         }
         senderInfo {
           image
+          displayName
+          firstName
+          lastName
+          _id
         }
         createdAt
+        modifiedAt
       }
   }
 }
@@ -143,13 +164,118 @@ export const LINK_PREVIEW = gql(`
   linkPreview(link: $link) {
     _id
 		link
-		title
+		title: name
 		description
 		image
 		platform{
 			name
 			favicon
 		}
+  }
+}
+`);
+
+export const GET_A_MEDIA_DATA = gql(`
+query GetAMediaData($mediaId: String!) {
+  getAMediaData(mediaId: $mediaId) {
+    _id
+    createdAt
+    modifiedAt
+     averageRatings
+    myRating
+    ratingsCount
+    totalRatings
+     senderInfo {
+      _id
+      displayName
+        firstName
+        lastName
+        image
+    }
+    
+      access
+      description
+        name
+        url
+        type
+        image
+        mediaType
+        linkType
+        hash
+        title: name
+        thumbnail
+      location
+      size
+      customThumbnail
+      tags
+      groupIds {
+        _id
+        groupName
+        slug
+      }
+      pricing {
+        cost
+        currency
+        discount
+      }
+    
+  }
+}
+`);
+export const EDIT_A_MEDIA_DATA = gql(`
+mutation EditAMediaData($input: EditMediaFileInput!) {
+  editAMediaData(input: $input) {
+     _id
+    createdAt
+    modifiedAt
+     averageRatings
+    myRating
+    ratingsCount
+    totalRatings
+    senderInfo {
+      _id
+      displayName
+        firstName
+        lastName
+        image
+    }
+    
+      access
+      description
+        name
+        url
+        type
+        image
+        mediaType
+        hash
+        title: name
+        thumbnail
+      location
+      size
+      customThumbnail
+      tags
+      groupIds {
+        _id
+        groupName
+        slug
+      }
+      pricing {
+        cost
+        currency
+        discount
+      }
+    
+  }
+}
+`);
+
+export const ADD_MEDIA_RATING = gql(`
+ mutation AddMediaRating($input: AddMediaRatingInput!) {
+  addMediaRating(input: $input) {
+    totalRatings
+    ratingsCount
+    myRating
+    averageRatings
   }
 }
 `);

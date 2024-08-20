@@ -137,9 +137,12 @@
     font-size: 16px;
     border-radius: 9px;
     border: 2px solid #aaa;
+    &:focus {
+      border-color: var(--primary-color);
+    }
   }
   button {
-    background-color: #fd5109;
+    background-color: var(--primary-color);
     color: white;
     font-size: 1.6rem;
     height: 5rem;

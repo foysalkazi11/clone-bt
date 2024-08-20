@@ -1,5 +1,6 @@
 @import "mixins";
 @import "components/editor/file.scss";
+@import "components/editor/document.scss";
 
 .post {
   display: flex;
@@ -29,6 +30,7 @@
     font-size: 1.4rem;
     margin-bottom: 0.5rem;
     display: inline-block;
+    text-transform: capitalize;
   }
   &__info {
     display: flex;
@@ -64,52 +66,11 @@
     opacity: 1;
     visibility: visible;
   }
-
   &__message {
-    > * {
-      font-size: 1.5rem;
-      line-height: 2rem;
-      font-family: var(--font-roboto);
-    }
-    strong {
-      font-weight: 500;
-    }
-    em {
-      font-style: italic;
-    }
-    ul,
-    ol {
-      margin-top: 1rem;
-      line-height: 2.4rem;
-    }
-
-    // Bullet List
-    ul {
-      list-style-type: disc;
-      margin-left: 4rem;
-    }
-
-    //Numbered List
-    ol {
-      margin-left: 3.5rem;
-      counter-reset: item;
-    }
-
-    p {
-      display: inline;
-    }
-
-    img {
-      max-width: 100%;
-    }
-
-    a {
-      color: #f58662;
-      line-height: 2rem;
-      &:hover {
-        text-decoration: underline;
-      }
-    }
+    @include EditorContent();
+  }
+  &:has(&__message) &__content_main {
+    margin-bottom: 1.5rem;
   }
 }
 
@@ -159,7 +120,12 @@
 }
 
 .files {
-  @include file();
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  > * {
+    cursor: pointer;
+  }
 }
 
 .menu {

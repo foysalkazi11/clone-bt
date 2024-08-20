@@ -7,7 +7,7 @@ import { useParams } from "next/navigation";
 import { GET_USERS_FOR_SPACE_INVITE_LIST } from "@graphql/tenant.graphql";
 import { useLazyQuery } from "@apollo/client";
 import Suggestion from "../../Suggestion/Suggestion.component";
-import { UserProfileAndEmail } from "@type/graphql";
+import { RoleType, UserProfileAndEmail } from "@type/graphql";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -24,17 +24,18 @@ import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useRoom } from "context/Room.context";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import notification from "@atomic/atoms/Notification.component";
+import getUserName from "utils/string/userName";
 
 const inviteSchema = z.object({
   email: z.string().email(),
   message: z.string(),
-  role: z.string().trim().min(1, { message: "Required" }),
+  role: z.nativeEnum(RoleType),
 });
 type TInvite = z.infer<typeof inviteSchema>;
 const inviteDefault: TInvite = {
   email: "",
   message: "",
-  role: "PARTICIPANT",
+  role: RoleType.Participant,
 };
 export type UseData = {
   email: string;
@@ -127,7 +128,6 @@ export const InviteForm = ({
   const { slug: roomId = "", isRoom } = useRoom();
   const meetupId = "";
   let space = spaceId || params?.space;
-  const defaultRole = roomId || !role.length;
 
   const methods = useForm({
     defaultValues: inviteDefault,
@@ -178,10 +178,7 @@ export const InviteForm = ({
         if (!userExist) {
           newData = {
             ...newData,
-            name:
-              findUser.displayName ||
-              `${findUser.firstName} ${findUser.lastName}` ||
-              findUser.email,
+            name: getUserName(findUser),
             image: findUser.image || "",
             _id: findUser?._id || null,
           };
@@ -196,10 +193,7 @@ export const InviteForm = ({
       if (findUser && !userExist) {
         newData = {
           ...newData,
-          name:
-            findUser.displayName ||
-            `${findUser.firstName} ${findUser.lastName}` ||
-            findUser.email,
+          name: getUserName(findUser),
           // role: findUser.role || "",
           image: findUser.image || "",
           _id: findUser?._id || null,
@@ -211,7 +205,7 @@ export const InviteForm = ({
     }
     methods.setValue("email", "");
     methods.setValue("message", "");
-    methods.setValue("role", "PARTICIPANT");
+    methods.setValue("role", RoleType.Participant);
   };
 
   const handleSuggestionClick = (item: UserProfileAndEmail) => {

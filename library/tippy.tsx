@@ -3,9 +3,10 @@ import TippyComponent, { TippyProps } from "@tippyjs/react/headless";
 import Tippy from "@tippyjs/react";
 
 const TippyTooltip = (props: TippyProps) => {
-  const { content, placement = "top", ...rest } = props;
+  const { content, placement = "top", arrow = true, ...rest } = props;
   return (
     <TippyComponent
+      disabled={!content}
       delay={500}
       placement={placement}
       {...rest}
@@ -19,7 +20,7 @@ const TippyTooltip = (props: TippyProps) => {
           data-popper-placement={placement}
         >
           {content}
-          <div id="arrow" data-popper-arrow />
+          {arrow && <div id="arrow" data-popper-arrow />}
         </div>
       )}
     />
@@ -34,12 +35,13 @@ export const TippyPopover = ({
   content,
   children,
   placement = "auto",
+  trigger,
   ...props
 }: TippyPopover) => {
   const [ariaExpanded, setAriaExpanded] = React.useState(false);
   return (
     <Tippy
-      trigger="click"
+      trigger={trigger || "click"}
       interactive={true}
       placement={placement}
       animation="fade"

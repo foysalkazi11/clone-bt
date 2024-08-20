@@ -1,121 +1,56 @@
-import { useApolloClient, useMutation } from "@apollo/client";
+import { ApolloCache, useMutation } from "@apollo/client";
 import { MessageContent } from "@atomic/molecules/Editor/Message/Message.component";
 import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
-import { addMessageToThread } from "@graphql/cache/_thread";
-import {
-  CREATE_POST,
-  EDIT_POST,
-  GET_SPACE_MESSAGES,
-} from "@graphql/thread.graphql";
+import { addCommentToMedia, addMessageToThread } from "@graphql/cache/_thread";
+import { CREATE_POST, EDIT_POST } from "@graphql/thread.graphql";
 import { useUser } from "context/Auth.context";
 import { useSpace } from "context/Space.context";
-import { useSearchParams } from "next/navigation";
 import { useCallback } from "react";
-import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import getTimestamp from "utils/date/getTimestamp";
-import { MessageOrderType } from "@type/graphql";
-import Message from "../../../../app/[tenant]/[spaceType]/[space]/(thread)/(stream)/messages/partials/Message.component";
+import { useRoom } from "context/Room.context";
+import { MessageInput } from "@type/graphql";
 
 interface IUsePost {
   selected: TSelectedMessage;
   receiver?: string | undefined;
   memberId?: string | undefined;
   messagePointer?: string | undefined;
+  mediaId?: string;
 }
 const usePostMessage = (
   onReset: () => void,
   data: IUsePost,
   variables: any,
 ) => {
-  const { receiver, selected, memberId, messagePointer } = data;
+  const { receiver, selected, mediaId = "" } = data;
   const { id, name, image } = useUser();
   const { space, id: spaceId } = useSpace();
-
-  const searchParams = useSearchParams();
-  const room = searchParams.get(SearchParams.ROOM) ?? "";
-
-  const client = useApolloClient();
+  const { roomSlug } = useRoom();
 
   const [postMessage] = useMutation(CREATE_POST, {
     update(cache, { data }) {
       if (!data || !data?.createMessage) return;
-      // // const messageds = cache.readQuery({
-      // //   query: GET_SPACE_MESSAGES,
-      // //   variables,
-      // // });
-      // // console.log(messageds);
-
-      // const message = data?.createMessage;
-      // // console.log(message);
-
-      // if (message.parentId === "") {
-      //   console.log("first");
-      //   cache.updateQuery(
-      //     {
-      //       query: GET_SPACE_MESSAGES,
-      //       // variables: {
-      //       //   space: id,
-      //       //   user: memberId ?? "",
-      //       //   room: room ?? "",
-      //       //   messageId: messagePointer ?? "",
-      //       //   receiver: receiver ?? "",
-      //       //   order: MessageOrderType.Ascending,
-      //       // },
-      //       variables,
-      //     },
-      //     (data) => {
-      //       console.log(data);
-
-      //       if (!data?.listMessagesForSpace) return;
-      //       const messages = data?.listMessagesForSpace;
-      //       console.log(messages);
-      //       return {
-      //         listMessagesForSpace: {
-      //           ...messages,
-      //           items: [...messages.items, message],
-      //         },
-      //       };
-      //     },
-      //   );
-      // } else {
-      // }
-      addMessageToThread(cache, data?.createMessage);
+      // addMessageToThread(cache, data?.createMessage);
+      addCommentToMedia(cache, data?.createMessage, variables);
     },
   });
   const [editMessage] = useMutation(EDIT_POST);
 
   const handlePost = useCallback(
     async (content: MessageContent, editId: string) => {
-      if (content.files.some((file) => file.loading)) return;
-      if (content.images.some((image) => image.loading)) return;
-
       const createdAt = getTimestamp();
-      const files = content.files.map((file) => ({
-        type: file.type,
-        name: file.name,
-        url: file.url,
-        thumbnail: file.thumbnail,
-      }));
-
-      const images = content.images.map((image) => ({
-        hash: image.hash,
-        url: image.url,
-        fileName: image.name,
-      }));
-
       const optimisticPost: Message = {
         __typename: "Message",
         _id: "UNKNOWN" + createdAt,
         space: spaceId,
         content: content.content,
-        senderProfile: {
+        senderInfo: {
           _id: id,
           displayName: name,
           image: image,
           __typename: "UserProfile",
         },
-        images,
-        files,
+        files: [],
         parentId: selected.parent?._id ?? "",
         isPinned: false,
         totalReplies: 0,
@@ -130,24 +65,27 @@ const usePostMessage = (
           selected.sibling !== null
             ? {
                 __typename: selected.sibling.__typename,
-                senderProfile: selected.sibling.senderProfile,
+                senderInfo: selected.sibling.senderInfo,
               }
             : null,
         replies: [],
         emojis: [],
         blogs: [],
         createdAt,
+        inheritance: {
+          breadcrumb: "",
+          link: "",
+          source: "",
+          __typename: "MessageInheritance",
+        },
       };
 
-      const post = {
-        room,
+      const post: MessageInput = {
         space: spaceId,
-
+        room: roomSlug,
         parentId: selected.parent?._id,
         replySiblingId: selected.sibling?._id,
         ...content,
-        files,
-        images,
       };
 
       if (editId !== "") {
@@ -162,7 +100,7 @@ const usePostMessage = (
       } else {
         postMessage({
           variables: {
-            input: { ...post, receiverId: receiver },
+            input: { ...post, receiverId: receiver, mediaId },
           },
           optimisticResponse: {
             createMessage: optimisticPost,
@@ -176,15 +114,14 @@ const usePostMessage = (
       id,
       name,
       image,
-      selected.parent?._id,
-      selected.sibling,
-      space.name,
-      space.spaceType,
-      room,
+      selected,
+      space,
+      roomSlug,
       onReset,
       editMessage,
       postMessage,
       receiver,
+      mediaId,
     ],
   );
   return handlePost;

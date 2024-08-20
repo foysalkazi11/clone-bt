@@ -24,7 +24,7 @@
 }
 
 .disabled {
-  background-color: #aaa !important;
+  //  background-color: #aaa !important;
   cursor: no-drop;
 }
 
@@ -149,11 +149,11 @@
 
 .btn-outline-secondary {
   @extend %btn-outline;
-  border-color: var(--color-red);
-  color: var(--color-red);
+  border-color: var(--secondary-color);
+  color: var(--secondary-color);
   transition: 0.3s;
   &:hover {
-    background-color: var(--color-red);
+    background-color: var(--secondary-color);
     color: white;
     border: 1px solid transparent;
   }

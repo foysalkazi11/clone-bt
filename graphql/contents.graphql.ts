@@ -1,5 +1,18 @@
 import { gql } from "@type";
 
+gql(`
+  fragment Content on MediaDataType {
+    _id
+    name
+    url
+    image
+    downloadUrl
+    loading
+    type
+    mediaType
+  }
+`);
+
 export const GET_CONTENTS = gql(`
   query Contents(
     $limit: Int!
@@ -9,29 +22,30 @@ export const GET_CONTENTS = gql(`
     $sortBy: FileBundleSortEnum
     $mediaType: MediaTypeEnum
     $searchTerm: String
+    $fileType: String
+    $userId: String
   ) {
     listUserFileBundle(
       input: {
         limit: $limit
         space: $space
         room: $room
-        filter: { mediaType: $mediaType, searchTerm: $searchTerm }
+        filter: {
+          mediaType: $mediaType
+          searchTerm: $searchTerm
+          fileType: $fileType
+          userId: $userId
+        }
         sortBy: $sortBy
         nextToken: $nextToken
       }
     ) {
       mediaData {
-        _id
-        media {
-          name
-          url
-          type
-          image
-          mediaType
-          hash
-          title
-          thumbnail
-        }
+        ...Content
+        type
+        location
+        size
+        customThumbnail
         spaceInfo {
           name
           slug
@@ -44,10 +58,33 @@ export const GET_CONTENTS = gql(`
         }
         senderInfo {
           image
+          displayName
+          firstName
+          lastName
+          _id
         }
         createdAt
+        modifiedAt
       }
       nextToken
+    }
+  }
+`);
+
+export const SUBSCRIBE_CONTENT_UPLOAD = gql(`
+  subscription OnContentUpload($fileId: String!) {
+    onThumbnailUploadConfirmed(fileId: $fileId) {
+      fileId
+      success
+      thumbnailUrl
+    }
+  }
+`);
+
+export const GET_CONTENT_BY_ID = gql(`
+  query GetContent($mediaId: String!) {
+    getAMediaData(mediaId: $mediaId) {
+      ...Content
     }
   }
 `);

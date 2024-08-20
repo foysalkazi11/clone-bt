@@ -1,12 +1,27 @@
+@import "mixins";
 .suggestionBox {
-  position: absolute;
+  // position: absolute;;
+  // top: 100%;
+
+  // position: fixed;
+  // right: 0px;
+  // left: 0px;
+  // bottom: 0px;
+
+  z-index: 100;
   width: 100%;
   padding: 1rem;
-  border: 1px solid #f9f9f9;
+  border: 1px solid #ccc;
   background-color: #fff;
-  box-shadow: rgba(0, 0, 0, 0.15) 0px 5px 15px 0px;
-  z-index: 999;
-  top: 100%;
+  // box-shadow: rgba(0, 0, 0, 0.15) 0px 5px 15px 0px;
+  // box-shadow: rgba(0, 0, 0, 0.2) 0px 0px 10px 0px;
+  box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.2);
+  border-radius: 0.5rem;
+
+  &--desktopView {
+    position: absolute;
+    top: 100%;
+  }
 
   &__listContainer {
     width: 100%;

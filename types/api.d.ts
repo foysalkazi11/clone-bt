@@ -1,4 +1,9 @@
-import { GetAllMembersQuery, MembersQuery, SpaceMessageQuery, FilterUserQuery } from "@type/graphql";
+import {
+  GetAllMembersQuery,
+  MembersQuery,
+  SpaceMessageQuery,
+  FilterUserQuery,
+} from "@type/graphql";
 
 declare global {
   type User = MembersQuery["getAllUsers"]["users"][number];

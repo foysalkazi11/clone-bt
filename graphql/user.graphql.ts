@@ -14,6 +14,7 @@ export const GET_USER = gql(`
       description
       timeZone
       postCount
+      phoneNumber
     }
   }
 `);

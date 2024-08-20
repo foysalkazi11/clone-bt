@@ -2,6 +2,7 @@ import React, { ForwardedRef, useImperativeHandle, useState } from "react";
 import { ImageState } from "../partials/Image";
 import { FileState } from "../partials/File";
 import { Editor } from "@tiptap/react";
+import { ContentFragment } from "@type/graphql";
 
 export interface EditorRef {
   focus: () => void;
@@ -14,11 +15,10 @@ export interface EditorRef {
 interface EditorProps {
   ref: ForwardedRef<EditorRef | null>;
   editor: Editor | null;
-  setImages: Dispatch<ImageState[]>;
-  setFiles: Dispatch<FileState[]>;
+  setContents: Dispatch<ContentFragment[]>;
 }
 const useEditorHandler = (props: EditorProps) => {
-  const { ref, editor, setImages, setFiles } = props;
+  const { ref, editor, setContents } = props;
   const [editId, setEditId] = useState("");
   useImperativeHandle(ref, () => ({
     focus() {
@@ -30,37 +30,36 @@ const useEditorHandler = (props: EditorProps) => {
       editor?.commands.focus();
       editor?.commands.setContent(JSON.parse(message.content));
 
-      const images: ImageState[] =
-        message.images?.map((message, index) => ({
-          id: message.fileName! + index,
-          name: message.fileName!,
-          url: message.url!,
-          hash: message.hash!,
-          loading: false,
-          objectUrl: "",
-        })) || [];
-      setImages(images);
+      // const images: ImageState[] =
+      //   message.images?.map((message, index) => ({
+      //     id: message.fileName! + index,
+      //     name: message.fileName!,
+      //     url: message.url!,
+      //     hash: message.hash!,
+      //     loading: false,
+      //     objectUrl: "",
+      //   })) || [];
+      // setImages(images);
 
-      const files: FileState[] =
-        message?.files?.map((file, index) => ({
-          id: file.name! + index,
-          name: file.name!,
-          url: file.url,
-          loading: false,
-          uploadUrl: "",
-          type: file.type,
-          size: 0,
-          thumbnail: "",
-        })) ?? [];
-      setFiles(files);
+      // const files: FileState[] =
+      //   message?.files?.map((file, index) => ({
+      //     id: file.name! + index,
+      //     name: file.name!,
+      //     url: file.url,
+      //     loading: false,
+      //     uploadUrl: "",
+      //     type: file.type,
+      //     size: 0,
+      //     thumbnail: "",
+      //   })) ?? [];
+      // setFiles(files);
 
       setEditId(message._id!);
     },
     reset() {
       setEditId("");
       editor?.commands.clearContent();
-      setImages([]);
-      setFiles([]);
+      setContents([]);
     },
     getText(message: string) {
       /** Temporary storing text in the editor */

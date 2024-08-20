@@ -1,5 +1,5 @@
 "use client";
-import { faGripLines, faTimes } from "@fortawesome/pro-light-svg-icons";
+import { faCode, faGripLines, faTimes } from "@fortawesome/pro-light-svg-icons";
 import {
   faArrowTurnDownRight,
   faBold,
@@ -10,29 +10,31 @@ import {
   faQuoteRight,
   faSend,
   faStrikethrough,
+  faImage,
 } from "@fortawesome/pro-regular-svg-icons";
 import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
 import Mention from "@tiptap/extension-mention";
 import TextAlign from "@tiptap/extension-text-align";
 import Placeholder from "@tiptap/extension-placeholder";
-import { Editor, EditorContent, useEditor } from "@tiptap/react";
+import CodeBlock from "@tiptap/extension-code-block";
+import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import React, {
   Fragment,
   LegacyRef,
   forwardRef,
   useEffect,
-  useImperativeHandle,
   useRef,
   useState,
 } from "react";
+import { Plugin } from "prosemirror-state";
 
 import styles from "./Message.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import suggestion from "./partials/Mentions";
 import getBtnClass from "./utils/getBtnClass";
-import ImageTool, { ImageState } from "./partials/Image";
+import { ImageState } from "./partials/Image";
 import LinkTool from "./partials/Link";
 import { useLazyQuery } from "@apollo/client";
 import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
@@ -46,15 +48,21 @@ import { FILE_TYPE_ICONS } from "data/icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useEditorHandler, { EditorRef } from "./hooks/useEditor";
-import useResizeMessageBox from "./partials/useResizeMessageBox";
+import useEditorResize from "./hooks/useEditorResize";
 import Tippy from "library/tippy";
+import useImageUpload from "./hooks/useImageUpload";
+import ContentPreview from "./partials/ContentPreview";
+import { ContentFragment } from "@type/graphql";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
+import { useSearchParams } from "next/navigation";
+import { GET_CONTENT_BY_ID } from "@graphql/contents.graphql";
 
 export interface MessageContent {
   content: string;
-  images: ImageState[];
-  files: FileState[];
+  files: ContentFragment[];
   link: string;
   mentions: string[];
+  plainContent: string;
 }
 interface DocumentEditorProps {
   onClick: (content: MessageContent, editId: string) => void;
@@ -67,24 +75,15 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
   (props, ref) => {
     const { onClick, placeholder = "Write message..." } = props;
 
+    const searchParams = useSearchParams();
+    const contentId =
+      searchParams.get(SearchParams.MESSAGE_SHARE_POINTER) ?? "";
+
     const { id: space } = useSpace();
-    const { id: tenant } = useTenant();
 
-    const [images, setImages] = useState<ImageState[]>([]);
-    const [files, setFiles] = useState<FileState[]>([]);
-    const submitBtnRef = useRef<HTMLButtonElement>(null);
-    // const editorRef: React.MutableRefObject<Editor | null> = useRef(null);
+    const [contents, setContents] = useState<ContentFragment[]>([]);
 
-    const {
-      handleTouchEnd,
-      handleTouchMove,
-      handleTouchStart,
-      height,
-      setHeight,
-      resizeIconRef,
-      inputRef,
-    } = useResizeMessageBox();
-
+    const [getContent] = useLazyQuery(GET_CONTENT_BY_ID);
     const [getSuggestion] = useLazyQuery(GET_MENTION_SUGGESTION, {
       variables: {
         input: {
@@ -114,17 +113,91 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
           // Use a placeholder:
           placeholder,
         }),
-        Image,
+        Image.extend({
+          addProseMirrorPlugins() {
+            return [
+              new Plugin({
+                props: {
+                  handleDOMEvents: {
+                    paste(view, event) {
+                      const hasFiles =
+                        event.clipboardData &&
+                        event.clipboardData.files &&
+                        event.clipboardData.files.length;
+
+                      if (!hasFiles) {
+                        return;
+                      }
+                      event.preventDefault();
+                      // onUpload(event.clipboardData.files);
+                      return true; // handled
+                    },
+                  },
+                },
+              }),
+            ];
+          },
+        }),
+        CodeBlock.configure({}),
       ],
+      editorProps: {
+        handleDrop: function (view, event, slice, moved) {
+          if (
+            !moved &&
+            event.dataTransfer &&
+            event.dataTransfer.files &&
+            event.dataTransfer.files[0]
+          ) {
+            // onUpload(event.dataTransfer.files);
+            return true; // handled
+          }
+          return false; // not handled use default behaviour
+        },
+      },
       autofocus: false,
       content: ``,
     });
+
+    const {
+      handleTouchEnd,
+      handleTouchMove,
+      handleTouchStart,
+      height,
+      setHeight,
+      resizeIconRef,
+    } = useEditorResize();
+
     const editId = useEditorHandler({
       ref: ref,
       editor: editor,
-      setImages: setImages,
-      setFiles: setFiles,
+      setContents,
     });
+
+    const submitBtnRef = useRef<HTMLButtonElement>(null);
+    useEffect(() => {
+      if (!editor?.isFocused && editor?.isEmpty && submitBtnRef.current) {
+        submitBtnRef.current.style.top = `${10}px`;
+      } else if (editor?.isFocused && submitBtnRef.current) {
+        submitBtnRef.current.style.top = `${height + 10}px`;
+      }
+    }, [editor?.isEmpty, editor?.isFocused, height]);
+
+    useEffect(() => {
+      if (contentId) {
+        getContent({
+          variables: {
+            mediaId: contentId,
+          },
+        }).then(({ data }) => {
+          if (data?.getAMediaData) {
+            delete data.getAMediaData.__typename;
+            //@ts-ignore
+            delete data.getAMediaData._id;
+            setContents([{ ...data.getAMediaData, loading: false }]);
+          }
+        });
+      }
+    }, [contentId, getContent]);
 
     const onEnterPress = (e: React.KeyboardEvent<HTMLDivElement>) => {
       /**
@@ -140,13 +213,15 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
     const onSubmit = async () => {
       if (!editor) return;
       const content = editor.getJSON();
+      const plainContent = editor.getText();
+
       onClick(
         {
           content: JSON.stringify(content),
+          files: contents,
           link: parseLink(editor),
-          images,
           mentions: parseMentions(content),
-          files,
+          plainContent,
         },
         editId,
       );
@@ -154,14 +229,9 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       setHeight(initialHeight);
     };
 
-    const onRemoveImage = (image: string) => {
-      const newImages = images.filter((img) => img.url !== image);
-      setImages(newImages);
-    };
-
-    const onRemoveFile = (file: FileState) => {
-      const newFiles = files.filter((f) => f.id !== file.id);
-      setFiles(newFiles);
+    const onRemoveFile = (content: ContentFragment) => {
+      const newContents = contents.filter((media) => media._id !== content._id);
+      setContents(newContents);
     };
     const isMd = useMediaQuery("md");
 
@@ -171,14 +241,6 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
     //   }
     // }, [editor, editor?.isFocused]);
 
-    useEffect(() => {
-      if (!editor?.isFocused && editor?.isEmpty && submitBtnRef.current) {
-        submitBtnRef.current.style.top = `${10}px`;
-      } else if (editor?.isFocused && submitBtnRef.current) {
-        submitBtnRef.current.style.top = `${height + 10}px`;
-      }
-    }, [editor?.isEmpty, editor?.isFocused, height]);
-
     if (!editor) return <Fragment />;
     // editorRef.current = editor;
 
@@ -186,6 +248,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       <Fragment>
         <div
           className={`${styles.editor} ${isMd && styles.editor__positionFixed}`}
+          onDragEnter={() => editor?.chain().focus()}
         >
           <div
             className={styles.editor__grip}
@@ -205,7 +268,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
               height: isMd ? `${height}px` : "auto",
               maxHeight: isMd
                 ? "auto"
-                : images.length > 0
+                : contents.length > 0
                   ? "calc(25rem - 60px)"
                   : "25rem",
             }}
@@ -214,57 +277,16 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
             onClick={() => !editor.isFocused && editor.chain().focus()}
             onKeyDown={onEnterPress}
           />
-
-          {images.length > 0 || files.length > 0 ? (
-            <section className={styles.images}>
-              {images.map((image, idx) => {
-                return (
-                  <figure key={idx} className={styles.images__figure}>
-                    <img src={image.objectUrl || image.url} alt="" />
-                    {image.loading ? (
-                      <Spinner
-                        size={16}
-                        stroke="blue"
-                        className={styles.loader}
-                      />
-                    ) : null}
-                    <button
-                      title="Remove image"
-                      className={styles.closebutton}
-                      onClick={() => onRemoveImage(image.url!)}
-                    >
-                      <Icon icon={faTimes} size={12} />
-                    </button>
-                  </figure>
-                );
-              })}
-              {files.map((file, idx) => {
-                return (
-                  <figure key={idx} className={styles.files}>
-                    <Icon>{FILE_TYPE_ICONS[file.type] ?? "unknown"}</Icon>
-                    <div>
-                      <h4>{file.name} </h4>
-                      <p>{file.type.toUpperCase()}</p>
-                    </div>
-                    {file.loading ? (
-                      <Spinner
-                        size={16}
-                        stroke="blue"
-                        className={styles.loader}
-                      />
-                    ) : null}
-                    <button
-                      title="Remove file"
-                      className={styles.closebutton}
-                      onClick={() => onRemoveFile(file)}
-                    >
-                      <Icon icon={faTimes} size={12} />
-                    </button>
-                  </figure>
-                );
-              })}
-            </section>
-          ) : null}
+          <section className={styles.images}>
+            {contents.map((content, idx) => (
+              <ContentPreview
+                key={idx}
+                content={content}
+                setContents={setContents}
+                onRemoveFile={onRemoveFile}
+              />
+            ))}
+          </section>
           <div
             className={`${styles.toolbar} ${isMd && styles.toolbar__hideToolbar} ${
               isMd && editor.isFocused && styles.toolbar__isFocused
@@ -333,9 +355,33 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
                   <Icon icon={faListUl} size={13} />
                 </button>
               </Tippy>
+              <Tippy content="Codeblock">
+                <button
+                  className={getBtnClass(editor?.isActive("codeBlock"))}
+                  onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+                >
+                  <Icon icon={faCode} size={13} />
+                </button>
+              </Tippy>
               <LinkTool editor={editor} />
-              <ImageTool tenant={tenant} setImages={setImages} />
-              <FileTool setFiles={setFiles} />
+              <FileTool setContents={setContents} />
+
+              {/* <ImageTool tenant={tenant} setImages={setImages} /> */}
+              {/* <Tippy content="Image">
+                <div className={styles.upload}>
+                  <label htmlFor="image-upload" className={getBtnClass()}>
+                    <Icon icon={faImage} size={13} />
+                  </label>
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    id="image-upload"
+                    onChange={(e) => onUpload(e.target.files!)}
+                  />
+                </div>
+              </Tippy> */}
             </div>
             {!isMd && (
               <SubmitButton

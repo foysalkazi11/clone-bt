@@ -2,16 +2,22 @@ import React, { CSSProperties } from "react";
 import styles from "./Spinner.module.scss";
 
 interface SpinnerProps {
-  size?: Size;
+  size?: number;
   dense?: string;
   stroke?: CSSProperties["stroke"];
+  variant?: "primary" | "secondary" | "red" | "orange" | "white" | "gray";
   className?: string;
 }
+
 const Spinner = (props: SpinnerProps) => {
-  const { size = 30, dense = "6", stroke = "white", className } = props;
+  const { size = 30, dense = "6", variant = "white", className } = props;
+  const combinedClassName = [styles.spinner, styles[variant], className].join(
+    " ",
+  );
+
   return (
     <svg
-      className={[styles.spinner, className].join(" ")}
+      className={combinedClassName}
       width={size}
       height={size}
       viewBox="0 0 66 66"
@@ -20,9 +26,8 @@ const Spinner = (props: SpinnerProps) => {
       <circle
         className={styles.path}
         fill="none"
-        stroke={stroke}
-        stroke-width={dense}
-        stroke-linecap="round"
+        strokeWidth={dense}
+        strokeLinecap="round"
         cx="33"
         cy="33"
         r="30"

@@ -82,7 +82,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
       <div className={styles.menu} {...handlers}>
         <header className={styles.menu__header}>
           <h3>
-            <Icon icon={faCircleArrowDown} size={24} color="#fd5109" />
+            <Icon icon={faCircleArrowDown} size={24}   />
             {open}
           </h3>
           <span>
@@ -97,8 +97,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
               >
                 <Icon
                   className="ml-20"
-                  icon={isHome ? faHome : faBtHub}
-                  color="primary"
+                  icon={isHome ? faHome : faBtHub}                 
                   size={24}
                 />
               </Link>
@@ -123,13 +122,12 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
           ) : null}
         </nav>
         <footer className={styles.menu__footer}>
-          {!isRoom &&
-            PARENT_MENU.filter((menu) => menu !== open).map((menu) => (
-              <button key={menu} onClick={() => setOpen(menu)}>
-                <Icon icon={faCircleArrowUp} size={24} color="#707070" />
-                {menu}
-              </button>
-            ))}
+          {PARENT_MENU.filter((menu) => menu !== open).map((menu) => (
+            <button key={menu} onClick={() => setOpen(menu)}>
+              <Icon icon={faCircleArrowUp} size={24} color="#707070" />
+              {menu}
+            </button>
+          ))}
           {isMobile && (
             <button
               onClick={() =>

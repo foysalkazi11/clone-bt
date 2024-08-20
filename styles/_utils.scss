@@ -5,7 +5,7 @@
   margin-top: 0 !important;
 }
 .mt-5 {
-  margin-top: 5 !important;
+  margin-top: 5px !important;
 }
 .mt-10 {
   margin-top: 10px !important;
@@ -268,4 +268,8 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border-width: 0;
+}
+
+.nprogress {
+  background-color: var(--secondary-color);
 }

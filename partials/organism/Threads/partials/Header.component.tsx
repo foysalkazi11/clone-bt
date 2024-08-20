@@ -7,10 +7,8 @@ import {
   faHome,
   faEllipsisV,
   faDoorOpen,
-  faRightFromBracket,
   faArrowLeft,
   faUser,
-  IconDefinition,
 } from "@fortawesome/pro-light-svg-icons";
 import { useSpace } from "context/Space.context";
 import { SPACE_ICON } from "data/spaces";
@@ -21,15 +19,12 @@ import { useParams, usePathname, useSearchParams } from "next/navigation";
 import { MessageParams } from "../types";
 import { SearchParams } from "../types/enums";
 import { useRouter } from "next/navigation";
-import useNavigation from "hooks/useNavigation";
-import routes from "routes";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import Suggestion from "@atomic/organism/Suggestion/Suggestion.component";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import useDebounce from "hooks/useDebounce";
 import { useLazyQuery } from "@apollo/client";
 import { SEARCH_MESSAGE } from "@graphql/message.graphql";
-import { useIsMounted } from "hooks/interface/useIsMounted";
 import { SearchMessageQuery } from "@type/graphql";
 import { JSONContent, generateHTML } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -37,43 +32,41 @@ import Image from "@tiptap/extension-image";
 import TextAlign from "@tiptap/extension-text-align";
 import Link from "@tiptap/extension-link";
 import Mention from "@tiptap/extension-mention";
-import getDateDistance from "utils/date/getDateDistance";
 import { format, isToday } from "date-fns";
+import { useIsMounted } from "hooks/interface/useIsMounted";
 
-type TList = SearchMessageQuery["listSearchContext"]["items"][number];
+type TList = SearchMessageQuery["listMessagesForSpace"]["items"][number];
 interface ThreadHeaderProps {
-  isRoom: boolean;
-  title?: string;
+  memberName: string;
 }
 
 const ThreadHeader = (props: ThreadHeaderProps) => {
-  const { title = "Unknown" } = props;
+  const { memberName } = props;
   const router = useRouter();
-  const { spaceType, receiver, space } = useParams<Params & MessageParams>();
-  const searchParams = useSearchParams();
+  const { profile, space: spaceSlug } = useParams<Params & MessageParams>();
+
   const pathName = usePathname();
-  const { isRoom, name, exitRoom, slug: roomSlug = "" } = useRoom();
-  const isMobile = useMediaQuery("md");
+  const { isHome, space } = useSpace();
+  const { name, roomSlug, isRoom, exitRoom } = useRoom();
   const [searchTerm, setSearchTerm] = useState("");
   const [showSuggestionBox, setShowSuggestionBox] = useState(false);
   const debounceValue = useDebounce(searchTerm, 300);
-  const isMounted = useIsMounted();
   const [searchMessage, { data, loading }] = useLazyQuery(SEARCH_MESSAGE);
-
   const suggestions = useMemo(() => {
-    return data?.listSearchContext?.items.filter((list) => list?.content) || [];
-  }, [data?.listSearchContext?.items]);
+    return (
+      data?.listMessagesForSpace?.items.filter((list) => list?.content) || []
+    );
+  }, [data?.listMessagesForSpace?.items]);
+  const isMount = useIsMounted();
 
+  const isMobile = useMediaQuery("md");
   const handleSearchMessage = async (searchText: string) => {
     try {
       await searchMessage({
         variables: {
-          input: {
-            context: searchText,
-            space,
-            room: roomSlug,
-            limit: 20,
-          },
+          searchTerm: searchText,
+          space: space.slug,
+          room: roomSlug,
         },
       });
     } catch (error) {
@@ -82,33 +75,58 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   };
 
   React.useEffect(() => {
-    handleSearchMessage(debounceValue);
+    if (isMount) {
+      handleSearchMessage(debounceValue);
+    }
   }, [debounceValue]);
 
   const { headline, icon, onGoBack } = useMemo(() => {
-    let headline = title;
-    let icon = SPACE_ICON[spaceType.toLocaleUpperCase()];
-    let onGoBack = null;
-    if (receiver) {
-      icon = faUser;
-      headline = searchParams.get(SearchParams.MEMBER_NAME) ?? "";
-      onGoBack = () => router.push(pathName.replace(receiver, ""));
-    } else if (isRoom) {
-      icon = faDoorOpen;
-      headline = name;
-      onGoBack = exitRoom!;
+    // Direct Message
+    if (profile && memberName) {
+      return {
+        headline: memberName,
+        icon: faUser,
+        onGoBack: () => router.push(pathName.replace(profile, "")),
+      };
     }
-    return { headline, icon, onGoBack };
+    // Room
+    else if (isRoom) {
+      return {
+        headline: name,
+        icon: faDoorOpen,
+        onGoBack: exitRoom!,
+      };
+    }
+    // Space
+    else if (!isHome && !isRoom) {
+      return {
+        headline: space.name,
+        icon: SPACE_ICON[space.spaceType.toLocaleUpperCase()],
+        onGoBack: null,
+      };
+    }
+    // Space Hub
+    else if (isHome) {
+      return {
+        icon: faHome,
+        headline: "Space Home",
+        onGoBack: null,
+      };
+    }
+    // Loading Screen
+    else {
+      return { headline: "", icon: null, onGoBack: null };
+    }
   }, [
     exitRoom,
+    isHome,
     isRoom,
+    memberName,
     name,
     pathName,
-    receiver,
+    profile,
     router,
-    searchParams,
-    spaceType,
-    title,
+    space,
   ]);
 
   const closeSuggestion = () => {
@@ -124,18 +142,19 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
 
   // message List
   const list = React.useCallback((value: TList) => {
-    const { content, senderProfile, createdAt } = value;
+    const { content, senderInfo, createdAt } = value;
 
-    const userName = `${senderProfile?.firstName}${senderProfile?.lastName}`
-      ? `${senderProfile?.firstName} ${senderProfile?.lastName}`
-      : senderProfile?.displayName;
+    const userName = `${senderInfo?.firstName}${senderInfo?.lastName}`
+      ? `${senderInfo?.firstName} ${senderInfo?.lastName}`
+      : senderInfo?.displayName;
     if (!content) {
       return "";
     }
     let timestamp = "";
     if (createdAt) {
       // Convert the timestamp to a Date object
-      const date = new Date(+createdAt);
+      const date = new Date(createdAt);
+
       if (isToday(date)) {
         // Format the date to "h:mm a" (e.g., "9:32 AM")
         timestamp = format(date, "h:mm a");
@@ -166,11 +185,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     return (
       <div className={styles.userInfo}>
         <div className="flex ai-center">
-          <Avatar
-            src={senderProfile?.image || ""}
-            className="mr-10"
-            size={28}
-          />
+          <Avatar src={senderInfo?.image || ""} className="mr-10" size={28} />
           <div className="flex direction-col gap-5">
             <p
               className={`${styles.userInfo__description} truncate line-clamp-one`}
