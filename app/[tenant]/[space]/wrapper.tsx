@@ -39,7 +39,7 @@ const StreamLayout = ({ children }: any) => {
 
     const menulist = isSettingsMenu ? SETTINGS_MENU[spaceType] : LIBRARY_MENU;
 
-    return menulist.find((item) => item.link === activeMenu)?.icon;
+    return menulist.find((item) => activeMenu.startsWith(item.link))?.icon;
   }, [isSettingsMenu, pathname, slug, spaceType]);
 
   const Wrapper = isHome && pathname.includes("settings") ? Fragment : Panel;

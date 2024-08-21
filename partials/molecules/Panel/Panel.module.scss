@@ -32,7 +32,7 @@ $sideTrayWidth: 0px;
 }
 
 .right {
-  width: 33%;
+  min-width: 33%;
   &.open {
     transform: translateX(0%);
     @include respond(md) {
@@ -41,7 +41,7 @@ $sideTrayWidth: 0px;
   }
   &.close {
     transform: translateX(100%);
-    width: 0rem;
+    min-width: 0rem;
   }
   .image {
     left: -25px;
@@ -71,18 +71,21 @@ $sideTrayWidth: 0px;
     width: 100% !important;
     transition: transform 0.5s ease-in-out;
   }
-  &__right:hover .image {
-    left: -25px;
-  }
-  &__right:hover .button {
-    color: var(--color-white);
-    background-color: var(--primary-color, #fe5d1f);
-  }
 
+  // When we hover over the left panel then chip pops out
   &__left:hover .image {
     right: 5px;
   }
   &__left:hover .button {
+    color: var(--color-white);
+    background-color: var(--primary-color, #fe5d1f);
+  }
+
+  // When we hover over the right panel then chip pops out
+  &__right:hover .image {
+    left: -40px;
+  }
+  &__right:hover .button {
     color: var(--color-white);
     background-color: var(--primary-color, #fe5d1f);
   }
@@ -149,4 +152,8 @@ $sideTrayWidth: 0px;
   @include respond(md) {
     height: 100%;
   }
+}
+
+.float {
+  position: absolute;
 }

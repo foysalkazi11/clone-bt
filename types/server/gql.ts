@@ -47,8 +47,8 @@ const documents = {
     types.ContentFragmentDoc,
   "\n  query Contents(\n    $limit: Int!\n    $space: String!\n    $room: String\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n  ) {\n    listUserFileBundle(\n      input: {\n        limit: $limit\n        space: $space\n        room: $room\n        filter: {\n          mediaType: $mediaType\n          searchTerm: $searchTerm\n          fileType: $fileType\n          userId: $userId\n        }\n        sortBy: $sortBy\n        nextToken: $nextToken\n      }\n    ) {\n      mediaData {\n        ...Content\n        type\n        location\n        size\n        customThumbnail\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n          displayName\n          firstName\n          lastName\n          _id\n        }\n        createdAt\n        modifiedAt\n      }\n      nextToken\n    }\n  }\n":
     types.ContentsDocument,
-  "\n  subscription OnContentUpload($fileId: String!) {\n    onThumbnailUploadConfirmed(fileId: $fileId) {\n      fileId\n      success\n      thumbnailUrl\n    }\n  }\n":
-    types.OnContentUploadDocument,
+  "\n  subscription OnThumbnailUploadConfirmed($id: ID!) {\n    onThumbnailUploadConfirmed(_id: $id) {\n      _id\n      name\n      url\n      image\n      downloadUrl\n      loading\n      type\n      mediaType\n    }\n  }\n":
+    types.OnThumbnailUploadConfirmedDocument,
   "\n  query GetContent($mediaId: String!) {\n    getAMediaData(mediaId: $mediaId) {\n      ...Content\n    }\n  }\n":
     types.GetContentDocument,
   "\n  query GetTenantInviteInfo($input: GetTenantInviteInfoInput!) {\n  getTenantInviteInfo(input: $input) {\n    tenantInvites {\n\t\t\t_id\n\t\t\temail\n\t\t\tfirstName\n\t\t\tlastName\n\t\t\tstatus\n\t\t\tdisplayName\n\t\t\tmessage\n\t\t\trole\n\t\t\tcreatedBy {\n\t\t\t\t_id\n\t\t\t\temail\n\t\t\t\tfirstName\n\t\t\t\tlastName\n\t\t\t\tdisplayName\n\t\t\t\timage\n\t\t\t}\n\t\t\tcreatedAt\n\t\t}\n    total\n  }\n}\n":
@@ -59,7 +59,7 @@ const documents = {
     types.WithdrawInviteDocument,
   "\n  mutation AcceptRoomInvite($token: String!) {\n  acceptRoomInvite(token: $token)\n}":
     types.AcceptRoomInviteDocument,
-  "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n  }\n":
+  "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n    createdAt\n  }\n":
     types.MentionFragmentDoc,
   "\n  query Mentions($input: MentionsQueryInput!) {\n    listMentions(input: $input) {\n      items {\n        ...Mention\n      }\n    }\n  }\n":
     types.MentionsDocument,
@@ -341,8 +341,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  subscription OnContentUpload($fileId: String!) {\n    onThumbnailUploadConfirmed(fileId: $fileId) {\n      fileId\n      success\n      thumbnailUrl\n    }\n  }\n",
-): (typeof documents)["\n  subscription OnContentUpload($fileId: String!) {\n    onThumbnailUploadConfirmed(fileId: $fileId) {\n      fileId\n      success\n      thumbnailUrl\n    }\n  }\n"];
+  source: "\n  subscription OnThumbnailUploadConfirmed($id: ID!) {\n    onThumbnailUploadConfirmed(_id: $id) {\n      _id\n      name\n      url\n      image\n      downloadUrl\n      loading\n      type\n      mediaType\n    }\n  }\n",
+): (typeof documents)["\n  subscription OnThumbnailUploadConfirmed($id: ID!) {\n    onThumbnailUploadConfirmed(_id: $id) {\n      _id\n      name\n      url\n      image\n      downloadUrl\n      loading\n      type\n      mediaType\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -377,8 +377,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n  }\n",
-): (typeof documents)["\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n  }\n"];
+  source: "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n    createdAt\n  }\n",
+): (typeof documents)["\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n    createdAt\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -56,6 +56,7 @@ export type AddEmojiInput = {
 };
 
 export type AddMediaRatingInput = {
+  isBlogRating?: InputMaybe<Scalars["Boolean"]["input"]>;
   mediaId: Scalars["String"]["input"];
   rating: Scalars["Float"]["input"];
 };
@@ -1109,6 +1110,7 @@ export type MediaFileInput = {
   platform?: InputMaybe<PlatformInput>;
   roomInfo?: InputMaybe<Scalars["ID"]["input"]>;
   senderInfo?: InputMaybe<Scalars["String"]["input"]>;
+  size?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
   spaceInfo?: InputMaybe<Scalars["ID"]["input"]>;
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1319,6 +1321,7 @@ export type MentionedMessages = {
   __typename?: "MentionedMessages";
   _id?: Maybe<Scalars["String"]["output"]>;
   content?: Maybe<Scalars["String"]["output"]>;
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   roomInfo?: Maybe<BasicRoom>;
   senderInfo?: Maybe<UserProfile>;
   space?: Maybe<Scalars["String"]["output"]>;
@@ -1395,6 +1398,7 @@ export type Message = ICommonMessage & {
 
 export type MessageConnection = {
   __typename?: "MessageConnection";
+  blogInfo?: Maybe<SpaceBlog>;
   isFirstPage?: Maybe<Scalars["Boolean"]["output"]>;
   items: Array<Message>;
   mediaInfo?: Maybe<MediaDataType>;
@@ -1473,7 +1477,7 @@ export type Mutation = {
   addOrRemoveItemsOnGroups: Array<NewGroupItemsCount>;
   /**   Space Invite */
   createInvite: Scalars["String"]["output"];
-  /**   Message Copy */
+  /**   Message Mutations */
   createMessage?: Maybe<Message>;
   createMessageMention?: Maybe<MentionedMessages>;
   /**
@@ -1520,6 +1524,7 @@ export type Mutation = {
   createThumbUploadNotification?: Maybe<ThumbUploadConfirmation>;
   deleteAGroup: Scalars["String"]["output"];
   deleteAMessage: Scalars["String"]["output"];
+  deleteFileInfo: Scalars["String"]["output"];
   deleteSpaceArchive: Scalars["String"]["output"];
   deleteSpaceBlog: Scalars["String"]["output"];
   deleteSpaceEvent: Scalars["String"]["output"];
@@ -1543,6 +1548,7 @@ export type Mutation = {
   togglePinMessage: Scalars["Boolean"]["output"];
   toggleUserOnlineStatus?: Maybe<UserOnlineStatus>;
   updateAGroup: Group;
+  updateFileInfo: UpdatedMediaDataType;
   updateLastSpaceAccess: Scalars["String"]["output"];
   updateSystemRole: Scalars["String"]["output"];
   updateUser: Scalars["String"]["output"];
@@ -1698,6 +1704,10 @@ export type MutationDeleteAMessageArgs = {
   messageId: Scalars["String"]["input"];
 };
 
+export type MutationDeleteFileInfoArgs = {
+  mediaId: Scalars["String"]["input"];
+};
+
 export type MutationDeleteSpaceArchiveArgs = {
   input: DeleteSpaceArchiveInput;
 };
@@ -1792,6 +1802,10 @@ export type MutationUpdateAGroupArgs = {
   input: EditGroup;
 };
 
+export type MutationUpdateFileInfoArgs = {
+  input: UpdateFileInfoInput;
+};
+
 export type MutationUpdateLastSpaceAccessArgs = {
   spaceId: Scalars["String"]["input"];
 };
@@ -1853,9 +1867,9 @@ export type Notification = {
   participants?: Maybe<Scalars["Int"]["output"]>;
   rooms?: Maybe<Scalars["Int"]["output"]>;
   saved?: Maybe<Scalars["Int"]["output"]>;
-  space: Scalars["String"]["output"];
-  type: NotificationType;
-  userId: Scalars["String"]["output"];
+  space?: Maybe<Scalars["String"]["output"]>;
+  type?: Maybe<NotificationType>;
+  userId?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type NotificationInput = {
@@ -1866,6 +1880,18 @@ export enum NotificationType {
   DirectMessage = "DIRECT_MESSAGE",
   Mention = "MENTION",
   Room = "ROOM",
+}
+
+export enum NotificationTypeEnum {
+  App = "APP",
+  Blog = "BLOG",
+  Content = "CONTENT",
+  Meetup = "MEETUP",
+  Mention = "MENTION",
+  Message = "MESSAGE",
+  Participant = "PARTICIPANT",
+  Room = "ROOM",
+  Saved = "SAVED",
 }
 
 export type ParticipantMessageInput = {
@@ -2444,6 +2470,7 @@ export type SpaceBlog = {
   __typename?: "SpaceBlog";
   _id: Scalars["ID"]["output"];
   author: Member;
+  averageRatings?: Maybe<Scalars["Float"]["output"]>;
   body?: Maybe<Scalars["String"]["output"]>;
   category?: Maybe<Scalars["String"]["output"]>;
   coverImage?: Maybe<Scalars["String"]["output"]>;
@@ -2454,9 +2481,12 @@ export type SpaceBlog = {
   keywords?: Maybe<Array<Scalars["String"]["output"]>>;
   mediaLength?: Maybe<Scalars["Float"]["output"]>;
   mediaUrl?: Maybe<Scalars["String"]["output"]>;
+  myRating?: Maybe<Scalars["Float"]["output"]>;
+  ratingsCount?: Maybe<Scalars["Float"]["output"]>;
   slug: Scalars["String"]["output"];
   spaceId: Space;
   title: Scalars["String"]["output"];
+  totalRatings?: Maybe<Scalars["Float"]["output"]>;
   type?: Maybe<Scalars["String"]["output"]>;
   updatedAt: Scalars["AWSDateTime"]["output"];
 };
@@ -2624,7 +2654,11 @@ export type Subscription = {
   /**   In the onCreateMessageMentioned, the targetUserId parameter refers to the user's own user Id. */
   onCreateMessageMentioned: MentionedMessages;
   onCreateMessageNotification: Notification;
-  onThumbnailUploadConfirmed: ThumbUploadConfirmation;
+  /**
+   *   onThumbnailUploadConfirmed(fileId: String!): ThumbUploadConfirmation!
+   *    @aws_subscribe(mutations: ["createThumbUploadNotification"])
+   */
+  onThumbnailUploadConfirmed: UpdatedMediaDataType;
   onUpdateUserStatus: UserOnlineStatus;
   /**
    *   onCreateUserMessage(
@@ -2662,7 +2696,7 @@ export type SubscriptionOnCreateMessageNotificationArgs = {
 };
 
 export type SubscriptionOnThumbnailUploadConfirmedArgs = {
-  fileId: Scalars["String"]["input"];
+  _id: Scalars["ID"]["input"];
 };
 
 export type SubscriptionOnUpdateUserStatusArgs = {
@@ -2755,10 +2789,72 @@ export type ThumbUploadConfirmation = {
   thumbnailUrl?: Maybe<Scalars["String"]["output"]>;
 };
 
+export type UpdateFileInfoInput = {
+  audioMetaData?: InputMaybe<AudioMetaDataInput>;
+  fileMetaData?: InputMaybe<FileMetaDataInput>;
+  image: Scalars["String"]["input"];
+  imageMetaData?: InputMaybe<ImageMetaDataInput>;
+  loading: Scalars["Boolean"]["input"];
+  mediaId: Scalars["String"]["input"];
+  mediaType: MediaTypeEnum;
+  name: Scalars["String"]["input"];
+  type?: InputMaybe<Scalars["String"]["input"]>;
+  /**  1 */
+  url: Scalars["String"]["input"];
+  videoMetaData?: InputMaybe<VideoMetaDataInput>;
+};
+
+export type UpdatedMediaDataType = {
+  __typename?: "UpdatedMediaDataType";
+  _id: Scalars["ID"]["output"];
+  access?: Maybe<SpaceAccessEnum>;
+  audioMetaData?: Maybe<AudioMetaData>;
+  author?: Maybe<Scalars["ID"]["output"]>;
+  averageRatings?: Maybe<Scalars["Float"]["output"]>;
+  createdAt?: Maybe<Scalars["String"]["output"]>;
+  customThumbnail?: Maybe<Scalars["String"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  downloadUrl?: Maybe<Scalars["String"]["output"]>;
+  fileMetaData?: Maybe<FileMetaData>;
+  groupIds?: Maybe<Array<Group>>;
+  hash?: Maybe<Scalars["String"]["output"]>;
+  image?: Maybe<Scalars["String"]["output"]>;
+  imageHash?: Maybe<Scalars["String"]["output"]>;
+  imageMetaData?: Maybe<ImageMetaData>;
+  link?: Maybe<Scalars["String"]["output"]>;
+  linkMetaData?: Maybe<LinkMetaData>;
+  linkType?: Maybe<LinkTypeEnum>;
+  loading?: Maybe<Scalars["Boolean"]["output"]>;
+  location?: Maybe<Scalars["String"]["output"]>;
+  mediaType?: Maybe<MediaTypeEnum>;
+  modifiedAt?: Maybe<Scalars["String"]["output"]>;
+  myRating?: Maybe<Scalars["Float"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
+  platform?: Maybe<Platform>;
+  pricing?: Maybe<PricingType>;
+  ratingsCount?: Maybe<Scalars["Float"]["output"]>;
+  roomId?: Maybe<Scalars["String"]["output"]>;
+  roomInfo?: Maybe<BasicRoom>;
+  senderInfo?: Maybe<Member>;
+  size?: Maybe<Scalars["String"]["output"]>;
+  slug?: Maybe<Scalars["String"]["output"]>;
+  spaceId?: Maybe<Scalars["String"]["output"]>;
+  spaceInfo?: Maybe<BasicSpace>;
+  tags?: Maybe<Array<Scalars["String"]["output"]>>;
+  /**   author: Member */
+  thumbnail?: Maybe<Scalars["String"]["output"]>;
+  title?: Maybe<Scalars["String"]["output"]>;
+  totalRatings?: Maybe<Scalars["Float"]["output"]>;
+  type?: Maybe<Scalars["String"]["output"]>;
+  url?: Maybe<Scalars["String"]["output"]>;
+  videoMetaData?: Maybe<VideoMetaData>;
+};
+
 export type UrlMetaData = {
   __typename?: "UrlMetaData";
   _id?: Maybe<Scalars["String"]["output"]>;
   blogId?: Maybe<Scalars["String"]["output"]>;
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   /**  title */
   description?: Maybe<Scalars["String"]["output"]>;
   /**  description */
@@ -2769,6 +2865,7 @@ export type UrlMetaData = {
   /**  slug */
   name: Scalars["String"]["output"];
   platform?: Maybe<Platform>;
+  senderInfo?: Maybe<Scalars["ID"]["output"]>;
   url: Scalars["String"]["output"];
 };
 
@@ -3426,17 +3523,22 @@ export type ContentsQuery = {
   };
 };
 
-export type OnContentUploadSubscriptionVariables = Exact<{
-  fileId: Scalars["String"]["input"];
+export type OnThumbnailUploadConfirmedSubscriptionVariables = Exact<{
+  id: Scalars["ID"]["input"];
 }>;
 
-export type OnContentUploadSubscription = {
+export type OnThumbnailUploadConfirmedSubscription = {
   __typename?: "Subscription";
   onThumbnailUploadConfirmed: {
-    __typename?: "ThumbUploadConfirmation";
-    fileId: string;
-    success?: boolean | null;
-    thumbnailUrl?: string | null;
+    __typename?: "UpdatedMediaDataType";
+    _id: string;
+    name?: string | null;
+    url?: string | null;
+    image?: string | null;
+    downloadUrl?: string | null;
+    loading?: boolean | null;
+    type?: string | null;
+    mediaType?: MediaTypeEnum | null;
   };
 };
 
@@ -3555,6 +3657,7 @@ export type MentionFragment = {
   content?: string | null;
   space?: string | null;
   targetUserId?: string | null;
+  createdAt?: any | null;
   senderInfo?: {
     __typename?: "UserProfile";
     _id: string;
@@ -3578,6 +3681,7 @@ export type MentionsQuery = {
       content?: string | null;
       space?: string | null;
       targetUserId?: string | null;
+      createdAt?: any | null;
       senderInfo?: {
         __typename?: "UserProfile";
         _id: string;
@@ -3615,6 +3719,7 @@ export type OnMentionSubscription = {
     content?: string | null;
     space?: string | null;
     targetUserId?: string | null;
+    createdAt?: any | null;
     senderInfo?: {
       __typename?: "UserProfile";
       _id: string;
@@ -3725,9 +3830,9 @@ export type SearchMessageQuery = {
 
 export type NotificationFragment = {
   __typename?: "Notification";
-  space: string;
-  userId: string;
-  type: NotificationType;
+  space?: string | null;
+  userId?: string | null;
+  type?: NotificationType | null;
   meetups?: number | null;
   rooms?: number | null;
   participants?: number | null;
@@ -3747,9 +3852,9 @@ export type NotificationsQuery = {
   __typename?: "Query";
   listNotification: {
     __typename?: "Notification";
-    space: string;
-    userId: string;
-    type: NotificationType;
+    space?: string | null;
+    userId?: string | null;
+    type?: NotificationType | null;
     meetups?: number | null;
     rooms?: number | null;
     participants?: number | null;
@@ -3772,9 +3877,9 @@ export type OnNotificationSubscription = {
   __typename?: "Subscription";
   onCreateMessageNotification: {
     __typename?: "Notification";
-    space: string;
-    userId: string;
-    type: NotificationType;
+    space?: string | null;
+    userId?: string | null;
+    type?: NotificationType | null;
     meetups?: number | null;
     rooms?: number | null;
     participants?: number | null;
@@ -6279,6 +6384,7 @@ export const MentionFragmentDoc = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "targetUserId" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
         ],
       },
     },
@@ -8604,26 +8710,20 @@ export const ContentsDocument = {
     },
   ],
 } as unknown as DocumentNode<ContentsQuery, ContentsQueryVariables>;
-export const OnContentUploadDocument = {
+export const OnThumbnailUploadConfirmedDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "subscription",
-      name: { kind: "Name", value: "OnContentUpload" },
+      name: { kind: "Name", value: "OnThumbnailUploadConfirmed" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "fileId" },
-          },
+          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
           type: {
             kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "String" },
-            },
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
           },
         },
       ],
@@ -8636,22 +8736,24 @@ export const OnContentUploadDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "fileId" },
+                name: { kind: "Name", value: "_id" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "fileId" },
+                  name: { kind: "Name", value: "id" },
                 },
               },
             ],
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "fileId" } },
-                { kind: "Field", name: { kind: "Name", value: "success" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "thumbnailUrl" },
-                },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
+                { kind: "Field", name: { kind: "Name", value: "loading" } },
+                { kind: "Field", name: { kind: "Name", value: "type" } },
+                { kind: "Field", name: { kind: "Name", value: "mediaType" } },
               ],
             },
           },
@@ -8660,8 +8762,8 @@ export const OnContentUploadDocument = {
     },
   ],
 } as unknown as DocumentNode<
-  OnContentUploadSubscription,
-  OnContentUploadSubscriptionVariables
+  OnThumbnailUploadConfirmedSubscription,
+  OnThumbnailUploadConfirmedSubscriptionVariables
 >;
 export const GetContentDocument = {
   kind: "Document",
@@ -9201,6 +9303,7 @@ export const MentionsDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "targetUserId" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
         ],
       },
     },
@@ -9371,6 +9474,7 @@ export const OnMentionDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "targetUserId" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
         ],
       },
     },

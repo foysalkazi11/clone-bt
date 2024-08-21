@@ -11,7 +11,7 @@ import React, { useState } from "react";
 
 import styles from "./Sidemenu.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { usePathname } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import LibraryMenu, { SettingsMenu, SpaceMenu } from "./partials/Navbar";
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import Link from "next/link";
@@ -50,6 +50,7 @@ interface SidemenuProps {
 const Sidemenu: React.FC<SidemenuProps> = (props) => {
   const { isHome, params, spaces, archives } = props;
   const { space, spaceType } = params;
+  const { meetup, breakoutRoom } = useParams<Params>();
 
   const { image } = useUser();
   const { left, toggle } = usePanel();
@@ -71,9 +72,11 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
   const isMobile = useMediaQuery("md");
 
   const router = useRouter();
+  const isMeetup = Boolean(meetup || breakoutRoom);
   return (
     <Panel
       always
+      float={isMeetup}
       width="17%"
       icon={PARENT_MENU_ICONS[open]}
       open={left}
@@ -82,7 +85,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
       <div className={styles.menu} {...handlers}>
         <header className={styles.menu__header}>
           <h3>
-            <Icon icon={faCircleArrowDown} size={24}   />
+            <Icon icon={faCircleArrowDown} size={24} />
             {open}
           </h3>
           <span>
@@ -97,7 +100,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
               >
                 <Icon
                   className="ml-20"
-                  icon={isHome ? faHome : faBtHub}                 
+                  icon={isHome ? faHome : faBtHub}
                   size={24}
                 />
               </Link>

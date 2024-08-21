@@ -16,6 +16,8 @@ interface PanelProps {
   always?: boolean;
   /** Font-Awesome icon or image */
   icon?: string | IconDefinition;
+  /** Floating panel */
+  float?: boolean;
   width?: string;
   children?: React.ReactNode;
 }
@@ -29,6 +31,7 @@ const Panel: React.FC<PanelProps> = (props) => {
     always = true,
     direction = "left",
     icon = faGrid2,
+    float = false,
     ...swiperHandlers
   } = props;
 
@@ -36,9 +39,9 @@ const Panel: React.FC<PanelProps> = (props) => {
 
   return (
     <div
-      className={`${styles.tray} ${styles[direction!]} ${
+      className={`${styles.tray}  ${styles[direction!]} ${
         open ? styles.open : styles.close
-      } ${hover && styles[`tray__${direction}`]} `}
+      } ${hover && styles[`tray__${direction}`]} ${float && styles.float}`}
       {...swiperHandlers}
       // style={{ width: props.width ?? "initial" }}
     >

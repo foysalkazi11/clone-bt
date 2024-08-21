@@ -9,6 +9,7 @@ const Stream = () => {
     <React.Fragment>
       <Actionbar title="Stream" />
       <div className={styles.streamContainer}>
+        <div className={styles.streamContainer__container}></div>
         <div className={styles.streamContainer__messageBox}>
           <MessageForm onClick={() => {}} />
         </div>

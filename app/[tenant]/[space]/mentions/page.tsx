@@ -25,6 +25,7 @@ const Mentions = () => {
       },
     },
   });
+
   return (
     <SpaceWrapper>
       <div>

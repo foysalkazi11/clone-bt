@@ -7,26 +7,45 @@ import { MentionsQuery } from "@type/graphql";
 import useEditorContent from "hooks/utils/useEditorContent";
 import { userStatus } from "hooks/api/useActivitiyStatus";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
+import getDateDistance from "utils/date/getDateDistance";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
+import useNavigation from "hooks/useNavigation";
+import Link from "next/link";
+import routes from "routes";
 
 type Mention = MentionsQuery["listMentions"]["items"][number];
 const Mention = (props: Mention) => {
-  const { senderInfo, content } = props;
+  const { _id, senderInfo, content, createdAt, space } = props;
   const output = useEditorContent(content!);
 
   const status = userStatus();
+  const navigation = useNavigation();
+
   return (
-    <article className={styles.mention}>
-      <Avatar size="4.5rem" src={senderInfo?.image} />
-      <div className={styles.mention__content}>
-        <header className={styles.mention__title}>
-          <h3>
-            <Status online={status[senderInfo?._id!]} /> {senderInfo?.displayName}
-          </h3>
-          <span>4 hours ago</span>
-        </header>
-        <p className={styles.mention__text} dangerouslySetInnerHTML={{ __html: output }} />
-      </div>
-    </article>
+    <Link
+      href={navigation.toSpace({
+        space: space!,
+        page: routes.library.mentions,
+        queryParams: { [SearchParams.MESSAGE_POINTER]: _id! },
+      })}
+    >
+      <article className={styles.mention}>
+        <Avatar size="4.5rem" src={senderInfo?.image} />
+        <div className={styles.mention__content}>
+          <header className={styles.mention__title}>
+            <h3>
+              <Status online={status[senderInfo?._id!]} />{" "}
+              {senderInfo?.displayName}
+            </h3>
+            <span>{getDateDistance(createdAt)}</span>
+          </header>
+          <p
+            className={styles.mention__text}
+            dangerouslySetInnerHTML={{ __html: output }}
+          />
+        </div>
+      </article>
+    </Link>
   );
 };
 

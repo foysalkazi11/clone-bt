@@ -19,7 +19,7 @@ interface ContentPreviewProps {
 const ContentPreview = (props: ContentPreviewProps) => {
   const { content, setContents, onModal, onRemoveFile } = props;
   useSubscription(SUBSCRIBE_CONTENT_UPLOAD, {
-    variables: { fileId: content._id },
+    variables: { id: content._id },
     onData({ data }) {
       setContents &&
         setContents((prevContents) =>

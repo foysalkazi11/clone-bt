@@ -1,5 +1,5 @@
 import React, { useCallback } from "react";
-import styles from "../page.module.scss";
+import styles from "./Toolbar.module.scss";
 import {
   faChalkboard,
   faDesktop,
