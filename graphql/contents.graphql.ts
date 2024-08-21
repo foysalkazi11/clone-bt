@@ -46,6 +46,8 @@ export const GET_CONTENTS = gql(`
         location
         size
         customThumbnail
+        linkType
+          blogId
         spaceInfo {
           name
           slug

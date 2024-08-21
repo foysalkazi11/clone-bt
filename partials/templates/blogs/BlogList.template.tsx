@@ -155,7 +155,7 @@ const useBlogFunctionality = (props: TSingleBlog) => {
   });
   const blogCommentsRoute = toSpace({
     page: routes.library.blogs,
-    extension: [`comments/${slug}`],
+    extension: [`comments/${_id}`],
   });
 
   const [deleteBlog] = useMutation(DELETE_SPACE_BLOG, {

@@ -12,14 +12,13 @@ import {
 } from "@fortawesome/pro-light-svg-icons";
 import {
   ContentFragment,
-  ContentsQuery,
   MediaDataType,
   MessageOrderType,
   UserProfile,
 } from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 import { useParams, useRouter } from "next/navigation";
-import React, { SetStateAction, useRef, useState } from "react";
+import React, { SetStateAction, useMemo, useRef, useState } from "react";
 import styles from "./Comments.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import useHover from "hooks/interface/useHover";
@@ -58,14 +57,15 @@ import useCopyMessage from "@atomic/organism/Threads/hooks/useCopyMessage";
 import useReaction from "@atomic/organism/Threads/hooks/useReaction";
 // import useReplies from "@atomic/organism/Threads/hooks/useReplies";
 import usePinMessage from "@atomic/organism/Threads/hooks/usePin";
+import useUpdateMediaRating from "hooks/api/useUpdateMediaRating";
 
 export type CommentsProps = {
   // streamsProps: StreamsProps & { variables: TSpaceMessageQuery };
   dataFetchingProps: {
     variables: TSpaceMessageQuery;
   };
-  userRatingProps: UserRatingProps;
-  mediaInfoProps: HeaderProps;
+  // userRatingProps: UserRatingProps;
+  // mediaInfoProps: HeaderProps;
   headerProps: {
     backString?: string;
   };
@@ -77,8 +77,8 @@ export type CommentsProps = {
 
 const Comments = ({
   // streamsProps,
-  mediaInfoProps,
-  userRatingProps,
+  // mediaInfoProps,
+  // userRatingProps,
   editorProps,
   headerProps,
   dataFetchingProps,
@@ -99,6 +99,12 @@ const Comments = ({
 
   // Id of the last message of previously fetched list
   const prevPosition = useRef("");
+  const user = useUser();
+  const updateUserRating = useUpdateMediaRating();
+  const isBlog = useMemo(
+    () => (variables?.blogId ? true : false),
+    [variables.blogId],
+  );
 
   const handleReset = () => {
     editorRef.current?.setPlaceholder("Write a message...");
@@ -167,6 +173,68 @@ const Comments = ({
     variables,
   );
 
+  const info = React.useMemo(() => {
+    let mediaInfoProps = {
+      icon: "unknown",
+      loading,
+      name: "No title",
+    };
+    let userRatingProps = {
+      loading: loading,
+      useRating: 0,
+      userName: user.name,
+      updateRating: (newRating: number) => {},
+    };
+
+    if (isBlog && !loading && data?.listMessagesForSpace.blogInfo) {
+      const blogInfo = data?.listMessagesForSpace.blogInfo;
+      mediaInfoProps = {
+        icon: "link",
+        loading,
+        name: blogInfo.title || "No title",
+      };
+      userRatingProps = {
+        loading: loading,
+        useRating: blogInfo.myRating || 0,
+        userName: user.name,
+        updateRating: (newRating: number) => {
+          updateUserRating({
+            mediaId: variables.blogId || "",
+            rating: newRating,
+            isBlogRating: true,
+          });
+        },
+      };
+    }
+
+    if (!isBlog && !loading && data?.listMessagesForSpace.mediaInfo) {
+      const mediaInfo = data?.listMessagesForSpace.mediaInfo;
+      mediaInfoProps = {
+        icon: getImage(mediaInfo as MediaDataType)?.icon,
+        loading,
+        name: mediaInfo.title || mediaInfo.name || "No title",
+      };
+      userRatingProps = {
+        loading: loading,
+        useRating: mediaInfo.myRating || 0,
+        userName: user.name,
+        updateRating: (newRating: number) => {
+          updateUserRating({
+            mediaId: variables.mediaId || "",
+            rating: newRating,
+            isBlogRating: false,
+          });
+        },
+      };
+    }
+
+    return { mediaInfoProps, userRatingProps };
+  }, [
+    loading,
+    data?.listMessagesForSpace.blogInfo,
+    data?.listMessagesForSpace.mediaInfo,
+  ]);
+
   return (
     <div>
       <Viewer {...modal} />
@@ -182,8 +250,8 @@ const Comments = ({
         />
       </Actionbar>
 
-      <Header {...mediaInfoProps} />
-      <MediaRating {...userRatingProps} />
+      <Header {...info.mediaInfoProps} />
+      <MediaRating {...info.userRatingProps} />
       <div className={styles.messagePanelContainer}>
         <div className={styles.messagePanelContainer__messagesContainer}>
           {loading && data?.listMessagesForSpace.prevToken && <PostSkeleton />}
