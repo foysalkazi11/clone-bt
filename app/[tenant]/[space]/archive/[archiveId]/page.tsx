@@ -146,7 +146,7 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
 
         <ContentList
           loading={loading}
-          contents={data?.getAllMediaDataByArchiveId.mediaData ?? []}
+          contents={data?.getAllMediaDataByArchiveId.mediaData || []}
           observer={observer}
           contentFrom="archive"
           onAvatarClick={(value) => updateFilterCriteria("userId", value)}

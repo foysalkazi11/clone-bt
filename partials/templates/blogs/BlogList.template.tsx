@@ -38,6 +38,7 @@ import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import useDebounce from "hooks/useDebounce";
 import ToggleGridAndList from "@atomic/atoms/ToggleGridAndList/ToggleGridAndList.component";
 import { ImageSkeleton } from "../contents/ContentList.component";
+import { useRouter } from "next/navigation";
 const numberArray = createNumArray(6);
 
 type TSingleBlog = BlogsQuery["getAllSpaceBlogs"]["blogs"][number];
@@ -140,7 +141,7 @@ const BlogListSkeleton = () =>
 
 const useBlogFunctionality = (props: TSingleBlog) => {
   const { __typename, _id, slug, spaceId } = props;
-  const { isHome } = useSpace();
+  const { isHome, space } = useSpace();
   const { slug: roomId } = useRoom();
   const shelves = useShelves();
   const addToShelf = useShelf(shelves);
@@ -151,6 +152,10 @@ const useBlogFunctionality = (props: TSingleBlog) => {
     space: spaceId.slug,
     page: routes.library.blogs,
     extension: [slug],
+  });
+  const blogCommentsRoute = toSpace({
+    page: routes.library.blogs,
+    extension: [`comments/${_id}`],
   });
 
   const [deleteBlog] = useMutation(DELETE_SPACE_BLOG, {
@@ -203,6 +208,20 @@ const useBlogFunctionality = (props: TSingleBlog) => {
                     spaceBlogIds: [_id],
                     archiveId: folder._id,
                     spaceId: spaceId.slug,
+                    // files: [
+                    //   {
+                    //     _id: _id!,
+                    //     mediaType: MediaTypeEnum.Link,
+                    //     linkType: LinkTypeEnum.Blog,
+                    //     spaceId: spaceId.slug || "",
+                    //     createdAt: props.createdAt,
+                    //     // roomId: roomInfo?._id,
+                    //     url: "",
+                    //     name: props.title || "",
+                    //     title: props.title || "",
+                    //     image: props.coverImage || `/placeholder/blog.png`,
+                    //   },
+                    // ],
                   }),
               })),
             },
@@ -243,7 +262,7 @@ const useBlogFunctionality = (props: TSingleBlog) => {
   return {
     menuItems,
     blogRoute,
-    onDeleteBlog,
+    blogCommentsRoute,
   };
 };
 
@@ -265,7 +284,9 @@ const BlogView = (
     blogView = "blogGridViewContainer",
   } = props;
   const { navigate } = usePanel();
-  const { menuItems, blogRoute } = useBlogFunctionality(props);
+  const { menuItems, blogRoute, blogCommentsRoute } =
+    useBlogFunctionality(props);
+  const router = useRouter();
 
   return (
     <article className={`${styles[`${blogView}__contentContainer`]}`}>
@@ -294,7 +315,11 @@ const BlogView = (
             <span>{convertToRelativeTime(createdAt)}</span>
           </div>
           <div className="flex ai-center gap-20">
-            <Icon icon={faCommentLines} />
+            <Icon
+              className="pointer"
+              icon={faCommentLines}
+              onClick={() => router.push(blogCommentsRoute)}
+            />
 
             <Menu items={menuItems}>
               <Icon icon={faEllipsisV} />

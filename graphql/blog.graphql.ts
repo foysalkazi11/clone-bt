@@ -11,6 +11,11 @@ export const SPACE_BLOG = gql(`
     updatedAt
      coverImage
       images
+      averageRatings
+    ratingsCount
+    totalRatings
+    myRating
+    type
     author {
       displayName
       image

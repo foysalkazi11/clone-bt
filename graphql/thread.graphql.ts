@@ -11,6 +11,7 @@ export const GET_SPACE_MESSAGES = gql(`
     $receiver: String
     $mediaId: String
     $parentId: String
+    $blogId: String
   ) {
     listMessagesForSpace(
       input: {
@@ -25,11 +26,40 @@ export const GET_SPACE_MESSAGES = gql(`
         receiverId: $receiver
         mediaId: $mediaId
         parentId: $parentId
+        blogId: $blogId
       }
     ) {
       nextToken
       prevToken
       isFirstPage
+       blogInfo {
+      _id
+        averageRatings
+    myRating
+    ratingsCount
+    totalRatings
+      type
+      title
+      description
+      
+    }
+    mediaInfo {
+       _id
+        averageRatings
+    myRating
+    ratingsCount
+    totalRatings
+      type
+      mediaType
+      name
+      title
+      description
+      image
+      thumbnail
+      customThumbnail
+      linkType
+    }
+
       items {
         ...Message
       }

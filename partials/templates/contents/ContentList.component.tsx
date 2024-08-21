@@ -14,7 +14,12 @@ import {
   faClipboard,
   faArrowDownToLine,
 } from "@fortawesome/pro-light-svg-icons";
-import { ContentsQuery, MediaTypeEnum } from "@type/graphql";
+import {
+  ContentsQuery,
+  LinkTypeEnum,
+  MediaDataType,
+  MediaTypeEnum,
+} from "@type/graphql";
 import { FILE_TYPE_ICONS } from "data/icons";
 import Link from "next/link";
 import routes from "routes";
@@ -38,6 +43,8 @@ import Viewer, { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import { getPlaceholderImage } from "utils/image/getImage";
 
 type Content = ContentsQuery["listUserFileBundle"]["mediaData"][number];
+//type Content = MediaDataType;
+
 interface ContentListProps {
   loading: boolean;
   contents: Content[];
@@ -88,6 +95,8 @@ const ContentList = (props: ContentListProps) => {
             createdAt,
             //media,
             modifiedAt,
+            linkType,
+            blogId,
           } = media;
           const { thumbnail, icon } = getImage(media);
           const timestamp = createdAt && getDateDistance(createdAt);
@@ -191,7 +200,7 @@ const ContentList = (props: ContentListProps) => {
                     <Link
                       href={
                         contentFrom === "archive"
-                          ? `${params?.archiveId}/comments/${_id}`
+                          ? `${params?.archiveId}/comments/${linkType === LinkTypeEnum.Blog ? `blogId_${blogId}` : `mediaId_${_id}`}`
                           : navigation.toSpace({
                               page: routes.library.contents,
                               space: spaceInfo?.slug,
@@ -365,7 +374,7 @@ function MediaHeading({ name }: { name: string }) {
 
 export function getImage(media: Content) {
   return {
-    thumbnail: media?.customThumbnail || media?.image,
+    thumbnail: media?.customThumbnail || media?.image || "",
     icon: FILE_TYPE_ICONS[
       media?.mediaType === MediaTypeEnum.File
         ? media.type ?? "unknown"

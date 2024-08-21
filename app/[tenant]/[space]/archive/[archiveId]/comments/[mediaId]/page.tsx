@@ -10,7 +10,12 @@ import {
   faTimes,
   faTrash,
 } from "@fortawesome/pro-light-svg-icons";
-import { ContentFragment, MessageOrderType, UserProfile } from "@type/graphql";
+import {
+  ContentFragment,
+  LinkTypeEnum,
+  MessageOrderType,
+  UserProfile,
+} from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 import { useRouter } from "next/navigation";
 import React, { useRef, useState } from "react";
@@ -46,12 +51,21 @@ import usePagination from "@atomic/organism/Threads/hooks/usePagination";
 import useCopyMessage from "@atomic/organism/Threads/hooks/useCopyMessage";
 import useReaction from "@atomic/organism/Threads/hooks/useReaction";
 import usePinMessage from "@atomic/organism/Threads/hooks/usePin";
+import Comments, {
+  CommentsProps,
+} from "@atomic/templates/comments/Comments.component";
+import useUpdateMediaRating from "hooks/api/useUpdateMediaRating";
 
 const dummyContent =
   '{"type":"doc","content":[{"type":"paragraph","attrs":{"textAlign":"left"},"content":[{"type":"text","text":"hello their"}]},{"type":"paragraph","attrs":{"textAlign":"left"}}]}';
 
-const Comments = ({ params }: PageProps) => {
-  const { space, archiveId, mediaId } = params;
+const MediaComments = ({ params, searchParams }: PageProps) => {
+  const { tenant, space, archiveId } = params;
+  const [prefix, id] = params.mediaId.split("_");
+  const mediaId = prefix === "mediaId" ? id : "";
+  const blogId = prefix === "blogId" ? id : "";
+  console.log({ mediaId, blogId });
+
   const router = useRouter();
   const { toSpace } = useNavigation();
   const user = useUser();
@@ -63,6 +77,20 @@ const Comments = ({ params }: PageProps) => {
 
   // Id of the last message of previously fetched list
   const prevPosition = useRef("");
+  // const {
+  //   data: mediaData,
+  //   loading: mediaLoading,
+  //   icon,
+  // } = useGetAMediaData(mediaId);
+  // const isBlog = mediaData?.getAMediaData?.linkType === LinkTypeEnum.Blog;
+
+  // const updateUserRating = useUpdateMediaRating();
+  // const handleChangeUserRating = React.useCallback(
+  //   (newRating: number) => {
+  //     updateUserRating({ mediaId, rating: newRating, isBlogRating: isBlog });
+  //   },
+  //   [mediaId, isBlog, updateUserRating],
+  // );
 
   const handleReset = () => {
     editorRef.current?.setPlaceholder("Write a message...");
@@ -70,40 +98,43 @@ const Comments = ({ params }: PageProps) => {
     setSelected(DEFAULT_SELECTED);
   };
 
-  const variables: TSpaceMessageQuery = {
-    order: MessageOrderType.Ascending,
-    nextToken: "",
-    prevToken: "",
-    space,
-    mediaId,
-  };
-  const { data: mediaData, loading: mediaLoading } = useGetAMediaData(mediaId);
-
-  const { data, loading, fetchMore, subscribeToMore } = useSpaceMessage(
-    variables,
-    true,
-    () => {
-      /**
-       * When we fetch message list by messagePointer, while fetching prevPage by prevToken then problem occurs
-       * It keeps fetching until to the last position of the list
-       * We want to restrict that, It should fetch one page at a time unless we reach the last position
-       */
-      if (prevPosition.current) {
-        postsRef.current[prevPosition.current]?.scrollIntoView({
-          behavior: "instant",
-          block: "end",
-        });
-      }
-    },
-  );
-  const { topRef, bottomRef } = usePagination(
-    data,
-    loading,
-    fetchMore,
-    prevPosition,
+  const variables: TSpaceMessageQuery = React.useMemo(
+    () => ({
+      order: MessageOrderType.Ascending,
+      nextToken: "",
+      prevToken: "",
+      space,
+      mediaId,
+      blogId,
+    }),
+    [space, mediaId, blogId],
   );
 
-  const posts = data?.listMessagesForSpace?.items || [];
+  // const { data, loading, fetchMore, subscribeToMore } = useSpaceMessage(
+  //   variables,
+  //   true,
+  //   () => {
+  //     /**
+  //      * When we fetch message list by messagePointer, while fetching prevPage by prevToken then problem occurs
+  //      * It keeps fetching until to the last position of the list
+  //      * We want to restrict that, It should fetch one page at a time unless we reach the last position
+  //      */
+  //     if (prevPosition.current) {
+  //       postsRef.current[prevPosition.current]?.scrollIntoView({
+  //         behavior: "instant",
+  //         block: "end",
+  //       });
+  //     }
+  //   },
+  // );
+  // const { topRef, bottomRef } = usePagination(
+  //   data,
+  //   loading,
+  //   fetchMore,
+  //   prevPosition,
+  // );
+
+  // const posts = data?.listMessagesForSpace?.items || [];
 
   // handle post reply
   const handleReply = (post: TSelectedMessage) => {
@@ -113,20 +144,58 @@ const Comments = ({ params }: PageProps) => {
     );
     editorRef.current?.focus();
   };
-  const modal = useModal();
-  const onCopyMessage = useCopyMessage(editorRef);
-  const onDeleteMessage = useDelete();
-  const onReactMessage = useReaction();
-  const onPinMessage = usePinMessage();
-  const handlePost = usePostMessage(
-    handleReset,
-    { selected, mediaId },
+  // const modal = useModal();
+  // const onCopyMessage = useCopyMessage(editorRef);
+  // const onDeleteMessage = useDelete();
+  // const onReactMessage = useReaction();
+  // const onPinMessage = usePinMessage();
+  // const handlePost = usePostMessage(
+  //   handleReset,
+  //   { selected, mediaId },
+  //   variables,
+  // );
+
+  const commentsProps: CommentsProps = React.useMemo(() => {
+    return {
+      editorProps: {
+        editorRef,
+      },
+      headerProps: {
+        backString: `${toSpace({ page: "archive" })}/${archiveId}`,
+      },
+      // mediaInfoProps: {
+      //   icon: icon,
+      //   loading: mediaLoading,
+      //   name: mediaData?.getAMediaData?.title || "No title",
+      // },
+      // userRatingProps: {
+      //   mediaId: mediaId,
+      //   loading: mediaLoading,
+      //   useRating: mediaData?.getAMediaData?.myRating || 0,
+      //   userName: user.name,
+      //   updateRating: handleChangeUserRating,
+      // },
+      dataFetchingProps: {
+        variables,
+      },
+    };
+  }, [
+    // mediaData?.getAMediaData,
+    // handleChangeUserRating,
+    // mediaLoading,
+    // user.name,
     variables,
-  );
+    // isBlog,
+    // mediaId,
+    toSpace,
+    archiveId,
+    // icon,
+  ]);
 
   return (
     <div>
-      <Viewer {...modal} />
+      <Comments {...commentsProps} />
+      {/* <Viewer {...modal} />
       <Actionbar title="Comments">
         <IconButton
           variant="outline"
@@ -175,181 +244,181 @@ const Comments = ({ params }: PageProps) => {
         <div className={styles.messagePanelContainer__editor}>
           <MessageForm ref={editorRef} onClick={handlePost} />
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };
 
-const SingleMessage = () => {
-  const [ref, hover] = useHover();
-  return (
-    <div className={styles.singleMessageContainer} ref={ref}>
-      <div className={styles.singleMessageContainer__messageHeader}>
-        <div className="flex ai-center gap-20">
-          <Avatar size="3rem" src={""} />
-          <p className={styles.singleMessageContainer__username}>
-            Gabriel Braun
-          </p>
-        </div>
-        <p className={styles.singleMessageContainer__timestamp}>
-          {" "}
-          {hover ? <MessageAction /> : "30 day ago"}
-        </p>
-      </div>
-      <p className={styles.singleMessageContainer__message}>
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere,
-        lectus vel elementum suscipit, justo eros commodo lectus, in consectetur
-        enim mi vel neque.
-      </p>
-    </div>
-  );
-};
+// const SingleMessage = () => {
+//   const [ref, hover] = useHover();
+//   return (
+//     <div className={styles.singleMessageContainer} ref={ref}>
+//       <div className={styles.singleMessageContainer__messageHeader}>
+//         <div className="flex ai-center gap-20">
+//           <Avatar size="3rem" src={""} />
+//           <p className={styles.singleMessageContainer__username}>
+//             Gabriel Braun
+//           </p>
+//         </div>
+//         <p className={styles.singleMessageContainer__timestamp}>
+//           {" "}
+//           {hover ? <MessageAction /> : "30 day ago"}
+//         </p>
+//       </div>
+//       <p className={styles.singleMessageContainer__message}>
+//         Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere,
+//         lectus vel elementum suscipit, justo eros commodo lectus, in consectetur
+//         enim mi vel neque.
+//       </p>
+//     </div>
+//   );
+// };
 
-const MessageAction = () => {
-  const isPinned = false;
-  const onReact = () => {};
-  const _id = "";
-  const userId = "";
-  const senderProfile = {} as UserProfile;
-  return (
-    <div id="post" className={styles.singleMessageContainer__action}>
-      <IconButton
-        icon={isPinned ? faThumbTackSolid : faThumbTack}
-        size={25}
-        iconSize={15}
-        style={isPinned ? { visibility: "visible", opacity: 1 } : {}}
-        // onClick={() => onPinMessage(message)}
-      />
-      <EmojiKeyboard id={_id!} onReact={onReact} />
-      <IconButton
-        icon={faReply}
-        size={25}
-        iconSize={15}
-        // onClick={onReply}
-      />
-      {senderProfile?._id === userId && (
-        <Menu
-          items={[
-            ...(senderProfile?._id === userId
-              ? [
-                  {
-                    title: "Edit",
-                    icon: faEdit,
-                    // handler: () => onEdit(message),
-                  },
-                  {
-                    title: "Delete",
-                    icon: faTrash,
-                    // handler: () => onDelete(_id!),
-                  },
-                ]
-              : []),
-          ]}
-        >
-          <IconButton icon={faEllipsis} size={25} iconSize={15} />
-        </Menu>
-      )}
-    </div>
-  );
-};
+// const MessageAction = () => {
+//   const isPinned = false;
+//   const onReact = () => {};
+//   const _id = "";
+//   const userId = "";
+//   const senderProfile = {} as UserProfile;
+//   return (
+//     <div id="post" className={styles.singleMessageContainer__action}>
+//       <IconButton
+//         icon={isPinned ? faThumbTackSolid : faThumbTack}
+//         size={25}
+//         iconSize={15}
+//         style={isPinned ? { visibility: "visible", opacity: 1 } : {}}
+//         // onClick={() => onPinMessage(message)}
+//       />
+//       <EmojiKeyboard id={_id!} onReact={onReact} />
+//       <IconButton
+//         icon={faReply}
+//         size={25}
+//         iconSize={15}
+//         // onClick={onReply}
+//       />
+//       {senderProfile?._id === userId && (
+//         <Menu
+//           items={[
+//             ...(senderProfile?._id === userId
+//               ? [
+//                   {
+//                     title: "Edit",
+//                     icon: faEdit,
+//                     // handler: () => onEdit(message),
+//                   },
+//                   {
+//                     title: "Delete",
+//                     icon: faTrash,
+//                     // handler: () => onDelete(_id!),
+//                   },
+//                 ]
+//               : []),
+//           ]}
+//         >
+//           <IconButton icon={faEllipsis} size={25} iconSize={15} />
+//         </Menu>
+//       )}
+//     </div>
+//   );
+// };
 
-type UserRatingProps = {
-  userName?: string;
-  useRating?: number;
-  mediaId?: string;
-  loading?: boolean;
-};
+// type UserRatingProps = {
+//   userName?: string;
+//   useRating?: number;
+//   mediaId?: string;
+//   loading?: boolean;
+// };
 
-const MediaRating = ({
-  userName = "Gabriel Braun",
-  useRating = 0,
-  mediaId = "",
-  loading = false,
-}: UserRatingProps) => {
-  const [rating, setRating] = React.useState(0);
-  const [updateMediaRation] = useMutation(ADD_MEDIA_RATING);
+// const MediaRating = ({
+//   userName = "Gabriel Braun",
+//   useRating = 0,
+//   mediaId = "",
+//   loading = false,
+// }: UserRatingProps) => {
+//   const [rating, setRating] = React.useState(0);
+//   const [updateMediaRation] = useMutation(ADD_MEDIA_RATING);
 
-  const handleChangeUserRating = async (newRating: number) => {
-    const prevRating = rating;
-    setRating(newRating);
-    try {
-      await updateMediaRation({
-        variables: { input: { mediaId, rating: newRating } },
-        update: (cache, ratingData) => {
-          cache.updateQuery(
-            { query: GET_A_MEDIA_DATA, variables: { mediaId } },
-            (data) => {
-              if (!data?.getAMediaData) return data;
-              const rating = ratingData.data?.addMediaRating;
-              return {
-                getAMediaData: {
-                  ...data.getAMediaData,
-                  myRating: rating?.myRating,
-                  averageRatings: rating?.averageRatings,
-                  totalRatings: rating?.totalRatings,
-                  ratingsCount: rating?.ratingsCount,
-                },
-              };
-            },
-          );
-        },
-      });
-      notification("success", "Update Media rating successfully");
-    } catch (error) {
-      notification("error", "Failed to update Media rating");
-      setRating(prevRating);
-    }
-  };
-  React.useEffect(() => {
-    setRating(useRating);
-  }, [useRating]);
+//   const handleChangeUserRating = async (newRating: number) => {
+//     const prevRating = rating;
+//     setRating(newRating);
+//     try {
+//       await updateMediaRation({
+//         variables: { input: { mediaId, rating: newRating } },
+//         update: (cache, ratingData) => {
+//           cache.updateQuery(
+//             { query: GET_A_MEDIA_DATA, variables: { mediaId } },
+//             (data) => {
+//               if (!data?.getAMediaData) return data;
+//               const rating = ratingData.data?.addMediaRating;
+//               return {
+//                 getAMediaData: {
+//                   ...data.getAMediaData,
+//                   myRating: rating?.myRating,
+//                   averageRatings: rating?.averageRatings,
+//                   totalRatings: rating?.totalRatings,
+//                   ratingsCount: rating?.ratingsCount,
+//                 },
+//               };
+//             },
+//           );
+//         },
+//       });
+//       notification("success", "Update Media rating successfully");
+//     } catch (error) {
+//       notification("error", "Failed to update Media rating");
+//       setRating(prevRating);
+//     }
+//   };
+//   React.useEffect(() => {
+//     setRating(useRating);
+//   }, [useRating]);
 
-  if (loading) {
-    return (
-      <div className={styles.userRatingContainer}>
-        <Skeleton height={"2rem"} width={"20rem"} />
-      </div>
-    );
-  }
+//   if (loading) {
+//     return (
+//       <div className={styles.userRatingContainer}>
+//         <Skeleton height={"2rem"} width={"20rem"} />
+//       </div>
+//     );
+//   }
 
-  return (
-    <div className={styles.userRatingContainer}>
-      <p className={styles.userRatingContainer__ratingBy}>Rating By : </p>
-      <p className={styles.userRatingContainer__username}>{userName} </p>
-      <StarRating rating={rating} setRating={handleChangeUserRating} />
-    </div>
-  );
-};
+//   return (
+//     <div className={styles.userRatingContainer}>
+//       <p className={styles.userRatingContainer__ratingBy}>Rating By : </p>
+//       <p className={styles.userRatingContainer__username}>{userName} </p>
+//       <StarRating rating={rating} setRating={handleChangeUserRating} />
+//     </div>
+//   );
+// };
 
-const Header = ({
-  media,
-  loading,
-}: {
-  media: ContentFragment;
-  loading?: boolean;
-}) => {
-  if (loading) {
-    return <HeaderSkeleton />;
-  }
+// const Header = ({
+//   media,
+//   loading,
+// }: {
+//   media: ContentFragment;
+//   loading?: boolean;
+// }) => {
+//   if (loading) {
+//     return <HeaderSkeleton />;
+//   }
 
-  const mediaInfo = getImage(media);
-  return (
-    <div className={styles.messagePanelHeader}>
-      <Icon size={34}>{mediaInfo?.icon}</Icon>
-      <h6 className={styles.messagePanelHeader__title}>
-        {media?.name || "Media Title"}
-      </h6>
-    </div>
-  );
-};
+//   const mediaInfo = getImage(media);
+//   return (
+//     <div className={styles.messagePanelHeader}>
+//       <Icon size={34}>{mediaInfo?.icon}</Icon>
+//       <h6 className={styles.messagePanelHeader__title}>
+//         {media?.name || "Media Title"}
+//       </h6>
+//     </div>
+//   );
+// };
 
-const HeaderSkeleton = () => {
-  return (
-    <div className={styles.messagePanelHeader}>
-      <Skeleton width={34} height={34} />
-      <Skeleton style={{ marginLeft: 10 }} height={"2rem"} width={"20rem"} />
-    </div>
-  );
-};
+// const HeaderSkeleton = () => {
+//   return (
+//     <div className={styles.messagePanelHeader}>
+//       <Skeleton width={34} height={34} />
+//       <Skeleton style={{ marginLeft: 10 }} height={"2rem"} width={"20rem"} />
+//     </div>
+//   );
+// };
 
-export default Comments;
+export default MediaComments;

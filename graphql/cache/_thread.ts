@@ -21,6 +21,7 @@ export const QUERY_POLICIES = {
       "$mediaType",
       "$mediaId",
       "$parentId",
+      "$blogId",
     ],
     merge(existing: any, incoming: any, { args }: any) {
       if (args.input.parentId) {

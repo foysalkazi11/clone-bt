@@ -16,6 +16,7 @@ interface ContentPreviewProps {
 }
 const ContentPreview = (props: ContentPreviewProps) => {
   const { content, setContents, onRemoveFile } = props;
+  // @ts-ignore
   useSubscription(SUBSCRIBE_CONTENT_UPLOAD, {
     variables: { fileId: content._id },
     onData({ data }) {
