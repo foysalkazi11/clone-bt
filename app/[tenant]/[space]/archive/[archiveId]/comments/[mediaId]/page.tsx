@@ -60,7 +60,12 @@ const dummyContent =
   '{"type":"doc","content":[{"type":"paragraph","attrs":{"textAlign":"left"},"content":[{"type":"text","text":"hello their"}]},{"type":"paragraph","attrs":{"textAlign":"left"}}]}';
 
 const MediaComments = ({ params, searchParams }: PageProps) => {
-  const { tenant, space, archiveId, mediaId } = params;
+  const { tenant, space, archiveId } = params;
+  const [prefix, id] = params.mediaId.split("_");
+  const mediaId = prefix === "mediaId" ? id : "";
+  const blogId = prefix === "blogId" ? id : "";
+  console.log({ mediaId, blogId });
+
   const router = useRouter();
   const { toSpace } = useNavigation();
   const user = useUser();
@@ -72,20 +77,20 @@ const MediaComments = ({ params, searchParams }: PageProps) => {
 
   // Id of the last message of previously fetched list
   const prevPosition = useRef("");
-  const {
-    data: mediaData,
-    loading: mediaLoading,
-    icon,
-  } = useGetAMediaData(mediaId);
-  const isBlog = mediaData?.getAMediaData?.linkType === LinkTypeEnum.Blog;
+  // const {
+  //   data: mediaData,
+  //   loading: mediaLoading,
+  //   icon,
+  // } = useGetAMediaData(mediaId);
+  // const isBlog = mediaData?.getAMediaData?.linkType === LinkTypeEnum.Blog;
 
-  const updateUserRating = useUpdateMediaRating();
-  const handleChangeUserRating = React.useCallback(
-    (newRating: number) => {
-      updateUserRating({ mediaId, rating: newRating, isBlogRating: isBlog });
-    },
-    [mediaId, isBlog, updateUserRating],
-  );
+  // const updateUserRating = useUpdateMediaRating();
+  // const handleChangeUserRating = React.useCallback(
+  //   (newRating: number) => {
+  //     updateUserRating({ mediaId, rating: newRating, isBlogRating: isBlog });
+  //   },
+  //   [mediaId, isBlog, updateUserRating],
+  // );
 
   const handleReset = () => {
     editorRef.current?.setPlaceholder("Write a message...");
@@ -100,9 +105,9 @@ const MediaComments = ({ params, searchParams }: PageProps) => {
       prevToken: "",
       space,
       mediaId,
-      blogId: "",
+      blogId,
     }),
-    [space, mediaId],
+    [space, mediaId, blogId],
   );
 
   // const { data, loading, fetchMore, subscribeToMore } = useSpaceMessage(
@@ -158,37 +163,33 @@ const MediaComments = ({ params, searchParams }: PageProps) => {
       headerProps: {
         backString: `${toSpace({ page: "archive" })}/${archiveId}`,
       },
-      mediaInfoProps: {
-        icon: icon,
-        loading: mediaLoading,
-        name: mediaData?.getAMediaData?.title || "No title",
-      },
-      userRatingProps: {
-        mediaId: mediaId,
-        loading: mediaLoading,
-        useRating: mediaData?.getAMediaData?.myRating || 0,
-        userName: user.name,
-        updateRating: handleChangeUserRating,
-      },
+      // mediaInfoProps: {
+      //   icon: icon,
+      //   loading: mediaLoading,
+      //   name: mediaData?.getAMediaData?.title || "No title",
+      // },
+      // userRatingProps: {
+      //   mediaId: mediaId,
+      //   loading: mediaLoading,
+      //   useRating: mediaData?.getAMediaData?.myRating || 0,
+      //   userName: user.name,
+      //   updateRating: handleChangeUserRating,
+      // },
       dataFetchingProps: {
-        variables: {
-          ...variables,
-          mediaId: isBlog ? "" : mediaId,
-          blogId: isBlog ? mediaData?.getAMediaData?._id : "",
-        },
+        variables,
       },
     };
   }, [
-    mediaData?.getAMediaData,
-    handleChangeUserRating,
-    mediaLoading,
-    user.name,
+    // mediaData?.getAMediaData,
+    // handleChangeUserRating,
+    // mediaLoading,
+    // user.name,
     variables,
-    isBlog,
-    mediaId,
+    // isBlog,
+    // mediaId,
     toSpace,
     archiveId,
-    icon,
+    // icon,
   ]);
 
   return (

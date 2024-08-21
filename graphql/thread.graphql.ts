@@ -32,6 +32,34 @@ export const GET_SPACE_MESSAGES = gql(`
       nextToken
       prevToken
       isFirstPage
+       blogInfo {
+      _id
+        averageRatings
+    myRating
+    ratingsCount
+    totalRatings
+      type
+      title
+      description
+      
+    }
+    mediaInfo {
+       _id
+        averageRatings
+    myRating
+    ratingsCount
+    totalRatings
+      type
+      mediaType
+      name
+      title
+      description
+      image
+      thumbnail
+      customThumbnail
+      linkType
+    }
+
       items {
         ...Message
       }

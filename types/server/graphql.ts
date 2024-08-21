@@ -720,13 +720,6 @@ export type FileMetaDataInput = {
   title?: InputMaybe<Scalars["String"]["input"]>;
 };
 
-export type FileRequiredFieldsInput = {
-  image: Scalars["String"]["input"];
-  name: Scalars["String"]["input"];
-  /**  1 */
-  url: Scalars["String"]["input"];
-};
-
 export type FileType = {
   __typename?: "FileType";
   _id?: Maybe<Scalars["String"]["output"]>;
@@ -1049,6 +1042,7 @@ export type MediaDataType = {
   audioMetaData?: Maybe<AudioMetaData>;
   author?: Maybe<Scalars["ID"]["output"]>;
   averageRatings?: Maybe<Scalars["Float"]["output"]>;
+  blogId?: Maybe<Scalars["ID"]["output"]>;
   createdAt?: Maybe<Scalars["String"]["output"]>;
   customThumbnail?: Maybe<Scalars["String"]["output"]>;
   /**  1 */
@@ -1328,6 +1322,7 @@ export type MentionedMessages = {
   __typename?: "MentionedMessages";
   _id?: Maybe<Scalars["String"]["output"]>;
   content?: Maybe<Scalars["String"]["output"]>;
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   roomInfo?: Maybe<BasicRoom>;
   senderInfo?: Maybe<UserProfile>;
   space?: Maybe<Scalars["String"]["output"]>;
@@ -1483,7 +1478,7 @@ export type Mutation = {
   addOrRemoveItemsOnGroups: Array<NewGroupItemsCount>;
   /**   Space Invite */
   createInvite: Scalars["String"]["output"];
-  /**   Message Copy */
+  /**   Message Mutations */
   createMessage?: Maybe<Message>;
   createMessageMention?: Maybe<MentionedMessages>;
   /**
@@ -1554,7 +1549,7 @@ export type Mutation = {
   togglePinMessage: Scalars["Boolean"]["output"];
   toggleUserOnlineStatus?: Maybe<UserOnlineStatus>;
   updateAGroup: Group;
-  updateFileInfo: Scalars["String"]["output"];
+  updateFileInfo: UpdatedMediaDataType;
   updateLastSpaceAccess: Scalars["String"]["output"];
   updateSystemRole: Scalars["String"]["output"];
   updateUser: Scalars["String"]["output"];
@@ -1873,9 +1868,9 @@ export type Notification = {
   participants?: Maybe<Scalars["Int"]["output"]>;
   rooms?: Maybe<Scalars["Int"]["output"]>;
   saved?: Maybe<Scalars["Int"]["output"]>;
-  space: Scalars["String"]["output"];
-  type: NotificationType;
-  userId: Scalars["String"]["output"];
+  space?: Maybe<Scalars["String"]["output"]>;
+  type?: Maybe<NotificationType>;
+  userId?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type NotificationInput = {
@@ -1886,6 +1881,18 @@ export enum NotificationType {
   DirectMessage = "DIRECT_MESSAGE",
   Mention = "MENTION",
   Room = "ROOM",
+}
+
+export enum NotificationTypeEnum {
+  App = "APP",
+  Blog = "BLOG",
+  Content = "CONTENT",
+  Meetup = "MEETUP",
+  Mention = "MENTION",
+  Message = "MESSAGE",
+  Participant = "PARTICIPANT",
+  Room = "ROOM",
+  Saved = "SAVED",
 }
 
 export type ParticipantMessageInput = {
@@ -2648,7 +2655,11 @@ export type Subscription = {
   /**   In the onCreateMessageMentioned, the targetUserId parameter refers to the user's own user Id. */
   onCreateMessageMentioned: MentionedMessages;
   onCreateMessageNotification: Notification;
-  onThumbnailUploadConfirmed: ThumbUploadConfirmation;
+  /**
+   *   onThumbnailUploadConfirmed(fileId: String!): ThumbUploadConfirmation!
+   *    @aws_subscribe(mutations: ["createThumbUploadNotification"])
+   */
+  onThumbnailUploadConfirmed: UpdatedMediaDataType;
   onUpdateUserStatus: UserOnlineStatus;
   /**
    *   onCreateUserMessage(
@@ -2686,7 +2697,7 @@ export type SubscriptionOnCreateMessageNotificationArgs = {
 };
 
 export type SubscriptionOnThumbnailUploadConfirmedArgs = {
-  fileId: Scalars["String"]["input"];
+  _id: Scalars["ID"]["input"];
 };
 
 export type SubscriptionOnUpdateUserStatusArgs = {
@@ -2782,13 +2793,62 @@ export type ThumbUploadConfirmation = {
 export type UpdateFileInfoInput = {
   audioMetaData?: InputMaybe<AudioMetaDataInput>;
   fileMetaData?: InputMaybe<FileMetaDataInput>;
-  fileRequiredFields?: InputMaybe<FileRequiredFieldsInput>;
+  image: Scalars["String"]["input"];
   imageMetaData?: InputMaybe<ImageMetaDataInput>;
-  linkMetaData?: InputMaybe<LinkMetaDataInput>;
   loading: Scalars["Boolean"]["input"];
   mediaId: Scalars["String"]["input"];
   mediaType: MediaTypeEnum;
+  name: Scalars["String"]["input"];
+  type?: InputMaybe<Scalars["String"]["input"]>;
+  /**  1 */
+  url: Scalars["String"]["input"];
   videoMetaData?: InputMaybe<VideoMetaDataInput>;
+};
+
+export type UpdatedMediaDataType = {
+  __typename?: "UpdatedMediaDataType";
+  _id: Scalars["ID"]["output"];
+  access?: Maybe<SpaceAccessEnum>;
+  audioMetaData?: Maybe<AudioMetaData>;
+  author?: Maybe<Scalars["ID"]["output"]>;
+  averageRatings?: Maybe<Scalars["Float"]["output"]>;
+  createdAt?: Maybe<Scalars["String"]["output"]>;
+  customThumbnail?: Maybe<Scalars["String"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  downloadUrl?: Maybe<Scalars["String"]["output"]>;
+  fileMetaData?: Maybe<FileMetaData>;
+  groupIds?: Maybe<Array<Group>>;
+  hash?: Maybe<Scalars["String"]["output"]>;
+  image?: Maybe<Scalars["String"]["output"]>;
+  imageHash?: Maybe<Scalars["String"]["output"]>;
+  imageMetaData?: Maybe<ImageMetaData>;
+  link?: Maybe<Scalars["String"]["output"]>;
+  linkMetaData?: Maybe<LinkMetaData>;
+  linkType?: Maybe<LinkTypeEnum>;
+  loading?: Maybe<Scalars["Boolean"]["output"]>;
+  location?: Maybe<Scalars["String"]["output"]>;
+  mediaType?: Maybe<MediaTypeEnum>;
+  modifiedAt?: Maybe<Scalars["String"]["output"]>;
+  myRating?: Maybe<Scalars["Float"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
+  platform?: Maybe<Platform>;
+  pricing?: Maybe<PricingType>;
+  ratingsCount?: Maybe<Scalars["Float"]["output"]>;
+  roomId?: Maybe<Scalars["String"]["output"]>;
+  roomInfo?: Maybe<BasicRoom>;
+  senderInfo?: Maybe<Member>;
+  size?: Maybe<Scalars["String"]["output"]>;
+  slug?: Maybe<Scalars["String"]["output"]>;
+  spaceId?: Maybe<Scalars["String"]["output"]>;
+  spaceInfo?: Maybe<BasicSpace>;
+  tags?: Maybe<Array<Scalars["String"]["output"]>>;
+  /**   author: Member */
+  thumbnail?: Maybe<Scalars["String"]["output"]>;
+  title?: Maybe<Scalars["String"]["output"]>;
+  totalRatings?: Maybe<Scalars["Float"]["output"]>;
+  type?: Maybe<Scalars["String"]["output"]>;
+  url?: Maybe<Scalars["String"]["output"]>;
+  videoMetaData?: Maybe<VideoMetaData>;
 };
 
 export type UrlMetaData = {
@@ -2796,7 +2856,6 @@ export type UrlMetaData = {
   _id?: Maybe<Scalars["String"]["output"]>;
   blogId?: Maybe<Scalars["String"]["output"]>;
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
-  createdBy?: Maybe<Scalars["ID"]["output"]>;
   /**  title */
   description?: Maybe<Scalars["String"]["output"]>;
   /**  description */
@@ -2807,6 +2866,7 @@ export type UrlMetaData = {
   /**  slug */
   name: Scalars["String"]["output"];
   platform?: Maybe<Platform>;
+  senderInfo?: Maybe<Scalars["ID"]["output"]>;
   url: Scalars["String"]["output"];
 };
 
@@ -3456,6 +3516,8 @@ export type ContentsQuery = {
       location?: string | null;
       size?: string | null;
       customThumbnail?: string | null;
+      linkType?: LinkTypeEnum | null;
+      blogId?: string | null;
       createdAt?: string | null;
       modifiedAt?: string | null;
       _id: string;
@@ -3486,20 +3548,6 @@ export type ContentsQuery = {
         _id: string;
       } | null;
     }>;
-  };
-};
-
-export type OnContentUploadSubscriptionVariables = Exact<{
-  fileId: Scalars["String"]["input"];
-}>;
-
-export type OnContentUploadSubscription = {
-  __typename?: "Subscription";
-  onThumbnailUploadConfirmed: {
-    __typename?: "ThumbUploadConfirmation";
-    fileId: string;
-    success?: boolean | null;
-    thumbnailUrl?: string | null;
   };
 };
 
@@ -3788,9 +3836,9 @@ export type SearchMessageQuery = {
 
 export type NotificationFragment = {
   __typename?: "Notification";
-  space: string;
-  userId: string;
-  type: NotificationType;
+  space?: string | null;
+  userId?: string | null;
+  type?: NotificationType | null;
   meetups?: number | null;
   rooms?: number | null;
   participants?: number | null;
@@ -3810,9 +3858,9 @@ export type NotificationsQuery = {
   __typename?: "Query";
   listNotification: {
     __typename?: "Notification";
-    space: string;
-    userId: string;
-    type: NotificationType;
+    space?: string | null;
+    userId?: string | null;
+    type?: NotificationType | null;
     meetups?: number | null;
     rooms?: number | null;
     participants?: number | null;
@@ -3835,9 +3883,9 @@ export type OnNotificationSubscription = {
   __typename?: "Subscription";
   onCreateMessageNotification: {
     __typename?: "Notification";
-    space: string;
-    userId: string;
-    type: NotificationType;
+    space?: string | null;
+    userId?: string | null;
+    type?: NotificationType | null;
     meetups?: number | null;
     rooms?: number | null;
     participants?: number | null;
@@ -4338,6 +4386,47 @@ export type ShelfFragment = {
   files?: Array<string> | null;
 };
 
+export type MediaContentFragment = {
+  __typename?: "MediaDataType";
+  _id: string;
+  name: string;
+  url: string;
+  type?: string | null;
+  image: string;
+  mediaType: MediaTypeEnum;
+  hash?: string | null;
+  thumbnail?: string | null;
+  downloadUrl?: string | null;
+  location?: string | null;
+  size?: string | null;
+  customThumbnail?: string | null;
+  linkType?: LinkTypeEnum | null;
+  blogId?: string | null;
+  createdAt?: string | null;
+  modifiedAt?: string | null;
+  title: string;
+  spaceInfo?: {
+    __typename?: "BasicSpace";
+    name: string;
+    slug: string;
+    spaceType: string;
+    _id: string;
+  } | null;
+  roomInfo?: {
+    __typename?: "BasicRoom";
+    slug: string;
+    _id?: string | null;
+  } | null;
+  senderInfo?: {
+    __typename?: "Member";
+    image?: string | null;
+    displayName?: string | null;
+    firstName?: string | null;
+    lastName?: string | null;
+    _id: string;
+  } | null;
+};
+
 export type CreateArchiveMutationVariables = Exact<{
   data: CreateNewSpaceArchive;
 }>;
@@ -4439,6 +4528,8 @@ export type ShelfContentQuery = {
       location?: string | null;
       size?: string | null;
       customThumbnail?: string | null;
+      linkType?: LinkTypeEnum | null;
+      blogId?: string | null;
       createdAt?: string | null;
       modifiedAt?: string | null;
       title: string;
@@ -4497,6 +4588,8 @@ export type CreateNewMediaDataMutation = {
       location?: string | null;
       size?: string | null;
       customThumbnail?: string | null;
+      linkType?: LinkTypeEnum | null;
+      blogId?: string | null;
       createdAt?: string | null;
       modifiedAt?: string | null;
       title: string;
@@ -4568,6 +4661,7 @@ export type GetAMediaDataQuery = {
     image: string;
     mediaType: MediaTypeEnum;
     linkType?: LinkTypeEnum | null;
+    blogId?: string | null;
     hash?: string | null;
     thumbnail?: string | null;
     location?: string | null;
@@ -5169,6 +5263,34 @@ export type SpaceMessageQuery = {
     nextToken?: string | null;
     prevToken?: string | null;
     isFirstPage?: boolean | null;
+    blogInfo?: {
+      __typename?: "SpaceBlog";
+      _id: string;
+      averageRatings?: number | null;
+      myRating?: number | null;
+      ratingsCount?: number | null;
+      totalRatings?: number | null;
+      type?: string | null;
+      title: string;
+      description?: string | null;
+    } | null;
+    mediaInfo?: {
+      __typename?: "MediaDataType";
+      _id: string;
+      averageRatings?: number | null;
+      myRating?: number | null;
+      ratingsCount?: number | null;
+      totalRatings?: number | null;
+      type?: string | null;
+      mediaType: MediaTypeEnum;
+      name: string;
+      title?: string | null;
+      description?: string | null;
+      image: string;
+      thumbnail?: string | null;
+      customThumbnail?: string | null;
+      linkType?: LinkTypeEnum | null;
+    } | null;
     items: Array<{
       __typename?: "Message";
       _id?: string | null;
@@ -6527,6 +6649,83 @@ export const ShelfFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<ShelfFragment, unknown>;
+export const MediaContentFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MediaContent" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "MediaDataType" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "url" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "hash" } },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "title" },
+            name: { kind: "Name", value: "name" },
+          },
+          { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
+          { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "location" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
+          { kind: "Field", name: { kind: "Name", value: "customThumbnail" } },
+          { kind: "Field", name: { kind: "Name", value: "linkType" } },
+          { kind: "Field", name: { kind: "Name", value: "blogId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "senderInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "modifiedAt" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<MediaContentFragment, unknown>;
 export const SpaceFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -8583,6 +8782,14 @@ export const ContentsDocument = {
                       },
                       {
                         kind: "Field",
+                        name: { kind: "Name", value: "linkType" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "blogId" },
+                      },
+                      {
+                        kind: "Field",
                         name: { kind: "Name", value: "spaceInfo" },
                         selectionSet: {
                           kind: "SelectionSet",
@@ -8693,65 +8900,6 @@ export const ContentsDocument = {
     },
   ],
 } as unknown as DocumentNode<ContentsQuery, ContentsQueryVariables>;
-export const OnContentUploadDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "subscription",
-      name: { kind: "Name", value: "OnContentUpload" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "fileId" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "String" },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "onThumbnailUploadConfirmed" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "fileId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "fileId" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "fileId" } },
-                { kind: "Field", name: { kind: "Name", value: "success" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "thumbnailUrl" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  OnContentUploadSubscription,
-  OnContentUploadSubscriptionVariables
->;
 export const GetContentDocument = {
   kind: "Document",
   definitions: [
@@ -12209,116 +12357,9 @@ export const ShelfContentDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
-                      { kind: "Field", name: { kind: "Name", value: "name" } },
-                      { kind: "Field", name: { kind: "Name", value: "url" } },
-                      { kind: "Field", name: { kind: "Name", value: "type" } },
-                      { kind: "Field", name: { kind: "Name", value: "image" } },
                       {
-                        kind: "Field",
-                        name: { kind: "Name", value: "mediaType" },
-                      },
-                      { kind: "Field", name: { kind: "Name", value: "hash" } },
-                      {
-                        kind: "Field",
-                        alias: { kind: "Name", value: "title" },
-                        name: { kind: "Name", value: "name" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "thumbnail" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "downloadUrl" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "location" },
-                      },
-                      { kind: "Field", name: { kind: "Name", value: "size" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "customThumbnail" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "spaceInfo" },
-                        selectionSet: {
-                          kind: "SelectionSet",
-                          selections: [
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "name" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "slug" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "spaceType" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "_id" },
-                            },
-                          ],
-                        },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "roomInfo" },
-                        selectionSet: {
-                          kind: "SelectionSet",
-                          selections: [
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "slug" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "_id" },
-                            },
-                          ],
-                        },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "senderInfo" },
-                        selectionSet: {
-                          kind: "SelectionSet",
-                          selections: [
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "image" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "displayName" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "firstName" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "lastName" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "_id" },
-                            },
-                          ],
-                        },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "createdAt" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "modifiedAt" },
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "MediaContent" },
                       },
                     ],
                   },
@@ -12328,6 +12369,78 @@ export const ShelfContentDocument = {
               ],
             },
           },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MediaContent" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "MediaDataType" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "url" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "hash" } },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "title" },
+            name: { kind: "Name", value: "name" },
+          },
+          { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
+          { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "location" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
+          { kind: "Field", name: { kind: "Name", value: "customThumbnail" } },
+          { kind: "Field", name: { kind: "Name", value: "linkType" } },
+          { kind: "Field", name: { kind: "Name", value: "blogId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "senderInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "modifiedAt" } },
         ],
       },
     },
@@ -12432,116 +12545,9 @@ export const CreateNewMediaDataDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
-                      { kind: "Field", name: { kind: "Name", value: "name" } },
-                      { kind: "Field", name: { kind: "Name", value: "url" } },
-                      { kind: "Field", name: { kind: "Name", value: "type" } },
-                      { kind: "Field", name: { kind: "Name", value: "image" } },
                       {
-                        kind: "Field",
-                        name: { kind: "Name", value: "mediaType" },
-                      },
-                      { kind: "Field", name: { kind: "Name", value: "hash" } },
-                      {
-                        kind: "Field",
-                        alias: { kind: "Name", value: "title" },
-                        name: { kind: "Name", value: "name" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "thumbnail" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "downloadUrl" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "location" },
-                      },
-                      { kind: "Field", name: { kind: "Name", value: "size" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "customThumbnail" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "spaceInfo" },
-                        selectionSet: {
-                          kind: "SelectionSet",
-                          selections: [
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "name" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "slug" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "spaceType" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "_id" },
-                            },
-                          ],
-                        },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "roomInfo" },
-                        selectionSet: {
-                          kind: "SelectionSet",
-                          selections: [
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "slug" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "_id" },
-                            },
-                          ],
-                        },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "senderInfo" },
-                        selectionSet: {
-                          kind: "SelectionSet",
-                          selections: [
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "image" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "displayName" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "firstName" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "lastName" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "_id" },
-                            },
-                          ],
-                        },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "createdAt" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "modifiedAt" },
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "MediaContent" },
                       },
                     ],
                   },
@@ -12549,6 +12555,78 @@ export const CreateNewMediaDataDocument = {
               ],
             },
           },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MediaContent" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "MediaDataType" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "url" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "hash" } },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "title" },
+            name: { kind: "Name", value: "name" },
+          },
+          { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
+          { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "location" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
+          { kind: "Field", name: { kind: "Name", value: "customThumbnail" } },
+          { kind: "Field", name: { kind: "Name", value: "linkType" } },
+          { kind: "Field", name: { kind: "Name", value: "blogId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "senderInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "modifiedAt" } },
         ],
       },
     },
@@ -12710,6 +12788,7 @@ export const GetAMediaDataDocument = {
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "mediaType" } },
                 { kind: "Field", name: { kind: "Name", value: "linkType" } },
+                { kind: "Field", name: { kind: "Name", value: "blogId" } },
                 { kind: "Field", name: { kind: "Name", value: "hash" } },
                 {
                   kind: "Field",
@@ -15044,6 +15123,88 @@ export const SpaceMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "nextToken" } },
                 { kind: "Field", name: { kind: "Name", value: "prevToken" } },
                 { kind: "Field", name: { kind: "Name", value: "isFirstPage" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "blogInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "averageRatings" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "myRating" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ratingsCount" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "totalRatings" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "type" } },
+                      { kind: "Field", name: { kind: "Name", value: "title" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "description" },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "mediaInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "averageRatings" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "myRating" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ratingsCount" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "totalRatings" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "type" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "mediaType" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      { kind: "Field", name: { kind: "Name", value: "title" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "description" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "thumbnail" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "customThumbnail" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "linkType" },
+                      },
+                    ],
+                  },
+                },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "items" },
