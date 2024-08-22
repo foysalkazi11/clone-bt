@@ -74,11 +74,16 @@ export const GET_CONTENTS = gql(`
 `);
 
 export const SUBSCRIBE_CONTENT_UPLOAD = gql(`
-  subscription OnContentUpload($fileId: String!) {
-    onThumbnailUploadConfirmed(fileId: $fileId) {
-      fileId
-      success
-      thumbnailUrl
+  subscription OnThumbnailUploadConfirmed($id: ID!) {
+    onThumbnailUploadConfirmed(_id: $id) {
+      _id
+      name
+      url
+      image
+      downloadUrl
+      loading
+      type
+      mediaType
     }
   }
 `);

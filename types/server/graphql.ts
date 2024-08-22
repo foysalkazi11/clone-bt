@@ -3551,6 +3551,25 @@ export type ContentsQuery = {
   };
 };
 
+export type OnThumbnailUploadConfirmedSubscriptionVariables = Exact<{
+  id: Scalars["ID"]["input"];
+}>;
+
+export type OnThumbnailUploadConfirmedSubscription = {
+  __typename?: "Subscription";
+  onThumbnailUploadConfirmed: {
+    __typename?: "UpdatedMediaDataType";
+    _id: string;
+    name?: string | null;
+    url?: string | null;
+    image?: string | null;
+    downloadUrl?: string | null;
+    loading?: boolean | null;
+    type?: string | null;
+    mediaType?: MediaTypeEnum | null;
+  };
+};
+
 export type GetContentQueryVariables = Exact<{
   mediaId: Scalars["String"]["input"];
 }>;
@@ -3666,6 +3685,7 @@ export type MentionFragment = {
   content?: string | null;
   space?: string | null;
   targetUserId?: string | null;
+  createdAt?: any | null;
   senderInfo?: {
     __typename?: "UserProfile";
     _id: string;
@@ -3689,6 +3709,7 @@ export type MentionsQuery = {
       content?: string | null;
       space?: string | null;
       targetUserId?: string | null;
+      createdAt?: any | null;
       senderInfo?: {
         __typename?: "UserProfile";
         _id: string;
@@ -3726,6 +3747,7 @@ export type OnMentionSubscription = {
     content?: string | null;
     space?: string | null;
     targetUserId?: string | null;
+    createdAt?: any | null;
     senderInfo?: {
       __typename?: "UserProfile";
       _id: string;
@@ -6470,6 +6492,7 @@ export const MentionFragmentDoc = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "targetUserId" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
         ],
       },
     },
@@ -8900,6 +8923,61 @@ export const ContentsDocument = {
     },
   ],
 } as unknown as DocumentNode<ContentsQuery, ContentsQueryVariables>;
+export const OnThumbnailUploadConfirmedDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "subscription",
+      name: { kind: "Name", value: "OnThumbnailUploadConfirmed" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "onThumbnailUploadConfirmed" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "_id" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "id" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
+                { kind: "Field", name: { kind: "Name", value: "loading" } },
+                { kind: "Field", name: { kind: "Name", value: "type" } },
+                { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  OnThumbnailUploadConfirmedSubscription,
+  OnThumbnailUploadConfirmedSubscriptionVariables
+>;
 export const GetContentDocument = {
   kind: "Document",
   definitions: [
@@ -9438,6 +9516,7 @@ export const MentionsDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "targetUserId" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
         ],
       },
     },
@@ -9608,6 +9687,7 @@ export const OnMentionDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "targetUserId" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
         ],
       },
     },

@@ -4,7 +4,6 @@ import { getClient } from "library/apollo/server";
 import { SpaceQuery, SpaceType } from "@type/graphql";
 import { ApolloQueryResult } from "@apollo/client";
 import StreamLayout from "./wrapper";
-import { headers } from "next/headers";
 import PanelProvider from "context/Panel.context";
 
 import styles from "./layout.module.scss";

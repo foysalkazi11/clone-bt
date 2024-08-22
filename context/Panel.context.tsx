@@ -1,7 +1,7 @@
 "use client";
 
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import { usePathname } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import React, {
   PropsWithChildren,
   createContext,
@@ -47,10 +47,15 @@ const PanelContext = createContext(DEFAULT_PANEL_CONTEXT);
 
 const PanelProvider = (prop: PropsWithChildren) => {
   const isTriggered = useRef<TPanel | null>(null);
-  const [state, setState] = useState(DEFAULT_PANEL_STATE);
 
+  const { meetup, breakoutRoom } = useParams<Params>();
   const pathname = usePathname();
   const isMobile = useMediaQuery("md");
+
+  const [state, setState] = useState({
+    ...DEFAULT_PANEL_STATE,
+    left: !Boolean(meetup || breakoutRoom),
+  });
 
   useLayoutEffect(() => {
     if (isMobile) {

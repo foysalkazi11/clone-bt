@@ -27,6 +27,8 @@ declare global {
     spaceType: TSpaceType;
     space: string;
     room: string;
+    meetup: string;
+    breakoutRoom: string;
   };
 
   type TUserFilterCriteria = {
