@@ -1,0 +1,37 @@
+@import "mixins";
+
+.wrapper {
+  overflow: auto;
+  @include sidePanelPaddingWrapper;
+}
+
+.actions {
+  @include flex(between);
+  color: #2d3748;
+  margin-bottom: 3rem;
+  & > button {
+    color: #2d3748;
+    > svg {
+      color: #2d3748;
+      margin-right: 5px;
+    }
+  }
+}
+
+.toggle {
+  display: flex;
+  li {
+    transition: 0.3s color;
+    &:not(:last-child) {
+      margin-right: 1rem;
+    }
+    &.active svg,
+    &:hover svg {
+      color: var(--primary-color, #fe5d1f);
+    }
+  }
+}
+
+.participants {
+  @include contentGridLayout;
+}

@@ -13,23 +13,27 @@ import RoomProvider from "context/Room.context";
 
 interface SpaceLayoutProps {
   params: Params;
-  children: React.ReactNode;
-  left: React.ReactNode;
+  // Left Panel
+  sidemenu: React.ReactNode;
+  // Center Panel
   center: React.ReactNode;
-  right: JSX.Element;
+  // Right Panel
+  children: React.ReactNode;
 }
 const regex = /rooms\/([^\/]+)/;
 async function SpaceLayout(props: SpaceLayoutProps) {
-  const { children, params, center } = props;
+  const { children, params, center, sidemenu } = props;
   const { space } = params;
+
+  console.log(params);
 
   const isHome = space === "home";
 
   const client = getClient();
 
-  const { data: mySpaces } = await client.query({
-    query: GET_MY_SPACES,
-  });
+  // const { data: mySpaces } = await client.query({
+  //   query: GET_MY_SPACES,
+  // });
 
   const { data } = isHome
     ? DEFAULT_SPACE
@@ -45,13 +49,8 @@ async function SpaceLayout(props: SpaceLayoutProps) {
       <RoomProvider space={space}>
         <PanelProvider>
           <div className={styles.container}>
-            <Sidemenu
-              isHome={isHome}
-              params={params}
-              spaces={mySpaces["getMySpaces"]}
-              archives={[]}
-            />
-            {center}
+            {/* {sidemenu} */}
+            {/* {center} */}
             <StreamLayout>{children}</StreamLayout>
           </div>
         </PanelProvider>
