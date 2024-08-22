@@ -86,12 +86,21 @@ const BlogEditor = (props: BlogDetailsProps) => {
       setTitle(blog?.title);
       setIsEditMode(true);
 
-      const content = JSON.parse(blog.body!);
-      editor!.commands.setContent(content);
+      // const content = JSON.parse(blog.body!);
+      // if (editor) {
+      //   editor?.commands.setContent(content);
+      // }
     },
   });
 
   const blog = data?.getASpaceBlogById ?? null;
+
+  useEffect(() => {
+    if (editor && blog) {
+      const content = JSON.parse(blog?.body!);
+      editor?.commands.setContent(content);
+    }
+  }, [editor, blog]);
 
   const [createBlog, { loading: createLoading }] = useMutation(
     CREATE_SPACE_BLOG,

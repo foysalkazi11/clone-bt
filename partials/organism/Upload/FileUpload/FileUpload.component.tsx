@@ -17,6 +17,8 @@ export type TFileInfo = {
   hash: string;
   file: File;
   isUpdatedBacked: boolean;
+  size?: number;
+  duration?: number;
 };
 
 type FileUploadProps = {
@@ -128,16 +130,33 @@ const FileUpload = ({
     if (fileRejections.length > 0) return;
 
     if (acceptedFiles.length > 0) {
-      const newFiles: TFileInfo[] = acceptedFiles.map((file, i) => ({
-        uploadProgress: 0,
-        url: "",
-        hash: "",
-        thumbnail: "",
-        downloadPath: "",
-        id: `${Date.now()}-${i}-${file.name}`,
-        file,
-        isUpdatedBacked: false,
-      }));
+      const newFiles: TFileInfo[] = acceptedFiles.map((file, i) => {
+        let item = {
+          uploadProgress: 0,
+          url: "",
+          hash: "",
+          thumbnail: "",
+          downloadPath: "",
+          id: `${Date.now()}-${i}-${file.name}`,
+          file,
+          isUpdatedBacked: false,
+          size: file.size, //`File size bytes`
+          duration: 0, // in seconds
+        };
+
+        const fileType = file.type;
+        if (fileType.startsWith("audio") || fileType.startsWith("video")) {
+          const elementType = fileType.startsWith("audio") ? "audio" : "video";
+          let dataURL = URL.createObjectURL(file);
+          let el = document.createElement(elementType);
+          el.src = dataURL;
+          el.onloadedmetadata = () => {
+            item.duration = el.duration;
+          };
+        }
+
+        return item;
+      });
 
       setUploadedFiles((prev) => [...newFiles, ...prev]);
       onUpload(newFiles);
