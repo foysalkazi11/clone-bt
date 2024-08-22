@@ -29,7 +29,7 @@ export type TSpaceType = keyof typeof SETTINGS_MENU;
 export type TLink = {
   link: string;
   title: string;
-  icon: IconDefinition | string;
+  icon: IconDefinition;
   size?: number;
 };
 
@@ -57,7 +57,7 @@ export const COMMON_SPACE_DETAILS_SETTINGS_MENU = [
   {
     link: routes.settings.community.profile,
     title: "Profile",
-    icon: "profile_single",
+    icon: faCircleUser,
     size: 30,
   },
   // {
@@ -89,7 +89,7 @@ export const SETTINGS_MENU = {
       link: routes.settings.space.profile,
       title: "Profile",
       // icon: "profile_multiple",
-      icon :  faUser,
+      icon: faUser,
       size: 30,
     },
     { link: routes.settings.space.spaces, title: "Spaces", icon: faGrid2 },
@@ -115,7 +115,7 @@ export const ROOM_SETTINGS_MENU = [
   {
     link: routes.settings.room.profile,
     title: "Profile",
-    icon: "profile_single",
+    icon: faCircleUser,
     size: 30,
   },
 
@@ -156,52 +156,4 @@ export const LIBRARY_MENU_FOR_MEETUP: TLink[] = [
 
 export const SETTINGS_MENU_FOR_MEETUP: TLink[] = [
   { link: routes.settings_meetup.mirror, title: "Mirror", icon: faSquarePen },
-];
-
-export const menuItemsData = [
-  {
-    title: "Home",
-    url: "/",
-  },
-  {
-    title: "Services",
-    url: "/services",
-    submenu: [
-      {
-        title: "Web Design",
-        url: "web-design",
-      },
-      {
-        title: "Web Development",
-        url: "web-dev",
-        submenu: [
-          {
-            title: "Frontend",
-            url: "frontend",
-          },
-          {
-            title: "Backend",
-            submenu: [
-              {
-                title: "NodeJS",
-                url: "node",
-              },
-              {
-                title: "PHP",
-                url: "php",
-              },
-            ],
-          },
-        ],
-      },
-      {
-        title: "SEO",
-        url: "seo",
-      },
-    ],
-  },
-  {
-    title: "About",
-    url: "/about",
-  },
 ];

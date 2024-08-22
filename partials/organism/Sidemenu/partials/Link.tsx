@@ -49,25 +49,11 @@ const Link = (props: LinkProps) => {
       className={`${styles.link} ${active ? styles["link--active"] : ""} `}
       onClick={onResetNotification}
     >
-      {typeof icon === "string" ? (
-        <Icon className={styles.link__icon} size={size}>
-          {icon}
-        </Icon>
-      ) : (
-        <Icon
-          className={styles.link__icon}
-          icon={icon}
-          size={size}
-          // color="#fd5109"
-        />
-      )}
-
+      <Icon className={styles.link__icon} icon={icon} size={size} />
       <h4>{title}</h4>
-      {notification && +notification !== 0 ? (
+      {/* {notification && +notification !== 0 && (
         <span className={styles.link__notification}>{notification}</span>
-      ) : (
-        ""
-      )}
+      )} */}
     </Anchor>
   );
 };

@@ -33,6 +33,7 @@ interface MenuLinkProps {
   space?: string;
   spaceType: TSpaceType;
   archives?: GetArchivesQuery["getAllSpaceArchives"];
+  isRoom?: boolean;
 }
 
 export const SpaceMenu = (props: { spaces: MySpacesQuery["getMySpaces"] }) => {
@@ -71,10 +72,9 @@ export const SpaceMenu = (props: { spaces: MySpacesQuery["getMySpaces"] }) => {
 
 type TMenuKey = keyof NotificationsQuery["listNotification"];
 const LibraryMenu = (props: MenuLinkProps) => {
-  const { activeMenu, spaceType } = props;
+  const { activeMenu, spaceType, isRoom } = props;
 
   const navigate = useNavigation();
-  const { isRoom, slug } = useRoom();
   const { space, archiveId } = useParams<Params & { archiveId: string }>();
 
   // const { cache } = useApolloClient();
@@ -93,7 +93,7 @@ const LibraryMenu = (props: MenuLinkProps) => {
   const { data } = useQuery(GET_ARCHIVES, {
     variables: {
       spaceId: space,
-      roomId: slug,
+      // roomId: slug,
     },
   });
 
@@ -122,13 +122,14 @@ const LibraryMenu = (props: MenuLinkProps) => {
             link={navigate.toSpace({
               spaceType: spaceType,
               page: menu.link,
-              ...(slug
-                ? {
-                    queryParams: {
-                      room: slug,
-                    },
-                  }
-                : {}),
+              // extension: ["rooms", menu.link],
+              // ...(slug
+              //   ? {
+              //       queryParams: {
+              //         room: slug,
+              //       },
+              //     }
+              //   : {}),
             })}
             icon={menu.icon}
             rightPanel
