@@ -13,11 +13,11 @@ const nextConfig = {
     return [
       {
         source: "/:tenant/:space/rooms/:room/:path*",
-        destination: "/:tenant/:space/rooms/:room/:path*",
+        destination: "/:tenant/:space/:room/:path*",
       },
       {
         source: `/:tenant/:space/:path*`,
-        destination: "/:tenant/:space/rooms/room/:path*",
+        destination: "/:tenant/:space/room/:path*",
       },
     ];
   },
