@@ -26,6 +26,25 @@ gql(`
           customThumbnail
           linkType
           blogId
+          averageRatings
+          myRating
+          ratingsCount
+          totalRatings
+          tags
+            audioMetaData {
+              duration
+            }
+            videoMetaData {
+              duration
+            }
+             linkMetaData {
+              canonicalUrl
+            }
+            pricing {
+              cost
+              currency
+              discount
+            }
         spaceInfo {
           name
           slug
