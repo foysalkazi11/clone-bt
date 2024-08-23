@@ -58,6 +58,7 @@ const LinkUpload = ({
         link: response?.link || "",
         image: response?.image || "",
         title: response?.title || "",
+        url: response?.url || "",
       };
       setLinkInfo((pre) => [newLink, ...(pre || [])]);
       methods.reset();

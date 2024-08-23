@@ -351,7 +351,7 @@ export function getImage(media: Content) {
     thumbnail: media?.customThumbnail || media?.image || "",
     icon: FILE_TYPE_ICONS[
       media?.mediaType === MediaTypeEnum.File
-        ? media.type ?? "unknown"
+        ? getFileExtension(media?.url || "unknown")
         : media?.mediaType
     ],
   };

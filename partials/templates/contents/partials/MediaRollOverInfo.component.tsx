@@ -4,6 +4,8 @@ import { MediaDataType, MediaTypeEnum } from "@type/graphql";
 import getUserName from "utils/string/userName";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import getLocaleDateString from "utils/date/getLocaleDateString";
+import { formatDuration, formatFileSize } from "utils/string/convertFileData";
+import getFileExtension from "utils/string/getFileExtension";
 
 type MediaInfoProps = {
   info: { [key: string]: string };
@@ -93,16 +95,27 @@ export const arrangeMetadataInfo = (
     totalRatings,
     averageRatings,
     location,
+    link,
   } = media;
   const userName = getUserName(senderInfo);
   const metadata: { [key: string]: string } = {};
-  metadata["Formate"] = capitalizeFirstLetter(mediaType?.toLowerCase() || "");
-  metadata["Size"] = mediaType === MediaTypeEnum.Link ? "" : media?.size || "";
+  metadata["Formate"] =
+    mediaType === MediaTypeEnum.File
+      ? `${capitalizeFirstLetter(mediaType?.toLowerCase() || "")}/${getFileExtension(url || "unknown")}`
+      : capitalizeFirstLetter(mediaType?.toLowerCase() || "");
+  metadata["Size"] =
+    mediaType === MediaTypeEnum.Link
+      ? ""
+      : formatFileSize(parseFloat(media?.size || "0"));
   metadata["Source Link"] =
-    mediaType === MediaTypeEnum.Link ? linkMetaData?.canonicalUrl || "" : "";
+    mediaType === MediaTypeEnum.Link
+      ? linkMetaData?.canonicalUrl || link || url || ""
+      : "";
   metadata["Duration"] =
     mediaType === MediaTypeEnum.Audio || mediaType === MediaTypeEnum.Video
-      ? audioMetaData?.duration || videoMetaData?.duration || ""
+      ? formatDuration(
+          parseFloat(audioMetaData?.duration || videoMetaData?.duration || "0"),
+        )
       : "";
   metadata["Total Rating"] = totalRatings?.toString() || "";
   metadata["average Rating"] = averageRatings?.toString() || "";

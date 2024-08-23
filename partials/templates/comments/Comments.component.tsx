@@ -198,11 +198,14 @@ const Comments = ({
         useRating: blogInfo.myRating || 0,
         userName: user.name,
         updateRating: (newRating: number) => {
-          updateUserRating({
-            mediaId: variables.blogId || "",
-            rating: newRating,
-            isBlogRating: true,
-          });
+          updateUserRating(
+            {
+              mediaId: variables.blogId || "",
+              rating: newRating,
+              isBlogRating: true,
+            },
+            "blog",
+          );
         },
       };
     }
