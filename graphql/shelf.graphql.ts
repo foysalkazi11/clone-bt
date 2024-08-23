@@ -26,6 +26,25 @@ gql(`
           customThumbnail
           linkType
           blogId
+          averageRatings
+          myRating
+          ratingsCount
+          totalRatings
+          tags
+            audioMetaData {
+              duration
+            }
+            videoMetaData {
+              duration
+            }
+             linkMetaData {
+              canonicalUrl
+            }
+            pricing {
+              cost
+              currency
+              discount
+            }
         spaceInfo {
           name
           slug
@@ -144,6 +163,7 @@ export const LINK_PREVIEW = gql(`
 			name
 			favicon
 		}
+    url
   }
 }
 `);
@@ -151,6 +171,7 @@ export const LINK_PREVIEW = gql(`
 export const GET_A_MEDIA_DATA = gql(`
 query GetAMediaData($mediaId: String!) {
   getAMediaData(mediaId: $mediaId) {
+  ...MediaContent
     _id
     createdAt
     modifiedAt
@@ -199,6 +220,7 @@ query GetAMediaData($mediaId: String!) {
 export const EDIT_A_MEDIA_DATA = gql(`
 mutation EditAMediaData($input: EditMediaFileInput!) {
   editAMediaData(input: $input) {
+  ...MediaContent
      _id
     createdAt
     modifiedAt

@@ -37,8 +37,6 @@ import getFileExtension from "utils/string/getFileExtension";
 import TippyTooltip from "library/tippy";
 import MediaRollOverInfo from "./partials/MediaRollOverInfo.component";
 import getUserName from "utils/string/userName";
-import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
-import getLocaleDateString from "utils/date/getLocaleDateString";
 import Viewer, { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import { getPlaceholderImage } from "utils/image/getImage";
 
@@ -93,7 +91,6 @@ const ContentList = (props: ContentListProps) => {
             roomInfo,
             spaceInfo,
             createdAt,
-            //media,
             modifiedAt,
             linkType,
             blogId,
@@ -115,30 +112,7 @@ const ContentList = (props: ContentListProps) => {
                   <MediaRollOverInfo
                     thumbnail={thumbnail || getPlaceholderImage()}
                     name={name || ""}
-                    info={[
-                      { Size: media?.size || "" },
-                      {
-                        Formate: capitalizeFirstLetter(
-                          mediaType?.toLowerCase() || "",
-                        ),
-                      },
-                      {
-                        "Date Added": getLocaleDateString(
-                          new Date(createdAt || ""),
-                        ),
-                      },
-                      {
-                        "Date Modified": getLocaleDateString(
-                          new Date(modifiedAt || createdAt || ""),
-                        ),
-                      },
-                      {
-                        "Date Created": getLocaleDateString(
-                          new Date(createdAt || ""),
-                        ),
-                      },
-                      { "Added by": userName },
-                    ]}
+                    media={media as MediaDataType}
                   />
                 }
               >
@@ -377,7 +351,7 @@ export function getImage(media: Content) {
     thumbnail: media?.customThumbnail || media?.image || "",
     icon: FILE_TYPE_ICONS[
       media?.mediaType === MediaTypeEnum.File
-        ? media.type ?? "unknown"
+        ? getFileExtension(media?.url || "unknown")
         : media?.mediaType
     ],
   };

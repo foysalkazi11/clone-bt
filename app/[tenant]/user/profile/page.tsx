@@ -102,37 +102,37 @@ const optionsListForCities = cities.map((city) => {
 //   };
 // });
 
-const userSchema = z
-  .object({
-    displayName: z.string().nullable(),
-    firstName: z.string().nullable(),
-    lastName: z.string().nullable(),
-    image: z.any(),
-    role: z.string().nullable(),
-    email: z.string().email(),
-    location: z.string().nullable(),
-    description: z.string().nullable(),
-    timeZone: z.string().nullable(),
-    phoneNumber: z
-      .string()
-      .regex(/^[0-9]{10}$/)
-      .or(z.literal("")),
-    countryCode: z
-      .string()
-      .regex(/^\+\d+$/)
-      .or(z.literal("")),
-  })
-  .refine(
-    (data) => {
-      // Both fields can be empty, but if one is filled, the other must be filled as well
-      const { countryCode, phoneNumber } = data;
-      return (!countryCode && !phoneNumber) || (countryCode && phoneNumber);
-    },
-    {
-      message: "Both country code and phone number must be filled",
-      path: ["countryCode", "phoneNumber"],
-    },
-  );
+const userSchema = z.object({
+  displayName: z.string().nullable(),
+  firstName: z.string().nullable(),
+  lastName: z.string().nullable(),
+  image: z.any(),
+  role: z.string().nullable(),
+  email: z.string().email(),
+  location: z.string().nullable(),
+  description: z.string().nullable(),
+  timeZone: z.string().nullable(),
+  title: z.string().nullable(),
+  // phoneNumber: z
+  //   .string()
+  //   .regex(/^[0-9]{10}$/)
+  //   .or(z.literal("")),
+  // countryCode: z
+  //   .string()
+  //   .regex(/^\+\d+$/)
+  //   .or(z.literal("")),
+});
+// .refine(
+//   (data) => {
+//     // Both fields can be empty, but if one is filled, the other must be filled as well
+//     const { countryCode, phoneNumber } = data;
+//     return (!countryCode && !phoneNumber) || (countryCode && phoneNumber);
+//   },
+//   {
+//     message: "Both country code and phone number must be filled",
+//     path: ["countryCode", "phoneNumber"],
+//   },
+// );
 type TUser = z.infer<typeof userSchema>;
 const userDefault: TUser = {
   displayName: "",
@@ -144,8 +144,9 @@ const userDefault: TUser = {
   location: "",
   description: "",
   timeZone: "",
-  phoneNumber: "",
-  countryCode: "",
+  title: "",
+  // phoneNumber: "",
+  // countryCode: "",
 };
 
 const UserProfile = ({ params }: { params: { tenant: string } }) => {
@@ -178,8 +179,9 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
         location: user?.location,
         description: user?.description,
         timeZone: user?.timeZone,
-        phoneNumber: phoneNumber,
-        countryCode: countryCode,
+        // phoneNumber: phoneNumber,
+        // countryCode: countryCode,
+        title: user?.title,
       });
     },
   });
@@ -226,6 +228,7 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
             description: data.description,
             timeZone: data.timeZone,
             phoneNumber,
+            title: data.title,
           },
         },
       },
@@ -243,7 +246,10 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
       <Hero />
       <div className="container">
         <FormProvider {...methods}>
-          <div className={styles.userContentContainer}>
+          <form
+            className={styles.userContentContainer}
+            onSubmit={methods.handleSubmit(onUserUpdate)}
+          >
             <div className={styles.userContentContainer__left}>
               <Summary {...user?.getUserInfo!} />
             </div>
@@ -260,7 +266,7 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
                 ref={phoneNumberRef}
               />
             </div>
-          </div>
+          </form>
         </FormProvider>
       </div>
     </div>
@@ -312,7 +318,7 @@ const Profile = React.forwardRef(
       onSubmit,
     }: {
       loading: boolean;
-      onSubmit: SubmitHandler<TUser>;
+      onSubmit?: SubmitHandler<TUser>;
     },
     ref,
   ) => {
@@ -328,12 +334,12 @@ const Profile = React.forwardRef(
 
     // const phoneNumberRef = useRef<IntlTelInputRef>(null);
     // select country code
-    const handleSelectCounterCode = async (value: {
-      label: string;
-      value: string;
-    }) => {
-      setValue("countryCode", value.value);
-    };
+    // const handleSelectCounterCode = async (value: {
+    //   label: string;
+    //   value: string;
+    // }) => {
+    //   setValue("countryCode", value.value);
+    // };
 
     // select location
     const handleLocationSelect = async (value: TDropdownListObj) => {
@@ -359,9 +365,9 @@ const Profile = React.forwardRef(
           setTabValue={setTabValue}
         >
           <TabContent id="About" value={tabValue} className="mt-50">
-            <form
+            <div
               className={styles.userAboutContainer}
-              onSubmit={handleSubmit(onSubmit)}
+              // onSubmit={handleSubmit(onSubmit)}
             >
               <div className="">
                 <Textfield label="First Name" name="firstName" />
@@ -408,6 +414,9 @@ const Profile = React.forwardRef(
                   handleLocationSelect={handleLocationSelect}
                 />
               </div>
+              <div className="">
+                <Textfield label="Title" name="title" type="text" />
+              </div>
 
               <fieldset className="flex jc-center">
                 {/* <Button
@@ -428,7 +437,7 @@ const Profile = React.forwardRef(
                   {loading ? <Spinner /> : "Update"}
                 </Button>
               </fieldset>
-            </form>
+            </div>
           </TabContent>
         </TabMenu>
       </div>

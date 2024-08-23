@@ -147,9 +147,10 @@
 
 .propertiesContainer {
   width: 100%;
-  display: grid;
-  grid-template-columns: 2fr 3fr;
-  grid-template-rows: auto;
+  // display: grid;
+  // grid-template-columns: 2fr 3fr;
+  // grid-template-rows: auto;
+  display: flex;
   font-size: 1.4rem;
   color: var(--color-black-1);
   padding-bottom: 0.5rem;
@@ -158,8 +159,14 @@
   &--property {
     font-weight: 600;
     text-align: end;
+    width: 40%;
+    flex-shrink: 0;
   }
   &--value {
     font-weight: 400;
+    width: 60%;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    word-break: break-word;
   }
 }

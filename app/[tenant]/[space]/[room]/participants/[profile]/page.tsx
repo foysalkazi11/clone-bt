@@ -91,10 +91,10 @@ const ProfileFeed = ({ params }: PageProps) => {
                 {`${member?.phoneNumber}`}
               </p>
             )}
-            {member?.role && (
+            {member?.title && (
               <p className={styles.summary__info__text}>
                 <FontAwesomeIcon icon={faPersonCircleCheck} className="mr-5" />
-                {`${capitalizeFirstLetter(member?.role?.toLowerCase() || "")}`}
+                {`${capitalizeFirstLetter(member?.title?.toLowerCase() || "")}`}
               </p>
             )}
           </div>

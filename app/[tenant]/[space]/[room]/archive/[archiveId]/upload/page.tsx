@@ -12,7 +12,12 @@ import FileUpload, {
   TFileInfo,
 } from "@atomic/organism/Upload/FileUpload/FileUpload.component";
 import useCreateNewMediaData from "hooks/api/useCreateNewMediaData";
-import { LinkTypeEnum, MediaTypeEnum, NewMediaDataInput } from "@type/graphql";
+import {
+  LinkTypeEnum,
+  MediaFileInput,
+  MediaTypeEnum,
+  NewMediaDataInput,
+} from "@type/graphql";
 import LinkUpload, {
   TLinkInfo,
 } from "@atomic/organism/Upload/LinkUpload/LinkUpload.component";
@@ -29,8 +34,15 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
   // link upload to backend
   const onLinkUploadToBacked = async (linkInfos: TLinkInfo[]) => {
     const links: NewMediaDataInput["files"] = linkInfos?.map((link) => {
-      const { __typename, isUpdatedBackend, platform, title, _id, ...rest } =
-        link;
+      const {
+        __typename,
+        isUpdatedBackend,
+        platform,
+        title,
+        _id,
+        url,
+        ...rest
+      } = link;
       return {
         ...rest,
         name: title,
@@ -41,6 +53,9 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
         platform: {
           name: platform?.name,
           favicon: platform?.favicon,
+        },
+        linkMetaData: {
+          canonicalUrl: url || rest.link || "",
         },
       };
     });
@@ -66,32 +81,50 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
         thumbnail,
         downloadPath: downloadUrl,
         id,
+        size,
+        duration,
       } = singleFile;
 
-      if (file.type.startsWith("image")) {
-        files.push({
-          imageHash: hash,
-          url,
-          name: file.name,
-          mediaType: MediaTypeEnum.Image,
-          image: thumbnail || url,
-          downloadUrl,
-          type: file.type,
-          // _id: id,
-        });
-      } else {
-        files.push({
-          type: file.type,
-          name: file.name,
-          image: thumbnail,
-          url,
-          downloadUrl,
-          mediaType: MediaTypeEnum.File,
+      let item: MediaFileInput = {
+        imageHash: hash,
+        url,
+        name: file.name,
+        mediaType: MediaTypeEnum.Image, // for start with default
+        image: thumbnail || url,
+        downloadUrl,
+        type: file.type,
+        size: size?.toString(),
+      };
 
-          // _id: id,
-        });
+      if (file.type.startsWith("image")) {
+        // it already exists
+        // logic for avoiding overwriting
+      } else if (file.type.startsWith("audio")) {
+        item = {
+          ...item,
+          mediaType: MediaTypeEnum.Audio,
+          audioMetaData: {
+            duration: duration?.toString(),
+          },
+        };
+      } else if (file.type.startsWith("video")) {
+        item = {
+          ...item,
+          mediaType: MediaTypeEnum.Video,
+          videoMetaData: {
+            duration: duration?.toString(),
+          },
+        };
+      } else {
+        item = {
+          ...item,
+          mediaType: MediaTypeEnum.File,
+        };
       }
+
+      files.push(item);
     });
+
     try {
       await addToNewMediaData({ archiveId, files });
       return;

@@ -21,25 +21,25 @@ const useUpdateMediaRating = () => {
           if (updateRatingFrom === "shelf") {
             // Update the local cache with the new rating data
             // new to update listMessagesForSpace mediaInfo for mediaId , blogInfo for blogId
-            // cache.updateQuery(
-            //   {
-            //     query: GET_A_MEDIA_DATA,
-            //     variables: { mediaId: input.mediaId },
-            //   },
-            //   (data) => {
-            //     if (!data?.getAMediaData) return data;
-            //     const rating = ratingData.data?.addMediaRating;
-            //     return {
-            //       getAMediaData: {
-            //         ...data.getAMediaData,
-            //         myRating: rating?.myRating,
-            //         averageRatings: rating?.averageRatings,
-            //         totalRatings: rating?.totalRatings,
-            //         ratingsCount: rating?.ratingsCount,
-            //       },
-            //     };
-            //   },
-            // );
+            cache.updateQuery(
+              {
+                query: GET_A_MEDIA_DATA,
+                variables: { mediaId: input.mediaId },
+              },
+              (data) => {
+                if (!data?.getAMediaData) return data;
+                const rating = ratingData.data?.addMediaRating;
+                return {
+                  getAMediaData: {
+                    ...data.getAMediaData,
+                    myRating: rating?.myRating,
+                    averageRatings: rating?.averageRatings,
+                    totalRatings: rating?.totalRatings,
+                    ratingsCount: rating?.ratingsCount,
+                  },
+                };
+              },
+            );
           }
         },
       });
