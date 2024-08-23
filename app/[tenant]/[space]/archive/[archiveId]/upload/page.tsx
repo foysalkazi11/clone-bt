@@ -34,8 +34,15 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
   // link upload to backend
   const onLinkUploadToBacked = async (linkInfos: TLinkInfo[]) => {
     const links: NewMediaDataInput["files"] = linkInfos?.map((link) => {
-      const { __typename, isUpdatedBackend, platform, title, _id, ...rest } =
-        link;
+      const {
+        __typename,
+        isUpdatedBackend,
+        platform,
+        title,
+        _id,
+        url,
+        ...rest
+      } = link;
       return {
         ...rest,
         name: title,
@@ -46,6 +53,9 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
         platform: {
           name: platform?.name,
           favicon: platform?.favicon,
+        },
+        linkMetaData: {
+          canonicalUrl: url || rest.link || "",
         },
       };
     });

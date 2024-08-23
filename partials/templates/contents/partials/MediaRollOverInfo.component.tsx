@@ -95,6 +95,7 @@ export const arrangeMetadataInfo = (
     totalRatings,
     averageRatings,
     location,
+    link,
   } = media;
   const userName = getUserName(senderInfo);
   const metadata: { [key: string]: string } = {};
@@ -107,7 +108,9 @@ export const arrangeMetadataInfo = (
       ? ""
       : formatFileSize(parseFloat(media?.size || "0"));
   metadata["Source Link"] =
-    mediaType === MediaTypeEnum.Link ? linkMetaData?.canonicalUrl || "" : "";
+    mediaType === MediaTypeEnum.Link
+      ? linkMetaData?.canonicalUrl || link || url || ""
+      : "";
   metadata["Duration"] =
     mediaType === MediaTypeEnum.Audio || mediaType === MediaTypeEnum.Video
       ? formatDuration(
