@@ -34,6 +34,8 @@ import Link from "@tiptap/extension-link";
 import Mention from "@tiptap/extension-mention";
 import { format, isToday } from "date-fns";
 import { useIsMounted } from "hooks/interface/useIsMounted";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 type TList = SearchMessageQuery["listMessagesForSpace"]["items"][number];
 interface ThreadHeaderProps {
@@ -58,6 +60,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     );
   }, [data?.listMessagesForSpace?.items]);
   const isMount = useIsMounted();
+  const navigation = useNavigation();
 
   const isMobile = useMediaQuery("md");
   const handleSearchMessage = async (searchText: string) => {
@@ -94,7 +97,15 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
       return {
         headline: name,
         icon: faDoorOpen,
-        onGoBack: exitRoom!,
+        onGoBack: () =>
+          router.push(
+            navigation.toSpace(
+              {
+                page: routes.library.rooms,
+              },
+              false,
+            ),
+          ),
       };
     }
     // Space
@@ -118,11 +129,11 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
       return { headline: "", icon: null, onGoBack: null };
     }
   }, [
-    exitRoom,
     isHome,
     isRoom,
     memberName,
     name,
+    navigation,
     pathName,
     profile,
     router,

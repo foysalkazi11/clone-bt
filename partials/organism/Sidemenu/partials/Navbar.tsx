@@ -2,23 +2,15 @@
 
 import { useSpace } from "context/Space.context";
 import React, { Fragment } from "react";
-import { useApolloClient, useQuery } from "@apollo/client";
+import { useQuery } from "@apollo/client";
 import { faFolders } from "@fortawesome/pro-light-svg-icons";
-import { NOTIFICATIONS } from "@graphql/notification.graphql";
 import {
   GetArchivesQuery,
   MySpacesQuery,
   NotificationsQuery,
-  SpaceType,
 } from "@type/graphql";
-import { resetNotification } from "@graphql/cache/_notification";
 import { SPACE_ICON } from "data/spaces";
-import {
-  LIBRARY_MENU,
-  ROOM_SETTINGS_MENU,
-  SETTINGS_MENU,
-  TSpaceType,
-} from "data/menu";
+import { TLink, TSpaceType } from "data/menu";
 
 import Link from "./Link";
 import useNavigation from "hooks/useNavigation";
@@ -27,14 +19,6 @@ import routes from "routes";
 import { GET_ARCHIVES } from "@graphql/shelf.graphql";
 import { useParams } from "next/navigation";
 import { useNotification } from "context/Notification.context";
-
-interface MenuLinkProps {
-  activeMenu: string;
-  space?: string;
-  spaceType: TSpaceType;
-  archives?: GetArchivesQuery["getAllSpaceArchives"];
-  isRoom?: boolean;
-}
 
 export const SpaceMenu = (props: { spaces: MySpacesQuery["getMySpaces"] }) => {
   const { spaces } = props;
@@ -71,22 +55,17 @@ export const SpaceMenu = (props: { spaces: MySpacesQuery["getMySpaces"] }) => {
 };
 
 type TMenuKey = keyof NotificationsQuery["listNotification"];
-const LibraryMenu = (props: MenuLinkProps) => {
-  const { activeMenu, spaceType, isRoom } = props;
+interface LibraryMenuProps {
+  libraries: TLink[];
+  activeMenu: string;
+}
+const LibraryMenu = (props: LibraryMenuProps) => {
+  const { libraries, activeMenu } = props;
 
   const navigate = useNavigation();
-  const { space, archiveId } = useParams<Params & { archiveId: string }>();
-
-  // const { cache } = useApolloClient();
-  // const notification = cache.readQuery({
-  //   query: NOTIFICATIONS,
-  //   variables: {
-  //     input: {
-  //       space,
-  //     },
-  //   },
-  // });
-  // console.log(notification);
+  const { space, room, archiveId } = useParams<
+    Params & { archiveId: string }
+  >();
 
   const { notification } = useNotification();
 
@@ -114,57 +93,50 @@ const LibraryMenu = (props: MenuLinkProps) => {
           isShelf
         />
       ))}
-      {LIBRARY_MENU.map((menu) =>
-        isRoom && menu.link === "rooms" ? null : (
-          <Link
-            key={menu.link}
-            title={menu.title}
-            link={navigate.toSpace({
-              spaceType: spaceType,
+      {libraries.map((menu) => (
+        <Link
+          key={menu.link}
+          title={menu.title}
+          link={navigate.toSpace(
+            {
               page: menu.link,
-              // extension: ["rooms", menu.link],
-              // ...(slug
-              //   ? {
-              //       queryParams: {
-              //         room: slug,
-              //       },
-              //     }
-              //   : {}),
-            })}
-            icon={menu.icon}
-            rightPanel
-            active={menu.link === activeMenu}
-            notification={
-              notification ? notification[menu.link as TMenuKey] : 0
-            }
-            // onResetNotification={() =>
-            //   resetNotification(cache, space, menu.link as any)
-            // }
-          />
-        ),
-      )}
+            },
+            room !== "room",
+          )}
+          icon={menu.icon}
+          rightPanel
+          active={activeMenu.includes(menu.link)}
+          notification={notification ? notification[menu.link as TMenuKey] : 0}
+          // onResetNotification={() =>
+          //   resetNotification(cache, space, menu.link as any)
+          // }
+        />
+      ))}
     </Fragment>
   );
 };
 
-export const SettingsMenu = ({ activeMenu, space }: MenuLinkProps) => {
+interface SettingsMenuProps {
+  menus: TLink[];
+  activeMenu: string;
+}
+export const SettingsMenu = ({ activeMenu, menus }: SettingsMenuProps) => {
   const navigate = useNavigation();
-  const {
-    space: { spaceType },
-  } = useSpace();
-  const { isRoom } = useRoom();
-  const menus = isRoom ? ROOM_SETTINGS_MENU : SETTINGS_MENU[spaceType];
+  const { space, room } = useParams<Params>();
+  const isRoom = room !== "room";
+  console.log(isRoom);
   return menus.map((menu) => (
     <Link
       key={menu.link}
       title={menu.title}
-      link={navigate.toSpace({
-        spaceType: spaceType,
-        space: space,
-        page: menu.link,
-      })}
+      link={navigate.toSpace(
+        {
+          space: space,
+          page: menu.link,
+        },
+        isRoom,
+      )}
       icon={menu.icon}
-      rightPanel={spaceType !== SpaceType.All}
       active={menu.link === activeMenu}
     />
   ));

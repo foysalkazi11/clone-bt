@@ -7,7 +7,6 @@ import StreamLayout from "./wrapper";
 import PanelProvider from "context/Panel.context";
 
 import styles from "./layout.module.scss";
-import Sidemenu from "@atomic/organism/Sidemenu/Sidemenu.component";
 import React from "react";
 import RoomProvider from "context/Room.context";
 

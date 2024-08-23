@@ -12,7 +12,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { faAngleDown, faCamera } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
-import Header from "@atomic/organism/Header/space/Header.component";
 import { useMutation, useQuery } from "@apollo/client";
 import { GET_USER, UPDATE_USER } from "@graphql/user.graphql";
 import { UserQuery } from "@type/graphql";

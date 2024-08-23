@@ -32,6 +32,7 @@ import LibraryMenu, {
   SpaceMenu,
   SettingsMenu,
 } from "@atomic/organism/Sidemenu/partials/Navbar";
+import { TLink } from "data/menu";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
@@ -46,12 +47,14 @@ interface SidemenuProps {
   isHome: boolean;
   isRoom: boolean;
   params: Params;
+  active?: TMenuType;
   spaces: MySpacesQuery["getMySpaces"];
-  archives: GetArchivesQuery["getAllSpaceArchives"];
+  libraries: TLink[];
+  settings: TLink[];
 }
 
 const Sidemenu: React.FC<SidemenuProps> = (props) => {
-  const { isHome, isRoom, params, spaces, archives } = props;
+  const { isHome, isRoom, params, spaces, libraries, settings } = props;
   const { space, spaceType } = params;
   const { meetup, breakoutRoom } = useParams<Params>();
 
@@ -109,22 +112,15 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
           </span>
         </header>
         <nav className={styles.menu__list}>
-          {open == "Library" ? (
-            <LibraryMenu
-              isRoom={isRoom}
-              activeMenu={activeMenu}
-              spaceType={spaceType}
-              archives={archives}
-            />
+          {open === "Spaces" && spaces.length ? (
+            <SpaceMenu spaces={spaces} />
           ) : null}
-          {open === "Spaces" ? <SpaceMenu spaces={spaces} /> : null}
-          {open === "Settings" ? (
-            <SettingsMenu
-              activeMenu={activeMenu}
-              spaceType={spaceType}
-              space={space}
-            />
-          ) : null}
+          {open === "Library" && libraries.length && (
+            <LibraryMenu libraries={libraries} activeMenu={activeMenu} />
+          )}
+          {open === "Settings" && settings.length && (
+            <SettingsMenu menus={settings} activeMenu={activeMenu} />
+          )}
         </nav>
         <footer className={styles.menu__footer}>
           {PARENT_MENU.filter((menu) => menu !== open).map((menu) => (

@@ -8,27 +8,24 @@ interface NavigationParams {
   tenant?: string;
   spaceType?: string;
   space?: string;
+  room?: string;
   page?: string;
   extension?: string[];
   queryParams?: QueryParams;
 }
 
 const useNavigation = () => {
-  const params = useParams<{
-    tenant: string;
-    spaceType: string;
-    space: string;
-  }>();
-
+  const params = useParams<Params>();
   return {
     /** URL params */
     ...params,
     /** To navigate to tenant level pages */
     toTenant: (page?: string) => `/${params.tenant}/${page ?? ""}`,
     /** To navigate to space level pages */
-    toSpace: (url: NavigationParams) => {
+    toSpace: (url: NavigationParams, isRoom: boolean = false) => {
       const tenant = url.tenant ?? params.tenant;
       const space = url.space ?? params.space;
+      const room = url.room ?? params.room;
       const page = url.page ?? routes.library.participants;
       const extension = url.extension ? url.extension.join("/") : "";
 
@@ -38,7 +35,7 @@ const useNavigation = () => {
           )
         : [];
 
-      return `/${tenant}/${space}/${page}/${extension}${searchParams.length ? `?${searchParams.join("&")}` : ""}`;
+      return `/${tenant}/${space}${isRoom ? `/rooms/${room}` : ""}/${page}/${extension}${searchParams.length ? `?${searchParams.join("&")}` : ""}`;
     },
   };
 };

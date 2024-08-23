@@ -1,4 +1,3 @@
-import Header from "@atomic/organism/Header/space/Header.component";
 import { GET_TENANT_INFO, GET_TENANT_META_INFO } from "@graphql/tenant.graphql";
 import NotificationProvider from "context/Notification.context";
 import TenantProvider from "context/Tenant.context";
