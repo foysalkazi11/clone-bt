@@ -2,13 +2,19 @@ import React, { useMemo, useState } from "react";
 import styles from "./Header.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import {
   faHome,
   faEllipsisV,
   faDoorOpen,
   faArrowLeft,
   faUser,
+  faCommentSlash,
+  faComments,
+  faBarsStaggered,
+  faOctagonXmark,
+  faHexagonXmark,
+  faComment,
 } from "@fortawesome/pro-light-svg-icons";
 import { useSpace } from "context/Space.context";
 import { SPACE_ICON } from "data/spaces";
@@ -23,7 +29,7 @@ import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import Suggestion from "@atomic/organism/Suggestion/Suggestion.component";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import useDebounce from "hooks/useDebounce";
-import { useLazyQuery } from "@apollo/client";
+import { useLazyQuery, useMutation, useQuery } from "@apollo/client";
 import { SEARCH_MESSAGE } from "@graphql/message.graphql";
 import { SearchMessageQuery } from "@type/graphql";
 import { JSONContent, generateHTML } from "@tiptap/react";
@@ -34,6 +40,12 @@ import Link from "@tiptap/extension-link";
 import Mention from "@tiptap/extension-mention";
 import { format, isToday } from "date-fns";
 import { useIsMounted } from "hooks/interface/useIsMounted";
+import {
+  GET_SPACE_MUTE_STATUS,
+  LEAVE_A_SPACE,
+  MUTE_A_SPACE,
+} from "@graphql/space.graphql";
+import notification from "@atomic/atoms/Notification.component";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 
@@ -48,7 +60,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   const { profile, space: spaceSlug } = useParams<Params & MessageParams>();
 
   const pathName = usePathname();
-  const { isHome, space } = useSpace();
+  const { isHome, space, id: spaceId } = useSpace();
   const { name, roomSlug, isRoom, exitRoom } = useRoom();
   const [searchTerm, setSearchTerm] = useState("");
   const [showSuggestionBox, setShowSuggestionBox] = useState(false);
@@ -60,9 +72,35 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     );
   }, [data?.listMessagesForSpace?.items]);
   const isMount = useIsMounted();
+  const { data: spaceMuteStatus } = useQuery(GET_SPACE_MUTE_STATUS, {
+    variables: { spaceId },
+    skip: isHome,
+  });
+  const [muteSpace] = useMutation(MUTE_A_SPACE);
+  const [leaveSpace] = useMutation(LEAVE_A_SPACE);
   const navigation = useNavigation();
 
   const isMobile = useMediaQuery("md");
+
+  const handleMuteSpace = async (spaceId: string) => {
+    try {
+      await muteSpace({ variables: { spaceId } });
+      notification("success", "Space muted successfully");
+    } catch (error) {
+      console.log(error);
+      notification("error", "Space muted failed");
+    }
+  };
+
+  const handleLeaveSpace = async (spaceId: string) => {
+    try {
+      await leaveSpace({ variables: { spaceId } });
+      notification("success", "Space left successfully");
+    } catch (error) {
+      console.log(error);
+      notification("error", "Space left failed");
+    }
+  };
   const handleSearchMessage = async (searchText: string) => {
     try {
       await searchMessage({
@@ -217,6 +255,27 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     closeSuggestion(); // Close suggestion box when suggestion is clicked
   };
 
+  const menus: TMenu[] = React.useMemo(() => {
+    return [
+      {
+        title: "Mute Space",
+        icon: spaceMuteStatus?.getSpaceMuteStatus ? faCommentSlash : faComment,
+        handler: () => handleMuteSpace(spaceId),
+      },
+      { title: "Space Timeline", icon: faBarsStaggered },
+      {
+        title: "Leave Space",
+        icon: faHexagonXmark,
+        handler: () => handleLeaveSpace(spaceId),
+      },
+    ];
+  }, [
+    spaceMuteStatus?.getSpaceMuteStatus,
+    spaceId,
+    handleLeaveSpace,
+    handleMuteSpace,
+  ]);
+
   return (
     <>
       <header className={styles.header}>
@@ -245,8 +304,8 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
           // onBlur={handleInputBlur}
         />
 
-        {!isMobile && (
-          <Menu items={[{ title: "Archive", icon: faHome }]}>
+        {!isHome && (
+          <Menu placement="bottom" items={menus}>
             <IconButton icon={faEllipsisV} variant="fade" />
           </Menu>
         )}
