@@ -1297,6 +1297,7 @@ export type Member = {
   role?: Maybe<RoleType>;
   tenantId?: Maybe<Tenant>;
   timeZone?: Maybe<Scalars["String"]["output"]>;
+  title?: Maybe<Scalars["String"]["output"]>;
   updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   userType?: Maybe<Scalars["String"]["output"]>;
 };
@@ -6494,6 +6495,7 @@ export type UserQuery = {
     timeZone?: string | null;
     postCount?: number | null;
     phoneNumber?: string | null;
+    title?: string | null;
   };
 };
 
@@ -17167,6 +17169,7 @@ export const UserDocument = {
                 { kind: "Field", name: { kind: "Name", value: "timeZone" } },
                 { kind: "Field", name: { kind: "Name", value: "postCount" } },
                 { kind: "Field", name: { kind: "Name", value: "phoneNumber" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
               ],
             },
           },
