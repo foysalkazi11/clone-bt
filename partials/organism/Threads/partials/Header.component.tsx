@@ -46,6 +46,8 @@ import {
   MUTE_A_SPACE,
 } from "@graphql/space.graphql";
 import notification from "@atomic/atoms/Notification.component";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 type TList = SearchMessageQuery["listMessagesForSpace"]["items"][number];
 interface ThreadHeaderProps {
@@ -76,6 +78,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   });
   const [muteSpace] = useMutation(MUTE_A_SPACE);
   const [leaveSpace] = useMutation(LEAVE_A_SPACE);
+  const navigation = useNavigation();
 
   const isMobile = useMediaQuery("md");
 
@@ -132,7 +135,15 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
       return {
         headline: name,
         icon: faDoorOpen,
-        onGoBack: exitRoom!,
+        onGoBack: () =>
+          router.push(
+            navigation.toSpace(
+              {
+                page: routes.library.rooms,
+              },
+              false,
+            ),
+          ),
       };
     }
     // Space
@@ -156,11 +167,11 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
       return { headline: "", icon: null, onGoBack: null };
     }
   }, [
-    exitRoom,
     isHome,
     isRoom,
     memberName,
     name,
+    navigation,
     pathName,
     profile,
     router,

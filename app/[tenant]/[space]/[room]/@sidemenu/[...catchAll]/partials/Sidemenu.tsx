@@ -9,10 +9,9 @@ import {
 } from "@fortawesome/pro-solid-svg-icons";
 import React, { useState } from "react";
 
-import styles from "./Sidemenu.module.scss";
+import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useParams, usePathname } from "next/navigation";
-import LibraryMenu, { SettingsMenu, SpaceMenu } from "./partials/Navbar";
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import Link from "next/link";
 import routes from "routes";
@@ -25,11 +24,15 @@ import {
   faSpaceNofill,
 } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import useSwipe from "library/swipeable";
-import AddToArchive from "./partials/Archive";
 import { GetArchivesQuery, MySpacesQuery, Space } from "@type/graphql";
-import { useRoom } from "context/Room.context";
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import AddToArchive from "@atomic/organism/Sidemenu/partials/Archive";
+import LibraryMenu, {
+  SpaceMenu,
+  SettingsMenu,
+} from "@atomic/organism/Sidemenu/partials/Navbar";
+import { TLink } from "data/menu";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
@@ -42,13 +45,16 @@ const PARENT_MENU_ICONS = {
 
 interface SidemenuProps {
   isHome: boolean;
+  isRoom: boolean;
   params: Params;
+  active?: TMenuType;
   spaces: MySpacesQuery["getMySpaces"];
-  archives: GetArchivesQuery["getAllSpaceArchives"];
+  libraries: TLink[];
+  settings: TLink[];
 }
 
 const Sidemenu: React.FC<SidemenuProps> = (props) => {
-  const { isHome, params, spaces, archives } = props;
+  const { isHome, isRoom, params, spaces, libraries, settings } = props;
   const { space, spaceType } = params;
   const { meetup, breakoutRoom } = useParams<Params>();
 
@@ -56,8 +62,6 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
   const { left, toggle } = usePanel();
 
   const navigation = useNavigation();
-
-  const { isRoom } = useRoom();
 
   const pathname = usePathname();
   const activeMenu = pathname?.split(`${space}/`)[1] || "";
@@ -108,21 +112,15 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
           </span>
         </header>
         <nav className={styles.menu__list}>
-          {open == "Library" ? (
-            <LibraryMenu
-              activeMenu={activeMenu}
-              spaceType={spaceType}
-              archives={archives}
-            />
+          {open === "Spaces" && spaces.length ? (
+            <SpaceMenu spaces={spaces} />
           ) : null}
-          {open === "Spaces" ? <SpaceMenu spaces={spaces} /> : null}
-          {open === "Settings" ? (
-            <SettingsMenu
-              activeMenu={activeMenu}
-              spaceType={spaceType}
-              space={space}
-            />
-          ) : null}
+          {open === "Library" && libraries.length && (
+            <LibraryMenu libraries={libraries} activeMenu={activeMenu} />
+          )}
+          {open === "Settings" && settings.length && (
+            <SettingsMenu menus={settings} activeMenu={activeMenu} />
+          )}
         </nav>
         <footer className={styles.menu__footer}>
           {PARENT_MENU.filter((menu) => menu !== open).map((menu) => (

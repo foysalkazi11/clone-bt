@@ -1,6 +1,5 @@
 import React from "react";
 import styles from "./Submenu.module.scss";
-import { menuItemsData } from "data/menu";
 import MenuItems from "./partials/MenuItems.component";
 import { TippyPopover } from "library/tippy";
 import Dropdown from "./partials/DropDown.component";
@@ -47,7 +46,7 @@ const Submenu = ({ children, isSubmenu = true }: SubmenuProps) => {
       {children}
       <nav className={styles["desktop-nav"]}>
         <ul className={styles["menus"]}>
-          {menuItemsData.map((menu, index) => {
+          {[].map((menu, index) => {
             return <MenuItems items={menu} key={index} depthLevel={1} />;
           })}
         </ul>

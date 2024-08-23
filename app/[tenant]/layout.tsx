@@ -1,4 +1,3 @@
-import Header from "@atomic/organism/Header/space/Header.component";
 import { GET_TENANT_INFO, GET_TENANT_META_INFO } from "@graphql/tenant.graphql";
 import NotificationProvider from "context/Notification.context";
 import TenantProvider from "context/Tenant.context";
@@ -10,7 +9,37 @@ interface TenantLayoutProps {
     tenant: string;
   };
   children: React.ReactNode;
+  header: React.ReactNode;
 }
+
+const TenantLayout = async ({
+  children,
+  header,
+  params,
+}: TenantLayoutProps) => {
+  const { tenant } = params;
+
+  const client = getClient();
+  const { data } = await client.query({
+    query: GET_TENANT_INFO,
+    variables: {
+      tenantId: tenant,
+    },
+  });
+
+  const result = data.getATenantByTenantIdGlobal;
+
+  return (
+    <TenantProvider slug={tenant} tenant={result}>
+      <NotificationProvider>
+        {header}
+        {children}
+      </NotificationProvider>
+    </TenantProvider>
+  );
+};
+
+export default TenantLayout;
 
 export async function generateMetadata(
   { params, searchParams }: PageProps,
@@ -55,32 +84,3 @@ export async function generateMetadata(
     },
   };
 }
-
-const TenantLayout = async ({ children, params }: TenantLayoutProps) => {
-  const { tenant } = params;
-
-  const client = getClient();
-  const { data } = await client.query({
-    query: GET_TENANT_INFO,
-    variables: {
-      tenantId: tenant,
-    },
-  });
-
-  const result = data.getATenantByTenantIdGlobal;
-
-  return (
-    <TenantProvider slug={tenant} tenant={result}>
-      <NotificationProvider>
-        <Header
-          type="DISCOVERY"
-          tenant={params.tenant}
-          tenantName={result.tenantName!}
-        />
-        {children}
-      </NotificationProvider>
-    </TenantProvider>
-  );
-};
-
-export default TenantLayout;

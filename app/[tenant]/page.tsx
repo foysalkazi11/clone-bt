@@ -36,7 +36,6 @@ import {
 import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import Hero from "@atomic/organism/Hero/Hero.component";
-import Header from "@atomic/organism/Header/space/Header.component";
 interface SpaceProps {
   params: {
     tenant: string;
@@ -67,13 +66,13 @@ const Space = ({ params }: PageProps) => {
     },
   );
 
-  useEffect(() => {
-    document.documentElement.style.setProperty("--primary-color", primaryColor);
-    document.documentElement.style.setProperty(
-      "--secondary-color",
-      secondaryColor,
-    );
-  }, [primaryColor, secondaryColor]);
+  // useEffect(() => {
+  //   document.documentElement.style.setProperty("--primary-color", primaryColor);
+  //   document.documentElement.style.setProperty(
+  //     "--secondary-color",
+  //     secondaryColor,
+  //   );
+  // }, [primaryColor, secondaryColor]);
 
   return (
     <Fragment>
