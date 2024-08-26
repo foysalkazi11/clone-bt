@@ -12,36 +12,40 @@ const SpaceProfile = ({ params }: PageProps) => {
   const [changeSettings, { loading: editSpaceLoading }] =
     useMutation(EDIT_SPACE);
 
-  const updateProfileProps: ProfileSettingsProps = {
-    name: space.name || "",
-    description: space.description || "",
-    image: {
-      hash: space.image?.hash ?? "",
-      url: space.image?.url ?? "",
-    },
-    discoveryImage: space.banner || "",
-    updateProfile: async (value) => {
-      await changeSettings({
-        variables: {
-          data: {
-            editId: params.space,
-            editableObject: {
-              name: value.name,
-              description: value.description,
-              spaceImage: {
-                imageHash: space.image?.hash ?? "",
-                url: space.image?.url ?? "",
+  const updateProfileProps: ProfileSettingsProps = React.useMemo(
+    () => ({
+      name: space.name || "",
+      description: space.description || "",
+      image: {
+        hash: space.image?.hash ?? "",
+        url: space.image?.url ?? "",
+      },
+      discoveryImage: space.banner || "",
+      updateProfile: async (value) => {
+        await changeSettings({
+          variables: {
+            data: {
+              editId: params.space,
+              editableObject: {
+                name: value.name,
+                description: value.description,
+                spaceImage: {
+                  imageHash: space.image?.hash ?? "",
+                  url: space.image?.url ?? "",
+                },
+                discoveryImage: value.discoveryImage,
               },
-              discoveryImage: value.discoveryImage,
             },
           },
-        },
-      });
-    },
-    profileUpdateLoading: editSpaceLoading,
-    headerTitle: "Space Profile",
-    contentTitle: "About Space",
-  };
+        });
+      },
+      profileUpdateLoading: editSpaceLoading,
+      headerTitle: "Space Profile",
+      contentTitle: "About Space",
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
   return <ProfileSettings {...updateProfileProps} />;
 };
