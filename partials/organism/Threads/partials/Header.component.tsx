@@ -72,8 +72,9 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     );
   }, [data?.listMessagesForSpace?.items]);
   const isMount = useIsMounted();
+
   const { data: spaceMuteStatus } = useQuery(GET_SPACE_MUTE_STATUS, {
-    variables: { spaceId },
+    variables: { input: { spaceId, roomId: roomSlug } },
     skip: isHome,
   });
   const [muteSpace] = useMutation(MUTE_A_SPACE);
@@ -82,9 +83,21 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
 
   const isMobile = useMediaQuery("md");
 
-  const handleMuteSpace = async (spaceId: string) => {
+  const handleMuteSpace = async (spaceId: string, roomId: string) => {
     try {
-      await muteSpace({ variables: { spaceId } });
+      await muteSpace({
+        variables: { input: { spaceId, roomId } },
+        update: (cache, result) => {
+          if (result.data?.muteASpace === undefined) return;
+          cache.writeQuery({
+            query: GET_SPACE_MUTE_STATUS,
+            variables: { input: { spaceId, roomId } },
+            data: {
+              getSpaceMuteStatus: result.data?.muteASpace,
+            },
+          });
+        },
+      });
       notification("success", "Space muted successfully");
     } catch (error) {
       console.log(error);
@@ -92,9 +105,12 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     }
   };
 
-  const handleLeaveSpace = async (spaceId: string) => {
+  const handleLeaveSpace = async (spaceId: string, roomId: string) => {
     try {
-      await leaveSpace({ variables: { spaceId } });
+      await leaveSpace({ variables: { input: { spaceId, roomId } } });
+      const spaceHub = navigation.toTenant(routes.hub);
+      const roomHub = navigation.toSpace({ page: routes.library.rooms });
+      router.push(roomId ? roomHub : spaceHub);
       notification("success", "Space left successfully");
     } catch (error) {
       console.log(error);
@@ -258,15 +274,19 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   const menus: TMenu[] = React.useMemo(() => {
     return [
       {
-        title: "Mute Space",
-        icon: spaceMuteStatus?.getSpaceMuteStatus ? faCommentSlash : faComment,
-        handler: () => handleMuteSpace(spaceId),
+        title: `Mute ${roomSlug ? "Room" : "Space"}`,
+        icon: faCommentSlash,
+        handler: () => handleMuteSpace(spaceId, roomSlug),
+        isSelected: spaceMuteStatus?.getSpaceMuteStatus,
       },
-      { title: "Space Timeline", icon: faBarsStaggered },
       {
-        title: "Leave Space",
+        title: `${roomSlug ? "Room" : "Space"} Timeline`,
+        icon: faBarsStaggered,
+      },
+      {
+        title: `Leave ${roomSlug ? "Room" : "Space"}`,
         icon: faHexagonXmark,
-        handler: () => handleLeaveSpace(spaceId),
+        handler: () => handleLeaveSpace(spaceId, roomSlug),
       },
     ];
   }, [
@@ -274,6 +294,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     spaceId,
     handleLeaveSpace,
     handleMuteSpace,
+    roomSlug,
   ]);
 
   return (
@@ -288,9 +309,21 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
               className="mr-20"
             />
           )}
-          <Icon icon={icon} size={20} color="#fd5109" />
+          <Icon icon={icon} size={20} color="var(--primary)" />
           {headline || <Skeleton width={300} />}
         </h3>
+
+        {!isHome && (
+          <div className="flex ai-center gap-10">
+            {spaceMuteStatus?.getSpaceMuteStatus && (
+              <Icon icon={faCommentSlash} size={20} />
+            )}
+            <Menu placement="bottom" items={menus}>
+              <Icon icon={faEllipsisV} size={20} className="pointer" />
+            </Menu>
+          </div>
+        )}
+
         <Searchbox
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
@@ -299,16 +332,10 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
             setShowSuggestionBox(false);
             router.push(pathName);
           }}
-          searchContainerClassName={styles.searchInput}
+          searchContainerClassName={`${styles.searchInput} ${spaceMuteStatus?.getSpaceMuteStatus ? styles[`searchInput--isSpaceMute`] : ""}`}
           onFocus={handleInputFocus}
           // onBlur={handleInputBlur}
         />
-
-        {!isHome && (
-          <Menu placement="bottom" items={menus}>
-            <IconButton icon={faEllipsisV} variant="fade" />
-          </Menu>
-        )}
       </header>
       <div className={styles.searchContainer}>
         <Suggestion
