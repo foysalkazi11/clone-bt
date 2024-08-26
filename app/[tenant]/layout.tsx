@@ -34,7 +34,7 @@ const TenantLayout = async ({
     <Fragment>
       <TenantProvider slug={tenant} tenant={result}>
         <NotificationProvider>
-          {/* {header} */}
+          {header}
           {children}
         </NotificationProvider>
       </TenantProvider>
