@@ -6,7 +6,7 @@ import AbsolutePanelPanel, {
 } from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePanel.component";
 import Participants from "@atomic/templates/participants/page";
 import { faGear } from "@fortawesome/pro-light-svg-icons";
-import React, { useState } from "react";
+import React, { Fragment, useState } from "react";
 import styles from "./page.module.scss";
 import Access from "./partials/access/Access.component";
 import Visibility from "./partials/visibility/Visibility.component";
@@ -21,7 +21,7 @@ const SpaceParticipant = ({ params }: PageProps) => {
     setIsOpenSettingsPanel(!isOpenSettingsPanel);
   };
   return (
-    <>
+    <Fragment>
       <Participants
         spaceSlug={params.space || ""}
         moreMenu={
@@ -31,6 +31,7 @@ const SpaceParticipant = ({ params }: PageProps) => {
               icon={faGear}
               color="primary"
               size={16}
+              className="pointer"
             />
           </>
         }
@@ -67,8 +68,9 @@ const SpaceParticipant = ({ params }: PageProps) => {
           </div>
         </div>
       </AbsolutePanelPanel>
-    </>
+    </Fragment>
   );
 };
+SpaceParticipant.fullPage = true;
 
 export default SpaceParticipant;
