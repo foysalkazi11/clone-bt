@@ -13,8 +13,6 @@ import { useSpace } from "context/Space.context";
 import styles from "./wrapper.module.scss";
 
 const StreamLayout = ({ children }: any) => {
-  console.log("fullPage", children?.fullPage);
-
   const { right, toggle } = usePanel();
   const rightPanel = useSwipe({
     onSwipedRight: () => toggle("right"),
@@ -48,7 +46,8 @@ const StreamLayout = ({ children }: any) => {
 
   const Wrapper =
     (isHome && pathname.includes("settings")) ||
-    pathname.includes("/settings/space-participant")
+    pathname.includes(`/settings/space-participant`) ||
+    pathname.includes(`/settings/room-participant`)
       ? Fragment
       : Panel;
 
