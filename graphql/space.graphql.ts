@@ -157,3 +157,20 @@ export const GET_ALL_SPACES_FOR_ADMIN = gql(`
     }
   }
 `);
+
+export const GET_SPACE_MUTE_STATUS = gql(`
+ query GetSpaceMuteStatus($spaceId: String!) {
+  getSpaceMuteStatus(spaceId: $spaceId)
+}
+`);
+export const MUTE_A_SPACE = gql(`
+ mutation MuteASpace($spaceId: String!) {
+  muteASpace(spaceId: $spaceId)
+
+}
+`);
+export const LEAVE_A_SPACE = gql(`
+ mutation LeaveASpace($spaceId: String!) {
+  leaveASpace(spaceId: $spaceId)
+}
+`);

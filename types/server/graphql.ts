@@ -2062,6 +2062,7 @@ export type Query = {
   getRoomInviteInfo: SpaceInvitesWithPagination;
   getSpaceById: Space;
   getSpaceInviteInfo: SpaceInvitesWithPagination;
+  getSpaceMuteStatus: Scalars["Boolean"]["output"];
   getSpaceRoomById: SpaceRoomPopulated;
   /**   Space Invite */
   getTenantInviteInfo: TenantInvitesWithPagination;
@@ -2238,6 +2239,10 @@ export type QueryGetSpaceByIdArgs = {
 
 export type QueryGetSpaceInviteInfoArgs = {
   input: GetSpaceInviteInput;
+};
+
+export type QueryGetSpaceMuteStatusArgs = {
+  spaceId: Scalars["String"]["input"];
 };
 
 export type QueryGetSpaceRoomByIdArgs = {
@@ -5215,6 +5220,33 @@ export type GetAllSpacesForAdminQuery = {
       visitationCount?: number | null;
     }>;
   };
+};
+
+export type GetSpaceMuteStatusQueryVariables = Exact<{
+  spaceId: Scalars["String"]["input"];
+}>;
+
+export type GetSpaceMuteStatusQuery = {
+  __typename?: "Query";
+  getSpaceMuteStatus: boolean;
+};
+
+export type MuteASpaceMutationVariables = Exact<{
+  spaceId: Scalars["String"]["input"];
+}>;
+
+export type MuteASpaceMutation = {
+  __typename?: "Mutation";
+  muteASpace: boolean;
+};
+
+export type LeaveASpaceMutationVariables = Exact<{
+  spaceId: Scalars["String"]["input"];
+}>;
+
+export type LeaveASpaceMutation = {
+  __typename?: "Mutation";
+  leaveASpace: string;
 };
 
 export type CreateTenantMutationVariables = Exact<{
@@ -14750,6 +14782,144 @@ export const GetAllSpacesForAdminDocument = {
   GetAllSpacesForAdminQuery,
   GetAllSpacesForAdminQueryVariables
 >;
+export const GetSpaceMuteStatusDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetSpaceMuteStatus" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "spaceId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getSpaceMuteStatus" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "spaceId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetSpaceMuteStatusQuery,
+  GetSpaceMuteStatusQueryVariables
+>;
+export const MuteASpaceDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "MuteASpace" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "spaceId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "muteASpace" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "spaceId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<MuteASpaceMutation, MuteASpaceMutationVariables>;
+export const LeaveASpaceDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "LeaveASpace" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "spaceId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "leaveASpace" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "spaceId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<LeaveASpaceMutation, LeaveASpaceMutationVariables>;
 export const CreateTenantDocument = {
   kind: "Document",
   definitions: [
