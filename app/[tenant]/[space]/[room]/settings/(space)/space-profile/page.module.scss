@@ -26,7 +26,7 @@
 //     margin: 1rem 0 1.5rem;
 //   }
 //   label {
-//     border: 1px dashed #28c397;
+//     border: 1px dashed var(--secondary-color);
 //     background-color: #efefef;
 //     display: block;
 //     border-radius: 1rem;
@@ -42,7 +42,7 @@
 //       font-size: 1.4rem;
 //       line-height: 2rem;
 //       i {
-//         color: #28c397;
+//         color: var(--secondary-color);
 //       }
 //     }
 //   }

@@ -37,7 +37,7 @@ const tenantDefault: TTenant = {
   description: "",
   replyToEmail: "",
   primaryColor: "#fe5d1f",
-  secondaryColor: "#28c397",
+  secondaryColor: "var(--secondary-color)",
 };
 
 const TenantProfile = ({ params }: PageProps) => {

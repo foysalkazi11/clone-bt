@@ -29,7 +29,6 @@ const roboto = Roboto({
 export const metadata: Metadata = {
   title: "Home - Space",
   description: "Blending101 Spaces",
-  // icons: "logo_primary.svg",
 };
 
 async function RootLayout({ children }: { children: React.ReactNode }) {
