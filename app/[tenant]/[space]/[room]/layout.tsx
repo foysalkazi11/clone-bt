@@ -48,8 +48,8 @@ async function SpaceLayout(props: SpaceLayoutProps) {
       <RoomProvider space={space}>
         <PanelProvider>
           <div className={styles.container}>
-            {sidemenu}
-            {center}
+            {/* {sidemenu}
+            {center} */}
             <StreamLayout>{children}</StreamLayout>
           </div>
         </PanelProvider>
