@@ -1,7 +1,7 @@
 @import "mixins";
 
 .header {
-  z-index: 1;
+  z-index: 101;
   width: 100%;
   background-color: white;
   min-height: var(--center-panel-header);
@@ -41,6 +41,10 @@
   @include respond(sm) {
     max-width: calc(100% - 6rem) !important;
     right: 3rem !important;
+  }
+  &--isSpaceMute {
+    right: 8rem !important;
+    max-width: calc(100% - 13rem) !important;
   }
 }
 

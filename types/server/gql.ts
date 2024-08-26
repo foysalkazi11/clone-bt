@@ -167,11 +167,11 @@ const documents = {
     types.GetSpaceEmbedDocument,
   "\n  query GetAllSpacesForAdmin($input: GetSpaceInput!) {\n    getAllSpacesForAdmin(input: $input) {\n      spaces {\n        _id\n        name\n        slug\n        spaceType\n        createdAt\n        participantCount\n        visitationCount\n      }\n      total\n    }\n  }\n":
     types.GetAllSpacesForAdminDocument,
-  "\n query GetSpaceMuteStatus($spaceId: String!) {\n  getSpaceMuteStatus(spaceId: $spaceId)\n}\n":
+  "\n query GetSpaceMuteStatus($input: LeaveASpaceInput!) {\n  getSpaceMuteStatus(input: $input)\n}\n":
     types.GetSpaceMuteStatusDocument,
-  "\n mutation MuteASpace($spaceId: String!) {\n  muteASpace(spaceId: $spaceId)\n\n}\n":
+  "\n mutation MuteASpace($input: LeaveASpaceInput!) {\n  muteASpace(input: $input)\n}\n":
     types.MuteASpaceDocument,
-  "\n mutation LeaveASpace($spaceId: String!) {\n  leaveASpace(spaceId: $spaceId)\n}\n":
+  "\nmutation LeaveASpace($input: LeaveASpaceInput!) {\n  leaveASpace(input: $input)\n}\n":
     types.LeaveASpaceDocument,
   "\n  mutation CreateTenant($input: CreateNewTenantInput!) {\n    createNewTenant(input: $input) {\n      ownerInfo {\n        _id\n        displayName\n        email\n        image\n        role\n      }\n    }\n  }\n":
     types.CreateTenantDocument,
@@ -709,20 +709,20 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n query GetSpaceMuteStatus($spaceId: String!) {\n  getSpaceMuteStatus(spaceId: $spaceId)\n}\n",
-): (typeof documents)["\n query GetSpaceMuteStatus($spaceId: String!) {\n  getSpaceMuteStatus(spaceId: $spaceId)\n}\n"];
+  source: "\n query GetSpaceMuteStatus($input: LeaveASpaceInput!) {\n  getSpaceMuteStatus(input: $input)\n}\n",
+): (typeof documents)["\n query GetSpaceMuteStatus($input: LeaveASpaceInput!) {\n  getSpaceMuteStatus(input: $input)\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n mutation MuteASpace($spaceId: String!) {\n  muteASpace(spaceId: $spaceId)\n\n}\n",
-): (typeof documents)["\n mutation MuteASpace($spaceId: String!) {\n  muteASpace(spaceId: $spaceId)\n\n}\n"];
+  source: "\n mutation MuteASpace($input: LeaveASpaceInput!) {\n  muteASpace(input: $input)\n}\n",
+): (typeof documents)["\n mutation MuteASpace($input: LeaveASpaceInput!) {\n  muteASpace(input: $input)\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n mutation LeaveASpace($spaceId: String!) {\n  leaveASpace(spaceId: $spaceId)\n}\n",
-): (typeof documents)["\n mutation LeaveASpace($spaceId: String!) {\n  leaveASpace(spaceId: $spaceId)\n}\n"];
+  source: "\nmutation LeaveASpace($input: LeaveASpaceInput!) {\n  leaveASpace(input: $input)\n}\n",
+): (typeof documents)["\nmutation LeaveASpace($input: LeaveASpaceInput!) {\n  leaveASpace(input: $input)\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
