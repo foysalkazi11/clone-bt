@@ -88,12 +88,12 @@ $sideTrayWidth: 39rem;
   align-items: center;
   border-top-right-radius: 7px;
   border-bottom-right-radius: 7px;
-  border: 1px solid var(--primary-color, #fe5d1f);
-  color: var(--primary-color, #fe5d1f);
+  border: 1px solid var(--primary, #fe5d1f);
+  color: var(--primary, #fe5d1f);
   background-color: var(--color-white);
   &:hover {
     color: var(--color-white);
-    background-color: var(--primary-color, #fe5d1f);
+    background-color: var(--primary, #fe5d1f);
   }
 }
 

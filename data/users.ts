@@ -9,6 +9,7 @@ export const DEFAULT_USER: ITenantUser = {
   image: "",
   role: RoleType.Member,
   existInTenant: false,
+  tenant: "",
 };
 
 export const TENANT_USER_TYPE = [

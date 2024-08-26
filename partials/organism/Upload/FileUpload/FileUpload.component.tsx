@@ -192,7 +192,7 @@ const FileUpload = ({
         style={uploadBoxStyle}
         // onClick={open}
       >
-        <Icon size={50} icon={faCloudArrowUp} color="#28C397" />
+        <Icon size={50} icon={faCloudArrowUp} color="var(--secondary)" />
         <input {...getInputProps()} />
         <p className={styles.fileUploadContainer__uploadText}>
           Drag and drop files here or click to{" "}
@@ -234,7 +234,7 @@ const FileSummery = ({ singleFile }: { singleFile: TFileInfo }) => {
           <Icon
             size={12}
             icon={faCheckCircle}
-            color={uploadProgress === 100 ? "#28c397" : "#D1CECE"}
+            color={uploadProgress === 100 ? "var(--secondary)" : "#D1CECE"}
           />
         </div>
         <ProgressBar uploadProgress={uploadProgress} />

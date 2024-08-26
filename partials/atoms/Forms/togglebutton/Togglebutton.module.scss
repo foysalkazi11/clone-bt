@@ -10,11 +10,11 @@
     height: 0;
   }
   input:checked + .slider {
-    background-color: var(--secondary-color);
+    background-color: var(--secondary);
   }
 
   input:focus + .slider {
-    box-shadow: 0 0 1px var(--secondary-color);
+    box-shadow: 0 0 1px var(--secondary);
   }
 
   input:checked + .slider:before {

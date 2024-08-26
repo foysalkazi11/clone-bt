@@ -56,9 +56,9 @@
     transition: color 0.3s ease-out;
   }
   &:hover {
-    border-color: var(--primary-color);
+    border-color: var(--primary);
     svg {
-      color: var(--primary-color);
+      color: var(--primary);
     }
   }
 }
@@ -99,7 +99,7 @@
 
 .btn-icon-active {
   @extend .btn-icon;
-  color: var(--primary-color, #fe5d1f);
+  color: var(--primary, #fe5d1f);
   background-color: white;
   box-shadow: 1px 1px 6px #d8d8d8;
   &:hover {
@@ -109,31 +109,31 @@
 
 .btn-icon-filled {
   @extend .btn-icon;
-  border-color: var(--primary-color, #fe5d1f);
-  background-color: var(--primary-color, #fe5d1f);
+  border-color: var(--primary, #fe5d1f);
+  background-color: var(--primary, #fe5d1f);
   color: white;
   &:hover {
-    background-color: rgba($color: var(--primary-color, #fe5d1f), $alpha: 0.5);
+    background-color: rgba($color: var(--primary, #fe5d1f), $alpha: 0.5);
   }
 }
 
 .btn-icon-primary {
   @extend .btn-icon;
-  border-color: var(--primary-color, #fe5d1f);
-  background-color: var(--primary-color, #fe5d1f);
+  border-color: var(--primary, #fe5d1f);
+  background-color: var(--primary, #fe5d1f);
   color: white;
   &:hover {
-    // background-color: lighten($color: var(--primary-color, #fe5d1f), $amount: 5);
+    // background-color: lighten($color: var(--primary, #fe5d1f), $amount: 5);
   }
 }
 
 .btn-icon-secondary {
   @extend .btn-icon;
-  border-color: var(--secondary-color);
-  background-color: var(--secondary-color);
+  border-color: var(--secondary);
+  background-color: var(--secondary);
   color: white;
   &:hover {
-    // background-color: lighten($color: var(--secondary-color), $amount: 5);
+    // background-color: lighten($color: var(--secondary), $amount: 5);
   }
 }
 
@@ -149,7 +149,7 @@
   @extend .btn-icon;
   &--primary {
     &:hover svg {
-      color: var(--primary-color, #fe5d1f);
+      color: var(--primary, #fe5d1f);
     }
   }
 }

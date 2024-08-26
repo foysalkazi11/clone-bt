@@ -60,8 +60,8 @@
       }
     }
     button {
-      border: 1px solid #28c397;
-      background-color: #28c397;
+      border: 1px solid var(--secondary);
+      background-color: var(--secondary);
       color: white;
       padding: 1rem 2.5rem;
     }

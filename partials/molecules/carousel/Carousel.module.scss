@@ -67,7 +67,7 @@
     display: flex;
   }
   &:hover {
-    background-color: #fe5d1f;
+    background-color: var(--primary, #fe5d1f);
   }
   &--left {
     left: 0;
@@ -112,5 +112,5 @@
 }
 
 .activeDot {
-  background-color: #fe5d1f;
+  background-color: var(--primary, #fe5d1f);
 }

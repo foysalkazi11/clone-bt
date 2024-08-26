@@ -78,7 +78,7 @@ $sideTrayWidth: 0px;
   }
   &__left:hover .button {
     color: var(--color-white);
-    background-color: var(--primary-color, #fe5d1f);
+    background-color: var(--primary, #fe5d1f);
   }
 
   // When we hover over the right panel then chip pops out
@@ -87,7 +87,7 @@ $sideTrayWidth: 0px;
   }
   &__right:hover .button {
     color: var(--color-white);
-    background-color: var(--primary-color, #fe5d1f);
+    background-color: var(--primary, #fe5d1f);
   }
 }
 
@@ -117,15 +117,15 @@ $sideTrayWidth: 0px;
   align-items: center;
   border-top-right-radius: 7px;
   border-bottom-right-radius: 7px;
-  border: 1px solid var(--primary-color, #fe5d1f);
-  color: var(--primary-color, #fe5d1f);
+  border: 1px solid var(--primary, #fe5d1f);
+  color: var(--primary, #fe5d1f);
   background-color: var(--color-white);
 
   @include respond(md) {
     width: 30px;
     height: 30px;
     color: var(--color-white);
-    background-color: var(--primary-color, #fe5d1f);
+    background-color: var(--primary, #fe5d1f);
 
     > svg {
       height: 16px !important;
@@ -134,7 +134,7 @@ $sideTrayWidth: 0px;
   }
   &:hover {
     color: var(--color-white);
-    background-color: var(--primary-color, #fe5d1f);
+    background-color: var(--primary, #fe5d1f);
   }
 }
 

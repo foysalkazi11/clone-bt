@@ -55,7 +55,7 @@
     }
   }
   &__send {
-    background-color: var(--primary-color, #fe5d1f);
+    background-color: var(--primary, #fe5d1f);
     color: white;
     height: 3rem;
     width: 3rem;
@@ -278,7 +278,7 @@
 }
 
 .fakeSentBut {
-  background-color: var(--primary-color, #fe5d1f);
+  background-color: var(--primary, #fe5d1f);
   color: white;
   height: 3rem;
   width: 3rem;

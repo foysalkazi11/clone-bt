@@ -80,7 +80,7 @@
     &__active {
       color: var(--color-black);
       &::after {
-        background: #fe5d1f;
+        background: var(--primary, #fe5d1f);
         bottom: -0.5rem;
         content: "";
         display: block;
@@ -200,7 +200,7 @@
     font-weight: 600;
     line-height: 2rem;
     // letter-spacing: 0.1rem;
-    color: var(--primary-color, #fe5d1f);
+    color: var(--primary, #fe5d1f);
     padding-bottom: 0.3rem;
   }
 
@@ -227,7 +227,7 @@
     justify-content: center;
     width: 12.5rem;
     height: 3.3rem;
-    border: 1px solid var(--primary-color, #fe5d1f);
+    border: 1px solid var(--primary, #fe5d1f);
     border-radius: 0.6rem;
     outline: none;
     gap: 2.1rem;
@@ -242,14 +242,14 @@
       font-size: 1.3rem;
       font-weight: 400;
       line-height: 1.7rem;
-      color: var(--primary-color, #fe5d1f);
+      color: var(--primary, #fe5d1f);
     }
 
     &__arrowIcon {
       width: 1.8rem;
       height: 1.8rem;
       border-radius: 50%;
-      background-color: var(--primary-color, #fe5d1f);
+      background-color: var(--primary, #fe5d1f);
       color: var(--color-white);
       display: flex;
       align-items: center;
@@ -277,13 +277,13 @@
       color: var(--color-black);
     }
     &--primary {
-      color: var(--primary-color, #fe5d1f);
+      color: var(--primary, #fe5d1f);
       cursor: pointer;
     }
   }
 
   &__icon {
-    color: var(--primary-color, #fe5d1f);
+    color: var(--primary, #fe5d1f);
     cursor: pointer;
   }
 }

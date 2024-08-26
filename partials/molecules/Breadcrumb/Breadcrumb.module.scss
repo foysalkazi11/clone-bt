@@ -14,7 +14,7 @@
     align-items: center;
     transition: 0.2s ease-out;
     &:hover {
-      color: var(--primary-color);
+      color: var(--primary);
     }
     &:not(:last-child) {
       margin-right: 1rem;

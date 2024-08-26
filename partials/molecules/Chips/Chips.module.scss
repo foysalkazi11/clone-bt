@@ -25,7 +25,7 @@
   cursor: pointer;
   &:hover {
     color: white;
-    // background-color: lighten($color: var(--primary-color, #fe5d1f), $amount: 0.5);
+    // background-color: lighten($color: var(--primary, #fe5d1f), $amount: 0.5);
     .chip__remove {
       opacity: 1;
       visibility: visible;
@@ -38,19 +38,19 @@
 //   margin-left: 0 !important;
 //   margin-right: 1rem !important;
 //   &--selected {
-//     border: 1px solid var(--primary-color, #fe5d1f) !important;
+//     border: 1px solid var(--primary, #fe5d1f) !important;
 //     & button {
-//       background-color: var(--primary-color, #fe5d1f) !important;
+//       background-color: var(--primary, #fe5d1f) !important;
 //       color: white !important;
 //     }
 //   }
 //   &:hover {
 //     color: red;
-//     // background-color: lighten(var(--primary-color, #fe5d1f), 50%);
+//     // background-color: lighten(var(--primary, #fe5d1f), 50%);
 //     border: 1px solid var(--bg-dark);
 //     & button {
 //       background-color: var(--bg-dark);
-//       color: var(--primary-color, #fe5d1f);
+//       color: var(--primary, #fe5d1f);
 //     }
 //   }
 // }
@@ -87,7 +87,7 @@
   visibility: hidden;
 
   &:hover {
-    background-color: var(--primary-color, #fe5d1f);
+    background-color: var(--primary, #fe5d1f);
     color: white;
   }
 }

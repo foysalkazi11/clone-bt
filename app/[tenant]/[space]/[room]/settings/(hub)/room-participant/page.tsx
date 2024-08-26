@@ -11,14 +11,29 @@ import useDebounce from "hooks/useDebounce";
 import useGetAllSpaceMembers from "hooks/api/useGetAllSpaceMembers";
 import { columns } from "./partials/table/User.table";
 import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/FilterResultWithMenu.component";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
+import { useRouter } from "next/navigation";
 
 const RoomParticipant = ({ params }: PageProps) => {
   const [participantSearchInput, setParticipantSearchInput] =
     React.useState<string>("");
   const debounceValue = useDebounce(participantSearchInput, 300);
+  const router = useRouter();
 
   const { data, loading, onFetchMore, pagination } =
     useGetAllSpaceMembers(debounceValue);
+
+  const { toSpace } = useNavigation();
+
+  const participants = toSpace(
+    {
+      spaceType: params?.spaceType as string,
+      space: params?.space as string,
+      page: routes.library.participants,
+    },
+    true,
+  );
 
   const table = useReactTable({
     //@ts-ignore
@@ -49,7 +64,7 @@ const RoomParticipant = ({ params }: PageProps) => {
   return (
     <div>
       <AdminHeader
-        // onClose={() => router.push(participants)}
+        onClose={() => router.push(participants)}
         middleIcon={faUsersGear}
         middleText="Participants"
       />

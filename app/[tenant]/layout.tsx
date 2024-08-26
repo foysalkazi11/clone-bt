@@ -3,7 +3,8 @@ import NotificationProvider from "context/Notification.context";
 import TenantProvider from "context/Tenant.context";
 import { getClient } from "library/apollo/server";
 import { Metadata, ResolvingMetadata } from "next";
-import React from "react";
+import Head from "next/head";
+import React, { Fragment } from "react";
 interface TenantLayoutProps {
   params: {
     tenant: string;
@@ -30,12 +31,14 @@ const TenantLayout = async ({
   const result = data.getATenantByTenantIdGlobal;
 
   return (
-    <TenantProvider slug={tenant} tenant={result}>
-      <NotificationProvider>
-        {header}
-        {children}
-      </NotificationProvider>
-    </TenantProvider>
+    <Fragment>
+      <TenantProvider slug={tenant} tenant={result}>
+        <NotificationProvider>
+          {header}
+          {children}
+        </NotificationProvider>
+      </TenantProvider>
+    </Fragment>
   );
 };
 
@@ -65,7 +68,6 @@ export async function generateMetadata(
     title: metaData.tenantName,
     description: metaData.description,
     icons: metaData.logo,
-
     openGraph: {
       type: "website",
       url,

@@ -29,13 +29,19 @@ const roboto = Roboto({
 export const metadata: Metadata = {
   title: "Home - Space",
   description: "Blending101 Spaces",
-  // icons: "logo_primary.svg",
 };
 
 async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await getUser();
+  const params = user.tenant;
   return (
     <html lang="en" className={[inter.variable, roboto.variable].join(" ")}>
+      <head>
+        <link
+          rel="stylesheet"
+          href={`https://bigtopa-bucket.s3.amazonaws.com/${params}/variable.css`}
+        />
+      </head>
       <body>
         <ApolloProvider token={user.token}>
           <AuthProvider user={user}>{children}</AuthProvider>

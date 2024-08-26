@@ -42,10 +42,10 @@
     transition: 0.1s ease-out;
     // margin-bottom: 16px;
     &:focus {
-      border-color: var(--primary-color, #fe5d1f);
+      border-color: var(--primary, #fe5d1f);
     }
     &:focus + label {
-      color: var(--primary-color, #fe5d1f);
+      color: var(--primary, #fe5d1f);
       top: 0;
       transform: translateY(-50%) scale(0.9);
     }

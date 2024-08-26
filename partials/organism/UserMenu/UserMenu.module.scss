@@ -13,19 +13,19 @@
     border-radius: 5px;
   }
   &__login {
-    color: var(--primary-color, #fe5d1f);
+    color: var(--primary, #fe5d1f);
     margin-right: 2rem;
     border: 1px solid transparent;
     transition: border 0.2s ease-in-out;
     &:hover {
-      border: 1px solid var(--primary-color, #fe5d1f);
+      border: 1px solid var(--primary, #fe5d1f);
     }
   }
   &__signup {
-    background-color: var(--primary-color, #fe5d1f);
+    background-color: var(--primary, #fe5d1f);
     color: white;
     &:hover {
-      // background-color: lighten($color: var(--primary-color, #fe5d1f), $amount: 5);
+      // background-color: lighten($color: var(--primary, #fe5d1f), $amount: 5);
     }
   }
 }
@@ -37,7 +37,7 @@
     position: absolute;
     right: -0.8rem;
     top: -2px;
-    background-color: var(--primary-color, #fe5d1f);
+    background-color: var(--primary, #fe5d1f);
     color: white;
     height: 1.8rem;
     width: 1.8rem;
