@@ -360,7 +360,7 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
     getSortedRowModel: getSortedRowModel(),
     getCoreRowModel: getCoreRowModel(),
     onRowSelectionChange: setRowSelection,
-    autoResetPageIndex: true,
+    // autoResetPageIndex: true,
 
     state: {
       pagination: { pageIndex, pageSize },

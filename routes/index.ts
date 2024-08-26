@@ -52,7 +52,7 @@ const routes = Object.freeze({
     community: {
       profile: "settings/space-profile",
       access: "settings/access",
-      participant: "settings/participant",
+      participant: "settings/space-participant",
       streams: "settings/streams",
     },
     room: {
