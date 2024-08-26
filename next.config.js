@@ -12,6 +12,22 @@ const nextConfig = {
   async rewrites() {
     return [
       {
+        source: "/:tenant/login/:path*",
+        destination: "/:tenant/login/:path*",
+      },
+      {
+        source: "/:tenant/signup/:path*",
+        destination: "/:tenant/signup/:path*",
+      },
+      {
+        source: "/:tenant/user/:path*",
+        destination: "/:tenant/user/:path*",
+      },
+      {
+        source: "/:tenant/viewall/:path*",
+        destination: "/:tenant/viewall/:path*",
+      },
+      {
         source: "/:tenant/:space/rooms/:room/:path*",
         destination: "/:tenant/:space/:room/:path*",
       },
