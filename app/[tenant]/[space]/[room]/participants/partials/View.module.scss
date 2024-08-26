@@ -119,7 +119,7 @@
 .status {
   height: 1.5rem;
   width: 1.5rem;
-  background-color: var(--secondary-color);
+  background-color: var(--secondary);
   border-radius: 50%;
   display: inline-block;
   margin-right: 1rem;
@@ -144,7 +144,7 @@
     padding-left: 0.3rem;
 
     &:hover {
-      color: var(--primary-color);
+      color: var(--primary);
     }
   }
 }

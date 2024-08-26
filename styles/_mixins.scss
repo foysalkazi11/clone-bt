@@ -82,10 +82,10 @@
     background-color: #fff;
     background-image: -webkit-linear-gradient(
       top,
-      #fe5e1f2a 0%,
-      #fe5e1fdc 50%,
-      #fe5e1fe5 51%,
-      #fe5d1f 100%
+      var(--primary-dark-10, #fe5e1f2a) 0%,
+      var(--primary-dark-6, #fe5e1fdc) 50%,
+      var(--primary-dark-3, #fe5e1fe5) 51%,
+      var(--primary, #fe5d1f) 100%
     );
   }
 }
@@ -114,10 +114,10 @@
     background-color: #fff;
     background-image: -webkit-linear-gradient(
       top,
-      #fe5e1f2a 0%,
-      #fe5e1fdc 50%,
-      #fe5e1fe5 51%,
-      #fe5d1f 100%
+      var(--primary-dark-10, #fe5e1f2a) 0%,
+      var(--primary-dark-6, #fe5e1fdc) 50%,
+      var(--primary-dark-3, #fe5e1fe5) 51%,
+      var(--primary, #fe5d1f) 100%
     );
   }
 }

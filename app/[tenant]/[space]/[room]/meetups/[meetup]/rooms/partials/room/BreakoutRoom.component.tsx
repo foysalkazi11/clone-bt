@@ -28,7 +28,7 @@ const Room = () => {
             className="mr-10"
             size={16}
             icon={faBolt}
-            color="var(--secondary-color)"
+            color="var(--secondary)"
           />
           <Menu items={roomsMenu}>
             <Icon size={16} icon={faEllipsisVertical} color="#707070" />

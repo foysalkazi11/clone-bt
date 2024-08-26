@@ -4,7 +4,7 @@
   margin-top: 5rem;
   width: 100%;
   &__heading {
-    color: var(--secondary-color);
+    color: var(--secondary);
     font-size: 2.4rem;
     // margin-bottom: 3rem;
     // @include respond(md) {
@@ -77,7 +77,7 @@
     margin: 5px 0;
   }
   label {
-    border: 1px dashed var(--secondary-color);
+    border: 1px dashed var(--secondary);
     background-color: #efefef;
     height: 11.2rem;
     width: 100%;
@@ -92,7 +92,7 @@
       font-size: 1.4rem;
       line-height: 2rem;
       i {
-        color: var(--secondary-color);
+        color: var(--secondary);
       }
     }
   }

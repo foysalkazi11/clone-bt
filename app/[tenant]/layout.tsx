@@ -32,12 +32,6 @@ const TenantLayout = async ({
 
   return (
     <Fragment>
-      <Head>
-        <link
-          rel="stylesheet"
-          href={`https://bigtopa-bucket.s3.amazonaws.com/${params}/variable.css`}
-        />
-      </Head>
       <TenantProvider slug={tenant} tenant={result}>
         <NotificationProvider>
           {header}

@@ -13,7 +13,7 @@ $headerHeight: 6.5rem;
     display: flex;
     align-items: center;
     @include respond(md) {
-      color: var(--primary-color);
+      color: var(--primary);
     }
   }
 }

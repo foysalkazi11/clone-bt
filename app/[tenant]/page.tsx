@@ -67,9 +67,9 @@ const Space = ({ params }: PageProps) => {
   );
 
   // useEffect(() => {
-  //   document.documentElement.style.setProperty("--primary-color", primaryColor);
+  //   document.documentElement.style.setProperty("--primary", primaryColor);
   //   document.documentElement.style.setProperty(
-  //     "--secondary-color",
+  //     "--secondary",
   //     secondaryColor,
   //   );
   // }, [primaryColor, secondaryColor]);

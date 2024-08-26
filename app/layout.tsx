@@ -33,8 +33,15 @@ export const metadata: Metadata = {
 
 async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await getUser();
+  const params = user.tenant;
   return (
     <html lang="en" className={[inter.variable, roboto.variable].join(" ")}>
+      <head>
+        <link
+          rel="stylesheet"
+          href={`https://bigtopa-bucket.s3.amazonaws.com/${params}/variable.css`}
+        />
+      </head>
       <body>
         <ApolloProvider token={user.token}>
           <AuthProvider user={user}>{children}</AuthProvider>

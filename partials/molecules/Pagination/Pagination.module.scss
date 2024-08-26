@@ -29,7 +29,7 @@ $backgroundRgba: rgba(40, 195, 151, 0.3);
   &__active,
   &__active:hover {
     button {
-      background: var(--secondary-color);
+      background: var(--secondary);
       color: white;
     }
   }

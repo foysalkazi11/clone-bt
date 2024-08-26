@@ -16,7 +16,7 @@ $headerHeight: 6.5rem;
     align-items: center;
     flex: 1;
     @include respond(md) {
-      color: var(--primary-color);
+      color: var(--primary);
     }
   }
   > div {

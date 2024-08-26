@@ -31,7 +31,7 @@
     padding: 1rem;
     h2 {
       font-size: 45px;
-      color: var(--primary-color, #fe5d1f);
+      color: var(--primary, #fe5d1f);
       font-weight: 400;
       margin-bottom: 1rem;
       @include respond(md) {
@@ -43,7 +43,7 @@
     }
     p {
       font-size: 45px;
-      color: var(--primary-color, #fe5d1f);
+      color: var(--primary, #fe5d1f);
       font-weight: 200;
       text-align: center;
       @include respond(md) {
@@ -79,7 +79,7 @@
       height: 10rem;
       width: 10rem;
       border-radius: 50%;
-      border: 5px double var(--secondary-color);
+      border: 5px double var(--secondary);
       object-fit: cover;
     }
   }
@@ -90,7 +90,7 @@
     cursor: pointer;
     display: block;
     @include flex(center);
-    background-color: var(--secondary-color);
+    background-color: var(--secondary);
     height: 26px;
     width: 26px;
     border-radius: 50%;
@@ -154,7 +154,7 @@
       transition: 0.1s ease-out;
     }
     input:focus {
-      border-color: var(--secondary-color);
+      border-color: var(--secondary);
     }
   }
   &__submit,
@@ -175,7 +175,7 @@
     // }
   }
   &__submit {
-    background-color: var(--secondary-color);
+    background-color: var(--secondary);
   }
   &__cancel {
     // background-color: var(--bg-dark);

@@ -121,7 +121,7 @@
   }
 
   a {
-    color: var(--primary-color, #fe5d1f);
+    color: var(--primary, #fe5d1f);
     &:hover {
       text-decoration: underline;
     }
@@ -244,6 +244,6 @@
 
   a {
     text-decoration: underline;
-    color: var(--primary-color, #fe5d1f);
+    color: var(--primary, #fe5d1f);
   }
 }

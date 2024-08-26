@@ -11,6 +11,7 @@ export interface ITenantUser {
   role: RoleType;
   existInTenant: boolean;
   token: string;
+  tenant: string;
 }
 
 function getUser(): ITenantUser {
@@ -21,10 +22,14 @@ function getUser(): ITenantUser {
     id: id ?? DEFAULT_USER.id,
     name: headersList.get("name") ?? DEFAULT_USER.name,
     email: headersList.get("email") ?? DEFAULT_USER.email,
-    image: id && tenant ? imagePaths.profile(tenant, id, "avatar", true) : "/default-user.jpg",
+    image:
+      id && tenant
+        ? imagePaths.profile(tenant, id, "avatar", true)
+        : "/default-user.jpg",
     role: (headersList.get("role") as RoleType) ?? DEFAULT_USER.role,
     existInTenant: headersList.get("existing") === "yes" ? true : false,
     token: headersList.get("token") ?? DEFAULT_USER.token,
+    tenant: tenant || "",
   };
 }
 
