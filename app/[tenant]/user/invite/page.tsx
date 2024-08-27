@@ -2,30 +2,29 @@
 import React, { useMemo } from "react";
 import styles from "./page.module.scss";
 import { useApolloClient, useMutation } from "@apollo/client";
+import {
+  ACCEPT_SPACE_INVITE,
+  ACCEPT_TENANT_INVITE,
+} from "@graphql/tenant.graphql";
 import notification from "@atomic/atoms/Notification.component";
 import { useRouter } from "next/navigation";
+import routes from "routes";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useAuthMethod, useUser } from "context/Auth.context";
 import { signOut } from "aws-amplify/auth";
 import Loader from "@atomic/atoms/Loader/Loader.component";
-import { ACCEPT_ROOM_INVITE } from "@graphql/invited.graphql";
 
 interface PageProps {
   params?: any;
   searchParams?: any;
 }
 
-const RoomInvite = ({ searchParams, params }: PageProps) => {
-  const [acceptRoomInvite, { loading: loadingRoomInvite }] =
-    useMutation(ACCEPT_ROOM_INVITE);
-
-  const {
-    itk: token,
-    email = "",
-    spaceType = "",
-    space = "",
-    roomId = "",
-  } = searchParams;
+const TenantInvite = ({ searchParams, params }: PageProps) => {
+  const [acceptTenantInvite, { loading: loadingTenantInvite }] =
+    useMutation(ACCEPT_TENANT_INVITE);
+  const [acceptSpaceInvite, { loading: loadingSpaceInvite }] =
+    useMutation(ACCEPT_SPACE_INVITE);
+  const { itk: token, email = "", space = "" } = searchParams;
   const tenant = params?.tenant;
   const user = useUser();
   const authMethods = useAuthMethod();
@@ -36,27 +35,27 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
   );
   const router = useRouter();
   const client = useApolloClient();
+  const spaceRedirectUrl = `/${tenant}/${space}/participants`;
+  const tenantRedirectUrl = `/${tenant}`;
 
   // for accept space invite first need to login tenant (if not already)
   const tenantLoginWithRedirectLink = () => {
     notification("warning", `You first need to login in ${tenant} tenant.`);
-    const redirectUrl = `/${tenant}/invite?itk=${token}&spaceType=${spaceType}&space=${space}&email=${email}`;
+    const redirectUrl = `/${tenant}/user/invite?itk=${token}&space=${space}&email=${email}`;
     const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
     router.push(
       `/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
     );
   };
 
-  // accept room invite
-  const handleRoomInviteAccept = async () => {
+  // accept space invite
+  const handleSpaceAccept = async () => {
     if (!token || !tenant)
       return notification("error", "Invalid token or tenant");
     try {
       if (isUser) {
-        await acceptRoomInvite({ variables: { token: token } });
-        router.push(
-          `/${tenant}/${spaceType}/${space}/participants?room=${roomId}`,
-        );
+        const data = await acceptSpaceInvite({ variables: { token: token } });
+        router.push(spaceRedirectUrl);
       } else {
         tenantLoginWithRedirectLink();
       }
@@ -65,6 +64,23 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
     }
   };
 
+  // accept tenant invite
+  const handleTenantAccept = async () => {
+    if (!token || !tenant)
+      return notification("error", "Invalid token or tenant");
+    try {
+      await acceptTenantInvite({ variables: { token: token } });
+      if (isUser) {
+        router.push(tenantRedirectUrl);
+      } else {
+        router.push(`/${tenant}/signup?signupEmail=${email}`);
+      }
+    } catch (error: any) {
+      notification("error", error?.message || "Failed to accept invite");
+    }
+  };
+
+  // sigh out if logged in with different email address
   const handleSingOut = async () => {
     try {
       await authMethods.signOut();
@@ -73,6 +89,7 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
       if (space) {
         tenantLoginWithRedirectLink();
       }
+
       // else {
       //   router.push(`/${tenant}/signup?signupEmail=${email}`);
       // }
@@ -137,6 +154,26 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
 
   const loading = () => <Loader />;
 
+  if (space) {
+    if (!isUser) {
+      loading();
+    }
+
+    if (user?.email && !isCurrentUser) {
+      return renderLoggedInDifferentEmail();
+    }
+
+    return (
+      <InviteContainer>
+        {btnContainer(
+          handleSpaceAccept,
+          loadingSpaceInvite,
+          `You are invited to join this "${space}" space under that "${tenant}" tenant`,
+        )}
+      </InviteContainer>
+    );
+  }
+
   if (!isUser) {
     loading();
   }
@@ -148,9 +185,9 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
   return (
     <InviteContainer>
       {btnContainer(
-        handleRoomInviteAccept,
-        loadingRoomInvite,
-        `You are invited to join this room "${roomId}" under this "${space}" space`,
+        handleTenantAccept,
+        loadingTenantInvite,
+        `You are invited to join  this "${tenant}" tenant`,
       )}
     </InviteContainer>
   );
@@ -175,4 +212,4 @@ const InviteContainer = ({ children }: InviteContainerProps) => {
   );
 };
 
-export default RoomInvite;
+export default TenantInvite;
