@@ -189,8 +189,9 @@ div[data-html2canvas-ignore] {
 .tooltip_design_system {
   font-size: 1.2rem;
   color: var(--color-text);
-  border: 1px solid #e5e5e5;
-  background-color: #ffffff;
+  border: 1px solid var(--bg-dark, #e5e5e5);
+
+  background-color: var(--color-white, #ffffff);
   // box-shadow: 0px 4px 4px 0px #55555540;
   border-radius: 0.6rem;
   padding: 0.8rem 1rem;
