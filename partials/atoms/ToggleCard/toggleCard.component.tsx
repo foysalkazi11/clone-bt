@@ -34,7 +34,7 @@ const ToggleCard = ({
   leftToggleHeading = leftToggleHeading || "";
   rightToggleHeading = rightToggleHeading || "";
   headingStyle = headingStyle || {};
-  activeBorderColor = activeBorderColor || "#fd5109";
+  activeBorderColor = activeBorderColor || "var(--secondary)";
   nonActiveBorderColor = nonActiveBorderColor || "#eeeeee";
   togglerStyle = togglerStyle || {};
   nonActiveTogglerHeight = nonActiveTogglerHeight || "1px";
@@ -55,7 +55,10 @@ const ToggleCard = ({
   return (
     <div className={styles.mainContainer}>
       <div className={styles.mainContainer__card}>
-        <div className={styles.mainContainer__card__toggler} style={{ ...togglerStyle, ...nonActiveToggleBorderStyle }}>
+        <div
+          className={styles.mainContainer__card__toggler}
+          style={{ ...togglerStyle, ...nonActiveToggleBorderStyle }}
+        >
           <div
             className={styles.mainContainer__card__toggler__left}
             style={{

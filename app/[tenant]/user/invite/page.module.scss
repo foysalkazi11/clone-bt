@@ -25,11 +25,13 @@
       margin-bottom: 5px;
     }
     strong {
-      color: #9a9a9a;
-      font-weight: 500;
+      // color: #9a9a9a;
+      font-size: 1.4rem;
+      font-weight: 400;
       margin-bottom: 5rem;
       text-align: center;
       line-height: 2rem;
+      color: var(--color-white);
     }
   }
 
