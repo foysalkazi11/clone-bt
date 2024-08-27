@@ -97,7 +97,7 @@ const CommunityCard = (props: CommunityProps) => {
       );
     } catch (error: any) {
       setJoining(false);
-      toastError("Error joining space: ", error.message);
+      toastError(error.message || "Error joining space: ", error.message);
     }
   };
 

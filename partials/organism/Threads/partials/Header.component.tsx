@@ -31,7 +31,7 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import useDebounce from "hooks/useDebounce";
 import { useLazyQuery, useMutation, useQuery } from "@apollo/client";
 import { SEARCH_MESSAGE } from "@graphql/message.graphql";
-import { SearchMessageQuery } from "@type/graphql";
+import { FileBundleSortEnum, SearchMessageQuery } from "@type/graphql";
 import { JSONContent, generateHTML } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
@@ -41,6 +41,7 @@ import Mention from "@tiptap/extension-mention";
 import { format, isToday } from "date-fns";
 import { useIsMounted } from "hooks/interface/useIsMounted";
 import {
+  GET_ALL_SPACES,
   GET_SPACE_MUTE_STATUS,
   LEAVE_A_SPACE,
   MUTE_A_SPACE,
@@ -48,6 +49,7 @@ import {
 import notification from "@atomic/atoms/Notification.component";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import { GET_ALL_ROOMS } from "@graphql/room.graphql";
 
 type TList = SearchMessageQuery["listMessagesForSpace"]["items"][number];
 interface ThreadHeaderProps {
@@ -84,6 +86,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   const isMobile = useMediaQuery("md");
 
   const handleMuteSpace = async (spaceId: string, roomId: string) => {
+    const platform = roomId ? "Room" : "Space";
     try {
       await muteSpace({
         variables: { input: { spaceId, roomId } },
@@ -98,23 +101,78 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
           });
         },
       });
-      notification("success", "Space muted successfully");
+      notification(
+        "success",
+        `${platform} ${!spaceMuteStatus?.getSpaceMuteStatus ? "muted" : "unmuted"} successfully`,
+      );
     } catch (error) {
       console.log(error);
-      notification("error", "Space muted failed");
+      notification(
+        "error",
+        `${platform} ${!spaceMuteStatus?.getSpaceMuteStatus ? "muted" : "unmuted"} failed`,
+      );
     }
   };
 
   const handleLeaveSpace = async (spaceId: string, roomId: string) => {
+    const platform = roomId ? "Room" : "Space";
     try {
-      await leaveSpace({ variables: { input: { spaceId, roomId } } });
+      await leaveSpace({
+        variables: { input: { spaceId, roomId } },
+        update: (cache, result) => {
+          if (result.data?.leaveASpace === undefined) return;
+
+          if (spaceId && !roomId) {
+            cache.updateQuery(
+              {
+                query: GET_ALL_SPACES,
+                variables: { input: { page: 1, limit: 8 } },
+              },
+              (prevCache) => {
+                if (!prevCache) return;
+                return {
+                  getAllSpaces: {
+                    ...prevCache.getAllSpaces,
+                    total: prevCache.getAllSpaces.total - 1,
+                    spaces: prevCache.getAllSpaces.spaces.filter((item) => {
+                      return item.slug !== spaceId;
+                    }),
+                  },
+                };
+              },
+            );
+          }
+          if (spaceId && roomId) {
+            cache.updateQuery(
+              {
+                query: GET_ALL_ROOMS,
+                variables: {
+                  input: {
+                    spaceId,
+                    filter: { searchTerm: "" },
+                    sortBy: FileBundleSortEnum.Ascending,
+                  },
+                },
+              },
+              (prevCache) => {
+                if (!prevCache) return;
+                return {
+                  getAllSpaceRooms: prevCache.getAllSpaceRooms?.filter(
+                    (room) => room?.slug !== roomId,
+                  ),
+                };
+              },
+            );
+          }
+        },
+      });
       const spaceHub = navigation.toTenant(routes.hub);
       const roomHub = navigation.toSpace({ page: routes.library.rooms });
       router.push(roomId ? roomHub : spaceHub);
-      notification("success", "Space left successfully");
-    } catch (error) {
+      notification("success", `${platform} left successfully`);
+    } catch (error: any) {
       console.log(error);
-      notification("error", "Space left failed");
+      notification("error", `${platform} left failed`);
     }
   };
   const handleSearchMessage = async (searchText: string) => {
