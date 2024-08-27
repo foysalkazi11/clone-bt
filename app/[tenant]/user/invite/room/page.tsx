@@ -148,7 +148,7 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
       {btnContainer(
         handleRoomInviteAccept,
         loadingRoomInvite,
-        `You are invited to join this room "${roomId}" under this "${space}" space`,
+        `You are invited to join this room "${roomId}" under the "${space}" space`,
       )}
     </InviteContainer>
   );

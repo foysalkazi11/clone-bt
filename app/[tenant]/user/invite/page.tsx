@@ -168,7 +168,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
         {btnContainer(
           handleSpaceAccept,
           loadingSpaceInvite,
-          `You are invited to join this "${space}" space under that "${tenant}" tenant`,
+          `You are invited to join this "${space}" space under the "${tenant}" tenant.`,
         )}
       </InviteContainer>
     );
@@ -187,7 +187,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
       {btnContainer(
         handleTenantAccept,
         loadingTenantInvite,
-        `You are invited to join  this "${tenant}" tenant`,
+        `You are invited to join this "${tenant}" tenant.`,
       )}
     </InviteContainer>
   );
