@@ -89,10 +89,10 @@ const SpaceProvider = (props: SpaceProviderProps) => {
     <Fragment>
       <SpaceContext.Provider value={{ state: state, dispatch: () => {} }}>
         {children}
-      </SpaceContext.Provider>{" "}
+      </SpaceContext.Provider>
       <ProgressBar
         height="2px"
-        // color="#fe5d1f"
+        color="#fe5d1f"
         options={{ showSpinner: false }}
         shallowRouting
       />

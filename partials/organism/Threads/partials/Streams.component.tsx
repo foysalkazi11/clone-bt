@@ -48,7 +48,7 @@ const Posts = (props: PostProps) => {
         background:
           selected?.sibling === null && post._id === selected?.parent?._id
             ? "#fff8f6"
-            : "none",
+            : "var(--background-light)",
       }}
     >
       <Post

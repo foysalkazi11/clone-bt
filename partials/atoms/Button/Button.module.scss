@@ -41,8 +41,8 @@
 }
 
 .btn-tabs {
-  box-shadow: 1px 2px 4px var(--bg);
-  border: 1px solid var(--bg-light);
+  box-shadow: 1px 2px 4px var(--background-dark);
+  border: 1px solid var(--background-dark-light);
   background-color: white;
   border-radius: 0.8rem;
   display: flex;
@@ -117,11 +117,11 @@
 
 .btn-grey {
   @extend %btn;
-  background-color: var(--bg-light);
+  background-color: var(--background-dark-light);
   color: var(--color-text-dark);
-  border: 1px solid var(--bg-dark);
+  border: 1px solid var(--background-dark-dark);
   &:hover {
-    // background-color: darken($color: var(--bg-light), $amount: 5);
+    // background-color: darken($color: var(--background-dark-light), $amount: 5);
   }
 }
 
@@ -173,7 +173,7 @@
 
 .btn-outline-weight {
   @extend %btn-outline;
-  border-color: var(--bg-dark);
+  border-color: var(--background-dark-dark);
   color: var(--primary, #fe5d1f);
   transition: 0.3s;
   &:hover {

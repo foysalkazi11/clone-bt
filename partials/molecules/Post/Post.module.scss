@@ -147,14 +147,14 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--bg);
+    background-color: var(--background-dark);
     height: 2.5rem;
     padding: 1rem;
     border-radius: 3rem;
     transition: background-color 0.3s ease-in-out;
     font-size: 1.4rem;
     &:hover {
-      background-color: var(--bg-dark);
+      background-color: var(--background-dark-dark);
     }
     span {
       margin-left: 3px;

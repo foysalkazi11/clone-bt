@@ -12,7 +12,7 @@
     align-items: center;
     justify-content: space-between;
     position: relative;
-    border-bottom: 1px solid var(--bg);
+    border-bottom: 1px solid var(--background-dark);
 
     &__leftSide {
       display: flex;
@@ -37,7 +37,7 @@
   padding: 1.5rem;
   padding-left: 2.2rem;
   padding-right: 3.6rem;
-  border-bottom: 1px solid var(--bg);
+  border-bottom: 1px solid var(--background-dark);
 
   &__content {
     width: 100%;

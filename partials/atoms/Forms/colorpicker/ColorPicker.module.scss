@@ -20,7 +20,7 @@
     transform-origin: left top;
     pointer-events: none;
   }
-  input {
+  &__picker {
     font: inherit;
     font-size: 1.6rem;
     outline: none;
@@ -36,10 +36,14 @@
       border-radius: 5px;
     }
   }
-  p {
+  &__input {
     margin-left: 1rem;
     font-size: 1.5rem;
     text-transform: uppercase;
     transform: translateY(3px);
+    border: 0;
+    &:focus {
+      outline: none;
+    }
   }
 }

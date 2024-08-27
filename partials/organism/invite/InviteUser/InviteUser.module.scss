@@ -27,7 +27,7 @@
     color: #70778b;
     padding: 0.5rem 1rem;
     //background-color: #e8e5e5;
-    background-color: var(--bg);
+    background-color: var(--background-dark);
     // opacity: 0.5;
     border-radius: 2rem;
   }
@@ -78,7 +78,7 @@
     gap: 1rem;
     height: 3.5rem;
     &:hover {
-      background-color: var(--bg-light);
+      background-color: var(--background-dark-light);
     }
     &:hover .selectedUserContainer__removeIcon {
       visibility: visible;

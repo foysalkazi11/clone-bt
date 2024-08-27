@@ -22,7 +22,7 @@ const SpaceHeader = async ({ params }: HeaderProps) => {
             width={48}
             height={48}
           />
-          <h2 style={{ textTransform: "capitalize" }}>{tenant}</h2>
+          <h2 style={{  textTransform: "capitalize" }}>{tenant}</h2>
         </Link>
         <Breadcrumb {...params} />
       </div>

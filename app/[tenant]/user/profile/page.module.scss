@@ -178,7 +178,7 @@
     background-color: var(--secondary);
   }
   &__cancel {
-    // background-color: var(--bg-dark);
+    // background-color: var(--background-dark-dark);
     // color: #333;
     margin-right: 2rem;
     @include respond(md) {
@@ -212,7 +212,7 @@
 
       // cursor: pointer;
       // font-size: 2rem;
-      // color: var(--bg-dark);
+      // color: var(--background-dark-dark);
     }
   }
 }

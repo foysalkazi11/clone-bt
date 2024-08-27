@@ -255,7 +255,7 @@
 
 .mention {
   font-weight: 600;
-  color: black;
+  color: var(--foreground);
   cursor: pointer;
 }
 .sr_only {

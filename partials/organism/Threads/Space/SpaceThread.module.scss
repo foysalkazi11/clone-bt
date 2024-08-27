@@ -9,10 +9,10 @@ $editor: 14rem;
   -moz-user-select: none;
   -ms-user-select: none;
   user-select: none;
-  background-color: white;
-  box-shadow:
-    0 1px 3px 0 rgba(0, 0, 0, 0.1),
-    0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  background-color: var(--background-light);
+  // box-shadow:
+  //   0 1px 3px 0 rgba(0, 0, 0, 0.1),
+  //   0 1px 2px 0 rgba(0, 0, 0, 0.06);
   width: 100%;
   height: calc(100vh - var(--header));
   display: flex;
@@ -53,7 +53,7 @@ $editor: 14rem;
   &__editor {
     width: 100%;
     padding: 1.5rem;
-    box-shadow: 0 -7px 7px -1px rgba(0, 0, 0, 0.04);
+    border-top: 1px solid var(--border);
     transition: height 0.2s ease-out;
     &__hub {
       // position: absolute;

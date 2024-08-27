@@ -47,9 +47,9 @@
 //   &:hover {
 //     color: red;
 //     // background-color: lighten(var(--primary, #fe5d1f), 50%);
-//     border: 1px solid var(--bg-dark);
+//     border: 1px solid var(--background-dark-dark);
 //     & button {
-//       background-color: var(--bg-dark);
+//       background-color: var(--background-dark-dark);
 //       color: var(--primary, #fe5d1f);
 //     }
 //   }
@@ -74,7 +74,7 @@
 
 .chip__remove {
   @include buttonReset();
-  background-color: var(--bg-dark);
+  background-color: var(--background-dark-dark);
   width: 1.6rem;
   height: 1.6rem;
   font-size: 1rem;

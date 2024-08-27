@@ -63,7 +63,7 @@
     transform: translateY(-50%);
     width: 20rem;
     height: 2px;
-    background-color: var(--bg-dark);
+    background-color: var(--background-dark-dark);
     @include respond(1600px) {
       width: 16rem;
     }

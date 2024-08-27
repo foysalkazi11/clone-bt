@@ -112,7 +112,7 @@ $footerHeight: 5rem;
   }
   &__headerTitle {
     font-size: 1.8rem;
-    color: var(--color-black);
+    color: var(--foreground);
   }
   &__headerImage {
     width: 6rem;
@@ -132,7 +132,7 @@ $footerHeight: 5rem;
   }
   &__propertiesTitle {
     font-size: 1.8rem;
-    color: var(--color-black-1);
+    color: var(--foreground);
     padding-bottom: 2rem;
   }
 }
@@ -143,7 +143,7 @@ $footerHeight: 5rem;
   grid-template-columns: 2fr 3fr;
   grid-template-rows: auto;
   font-size: 1.4rem;
-  color: var(--color-black-1);
+  color: var(--foreground);
   padding-bottom: 0.5rem;
   gap: 1rem;
 

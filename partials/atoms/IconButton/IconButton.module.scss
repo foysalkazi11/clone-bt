@@ -91,7 +91,7 @@
   @extend .btn-icon;
   color: var(--color-text);
   background-color: white;
-  box-shadow: 1px 2px 4px var(--bg);
+  box-shadow: 1px 2px 4px var(--background-dark);
   &:hover {
     background-color: darken($color: white, $amount: 10);
   }

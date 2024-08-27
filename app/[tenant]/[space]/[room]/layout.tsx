@@ -20,6 +20,7 @@ interface SpaceLayoutProps {
   children: React.ReactNode;
 }
 const regex = /rooms\/([^\/]+)/;
+
 async function SpaceLayout(props: SpaceLayoutProps) {
   const { children, params, center, sidemenu } = props;
   const { space } = params;

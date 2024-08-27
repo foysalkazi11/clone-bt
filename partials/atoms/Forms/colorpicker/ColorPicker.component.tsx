@@ -11,15 +11,31 @@ interface ColorPickerProps {
 const ColorPicker = (props: ColorPickerProps) => {
   const { label = "Label", className, name } = props;
 
-  const { watch, formState, register = () => {} } = useFormContext<any>();
+  const {
+    watch,
+    formState,
+    setValue,
+    register = () => {},
+  } = useFormContext<any>();
 
   return (
     <fieldset className={`${className} ${styles.color}`}>
       <label htmlFor="color">
         <span>{label}</span>
-        <input id="color" name="name" type="color" {...register(name || label)} />
+        <input
+          id="color"
+          name="name"
+          className={styles.color__picker}
+          type="color"
+          {...register(name || label)}
+        />
       </label>
-      <p>{watch(name)}</p>
+      <input
+        type="text"
+        className={styles.color__input}
+        value={watch(name)}
+        onChange={(e) => setValue(name, e.target.value)}
+      />
     </fieldset>
   );
 };

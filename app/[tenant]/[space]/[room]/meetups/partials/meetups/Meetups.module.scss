@@ -1,12 +1,12 @@
 @import "mixins";
 
 .meetups {
-  background-color: white;
+  background-color: var(--background-light);
   // min-height: 100vh;
   &__header {
     @include flex(between);
     padding: 1.5rem 2rem;
-    border-bottom: 1px solid #dfdfdf;
+    border-bottom: 1px solid var(--border);
     > h2 {
       color: #656565;
       font-size: 2.1rem;
@@ -38,7 +38,7 @@
 
 .meetup {
   padding: 2rem 0;
-  border-bottom: 1px solid #d1cece;
+  border-bottom: 1px solid var(--border);
   > h3 {
     font-size: 1.6rem;
     font-weight: 500;

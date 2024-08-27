@@ -3,7 +3,7 @@ import NotificationProvider from "context/Notification.context";
 import TenantProvider from "context/Tenant.context";
 import { getClient } from "library/apollo/server";
 import { Metadata, ResolvingMetadata } from "next";
-import Head from "next/head";
+import { ThemeProvider } from "next-themes";
 import React, { Fragment } from "react";
 interface TenantLayoutProps {
   params: {
