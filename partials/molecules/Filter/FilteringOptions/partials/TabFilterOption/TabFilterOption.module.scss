@@ -1,5 +1,5 @@
 .tabContainer {
-  background-color: light-dark(var(--light-bg), var(--dark-bg));
+  background-color: white;
   box-shadow: 1px 2px 4px #ececec;
   border: 1px solid #f6f6f6;
   padding: 8px;
@@ -36,7 +36,7 @@
 
     &--active,
     &--active:hover {
-      background-color: rgba(var(--primary-color));
+      background-color: var(--primary);
       color: #ffffff;
     }
   }

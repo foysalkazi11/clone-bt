@@ -31,7 +31,7 @@
     padding: 1rem;
     h2 {
       font-size: 45px;
-      color: rgba(var(--primary-color));
+      color: var(--primary, #fe5d1f);
       font-weight: 400;
       margin-bottom: 1rem;
       @include respond(md) {
@@ -43,7 +43,7 @@
     }
     p {
       font-size: 45px;
-      color: rgba(var(--primary-color));
+      color: var(--primary, #fe5d1f);
       font-weight: 200;
       text-align: center;
       @include respond(md) {
@@ -58,11 +58,7 @@
 
 .summary,
 .profile {
-  background-color: light-dark(var(--light-bg), var(--dark-bg));
-
-
-  border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
-
+  background-color: #fff;
   border-radius: 20px;
   padding: 2rem;
   margin-top: -4rem;
@@ -83,7 +79,7 @@
       height: 10rem;
       width: 10rem;
       border-radius: 50%;
-      border: 5px double rgba(var(--secondary-color));
+      border: 5px double var(--secondary);
       object-fit: cover;
     }
   }
@@ -94,7 +90,7 @@
     cursor: pointer;
     display: block;
     @include flex(center);
-    background-color: rgba(var(--secondary-color));
+    background-color: var(--secondary);
     height: 26px;
     width: 26px;
     border-radius: 50%;
@@ -150,7 +146,7 @@
     input {
       font-size: 1.4rem;
       outline: none;
-      border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
+      border: 1px solid #d6d6d6;
       border-radius: 5px;
       padding: 1rem 1.5rem;
       color: gray;
@@ -158,7 +154,7 @@
       transition: 0.1s ease-out;
     }
     input:focus {
-      border-color: rgba(var(--secondary-color));
+      border-color: var(--secondary);
     }
   }
   &__submit,
@@ -179,10 +175,10 @@
     // }
   }
   &__submit {
-    background-color: rgba(var(--secondary-color));
+    background-color: var(--secondary);
   }
   &__cancel {
-    // background-color: var(--bg-dark);
+    // background-color: var(--background-dark-dark);
     // color: #333;
     margin-right: 2rem;
     @include respond(md) {
@@ -216,7 +212,7 @@
 
       // cursor: pointer;
       // font-size: 2rem;
-      // color: var(--bg-dark);
+      // color: var(--background-dark-dark);
     }
   }
 }

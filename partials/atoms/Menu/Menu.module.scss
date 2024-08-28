@@ -6,10 +6,10 @@
     //position: absolute;
     right: 0;
     top: 100%;
-    background-color: light-dark(var(--light-bg), var(--dark-bg));
+    background-color: white;
     border-radius: 0.8rem;
-    // box-shadow: 1px 2px 4px var(--bg);
-    border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
+    box-shadow: 1px 2px 4px var(--background-dark);
+    border: 1px solid var(--background-dark-light);
     padding: 5px;
     min-width: 15rem;
     z-index: 9;
@@ -20,15 +20,14 @@
     &__item {
       display: flex;
       align-items: center;
-      color: var(--color-text);
+      color: var(--foreground);
       padding: 1rem;
       border-radius: 0.8rem;
       text-wrap: nowrap;
       cursor: pointer;
 
       &:hover {
-        background-color:light-dark(#aeaeae,#313131);
-        
+        background-color: var(--background-dark-light);
       }
 
       i {
@@ -36,7 +35,7 @@
       }
     }
     &__item--active {
-      color: rgba(var(--primary-color));
+      color: var(--primary, #fe5d1f);
     }
 
     .stats {

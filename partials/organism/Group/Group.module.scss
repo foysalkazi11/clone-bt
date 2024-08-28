@@ -3,7 +3,7 @@
   position: relative;
   &__field {
     position: relative;
-    border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
+    border: 1px solid #d6d6d6;
     width: 100%;
     display: block;
     padding: 5px;
@@ -14,7 +14,7 @@
     border: none;
     padding: 1rem;
     padding-left: 4rem;
-    color:  light-dark(#707070, #b8b8b8);
+    color: #707070;
     &:focus {
       outline: none;
     }
@@ -24,14 +24,14 @@
     left: 1.5rem;
     top: 50%;
     transform: translateY(-55%);
-    color:  light-dark(#707070, #b8b8b8);
+    color: #707070;
   }
   &__addBtn {
     position: absolute;
     right: 5px;
     top: 50%;
     transform: translateY(-50%);
-    background-color: rgba(var(--secondary-color));
+    background-color: var(--secondary);
     color: white;
     height: calc(100% - 10px);
     width: 8rem;
@@ -46,7 +46,7 @@
   }
   &__list {
     margin-top: 2rem;
-    border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
+    border: 1px solid #d6d6d6;
     padding: 1rem;
     border-radius: 5px;
     min-height: 10rem;

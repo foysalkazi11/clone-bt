@@ -6,9 +6,9 @@
     align-items: center;
   }
   &__icon {
-    border: 1px solid rgba(var(--primary-color));
+    border: 1px solid var(--primary, #fe5d1f);
     border-radius: 50%;
     padding: 3px;
-    color: rgba(var(--primary-color));
+    color: var(--primary, #fe5d1f);
   }
 }

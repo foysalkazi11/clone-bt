@@ -8,6 +8,64 @@ gql(`
     files
   }
 `);
+gql(`
+  fragment MediaContent on MediaDataType {
+    _id
+        
+          name
+          url
+          type
+          image
+          mediaType
+          hash
+          title: name
+          thumbnail
+          downloadUrl
+          location
+          size
+          customThumbnail
+          linkType
+          blogId
+          averageRatings
+          myRating
+          ratingsCount
+          totalRatings
+          tags
+            audioMetaData {
+              duration
+            }
+            videoMetaData {
+              duration
+            }
+             linkMetaData {
+              canonicalUrl
+            }
+            pricing {
+              cost
+              currency
+              discount
+            }
+        spaceInfo {
+          name
+          slug
+          spaceType
+          _id
+        }
+        roomInfo {
+          slug
+          _id
+        }
+        senderInfo {
+          image
+          displayName
+          firstName
+          lastName
+          _id
+        }
+        createdAt
+        modifiedAt
+  }
+`);
 
 export const CREATE_ARCHIVE = gql(`
   mutation CreateArchive($data: CreateNewSpaceArchive!) {
@@ -68,40 +126,7 @@ export const GET_SHELF_CONTENT = gql(`
       }
     ) {
       mediaData {
-        _id
-        
-          name
-          url
-          type
-          image
-          mediaType
-          hash
-          title: name
-          thumbnail
-          downloadUrl
-          location
-          size
-          customThumbnail
-        
-        spaceInfo {
-          name
-          slug
-          spaceType
-          _id
-        }
-        roomInfo {
-          slug
-          _id
-        }
-        senderInfo {
-          image
-          displayName
-          firstName
-          lastName
-          _id
-        }
-        createdAt
-        modifiedAt
+        ...MediaContent
       }
       nextToken
       total
@@ -121,40 +146,7 @@ export const CREATE_NEW_MEDIA_DATA = gql(`
  mutation CreateNewMediaData($input: NewMediaDataInput!) {
   createNewMediaData(input: $input) {
      mediaData {
-        _id
-        
-          name
-          url
-          type
-          image
-          mediaType
-          hash
-          title: name
-          thumbnail
-          downloadUrl
-          location
-          size
-          customThumbnail
-        
-        spaceInfo {
-          name
-          slug
-          spaceType
-          _id
-        }
-        roomInfo {
-          slug
-          _id
-        }
-        senderInfo {
-          image
-          displayName
-          firstName
-          lastName
-          _id
-        }
-        createdAt
-        modifiedAt
+        ...MediaContent
       }
   }
 }
@@ -171,6 +163,7 @@ export const LINK_PREVIEW = gql(`
 			name
 			favicon
 		}
+    url
   }
 }
 `);
@@ -178,6 +171,7 @@ export const LINK_PREVIEW = gql(`
 export const GET_A_MEDIA_DATA = gql(`
 query GetAMediaData($mediaId: String!) {
   getAMediaData(mediaId: $mediaId) {
+  ...MediaContent
     _id
     createdAt
     modifiedAt
@@ -200,6 +194,8 @@ query GetAMediaData($mediaId: String!) {
         type
         image
         mediaType
+        linkType
+        blogId
         hash
         title: name
         thumbnail
@@ -224,6 +220,7 @@ query GetAMediaData($mediaId: String!) {
 export const EDIT_A_MEDIA_DATA = gql(`
 mutation EditAMediaData($input: EditMediaFileInput!) {
   editAMediaData(input: $input) {
+  ...MediaContent
      _id
     createdAt
     modifiedAt

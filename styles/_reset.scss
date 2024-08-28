@@ -99,42 +99,23 @@ html {
 }
 
 body {
-  background-color: light-dark(var(--light-bg), var(--dark-bg));
+  background-color: var(--background, #f8f8f8);
   min-height: 100vh;
   width: 100%;
   overflow-x: hidden;
   font-size: 1.6rem;
   font-family: var(--font-inter), Arial, Helvetica, sans-serif;
-  // color: var(--color-text);
+  color: var(--foreground);
 }
 
-
-:root {
-  /* this has to be set to switch between light or dark */
-  color-scheme: light dark;
-}
-// * {
-//   background-color: light-dark(var(--light-bg), var(--dark-bg));
-//   // color: light-dark(var(--light-color), var(--dark-color)); // dont add here direct becuse add in icon also so 
+// h1,
+// h2,
+// h3,
+// h4,
+// h5,
+// h6 {
+//   color: var(--foreground-dark);
 // }
-svg {
-  color: rgba(var(--primary-color));
-}
-
-.Toastify__toast-theme--light{
-  background-color: light-dark(var(--light-bg), var(--dark-bg));
-}
-.Toastify__toast{
-  border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
-}
-.light {
-  /* forces light color-scheme */
-  color-scheme: light;
-}
-.dark {
-  /* forces dark color-scheme */
-  color-scheme: dark;
-}
 
 ul,
 menu {
@@ -194,7 +175,7 @@ sup {
   font-size: 12px;
   position: relative;
   top: -5px;
-  color: black;
+  color: var(--foreground-dark);
 }
 
 button {

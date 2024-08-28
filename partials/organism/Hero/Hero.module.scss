@@ -29,7 +29,7 @@
     justify-content: center;
     h2 {
       font-size: 45px;
-      color: rgba(var(--primary-color));
+      color: var(--primary);
       font-weight: 400;
       margin-bottom: 1rem;
       @include respond(lg) {
@@ -38,7 +38,7 @@
     }
     p {
       font-size: 45px;
-      color: rgba(var(--primary-color));
+      color: var(--primary);
       font-weight: 200;
       @include respond(lg) {
         font-size: 40px;

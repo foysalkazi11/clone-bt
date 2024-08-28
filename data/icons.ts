@@ -17,6 +17,8 @@ export const FILE_TYPE_ICONS: { [key: string]: string } = {
   html: "html",
   psd: "psd",
   unknown: "unknown",
+  mp3: "audio",
+  mp4: "video",
   [MediaTypeEnum.Image]: "gallery",
   [MediaTypeEnum.Video]: "video",
   [MediaTypeEnum.Audio]: "audio",

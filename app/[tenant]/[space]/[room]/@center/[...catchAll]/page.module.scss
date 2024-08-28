@@ -1,0 +1,12 @@
+@import "mixins";
+
+.centerpanel {
+  min-width: 50%;
+  margin: 0 5rem;
+  height: 100%;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  @include respond(md) {
+    margin: 0;
+  }
+}

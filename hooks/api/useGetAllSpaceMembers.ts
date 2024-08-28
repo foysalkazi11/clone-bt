@@ -19,7 +19,7 @@ const useGetAllSpaceMembers = (
   const { slug: roomId } = useRoom();
   const { data, loading, fetchMore } = useQuery(GET_SPACE_MEMBERS, {
     variables: {
-      page: page,
+      page: searchTerm ? 1 : page,
       spaceId: id,
       roomId,
       searchTerm,
@@ -27,8 +27,6 @@ const useGetAllSpaceMembers = (
     },
   });
   const onFetchMore = (pageNo: number | undefined | null = 0) => {
-    console.log("onFetchMore", pageNo);
-
     if (loading || !data) return;
     const fetched = data?.getAllMembersOfASpace?.users.length;
     const total = data?.getAllMembersOfASpace?.total;

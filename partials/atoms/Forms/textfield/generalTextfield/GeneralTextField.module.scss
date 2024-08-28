@@ -2,7 +2,7 @@
   font: inherit;
   font-size: 1.6rem;
   outline: none;
-  border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
+  border: 1px solid #d6d6d6;
   border-radius: 5px;
   padding: 1rem 1.5rem;
   color: gray;
@@ -21,12 +21,12 @@
 
 .borderSecondary {
   &:focus {
-    border: 1px solid rgba(var(--secondary-color));
+    border: 1px solid var(--secondary);
   }
 }
 .borderPrimary {
   &:focus {
-    border: 1px solid rgba(var(--primary-color));
+    border: 1px solid var(--primary);
   }
 }
 
@@ -34,7 +34,7 @@
   display: flex;
   align-items: center;
   // background: #fbfbfb;
-  border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
+  border: 1px solid #d6d6d6;
   border-radius: 5px;
   transition: 0.1s ease-out;
   position: relative;
@@ -51,7 +51,7 @@
   }
 
   .icon {
-    color: light-dark(var(--light-border-theme), var(--dark-border-theme));;
+    color: #d6d6d6;
     margin-right: 16px;
     // font-size: 24px;
   }

@@ -6,7 +6,7 @@ $headerHeight: 6.5rem;
   @include flex(between);
   position: relative;
   padding: 1rem 2rem;
-  border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
+  border-bottom: 1px solid var(--border);
   height: var(--center-panel-header);
   flex-shrink: 0;
   > h2 {
@@ -15,10 +15,8 @@ $headerHeight: 6.5rem;
     display: flex;
     align-items: center;
     flex: 1;
-    color:  light-dark(#d5d5d5, #c8c5c5);
-
     @include respond(md) {
-      color: rgba(var(--primary-color));
+      color: var(--primary);
     }
   }
   > div {

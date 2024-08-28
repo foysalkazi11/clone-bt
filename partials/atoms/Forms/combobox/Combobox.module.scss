@@ -7,7 +7,7 @@
   position: relative;
   input {
     width: 100%;
-    border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
+    border: 1px solid #d6d6d6;
     padding: 12px 15px;
     border-radius: 9px;
     &:focus {
@@ -22,7 +22,7 @@
     left: 0;
     top: 50%;
     transform: translateY(-50%);
-    background-color: light-dark(var(--light-bg), var(--dark-bg));
+    background-color: white;
     color: gray;
     padding: 0 0.3rem;
     margin: 0 1.5rem;
@@ -31,7 +31,7 @@
     pointer-events: none;
   }
   input:focus + label {
-    color: rgba(var(--primary-color));
+    color: var(--primary, #fe5d1f);
     top: 0;
     transform: translateY(-50%) scale(0.8);
   }
@@ -45,7 +45,9 @@
   position: absolute;
   z-index: 100;
   background-color: #fff;
-  box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px;
+  box-shadow:
+    rgba(60, 64, 67, 0.3) 0px 1px 2px 0px,
+    rgba(60, 64, 67, 0.15) 0px 1px 3px 1px;
   width: calc(100% - 2.75px);
   left: 0;
   margin-left: 1px;

@@ -1,0 +1,32 @@
+@import "mixins";
+
+.wrapper {
+  padding: 2rem;
+  @include respond(sm) {
+    padding: 1rem;
+  }
+}
+
+.actions {
+  @include flex(between);
+  color: var(--foreground);
+  margin-bottom: 3rem;
+  &__filter {
+    border: 1px solid
+      light-dark(var(--light-border-theme), var(--dark-border-theme));
+    width: 10rem;
+    padding: 8px;
+    display: flex;
+    justify-content: space-between;
+    border-radius: 6px;
+    text-transform: capitalize;
+  }
+  &__sort {
+    color: var(--foreground);
+    display: flex;
+    > svg {
+      color: var(--foreground);
+      margin-right: 5px;
+    }
+  }
+}

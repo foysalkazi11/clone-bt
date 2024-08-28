@@ -25,7 +25,7 @@
     line-height: 2.2rem;
 
     a {
-      color: rgba(var(--primary-color));
+      color: var(--primary, #fe5d1f);
     }
 
     h5 {
@@ -43,22 +43,23 @@
       position: absolute;
       width: 2rem;
       height: 2rem;
-      border: 1px solid rgba(var(--secondary-color));
-      background-color: light-dark(var(--light-bg), var(--dark-bg));
+      border: 1px solid var(--secondary);
+      background-color: white;
       left: 0;
       top: 0;
     }
 
     &:after {
-      background: rgba(var(--secondary-color));
-      border-color: rgba(var(--secondary-color));
+      background: var(--secondary);
+      border-color: var(--secondary);
       opacity: 0;
       transition: 0.3s;
       transform: scale(0.6);
     }
     &.content-header {
       &::after {
-        background: var(--primary-color, #fe5d1f) url(/images/minus.svg) no-repeat center !important;
+        background: var(--primary, #fe5d1f) url(/images/minus.svg) no-repeat
+          center !important;
         opacity: 1 !important;
       }
     }

@@ -11,7 +11,7 @@
     align-items: center;
     justify-content: space-between;
     position: relative;
-    border-bottom: 1px solid var(--bg);
+    border-bottom: 1px solid var(--background-dark);
 
     &__leftSide {
       display: flex;
@@ -21,7 +21,7 @@
     &__title {
       font-size: 2.1rem;
       font-weight: 400;
-      color: var(--color-text-light);
+      color: var(--foreground-light);
     }
     &__rightSide {
       position: absolute;
@@ -35,7 +35,7 @@
   padding: 1.5rem;
   padding-left: 2.2rem;
   padding-right: 3.6rem;
-  border-bottom: 1px solid var(--bg);
+  border-bottom: 1px solid var(--background-dark);
 
   &__content {
     width: 100%;
@@ -77,13 +77,13 @@
   &__option {
     padding: 0.65rem 1.5rem;
     border-radius: 2.4rem;
-    border: 1px solid var(--bg);
+    border: 1px solid var(--background-dark);
     font-size: 1.2rem;
-    color: var(--color-black);
+    color: var(--foreground-dark);
     cursor: pointer;
     &__active {
-      border: 1px solid rgba(var(--primary-color));
-      color: rgba(var(--primary-color));
+      border: 1px solid var(--primary, #fe5d1f);
+      color: var(--primary, #fe5d1f);
     }
   }
 }

@@ -14,7 +14,7 @@
 
   // Regular
   p {
-    color:  light-dark(#707070, #b8b8b8);
+    color: var(--foreground);
     font-size: 1.6rem;
     line-height: 2rem;
   }
@@ -121,7 +121,7 @@
   }
 
   a {
-    color: rgba(var(--primary-color));
+    color: var(--primary, #fe5d1f);
     &:hover {
       text-decoration: underline;
     }
@@ -133,7 +133,7 @@
 
   // Regular
   p {
-    color: var(--color-text);
+    color: var(--foreground);
     font-size: 1.4rem;
     line-height: 2rem;
     margin-bottom: 1rem;
@@ -244,6 +244,6 @@
 
   a {
     text-decoration: underline;
-    color: rgba(var(--primary-color));
+    color: var(--primary, #fe5d1f);
   }
 }

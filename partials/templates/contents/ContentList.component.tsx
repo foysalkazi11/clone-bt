@@ -14,7 +14,12 @@ import {
   faClipboard,
   faArrowDownToLine,
 } from "@fortawesome/pro-light-svg-icons";
-import { ContentsQuery, MediaTypeEnum } from "@type/graphql";
+import {
+  ContentsQuery,
+  LinkTypeEnum,
+  MediaDataType,
+  MediaTypeEnum,
+} from "@type/graphql";
 import { FILE_TYPE_ICONS } from "data/icons";
 import Link from "next/link";
 import routes from "routes";
@@ -32,11 +37,12 @@ import getFileExtension from "utils/string/getFileExtension";
 import TippyTooltip from "library/tippy";
 import MediaRollOverInfo from "./partials/MediaRollOverInfo.component";
 import getUserName from "utils/string/userName";
-import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
-import getLocaleDateString from "utils/date/getLocaleDateString";
 import Viewer, { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
+import { getPlaceholderImage } from "utils/image/getImage";
 
 type Content = ContentsQuery["listUserFileBundle"]["mediaData"][number];
+//type Content = MediaDataType;
+
 interface ContentListProps {
   loading: boolean;
   contents: Content[];
@@ -85,8 +91,9 @@ const ContentList = (props: ContentListProps) => {
             roomInfo,
             spaceInfo,
             createdAt,
-            //media,
             modifiedAt,
+            linkType,
+            blogId,
           } = media;
           const { thumbnail, icon } = getImage(media);
           const timestamp = createdAt && getDateDistance(createdAt);
@@ -103,32 +110,9 @@ const ContentList = (props: ContentListProps) => {
                 arrow={false}
                 content={
                   <MediaRollOverInfo
-                    thumbnail={thumbnail}
+                    thumbnail={thumbnail || getPlaceholderImage()}
                     name={name || ""}
-                    info={[
-                      { Size: media?.size || "" },
-                      {
-                        Formate: capitalizeFirstLetter(
-                          mediaType?.toLowerCase() || "",
-                        ),
-                      },
-                      {
-                        "Date Added": getLocaleDateString(
-                          new Date(createdAt || ""),
-                        ),
-                      },
-                      {
-                        "Date Modified": getLocaleDateString(
-                          new Date(modifiedAt || createdAt || ""),
-                        ),
-                      },
-                      {
-                        "Date Created": getLocaleDateString(
-                          new Date(createdAt || ""),
-                        ),
-                      },
-                      { "Added by": userName },
-                    ]}
+                    media={media as MediaDataType}
                   />
                 }
               >
@@ -147,7 +131,7 @@ const ContentList = (props: ContentListProps) => {
               </TippyTooltip>
               <img
                 onClick={() => getDetails(media, modal.onShow)}
-                src={thumbnail}
+                src={thumbnail || getPlaceholderImage()}
                 alt=""
               />
               <figcaption>
@@ -190,7 +174,7 @@ const ContentList = (props: ContentListProps) => {
                     <Link
                       href={
                         contentFrom === "archive"
-                          ? `${params?.archiveId}/comments/${_id}`
+                          ? `${params?.archiveId}/comments/${linkType === LinkTypeEnum.Blog ? `blogId_${blogId}` : `mediaId_${_id}`}`
                           : navigation.toSpace({
                               page: routes.library.contents,
                               space: spaceInfo?.slug,
@@ -237,7 +221,6 @@ const ContentList = (props: ContentListProps) => {
                                             // roomId: roomInfo?._id,
                                             url: media.url,
                                             name: media.name,
-                                            hash: media.hash || "",
                                             title: media.name || "",
                                             image: media.image || "",
                                           },
@@ -259,40 +242,13 @@ const ContentList = (props: ContentListProps) => {
                               {
                                 icon: faBarsStaggered,
                                 title: "Add To Stream",
-                                handler: () =>
-                                  addToStream({
-                                    content: "",
-                                    space: spaceId,
-                                    // files:
-                                    //   media.mediaType === MediaTypeEnum.Image
-                                    //     ? [
-                                    //         {
-                                    //           name,
-                                    //           imageHash: hash,
-                                    //           url: thumbnail,
-                                    //         },
-                                    //       ]
-                                    //     : [],
-                                    files:
-                                      mediaType === MediaTypeEnum.File ||
-                                      media.mediaType === MediaTypeEnum.Image
-                                        ? [
-                                            {
-                                              name,
-                                              type: type!,
-                                              url: url!,
-                                              image: media.image,
-                                              downloadUrl: media.downloadUrl,
-                                              imageHash: media.thumbnail,
-                                              mediaType: media.mediaType,
-                                            },
-                                          ]
-                                        : [],
-                                    link:
-                                      mediaType === MediaTypeEnum.Link
-                                        ? media.url
-                                        : "",
-                                  }),
+                                url: navigation.toSpace({
+                                  page: routes.library.contents,
+                                  space: spaceInfo?.slug,
+                                  queryParams: {
+                                    [SearchParams.MESSAGE_SHARE_POINTER]: _id,
+                                  },
+                                }),
                               },
                             ]),
                         media.mediaType === MediaTypeEnum.Link
@@ -319,12 +275,12 @@ const ContentList = (props: ContentListProps) => {
                                     {
                                       files: [
                                         {
+                                          _id: _id!,
                                           name,
                                           type: type!,
                                           url: url!,
                                           image: media.image,
                                           downloadUrl: media.downloadUrl,
-                                          imageHash: media.thumbnail,
                                           mediaType: media.mediaType,
                                         },
                                       ],
@@ -392,11 +348,11 @@ function MediaHeading({ name }: { name: string }) {
 
 export function getImage(media: Content) {
   return {
-    thumbnail: media.customThumbnail || media?.image,
+    thumbnail: media?.customThumbnail || media?.image || "",
     icon: FILE_TYPE_ICONS[
-      media.mediaType === MediaTypeEnum.File
-        ? media.type ?? "unknown"
-        : media.mediaType
+      media?.mediaType === MediaTypeEnum.File
+        ? getFileExtension(media?.url || "unknown")
+        : media?.mediaType
     ],
   };
 }

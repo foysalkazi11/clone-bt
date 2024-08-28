@@ -1,15 +1,50 @@
-import Header from "@atomic/organism/Header/space/Header.component";
 import { GET_TENANT_INFO, GET_TENANT_META_INFO } from "@graphql/tenant.graphql";
+import NotificationProvider from "context/Notification.context";
 import TenantProvider from "context/Tenant.context";
+import ThemeProvider from "context/Theme.context";
 import { getClient } from "library/apollo/server";
 import { Metadata, ResolvingMetadata } from "next";
-import React from "react";
+import React, { Fragment } from "react";
 interface TenantLayoutProps {
   params: {
     tenant: string;
   };
   children: React.ReactNode;
+  header: React.ReactNode;
 }
+
+const TenantLayout = async ({
+  children,
+  header,
+  params,
+}: TenantLayoutProps) => {
+  const { tenant } = params;
+
+  const client = getClient();
+  const { data } = await client.query({
+    query: GET_TENANT_INFO,
+    variables: {
+      tenantId: tenant,
+    },
+  });
+
+  const result = data.getATenantByTenantIdGlobal;
+
+  return (
+    <Fragment>
+      <TenantProvider slug={tenant} tenant={result}>
+        <ThemeProvider>
+          <NotificationProvider>
+            {header}
+            {children}
+          </NotificationProvider>
+        </ThemeProvider>
+      </TenantProvider>
+    </Fragment>
+  );
+};
+
+export default TenantLayout;
 
 export async function generateMetadata(
   { params, searchParams }: PageProps,
@@ -35,7 +70,6 @@ export async function generateMetadata(
     title: metaData.tenantName,
     description: metaData.description,
     icons: metaData.logo,
-
     openGraph: {
       type: "website",
       url,
@@ -54,30 +88,3 @@ export async function generateMetadata(
     },
   };
 }
-
-const TenantLayout = async ({ children, params }: TenantLayoutProps) => {
-  const { tenant } = params;
-
-  const client = getClient();
-  const { data } = await client.query({
-    query: GET_TENANT_INFO,
-    variables: {
-      tenantId: tenant,
-    },
-  });
-
-  const result = data.getATenantByTenantIdGlobal;
-
-  return (
-    <TenantProvider slug={tenant} tenant={result}>
-      <Header
-        type="DISCOVERY"
-        tenant={params.tenant}
-        tenantName={result.tenantName!}
-      />
-      {children}
-    </TenantProvider>
-  );
-};
-
-export default TenantLayout;

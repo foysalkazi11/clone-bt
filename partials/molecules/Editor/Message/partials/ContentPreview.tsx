@@ -18,8 +18,9 @@ interface ContentPreviewProps {
 }
 const ContentPreview = (props: ContentPreviewProps) => {
   const { content, setContents, onModal, onRemoveFile } = props;
+  //@ts-ignore
   useSubscription(SUBSCRIBE_CONTENT_UPLOAD, {
-    variables: { fileId: content._id },
+    variables: { id: content._id },
     onData({ data }) {
       setContents &&
         setContents((prevContents) =>
@@ -52,7 +53,7 @@ const ContentPreview = (props: ContentPreviewProps) => {
       ) : null}
       {onRemoveFile && (
         <button
-          title="Remove file"
+          title="Remove"
           className={styles.closebutton}
           onClick={() => onRemoveFile(content)}
         >

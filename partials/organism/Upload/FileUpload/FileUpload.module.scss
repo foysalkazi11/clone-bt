@@ -7,7 +7,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border: 1px dotted rgba(var(--secondary-color));
+  border: 1px dotted var(--secondary);
   border-radius: 0.8rem;
   padding: 2rem;
   margin: auto;
@@ -23,7 +23,7 @@
   }
 
   &__browseText {
-    color: rgba(var(--secondary-color));
+    color: var(--secondary);
     text-decoration: underline;
     cursor: pointer;
   }
@@ -63,7 +63,7 @@
   }
   &__singleFileName {
     font-size: 1.4rem;
-    color: var(--color-black);
+    color: var(--foreground-dark);
   }
 }
 
@@ -75,7 +75,7 @@
   overflow: hidden;
   &__progressBar {
     width: 0%;
-    background-color: rgba(var(--secondary-color));
+    background-color: var(--secondary);
     height: 100%;
     border-radius: 4px;
     transition: width 0.5s ease-in-out;

@@ -35,7 +35,7 @@
       left: 50%;
       transform: translateX(-50%);
       top: -1rem;
-      color: rgba(var(--primary-color));
+      color: var(--primary, #fe5d1f);
       background-color: #eee;
       border-radius: 50%;
       height: 2rem;

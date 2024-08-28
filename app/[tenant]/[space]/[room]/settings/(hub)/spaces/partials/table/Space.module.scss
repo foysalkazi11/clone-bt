@@ -1,0 +1,12 @@
+.menu {
+  border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
+  border-radius: 50%;
+  height: 2.8rem;
+  width: 2.8rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  svg {
+    color: #707070;
+  }
+}

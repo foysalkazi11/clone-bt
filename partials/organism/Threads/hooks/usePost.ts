@@ -16,13 +16,21 @@ interface IUsePost {
   memberId?: string | undefined;
   messagePointer?: string | undefined;
   mediaId?: string;
+  blogId?: string;
 }
 const usePostMessage = (
   onReset: () => void,
   data: IUsePost,
   variables: any,
 ) => {
-  const { receiver, selected, memberId, messagePointer, mediaId = "" } = data;
+  const {
+    receiver,
+    selected,
+    memberId,
+    messagePointer,
+    mediaId = "",
+    blogId = "",
+  } = data;
   const { id, name, image } = useUser();
   const { space, id: spaceId } = useSpace();
   const { roomSlug } = useRoom();
@@ -38,23 +46,7 @@ const usePostMessage = (
 
   const handlePost = useCallback(
     async (content: MessageContent, editId: string) => {
-      // if (content.files.some((file) => file.loading)) return;
-      // if (content.images.some((image) => image.loading)) return;
-
       const createdAt = getTimestamp();
-      // const files = content.files.map((file) => ({
-      //   type: file.type,
-      //   name: file.name,
-      //   url: file.url,
-      //   thumbnail: file.thumbnail,
-      // }));
-
-      // const images = content.images.map((image) => ({
-      //   hash: image.hash,
-      //   url: image.url,
-      //   fileName: image.name,
-      // }));
-
       const optimisticPost: Message = {
         __typename: "Message",
         _id: "UNKNOWN" + createdAt,
@@ -102,9 +94,6 @@ const usePostMessage = (
         parentId: selected.parent?._id,
         replySiblingId: selected.sibling?._id,
         ...content,
-        // files: content., //! put extra for remove error for now [important]
-
-        // images,
       };
 
       if (editId !== "") {
@@ -119,7 +108,7 @@ const usePostMessage = (
       } else {
         postMessage({
           variables: {
-            input: { ...post, receiverId: receiver, mediaId },
+            input: { ...post, receiverId: receiver, mediaId, blogId },
           },
           optimisticResponse: {
             createMessage: optimisticPost,

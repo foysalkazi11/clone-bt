@@ -7,7 +7,7 @@
     left: 0;
     top: 12px;
     // transform: translateY(-50%);
-    background-color: light-dark(var(--light-bg), var(--dark-bg));
+    background-color: white;
     color: gray;
     padding: 0 0.3rem;
     margin: 0 1.5rem;
@@ -18,7 +18,7 @@
   textarea {
     font-size: 1.6rem;
     outline: none;
-    border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
+    border: 1px solid #d6d6d6;
     border-radius: 9px;
     padding: 12px 15px;
     transition: 0.1s ease-out;
@@ -27,10 +27,10 @@
     color: gray;
   }
   textarea:focus {
-    border-color: rgba(var(--primary-color));
+    border-color: var(--primary, #fe5d1f);
   }
   textarea:focus + label {
-    color: rgba(var(--primary-color));
+    color: var(--primary, #fe5d1f);
     top: 0;
     transform: translateY(-50%) scale(0.8);
   }

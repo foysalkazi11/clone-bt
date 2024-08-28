@@ -1,0 +1,8 @@
+.streamContainer {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100% - 7rem);
+  &__container {
+    flex-grow: 1;
+  }
+}

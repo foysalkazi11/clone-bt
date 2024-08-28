@@ -88,19 +88,19 @@ $sideTrayWidth: 39rem;
   align-items: center;
   border-top-right-radius: 7px;
   border-bottom-right-radius: 7px;
-  border: 1px solid rgba(var(--primary-color));
-  color: rgba(var(--primary-color));
+  border: 1px solid var(--primary, #fe5d1f);
+  color: var(--primary, #fe5d1f);
   background-color: var(--color-white);
   &:hover {
     color: var(--color-white);
-    background-color: rgba(var(--primary-color));
+    background-color: var(--primary, #fe5d1f);
   }
 }
 
 .overlay {
   position: absolute;
   z-index: 100;
-  background-color: light-dark(var(--light-bg), var(--dark-bg));
+  background-color: white;
   height: calc(100% - 5rem);
   width: 100%;
   // padding-top: 5rem;
@@ -122,7 +122,7 @@ $sideTrayWidth: 39rem;
     align-items: center;
     justify-content: space-between;
     position: relative;
-    border-bottom: 1px solid var(--bg);
+    border-bottom: 1px solid var(--background-dark);
 
     &__leftSide {
       display: flex;
@@ -132,7 +132,7 @@ $sideTrayWidth: 39rem;
     &__title {
       font-size: 2.1rem;
       font-weight: 400;
-      color: var(--color-text-light);
+      color: var(--foreground-light);
     }
     &__rightSide {
       position: absolute;

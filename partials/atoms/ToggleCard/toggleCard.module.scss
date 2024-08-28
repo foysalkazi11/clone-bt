@@ -6,7 +6,7 @@ $paddingValue: 5px 5px;
   position: relative;
 
   &__card {
-    background-color: light-dark(var(--light-bg), var(--dark-bg));
+    background-color: var(--background-light);
     border-top-left-radius: 9px;
     border-top-right-radius: 9px;
     &__toggler {

@@ -1,10 +1,7 @@
 @import "mixins";
 
 .header {
-   box-shadow: light-dark(
-    var(--light-box-shadow-theme),
-    var(--dark-box-shadow-theme)
-  );
+  box-shadow: 0px 3px 6px 0px #00000029;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -48,19 +45,19 @@
 //     border-radius: 5px;
 //   }
 //   &__login {
-//     color: rgba(var(--primary-color));
+//     color: var(--primary, #fe5d1f);
 //     margin-right: 2rem;
 //     border: 1px solid transparent;
 //     transition: border 0.2s ease-in-out;
 //     &:hover {
-//       border: 1px solid rgba(var(--primary-color));
+//       border: 1px solid var(--primary, #fe5d1f);
 //     }
 //   }
 //   &__signup {
-//     background-color: rgba(var(--primary-color));
+//     background-color: var(--primary, #fe5d1f);
 //     color: white;
 //     &:hover {
-//       // background-color: lighten($color: var(--primary-color, #fe5d1f), $amount: 5);
+//       // background-color: lighten($color: var(--primary, #fe5d1f), $amount: 5);
 //     }
 //   }
 // }

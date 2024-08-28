@@ -1,0 +1,108 @@
+// @import "mixins";
+// .form {
+//   @include sidePanelPaddingWrapper;
+//   &__title {
+//     font-size: 1.8rem;
+//     font-weight: 500;
+//     color: #1c1c1c;
+//   }
+//   &__subtitle {
+//     font-size: 1.4rem;
+//     color: #707070;
+//     margin-top: 1rem;
+//     margin-bottom: 3rem;
+//   }
+// }
+
+// .upload {
+//   h5 {
+//     font-size: 1.4rem;
+//     color: #111111;
+//     margin-top: 1.5rem;
+//   }
+//   p {
+//     font-size: 1.2rem;
+//     color: #70778b;
+//     margin: 1rem 0 1.5rem;
+//   }
+//   label {
+//     border: 1px dashed var(--secondary);
+//     background-color: #efefef;
+//     display: block;
+//     border-radius: 1rem;
+//     display: flex;
+//     align-items: center;
+//     justify-content: center;
+//     padding: 3rem;
+//     input {
+//       display: none;
+//     }
+//     p {
+//       text-align: center;
+//       font-size: 1.4rem;
+//       line-height: 2rem;
+//       i {
+//         color: var(--secondary);
+//       }
+//     }
+//   }
+//   &__banner {
+//     > * {
+//       height: 108px;
+//       // width: 360px;
+//       width: 100%;
+//     }
+//   }
+//   &__discovery {
+//     > * {
+//       height: 108px;
+//       // width: 192px;
+//       width: 100%;
+//     }
+//   }
+
+//   &__preview {
+//     margin-top: 1rem;
+//     position: relative;
+//     border: 1px solid #ccc;
+//     &:hover button {
+//       visibility: visible;
+//     }
+//     button {
+//       visibility: hidden;
+//       position: absolute;
+//       right: 5px;
+//       top: 5px;
+//     }
+//     img {
+//       height: 100%;
+//       width: 100%;
+//       object-fit: contain;
+//     }
+//   }
+// }
+
+// .uploadFileContainer {
+//   width: 100%;
+//   height: auto;
+//   display: grid;
+//   grid-template-columns: 1fr 1fr;
+//   grid-template-rows: auto;
+//   @include respond(xxl) {
+//     grid-template-columns: 1fr;
+//   }
+//   @include respond(md) {
+//     grid-template-columns: 1fr 1fr;
+//   }
+//   @include respond(sm) {
+//     grid-template-columns: 1fr;
+//   }
+//   gap: 2rem;
+// }
+
+// .submitBtn {
+//   padding-top: 4rem;
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+// }

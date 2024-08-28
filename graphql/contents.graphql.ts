@@ -6,8 +6,6 @@ gql(`
     name
     url
     image
-    hash
-    thumbnail
     downloadUrl
     loading
     type
@@ -48,6 +46,8 @@ export const GET_CONTENTS = gql(`
         location
         size
         customThumbnail
+        linkType
+          blogId
         spaceInfo {
           name
           slug
@@ -74,11 +74,24 @@ export const GET_CONTENTS = gql(`
 `);
 
 export const SUBSCRIBE_CONTENT_UPLOAD = gql(`
-  subscription OnContentUpload($fileId: String!) {
-    onThumbnailUploadConfirmed(fileId: $fileId) {
-      fileId
-      success
-      thumbnailUrl
+  subscription OnThumbnailUploadConfirmed($id: ID!) {
+    onThumbnailUploadConfirmed(_id: $id) {
+      _id
+      name
+      url
+      image
+      downloadUrl
+      loading
+      type
+      mediaType
+    }
+  }
+`);
+
+export const GET_CONTENT_BY_ID = gql(`
+  query GetContent($mediaId: String!) {
+    getAMediaData(mediaId: $mediaId) {
+      ...Content
     }
   }
 `);

@@ -78,9 +78,9 @@
     position: relative;
     // letter-spacing: 0.1rem;
     &__active {
-      color: var(--color-black);
+      color: var(--foreground-dark);
       &::after {
-        background: #fe5d1f;
+        background: var(--primary, #fe5d1f);
         bottom: -0.5rem;
         content: "";
         display: block;
@@ -110,7 +110,7 @@
   padding-top: 10.6rem;
   padding-left: 18.6rem;
   font-size: 3.6rem;
-  color: var(--color-black);
+  color: var(--foreground-dark);
   font-weight: 400;
   font: inter;
   span {
@@ -144,7 +144,7 @@
     line-height: 2.3rem;
     text-align: center;
     padding-bottom: 3.1rem;
-    color: var(--color-black);
+    color: var(--foreground-dark);
     letter-spacing: 0.5px;
   }
 
@@ -200,7 +200,7 @@
     font-weight: 600;
     line-height: 2rem;
     // letter-spacing: 0.1rem;
-    color: rgba(var(--primary-color));
+    color: var(--primary, #fe5d1f);
     padding-bottom: 0.3rem;
   }
 
@@ -227,7 +227,7 @@
     justify-content: center;
     width: 12.5rem;
     height: 3.3rem;
-    border: 1px solid rgba(var(--primary-color));
+    border: 1px solid var(--primary, #fe5d1f);
     border-radius: 0.6rem;
     outline: none;
     gap: 2.1rem;
@@ -242,14 +242,14 @@
       font-size: 1.3rem;
       font-weight: 400;
       line-height: 1.7rem;
-      color: rgba(var(--primary-color));
+      color: var(--primary, #fe5d1f);
     }
 
     &__arrowIcon {
       width: 1.8rem;
       height: 1.8rem;
       border-radius: 50%;
-      background-color: rgba(var(--primary-color));
+      background-color: var(--primary, #fe5d1f);
       color: var(--color-white);
       display: flex;
       align-items: center;
@@ -274,16 +274,16 @@
     line-height: 2.4rem;
 
     &--back {
-      color: var(--color-black);
+      color: var(--foreground-dark);
     }
     &--primary {
-      color: rgba(var(--primary-color));
+      color: var(--primary, #fe5d1f);
       cursor: pointer;
     }
   }
 
   &__icon {
-    color: rgba(var(--primary-color));
+    color: var(--primary, #fe5d1f);
     cursor: pointer;
   }
 }
@@ -324,8 +324,7 @@
     justify-content: flex-start;
     flex-direction: column;
     gap: 5rem;
-    background-color: light-dark(var(--light-bg), var(--dark-bg));
-
+    background-color: #fff;
     transition:
       max-height 0.3s ease,
       padding 0.3s ease;

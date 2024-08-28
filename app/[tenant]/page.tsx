@@ -6,10 +6,8 @@ import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.compon
 import {
   IconDefinition,
   faFlagPennant,
-  faMoon,
   faSearch,
   faSliders,
-  faSun,
   faUser,
 } from "@fortawesome/pro-regular-svg-icons";
 import {
@@ -20,7 +18,7 @@ import {
 } from "@graphql/space.graphql";
 import styles from "./page.module.scss";
 import Link from "next/link";
-import React, { Fragment, useEffect, useState } from "react";
+import React, { Fragment, useEffect } from "react";
 import routes from "routes";
 import { useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
@@ -38,9 +36,6 @@ import {
 import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import Hero from "@atomic/organism/Hero/Hero.component";
-import Header from "@atomic/organism/Header/space/Header.component";
-import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 interface SpaceProps {
   params: {
     tenant: string;
@@ -71,52 +66,13 @@ const Space = ({ params }: PageProps) => {
     },
   );
 
-  useEffect(() => {
-    document.documentElement.style.setProperty("--primary-color", primaryColor);
-    document.documentElement.style.setProperty("--secondary-color", secondaryColor);
-  }, [primaryColor, secondaryColor]);
   // useEffect(() => {
-  //   setTimeout(() => {
-  //     if (localStorage.getItem('theme')) {
-  //       const getTheme = localStorage.getItem('theme');
-  //       if (getTheme) {
-  //         document.documentElement.setAttribute('data-theme', getTheme);
-  //         document.body.classList.add(`${getTheme}-theme`);
-  //       }
-  //     } else {
-  //       document.documentElement.setAttribute('data-theme', 'dark');
-  //       document.body.classList.add(`dark-theme`);
-  //     }
-  //   }, 1000);
-  // }, []);
-
-  // const removeOldClass = async () => {
-  //   let initialTheme: any;
-  //   if (typeof window !== 'undefined') {
-  //     if (localStorage.getItem('theme')) {
-  //       initialTheme = await localStorage.getItem('theme');
-  //       document.body.classList.remove(`${initialTheme}-theme`);
-  //     }
-  //   }
-  // };
-  const [isDarkTheme, setIsDarkTheme] = useState(false);
-
-  useEffect(() => {
-    // Initialize the theme based on the current class
-    setIsDarkTheme(document.documentElement.classList.contains('dark'));
-  }, []);
-  const toggleTheme = async () => {
-    if (document.documentElement.classList.contains('dark')) {
-      document.documentElement.classList.remove('dark');
-      document.documentElement.classList.add('light');
-      setIsDarkTheme(false);
-    } else {
-      document.documentElement.classList.remove('light');
-      document.documentElement.classList.add('dark');
-      setIsDarkTheme(true);
-    }
-
-  };
+  //   document.documentElement.style.setProperty("--primary", primaryColor);
+  //   document.documentElement.style.setProperty(
+  //     "--secondary",
+  //     secondaryColor,
+  //   );
+  // }, [primaryColor, secondaryColor]);
 
   return (
     <Fragment>
@@ -134,48 +90,7 @@ const Space = ({ params }: PageProps) => {
               <button className={styles.menu__search}>
                 <Icon icon={faSearch} size={16} />
               </button>
-
-              {/* <button className={styles.menu__search} onClick={() => toggleTheme()}>
-                <Icon icon={isDarkTheme ? faMoon : faSun} size={16} />
-              </button> */}
-              {/* <div className={styles.menu__Theme}>
-                <div className={styles.toggleButtonWrapper}>
-                  <Togglebutton
-                    label="Profile View"
-                    checked={isDarkTheme}
-                    onChange={() => toggleTheme()}
-                  />
-                  <Icon icon={isDarkTheme ? faMoon : faSun} size={20} />
-                </div>
-              </div> */}
-
-              <div className={styles.menu__Theme}>
-                <input
-                  type="checkbox"
-                  className={styles.customCheckbox}
-                  id="customCheckbox"
-                  checked={!isDarkTheme}
-                  onChange={() => toggleTheme()}
-                />
-                <label htmlFor="customCheckbox" className={styles.customLabel}>
-
-                  {/* Sun icon */}
-                  <FontAwesomeIcon
-                    icon={faSun}
-                    className={styles.customIconSun}
-                  />
-
-                  {/* Moon icon */}
-                  <FontAwesomeIcon
-                    icon={faMoon}
-                    className={styles.customIconMoon}
-                  />
-                  {/* The ball that moves */}
-                  <span className={styles.customBall}></span>
-                </label>
-              </div>
             </div>
-
             <HideOnMobile>
               <LinkButtons />
             </HideOnMobile>
@@ -244,7 +159,7 @@ const Space = ({ params }: PageProps) => {
           </div>
         </div>
       </div>
-    </Fragment >
+    </Fragment>
   );
 };
 

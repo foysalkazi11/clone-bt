@@ -6,12 +6,12 @@
 
 .actions {
   @include flex(between);
-  color:  light-dark(#2d3748, #a6a4a4);
+  color: var(--foreground);
   margin-bottom: 3rem;
   & > button {
-    color:  light-dark(#2d3748, #a6a4a4);
+    color: var(--foreground);
     > svg {
-      color:  light-dark(#2d3748, #a6a4a4);
+      color: var(--foreground);
       margin-right: 5px;
     }
   }
@@ -49,9 +49,9 @@
   &__title {
     font-size: 1.4rem;
     font-weight: 700;
-    color: var(--color-black);
+    color: var(--foreground-dark);
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     text-align: left;
     height: 3.6rem; /* Fixed height to accommodate two lines */
   }
@@ -99,7 +99,7 @@
     width: 100%;
     font-size: 1.4rem;
     font-weight: 700;
-    color: var(--color-black);
+    color: var(--foreground-dark);
     display: flex;
     align-items: flex-start;
     text-align: left;
@@ -123,7 +123,7 @@
   }
   &__content {
     > button {
-      color: rgba(var(--primary-color));
+      color: var(--primary, #fe5d1f);
       margin-bottom: 1rem;
       font-size: 1.6rem;
       text-align: left;
@@ -138,7 +138,7 @@
       font-size: 1.4rem;
       line-height: 1.6rem;
       overflow-wrap: anywhere;
-      color: var(--color-text);
+      color: var(--foreground);
       font-family: var(--font-roboto);
     }
   }

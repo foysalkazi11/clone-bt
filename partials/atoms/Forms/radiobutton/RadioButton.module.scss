@@ -51,15 +51,15 @@ $radioButtonSize: 2.5rem;
       position: absolute;
       width: $radioButtonSize;
       height: $radioButtonSize;
-      border: 2px solid rgba(var(--secondary-color));
-      background-color: light-dark(var(--light-bg), var(--dark-bg));
+      border: 2px solid var(--secondary);
+      background-color: white;
       border-radius: 50%;
       left: 0;
       top: 0;
     }
 
     &:after {
-      background-color: rgba(var(--secondary-color));
+      background-color: var(--secondary);
       transform: scale(0);
       transition: 0.3s;
     }

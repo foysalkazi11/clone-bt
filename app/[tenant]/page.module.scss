@@ -10,17 +10,17 @@ $offsetX: 30rem;
   line-height: 20px;
   font-weight: 400;
   cursor: pointer;
-  border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
+  border: 1px solid #d6d6d6;
   padding: 7px 14px;
   border-radius: 6px;
   font-family: inherit;
   @include flex(c);
   > svg {
     margin-right: 5px;
-    color: rgba(var(--primary-color));
+    color: var(--primary, #fe5d1f);
   }
   &:hover {
-    border: 1px solid rgba(var(--primary-color));
+    border: 1px solid var(--primary, #fe5d1f);
   }
 }
 @mixin search {
@@ -34,10 +34,10 @@ $offsetX: 30rem;
   background-color: transparent;
   cursor: pointer;
   > svg {
-    color: rgba(var(--primary-color));
+    color: var(--primary, #fe5d1f);
   }
   &:hover {
-    border: 1px solid rgba(var(--primary-color));
+    border: 1px solid var(--primary, #fe5d1f);
   }
 }
 
@@ -54,12 +54,12 @@ $offsetX: 30rem;
     height: 4px;
     width: 20rem;
     border-radius: 5px;
-    background-color: #28c397;
+    background-color: var(--secondary);
   }
 }
 
 .headline {
-  color: light-dark(var(--light-color), var(--dark-color));
+  color: #303030;
   font-size: 1.8rem;
   font-weight: 500;
   padding: 1.5rem 0.5rem;
@@ -75,7 +75,7 @@ $offsetX: 30rem;
     font-size: 1.6rem;
     font-weight: 400;
     line-height: 1.9rem;
-    color: rgba(var(--primary-color));
+    color: var(--primary);
     align-items: end;
   }
 }
@@ -98,7 +98,7 @@ $offsetX: 30rem;
     margin-left: 8rem;
     width: 35%;
     max-height: 80rem;
-    background-color: light-dark(var(--light-bg), var(--dark-bg));
+    background-color: white;
   }
 }
 
@@ -123,28 +123,9 @@ $offsetX: 30rem;
     @include search;
     margin-left: 2rem;
   }
-  &__Theme{
-    margin-left: 2rem;
-  }
-  &__toggleButtonWrapper{
-    
-    &__toggleButton {
-      margin-right: 2rem;
-      background-color: rgba(var(--primary-color));
-      color: white;
-      border: none;
-      padding: 0.5rem 1rem;
-      border-radius: 5px;
-      font-size: 1.6rem;
-      cursor: pointer;
-      &:hover {
-        background-color: var(--primary-opacity);
-      }
-    }
-  }
   &__mybutton {
     @include button;
-    color: rgba(var(--primary-color));
+    color: var(--primary, #fe5d1f);
     width: 16.4rem;
     height: 4.2rem;
     position: relative;
@@ -154,20 +135,19 @@ $offsetX: 30rem;
       font-size: 1.4rem;
     }
     &__mobile {
-      background-color: var(--primary-opacity);
+      background-color: #fff4f0;
     }
     & span {
       position: absolute;
       right: -1rem;
       top: -1rem;
-      background-color: rgba(var(--primary-color));
+      background-color: var(--primary, #fe5d1f);
       color: white;
       height: 2rem;
       width: 2rem;
       @include flex(center);
       border-radius: 50%;
     }
-   
   }
 }
 
@@ -218,7 +198,7 @@ $offsetX: 30rem;
       font-size: 1.6rem;
       font-weight: 400;
       line-height: 1.9rem;
-      color: rgba(var(--primary-color));
+      color: var(--primary);
     }
   }
 
@@ -258,62 +238,4 @@ $offsetX: 30rem;
       padding-right: 1.6rem;
     }
   }
-}
-
-.toggleButtonWrapper {
-  display: flex;
-  align-items: center;
-}
-
-.toggleButtonWrapper .fa-icon {
-  margin-left: 8px; // Adjust the spacing as needed
-}
-
-//  add here custom styles
-/* CustomToggleButton.module.css *//* CustomToggleButton.module.css */
-/* CustomToggleButton.module.css */
-.customCheckbox {
-  opacity: 0;
-  position: absolute;
-  margin-left: 2rem;
-}
-
-.customLabel {
-  background-color: #111;
-  border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
-  width: 60px; /* Set width to 60px */
-  height: 30px; /* Adjust height for proportional scaling */
-  border-radius: 50px;
-  position: relative;
-  padding: 6px; /* Adjust padding to match new size */
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  transition: background-color 0.3s;
-}
-
-.customIconMoon,
-.customIconSun {
-  font-size: 2.0rem; /* Slightly increase icon size for new width */
-  color: #fff;
-}
-
-.customBall {
-  background-color: #fff;
-  width: 24px; /* Adjusted width */
-  height: 24px; /* Adjusted height */
-  position: absolute;
-  left: 2px;
-  top: 2px;
-  border-radius: 50%;
-  transition: transform 0.2s linear;
-}
-
-.customCheckbox:checked + .customLabel .customBall {
-  transform: translateX(28px); /* Adjust for new width */
-}
-
-.customCheckbox:checked + .customLabel {
-  background-color: rgba(var(--primary-color));
 }

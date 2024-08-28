@@ -15,7 +15,7 @@
   //   width: 50%;
   // }
   &__aside {
-    background-color: #f8f8f8;
+    background-color: var(--background, #f8f8f8);
     @include flex(center);
     flex-direction: column;
     @include respond(md) {
@@ -35,7 +35,7 @@
   &__main {
     @include flex(center);
     flex-direction: column;
-    background-color: light-dark(var(--light-bg), var(--dark-bg));
+    background-color: white;
   }
   &__logo {
     width: 100%;
@@ -114,7 +114,7 @@
       font-size: 1.4rem;
     }
     a {
-      color: rgba(var(--primary-color));
+      color: var(--primary, #fe5d1f);
       font-weight: 600;
     }
   }
@@ -138,11 +138,11 @@
     border-radius: 9px;
     border: 2px solid #aaa;
     &:focus {
-      border-color: rgba(var(--primary-color));
+      border-color: var(--primary);
     }
   }
   button {
-    background-color: rgba(var(--primary-color));
+    background-color: var(--primary);
     color: white;
     font-size: 1.6rem;
     height: 5rem;

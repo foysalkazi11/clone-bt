@@ -13,7 +13,7 @@ interface TableProps {
 }
 
 const Table = (props: TableProps) => {
-  const { table, pagination = false, totalCount = 1 } = props;
+  const { table, pagination, totalCount = 1 } = props;
   return (
     <div className={styles.tableWrapper}>
       <table className={styles.table}>
@@ -26,15 +26,25 @@ const Table = (props: TableProps) => {
                 return (
                   <th
                     key={header.id}
-                    className={sortable ? styles.sort__enable : styles.sort__disable}
+                    className={
+                      sortable ? styles.sort__enable : styles.sort__disable
+                    }
                     /** For setting the column size */
                     style={{ width: header.getSize() }}
                     /** For sorting by column */
                     onClick={header.column.getToggleSortingHandler()}
                   >
-                    {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )}
                     {sortable && sortType && (
-                      <Icon className="ml-10" icon={sortType === "asc" ? faCaretUp : faCaretDown} />
+                      <Icon
+                        className="ml-10"
+                        icon={sortType === "asc" ? faCaretUp : faCaretDown}
+                      />
                     )}
                   </th>
                 );
@@ -46,7 +56,9 @@ const Table = (props: TableProps) => {
           {table.getRowModel().rows.map((row) => (
             <tr key={row.id}>
               {row.getVisibleCells().map((cell) => (
-                <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                <td key={cell.id}>
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </td>
               ))}
             </tr>
           ))}

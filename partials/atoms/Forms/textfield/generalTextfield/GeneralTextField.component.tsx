@@ -38,7 +38,6 @@ function GeneralTextField(
   if (formContext && name) {
     register = formContext.register;
   }
-  console.log(label);
 
   if (icon) {
     return (

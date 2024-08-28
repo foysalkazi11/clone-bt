@@ -7,7 +7,7 @@
     }
     &.active svg,
     &:hover svg {
-      color: rgba(var(--primary-color));
+      color: var(--primary, #fe5d1f);
     }
   }
 }

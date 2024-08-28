@@ -10,7 +10,6 @@ $gutter-gap: 2rem;
   z-index: 1;
   overflow: hidden;
   border-radius: 2rem;
-  // background-color: #fff;
   transition: width 0.5s ease-out;
   &.show {
     box-shadow: 0 0 5px #dddddd;
@@ -29,7 +28,7 @@ $gutter-gap: 2rem;
     width: 0;
     transform: scaleX(0);
     transform-origin: right center;
-    // background: #fff;
+    background: #fff;
     color: #6a5d4f;
     border: 0;
     transition:

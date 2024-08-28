@@ -145,10 +145,10 @@
 }
 
 .text-green {
-  color: var(--secondary-color) !important;
+  color: var(--secondary) !important;
 }
 .text-orange {
-  color: var(--primary-color, #fe5d1f) !important;
+  color: var(--primary, #fe5d1f) !important;
 }
 .text-red {
   color: var(--color-red) !important;
@@ -166,10 +166,10 @@
 }
 
 .activeColorPrimary {
-  color: var(--primary-color, #fe5d1f) !important;
+  color: var(--primary, #fe5d1f) !important;
 }
 .activeColorSecondary {
-  color: var(--secondary-color) !important;
+  color: var(--secondary) !important;
 }
 
 .disabled {
@@ -255,7 +255,7 @@
 
 .mention {
   font-weight: 600;
-  color: black;
+  color: var(--foreground-dark);
   cursor: pointer;
 }
 .sr_only {
@@ -270,6 +270,6 @@
   border-width: 0;
 }
 
-#nprogress {
-  background-color: pink;
+.nprogress {
+  background-color: var(--secondary);
 }

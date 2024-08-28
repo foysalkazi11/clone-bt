@@ -41,10 +41,10 @@
   @extend .btn-icon;
   height: 32px;
   width: 32px;
-  color: var(--color-text);
-  background-color: light-dark(var(--light-bg), var(--dark-bg));
+  color: var(--foreground);
+  background-color: var(--background-light);
   transition: border-color 0.3s ease-out;
-  border: 1px solid var(--color-text);
+  border: 1px solid var(--border-light);
   @include respond(md) {
     height: 24px;
     width: 24px;
@@ -56,9 +56,9 @@
     transition: color 0.3s ease-out;
   }
   &:hover {
-    border-color: rgba(var(--primary-color));
+    border-color: var(--primary);
     svg {
-      color: rgba(var(--primary-color));
+      color: var(--primary);
     }
   }
 }
@@ -81,7 +81,7 @@
 
 .btn-icon-fade {
   @extend .btn-icon;
-  color: var(--color-text);
+  color: var(--foreground);
   &:hover {
     background-color: rgba(var(--textColor), 0.1);
   }
@@ -89,18 +89,18 @@
 
 .btn-icon-white {
   @extend .btn-icon;
-  color: var(--color-text);
-  background-color: light-dark(var(--light-bg), var(--dark-bg));
-  box-shadow: 1px 2px 4px var(--bg);
+  color: var(--foreground);
+  background-color: var(--background-light);
+  box-shadow: 1px 2px 4px var(--background-dark);
   &:hover {
-    background-color: darken($color: white, $amount: 10);
+    background-color: var(--background-dark);
   }
 }
 
 .btn-icon-active {
   @extend .btn-icon;
-  color: rgba(var(--primary-color));
-  background-color: light-dark(var(--light-bg), var(--dark-bg));
+  color: var(--primary, #fe5d1f);
+  background-color: white;
   box-shadow: 1px 1px 6px #d8d8d8;
   &:hover {
     background-color: darken($color: white, $amount: 10);
@@ -109,31 +109,31 @@
 
 .btn-icon-filled {
   @extend .btn-icon;
-  border-color: rgba(var(--primary-color));
-  background-color: rgba(var(--primary-color));
+  border-color: var(--primary, #fe5d1f);
+  background-color: var(--primary, #fe5d1f);
   color: white;
   &:hover {
-    background-color: rgba($color: var(--primary-color, #fe5d1f), $alpha: 0.5);
+    background-color: rgba($color: var(--primary, #fe5d1f), $alpha: 0.5);
   }
 }
 
 .btn-icon-primary {
   @extend .btn-icon;
-  border-color: rgba(var(--primary-color));
-  background-color: rgba(var(--primary-color));
+  border-color: var(--primary, #fe5d1f);
+  background-color: var(--primary, #fe5d1f);
   color: white;
   &:hover {
-    // background-color: lighten($color: var(--primary-color, #fe5d1f), $amount: 5);
+    // background-color: lighten($color: var(--primary, #fe5d1f), $amount: 5);
   }
 }
 
 .btn-icon-secondary {
   @extend .btn-icon;
-  border-color: rgba(var(--secondary-color));
-  background-color: rgba(var(--secondary-color));
+  border-color: var(--secondary);
+  background-color: var(--secondary);
   color: white;
   &:hover {
-    // background-color: lighten($color: var(--secondary-color), $amount: 5);
+    // background-color: lighten($color: var(--secondary), $amount: 5);
   }
 }
 
@@ -141,7 +141,7 @@
   @extend .btn-icon;
   // box-shadow: 1px 2px 4px #aaa;
   background-color: #eee;
-  color: var(--color-text-dark);
+  color: var(--foreground-dark);
   cursor: not-allowed;
 }
 
@@ -149,7 +149,7 @@
   @extend .btn-icon;
   &--primary {
     &:hover svg {
-      color: rgba(var(--primary-color));
+      color: var(--primary, #fe5d1f);
     }
   }
 }

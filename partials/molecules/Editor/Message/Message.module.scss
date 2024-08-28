@@ -6,16 +6,12 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  // background-color: #f7fafc;
+  background-color: var(--background);
   padding: 10px 30px;
-  border-top: 1px solid
-    light-dark(var(--light-border-theme), var(--dark-border-theme));
+  border-top: 1px solid var(--background-dark);
   transition: all 0.01s;
   position: relative;
 
-  svg {
-    background-color: unset;
-  }
   &__hideToolbar {
     display: none;
   }
@@ -29,9 +25,6 @@
   &__btns {
     display: flex;
     overflow: auto;
-    svg{
-      color: unset;
-    }
     & > *:not(:last-child) {
       margin-right: 0.7rem;
       @include respond(md) {
@@ -45,13 +38,10 @@
     border-radius: 3px;
     transition: 0.2s background-color ease-in-out;
     border-radius: 7px;
+    color: var(--foreground-dark);
     &:hover,
     &--active {
-      background-color: light-dark(
-        var(--light-border-theme),
-        var(--dark-border-theme)
-      );
-      // background-color: #e1f3ff;
+      background-color: #e1f3ff;
     }
   }
   &__folders {
@@ -66,7 +56,7 @@
     }
   }
   &__send {
-    background-color: rgba(var(--primary-color));
+    background-color: var(--primary, #fe5d1f);
     color: white;
     height: 3rem;
     width: 3rem;
@@ -76,9 +66,6 @@
     // top: 10;
     // right: 10px;
     // transition: all 0.3s ease;
-    svg{
-      color: unset;
-    }
   }
 }
 
@@ -101,9 +88,8 @@
 }
 
 .editor {
-  border: 1px solid
-    light-dark(var(--light-border-theme), var(--dark-border-theme));
-  background-color: transparent;
+  border: 1px solid var(--background-dark);
+  background-color: var(--background, #f8f8f8);
   overflow: hidden;
   transition: all 0.3s;
   position: relative;
@@ -121,7 +107,7 @@
     top: -8px;
     left: 50%;
     transform: translateX(-50%);
-    color: var(--color-text-light);
+    color: var(--foreground-light);
     z-index: 11;
     display: none;
     @include respond(md) {
@@ -133,8 +119,7 @@
   &__field {
     // When the editor hook has not run yet
     min-height: 6rem;
-    // border-radius: 9px;
-    // background-color: #fff;
+    background-color: var(--background-light);
     padding: 2rem;
     overflow: auto;
     @include EditorContent();
@@ -146,7 +131,7 @@
 }
 
 .images {
-  // background-color: #fff;
+  background-color: var(--background-light);
   padding: 1rem 2rem 1rem;
   display: flex;
   gap: 15px;
@@ -176,7 +161,7 @@
   &__options {
     position: absolute;
     display: flex;
-    background-color: #f8f8f8;
+    background-color: var(--background, #f8f8f8);
     box-shadow: 0 2px 6px 2px rgba(60, 64, 67, 0.15);
     top: 110%;
     left: -5px;
@@ -193,7 +178,7 @@
   &__options {
     position: absolute;
     display: flex;
-    background-color: #f8f8f8;
+    background-color: var(--background, #f8f8f8);
     box-shadow: 0 2px 6px 2px rgba(60, 64, 67, 0.15);
     bottom: 110%;
     left: 0%;
@@ -293,7 +278,7 @@
 }
 
 .fakeSentBut {
-  background-color: rgba(var(--primary-color));
+  background-color: var(--primary, #fe5d1f);
   color: white;
   height: 3rem;
   width: 3rem;

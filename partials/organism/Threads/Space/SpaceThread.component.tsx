@@ -19,7 +19,6 @@ import { MessageOrderType, SpaceMessageQuery } from "@type/graphql";
 import usePost from "../hooks/usePost";
 import useDelete from "../hooks/useDelete";
 import useReaction from "../hooks/useReaction";
-import useReplies from "../hooks/useReplies";
 import useCopyMessage from "../hooks/useCopyMessage";
 
 import styles from "./SpaceThread.module.scss";
@@ -36,6 +35,8 @@ import Viewer from "@atomic/molecules/Docviewer/Viewer.component";
 import useSpaceMessage from "hooks/api/useSpaceMessage";
 import { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import { useRoom } from "context/Room.context";
+import { useQuery } from "@apollo/client";
+import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
 
 const SpaceThread = () => {
   const { profile = "" } = useParams<MessageParams>();
@@ -70,41 +71,46 @@ const SpaceThread = () => {
     messageId: messagePointer,
     receiver: memberName !== "" ? profile : "",
   };
-  const { data, loading, fetchMore, subscribeToMore } = useSpaceMessage(
-    variables,
-    true,
-    (data) => {
-      /**
-       * To navigate to the pointed message at the first page render
-       * After displaying the message by scrollIntoView from the first page the pagination should work as it is
-       * From the second page initialFetch should be set to false so that message is not pointed again on each fetch
-       **/
-      if (data.listMessagesForSpace.isFirstPage && messagePointer) {
-        postsRef.current[messagePointer].style.backgroundColor = "#fff8f6";
-        postsRef.current[messagePointer]?.scrollIntoView({
-          behavior: "auto",
-          block: "center",
-        });
-        return;
-      }
 
-      /**
-       * When we fetch message list by messagePointer, while fetching prevPage by prevToken then problem occurs
-       * It keeps fetching until to the last position of the list
-       * We want to restrict that, It should fetch one page at a time unless we reach the last position
-       */
-      if (prevPosition.current) {
-        postsRef.current[prevPosition.current]?.scrollIntoView({
-          behavior: "instant",
-          block: "end",
-        });
-      }
+  const { data, loading, fetchMore, subscribeToMore, client } = useQuery(
+    GET_SPACE_MESSAGES,
+    {
+      variables,
+      notifyOnNetworkStatusChange: true,
+      onCompleted(data) {
+        /**
+         * To navigate to the pointed message at the first page render
+         * After displaying the message by scrollIntoView from the first page the pagination should work as it is
+         * From the second page initialFetch should be set to false so that message is not pointed again on each fetch
+         **/
+        if (data.listMessagesForSpace.isFirstPage && messagePointer) {
+          postsRef.current[messagePointer].style.backgroundColor = "#fff8f6";
+          postsRef.current[messagePointer]?.scrollIntoView({
+            behavior: "auto",
+            block: "center",
+          });
+          return;
+        }
+
+        /**
+         * When we fetch message list by messagePointer, while fetching prevPage by prevToken then problem occurs
+         * It keeps fetching until to the last position of the list
+         * We want to restrict that, It should fetch one page at a time unless we reach the last position
+         */
+        if (prevPosition.current) {
+          postsRef.current[prevPosition.current]?.scrollIntoView({
+            behavior: "instant",
+            block: "end",
+          });
+        }
+      },
     },
   );
 
   const [hero, setHero] = useState(true);
   const [selected, setSelected] = useState(DEFAULT_SELECTED);
   const [showDrawer, setShowDrawer] = useState(false);
+  const [showEditor, setShowEditor] = useState(false);
 
   const onSubscribe = useSubscribe(id, subscribeToMore);
   const { topRef, bottomRef } = usePagination(
@@ -116,12 +122,37 @@ const SpaceThread = () => {
 
   const posts = data?.listMessagesForSpace.items || [];
 
-  const handleReply = (post: TSelectedMessage) => {
+  const onReply = (post: TSelectedMessage) => {
+    if (isHome) {
+      setShowEditor(true);
+    }
     setSelected(post);
     editorRef.current?.setPlaceholder(
       `Reply ${post.parent?.senderInfo?.displayName}`,
     );
     editorRef.current?.focus();
+  };
+  const onViewReplies = (parentId: string) => {
+    fetchMore({
+      variables: {
+        order: MessageOrderType.Descending,
+        parentId,
+      },
+    }).then(({ data }) => {
+      client.cache.modify({
+        id: `Message:${parentId}`,
+        fields: {
+          replies(latestReplies = [], { toReference }) {
+            if (!data || !data?.listMessagesForSpace) return latestReplies;
+
+            const prevReplies = data.listMessagesForSpace.items.map((message) =>
+              toReference(message),
+            );
+            return prevReplies;
+          },
+        },
+      });
+    });
   };
 
   const handleReset = () => {
@@ -133,7 +164,6 @@ const SpaceThread = () => {
   const onCopyMessage = useCopyMessage(editorRef);
   const onDeleteMessage = useDelete();
   const onReactMessage = useReaction();
-  const onViewReplies = useReplies();
   const onPinMessage = usePinMessage();
   const onPostMessage = usePost(
     handleReset,
@@ -187,7 +217,7 @@ const SpaceThread = () => {
             selected={selected}
             posts={postsRef.current}
             onModal={modal.onShow}
-            onReply={handleReply}
+            onReply={onReply}
             onViewReply={onViewReplies}
             onSubscribe={onSubscribe}
             onDelete={onDeleteMessage}
@@ -207,11 +237,15 @@ const SpaceThread = () => {
           {loading && data?.listMessagesForSpace.nextToken && <PostSkeleton />}
         </div>
 
-        {!isHome && (
-          <div className={styles.feed__editor}>
-            <MessageForm ref={editorRef} onClick={onPostMessage} />
-          </div>
-        )}
+        {/* <div
+          className={`${styles.feed__editor} ${isHome ? styles.feed__editor__hub : ""} ${showEditor ? styles.feed__editor__active : ""}`}
+        >
+          <MessageForm ref={editorRef} onClick={onPostMessage} />
+        </div> */}
+
+        <div className={`${styles.feed__editor}`}>
+          <MessageForm ref={editorRef} onClick={onPostMessage} />
+        </div>
       </div>
       <OptionDrawer
         selected={selected}
@@ -219,7 +253,7 @@ const SpaceThread = () => {
         onCopyText={onCopyMessage}
         onDelete={onDeleteMessage}
         onPinMessage={onPinMessage}
-        onReply={handleReply}
+        onReply={onReply}
         onReact={onReactMessage}
         onEdit={(message) => editorRef.current?.edit(message)}
       />
@@ -229,7 +263,7 @@ const SpaceThread = () => {
 
 export default SpaceThread;
 
-interface StreamsProps extends PostProps {
+export interface StreamsProps extends PostProps {
   streams: SpaceMessageQuery["listMessagesForSpace"]["items"];
 }
 export const Streams = (props: StreamsProps) => {

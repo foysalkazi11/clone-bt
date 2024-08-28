@@ -1,6 +1,6 @@
 .color {
   position: relative;
-  border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));;
+  border: 1px solid #d6d6d6;
   border-radius: 5px;
   padding: 7px 1.5rem;
   display: flex;
@@ -12,7 +12,7 @@
     left: 0;
     top: 0%;
     transform: translateY(-50%);
-    background-color: light-dark(var(--light-bg), var(--dark-bg));
+    background-color: white;
     color: gray;
     padding: 0 0.3rem;
     margin: 0 1.5rem;
@@ -20,7 +20,7 @@
     transform-origin: left top;
     pointer-events: none;
   }
-  input {
+  &__picker {
     font: inherit;
     font-size: 1.6rem;
     outline: none;
@@ -36,10 +36,14 @@
       border-radius: 5px;
     }
   }
-  p {
+  &__input {
     margin-left: 1rem;
     font-size: 1.5rem;
     text-transform: uppercase;
     transform: translateY(3px);
+    border: 0;
+    &:focus {
+      outline: none;
+    }
   }
 }

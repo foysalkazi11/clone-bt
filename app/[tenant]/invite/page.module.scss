@@ -6,7 +6,7 @@
   width: 100%;
   padding: 5rem;
   &__content {
-    background-color: light-dark(var(--light-bg), var(--dark-bg));
+    background-color: white;
     width: 32.2rem;
     height: 46.5rem;
     display: flex;
@@ -55,13 +55,13 @@
     font-size: 1.4rem;
     border-radius: 3rem;
     margin-top: 5rem;
-    background-color: rgba(var(--primary-color));
+    background-color: var(--primary);
     width: 14rem;
     height: 4.5rem;
     &--outline {
-      background-color: light-dark(var(--light-bg), var(--dark-bg));
-      border: 1px solid rgba(var(--primary-color));
-      color: rgba(var(--primary-color));
+      background-color: white;
+      border: 1px solid var(--primary);
+      color: var(--primary);
     }
   }
 }
