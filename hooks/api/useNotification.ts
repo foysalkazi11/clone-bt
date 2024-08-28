@@ -2,7 +2,7 @@ import { useQuery, useSubscription } from "@apollo/client";
 import { addConversation } from "@graphql/cache/_message";
 import { addNotification } from "@graphql/cache/_notification";
 import { SUBSCRIBE_MENTION } from "@graphql/mentions.graphql";
-import { SUBSCRIBE_CONVERSATION } from "@graphql/message.graphql";
+import { SUBSCRIBE_CONVERSATION } from "@graphql/direct-message.graphql";
 import { NOTIFICATIONS } from "@graphql/notification.graphql";
 import { useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";

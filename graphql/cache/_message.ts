@@ -1,5 +1,5 @@
 import { ApolloCache } from "@apollo/client";
-import { GET_CONVERSATION } from "@graphql/message.graphql";
+import { GET_CONVERSATION } from "@graphql/direct-message.graphql";
 import { ConversationsQuery } from "@type/graphql";
 
 export const QUERY_POLICIES = {

@@ -9,7 +9,7 @@ import { addNotification } from "@graphql/cache/_notification";
 import { SUBSCRIBE_MENTION } from "@graphql/mentions.graphql";
 import pushNotification from "utils/ui/pushNotification";
 import { useTenant } from "./Tenant.context";
-import { SUBSCRIBE_CONVERSATION } from "@graphql/message.graphql";
+import { SUBSCRIBE_CONVERSATION } from "@graphql/direct-message.graphql";
 import { addConversation } from "@graphql/cache/_message";
 
 type Notification = Partial<NotificationsQuery["listNotification"]>;
@@ -33,7 +33,7 @@ const NotificationContext = createContext<INotificationContext>({
 
 const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
   const { id } = useUser();
-  const { logo } = useTenant();
+  const { id: tenantId, logo } = useTenant();
   const { space } = useParams<Params>();
 
   const router = useRouter();
@@ -102,7 +102,7 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
 
   useSubscription(SUBSCRIBE_CONVERSATION, {
     variables: {
-      userSpace: space,
+      tenantId,
       receiverId: id,
     },
     onData({ client: { cache }, data }) {
@@ -120,8 +120,8 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
 
       // Pushing Notification
       pushNotification({
-        title: `${conversation.spaceInfo?.name} : ${conversation.receiverInfo?.displayName}`,
-        body: `You have a new message`,
+        title: `${conversation.senderInfo?.displayName} : ${conversation.receiverInfo?.displayName}`,
+        body: conversation.plainContent!,
         icon: logo,
         tag: "message",
         data: `/blending/professional/participants?pointer=66b5b6a51fac717680a001ca`,

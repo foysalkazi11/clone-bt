@@ -30,7 +30,7 @@ import Suggestion from "@atomic/organism/Suggestion/Suggestion.component";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import useDebounce from "hooks/useDebounce";
 import { useLazyQuery, useMutation, useQuery } from "@apollo/client";
-import { SEARCH_MESSAGE } from "@graphql/message.graphql";
+import { SEARCH_MESSAGE } from "@graphql/thread.graphql";
 import { FileBundleSortEnum, SearchMessageQuery } from "@type/graphql";
 import { JSONContent, generateHTML } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";

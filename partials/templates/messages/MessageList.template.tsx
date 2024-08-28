@@ -3,7 +3,7 @@ import { useQuery } from "@apollo/client";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faSearch } from "@fortawesome/pro-light-svg-icons";
-import { GET_CONVERSATION } from "@graphql/message.graphql";
+import { GET_CONVERSATION } from "@graphql/direct-message.graphql";
 import useNavigation from "hooks/useNavigation";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -14,12 +14,16 @@ import routes from "routes";
 import Message from "app/[tenant]/[space]/[room]/messages/partials/Message.component";
 
 const MessageList = () => {
-  const params = useParams<{ space: string }>();
+  const params = useParams<Params>();
   const navigation = useNavigation();
   const { data, loading } = useQuery(GET_CONVERSATION, {
     variables: {
-      space: params.space,
-      nextToken: "",
+      input: {
+        space: params.space ?? "",
+        room: params.room !== "room" ? params.room : "",
+        limit: 10,
+        nextToken: "",
+      },
     },
   });
   return (
@@ -35,11 +39,11 @@ const MessageList = () => {
             <Link
               href={navigation.toSpace({
                 page: routes.library.messages,
-                extension: [conversation.receiverInfo?._id!],
-                queryParams: {
-                  [SearchParams.MEMBER_NAME]:
-                    conversation.receiverInfo?.displayName ?? "Unknown",
-                },
+                // extension: [conversation.receiverInfo?._id!],
+                // queryParams: {
+                //   [SearchParams.MEMBER_NAME]:
+                //     conversation.receiverInfo?.displayName ?? "Unknown",
+                // },
               })}
               key={i}
             >

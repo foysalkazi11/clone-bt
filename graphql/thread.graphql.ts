@@ -32,33 +32,32 @@ export const GET_SPACE_MESSAGES = gql(`
       nextToken
       prevToken
       isFirstPage
-       blogInfo {
-      _id
+      blogInfo {
+        _id
         averageRatings
-    myRating
-    ratingsCount
-    totalRatings
-      type
-      title
-      description
-      
-    }
-    mediaInfo {
-       _id
+        myRating
+        ratingsCount
+        totalRatings
+        type
+        title
+        description
+      }
+      mediaInfo {
+        _id
         averageRatings
-    myRating
-    ratingsCount
-    totalRatings
-      type
-      mediaType
-      name
-      title
-      description
-      image
-      thumbnail
-      customThumbnail
-      linkType
-    }
+        myRating
+        ratingsCount
+        totalRatings
+        type
+        mediaType
+        name
+        title
+        description
+        image
+        thumbnail
+        customThumbnail
+        linkType
+      }
 
       items {
         ...Message
@@ -100,6 +99,56 @@ export const DELETE_POST = gql(`
 export const REACT_POST = gql(`
   mutation ToggleReaction($input: AddEmojiInput!) {
     toggleReaction: addEmojis(input: $input)
+  }
+`);
+
+export const SEARCH_MESSAGE = gql(`
+  query SearchMessage(
+    $space: String!
+    $user: String
+    $nextToken: String
+    $prevToken: String
+    $order: MessageOrderType
+    $messageId: String
+    $room: String
+    $receiver: String
+    $searchTerm: String
+    $fileType: String
+    $userId: String
+    $mediaType: MediaTypeEnum
+  ) {
+    listMessagesForSpace(
+      input: {
+        limit: 20
+        order: $order
+        space: $space
+        userId: $user
+        nextToken: $nextToken
+        prevToken: $prevToken
+        messageId: $messageId
+        room: $room
+        receiverId: $receiver
+        filter: {
+          searchTerm: $searchTerm
+          fileType: $fileType
+          userId: $userId
+          mediaType: $mediaType
+        }
+      }
+    ) {
+      items {
+        _id
+        content
+        createdAt
+        senderInfo {
+          _id
+          firstName
+          lastName
+          displayName
+          image
+        }
+      }
+    }
   }
 `);
 
