@@ -19,6 +19,7 @@ import routes from "routes";
 import { GET_ARCHIVES } from "@graphql/shelf.graphql";
 import { useParams } from "next/navigation";
 import { useNotification } from "context/Notification.context";
+import { useShelves } from "hooks/api/useShelf";
 
 export const SpaceMenu = (props: { spaces: MySpacesQuery["getMySpaces"] }) => {
   const { spaces } = props;
@@ -69,14 +70,14 @@ const LibraryMenu = (props: LibraryMenuProps) => {
 
   const { notification } = useNotification();
 
-  const { data } = useQuery(GET_ARCHIVES, {
-    variables: {
-      spaceId: space,
-      // roomId: slug,
-    },
-  });
+  // const { data } = useQuery(GET_ARCHIVES, {
+  //   variables: {
+  //     spaceId: space,
+  //     // roomId: slug,
+  //   },
+  // });
 
-  const archives = data?.getAllSpaceArchives;
+  const archives = useShelves();
   return (
     <Fragment>
       {archives?.map((archive) => (
