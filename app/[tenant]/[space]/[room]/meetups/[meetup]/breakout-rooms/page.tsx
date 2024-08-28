@@ -77,7 +77,7 @@ type ToolProps = {
 const Tool = ({ title = "Name", icon = faPlus }: ToolProps) => {
   return (
     <div className={styles.roomsContainer__toolContainer}>
-      <IconButton iconSize={24} icon={icon} iconColor="#000000" />
+      <IconButton iconSize={24} icon={icon} />
       <p className={styles.roomsContainer__toolName}>{title}</p>
     </div>
   );

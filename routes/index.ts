@@ -30,7 +30,7 @@ const routes = Object.freeze({
     participants: "participants",
     saved: "saved",
     layout: "layout",
-    rooms: "rooms",
+    rooms: "breakout-rooms",
     apps: "apps",
     files: "files",
   },
