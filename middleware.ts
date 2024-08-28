@@ -116,7 +116,11 @@ const isAuthPath = (path: string, tenant: string) => {
 
 // Superset of everything, Its checking if the page is public or not including global pages
 function isPublicPath(path: string, tenant: string) {
-  const publicPaths = [`/${tenant}`, `/${tenant}/user/invite`];
+  const publicPaths = [
+    `/${tenant}`,
+    `/${tenant}/user/invite`,
+    `/${tenant}/user/invite/room`,
+  ];
   return (
     GLOBAL_AUTH_PAGES.includes(path) ||
     isAuthPath(path, tenant) ||
