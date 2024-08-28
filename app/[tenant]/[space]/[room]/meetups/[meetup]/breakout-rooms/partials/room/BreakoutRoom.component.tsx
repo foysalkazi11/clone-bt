@@ -31,7 +31,7 @@ const Room = () => {
             color="var(--secondary)"
           />
           <Menu items={roomsMenu}>
-            <Icon size={16} icon={faEllipsisVertical} color="#707070" />
+            <Icon size={16} icon={faEllipsisVertical} />
           </Menu>
         </div>
       </div>
@@ -41,7 +41,7 @@ const Room = () => {
       </p>
       <div className={styles.cardContainer__infoBox}>
         <div className={styles.cardContainer__info}>
-          <Icon size={16} icon={faStopwatch} color="#000000" />
+          <Icon size={16} icon={faStopwatch} />
           <p className={styles.cardContainer__timeAndDuration}>26:32</p>
           <div className={styles.cardContainer__divider} />
           <p className={styles.cardContainer__timeAndDuration}>30:00</p>

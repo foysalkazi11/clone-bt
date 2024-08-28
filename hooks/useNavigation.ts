@@ -16,13 +16,22 @@ interface NavigationParams {
 
 const useNavigation = () => {
   const params = useParams<Params>();
+  console.log(params);
+  const tenant = params?.tenant;
+  const space = params?.space;
+  const room = params?.room;
+  const meetup = params?.meetup;
   return {
     /** URL params */
     ...params,
     /** To navigate to tenant level pages */
     toTenant: (page?: string) => `/${params.tenant}/${page ?? ""}`,
     /** To navigate to space level pages */
-    toSpace: (url: NavigationParams, isRoom: boolean = false) => {
+    toSpace: (
+      url: NavigationParams,
+      isRoom: boolean = false,
+      isMeet: boolean = false,
+    ) => {
       const tenant = url.tenant ?? params.tenant;
       const space = url.space ?? params.space;
       const room = url.room ?? params.room;
@@ -34,8 +43,14 @@ const useNavigation = () => {
             ([key, value]) => `${key}=${value}`,
           )
         : [];
+      if (isRoom && room && isMeet && meetup)
+        return `/${tenant}/${space}${isMeet ? `/rooms/${room}/meetups/${meetup}` : ""}/${page}/${extension}${searchParams.length ? `?${searchParams.join("&")}` : ""}`;
+      if (isRoom && room)
+        return `/${tenant}/${space}${isRoom ? `/rooms/${room}` : ""}/${page}/${extension}${searchParams.length ? `?${searchParams.join("&")}` : ""}`;
+      if (isMeet && meetup)
+        return `/${tenant}/${space}${isMeet ? `/meetups/${meetup}` : ""}/${page}/${extension}${searchParams.length ? `?${searchParams.join("&")}` : ""}`;
 
-      return `/${tenant}/${space}${isRoom ? `/rooms/${room}` : ""}/${page}/${extension}${searchParams.length ? `?${searchParams.join("&")}` : ""}`;
+      return `/${tenant}/${space}/${page}/${extension}${searchParams.length ? `?${searchParams.join("&")}` : ""}`;
     },
   };
 };
