@@ -14,7 +14,7 @@
 
   // Regular
   p {
-    color: #707070;
+    color: var(--foreground);
     font-size: 1.6rem;
     line-height: 2rem;
   }
@@ -133,7 +133,7 @@
 
   // Regular
   p {
-    color: var(--color-text);
+    color: var(--foreground);
     font-size: 1.4rem;
     line-height: 2rem;
     margin-bottom: 1rem;

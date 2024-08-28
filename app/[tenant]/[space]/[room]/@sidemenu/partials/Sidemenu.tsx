@@ -9,7 +9,7 @@ import {
 } from "@fortawesome/pro-solid-svg-icons";
 import React, { useState } from "react";
 
-import styles from "./page.module.scss";
+import styles from "./Sidemenu.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useParams, usePathname } from "next/navigation";
 import Panel from "@atomic/molecules/Panel/Panel.component";
@@ -19,12 +19,9 @@ import { useRouter } from "next/navigation";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useUser } from "context/Auth.context";
 import useNavigation from "hooks/useNavigation";
-import {
-  faBtHub,
-  faSpaceNofill,
-} from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import useSwipe from "library/swipeable";
-import { GetArchivesQuery, MySpacesQuery, Space } from "@type/graphql";
+import { MySpacesQuery } from "@type/graphql";
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import AddToArchive from "@atomic/organism/Sidemenu/partials/Archive";
@@ -44,8 +41,8 @@ const PARENT_MENU_ICONS = {
 };
 
 interface SidemenuProps {
+  float?: boolean;
   isHome: boolean;
-  isRoom: boolean;
   params: Params;
   active?: TMenuType;
   spaces: MySpacesQuery["getMySpaces"];
@@ -54,7 +51,7 @@ interface SidemenuProps {
 }
 
 const Sidemenu: React.FC<SidemenuProps> = (props) => {
-  const { isHome, isRoom, params, spaces, libraries, settings } = props;
+  const { isHome, float = false, params, spaces, libraries, settings } = props;
   const { space, spaceType } = params;
   const { meetup, breakoutRoom } = useParams<Params>();
 
@@ -76,11 +73,10 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
   const isMobile = useMediaQuery("md");
 
   const router = useRouter();
-  const isMeetup = Boolean(meetup || breakoutRoom);
   return (
     <Panel
       always
-      float={isMeetup}
+      float={float}
       width="17%"
       icon={PARENT_MENU_ICONS[open]}
       open={left}
@@ -115,12 +111,12 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
           {open === "Spaces" && spaces.length ? (
             <SpaceMenu spaces={spaces} />
           ) : null}
-          {open === "Library" && libraries.length && (
+          {open === "Library" && libraries.length ? (
             <LibraryMenu libraries={libraries} activeMenu={activeMenu} />
-          )}
-          {open === "Settings" && settings.length && (
+          ) : null}
+          {open === "Settings" && settings.length ? (
             <SettingsMenu menus={settings} activeMenu={activeMenu} />
-          )}
+          ) : null}
         </nav>
         <footer className={styles.menu__footer}>
           {PARENT_MENU.filter((menu) => menu !== open).map((menu) => (

@@ -21,7 +21,7 @@ $footerHeight: 5rem;
   figure {
     width: $width;
     overflow: hidden;
-    border: 1px solid #d1cece;
+    border: 1px solid var(--border);
     border-radius: 5px;
     cursor: pointer;
     position: relative;
@@ -39,7 +39,7 @@ $footerHeight: 5rem;
     align-items: center;
     padding: 1rem;
     h6 {
-      color: var(--color-text-dark);
+      color: var(--foreground-dark);
       font-weight: 600;
       font-size: 1.4rem;
       flex-grow: 1;
@@ -112,7 +112,7 @@ $footerHeight: 5rem;
   }
   &__headerTitle {
     font-size: 1.8rem;
-    color: var(--foreground);
+    color: var(--foreground-dark);
   }
   &__headerImage {
     width: 6rem;
@@ -132,7 +132,7 @@ $footerHeight: 5rem;
   }
   &__propertiesTitle {
     font-size: 1.8rem;
-    color: var(--foreground);
+    color: var(--foreground-dark);
     padding-bottom: 2rem;
   }
 }
@@ -143,7 +143,7 @@ $footerHeight: 5rem;
   grid-template-columns: 2fr 3fr;
   grid-template-rows: auto;
   font-size: 1.4rem;
-  color: var(--foreground);
+  color: var(--foreground-dark);
   padding-bottom: 0.5rem;
   gap: 1rem;
 

@@ -78,7 +78,7 @@
     position: relative;
     // letter-spacing: 0.1rem;
     &__active {
-      color: var(--foreground);
+      color: var(--foreground-dark);
       &::after {
         background: var(--primary, #fe5d1f);
         bottom: -0.5rem;
@@ -110,7 +110,7 @@
   padding-top: 10.6rem;
   padding-left: 18.6rem;
   font-size: 3.6rem;
-  color: var(--foreground);
+  color: var(--foreground-dark);
   font-weight: 400;
   font: inter;
   span {
@@ -144,7 +144,7 @@
     line-height: 2.3rem;
     text-align: center;
     padding-bottom: 3.1rem;
-    color: var(--foreground);
+    color: var(--foreground-dark);
     letter-spacing: 0.5px;
   }
 
@@ -274,7 +274,7 @@
     line-height: 2.4rem;
 
     &--back {
-      color: var(--foreground);
+      color: var(--foreground-dark);
     }
     &--primary {
       color: var(--primary, #fe5d1f);

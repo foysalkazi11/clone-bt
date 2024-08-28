@@ -1,5 +1,4 @@
 import React from "react";
-import Sidemenu from "./partials/Sidemenu";
 import {
   faCameraWeb,
   faCircleUser,
@@ -21,13 +20,13 @@ import routes from "routes";
 import { MySpacesQuery, SpaceType } from "@type/graphql";
 import { getClient } from "library/apollo/server";
 import { GET_MY_SPACES } from "@graphql/space.graphql";
+import Sidemenu from "../partials/Sidemenu";
 
 interface SpaceSidemenuProps {
   params: Params;
 }
 const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
   const { space, room } = params;
-  const isHome = space === "home";
   const isRoom = room !== "room";
 
   const client = getClient();
@@ -39,7 +38,6 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
   return (
     <Sidemenu
       isHome={space === "home"}
-      isRoom={room !== "room"}
       params={params}
       spaces={mySpaces}
       libraries={[

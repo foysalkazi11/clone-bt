@@ -16,7 +16,7 @@
     // div {
     //   display: flex;
     //   font-size: 1.3rem;
-    //   color: var(--color-text);
+    //   color: var(--foreground);
     //   > * {
     //     margin-left: 1rem;
     //   }
@@ -24,7 +24,7 @@
 
     &__text {
       font-size: 1.4rem;
-      color: var(--color-text-light);
+      color: var(--foreground-light);
     }
   }
   &__menu {
@@ -54,7 +54,7 @@
   margin: 1rem auto 2rem;
 
   font-size: 1.4rem;
-  color: var(--color-text-light);
+  color: var(--foreground-light);
   &::before,
   &::after {
     content: "";

@@ -118,7 +118,7 @@
 .btn-grey {
   @extend %btn;
   background-color: var(--background-dark-light);
-  color: var(--color-text-dark);
+  color: var(--foreground-dark);
   border: 1px solid var(--background-dark-dark);
   &:hover {
     // background-color: darken($color: var(--background-dark-light), $amount: 5);

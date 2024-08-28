@@ -105,7 +105,7 @@ body {
   overflow-x: hidden;
   font-size: 1.6rem;
   font-family: var(--font-inter), Arial, Helvetica, sans-serif;
-  color: var(--color-text);
+  color: var(--foreground);
 }
 
 // h1,
@@ -114,7 +114,7 @@ body {
 // h4,
 // h5,
 // h6 {
-//   color: var(--color-text-dark);
+//   color: var(--foreground-dark);
 // }
 
 ul,
@@ -175,7 +175,7 @@ sup {
   font-size: 12px;
   position: relative;
   top: -5px;
-  color: var(--foreground);
+  color: var(--foreground-dark);
 }
 
 button {

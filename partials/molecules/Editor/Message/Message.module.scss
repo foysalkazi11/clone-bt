@@ -38,6 +38,7 @@
     border-radius: 3px;
     transition: 0.2s background-color ease-in-out;
     border-radius: 7px;
+    color: var(--foreground-dark);
     &:hover,
     &--active {
       background-color: #e1f3ff;
@@ -106,7 +107,7 @@
     top: -8px;
     left: 50%;
     transform: translateX(-50%);
-    color: var(--color-text-light);
+    color: var(--foreground-light);
     z-index: 11;
     display: none;
     @include respond(md) {
@@ -118,7 +119,6 @@
   &__field {
     // When the editor hook has not run yet
     min-height: 6rem;
-    border-radius: 9px;
     background-color: var(--background-light);
     padding: 2rem;
     overflow: auto;

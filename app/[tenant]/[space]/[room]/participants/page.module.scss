@@ -7,12 +7,12 @@
 
 .actions {
   @include flex(between);
-  color: #2d3748;
+  color: var(--foreground);
   margin-bottom: 3rem;
   & > button {
-    color: #2d3748;
+    color: var(--foreground);
     > svg {
-      color: #2d3748;
+      color: var(--foreground);
       margin-right: 5px;
     }
   }

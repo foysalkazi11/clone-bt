@@ -40,7 +40,7 @@ $headerHeight: 6.5rem;
     }
     &_addbtn {
       transition: color 0.3s ease-out;
-      border: 1px solid var(--color-text);
+      border: 1px solid var(--foreground);
       border-radius: 50%;
       height: 31px;
       width: 31px;
@@ -97,7 +97,7 @@ $headerHeight: 6.5rem;
   // Menu title
   h4 {
     font-size: 1.6rem;
-    color: var(--color-text);
+    color: var(--foreground);
     flex-grow: 1;
     text-align: left;
   }

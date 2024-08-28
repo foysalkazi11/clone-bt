@@ -9,7 +9,7 @@
 
 .actions {
   @include flex(between);
-  color: #2d3748;
+  color: var(--foreground);
   margin-bottom: 3rem;
   &__filter {
     border: 1px solid #a9a7a7;
@@ -21,10 +21,10 @@
     text-transform: capitalize;
   }
   &__sort {
-    color: #2d3748;
+    color: var(--foreground);
     display: flex;
     > svg {
-      color: #2d3748;
+      color: var(--foreground);
       margin-right: 5px;
     }
   }

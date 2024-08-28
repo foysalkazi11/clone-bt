@@ -130,7 +130,7 @@ const Setting = ({
 
   return (
     <div className={styles.mirrorSettingsContainer__singleSetting}>
-      <FontAwesomeIcon color={"var(--color-text)"} icon={faGear} />
+      <FontAwesomeIcon color={"var(--foreground)"} icon={faGear} />
       <Combobox
         onFocus={() => {
           setShow(true);

@@ -10,7 +10,6 @@ $gutter-gap: 2rem;
   z-index: 1;
   overflow: hidden;
   border-radius: 2rem;
-  background-color: #fff;
   transition: width 0.5s ease-out;
   &.show {
     box-shadow: 0 0 5px #dddddd;

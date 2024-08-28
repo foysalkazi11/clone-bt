@@ -41,10 +41,10 @@
   @extend .btn-icon;
   height: 32px;
   width: 32px;
-  color: var(--color-text);
-  background-color: white;
+  color: var(--foreground);
+  background-color: var(--background-light);
   transition: border-color 0.3s ease-out;
-  border: 1px solid var(--color-text);
+  border: 1px solid var(--border-light);
   @include respond(md) {
     height: 24px;
     width: 24px;
@@ -81,7 +81,7 @@
 
 .btn-icon-fade {
   @extend .btn-icon;
-  color: var(--color-text);
+  color: var(--foreground);
   &:hover {
     background-color: rgba(var(--textColor), 0.1);
   }
@@ -89,11 +89,11 @@
 
 .btn-icon-white {
   @extend .btn-icon;
-  color: var(--color-text);
-  background-color: white;
+  color: var(--foreground);
+  background-color: var(--background-light);
   box-shadow: 1px 2px 4px var(--background-dark);
   &:hover {
-    background-color: darken($color: white, $amount: 10);
+    background-color: var(--background-dark);
   }
 }
 
@@ -141,7 +141,7 @@
   @extend .btn-icon;
   // box-shadow: 1px 2px 4px #aaa;
   background-color: #eee;
-  color: var(--color-text-dark);
+  color: var(--foreground-dark);
   cursor: not-allowed;
 }
 

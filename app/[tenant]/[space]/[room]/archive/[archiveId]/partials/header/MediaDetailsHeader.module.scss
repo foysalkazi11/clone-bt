@@ -22,10 +22,10 @@
   &__username {
     font-size: 1.4rem;
     font-weight: 600;
-    color: var(--foreground);
+    color: var(--foreground-dark);
   }
   &__mediaHeaderTitle {
-    color: var(--color-text-dark);
+    color: var(--foreground-dark);
     flex-grow: 1;
     font-size: 1.6rem;
     // height: 3.4rem;

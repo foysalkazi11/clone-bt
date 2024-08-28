@@ -118,7 +118,7 @@ $sideTrayWidth: 0px;
   border-bottom-right-radius: 7px;
   border: 1px solid var(--primary, #fe5d1f);
   color: var(--primary, #fe5d1f);
-  background-color: var(--color-white);
+  background-color: var(--background-light);
 
   @include respond(md) {
     width: 30px;

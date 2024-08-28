@@ -46,7 +46,7 @@
     }
     &_addbtn {
       transition: color 0.3s ease-out;
-      border: 1px solid var(--color-text);
+      border: 1px solid var(--foreground);
       border-radius: 50%;
       height: 31px;
       width: 31px;
@@ -107,16 +107,19 @@
   // Menu title
   h4 {
     font-size: 1.6rem;
-    color: var(--color-text);
+    color: var(--foreground);
     flex-grow: 1;
     text-align: left;
   }
   &:hover {
-    background-color: rgba(237, 242, 247, 1);
+    background-color: light-dark(
+      var(--background-light),
+      var(--background-dark)
+    );
   }
   &--active,
   &--active:hover {
-    background: var(--primary-light-10);
+    background: light-dark(var(--primary-light-10), var(--primary-dark-10));
   }
   &__notification {
     background-color: var(--primary, #fe5d1f);

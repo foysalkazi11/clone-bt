@@ -1,9 +1,9 @@
 import { GET_TENANT_INFO, GET_TENANT_META_INFO } from "@graphql/tenant.graphql";
 import NotificationProvider from "context/Notification.context";
 import TenantProvider from "context/Tenant.context";
+import ThemeProvider from "context/Theme.context";
 import { getClient } from "library/apollo/server";
 import { Metadata, ResolvingMetadata } from "next";
-import { ThemeProvider } from "next-themes";
 import React, { Fragment } from "react";
 interface TenantLayoutProps {
   params: {
@@ -33,10 +33,12 @@ const TenantLayout = async ({
   return (
     <Fragment>
       <TenantProvider slug={tenant} tenant={result}>
-        <NotificationProvider>
-          {header}
-          {children}
-        </NotificationProvider>
+        <ThemeProvider>
+          <NotificationProvider>
+            {header}
+            {children}
+          </NotificationProvider>
+        </ThemeProvider>
       </TenantProvider>
     </Fragment>
   );
