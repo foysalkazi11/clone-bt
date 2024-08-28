@@ -48,7 +48,7 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
           }
           client.writeQuery({
             query: GET_ARCHIVES,
-            variables: { roomId: "", spaceId: spaceId || "" },
+            variables: { spaceId: spaceId || "" },
             data: {
               //@ts-ignore
               getAllSpaceArchives:
@@ -91,9 +91,18 @@ export const useShelves = () => {
   const { slug: roomId } = useRoom();
 
   const client = useApolloClient();
+  //  const { data } = useQuery(GET_ARCHIVES, { variables: { spaceId } });
+  let variables: {
+    spaceId: string;
+    roomId?: string;
+  } = { spaceId };
+  if (roomId) {
+    variables.roomId = roomId;
+  }
+
   const shelves = client.readQuery({
     query: GET_ARCHIVES,
-    variables: { spaceId, roomId },
+    variables,
   });
   return shelves?.getAllSpaceArchives || [];
 };

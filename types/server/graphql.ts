@@ -97,24 +97,30 @@ export type AudioMetaData = {
   album?: Maybe<Scalars["String"]["output"]>;
   artist?: Maybe<Scalars["String"]["output"]>;
   codecInformation?: Maybe<Scalars["String"]["output"]>;
+  /**   Duration might be stored as a string (e.g., "03:45"). */
   dimensions?: Maybe<DimensionType>;
+  /**   Track number is typically an integer. */
   duration?: Maybe<Scalars["String"]["output"]>;
   genre?: Maybe<Scalars["String"]["output"]>;
   title?: Maybe<Scalars["String"]["output"]>;
-  trackNumber?: Maybe<Scalars["String"]["output"]>;
-  year?: Maybe<Scalars["String"]["output"]>;
+  /**   Year should be an integer (e.g., 2023). */
+  trackNumber?: Maybe<Scalars["Int"]["output"]>;
+  year?: Maybe<Scalars["Int"]["output"]>;
 };
 
 export type AudioMetaDataInput = {
   album?: InputMaybe<Scalars["String"]["input"]>;
   artist?: InputMaybe<Scalars["String"]["input"]>;
   codecInformation?: InputMaybe<Scalars["String"]["input"]>;
+  /**   Duration might be stored as a string (e.g., "03:45"). */
   dimensions?: InputMaybe<DimensionInput>;
+  /**   Track number is typically an integer. */
   duration?: InputMaybe<Scalars["String"]["input"]>;
   genre?: InputMaybe<Scalars["String"]["input"]>;
   title?: InputMaybe<Scalars["String"]["input"]>;
-  trackNumber?: InputMaybe<Scalars["String"]["input"]>;
-  year?: InputMaybe<Scalars["String"]["input"]>;
+  /**   Year should be an integer (e.g., 2023). */
+  trackNumber?: InputMaybe<Scalars["Int"]["input"]>;
+  year?: InputMaybe<Scalars["Int"]["input"]>;
 };
 
 export type BasicBRoom = {
@@ -508,14 +514,16 @@ export type DeleteSpaceArchiveInput = {
 };
 
 export type DimensionInput = {
-  height?: InputMaybe<Scalars["String"]["input"]>;
-  width?: InputMaybe<Scalars["String"]["input"]>;
+  /**   Width and height should be numerical (e.g., 1920.0, 1080.0). */
+  height?: InputMaybe<Scalars["Float"]["input"]>;
+  width?: InputMaybe<Scalars["Float"]["input"]>;
 };
 
 export type DimensionType = {
   __typename?: "DimensionType";
-  height?: Maybe<Scalars["String"]["output"]>;
-  width?: Maybe<Scalars["String"]["output"]>;
+  /**   Width and height should be numerical (e.g., 1920.0, 1080.0). */
+  height?: Maybe<Scalars["Float"]["output"]>;
+  width?: Maybe<Scalars["Float"]["output"]>;
 };
 
 export type DynamicFilterInput = {
@@ -696,13 +704,16 @@ export type FileMetaData = {
   __typename?: "FileMetaData";
   author?: Maybe<Scalars["String"]["output"]>;
   comments?: Maybe<Array<Scalars["String"]["output"]>>;
+  /**   Keywords are a list of strings. */
   creationDate?: Maybe<Scalars["String"]["output"]>;
   keywords?: Maybe<Array<Scalars["String"]["output"]>>;
   lastModifiedBy?: Maybe<Scalars["String"]["output"]>;
+  /**   Dates can be stored as strings, typically in ISO 8601 format. */
   modificationDate?: Maybe<Scalars["String"]["output"]>;
   pdfVersion?: Maybe<Scalars["String"]["output"]>;
   producer?: Maybe<Scalars["String"]["output"]>;
-  revisionNumber?: Maybe<Scalars["String"]["output"]>;
+  /**   Comments are a list of strings. */
+  revisionNumber?: Maybe<Scalars["Int"]["output"]>;
   subject?: Maybe<Scalars["String"]["output"]>;
   title?: Maybe<Scalars["String"]["output"]>;
 };
@@ -710,13 +721,16 @@ export type FileMetaData = {
 export type FileMetaDataInput = {
   author?: InputMaybe<Scalars["String"]["input"]>;
   comments?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  /**   Keywords are a list of strings. */
   creationDate?: InputMaybe<Scalars["String"]["input"]>;
   keywords?: InputMaybe<Array<Scalars["String"]["input"]>>;
   lastModifiedBy?: InputMaybe<Scalars["String"]["input"]>;
+  /**   Dates can be stored as strings, typically in ISO 8601 format. */
   modificationDate?: InputMaybe<Scalars["String"]["input"]>;
   pdfVersion?: InputMaybe<Scalars["String"]["input"]>;
   producer?: InputMaybe<Scalars["String"]["input"]>;
-  revisionNumber?: InputMaybe<Scalars["String"]["input"]>;
+  /**   Comments are a list of strings. */
+  revisionNumber?: InputMaybe<Scalars["Int"]["input"]>;
   subject?: InputMaybe<Scalars["String"]["input"]>;
   title?: InputMaybe<Scalars["String"]["input"]>;
 };
@@ -821,24 +835,26 @@ export type GetTenantInviteInfoInput = {
 };
 
 export type GpsLocationInput = {
-  accuracy?: InputMaybe<Scalars["String"]["input"]>;
-  altitude?: InputMaybe<Scalars["String"]["input"]>;
-  altitude_accuracy?: InputMaybe<Scalars["String"]["input"]>;
-  heading?: InputMaybe<Scalars["String"]["input"]>;
-  latitude?: InputMaybe<Scalars["String"]["input"]>;
-  longitude?: InputMaybe<Scalars["String"]["input"]>;
-  speed?: InputMaybe<Scalars["String"]["input"]>;
+  accuracy?: InputMaybe<Scalars["Float"]["input"]>;
+  altitude?: InputMaybe<Scalars["Float"]["input"]>;
+  altitudeAccuracy?: InputMaybe<Scalars["Float"]["input"]>;
+  heading?: InputMaybe<Scalars["Float"]["input"]>;
+  latitude?: InputMaybe<Scalars["Float"]["input"]>;
+  /**   Latitude, longitude, and other GPS data should be numerical. */
+  longitude?: InputMaybe<Scalars["Float"]["input"]>;
+  speed?: InputMaybe<Scalars["Float"]["input"]>;
 };
 
 export type GpsLocationType = {
   __typename?: "GpsLocationType";
-  accuracy?: Maybe<Scalars["String"]["output"]>;
-  altitude?: Maybe<Scalars["String"]["output"]>;
-  altitude_accuracy?: Maybe<Scalars["String"]["output"]>;
-  heading?: Maybe<Scalars["String"]["output"]>;
-  latitude?: Maybe<Scalars["String"]["output"]>;
-  longitude?: Maybe<Scalars["String"]["output"]>;
-  speed?: Maybe<Scalars["String"]["output"]>;
+  accuracy?: Maybe<Scalars["Float"]["output"]>;
+  altitude?: Maybe<Scalars["Float"]["output"]>;
+  altitudeAccuracy?: Maybe<Scalars["Float"]["output"]>;
+  heading?: Maybe<Scalars["Float"]["output"]>;
+  latitude?: Maybe<Scalars["Float"]["output"]>;
+  /**   Latitude, longitude, and other GPS data should be numerical. */
+  longitude?: Maybe<Scalars["Float"]["output"]>;
+  speed?: Maybe<Scalars["Float"]["output"]>;
 };
 
 export type Group = {
@@ -919,19 +935,22 @@ export type ImageInput = {
 
 export type ImageMetaData = {
   __typename?: "ImageMetaData";
-  Orientation?: Maybe<Scalars["String"]["output"]>;
-  camera_model?: Maybe<Scalars["String"]["output"]>;
-  creation_date?: Maybe<Scalars["String"]["output"]>;
+  cameraModel?: Maybe<Scalars["String"]["output"]>;
+  /**   Changed from "camera_model" to "cameraModel" for consistent camelCase. */
+  creationDate?: Maybe<Scalars["String"]["output"]>;
   dimensions?: Maybe<DimensionType>;
+  /**   Changed from "creation_date" to "creationDate". */
   gpsLocation?: Maybe<GpsLocationType>;
+  orientation?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type ImageMetaDataInput = {
-  Orientation?: InputMaybe<Scalars["String"]["input"]>;
-  camera_model?: InputMaybe<Scalars["String"]["input"]>;
-  creation_date?: InputMaybe<Scalars["String"]["input"]>;
+  cameraModel?: InputMaybe<Scalars["String"]["input"]>;
+  creationDate?: InputMaybe<Scalars["String"]["input"]>;
   dimensions?: InputMaybe<DimensionInput>;
+  /**   Dates can be stored as strings, typically in ISO 8601 format. */
   gpsLocation?: InputMaybe<GpsLocationInput>;
+  orientation?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type ImageWithHash = {
@@ -1000,6 +1019,11 @@ export type LastMessage = {
   senderId?: Maybe<Scalars["String"]["output"]>;
 };
 
+export type LeaveASpaceInput = {
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
+};
+
 export type LinkData = {
   link: Scalars["String"]["input"];
   linkMetaData?: InputMaybe<LinkMetaDataInput>;
@@ -1008,6 +1032,7 @@ export type LinkData = {
 
 export type LinkMetaData = {
   __typename?: "LinkMetaData";
+  /**   Keywords are a list of strings. */
   author?: Maybe<Scalars["String"]["output"]>;
   canonicalUrl?: Maybe<Scalars["String"]["output"]>;
   charset?: Maybe<Scalars["String"]["output"]>;
@@ -1020,6 +1045,7 @@ export type LinkMetaData = {
 };
 
 export type LinkMetaDataInput = {
+  /**   Keywords are a list of strings. */
   author?: InputMaybe<Scalars["String"]["input"]>;
   canonicalUrl?: InputMaybe<Scalars["String"]["input"]>;
   charset?: InputMaybe<Scalars["String"]["input"]>;
@@ -1478,6 +1504,7 @@ export type Mutation = {
   addNewMemberToASpaceRoom: Scalars["String"]["output"];
   addOrRemoveContentsToASpaceArchive: Scalars["String"]["output"];
   addOrRemoveItemsOnGroups: Array<NewGroupItemsCount>;
+  createDirectMessage?: Maybe<Message>;
   /**   Space Invite */
   createInvite: Scalars["String"]["output"];
   /**   Message Mutations */
@@ -1611,6 +1638,10 @@ export type MutationAddOrRemoveContentsToASpaceArchiveArgs = {
 
 export type MutationAddOrRemoveItemsOnGroupsArgs = {
   input: AddOrRemoveItemsOnAGroupInput;
+};
+
+export type MutationCreateDirectMessageArgs = {
+  input?: InputMaybe<MessageInput>;
 };
 
 export type MutationCreateInviteArgs = {
@@ -1779,11 +1810,11 @@ export type MutationJoinASpaceArgs = {
 };
 
 export type MutationLeaveASpaceArgs = {
-  spaceId: Scalars["String"]["input"];
+  input: LeaveASpaceInput;
 };
 
 export type MutationMuteASpaceArgs = {
-  spaceId: Scalars["String"]["input"];
+  input: LeaveASpaceInput;
 };
 
 export type MutationRemoveASpaceArgs = {
@@ -2097,6 +2128,7 @@ export type Query = {
   getUsersStatus?: Maybe<UsersActiveStatus>;
   linkPreview: UrlMetaData;
   listChatsUsers: ChatList;
+  listDirectMessagesForAUser: MessageConnection;
   listMentions: MentionedMessagesList;
   /**  Messages Copy */
   listMessagesForSpace: MessageConnection;
@@ -2242,7 +2274,7 @@ export type QueryGetSpaceInviteInfoArgs = {
 };
 
 export type QueryGetSpaceMuteStatusArgs = {
-  spaceId: Scalars["String"]["input"];
+  input: LeaveASpaceInput;
 };
 
 export type QueryGetSpaceRoomByIdArgs = {
@@ -2279,6 +2311,10 @@ export type QueryLinkPreviewArgs = {
 
 export type QueryListChatsUsersArgs = {
   input: ChatUsersQueryInput;
+};
+
+export type QueryListDirectMessagesForAUserArgs = {
+  input: SpaceMessageInput;
 };
 
 export type QueryListMentionsArgs = {
@@ -2559,6 +2595,7 @@ export type SpaceInvitesWithPagination = {
 
 export type SpaceMessageInput = {
   blogId?: InputMaybe<Scalars["String"]["input"]>;
+  directMessageId?: InputMaybe<Scalars["String"]["input"]>;
   filter?: InputMaybe<FileBundleFilter>;
   limit: Scalars["Int"]["input"];
   mediaId?: InputMaybe<Scalars["String"]["input"]>;
@@ -3130,24 +3167,30 @@ export type VideoMetaData = {
   album?: Maybe<Scalars["String"]["output"]>;
   artist?: Maybe<Scalars["String"]["output"]>;
   codecInformation?: Maybe<Scalars["String"]["output"]>;
+  /**   Duration might be stored as a string (e.g., "03:45"). */
   dimensions?: Maybe<DimensionType>;
+  /**   Track number is typically an integer. */
   duration?: Maybe<Scalars["String"]["output"]>;
   genre?: Maybe<Scalars["String"]["output"]>;
   title?: Maybe<Scalars["String"]["output"]>;
-  trackNumber?: Maybe<Scalars["String"]["output"]>;
-  year?: Maybe<Scalars["String"]["output"]>;
+  /**   Year should be an integer (e.g., 2023). */
+  trackNumber?: Maybe<Scalars["Int"]["output"]>;
+  year?: Maybe<Scalars["Int"]["output"]>;
 };
 
 export type VideoMetaDataInput = {
   album?: InputMaybe<Scalars["String"]["input"]>;
   artist?: InputMaybe<Scalars["String"]["input"]>;
   codecInformation?: InputMaybe<Scalars["String"]["input"]>;
+  /**   Duration might be stored as a string (e.g., "03:45"). */
   dimensions?: InputMaybe<DimensionInput>;
+  /**   Track number is typically an integer. */
   duration?: InputMaybe<Scalars["String"]["input"]>;
   genre?: InputMaybe<Scalars["String"]["input"]>;
   title?: InputMaybe<Scalars["String"]["input"]>;
-  trackNumber?: InputMaybe<Scalars["String"]["input"]>;
-  year?: InputMaybe<Scalars["String"]["input"]>;
+  /**   Year should be an integer (e.g., 2023). */
+  trackNumber?: InputMaybe<Scalars["Int"]["input"]>;
+  year?: InputMaybe<Scalars["Int"]["input"]>;
 };
 
 export type ViewGroupItemsInput = {
@@ -5223,7 +5266,7 @@ export type GetAllSpacesForAdminQuery = {
 };
 
 export type GetSpaceMuteStatusQueryVariables = Exact<{
-  spaceId: Scalars["String"]["input"];
+  input: LeaveASpaceInput;
 }>;
 
 export type GetSpaceMuteStatusQuery = {
@@ -5232,7 +5275,7 @@ export type GetSpaceMuteStatusQuery = {
 };
 
 export type MuteASpaceMutationVariables = Exact<{
-  spaceId: Scalars["String"]["input"];
+  input: LeaveASpaceInput;
 }>;
 
 export type MuteASpaceMutation = {
@@ -5241,7 +5284,7 @@ export type MuteASpaceMutation = {
 };
 
 export type LeaveASpaceMutationVariables = Exact<{
-  spaceId: Scalars["String"]["input"];
+  input: LeaveASpaceInput;
 }>;
 
 export type LeaveASpaceMutation = {
@@ -14794,13 +14837,13 @@ export const GetSpaceMuteStatusDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "spaceId" },
+            name: { kind: "Name", value: "input" },
           },
           type: {
             kind: "NonNullType",
             type: {
               kind: "NamedType",
-              name: { kind: "Name", value: "String" },
+              name: { kind: "Name", value: "LeaveASpaceInput" },
             },
           },
         },
@@ -14814,10 +14857,10 @@ export const GetSpaceMuteStatusDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "spaceId" },
+                name: { kind: "Name", value: "input" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "spaceId" },
+                  name: { kind: "Name", value: "input" },
                 },
               },
             ],
@@ -14842,13 +14885,13 @@ export const MuteASpaceDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "spaceId" },
+            name: { kind: "Name", value: "input" },
           },
           type: {
             kind: "NonNullType",
             type: {
               kind: "NamedType",
-              name: { kind: "Name", value: "String" },
+              name: { kind: "Name", value: "LeaveASpaceInput" },
             },
           },
         },
@@ -14862,10 +14905,10 @@ export const MuteASpaceDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "spaceId" },
+                name: { kind: "Name", value: "input" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "spaceId" },
+                  name: { kind: "Name", value: "input" },
                 },
               },
             ],
@@ -14887,13 +14930,13 @@ export const LeaveASpaceDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "spaceId" },
+            name: { kind: "Name", value: "input" },
           },
           type: {
             kind: "NonNullType",
             type: {
               kind: "NamedType",
-              name: { kind: "Name", value: "String" },
+              name: { kind: "Name", value: "LeaveASpaceInput" },
             },
           },
         },
@@ -14907,10 +14950,10 @@ export const LeaveASpaceDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "spaceId" },
+                name: { kind: "Name", value: "input" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "spaceId" },
+                  name: { kind: "Name", value: "input" },
                 },
               },
             ],

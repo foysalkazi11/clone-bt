@@ -1,7 +1,7 @@
 import React from "react";
 
-const DefaultSlot = () => {
-  return <div>DefaultSlot</div>;
+const DefaultPage = () => {
+  return null;
 };
 
-export default DefaultSlot;
+export default DefaultPage;
