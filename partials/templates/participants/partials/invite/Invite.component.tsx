@@ -30,6 +30,7 @@ import useInviteUser from "hooks/api/useInviteUser";
 import InviteUser, {
   UseData,
 } from "@atomic/organism/invite/InviteUser/InviteUser.component";
+import { useParams } from "next/navigation";
 
 const inviteSchema = z.object({
   // firstName: z.string(),
@@ -56,6 +57,8 @@ const InviteModal = ({
   onHide: () => void;
   spaceSlug?: string;
 }) => {
+  const params = useParams();
+  const { tenant = "", space = "", room = "" } = params;
   const [selectedSuggestion, setSelectedSuggestion] = useState<TItem>(
     {} as TItem,
   );
@@ -78,14 +81,25 @@ const InviteModal = ({
 
   // const onSubmit: SubmitHandler<TInvite> = async (data) => {
   const onSubmit = async ({ users }: { users: UseData[] }) => {
+    let inviteType: InviteType = {} as InviteType;
+    if (tenant && space && room) {
+      inviteType = InviteType.Room;
+    } else if (tenant && space) {
+      inviteType = InviteType.Space;
+    } else {
+      inviteType = InviteType.Tenant;
+    }
     let input: InviteInput[] = [];
     users.forEach((user) => {
       input.push({
         email: user.email || "",
         message: user.message || "",
         role: user.role as RoleType,
-        inviteType: spaceSlug ? InviteType.Space : InviteType.Tenant,
+        inviteType,
         userId: user._id,
+        tenantId: (tenant as string) || null,
+        spaceId: (space as string) || null,
+        roomId: (room as string) || null,
       });
     });
 
