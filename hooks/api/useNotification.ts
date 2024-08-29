@@ -32,28 +32,28 @@ const useNotification = (space: string) => {
     },
   });
 
-  useSubscription(SUBSCRIBE_CONVERSATION, {
-    variables: {
-      userSpace: space,
-      receiverId: id,
-    },
-    onData({ client: { cache }, data }) {
-      const conversation = data.data?.onUserMessageCreatedByParticipant;
-      if (!conversation) return;
+  // useSubscription(SUBSCRIBE_CONVERSATION, {
+  //   variables: {
+  //     userSpace: space,
+  //     receiverId: id,
+  //   },
+  //   onData({ client: { cache }, data }) {
+  //     const conversation = data.data?.onUserMessageCreatedByParticipant;
+  //     if (!conversation) return;
 
-      addNotification(cache, space, "messages");
-      addConversation(cache, space, conversation);
+  //     addNotification(cache, space, "messages");
+  //     addConversation(cache, space, conversation);
 
-      pushNotification({
-        title: `${conversation.spaceInfo?.name} : ${conversation.receiverInfo?.displayName}`,
-        body: `You have a new message`,
-        icon: logo,
-        tag: "message",
-        data: `/blending/professional/participants?pointer=66b5b6a51fac717680a001ca`,
-        onClick: (link) => router.push(link),
-      });
-    },
-  });
+  //     pushNotification({
+  //       title: `${conversation.spaceInfo?.name} : ${conversation.receiverInfo?.displayName}`,
+  //       body: `You have a new message`,
+  //       icon: logo,
+  //       tag: "message",
+  //       data: `/blending/professional/participants?pointer=66b5b6a51fac717680a001ca`,
+  //       onClick: (link) => router.push(link),
+  //     });
+  //   },
+  // });
 
   useSubscription(SUBSCRIBE_MENTION, {
     variables: {

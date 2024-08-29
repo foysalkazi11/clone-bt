@@ -36,10 +36,7 @@ import { useUser } from "context/Auth.context";
 import useSpaceMessage, { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 import { getImage } from "@atomic/templates/contents/ContentList.component";
 import usePostMessage from "@atomic/organism/Threads/hooks/usePost";
-import {
-  PostSkeleton,
-  Streams,
-} from "@atomic/organism/Threads/Space/SpaceThread.component";
+import { PostSkeleton } from "@atomic/organism/Threads/Space/SpaceThread.component";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import { useMutation } from "@apollo/client";
 import { ADD_MEDIA_RATING, GET_A_MEDIA_DATA } from "@graphql/shelf.graphql";

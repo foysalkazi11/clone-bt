@@ -23,7 +23,6 @@ import {
 import Link from "next/link";
 import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
 import Post from "@atomic/molecules/Post/Post.component";
-import Posts from "@atomic/organism/Threads/partials/Streams.component";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { GET_USER_SPECIFIC_POST } from "@graphql/participant.graphql";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -107,7 +106,19 @@ const ProfileFeed = ({ params }: PageProps) => {
                 <IconButton size={20} icon={faCommentLines} />
               </Link>
             )}
-            {meetCall && <IconButton size={20} icon={faCameraWeb} />}
+            {meetCall && (
+              <Link
+                href={navigation.toSpace({
+                  page: routes.library.participants,
+                  extension: [member?._id!, "meet"],
+                  queryParams: {
+                    [SearchParams.MEMBER_NAME]: member?.displayName!,
+                  },
+                })}
+              >
+                <IconButton size={20} icon={faCameraWeb} />
+              </Link>
+            )}
             {chatHistory && (
               <Link
                 className={styles.summary__menu_badge}

@@ -1,6 +1,6 @@
 import { ApolloCache } from "@apollo/client";
 import { GET_CONVERSATION } from "@graphql/direct-message.graphql";
-import { ConversationsQuery } from "@type/graphql";
+import { ConversationFragment } from "@type/graphql";
 
 export const QUERY_POLICIES = {
   listChatsUsers: {
@@ -12,12 +12,18 @@ export const QUERY_POLICIES = {
 export const addConversation = (
   cache: ApolloCache<object>,
   space: string,
-  conversation: ConversationsQuery["listChatsUsers"]["participants"][number],
+  conversation: ConversationFragment,
 ) => {
   const conversations = cache.readQuery({
     query: GET_CONVERSATION,
     variables: {
-      space,
+      input: {
+        space,
+        nextToken: "",
+        limit: 10,
+        remainingUsers: [],
+        room: "",
+      },
     },
   });
   if (!conversations) return;
@@ -26,19 +32,26 @@ export const addConversation = (
   let isExisting = false;
   const modifiedChats = conversations.listChatsUsers?.participants?.map(
     (member) => {
-      if (member?.receiverInfo?._id === conversation.receiverInfo?._id) {
-        isExisting = true;
-        return { ...member, ...conversation };
-      } else {
-        return member;
-      }
+      // if (member?.receiverInfo?._id === conversation.receiverInfo?._id) {
+      //   isExisting = true;
+      //   return { ...member, ...conversation };
+      // } else {
+      //   return member;
+      // }
+      return member;
     },
   );
 
   cache.writeQuery({
     query: GET_CONVERSATION,
     variables: {
-      space,
+      input: {
+        space,
+        nextToken: conversations.listChatsUsers.nextToken,
+        limit: 10,
+        remainingUsers: [],
+        room: "",
+      },
     },
     data: {
       listChatsUsers: {

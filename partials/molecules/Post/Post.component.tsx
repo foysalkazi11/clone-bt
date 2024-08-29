@@ -46,10 +46,9 @@ export const DEFAULT_SELECTED: TSelectedMessage = {
   sibling: null,
 };
 
-interface PostProps extends Message {
+export interface PostProps extends Message {
   /** If the post is a reply */
   isReply?: boolean;
-  parentMessage?: Message;
   /** To track the last post */
   postRef?: any;
   /** To show action menu */
@@ -73,7 +72,6 @@ interface PostProps extends Message {
 const Post = (props: PostProps) => {
   const {
     isReply,
-    parentMessage,
     postRef,
     hasActions = true,
     onModal = () => {},
@@ -235,7 +233,6 @@ const Post = (props: PostProps) => {
         {emojis && emojis.length > 0 ? (
           <Emojis id={_id!} emojis={emojis} onReact={onReact} />
         ) : null}
-        <ul className={styles.menu}></ul>
       </div>
     </article>
   );

@@ -2,7 +2,6 @@
 import React, { Fragment, useEffect, useRef, useState } from "react";
 import { Drawer } from "vaul";
 
-import Post, { PostProps } from "../partials/Streams.component";
 import ThreadHeader from "../partials/Header.component";
 import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
 
@@ -37,6 +36,7 @@ import { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import { useRoom } from "context/Room.context";
 import { useQuery } from "@apollo/client";
 import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
+import { Streams } from "@atomic/organism/Streams/Streams.component";
 
 const SpaceThread = () => {
   const { profile = "" } = useParams<MessageParams>();
@@ -213,17 +213,16 @@ const SpaceThread = () => {
           {loading && data?.listMessagesForSpace.prevToken && <PostSkeleton />}
           <div id="bottom" ref={bottomRef} />
           <Streams
-            streams={posts}
             selected={selected}
-            posts={postsRef.current}
+            streams={posts}
+            streamsElements={postsRef.current}
             onModal={modal.onShow}
-            onReply={onReply}
+            onReplies={onReply}
             onViewReply={onViewReplies}
             onSubscribe={onSubscribe}
             onDelete={onDeleteMessage}
-            onCopyText={onCopyMessage}
             onReact={onReactMessage}
-            onPin={onPinMessage}
+            onPinMessage={onPinMessage}
             onEdit={(message) => {
               editorRef.current?.edit(message);
               setSelected({ parent: message, sibling: null });
@@ -262,19 +261,6 @@ const SpaceThread = () => {
 };
 
 export default SpaceThread;
-
-export interface StreamsProps extends PostProps {
-  streams: SpaceMessageQuery["listMessagesForSpace"]["items"];
-}
-export const Streams = (props: StreamsProps) => {
-  const { streams, onSubscribe, ...postProps } = props;
-  useEffect(() => {
-    if (onSubscribe) onSubscribe();
-  });
-  return streams.map((stream) => (
-    <Post key={stream._id} {...stream} {...postProps} />
-  ));
-};
 
 export const PostSkeleton = () => {
   return [...new Array(1)].map((_, index) => (

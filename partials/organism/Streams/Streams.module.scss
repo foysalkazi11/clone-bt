@@ -1,0 +1,46 @@
+@import "mixins";
+
+.content {
+  // flex-grow: 1;
+  // overflow: auto;
+  // display: flex;
+  // flex-direction: column-reverse;
+  // padding-bottom: 2rem;
+  // overflow-anchor: none;
+  width: 100%;
+  height: 100%;
+  @include autoScrollbar(5px);
+  @include respond(md) {
+    width: 100%;
+    overflow-x: hidden;
+  }
+}
+.posts {
+  margin: 2rem 0rem;
+  overflow-anchor: none;
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.replies {
+  &__all {
+    border-top: 1px dashed #ddd;
+    position: relative;
+    width: 20rem;
+    margin: 5px auto 1rem;
+    display: block;
+    span {
+      display: block;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: -1rem;
+      color: var(--primary, #fe5d1f);
+      background-color: #eee;
+      border-radius: 50%;
+      height: 2rem;
+      width: 2rem;
+      @include flex(center);
+    }
+  }
+}

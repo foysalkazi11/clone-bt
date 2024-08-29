@@ -38,11 +38,7 @@ import { useUser } from "context/Auth.context";
 import useSpaceMessage, { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 import { getImage } from "@atomic/templates/contents/ContentList.component";
 import usePostMessage from "@atomic/organism/Threads/hooks/usePost";
-import {
-  PostSkeleton,
-  Streams,
-  StreamsProps,
-} from "@atomic/organism/Threads/Space/SpaceThread.component";
+import { PostSkeleton } from "@atomic/organism/Threads/Space/SpaceThread.component";
 import { TModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
 import { EmojiClickData } from "emoji-picker-react";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
@@ -58,6 +54,7 @@ import useReaction from "@atomic/organism/Threads/hooks/useReaction";
 // import useReplies from "@atomic/organism/Threads/hooks/useReplies";
 import usePinMessage from "@atomic/organism/Threads/hooks/usePin";
 import useUpdateMediaRating from "hooks/api/useUpdateMediaRating";
+import { Streams } from "@atomic/organism/Streams/Streams.component";
 
 export type CommentsProps = {
   // streamsProps: StreamsProps & { variables: TSpaceMessageQuery };
@@ -262,15 +259,14 @@ const Comments = ({
           <Streams
             streams={posts}
             selected={selected}
-            posts={postsRef.current}
+            streamsElements={postsRef.current}
             onModal={modal.onShow}
-            onReply={handleReply}
+            onReplies={handleReply}
             onViewReply={() => {}} //
             // onSubscribe={onSubscribe}//
             onDelete={onDeleteMessage}
-            onCopyText={onCopyMessage}
             onReact={onReactMessage}
-            onPin={onPinMessage}
+            onPinMessage={onPinMessage}
             onShowOptions={(message) => {
               setSelected({ parent: message, sibling: null });
               //  setShowDrawer(true);

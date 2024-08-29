@@ -112,7 +112,6 @@ export const SPACE_SETTINGS_MENU = {
     {
       link: routes.settings.space.profile,
       title: "Profile",
-      // icon: "profile_multiple",
       icon: faUser,
       size: 30,
     },
