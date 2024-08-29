@@ -14,8 +14,10 @@ import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { useRouter } from "next/navigation";
+import InviteModal from "@atomic/templates/participants/partials/invite/Invite.component";
 
 const RoomParticipant = ({ params }: PageProps) => {
+  const [inviteModal, setInviteModal] = React.useState(false);
   const [participantSearchInput, setParticipantSearchInput] =
     React.useState<string>("");
   const debounceValue = useDebounce(participantSearchInput, 300);
@@ -69,6 +71,11 @@ const RoomParticipant = ({ params }: PageProps) => {
         middleText="Participants"
       />
       <div className={styles.participantContainer}>
+        <InviteModal
+          spaceSlug={params?.space}
+          show={inviteModal}
+          onHide={() => setInviteModal(false)}
+        />
         <div className={styles.settings}>
           <div className={styles.settings__header}>
             <div className={styles.settings__headerLeft}>
@@ -80,7 +87,7 @@ const RoomParticipant = ({ params }: PageProps) => {
             </div>
             <button
               className={styles.settings__button}
-              // onClick={() => setInviteModal(true)}
+              onClick={() => setInviteModal(true)}
             >
               <Icon icon={faPlus} />
               <p className={styles.settings__button__text}>Add Participant</p>

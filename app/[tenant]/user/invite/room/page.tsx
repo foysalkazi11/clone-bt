@@ -39,8 +39,11 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
 
   // for accept space invite first need to login tenant (if not already)
   const tenantLoginWithRedirectLink = () => {
-    notification("warning", `You first need to login in ${tenant} tenant.`);
-    const redirectUrl = `/${tenant}/user/invite?itk=${token}&space=${space}&email=${email}`;
+    notification(
+      "warning",
+      `You first need to login in ${tenant} tenant to accept the invite.`,
+    );
+    const redirectUrl = `/${tenant}/user/invite/room?itk=${token}&space=${space}&roomId=${roomId}&email=${email}`;
     const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
     router.push(
       `/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`,

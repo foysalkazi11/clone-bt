@@ -5,12 +5,14 @@ import styles from "./page.module.scss";
 import imagePaths from "configs/images";
 import UserMenu from "@atomic/organism/UserMenu/User.component";
 import Breadcrumb from "@atomic/molecules/Breadcrumb/Breadcrumb.component";
+// import { useTenant } from "context/Tenant.context";
 
 interface HeaderProps {
   params: Params;
 }
 const SpaceHeader = async ({ params }: HeaderProps) => {
   const { tenant } = params;
+  // const { name } = useTenant();
 
   return (
     <header className={`${styles.header} ${styles["header--space"]}`}>
