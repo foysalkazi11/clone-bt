@@ -16,9 +16,8 @@ import React from "react";
 
 const InviteUser = () => {
   const params = useParams();
-  const { tenant = "", spaceType = "", space = "" } = params;
-
-  const { slug: roomId = "", isRoom } = useRoom();
+  const { tenant = "", space = "" } = params;
+  const { slug: roomId = "" } = useRoom();
   const { handleInviteUser, loading } = useInviteUser();
 
   const funcInviteUser = async ({ users }: { users: UseData[] }) => {
