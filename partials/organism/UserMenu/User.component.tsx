@@ -6,14 +6,14 @@ import {
   faUser,
   faRightFromBracket,
   faRightToBracket,
-  faSun,
-  faMoon,
-} from "@fortawesome/pro-light-svg-icons";
+  faSunBright,
+  faMoonStars,
+} from "@fortawesome/pro-regular-svg-icons";
 import imagePaths from "configs/images";
 import { useAuthMethod, useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useMemo } from "react";
 import routes from "routes";
 import styles from "./UserMenu.module.scss";
@@ -26,6 +26,7 @@ import { EDIT_TENANT_THEME } from "@graphql/tenant.graphql";
 import { useTheme } from "context/Theme.context";
 const UserMenu = () => {
   const { id: tenant } = useTenant();
+  const { space } = useParams();
   const { id: user, existInTenant } = useUser();
   const { signOut } = useAuthMethod();
   const { theme, toggleTheme } = useTheme();
@@ -92,13 +93,15 @@ const UserMenu = () => {
         </IconButton>
         <span className={styles.counterContainer__counter}>{2}</span>
       </div> */}
-      <IconButton
-        size={"3.5rem"}
-        icon={theme === "dark" ? faMoon : faSun}
-        variant="outline"
-        className="mr-20"
-        onClick={toggleTheme}
-      />
+      {/* {space && (
+        <IconButton
+          size={"3.5rem"}
+          icon={theme === "dark" ? faMoonStars : faSunBright}
+          variant="outline"
+          className="mr-20"
+          onClick={toggleTheme}
+        />
+      )} */}
       <IconButton
         size={"3.5rem"}
         icon={faBell}

@@ -35,7 +35,11 @@ import usePost from "./hooks/usePost";
 import usePagination from "./hooks/usePagination";
 import useSubscribe from "./hooks/useSubscribe";
 
-const MessageThread = () => {
+interface MessageThreadProps {
+  editor: boolean;
+}
+const MessageThread = (props: MessageThreadProps) => {
+  const { editor } = props;
   const { profile = "" } = useParams<MessageParams>();
 
   const searchParams = useSearchParams();
@@ -219,9 +223,11 @@ const MessageThread = () => {
           <PostSkeleton />
         )}
       </div>
-      <div className={`${styles.feed__editor}`}>
-        <MessageForm ref={editorRef} onClick={onPostMessage} />
-      </div>
+      {editor && (
+        <div className={`${styles.feed__editor}`}>
+          <MessageForm ref={editorRef} onClick={onPostMessage} />
+        </div>
+      )}
       <OptionDrawer
         selected={selected}
         onHide={onHideDrawer}

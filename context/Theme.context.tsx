@@ -1,7 +1,12 @@
 "use client";
 import { createContext, useState, useEffect, useContext } from "react";
 
-const ThemeContext = createContext({
+type TTheme = "light" | "dark";
+interface IThemeContext {
+  theme: TTheme;
+  toggleTheme: () => void;
+}
+const ThemeContext = createContext<IThemeContext>({
   theme: "light",
   toggleTheme: () => {},
 });
@@ -9,10 +14,10 @@ const ThemeContext = createContext({
 const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [theme, setTheme] = useState("light");
+  const [theme, setTheme] = useState<TTheme>("light");
   // Load theme from localStorage when component mounts
   useEffect(() => {
-    const savedTheme = localStorage.getItem("theme");
+    const savedTheme = localStorage.getItem("theme") as TTheme;
     if (savedTheme) {
       setTheme(savedTheme);
       document.documentElement.setAttribute("data-theme", savedTheme);

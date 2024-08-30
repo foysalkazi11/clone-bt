@@ -6,8 +6,10 @@ import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.compon
 import {
   IconDefinition,
   faFlagPennant,
+  faMoonStars,
   faSearch,
   faSliders,
+  faSunBright,
   faUser,
 } from "@fortawesome/pro-regular-svg-icons";
 import {
@@ -18,7 +20,7 @@ import {
 } from "@graphql/space.graphql";
 import styles from "./page.module.scss";
 import Link from "next/link";
-import React, { Fragment, useEffect } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import routes from "routes";
 import { useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
@@ -36,14 +38,13 @@ import {
 import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import Hero from "@atomic/organism/Hero/Hero.component";
-interface SpaceProps {
-  params: {
-    tenant: string;
-  };
-}
+import { useTheme } from "context/Theme.context";
+
 const Space = ({ params }: PageProps) => {
   const { id: user, existInTenant } = useUser();
-  const { name, banner, primaryColor, secondaryColor } = useTenant();
+
+  const { theme, toggleTheme } = useTheme();
+
   const { data: globalSpaces, loading: globalSpacesLoading } = useQuery(
     GET_GLOBAL_SPACES,
     {
@@ -90,6 +91,20 @@ const Space = ({ params }: PageProps) => {
               <button className={styles.menu__search}>
                 <Icon icon={faSearch} size={16} />
               </button>
+              <div className={styles.menu__Theme}>
+                <input
+                  type="checkbox"
+                  className={styles.customCheckbox}
+                  id="customCheckbox"
+                  checked={theme == "light"}
+                  onChange={toggleTheme}
+                />
+                <label htmlFor="customCheckbox" className={styles.customLabel}>
+                  <Icon icon={faSunBright} className={styles.customIconSun} />
+                  <Icon icon={faMoonStars} className={styles.customIconMoon} />
+                  <span className={styles.customBall}></span>
+                </label>
+              </div>
             </div>
             <HideOnMobile>
               <LinkButtons />
