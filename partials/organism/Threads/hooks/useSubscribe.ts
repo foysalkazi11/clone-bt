@@ -19,9 +19,9 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
         if (!subscriptionData.data) return prev;
         const message = (subscriptionData.data as OnSpaceMessageSubscription)
           ?.onCreateMessageBySpaceId;
-
         const isMyMessage = message.senderInfo?._id === id;
         if (isMyMessage) return prev;
+
         if (message.mediaId || message.blogId) {
           const variables: TSpaceMessageQuery = {
             order: MessageOrderType.Ascending,
@@ -31,8 +31,8 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
             mediaId: message.mediaId || "",
             blogId: message.blogId || "",
           };
-          //addCommentToMedia(cache, message, variables);
-          addMessageToThread(cache, message);
+
+          addCommentToMedia(cache, message, variables);
         } else {
           addMessageToThread(cache, message);
         }
