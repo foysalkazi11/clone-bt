@@ -11,7 +11,7 @@ import React, { useState } from "react";
 
 import styles from "./Sidemenu.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { useParams, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import Link from "next/link";
 import routes from "routes";
@@ -42,18 +42,25 @@ const PARENT_MENU_ICONS = {
 
 interface SidemenuProps {
   float?: boolean;
+  open?: boolean;
   isHome: boolean;
   params: Params;
-  active?: TMenuType;
   spaces: MySpacesQuery["getMySpaces"];
   libraries: TLink[];
   settings: TLink[];
 }
 
 const Sidemenu: React.FC<SidemenuProps> = (props) => {
-  const { isHome, float = false, params, spaces, libraries, settings } = props;
-  const { space, spaceType } = params;
-  const { meetup, breakoutRoom } = useParams<Params>();
+  const {
+    isHome,
+    float = false,
+    open = true,
+    params,
+    spaces,
+    libraries,
+    settings,
+  } = props;
+  const { space } = params;
 
   const { image } = useUser();
   const { left, toggle } = usePanel();
@@ -63,8 +70,10 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
   const pathname = usePathname();
   const activeMenu = pathname?.split(`${space}/`)[1] || "";
 
-  const [open, setOpen] = useState<TMenuType>(isHome ? "Spaces" : "Library");
-  const isLibrary = open === "Library";
+  const [active, setActive] = useState<TMenuType>(
+    isHome ? "Spaces" : "Library",
+  );
+  const isLibrary = active === "Library";
 
   const handlers = useSwipe({
     onSwipedLeft: () => toggle("left"),
@@ -73,24 +82,25 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
   const isMobile = useMediaQuery("md");
 
   const router = useRouter();
+  console.log(left);
   return (
     <Panel
       always
       float={float}
       width="17%"
-      icon={PARENT_MENU_ICONS[open]}
-      open={left}
+      icon={PARENT_MENU_ICONS[active]}
+      open={float ? !left : left}
       onToggle={() => toggle("left")}
     >
       <div className={styles.menu} {...handlers}>
         <header className={styles.menu__header}>
           <h3>
             <Icon icon={faCircleArrowDown} size={24} />
-            {open}
+            {active}
           </h3>
           <span>
             {!isMobile && isLibrary ? <AddToArchive /> : null}
-            {(isMobile || open === "Spaces") && (
+            {(isMobile || active === "Spaces") && (
               <Link
                 href={
                   isHome
@@ -108,19 +118,19 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
           </span>
         </header>
         <nav className={styles.menu__list}>
-          {open === "Spaces" && spaces.length ? (
+          {active === "Spaces" && spaces.length ? (
             <SpaceMenu spaces={spaces} />
           ) : null}
-          {open === "Library" && libraries.length ? (
+          {active === "Library" && libraries.length ? (
             <LibraryMenu libraries={libraries} activeMenu={activeMenu} />
           ) : null}
-          {open === "Settings" && settings.length ? (
+          {active === "Settings" && settings.length ? (
             <SettingsMenu menus={settings} activeMenu={activeMenu} />
           ) : null}
         </nav>
         <footer className={styles.menu__footer}>
-          {PARENT_MENU.filter((menu) => menu !== open).map((menu) => (
-            <button key={menu} onClick={() => setOpen(menu)}>
+          {PARENT_MENU.filter((menu) => menu !== active).map((menu) => (
+            <button key={menu} onClick={() => setActive(menu)}>
               <Icon icon={faCircleArrowUp} size={24} color="#707070" />
               {menu}
             </button>
