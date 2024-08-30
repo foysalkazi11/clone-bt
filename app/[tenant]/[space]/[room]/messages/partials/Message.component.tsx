@@ -9,6 +9,12 @@ import Status from "@atomic/atoms/Status/Status.component";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { ConversationFragment } from "@type/graphql";
 import { useUser } from "context/Auth.context";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
+import Link from "next/link";
+import imagePaths from "configs/images";
+import { useTenant } from "context/Tenant.context";
 
 const Message = (message: ConversationFragment) => {
   const {
@@ -20,6 +26,9 @@ const Message = (message: ConversationFragment) => {
     receiverInfo,
   } = message;
   const { id } = useUser();
+  const { id: tenant } = useTenant();
+  const navigation = useNavigation();
+
   const status = userStatus();
 
   const userInfo =
@@ -37,17 +46,30 @@ const Message = (message: ConversationFragment) => {
 
   const date = getDateDistance(createdAt);
   return (
-    <article className={styles.message}>
-      <Avatar size="4.5rem" src={userInfo.image} />
-      <div className={styles.message__content}>
-        <header className={styles.message__title}>
-          <Status online={status[userInfo?._id!]} />
-          <h3>{message?.receiverInfo?.displayName}</h3>
-          <span>{date}</span>
-        </header>
-        <p className={styles.message__text}>{plainContent}</p>
-      </div>
-    </article>
+    <Link
+      href={navigation.toSpace({
+        page: routes.library.messages,
+        extension: [userInfo?._id!],
+        queryParams: {
+          [SearchParams.MEMBER_NAME]: userInfo.displayName ?? "Unknown",
+        },
+      })}
+    >
+      <article className={styles.message}>
+        <Avatar
+          size="4.5rem"
+          src={imagePaths.profile(tenant, userInfo?._id!, "avatar", true)}
+        />
+        <div className={styles.message__content}>
+          <header className={styles.message__title}>
+            <Status online={status[userInfo?._id!]} />
+            <h3>{message?.receiverInfo?.displayName}</h3>
+            <span>{date}</span>
+          </header>
+          <p className={styles.message__text}>{plainContent}</p>
+        </div>
+      </article>
+    </Link>
   );
 };
 

@@ -36,19 +36,7 @@ const MessageList = () => {
           <MessagesLayoutSkeleton />
         ) : (
           data?.listChatsUsers.participants.map((conversation, i) => (
-            <Link
-              href={navigation.toSpace({
-                page: routes.library.messages,
-                // extension: [conversation.receiverInfo?._id!],
-                // queryParams: {
-                //   [SearchParams.MEMBER_NAME]:
-                //     conversation.receiverInfo?.displayName ?? "Unknown",
-                // },
-              })}
-              key={i}
-            >
-              <Message key={i} {...conversation} />
-            </Link>
+            <Message key={i} {...conversation} />
           ))
         )}
       </section>

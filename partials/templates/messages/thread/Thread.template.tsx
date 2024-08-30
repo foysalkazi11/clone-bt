@@ -60,7 +60,7 @@ const MessageThread = () => {
     order: MessageOrderType.Ascending,
     nextToken: "",
     prevToken: "",
-    space: id,
+    space: "home",
     room: roomSlug,
     user: memberId,
     messageId: messagePointer,
