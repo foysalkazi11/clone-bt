@@ -36,7 +36,7 @@ import usePagination from "./hooks/usePagination";
 import useSubscribe from "./hooks/useSubscribe";
 
 interface MessageThreadProps {
-  editor: boolean;
+  editor?: boolean;
 }
 const MessageThread = (props: MessageThreadProps) => {
   const { editor } = props;
