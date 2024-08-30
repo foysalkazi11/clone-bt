@@ -50,6 +50,7 @@ import notification from "@atomic/atoms/Notification.component";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { GET_ALL_ROOMS } from "@graphql/room.graphql";
+import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
 type TList = SearchMessageQuery["listMessagesForSpace"]["items"][number];
 interface ThreadHeaderProps {
@@ -231,8 +232,8 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     // Space Hub
     else if (isHome) {
       return {
-        icon: faHome,
-        headline: "Space Home",
+        icon: faBtHub,
+        headline: "Space Hub",
         onGoBack: null,
       };
     }

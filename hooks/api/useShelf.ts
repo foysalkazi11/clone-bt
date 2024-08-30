@@ -1,4 +1,4 @@
-import { useApolloClient, useMutation } from "@apollo/client";
+import { useApolloClient, useMutation, useQuery } from "@apollo/client";
 import {
   notificationLoading,
   notificationUpdate,
@@ -90,8 +90,8 @@ export const useShelves = () => {
   const { id: spaceId } = useSpace();
   const { slug: roomId } = useRoom();
 
-  const client = useApolloClient();
-  //  const { data } = useQuery(GET_ARCHIVES, { variables: { spaceId } });
+  // const client = useApolloClient();
+
   let variables: {
     spaceId: string;
     roomId?: string;
@@ -99,10 +99,11 @@ export const useShelves = () => {
   if (roomId) {
     variables.roomId = roomId;
   }
+  const { data } = useQuery(GET_ARCHIVES, { variables });
 
-  const shelves = client.readQuery({
-    query: GET_ARCHIVES,
-    variables,
-  });
-  return shelves?.getAllSpaceArchives || [];
+  // const shelves = client.readQuery({
+  //   query: GET_ARCHIVES,
+  //   variables,
+  // });
+  return data?.getAllSpaceArchives || [];
 };

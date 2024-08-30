@@ -12,7 +12,8 @@
   flex-shrink: 0;
   border-bottom: 1px solid var(--border);
   @include respond(md) {
-    justify-content: center;
+    // justify-content: center;
+    padding: 0 3rem;
   }
   > h3 {
     font-size: 2.4rem;
@@ -20,7 +21,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--foreground);
+    color: var(--color-text);
+    margin-right: 1rem;
     @include respond(md) {
       font-size: 2rem;
     }

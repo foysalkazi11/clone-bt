@@ -144,3 +144,10 @@
     width: 100%;
   }
 }
+.menuScroll {
+  height: 72vh;
+  width: 100%;
+  overflow-y: scroll;
+  @include autoScrollbar(6px);
+  margin-right: 1rem;
+}

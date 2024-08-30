@@ -21,6 +21,11 @@ const TenantLayout = async ({
   const { tenant } = params;
 
   const client = getClient();
+  //   const { data } = useQuery(GET_TENANT_INFO, {
+  //     variables: {
+  //       tenantId: tenant,
+  //     },
+  //   });
   const { data } = await client.query({
     query: GET_TENANT_INFO,
     variables: {
