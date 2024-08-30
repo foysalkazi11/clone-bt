@@ -205,6 +205,7 @@ const Comments = ({
               isBlogRating: true,
             },
             "blog",
+            variables,
           );
         },
       };
@@ -222,11 +223,15 @@ const Comments = ({
         useRating: mediaInfo.myRating || 0,
         userName: user.name,
         updateRating: (newRating: number) => {
-          updateUserRating({
-            mediaId: variables.mediaId || "",
-            rating: newRating,
-            isBlogRating: false,
-          });
+          updateUserRating(
+            {
+              mediaId: variables.mediaId || "",
+              rating: newRating,
+              isBlogRating: false,
+            },
+            "shelf",
+            variables,
+          );
         },
       };
     }
@@ -236,6 +241,7 @@ const Comments = ({
     loading,
     data?.listMessagesForSpace.blogInfo,
     data?.listMessagesForSpace.mediaInfo,
+    variables,
   ]);
 
   return (
