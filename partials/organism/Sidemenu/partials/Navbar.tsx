@@ -63,9 +63,11 @@ const LibraryMenu = (props: LibraryMenuProps) => {
   const { libraries, activeMenu } = props;
 
   const navigate = useNavigation();
-  const { space, room, archiveId } = useParams<
+  const { space, room, archiveId, meetup } = useParams<
     Params & { archiveId: string }
   >();
+  const isRoom = room !== "room";
+  const isMeetup = room !== "meetup";
 
   const { notification } = useNotification();
 
@@ -101,7 +103,8 @@ const LibraryMenu = (props: LibraryMenuProps) => {
             {
               page: menu.link,
             },
-            room !== "room",
+            isRoom,
+            isMeetup,
           )}
           icon={menu.icon}
           rightPanel
@@ -122,9 +125,9 @@ interface SettingsMenuProps {
 }
 export const SettingsMenu = ({ activeMenu, menus }: SettingsMenuProps) => {
   const navigate = useNavigation();
-  const { space, room } = useParams<Params>();
+  const { space, room, meetup } = useParams<Params>();
   const isRoom = room !== "room";
-  console.log(isRoom);
+  const isMeetup = room !== "meetup";
   return menus.map((menu) => (
     <Link
       key={menu.link}
@@ -135,6 +138,7 @@ export const SettingsMenu = ({ activeMenu, menus }: SettingsMenuProps) => {
           page: menu.link,
         },
         isRoom,
+        isMeetup,
       )}
       icon={menu.icon}
       active={menu.link === activeMenu}

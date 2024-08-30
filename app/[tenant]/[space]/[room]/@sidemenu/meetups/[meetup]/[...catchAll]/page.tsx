@@ -1,5 +1,10 @@
 import React from "react";
 import Sidemenu from "../../../partials/Sidemenu";
+import {
+  LIBRARY_MENU_FOR_MEETUP,
+  SETTINGS_MENU_FOR_MEETUP,
+  TLink,
+} from "data/menu";
 
 interface SpaceSidemenuProps {
   params: Params;
@@ -12,8 +17,8 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
       isHome={space === "home"}
       params={params}
       spaces={[]}
-      libraries={[]}
-      settings={[]}
+      libraries={LIBRARY_MENU_FOR_MEETUP}
+      settings={SETTINGS_MENU_FOR_MEETUP}
     />
   );
 };

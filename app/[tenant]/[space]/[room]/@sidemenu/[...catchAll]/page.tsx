@@ -82,7 +82,7 @@ function getSpaceType(space: string, spaces: MySpacesQuery["getMySpaces"]) {
   return spaces.find((s) => s.slug === space)?.spaceType || SpaceType.All;
 }
 
-export const COMMON_SPACE_DETAILS_SETTINGS_MENU = [
+const COMMON_SPACE_DETAILS_SETTINGS_MENU = [
   {
     link: routes.settings.community.profile,
     title: "Profile",
@@ -102,7 +102,7 @@ export const COMMON_SPACE_DETAILS_SETTINGS_MENU = [
   { link: routes.settings.space.market, title: "Meetups", icon: faCameraWeb },
 ];
 
-export const SPACE_SETTINGS_MENU = {
+const SPACE_SETTINGS_MENU = {
   [SpaceType.All]: [
     {
       link: routes.settings.space.dashboard,
@@ -134,7 +134,7 @@ export const SPACE_SETTINGS_MENU = {
   [SpaceType.Work]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
 };
 
-export const ROOM_SETTINGS_MENU = [
+const ROOM_SETTINGS_MENU = [
   {
     link: routes.settings.room.profile,
     title: "Profile",

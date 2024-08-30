@@ -90,7 +90,7 @@ const Toolbar = () => {
       {toolbarMenu?.map((menu) => (
         <Icon
           key={menu.name}
-          color={isActive(menu.name) ? "primary" : "#707070"}
+          color={isActive(menu.name) ? "var(--primary)" : "var(--foreground)"}
           icon={menu.icon}
           size={24}
           onClick={() => (menu.handler ? menu.handler() : null)}
@@ -98,7 +98,7 @@ const Toolbar = () => {
       ))}
       <TippyPopover content={<ToolBox />}>
         <Icon
-          color={isActive("More") ? "primary" : "#707070"}
+          color={isActive("More") ? "var(--primary)" : "var(--foreground)"}
           icon={faEllipsisVertical}
           size={24}
           style={{ cursor: "pointer" }}
