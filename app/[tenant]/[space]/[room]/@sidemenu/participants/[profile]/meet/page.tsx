@@ -68,84 +68,82 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
         { link: routes.library.contents, title: "Content", icon: faLayerGroup },
         { link: routes.library.blogs, title: "Blogs", icon: faMessagePen },
       ]}
-      settings={
-        isRoom
-          ? ROOM_SETTINGS_MENU
-          : SPACE_SETTINGS_MENU[getSpaceType(space, mySpaces)]
-      }
+      settings={[]}
+      // settings={
+      //   isRoom
+      //     ? ROOM_SETTINGS_MENU
+      //     : SPACE_SETTINGS_MENU[getSpaceType(space, mySpaces)]
+      // }
     />
   );
 };
 
 export default SpaceSidemenu;
 
-function getSpaceType(space: string, spaces: MySpacesQuery["getMySpaces"]) {
-  return spaces.find((s) => s.slug === space)?.spaceType || SpaceType.All;
-}
+// function getSpaceType(space: string, spaces: MySpacesQuery["getMySpaces"]) {
+//   return spaces.find((s) => s.slug === space)?.spaceType || SpaceType.All;
+// }
 
-export const COMMON_SPACE_DETAILS_SETTINGS_MENU = [
-  {
-    link: routes.settings.community.profile,
-    title: "Profile",
-    icon: faCircleUser,
-    size: 30,
-  },
-  {
-    link: routes.settings.community.participant,
-    title: "Participant",
-    icon: faCircleUser,
-  },
-  {
-    link: routes.settings.community.streams,
-    title: "Streams",
-    icon: faBarsStaggered,
-  },
-  { link: routes.settings.space.market, title: "Meetups", icon: faCameraWeb },
-];
+// const COMMON_SPACE_DETAILS_SETTINGS_MENU: any = [
+//   {
+//     link: routes.settings.community.profile,
+//     title: "Profile",
+//     icon: faCircleUser,
+//   },
+//   {
+//     link: routes.settings.community.participant,
+//     title: "Participant",
+//     icon: faCircleUser,
+//   },
+//   {
+//     link: routes.settings.community.streams,
+//     title: "Streams",
+//     icon: faBarsStaggered,
+//   },
+//   { link: routes.settings.space.market, title: "Meetups", icon: faCameraWeb },
+// ];
 
-export const SPACE_SETTINGS_MENU = {
-  [SpaceType.All]: [
-    {
-      link: routes.settings.space.dashboard,
-      title: "Dashboard",
-      icon: faChartColumn,
-    },
-    {
-      link: routes.settings.space.profile,
-      title: "Profile",
-      icon: faUser,
-      size: 30,
-    },
-    { link: routes.settings.space.spaces, title: "Spaces", icon: faGrid2 },
-    {
-      link: routes.settings.space.participants,
-      title: "Participants",
-      icon: faCircleUser,
-    },
-    {
-      link: routes.settings.space.monetize,
-      title: "Monetize",
-      icon: faSackDollar,
-    },
-    { link: routes.settings.space.market, title: "Market", icon: faMegaphone },
-  ],
-  [SpaceType.Community]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
-  [SpaceType.Event]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
-  [SpaceType.Provider]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
-  [SpaceType.Work]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
-};
+// const SPACE_SETTINGS_MENU: any = {
+//   [SpaceType.All]: [
+//     {
+//       link: routes.settings.space.dashboard,
+//       title: "Dashboard",
+//       icon: faChartColumn,
+//     },
+//     {
+//       link: routes.settings.space.profile,
+//       title: "Profile",
+//       icon: faUser,
+//     },
+//     { link: routes.settings.space.spaces, title: "Spaces", icon: faGrid2 },
+//     {
+//       link: routes.settings.space.participants,
+//       title: "Participants",
+//       icon: faCircleUser,
+//     },
+//     {
+//       link: routes.settings.space.monetize,
+//       title: "Monetize",
+//       icon: faSackDollar,
+//     },
+//     { link: routes.settings.space.market, title: "Market", icon: faMegaphone },
+//   ],
+//   [SpaceType.Community]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
+//   [SpaceType.Event]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
+//   [SpaceType.Provider]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
+//   [SpaceType.Work]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
+// };
 
-export const ROOM_SETTINGS_MENU = [
-  {
-    link: routes.settings.room.profile,
-    title: "Profile",
-    icon: faCircleUser,
-    size: 30,
-  },
+// const ROOM_SETTINGS_MENU: any = [
+//   {
+//     link: routes.settings.room.profile,
+//     title: "Profile",
+//     icon: faCircleUser,
+//   },
 
-  {
-    link: routes.settings.room.participant,
-    title: "Participant",
-    icon: faCircleUser,
-  },
-];
+//   {
+//     link: routes.settings.room.participant,
+//     title: "Participant",
+//     icon: faCircleUser,
+//   },
+// ];
