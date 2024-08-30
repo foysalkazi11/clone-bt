@@ -20,14 +20,14 @@ import { GET_ARCHIVES } from "@graphql/shelf.graphql";
 import { useParams } from "next/navigation";
 import { useNotification } from "context/Notification.context";
 import { useShelves } from "hooks/api/useShelf";
-
+import styles from "../Sidemenu.module.scss";
 export const SpaceMenu = (props: { spaces: MySpacesQuery["getMySpaces"] }) => {
   const { spaces } = props;
   const navigate = useNavigation();
   const { id, isHome } = useSpace();
 
   return (
-    <Fragment>
+    <div className={styles.menuScroll}>
       <Link
         title="Space Hub"
         link={navigate.toSpace({
@@ -51,7 +51,7 @@ export const SpaceMenu = (props: { spaces: MySpacesQuery["getMySpaces"] }) => {
           active={id === space.slug}
         />
       ))}
-    </Fragment>
+    </div>
   );
 };
 
@@ -79,7 +79,7 @@ const LibraryMenu = (props: LibraryMenuProps) => {
 
   const archives = useShelves();
   return (
-    <Fragment>
+    <div className={styles.menuScroll}>
       {archives?.map((archive) => (
         <Link
           key={archive._id}
@@ -113,7 +113,7 @@ const LibraryMenu = (props: LibraryMenuProps) => {
           // }
         />
       ))}
-    </Fragment>
+    </div>
   );
 };
 
@@ -125,22 +125,25 @@ export const SettingsMenu = ({ activeMenu, menus }: SettingsMenuProps) => {
   const navigate = useNavigation();
   const { space, room } = useParams<Params>();
   const isRoom = room !== "room";
-  console.log(isRoom);
-  return menus.map((menu) => (
-    <Link
-      key={menu.link}
-      title={menu.title}
-      link={navigate.toSpace(
-        {
-          space: space,
-          page: menu.link,
-        },
-        isRoom,
-      )}
-      icon={menu.icon}
-      active={menu.link === activeMenu}
-    />
-  ));
+  return (
+    <div className={styles.menuScroll}>
+      {menus.map((menu) => (
+        <Link
+          key={menu.link}
+          title={menu.title}
+          link={navigate.toSpace(
+            {
+              space: space,
+              page: menu.link,
+            },
+            isRoom,
+          )}
+          icon={menu.icon}
+          active={menu.link === activeMenu}
+        />
+      ))}
+    </div>
+  );
 };
 
 export default LibraryMenu;

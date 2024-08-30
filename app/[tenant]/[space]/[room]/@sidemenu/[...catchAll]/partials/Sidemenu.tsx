@@ -102,11 +102,11 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
                     : navigation.toSpace({ space: "home", spaceType: "space" })
                 }
               >
-                <Icon
+                {/* <Icon
                   className="ml-20"
                   icon={isHome ? faHome : faBtHub}
                   size={24}
-                />
+                /> */}
               </Link>
             )}
           </span>
