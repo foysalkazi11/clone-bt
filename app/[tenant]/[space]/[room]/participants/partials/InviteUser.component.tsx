@@ -16,9 +16,8 @@ import React from "react";
 
 const InviteUser = () => {
   const params = useParams();
-  const { tenant = "", spaceType = "", space = "" } = params;
-
-  const { slug: roomId = "", isRoom } = useRoom();
+  const { tenant = "", space = "" } = params;
+  const { slug: roomId = "" } = useRoom();
   const { handleInviteUser, loading } = useInviteUser();
 
   const funcInviteUser = async ({ users }: { users: UseData[] }) => {
@@ -28,26 +27,20 @@ const InviteUser = () => {
     } as InviteInputData;
     if (!users.length) return;
     users.forEach((user) => {
-      const { email = "", role = "", message = "", _id = "" } = user;
-      if (_id) {
-        if (Array.isArray(input.invites)) {
-          const arrangedUsers: InviteInput = {
-            email,
-            role: role as RoleType,
-            message,
-            userId: _id,
-            inviteType: roomId ? InviteType.Room : InviteType.Space,
-            spaceId: space as string,
-            tenantId: tenant as string,
-            roomId,
-          };
+      const { email, role, message, _id } = user;
+      if (Array.isArray(input.invites)) {
+        const arrangedUsers: InviteInput = {
+          email,
+          role: role as RoleType,
+          message,
+          userId: _id,
+          inviteType: roomId ? InviteType.Room : InviteType.Space,
+          spaceId: space as string,
+          tenantId: tenant as string,
+          roomId,
+        };
 
-          input.invites.push(arrangedUsers);
-        }
-      } else {
-        // if (Array.isArray(input.notRegisteredEmails)) {
-        //   input.notRegisteredEmails.push(email);
-        // }
+        input.invites.push(arrangedUsers);
       }
     });
 
