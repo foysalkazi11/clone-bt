@@ -1,10 +1,53 @@
-import { ApolloCache } from "@apollo/client";
+import { ApolloCache, Reference } from "@apollo/client";
 import { GET_CONVERSATION } from "@graphql/direct-message.graphql";
 import { ConversationFragment } from "@type/graphql";
 
 export const QUERY_POLICIES = {
   listChatsUsers: {
     keyArgs: ["space"],
+  },
+  listDirectMessagesForAUser: {
+    keyArgs: [
+      "$space",
+      "$user",
+      "$room",
+      "$messageId",
+      "$receiver",
+      "$messageId",
+      "$order",
+      "$searchTerm",
+      "$fileType",
+      "$userId",
+      "$mediaType",
+      "$mediaId",
+      "$parentId",
+      "$blogId",
+    ],
+    merge(existing: any, incoming: any, { args }: any) {
+      if (args.input.parentId) {
+        return [];
+      }
+      const items = existing?.items || [];
+      const newItems = {
+        ...incoming,
+        ...(args?.input?.prevToken
+          ? {
+              prevToken: incoming.prevToken,
+              nextToken: existing.nextToken,
+            }
+          : {}),
+        ...(args?.input?.nextToken
+          ? {
+              nextToken: incoming.nextToken,
+              prevToken: existing.prevToken,
+            }
+          : {}),
+        items: args?.input?.nextToken
+          ? [...items, ...incoming.items]
+          : [...incoming.items, ...items],
+      };
+      return newItems;
+    },
   },
 };
 
@@ -63,3 +106,48 @@ export const addConversation = (
     },
   });
 };
+
+export function addDirectMessageToThread(
+  cache: ApolloCache<object>,
+  message: Message,
+) {
+  const cacheId = cache.identify(message);
+  if (!cacheId) return;
+
+  if (message.parentId === "") {
+    // Updating the cache for direct posts
+    cache.modify({
+      fields: {
+        listDirectMessagesForAUser: (
+          prevMessages,
+          { readField, toReference, storeFieldName },
+        ) => {
+          //storeFieldName can be use to modify data in the cache
+          // Checking if there is any message with this id already exists
+          const isExisting = prevMessages?.items.some(
+            (ref: Reference) => readField("_id", ref) === message._id,
+          );
+          if (isExisting) {
+            return prevMessages;
+          } else {
+            return {
+              ...prevMessages,
+              items: [toReference(cacheId), ...prevMessages.items],
+            };
+          }
+        },
+      },
+    });
+  } else {
+    // Updating the cache for replies
+    cache.modify({
+      id: `${message?.__typename}:${message?.parentId}`,
+      fields: {
+        totalReplies: (prev) => prev + 1,
+        replies(prevReplies = [], { toReference }) {
+          return [...prevReplies, toReference(cacheId)];
+        },
+      },
+    });
+  }
+}

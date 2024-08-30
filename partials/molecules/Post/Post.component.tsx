@@ -165,13 +165,13 @@ const Post = (props: PostProps) => {
             <div className={styles.post__info}>
               <h4>{senderInfo?.displayName}</h4>
               <a></a>
-              {createdAt ? (
+              {/* {createdAt ? (
                 <TippyTooltip content={formatDateDetails(date)}>
                   <span className="ml-10 mr-10">{format(date, "h:mm a")}</span>
                 </TippyTooltip>
               ) : (
                 ""
-              )}
+              )} */}
               {siblingMessage?.senderInfo?.displayName && (
                 <span>(@{siblingMessage?.senderInfo?.displayName})</span>
               )}

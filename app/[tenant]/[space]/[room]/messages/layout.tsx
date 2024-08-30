@@ -1,4 +1,4 @@
-import MessageList from "@atomic/templates/messages/MessageList.template";
+import MessageList from "@atomic/templates/messages/histories/Histories.template";
 import React from "react";
 
 const MessagesLayout = () => {

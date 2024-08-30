@@ -1,0 +1,125 @@
+import { ApolloCache, useMutation } from "@apollo/client";
+import { MessageContent } from "@atomic/molecules/Editor/Message/Message.component";
+import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
+import { addCommentToMedia, addMessageToThread } from "@graphql/cache/_thread";
+import { CREATE_POST, EDIT_POST } from "@graphql/thread.graphql";
+import { useUser } from "context/Auth.context";
+import { useSpace } from "context/Space.context";
+import { useCallback } from "react";
+import getTimestamp from "utils/date/getTimestamp";
+import { useRoom } from "context/Room.context";
+import { DirectMessageFragment, MessageInput } from "@type/graphql";
+import { CREATE_DIRECT_MESSAGE } from "@graphql/direct-message.graphql";
+import { addDirectMessageToThread } from "@graphql/cache/_message";
+
+interface IUsePost {
+  selected: TSelectedMessage;
+  receiver?: string | undefined;
+  memberId?: string | undefined;
+  messagePointer?: string | undefined;
+  mediaId?: string;
+  blogId?: string;
+}
+const usePostMessage = (
+  onReset: () => void,
+  data: IUsePost,
+  variables: any,
+) => {
+  const {
+    receiver,
+    selected,
+    memberId,
+    messagePointer,
+    mediaId = "",
+    blogId = "",
+  } = data;
+  const { id, name, image } = useUser();
+  const { space, id: spaceId } = useSpace();
+  const { roomSlug } = useRoom();
+
+  const [postMessage] = useMutation(CREATE_DIRECT_MESSAGE, {
+    update(cache, { data }) {
+      if (!data || !data?.createDirectMessage) return;
+      addDirectMessageToThread(cache, data?.createDirectMessage);
+    },
+  });
+  const [editMessage] = useMutation(EDIT_POST);
+
+  const handlePost = useCallback(
+    async (content: MessageContent, editId: string) => {
+      const createdAt = getTimestamp();
+      const optimisticPost: DirectMessageFragment = {
+        __typename: "Message",
+        createdAt,
+        _id: "UNKNOWN" + createdAt,
+        content: content.content,
+        files: [],
+        link: null,
+        siblingMessage:
+          selected.sibling !== null
+            ? {
+                __typename: selected.sibling.__typename,
+                senderInfo: selected.sibling.senderInfo,
+              }
+            : null,
+        emojis: [],
+        senderInfo: {
+          _id: id,
+          displayName: name,
+          image: image,
+          __typename: "UserProfile",
+        },
+        parentId: selected.parent?._id ?? "",
+        totalReplies: 0,
+        replies: [],
+      };
+
+      const post: MessageInput = {
+        space: spaceId,
+        room: roomSlug,
+        parentId: selected.parent?._id,
+        replySiblingId: selected.sibling?._id,
+        ...content,
+      };
+
+      if (editId !== "") {
+        editMessage({
+          variables: {
+            input: { ...post, _id: editId },
+          },
+          optimisticResponse: {
+            editAMessage: optimisticPost,
+          },
+        });
+      } else {
+        postMessage({
+          variables: {
+            input: { ...post, receiverId: receiver, mediaId, blogId },
+          },
+          optimisticResponse: {
+            createDirectMessage: optimisticPost,
+          },
+        });
+      }
+      onReset();
+    },
+    [
+      selected.sibling,
+      selected.parent?._id,
+      id,
+      name,
+      image,
+      spaceId,
+      roomSlug,
+      onReset,
+      editMessage,
+      postMessage,
+      receiver,
+      mediaId,
+      blogId,
+    ],
+  );
+  return handlePost;
+};
+
+export default usePostMessage;

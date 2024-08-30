@@ -10,8 +10,8 @@ import useNavigation from "hooks/useNavigation";
 import React, { Fragment, useCallback } from "react";
 import routes from "routes";
 
-import styles from "./page.module.scss";
-import Clock, { LocationAndTime } from "../partials/Timezone.component";
+import styles from "./layout.module.scss";
+import Clock, { LocationAndTime } from "../../partials/Timezone.component";
 import { useSpace } from "context/Space.context";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import {
@@ -101,7 +101,13 @@ const ProfileFeed = ({ params }: PageProps) => {
             {space.participantsSettings.directMessage}
             {directMessage && (
               <Link
-                href={`${pathname}/?${SearchParams.MEMBER_NAME}=${member?.displayName}`}
+                href={navigation.toSpace({
+                  page: routes.library.participants,
+                  extension: [member?._id!, "message"],
+                  queryParams: {
+                    [SearchParams.MEMBER_NAME]: member?.displayName!,
+                  },
+                })}
               >
                 <IconButton size={20} icon={faCommentLines} />
               </Link>

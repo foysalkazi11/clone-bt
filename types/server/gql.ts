@@ -53,10 +53,16 @@ const documents = {
     types.GetContentDocument,
   "\n  fragment Conversation on Message {\n    _id\n    plainContent\n    senderId\n    senderInfo {\n      displayName\n    }\n    receiverId\n    receiverInfo {\n      displayName\n    }\n    createdAt\n  }\n":
     types.ConversationFragmentDoc,
+  "\n  fragment DirectMessageFragment on Message {\n    createdAt\n    _id\n    content\n    files {\n      ...Content\n    }\n    link {\n      ...Content\n    }\n    siblingMessage {\n      senderInfo {\n        displayName\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n\n    parentId\n    totalReplies\n  }\n  fragment DirectMessage on Message {\n    ...DirectMessageFragment\n    replies {\n      ...DirectMessageFragment\n    }\n  }\n":
+    types.DirectMessageFragmentFragmentDoc,
   "\n  query DirectConversation($input: ChatUsersQueryInput!) {\n    listChatsUsers(input: $input) {\n      participants {\n        ...Conversation\n      }\n      otherUsers\n      nextToken\n    }\n  }\n":
     types.DirectConversationDocument,
   "\n  subscription OnDirectMessage($tenantId: String!, $receiverId: String!) {\n    onUserMessageCreatedByParticipant(\n      tenantId: $tenantId\n      receiverId: $receiverId\n    ) {\n      ...Conversation\n    }\n  }\n":
     types.OnDirectMessageDocument,
+  "\n  query DirectMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n  ) {\n    listDirectMessagesForAUser(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n      }\n    ) {\n      isFirstPage\n      nextToken\n      prevToken\n      items {\n        ...DirectMessage\n      }\n    }\n  }\n":
+    types.DirectMessageDocument,
+  "\n  mutation MyMutation($input: MessageInput) {\n    createDirectMessage(input: $input) {\n      ...DirectMessage\n    }\n  }\n":
+    types.MyMutationDocument,
   "\n  query GetTenantInviteInfo($input: GetTenantInviteInfoInput!) {\n  getTenantInviteInfo(input: $input) {\n    tenantInvites {\n\t\t\t_id\n\t\t\temail\n\t\t\tfirstName\n\t\t\tlastName\n\t\t\tstatus\n\t\t\tdisplayName\n\t\t\tmessage\n\t\t\trole\n\t\t\tcreatedBy {\n\t\t\t\t_id\n\t\t\t\temail\n\t\t\t\tfirstName\n\t\t\t\tlastName\n\t\t\t\tdisplayName\n\t\t\t\timage\n\t\t\t}\n\t\t\tcreatedAt\n\t\t}\n    total\n  }\n}\n":
     types.GetTenantInviteInfoDocument,
   "\n  query GetSpaceInviteInfo($input: GetSpaceInviteInput!) {\n  getSpaceInviteInfo(input: $input) {\n    spaceInvites{\n\t\t\t\t_id\n\t\tuserId{\n\t\t\t_id\n\t\t\temail\n\t\t\tdisplayName\n            firstName\n            lastName\n            image\n\t\t}\n\t\ttenantId\n\t\trole\n\t\tstatus\n\t\tmessage\n\t\tjoinDate\n\t\tcreatedBy{\n\t\t\t_id\n\t\t\temail\n\t\t\tfirstName\n\t\t\timage\n\t\t\tdisplayName\n\t\t}\n\t\tcreatedAt\n\t}\n    total\n  }\n}\n":
@@ -367,6 +373,12 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
+  source: "\n  fragment DirectMessageFragment on Message {\n    createdAt\n    _id\n    content\n    files {\n      ...Content\n    }\n    link {\n      ...Content\n    }\n    siblingMessage {\n      senderInfo {\n        displayName\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n\n    parentId\n    totalReplies\n  }\n  fragment DirectMessage on Message {\n    ...DirectMessageFragment\n    replies {\n      ...DirectMessageFragment\n    }\n  }\n",
+): (typeof documents)["\n  fragment DirectMessageFragment on Message {\n    createdAt\n    _id\n    content\n    files {\n      ...Content\n    }\n    link {\n      ...Content\n    }\n    siblingMessage {\n      senderInfo {\n        displayName\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n\n    parentId\n    totalReplies\n  }\n  fragment DirectMessage on Message {\n    ...DirectMessageFragment\n    replies {\n      ...DirectMessageFragment\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
   source: "\n  query DirectConversation($input: ChatUsersQueryInput!) {\n    listChatsUsers(input: $input) {\n      participants {\n        ...Conversation\n      }\n      otherUsers\n      nextToken\n    }\n  }\n",
 ): (typeof documents)["\n  query DirectConversation($input: ChatUsersQueryInput!) {\n    listChatsUsers(input: $input) {\n      participants {\n        ...Conversation\n      }\n      otherUsers\n      nextToken\n    }\n  }\n"];
 /**
@@ -375,6 +387,18 @@ export function gql(
 export function gql(
   source: "\n  subscription OnDirectMessage($tenantId: String!, $receiverId: String!) {\n    onUserMessageCreatedByParticipant(\n      tenantId: $tenantId\n      receiverId: $receiverId\n    ) {\n      ...Conversation\n    }\n  }\n",
 ): (typeof documents)["\n  subscription OnDirectMessage($tenantId: String!, $receiverId: String!) {\n    onUserMessageCreatedByParticipant(\n      tenantId: $tenantId\n      receiverId: $receiverId\n    ) {\n      ...Conversation\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query DirectMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n  ) {\n    listDirectMessagesForAUser(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n      }\n    ) {\n      isFirstPage\n      nextToken\n      prevToken\n      items {\n        ...DirectMessage\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query DirectMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n  ) {\n    listDirectMessagesForAUser(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n      }\n    ) {\n      isFirstPage\n      nextToken\n      prevToken\n      items {\n        ...DirectMessage\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation MyMutation($input: MessageInput) {\n    createDirectMessage(input: $input) {\n      ...DirectMessage\n    }\n  }\n",
+): (typeof documents)["\n  mutation MyMutation($input: MessageInput) {\n    createDirectMessage(input: $input) {\n      ...DirectMessage\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

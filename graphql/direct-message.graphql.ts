@@ -16,6 +16,42 @@ gql(`
   }
 `);
 
+gql(`
+  fragment DirectMessageFragment on Message {
+    createdAt
+    _id
+    content
+    files {
+      ...Content
+    }
+    link {
+      ...Content
+    }
+    siblingMessage {
+      senderInfo {
+        displayName
+      }
+    }
+    emojis {
+      ...EmojiFragment
+    }
+    senderInfo {
+      _id
+      displayName
+      image
+    }
+
+    parentId
+    totalReplies
+  }
+  fragment DirectMessage on Message {
+    ...DirectMessageFragment
+    replies {
+      ...DirectMessageFragment
+    }
+  }
+`);
+
 export const GET_CONVERSATION = gql(`
   query DirectConversation($input: ChatUsersQueryInput!) {
     listChatsUsers(input: $input) {
@@ -35,6 +71,54 @@ export const SUBSCRIBE_CONVERSATION = gql(`
       receiverId: $receiverId
     ) {
       ...Conversation
+    }
+  }
+`);
+
+export const GET_MESSAGE_STREAM = gql(`
+  query DirectMessage(
+    $space: String!
+    $user: String
+    $nextToken: String
+    $prevToken: String
+    $order: MessageOrderType
+    $messageId: String
+    $room: String
+    $receiver: String
+    $mediaId: String
+    $parentId: String
+    $blogId: String
+  ) {
+    listDirectMessagesForAUser(
+      input: {
+        limit: 20
+        order: $order
+        space: $space
+        userId: $user
+        nextToken: $nextToken
+        prevToken: $prevToken
+        messageId: $messageId
+        room: $room
+        receiverId: $receiver
+        mediaId: $mediaId
+        parentId: $parentId
+        blogId: $blogId
+      }
+    ) {
+      isFirstPage
+      nextToken
+      prevToken
+      items {
+        ...DirectMessage
+      }
+    }
+  }
+`);
+
+export const CREATE_DIRECT_MESSAGE = gql(`
+  mutation MyMutation($input: MessageInput) {
+    createDirectMessage(input: $input) {
+      ...DirectMessage
     }
   }
 `);
