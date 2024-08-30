@@ -40,7 +40,10 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
 
   // for accept space invite first need to login tenant (if not already)
   const tenantLoginWithRedirectLink = () => {
-    notification("warning", `You first need to login in ${tenant} tenant.`);
+    notification(
+      "warning",
+      `You first need to login in ${tenant} tenant to accept the invite.`,
+    );
     const redirectUrl = `/${tenant}/user/invite?itk=${token}&space=${space}&email=${email}`;
     const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
     router.push(

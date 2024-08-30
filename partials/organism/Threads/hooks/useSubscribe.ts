@@ -31,7 +31,8 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
             mediaId: message.mediaId || "",
             blogId: message.blogId || "",
           };
-          addCommentToMedia(cache, message, variables);
+          //addCommentToMedia(cache, message, variables);
+          addMessageToThread(cache, message);
         } else {
           addMessageToThread(cache, message);
         }
