@@ -130,6 +130,12 @@ export type BasicBRoom = {
   slug: Scalars["String"]["output"];
 };
 
+export type BasicMediaDataType = {
+  __typename?: "BasicMediaDataType";
+  _id: Scalars["ID"]["output"];
+  name: Scalars["String"]["output"];
+};
+
 export type BasicMeetup = {
   __typename?: "BasicMeetup";
   _id: Scalars["ID"]["output"];
@@ -161,6 +167,19 @@ export type BasicSpace = {
   updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
 };
 
+export type BasicSpaceArchive = {
+  __typename?: "BasicSpaceArchive";
+  _id: Scalars["ID"]["output"];
+  archiveName: Scalars["String"]["output"];
+};
+
+export type BasicSpaceBlog = {
+  __typename?: "BasicSpaceBlog";
+  _id: Scalars["ID"]["output"];
+  slug: Scalars["String"]["output"];
+  title: Scalars["String"]["output"];
+};
+
 export type BasicSpaceInput = {
   _id?: InputMaybe<Scalars["ID"]["input"]>;
   createdAt?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
@@ -187,8 +206,10 @@ export type BreadCrumb = {
 export type ChatList = {
   __typename?: "ChatList";
   nextToken?: Maybe<Scalars["String"]["output"]>;
-  /**   tenantId: String */
+  otherUsers?: Maybe<Array<Scalars["String"]["output"]>>;
   participants: Array<Message>;
+  tenantId?: Maybe<Scalars["String"]["output"]>;
+  userId?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type ChatParticipant = {
@@ -205,6 +226,8 @@ export type ChatParticipant = {
 export type ChatUsersQueryInput = {
   limit: Scalars["Int"]["input"];
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
+  remainingUsers?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
 };
 
@@ -1376,8 +1399,10 @@ export type MentionsQueryInput = {
 export type Message = ICommonMessage & {
   __typename?: "Message";
   _id?: Maybe<Scalars["String"]["output"]>;
+  archiveInfo?: Maybe<BasicSpaceArchive>;
   blogId?: Maybe<Scalars["ID"]["output"]>;
   blogIds?: Maybe<Array<Scalars["String"]["output"]>>;
+  blogInfo?: Maybe<BasicSpaceBlog>;
   blogs?: Maybe<Array<SpaceBlog>>;
   content?: Maybe<Scalars["String"]["output"]>;
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
@@ -1392,10 +1417,12 @@ export type Message = ICommonMessage & {
   link?: Maybe<MediaDataType>;
   loading?: Maybe<Scalars["Boolean"]["output"]>;
   mediaId?: Maybe<Scalars["ID"]["output"]>;
+  mediaInfo?: Maybe<BasicMediaDataType>;
   mentions?: Maybe<Array<Scalars["String"]["output"]>>;
   modifiedAt?: Maybe<Scalars["String"]["output"]>;
   parentId?: Maybe<Scalars["String"]["output"]>;
   pinnedBy?: Maybe<Array<Scalars["String"]["output"]>>;
+  plainContent?: Maybe<Scalars["String"]["output"]>;
   /**  must be removed */
   receiverId?: Maybe<Scalars["String"]["output"]>;
   /**
@@ -1445,6 +1472,7 @@ export type MessageInheritance = {
 };
 
 export type MessageInput = {
+  archiveId?: InputMaybe<Scalars["ID"]["input"]>;
   blogId?: InputMaybe<Scalars["String"]["input"]>;
   content: Scalars["String"]["input"];
   files?: InputMaybe<Array<MediaFileInput>>;
@@ -1497,6 +1525,7 @@ export type Mutation = {
   acceptRoomInvite: Scalars["String"]["output"];
   acceptSpaceInvite: Scalars["String"]["output"];
   acceptTenantInvite: Scalars["String"]["output"];
+  activateUsers: Scalars["String"]["output"];
   addEmojis: Scalars["String"]["output"];
   addMediaRating: MediaRating;
   addNewBlogToSpaceArchive: Scalars["String"]["output"];
@@ -1573,10 +1602,10 @@ export type Mutation = {
   leaveASpace: Scalars["String"]["output"];
   muteASpace: Scalars["Boolean"]["output"];
   removeASpace: Scalars["String"]["output"];
-  removeAUser: Scalars["String"]["output"];
   removeMemberFromASpace: Scalars["String"]["output"];
   removeMemberFromASpaceRoom: Scalars["String"]["output"];
   removeUserFromTenant: Scalars["String"]["output"];
+  removeUsers: Scalars["String"]["output"];
   togglePinMessage: Scalars["Boolean"]["output"];
   toggleUserOnlineStatus?: Maybe<UserOnlineStatus>;
   updateAGroup: Group;
@@ -1610,6 +1639,10 @@ export type MutationAcceptSpaceInviteArgs = {
 
 export type MutationAcceptTenantInviteArgs = {
   token: Scalars["String"]["input"];
+};
+
+export type MutationActivateUsersArgs = {
+  userIds: Array<Scalars["String"]["input"]>;
 };
 
 export type MutationAddEmojisArgs = {
@@ -1821,10 +1854,6 @@ export type MutationRemoveASpaceArgs = {
   spaceId: Scalars["String"]["input"];
 };
 
-export type MutationRemoveAUserArgs = {
-  userId: Scalars["String"]["input"];
-};
-
 export type MutationRemoveMemberFromASpaceArgs = {
   input: RemoveMemberFromASpaceInput;
 };
@@ -1835,6 +1864,10 @@ export type MutationRemoveMemberFromASpaceRoomArgs = {
 
 export type MutationRemoveUserFromTenantArgs = {
   userId: Scalars["String"]["input"];
+};
+
+export type MutationRemoveUsersArgs = {
+  userIds: Array<Scalars["String"]["input"]>;
 };
 
 export type MutationTogglePinMessageArgs = {
@@ -2085,6 +2118,7 @@ export type Query = {
   getBasicSpaceInfoById: BasicSpace;
   getBasicSpaceRoomById: SpaceRoom;
   getBreadCrumb: BreadCrumb;
+  getFileLoadingStatus: Scalars["Boolean"]["output"];
   getMySpaceEvents: Array<SimpleSpaceEvent>;
   getMySpaceRole: SpaceRoleType;
   getMySpaces: Array<Space>;
@@ -2255,6 +2289,10 @@ export type QueryGetBasicSpaceRoomByIdArgs = {
 
 export type QueryGetBreadCrumbArgs = {
   input: GetBreadCrumbInput;
+};
+
+export type QueryGetFileLoadingStatusArgs = {
+  mediaId: Scalars["String"]["input"];
 };
 
 export type QueryGetMySpaceRoleArgs = {
@@ -2596,6 +2634,7 @@ export type SpaceInvitesWithPagination = {
 export type SpaceMessageInput = {
   blogId?: InputMaybe<Scalars["String"]["input"]>;
   directMessageId?: InputMaybe<Scalars["String"]["input"]>;
+  directMessagesReceiverIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   filter?: InputMaybe<FileBundleFilter>;
   limit: Scalars["Int"]["input"];
   mediaId?: InputMaybe<Scalars["String"]["input"]>;
@@ -2714,6 +2753,8 @@ export type Subscription = {
   __typename?: "Subscription";
   /**   dynamo lambda resolver */
   onCreateMessageByAllSpace: Message;
+  onCreateMessageByBlogId: Message;
+  onCreateMessageByMediaId: Message;
   onCreateMessageByRoom: Message;
   onCreateMessageBySpaceId: Message;
   /**   In the onCreateMessageMentioned, the targetUserId parameter refers to the user's own user Id. */
@@ -2738,6 +2779,14 @@ export type Subscription = {
    *    @aws_subscribe(mutations: ["createParticipantUserMessage"])
    */
   onUserMessageCreatedByParticipant: Message;
+};
+
+export type SubscriptionOnCreateMessageByBlogIdArgs = {
+  blogId: Scalars["String"]["input"];
+};
+
+export type SubscriptionOnCreateMessageByMediaIdArgs = {
+  mediaId: Scalars["String"]["input"];
 };
 
 export type SubscriptionOnCreateMessageByRoomArgs = {
@@ -2770,7 +2819,7 @@ export type SubscriptionOnUpdateUserStatusArgs = {
 
 export type SubscriptionOnUserMessageCreatedByParticipantArgs = {
   receiverId: Scalars["String"]["input"];
-  userSpace: Scalars["String"]["input"];
+  tenantId: Scalars["String"]["input"];
 };
 
 export type Tenant = {
@@ -2905,6 +2954,7 @@ export type UpdatedMediaDataType = {
   slug?: Maybe<Scalars["String"]["output"]>;
   spaceId?: Maybe<Scalars["String"]["output"]>;
   spaceInfo?: Maybe<BasicSpace>;
+  success?: Maybe<Scalars["Boolean"]["output"]>;
   tags?: Maybe<Array<Scalars["String"]["output"]>>;
   /**   author: Member */
   thumbnail?: Maybe<Scalars["String"]["output"]>;
@@ -3869,7 +3919,7 @@ export type ConversationsQuery = {
 };
 
 export type OnDirectMessageSubscriptionVariables = Exact<{
-  userSpace: Scalars["String"]["input"];
+  tenantId: Scalars["String"]["input"];
   receiverId: Scalars["String"]["input"];
 }>;
 
@@ -10110,7 +10160,7 @@ export const OnDirectMessageDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "userSpace" },
+            name: { kind: "Name", value: "tenantId" },
           },
           type: {
             kind: "NonNullType",
@@ -10144,10 +10194,10 @@ export const OnDirectMessageDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "userSpace" },
+                name: { kind: "Name", value: "tenantId" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "userSpace" },
+                  name: { kind: "Name", value: "tenantId" },
                 },
               },
               {

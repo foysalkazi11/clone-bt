@@ -142,9 +142,13 @@
   }
 }
 .menuScroll {
-  height: 72vh;
+  overflow-y: auto; // Vertical scrolling, scrollbar appears only when needed
+  overflow-x: hidden; // No horizontal scrollbar
+  height: calc(
+    100vh - (var(--center-panel-header) + var(--center-panel-header) + 92px)
+  );
   width: 100%;
-  overflow-y: scroll;
+
   @include autoScrollbar(6px);
   margin-right: 1rem;
 }
