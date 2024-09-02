@@ -71,7 +71,7 @@ const documents = {
     types.ChatParticipantFragmentDoc,
   "\n  query Conversations($space: String!, $nextToken: String) {\n    listChatsUsers(input: { space: $space, limit: 10, nextToken: $nextToken }) {\n      nextToken\n      participants {\n        ...ChatParticipant\n      }\n    }\n  }\n":
     types.ConversationsDocument,
-  "\n  subscription OnDirectMessage($userSpace: String!, $receiverId: String!) {\n    onUserMessageCreatedByParticipant(\n      userSpace: $userSpace\n      receiverId: $receiverId\n    ) {\n      ...ChatParticipant\n    }\n  }\n":
+  "\n  subscription OnDirectMessage($tenantId: String!, $receiverId: String!) {\n    onUserMessageCreatedByParticipant(\n      tenantId: $tenantId\n      receiverId: $receiverId\n    ) {\n      ...ChatParticipant\n    }\n  }\n":
     types.OnDirectMessageDocument,
   "\n  query SearchMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n    $mediaType: MediaTypeEnum\n  ) {\n    listMessagesForSpace(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        filter: {\n          searchTerm: $searchTerm\n          fileType: $fileType\n          userId: $userId\n          mediaType: $mediaType\n        }\n      }\n    ) {\n      items {\n        _id\n        content\n        createdAt\n        senderInfo {\n          _id\n          firstName\n          lastName\n          displayName\n          image\n        }\n      }\n    }\n  }\n":
     types.SearchMessageDocument,
@@ -421,8 +421,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  subscription OnDirectMessage($userSpace: String!, $receiverId: String!) {\n    onUserMessageCreatedByParticipant(\n      userSpace: $userSpace\n      receiverId: $receiverId\n    ) {\n      ...ChatParticipant\n    }\n  }\n",
-): (typeof documents)["\n  subscription OnDirectMessage($userSpace: String!, $receiverId: String!) {\n    onUserMessageCreatedByParticipant(\n      userSpace: $userSpace\n      receiverId: $receiverId\n    ) {\n      ...ChatParticipant\n    }\n  }\n"];
+  source: "\n  subscription OnDirectMessage($tenantId: String!, $receiverId: String!) {\n    onUserMessageCreatedByParticipant(\n      tenantId: $tenantId\n      receiverId: $receiverId\n    ) {\n      ...ChatParticipant\n    }\n  }\n",
+): (typeof documents)["\n  subscription OnDirectMessage($tenantId: String!, $receiverId: String!) {\n    onUserMessageCreatedByParticipant(\n      tenantId: $tenantId\n      receiverId: $receiverId\n    ) {\n      ...ChatParticipant\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

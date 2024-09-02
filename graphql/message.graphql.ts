@@ -28,9 +28,9 @@ export const GET_CONVERSATION = gql(`
 `);
 
 export const SUBSCRIBE_CONVERSATION = gql(`
-  subscription OnDirectMessage($userSpace: String!, $receiverId: String!) {
+  subscription OnDirectMessage($tenantId: String!, $receiverId: String!) {
     onUserMessageCreatedByParticipant(
-      userSpace: $userSpace
+      tenantId: $tenantId
       receiverId: $receiverId
     ) {
       ...ChatParticipant

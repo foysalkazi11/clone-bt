@@ -34,7 +34,7 @@ const useNotification = (space: string) => {
 
   useSubscription(SUBSCRIBE_CONVERSATION, {
     variables: {
-      userSpace: space,
+      tenantId: space,
       receiverId: id,
     },
     onData({ client: { cache }, data }) {

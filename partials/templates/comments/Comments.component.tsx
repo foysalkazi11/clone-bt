@@ -86,8 +86,9 @@ const Comments = ({
   const { variables } = dataFetchingProps;
 
   const { editorRef } = editorProps;
-  //   const params = useParams();
-  //   const { tenant = "", space = "", archiveId = "", mediaId = "" } = params;
+  const params = useParams();
+  const { tenant = "", space = "", archiveId = "", mediaId = "" } = params;
+
   const router = useRouter();
   //   const { toSpace } = useNavigation();
   //   const user = useUser();
@@ -169,6 +170,7 @@ const Comments = ({
       selected,
       mediaId: variables.mediaId || "",
       blogId: variables.blogId || "",
+      archiveId: (archiveId as string) || "",
     },
     variables,
   );
