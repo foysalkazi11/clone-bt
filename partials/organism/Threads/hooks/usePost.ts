@@ -102,7 +102,7 @@ const usePostMessage = (
         room: roomSlug,
         parentId: selected.parent?._id,
         replySiblingId: selected.sibling?._id,
-        // archiveId: archiveId || "",
+        archiveId: archiveId || "",
         mediaId: mediaId || "",
         blogId: blogId || "",
         ...content,
