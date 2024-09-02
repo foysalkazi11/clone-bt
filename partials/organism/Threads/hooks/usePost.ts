@@ -18,6 +18,7 @@ interface IUsePost {
   messagePointer?: string | undefined;
   mediaId?: string;
   blogId?: string;
+  archiveId?: string;
 }
 const usePostMessage = (
   onReset: () => void,
@@ -31,6 +32,7 @@ const usePostMessage = (
     messagePointer,
     mediaId = "",
     blogId = "",
+    archiveId = "",
   } = data;
   const { id, name, image } = useUser();
   const { space, id: spaceId } = useSpace();
@@ -100,6 +102,9 @@ const usePostMessage = (
         room: roomSlug,
         parentId: selected.parent?._id,
         replySiblingId: selected.sibling?._id,
+        // archiveId: archiveId || "",
+        mediaId: mediaId || "",
+        blogId: blogId || "",
         ...content,
       };
 
@@ -115,7 +120,7 @@ const usePostMessage = (
       } else {
         postMessage({
           variables: {
-            input: { ...post, receiverId: receiver, mediaId, blogId },
+            input: { ...post, receiverId: receiver },
           },
           optimisticResponse: {
             createMessage: optimisticPost,
