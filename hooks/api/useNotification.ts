@@ -11,7 +11,7 @@ import pushNotification from "utils/ui/pushNotification";
 
 const useNotification = (space: string) => {
   const { id } = useUser();
-  const { logo } = useTenant();
+  const { logo, id: tenantId } = useTenant();
 
   const router = useRouter();
 
@@ -34,7 +34,7 @@ const useNotification = (space: string) => {
 
   useSubscription(SUBSCRIBE_CONVERSATION, {
     variables: {
-      tenantId: space,
+      tenantId,
       receiverId: id,
     },
     onData({ client: { cache }, data }) {

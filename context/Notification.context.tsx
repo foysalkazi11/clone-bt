@@ -33,7 +33,7 @@ const NotificationContext = createContext<INotificationContext>({
 
 const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
   const { id } = useUser();
-  const { logo } = useTenant();
+  const { logo, id: tenantId } = useTenant();
   const { space } = useParams<Params>();
 
   const router = useRouter();
@@ -102,7 +102,7 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
 
   useSubscription(SUBSCRIBE_CONVERSATION, {
     variables: {
-      tenantId: space,
+      tenantId,
       receiverId: id,
     },
     onData({ client: { cache }, data }) {
