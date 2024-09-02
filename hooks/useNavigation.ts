@@ -16,7 +16,6 @@ interface NavigationParams {
 
 const useNavigation = () => {
   const params = useParams<Params>();
-  console.log(params);
   const tenant = params?.tenant;
   const space = params?.space;
   const room = params?.room;
