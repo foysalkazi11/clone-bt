@@ -47,8 +47,8 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
       pageSize: 8,
     });
 
-  const spaceId = searchParams?.space;
-  const tenantId = params?.tenant;
+  const spaceId = params?.space !== "home" ? params?.space : "";
+
   const [getTenantInviteInfo, { data: tenantInviteInfoData }] = useLazyQuery(
     GET_TENANT_INVITE_INFO,
   );
@@ -312,25 +312,25 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
 
   let participantsRoute = "participants";
   if (spaceId) {
-    participantsRoute = participantsRoute + `?space=${spaceId}`;
+    participantsRoute = "space-participants";
   }
 
   const { toSpace } = useNavigation();
 
-  const participants = toSpace({
-    spaceType: params?.spaceType,
-    space: params?.space,
-    page: routes.settings.space.participants,
-    queryParams: {
-      space: params?.space,
-    },
-  });
+  // const participants = toSpace({
+  //   spaceType: params?.spaceType,
+  //   space: params?.space,
+  //   page: routes.settings.space.participants,
+  //   queryParams: {
+  //     space: params?.space,
+  //   },
+  // });
 
   const isMd = useMediaQuery("md");
   return (
     <>
       <AdminHeader
-        onClose={() => router.push(participants)}
+        onClose={() => router.back()}
         middleIcon={faUserGear}
         middleText="View Invites"
       />

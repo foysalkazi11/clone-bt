@@ -27,16 +27,16 @@ export const GET_CONVERSATION = gql(`
   }
 `);
 
-export const SUBSCRIBE_CONVERSATION = gql(`
-  subscription OnDirectMessage($tenantId: String!, $receiverId: String!) {
-    onUserMessageCreatedByParticipant(
-      tenantId: $tenantId
-      receiverId: $receiverId
-    ) {
-      ...ChatParticipant
-    }
-  }
-`);
+// export const SUBSCRIBE_CONVERSATION = gql(`
+//   subscription OnDirectMessage($tenantId: String!, $receiverId: String!) {
+//     onUserMessageCreatedByParticipant(
+//       tenantId: $tenantId
+//       receiverId: $receiverId
+//     ) {
+//       ...ChatParticipant
+//     }
+//   }
+// `);
 
 export const SEARCH_MESSAGE = gql(`
   query SearchMessage(

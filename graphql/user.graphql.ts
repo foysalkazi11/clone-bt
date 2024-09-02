@@ -49,3 +49,9 @@ export const GET_SPACE_ROLE = gql(`
     getMySpaceRole(spaceId: $spaceId)
   }
 `);
+
+export const REMOVE_USERS = gql(`
+ mutation RemoveUsers($userIds: [String!]!) {
+  removeUsers(userIds: $userIds)
+}
+`);
