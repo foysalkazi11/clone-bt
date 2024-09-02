@@ -36,7 +36,7 @@ import suggestion from "./partials/Mentions";
 import getBtnClass from "./utils/getBtnClass";
 import { ImageState } from "./partials/Image";
 import LinkTool from "./partials/Link";
-import { useLazyQuery } from "@apollo/client";
+import { useLazyQuery, useQuery } from "@apollo/client";
 import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
 import { useSpace } from "context/Space.context";
 import parseLink from "./utils/parseLink";
@@ -83,7 +83,28 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
 
     const [contents, setContents] = useState<ContentFragment[]>([]);
 
-    const [getContent] = useLazyQuery(GET_CONTENT_BY_ID);
+    console.log(contentId, contents);
+
+    useQuery(GET_CONTENT_BY_ID, {
+      variables: {
+        mediaId: contentId,
+      },
+      skip: !contentId,
+      onCompleted(data) {
+        setContents([
+          {
+            _id: data.getAMediaData._id,
+            image: data.getAMediaData.image,
+            mediaType: data.getAMediaData.mediaType,
+            name: data.getAMediaData.name,
+            url: data.getAMediaData.url,
+            downloadUrl: data.getAMediaData.downloadUrl,
+            loading: data.getAMediaData.loading,
+            type: data.getAMediaData.type,
+          },
+        ]);
+      },
+    });
     const [getSuggestion] = useLazyQuery(GET_MENTION_SUGGESTION, {
       variables: {
         input: {
@@ -181,23 +202,6 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         submitBtnRef.current.style.top = `${height + 10}px`;
       }
     }, [editor?.isEmpty, editor?.isFocused, height]);
-
-    useEffect(() => {
-      if (contentId) {
-        getContent({
-          variables: {
-            mediaId: contentId,
-          },
-        }).then(({ data }) => {
-          if (data?.getAMediaData) {
-            delete data.getAMediaData.__typename;
-            //@ts-ignore
-            delete data.getAMediaData._id;
-            setContents([{ ...data.getAMediaData, loading: false }]);
-          }
-        });
-      }
-    }, [contentId, getContent]);
 
     const onEnterPress = (e: React.KeyboardEvent<HTMLDivElement>) => {
       /**
