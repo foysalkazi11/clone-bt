@@ -9,6 +9,7 @@ import { useCallback } from "react";
 import getTimestamp from "utils/date/getTimestamp";
 import { useRoom } from "context/Room.context";
 import { MessageInput } from "@type/graphql";
+import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 
 interface IUsePost {
   selected: TSelectedMessage;
@@ -21,7 +22,7 @@ interface IUsePost {
 const usePostMessage = (
   onReset: () => void,
   data: IUsePost,
-  variables: any,
+  variables?: TSpaceMessageQuery,
 ) => {
   const {
     receiver,
@@ -38,8 +39,12 @@ const usePostMessage = (
   const [postMessage] = useMutation(CREATE_POST, {
     update(cache, { data }) {
       if (!data || !data?.createMessage) return;
-      addMessageToThread(cache, data?.createMessage);
-      // addCommentToMedia(cache, data?.createMessage, variables);
+
+      if (variables?.blogId || variables?.mediaId) {
+        addMessageToThread(cache, data?.createMessage);
+      } else {
+        addCommentToMedia(cache, data?.createMessage, variables);
+      }
     },
   });
   const [editMessage] = useMutation(EDIT_POST);
@@ -63,6 +68,8 @@ const usePostMessage = (
         isPinned: false,
         totalReplies: 0,
         link: null,
+        mediaId: mediaId ?? null,
+        blogId: blogId ?? null,
         spaceInfo: {
           slug: spaceId,
           name: space.name,
