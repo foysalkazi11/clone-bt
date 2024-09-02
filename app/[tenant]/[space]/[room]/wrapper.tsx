@@ -41,12 +41,20 @@ const StreamLayout = ({ children }: any) => {
 
     return menulist.find((item) => activeMenu.startsWith(item.link))?.icon;
   }, [isSettingsMenu, pathname, slug, spaceType]);
-  const pages = ["settings/participants", "settings/space-participants"];
+
+  const settingsPaths = [
+    "settings",
+    "/settings/space-participant",
+    "/settings/room-participant",
+    "/settings/invited",
+  ];
+
+  const isSettingsPath = (pathname: string) => {
+    return settingsPaths.some((path) => pathname.includes(path));
+  };
 
   const Wrapper =
-    (isHome && pathname.includes("settings")) ||
-    pathname.includes(`/settings/space-participant`) ||
-    pathname.includes(`/settings/room-participant`)
+    (isHome && isSettingsPath(pathname)) || isSettingsPath(pathname)
       ? Fragment
       : Panel;
 
