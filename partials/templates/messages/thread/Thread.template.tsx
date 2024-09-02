@@ -39,7 +39,6 @@ interface MessageThreadProps {
   editor?: boolean;
 }
 const MessageThread = (props: MessageThreadProps) => {
-  const { editor } = props;
   const { profile = "" } = useParams<MessageParams>();
 
   const searchParams = useSearchParams();
@@ -223,7 +222,7 @@ const MessageThread = (props: MessageThreadProps) => {
           <PostSkeleton />
         )}
       </div>
-      {editor && (
+      {profile !== "" && (
         <div className={`${styles.feed__editor}`}>
           <MessageForm ref={editorRef} onClick={onPostMessage} />
         </div>

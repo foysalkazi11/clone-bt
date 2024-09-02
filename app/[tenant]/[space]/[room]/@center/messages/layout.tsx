@@ -29,7 +29,7 @@ const DirectMessage = () => {
       <div className={styles.thread}>
         <div className={styles.thread__container}>
           <ThreadHeader memberName={memberName} />
-          <MessageThread editor={false} />
+          <MessageThread />
         </div>
       </div>
     </div>
