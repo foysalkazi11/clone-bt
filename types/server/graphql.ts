@@ -130,6 +130,12 @@ export type BasicBRoom = {
   slug: Scalars["String"]["output"];
 };
 
+export type BasicMediaDataType = {
+  __typename?: "BasicMediaDataType";
+  _id: Scalars["ID"]["output"];
+  name: Scalars["String"]["output"];
+};
+
 export type BasicMeetup = {
   __typename?: "BasicMeetup";
   _id: Scalars["ID"]["output"];
@@ -159,6 +165,19 @@ export type BasicSpace = {
   slug: Scalars["String"]["output"];
   spaceType: Scalars["String"]["output"];
   updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+};
+
+export type BasicSpaceArchive = {
+  __typename?: "BasicSpaceArchive";
+  _id: Scalars["ID"]["output"];
+  archiveName: Scalars["String"]["output"];
+};
+
+export type BasicSpaceBlog = {
+  __typename?: "BasicSpaceBlog";
+  _id: Scalars["ID"]["output"];
+  slug: Scalars["String"]["output"];
+  title: Scalars["String"]["output"];
 };
 
 export type BasicSpaceInput = {
@@ -1380,8 +1399,10 @@ export type MentionsQueryInput = {
 export type Message = ICommonMessage & {
   __typename?: "Message";
   _id?: Maybe<Scalars["String"]["output"]>;
+  archiveInfo?: Maybe<BasicSpaceArchive>;
   blogId?: Maybe<Scalars["ID"]["output"]>;
   blogIds?: Maybe<Array<Scalars["String"]["output"]>>;
+  blogInfo?: Maybe<BasicSpaceBlog>;
   blogs?: Maybe<Array<SpaceBlog>>;
   content?: Maybe<Scalars["String"]["output"]>;
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
@@ -1396,6 +1417,7 @@ export type Message = ICommonMessage & {
   link?: Maybe<MediaDataType>;
   loading?: Maybe<Scalars["Boolean"]["output"]>;
   mediaId?: Maybe<Scalars["ID"]["output"]>;
+  mediaInfo?: Maybe<BasicMediaDataType>;
   mentions?: Maybe<Array<Scalars["String"]["output"]>>;
   modifiedAt?: Maybe<Scalars["String"]["output"]>;
   parentId?: Maybe<Scalars["String"]["output"]>;
@@ -1450,6 +1472,7 @@ export type MessageInheritance = {
 };
 
 export type MessageInput = {
+  archiveId?: InputMaybe<Scalars["ID"]["input"]>;
   blogId?: InputMaybe<Scalars["String"]["input"]>;
   content: Scalars["String"]["input"];
   files?: InputMaybe<Array<MediaFileInput>>;
@@ -1502,6 +1525,7 @@ export type Mutation = {
   acceptRoomInvite: Scalars["String"]["output"];
   acceptSpaceInvite: Scalars["String"]["output"];
   acceptTenantInvite: Scalars["String"]["output"];
+  activateUsers: Scalars["String"]["output"];
   addEmojis: Scalars["String"]["output"];
   addMediaRating: MediaRating;
   addNewBlogToSpaceArchive: Scalars["String"]["output"];
@@ -1578,10 +1602,10 @@ export type Mutation = {
   leaveASpace: Scalars["String"]["output"];
   muteASpace: Scalars["Boolean"]["output"];
   removeASpace: Scalars["String"]["output"];
-  removeAUser: Scalars["String"]["output"];
   removeMemberFromASpace: Scalars["String"]["output"];
   removeMemberFromASpaceRoom: Scalars["String"]["output"];
   removeUserFromTenant: Scalars["String"]["output"];
+  removeUsers: Scalars["String"]["output"];
   togglePinMessage: Scalars["Boolean"]["output"];
   toggleUserOnlineStatus?: Maybe<UserOnlineStatus>;
   updateAGroup: Group;
@@ -1615,6 +1639,10 @@ export type MutationAcceptSpaceInviteArgs = {
 
 export type MutationAcceptTenantInviteArgs = {
   token: Scalars["String"]["input"];
+};
+
+export type MutationActivateUsersArgs = {
+  userIds: Array<Scalars["String"]["input"]>;
 };
 
 export type MutationAddEmojisArgs = {
@@ -1826,10 +1854,6 @@ export type MutationRemoveASpaceArgs = {
   spaceId: Scalars["String"]["input"];
 };
 
-export type MutationRemoveAUserArgs = {
-  userId: Scalars["String"]["input"];
-};
-
 export type MutationRemoveMemberFromASpaceArgs = {
   input: RemoveMemberFromASpaceInput;
 };
@@ -1840,6 +1864,10 @@ export type MutationRemoveMemberFromASpaceRoomArgs = {
 
 export type MutationRemoveUserFromTenantArgs = {
   userId: Scalars["String"]["input"];
+};
+
+export type MutationRemoveUsersArgs = {
+  userIds: Array<Scalars["String"]["input"]>;
 };
 
 export type MutationTogglePinMessageArgs = {
@@ -2090,6 +2118,7 @@ export type Query = {
   getBasicSpaceInfoById: BasicSpace;
   getBasicSpaceRoomById: SpaceRoom;
   getBreadCrumb: BreadCrumb;
+  getFileLoadingStatus: Scalars["Boolean"]["output"];
   getMySpaceEvents: Array<SimpleSpaceEvent>;
   getMySpaceRole: SpaceRoleType;
   getMySpaces: Array<Space>;
@@ -2260,6 +2289,10 @@ export type QueryGetBasicSpaceRoomByIdArgs = {
 
 export type QueryGetBreadCrumbArgs = {
   input: GetBreadCrumbInput;
+};
+
+export type QueryGetFileLoadingStatusArgs = {
+  mediaId: Scalars["String"]["input"];
 };
 
 export type QueryGetMySpaceRoleArgs = {
@@ -2720,6 +2753,8 @@ export type Subscription = {
   __typename?: "Subscription";
   /**   dynamo lambda resolver */
   onCreateMessageByAllSpace: Message;
+  onCreateMessageByBlogId: Message;
+  onCreateMessageByMediaId: Message;
   onCreateMessageByRoom: Message;
   onCreateMessageBySpaceId: Message;
   /**   In the onCreateMessageMentioned, the targetUserId parameter refers to the user's own user Id. */
@@ -2744,6 +2779,14 @@ export type Subscription = {
    *    @aws_subscribe(mutations: ["createParticipantUserMessage"])
    */
   onUserMessageCreatedByParticipant: Message;
+};
+
+export type SubscriptionOnCreateMessageByBlogIdArgs = {
+  blogId: Scalars["String"]["input"];
+};
+
+export type SubscriptionOnCreateMessageByMediaIdArgs = {
+  mediaId: Scalars["String"]["input"];
 };
 
 export type SubscriptionOnCreateMessageByRoomArgs = {
@@ -2911,6 +2954,7 @@ export type UpdatedMediaDataType = {
   slug?: Maybe<Scalars["String"]["output"]>;
   spaceId?: Maybe<Scalars["String"]["output"]>;
   spaceInfo?: Maybe<BasicSpace>;
+  success?: Maybe<Scalars["Boolean"]["output"]>;
   tags?: Maybe<Array<Scalars["String"]["output"]>>;
   /**   author: Member */
   thumbnail?: Maybe<Scalars["String"]["output"]>;
@@ -3681,6 +3725,8 @@ export type DirectMessageFragmentFragment = {
   createdAt?: any | null;
   _id?: string | null;
   content?: string | null;
+  tenantId?: string | null;
+  receiverId?: string | null;
   parentId?: string | null;
   totalReplies?: number | null;
   files?: Array<{
@@ -3738,6 +3784,8 @@ export type DirectMessageFragment = {
   createdAt?: any | null;
   _id?: string | null;
   content?: string | null;
+  tenantId?: string | null;
+  receiverId?: string | null;
   parentId?: string | null;
   totalReplies?: number | null;
   replies?: Array<{
@@ -3745,6 +3793,8 @@ export type DirectMessageFragment = {
     createdAt?: any | null;
     _id?: string | null;
     content?: string | null;
+    tenantId?: string | null;
+    receiverId?: string | null;
     parentId?: string | null;
     totalReplies?: number | null;
     files?: Array<{
@@ -3878,6 +3928,7 @@ export type OnDirectMessageSubscription = {
   __typename?: "Subscription";
   onUserMessageCreatedByParticipant: {
     __typename?: "Message";
+    tenantId?: string | null;
     _id?: string | null;
     plainContent?: string | null;
     senderId?: string | null;
@@ -3914,6 +3965,8 @@ export type DirectMessageQuery = {
       createdAt?: any | null;
       _id?: string | null;
       content?: string | null;
+      tenantId?: string | null;
+      receiverId?: string | null;
       parentId?: string | null;
       totalReplies?: number | null;
       replies?: Array<{
@@ -3921,6 +3974,8 @@ export type DirectMessageQuery = {
         createdAt?: any | null;
         _id?: string | null;
         content?: string | null;
+        tenantId?: string | null;
+        receiverId?: string | null;
         parentId?: string | null;
         totalReplies?: number | null;
         files?: Array<{
@@ -4038,6 +4093,8 @@ export type MyMutationMutation = {
     createdAt?: any | null;
     _id?: string | null;
     content?: string | null;
+    tenantId?: string | null;
+    receiverId?: string | null;
     parentId?: string | null;
     totalReplies?: number | null;
     replies?: Array<{
@@ -4045,6 +4102,8 @@ export type MyMutationMutation = {
       createdAt?: any | null;
       _id?: string | null;
       content?: string | null;
+      tenantId?: string | null;
+      receiverId?: string | null;
       parentId?: string | null;
       totalReplies?: number | null;
       files?: Array<{
@@ -4499,6 +4558,8 @@ export type UserMessagesQuery = {
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
+      tenantId?: string | null;
+      receiverId?: string | null;
       replies?: Array<{
         __typename?: "Message";
         _id?: string | null;
@@ -4510,6 +4571,8 @@ export type UserMessagesQuery = {
         parentId?: string | null;
         isPinned?: boolean | null;
         totalReplies?: number | null;
+        tenantId?: string | null;
+        receiverId?: string | null;
         senderInfo?: {
           __typename?: "UserProfile";
           _id: string;
@@ -5933,6 +5996,8 @@ export type SpaceMessageQuery = {
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
+      tenantId?: string | null;
+      receiverId?: string | null;
       replies?: Array<{
         __typename?: "Message";
         _id?: string | null;
@@ -5944,6 +6009,8 @@ export type SpaceMessageQuery = {
         parentId?: string | null;
         isPinned?: boolean | null;
         totalReplies?: number | null;
+        tenantId?: string | null;
+        receiverId?: string | null;
         senderInfo?: {
           __typename?: "UserProfile";
           _id: string;
@@ -6123,6 +6190,8 @@ export type OnSpaceMessageSubscription = {
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
+    tenantId?: string | null;
+    receiverId?: string | null;
     replies?: Array<{
       __typename?: "Message";
       _id?: string | null;
@@ -6134,6 +6203,8 @@ export type OnSpaceMessageSubscription = {
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
+      tenantId?: string | null;
+      receiverId?: string | null;
       senderInfo?: {
         __typename?: "UserProfile";
         _id: string;
@@ -6305,6 +6376,8 @@ export type CreatePostMutation = {
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
+    tenantId?: string | null;
+    receiverId?: string | null;
     replies?: Array<{
       __typename?: "Message";
       _id?: string | null;
@@ -6316,6 +6389,8 @@ export type CreatePostMutation = {
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
+      tenantId?: string | null;
+      receiverId?: string | null;
       senderInfo?: {
         __typename?: "UserProfile";
         _id: string;
@@ -6487,6 +6562,8 @@ export type EditPostMutation = {
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
+    tenantId?: string | null;
+    receiverId?: string | null;
     replies?: Array<{
       __typename?: "Message";
       _id?: string | null;
@@ -6498,6 +6575,8 @@ export type EditPostMutation = {
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
+      tenantId?: string | null;
+      receiverId?: string | null;
       senderInfo?: {
         __typename?: "UserProfile";
         _id: string;
@@ -6717,6 +6796,8 @@ export type MessageFragmentFragment = {
   parentId?: string | null;
   isPinned?: boolean | null;
   totalReplies?: number | null;
+  tenantId?: string | null;
+  receiverId?: string | null;
   senderInfo?: {
     __typename?: "UserProfile";
     _id: string;
@@ -6803,6 +6884,8 @@ export type MessageFragment = {
   parentId?: string | null;
   isPinned?: boolean | null;
   totalReplies?: number | null;
+  tenantId?: string | null;
+  receiverId?: string | null;
   replies?: Array<{
     __typename?: "Message";
     _id?: string | null;
@@ -6814,6 +6897,8 @@ export type MessageFragment = {
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
+    tenantId?: string | null;
+    receiverId?: string | null;
     senderInfo?: {
       __typename?: "UserProfile";
       _id: string;
@@ -7303,6 +7388,8 @@ export const DirectMessageFragmentFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
           { kind: "Field", name: { kind: "Name", value: "parentId" } },
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
         ],
@@ -7553,6 +7640,8 @@ export const DirectMessageFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
           { kind: "Field", name: { kind: "Name", value: "parentId" } },
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
         ],
@@ -8026,6 +8115,8 @@ export const MessageFragmentFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "blogs" },
@@ -8345,6 +8436,8 @@ export const MessageFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "blogs" },
@@ -10269,6 +10362,7 @@ export const OnDirectMessageDocument = {
                   kind: "FragmentSpread",
                   name: { kind: "Name", value: "Conversation" },
                 },
+                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
               ],
             },
           },
@@ -10701,6 +10795,8 @@ export const DirectMessageDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
           { kind: "Field", name: { kind: "Name", value: "parentId" } },
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
         ],
@@ -10935,6 +11031,8 @@ export const MyMutationDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
           { kind: "Field", name: { kind: "Name", value: "parentId" } },
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
         ],
@@ -12589,6 +12687,8 @@ export const UserMessagesDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "blogs" },
@@ -17346,6 +17446,8 @@ export const SpaceMessageDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "blogs" },
@@ -17652,6 +17754,8 @@ export const OnSpaceMessageDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "blogs" },
@@ -17958,6 +18062,8 @@ export const CreatePostDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "blogs" },
@@ -18264,6 +18370,8 @@ export const EditPostDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "blogs" },
