@@ -22,18 +22,19 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
 
         const isMyMessage = message.senderInfo?._id === id;
         if (isMyMessage) return prev;
+        const variables: TSpaceMessageQuery = {
+          order: MessageOrderType.Ascending,
+          nextToken: "",
+          prevToken: "",
+          space,
+          mediaId: message.mediaId || "",
+          blogId: message.blogId || "",
+        };
+
         if (message.mediaId || message.blogId) {
-          const variables: TSpaceMessageQuery = {
-            order: MessageOrderType.Ascending,
-            nextToken: "",
-            prevToken: "",
-            space,
-            mediaId: message.mediaId || "",
-            blogId: message.blogId || "",
-          };
-          addCommentToMedia(cache, message, variables);
-        } else {
           addMessageToThread(cache, message);
+        } else {
+          addCommentToMedia(cache, message, variables);
         }
       },
     });

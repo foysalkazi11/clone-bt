@@ -41,7 +41,6 @@ const usePostMessage = (
   const [postMessage] = useMutation(CREATE_POST, {
     update(cache, { data }) {
       if (!data || !data?.createMessage) return;
-
       if (variables?.blogId || variables?.mediaId) {
         addMessageToThread(cache, data?.createMessage);
       } else {
