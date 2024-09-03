@@ -31,7 +31,7 @@ interface MenuProps {
 }
 
 const Menu = (props: MenuProps) => {
-  const { children, items = [], placement = "auto" } = props;
+  const { children, items = [], placement = "bottom" } = props;
   const tippyInstanceRef = useRef<Instance | null>(null);
 
   useEffect(() => {

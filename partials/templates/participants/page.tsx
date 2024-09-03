@@ -9,7 +9,7 @@ import React, {
   useState,
 } from "react";
 import { columns } from "./partials/table/User.table";
-import { useLazyQuery } from "@apollo/client";
+import { useLazyQuery, useMutation } from "@apollo/client";
 import {
   faClose,
   faEllipsisVertical,
@@ -53,6 +53,7 @@ import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import useNavigation from "hooks/useNavigation";
 import { faUsersGear } from "@fortawesome/pro-solid-svg-icons";
+import { REMOVE_USERS } from "@graphql/user.graphql";
 
 type TCollectionData = {
   items?: string[];
@@ -100,6 +101,7 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
     useState<TCollectionData>({});
   const debounceValue = useDebounce(participantSearchInput, 300);
   const router = useRouter();
+  const { toSpace } = useNavigation();
   // const spaceSlug = searchParams?.space || "";
   const tenant = params?.tenant;
 
@@ -114,6 +116,19 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
   const [viewItemsInAUserGroup, { data: singleGroupData }] = useLazyQuery(
     VIEW_ITEMS_IN_A_USER_GROUP,
   );
+
+  const [removeUser] = useMutation(REMOVE_USERS);
+
+  const handleRemoveUser = async () => {
+    try {
+      await removeUser({
+        variables: { userIds: selectedEntry?.map((item) => item?._id) || [] },
+      });
+      notification("success", "User deleted successfully");
+    } catch (error) {
+      notification("error", "User deleted failed");
+    }
+  };
 
   // toggle filter panel
   const toggleFilterPanel = () => {
@@ -418,12 +433,12 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
     }
   }, [filteredEntries, isShowSingleCollectionData]);
 
-  let inviteListRoute = "invited";
-  if (params?.space !== "home") {
-    inviteListRoute = inviteListRoute + `?space=${params.space}`;
-  }
-
-  const { toSpace } = useNavigation();
+  let inviteListRoute = toSpace({
+    page: routes.settings.space.invited,
+  });
+  // if (params?.space !== "home") {
+  //   inviteListRoute = inviteListRoute + `?space=${params.space}`;
+  // }
 
   const participants = toSpace({
     spaceType: params?.spaceType as string,
@@ -523,7 +538,7 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
                     {
                       icon: faTrash,
                       title: "Delete",
-                      handler: () => {},
+                      handler: handleRemoveUser,
                     },
                   ]}
                 >

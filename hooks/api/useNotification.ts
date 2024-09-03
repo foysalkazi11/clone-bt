@@ -11,7 +11,7 @@ import pushNotification from "utils/ui/pushNotification";
 
 const useNotification = (space: string) => {
   const { id } = useUser();
-  const { logo } = useTenant();
+  const { logo, id: tenantId } = useTenant();
 
   const router = useRouter();
 
