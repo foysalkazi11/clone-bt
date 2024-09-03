@@ -1,12 +1,12 @@
 @import "mixins";
 .tableWrapper {
-  border: 1px solid #cecece;
+  border: 1px solid var(--border);
   border-radius: 3px;
   overflow-x: auto;
 }
 .table {
   width: 100%;
-  background-color: white;
+  background-color: var(--background-light);
   table-layout: fixed;
   border-collapse: separate;
   font: inherit;
@@ -101,7 +101,7 @@
       }
     }
     td {
-      border-bottom: 1px solid #d6d6d6;
+      border-bottom: 1px solid var(--border);
     }
   }
   &__pagination {
