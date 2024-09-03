@@ -3725,6 +3725,8 @@ export type DirectMessageFragmentFragment = {
   createdAt?: any | null;
   _id?: string | null;
   content?: string | null;
+  tenantId?: string | null;
+  receiverId?: string | null;
   parentId?: string | null;
   totalReplies?: number | null;
   files?: Array<{
@@ -3782,6 +3784,8 @@ export type DirectMessageFragment = {
   createdAt?: any | null;
   _id?: string | null;
   content?: string | null;
+  tenantId?: string | null;
+  receiverId?: string | null;
   parentId?: string | null;
   totalReplies?: number | null;
   replies?: Array<{
@@ -3789,6 +3793,8 @@ export type DirectMessageFragment = {
     createdAt?: any | null;
     _id?: string | null;
     content?: string | null;
+    tenantId?: string | null;
+    receiverId?: string | null;
     parentId?: string | null;
     totalReplies?: number | null;
     files?: Array<{
@@ -3922,6 +3928,7 @@ export type OnDirectMessageSubscription = {
   __typename?: "Subscription";
   onUserMessageCreatedByParticipant: {
     __typename?: "Message";
+    tenantId?: string | null;
     _id?: string | null;
     plainContent?: string | null;
     senderId?: string | null;
@@ -3958,6 +3965,8 @@ export type DirectMessageQuery = {
       createdAt?: any | null;
       _id?: string | null;
       content?: string | null;
+      tenantId?: string | null;
+      receiverId?: string | null;
       parentId?: string | null;
       totalReplies?: number | null;
       replies?: Array<{
@@ -3965,6 +3974,8 @@ export type DirectMessageQuery = {
         createdAt?: any | null;
         _id?: string | null;
         content?: string | null;
+        tenantId?: string | null;
+        receiverId?: string | null;
         parentId?: string | null;
         totalReplies?: number | null;
         files?: Array<{
@@ -4082,6 +4093,8 @@ export type MyMutationMutation = {
     createdAt?: any | null;
     _id?: string | null;
     content?: string | null;
+    tenantId?: string | null;
+    receiverId?: string | null;
     parentId?: string | null;
     totalReplies?: number | null;
     replies?: Array<{
@@ -4089,6 +4102,8 @@ export type MyMutationMutation = {
       createdAt?: any | null;
       _id?: string | null;
       content?: string | null;
+      tenantId?: string | null;
+      receiverId?: string | null;
       parentId?: string | null;
       totalReplies?: number | null;
       files?: Array<{
@@ -7396,6 +7411,8 @@ export const DirectMessageFragmentFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
           { kind: "Field", name: { kind: "Name", value: "parentId" } },
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
         ],
@@ -7646,6 +7663,8 @@ export const DirectMessageFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
           { kind: "Field", name: { kind: "Name", value: "parentId" } },
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
         ],
@@ -10405,6 +10424,7 @@ export const OnDirectMessageDocument = {
                   kind: "FragmentSpread",
                   name: { kind: "Name", value: "Conversation" },
                 },
+                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
               ],
             },
           },
@@ -10837,6 +10857,8 @@ export const DirectMessageDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
           { kind: "Field", name: { kind: "Name", value: "parentId" } },
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
         ],
@@ -11071,6 +11093,8 @@ export const MyMutationDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
           { kind: "Field", name: { kind: "Name", value: "parentId" } },
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
         ],

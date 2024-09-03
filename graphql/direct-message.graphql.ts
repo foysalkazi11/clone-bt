@@ -40,7 +40,8 @@ gql(`
       displayName
       image
     }
-
+    tenantId
+    receiverId
     parentId
     totalReplies
   }
@@ -71,6 +72,7 @@ export const SUBSCRIBE_CONVERSATION = gql(`
       receiverId: $receiverId
     ) {
       ...Conversation
+      tenantId
     }
   }
 `);
