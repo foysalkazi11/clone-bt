@@ -23,8 +23,6 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
         if (isMyMessage) return prev;
 
         if (message.mediaId || message.blogId) {
-          addMessageToThread(cache, message);
-        } else {
           const variables: TSpaceMessageQuery = {
             order: MessageOrderType.Ascending,
             nextToken: "",
@@ -33,7 +31,10 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
             mediaId: message.mediaId || "",
             blogId: message.blogId || "",
           };
-          addCommentToMedia(cache, message, variables);
+          addMessageToThread(cache, message);
+          // addCommentToMedia(cache, message, variables);
+        } else {
+          addMessageToThread(cache, message);
         }
       },
     });
