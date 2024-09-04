@@ -37,16 +37,17 @@
   h3 {
     font-size: 2rem;
     font-weight: 600;
+    color: var(--foreground--dark);
   }
   span {
-    color: #3d8df5;
+    color: var(--foreground);
     font-size: 1.4rem;
     margin-top: 8px;
     font-weight: 600;
     display: block;
   }
   p {
-    color: #70778b;
+    color: var(--foreground);
     margin-left: 1rem;
     line-height: 2.4rem;
     font-size: 1.4rem;

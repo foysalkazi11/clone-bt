@@ -10,6 +10,7 @@ import getTimestamp from "utils/date/getTimestamp";
 import { useRoom } from "context/Room.context";
 import { MessageInput } from "@type/graphql";
 import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
+import useUpdateCacheMessage from "./useUpdateCacheMessage";
 
 interface IUsePost {
   selected: TSelectedMessage;
@@ -37,16 +38,12 @@ const usePostMessage = (
   const { id, name, image } = useUser();
   const { space, id: spaceId } = useSpace();
   const { roomSlug } = useRoom();
+  const handleUpdateCacheMessage = useUpdateCacheMessage();
 
   const [postMessage] = useMutation(CREATE_POST, {
     update(cache, { data }) {
       if (!data || !data?.createMessage) return;
-
-      if (variables?.blogId || variables?.mediaId) {
-        addMessageToThread(cache, data?.createMessage);
-      } else {
-        addCommentToMedia(cache, data?.createMessage, variables);
-      }
+      handleUpdateCacheMessage(cache, data?.createMessage);
     },
   });
   const [editMessage] = useMutation(EDIT_POST);

@@ -148,7 +148,9 @@
   width: 100%;
   max-width: 115rem;
   height: auto;
-  background-color: #fff;
+  background-color: var(--background-light);
+  border: 1px solid var(--border);
+  border-top: none;
   overflow: auto;
   // margin: 0 auto;
   padding: 2rem 2rem;

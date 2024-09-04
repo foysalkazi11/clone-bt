@@ -312,7 +312,7 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
 
   let participantsRoute = "participants";
   if (spaceId) {
-    participantsRoute = "space-participants";
+    participantsRoute = "space-participant";
   }
 
   const { toSpace } = useNavigation();

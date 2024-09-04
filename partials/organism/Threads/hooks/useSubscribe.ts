@@ -5,10 +5,12 @@ import { MessageOrderType, OnSpaceMessageSubscription } from "@type/graphql";
 import { useUser } from "context/Auth.context";
 import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 import { useCallback } from "react";
+import useUpdateCacheMessage from "./useUpdateCacheMessage";
 
 const useSubscribe = (space: string, subscribeToMore: any) => {
   const { id } = useUser();
   const { cache } = useApolloClient();
+  const handleUpdateCacheMessage = useUpdateCacheMessage();
   const onSubscribe = useCallback(() => {
     subscribeToMore({
       document: SUBSCRIBE_SPACE_MESSAGE,
@@ -21,21 +23,7 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
           ?.onCreateMessageBySpaceId;
         const isMyMessage = message.senderId === id;
         if (isMyMessage) return prev;
-
-        if (message.mediaId || message.blogId) {
-          const variables: TSpaceMessageQuery = {
-            order: MessageOrderType.Ascending,
-            nextToken: "",
-            prevToken: "",
-            space,
-            mediaId: message.mediaId || "",
-            blogId: message.blogId || "",
-          };
-
-          addCommentToMedia(cache, message, variables);
-        } else {
-          addMessageToThread(cache, message);
-        }
+        handleUpdateCacheMessage(cache, message);
       },
     });
   }, [cache, id, space, subscribeToMore]);

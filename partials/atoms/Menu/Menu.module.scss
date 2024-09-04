@@ -6,10 +6,10 @@
     //position: absolute;
     right: 0;
     top: 100%;
-    background-color: var(--background);
+    background-color: var(--background-light);
     border-radius: 0.8rem;
     // box-shadow: 1px 2px 4px var(--background-dark);
-    border: 1px solid var(--background-dark);
+    border: 1px solid var(--border);
     padding: 5px;
     min-width: 15rem;
     z-index: 9;
@@ -36,7 +36,7 @@
       }
 
       &:hover {
-        background-color: var(--background-light);
+        background-color: var(--background-dark);
       }
 
       i {
