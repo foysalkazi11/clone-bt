@@ -21,6 +21,7 @@ gql(`
     createdAt
     _id
     content
+    plainContent
     files {
       ...Content
     }
@@ -35,13 +36,15 @@ gql(`
     emojis {
       ...EmojiFragment
     }
+    senderId
     senderInfo {
-      _id
       displayName
-      image
+    }
+    receiverId
+    receiverInfo {
+      displayName
     }
     tenantId
-    receiverId
     parentId
     totalReplies
   }
@@ -71,8 +74,7 @@ export const SUBSCRIBE_CONVERSATION = gql(`
       tenantId: $tenantId
       receiverId: $receiverId
     ) {
-      ...Conversation
-      tenantId
+      ...DirectMessage
     }
   }
 `);
@@ -118,7 +120,7 @@ export const GET_MESSAGE_STREAM = gql(`
 `);
 
 export const CREATE_DIRECT_MESSAGE = gql(`
-  mutation MyMutation($input: MessageInput) {
+  mutation PostDirectMessage($input: MessageInput) {
     createDirectMessage(input: $input) {
       ...DirectMessage
     }

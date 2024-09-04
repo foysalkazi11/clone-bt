@@ -56,10 +56,9 @@ const usePostMessage = (
         _id: "UNKNOWN" + createdAt,
         space: spaceId,
         content: content.content,
+        senderId: id,
         senderInfo: {
-          _id: id,
           displayName: name,
-          image: image,
           __typename: "UserProfile",
         },
         files: [],

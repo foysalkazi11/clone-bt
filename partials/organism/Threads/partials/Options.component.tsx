@@ -53,7 +53,7 @@ const OptionDrawer: React.FC<DrawerProps> = (props) => {
   };
 
   const message = selected?.parent;
-  const isMyMessage = message?.senderInfo?._id === userId;
+  const isMyMessage = message?.senderId === userId;
 
   return (
     <Drawer.Portal>

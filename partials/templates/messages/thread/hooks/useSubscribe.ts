@@ -1,44 +1,32 @@
 import { useApolloClient } from "@apollo/client";
-import { addCommentToMedia, addMessageToThread } from "@graphql/cache/_thread";
-import { SUBSCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
-import { MessageOrderType, OnSpaceMessageSubscription } from "@type/graphql";
+import { addDirectMessageToThread } from "@graphql/cache/_message";
+import { SUBSCRIBE_CONVERSATION } from "@graphql/direct-message.graphql";
+import { OnDirectMessageSubscription } from "@type/graphql";
 import { useUser } from "context/Auth.context";
-import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
+import { useTenant } from "context/Tenant.context";
 import { useCallback } from "react";
 
-const useSubscribe = (space: string, subscribeToMore: any) => {
-  const { id } = useUser();
+const useSubscribe = (subscribeToMore: any) => {
+  const { id: receiverId } = useUser();
+  const { id: tenantId } = useTenant();
   const { cache } = useApolloClient();
   const onSubscribe = useCallback(() => {
     subscribeToMore({
-      document: SUBSCRIBE_SPACE_MESSAGE,
-      variables: { space },
+      document: SUBSCRIBE_CONVERSATION,
+      variables: { tenantId, receiverId },
       //@ts-ignore -> For not returning anything in updateQuery
       updateQuery: (prev, { subscriptionData }) => {
         if (!subscriptionData) return prev;
         if (!subscriptionData.data) return prev;
-        const message = (subscriptionData.data as OnSpaceMessageSubscription)
-          ?.onCreateMessageBySpaceId;
+        const message = (subscriptionData.data as OnDirectMessageSubscription)
+          ?.onUserMessageCreatedByParticipant;
 
-        const isMyMessage = message.senderInfo?._id === id;
+        const isMyMessage = message.senderId === receiverId;
         if (isMyMessage) return prev;
-        const variables: TSpaceMessageQuery = {
-          order: MessageOrderType.Ascending,
-          nextToken: "",
-          prevToken: "",
-          space,
-          mediaId: message.mediaId || "",
-          blogId: message.blogId || "",
-        };
-
-        if (message.mediaId || message.blogId) {
-          addMessageToThread(cache, message);
-        } else {
-          addCommentToMedia(cache, message, variables);
-        }
+        addDirectMessageToThread(cache, message);
       },
     });
-  }, [cache, id, space, subscribeToMore]);
+  }, [cache, receiverId, subscribeToMore, tenantId]);
   return onSubscribe;
 };
 

@@ -2,6 +2,7 @@ import { gql } from "@type/gql";
 
 gql(`
   fragment Notification on Notification {
+    tenant
     space
     userId
     type

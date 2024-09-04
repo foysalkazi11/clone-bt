@@ -19,3 +19,13 @@ Album
 Genre
 Year
 Track number
+
+Browser Chrome
+
+Hoquee message pathailo
+Hoquee -> Sender
+Hauquee -> Receiver
+
+Hauquee message pathailo
+Hauquee -> Sender
+Hoquee -> Receiver

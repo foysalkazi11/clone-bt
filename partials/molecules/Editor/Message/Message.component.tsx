@@ -369,23 +369,6 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
               </Tippy>
               <LinkTool editor={editor} />
               <FileTool setContents={setContents} />
-
-              {/* <ImageTool tenant={tenant} setImages={setImages} /> */}
-              {/* <Tippy content="Image">
-                <div className={styles.upload}>
-                  <label htmlFor="image-upload" className={getBtnClass()}>
-                    <Icon icon={faImage} size={13} />
-                  </label>
-                  <input
-                    ref={fileRef}
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    id="image-upload"
-                    onChange={(e) => onUpload(e.target.files!)}
-                  />
-                </div>
-              </Tippy> */}
             </div>
             {!isMd && (
               <SubmitButton

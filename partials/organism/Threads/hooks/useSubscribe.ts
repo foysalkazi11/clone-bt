@@ -21,7 +21,7 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
         if (!subscriptionData.data) return prev;
         const message = (subscriptionData.data as OnSpaceMessageSubscription)
           ?.onCreateMessageBySpaceId;
-        const isMyMessage = message.senderInfo?._id === id;
+        const isMyMessage = message.senderId === id;
         if (isMyMessage) return prev;
         handleUpdateCacheMessage(cache, message);
       },

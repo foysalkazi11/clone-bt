@@ -18,14 +18,14 @@ const usePagination = (
           const { id } = entry.target;
           const { items, nextToken, prevToken } =
             data?.listDirectMessagesForAUser!;
-          if (id === "top" && nextToken && !loading) {
+          if (id === "top" && nextToken !== "" && !loading) {
             prevPosition.current = "";
             fetchMore({
               variables: {
                 nextToken,
               },
             });
-          } else if (id === "bottom" && prevToken && !loading) {
+          } else if (id === "bottom" && prevToken !== "" && !loading) {
             prevPosition.current = items[0]._id!;
             fetchMore({
               variables: {

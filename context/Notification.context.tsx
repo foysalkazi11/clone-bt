@@ -18,7 +18,7 @@ const DEFAULT_NOTIFICATION: Notification = {
   rooms: 0,
   participants: 0,
   saved: 0,
-  mentions: 1,
+  mentions: 0,
   messages: 0,
   apps: 0,
   contents: 0,
@@ -26,9 +26,12 @@ const DEFAULT_NOTIFICATION: Notification = {
 };
 interface INotificationContext {
   notification: Notification;
+  onResetNotification: (key: keyof Notification) => void;
 }
+
 const NotificationContext = createContext<INotificationContext>({
   notification: DEFAULT_NOTIFICATION,
+  onResetNotification: () => {},
 });
 
 const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
@@ -90,7 +93,7 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
 
       // Pushing Notification
       pushNotification({
-        title: `${mention.spaceInfo?.name} : ${mention.senderInfo?.displayName}`,
+        title: `${mention.spaceInfo?.name!} : ${mention.senderInfo?.displayName}`,
         body: `You have a new mention`,
         icon: logo,
         tag: "mention",
@@ -110,17 +113,17 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
       if (!conversation) return;
 
       // addNotification(cache, space, "messages");
-      addConversation(cache, space, conversation);
+      addConversation(cache, conversation, { myself: id, space });
 
       // Sidemenu count update
       setNotification((prev) => ({
         ...prev,
-        mentions: (prev.mentions || 0) + 1,
+        messages: (prev.messages || 0) + 1,
       }));
 
       // Pushing Notification
       pushNotification({
-        title: `${conversation.senderInfo?.displayName} : ${conversation.receiverInfo?.displayName}`,
+        title: `${conversation.senderInfo?.displayName}`,
         body: conversation.plainContent!,
         icon: logo,
         tag: "message",
@@ -130,8 +133,15 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
     },
   });
 
+  const onResetNotification = (key: keyof Notification) => {
+    setNotification((prev) => ({
+      ...prev,
+      [key]: 0,
+    }));
+  };
+
   return (
-    <NotificationContext.Provider value={{ notification }}>
+    <NotificationContext.Provider value={{ notification, onResetNotification }}>
       {children}
     </NotificationContext.Provider>
   );

@@ -1,6 +1,6 @@
 import { ApolloCache, Reference } from "@apollo/client";
 import { GET_CONVERSATION } from "@graphql/direct-message.graphql";
-import { ConversationFragment } from "@type/graphql";
+import { ConversationFragment, DirectMessageFragment } from "@type/graphql";
 
 export const QUERY_POLICIES = {
   listChatsUsers: {
@@ -54,9 +54,16 @@ export const QUERY_POLICIES = {
 /** To add chat to the conversation list */
 export const addConversation = (
   cache: ApolloCache<object>,
-  space: string,
-  conversation: ConversationFragment,
+  message: DirectMessageFragment,
+  properties: {
+    space: string;
+    myself: string;
+  },
 ) => {
+  const { space, myself } = properties;
+  const otherSelf =
+    message.receiverId === myself ? message.senderId : message.receiverId;
+
   const conversations = cache.readQuery({
     query: GET_CONVERSATION,
     variables: {
@@ -74,14 +81,27 @@ export const addConversation = (
   // To check if the conversation already exists and if exist we are modifying immidiately to reduce time complexity
   let isExisting = false;
   const modifiedChats = conversations.listChatsUsers?.participants?.map(
-    (member) => {
-      // if (member?.receiverInfo?._id === conversation.receiverInfo?._id) {
-      //   isExisting = true;
-      //   return { ...member, ...conversation };
-      // } else {
-      //   return member;
-      // }
-      return member;
+    (participant) => {
+      const participantId =
+        participant.receiverId === myself
+          ? participant.senderId
+          : participant.receiverId;
+
+      if (otherSelf === participantId) {
+        isExisting = true;
+        return {
+          __typename: message.__typename,
+          _id: message._id,
+          senderId: message.senderId,
+          senderInfo: message.senderInfo,
+          receiverId: message.receiverId,
+          receiverInfo: message.receiverInfo,
+          createdAt: message.createdAt,
+          plainContent: message.plainContent,
+        };
+      } else {
+        return participant;
+      }
     },
   );
 
@@ -101,7 +121,7 @@ export const addConversation = (
         ...conversations.listChatsUsers,
         participants: isExisting
           ? modifiedChats
-          : [...conversations.listChatsUsers.participants, conversation],
+          : [...conversations.listChatsUsers.participants, message],
       },
     },
   });
@@ -109,7 +129,7 @@ export const addConversation = (
 
 export function addDirectMessageToThread(
   cache: ApolloCache<object>,
-  message: Message,
+  message: DirectMessageFragment,
 ) {
   const cacheId = cache.identify(message);
   if (!cacheId) return;

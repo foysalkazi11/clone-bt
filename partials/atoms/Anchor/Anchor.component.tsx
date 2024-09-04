@@ -17,10 +17,14 @@ interface AnchorProps {
   onClick?: () => void;
 }
 const Anchor: React.FC<AnchorProps> = (props) => {
-  const { href, className, children } = props;
+  const { href, className, children, onClick } = props;
   const { navigate } = usePanel();
+  const onClickHandler = () => {
+    if (onClick) onClick();
+    navigate("right", href);
+  };
   return (
-    <button className={className} onClick={() => navigate("right", href)}>
+    <button className={className} onClick={onClickHandler}>
       <Link href={href}>{children}</Link>
     </button>
   );
