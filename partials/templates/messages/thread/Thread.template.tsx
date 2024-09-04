@@ -110,7 +110,7 @@ const MessageThread = (props: MessageThreadProps) => {
   const [showDrawer, setShowDrawer] = useState(false);
   const [showEditor, setShowEditor] = useState(false);
 
-  const onSubscribe = useSubscribe(id, subscribeToMore);
+  const onSubscribe = useSubscribe(subscribeToMore);
   const { topRef, bottomRef } = usePagination(
     data!,
     loading,
@@ -199,6 +199,7 @@ const MessageThread = (props: MessageThreadProps) => {
         <div id="bottom" ref={bottomRef} />
         <Streams
           selected={selected}
+          // @ts-ignore
           streams={posts}
           streamsElements={postsRef.current}
           onModal={modal.onShow}

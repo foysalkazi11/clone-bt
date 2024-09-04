@@ -5,12 +5,15 @@ import { addCommentToMedia, addMessageToThread } from "@graphql/cache/_thread";
 import { CREATE_POST, EDIT_POST } from "@graphql/thread.graphql";
 import { useUser } from "context/Auth.context";
 import { useSpace } from "context/Space.context";
-import { useCallback } from "react";
+import { cache, useCallback } from "react";
 import getTimestamp from "utils/date/getTimestamp";
 import { useRoom } from "context/Room.context";
 import { DirectMessageFragment, MessageInput } from "@type/graphql";
 import { CREATE_DIRECT_MESSAGE } from "@graphql/direct-message.graphql";
-import { addDirectMessageToThread } from "@graphql/cache/_message";
+import {
+  addConversation,
+  addDirectMessageToThread,
+} from "@graphql/cache/_message";
 
 interface IUsePost {
   selected: TSelectedMessage;
@@ -25,22 +28,19 @@ const usePostMessage = (
   data: IUsePost,
   variables: any,
 ) => {
-  const {
-    receiver,
-    selected,
-    memberId,
-    messagePointer,
-    mediaId = "",
-    blogId = "",
-  } = data;
-  const { id, name, image } = useUser();
-  const { space, id: spaceId } = useSpace();
+  const { receiver, selected, mediaId = "", blogId = "" } = data;
+  const { id, name } = useUser();
+  const { id: spaceId } = useSpace();
   const { roomSlug } = useRoom();
 
   const [postMessage] = useMutation(CREATE_DIRECT_MESSAGE, {
     update(cache, { data }) {
       if (!data || !data?.createDirectMessage) return;
       addDirectMessageToThread(cache, data?.createDirectMessage);
+      addConversation(cache, data?.createDirectMessage, {
+        space: spaceId,
+        myself: id,
+      });
     },
   });
   const [editMessage] = useMutation(EDIT_POST);
@@ -63,12 +63,17 @@ const usePostMessage = (
               }
             : null,
         emojis: [],
+        senderId: id,
         senderInfo: {
-          _id: id,
           displayName: name,
-          image: image,
           __typename: "UserProfile",
         },
+        receiverId: receiver,
+        receiverInfo: {
+          __typename: "UserProfile",
+          displayName: "Receiver Name",
+        },
+        tenantId: "",
         parentId: selected.parent?._id ?? "",
         totalReplies: 0,
         replies: [],
@@ -104,11 +109,9 @@ const usePostMessage = (
       onReset();
     },
     [
-      selected.sibling,
-      selected.parent?._id,
+      selected,
       id,
       name,
-      image,
       spaceId,
       roomSlug,
       onReset,

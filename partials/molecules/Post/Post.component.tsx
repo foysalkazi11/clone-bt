@@ -33,6 +33,8 @@ import { useParams } from "next/navigation";
 import { ContentFragment } from "@type/graphql";
 import ContentPreview from "../Editor/Message/partials/ContentPreview";
 import Content from "../Content/Content.component";
+import imagePaths from "configs/images";
+import { useTenant } from "context/Tenant.context";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -86,6 +88,7 @@ const Post = (props: PostProps) => {
 
   const {
     _id,
+    senderId,
     senderInfo,
     siblingMessage,
     spaceInfo,
@@ -100,6 +103,7 @@ const Post = (props: PostProps) => {
   } = message;
   const { profile } = useParams<MessageParams>();
   const { id: userId } = useUser();
+  const { id: tenant } = useTenant();
 
   const { navigate } = usePanel();
   const navigation = useNavigation();
@@ -119,7 +123,7 @@ const Post = (props: PostProps) => {
 
   const participantURL = navigation.toSpace({
     page: routes.library.participants,
-    extension: [senderInfo?._id!],
+    extension: [senderId!],
   });
 
   const data = (blogs && blogs?.length > 0 && blogs[0]) || null;
@@ -149,7 +153,11 @@ const Post = (props: PostProps) => {
     >
       <button onClick={() => navigate("right", participantURL)}>
         <Link href={participantURL}>
-          <Avatar size="4rem" src={senderInfo?.image} className="mr-20" />
+          <Avatar
+            size="4rem"
+            src={imagePaths.profile(tenant, senderId!, "avatar", true)}
+            className="mr-20"
+          />
         </Link>
       </button>
       <div className={styles.post__content}>
@@ -192,10 +200,10 @@ const Post = (props: PostProps) => {
                   iconSize={15}
                   onClick={onReply}
                 />
-                {senderInfo?._id === userId && (
+                {senderId === userId && (
                   <Menu
                     items={[
-                      ...(senderInfo?._id === userId
+                      ...(senderId === userId
                         ? [
                             {
                               title: "Edit",

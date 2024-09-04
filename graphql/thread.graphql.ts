@@ -1,4 +1,5 @@
 import { gql } from "@type";
+
 export const GET_SPACE_MESSAGES = gql(`
   query SpaceMessage(
     $space: String!
@@ -160,10 +161,9 @@ gql(`
     createdAt
     mediaId
     blogId
+    senderId
     senderInfo {
-      _id
       displayName
-      image
     }
     files {
       ...Content

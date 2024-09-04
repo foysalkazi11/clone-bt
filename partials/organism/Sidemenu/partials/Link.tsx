@@ -51,9 +51,9 @@ const Link = (props: LinkProps) => {
     >
       <Icon className={styles.link__icon} icon={icon} size={size} />
       <h4>{title}</h4>
-      {/* {notification && +notification !== 0 && (
+      {notification && +notification !== 0 ? (
         <span className={styles.link__notification}>{notification}</span>
-      )} */}
+      ) : null}
     </Anchor>
   );
 };

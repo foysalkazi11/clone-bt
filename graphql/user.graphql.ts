@@ -51,7 +51,7 @@ export const GET_SPACE_ROLE = gql(`
 `);
 
 export const REMOVE_USERS = gql(`
- mutation RemoveUsers($userIds: [String!]!) {
-  removeUsers(userIds: $userIds)
-}
+  mutation RemoveUsers($input: RemoveUsersInput!) {
+    removeUsers(input: $input)
+  }
 `);

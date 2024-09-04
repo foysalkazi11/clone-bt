@@ -51,15 +51,7 @@ interface SidemenuProps {
 }
 
 const Sidemenu: React.FC<SidemenuProps> = (props) => {
-  const {
-    isHome,
-    float = false,
-    open = true,
-    params,
-    spaces,
-    libraries,
-    settings,
-  } = props;
+  const { isHome, float = false, params, spaces, libraries, settings } = props;
   const { space } = params;
 
   const { image } = useUser();
@@ -82,7 +74,6 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
   const isMobile = useMediaQuery("md");
 
   const router = useRouter();
-  console.log(left);
   return (
     <Panel
       always
@@ -125,7 +116,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
             <LibraryMenu libraries={libraries} activeMenu={activeMenu} />
           ) : null}
           {active === "Settings" && settings.length ? (
-            <SettingsMenu menus={settings} activeMenu={activeMenu} />
+            <SettingsMenu activeMenu={activeMenu} menus={settings} />
           ) : null}
         </nav>
         <footer className={styles.menu__footer}>

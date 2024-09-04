@@ -148,7 +148,7 @@
   overflow-y: auto; // Vertical scrolling, scrollbar appears only when needed
   overflow-x: hidden; // No horizontal scrollbar
   height: calc(
-    100vh - (var(--center-panel-header) + var(--center-panel-header) + 92px)
+    100vh - (var(--center-panel-header) + var(--center-panel-header) + 102px)
   );
   width: 100%;
 

@@ -25,6 +25,7 @@ const Message = (message: ConversationFragment) => {
     receiverId,
     receiverInfo,
   } = message;
+
   const { id } = useUser();
   const { id: tenant } = useTenant();
   const navigation = useNavigation();
@@ -63,10 +64,13 @@ const Message = (message: ConversationFragment) => {
         <div className={styles.message__content}>
           <header className={styles.message__title}>
             <Status online={status[userInfo?._id!]} />
-            <h3>{message?.receiverInfo?.displayName}</h3>
+            <h3>{userInfo?.displayName}</h3>
             <span>{date}</span>
           </header>
-          <p className={styles.message__text}>{plainContent}</p>
+          <p className={styles.message__text}>
+            <b style={{ fontWeight: 500 }}>{senderId === id ? "You: " : ""}</b>
+            {plainContent}
+          </p>
         </div>
       </article>
     </Link>

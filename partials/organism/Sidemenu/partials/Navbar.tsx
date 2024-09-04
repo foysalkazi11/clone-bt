@@ -70,16 +70,8 @@ const LibraryMenu = (props: LibraryMenuProps) => {
   const isRoom = room !== "room";
   const isMeetup = room !== "meetup";
 
-  const { notification } = useNotification();
-
-  // const { data } = useQuery(GET_ARCHIVES, {
-  //   variables: {
-  //     spaceId: space,
-  //     // roomId: slug,
-  //   },
-  // });
-
   const archives = useShelves();
+  const { notification, onResetNotification } = useNotification();
   return (
     <div className={styles.menuScroll}>
       {archives?.map((archive) => (
@@ -110,10 +102,8 @@ const LibraryMenu = (props: LibraryMenuProps) => {
           icon={menu.icon}
           rightPanel
           active={activeMenu.includes(menu.link)}
-          notification={notification ? notification[menu.link as TMenuKey] : 0}
-          // onResetNotification={() =>
-          //   resetNotification(cache, space, menu.link as any)
-          // }
+          notification={notification[menu.link as TMenuKey]!}
+          onResetNotification={() => onResetNotification(menu.link as TMenuKey)}
         />
       ))}
     </div>

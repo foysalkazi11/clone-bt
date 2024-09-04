@@ -122,7 +122,12 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
   const handleRemoveUser = async () => {
     try {
       await removeUser({
-        variables: { userIds: selectedEntry?.map((item) => item?._id) || [] },
+        variables: {
+          input: {
+            space: spaceSlug,
+            userIds: selectedEntry?.map((item) => item?._id) || [],
+          },
+        },
       });
       notification("success", "User deleted successfully");
     } catch (error) {
