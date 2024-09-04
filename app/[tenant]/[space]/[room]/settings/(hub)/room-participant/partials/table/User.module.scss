@@ -5,7 +5,7 @@
 
   &__name {
     text-transform: capitalize;
-    color: #0c152e;
+    color: var(--foreground);
     font-weight: 500;
     display: flex;
     align-items: center;
@@ -19,7 +19,7 @@
 
 .name {
   text-transform: capitalize;
-  color: #0c152e;
+  color: var(--foreground);
   font-weight: 500;
   display: flex;
   align-items: center;
@@ -32,7 +32,7 @@
 }
 
 .menu {
-  border: 1px solid #707070;
+  border: 1px solid var(--border);
   border-radius: 50%;
   height: 2.8rem;
   width: 2.8rem;

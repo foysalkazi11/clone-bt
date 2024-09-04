@@ -189,8 +189,8 @@ div[data-html2canvas-ignore] {
 .tooltip_design_system {
   font-size: 1.2rem;
   color: var(--foreground);
-  border: 1px solid var(--foreground-light);
-  background-color: var(--background);
+  border: 1px solid var(--border);
+  background-color: var(--background-light);
   // box-shadow: 0px 4px 4px 0px #55555540;
   border-radius: 0.6rem;
   padding: 0.8rem 1rem;
@@ -230,26 +230,26 @@ div[data-html2canvas-ignore] {
 
 #tooltip[data-popper-placement^="top"] > #arrow::before {
   box-shadow: 4px 4px 4px 0px $tooltip-shadow; /* Bottom shadow for top placement */
-  border-bottom: 1px solid var(--foreground-light);
-  border-right: 1px solid var(--foreground-light);
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
 }
 
 #tooltip[data-popper-placement^="bottom"] > #arrow::before {
   box-shadow: 0 -4px 4px 0px $tooltip-shadow; /* Top shadow for bottom placement */
-  border-top: 1px solid var(--foreground-light);
-  border-left: 1px solid var(--foreground-light);
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
 }
 
 #tooltip[data-popper-placement^="left"] > #arrow::before {
   box-shadow: 4px 0 4px 0px $tooltip-shadow; /* Right shadow for left placement */
-  border-bottom: 1px solid var(--foreground-light);
-  border-left: 1px solid var(--foreground-light);
+  border-bottom: 1px solid var(--border);
+  border-left: 1px solid var(--border);
 }
 
 #tooltip[data-popper-placement^="right"] > #arrow::before {
   box-shadow: -4px 0 4px 0px $tooltip-shadow; /* Left shadow for right placement */
-  border-top: 1px solid var(--foreground-light);
-  border-right: 1px solid var(--foreground-light);
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
 }
 
 #arrow {

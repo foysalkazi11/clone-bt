@@ -1,7 +1,7 @@
 import React from "react";
 import { Table as TableType, flexRender } from "@tanstack/react-table";
 
-import styles from "./Table.module.scss";
+import styles from "../Table/Table.module.scss";
 import Pagination from "../Pagination/Pagination.component";
 
 interface TableProps {
@@ -17,14 +17,19 @@ const Table = (props: TableProps) => {
   const { table, pagination = false, className } = props;
 
   return (
-    <div className={`${className} ${styles.table__wrapper}`}>
+    <div className={`${className} ${styles.tableWrapper}`}>
       <table className={styles.table}>
         <thead>
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
               {headerGroup.headers.map((header) => (
                 <th key={header.id} style={{ width: header.getSize() }}>
-                  {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                  {header.isPlaceholder
+                    ? null
+                    : flexRender(
+                        header.column.columnDef.header,
+                        header.getContext(),
+                      )}
                 </th>
               ))}
             </tr>
@@ -34,7 +39,9 @@ const Table = (props: TableProps) => {
           {table.getRowModel().rows.map((row) => (
             <tr key={row.id}>
               {row.getVisibleCells().map((cell) => (
-                <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                <td key={cell.id}>
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </td>
               ))}
             </tr>
           ))}

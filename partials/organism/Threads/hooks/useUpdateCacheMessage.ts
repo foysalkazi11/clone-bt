@@ -10,17 +10,31 @@ const useUpdateCacheMessage = () => {
   ) => {
     const { mediaId, blogId, roomInfo, spaceInfo } = message;
 
-    const variables: TSpaceMessageQuery = {
+    const variablesHub: TSpaceMessageQuery = {
       messageId: "",
       nextToken: "",
       order: MessageOrderType.Ascending,
       prevToken: "",
       receiver: "",
       room: "",
-      space: spaceInfo?.slug || "",
+      space: "home",
       user: "",
     };
-    addCommentToMedia(cache, message, variables);
+    addCommentToMedia(cache, message, variablesHub);
+
+    if (spaceInfo?.slug !== "home") {
+      const variablesSpace: TSpaceMessageQuery = {
+        messageId: "",
+        nextToken: "",
+        order: MessageOrderType.Ascending,
+        prevToken: "",
+        receiver: "",
+        room: "",
+        space: spaceInfo?.slug || "",
+        user: "",
+      };
+      addCommentToMedia(cache, message, variablesSpace);
+    }
 
     if (mediaId || blogId) {
       const variables: TSpaceMessageQuery = {

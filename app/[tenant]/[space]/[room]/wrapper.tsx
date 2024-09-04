@@ -53,8 +53,16 @@ const StreamLayout = ({ children }: any) => {
     return settingsPaths.some((path) => pathname.includes(path));
   };
 
+  // const Wrapper =
+  //   (isHome && isSettingsPath(pathname)) || isSettingsPath(pathname)
+  //     ? Fragment
+  //     : Panel;
+
   const Wrapper =
-    (isHome && isSettingsPath(pathname)) || isSettingsPath(pathname)
+    (isHome && pathname.includes("settings")) ||
+    pathname.includes("/settings/space-participant") ||
+    pathname.includes("/settings/room-participant") ||
+    pathname.includes("/settings/invited")
       ? Fragment
       : Panel;
 

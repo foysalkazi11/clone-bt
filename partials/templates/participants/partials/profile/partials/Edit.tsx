@@ -155,17 +155,17 @@ const Edituser = ({ member, userFilterInput = {} }: EditUserProps) => {
           <Textfield name="lastName" label="Last Name" />
         </fieldset>
         <fieldset className="col-12">
-          <Textfield name="email" label="Email Address" />
+          <Textfield name="email" label="Email Address" disabled />
         </fieldset>
         <fieldset className={isMd ? "col-12" : "col-6"}>
-          <Textfield name="phoneNumber" label="Phone" />
+          <Textfield name="phoneNumber" label="Phone" disabled />
         </fieldset>
         <div
           className={isMd ? "col-12" : "col-6"}
           style={{ position: "relative" }}
         >
           <fieldset>
-            <Textfield name="location" label="Country" />
+            <Textfield name="location" label="Country" disabled />
           </fieldset>
         </div>
 

@@ -363,7 +363,9 @@ export const SelectedUserContainer = ({
 }) => {
   return (
     <fieldset className={styles.selectedUserContainer}>
-      <legend className={styles.selectedUserContainer__legend}>Users</legend>
+      <legend className={styles.selectedUserContainer__legend}>
+        Selected Users/Emails
+      </legend>
       {selectedUser?.map((item, index) => (
         <TippyTooltip
           key={index}
