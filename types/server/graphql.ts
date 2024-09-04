@@ -1602,10 +1602,14 @@ export type Mutation = {
   leaveASpace: Scalars["String"]["output"];
   muteASpace: Scalars["Boolean"]["output"];
   removeASpace: Scalars["String"]["output"];
+  removeAllInternalEntity: Scalars["String"]["output"];
+  removeAllTenantMedias: Scalars["String"]["output"];
   removeMemberFromASpace: Scalars["String"]["output"];
   removeMemberFromASpaceRoom: Scalars["String"]["output"];
   removeUserFromTenant: Scalars["String"]["output"];
   removeUsers: Scalars["String"]["output"];
+  toggleMuteStatusForABlog: Scalars["Boolean"]["output"];
+  toggleMuteStatusForAMedia: Scalars["Boolean"]["output"];
   togglePinMessage: Scalars["Boolean"]["output"];
   toggleUserOnlineStatus?: Maybe<UserOnlineStatus>;
   updateAGroup: Group;
@@ -1854,6 +1858,14 @@ export type MutationRemoveASpaceArgs = {
   spaceId: Scalars["String"]["input"];
 };
 
+export type MutationRemoveAllInternalEntityArgs = {
+  tenantDBId: Scalars["String"]["input"];
+};
+
+export type MutationRemoveAllTenantMediasArgs = {
+  tenantDBId: Scalars["String"]["input"];
+};
+
 export type MutationRemoveMemberFromASpaceArgs = {
   input: RemoveMemberFromASpaceInput;
 };
@@ -1867,7 +1879,15 @@ export type MutationRemoveUserFromTenantArgs = {
 };
 
 export type MutationRemoveUsersArgs = {
-  userIds: Array<Scalars["String"]["input"]>;
+  input: RemoveUsersInput;
+};
+
+export type MutationToggleMuteStatusForABlogArgs = {
+  blogId: Scalars["String"]["input"];
+};
+
+export type MutationToggleMuteStatusForAMediaArgs = {
+  mediaId: Scalars["String"]["input"];
 };
 
 export type MutationTogglePinMessageArgs = {
@@ -1920,6 +1940,14 @@ export type MutationWithdrawTenantInviteArgs = {
   token: Scalars["String"]["input"];
 };
 
+export type MuteStatus = {
+  __typename?: "MuteStatus";
+  mutedRoomList: Array<Scalars["String"]["output"]>;
+  mutedSpaceList: Array<Scalars["String"]["output"]>;
+  unMutedBlogList: Array<Scalars["String"]["output"]>;
+  unMutedMediaList: Array<Scalars["String"]["output"]>;
+};
+
 export type NewGroupItemsCount = {
   __typename?: "NewGroupItemsCount";
   _id: Scalars["ID"]["output"];
@@ -1950,6 +1978,7 @@ export type Notification = {
   rooms?: Maybe<Scalars["Int"]["output"]>;
   saved?: Maybe<Scalars["Int"]["output"]>;
   space?: Maybe<Scalars["String"]["output"]>;
+  tenant?: Maybe<Scalars["String"]["output"]>;
   type?: Maybe<NotificationType>;
   userId?: Maybe<Scalars["String"]["output"]>;
 };
@@ -2117,8 +2146,11 @@ export type Query = {
   getAllSpacesGlobal: SpacesWithPagination;
   getBasicSpaceInfoById: BasicSpace;
   getBasicSpaceRoomById: SpaceRoom;
+  getBlogMuteStatus: Scalars["Boolean"]["output"];
   getBreadCrumb: BreadCrumb;
   getFileLoadingStatus: Scalars["Boolean"]["output"];
+  getMediaMuteStatus: Scalars["Boolean"]["output"];
+  getMuteStatus: MuteStatus;
   getMySpaceEvents: Array<SimpleSpaceEvent>;
   getMySpaceRole: SpaceRoleType;
   getMySpaces: Array<Space>;
@@ -2287,11 +2319,19 @@ export type QueryGetBasicSpaceRoomByIdArgs = {
   spaceRoomId: Scalars["ID"]["input"];
 };
 
+export type QueryGetBlogMuteStatusArgs = {
+  blogId: Scalars["String"]["input"];
+};
+
 export type QueryGetBreadCrumbArgs = {
   input: GetBreadCrumbInput;
 };
 
 export type QueryGetFileLoadingStatusArgs = {
+  mediaId: Scalars["String"]["input"];
+};
+
+export type QueryGetMediaMuteStatusArgs = {
   mediaId: Scalars["String"]["input"];
 };
 
@@ -2417,6 +2457,12 @@ export type RemoveMemberFromASpaceRoomInput = {
   spaceId: Scalars["String"]["input"];
   spaceRoomId: Scalars["String"]["input"];
   userId: Scalars["String"]["input"];
+};
+
+export type RemoveUsersInput = {
+  room?: InputMaybe<Scalars["String"]["input"]>;
+  space?: InputMaybe<Scalars["String"]["input"]>;
+  userIds: Array<Scalars["String"]["input"]>;
 };
 
 export type ReplyMessageInput = {
@@ -2795,7 +2841,8 @@ export type SubscriptionOnCreateMessageByRoomArgs = {
 };
 
 export type SubscriptionOnCreateMessageBySpaceIdArgs = {
-  space: Scalars["String"]["input"];
+  space?: InputMaybe<Scalars["String"]["input"]>;
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type SubscriptionOnCreateMessageMentionedArgs = {
@@ -7145,7 +7192,7 @@ export type SpaceRoleQuery = {
 };
 
 export type RemoveUsersMutationVariables = Exact<{
-  userIds: Array<Scalars["String"]["input"]> | Scalars["String"]["input"];
+  input: RemoveUsersInput;
 }>;
 
 export type RemoveUsersMutation = {
@@ -19326,19 +19373,13 @@ export const RemoveUsersDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "userIds" },
+            name: { kind: "Name", value: "input" },
           },
           type: {
             kind: "NonNullType",
             type: {
-              kind: "ListType",
-              type: {
-                kind: "NonNullType",
-                type: {
-                  kind: "NamedType",
-                  name: { kind: "Name", value: "String" },
-                },
-              },
+              kind: "NamedType",
+              name: { kind: "Name", value: "RemoveUsersInput" },
             },
           },
         },
@@ -19352,10 +19393,10 @@ export const RemoveUsersDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "userIds" },
+                name: { kind: "Name", value: "input" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "userIds" },
+                  name: { kind: "Name", value: "input" },
                 },
               },
             ],
