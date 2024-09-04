@@ -22,7 +22,8 @@
   &__editor {
     width: 100%;
     padding: 1.5rem;
-    box-shadow: 0 -7px 7px -1px rgba(0, 0, 0, 0.04);
+    // box-shadow: 0 -7px 7px -1px rgba(0, 0, 0, 0.04);
+    border-top: 1px solid var(--border);
   }
 }
 
@@ -88,7 +89,7 @@
   align-items: center;
   margin: 2rem 1.5rem;
   padding-bottom: 2rem;
-  border-bottom: 1px solid #ececec;
+  border-bottom: 1px solid var(--border);
   &__ratingBy {
     font-size: 1.2rem;
     font-weight: 400;
@@ -112,7 +113,7 @@
 .messagePanelHeader {
   width: 100%;
   padding: 2rem 1.5rem;
-  border-bottom: 1px solid #d4d4d4;
+  border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   gap: 1rem;

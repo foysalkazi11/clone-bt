@@ -34,7 +34,7 @@ $primaryColor: var(--primary);
 }
 
 .chip {
-  background-color: white;
+  background-color: var(--background);
   padding: 1rem;
   border-radius: 2.5rem;
   text-align: center;

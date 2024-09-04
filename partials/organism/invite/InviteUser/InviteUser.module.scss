@@ -17,7 +17,7 @@
     font-size: 14px;
     font-weight: 400;
     line-height: 18.62px;
-    color: #0c152e;
+    color: var(--foreground-dark);
   }
 
   &__role {
@@ -65,7 +65,7 @@
   // margin-top: 2rem;
   min-height: 5rem;
   legend {
-    color: #70778b;
+    color: var(--foreground-dark);
     font-size: 1.4rem;
   }
 
