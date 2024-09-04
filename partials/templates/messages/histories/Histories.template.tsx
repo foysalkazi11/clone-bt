@@ -4,13 +4,9 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faSearch } from "@fortawesome/pro-light-svg-icons";
 import { GET_CONVERSATION } from "@graphql/direct-message.graphql";
-import useNavigation from "hooks/useNavigation";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import React, { Fragment, useState } from "react";
-import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import createNumArray from "utils/arrar/createNumArray";
-import routes from "routes";
 import Message from "app/[tenant]/[space]/[room]/messages/partials/Message.component";
 import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
 
@@ -21,7 +17,7 @@ const MessageList = () => {
     variables: {
       input: {
         space: showAll ? "home" : params.space ?? "",
-        room: params.room !== "room" || !showAll ? params.room : "",
+        room: showAll ? "" : params.room !== "room" ? params.room : "",
         limit: 10,
         nextToken: "",
       },
