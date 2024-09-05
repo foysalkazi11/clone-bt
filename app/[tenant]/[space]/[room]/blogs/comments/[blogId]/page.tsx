@@ -1,29 +1,30 @@
 "use client";
+import { useMutation, useQuery } from "@apollo/client";
+import { TMenu } from "@atomic/atoms/Menu/Menu.component";
+import notification from "@atomic/atoms/Notification.component";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import Comments, {
   CommentsProps,
 } from "@atomic/templates/comments/Comments.component";
-import { getImage } from "@atomic/templates/contents/ContentList.component";
-import { icon } from "@fortawesome/fontawesome-svg-core";
 import {
-  LinkTypeEnum,
-  MediaTypeEnum,
-  MessageOrderType,
-  SpaceBlog,
-} from "@type/graphql";
-import { useUser } from "context/Auth.context";
-import useGetBlogDetails from "hooks/api/useGetBlogDetails";
+  faCommentSlash,
+  faBarsStaggered,
+  faHexagonXmark,
+} from "@fortawesome/pro-light-svg-icons";
+import {
+  GET_BLOG_MUTE_STATUS,
+  TOGGLE_MUTE_STATUS_FOR_BLOG,
+} from "@graphql/blog.graphql";
+import { MessageOrderType } from "@type/graphql";
 import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
-import useUpdateMediaRating from "hooks/api/useUpdateMediaRating";
 import useNavigation from "hooks/useNavigation";
-import React, { useCallback } from "react";
+import React from "react";
 import routes from "routes";
 
 const BlogComments = ({ params }: PageProps) => {
   const { tenant, space, blogId } = params;
-  const user = useUser();
   const editorRef = React.useRef<EditorRef>(null);
-  const [blogInfo, setBlogInfo] = React.useState<SpaceBlog | undefined>();
+
   // const { data: mediaData, loading: mediaLoading } = useGetBlogDetails(
   //   space || "",
   //   blogId || "",
@@ -33,18 +34,6 @@ const BlogComments = ({ params }: PageProps) => {
   const blogsRoute = toSpace({
     page: routes.library.blogs,
   });
-
-  const updateUserRating = useUpdateMediaRating();
-  // const handleChangeUserRating = useCallback(
-  //   (newRating: number) => {
-  //     updateUserRating({
-  //       mediaId: blogInfo?._id || "",
-  //       rating: newRating,
-  //       isBlogRating: true,
-  //     });
-  //   },
-  //   [blogInfo?._id, updateUserRating],
-  // );
 
   const variables: TSpaceMessageQuery = React.useMemo(
     () => ({
@@ -57,6 +46,70 @@ const BlogComments = ({ params }: PageProps) => {
     }),
     [space, blogId],
   );
+
+  const { data: blogMuteStatus } = useQuery(GET_BLOG_MUTE_STATUS, {
+    variables: { blogId },
+  });
+  const [toggleMuteBlog] = useMutation(TOGGLE_MUTE_STATUS_FOR_BLOG);
+
+  //handle mute media
+  const handleMuteBlog = React.useCallback(
+    async (blogId: string) => {
+      const platform = "Blog";
+      try {
+        await toggleMuteBlog({
+          variables: { toggleMuteStatusForABlogBlogId2: blogId },
+          update: (cache, result) => {
+            if (result.data?.toggleMuteStatusForABlog === undefined) return;
+            cache.writeQuery({
+              query: GET_BLOG_MUTE_STATUS,
+              variables: { blogId },
+              data: {
+                getBlogMuteStatus: result.data?.toggleMuteStatusForABlog,
+              },
+            });
+          },
+        });
+        notification(
+          "success",
+          `${platform} ${!blogMuteStatus?.getBlogMuteStatus ? "muted" : "unmuted"} successfully`,
+        );
+      } catch (error) {
+        console.log(error);
+        notification(
+          "error",
+          `${platform} ${!blogMuteStatus?.getBlogMuteStatus ? "muted" : "unmuted"} failed`,
+        );
+      }
+    },
+    [toggleMuteBlog, blogMuteStatus?.getBlogMuteStatus],
+  );
+
+  // mute menu
+  const menus: TMenu[] = React.useMemo(() => {
+    return [
+      {
+        title: `${!blogMuteStatus?.getBlogMuteStatus ? "muted" : "unmuted"} Media`,
+        icon: faCommentSlash,
+        handler: () => handleMuteBlog(blogId),
+        isSelected: blogMuteStatus?.getBlogMuteStatus,
+      },
+      {
+        title: `Media Timeline`,
+        icon: faBarsStaggered,
+      },
+      {
+        title: `Leave Media`,
+        icon: faHexagonXmark,
+        // handler: () => handleLeaveSpace(spaceId, roomSlug),
+      },
+    ];
+  }, [
+    blogMuteStatus?.getBlogMuteStatus,
+    handleMuteBlog,
+    blogId,
+    // handleLeaveSpace,
+  ]);
 
   const commentsProps: CommentsProps = React.useMemo(() => {
     return {
@@ -80,6 +133,10 @@ const BlogComments = ({ params }: PageProps) => {
       dataFetchingProps: {
         variables,
       },
+      muteProps: {
+        muteStatus: blogMuteStatus?.getBlogMuteStatus ?? false,
+        muteMenu: menus,
+      },
     };
   }, [
     // blogInfo,
@@ -88,6 +145,8 @@ const BlogComments = ({ params }: PageProps) => {
     // mediaLoading,
     // user.name,
     variables,
+    blogMuteStatus?.getBlogMuteStatus,
+    menus,
   ]);
 
   return <Comments {...commentsProps} />;

@@ -9,7 +9,6 @@ const useUpdateCacheMessage = () => {
     message: Message,
   ) => {
     const { mediaId, blogId, roomInfo, spaceInfo } = message;
-
     const variablesHub: TSpaceMessageQuery = {
       messageId: "",
       nextToken: "",

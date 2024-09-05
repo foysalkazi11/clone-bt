@@ -1,6 +1,7 @@
-import { ApolloCache, useMutation } from "@apollo/client";
+import { useMutation } from "@apollo/client";
 import { MessageContent } from "@atomic/molecules/Editor/Message/Message.component";
 import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
+import { handleToUpdateCacheMessage } from "@graphql/cache/_thread";
 import { CREATE_POST, EDIT_POST } from "@graphql/thread.graphql";
 import { useUser } from "context/Auth.context";
 import { useSpace } from "context/Space.context";
@@ -8,7 +9,6 @@ import { useCallback } from "react";
 import getTimestamp from "utils/date/getTimestamp";
 import { useRoom } from "context/Room.context";
 import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
-import useUpdateCacheMessage from "./useUpdateCacheMessage";
 
 interface IUsePost {
   selected: TSelectedMessage;
@@ -36,12 +36,12 @@ const usePostMessage = (
   const { id, name } = useUser();
   const { space, id: spaceId } = useSpace();
   const { roomSlug } = useRoom();
-  const handleUpdateCacheMessage = useUpdateCacheMessage();
 
   const [postMessage] = useMutation(CREATE_POST, {
     update(cache, { data }) {
       if (!data || !data?.createMessage) return;
-      handleUpdateCacheMessage(cache, data?.createMessage);
+      //addMessageToThread(cache, data?.createMessage);
+      handleToUpdateCacheMessage(cache, data?.createMessage);
     },
   });
   const [editMessage] = useMutation(EDIT_POST);
