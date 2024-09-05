@@ -1,26 +1,66 @@
 @import "mixins";
 
 .viewer {
-  background-color: #d9d9d9;
+  background-color: var(--background-light);
   width: calc(100% - 10rem) !important;
   height: calc(100vh - 10rem) !important;
   overflow: hidden;
   padding: 0;
   margin: 0;
+
   &__header {
-    @include flex(between);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     height: var(--header);
     padding: 0 1rem 0 2rem;
-    background-color: #fff;
+    background-color: var(--background);
+    width: 100%;
+    box-sizing: border-box;
+
     > h3 {
-      @include flex(center);
+      display: flex;
+      align-items: center;
       font-size: 24px;
+      flex: 1; /* Allow h3 to take up available space */
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis; /* Truncate text with ellipsis */
+      margin: 0;
+
+      .mr-10 {
+        margin-right: 10px;
+      }
+    }
+
+    > span {
+      display: flex;
+      align-items: center;
+    }
+
+    @include respond(md) {
+      padding: 0 0.5rem;
+
+      > h3 {
+        font-size: 20px; /* Reduce font size on smaller screens */
+      }
+    }
+
+    @include respond(sm) {
+      padding: 0 0.5rem;
+
+      > h3 {
+        font-size: 18px; /* Further reduce font size on smaller screens */
+      }
     }
   }
+
   &__body {
-    @include flex(center);
+    display: flex;
+    justify-content: center;
+    align-items: center;
     flex-direction: column;
-    height: calc(100% - (var(--header)));
+    height: calc(100% - var(--header));
   }
 }
 
@@ -34,38 +74,82 @@
 }
 
 .audio {
-  background-color: #fff;
-  width: 100rem;
-  height: 50rem;
+  background-color: var(--background);
+  // border: 1px solid var(--border);
+  width: 100%;
+  max-width: 100rem;
+  height: auto;
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
   padding: 5rem;
+  overflow-y: auto;
+  @include autoScrollbar(5px);
+  @include respond(md) {
+    flex-direction: column;
+    padding: 2rem;
+  }
+
   & > * {
     width: 50%;
+
+    @include respond(md) {
+      width: 100%;
+    }
   }
+
   &__art {
     height: 100%;
     padding-right: 5rem;
+
+    @include respond(md) {
+      height: auto;
+
+      padding-right: 0;
+      margin-bottom: 2rem;
+    }
   }
+
   &__main {
     height: 100%;
     padding: 2rem;
+
+    @include respond(md) {
+      padding: 1rem;
+    }
   }
+
   &__header {
     margin-bottom: 4rem;
+
     h2 {
       font-size: 35px;
       font-weight: 700;
-      color: #575757;
+      color: var(--foreground-dark);
       margin-bottom: 5px;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+
+      @include respond(md) {
+        font-size: 28px;
+      }
+      @include respond(sm) {
+        font-size: 24px;
+      }
     }
+
     p {
       font-size: 22px;
       font-weight: 700;
-      color: #1a265380;
+      color: var(--foreground);
+
+      @include respond(md) {
+        font-size: 18px;
+      }
     }
   }
+
   &__timeline {
     display: flex;
     justify-content: space-between;
@@ -76,18 +160,32 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+
+    @include respond(md) {
+      margin: 2rem 0;
+    }
+
     svg {
       color: var(--primary);
     }
   }
+
   &__control__play {
     align-self: start;
     background-color: var(--primary) !important;
     border-radius: 20px;
     margin: 0 4rem;
+
+    @include respond(md) {
+      margin: 0 2rem;
+      width: 60px;
+      height: 60px;
+    }
+
     svg {
       color: white;
     }
+
     &:hover {
       background-color: var(--primary);
     }
@@ -97,25 +195,33 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+
+    @include respond(md) {
+      flex-direction: row;
+    }
   }
 }
 
 .video {
   height: calc(100% - 12rem);
   width: calc(100% - 24rem);
-  background-color: #eee;
+  background-color: var(--background-light);
   position: relative;
   overflow: hidden;
+
   video {
     height: 100%;
+    width: 100%;
     display: block;
-    overflow: hidden;
     border: none;
-    margin: 0rem auto;
+    margin: 0 auto;
+    object-fit: contain;
   }
+
   &:hover &__menu {
     transform: translateY(0);
   }
+
   &__menu {
     position: absolute;
     left: 0;
@@ -128,43 +234,74 @@
     align-items: center;
     background-color: #fff;
     height: 6rem;
-    padding: 2rem;
+    padding: 1rem;
+
+    @include respond(md) {
+      padding: 1rem;
+      height: 15rem;
+    }
   }
+
   &__control {
     display: flex;
     justify-content: space-between;
     align-items: center;
     width: 30%;
+
+    @include respond(md) {
+      width: 45%;
+    }
+
     svg {
       color: var(--primary);
     }
+
     &__play {
       align-self: start;
       background-color: var(--primary) !important;
       border-radius: 5px !important;
+
+      @include respond(md) {
+        width: 45px;
+        height: 45px;
+      }
+
       svg {
         color: white;
       }
+
       &:hover {
         background-color: var(--primary);
       }
     }
   }
+
   &__progress {
     display: flex;
     align-items: center;
     width: 45%;
+
+    @include respond(md) {
+      width: 50%;
+    }
+
     > div {
       flex-grow: 1;
     }
+
     > * {
       &:not(:last-child) {
         margin-right: 1rem;
+
+        @include respond(md) {
+          margin-right: 0.5rem;
+        }
       }
     }
   }
 }
 
+/* Progress bar styling */
 .progress {
   --c: var(--primary); /* active color */
   --g: 2px; /* the gap */
@@ -172,7 +309,7 @@
   --s: 20px; /* thumb size*/
 
   width: 100%;
-  height: var(--s); /* needed for Firefox*/
+  height: var(--s); /* needed for Firefox */
   --_c: color-mix(in srgb, var(--c), #000 var(--p, 0%));
   -webkit-appearance: none;
   -moz-appearance: none;
@@ -185,12 +322,13 @@
   &:hover {
     --p: 25%;
   }
+
   &:active,
   &:focus-visible {
     --_b: var(--s);
   }
 
-  /* chromium */
+  /* Chromium */
   &::-webkit-slider-thumb {
     height: var(--s);
     aspect-ratio: 1;
@@ -216,89 +354,81 @@
     appearance: none;
     transition: 0.3s;
   }
+
   @supports not (color: color-mix(in srgb, red, red)) {
     & {
       --_c: var(--c);
     }
   }
 }
-.progress {
-  input {
-    --c: var(--primary); /* active color */
-    --g: 8px; /* the gap */
-    --l: 5px; /* line thickness*/
-    --s: 20px; /* thumb size*/
 
-    width: 100%;
-    height: var(--s); /* needed for Firefox*/
-    --_c: color-mix(in srgb, var(--c), #000 var(--p, 0%));
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
-    background: none;
-    cursor: pointer;
-    overflow: hidden;
-  }
-  input:focus-visible,
-  input:hover {
-    --p: 25%;
-  }
-  input:active,
-  input:focus-visible {
-    --_b: var(--s);
-  }
-  /* chromium */
-  input[type="range" i]::-webkit-slider-thumb {
-    height: var(--s);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    box-shadow: 0 0 0 var(--_b, var(--l)) inset var(--_c);
-    border-image: linear-gradient(90deg, var(--_c) 50%, #ababab 0) 0 1 /
-      calc(50% - var(--l) / 2) 100vw/0 calc(100vw + var(--g));
-    -webkit-appearance: none;
-    appearance: none;
-    transition: 0.3s;
-  }
-  /* Firefox */
-  input[type="range"]::-moz-range-thumb {
-    height: var(--s);
-    width: var(--s);
-    background: none;
-    border-radius: 50%;
-    box-shadow: 0 0 0 var(--_b, var(--l)) inset var(--_c);
-    border-image: linear-gradient(90deg, var(--_c) 50%, #ababab 0) 0 1 /
-      calc(50% - var(--l) / 2) 100vw/0 calc(100vw + var(--g));
-    -moz-appearance: none;
-    appearance: none;
-    transition: 0.3s;
-  }
-  @supports not (color: color-mix(in srgb, red, red)) {
-    input {
-      --_c: var(--c);
+/* Responsive adjustments */
+@include respond(lg) {
+  .video {
+    height: calc(100% - 8rem);
+    width: calc(100% - 12rem);
+
+    video {
+      height: auto;
+      max-width: 100%;
     }
   }
+}
 
-  // position: relative;
-  // height: 4px;
-  // margin-bottom: 10px;
-  // border-radius: 5px;
-  // width: 100%;
-  // background-color: #3e516640;
-  // &__bar {
-  //   position: absolute;
-  //   left: 0;
-  //   top: 50%;
-  //   transform: translate(-50%, -50%);
-  //   background-color: var(--primary);
-  //   width: 10%;
-  //   height: 100%;
-  //   z-index: 1;
-  // }
+@include respond(md) {
+  .video {
+    height: auto;
+    width: 100%;
+
+    video {
+      width: 100%;
+      height: auto;
+    }
+
+    &__menu {
+      flex-direction: column;
+      padding: 1rem;
+    }
+
+    &__control {
+      width: 100%;
+      justify-content: space-around;
+      margin-bottom: 1rem;
+    }
+
+    &__progress {
+      width: 100%;
+      margin-top: 1rem;
+    }
+  }
+}
+
+@include respond(sm) {
+  .video {
+    &__control {
+      svg {
+        width: 30px;
+        height: 30px;
+      }
+    }
+
+    &__progress {
+      width: 100%;
+    }
+
+    .progress {
+      --s: 15px; /* Smaller thumb size */
+    }
+  }
 }
 
 .image {
-  height: calc(100% - 4rem);
+  // height: calc(100% - 4rem);
   padding: 2rem;
   margin: 2rem;
   background-color: white;
+  width: 100%;
+  max-width: fit-content;
+  object-fit: contain;
+  height: auto;
 }

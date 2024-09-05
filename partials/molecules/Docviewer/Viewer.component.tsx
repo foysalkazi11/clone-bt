@@ -35,13 +35,15 @@ const Viewer = (props: ViewerProps) => {
   const { content, show, onHide } = props;
   if (!content) return;
   const { name, type = "unknown", url } = content;
-
-  console.log(content);
-
   return (
     <Modal className={styles.viewer} show={show} hideModal={onHide}>
       <header className={styles.viewer__header}>
-        <IconButton icon={faTimes} variant="outline" onClick={onHide} />
+        <IconButton
+          icon={faTimes}
+          variant="outline"
+          onClick={onHide}
+          className="mr-10"
+        />
         <h3>
           <Icon size={32} className="mr-10">
             {

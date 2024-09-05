@@ -10,7 +10,11 @@ import {
   faPause,
   faPlay,
 } from "@fortawesome/pro-solid-svg-icons";
-import { faSlidersUp, faVolume } from "@fortawesome/pro-light-svg-icons";
+import {
+  faSlidersUp,
+  faVolume,
+  faVolumeSlash,
+} from "@fortawesome/pro-light-svg-icons";
 import formatTime from "../utils/formatTime";
 import { ContentFragment } from "@type/graphql";
 
@@ -143,7 +147,7 @@ const Audio = (content: ContentFragment) => {
           <IconButton
             iconSize={25}
             size={45}
-            icon={faVolume}
+            icon={isMuted ? faVolumeSlash : faVolume}
             onClick={onMuteToggle}
           />
         </footer>
