@@ -1,6 +1,4 @@
-import React, { ForwardedRef, useImperativeHandle, useState } from "react";
-import { ImageState } from "../partials/Image";
-import { FileState } from "../partials/File";
+import { ForwardedRef, useImperativeHandle, useState } from "react";
 import { Editor } from "@tiptap/react";
 import { ContentFragment } from "@type/graphql";
 

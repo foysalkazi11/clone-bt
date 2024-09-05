@@ -2,7 +2,7 @@ import React from "react";
 import styles from "../Post.module.scss";
 import { pl } from "date-fns/locale";
 
-const Link = (props: Message["link"]) => {
+const Link = (props: Message["links"]) => {
   return <></>;
   // const { name, platform, image, link, description } = props!;
   // return (

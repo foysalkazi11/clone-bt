@@ -120,7 +120,8 @@
     // When the editor hook has not run yet
     min-height: 6rem;
     background-color: var(--background-light);
-    padding: 2rem;
+    padding: 3rem 2rem;
+
     overflow: auto;
     @include EditorContent();
     @include scrollbar(4px);
@@ -132,7 +133,6 @@
 
 .images {
   background-color: var(--background-light);
-  padding: 1rem 2rem 1rem;
   display: flex;
   gap: 15px;
   overflow: auto;

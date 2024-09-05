@@ -1,14 +1,12 @@
 import { ApolloCache, useMutation } from "@apollo/client";
 import { MessageContent } from "@atomic/molecules/Editor/Message/Message.component";
 import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
-import { addCommentToMedia, addMessageToThread } from "@graphql/cache/_thread";
 import { CREATE_POST, EDIT_POST } from "@graphql/thread.graphql";
 import { useUser } from "context/Auth.context";
 import { useSpace } from "context/Space.context";
 import { useCallback } from "react";
 import getTimestamp from "utils/date/getTimestamp";
 import { useRoom } from "context/Room.context";
-import { EditMessageInput, MessageInput } from "@type/graphql";
 import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 import useUpdateCacheMessage from "./useUpdateCacheMessage";
 
@@ -35,7 +33,7 @@ const usePostMessage = (
     blogId = "",
     archiveId = "",
   } = data;
-  const { id, name, image } = useUser();
+  const { id, name } = useUser();
   const { space, id: spaceId } = useSpace();
   const { roomSlug } = useRoom();
   const handleUpdateCacheMessage = useUpdateCacheMessage();
@@ -65,7 +63,7 @@ const usePostMessage = (
         parentId: selected.parent?._id ?? "",
         isPinned: false,
         totalReplies: 0,
-        link: null,
+        links: [],
         mediaId: mediaId ?? null,
         blogId: blogId ?? null,
         spaceInfo: {

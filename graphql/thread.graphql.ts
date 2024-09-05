@@ -171,7 +171,7 @@ gql(`
     parentId
     isPinned
     totalReplies
-    link {
+    links {
       ...Content
     }
     spaceInfo {

@@ -95,7 +95,7 @@ const Post = (props: PostProps) => {
     createdAt,
     content,
     isPinned,
-    link,
+    links,
     emojis,
     blogs,
     inheritance,
@@ -230,12 +230,16 @@ const Post = (props: PostProps) => {
             dangerouslySetInnerHTML={{ __html: output }}
           />
         </div>
-        {link && <LinkPreview {...link} />}
         <section className={styles.files}>
           {files &&
             files.length > 0 &&
             files.map((file) => (
               <Content key={file._id} content={file} onViewContent={onModal} />
+            ))}
+          {links &&
+            links.length > 0 &&
+            links.map((link) => (
+              <Content key={link._id} content={link} onViewContent={onModal} />
             ))}
         </section>
         {emojis && emojis.length > 0 ? (

@@ -237,10 +237,7 @@ const useBlogFunctionality = (props: TSingleBlog) => {
                 addToStream({
                   content: "",
                   space: spaceId.slug,
-                  linkData: {
-                    link: _id,
-                    linkType: LinkTypeEnum.Blog,
-                  },
+                  linkUrls: [_id],
                   // blogIds: [_id],
                 }),
             },

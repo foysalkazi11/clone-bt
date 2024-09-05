@@ -1,4 +1,4 @@
-import React, { ChangeEvent, useEffect, useRef } from "react";
+import React, { ChangeEvent, useEffect, useRef, useState } from "react";
 import styles from "../Message.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faFile, faFilePlus } from "@fortawesome/pro-regular-svg-icons";
@@ -20,34 +20,16 @@ export interface FileState {
 }
 
 interface FileToolProps {
-  setContents: Dispatch<ContentFragment[]>;
+  onContentsUpload: ReturnType<typeof useContents>["onContentsUpload"];
 }
 
 const FileTool = (props: FileToolProps) => {
-  const { setContents } = props;
+  const { onContentsUpload } = props;
 
   const fileRef = useRef<HTMLInputElement | null>(null);
   const onUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    if (!files) return;
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      const [name, ...extension] = file.name.split(".");
-      const data = await uploadFile({ file: files[i] });
-      setContents((prev) => [
-        ...prev,
-        {
-          _id: data.fileId,
-          name,
-          image: data.thumbnail,
-          url: data.url,
-          loading: true,
-          type: extension.pop(),
-          mediaType: getMediaType(file.type),
-          // size: `` + file.size,
-        },
-      ]);
-    }
+    onContentsUpload(files);
     if (fileRef.current) fileRef.current.value = "";
   };
 
@@ -83,3 +65,29 @@ function getMediaType(fileType: string) {
   }
   return MediaTypeEnum.File;
 }
+
+export const useContents = () => {
+  const [contents, setContents] = useState<ContentFragment[]>([]);
+  const onContentsUpload = async (files: FileList | null) => {
+    if (!files) return;
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const [name, ...extension] = file.name.split(".");
+      const data = await uploadFile({ file: files[i] });
+      setContents((prev) => [
+        ...prev,
+        {
+          _id: data.fileId,
+          name,
+          image: data.thumbnail,
+          url: data.url,
+          loading: true,
+          type: extension.pop(),
+          mediaType: getMediaType(file.type),
+          // size: `` + file.size,
+        },
+      ]);
+    }
+  };
+  return { contents, setContents, onContentsUpload };
+};

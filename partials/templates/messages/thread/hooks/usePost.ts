@@ -54,7 +54,7 @@ const usePostMessage = (
         _id: "UNKNOWN" + createdAt,
         content: content.content,
         files: [],
-        link: null,
+        links: [],
         siblingMessage:
           selected.sibling !== null
             ? {
@@ -83,7 +83,7 @@ const usePostMessage = (
         space: spaceId,
         room: roomSlug,
         parentId: selected.parent?._id,
-        replySiblingId: selected.sibling?._id,
+        replySiblingParentId: selected.sibling?._id,
         ...content,
       };
 

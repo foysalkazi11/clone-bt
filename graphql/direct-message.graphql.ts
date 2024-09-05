@@ -25,7 +25,7 @@ gql(`
     files {
       ...Content
     }
-    link {
+    links {
       ...Content
     }
     siblingMessage {

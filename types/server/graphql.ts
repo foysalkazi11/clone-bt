@@ -579,9 +579,8 @@ export type EditMessageInput = {
   _id: Scalars["String"]["input"];
   content: Scalars["String"]["input"];
   files?: InputMaybe<Array<MediaFileInput>>;
-  link?: InputMaybe<Scalars["String"]["input"]>;
-  linkData?: InputMaybe<LinkData>;
   /**   images: [ImageInput] */
+  linkUrls?: InputMaybe<Array<Scalars["String"]["input"]>>;
   mentions?: InputMaybe<Array<Scalars["String"]["input"]>>;
   plainContent?: InputMaybe<Scalars["String"]["input"]>;
 };
@@ -1402,7 +1401,6 @@ export type Message = ICommonMessage & {
   blogs?: Maybe<Array<SpaceBlog>>;
   content?: Maybe<Scalars["String"]["output"]>;
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
-  /**  MediaDataType */
   emojis?: Maybe<Array<Emoji>>;
   /**  siblingMessage must be removed */
   files?: Maybe<Array<MediaDataType>>;
@@ -1410,7 +1408,8 @@ export type Message = ICommonMessage & {
   images?: Maybe<Array<MediaDataType>>;
   inheritance?: Maybe<MessageInheritance>;
   isPinned?: Maybe<Scalars["Boolean"]["output"]>;
-  link?: Maybe<MediaDataType>;
+  /**  MediaDataType */
+  links?: Maybe<Array<MediaDataType>>;
   loading?: Maybe<Scalars["Boolean"]["output"]>;
   mediaId?: Maybe<Scalars["ID"]["output"]>;
   mediaInfo?: Maybe<BasicMediaDataType>;
@@ -1429,7 +1428,6 @@ export type Message = ICommonMessage & {
   receiverInfo?: Maybe<UserProfile>;
   replies?: Maybe<Array<Message>>;
   replySiblingId?: Maybe<Scalars["String"]["output"]>;
-  /**  MediaDataType */
   replySiblingParentId?: Maybe<Message>;
   /**  Don't remove and its related for subscription */
   room?: Maybe<Scalars["String"]["output"]>;
@@ -1468,13 +1466,11 @@ export type MessageInheritance = {
 };
 
 export type MessageInput = {
+  /**   linkData: LinkData */
   archiveId?: InputMaybe<Scalars["ID"]["input"]>;
   blogId?: InputMaybe<Scalars["String"]["input"]>;
   content: Scalars["String"]["input"];
   files?: InputMaybe<Array<MediaFileInput>>;
-  link?: InputMaybe<Scalars["String"]["input"]>;
-  linkData?: InputMaybe<LinkData>;
-  /**  Should be removed */
   linkUrls?: InputMaybe<Array<Scalars["String"]["input"]>>;
   mediaId?: InputMaybe<Scalars["String"]["input"]>;
   /**   images: [ImageInput] */
@@ -1482,8 +1478,6 @@ export type MessageInput = {
   parentId?: InputMaybe<Scalars["String"]["input"]>;
   plainContent?: InputMaybe<Scalars["String"]["input"]>;
   receiverId?: InputMaybe<Scalars["ID"]["input"]>;
-  replySiblingId?: InputMaybe<Scalars["String"]["input"]>;
-  /**  should be removed */
   replySiblingParentId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
@@ -3785,7 +3779,7 @@ export type DirectMessageFragmentFragment = {
     type?: string | null;
     mediaType: MediaTypeEnum;
   }> | null;
-  link?: {
+  links?: Array<{
     __typename?: "MediaDataType";
     _id: string;
     name: string;
@@ -3795,7 +3789,7 @@ export type DirectMessageFragmentFragment = {
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
-  } | null;
+  }> | null;
   siblingMessage?: {
     __typename?: "Message";
     senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
@@ -3853,7 +3847,7 @@ export type DirectMessageFragment = {
       type?: string | null;
       mediaType: MediaTypeEnum;
     }> | null;
-    link?: {
+    links?: Array<{
       __typename?: "MediaDataType";
       _id: string;
       name: string;
@@ -3863,7 +3857,7 @@ export type DirectMessageFragment = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
-    } | null;
+    }> | null;
     siblingMessage?: {
       __typename?: "Message";
       senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
@@ -3898,7 +3892,7 @@ export type DirectMessageFragment = {
     type?: string | null;
     mediaType: MediaTypeEnum;
   }> | null;
-  link?: {
+  links?: Array<{
     __typename?: "MediaDataType";
     _id: string;
     name: string;
@@ -3908,7 +3902,7 @@ export type DirectMessageFragment = {
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
-  } | null;
+  }> | null;
   siblingMessage?: {
     __typename?: "Message";
     senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
@@ -3996,7 +3990,7 @@ export type OnDirectMessageSubscription = {
         type?: string | null;
         mediaType: MediaTypeEnum;
       }> | null;
-      link?: {
+      links?: Array<{
         __typename?: "MediaDataType";
         _id: string;
         name: string;
@@ -4006,7 +4000,7 @@ export type OnDirectMessageSubscription = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
-      } | null;
+      }> | null;
       siblingMessage?: {
         __typename?: "Message";
         senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
@@ -4041,7 +4035,7 @@ export type OnDirectMessageSubscription = {
       type?: string | null;
       mediaType: MediaTypeEnum;
     }> | null;
-    link?: {
+    links?: Array<{
       __typename?: "MediaDataType";
       _id: string;
       name: string;
@@ -4051,7 +4045,7 @@ export type OnDirectMessageSubscription = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
-    } | null;
+    }> | null;
     siblingMessage?: {
       __typename?: "Message";
       senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
@@ -4131,7 +4125,7 @@ export type DirectMessageQuery = {
           type?: string | null;
           mediaType: MediaTypeEnum;
         }> | null;
-        link?: {
+        links?: Array<{
           __typename?: "MediaDataType";
           _id: string;
           name: string;
@@ -4141,7 +4135,7 @@ export type DirectMessageQuery = {
           loading?: boolean | null;
           type?: string | null;
           mediaType: MediaTypeEnum;
-        } | null;
+        }> | null;
         siblingMessage?: {
           __typename?: "Message";
           senderInfo?: {
@@ -4182,7 +4176,7 @@ export type DirectMessageQuery = {
         type?: string | null;
         mediaType: MediaTypeEnum;
       }> | null;
-      link?: {
+      links?: Array<{
         __typename?: "MediaDataType";
         _id: string;
         name: string;
@@ -4192,7 +4186,7 @@ export type DirectMessageQuery = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
-      } | null;
+      }> | null;
       siblingMessage?: {
         __typename?: "Message";
         senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
@@ -4258,7 +4252,7 @@ export type PostDirectMessageMutation = {
         type?: string | null;
         mediaType: MediaTypeEnum;
       }> | null;
-      link?: {
+      links?: Array<{
         __typename?: "MediaDataType";
         _id: string;
         name: string;
@@ -4268,7 +4262,7 @@ export type PostDirectMessageMutation = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
-      } | null;
+      }> | null;
       siblingMessage?: {
         __typename?: "Message";
         senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
@@ -4303,7 +4297,7 @@ export type PostDirectMessageMutation = {
       type?: string | null;
       mediaType: MediaTypeEnum;
     }> | null;
-    link?: {
+    links?: Array<{
       __typename?: "MediaDataType";
       _id: string;
       name: string;
@@ -4313,7 +4307,7 @@ export type PostDirectMessageMutation = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
-    } | null;
+    }> | null;
     siblingMessage?: {
       __typename?: "Message";
       senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
@@ -4719,7 +4713,7 @@ export type UserMessagesQuery = {
           type?: string | null;
           mediaType: MediaTypeEnum;
         }> | null;
-        link?: {
+        links?: Array<{
           __typename?: "MediaDataType";
           _id: string;
           name: string;
@@ -4729,7 +4723,7 @@ export type UserMessagesQuery = {
           loading?: boolean | null;
           type?: string | null;
           mediaType: MediaTypeEnum;
-        } | null;
+        }> | null;
         spaceInfo?: {
           __typename?: "BasicSpace";
           slug: string;
@@ -4795,7 +4789,7 @@ export type UserMessagesQuery = {
         type?: string | null;
         mediaType: MediaTypeEnum;
       }> | null;
-      link?: {
+      links?: Array<{
         __typename?: "MediaDataType";
         _id: string;
         name: string;
@@ -4805,7 +4799,7 @@ export type UserMessagesQuery = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
-      } | null;
+      }> | null;
       spaceInfo?: {
         __typename?: "BasicSpace";
         slug: string;
@@ -6145,7 +6139,7 @@ export type SpaceMessageQuery = {
           type?: string | null;
           mediaType: MediaTypeEnum;
         }> | null;
-        link?: {
+        links?: Array<{
           __typename?: "MediaDataType";
           _id: string;
           name: string;
@@ -6155,7 +6149,7 @@ export type SpaceMessageQuery = {
           loading?: boolean | null;
           type?: string | null;
           mediaType: MediaTypeEnum;
-        } | null;
+        }> | null;
         spaceInfo?: {
           __typename?: "BasicSpace";
           slug: string;
@@ -6221,7 +6215,7 @@ export type SpaceMessageQuery = {
         type?: string | null;
         mediaType: MediaTypeEnum;
       }> | null;
-      link?: {
+      links?: Array<{
         __typename?: "MediaDataType";
         _id: string;
         name: string;
@@ -6231,7 +6225,7 @@ export type SpaceMessageQuery = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
-      } | null;
+      }> | null;
       spaceInfo?: {
         __typename?: "BasicSpace";
         slug: string;
@@ -6327,7 +6321,7 @@ export type OnSpaceMessageSubscription = {
         type?: string | null;
         mediaType: MediaTypeEnum;
       }> | null;
-      link?: {
+      links?: Array<{
         __typename?: "MediaDataType";
         _id: string;
         name: string;
@@ -6337,7 +6331,7 @@ export type OnSpaceMessageSubscription = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
-      } | null;
+      }> | null;
       spaceInfo?: {
         __typename?: "BasicSpace";
         slug: string;
@@ -6400,7 +6394,7 @@ export type OnSpaceMessageSubscription = {
       type?: string | null;
       mediaType: MediaTypeEnum;
     }> | null;
-    link?: {
+    links?: Array<{
       __typename?: "MediaDataType";
       _id: string;
       name: string;
@@ -6410,7 +6404,7 @@ export type OnSpaceMessageSubscription = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
-    } | null;
+    }> | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
       slug: string;
@@ -6501,7 +6495,7 @@ export type CreatePostMutation = {
         type?: string | null;
         mediaType: MediaTypeEnum;
       }> | null;
-      link?: {
+      links?: Array<{
         __typename?: "MediaDataType";
         _id: string;
         name: string;
@@ -6511,7 +6505,7 @@ export type CreatePostMutation = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
-      } | null;
+      }> | null;
       spaceInfo?: {
         __typename?: "BasicSpace";
         slug: string;
@@ -6574,7 +6568,7 @@ export type CreatePostMutation = {
       type?: string | null;
       mediaType: MediaTypeEnum;
     }> | null;
-    link?: {
+    links?: Array<{
       __typename?: "MediaDataType";
       _id: string;
       name: string;
@@ -6584,7 +6578,7 @@ export type CreatePostMutation = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
-    } | null;
+    }> | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
       slug: string;
@@ -6675,7 +6669,7 @@ export type EditPostMutation = {
         type?: string | null;
         mediaType: MediaTypeEnum;
       }> | null;
-      link?: {
+      links?: Array<{
         __typename?: "MediaDataType";
         _id: string;
         name: string;
@@ -6685,7 +6679,7 @@ export type EditPostMutation = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
-      } | null;
+      }> | null;
       spaceInfo?: {
         __typename?: "BasicSpace";
         slug: string;
@@ -6748,7 +6742,7 @@ export type EditPostMutation = {
       type?: string | null;
       mediaType: MediaTypeEnum;
     }> | null;
-    link?: {
+    links?: Array<{
       __typename?: "MediaDataType";
       _id: string;
       name: string;
@@ -6758,7 +6752,7 @@ export type EditPostMutation = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
-    } | null;
+    }> | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
       slug: string;
@@ -6885,7 +6879,7 @@ export type MessageFragmentFragment = {
     type?: string | null;
     mediaType: MediaTypeEnum;
   }> | null;
-  link?: {
+  links?: Array<{
     __typename?: "MediaDataType";
     _id: string;
     name: string;
@@ -6895,7 +6889,7 @@ export type MessageFragmentFragment = {
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
-  } | null;
+  }> | null;
   spaceInfo?: {
     __typename?: "BasicSpace";
     slug: string;
@@ -6979,7 +6973,7 @@ export type MessageFragment = {
       type?: string | null;
       mediaType: MediaTypeEnum;
     }> | null;
-    link?: {
+    links?: Array<{
       __typename?: "MediaDataType";
       _id: string;
       name: string;
@@ -6989,7 +6983,7 @@ export type MessageFragment = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
-    } | null;
+    }> | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
       slug: string;
@@ -7048,7 +7042,7 @@ export type MessageFragment = {
     type?: string | null;
     mediaType: MediaTypeEnum;
   }> | null;
-  link?: {
+  links?: Array<{
     __typename?: "MediaDataType";
     _id: string;
     name: string;
@@ -7058,7 +7052,7 @@ export type MessageFragment = {
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
-  } | null;
+  }> | null;
   spaceInfo?: {
     __typename?: "BasicSpace";
     slug: string;
@@ -7398,7 +7392,7 @@ export const DirectMessageFragmentFragmentDoc = {
           },
           {
             kind: "Field",
-            name: { kind: "Name", value: "link" },
+            name: { kind: "Name", value: "links" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -7660,7 +7654,7 @@ export const DirectMessageFragmentDoc = {
           },
           {
             kind: "Field",
-            name: { kind: "Name", value: "link" },
+            name: { kind: "Name", value: "links" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -8133,7 +8127,7 @@ export const MessageFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "link" },
+            name: { kind: "Name", value: "links" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -8451,7 +8445,7 @@ export const MessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "link" },
+            name: { kind: "Name", value: "links" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -10541,7 +10535,7 @@ export const OnDirectMessageDocument = {
           },
           {
             kind: "Field",
-            name: { kind: "Name", value: "link" },
+            name: { kind: "Name", value: "links" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -10976,7 +10970,7 @@ export const DirectMessageDocument = {
           },
           {
             kind: "Field",
-            name: { kind: "Name", value: "link" },
+            name: { kind: "Name", value: "links" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -11222,7 +11216,7 @@ export const PostDirectMessageDocument = {
           },
           {
             kind: "Field",
-            name: { kind: "Name", value: "link" },
+            name: { kind: "Name", value: "links" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -12880,7 +12874,7 @@ export const UserMessagesDocument = {
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "link" },
+            name: { kind: "Name", value: "links" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -17636,7 +17630,7 @@ export const SpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "link" },
+            name: { kind: "Name", value: "links" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -17941,7 +17935,7 @@ export const OnSpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "link" },
+            name: { kind: "Name", value: "links" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -18246,7 +18240,7 @@ export const CreatePostDocument = {
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "link" },
+            name: { kind: "Name", value: "links" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
@@ -18551,7 +18545,7 @@ export const EditPostDocument = {
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "link" },
+            name: { kind: "Name", value: "links" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [

@@ -26,7 +26,6 @@ import React, {
   forwardRef,
   useEffect,
   useRef,
-  useState,
 } from "react";
 import { Plugin } from "prosemirror-state";
 
@@ -34,17 +33,13 @@ import styles from "./Message.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import suggestion from "./partials/Mentions";
 import getBtnClass from "./utils/getBtnClass";
-import { ImageState } from "./partials/Image";
 import LinkTool from "./partials/Link";
 import { useLazyQuery, useQuery } from "@apollo/client";
 import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
 import { useSpace } from "context/Space.context";
 import parseLink from "./utils/parseLink";
 import parseMentions from "./utils/parseMentions";
-import FileTool, { FileState } from "./partials/File";
-import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import { useTenant } from "context/Tenant.context";
-import { FILE_TYPE_ICONS } from "data/icons";
+import FileTool, { useContents } from "./partials/File";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useEditorHandler, { EditorRef } from "./hooks/useEditor";
@@ -60,7 +55,7 @@ import { GET_CONTENT_BY_ID } from "@graphql/contents.graphql";
 export interface MessageContent {
   content: string;
   files: ContentFragment[];
-  link: string;
+  linkUrls: string[];
   mentions: string[];
   plainContent: string;
 }
@@ -81,10 +76,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
 
     const { id: space } = useSpace();
 
-    const [contents, setContents] = useState<ContentFragment[]>([]);
-
-    console.log(contentId, contents);
-
+    const { contents, setContents, onContentsUpload } = useContents();
     useQuery(GET_CONTENT_BY_ID, {
       variables: {
         mediaId: contentId,
@@ -150,6 +142,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
                         return;
                       }
                       event.preventDefault();
+                      onContentsUpload(event.clipboardData.files);
                       // onUpload(event.clipboardData.files);
                       return true; // handled
                     },
@@ -169,7 +162,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
             event.dataTransfer.files &&
             event.dataTransfer.files[0]
           ) {
-            // onUpload(event.dataTransfer.files);
+            onContentsUpload(event.dataTransfer.files);
             return true; // handled
           }
           return false; // not handled use default behaviour
@@ -223,7 +216,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         {
           content: JSON.stringify(content),
           files: contents,
-          link: parseLink(editor),
+          linkUrls: parseLink(editor),
           mentions: parseMentions(content),
           plainContent,
         },
@@ -252,6 +245,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       <Fragment>
         <div
           className={`${styles.editor} ${isMd && styles.editor__positionFixed}`}
+          style={{ background: "red" }}
           onDragEnter={() => editor?.chain().focus()}
         >
           <div
@@ -368,7 +362,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
                 </button>
               </Tippy>
               <LinkTool editor={editor} />
-              <FileTool setContents={setContents} />
+              <FileTool onContentsUpload={onContentsUpload} />
             </div>
             {!isMd && (
               <SubmitButton
