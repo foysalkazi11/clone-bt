@@ -578,16 +578,12 @@ export type EditMeetup = {
 export type EditMessageInput = {
   _id: Scalars["String"]["input"];
   content: Scalars["String"]["input"];
-  contentPlainText?: InputMaybe<Scalars["String"]["input"]>;
   files?: InputMaybe<Array<MediaFileInput>>;
   link?: InputMaybe<Scalars["String"]["input"]>;
   linkData?: InputMaybe<LinkData>;
   /**   images: [ImageInput] */
   mentions?: InputMaybe<Array<Scalars["String"]["input"]>>;
-  parentId?: InputMaybe<Scalars["String"]["input"]>;
-  replySiblingId?: InputMaybe<Scalars["String"]["input"]>;
-  room?: InputMaybe<Scalars["String"]["input"]>;
-  space: Scalars["String"]["input"];
+  plainContent?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type EditSpace = {

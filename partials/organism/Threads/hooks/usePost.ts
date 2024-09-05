@@ -8,7 +8,7 @@ import { useSpace } from "context/Space.context";
 import { useCallback } from "react";
 import getTimestamp from "utils/date/getTimestamp";
 import { useRoom } from "context/Room.context";
-import { MessageInput } from "@type/graphql";
+import { EditMessageInput, MessageInput } from "@type/graphql";
 import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 import useUpdateCacheMessage from "./useUpdateCacheMessage";
 
@@ -93,21 +93,10 @@ const usePostMessage = (
         },
       };
 
-      const post: MessageInput = {
-        space: spaceId,
-        room: roomSlug,
-        parentId: selected.parent?._id,
-        replySiblingId: selected.sibling?._id,
-        archiveId: archiveId || "",
-        mediaId: mediaId || "",
-        blogId: blogId || "",
-        ...content,
-      };
-
       if (editId !== "") {
         editMessage({
           variables: {
-            input: { ...post, _id: editId },
+            input: { _id: editId, ...content },
           },
           optimisticResponse: {
             editAMessage: optimisticPost,
@@ -116,7 +105,16 @@ const usePostMessage = (
       } else {
         postMessage({
           variables: {
-            input: { ...post, receiverId: receiver },
+            input: {
+              space: spaceId,
+              room: roomSlug,
+              parentId: selected.parent?._id,
+              replySiblingParentId: selected.sibling?._id,
+              archiveId: archiveId || "",
+              mediaId: mediaId || "",
+              blogId: blogId || "",
+              ...content,
+            },
           },
           optimisticResponse: {
             createMessage: optimisticPost,
@@ -129,15 +127,15 @@ const usePostMessage = (
       spaceId,
       id,
       name,
-      image,
       selected,
+      mediaId,
+      blogId,
       space,
       roomSlug,
+      archiveId,
       onReset,
       editMessage,
       postMessage,
-      receiver,
-      mediaId,
     ],
   );
   return handlePost;
