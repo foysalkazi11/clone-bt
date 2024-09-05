@@ -12,7 +12,8 @@ $gutter-gap: 2rem;
   border-radius: 2rem;
   transition: width 0.5s ease-out;
   &.show {
-    box-shadow: 0 0 5px #dddddd;
+    // box-shadow: 0 0 5px #dddddd;
+    border: 1px solid var(--foreground);
     width: calc(100% - 2 * $gutter-gap);
 
     .inputBox {
@@ -28,8 +29,8 @@ $gutter-gap: 2rem;
     width: 0;
     transform: scaleX(0);
     transform-origin: right center;
-    background: #fff;
-    color: #6a5d4f;
+    background: var(--background-light);
+    color: var(--foreground-dark);
     border: 0;
     transition:
       transform 0.5s ease-out,

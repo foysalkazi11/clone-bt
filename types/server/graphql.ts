@@ -3500,6 +3500,24 @@ export type BlogMetaQuery = {
   getASpaceBlogById: { __typename?: "SpaceBlog"; title: string };
 };
 
+export type GetBlogMuteStatusQueryVariables = Exact<{
+  blogId: Scalars["String"]["input"];
+}>;
+
+export type GetBlogMuteStatusQuery = {
+  __typename?: "Query";
+  getBlogMuteStatus: boolean;
+};
+
+export type ToggleMuteStatusForABlogMutationVariables = Exact<{
+  toggleMuteStatusForABlogBlogId2: Scalars["String"]["input"];
+}>;
+
+export type ToggleMuteStatusForABlogMutation = {
+  __typename?: "Mutation";
+  toggleMuteStatusForABlog: boolean;
+};
+
 export type GetAllGroupsForATenantQueryVariables = Exact<{
   [key: string]: never;
 }>;
@@ -5548,6 +5566,24 @@ export type AddMediaRatingMutation = {
     myRating: number;
     averageRatings: number;
   };
+};
+
+export type GetMediaMuteStatusQueryVariables = Exact<{
+  mediaId: Scalars["String"]["input"];
+}>;
+
+export type GetMediaMuteStatusQuery = {
+  __typename?: "Query";
+  getMediaMuteStatus: boolean;
+};
+
+export type ToggleMuteStatusForAMediaMutationVariables = Exact<{
+  toggleMuteStatusForAMediaMediaId2: Scalars["String"]["input"];
+}>;
+
+export type ToggleMuteStatusForAMediaMutation = {
+  __typename?: "Mutation";
+  toggleMuteStatusForAMedia: boolean;
 };
 
 export type SpaceFragment = {
@@ -9319,6 +9355,105 @@ export const BlogMetaDocument = {
     },
   ],
 } as unknown as DocumentNode<BlogMetaQuery, BlogMetaQueryVariables>;
+export const GetBlogMuteStatusDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetBlogMuteStatus" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "blogId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getBlogMuteStatus" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "blogId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "blogId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetBlogMuteStatusQuery,
+  GetBlogMuteStatusQueryVariables
+>;
+export const ToggleMuteStatusForABlogDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "ToggleMuteStatusForABlog" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "toggleMuteStatusForABlogBlogId2" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "toggleMuteStatusForABlog" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "blogId" },
+                value: {
+                  kind: "Variable",
+                  name: {
+                    kind: "Name",
+                    value: "toggleMuteStatusForABlogBlogId2",
+                  },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  ToggleMuteStatusForABlogMutation,
+  ToggleMuteStatusForABlogMutationVariables
+>;
 export const GetAllGroupsForATenantDocument = {
   kind: "Document",
   definitions: [
@@ -15222,6 +15357,105 @@ export const AddMediaRatingDocument = {
 } as unknown as DocumentNode<
   AddMediaRatingMutation,
   AddMediaRatingMutationVariables
+>;
+export const GetMediaMuteStatusDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetMediaMuteStatus" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "mediaId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getMediaMuteStatus" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "mediaId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "mediaId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetMediaMuteStatusQuery,
+  GetMediaMuteStatusQueryVariables
+>;
+export const ToggleMuteStatusForAMediaDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "ToggleMuteStatusForAMedia" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "toggleMuteStatusForAMediaMediaId2" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "toggleMuteStatusForAMedia" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "mediaId" },
+                value: {
+                  kind: "Variable",
+                  name: {
+                    kind: "Name",
+                    value: "toggleMuteStatusForAMediaMediaId2",
+                  },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  ToggleMuteStatusForAMediaMutation,
+  ToggleMuteStatusForAMediaMutationVariables
 >;
 export const SpaceDocument = {
   kind: "Document",

@@ -89,3 +89,19 @@ export const GET_BLOG_META = gql(`
     }
   }
 `);
+
+export const GET_BLOG_MUTE_STATUS = gql(`
+ query GetBlogMuteStatus($blogId: String!){
+  getBlogMuteStatus(blogId: $blogId)
+}
+`);
+export const TOGGLE_MUTE_STATUS_FOR_BLOG = gql(`
+ mutation ToggleMuteStatusForABlog($toggleMuteStatusForABlogBlogId2: String!) {
+  toggleMuteStatusForABlog(blogId: $toggleMuteStatusForABlogBlogId2)
+}
+`);
+// export const LEAVE_A_SPACE = gql(`
+// mutation LeaveASpace($input: LeaveASpaceInput!) {
+//   leaveASpace(input: $input)
+// }
+// `);

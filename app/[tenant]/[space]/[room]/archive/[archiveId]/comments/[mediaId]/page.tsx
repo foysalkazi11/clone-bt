@@ -1,12 +1,24 @@
 "use client";
 import { MessageOrderType } from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
-import React, { useRef } from "react";
+import React, { useCallback, useRef } from "react";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 import Comments, {
   CommentsProps,
 } from "@atomic/templates/comments/Comments.component";
+import { TMenu } from "@atomic/atoms/Menu/Menu.component";
+import {
+  faCommentSlash,
+  faBarsStaggered,
+  faHexagonXmark,
+} from "@fortawesome/pro-light-svg-icons";
+import { useQuery, useMutation } from "@apollo/client";
+import notification from "@atomic/atoms/Notification.component";
+import {
+  GET_MEDIA_MUTE_STATUS,
+  TOGGLE_MUTE_STATUS_FOR_MEDIA,
+} from "@graphql/shelf.graphql";
 
 const MediaComments = ({ params, searchParams }: PageProps) => {
   const { tenant, space, archiveId } = params;
@@ -30,6 +42,70 @@ const MediaComments = ({ params, searchParams }: PageProps) => {
     [space, mediaId, blogId],
   );
 
+  const { data: mediaMuteStatus } = useQuery(GET_MEDIA_MUTE_STATUS, {
+    variables: { mediaId },
+  });
+  const [toggleMuteSpaceMedia] = useMutation(TOGGLE_MUTE_STATUS_FOR_MEDIA);
+
+  //handle mute media
+  const handleMuteMedia = useCallback(
+    async (mediaId: string) => {
+      const platform = "Media";
+      try {
+        await toggleMuteSpaceMedia({
+          variables: { toggleMuteStatusForAMediaMediaId2: mediaId },
+          update: (cache, result) => {
+            if (result.data?.toggleMuteStatusForAMedia === undefined) return;
+            cache.writeQuery({
+              query: GET_MEDIA_MUTE_STATUS,
+              variables: { mediaId },
+              data: {
+                getMediaMuteStatus: result.data?.toggleMuteStatusForAMedia,
+              },
+            });
+          },
+        });
+        notification(
+          "success",
+          `${platform} ${!mediaMuteStatus?.getMediaMuteStatus ? "muted" : "unmuted"} successfully`,
+        );
+      } catch (error) {
+        console.log(error);
+        notification(
+          "error",
+          `${platform} ${!mediaMuteStatus?.getMediaMuteStatus ? "muted" : "unmuted"} failed`,
+        );
+      }
+    },
+    [toggleMuteSpaceMedia, mediaMuteStatus?.getMediaMuteStatus],
+  );
+
+  // mute menu
+  const menus: TMenu[] = React.useMemo(() => {
+    return [
+      {
+        title: `${!mediaMuteStatus?.getMediaMuteStatus ? "muted" : "unmuted"} Media`,
+        icon: faCommentSlash,
+        handler: () => handleMuteMedia(mediaId),
+        isSelected: mediaMuteStatus?.getMediaMuteStatus,
+      },
+      {
+        title: `Media Timeline`,
+        icon: faBarsStaggered,
+      },
+      {
+        title: `Leave Media`,
+        icon: faHexagonXmark,
+        // handler: () => handleLeaveSpace(spaceId, roomSlug),
+      },
+    ];
+  }, [
+    mediaMuteStatus?.getMediaMuteStatus,
+    handleMuteMedia,
+    mediaId,
+    // handleLeaveSpace,
+  ]);
+
   const commentsProps: CommentsProps = React.useMemo(() => {
     return {
       editorProps: {
@@ -41,8 +117,19 @@ const MediaComments = ({ params, searchParams }: PageProps) => {
       dataFetchingProps: {
         variables,
       },
+
+      muteProps: {
+        muteStatus: mediaMuteStatus?.getMediaMuteStatus ?? false,
+        muteMenu: menus,
+      },
     };
-  }, [variables, toSpace, archiveId]);
+  }, [
+    variables,
+    toSpace,
+    archiveId,
+    mediaMuteStatus?.getMediaMuteStatus,
+    menus,
+  ]);
 
   return <Comments {...commentsProps} />;
 };
