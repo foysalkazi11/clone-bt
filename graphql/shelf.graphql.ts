@@ -275,3 +275,19 @@ export const ADD_MEDIA_RATING = gql(`
   }
 }
 `);
+
+export const GET_MEDIA_MUTE_STATUS = gql(`
+ query GetMediaMuteStatus($mediaId: String!) {
+  getMediaMuteStatus(mediaId: $mediaId)
+}
+`);
+export const TOGGLE_MUTE_STATUS_FOR_MEDIA = gql(`
+ mutation ToggleMuteStatusForAMedia($toggleMuteStatusForAMediaMediaId2: String!) {
+  toggleMuteStatusForAMedia(mediaId: $toggleMuteStatusForAMediaMediaId2)
+}
+`);
+// export const LEAVE_A_SPACE = gql(`
+// mutation LeaveASpace($input: LeaveASpaceInput!) {
+//   leaveASpace(input: $input)
+// }
+// `);

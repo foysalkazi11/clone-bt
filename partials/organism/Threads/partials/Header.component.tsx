@@ -55,10 +55,11 @@ import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 type TList = SearchMessageQuery["listMessagesForSpace"]["items"][number];
 interface ThreadHeaderProps {
   memberName: string;
+  isSearchEnabled?: boolean;
 }
 
 const ThreadHeader = (props: ThreadHeaderProps) => {
-  const { memberName } = props;
+  const { memberName, isSearchEnabled = true } = props;
   const router = useRouter();
   const { profile, space: spaceSlug } = useParams<Params & MessageParams>();
 
@@ -86,109 +87,118 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
 
   const isMobile = useMediaQuery("md");
 
-  const handleMuteSpace = async (spaceId: string, roomId: string) => {
-    const platform = roomId ? "Room" : "Space";
-    try {
-      await muteSpace({
-        variables: { input: { spaceId, roomId } },
-        update: (cache, result) => {
-          if (result.data?.muteASpace === undefined) return;
-          cache.writeQuery({
-            query: GET_SPACE_MUTE_STATUS,
-            variables: { input: { spaceId, roomId } },
-            data: {
-              getSpaceMuteStatus: result.data?.muteASpace,
-            },
-          });
-        },
-      });
-      notification(
-        "success",
-        `${platform} ${!spaceMuteStatus?.getSpaceMuteStatus ? "muted" : "unmuted"} successfully`,
-      );
-    } catch (error) {
-      console.log(error);
-      notification(
-        "error",
-        `${platform} ${!spaceMuteStatus?.getSpaceMuteStatus ? "muted" : "unmuted"} failed`,
-      );
-    }
-  };
-
-  const handleLeaveSpace = async (spaceId: string, roomId: string) => {
-    const platform = roomId ? "Room" : "Space";
-    try {
-      await leaveSpace({
-        variables: { input: { spaceId, roomId } },
-        update: (cache, result) => {
-          if (result.data?.leaveASpace === undefined) return;
-
-          if (spaceId && !roomId) {
-            cache.updateQuery(
-              {
-                query: GET_ALL_SPACES,
-                variables: { input: { page: 1, limit: 8 } },
+  const handleMuteSpace = React.useCallback(
+    async (spaceId: string, roomId: string) => {
+      const platform = roomId ? "Room" : "Space";
+      try {
+        await muteSpace({
+          variables: { input: { spaceId, roomId } },
+          update: (cache, result) => {
+            if (result.data?.muteASpace === undefined) return;
+            cache.writeQuery({
+              query: GET_SPACE_MUTE_STATUS,
+              variables: { input: { spaceId, roomId } },
+              data: {
+                getSpaceMuteStatus: result.data?.muteASpace,
               },
-              (prevCache) => {
-                if (!prevCache) return;
-                return {
-                  getAllSpaces: {
-                    ...prevCache.getAllSpaces,
-                    total: prevCache.getAllSpaces.total - 1,
-                    spaces: prevCache.getAllSpaces.spaces.filter((item) => {
-                      return item.slug !== spaceId;
-                    }),
-                  },
-                };
-              },
-            );
-          }
-          if (spaceId && roomId) {
-            cache.updateQuery(
-              {
-                query: GET_ALL_ROOMS,
-                variables: {
-                  input: {
-                    spaceId,
-                    filter: { searchTerm: "" },
-                    sortBy: FileBundleSortEnum.Ascending,
+            });
+          },
+        });
+        notification(
+          "success",
+          `${platform} ${!spaceMuteStatus?.getSpaceMuteStatus ? "muted" : "unmuted"} successfully`,
+        );
+      } catch (error) {
+        console.log(error);
+        notification(
+          "error",
+          `${platform} ${!spaceMuteStatus?.getSpaceMuteStatus ? "muted" : "unmuted"} failed`,
+        );
+      }
+    },
+    [muteSpace, spaceMuteStatus?.getSpaceMuteStatus],
+  );
+
+  const handleLeaveSpace = React.useCallback(
+    async (spaceId: string, roomId: string) => {
+      const platform = roomId ? "Room" : "Space";
+      try {
+        await leaveSpace({
+          variables: { input: { spaceId, roomId } },
+          update: (cache, result) => {
+            if (result.data?.leaveASpace === undefined) return;
+
+            if (spaceId && !roomId) {
+              cache.updateQuery(
+                {
+                  query: GET_ALL_SPACES,
+                  variables: { input: { page: 1, limit: 8 } },
+                },
+                (prevCache) => {
+                  if (!prevCache) return;
+                  return {
+                    getAllSpaces: {
+                      ...prevCache.getAllSpaces,
+                      total: prevCache.getAllSpaces.total - 1,
+                      spaces: prevCache.getAllSpaces.spaces.filter((item) => {
+                        return item.slug !== spaceId;
+                      }),
+                    },
+                  };
+                },
+              );
+            }
+            if (spaceId && roomId) {
+              cache.updateQuery(
+                {
+                  query: GET_ALL_ROOMS,
+                  variables: {
+                    input: {
+                      spaceId,
+                      filter: { searchTerm: "" },
+                      sortBy: FileBundleSortEnum.Ascending,
+                    },
                   },
                 },
-              },
-              (prevCache) => {
-                if (!prevCache) return;
-                return {
-                  getAllSpaceRooms: prevCache.getAllSpaceRooms?.filter(
-                    (room) => room?.slug !== roomId,
-                  ),
-                };
-              },
-            );
-          }
-        },
-      });
-      const spaceHub = navigation.toTenant(routes.hub);
-      const roomHub = navigation.toSpace({ page: routes.library.rooms });
-      router.push(roomId ? roomHub : spaceHub);
-      notification("success", `${platform} left successfully`);
-    } catch (error: any) {
-      console.log(error);
-      notification("error", `${platform} left failed`);
-    }
-  };
-  const handleSearchMessage = async (searchText: string) => {
-    try {
-      await searchMessage({
-        variables: {
-          searchTerm: searchText,
-          space: space.slug,
-          room: roomSlug,
-        },
-      });
-    } catch (error) {
-      console.log(error);
-    }
-  };
+                (prevCache) => {
+                  if (!prevCache) return;
+                  return {
+                    getAllSpaceRooms: prevCache.getAllSpaceRooms?.filter(
+                      (room) => room?.slug !== roomId,
+                    ),
+                  };
+                },
+              );
+            }
+          },
+        });
+        const spaceHub = navigation.toTenant(routes.hub);
+        const roomHub = navigation.toSpace({ page: routes.library.rooms });
+        router.push(roomId ? roomHub : spaceHub);
+        notification("success", `${platform} left successfully`);
+      } catch (error: any) {
+        console.log(error);
+        notification("error", `${platform} left failed`);
+      }
+    },
+    [],
+  );
+  const handleSearchMessage = React.useCallback(
+    async (searchText: string) => {
+      try {
+        await searchMessage({
+          variables: {
+            searchTerm: searchText,
+            space: space.slug,
+            room: roomSlug,
+          },
+        });
+      } catch (error) {
+        console.log(error);
+      }
+    },
+    [searchMessage],
+  );
 
   React.useEffect(() => {
     if (isMount) {
@@ -333,7 +343,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   const menus: TMenu[] = React.useMemo(() => {
     return [
       {
-        title: `Mute ${roomSlug ? "Room" : "Space"}`,
+        title: `${spaceMuteStatus?.getSpaceMuteStatus ? "UnMute" : "Mute"} ${roomSlug ? "Room" : "Space"}`,
         icon: faCommentSlash,
         handler: () => handleMuteSpace(spaceId, roomSlug),
         isSelected: spaceMuteStatus?.getSpaceMuteStatus,
@@ -382,19 +392,20 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
             </Menu>
           </div>
         )}
-
-        <Searchbox
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          onReset={() => {
-            setSearchTerm("");
-            setShowSuggestionBox(false);
-            router.push(pathName);
-          }}
-          searchContainerClassName={`${styles.searchInput} ${spaceMuteStatus?.getSpaceMuteStatus ? styles[`searchInput--isSpaceMute`] : ""}`}
-          onFocus={handleInputFocus}
-          // onBlur={handleInputBlur}
-        />
+        {isSearchEnabled && (
+          <Searchbox
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            onReset={() => {
+              setSearchTerm("");
+              setShowSuggestionBox(false);
+              router.push(pathName);
+            }}
+            searchContainerClassName={`${styles.searchInput} ${spaceMuteStatus?.getSpaceMuteStatus ? styles[`searchInput--isSpaceMute`] : ""}`}
+            onFocus={handleInputFocus}
+            // onBlur={handleInputBlur}
+          />
+        )}
       </header>
       <div className={styles.searchContainer}>
         <Suggestion
@@ -413,3 +424,155 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
 };
 
 export default ThreadHeader;
+
+// type SearchMessageProps = {
+//   muteStatus?: boolean;
+// };
+
+// const SearchMessage = ({ muteStatus }: SearchMessageProps) => {
+//   const isMount = useIsMounted();
+//   const { isHome, space, id: spaceId } = useSpace();
+//   const { name, roomSlug, isRoom, exitRoom } = useRoom();
+//   const router = useRouter();
+//   const pathName = usePathname();
+
+//   const [searchTerm, setSearchTerm] = useState("");
+//   const [showSuggestionBox, setShowSuggestionBox] = useState(false);
+//   const debounceValue = useDebounce(searchTerm, 300);
+//   const [searchMessage, { data, loading }] = useLazyQuery(SEARCH_MESSAGE);
+//   const suggestions = useMemo(() => {
+//     return (
+//       data?.listMessagesForSpace?.items.filter((list) => list?.content) || []
+//     );
+//   }, [data?.listMessagesForSpace?.items]);
+
+//   const handleSearchMessage = React.useCallback(
+//     async (searchText: string) => {
+//       try {
+//         await searchMessage({
+//           variables: {
+//             searchTerm: searchText,
+//             space: space.slug,
+//             room: roomSlug,
+//           },
+//         });
+//       } catch (error) {
+//         console.log(error);
+//       }
+//     },
+//     [searchMessage],
+//   );
+
+//   const closeSuggestion = () => {
+//     setShowSuggestionBox(false);
+//   };
+
+//   const handleInputFocus = (e: React.FocusEvent<HTMLInputElement, Element>) => {
+//     setShowSuggestionBox(true); // Set isInputFocused to true when input is focused
+//   };
+//   const handleInputBlur = (e: React.FocusEvent<HTMLInputElement, Element>) => {
+//     closeSuggestion(); // Set isInputFocused to true when input is focused
+//   };
+
+//   const onSuggestionClick = (suggestion: TList) => {
+//     router.push(
+//       `${pathName}?${SearchParams.MESSAGE_POINTER}=${suggestion?._id}`,
+//     );
+//     closeSuggestion(); // Close suggestion box when suggestion is clicked
+//   };
+
+//   // message List
+//   const list = React.useCallback((value: TList) => {
+//     const { content, senderInfo, createdAt } = value;
+
+//     const userName = `${senderInfo?.firstName}${senderInfo?.lastName}`
+//       ? `${senderInfo?.firstName} ${senderInfo?.lastName}`
+//       : senderInfo?.displayName;
+//     if (!content) {
+//       return "";
+//     }
+//     let timestamp = "";
+//     if (createdAt) {
+//       // Convert the timestamp to a Date object
+//       const date = new Date(createdAt);
+
+//       if (isToday(date)) {
+//         // Format the date to "h:mm a" (e.g., "9:32 AM")
+//         timestamp = format(date, "h:mm a");
+//       } else {
+//         // Format the date to "MMM dd" (e.g., "Jul 20")
+//         timestamp = format(date, "MMM dd");
+//       }
+//     }
+//     let html = "";
+
+//     try {
+//       const perseContent: JSONContent = JSON.parse(content);
+//       html = generateHTML(perseContent, [
+//         StarterKit,
+//         TextAlign,
+//         Link,
+//         Image,
+//         Mention.configure({
+//           HTMLAttributes: {
+//             class: "mention",
+//           },
+//         }),
+//       ]);
+//     } catch (error) {
+//       html = content;
+//     }
+
+//     return (
+//       <div className={styles.userInfo}>
+//         <div className="flex ai-center">
+//           <Avatar src={senderInfo?.image || ""} className="mr-10" size={28} />
+//           <div className="flex direction-col gap-5">
+//             <p
+//               className={`${styles.userInfo__description} truncate line-clamp-one`}
+//               dangerouslySetInnerHTML={{ __html: html }}
+//             />
+//             <p className={styles.userInfo__timestamp}>{userName || ""}</p>
+//           </div>
+//         </div>
+//         <p className={styles.userInfo__timestamp}>{timestamp}</p>
+//       </div>
+//     );
+//   }, []);
+
+//   React.useEffect(() => {
+//     if (isMount) {
+//       handleSearchMessage(debounceValue);
+//     }
+//   }, [debounceValue]);
+
+//   return (
+//     <>
+//       <Searchbox
+//         value={searchTerm}
+//         onChange={(e) => setSearchTerm(e.target.value)}
+//         onReset={() => {
+//           setSearchTerm("");
+//           setShowSuggestionBox(false);
+//           router.push(pathName);
+//         }}
+//         searchContainerClassName={`${styles.searchInput} ${muteStatus ? styles[`searchInput--isSpaceMute`] : ""}`}
+//         onFocus={handleInputFocus}
+//         // onBlur={handleInputBlur}
+//       />
+
+//       <div className={styles.searchContainer}>
+//         <Suggestion
+//           suggestions={suggestions}
+//           onSuggestionClick={onSuggestionClick}
+//           loading={loading}
+//           isShowSuggestions={showSuggestionBox}
+//           style={{ top: 0 }}
+//         >
+//           {/* @ts-ignore */}
+//           {list}
+//         </Suggestion>
+//       </div>
+//     </>
+//   );
+// };

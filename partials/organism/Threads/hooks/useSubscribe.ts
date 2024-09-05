@@ -1,16 +1,18 @@
 import { useApolloClient } from "@apollo/client";
-import { addCommentToMedia, addMessageToThread } from "@graphql/cache/_thread";
+import {
+  addCommentToMedia,
+  addMessageToThread,
+  handleToUpdateCacheMessage,
+} from "@graphql/cache/_thread";
 import { SUBSCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
-import { MessageOrderType, OnSpaceMessageSubscription } from "@type/graphql";
+import { OnSpaceMessageSubscription } from "@type/graphql";
 import { useUser } from "context/Auth.context";
-import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
+
 import { useCallback } from "react";
-import useUpdateCacheMessage from "./useUpdateCacheMessage";
 
 const useSubscribe = (space: string, subscribeToMore: any) => {
   const { id } = useUser();
   const { cache } = useApolloClient();
-  const handleUpdateCacheMessage = useUpdateCacheMessage();
   const onSubscribe = useCallback(() => {
     subscribeToMore({
       document: SUBSCRIBE_SPACE_MESSAGE,
@@ -23,7 +25,8 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
           ?.onCreateMessageBySpaceId;
         const isMyMessage = message.senderId === id;
         if (isMyMessage) return prev;
-        handleUpdateCacheMessage(cache, message);
+        //addMessageToThread(cache, data?.createMessage);
+        handleToUpdateCacheMessage(cache, message);
       },
     });
   }, [cache, id, space, subscribeToMore]);

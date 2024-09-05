@@ -29,6 +29,10 @@ const documents = {
     types.GetASpaceBlogByIdDocument,
   "\n  query BlogMeta($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      title\n    }\n  }\n":
     types.BlogMetaDocument,
+  "\n query GetBlogMuteStatus($blogId: String!){\n  getBlogMuteStatus(blogId: $blogId)\n}\n":
+    types.GetBlogMuteStatusDocument,
+  "\n mutation ToggleMuteStatusForABlog($toggleMuteStatusForABlogBlogId2: String!) {\n  toggleMuteStatusForABlog(blogId: $toggleMuteStatusForABlogBlogId2)\n}\n":
+    types.ToggleMuteStatusForABlogDocument,
   "\n  query GetAllGroupsForATenant {\n  getAllGroupsForATenant {\n    _id\n    description\n    groupName \n    itemCount\n    items\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n":
     types.GetAllGroupsForATenantDocument,
   "\n  query GetAllGroupsForASpace($input: GetAllGroupsForASpaceInput!) {\n  getAllGroupsForASpace(input: $input) {\n    _id\n    description\n    groupName\n    items\n    itemCount\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n":
@@ -143,6 +147,10 @@ const documents = {
     types.EditAMediaDataDocument,
   "\n mutation AddMediaRating($input: AddMediaRatingInput!) {\n  addMediaRating(input: $input) {\n    totalRatings\n    ratingsCount\n    myRating\n    averageRatings\n  }\n}\n":
     types.AddMediaRatingDocument,
+  "\n query GetMediaMuteStatus($mediaId: String!) {\n  getMediaMuteStatus(mediaId: $mediaId)\n}\n":
+    types.GetMediaMuteStatusDocument,
+  "\n mutation ToggleMuteStatusForAMedia($toggleMuteStatusForAMediaMediaId2: String!) {\n  toggleMuteStatusForAMedia(mediaId: $toggleMuteStatusForAMediaMediaId2)\n}\n":
+    types.ToggleMuteStatusForAMediaDocument,
   "\n  fragment Space on Space {\n    _id\n    name\n    slug\n    banner: discoveryImage\n    image: spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n    spaceType\n    spaceAccess\n  }\n":
     types.SpaceFragmentDoc,
   "\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n      description\n      meetupSolutions {\n        broadCast\n        meet\n        meetings\n        webinars\n      }\n      participantsSettings {\n        chatHistory\n        directMessage\n        location\n        meetCall\n        profileView\n      }\n      streamSettings {\n        createPosts\n        createRooms\n        inviteParticipants\n        libraryCollections\n      }\n    }\n  }\n":
@@ -299,6 +307,18 @@ export function gql(
 export function gql(
   source: "\n  query BlogMeta($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      title\n    }\n  }\n",
 ): (typeof documents)["\n  query BlogMeta($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      title\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n query GetBlogMuteStatus($blogId: String!){\n  getBlogMuteStatus(blogId: $blogId)\n}\n",
+): (typeof documents)["\n query GetBlogMuteStatus($blogId: String!){\n  getBlogMuteStatus(blogId: $blogId)\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n mutation ToggleMuteStatusForABlog($toggleMuteStatusForABlogBlogId2: String!) {\n  toggleMuteStatusForABlog(blogId: $toggleMuteStatusForABlogBlogId2)\n}\n",
+): (typeof documents)["\n mutation ToggleMuteStatusForABlog($toggleMuteStatusForABlogBlogId2: String!) {\n  toggleMuteStatusForABlog(blogId: $toggleMuteStatusForABlogBlogId2)\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -641,6 +661,18 @@ export function gql(
 export function gql(
   source: "\n mutation AddMediaRating($input: AddMediaRatingInput!) {\n  addMediaRating(input: $input) {\n    totalRatings\n    ratingsCount\n    myRating\n    averageRatings\n  }\n}\n",
 ): (typeof documents)["\n mutation AddMediaRating($input: AddMediaRatingInput!) {\n  addMediaRating(input: $input) {\n    totalRatings\n    ratingsCount\n    myRating\n    averageRatings\n  }\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n query GetMediaMuteStatus($mediaId: String!) {\n  getMediaMuteStatus(mediaId: $mediaId)\n}\n",
+): (typeof documents)["\n query GetMediaMuteStatus($mediaId: String!) {\n  getMediaMuteStatus(mediaId: $mediaId)\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n mutation ToggleMuteStatusForAMedia($toggleMuteStatusForAMediaMediaId2: String!) {\n  toggleMuteStatusForAMedia(mediaId: $toggleMuteStatusForAMediaMediaId2)\n}\n",
+): (typeof documents)["\n mutation ToggleMuteStatusForAMedia($toggleMuteStatusForAMediaMediaId2: String!) {\n  toggleMuteStatusForAMedia(mediaId: $toggleMuteStatusForAMediaMediaId2)\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

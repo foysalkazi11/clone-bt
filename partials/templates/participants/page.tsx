@@ -106,7 +106,7 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
   // const spaceSlug = searchParams?.space || "";
   const tenant = params?.tenant;
   const spaceId = params?.space !== "home" ? params?.space : "";
-  const roomId = params?.space !== "room" ? params?.room : "";
+  const roomId = params?.room !== "room" ? params?.room : "";
 
   // const { data, fetchMore } = useQuery(GET_ALL_MEMBERS, {
   //   variables: {

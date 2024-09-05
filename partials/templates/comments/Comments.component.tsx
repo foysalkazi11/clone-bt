@@ -3,8 +3,10 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import {
+  faCommentSlash,
   faEdit,
   faEllipsis,
+  faEllipsisV,
   faReply,
   faThumbTack,
   faTimes,
@@ -24,7 +26,7 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import useHover from "hooks/interface/useHover";
 import { faThumbTack as faThumbTackSolid } from "@fortawesome/pro-solid-svg-icons";
 import EmojiKeyboard from "@atomic/molecules/Post/partials/Emoji";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import MessageForm, {
   MessageContent,
 } from "@atomic/molecules/Editor/Message/Message.component";
@@ -70,6 +72,11 @@ export type CommentsProps = {
     editorRef: React.RefObject<EditorRef>;
     // onClick: (content: MessageContent, editId: string) => void;
   };
+  muteProps: {
+    muteStatus: boolean;
+    // toggleMuteStatus: (status: boolean) => void;
+    muteMenu: TMenu[];
+  };
 };
 
 const Comments = ({
@@ -79,6 +86,7 @@ const Comments = ({
   editorProps,
   headerProps,
   dataFetchingProps,
+  muteProps,
 }: CommentsProps) => {
   const { variables } = dataFetchingProps;
 
@@ -248,6 +256,7 @@ const Comments = ({
       <Viewer {...modal} />
       <Actionbar title="Comments">
         <IconButton
+          className="mr-20"
           variant="outline"
           icon={faTimes}
           onClick={() =>
@@ -256,6 +265,12 @@ const Comments = ({
               : router.back()
           }
         />
+        <div className="flex ai-center gap-10">
+          {muteProps?.muteStatus && <Icon icon={faCommentSlash} size={20} />}
+          <Menu placement="bottom" items={muteProps?.muteMenu}>
+            <Icon icon={faEllipsisV} size={20} className="pointer" />
+          </Menu>
+        </div>
       </Actionbar>
 
       <Header {...info.mediaInfoProps} />
