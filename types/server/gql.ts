@@ -233,7 +233,7 @@ const documents = {
     types.CreateTenantUserDocument,
   "\n  query SpaceRole($spaceId: String!) {\n    getMySpaceRole(spaceId: $spaceId)\n  }\n":
     types.SpaceRoleDocument,
-  "\n  mutation RemoveUsers($input: RemoveUsersInput!) {\n    removeUsers(input: $input)\n  }\n":
+  "\nmutation RemoveUsers($input: RemoveUsersInput!) {\n  removeUsers(input: $input)\n}\n":
     types.RemoveUsersDocument,
 };
 
@@ -915,8 +915,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation RemoveUsers($input: RemoveUsersInput!) {\n    removeUsers(input: $input)\n  }\n",
-): (typeof documents)["\n  mutation RemoveUsers($input: RemoveUsersInput!) {\n    removeUsers(input: $input)\n  }\n"];
+  source: "\nmutation RemoveUsers($input: RemoveUsersInput!) {\n  removeUsers(input: $input)\n}\n",
+): (typeof documents)["\nmutation RemoveUsers($input: RemoveUsersInput!) {\n  removeUsers(input: $input)\n}\n"];
 
 export function gql(source: string) {
   return (documents as any)[source] ?? {};
