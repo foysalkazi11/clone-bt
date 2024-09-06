@@ -11,6 +11,8 @@ import pushNotification from "utils/ui/pushNotification";
 import { useTenant } from "./Tenant.context";
 import { SUBSCRIBE_CONVERSATION } from "@graphql/direct-message.graphql";
 import { addConversation } from "@graphql/cache/_message";
+import routes from "routes";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
 
 type Notification = Partial<NotificationsQuery["listNotification"]>;
 const DEFAULT_NOTIFICATION: Notification = {
@@ -97,7 +99,7 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
         body: `You have a new mention`,
         icon: logo,
         tag: "mention",
-        data: `/blending/professional/participants?pointer=66b5b6a51fac717680a001ca`,
+        data: `/${tenantId}/${space}/${routes.library.mentions}?${SearchParams.MESSAGE_POINTER}=${mention._id}`,
         onClick: (link) => router.push(link),
       });
     },
@@ -120,13 +122,24 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
         messages: (prev.messages || 0) + 1,
       }));
 
+      const userInfo =
+        conversation.receiverInfo?._id === id
+          ? {
+              _id: conversation.senderInfo?._id,
+              displayName: conversation.senderInfo?.displayName,
+            }
+          : {
+              _id: conversation.receiverInfo?._id,
+              displayName: conversation.receiverInfo?.displayName,
+            };
+
       // Pushing Notification
       pushNotification({
         title: `${conversation.senderInfo?.displayName}`,
         body: conversation.plainContent!,
         icon: logo,
         tag: "message",
-        data: `/blending/professional/participants?pointer=66b5b6a51fac717680a001ca`,
+        data: `/${tenantId}/${space}/${routes.library.messages}/${userInfo?._id}?${SearchParams.MEMBER_NAME}=${userInfo?.displayName}`,
         onClick: (link) => router.push(link),
       });
     },
