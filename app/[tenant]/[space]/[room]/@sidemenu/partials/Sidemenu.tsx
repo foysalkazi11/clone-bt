@@ -90,8 +90,8 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
             {active}
           </h3>
           <span>
-            {!isMobile && isLibrary ? <AddToArchive /> : null}
-            {(isMobile || active === "Spaces") && (
+            {isLibrary ? <AddToArchive /> : null}
+            {isMobile && (
               <Link
                 href={
                   isHome
@@ -99,11 +99,15 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
                     : navigation.toSpace({ space: "home", spaceType: "space" })
                 }
               >
-                {/* <Icon
-                  className="ml-20"
-                  icon={isHome ? faHome : faBtHub}
-                  size={24}
-                /> */}
+                {active === "Spaces" && params.space !== "home" ? (
+                  ""
+                ) : (
+                  <Icon
+                    className="ml-20"
+                    icon={isHome ? faHome : faBtHub}
+                    size={24}
+                  />
+                )}
               </Link>
             )}
           </span>
