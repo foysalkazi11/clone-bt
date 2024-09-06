@@ -9,6 +9,8 @@ import {
   faEdit,
   faTrash,
   faEllipsis,
+  faFolders,
+  faMessagePen,
 } from "@fortawesome/pro-regular-svg-icons";
 import { faThumbTack as faThumbTackSolid } from "@fortawesome/pro-solid-svg-icons";
 import useEditorContent from "hooks/utils/useEditorContent";
@@ -35,6 +37,7 @@ import ContentPreview from "../Editor/Message/partials/ContentPreview";
 import Content from "../Content/Content.component";
 import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
+import Icon from "@atomic/atoms/Icon/Icon.component";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -99,6 +102,8 @@ const Post = (props: PostProps) => {
     emojis,
     blogs,
     inheritance,
+    mediaId,
+    blogInfo,
     files,
   } = message;
   const { profile } = useParams<MessageParams>();
@@ -144,6 +149,7 @@ const Post = (props: PostProps) => {
   // };
   // console.log(message);
   const date = createdAt ? parseISO(createdAt) : new Date();
+  console.log(inheritance);
   return (
     <article
       ref={postRef}
@@ -165,6 +171,12 @@ const Post = (props: PostProps) => {
           {inheritance?.link && !isReply && !profile && (
             <TippyTooltip content={inheritance.breadcrumb}>
               <Link href={inheritance?.link} className={styles.post__space}>
+                {mediaId && (
+                  <Icon icon={faFolders} size={16} className="mr-5" />
+                )}
+                {blogInfo && (
+                  <Icon icon={faMessagePen} size={16} className="mr-5" />
+                )}
                 {inheritance?.source}
               </Link>
             </TippyTooltip>

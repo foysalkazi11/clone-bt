@@ -55,51 +55,95 @@ export const QUERY_POLICIES = {
   },
 };
 
+function getLink(
+  extension: string,
+  { tenant, space, room }: { tenant?: string; space?: string; room?: string },
+) {
+  return `/${tenant}/${space}${room ? `/${routes.library.rooms}/${room}` : ""}/${extension}`;
+}
 export const TYPE_POLICIES = {
   Message: {
     fields: {
       inheritance: {
         read(_: undefined, { variables, readField }: FieldFunctionOptions) {
           const { space = "", room = "" } = variables as any;
-          const spaceInfo: Message["spaceInfo"] = readField("spaceInfo");
-          const roomInfo: Message["roomInfo"] = readField("roomInfo");
+          const tenant = readField<Message["tenantId"]>("tenantId") ?? "";
+          const spaceInfo = readField<Message["spaceInfo"]>("spaceInfo");
+          const roomInfo = readField<Message["roomInfo"]>("roomInfo");
+          const mediaInfo = readField<Reference>("mediaInfo");
+          const blogInfo = readField<Reference>("blogInfo");
 
-          const commonParams = `${routes.library.participants}?${SearchParams.MESSAGE_POINTER}=${readField("_id")}`;
-          const spaceRoute = `/blending/${spaceInfo?.slug}/${commonParams}`;
-          const roomRoute = `/blending/${spaceInfo?.slug}/${routes.library.rooms}/${roomInfo?.slug}/${commonParams}`;
+          // Media Handle
+          if (mediaInfo) {
+            const mediaId = readField("_id", mediaInfo);
+            const mediaName = readField("name", mediaInfo);
 
-          // Room Level
-          if (room && space) {
-            return { source: "", link: "", breadcrumb: "" };
-          }
-          // Space Level
-          if (space !== "home") {
-            if (roomInfo) {
-              return {
-                source: roomInfo.name,
-                link: roomRoute,
-                breadcrumb: "",
-              };
-            } else {
+            const archiveInfo = readField<Reference>("archiveInfo");
+            const archiveId = readField("_id", archiveInfo);
+            const archiveName = readField("archiveName", archiveInfo);
+
+            return {
+              source: mediaName,
+              link: getLink(
+                `archive/${archiveId}/comments/mediaId_${mediaId}`,
+                { tenant, space: spaceInfo?.slug, room: roomInfo?.slug },
+              ),
+              breadcrumb: `${archiveName} > ${roomInfo ? `${roomInfo.name} > ` : ""}${spaceInfo?.name}`,
+            };
+          } else if (blogInfo) {
+            const blogId = readField("_id", blogInfo);
+            const blogName = readField("title", blogInfo);
+
+            return {
+              source: blogName,
+              link: getLink(`blogs/comments/${blogId}`, {
+                tenant,
+                space: spaceInfo?.slug,
+                room: roomInfo?.slug,
+              }),
+              breadcrumb: `${roomInfo ? `${roomInfo.name} > ` : ""}${spaceInfo?.name}`,
+            };
+          } else {
+            const route = getLink(
+              `${routes.library.participants}?${SearchParams.MESSAGE_POINTER}=${readField("_id")}`,
+              { tenant, space: spaceInfo?.slug, room: roomInfo?.slug },
+            );
+
+            // Room Level
+            if (room && space) {
               return { source: "", link: "", breadcrumb: "" };
             }
-          }
-          // Hub Level
-          if (space === "home") {
-            if (roomInfo) {
-              return {
-                source: roomInfo.name,
-                link: roomRoute,
-                breadcrumb: `${spaceInfo?.name}`,
-              };
-            } else if (spaceInfo?.slug !== "home") {
-              return {
-                source: spaceInfo!.name,
-                link: spaceRoute,
-                breadcrumb: "",
-              };
-            } else {
-              return { source: "", link: "", breadcrumb: "" };
+
+            // Space Level
+            if (space !== "home") {
+              if (roomInfo) {
+                return {
+                  source: roomInfo.name,
+                  link: route,
+                  breadcrumb: "",
+                };
+              } else {
+                return { source: "", link: "", breadcrumb: "" };
+              }
+            }
+
+            // Hub Level
+            if (space === "home") {
+              if (roomInfo) {
+                return {
+                  source: roomInfo.name,
+                  link: route,
+                  breadcrumb: `${spaceInfo?.name}`,
+                };
+              } else if (spaceInfo?.slug !== "home") {
+                return {
+                  source: spaceInfo!.name,
+                  link: route,
+                  breadcrumb: "",
+                };
+              } else {
+                return { source: "", link: "", breadcrumb: "" };
+              }
             }
           }
         },

@@ -201,7 +201,20 @@ gql(`
         image
       }
     }
-    inheritance @client{
+    blogInfo {
+      _id
+      title
+    }
+    archiveInfo {
+      _id
+      archiveName
+    }
+    mediaInfo {
+      _id
+      name
+    }
+    tenantId
+    inheritance @client {
       source
       link
       breadcrumb

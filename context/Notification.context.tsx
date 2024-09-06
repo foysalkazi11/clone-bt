@@ -112,7 +112,6 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
       const conversation = data.data?.onUserMessageCreatedByParticipant;
       if (!conversation) return;
 
-      // addNotification(cache, space, "messages");
       addConversation(cache, conversation, { myself: id, space });
 
       // Sidemenu count update
