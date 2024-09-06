@@ -14,12 +14,12 @@
   &__title {
     font-size: 1.8rem;
     font-weight: 700;
-    color: #1c1c1c;
+    color: var(--foreground-dark);
     margin-bottom: 1rem;
   }
   &__subtitle {
     font-size: 1.4rem;
-    color: #707070;
+    color: var(--foreground);
   }
   &__organizers {
     padding: 1rem;
@@ -38,7 +38,7 @@
     label {
       // margin-right: 2rem;
       font-weight: 600;
-      color: #707070;
+      color: var(--foreground);
     }
   }
   &__meetups {
@@ -56,12 +56,12 @@
         font-size: 16px;
         font-weight: 600;
         margin-bottom: 5px;
-        color: #333;
+        color: var(--foreground-light);
       }
       p {
         font-size: 14px;
         font-weight: 200;
-        color: #777;
+        color: var(--foreground);
       }
     }
   }

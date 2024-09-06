@@ -55,11 +55,11 @@
   &__title {
     font-size: 1.6rem;
     font-weight: 400;
-    color: var(--color-grey-1);
+    color: var(--foreground);
   }
   &__arrowIcon {
     transition: transform 0.3s;
-    color: var(--color-grey-1);
+    color: var(--foreground);
   }
 }
 

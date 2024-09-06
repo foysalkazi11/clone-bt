@@ -55,6 +55,7 @@ import useNavigation from "hooks/useNavigation";
 import { faUsersGear } from "@fortawesome/pro-solid-svg-icons";
 import { REMOVE_USERS } from "@graphql/user.graphql";
 import useRemoveUser from "./partials/useReomveUser";
+import { faThinTagCirclePlus } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
 type TCollectionData = {
   items?: string[];
@@ -474,6 +475,7 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
                 value={participantSearchInput}
                 onChange={(e) => setParticipantSearchInput(e.target.value)}
                 handleFilterButtonClick={toggleFilterPanel}
+                handleResetInput={() => setParticipantSearchInput("")}
               />
             </div>
             <button
@@ -493,26 +495,16 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
             rightSideMenu={
               <>
                 {moreMenu}
-                {selectedEntry?.length ? (
-                  <IconButton
-                    onClick={toggleCollectionPanel}
-                    variant="fade"
-                    iconColor="primary"
-                    size={36}
-                    iconSize={16}
-                  >
-                    <img src={"/icons/tagPlus.svg"} alt="" />
-                  </IconButton>
-                ) : (
-                  <IconButton
-                    onClick={toggleCollectionPanel}
-                    icon={faTags}
-                    variant="fade"
-                    iconColor="primary"
-                    size={36}
-                    iconSize={16}
-                  />
-                )}
+
+                <IconButton
+                  onClick={toggleCollectionPanel}
+                  icon={selectedEntry?.length ? faThinTagCirclePlus : faTags}
+                  variant="fade"
+                  iconColor="primary"
+                  size={36}
+                  iconSize={selectedEntry?.length ? 20 : 16}
+                />
+
                 {isShowSingleCollectionData && (
                   <IconButton
                     onClick={handleNotShowSingleCollectionData}
