@@ -163,6 +163,7 @@ gql(`
     blogId
     senderId
     senderInfo {
+      _id
       displayName
     }
     files {
@@ -183,23 +184,13 @@ gql(`
       name
       slug
     }
-    siblingMessage {
+    replySiblingParentId {
       senderInfo {
         displayName
       }
     }
     emojis {
       ...EmojiFragment
-    }
-    blogs {
-      slug
-      title
-      images
-      description
-      author {
-        displayName
-        image
-      }
     }
     blogInfo {
       _id

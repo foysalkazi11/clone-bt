@@ -95,16 +95,14 @@ const Post = (props: PostProps) => {
 
   const {
     _id,
-    senderId,
     senderInfo,
-    siblingMessage,
+    replySiblingParentId,
     spaceInfo,
     createdAt,
     content,
     isPinned,
     links,
     emojis,
-    blogs,
     inheritance,
     mediaId,
     blogInfo,
@@ -133,26 +131,9 @@ const Post = (props: PostProps) => {
 
   const participantURL = navigation.toSpace({
     page: routes.library.participants,
-    extension: [senderId!],
+    extension: [senderInfo!._id],
   });
 
-  const data = (blogs && blogs?.length > 0 && blogs[0]) || null;
-  // const blog: typeof link = {
-  //   title: data?.title,
-  //   description: data?.description,
-  //   image: (data?.images && data?.images[0]) || `/placeholder/blog.png`,
-  //   link: navigation.toSpace({
-  //     space: spaceInfo?.slug,
-  //     spaceType: spaceInfo?.spaceType,
-  //     page: routes.library.blogs,
-  //     extension: [data?.slug!],
-  //   }),
-  //   platform: {
-  //     name: data?.author?.displayName,
-  //     favicon: data?.author?.image,
-  //   },
-  // };
-  // console.log(message);
   const date = parseISO(createdAt);
   return (
     <article
@@ -165,7 +146,7 @@ const Post = (props: PostProps) => {
         <Link href={participantURL}>
           <Avatar
             size="4rem"
-            src={imagePaths.profile(tenant, senderId!, "avatar", true)}
+            src={imagePaths.profile(tenant, senderInfo!._id, "avatar", true)}
             className="mr-20"
           />
         </Link>
@@ -196,8 +177,8 @@ const Post = (props: PostProps) => {
               ) : (
                 ""
               )}
-              {siblingMessage?.senderInfo?.displayName && (
-                <span>(@{siblingMessage?.senderInfo?.displayName})</span>
+              {replySiblingParentId?.senderInfo?.displayName && (
+                <span>(@{replySiblingParentId?.senderInfo?.displayName})</span>
               )}
             </div>
             {hasActions && (
@@ -216,10 +197,10 @@ const Post = (props: PostProps) => {
                   iconSize={15}
                   onClick={onReply}
                 />
-                {senderId === userId && (
+                {senderInfo?._id === userId && (
                   <Menu
                     items={[
-                      ...(senderId === userId
+                      ...(senderInfo?._id === userId
                         ? [
                             {
                               title: "Edit",

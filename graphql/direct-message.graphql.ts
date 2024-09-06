@@ -6,10 +6,12 @@ gql(`
     plainContent
     senderId
     senderInfo {
+      _id
       displayName
     }
     receiverId
     receiverInfo {
+      _id
       displayName
     }
     createdAt
@@ -28,7 +30,7 @@ gql(`
     links {
       ...Content
     }
-    siblingMessage {
+    replySiblingParentId {
       senderInfo {
         displayName
       }
@@ -38,10 +40,12 @@ gql(`
     }
     senderId
     senderInfo {
+      _id
       displayName
     }
     receiverId
     receiverInfo {
+      _id
       displayName
     }
     tenantId
