@@ -526,7 +526,7 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
                     },
                     {
                       icon: faTrash,
-                      title: "Delete",
+                      title: "Remove",
                       handler: () => {
                         handleRemoveUser(
                           {

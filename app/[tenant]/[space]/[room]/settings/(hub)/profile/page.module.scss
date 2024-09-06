@@ -14,12 +14,12 @@
   &__title {
     font-size: 1.8rem;
     font-weight: 700;
-    color: #1c1c1c;
+    color: var(--foreground-dark);
     margin-bottom: 2rem;
   }
   &__subtitle {
     font-size: 1.4rem;
-    color: #707070;
+    color: var(--foreground-light);
   }
   &__organizers {
     padding: 1rem;
@@ -36,7 +36,7 @@
     label {
       margin-right: 2rem;
       font-weight: 600;
-      color: #707070;
+      color: var(--foreground-light);
     }
   }
   &__meetups {
@@ -54,12 +54,12 @@
         font-size: 16px;
         font-weight: 600;
         margin-bottom: 5px;
-        color: #333;
+        color: var(--foreground-dark);
       }
       p {
         font-size: 14px;
         font-weight: 200;
-        color: #777;
+        color: var(--foreground-light);
       }
     }
   }
@@ -68,17 +68,17 @@
 .upload {
   h5 {
     font-size: 1.4rem;
-    color: #111111;
+    color: var(--foreground-dark);
     margin-top: 1.5rem;
   }
   p {
     font-size: 1.2rem;
-    color: #70778b;
+    color: var(--foreground);
     margin: 5px 0;
   }
   label {
     border: 1px dashed var(--secondary);
-    background-color: #efefef;
+    background-color: var(--background);
     height: 11.2rem;
     width: 100%;
     display: block;
@@ -103,7 +103,7 @@
     object-fit: contain;
   }
   &__dragging {
-    background-color: #f7f7f7;
+    background-color: var(--background);
   }
 }
 
