@@ -24,15 +24,7 @@ const usePostMessage = (
   data: IUsePost,
   variables?: TSpaceMessageQuery,
 ) => {
-  const {
-    receiver,
-    selected,
-    memberId,
-    messagePointer,
-    mediaId = "",
-    blogId = "",
-    archiveId = "",
-  } = data;
+  const { selected, mediaId = "", blogId = "", archiveId = "" } = data;
   const { id, name } = useUser();
   const { space, id: spaceId } = useSpace();
   const { roomSlug } = useRoom();

@@ -4707,6 +4707,7 @@ export type UserMessagesQuery = {
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
+      tenantId?: string | null;
       replies?: Array<{
         __typename?: "Message";
         _id?: string | null;
@@ -4719,6 +4720,7 @@ export type UserMessagesQuery = {
         parentId?: string | null;
         isPinned?: boolean | null;
         totalReplies?: number | null;
+        tenantId?: string | null;
         senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
         files?: Array<{
           __typename?: "MediaDataType";
@@ -4788,6 +4790,21 @@ export type UserMessagesQuery = {
             image?: string | null;
           };
         }> | null;
+        blogInfo?: {
+          __typename?: "BasicSpaceBlog";
+          _id: string;
+          title: string;
+        } | null;
+        archiveInfo?: {
+          __typename?: "BasicSpaceArchive";
+          _id: string;
+          archiveName: string;
+        } | null;
+        mediaInfo?: {
+          __typename?: "BasicMediaDataType";
+          _id: string;
+          name: string;
+        } | null;
         inheritance?: {
           __typename?: "MessageInheritance";
           source: string;
@@ -4861,6 +4878,21 @@ export type UserMessagesQuery = {
           image?: string | null;
         };
       }> | null;
+      blogInfo?: {
+        __typename?: "BasicSpaceBlog";
+        _id: string;
+        title: string;
+      } | null;
+      archiveInfo?: {
+        __typename?: "BasicSpaceArchive";
+        _id: string;
+        archiveName: string;
+      } | null;
+      mediaInfo?: {
+        __typename?: "BasicMediaDataType";
+        _id: string;
+        name: string;
+      } | null;
       inheritance?: {
         __typename?: "MessageInheritance";
         source: string;
@@ -6151,6 +6183,7 @@ export type SpaceMessageQuery = {
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
+      tenantId?: string | null;
       replies?: Array<{
         __typename?: "Message";
         _id?: string | null;
@@ -6163,6 +6196,7 @@ export type SpaceMessageQuery = {
         parentId?: string | null;
         isPinned?: boolean | null;
         totalReplies?: number | null;
+        tenantId?: string | null;
         senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
         files?: Array<{
           __typename?: "MediaDataType";
@@ -6232,6 +6266,21 @@ export type SpaceMessageQuery = {
             image?: string | null;
           };
         }> | null;
+        blogInfo?: {
+          __typename?: "BasicSpaceBlog";
+          _id: string;
+          title: string;
+        } | null;
+        archiveInfo?: {
+          __typename?: "BasicSpaceArchive";
+          _id: string;
+          archiveName: string;
+        } | null;
+        mediaInfo?: {
+          __typename?: "BasicMediaDataType";
+          _id: string;
+          name: string;
+        } | null;
         inheritance?: {
           __typename?: "MessageInheritance";
           source: string;
@@ -6305,6 +6354,21 @@ export type SpaceMessageQuery = {
           image?: string | null;
         };
       }> | null;
+      blogInfo?: {
+        __typename?: "BasicSpaceBlog";
+        _id: string;
+        title: string;
+      } | null;
+      archiveInfo?: {
+        __typename?: "BasicSpaceArchive";
+        _id: string;
+        archiveName: string;
+      } | null;
+      mediaInfo?: {
+        __typename?: "BasicMediaDataType";
+        _id: string;
+        name: string;
+      } | null;
       inheritance?: {
         __typename?: "MessageInheritance";
         source: string;
@@ -6333,6 +6397,7 @@ export type OnSpaceMessageSubscription = {
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
+    tenantId?: string | null;
     replies?: Array<{
       __typename?: "Message";
       _id?: string | null;
@@ -6345,6 +6410,7 @@ export type OnSpaceMessageSubscription = {
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
+      tenantId?: string | null;
       senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -6411,6 +6477,21 @@ export type OnSpaceMessageSubscription = {
           image?: string | null;
         };
       }> | null;
+      blogInfo?: {
+        __typename?: "BasicSpaceBlog";
+        _id: string;
+        title: string;
+      } | null;
+      archiveInfo?: {
+        __typename?: "BasicSpaceArchive";
+        _id: string;
+        archiveName: string;
+      } | null;
+      mediaInfo?: {
+        __typename?: "BasicMediaDataType";
+        _id: string;
+        name: string;
+      } | null;
       inheritance?: {
         __typename?: "MessageInheritance";
         source: string;
@@ -6480,6 +6561,21 @@ export type OnSpaceMessageSubscription = {
         image?: string | null;
       };
     }> | null;
+    blogInfo?: {
+      __typename?: "BasicSpaceBlog";
+      _id: string;
+      title: string;
+    } | null;
+    archiveInfo?: {
+      __typename?: "BasicSpaceArchive";
+      _id: string;
+      archiveName: string;
+    } | null;
+    mediaInfo?: {
+      __typename?: "BasicMediaDataType";
+      _id: string;
+      name: string;
+    } | null;
     inheritance?: {
       __typename?: "MessageInheritance";
       source: string;
@@ -6507,6 +6603,7 @@ export type CreatePostMutation = {
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
+    tenantId?: string | null;
     replies?: Array<{
       __typename?: "Message";
       _id?: string | null;
@@ -6519,6 +6616,7 @@ export type CreatePostMutation = {
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
+      tenantId?: string | null;
       senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -6585,6 +6683,21 @@ export type CreatePostMutation = {
           image?: string | null;
         };
       }> | null;
+      blogInfo?: {
+        __typename?: "BasicSpaceBlog";
+        _id: string;
+        title: string;
+      } | null;
+      archiveInfo?: {
+        __typename?: "BasicSpaceArchive";
+        _id: string;
+        archiveName: string;
+      } | null;
+      mediaInfo?: {
+        __typename?: "BasicMediaDataType";
+        _id: string;
+        name: string;
+      } | null;
       inheritance?: {
         __typename?: "MessageInheritance";
         source: string;
@@ -6654,6 +6767,21 @@ export type CreatePostMutation = {
         image?: string | null;
       };
     }> | null;
+    blogInfo?: {
+      __typename?: "BasicSpaceBlog";
+      _id: string;
+      title: string;
+    } | null;
+    archiveInfo?: {
+      __typename?: "BasicSpaceArchive";
+      _id: string;
+      archiveName: string;
+    } | null;
+    mediaInfo?: {
+      __typename?: "BasicMediaDataType";
+      _id: string;
+      name: string;
+    } | null;
     inheritance?: {
       __typename?: "MessageInheritance";
       source: string;
@@ -6681,6 +6809,7 @@ export type EditPostMutation = {
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
+    tenantId?: string | null;
     replies?: Array<{
       __typename?: "Message";
       _id?: string | null;
@@ -6693,6 +6822,7 @@ export type EditPostMutation = {
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
+      tenantId?: string | null;
       senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -6759,6 +6889,21 @@ export type EditPostMutation = {
           image?: string | null;
         };
       }> | null;
+      blogInfo?: {
+        __typename?: "BasicSpaceBlog";
+        _id: string;
+        title: string;
+      } | null;
+      archiveInfo?: {
+        __typename?: "BasicSpaceArchive";
+        _id: string;
+        archiveName: string;
+      } | null;
+      mediaInfo?: {
+        __typename?: "BasicMediaDataType";
+        _id: string;
+        name: string;
+      } | null;
       inheritance?: {
         __typename?: "MessageInheritance";
         source: string;
@@ -6828,6 +6973,21 @@ export type EditPostMutation = {
         image?: string | null;
       };
     }> | null;
+    blogInfo?: {
+      __typename?: "BasicSpaceBlog";
+      _id: string;
+      title: string;
+    } | null;
+    archiveInfo?: {
+      __typename?: "BasicSpaceArchive";
+      _id: string;
+      archiveName: string;
+    } | null;
+    mediaInfo?: {
+      __typename?: "BasicMediaDataType";
+      _id: string;
+      name: string;
+    } | null;
     inheritance?: {
       __typename?: "MessageInheritance";
       source: string;
@@ -6903,6 +7063,7 @@ export type MessageFragmentFragment = {
   parentId?: string | null;
   isPinned?: boolean | null;
   totalReplies?: number | null;
+  tenantId?: string | null;
   senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
   files?: Array<{
     __typename?: "MediaDataType";
@@ -6965,6 +7126,21 @@ export type MessageFragmentFragment = {
       image?: string | null;
     };
   }> | null;
+  blogInfo?: {
+    __typename?: "BasicSpaceBlog";
+    _id: string;
+    title: string;
+  } | null;
+  archiveInfo?: {
+    __typename?: "BasicSpaceArchive";
+    _id: string;
+    archiveName: string;
+  } | null;
+  mediaInfo?: {
+    __typename?: "BasicMediaDataType";
+    _id: string;
+    name: string;
+  } | null;
   inheritance?: {
     __typename?: "MessageInheritance";
     source: string;
@@ -6985,6 +7161,7 @@ export type MessageFragment = {
   parentId?: string | null;
   isPinned?: boolean | null;
   totalReplies?: number | null;
+  tenantId?: string | null;
   replies?: Array<{
     __typename?: "Message";
     _id?: string | null;
@@ -6997,6 +7174,7 @@ export type MessageFragment = {
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
+    tenantId?: string | null;
     senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
     files?: Array<{
       __typename?: "MediaDataType";
@@ -7059,6 +7237,21 @@ export type MessageFragment = {
         image?: string | null;
       };
     }> | null;
+    blogInfo?: {
+      __typename?: "BasicSpaceBlog";
+      _id: string;
+      title: string;
+    } | null;
+    archiveInfo?: {
+      __typename?: "BasicSpaceArchive";
+      _id: string;
+      archiveName: string;
+    } | null;
+    mediaInfo?: {
+      __typename?: "BasicMediaDataType";
+      _id: string;
+      name: string;
+    } | null;
     inheritance?: {
       __typename?: "MessageInheritance";
       source: string;
@@ -7128,6 +7321,21 @@ export type MessageFragment = {
       image?: string | null;
     };
   }> | null;
+  blogInfo?: {
+    __typename?: "BasicSpaceBlog";
+    _id: string;
+    title: string;
+  } | null;
+  archiveInfo?: {
+    __typename?: "BasicSpaceArchive";
+    _id: string;
+    archiveName: string;
+  } | null;
+  mediaInfo?: {
+    __typename?: "BasicMediaDataType";
+    _id: string;
+    name: string;
+  } | null;
   inheritance?: {
     __typename?: "MessageInheritance";
     source: string;
@@ -8261,6 +8469,40 @@ export const MessageFragmentFragmentDoc = {
           },
           {
             kind: "Field",
+            name: { kind: "Name", value: "blogInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "archiveInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "archiveName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "mediaInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          {
+            kind: "Field",
             name: { kind: "Name", value: "inheritance" },
             directives: [
               { kind: "Directive", name: { kind: "Name", value: "client" } },
@@ -8577,6 +8819,40 @@ export const MessageFragmentDoc = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "blogInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "archiveInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "archiveName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "mediaInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "inheritance" },
@@ -13105,6 +13381,40 @@ export const UserMessagesDocument = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "blogInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "archiveInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "archiveName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "mediaInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "inheritance" },
@@ -17962,6 +18272,40 @@ export const SpaceMessageDocument = {
           },
           {
             kind: "Field",
+            name: { kind: "Name", value: "blogInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "archiveInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "archiveName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "mediaInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          {
+            kind: "Field",
             name: { kind: "Name", value: "inheritance" },
             directives: [
               { kind: "Directive", name: { kind: "Name", value: "client" } },
@@ -18265,6 +18609,40 @@ export const OnSpaceMessageDocument = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "blogInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "archiveInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "archiveName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "mediaInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "inheritance" },
@@ -18572,6 +18950,40 @@ export const CreatePostDocument = {
           },
           {
             kind: "Field",
+            name: { kind: "Name", value: "blogInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "archiveInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "archiveName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "mediaInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          {
+            kind: "Field",
             name: { kind: "Name", value: "inheritance" },
             directives: [
               { kind: "Directive", name: { kind: "Name", value: "client" } },
@@ -18875,6 +19287,40 @@ export const EditPostDocument = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "blogInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "archiveInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "archiveName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "mediaInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "inheritance" },
