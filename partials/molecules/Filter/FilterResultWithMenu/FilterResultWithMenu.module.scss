@@ -34,7 +34,7 @@ $primaryColor: var(--primary);
 }
 
 .chip {
-  background-color: var(--background);
+  background-color: var(--background-dark);
   padding: 1rem;
   border-radius: 2.5rem;
   text-align: center;
@@ -45,7 +45,8 @@ $primaryColor: var(--primary);
   cursor: pointer;
   &:hover {
     color: white;
-    background-color: lighten($color: #fe5d1f, $amount: 0.5);
+    // background-color: lighten($color: #fe5d1f, $amount: 0.5);
+    background-color: var(--background);
     &__remove {
       opacity: 1;
       visibility: visible;
@@ -61,7 +62,7 @@ $primaryColor: var(--primary);
   }
 
   &__remove {
-    background-color: var(--background-dark-dark);
+    background-color: lighten($color: #fe5d1f, $amount: 0.5);
     width: 1.6rem;
     height: 1.6rem;
     font-size: 1rem;
@@ -75,7 +76,7 @@ $primaryColor: var(--primary);
 
     &:hover {
       background-color: var(--primary);
-      color: white;
+      color: var(--foreground-light);
     }
   }
 }

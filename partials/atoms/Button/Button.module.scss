@@ -128,7 +128,7 @@
 // Outline Buttons
 %btn-outline {
   @extend %btn;
-  background-color: white;
+  background-color: var(--background);
   border: 1px solid transparent;
 }
 
