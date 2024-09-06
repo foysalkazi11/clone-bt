@@ -111,6 +111,7 @@ const SpaceThread = () => {
   const [selected, setSelected] = useState(DEFAULT_SELECTED);
   const [showDrawer, setShowDrawer] = useState(false);
   const [showEditor, setShowEditor] = useState(false);
+  const [topElement, setTopElement] = useState<number | null>(null);
 
   const onSubscribe = useSubscribe(id, subscribeToMore);
   const { topRef, bottomRef } = usePagination(
@@ -186,6 +187,36 @@ const SpaceThread = () => {
     if (id !== "home") onSubscribe();
   }, [id, onSubscribe]);
 
+  const onFeedScroll = () => {
+    setHero(false);
+    // if (!wrapperRef.current) return;
+    // const listItems = Array.from(
+    //   wrapperRef.current.children,
+    // ) as HTMLDivElement[];
+    // const scrollTop = wrapperRef.current.scrollTop;
+
+    // let closestElementIndex: number | null = null;
+    // let closestDistance = Infinity;
+
+    // // Iterate through list items and find the one closest to the top
+    // for (let i = 0; i < listItems.length; i++) {
+    //   const item = listItems[i];
+    //   const itemTop = item.offsetTop - scrollTop;
+
+    //   // Find the item that is closest to the top of the scrollable container
+    //   if (itemTop >= 0 && itemTop < closestDistance) {
+    //     closestElementIndex = i;
+    //     closestDistance = itemTop;
+    //   }
+    // }
+
+    // if (closestElementIndex !== null) {
+    //   setTopElement(closestElementIndex); // Update the topmost element
+    // }
+  };
+
+  console.log(onFeedScroll);
+
   return (
     <Drawer.Root
       open={showDrawer}
@@ -205,10 +236,11 @@ const SpaceThread = () => {
               className={styles.feed__hero}
             />
           )}
+        {/* <span className={styles.feed__date}>Mon, Aug 28</span> */}
         <div
           ref={wrapperRef}
           className={styles.feed__content}
-          onScroll={() => setHero(false)}
+          onScroll={onFeedScroll}
         >
           {loading && data?.listMessagesForSpace.prevToken && <PostSkeleton />}
           <div id="bottom" ref={bottomRef} />
@@ -235,7 +267,6 @@ const SpaceThread = () => {
           <div id="top" ref={topRef} />
           {loading && data?.listMessagesForSpace.nextToken && <PostSkeleton />}
         </div>
-
         {/* <div
           className={`${styles.feed__editor} ${isHome ? styles.feed__editor__hub : ""} ${showEditor ? styles.feed__editor__active : ""}`}
         >
