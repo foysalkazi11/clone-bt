@@ -33,6 +33,9 @@
     font-weight: 300;
     line-height: 2rem;
   }
+  &--active {
+    background: var(--background-dark);
+  }
 }
 
 .messageSkeleton {

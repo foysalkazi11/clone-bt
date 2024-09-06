@@ -12,6 +12,7 @@ import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import useNavigation from "hooks/useNavigation";
 import Link from "next/link";
 import routes from "routes";
+import { useSearchParams } from "next/navigation";
 
 type Mention = MentionsQuery["listMentions"]["items"][number];
 const Mention = (props: Mention) => {
@@ -20,6 +21,8 @@ const Mention = (props: Mention) => {
 
   const status = userStatus();
   const navigation = useNavigation();
+  const searchParams = useSearchParams();
+  const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER);
 
   return (
     <Link
@@ -29,7 +32,11 @@ const Mention = (props: Mention) => {
         queryParams: { [SearchParams.MESSAGE_POINTER]: _id! },
       })}
     >
-      <article className={styles.mention}>
+      <article
+        className={`${styles.mention} ${
+          messagePointer === _id ? styles["mention--active"] : ""
+        }`}
+      >
         <Avatar size="4.5rem" src={senderInfo?.image} />
         <div className={styles.mention__content}>
           <header className={styles.mention__title}>
