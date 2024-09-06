@@ -49,6 +49,7 @@ const usePostMessage = (
         senderId: id,
         senderInfo: {
           displayName: name,
+          _id: id,
           __typename: "UserProfile",
         },
         files: [],
@@ -64,7 +65,7 @@ const usePostMessage = (
           spaceType: space.spaceType,
           __typename: "BasicSpace",
         },
-        siblingMessage:
+        replySiblingParentId:
           selected.sibling !== null
             ? {
                 __typename: selected.sibling.__typename,
@@ -73,7 +74,6 @@ const usePostMessage = (
             : null,
         replies: [],
         emojis: [],
-        blogs: [],
         createdAt,
         inheritance: {
           breadcrumb: "",

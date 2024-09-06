@@ -55,7 +55,7 @@ const usePostMessage = (
         content: content.content,
         files: [],
         links: [],
-        siblingMessage:
+        replySiblingParentId:
           selected.sibling !== null
             ? {
                 __typename: selected.sibling.__typename,
@@ -65,12 +65,14 @@ const usePostMessage = (
         emojis: [],
         senderId: id,
         senderInfo: {
+          _id: id,
           displayName: name,
           __typename: "UserProfile",
         },
         receiverId: receiver,
         receiverInfo: {
           __typename: "UserProfile",
+          _id: receiver!,
           displayName: "Receiver Name",
         },
         tenantId: "",

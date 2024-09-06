@@ -15,6 +15,7 @@ import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import Link from "next/link";
 import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
+import { useParams } from "next/navigation";
 
 const Message = (message: ConversationFragment) => {
   const {
@@ -29,6 +30,7 @@ const Message = (message: ConversationFragment) => {
   const { id } = useUser();
   const { id: tenant } = useTenant();
   const navigation = useNavigation();
+  const { profile } = useParams<{ profile: string }>();
 
   const status = userStatus();
 
@@ -56,7 +58,9 @@ const Message = (message: ConversationFragment) => {
         },
       })}
     >
-      <article className={styles.message}>
+      <article
+        className={`${styles.message} ${profile === userInfo?._id ? styles["message--active"] : ""}`}
+      >
         <Avatar
           size="4.5rem"
           src={imagePaths.profile(tenant, userInfo?._id!, "avatar", true)}

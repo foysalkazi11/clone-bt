@@ -1,5 +1,5 @@
 import { format, parseISO } from "date-fns";
-import React from "react";
+import React, { Fragment } from "react";
 import styles from "./Post.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -38,6 +38,7 @@ import Content from "../Content/Content.component";
 import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
 import Icon from "@atomic/atoms/Icon/Icon.component";
+import getDateAgo from "utils/date/getDateAgo";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -58,6 +59,8 @@ export interface PostProps extends Message {
   postRef?: any;
   /** To show action menu */
   hasActions?: boolean;
+  /** To show the date of the post */
+  sameDay?: boolean;
   /** Handler for opening file or image in modal */
   onModal?: (context: ContentFragment) => void;
   /** Handler for replying to a post */
@@ -77,6 +80,7 @@ export interface PostProps extends Message {
 const Post = (props: PostProps) => {
   const {
     isReply,
+    sameDay,
     postRef,
     hasActions = true,
     onModal = () => {},
@@ -91,21 +95,20 @@ const Post = (props: PostProps) => {
 
   const {
     _id,
-    senderId,
     senderInfo,
-    siblingMessage,
+    replySiblingParentId,
     spaceInfo,
     createdAt,
     content,
     isPinned,
     links,
     emojis,
-    blogs,
     inheritance,
     mediaId,
     blogInfo,
     files,
   } = message;
+
   const { profile } = useParams<MessageParams>();
   const { id: userId } = useUser();
   const { id: tenant } = useTenant();
@@ -128,28 +131,10 @@ const Post = (props: PostProps) => {
 
   const participantURL = navigation.toSpace({
     page: routes.library.participants,
-    extension: [senderId!],
+    extension: [senderInfo!._id],
   });
 
-  const data = (blogs && blogs?.length > 0 && blogs[0]) || null;
-  // const blog: typeof link = {
-  //   title: data?.title,
-  //   description: data?.description,
-  //   image: (data?.images && data?.images[0]) || `/placeholder/blog.png`,
-  //   link: navigation.toSpace({
-  //     space: spaceInfo?.slug,
-  //     spaceType: spaceInfo?.spaceType,
-  //     page: routes.library.blogs,
-  //     extension: [data?.slug!],
-  //   }),
-  //   platform: {
-  //     name: data?.author?.displayName,
-  //     favicon: data?.author?.image,
-  //   },
-  // };
-  // console.log(message);
-  const date = createdAt ? parseISO(createdAt) : new Date();
-  console.log(inheritance);
+  const date = parseISO(createdAt);
   return (
     <article
       ref={postRef}
@@ -161,7 +146,7 @@ const Post = (props: PostProps) => {
         <Link href={participantURL}>
           <Avatar
             size="4rem"
-            src={imagePaths.profile(tenant, senderId!, "avatar", true)}
+            src={imagePaths.profile(tenant, senderInfo!._id, "avatar", true)}
             className="mr-20"
           />
         </Link>
@@ -185,15 +170,15 @@ const Post = (props: PostProps) => {
             <div className={styles.post__info}>
               <h4>{senderInfo?.displayName}</h4>
               <a></a>
-              {/* {createdAt ? (
-                <TippyTooltip content={formatDateDetails(date)}>
+              {createdAt ? (
+                <TippyTooltip content={getDateAgo(date)}>
                   <span className="ml-10 mr-10">{format(date, "h:mm a")}</span>
                 </TippyTooltip>
               ) : (
                 ""
-              )} */}
-              {siblingMessage?.senderInfo?.displayName && (
-                <span>(@{siblingMessage?.senderInfo?.displayName})</span>
+              )}
+              {replySiblingParentId?.senderInfo?.displayName && (
+                <span>(@{replySiblingParentId?.senderInfo?.displayName})</span>
               )}
             </div>
             {hasActions && (
@@ -212,10 +197,10 @@ const Post = (props: PostProps) => {
                   iconSize={15}
                   onClick={onReply}
                 />
-                {senderId === userId && (
+                {senderInfo?._id === userId && (
                   <Menu
                     items={[
-                      ...(senderId === userId
+                      ...(senderInfo?._id === userId
                         ? [
                             {
                               title: "Edit",

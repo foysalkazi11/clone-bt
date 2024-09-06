@@ -21,6 +21,24 @@ $editor: 14rem;
   @include respond(md) {
     height: 100%;
   }
+  &__date {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+
+    display: inline-block;
+    margin: 1rem auto;
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--foreground-dark);
+    background-color: var(--background-dark);
+    border-radius: 1rem;
+    line-height: 2.8rem;
+    width: 10rem;
+    text-align: center;
+  }
+
   &__hero {
     width: 100%;
     height: auto;
