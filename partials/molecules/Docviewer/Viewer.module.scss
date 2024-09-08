@@ -205,7 +205,7 @@
 .video {
   height: calc(100% - 12rem);
   width: calc(100% - 24rem);
-  background-color: var(--background-light);
+  background-color: var(--background);
   position: relative;
   overflow: hidden;
 
@@ -426,7 +426,7 @@
   // height: calc(100% - 4rem);
   padding: 2rem;
   margin: 2rem;
-  background-color: white;
+  background-color: var(--background);
   width: 100%;
   max-width: fit-content;
   object-fit: contain;
