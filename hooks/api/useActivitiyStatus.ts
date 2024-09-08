@@ -8,8 +8,7 @@ import { ITenantUser } from "utils/server/getUser";
 
 export const userStatus = makeVar<{ [key: string]: boolean }>({});
 
-// const breakInteral = 2 * 60 * 1000;
-const breakInteral = 1000;
+const breakInterval = 2 * 60 * 1000;
 
 const useActivitiyStatus = (tenantId: string, profile: ITenantUser) => {
   const { token, id: userId } = profile;
@@ -66,7 +65,7 @@ const useActivitiyStatus = (tenantId: string, profile: ITenantUser) => {
             }),
           );
         }
-      }, breakInteral);
+      }, breakInterval);
     };
 
     setSocket(socket);
