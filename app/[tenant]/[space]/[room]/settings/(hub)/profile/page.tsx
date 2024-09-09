@@ -61,6 +61,7 @@ const TenantProfile = ({ params }: PageProps) => {
       });
       setLogo(tenant?.logo!);
       setBanner(tenant?.banner!);
+      setHubCover(tenant?.hubCover!);
     },
   });
 

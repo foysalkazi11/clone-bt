@@ -56,6 +56,7 @@ export const GET_TENANT = gql(`
       secondaryColor
       replyToEmail
       banner
+      hubCover
     }
   }
 `);
