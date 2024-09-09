@@ -1,16 +1,16 @@
-import { theme } from "configs/themes";
+// import { theme } from "configs/themes";
 
 /** To get the hexa color code for a named color */
 function getColor(color?: string) {
   switch (color) {
     case "primary":
-      return theme.color.primary;
+      return "var(--primary)";
     case "secondary":
-      return theme.color.secondary;
+      return "var(--secondary)";
     case "white":
-      return theme.color.white;
+      return "var(--background-light)";
     case "gray":
-      return theme.color.gray;
+      return "var(----color-grey-1)";
     default:
       return color;
   }
