@@ -1,5 +1,4 @@
 "use client";
-
 import Table from "@atomic/molecules/Table/Table.component";
 import React, {
   Fragment,
@@ -9,7 +8,7 @@ import React, {
   useState,
 } from "react";
 import { columns } from "./partials/table/User.table";
-import { useLazyQuery, useMutation } from "@apollo/client";
+import { useLazyQuery } from "@apollo/client";
 import {
   faClose,
   faEllipsisVertical,
@@ -56,6 +55,7 @@ import { faUsersGear } from "@fortawesome/pro-solid-svg-icons";
 import { REMOVE_USERS } from "@graphql/user.graphql";
 import useRemoveUser from "./partials/useReomveUser";
 import { faThinTagCirclePlus } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+import useFilter from "./partials/useFilter";
 
 type TCollectionData = {
   items?: string[];
@@ -88,7 +88,15 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
   const [isOpenFilterPanel, setIsOpenFilterPanel] = useState<boolean>(false);
   const [isOpenCollectionPanel, setIsOpenCollectionPanel] =
     useState<boolean>(false);
-  const [allTags, setTags] = useState<TUserFilterCriteria[]>([]);
+
+  const {
+    addTag,
+    removeTag,
+    isTagExist,
+    allTags,
+    setTags,
+    handleArrangeUserFilterInput,
+  } = useFilter();
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 1,
     pageSize: 8,
@@ -234,72 +242,6 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
     return [selected, unSelected];
   }, [filteredEntries?.users, rowSelection]);
 
-  // check if tag exist
-  const isTagExist = (
-    filterCriteria: string,
-    value: TUserFilterCriteria["value"],
-  ): boolean => {
-    return allTags.some(
-      (tag) =>
-        tag.filterCriteria === filterCriteria &&
-        JSON.stringify(tag.value) === JSON.stringify(value),
-    );
-  };
-
-  // add tag
-  const addTag = (newTag: TUserFilterCriteria) => {
-    switch (newTag.filterCriteria) {
-      case "Join Date":
-        const isExist = allTags.some(
-          (tag) => tag.filterCriteria === newTag.filterCriteria,
-        );
-        isExist
-          ? setTags(
-              allTags.map((tag) =>
-                tag.filterCriteria === "Join Date" ? newTag : tag,
-              ),
-            )
-          : setTags([...allTags, newTag]);
-        break;
-      case "Search Text":
-        const isExistSearchText = allTags.some(
-          (tag) => tag.filterCriteria === newTag.filterCriteria,
-        );
-        if (isExistSearchText && newTag?.value)
-          setTags((prev) =>
-            prev.map((tag) =>
-              tag.filterCriteria === "Search Text" ? newTag : tag,
-            ),
-          );
-        if (isExistSearchText && !newTag?.value)
-          setTags((prev) =>
-            prev.filter((tag) => tag.filterCriteria !== "Search Text"),
-          );
-        if (!isExistSearchText && newTag?.value)
-          setTags((prev) => [...prev, newTag]);
-        break;
-
-      default:
-        if (!isTagExist(newTag.filterCriteria, newTag.value)) {
-          setTags([...allTags, newTag]);
-        }
-        break;
-    }
-  };
-
-  // remove tag
-  const removeTag = (
-    filterCriteria: string,
-    value: TUserFilterCriteria["value"],
-  ) => {
-    const filteredTags = allTags.filter(
-      (tag) =>
-        tag.filterCriteria !== filterCriteria ||
-        JSON.stringify(tag.value) !== JSON.stringify(value),
-    );
-    setTags(filteredTags);
-  };
-
   // useEffect(() => {
   //   fetchMore({
   //     variables: {
@@ -307,52 +249,6 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
   //     },
   //   });
   // }, [fetchMore, pageIndex]);
-
-  // arrange user filter inputs
-  const handleArrangeUserFilterInput = (
-    spaceSlug: string = "",
-    allTags: TUserFilterCriteria[] = [],
-  ) => {
-    const userFilterInput: UserFilterInput = {};
-    if (spaceSlug) {
-      userFilterInput.individualSpace = spaceSlug;
-    }
-
-    allTags.forEach((tag) => {
-      if (tag.filterCriteria === "Participant Type") {
-        if (userFilterInput?.participantsTypes?.length) {
-          userFilterInput.participantsTypes.push(
-            RoleType[tag.value as keyof typeof RoleType],
-          );
-        } else {
-          userFilterInput.participantsTypes = [
-            RoleType[tag.value as keyof typeof RoleType],
-          ];
-        }
-      }
-
-      if (tag.filterCriteria === "Space") {
-        if (userFilterInput?.spaceTypes?.length) {
-          userFilterInput.spaceTypes.push(
-            SpaceType[tag.value as keyof typeof SpaceType],
-          );
-        } else {
-          userFilterInput.spaceTypes = [
-            SpaceType[tag.value as keyof typeof SpaceType],
-          ];
-        }
-      }
-
-      if (tag.filterCriteria === "Join Date") {
-        userFilterInput.joinDate = tag.value as JoinDateFilterObject;
-      }
-
-      if (tag.filterCriteria === "Search Text") {
-        userFilterInput.searchText = tag.value as string;
-      }
-    });
-    return userFilterInput;
-  };
 
   const filterInput = useMemo(() => {
     return {
