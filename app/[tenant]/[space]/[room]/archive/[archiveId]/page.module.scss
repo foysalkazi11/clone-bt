@@ -10,8 +10,10 @@
 .actions {
   @include flex(between);
   color: var(--foreground);
+
   margin-bottom: 3rem;
   &__filter {
+    background-color: var(--background);
     border: 1px solid
       light-dark(var(--light-border-theme), var(--dark-border-theme));
     width: 10rem;
@@ -26,6 +28,7 @@
   }
   &__sort {
     color: var(--foreground);
+    background-color: var(--background);
     display: flex;
     > svg {
       color: var(--foreground);

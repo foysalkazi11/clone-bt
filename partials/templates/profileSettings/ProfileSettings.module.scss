@@ -4,11 +4,11 @@
   &__title {
     font-size: 1.8rem;
     font-weight: 500;
-    color: #1c1c1c;
+    color: var(--foreground-dark);
   }
   &__subtitle {
     font-size: 1.4rem;
-    color: #707070;
+    color: var(--foreground);
     margin-top: 1rem;
     margin-bottom: 3rem;
   }
@@ -17,17 +17,17 @@
 .upload {
   h5 {
     font-size: 1.4rem;
-    color: #111111;
+    color: var(--foreground-dark);
     margin-top: 1.5rem;
   }
   p {
     font-size: 1.2rem;
-    color: #70778b;
+    color: var(--foreground);
     margin: 1rem 0 1.5rem;
   }
   label {
     border: 1px dashed var(--secondary);
-    background-color: #efefef;
+    background-color: var(--background-light);
     display: block;
     border-radius: 1rem;
     display: flex;
@@ -43,6 +43,7 @@
       line-height: 2rem;
       i {
         color: var(--secondary);
+        cursor: pointer;
       }
     }
   }

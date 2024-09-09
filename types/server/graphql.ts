@@ -6076,6 +6076,7 @@ export type GetATenantByTenantIdQuery = {
     secondaryColor?: string | null;
     replyToEmail?: string | null;
     banner?: string | null;
+    hubCover?: string | null;
   };
 };
 
@@ -17178,6 +17179,7 @@ export const GetATenantByTenantIdDocument = {
                   name: { kind: "Name", value: "replyToEmail" },
                 },
                 { kind: "Field", name: { kind: "Name", value: "banner" } },
+                { kind: "Field", name: { kind: "Name", value: "hubCover" } },
               ],
             },
           },
