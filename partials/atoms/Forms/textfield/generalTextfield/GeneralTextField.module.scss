@@ -38,6 +38,7 @@
   border-radius: 5px;
   transition: 0.1s ease-out;
   position: relative;
+  background-color: var(--background);
 
   .input {
     @extend %input;
@@ -53,6 +54,7 @@
   .icon {
     color: #d6d6d6;
     margin-right: 16px;
+
     // font-size: 24px;
   }
 }
