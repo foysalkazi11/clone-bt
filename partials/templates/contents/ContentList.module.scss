@@ -11,6 +11,7 @@
 }
 
 .image {
+  background-color: var(--background);
   width: 100%;
   height: auto;
   max-width: auto;
@@ -18,7 +19,8 @@
   box-shadow:
     rgba(0, 0, 0, 0.1) 0px 1px 3px 0px,
     rgba(0, 0, 0, 0.06) 0px 1px 2px 0px;
-    border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
+  border: 1px solid
+    light-dark(var(--light-border-theme), var(--dark-border-theme));
   margin-bottom: 2rem;
   border-radius: 9px;
   // overflow: hidden;
@@ -110,7 +112,7 @@
   max-width: 30rem;
   height: auto;
   // box-shadow: 5px 5px 5px #d4d4d4;
-  background-color: var(--color-white);
+  background-color: var(--background);
   &__header {
     width: 100%;
     display: flex;
