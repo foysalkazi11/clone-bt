@@ -3,6 +3,7 @@
 import { useQuery } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
+import RecentSpaces from "@atomic/organism/Cards/RecentSpace/Community.component";
 import {
   IconDefinition,
   faFlagPennant,
@@ -111,7 +112,7 @@ const Space = ({ params }: PageProps) => {
             </HideOnMobile>
           </div>
           <div className={styles.discovery}>
-            {user && userRecentSpaces?.getAllRecentSpaces.spaces?.length ? (
+            {user && userRecentSpaces?.getAllRecentEntities.spaces?.length ? (
               <div>
                 <div className={styles.headline}>
                   <h3>Recent Spaces</h3>
@@ -124,11 +125,15 @@ const Space = ({ params }: PageProps) => {
                 </div>
                 <div className={styles.headlineBottomBorder}> </div>
                 <CarouselContainer>
-                  <Spaces
-                    loading={recentSpacesLoading}
-                    spaces={userRecentSpaces?.getAllRecentSpaces.spaces ?? []}
-                    spaceCardType="recent"
-                  />
+                  {userRecentSpaces?.getAllRecentEntities.spaces?.map(
+                    (entity) => (
+                      <CarouselItem key={entity._id}>
+                        <div className={styles.discovery__card}>
+                          <RecentSpaces entity={entity} />
+                        </div>
+                      </CarouselItem>
+                    ),
+                  )}
                 </CarouselContainer>
               </div>
             ) : null}
@@ -242,23 +247,18 @@ const LinkBtn = ({
 const Spaces = ({
   spaces,
   spaceCardType = "user",
-  loading = false,
 }: {
   spaces: SpaceFragment[];
   spaceCardType?: "recent" | "user" | "global";
   loading?: boolean;
 }) =>
   spaces?.map((space, index) => (
-    <SpaceCardWrapper key={space._id || index}>
-      <CommunityCard space={space} spaceCardType={spaceCardType} />
-    </SpaceCardWrapper>
+    <CarouselItem key={space._id || index}>
+      <div className={styles.discovery__card}>
+        <CommunityCard space={space} spaceCardType={spaceCardType} />
+      </div>
+    </CarouselItem>
   ));
-
-const SpaceCardWrapper = ({ children }: { children: React.ReactNode }) => (
-  <CarouselItem>
-    <div className={styles.discovery__card}>{children}</div>
-  </CarouselItem>
-);
 
 Space.meta = {
   sidebar: true,

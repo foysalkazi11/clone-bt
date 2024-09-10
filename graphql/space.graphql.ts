@@ -13,7 +13,23 @@ export const SPACE_FRAGMENT = gql(`
     isEnabledJoin
     isPublishedToDiscovery
     spaceType
-    spaceAccess
+  }
+`);
+
+export const SPACE_DISCOVERY_FRAGMENT = gql(`
+  fragment SpaceDiscovery on Space {
+    _id
+    name
+    slug
+    image: spaceImage {
+      hash
+      url
+    }
+    isEnabledJoin
+    spaceType
+    members {
+      email
+    }
   }
 `);
 
@@ -21,6 +37,7 @@ export const GET_SPACE_BY_ID = gql(`
   query Space($spaceId: String!) {
     getSpaceById(spaceId: $spaceId) {
       ...Space
+      spaceAccess
       description
       meetupSolutions {
         broadCast
@@ -49,10 +66,7 @@ export const GET_GLOBAL_SPACES = gql(`
   query GlobalSpaces($input: GetSpaceInput!) {
     getAllSpacesGlobal(input: $input) {
       spaces {
-        ...Space
-        members {
-          email
-        }
+        ...SpaceDiscovery
       }
       total
     }
@@ -63,10 +77,7 @@ export const GET_ALL_SPACES = gql(`
   query GlobalUserSpaces($input: GetSpaceInput!) {
     getAllSpaces(input: $input) {
       spaces {
-        ...Space
-        members {
-          email
-        }
+        ...SpaceDiscovery
       }
       total
     }
@@ -74,17 +85,26 @@ export const GET_ALL_SPACES = gql(`
 `);
 export const GET_ALL_RECENT_SPACES = gql(`
   query GetAllRecentSpaces($input: GetSpaceInput!) {
-    getAllRecentSpaces(input: $input) {
-      spaces {
-        ...Space
-        members {
-          email
+    getAllRecentEntities(input: $input) {
+      total
+      spaces: entities {
+        _id
+        name
+        slug
+        entityType
+        image {
+          hash
+          url
+        }
+        memberCount
+        room {
+          slug
         }
       }
-      total
     }
   }
 `);
+
 export const UPDATE_LAST_SPACE_ACCESS = gql(`
   mutation UpdateLastSpaceAccess($spaceId: String!) {
   updateLastSpaceAccess(spaceId: $spaceId)
