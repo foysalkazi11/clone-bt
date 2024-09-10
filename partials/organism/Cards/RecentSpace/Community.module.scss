@@ -1,0 +1,80 @@
+@import "mixins";
+.community {
+  // width: 100%;
+  // height: 100%;
+  background-color: var(--background-light);
+  border-radius: 5px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+
+  &__hero {
+    position: relative;
+    width: 32rem;
+    height: 18rem;
+    @include respond(md) {
+      height: 13.5rem;
+      width: 24rem;
+    }
+
+    img {
+      height: 100%;
+      width: 100%;
+      object-fit: cover;
+    }
+  }
+  &__content {
+    // height: 12rem;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.7rem;
+    padding: 2.7rem 1.8rem 4rem;
+    color: var(--foreground);
+    // span {
+    //   font-size: 1.4rem;
+    // }
+    // h5 {
+    //   font-weight: 500;
+    //   font-size: 1.7rem;
+    //   margin-top: 0.7rem;
+    // }
+  }
+}
+
+.action {
+  &__join {
+    display: block;
+    width: 9rem;
+    height: 3.5rem;
+    cursor: pointer;
+    //background: rgba(253, 82, 9, 0.85) 0% 0% no-repeat padding-box;
+    background: var(--primary) 0% 0% no-repeat padding-box;
+    border-radius: 17px;
+    border: none;
+    padding: 0.75rem 2rem;
+    color: #ffffff;
+    font-size: 17px;
+    display: block;
+    margin: auto;
+    position: absolute;
+    left: 50%;
+    font-weight: 400;
+    transform: translate(-50%, -20px);
+    line-height: 1.5rem;
+  }
+  &__share {
+    position: absolute;
+    right: 10px;
+    bottom: -14px;
+  }
+}
+
+.skeletonCard {
+  height: 28.3rem;
+
+  @include respond(md) {
+    height: 21.1rem;
+  }
+}

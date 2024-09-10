@@ -84,17 +84,26 @@ export const GET_ALL_SPACES = gql(`
 `);
 export const GET_ALL_RECENT_SPACES = gql(`
   query GetAllRecentSpaces($input: GetSpaceInput!) {
-    getAllRecentSpaces(input: $input) {
-      spaces {
-        ...Space
-        members {
-          email
+    getAllRecentEntities(input: $input) {
+      total
+      spaces: entities {
+        _id
+        name
+        slug
+        entityType
+        image {
+          hash
+          url
+        }
+        memberCount
+        room {
+          slug
         }
       }
-      total
     }
   }
 `);
+
 export const UPDATE_LAST_SPACE_ACCESS = gql(`
   mutation UpdateLastSpaceAccess($spaceId: String!) {
   updateLastSpaceAccess(spaceId: $spaceId)
