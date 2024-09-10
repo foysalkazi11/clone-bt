@@ -1,8 +1,8 @@
 "use client";
 
 import Table from "@atomic/molecules/Table/Table.component";
-import React, { Fragment, useState } from "react";
-import { useQuery } from "@apollo/client";
+import React, { Fragment, useCallback, useEffect, useState } from "react";
+import { useLazyQuery, useQuery } from "@apollo/client";
 import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faPlus } from "@fortawesome/pro-regular-svg-icons";
@@ -22,7 +22,14 @@ import { GET_ALL_SPACES_FOR_ADMIN } from "@graphql/space.graphql";
 import { columns } from "./partials/table/Space.table";
 import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/FilterResultWithMenu.component";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
-import { faGrid2 } from "@fortawesome/pro-light-svg-icons";
+import { faFilter, faGrid2 } from "@fortawesome/pro-light-svg-icons";
+import useDebounce from "hooks/useDebounce";
+import { useIsMounted } from "hooks/interface/useIsMounted";
+import { GetSpaceInput } from "@type/graphql";
+import notification from "@atomic/atoms/Notification.component";
+import FilteringOptions from "@atomic/molecules/Filter/FilteringOptions/FilteringOptions";
+import AbsolutePanelPanel from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePanel.component";
+import useFilter from "@atomic/templates/participants/partials/useFilter";
 
 const AdminParticipant = ({ params }: PageProps) => {
   const router = useRouter();
@@ -33,10 +40,40 @@ const AdminParticipant = ({ params }: PageProps) => {
     pageIndex: 1,
     pageSize: 8,
   });
-  const { data } = useQuery(GET_ALL_SPACES_FOR_ADMIN, {
-    variables: { input: { page: pageIndex, limit: pageSize } },
-    fetchPolicy: "cache-and-network",
-  });
+  const debounceValue = useDebounce(filterInput, 300);
+  const isMount = useIsMounted();
+  const [isOpenFilterPanel, setIsOpenFilterPanel] = useState<boolean>(false);
+  const {
+    addTag,
+    removeTag,
+    isTagExist,
+    allTags,
+    setTags,
+    handleArrangeUserFilterInput,
+  } = useFilter();
+  const [getAllSpacesForAdmin, { data, refetch }] = useLazyQuery(
+    GET_ALL_SPACES_FOR_ADMIN,
+    // {
+    //   variables: { input: { page: pageIndex, limit: pageSize } },
+
+    // },
+  );
+
+  // toggle filter panel
+  const toggleFilterPanel = () => {
+    setIsOpenFilterPanel(!isOpenFilterPanel);
+  };
+
+  const handleGetAllSpacesForAdmin = useCallback(
+    async (input: GetSpaceInput) => {
+      try {
+        await getAllSpacesForAdmin({ variables: { input } });
+      } catch (error: any) {
+        notification("error", error.message || "Failed to get all spaces");
+      }
+    },
+    [getAllSpacesForAdmin],
+  );
 
   const navigation = useNavigation();
 
@@ -86,6 +123,26 @@ const AdminParticipant = ({ params }: PageProps) => {
     //  },
   });
 
+  const filterCriteriaForGetSpaces = React.useMemo(() => {
+    return {
+      ...handleArrangeUserFilterInput("", allTags),
+      page: pageIndex,
+      limit: pageSize,
+    };
+  }, [allTags, pageIndex, pageSize, handleArrangeUserFilterInput]);
+
+  useEffect(() => {
+    handleGetAllSpacesForAdmin({ ...filterCriteriaForGetSpaces });
+  }, [filterCriteriaForGetSpaces, handleGetAllSpacesForAdmin]);
+
+  useEffect(() => {
+    if (isMount) {
+      addTag({ filterCriteria: "Search Text", value: debounceValue });
+    }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debounceValue]);
+
   return (
     <Fragment>
       <AdminHeader
@@ -110,7 +167,8 @@ const AdminParticipant = ({ params }: PageProps) => {
               <FilterWithInput
                 value={filterInput}
                 onChange={(e) => setFilterInput(e.target.value)}
-                // handleFilterButtonClick={toggleFilterPanel}
+                handleResetInput={() => setFilterInput("")}
+                handleFilterButtonClick={toggleFilterPanel}
               />
             </div>
             <Link
@@ -126,6 +184,10 @@ const AdminParticipant = ({ params }: PageProps) => {
           </div>
           <FilterResultWithMenu
             filterResults={data?.getAllSpacesForAdmin.total}
+            tags={{
+              criteria: allTags,
+              removeHandler: removeTag,
+            }}
           />
 
           {/* <div className={styles.settings__header}>
@@ -156,8 +218,37 @@ const AdminParticipant = ({ params }: PageProps) => {
           />
         </div>
       </div>
+
+      <AbsolutePanelPanel
+        open={isOpenFilterPanel}
+        onToggle={toggleFilterPanel}
+        onOpen={() => setIsOpenFilterPanel(true)}
+        direction="right"
+        always={false}
+        icon={faFilter}
+      >
+        <FilteringOptions
+          onClose={() => setIsOpenFilterPanel(false)}
+          isTagExist={isTagExist}
+          addTag={addTag}
+          filterCriteriaOption={filterCriteria}
+        />
+      </AbsolutePanelPanel>
     </Fragment>
   );
 };
 
 export default AdminParticipant;
+
+// filter criteria options
+
+let filterCriteria = [
+  {
+    filterCriteria: "Space",
+    options: ["Work", "Provider", "Community", "Event"],
+  },
+  {
+    filterCriteria: "Join Date",
+    options: ["After", "At", "Before", "Between"],
+  },
+];

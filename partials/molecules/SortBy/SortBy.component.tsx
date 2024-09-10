@@ -37,7 +37,7 @@ const SortBy = (props: SortByProps) => {
         },
       ]}
     >
-      <button className={styles.actions__sort}>
+      <button className={styles.sort}>
         <Icon icon={faArrowDownArrowUp} size={15} /> Sort
       </button>
     </Menu>

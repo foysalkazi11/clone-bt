@@ -92,7 +92,7 @@ const SpaceProvider = (props: SpaceProviderProps) => {
       </SpaceContext.Provider>
       <ProgressBar
         height="2px"
-        color="#fe5d1f"
+        color="var(--secondary)"
         options={{ showSpinner: false }}
         shallowRouting
       />

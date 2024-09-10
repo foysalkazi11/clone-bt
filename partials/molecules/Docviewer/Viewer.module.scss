@@ -2,11 +2,19 @@
 
 .viewer {
   background-color: var(--background-light);
-  width: calc(100% - 10rem) !important;
-  height: calc(100vh - 10rem) !important;
+  // width: calc(100% - 10rem) !important;
+  // height: calc(100vh - 10rem) !important;
+  width: calc(97%);
+  height: calc(97%);
   overflow: hidden;
   padding: 0;
   margin: 0;
+
+  @include respond(md) {
+    min-width: 100%;
+    min-height: 100%;
+    border-radius: 0rem;
+  }
 
   &__header {
     display: flex;

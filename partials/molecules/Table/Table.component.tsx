@@ -18,14 +18,14 @@ const Table = (props: TableProps) => {
     <div className={styles.tableWrapper}>
       <table className={styles.table}>
         <thead>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <tr key={headerGroup.id}>
-              {headerGroup.headers.map((header) => {
+          {table.getHeaderGroups().map((headerGroup, index1) => (
+            <tr key={headerGroup.id + index1}>
+              {headerGroup.headers.map((header, index2) => {
                 const sortable = header.column.getCanSort();
                 const sortType = header.column.getIsSorted();
                 return (
                   <th
-                    key={header.id}
+                    key={header.id + index2}
                     className={
                       sortable ? styles.sort__enable : styles.sort__disable
                     }
@@ -53,8 +53,8 @@ const Table = (props: TableProps) => {
           ))}
         </thead>
         <tbody>
-          {table.getRowModel().rows.map((row) => (
-            <tr key={row.id}>
+          {table.getRowModel().rows.map((row, index) => (
+            <tr key={row.id + index}>
               {row.getVisibleCells().map((cell) => (
                 <td key={cell.id}>
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}

@@ -30,8 +30,8 @@ const SpaceProfile = ({ params }: PageProps) => {
                 name: value.name,
                 description: value.description,
                 spaceImage: {
-                  imageHash: space.image?.hash ?? "",
-                  url: space.image?.url ?? "",
+                  imageHash: value.image?.hash ?? "",
+                  url: value.image?.url ?? "",
                 },
                 discoveryImage: value.discoveryImage,
               },
