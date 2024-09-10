@@ -215,31 +215,55 @@
 }
 
 .mention {
-  background-color: #ddd;
+  background-color: var(--background-dark);
+  padding: 4px 8px;
+  border-radius: 5px;
+  margin-right: 5px;
   &__suggestions {
-    padding: 0.2rem;
+    overflow: auto;
+    max-height: 20rem;
+    min-width: 30rem;
+    padding: 1rem;
     position: relative;
     border-radius: 0.5rem;
     background: #fff;
     color: rgba(0, 0, 0, 0.8);
-    overflow: hidden;
     font-size: 0.9rem;
     box-shadow:
       0 0 0 1px rgba(0, 0, 0, 0.05),
       0px 10px 20px rgba(0, 0, 0, 0.1);
+    @include scrollbar(4px);
   }
   &__suggestion {
-    display: block;
-    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-size: 1.5rem;
+    line-height: 3rem;
     width: 100%;
     text-align: left;
     background: transparent;
     border-radius: 0.4rem;
     border: 1px solid transparent;
     padding: 0.2rem 0.4rem;
-
+    &__image {
+      height: 2.4rem;
+      width: 2.4rem;
+      border-radius: 50%;
+    }
+    &__displayname {
+      font-weight: 600;
+    }
+    &__name {
+      font-weight: 400;
+      color: var(--foreground);
+    }
     &--selected {
-      border-color: #000;
+      background-color: light-dark(
+        var(--primary-light-10),
+        var(--primary-dark-10)
+      );
     }
   }
 }

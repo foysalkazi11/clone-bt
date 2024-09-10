@@ -4610,6 +4610,8 @@ export type GetUserMentionListQuery = {
     __typename?: "UserProfile";
     _id: string;
     displayName: string;
+    firstName?: string | null;
+    lastName?: string | null;
   }>;
 };
 
@@ -12268,6 +12270,8 @@ export const GetUserMentionListDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
