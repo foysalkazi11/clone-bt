@@ -40,6 +40,7 @@ const IntlTelInputField = (
           formatOnDisplay: true,
           nationalMode: true,
           containerClass: styles.phoneNumberContainer,
+
           ...rest,
         }}
         ref={ref}

@@ -234,7 +234,9 @@ const FileSummery = ({ singleFile }: { singleFile: TFileInfo }) => {
           <Icon
             size={12}
             icon={faCheckCircle}
-            color={uploadProgress === 100 ? "var(--secondary)" : "#D1CECE"}
+            color={
+              uploadProgress === 100 ? "var(--secondary)" : "var(--foreground)"
+            }
           />
         </div>
         <ProgressBar uploadProgress={uploadProgress} />

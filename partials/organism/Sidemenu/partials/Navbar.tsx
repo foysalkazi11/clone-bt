@@ -68,20 +68,25 @@ const LibraryMenu = (props: LibraryMenuProps) => {
     Params & { archiveId: string }
   >();
   const isRoom = room !== "room";
-  const isMeetup = room !== "meetup";
+  const isMeetup = meetup !== "meetup";
 
   const archives = useShelves();
   const { notification, onResetNotification } = useNotification();
+
   return (
     <div className={styles.menuScroll}>
       {archives?.map((archive) => (
         <Link
           key={archive._id}
           title={archive.archiveName}
-          link={navigate.toSpace({
-            page: "archive",
-            extension: [archive._id],
-          })}
+          link={navigate.toSpace(
+            {
+              page: "archive",
+              extension: [archive._id],
+            },
+            isRoom,
+            isMeetup,
+          )}
           rightPanel
           icon={faFolders}
           active={archiveId === archive._id}

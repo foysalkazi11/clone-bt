@@ -65,6 +65,8 @@ const ContentList = (props: ContentListProps) => {
     space: string;
     spaceType: string;
     tenant: string;
+    room: string;
+    meetup: string;
   }>();
   const navigation = useNavigation();
   const modal = useModal();
@@ -73,6 +75,9 @@ const ContentList = (props: ContentListProps) => {
   const { addToStream } = useStream();
   const isMobile = useMediaQuery("sm");
   const router = useRouter();
+  const isRoom = params?.room !== "room";
+  const isMeetup = params?.meetup !== "meetup";
+  const navigate = useNavigation();
 
   return (
     <section className={styles.contentContainer}>
@@ -125,7 +130,16 @@ const ContentList = (props: ContentListProps) => {
                   title={spaceInfo?.name!}
                   onClick={() =>
                     contentFrom === "archive" &&
-                    router.push(`${params?.archiveId}/details/${_id}`)
+                    router.push(
+                      navigate.toSpace(
+                        {
+                          page: "archive",
+                          extension: [params?.archiveId, "details", _id],
+                        },
+                        isRoom,
+                        isMeetup,
+                      ),
+                    )
                   }
                 />
               </TippyTooltip>
@@ -174,7 +188,18 @@ const ContentList = (props: ContentListProps) => {
                     <Link
                       href={
                         contentFrom === "archive"
-                          ? `${params?.archiveId}/comments/${linkType === LinkTypeEnum.Blog ? `blogId_${blogId}` : `mediaId_${_id}`}`
+                          ? navigation.toSpace(
+                              {
+                                page: "archive",
+                                extension: [
+                                  params?.archiveId,
+                                  "comments",
+                                  `${linkType === LinkTypeEnum.Blog ? `blogId_${blogId}` : `mediaId_${_id}`}`,
+                                ],
+                              },
+                              isRoom,
+                              isMeetup,
+                            )
                           : navigation.toSpace({
                               page: routes.library.contents,
                               space: spaceInfo?.slug,

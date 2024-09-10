@@ -6,7 +6,7 @@ import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import React, { Fragment } from "react";
 import styles from "./page.module.scss";
 import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import FileUpload, {
   TFileInfo,
@@ -24,12 +24,16 @@ import LinkUpload, {
 
 const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
   //   const { data } = useQuery(GET_ARCHIVE, { variables: { archiveId } });
+  const { space, room, meetup } = useParams<Params & { archiveId: string }>();
+  const navigate = useNavigation();
   const [toggler, setToggler] = React.useState(true);
   const router = useRouter();
   const { toSpace } = useNavigation();
   const addToNewMediaData = useCreateNewMediaData();
   const [uploadedFiles, setUploadedFiles] = React.useState<TFileInfo[]>([]);
   const [linkInfo, setLinkInfo] = React.useState<TLinkInfo[]>([]);
+  const isRoom = room !== "room";
+  const isMeetup = meetup !== "meetup";
 
   // link upload to backend
   const onLinkUploadToBacked = async (linkInfos: TLinkInfo[]) => {
@@ -140,7 +144,16 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
             variant="outline"
             icon={faTimes}
             onClick={() =>
-              router.push(`${toSpace({ page: "archive" })}/${archiveId}`)
+              router.push(
+                navigate.toSpace(
+                  {
+                    page: "archive",
+                    extension: [archiveId],
+                  },
+                  isRoom,
+                  isMeetup,
+                ),
+              )
             }
           />
         </Actionbar>
