@@ -37,6 +37,7 @@ export const GET_SPACE_BY_ID = gql(`
   query Space($spaceId: String!) {
     getSpaceById(spaceId: $spaceId) {
       ...Space
+      spaceAccess
       description
       meetupSolutions {
         broadCast

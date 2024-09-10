@@ -5752,6 +5752,7 @@ export type SpaceQuery = {
   __typename?: "Query";
   getSpaceById: {
     __typename?: "Space";
+    spaceAccess?: SpaceAccessEnum | null;
     description?: string | null;
     _id: string;
     name: string;
@@ -15799,6 +15800,7 @@ export const SpaceDocument = {
                   kind: "FragmentSpread",
                   name: { kind: "Name", value: "Space" },
                 },
+                { kind: "Field", name: { kind: "Name", value: "spaceAccess" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
                 {
                   kind: "Field",

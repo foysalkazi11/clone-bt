@@ -26,8 +26,8 @@ import {
   GET_GLOBAL_SPACES,
   GET_MY_SPACE_COUNT,
 } from "@graphql/space.graphql";
-import { SpaceFragment } from "@type/graphql";
-import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
+import { GetAllRecentSpacesQuery, SpaceFragment } from "@type/graphql";
+import RecentSpace from "@atomic/organism/Cards/RecentSpace/Community.component";
 import {
   faFlagPennant,
   faSearch,
@@ -75,10 +75,10 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
     () => ({
       recent: {
         method: "",
-        data: userRecentSpaces?.getAllRecentSpaces.spaces ?? [],
+        data: userRecentSpaces?.getAllRecentEntities.spaces ?? [],
         categoryName: "Recent Spaces",
         fetchMore: fetchMoreRecent,
-        total: userRecentSpaces?.getAllRecentSpaces.total ?? 0,
+        total: userRecentSpaces?.getAllRecentEntities.total ?? 0,
         loading: recentSpacesLoading,
       },
       featured: {
@@ -106,8 +106,8 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
       globalSpaces?.getAllSpacesGlobal.total,
       globalSpacesLoading,
       recentSpacesLoading,
-      userRecentSpaces?.getAllRecentSpaces.spaces,
-      userRecentSpaces?.getAllRecentSpaces.total,
+      userRecentSpaces?.getAllRecentEntities.spaces,
+      userRecentSpaces?.getAllRecentEntities.total,
       userSpaces?.getAllSpaces.spaces,
       userSpaces?.getAllSpaces.total,
       userSpacesLoading,
@@ -177,10 +177,10 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
               </div>
               <div className={styles.headlineBottomBorder}> </div>
               <div className={styles.discovery__viewAllCardContainer}>
-                <Spaces
-                  loading={viewAllData.loading}
-                  spaces={viewAllData?.data || []}
-                  spaceCardType={searchParams?.spaceCardType || "recent"}
+                <RecentEntities
+                  //@ts-ignore
+                  entities={viewAllData?.data || []}
+                  loading={viewAllData?.loading}
                 />
               </div>
               <div ref={targetRef} />
@@ -251,26 +251,24 @@ const LinkBtn = ({
   </Link>
 );
 
-const Spaces = ({
-  spaces,
-  spaceCardType = "user",
+const RecentEntities = ({
+  entities,
   loading = false,
 }: {
-  spaces: SpaceFragment[];
-  spaceCardType?: "recent" | "user" | "global";
+  entities: GetAllRecentSpacesQuery["getAllRecentEntities"]["spaces"];
   loading?: boolean;
 }) => {
   return (
     <>
-      {spaces?.map((space) => (
-        <SpaceCardWrapper key={space?._id}>
-          <CommunityCard space={space} spaceCardType={spaceCardType} />
+      {entities?.map((entity) => (
+        <SpaceCardWrapper key={entity?._id}>
+          <RecentSpace entity={entity} />
         </SpaceCardWrapper>
       ))}
       {loading &&
         [1, 2, 3, 4].map((item) => (
           <SpaceCardWrapper key={item}>
-            <CommunityCard.Skeleton />
+            <RecentSpace.Skeleton />
           </SpaceCardWrapper>
         ))}
     </>
