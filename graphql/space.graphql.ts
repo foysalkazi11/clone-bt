@@ -13,7 +13,23 @@ export const SPACE_FRAGMENT = gql(`
     isEnabledJoin
     isPublishedToDiscovery
     spaceType
-    spaceAccess
+  }
+`);
+
+export const SPACE_DISCOVERY_FRAGMENT = gql(`
+  fragment SpaceDiscovery on Space {
+    _id
+    name
+    slug
+    image: spaceImage {
+      hash
+      url
+    }
+    isEnabledJoin
+    spaceType
+    members {
+      email
+    }
   }
 `);
 
@@ -49,10 +65,7 @@ export const GET_GLOBAL_SPACES = gql(`
   query GlobalSpaces($input: GetSpaceInput!) {
     getAllSpacesGlobal(input: $input) {
       spaces {
-        ...Space
-        members {
-          email
-        }
+        ...SpaceDiscovery
       }
       total
     }
@@ -63,10 +76,7 @@ export const GET_ALL_SPACES = gql(`
   query GlobalUserSpaces($input: GetSpaceInput!) {
     getAllSpaces(input: $input) {
       spaces {
-        ...Space
-        members {
-          email
-        }
+        ...SpaceDiscovery
       }
       total
     }
