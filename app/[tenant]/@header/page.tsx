@@ -4,6 +4,7 @@ import React from "react";
 import styles from "./page.module.scss";
 import imagePaths from "configs/images";
 import UserMenu from "@atomic/organism/UserMenu/User.component";
+import TenantName from "./partials/TenantName";
 
 interface HeaderProps {
   params: Params;
@@ -20,7 +21,7 @@ const TenantHeader = (props: HeaderProps) => {
             width={48}
             height={48}
           />
-          <h2 style={{ textTransform: "capitalize" }}>{tenant}</h2>
+          <TenantName />
         </Link>
       </div>
       <UserMenu />
