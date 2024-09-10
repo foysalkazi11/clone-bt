@@ -22,13 +22,29 @@ const ContentDetails = ({ params, searchParams }: PageProps) => {
   const { toSpace } = useNavigation();
   const { media, thumbnail, icon, userName, userImage, data, loading } =
     useGetAMediaData(mediaId);
+  const isRoom = params?.room !== "room";
+  const isMeetup = params?.meetup !== "meetup";
+
+  const backRoute = toSpace(
+    {
+      page: "archive",
+      extension: [archiveId],
+    },
+    isRoom,
+    isMeetup,
+  );
+  const editRoute = toSpace(
+    {
+      page: "archive",
+      extension: [archiveId, "edit", mediaId],
+    },
+    isRoom,
+    isMeetup,
+  );
 
   return (
     <div>
-      <Actionbar
-        onBack={() => `${toSpace({ page: "archive", extension: [archiveId] })}`}
-        title="Details Info"
-      >
+      <Actionbar onBack={() => backRoute} title="Details Info">
         {/* <Options
           className="mr-10"
           onEdit={() =>
@@ -40,11 +56,7 @@ const ContentDetails = ({ params, searchParams }: PageProps) => {
         <IconButton
           variant="outline"
           icon={faPenToSquare}
-          onClick={() =>
-            router.push(
-              `${toSpace({ page: "archive", extension: [archiveId, "edit", mediaId] })}`,
-            )
-          }
+          onClick={() => router.push(editRoute)}
         />
         {/* <IconButton
           variant="outline"

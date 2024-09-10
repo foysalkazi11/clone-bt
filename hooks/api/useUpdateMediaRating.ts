@@ -51,17 +51,17 @@ const useUpdateMediaRating = () => {
               (data) => {
                 if (!data) return;
                 const rating = ratingData.data?.addMediaRating;
-                let blogInfo = { ...data?.listMessagesForSpace.blogInfo };
-                if (blogInfo) {
-                  blogInfo.myRating = rating?.myRating;
-                  blogInfo.averageRatings = rating?.averageRatings;
-                  blogInfo.totalRatings = rating?.totalRatings;
-                  blogInfo.ratingsCount = rating?.ratingsCount;
-                }
-
+                let blogInfo = {
+                  ...data?.listMessagesForSpace.blogInfo,
+                  myRating: rating?.myRating,
+                  averageRatings: rating?.averageRatings,
+                  totalRatings: rating?.totalRatings,
+                  ratingsCount: rating?.ratingsCount,
+                };
                 return {
                   listMessagesForSpace: {
                     ...data?.listMessagesForSpace,
+                    items: [],
                     blogInfo,
                   },
                 };
@@ -75,17 +75,17 @@ const useUpdateMediaRating = () => {
               (data) => {
                 if (!data) return;
                 const rating = ratingData.data?.addMediaRating;
-                let mediaInfo = { ...data?.listMessagesForSpace.mediaInfo };
-                if (mediaInfo) {
-                  mediaInfo.myRating = rating?.myRating;
-                  mediaInfo.averageRatings = rating?.averageRatings;
-                  mediaInfo.totalRatings = rating?.totalRatings;
-                  mediaInfo.ratingsCount = rating?.ratingsCount;
-                }
-
+                let mediaInfo = {
+                  ...data?.listMessagesForSpace.mediaInfo,
+                  myRating: rating?.myRating,
+                  averageRatings: rating?.averageRatings,
+                  totalRatings: rating?.totalRatings,
+                  ratingsCount: rating?.ratingsCount,
+                };
                 return {
                   listMessagesForSpace: {
                     ...data?.listMessagesForSpace,
+                    items: [],
                     mediaInfo,
                   },
                 };

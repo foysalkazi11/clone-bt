@@ -12,24 +12,14 @@ import {
   faTimes,
   faTrash,
 } from "@fortawesome/pro-light-svg-icons";
-import {
-  ContentFragment,
-  MediaDataType,
-  MessageOrderType,
-  UserProfile,
-} from "@type/graphql";
-import useNavigation from "hooks/useNavigation";
+import { MediaDataType, UserProfile } from "@type/graphql";
 import { useParams, useRouter } from "next/navigation";
-import React, { SetStateAction, useMemo, useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import styles from "./Comments.module.scss";
-import Avatar from "@atomic/atoms/Avatar/Avatar.component";
-import useHover from "hooks/interface/useHover";
 import { faThumbTack as faThumbTackSolid } from "@fortawesome/pro-solid-svg-icons";
 import EmojiKeyboard from "@atomic/molecules/Post/partials/Emoji";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
-import MessageForm, {
-  MessageContent,
-} from "@atomic/molecules/Editor/Message/Message.component";
+import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import {
   DEFAULT_SELECTED,
@@ -41,12 +31,6 @@ import useSpaceMessage, { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 import { getImage } from "@atomic/templates/contents/ContentList.component";
 import usePostMessage from "@atomic/organism/Threads/hooks/usePost";
 import { PostSkeleton } from "@atomic/organism/Threads/Space/SpaceThread.component";
-import { TModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
-import { EmojiClickData } from "emoji-picker-react";
-import useGetAMediaData from "hooks/interface/useGetAMediaData";
-import { useMutation, useQuery } from "@apollo/client";
-import { ADD_MEDIA_RATING, GET_A_MEDIA_DATA } from "@graphql/shelf.graphql";
-import notification from "@atomic/atoms/Notification.component";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import Viewer, { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import useDelete from "@atomic/organism/Threads/hooks/useDelete";

@@ -106,30 +106,35 @@ const MediaComments = ({ params, searchParams }: PageProps) => {
     // handleLeaveSpace,
   ]);
 
+  const isRoom = params?.room !== "room";
+  const isMeetup = params?.meetup !== "meetup";
+
+  const backRoute = toSpace(
+    {
+      page: "archive",
+      extension: [archiveId],
+    },
+    isRoom,
+    isMeetup,
+  );
+
   const commentsProps: CommentsProps = React.useMemo(() => {
     return {
       editorProps: {
         editorRef,
       },
       headerProps: {
-        backString: `${toSpace({ page: "archive" })}/${archiveId}`,
+        backString: backRoute,
       },
       dataFetchingProps: {
         variables,
       },
-
       muteProps: {
         muteStatus: mediaMuteStatus?.getMediaMuteStatus ?? false,
         muteMenu: menus,
       },
     };
-  }, [
-    variables,
-    toSpace,
-    archiveId,
-    mediaMuteStatus?.getMediaMuteStatus,
-    menus,
-  ]);
+  }, [variables, mediaMuteStatus?.getMediaMuteStatus, menus, backRoute]);
 
   return <Comments {...commentsProps} />;
 };
