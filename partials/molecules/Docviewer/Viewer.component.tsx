@@ -27,12 +27,32 @@ import Video from "./partials/Video";
 import Unsupported from "./partials/Unsupported";
 import Document from "./partials/Document";
 import Image from "./partials/Image";
-import { ContentFragment, MediaTypeEnum } from "@type/graphql";
+import { ContentsQuery, MediaTypeEnum } from "@type/graphql";
+import useNavigation from "hooks/useNavigation";
+import { useParams } from "next/navigation";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
+import routes from "routes";
+import useShelf, { useShelves } from "hooks/api/useShelf";
+import Menu from "@atomic/atoms/Menu/Menu.component";
+import { faFolders, faWindow } from "@fortawesome/pro-light-svg-icons";
+export type ContentFragment =
+  ContentsQuery["listUserFileBundle"]["mediaData"][number] & {
+    contentFrom?: "archive" | "pageContent";
+  };
 
-type ViewerProps = ReturnType<typeof useModal>;
+type ViewerProps = ReturnType<typeof useModal> & {
+  contentFrom?: "archive" | "pageContent";
+};
 
 const Viewer = (props: ViewerProps) => {
   const { content, show, onHide } = props;
+  console.log(props.contentFrom);
+  const { toSpace } = useNavigation();
+  const params = useParams();
+  const isRoom = params?.room !== "room";
+  const isMeetup = params?.meetup !== "meetup";
+  const shelves = useShelves();
+  const toggleShelf = useShelf(shelves);
   if (!content) return;
   const { name, type = "unknown", url } = content;
   return (
@@ -56,25 +76,94 @@ const Viewer = (props: ViewerProps) => {
           </Icon>
           {name}
         </h3>
-        <span>
+        <div className="flex ai-center">
           <IconButton
             style={{ marginRight: "0.5rem" }}
             iconSize={20}
-            icon={faBarsStaggered}
+            icon={faShareNodes}
             onClick={() => {
               navigator.share({
                 text: url || "",
               });
             }}
           />
+          {props?.contentFrom !== "archive" && (
+            <Link
+              href={toSpace(
+                {
+                  page: routes.library.contents,
+                  space: content?.spaceInfo?.slug,
+                  spaceType: content.spaceInfo?.spaceType,
+                  queryParams: {
+                    [SearchParams.MESSAGE_POINTER]: content?._id,
+                  },
+                },
+                isRoom,
+                isMeetup,
+              )}
+            >
+              <IconButton
+                style={{ marginRight: "0.5rem" }}
+                iconSize={20}
+                icon={faBarsStaggered}
+              />
+            </Link>
+          )}
           <Link href={url || ""} download>
             <IconButton icon={faArrowDownToLine} iconSize={20} />
           </Link>
-          <IconButton icon={faEllipsisV} iconSize={20} />
-        </span>
+          <Menu
+            items={[
+              ...(shelves?.length
+                ? [
+                    {
+                      title: "Add to Shelf",
+                      icon: faFolders,
+                      submenu: shelves.map((folder) => ({
+                        title: folder.archiveName,
+                        icon: faFolders,
+                        isSelected: folder.files?.includes(content?._id || ""),
+                        handler: () =>
+                          toggleShelf(
+                            {
+                              files: [
+                                {
+                                  _id: content?._id!,
+                                  mediaType: content?.mediaType,
+                                  spaceId: content?.spaceInfo?._id || "",
+                                  createdAt: content?.createdAt,
+                                  // roomId: roomInfo?._id,
+                                  url: content?.url,
+                                  name: content?.name,
+                                  title: content?.name || "",
+                                  image: content?.image || "",
+                                },
+                              ],
+                              archiveId: folder._id,
+                              spaceId: (params.space as string) || "",
+                            },
+                            "ADD",
+                            //@ts-ignore
+                            [media],
+                          ),
+                      })),
+                    },
+                  ]
+                : []),
+              {
+                title: "Open in Browser",
+                icon: faWindow,
+                handler: () =>
+                  window.open(url || "", "_blank", "noopener,noreferrer"),
+              },
+            ]}
+          >
+            <IconButton icon={faEllipsisV} iconSize={20} />
+          </Menu>
+        </div>
       </header>
       <div className={styles.viewer__body}>
-        <Frame {...content} />
+        <Frame {...content} contentFrom={props?.contentFrom} />
       </div>
     </Modal>
   );

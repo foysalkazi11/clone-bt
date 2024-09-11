@@ -13,6 +13,7 @@ import {
   faBarsStaggered,
   faClipboard,
   faArrowDownToLine,
+  faPencil,
 } from "@fortawesome/pro-light-svg-icons";
 import {
   ContentsQuery,
@@ -40,7 +41,7 @@ import getUserName from "utils/string/userName";
 import Viewer, { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import { getPlaceholderImage } from "utils/image/getImage";
 
-type Content = ContentsQuery["listUserFileBundle"]["mediaData"][number];
+export type Content = ContentsQuery["listUserFileBundle"]["mediaData"][number];
 //type Content = MediaDataType;
 
 interface ContentListProps {
@@ -81,7 +82,7 @@ const ContentList = (props: ContentListProps) => {
 
   return (
     <section className={styles.contentContainer}>
-      <Viewer {...modal} />
+      <Viewer {...modal} contentFrom={contentFrom} />
       {loading ? (
         <ImageLoading />
       ) : (
@@ -177,13 +178,13 @@ const ContentList = (props: ContentListProps) => {
                     userName={userName || ""}
                     avatarClick={() => onAvatarClick(senderInfo?._id || "")}
                   />
-                  {!isMobile && (
-                    <p>
-                      {timestamp === "less than a minute"
-                        ? "Seconds ago"
-                        : timestamp}
-                    </p>
-                  )}
+
+                  <p>
+                    {timestamp === "less than a minute"
+                      ? "Seconds ago"
+                      : timestamp}
+                  </p>
+
                   <span>
                     <Link
                       href={
@@ -200,14 +201,18 @@ const ContentList = (props: ContentListProps) => {
                               isRoom,
                               isMeetup,
                             )
-                          : navigation.toSpace({
-                              page: routes.library.contents,
-                              space: spaceInfo?.slug,
-                              spaceType: spaceInfo?.spaceType,
-                              queryParams: {
-                                [SearchParams.MESSAGE_POINTER]: _id,
+                          : navigation.toSpace(
+                              {
+                                page: routes.library.contents,
+                                space: spaceInfo?.slug,
+                                spaceType: spaceInfo?.spaceType,
+                                queryParams: {
+                                  [SearchParams.MESSAGE_POINTER]: _id,
+                                },
                               },
-                            })
+                              isRoom,
+                              isMeetup,
+                            )
                       }
                       // className="mr-5"
                     >
@@ -292,6 +297,25 @@ const ContentList = (props: ContentListProps) => {
                             },
                         ...(params.archiveId
                           ? [
+                              {
+                                title: "Edit",
+                                icon: faPencil,
+                                handler: () =>
+                                  router.push(
+                                    navigate.toSpace(
+                                      {
+                                        page: "archive",
+                                        extension: [
+                                          params.archiveId,
+                                          "edit",
+                                          _id,
+                                        ],
+                                      },
+                                      isRoom,
+                                      isMeetup,
+                                    ),
+                                  ),
+                              },
                               {
                                 title: "Delete",
                                 icon: faTrash,
