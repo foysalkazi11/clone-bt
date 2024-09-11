@@ -33,6 +33,8 @@ export const GET_MENTION_SUGGESTION = gql(`
     getUserMentionList(input: $input) {
       _id
       displayName
+      firstName
+      lastName
     }
   }
 `);

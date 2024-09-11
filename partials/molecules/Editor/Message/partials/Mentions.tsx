@@ -18,6 +18,8 @@ import {
   MentionListFilter,
 } from "@type/graphql";
 import { SuggestionOptions } from "@tiptap/suggestion";
+import imagePaths from "configs/images";
+import { useTenant } from "context/Tenant.context";
 
 type TGetSuggestion = LazyQueryExecFunction<
   GetUserMentionListQuery,
@@ -39,7 +41,12 @@ const suggestion = (
       },
     });
     return [
-      { _id: "space", displayName: "Space" },
+      {
+        _id: "space",
+        displayName: "Space",
+        firstName: "Everyone",
+        lastName: "in space",
+      },
       ...(suggestion.data?.getUserMentionList ?? []),
     ];
   },
@@ -104,12 +111,13 @@ const suggestion = (
 export default suggestion;
 
 interface MentionListProps {
-  items: User["member"][];
+  items: GetUserMentionListQuery["getUserMentionList"];
   command: (props: any) => void;
   onMention: any;
 }
 
 const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
+  const { id: tenant } = useTenant();
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   const selectItem = (index: number) => {
@@ -158,25 +166,40 @@ const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
   }));
 
   return (
-    <div className={styles.mention__suggestions}>
+    <ul className={styles.mention__suggestions}>
       {props.items.length ? (
         props.items.map((item, index) => (
-          <button
+          <li
+            role="button"
+            tabIndex={index}
+            aria-pressed="false"
+            key={index}
             className={`${styles.mention__suggestion} ${
               index === selectedIndex
                 ? styles["mention__suggestion--selected"]
                 : ""
             }`}
-            key={index}
             onClick={() => selectItem(index)}
           >
-            {item?.displayName}
-          </button>
+            <img
+              className={styles.mention__suggestion__image}
+              src={imagePaths.profile(tenant, item._id, "avatar", true)}
+              alt="Logo"
+            />
+            <b className={styles.mention__suggestion__displayname}>
+              @{item?.displayName}
+            </b>
+            {item?.firstName && (
+              <span className={styles.mention__suggestion__name}>
+                - {item?.firstName} {item?.lastName}
+              </span>
+            )}
+          </li>
         ))
       ) : (
         <div className="item">No result</div>
       )}
-    </div>
+    </ul>
   );
 });
 
