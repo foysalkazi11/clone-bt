@@ -10,7 +10,7 @@ function getColor(color?: string) {
     case "white":
       return "var(--background-light)";
     case "gray":
-      return "var(----color-grey-1)";
+      return "var(--color-grey-1)";
     default:
       return color;
   }
