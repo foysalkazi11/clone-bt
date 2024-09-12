@@ -138,8 +138,9 @@ const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
     setSelectedIndex((selectedIndex + 1) % props.items.length);
   };
 
-  const enterHandler = () => {
+  const enterHandler = (event: KeyboardEvent) => {
     selectItem(selectedIndex);
+    event.stopPropagation();
   };
 
   useEffect(() => setSelectedIndex(0), [props.items]);
@@ -157,7 +158,13 @@ const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
       }
 
       if (event.key === "Enter") {
-        enterHandler();
+        enterHandler(event);
+        return true;
+      }
+
+      if (event.key === "Tab") {
+        event.preventDefault();
+        selectItem(selectedIndex);
         return true;
       }
 
@@ -183,7 +190,11 @@ const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
           >
             <img
               className={styles.mention__suggestion__image}
-              src={imagePaths.profile(tenant, item._id, "avatar", true)}
+              src={
+                item._id === "space"
+                  ? `https://bigtopa-bucket.s3.amazonaws.com/${tenant}/logo`
+                  : imagePaths.profile(tenant, item._id, "avatar", true)
+              }
               alt="Logo"
             />
             <b className={styles.mention__suggestion__displayname}>
