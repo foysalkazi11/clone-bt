@@ -714,6 +714,7 @@ export type FileBundleFilter = {
   fileType?: InputMaybe<Scalars["String"]["input"]>;
   mediaType?: InputMaybe<MediaTypeEnum>;
   searchTerm?: InputMaybe<Scalars["String"]["input"]>;
+  tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
@@ -2140,6 +2141,7 @@ export type Query = {
   getAllGroupsForATenant: Array<Group>;
   /**  Media */
   getAllMediaDataByArchiveId: MediaTypesWithNextToken;
+  getAllMediaTagsForAArchive: Array<Scalars["String"]["output"]>;
   getAllMembersOfASpace: UsersWithPagination;
   getAllRecentEntities: EntitiesWithPagination;
   getAllRecentSpaces: SpacesWithPagination;
@@ -2219,6 +2221,7 @@ export type Query = {
   listPinMessages: PinMessageList;
   listSingleUserMessages: MessageConnection;
   listUserFileBundle: MediaTypesWithNextToken;
+  listUserFileBundleForDirectMessage: MediaTypesWithNextToken;
   listUserTenantInfo: Array<UserTenant>;
   /**   viewItemsInASpaceGroup(slug: String!): [Space!]! */
   viewItemsInAUserGroup: UserProfileWithPagination;
@@ -2286,6 +2289,10 @@ export type QueryGetAllGroupsForATenantArgs = {
 
 export type QueryGetAllMediaDataByArchiveIdArgs = {
   input: GetAllMediaDataByArchiveId;
+};
+
+export type QueryGetAllMediaTagsForAArchiveArgs = {
+  spaceArchiveId: Scalars["ID"]["input"];
 };
 
 export type QueryGetAllMembersOfASpaceArgs = {
@@ -2437,6 +2444,10 @@ export type QueryListSingleUserMessagesArgs = {
 };
 
 export type QueryListUserFileBundleArgs = {
+  input: UserFileBundleInput;
+};
+
+export type QueryListUserFileBundleForDirectMessageArgs = {
   input: UserFileBundleInput;
 };
 
@@ -3087,8 +3098,10 @@ export type UserFileBundle = {
 
 export type UserFileBundleInput = {
   filter?: InputMaybe<FileBundleFilter>;
+  fixedItems?: InputMaybe<Array<Scalars["String"]["input"]>>;
   limit: Scalars["Int"]["input"];
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
+  receiverId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
   space: Scalars["String"]["input"];
@@ -5345,6 +5358,9 @@ export type ShelfContentQueryVariables = Exact<{
   searchTerm?: InputMaybe<Scalars["String"]["input"]>;
   fileType?: InputMaybe<Scalars["String"]["input"]>;
   userId?: InputMaybe<Scalars["String"]["input"]>;
+  tags?: InputMaybe<
+    Array<Scalars["String"]["input"]> | Scalars["String"]["input"]
+  >;
 }>;
 
 export type ShelfContentQuery = {
@@ -5713,6 +5729,15 @@ export type ToggleMuteStatusForAMediaMutationVariables = Exact<{
 export type ToggleMuteStatusForAMediaMutation = {
   __typename?: "Mutation";
   toggleMuteStatusForAMedia: boolean;
+};
+
+export type GetAllMediaTagsForAArchiveQueryVariables = Exact<{
+  spaceArchiveId: Scalars["ID"]["input"];
+}>;
+
+export type GetAllMediaTagsForAArchiveQuery = {
+  __typename?: "Query";
+  getAllMediaTagsForAArchive: Array<string>;
 };
 
 export type SpaceFragment = {
@@ -14507,6 +14532,20 @@ export const ShelfContentDocument = {
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "tags" } },
+          type: {
+            kind: "ListType",
+            type: {
+              kind: "NonNullType",
+              type: {
+                kind: "NamedType",
+                name: { kind: "Name", value: "String" },
+              },
+            },
+          },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -14573,6 +14612,14 @@ export const ShelfContentDocument = {
                             value: {
                               kind: "Variable",
                               name: { kind: "Name", value: "userId" },
+                            },
+                          },
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "tags" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "tags" },
                             },
                           },
                         ],
@@ -15757,6 +15804,51 @@ export const ToggleMuteStatusForAMediaDocument = {
 } as unknown as DocumentNode<
   ToggleMuteStatusForAMediaMutation,
   ToggleMuteStatusForAMediaMutationVariables
+>;
+export const GetAllMediaTagsForAArchiveDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAllMediaTagsForAArchive" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "spaceArchiveId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllMediaTagsForAArchive" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceArchiveId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "spaceArchiveId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetAllMediaTagsForAArchiveQuery,
+  GetAllMediaTagsForAArchiveQueryVariables
 >;
 export const SpaceDocument = {
   kind: "Document",

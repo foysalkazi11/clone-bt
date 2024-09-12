@@ -1,16 +1,13 @@
 import { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { FileBundleSortEnum, MediaTypeEnum } from "@type/graphql";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
-  faArrowDownArrowUp,
-  faChevronDown,
   faCircleUser,
   faFile,
   faFileCircleCheck,
   faImage,
   faLink,
   faMessagePen,
-  faSearch,
   faSquareList,
 } from "@fortawesome/pro-light-svg-icons";
 import { FILE_TYPE_ICONS } from "data/icons";
@@ -21,6 +18,7 @@ type TMediaFilterCriteria = {
   sortBy: FileBundleSortEnum;
   mediaType: MediaTypeEnum;
   mediaSelectedType: any;
+  tags: string[] | string;
 };
 
 const useFilterContent = () => {
@@ -31,6 +29,7 @@ const useFilterContent = () => {
       sortBy: FileBundleSortEnum.NewFirst,
       mediaType: MediaTypeEnum.All,
       mediaSelectedType: MediaTypeEnum.All,
+      tags: [],
     });
 
   const [fileIcon, setFileIcon] = useState<string>("");
@@ -74,6 +73,25 @@ const useFilterContent = () => {
       };
       const fileIcon = FILE_TYPE_ICONS[value] || "unknown";
       setFileIcon(fileIcon);
+    } else if (key === "tags") {
+      let currentTags = copyMediaFilterCriteria.tags;
+      if (Array.isArray(value)) {
+        currentTags = value;
+      } else {
+        if (Array.isArray(currentTags)) {
+          if (currentTags.includes(value)) {
+            currentTags = currentTags.filter((tag) => tag !== value);
+          } else {
+            currentTags.push(value);
+          }
+        }
+      }
+      copyMediaFilterCriteria = {
+        ...copyMediaFilterCriteria,
+        fileType: "",
+        userId: "",
+        [key]: currentTags,
+      };
     } else {
       copyMediaFilterCriteria = {
         ...copyMediaFilterCriteria,

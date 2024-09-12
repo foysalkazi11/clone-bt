@@ -115,14 +115,16 @@ export const GET_SHELF_CONTENT = gql(`
     $searchTerm: String
     $fileType: String
     $userId: String
+    $tags: [String!]
   ) {
     getAllMediaDataByArchiveId(
       input: {
         archiveId: $archiveId
         limit: $limit
-        filter: { mediaType: $mediaType, searchTerm: $searchTerm,fileType: $fileType, userId: $userId}
+        filter: { mediaType: $mediaType, searchTerm: $searchTerm,fileType: $fileType, userId: $userId,tags:$tags}
         sortBy: $sortBy
         nextToken: $nextToken
+        
       }
     ) {
       mediaData {
@@ -291,3 +293,9 @@ export const TOGGLE_MUTE_STATUS_FOR_MEDIA = gql(`
 //   leaveASpace(input: $input)
 // }
 // `);
+
+export const GET_ALL_MEDIA_TAGS_FOR_A_ARCHIVE = gql(`
+query GetAllMediaTagsForAArchive($spaceArchiveId: ID!) {
+  getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)
+}
+`);
