@@ -46,7 +46,6 @@ type ViewerProps = ReturnType<typeof useModal> & {
 
 const Viewer = (props: ViewerProps) => {
   const { content, show, onHide } = props;
-  console.log(props.contentFrom);
   const { toSpace } = useNavigation();
   const params = useParams();
   const isRoom = params?.room !== "room";

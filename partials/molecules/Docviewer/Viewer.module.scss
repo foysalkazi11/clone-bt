@@ -1,6 +1,7 @@
 @import "mixins";
 
 .viewer {
+  // position: relative;
   background-color: var(--background-light);
   // width: calc(100% - 10rem) !important;
   // height: calc(100vh - 10rem) !important;
@@ -17,6 +18,8 @@
   }
 
   &__header {
+    position: fixed;
+    top: 0;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -68,7 +71,9 @@
     justify-content: center;
     align-items: center;
     flex-direction: column;
-    height: calc(100% - var(--header));
+    // height: calc(100% - var(--header));
+    padding: var(--header) 0;
+    height: calc(100%);
   }
 }
 
@@ -442,7 +447,7 @@
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  padding-bottom: var(--header);
+  //padding-bottom: var(--header);
 
   // margin: auto;
 
@@ -473,6 +478,7 @@
 .toolbar {
   position: fixed;
   bottom: 0;
+  left: 0;
   margin-top: auto;
   transition: opacity 0.3s ease-in-out;
   display: flex;
