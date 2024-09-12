@@ -12,6 +12,8 @@ import { CREATE_USER } from "@graphql/user.graphql";
 import { toastError } from "library/toast";
 import { useUser } from "context/Auth.context";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import { getTenantImage } from "configs/images";
+import { useTenant } from "context/Tenant.context";
 
 const tokenSchema = z.object({
   token: z.string(),
@@ -26,6 +28,7 @@ const VerificationPage = ({
 }: {
   params: { tenant: string };
 }) => {
+  const { description } = useTenant();
   const { register, handleSubmit } = useForm<TToken>({
     resolver: zodResolver(tokenSchema),
     defaultValues: tokenDefault,
@@ -66,11 +69,8 @@ const VerificationPage = ({
   return (
     <section className={styles.auth}>
       <aside className={styles.auth__aside}>
-        <img src="/logo.png" alt="Tenant Logo" />
-        <p>
-          Welcome back to the Blending 101. We hope you continue to blend lif
-          into your lifestyle!
-        </p>
+        <img src={getTenantImage("logo", tenant)} alt="Tenant Logo" />
+        <p>{description}</p>
       </aside>
       <main className={styles.auth__main}>
         <img className={styles.auth__logo} src="/logo.png" alt="Tenant Logo" />

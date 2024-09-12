@@ -5,18 +5,21 @@ import styles from "./Header.module.scss";
 import { useTenant } from "context/Tenant.context";
 import UserMenu from "../UserMenu/User.component";
 import { HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
+import { getTenantImage } from "configs/images";
 
 interface HeaderProps {
   tenant: string;
 }
 const Header = (props: HeaderProps) => {
   const { tenant } = props;
-  const { logo } = useTenant();
-
   return (
     <header className={styles.header}>
       <Link href={`/${tenant}`}>
-        <img className={styles.header__logo} src={logo} alt="Header" />
+        <img
+          className={styles.header__logo}
+          src={getTenantImage("logo", tenant)}
+          alt="Header"
+        />
       </Link>
       <nav className={styles.header__navigation}>
         {/* <HideOnMobile>

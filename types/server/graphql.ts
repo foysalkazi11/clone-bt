@@ -6097,11 +6097,7 @@ export type TenantGlobalInfoQuery = {
     _id: string;
     tenantId: string;
     tenantName?: string | null;
-    logo?: string | null;
-    banner?: string | null;
-    primaryColor?: string | null;
-    secondaryColor?: string | null;
-    hubCover?: string | null;
+    description?: string | null;
   };
 };
 
@@ -17173,17 +17169,7 @@ export const TenantGlobalInfoDocument = {
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "tenantId" } },
                 { kind: "Field", name: { kind: "Name", value: "tenantName" } },
-                { kind: "Field", name: { kind: "Name", value: "logo" } },
-                { kind: "Field", name: { kind: "Name", value: "banner" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "primaryColor" },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "secondaryColor" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "hubCover" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
               ],
             },
           },

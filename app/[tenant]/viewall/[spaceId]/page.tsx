@@ -40,8 +40,6 @@ import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 const limit = 12;
 
 const ViewAll = ({ params, searchParams }: PageProps) => {
-  const { existInTenant } = useUser();
-  const { name, banner } = useTenant();
   const spaceId = params?.spaceId;
   const [page, setPage] = useState(1);
   const {

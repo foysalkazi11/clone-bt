@@ -14,6 +14,8 @@ import styles from "../../layout.module.scss";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { toastError } from "library/toast";
 import useNavigation from "hooks/useNavigation";
+import { useTenant } from "context/Tenant.context";
+import { getTenantImage } from "configs/images";
 
 const tokenSchema = z.object({
   token: z.string(),
@@ -24,8 +26,7 @@ const tokenDefault: TToken = {
 };
 
 const VerificationPage = ({ params }: { params: { tenant: string } }) => {
-  const router = useRouter();
-  const navigation = useNavigation();
+  const { description } = useTenant();
   const searchParams = useSearchParams();
   const email = searchParams.get("email");
 
@@ -74,11 +75,8 @@ const VerificationPage = ({ params }: { params: { tenant: string } }) => {
   return (
     <section className={styles.auth}>
       <aside className={styles.auth__aside}>
-        <img src="/logo.png" alt="Tenant Logo" />
-        <p>
-          Welcome back to the Blending 101. We hope you continue to blend lif
-          into your lifestyle!
-        </p>
+        <img src={getTenantImage("logo", params.tenant)} alt="Tenant Logo" />
+        <p>{description}</p>
       </aside>
       <main className={styles.auth__main}>
         <img className={styles.auth__logo} src="/logo.png" alt="Tenant Logo" />

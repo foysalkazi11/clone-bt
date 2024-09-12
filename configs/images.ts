@@ -1,4 +1,25 @@
 const HOST = process.env.NEXT_PUBLIC_IMAGE_UPLOAD_API;
+
+export enum TenantImageType {
+  Logo = "logo",
+  Banner = "banner",
+  HubCover = "hub-cover",
+}
+
+export function getTenantImage(
+  type: "logo" | "banner" | "hub",
+  tenant: string,
+) {
+  if (type === "logo") {
+    return `${HOST}${tenant}/logo`;
+  } else if (type === "banner") {
+    return `${HOST}${tenant}/banner`;
+  } else if (type === "hub") {
+    return `${HOST}${tenant}/hub-cover`;
+  }
+  return "";
+}
+
 const imagePaths = {
   tenant: {
     logo: (tenant: string, domain?: boolean) =>
