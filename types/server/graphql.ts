@@ -714,6 +714,7 @@ export type FileBundleFilter = {
   fileType?: InputMaybe<Scalars["String"]["input"]>;
   mediaType?: InputMaybe<MediaTypeEnum>;
   searchTerm?: InputMaybe<Scalars["String"]["input"]>;
+  tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
@@ -2140,6 +2141,7 @@ export type Query = {
   getAllGroupsForATenant: Array<Group>;
   /**  Media */
   getAllMediaDataByArchiveId: MediaTypesWithNextToken;
+  getAllMediaTagsForAArchive: Array<Scalars["String"]["output"]>;
   getAllMembersOfASpace: UsersWithPagination;
   getAllRecentEntities: EntitiesWithPagination;
   getAllRecentSpaces: SpacesWithPagination;
@@ -2219,6 +2221,7 @@ export type Query = {
   listPinMessages: PinMessageList;
   listSingleUserMessages: MessageConnection;
   listUserFileBundle: MediaTypesWithNextToken;
+  listUserFileBundleForDirectMessage: MediaTypesWithNextToken;
   listUserTenantInfo: Array<UserTenant>;
   /**   viewItemsInASpaceGroup(slug: String!): [Space!]! */
   viewItemsInAUserGroup: UserProfileWithPagination;
@@ -2286,6 +2289,10 @@ export type QueryGetAllGroupsForATenantArgs = {
 
 export type QueryGetAllMediaDataByArchiveIdArgs = {
   input: GetAllMediaDataByArchiveId;
+};
+
+export type QueryGetAllMediaTagsForAArchiveArgs = {
+  spaceArchiveId: Scalars["ID"]["input"];
 };
 
 export type QueryGetAllMembersOfASpaceArgs = {
@@ -2437,6 +2444,10 @@ export type QueryListSingleUserMessagesArgs = {
 };
 
 export type QueryListUserFileBundleArgs = {
+  input: UserFileBundleInput;
+};
+
+export type QueryListUserFileBundleForDirectMessageArgs = {
   input: UserFileBundleInput;
 };
 
@@ -3087,8 +3098,10 @@ export type UserFileBundle = {
 
 export type UserFileBundleInput = {
   filter?: InputMaybe<FileBundleFilter>;
+  fixedItems?: InputMaybe<Array<Scalars["String"]["input"]>>;
   limit: Scalars["Int"]["input"];
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
+  receiverId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
   space: Scalars["String"]["input"];
@@ -6072,11 +6085,7 @@ export type TenantGlobalInfoQuery = {
     _id: string;
     tenantId: string;
     tenantName?: string | null;
-    logo?: string | null;
-    banner?: string | null;
-    primaryColor?: string | null;
-    secondaryColor?: string | null;
-    hubCover?: string | null;
+    description?: string | null;
   };
 };
 
@@ -17081,17 +17090,7 @@ export const TenantGlobalInfoDocument = {
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "tenantId" } },
                 { kind: "Field", name: { kind: "Name", value: "tenantName" } },
-                { kind: "Field", name: { kind: "Name", value: "logo" } },
-                { kind: "Field", name: { kind: "Name", value: "banner" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "primaryColor" },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "secondaryColor" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "hubCover" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
               ],
             },
           },

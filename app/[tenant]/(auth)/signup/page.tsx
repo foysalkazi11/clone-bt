@@ -14,6 +14,8 @@ import { StatusType } from "@type/graphql";
 import { toastError } from "library/toast";
 import { signUp, resendSignUpCode } from "aws-amplify/auth";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import { getTenantImage } from "configs/images";
+import { useTenant } from "context/Tenant.context";
 
 const signUpSchema = z.object({
   email: z.string().email(),
@@ -32,6 +34,7 @@ interface PageProps {
 
 const SignupPage = ({ params, searchParams }: PageProps) => {
   const tenant = params.tenant;
+  const { description } = useTenant();
   const { register, handleSubmit, formState, setValue } = useForm<TSignup>({
     resolver: zodResolver(signUpSchema),
     defaultValues: signUpDefault,
@@ -119,11 +122,8 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
   return (
     <section className={styles.auth}>
       <aside className={styles.auth__aside}>
-        <img src="/logo.png" alt="Tenant Logo" />
-        <p>
-          Welcome back to the Blending 101. We hope you continue to blend lif
-          into your lifestyle!
-        </p>
+        <img src={getTenantImage("logo", params.tenant)} alt="Tenant Logo" />
+        <p>{description}</p>
       </aside>
       <main className={styles.auth__main}>
         <img className={styles.auth__logo} src="/logo.png" alt="Tenant Logo" />

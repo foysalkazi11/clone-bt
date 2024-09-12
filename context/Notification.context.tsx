@@ -13,6 +13,7 @@ import { SUBSCRIBE_CONVERSATION } from "@graphql/direct-message.graphql";
 import { addConversation } from "@graphql/cache/_message";
 import routes from "routes";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
+import { getTenantImage } from "configs/images";
 
 type Notification = Partial<NotificationsQuery["listNotification"]>;
 const DEFAULT_NOTIFICATION: Notification = {
@@ -38,7 +39,7 @@ const NotificationContext = createContext<INotificationContext>({
 
 const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
   const { id } = useUser();
-  const { id: tenantId, logo } = useTenant();
+  const { id: tenantId } = useTenant();
   const { space } = useParams<Params>();
 
   const router = useRouter();
@@ -97,7 +98,7 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
       pushNotification({
         title: `${mention.spaceInfo?.name!} : ${mention.senderInfo?.displayName}`,
         body: `You have a new mention`,
-        icon: logo,
+        icon: getTenantImage("logo", tenantId),
         tag: "mention",
         data: `/${tenantId}/${space}/${routes.library.mentions}?${SearchParams.MESSAGE_POINTER}=${mention._id}`,
         onClick: (link) => router.push(link),
@@ -137,7 +138,7 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
       pushNotification({
         title: `${conversation.senderInfo?.displayName}`,
         body: conversation.plainContent!,
-        icon: logo,
+        icon: getTenantImage("logo", tenantId),
         tag: "message",
         data: `/${tenantId}/${space}/${routes.library.messages}/${userInfo?._id}?${SearchParams.MEMBER_NAME}=${userInfo?.displayName}`,
         onClick: (link) => router.push(link),

@@ -22,6 +22,8 @@ import { CHECK_USER_EXISTENCE } from "@graphql/user.graphql";
 import { useLazyQuery } from "@apollo/client";
 import { StatusType } from "@type/graphql";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import { useTenant } from "context/Tenant.context";
+import { getTenantImage } from "configs/images";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -38,6 +40,7 @@ interface PageProps {
 }
 
 const LoginPage = ({ params }: PageProps) => {
+  const { description } = useTenant();
   const { signIn } = useAuthMethod();
   const searchParams = useSearchParams();
   const loginEmail = searchParams.get("loginEmail");
@@ -122,11 +125,8 @@ const LoginPage = ({ params }: PageProps) => {
   return (
     <section className={styles.auth}>
       <aside className={styles.auth__aside}>
-        <img src="/logo.png" alt="Tenant Logo" />
-        <p>
-          Welcome back to the Blending 101. We hope you continue to blend life
-          into your lifestyle!
-        </p>
+        <img src={getTenantImage("logo", params.tenant)} alt="Tenant Logo" />
+        <p>{description}</p>
       </aside>
       <main className={styles.auth__main}>
         <img className={styles.auth__logo} src="/logo.png" alt="Tenant Logo" />

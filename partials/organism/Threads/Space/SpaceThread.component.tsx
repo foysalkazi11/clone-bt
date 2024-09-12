@@ -37,6 +37,8 @@ import { useRoom } from "context/Room.context";
 import { useQuery } from "@apollo/client";
 import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
 import { Streams } from "@atomic/organism/Streams/Streams.component";
+import { getTenantImage } from "configs/images";
+import Picture from "@atomic/atoms/Picture.component";
 
 const SpaceThread = () => {
   const { profile = "" } = useParams<MessageParams>();
@@ -46,7 +48,6 @@ const SpaceThread = () => {
   const memberName = searchParams.get(SearchParams.MEMBER_NAME) ?? "";
   const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
 
-  const { hubCover } = useTenant();
   const { id, space, isHome } = useSpace();
   const { roomSlug, isRoom } = useRoom();
 
@@ -226,16 +227,13 @@ const SpaceThread = () => {
       <Viewer {...modal} />
       <div className={styles.feed}>
         <ThreadHeader memberName={memberName} />
-        {!isRoom &&
-          !profile &&
-          hero &&
-          (space.banner || (isHome && hubCover)) && (
-            <img
-              src={isHome ? hubCover : space.banner ?? ""}
-              alt="Hero Image"
-              className={styles.feed__hero}
-            />
-          )}
+        {!isRoom && !profile && hero && (space.banner || isHome) && (
+          <Picture
+            src={isHome ? getTenantImage("hub", id) : space.banner ?? ""}
+            alt="Hero Image"
+            className={styles.feed__hero}
+          />
+        )}
         {/* <span className={styles.feed__date}>Mon, Aug 28</span> */}
         <div
           ref={wrapperRef}

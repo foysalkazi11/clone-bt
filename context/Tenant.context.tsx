@@ -5,21 +5,16 @@ import React, { createContext, useContext } from "react";
 interface TenantContext {
   id: string;
   name: string;
-  logo: string;
-  banner: string;
-  hubCover: string;
-  primaryColor: string;
-  secondaryColor: string;
+  /** Id and slug are the same */
+  slug: string;
+  description: string;
 }
 
 const TenantContext = createContext<TenantContext>({
   id: "",
   name: "",
-  logo: "",
-  banner: "",
-  hubCover: "",
-  primaryColor: "",
-  secondaryColor: "",
+  slug: "",
+  description: "",
 });
 
 interface TenantProviderProps {
@@ -35,11 +30,8 @@ const TenantProvider: React.FC<TenantProviderProps> = (props) => {
       value={{
         id: tenant?.tenantId ?? slug,
         name: tenant?.tenantName ?? "",
-        logo: tenant?.logo ?? "",
-        banner: tenant?.banner ?? "",
-        hubCover: tenant?.hubCover ?? "",
-        primaryColor: tenant?.primaryColor ?? "",
-        secondaryColor: tenant?.secondaryColor ?? "",
+        slug,
+        description: tenant?.description ?? "",
       }}
     >
       {children}

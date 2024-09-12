@@ -34,7 +34,8 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    "app/[tenant]/[spaceType]/[space]/meetups/[meetup]/partials/meetupMenu"
+    "app/[tenant]/[spaceType]/[space]/meetups/[meetup]/partials/meetupMenu",
+    "partials/atoms/Picture/Picture.comptsx"
   ],
   "exclude": ["node_modules", "app/[tenant]/[space]/events"]
 }

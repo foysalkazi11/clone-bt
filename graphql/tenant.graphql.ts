@@ -26,11 +26,7 @@ export const GET_TENANT_INFO = gql(`
       _id
       tenantId
       tenantName
-      logo
-      banner
-      primaryColor
-      secondaryColor
-      hubCover
+      description
     }
   }
 `);
