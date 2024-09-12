@@ -3,7 +3,7 @@ import styles from "./PhoneNumberWithCountryCodeTextfield.module.scss";
 import countryCodeJson from "../../../../../data/countryCode.json";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faCaretDown } from "@fortawesome/pro-solid-svg-icons";
-import ShowSuggestion from "@atomic/molecules/Suggestion/ShowSuggestion.component";
+import ShowSuggestion from "@atomic/molecules/SuggestionWithInput/ShowSuggestionWithInput.component";
 import { FieldError, useFormContext } from "react-hook-form";
 import BottomDrawer from "@atomic/molecules/BottomDrawer/BottomDrawer.component";
 

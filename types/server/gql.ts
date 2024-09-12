@@ -133,7 +133,7 @@ const documents = {
     types.GetArchivesDocument,
   "\n  query GetArchive($archiveId: ID!) {\n    getASpaceArchiveById(spaceArchiveId: $archiveId) {\n      ...Shelf\n    }\n  }\n":
     types.GetArchiveDocument,
-  "\n  query ShelfContent(\n    $limit: Float!\n    $archiveId: String!\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n  ) {\n    getAllMediaDataByArchiveId(\n      input: {\n        archiveId: $archiveId\n        limit: $limit\n        filter: { mediaType: $mediaType, searchTerm: $searchTerm,fileType: $fileType, userId: $userId}\n        sortBy: $sortBy\n        nextToken: $nextToken\n      }\n    ) {\n      mediaData {\n        ...MediaContent\n      }\n      nextToken\n      total\n    }\n  }\n":
+  "\n  query ShelfContent(\n    $limit: Float!\n    $archiveId: String!\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n    $tags: [String!]\n  ) {\n    getAllMediaDataByArchiveId(\n      input: {\n        archiveId: $archiveId\n        limit: $limit\n        filter: { mediaType: $mediaType, searchTerm: $searchTerm,fileType: $fileType, userId: $userId,tags:$tags}\n        sortBy: $sortBy\n        nextToken: $nextToken\n        \n      }\n    ) {\n      mediaData {\n        ...MediaContent\n      }\n      nextToken\n      total\n    }\n  }\n":
     types.ShelfContentDocument,
   "\n  mutation AddOrRemoveContentsToASpaceArchive(\n    $input: AddOrRemoveBlogsToASpaceArchiveInput!\n  ) {\n    addOrRemoveContentsToASpaceArchive(input: $input)\n  }\n":
     types.AddOrRemoveContentsToASpaceArchiveDocument,
@@ -151,6 +151,8 @@ const documents = {
     types.GetMediaMuteStatusDocument,
   "\n mutation ToggleMuteStatusForAMedia($toggleMuteStatusForAMediaMediaId2: String!) {\n  toggleMuteStatusForAMedia(mediaId: $toggleMuteStatusForAMediaMediaId2)\n}\n":
     types.ToggleMuteStatusForAMediaDocument,
+  "\nquery GetAllMediaTagsForAArchive($spaceArchiveId: ID!) {\n  getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)\n}\n":
+    types.GetAllMediaTagsForAArchiveDocument,
   "\n  fragment Space on Space {\n    _id\n    name\n    slug\n    banner: discoveryImage\n    image: spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    isPublishedToDiscovery\n    spaceType\n  }\n":
     types.SpaceFragmentDoc,
   "\n  fragment SpaceDiscovery on Space {\n    _id\n    name\n    slug\n    image: spaceImage {\n      hash\n      url\n    }\n    isEnabledJoin\n    spaceType\n    members {\n      email\n    }\n  }\n":
@@ -625,8 +627,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query ShelfContent(\n    $limit: Float!\n    $archiveId: String!\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n  ) {\n    getAllMediaDataByArchiveId(\n      input: {\n        archiveId: $archiveId\n        limit: $limit\n        filter: { mediaType: $mediaType, searchTerm: $searchTerm,fileType: $fileType, userId: $userId}\n        sortBy: $sortBy\n        nextToken: $nextToken\n      }\n    ) {\n      mediaData {\n        ...MediaContent\n      }\n      nextToken\n      total\n    }\n  }\n",
-): (typeof documents)["\n  query ShelfContent(\n    $limit: Float!\n    $archiveId: String!\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n  ) {\n    getAllMediaDataByArchiveId(\n      input: {\n        archiveId: $archiveId\n        limit: $limit\n        filter: { mediaType: $mediaType, searchTerm: $searchTerm,fileType: $fileType, userId: $userId}\n        sortBy: $sortBy\n        nextToken: $nextToken\n      }\n    ) {\n      mediaData {\n        ...MediaContent\n      }\n      nextToken\n      total\n    }\n  }\n"];
+  source: "\n  query ShelfContent(\n    $limit: Float!\n    $archiveId: String!\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n    $tags: [String!]\n  ) {\n    getAllMediaDataByArchiveId(\n      input: {\n        archiveId: $archiveId\n        limit: $limit\n        filter: { mediaType: $mediaType, searchTerm: $searchTerm,fileType: $fileType, userId: $userId,tags:$tags}\n        sortBy: $sortBy\n        nextToken: $nextToken\n        \n      }\n    ) {\n      mediaData {\n        ...MediaContent\n      }\n      nextToken\n      total\n    }\n  }\n",
+): (typeof documents)["\n  query ShelfContent(\n    $limit: Float!\n    $archiveId: String!\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n    $tags: [String!]\n  ) {\n    getAllMediaDataByArchiveId(\n      input: {\n        archiveId: $archiveId\n        limit: $limit\n        filter: { mediaType: $mediaType, searchTerm: $searchTerm,fileType: $fileType, userId: $userId,tags:$tags}\n        sortBy: $sortBy\n        nextToken: $nextToken\n        \n      }\n    ) {\n      mediaData {\n        ...MediaContent\n      }\n      nextToken\n      total\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -675,6 +677,12 @@ export function gql(
 export function gql(
   source: "\n mutation ToggleMuteStatusForAMedia($toggleMuteStatusForAMediaMediaId2: String!) {\n  toggleMuteStatusForAMedia(mediaId: $toggleMuteStatusForAMediaMediaId2)\n}\n",
 ): (typeof documents)["\n mutation ToggleMuteStatusForAMedia($toggleMuteStatusForAMediaMediaId2: String!) {\n  toggleMuteStatusForAMedia(mediaId: $toggleMuteStatusForAMediaMediaId2)\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\nquery GetAllMediaTagsForAArchive($spaceArchiveId: ID!) {\n  getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)\n}\n",
+): (typeof documents)["\nquery GetAllMediaTagsForAArchive($spaceArchiveId: ID!) {\n  getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

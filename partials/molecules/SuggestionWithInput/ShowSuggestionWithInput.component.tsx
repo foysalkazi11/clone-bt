@@ -1,5 +1,5 @@
 import React, { useMemo, useState, ForwardedRef } from "react";
-import styles from "./ShowSuggestion.module.scss";
+import styles from "./ShowSuggestionWithInput.module.scss";
 import fuzzySearch from "utils/fuzzySearch";
 import useDebounce from "hooks/useDebounce";
 import useHideOnClickOutside from "hooks/interface/useHideOnClickOutside";
@@ -9,7 +9,11 @@ import { faMagnifyingGlass } from "@fortawesome/pro-light-svg-icons";
 import { FixedSizeList as List } from "react-window";
 import { useIsMounted } from "hooks/interface/useIsMounted";
 
-type Option = { label: string; value: string; [key: string]: string };
+type Option = {
+  label: string;
+  value: string;
+  [key: string]: any;
+};
 
 type ShowSuggestionProps = React.ComponentPropsWithRef<"div"> & {
   list?: Option[];
@@ -79,7 +83,7 @@ const ShowSuggestion = (
         ?.toLowerCase()
         .includes(inputDebounceValue?.toLowerCase());
     });
-  }, [inputDebounceValue]);
+  }, [inputDebounceValue, list]);
 
   return (
     <div className={styles.suggestionBox} ref={suggestionBoxRef} {...rest}>
@@ -116,7 +120,7 @@ type ListPops = {
   inputValue?: string;
 };
 
-const NormalList = ({
+export const NormalList = ({
   optionsList = [],
   handleClickList = () => {},
   inputValue = "",
@@ -125,7 +129,7 @@ const NormalList = ({
     <ul className={styles.suggestionBox__listContainer}>
       {optionsList?.map((option, index) => (
         <li
-          className={styles.suggestionBox__list}
+          className={`${styles.suggestionBox__list} ${option?.isSelected && styles["suggestionBox__list--active"]}`}
           key={option.value + index}
           onClick={() => handleClickList(option)}
           dangerouslySetInnerHTML={{
@@ -147,17 +151,20 @@ const Row = ({
   style,
   optionsList = [],
   handleClickList = () => {},
-}: RowProps) => (
-  <div
-    className={`${styles.suggestionBox__list}`}
-    style={style}
-    onClick={() => handleClickList(optionsList[index])}
-  >
-    {optionsList[index].label}
-  </div>
-);
+}: RowProps) => {
+  const option = optionsList[index];
+  return (
+    <div
+      className={`${styles.suggestionBox__list} ${option?.isSelected && styles["suggestionBox__list--active"]}`}
+      style={style}
+      onClick={() => handleClickList(option)}
+    >
+      {option.label}
+    </div>
+  );
+};
 
-const VirtualizedList = ({
+export const VirtualizedList = ({
   optionsList = [],
   handleClickList = () => {},
 }: ListPops) => {

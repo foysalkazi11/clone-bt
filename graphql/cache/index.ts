@@ -43,6 +43,7 @@ const cache: InMemoryCacheConfig = {
             "$searchTerm",
             "$userId",
             "$fileType",
+            "$tags",
           ],
           merge(existing, incoming) {
             const existingMedia = [...(existing?.mediaData || [])];

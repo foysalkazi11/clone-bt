@@ -21,7 +21,7 @@ import imagePaths from "configs/images";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { toastSuccess } from "library/toast";
 import timeZones from "../../../../data/time-zones-names.json";
-import ShowSuggestion from "@atomic/molecules/Suggestion/ShowSuggestion.component";
+import ShowSuggestion from "@atomic/molecules/SuggestionWithInput/ShowSuggestionWithInput.component";
 import GeneralTextFieldComponent from "@atomic/atoms/Forms/textfield/generalTextfield/GeneralTextField.component";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import getGeoTimeZone, { getLocalTime } from "utils/date/geotimezone";

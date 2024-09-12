@@ -29,6 +29,7 @@ import useDebounce from "hooks/useDebounce";
 import useFilterContent from "hooks/api/useFilterContent";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import { MediaDataType } from "@type/graphql";
+import FilterByTags from "./partials/filterByTags/FilterByTags.component";
 
 const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
   const { archiveId, space } = props.params;
@@ -45,8 +46,9 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
   const { data: shelfdata } = useQuery(GET_ARCHIVE, {
     variables: { archiveId },
   });
-  const { data, loading, fetchMore } = useQuery(GET_SHELF_CONTENT, {
-    variables: {
+
+  const variables = React.useMemo(
+    () => ({
       limit: 10,
       archiveId,
       mediaType: mediaFilterCriteria.mediaType,
@@ -55,7 +57,13 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
       nextToken: null,
       userId: mediaFilterCriteria.userId,
       fileType: mediaFilterCriteria.fileType,
-    },
+      tags: mediaFilterCriteria.tags.length ? mediaFilterCriteria.tags : null,
+    }),
+    [mediaFilterCriteria, query, archiveId],
+  );
+
+  const { data, loading, fetchMore } = useQuery(GET_SHELF_CONTENT, {
+    variables,
   });
 
   const shelf = shelfdata?.getASpaceArchiveById || null;
@@ -139,10 +147,18 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
               <Icon icon={faChevronDown} size={15} />
             </button>
           </Menu>
-          <SortBy
-            onChange={(sortBy) => updateFilterCriteria("sortBy", sortBy)}
-            sortBy={mediaFilterCriteria.sortBy}
-          />
+          <div className="flex ai-center gap-10">
+            <FilterByTags
+              archiveId={archiveId}
+              onSelectTag={(value) => updateFilterCriteria("tags", value)}
+              isActiveTag={(value) => mediaFilterCriteria.tags.includes(value)}
+              activeTagLength={mediaFilterCriteria.tags.length}
+            />
+            <SortBy
+              onChange={(sortBy) => updateFilterCriteria("sortBy", sortBy)}
+              sortBy={mediaFilterCriteria.sortBy}
+            />
+          </div>
         </header>
 
         <ContentList
