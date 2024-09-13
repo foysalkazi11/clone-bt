@@ -4,7 +4,7 @@
 .blog {
   &__details {
     height: calc(100vh - (var(--center-panel-header) + var(--header)));
-    background-color: #fff;
+    background-color: var(--background-light);
     padding: 2rem;
 
     overflow: auto;
@@ -15,7 +15,7 @@
   }
   &__iconContainer {
     position: sticky;
-    background-color: #fff;
+    background-color: var(--background-light);
 
     top: 0;
     display: flex;

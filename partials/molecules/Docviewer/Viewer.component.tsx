@@ -179,7 +179,7 @@ export const EmbedViewer = (props: ViewerProps) => {
         <Frame {...content} contentFrom={props?.contentFrom} />
       </div>
       {content.mediaType !== MediaTypeEnum.Image && (
-        <Footer content={content} />
+        <Footer content={{ ...content, contentFrom: props?.contentFrom }} />
       )}
     </Fragment>
   );
