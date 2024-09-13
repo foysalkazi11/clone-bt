@@ -11,6 +11,7 @@ import useSwipe from "library/swipeable";
 import { useSpace } from "context/Space.context";
 
 import styles from "./wrapper.module.scss";
+import { useRoom } from "context/Room.context";
 
 const StreamLayout = ({ children }: any) => {
   const { right, toggle } = usePanel();
@@ -22,12 +23,16 @@ const StreamLayout = ({ children }: any) => {
     isHome,
     space: { slug, spaceType },
   } = useSpace();
+  const { isRoom, roomSlug } = useRoom();
 
   const pathname = usePathname();
   const isSettingsMenu = pathname.includes("/settings");
 
   const icon = useMemo(() => {
-    const activeMenu = pathname?.split(`${slug}/`)[1] || "";
+    const activeMenu =
+      pathname?.split(
+        isRoom ? `/${slug}/rooms/${roomSlug}/` : `/${slug}/`,
+      )[1] || "";
     const isArchive = pathname.includes("/archive");
     const comments = pathname.includes("/comments");
     if (isArchive && comments) {
@@ -40,7 +45,7 @@ const StreamLayout = ({ children }: any) => {
     const menulist = isSettingsMenu ? SETTINGS_MENU[spaceType] : LIBRARY_MENU;
 
     return menulist.find((item) => activeMenu.startsWith(item.link))?.icon;
-  }, [isSettingsMenu, pathname, slug, spaceType]);
+  }, [isRoom, isSettingsMenu, pathname, roomSlug, slug, spaceType]);
 
   const settingsPaths = [
     "settings",
