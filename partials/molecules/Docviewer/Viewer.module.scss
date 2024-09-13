@@ -218,7 +218,7 @@
 .video {
   height: calc(100% - 12rem);
   width: calc(100% - 24rem);
-  background-color: var(--background);
+  background-color: var(--background-dark);
   position: relative;
   overflow: hidden;
 
@@ -245,7 +245,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background-color: #fff;
+    background-color: var(--background-dark);
     height: 6rem;
     padding: 1rem;
 
