@@ -36,6 +36,7 @@ import useShelf, { useShelves } from "hooks/api/useShelf";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import { faFolders, faWindow } from "@fortawesome/pro-light-svg-icons";
 import { getImage } from "@atomic/templates/contents/ContentList.component";
+import { GeneralViewerFooter as Footer } from "./partials/ViewerFooter";
 export type ContentFragment =
   ContentsQuery["listUserFileBundle"]["mediaData"][number] & {
     contentFrom?: "archive" | "pageContent";
@@ -45,7 +46,16 @@ type ViewerProps = ReturnType<typeof useModal> & {
   contentFrom?: "archive" | "pageContent";
 };
 
-const Viewer = (props: ViewerProps) => {
+const Viewer = (props: React.PropsWithChildren<ViewerProps>) => {
+  const { show, onHide } = props;
+  return (
+    <Modal className={styles.viewer} show={show} hideModal={onHide}>
+      <EmbedViewer {...props} />
+    </Modal>
+  );
+};
+
+export const EmbedViewer = (props: ViewerProps) => {
   const { content, show, onHide } = props;
   const { toSpace } = useNavigation();
   const params = useParams();
@@ -56,8 +66,9 @@ const Viewer = (props: ViewerProps) => {
   if (!content) return;
   const { name, type = "unknown", url } = content;
   const { thumbnail, icon } = getImage(content);
+
   return (
-    <Modal className={styles.viewer} show={show} hideModal={onHide}>
+    <Fragment>
       <header className={styles.viewer__header}>
         <IconButton
           icon={faTimes}
@@ -157,10 +168,20 @@ const Viewer = (props: ViewerProps) => {
           </Menu>
         </div>
       </header>
-      <div className={styles.viewer__body}>
+      <div
+        className={styles.viewer__body}
+        style={{
+          height: `calc(100% - var(--header) * ${
+            content.mediaType === MediaTypeEnum.Image ? 1 : 2
+          })`,
+        }}
+      >
         <Frame {...content} contentFrom={props?.contentFrom} />
       </div>
-    </Modal>
+      {content.mediaType !== MediaTypeEnum.Image && (
+        <Footer content={content} />
+      )}
+    </Fragment>
   );
 };
 

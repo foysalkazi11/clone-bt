@@ -11,59 +11,58 @@ gql(`
 gql(`
   fragment MediaContent on MediaDataType {
     _id
-        
-          name
-          url
-          type
-          image
-          mediaType
-          hash
-          title: name
-          thumbnail
-          downloadUrl
-          location
-          size
-          customThumbnail
-          linkType
-          blogId
-          averageRatings
-          myRating
-          ratingsCount
-          totalRatings
-          tags
-            audioMetaData {
-              duration
-            }
-            videoMetaData {
-              duration
-            }
-             linkMetaData {
-              canonicalUrl
-            }
-            pricing {
-              cost
-              currency
-              discount
-            }
-        spaceInfo {
-          name
-          slug
-          spaceType
-          _id
-        }
-        roomInfo {
-          slug
-          _id
-        }
-        senderInfo {
-          image
-          displayName
-          firstName
-          lastName
-          _id
-        }
-        createdAt
-        modifiedAt
+    name
+    url
+    type
+    image
+    mediaType
+    hash
+    title: name
+    thumbnail
+    downloadUrl
+    location
+    size
+    customThumbnail
+    linkType
+    blogId
+    averageRatings
+    myRating
+    ratingsCount
+    totalRatings
+    tags
+    audioMetaData {
+      duration
+    }
+    videoMetaData {
+      duration
+    }
+    linkMetaData {
+      canonicalUrl
+    }
+    pricing {
+      cost
+      currency
+      discount
+    }
+    spaceInfo {
+      name
+      slug
+      spaceType
+      _id
+    }
+    roomInfo {
+      slug
+      _id
+    }
+    senderInfo {
+      image
+      displayName
+      firstName
+      lastName
+      _id
+    }
+    createdAt
+    modifiedAt
   }
 `);
 

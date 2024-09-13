@@ -18,8 +18,6 @@
   }
 
   &__header {
-    position: fixed;
-    top: 0;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -71,9 +69,9 @@
     justify-content: center;
     align-items: center;
     flex-direction: column;
-    // height: calc(100% - var(--header));
-    padding: var(--header) 0;
-    height: calc(100%);
+    height: calc(100% - (var(--header) * 2));
+    // padding: var(--header) 0;
+    // height: calc(100%);
   }
 }
 
@@ -217,7 +215,7 @@
 
 .video {
   height: calc(100% - 12rem);
-  width: calc(100% - 24rem);
+  width: calc(100% - 12rem);
   background-color: var(--background-dark);
   position: relative;
   overflow: hidden;
@@ -476,10 +474,6 @@
 }
 
 .toolbar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  margin-top: auto;
   transition: opacity 0.3s ease-in-out;
   display: flex;
   justify-content: space-between;

@@ -6,14 +6,10 @@ import { GeneralViewerFooter } from "./ViewerFooter";
 const Document = (props: ContentFragment) => {
   const { url } = props;
   return (
-    <>
-      <iframe
-        className={styles.document}
-        src={`https://docs.google.com/gview?url=${encodeURI(url || "")}&embedded=true`}
-      />
-
-      <GeneralViewerFooter content={props} />
-    </>
+    <iframe
+      className={styles.document}
+      src={`https://docs.google.com/gview?url=${encodeURI(url || "")}&embedded=true`}
+    />
   );
 };
 
