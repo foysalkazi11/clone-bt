@@ -148,7 +148,7 @@ const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
                 icon={faEllipsisV}
                 size={30}
                 iconSize={20}
-                iconColor="#000000"
+                // iconColor="#000000"
               />
             </Menu>
           }

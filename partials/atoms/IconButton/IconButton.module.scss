@@ -81,7 +81,7 @@
 
 .btn-icon-fade {
   @extend .btn-icon;
-  color: var(--foreground);
+  color: var(--foreground-dark);
   &:hover {
     background-color: rgba(var(--textColor), 0.1);
   }
@@ -89,7 +89,7 @@
 
 .btn-icon-white {
   @extend .btn-icon;
-  color: var(--foreground);
+  color: var(--foreground-dark);
   background-color: var(--background-light);
   box-shadow: 1px 2px 4px var(--background-dark);
   &:hover {
