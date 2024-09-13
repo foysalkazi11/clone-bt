@@ -35,6 +35,7 @@ import routes from "routes";
 import useShelf, { useShelves } from "hooks/api/useShelf";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import { faFolders, faWindow } from "@fortawesome/pro-light-svg-icons";
+import { getImage } from "@atomic/templates/contents/ContentList.component";
 export type ContentFragment =
   ContentsQuery["listUserFileBundle"]["mediaData"][number] & {
     contentFrom?: "archive" | "pageContent";
@@ -54,6 +55,7 @@ const Viewer = (props: ViewerProps) => {
   const toggleShelf = useShelf(shelves);
   if (!content) return;
   const { name, type = "unknown", url } = content;
+  const { thumbnail, icon } = getImage(content);
   return (
     <Modal className={styles.viewer} show={show} hideModal={onHide}>
       <header className={styles.viewer__header}>
@@ -65,13 +67,7 @@ const Viewer = (props: ViewerProps) => {
         />
         <h3>
           <Icon size={32} className="mr-10">
-            {
-              FILE_TYPE_ICONS[
-                content.mediaType === MediaTypeEnum.File
-                  ? content.type ?? "unknown"
-                  : content.mediaType
-              ]
-            }
+            {icon}
           </Icon>
           {name}
         </h3>

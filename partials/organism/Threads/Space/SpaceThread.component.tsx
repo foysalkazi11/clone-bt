@@ -216,8 +216,6 @@ const SpaceThread = () => {
     // }
   };
 
-  console.log(onFeedScroll);
-
   return (
     <Drawer.Root
       open={showDrawer}
@@ -228,11 +226,21 @@ const SpaceThread = () => {
       <div className={styles.feed}>
         <ThreadHeader memberName={memberName} />
         {!isRoom && !profile && hero && (space.banner || isHome) && (
-          <Picture
-            src={isHome ? getTenantImage("hub", id) : space.banner ?? ""}
-            alt="Hero Image"
-            className={styles.feed__hero}
-          />
+          <div className={styles.feed__imageBox}>
+            <div
+              className={styles.feed__imageBlurBox}
+              style={{
+                backgroundImage: `url(${
+                  isHome ? getTenantImage("hub", id) : space.banner ?? ""
+                })`,
+              }}
+            />
+            <Picture
+              src={isHome ? getTenantImage("hub", id) : space.banner ?? ""}
+              alt="Hero Image"
+              className={styles.feed__hero}
+            />
+          </div>
         )}
         {/* <span className={styles.feed__date}>Mon, Aug 28</span> */}
         <div
