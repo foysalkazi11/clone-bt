@@ -15,10 +15,6 @@ import { useSearchParams } from "next/navigation";
 const DirectMessage = () => {
   const isMd = useMediaQuery("md");
   const { left, right, toggle } = usePanel();
-
-  // const searchParams = useSearchParams();
-  // const memberName = searchParams.get(SearchParams.MEMBER_NAME) ?? "";
-
   const centerPanel = useSwipe({
     onSwipedLeft: () => toggle("right"),
     onSwipedRight: () => toggle("left"),

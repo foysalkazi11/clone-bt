@@ -28,7 +28,6 @@ export const GeneralViewerFooter = ({
   return (
     <ViewerFooter>
       <AvatarWithTimestamp {...content} />
-
       {middlePortion}
       <div>
         {content?.contentFrom === "archive" && (

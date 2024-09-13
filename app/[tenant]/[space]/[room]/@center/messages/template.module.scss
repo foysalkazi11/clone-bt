@@ -1,6 +1,7 @@
 @import "mixins";
 
 .thread {
+  position: relative;
   min-width: 50%;
   margin: 0 5rem;
   height: 100%;

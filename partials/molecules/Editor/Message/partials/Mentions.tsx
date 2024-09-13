@@ -41,12 +41,16 @@ const suggestion = (
       },
     });
     return [
-      {
-        _id: "space",
-        displayName: "Space",
-        firstName: "Everyone",
-        lastName: "in space",
-      },
+      ...(query === "" || query.startsWith("s")
+        ? [
+            {
+              _id: "space",
+              displayName: "Space",
+              firstName: "Everyone",
+              lastName: "in space",
+            },
+          ]
+        : []),
       ...(suggestion.data?.getUserMentionList ?? []),
     ];
   },

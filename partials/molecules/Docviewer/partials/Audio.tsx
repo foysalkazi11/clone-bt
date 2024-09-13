@@ -66,97 +66,94 @@ const Audio = (content: ContentFragment) => {
   };
 
   return (
-    <>
-      <section className={styles.audio}>
-        <img className={styles.audio__art} src="/background/music.png" alt="" />
-        <aside className={styles.audio__main}>
-          <header className={styles.audio__header}>
-            <h2>{name}</h2>
-            <p>Gabriel Braun</p>
-          </header>
-          <div>
-            <audio
-              ref={audioRef}
-              onLoadedMetadata={() =>
-                setDuration(audioRef.current?.duration ?? 0)
-              }
-              onTimeUpdate={() =>
-                setCurrentTime(audioRef.current?.currentTime ?? 0)
-              }
-            >
-              <source src={url} type="audio/ogg" />
-              <source src={url} type="audio/mpeg" />
-              Your browser does not support the audio element.
-            </audio>
-            <input
-              type="range"
-              min={0}
-              className={styles.progress}
-              max={duration}
-              step="1"
-              value={currentTime}
-              onChange={(e) => {
-                if (!audioRef.current) return;
+    <section className={styles.audio}>
+      <img className={styles.audio__art} src="/background/music.png" alt="" />
+      <aside className={styles.audio__main}>
+        <header className={styles.audio__header}>
+          <h2>{name}</h2>
+          <p>Gabriel Braun</p>
+        </header>
+        <div>
+          <audio
+            ref={audioRef}
+            onLoadedMetadata={() =>
+              setDuration(audioRef.current?.duration ?? 0)
+            }
+            onTimeUpdate={() =>
+              setCurrentTime(audioRef.current?.currentTime ?? 0)
+            }
+          >
+            <source src={url} type="audio/ogg" />
+            <source src={url} type="audio/mpeg" />
+            Your browser does not support the audio element.
+          </audio>
+          <input
+            type="range"
+            min={0}
+            className={styles.progress}
+            max={duration}
+            step="1"
+            value={currentTime}
+            onChange={(e) => {
+              if (!audioRef.current) return;
 
-                setCurrentTime(e.target.valueAsNumber);
-                audioRef.current.currentTime = e.target.valueAsNumber;
-              }}
-            />
-            <div className={styles.audio__timeline}>
-              <span>{formatTime(currentTime)}</span>
-              <span>{formatTime(duration)}</span>
-            </div>
+              setCurrentTime(e.target.valueAsNumber);
+              audioRef.current.currentTime = e.target.valueAsNumber;
+            }}
+          />
+          <div className={styles.audio__timeline}>
+            <span>{formatTime(currentTime)}</span>
+            <span>{formatTime(duration)}</span>
           </div>
-          <div className={styles.audio__menu}>
-            <IconButton
-              iconSize={25}
-              size={45}
-              icon={faBackwardStep}
-              variant="white"
-              onClick={onBackwardStep}
-            />
-            <IconButton
-              iconSize={25}
-              size={45}
-              icon={faBackward}
-              variant="white"
-              onClick={onBackward}
-            />
-            <IconButton
-              size={77}
-              icon={isPlaying ? faPause : faPlay}
-              iconSize={32}
-              className={styles.audio__control__play}
-              onClick={onPlayPause}
-            />
-            <IconButton
-              iconSize={25}
-              size={45}
-              icon={faForward}
-              variant="white"
-              onClick={onForward}
-            />
-            <IconButton
-              iconSize={25}
-              size={45}
-              icon={faForwardStep}
-              variant="white"
-              onClick={onForwardStep}
-            />
-          </div>
-          <footer className={styles.audio__settings}>
-            <IconButton iconSize={25} size={45} icon={faSlidersUp} />
-            <IconButton
-              iconSize={25}
-              size={45}
-              icon={isMuted ? faVolumeSlash : faVolume}
-              onClick={onMuteToggle}
-            />
-          </footer>
-        </aside>
-      </section>
-      <GeneralViewerFooter content={content} />
-    </>
+        </div>
+        <div className={styles.audio__menu}>
+          <IconButton
+            iconSize={25}
+            size={45}
+            icon={faBackwardStep}
+            variant="white"
+            onClick={onBackwardStep}
+          />
+          <IconButton
+            iconSize={25}
+            size={45}
+            icon={faBackward}
+            variant="white"
+            onClick={onBackward}
+          />
+          <IconButton
+            size={77}
+            icon={isPlaying ? faPause : faPlay}
+            iconSize={32}
+            className={styles.audio__control__play}
+            onClick={onPlayPause}
+          />
+          <IconButton
+            iconSize={25}
+            size={45}
+            icon={faForward}
+            variant="white"
+            onClick={onForward}
+          />
+          <IconButton
+            iconSize={25}
+            size={45}
+            icon={faForwardStep}
+            variant="white"
+            onClick={onForwardStep}
+          />
+        </div>
+        <footer className={styles.audio__settings}>
+          <IconButton iconSize={25} size={45} icon={faSlidersUp} />
+          <IconButton
+            iconSize={25}
+            size={45}
+            icon={isMuted ? faVolumeSlash : faVolume}
+            onClick={onMuteToggle}
+          />
+        </footer>
+      </aside>
+    </section>
   );
 };
 
