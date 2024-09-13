@@ -227,14 +227,17 @@ const SpaceThread = () => {
         <ThreadHeader memberName={memberName} />
         {!isRoom && !profile && hero && (space.banner || isHome) && (
           <div className={styles.feed__imageBox}>
-            <div
-              className={styles.feed__imageBlurBox}
-              style={{
-                backgroundImage: `url(${
-                  isHome ? getTenantImage("hub", id) : space.banner ?? ""
-                })`,
-              }}
-            />
+            {getTenantImage("hub", id) || space.banner ? (
+              <div
+                className={styles.feed__imageBlurBox}
+                style={{
+                  backgroundImage: `url(${
+                    isHome ? getTenantImage("hub", id) : space.banner ?? ""
+                  })`,
+                }}
+              />
+            ) : null}
+
             <Picture
               src={isHome ? getTenantImage("hub", id) : space.banner ?? ""}
               alt="Hero Image"
