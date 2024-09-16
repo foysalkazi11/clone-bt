@@ -48,7 +48,7 @@
     color: #9b9a9a;
     input {
       margin-right: 1rem;
-      accent-color: var(--primary);
+      accent-color: var(--color-primary);
     }
   }
   &__button {
@@ -60,7 +60,7 @@
     height: 4.5rem;
     border-radius: 3rem;
     margin: 5rem auto 2rem;
-    background-color: var(--primary);
+    background-color: var(--color-primary);
   }
 }
 
@@ -80,7 +80,7 @@
 }
 
 .resendbtn {
-  color: var(--primary);
+  color: var(--color-primary);
   font-weight: 500;
   display: block;
   margin: auto;

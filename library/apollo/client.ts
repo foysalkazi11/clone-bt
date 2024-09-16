@@ -23,7 +23,7 @@ export function createApolloClient(token: string, tenant: string = "tenant") {
   });
 
   const config: any = {
-    url: "https://o3lllnub7bec7ijumsxih7frsm.appsync-api.us-east-1.amazonaws.com/graphql",
+    url: process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT,
     region: "us-east-1",
     auth: {
       type: "AMAZON_COGNITO_USER_POOLS",

@@ -15,7 +15,6 @@ import styles from "./page.module.scss";
 
 const DetailsCenter = ({ params }: { params: { mediaId: string } }) => {
   const { mediaId } = params;
-  const isMd = useMediaQuery("md");
   const { left, right, toggle } = usePanel();
 
   const centerPanel = useSwipe({
@@ -31,6 +30,8 @@ const DetailsCenter = ({ params }: { params: { mediaId: string } }) => {
       toggle("left");
     },
   });
+
+  const isMd = useMediaQuery("md");
 
   return (
     <div style={getCenterWidth(left, right, isMd)} {...centerPanel}>
