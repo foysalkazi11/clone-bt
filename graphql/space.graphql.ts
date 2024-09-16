@@ -193,3 +193,14 @@ mutation LeaveASpace($input: LeaveASpaceInput!) {
   leaveASpace(input: $input)
 }
 `);
+
+export const GET_MUTE_STATUS = gql(`
+query GetMuteStatus {
+  getMuteStatus {
+    mutedRoomList
+    mutedSpaceList
+    unMutedBlogList
+    unMutedMediaList
+  }
+}
+`);
