@@ -32,8 +32,7 @@ const DetailsCenter = ({ params }: { params: { mediaId: string } }) => {
   //     toggle("left");
   //   },
   // });
-  const { media, thumbnail, icon, userName, userImage, data, loading } =
-    useGetAMediaData(mediaId);
+  const { data } = useGetAMediaData(mediaId);
 
   return (
     <div style={getCenterWidth(left, right, isMd)} {...centerPanel}>
