@@ -50,10 +50,12 @@ export const useUpdateShelfDate = () => {
           nextToken: null,
           userId: "",
           fileType: "",
+          tags: null,
         },
       },
       (data) => {
         if (!data) return;
+
         return {
           getAllMediaDataByArchiveId: {
             ...data.getAllMediaDataByArchiveId,
