@@ -14,7 +14,7 @@ export const { getClient } = registerApolloClient(() => {
   return new ApolloClient({
     cache: new InMemoryCache(cache),
     link: new HttpLink({
-      uri: "https://o3lllnub7bec7ijumsxih7frsm.appsync-api.us-east-1.amazonaws.com/graphql",
+      uri: process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT,
       headers: {
         Tenant_id: tenant,
         CustomDate: format(new Date(), "yyyy-MM-dd"),

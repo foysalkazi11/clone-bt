@@ -9,7 +9,12 @@ import getCenterWidth from "utils/ui/getCenterWidth";
 import styles from "./page.module.scss";
 import useSwipe from "library/swipeable";
 
-const ThreadView = () => {
+const ThreadView = ({
+  searchParams,
+}: {
+  searchParams: { [key: string]: string | string[] | undefined };
+}) => {
+  console.log(searchParams);
   const isMd = useMediaQuery("md");
   const { left, right, toggle } = usePanel();
 

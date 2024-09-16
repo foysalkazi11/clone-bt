@@ -16,7 +16,6 @@ import useGetAMediaData from "hooks/interface/useGetAMediaData";
 
 const DetailsCenter = ({ params }: { params: { mediaId: string } }) => {
   const { mediaId } = params;
-  const isMd = useMediaQuery("md");
   const { left, right, toggle } = usePanel();
 
   const centerPanel = useSwipe({
@@ -33,6 +32,8 @@ const DetailsCenter = ({ params }: { params: { mediaId: string } }) => {
   //   },
   // });
   const { data } = useGetAMediaData(mediaId);
+
+  const isMd = useMediaQuery("md");
 
   return (
     <div style={getCenterWidth(left, right, isMd)} {...centerPanel}>
