@@ -1568,6 +1568,8 @@ export type Mutation = {
    *  notification resolver
    */
   createMessageNotification?: Maybe<Notification>;
+  /**   chat */
+  createNewChat: Scalars["String"]["output"];
   /**   Group */
   createNewGroup: Group;
   /**   Media Data */
@@ -1725,6 +1727,10 @@ export type MutationCreateMessageNotificationArgs = {
   specificNumber?: InputMaybe<Scalars["Float"]["input"]>;
   type: NotificationType;
   userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type MutationCreateNewChatArgs = {
+  userIds: Array<Scalars["String"]["input"]>;
 };
 
 export type MutationCreateNewGroupArgs = {
@@ -5897,7 +5903,18 @@ export type GetAllRecentSpacesQuery = {
         hash?: string | null;
         url?: string | null;
       } | null;
-      room?: { __typename?: "BasicRoom"; slug: string } | null;
+      room?: {
+        __typename?: "BasicRoom";
+        slug: string;
+        name: string;
+        _id?: string | null;
+      } | null;
+      space?: {
+        __typename?: "BasicSpace";
+        _id: string;
+        slug: string;
+        name: string;
+      } | null;
     }>;
   };
 };
@@ -6056,6 +6073,19 @@ export type LeaveASpaceMutationVariables = Exact<{
 export type LeaveASpaceMutation = {
   __typename?: "Mutation";
   leaveASpace: string;
+};
+
+export type GetMuteStatusQueryVariables = Exact<{ [key: string]: never }>;
+
+export type GetMuteStatusQuery = {
+  __typename?: "Query";
+  getMuteStatus: {
+    __typename?: "MuteStatus";
+    mutedRoomList: Array<string>;
+    mutedSpaceList: Array<string>;
+    unMutedBlogList: Array<string>;
+    unMutedMediaList: Array<string>;
+  };
 };
 
 export type CreateTenantMutationVariables = Exact<{
@@ -16316,6 +16346,35 @@ export const GetAllRecentSpacesDocument = {
                               kind: "Field",
                               name: { kind: "Name", value: "slug" },
                             },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "name" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "space" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "slug" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "name" },
+                            },
                           ],
                         },
                       },
@@ -17006,6 +17065,46 @@ export const LeaveASpaceDocument = {
     },
   ],
 } as unknown as DocumentNode<LeaveASpaceMutation, LeaveASpaceMutationVariables>;
+export const GetMuteStatusDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetMuteStatus" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getMuteStatus" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "mutedRoomList" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "mutedSpaceList" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "unMutedBlogList" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "unMutedMediaList" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetMuteStatusQuery, GetMuteStatusQueryVariables>;
 export const CreateTenantDocument = {
   kind: "Document",
   definitions: [

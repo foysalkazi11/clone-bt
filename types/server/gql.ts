@@ -121,7 +121,7 @@ const documents = {
     types.SavedMessagesDocument,
   "\n  fragment Shelf on SimpleSpaceArchive {\n    _id\n    archiveName\n    description\n    files\n  }\n":
     types.ShelfFragmentDoc,
-  "\n  fragment MediaContent on MediaDataType {\n    _id\n        \n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title: name\n          thumbnail\n          downloadUrl\n          location\n          size\n          customThumbnail\n          linkType\n          blogId\n          averageRatings\n          myRating\n          ratingsCount\n          totalRatings\n          tags\n            audioMetaData {\n              duration\n            }\n            videoMetaData {\n              duration\n            }\n             linkMetaData {\n              canonicalUrl\n            }\n            pricing {\n              cost\n              currency\n              discount\n            }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n          displayName\n          firstName\n          lastName\n          _id\n        }\n        createdAt\n        modifiedAt\n  }\n":
+  "\n  fragment MediaContent on MediaDataType {\n    _id\n    name\n    url\n    type\n    image\n    mediaType\n    hash\n    title: name\n    thumbnail\n    downloadUrl\n    location\n    size\n    customThumbnail\n    linkType\n    blogId\n    averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    tags\n    audioMetaData {\n      duration\n    }\n    videoMetaData {\n      duration\n    }\n    linkMetaData {\n      canonicalUrl\n    }\n    pricing {\n      cost\n      currency\n      discount\n    }\n    spaceInfo {\n      name\n      slug\n      spaceType\n      _id\n    }\n    roomInfo {\n      slug\n      _id\n    }\n    senderInfo {\n      image\n      displayName\n      firstName\n      lastName\n      _id\n    }\n    createdAt\n    modifiedAt\n  }\n":
     types.MediaContentFragmentDoc,
   "\n  mutation CreateArchive($data: CreateNewSpaceArchive!) {\n    createNewSpaceArchive(input: $data) {\n      ...Shelf\n    }\n  }\n":
     types.CreateArchiveDocument,
@@ -163,7 +163,7 @@ const documents = {
     types.GlobalSpacesDocument,
   "\n  query GlobalUserSpaces($input: GetSpaceInput!) {\n    getAllSpaces(input: $input) {\n      spaces {\n        ...SpaceDiscovery\n      }\n      total\n    }\n  }\n":
     types.GlobalUserSpacesDocument,
-  "\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n    getAllRecentEntities(input: $input) {\n      total\n      spaces: entities {\n        _id\n        name\n        slug\n        entityType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n          slug\n        }\n      }\n    }\n  }\n":
+  "\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n    getAllRecentEntities(input: $input) {\n      total\n      spaces: entities {\n        _id\n        name\n        slug\n        entityType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n        slug\n        name\n        _id\n      }\n      space {\n        _id\n        slug\n        name\n      }\n      }\n    }\n  }\n":
     types.GetAllRecentSpacesDocument,
   "\n  mutation UpdateLastSpaceAccess($spaceId: String!) {\n  updateLastSpaceAccess(spaceId: $spaceId)\n}\n":
     types.UpdateLastSpaceAccessDocument,
@@ -189,6 +189,8 @@ const documents = {
     types.MuteASpaceDocument,
   "\nmutation LeaveASpace($input: LeaveASpaceInput!) {\n  leaveASpace(input: $input)\n}\n":
     types.LeaveASpaceDocument,
+  "\nquery GetMuteStatus {\n  getMuteStatus {\n    mutedRoomList\n    mutedSpaceList\n    unMutedBlogList\n    unMutedMediaList\n  }\n}\n":
+    types.GetMuteStatusDocument,
   "\n  mutation CreateTenant($input: CreateNewTenantInput!) {\n    createNewTenant(input: $input) {\n      ownerInfo {\n        _id\n        displayName\n        email\n        image\n        role\n      }\n    }\n  }\n":
     types.CreateTenantDocument,
   "\n  mutation CreateNewTenantUser($input: CreateNewTenantUserInput!) {\n  createNewTenantUser(input: $input)\n}\n":
@@ -591,8 +593,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment MediaContent on MediaDataType {\n    _id\n        \n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title: name\n          thumbnail\n          downloadUrl\n          location\n          size\n          customThumbnail\n          linkType\n          blogId\n          averageRatings\n          myRating\n          ratingsCount\n          totalRatings\n          tags\n            audioMetaData {\n              duration\n            }\n            videoMetaData {\n              duration\n            }\n             linkMetaData {\n              canonicalUrl\n            }\n            pricing {\n              cost\n              currency\n              discount\n            }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n          displayName\n          firstName\n          lastName\n          _id\n        }\n        createdAt\n        modifiedAt\n  }\n",
-): (typeof documents)["\n  fragment MediaContent on MediaDataType {\n    _id\n        \n          name\n          url\n          type\n          image\n          mediaType\n          hash\n          title: name\n          thumbnail\n          downloadUrl\n          location\n          size\n          customThumbnail\n          linkType\n          blogId\n          averageRatings\n          myRating\n          ratingsCount\n          totalRatings\n          tags\n            audioMetaData {\n              duration\n            }\n            videoMetaData {\n              duration\n            }\n             linkMetaData {\n              canonicalUrl\n            }\n            pricing {\n              cost\n              currency\n              discount\n            }\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n          displayName\n          firstName\n          lastName\n          _id\n        }\n        createdAt\n        modifiedAt\n  }\n"];
+  source: "\n  fragment MediaContent on MediaDataType {\n    _id\n    name\n    url\n    type\n    image\n    mediaType\n    hash\n    title: name\n    thumbnail\n    downloadUrl\n    location\n    size\n    customThumbnail\n    linkType\n    blogId\n    averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    tags\n    audioMetaData {\n      duration\n    }\n    videoMetaData {\n      duration\n    }\n    linkMetaData {\n      canonicalUrl\n    }\n    pricing {\n      cost\n      currency\n      discount\n    }\n    spaceInfo {\n      name\n      slug\n      spaceType\n      _id\n    }\n    roomInfo {\n      slug\n      _id\n    }\n    senderInfo {\n      image\n      displayName\n      firstName\n      lastName\n      _id\n    }\n    createdAt\n    modifiedAt\n  }\n",
+): (typeof documents)["\n  fragment MediaContent on MediaDataType {\n    _id\n    name\n    url\n    type\n    image\n    mediaType\n    hash\n    title: name\n    thumbnail\n    downloadUrl\n    location\n    size\n    customThumbnail\n    linkType\n    blogId\n    averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    tags\n    audioMetaData {\n      duration\n    }\n    videoMetaData {\n      duration\n    }\n    linkMetaData {\n      canonicalUrl\n    }\n    pricing {\n      cost\n      currency\n      discount\n    }\n    spaceInfo {\n      name\n      slug\n      spaceType\n      _id\n    }\n    roomInfo {\n      slug\n      _id\n    }\n    senderInfo {\n      image\n      displayName\n      firstName\n      lastName\n      _id\n    }\n    createdAt\n    modifiedAt\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -717,8 +719,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n    getAllRecentEntities(input: $input) {\n      total\n      spaces: entities {\n        _id\n        name\n        slug\n        entityType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n          slug\n        }\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n    getAllRecentEntities(input: $input) {\n      total\n      spaces: entities {\n        _id\n        name\n        slug\n        entityType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n          slug\n        }\n      }\n    }\n  }\n"];
+  source: "\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n    getAllRecentEntities(input: $input) {\n      total\n      spaces: entities {\n        _id\n        name\n        slug\n        entityType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n        slug\n        name\n        _id\n      }\n      space {\n        _id\n        slug\n        name\n      }\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n    getAllRecentEntities(input: $input) {\n      total\n      spaces: entities {\n        _id\n        name\n        slug\n        entityType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n        slug\n        name\n        _id\n      }\n      space {\n        _id\n        slug\n        name\n      }\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -791,6 +793,12 @@ export function gql(
 export function gql(
   source: "\nmutation LeaveASpace($input: LeaveASpaceInput!) {\n  leaveASpace(input: $input)\n}\n",
 ): (typeof documents)["\nmutation LeaveASpace($input: LeaveASpaceInput!) {\n  leaveASpace(input: $input)\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\nquery GetMuteStatus {\n  getMuteStatus {\n    mutedRoomList\n    mutedSpaceList\n    unMutedBlogList\n    unMutedMediaList\n  }\n}\n",
+): (typeof documents)["\nquery GetMuteStatus {\n  getMuteStatus {\n    mutedRoomList\n    mutedSpaceList\n    unMutedBlogList\n    unMutedMediaList\n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

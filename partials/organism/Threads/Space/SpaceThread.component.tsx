@@ -49,7 +49,12 @@ const SpaceThread = () => {
   const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
 
   const { id, space, isHome } = useSpace();
-  const { roomSlug, isRoom } = useRoom();
+  const {
+    roomSlug,
+    isRoom,
+    roomImage,
+    discoveryImage: discoveryImageRoom,
+  } = useRoom();
 
   // Exposing imperative editor relevant methods
   const editorRef = useRef<EditorRef>(null);
@@ -216,6 +221,19 @@ const SpaceThread = () => {
     // }
   };
 
+  const banner = React.useMemo(() => {
+    let url = "";
+    if (isHome) {
+      url = getTenantImage("hub", id);
+    } else if (!isHome && id && !isRoom) {
+      url = space.banner || "";
+    } else if (isRoom) {
+      url = discoveryImageRoom || "";
+    }
+
+    return url;
+  }, [isHome, isRoom, id, space.banner, discoveryImageRoom]);
+
   return (
     <Drawer.Root
       open={showDrawer}
@@ -225,18 +243,17 @@ const SpaceThread = () => {
       <Viewer {...modal} />
       <div className={styles.feed}>
         <ThreadHeader memberName={memberName} />
-        {!isRoom && !profile && hero && (space.banner || isHome) && (
+        {!profile && hero && banner && (
           <div className={styles.feed__imageBox}>
             <div
               className={styles.feed__imageBlurBox}
               style={{
-                backgroundImage: `url(${
-                  isHome ? getTenantImage("hub", id) : space.banner ?? ""
-                })`,
+                backgroundImage: `url(${banner})`,
               }}
             />
+
             <Picture
-              src={isHome ? getTenantImage("hub", id) : space.banner ?? ""}
+              src={banner}
               alt="Hero Image"
               className={styles.feed__hero}
             />

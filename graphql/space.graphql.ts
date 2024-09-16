@@ -98,8 +98,15 @@ export const GET_ALL_RECENT_SPACES = gql(`
         }
         memberCount
         room {
-          slug
-        }
+        slug
+        name
+        _id
+      }
+      space {
+        _id
+        slug
+        name
+      }
       }
     }
   }
@@ -191,5 +198,16 @@ export const MUTE_A_SPACE = gql(`
 export const LEAVE_A_SPACE = gql(`
 mutation LeaveASpace($input: LeaveASpaceInput!) {
   leaveASpace(input: $input)
+}
+`);
+
+export const GET_MUTE_STATUS = gql(`
+query GetMuteStatus {
+  getMuteStatus {
+    mutedRoomList
+    mutedSpaceList
+    unMutedBlogList
+    unMutedMediaList
+  }
 }
 `);
