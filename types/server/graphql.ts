@@ -1568,6 +1568,8 @@ export type Mutation = {
    *  notification resolver
    */
   createMessageNotification?: Maybe<Notification>;
+  /**   chat */
+  createNewChat: Scalars["String"]["output"];
   /**   Group */
   createNewGroup: Group;
   /**   Media Data */
@@ -1725,6 +1727,10 @@ export type MutationCreateMessageNotificationArgs = {
   specificNumber?: InputMaybe<Scalars["Float"]["input"]>;
   type: NotificationType;
   userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type MutationCreateNewChatArgs = {
+  userIds: Array<Scalars["String"]["input"]>;
 };
 
 export type MutationCreateNewGroupArgs = {
@@ -5897,7 +5903,18 @@ export type GetAllRecentSpacesQuery = {
         hash?: string | null;
         url?: string | null;
       } | null;
-      room?: { __typename?: "BasicRoom"; slug: string } | null;
+      room?: {
+        __typename?: "BasicRoom";
+        slug: string;
+        name: string;
+        _id?: string | null;
+      } | null;
+      space?: {
+        __typename?: "BasicSpace";
+        _id: string;
+        slug: string;
+        name: string;
+      } | null;
     }>;
   };
 };
@@ -16328,6 +16345,35 @@ export const GetAllRecentSpacesDocument = {
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "slug" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "name" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "space" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "slug" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "name" },
                             },
                           ],
                         },

@@ -98,8 +98,15 @@ export const GET_ALL_RECENT_SPACES = gql(`
         }
         memberCount
         room {
-          slug
-        }
+        slug
+        name
+        _id
+      }
+      space {
+        _id
+        slug
+        name
+      }
       }
     }
   }

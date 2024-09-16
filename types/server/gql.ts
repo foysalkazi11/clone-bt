@@ -163,7 +163,7 @@ const documents = {
     types.GlobalSpacesDocument,
   "\n  query GlobalUserSpaces($input: GetSpaceInput!) {\n    getAllSpaces(input: $input) {\n      spaces {\n        ...SpaceDiscovery\n      }\n      total\n    }\n  }\n":
     types.GlobalUserSpacesDocument,
-  "\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n    getAllRecentEntities(input: $input) {\n      total\n      spaces: entities {\n        _id\n        name\n        slug\n        entityType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n          slug\n        }\n      }\n    }\n  }\n":
+  "\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n    getAllRecentEntities(input: $input) {\n      total\n      spaces: entities {\n        _id\n        name\n        slug\n        entityType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n        slug\n        name\n        _id\n      }\n      space {\n        _id\n        slug\n        name\n      }\n      }\n    }\n  }\n":
     types.GetAllRecentSpacesDocument,
   "\n  mutation UpdateLastSpaceAccess($spaceId: String!) {\n  updateLastSpaceAccess(spaceId: $spaceId)\n}\n":
     types.UpdateLastSpaceAccessDocument,
@@ -719,8 +719,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n    getAllRecentEntities(input: $input) {\n      total\n      spaces: entities {\n        _id\n        name\n        slug\n        entityType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n          slug\n        }\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n    getAllRecentEntities(input: $input) {\n      total\n      spaces: entities {\n        _id\n        name\n        slug\n        entityType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n          slug\n        }\n      }\n    }\n  }\n"];
+  source: "\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n    getAllRecentEntities(input: $input) {\n      total\n      spaces: entities {\n        _id\n        name\n        slug\n        entityType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n        slug\n        name\n        _id\n      }\n      space {\n        _id\n        slug\n        name\n      }\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n    getAllRecentEntities(input: $input) {\n      total\n      spaces: entities {\n        _id\n        name\n        slug\n        entityType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n        slug\n        name\n        _id\n      }\n      space {\n        _id\n        slug\n        name\n      }\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

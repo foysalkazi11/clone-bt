@@ -12,6 +12,7 @@ import React, { useEffect } from "react";
 import getCenterWidth from "utils/ui/getCenterWidth";
 
 import styles from "./page.module.scss";
+import useGetAMediaData from "hooks/interface/useGetAMediaData";
 
 const DetailsCenter = ({ params }: { params: { mediaId: string } }) => {
   const { mediaId } = params;
@@ -23,21 +24,24 @@ const DetailsCenter = ({ params }: { params: { mediaId: string } }) => {
     onSwipedRight: () => toggle("left"),
   });
 
-  const { data } = useQuery(GET_CONTENT_BY_ID, {
-    variables: {
-      mediaId,
-    },
-    onCompleted() {
-      toggle("left");
-    },
-  });
+  // const { data } = useQuery(GET_CONTENT_BY_ID, {
+  //   variables: {
+  //     mediaId,
+  //   },
+  //   onCompleted() {
+  //     toggle("left");
+  //   },
+  // });
+  const { media, thumbnail, icon, userName, userImage, data, loading } =
+    useGetAMediaData(mediaId);
 
   return (
     <div style={getCenterWidth(left, right, isMd)} {...centerPanel}>
       <div className={styles.thread}>
         <div className={styles.thread__container}>
           <EmbedViewer
-            content={data?.getAMediaData!}
+            content={{ ...data?.getAMediaData!, contentFrom: "archive" }}
+            contentFrom="archive"
             show={false}
             onShow={() => {}}
             onHide={() => {}}

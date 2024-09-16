@@ -1,10 +1,9 @@
 "use client";
 
-import { useApolloClient, useMutation } from "@apollo/client";
+import { useMutation } from "@apollo/client";
 import { faShareNodes } from "@fortawesome/pro-light-svg-icons";
 import { useUser } from "context/Auth.context";
-import React, { Component, useState } from "react";
-
+import React, { useState } from "react";
 import styles from "./Community.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import {
@@ -13,7 +12,7 @@ import {
   GET_MY_SPACE_COUNT,
   JOIN_SPACE,
 } from "@graphql/space.graphql";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import routes from "routes";
 import { toastError } from "library/toast";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";

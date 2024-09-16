@@ -5,8 +5,6 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
 import RecentSpaces from "@atomic/organism/Cards/RecentSpace/Community.component";
 import {
-  IconDefinition,
-  faFlagPennant,
   faMoonStars,
   faSearch,
   faSliders,
@@ -21,10 +19,9 @@ import {
 } from "@graphql/space.graphql";
 import styles from "./page.module.scss";
 import Link from "next/link";
-import React, { Fragment, useEffect, useState } from "react";
+import React, { Fragment } from "react";
 import routes from "routes";
 import { useUser } from "context/Auth.context";
-import { useTenant } from "context/Tenant.context";
 import { SpaceFragment } from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 import {

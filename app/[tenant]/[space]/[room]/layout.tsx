@@ -25,10 +25,7 @@ async function SpaceLayout(props: SpaceLayoutProps) {
   const { children, params, center, sidemenu } = props;
   const { space } = params;
 
-  console.log(params);
-
   const isHome = space === "home";
-
   const client = getClient();
 
   // const { data: mySpaces } = await client.query({

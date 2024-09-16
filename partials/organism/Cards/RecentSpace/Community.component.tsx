@@ -6,12 +6,13 @@ import React from "react";
 import styles from "./Community.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import routes from "routes";
-import { GetAllRecentSpacesQuery, SpaceType } from "@type/graphql";
+import { EntityEnum, GetAllRecentSpacesQuery, SpaceType } from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 import Link from "next/link";
 import Tippy from "library/tippy";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import getSpaceImage from "utils/image/getSpaceImage";
+import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 
 interface CommunityProps {
   entity: GetAllRecentSpacesQuery["getAllRecentEntities"]["spaces"][number];
@@ -20,15 +21,30 @@ interface CommunityProps {
 }
 const CommunityCard = (props: CommunityProps) => {
   const { entity } = props;
-  const { slug, name, image, memberCount } = entity;
+  const { slug, name, image, memberCount, entityType, space } = entity;
   const navigation = useNavigation();
-
+  const cardRoute = React.useMemo(() => {
+    let route = "";
+    if (props.entity.entityType === EntityEnum.Room) {
+      route = navigation.toSpace({
+        space: space?.slug,
+        page: routes.library.rooms,
+        extension: [slug, routes.library.participants],
+      });
+    }
+    if (props.entity.entityType === EntityEnum.Space) {
+      route = navigation.toSpace({
+        space: slug,
+        page: routes.library.participants,
+      });
+    }
+    return route;
+  }, []);
   return (
-    <Link
-      href={`/${navigation.tenant}/${slug}/${routes.library.participants}`}
-      className={styles.community}
-    >
-      <Tippy content={name}>
+    <Link href={cardRoute} className={styles.community}>
+      <Tippy
+        content={`${name} (${capitalizeFirstLetter(entityType?.toLowerCase() || "")})`}
+      >
         <div className={styles.community__hero}>
           <img
             src={image?.url || getSpaceImage(SpaceType.Community)}
