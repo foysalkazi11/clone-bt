@@ -46,14 +46,19 @@ const cache: InMemoryCacheConfig = {
             "$tags",
           ],
           merge(existing, incoming) {
-            const existingMedia = [...(existing?.mediaData || [])];
-            incoming?.mediaData.forEach((iMedia: any) => {
-              const isExisting = existingMedia.some(
-                (eMedia: any) => eMedia.__ref === incoming.__ref,
-              );
-              //! need to change logic add to to the end of data array
-              if (!isExisting) existingMedia.unshift(iMedia);
-            });
+            // const existingMedia = [...(existing?.mediaData || [])];
+            const existingMedia = [
+              ...(incoming?.mediaData || []),
+              ...(existing?.mediaData || []),
+            ];
+
+            // incoming?.mediaData.forEach((iMedia: any) => {
+            //   const isExisting = existingMedia.some(
+            //     (eMedia: any) => eMedia.__ref === incoming.__ref,
+            //   );
+            //   //! need to change logic add to to the end of data array
+            //   if (!isExisting) existingMedia.unshift(iMedia);
+            // });
 
             return { ...incoming, mediaData: existingMedia };
           },

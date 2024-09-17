@@ -31,8 +31,7 @@ const DetailsCenter = ({ params }: { params: { mediaId: string } }) => {
   //     toggle("left");
   //   },
   // });
-  const { media, thumbnail, icon, userName, userImage, data, loading } =
-    useGetAMediaData(mediaId);
+  const { data } = useGetAMediaData(mediaId);
 
   const isMd = useMediaQuery("md");
 
