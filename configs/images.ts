@@ -1,4 +1,4 @@
-const HOST = process.env.NEXT_PUBLIC_IMAGE_UPLOAD_API;
+const HOST = process.env.NEXT_PUBLIC_IMAGE_DOMAIN;
 
 export enum TenantImageType {
   Logo = "logo",
@@ -49,7 +49,7 @@ interface IImagePaths {
 
 export function getImageUrl(extension: string, typepath: IImagePaths) {
   const { isSrc, tenant, space } = typepath;
-  const domain = isSrc ? process.env.NEXT_PUBLIC_IMAGE_UPLOAD_API : "";
+  const domain = isSrc ? process.env.NEXT_PUBLIC_IMAGE_DOMAIN : "";
   const spaceSlug = space ? `/${space}` : "";
 
   return `${domain}${tenant}${spaceSlug}/${extension}`;

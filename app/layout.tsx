@@ -39,7 +39,7 @@ async function RootLayout({ children }: { children: React.ReactNode }) {
       <head>
         <link
           rel="stylesheet"
-          href={`https://bigtopa-bucket.s3.amazonaws.com/${params}/variable.css`}
+          href={`${process.env.NEXT_PUBLIC_IMAGE_DOMAIN}/${params}/variable.css`}
         />
       </head>
       <body>

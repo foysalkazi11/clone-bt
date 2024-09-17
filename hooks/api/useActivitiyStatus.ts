@@ -48,7 +48,7 @@ const useActivitiyStatus = (tenantId: string, profile: ITenantUser) => {
     let interval: NodeJS.Timeout;
 
     const socket = new WebSocket(
-      `${process.env.NEXT_PUBLIC_ACTIVITY_SOCKET}/prod/?tenant=${tenantId}&authToken=${token}`,
+      `${process.env.NEXT_PUBLIC_ACTIVITY_SOCKET}/?tenant=${tenantId}&authToken=${token}`,
     );
 
     socket.onopen = () => {

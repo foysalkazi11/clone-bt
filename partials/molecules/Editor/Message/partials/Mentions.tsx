@@ -196,7 +196,7 @@ const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
               className={styles.mention__suggestion__image}
               src={
                 item._id === "space"
-                  ? `https://bigtopa-bucket.s3.amazonaws.com/${tenant}/logo`
+                  ? `${process.env.NEXT_PUBLIC_IMAGE_DOMAIN}/${tenant}/logo`
                   : imagePaths.profile(tenant, item._id, "avatar", true)
               }
               alt="Logo"
