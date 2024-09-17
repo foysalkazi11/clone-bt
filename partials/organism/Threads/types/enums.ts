@@ -9,4 +9,6 @@ export enum SearchParams {
   MESSAGE_POINTER = "pointer",
   /** Message Share Pointer */
   MESSAGE_SHARE_POINTER = "share",
+  /** Media id of the pointed media */
+  MEDIA_ID = "mediaId",
 }

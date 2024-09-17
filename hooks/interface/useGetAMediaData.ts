@@ -10,6 +10,7 @@ const useGetAMediaData = (mediaId: string) => {
   // const params = useParams();
   const { data, loading } = useQuery(GET_A_MEDIA_DATA, {
     variables: { mediaId },
+    skip: !mediaId,
   });
 
   // React.useEffect(() => {

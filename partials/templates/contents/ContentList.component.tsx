@@ -33,7 +33,7 @@ import useShelf, { useShelves } from "hooks/api/useShelf";
 import createNumArray from "utils/arrar/createNumArray";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import useStream from "hooks/api/useStream";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import getFileExtension from "utils/string/getFileExtension";
 import TippyTooltip from "library/tippy";
 import MediaRollOverInfo from "./partials/MediaRollOverInfo.component";
@@ -76,6 +76,7 @@ const ContentList = (props: ContentListProps) => {
   const { addToStream } = useStream();
   const isMobile = useMediaQuery("sm");
   const router = useRouter();
+  const pathname = usePathname();
   const isRoom = params?.room !== "room";
   const isMeetup = params?.meetup !== "meetup";
   const navigate = useNavigation();
@@ -145,7 +146,11 @@ const ContentList = (props: ContentListProps) => {
                 />
               </TippyTooltip>
               <img
-                onClick={() => getDetails(media, modal.onShow)}
+                onClick={() =>
+                  contentFrom === "archive"
+                    ? router.push(`${pathname}?${SearchParams.MEDIA_ID}=${_id}`)
+                    : getDetails(media, modal.onShow)
+                }
                 src={thumbnail || getPlaceholderImage()}
                 alt=""
               />

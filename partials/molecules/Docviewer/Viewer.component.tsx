@@ -203,7 +203,6 @@ export const useModal = () => {
   const [content, setContent] = useState<ContentFragment | null>(null);
 
   const showModal = (content: ContentFragment) => {
-    console.log(content);
     setModal(true);
     setContent(content);
   };

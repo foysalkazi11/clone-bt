@@ -6,22 +6,6 @@ $editor: 14rem;
 $banner: 23.8rem;
 
 .feed {
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
-  background-color: var(--background-light);
-  // box-shadow:
-  //   0 1px 3px 0 rgba(0, 0, 0, 0.1),
-  //   0 1px 2px 0 rgba(0, 0, 0, 0.06);
-  width: 100%;
-  height: calc(100vh - var(--header));
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  @include respond(md) {
-    height: 100%;
-  }
   &__date {
     position: absolute;
     top: 0;

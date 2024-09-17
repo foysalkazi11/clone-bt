@@ -7,10 +7,11 @@ import getUserName from "utils/string/userName";
 import styles from "../Viewer.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faCircleInfo, faCommentLines } from "@fortawesome/pro-light-svg-icons";
-import router, { useRouter } from "next/navigation";
+import router, { useRouter, useSearchParams } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import { useParams } from "next/navigation";
 import { ContentFragment } from "../Viewer.component";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
 
 const ViewerFooter = ({ children }: { children: React.ReactNode }) => {
   return <div className={styles.toolbar}>{children}</div>;
@@ -61,15 +62,20 @@ export const AvatarWithTimestamp = (content: ContentFragment) => {
 };
 
 export const DetailsAndCommentsRoute = (content: ContentFragment) => {
+  const router = useRouter();
   const params = useParams();
   const { toSpace } = useNavigation();
-  const router = useRouter();
+
   const isRoom = params?.room !== "room";
   const isMeetup = params?.meetup !== "meetup";
+
   const details = toSpace(
     {
       page: "archive",
       extension: [(params?.archiveId as string) || "", "details", content?._id],
+      queryParams: {
+        [SearchParams.MEDIA_ID]: content?._id,
+      },
     },
     isRoom,
     isMeetup,
@@ -83,6 +89,9 @@ export const DetailsAndCommentsRoute = (content: ContentFragment) => {
         "comments",
         `${content?.linkType === LinkTypeEnum.Blog ? `blogId_${content?.blogId}` : `mediaId_${content?._id}`}`,
       ],
+      queryParams: {
+        [SearchParams.MEDIA_ID]: content?._id,
+      },
     },
     isRoom,
     isMeetup,

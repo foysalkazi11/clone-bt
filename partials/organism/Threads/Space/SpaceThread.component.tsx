@@ -241,64 +241,62 @@ const SpaceThread = () => {
       onRelease={onHideDrawer}
     >
       <Viewer {...modal} />
-      <div className={styles.feed}>
-        <ThreadHeader memberName={memberName} />
-        {!profile && hero && banner && (
-          <div className={styles.feed__imageBox}>
-            <div
-              className={styles.feed__imageBlurBox}
-              style={{
-                backgroundImage: `url(${banner})`,
-              }}
-            />
-
-            <Picture
-              src={banner}
-              alt="Hero Image"
-              className={styles.feed__hero}
-            />
-          </div>
-        )}
-        {/* <span className={styles.feed__date}>Mon, Aug 28</span> */}
-        <div
-          ref={wrapperRef}
-          className={styles.feed__content}
-          onScroll={onFeedScroll}
-        >
-          {loading && data?.listMessagesForSpace.prevToken && <PostSkeleton />}
-          <div id="bottom" ref={bottomRef} />
-          <Streams
-            selected={selected}
-            streams={posts}
-            streamsElements={postsRef.current}
-            onModal={modal.onShow}
-            onReplies={onReply}
-            onViewReply={onViewReplies}
-            onSubscribe={onSubscribe}
-            onDelete={onDeleteMessage}
-            onReact={onReactMessage}
-            onPinMessage={onPinMessage}
-            onEdit={(message) => {
-              editorRef.current?.edit(message);
-              setSelected({ parent: message, sibling: null });
-            }}
-            onShowOptions={(message) => {
-              setSelected({ parent: message, sibling: null });
-              setShowDrawer(true);
+      <ThreadHeader memberName={memberName} />
+      {!profile && hero && banner && (
+        <div className={styles.feed__imageBox}>
+          <div
+            className={styles.feed__imageBlurBox}
+            style={{
+              backgroundImage: `url(${banner})`,
             }}
           />
-          <div id="top" ref={topRef} />
-          {loading && data?.listMessagesForSpace.nextToken && <PostSkeleton />}
+
+          <Picture
+            src={banner}
+            alt="Hero Image"
+            className={styles.feed__hero}
+          />
         </div>
-        {/* <div
+      )}
+      {/* <span className={styles.feed__date}>Mon, Aug 28</span> */}
+      <div
+        ref={wrapperRef}
+        className={styles.feed__content}
+        onScroll={onFeedScroll}
+      >
+        {loading && data?.listMessagesForSpace.prevToken && <PostSkeleton />}
+        <div id="bottom" ref={bottomRef} />
+        <Streams
+          selected={selected}
+          streams={posts}
+          streamsElements={postsRef.current}
+          onModal={modal.onShow}
+          onReplies={onReply}
+          onViewReply={onViewReplies}
+          onSubscribe={onSubscribe}
+          onDelete={onDeleteMessage}
+          onReact={onReactMessage}
+          onPinMessage={onPinMessage}
+          onEdit={(message) => {
+            editorRef.current?.edit(message);
+            setSelected({ parent: message, sibling: null });
+          }}
+          onShowOptions={(message) => {
+            setSelected({ parent: message, sibling: null });
+            setShowDrawer(true);
+          }}
+        />
+        <div id="top" ref={topRef} />
+        {loading && data?.listMessagesForSpace.nextToken && <PostSkeleton />}
+      </div>
+      {/* <div
           className={`${styles.feed__editor} ${isHome ? styles.feed__editor__hub : ""} ${showEditor ? styles.feed__editor__active : ""}`}
         >
           <MessageForm ref={editorRef} onClick={onPostMessage} />
         </div> */}
 
-        <div className={`${styles.feed__editor}`}>
-          <MessageForm ref={editorRef} onClick={onPostMessage} />
-        </div>
+      <div className={`${styles.feed__editor}`}>
+        <MessageForm ref={editorRef} onClick={onPostMessage} />
       </div>
       <OptionDrawer
         selected={selected}
