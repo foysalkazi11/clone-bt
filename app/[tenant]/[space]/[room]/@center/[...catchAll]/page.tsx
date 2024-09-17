@@ -14,7 +14,6 @@ const ThreadView = ({
 }: {
   searchParams: { [key: string]: string | string[] | undefined };
 }) => {
-  console.log(searchParams);
   const isMd = useMediaQuery("md");
   const { left, right, toggle } = usePanel();
 

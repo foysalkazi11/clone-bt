@@ -48,7 +48,7 @@ const useActivitiyStatus = (tenantId: string, profile: ITenantUser) => {
     let interval: NodeJS.Timeout;
 
     const socket = new WebSocket(
-      `wss://urp4qt0wxb.execute-api.us-east-1.amazonaws.com/prod/?tenant=${tenantId}&authToken=${token}`,
+      `${process.env.NEXT_PUBLIC_ACTIVITY_SOCKET}/prod/?tenant=${tenantId}&authToken=${token}`,
     );
 
     socket.onopen = () => {
