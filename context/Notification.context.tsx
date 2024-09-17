@@ -51,6 +51,7 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
         space,
       },
     },
+    skip: !space,
     onCompleted(data) {
       setNotification(data.listNotification!);
     },
