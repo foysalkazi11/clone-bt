@@ -144,7 +144,7 @@ const TenantLoading = () =>
 const WelcomeText = ({ userName = "Name" }: { userName: string }) => {
   return (
     <h1 className={styles.welcomeText}>
-      Welcome back <span>{userName}</span>{" "}
+      Welcome back! <span>{userName}</span>{" "}
     </h1>
   );
 };
