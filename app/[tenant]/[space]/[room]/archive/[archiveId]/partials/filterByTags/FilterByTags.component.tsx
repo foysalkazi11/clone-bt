@@ -8,14 +8,10 @@ import {
   faTags,
   faTimes,
 } from "@fortawesome/pro-light-svg-icons";
-import ShowSuggestionWithInputComponent, {
-  NormalList,
-} from "@atomic/molecules/SuggestionWithInput/ShowSuggestionWithInput.component";
+import { NormalList } from "@atomic/molecules/SuggestionWithInput/ShowSuggestionWithInput.component";
 import { TippyPopover } from "library/tippy";
 import GeneralTextFieldComponent from "@atomic/atoms/Forms/textfield/generalTextfield/GeneralTextField.component";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { input } from "@testing-library/user-event/dist/cjs/event/input.js";
-import useHideOnClickOutside from "hooks/interface/useHideOnClickOutside";
 import useDebounce from "hooks/useDebounce";
 import { useIsMounted } from "hooks/interface/useIsMounted";
 
@@ -70,34 +66,39 @@ const FilterByTags = ({
       content={
         <div className={styles.tagsContainer}>
           <div className={styles.tagsContainer__contentContainer}>
-            {activeTagLength ? (
-              <div className={styles.tagsContainer__clearAllTags}>
-                <span>Clear All</span>
-                <Icon
-                  icon={faTimes}
-                  size={16}
-                  onClick={() => onSelectTag([])}
+            {tags?.length ? (
+              <>
+                {activeTagLength ? (
+                  <div className={styles.tagsContainer__clearAllTags}>
+                    <span>Clear All</span>
+                    <Icon
+                      icon={faTimes}
+                      size={16}
+                      onClick={() => onSelectTag([])}
+                    />
+                  </div>
+                ) : null}
+                <GeneralTextFieldComponent
+                  inputWithIcon={true}
+                  type="text"
+                  name="searchList"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder={"Search tags"}
+                  icon={<FontAwesomeIcon icon={faMagnifyingGlass} size="sm" />}
+                  // ref={ref}
+                  // border={border}
                 />
-              </div>
-            ) : null}
 
-            <GeneralTextFieldComponent
-              inputWithIcon={true}
-              type="text"
-              name="searchList"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder={"Search tags"}
-              icon={<FontAwesomeIcon icon={faMagnifyingGlass} size="sm" />}
-              // ref={ref}
-              // border={border}
-            />
-
-            <NormalList
-              optionsList={optionsList}
-              handleClickList={(value) => onSelectTag(value.value)}
-              inputValue={inputDebounceValue}
-            />
+                <NormalList
+                  optionsList={optionsList}
+                  handleClickList={(value) => onSelectTag(value.value)}
+                  inputValue={inputDebounceValue}
+                />
+              </>
+            ) : (
+              <span>No tags found !!!</span>
+            )}
           </div>
 
           {/* <ShowSuggestionWithInputComponent

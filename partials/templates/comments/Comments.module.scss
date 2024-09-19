@@ -119,13 +119,17 @@
   gap: 1rem;
 
   &__title {
+    // color: var(--foreground-dark);
+    // flex-grow: 1;
+    // font-size: 2rem;
+    // text-overflow: ellipsis;
+    // overflow: hidden;
+    // line-height: 2rem;
+    // width: 40rem;
+    // white-space: nowrap;
+
     color: var(--foreground-dark);
     flex-grow: 1;
-    font-size: 2rem;
-    text-overflow: ellipsis;
-    overflow: hidden;
-    line-height: 2rem;
-    width: 40rem;
-    white-space: nowrap;
+    font-size: 1.8rem;
   }
 }

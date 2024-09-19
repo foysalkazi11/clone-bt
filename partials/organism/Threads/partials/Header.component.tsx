@@ -388,7 +388,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
               <Icon icon={faCommentSlash} size={20} />
             )}
             <Menu placement="bottom" items={menus}>
-              <Icon icon={faEllipsisV} size={20} className="pointer" />
+              <IconButton size={32} icon={faEllipsisV} className="pointer" />
             </Menu>
           </div>
         )}

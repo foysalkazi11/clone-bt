@@ -19,6 +19,7 @@ import {
   GET_MEDIA_MUTE_STATUS,
   TOGGLE_MUTE_STATUS_FOR_MEDIA,
 } from "@graphql/shelf.graphql";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
 
 const MediaComments = ({ params, searchParams }: PageProps) => {
   const { tenant, space, archiveId } = params;
@@ -108,11 +109,17 @@ const MediaComments = ({ params, searchParams }: PageProps) => {
 
   const isRoom = params?.room !== "room";
   const isMeetup = params?.meetup !== "meetup";
+  const paramsMediaId = searchParams?.mediaId;
 
   const backRoute = toSpace(
     {
       page: "archive",
       extension: [archiveId],
+      queryParams: paramsMediaId
+        ? {
+            [SearchParams.MEDIA_ID]: paramsMediaId,
+          }
+        : {},
     },
     isRoom,
     isMeetup,

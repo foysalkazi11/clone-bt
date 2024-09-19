@@ -23,6 +23,7 @@ import notification from "@atomic/atoms/Notification.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import { useRouter } from "next/navigation";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
 
 const mediaEditSchema = z.object({
   name: z.string().optional(), // Make optional
@@ -54,7 +55,7 @@ const mediaEditDefault: TMediaEdit = {
   },
 };
 
-const ContentEdit = ({ params }: PageProps) => {
+const ContentEdit = ({ params, searchParams }: PageProps) => {
   const { archiveId, mediaId } = params;
   const { toSpace } = useNavigation();
   const { media, thumbnail, icon, userName, userImage } =
@@ -100,6 +101,24 @@ const ContentEdit = ({ params }: PageProps) => {
     }
   };
 
+  const isRoom = params?.room !== "room";
+  const isMeetup = params?.meetup !== "meetup";
+  const paramsMediaId = searchParams?.mediaId;
+
+  const backRoute = toSpace(
+    {
+      page: "archive",
+      extension: [archiveId],
+      queryParams: paramsMediaId
+        ? {
+            [SearchParams.MEDIA_ID]: paramsMediaId,
+          }
+        : {},
+    },
+    isRoom,
+    isMeetup,
+  );
+
   React.useEffect(() => {
     if (media) {
       methods.reset({
@@ -122,13 +141,8 @@ const ContentEdit = ({ params }: PageProps) => {
 
   return (
     <div>
-      <Actionbar
-        // onBack={() =>
-        //   `${toSpace({ page: "archive", extension: [archiveId, "details", mediaId] })}`
-        // }
-        title="Edit Info"
-      >
-        <IconButton
+      <Actionbar onBack={() => backRoute} title="Edit Info">
+        {/* <IconButton
           variant="outline"
           icon={faTimes}
           onClick={() =>
@@ -136,7 +150,7 @@ const ContentEdit = ({ params }: PageProps) => {
               `${toSpace({ page: "archive", extension: [archiveId, "details", mediaId] })}`,
             )
           }
-        />
+        /> */}
       </Actionbar>
       <MediaDetailsHeader
         icon={icon}

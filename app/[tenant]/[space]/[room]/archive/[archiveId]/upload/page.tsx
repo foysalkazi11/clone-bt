@@ -21,8 +21,12 @@ import {
 import LinkUpload, {
   TLinkInfo,
 } from "@atomic/organism/Upload/LinkUpload/LinkUpload.component";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
 
-const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
+const ArchiveListPage = ({
+  params: { archiveId },
+  searchParams,
+}: PageProps) => {
   //   const { data } = useQuery(GET_ARCHIVE, { variables: { archiveId } });
   const { space, room, meetup } = useParams<Params & { archiveId: string }>();
   const navigate = useNavigation();
@@ -34,6 +38,21 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
   const [linkInfo, setLinkInfo] = React.useState<TLinkInfo[]>([]);
   const isRoom = room !== "room";
   const isMeetup = meetup !== "meetup";
+  const paramsMediaId = searchParams?.mediaId;
+
+  const backRoute = toSpace(
+    {
+      page: "archive",
+      extension: [archiveId],
+      queryParams: paramsMediaId
+        ? {
+            [SearchParams.MEDIA_ID]: paramsMediaId,
+          }
+        : {},
+    },
+    isRoom,
+    isMeetup,
+  );
 
   // link upload to backend
   const onLinkUploadToBacked = async (linkInfos: TLinkInfo[]) => {
@@ -139,8 +158,8 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
   return (
     <SpaceWrapper>
       <Fragment>
-        <Actionbar title="Add Content">
-          <IconButton
+        <Actionbar onBack={() => backRoute} title="Add Content">
+          {/* <IconButton
             variant="outline"
             icon={faTimes}
             onClick={() =>
@@ -155,7 +174,7 @@ const ArchiveListPage = ({ params: { archiveId } }: PageProps) => {
                 ),
               )
             }
-          />
+          /> */}
         </Actionbar>
         <div className={styles.addContentContainer__toggle}>
           <ToggleCard

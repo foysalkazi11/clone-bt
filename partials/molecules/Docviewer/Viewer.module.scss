@@ -28,17 +28,20 @@
     box-sizing: border-box;
 
     > h3 {
-      display: flex;
-      align-items: center;
-      font-size: 24px;
-      flex: 1; /* Allow h3 to take up available space */
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis; /* Truncate text with ellipsis */
-      margin: 0;
-      .mr-10 {
-        margin-right: 10px;
-      }
+      // display: flex;
+      // align-items: center;
+      // font-size: 24px;
+      // flex: 1; /* Allow h3 to take up available space */
+      // overflow: hidden;
+      // white-space: nowrap;
+      // text-overflow: ellipsis; /* Truncate text with ellipsis */
+      // margin: 0;
+      // .mr-10 {
+      //   margin-right: 10px;
+      // }
+      color: var(--foreground-dark);
+      flex-grow: 1;
+      font-size: 1.8rem;
     }
 
     > span {
@@ -470,6 +473,12 @@
 
   //display: block;
   // cursor: move;
+}
+.imageZoomPercent {
+  font-size: 1.4rem;
+  padding: 0.5rem;
+  background-color: var(--background-dark);
+  border-radius: 0.5rem;
 }
 
 .toolbar {

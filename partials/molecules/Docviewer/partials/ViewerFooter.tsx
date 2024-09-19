@@ -1,5 +1,5 @@
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
-import { LinkTypeEnum, Member } from "@type/graphql";
+import { LinkTypeEnum, MediaTypeEnum, Member } from "@type/graphql";
 import React from "react";
 import getDateDistance from "utils/date/getDateDistance";
 import { formatFileSize } from "utils/string/convertFileData";
@@ -56,7 +56,10 @@ export const AvatarWithTimestamp = (content: ContentFragment) => {
       <span>
         {timestamp === "less than a minute" ? "Seconds ago" : timestamp}
       </span>
-      {size && <span>{fileSize}</span>}
+      {content.mediaType === MediaTypeEnum.Link ||
+      content.mediaType === MediaTypeEnum.Blog ? null : size ? (
+        <span>{fileSize}</span>
+      ) : null}
     </div>
   );
 };
