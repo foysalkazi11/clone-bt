@@ -53,8 +53,9 @@ const Actionbar = (props: ActionbarProps) => {
       <h2 ref={ref}>
         {(isMobile || onBack || onCustomBack) && (
           <IconButton
+            variant="outline"
             icon={faArrowLeft}
-            size={30}
+            // size={30}
             className="mr-10"
             iconColor={isMobile ? undefined : "primary"}
             onClick={() => {

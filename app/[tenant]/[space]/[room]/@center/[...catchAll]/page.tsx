@@ -11,7 +11,7 @@ import useSwipe from "library/swipeable";
 import { EmbedViewer } from "@atomic/molecules/Docviewer/Viewer.component";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 const ThreadView = ({
   searchParams,
@@ -21,6 +21,7 @@ const ThreadView = ({
   const router = useRouter();
   const isMd = useMediaQuery("md");
   const { left, right, toggle } = usePanel();
+  const pathname = usePathname();
 
   const centerPanel = useSwipe({
     onSwipedLeft: () => toggle("right"),
@@ -28,7 +29,6 @@ const ThreadView = ({
   });
 
   const mediaId = searchParams[SearchParams.MEDIA_ID] as string;
-  console.log(mediaId);
   const { data } = useGetAMediaData(mediaId);
 
   return (
@@ -41,7 +41,7 @@ const ThreadView = ({
               contentFrom="archive"
               show={false}
               onShow={() => {}}
-              onHide={() => {}}
+              onHide={() => router.replace(pathname)}
             />
           ) : (
             <SpaceThread key="Thread" />

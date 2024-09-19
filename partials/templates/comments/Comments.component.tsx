@@ -238,8 +238,8 @@ const Comments = ({
   return (
     <div>
       <Viewer {...modal} />
-      <Actionbar title="Comments">
-        <IconButton
+      <Actionbar onBack={() => headerProps.backString || ""} title="Comments">
+        {/* <IconButton
           className="mr-20"
           variant="outline"
           icon={faTimes}
@@ -248,11 +248,16 @@ const Comments = ({
               ? router.push(headerProps.backString)
               : router.back()
           }
-        />
+        /> */}
         <div className="flex ai-center gap-10">
           {muteProps?.muteStatus && <Icon icon={faCommentSlash} size={20} />}
           <Menu placement="bottom" items={muteProps?.muteMenu}>
-            <Icon icon={faEllipsisV} size={20} className="pointer" />
+            <IconButton
+              variant="fade"
+              icon={faEllipsisV}
+              className="pointer"
+              size={30}
+            />
           </Menu>
         </div>
       </Actionbar>
@@ -453,7 +458,9 @@ const Header = ({ icon, name, loading }: HeaderProps) => {
   return (
     <div className={styles.messagePanelHeader}>
       <Icon size={34}>{icon}</Icon>
-      <h6 className={styles.messagePanelHeader__title}>
+      <h6
+        className={`${styles.messagePanelHeader__title} truncate line-clamp-two`}
+      >
         {name || "Media Title"}
       </h6>
     </div>

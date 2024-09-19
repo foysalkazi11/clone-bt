@@ -15,6 +15,7 @@ import {
   arrangeMetadataInfo,
 } from "@atomic/templates/contents/partials/MediaRollOverInfo.component";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
 
 const ContentDetails = ({ params, searchParams }: PageProps) => {
   const { archiveId, mediaId } = params;
@@ -24,11 +25,17 @@ const ContentDetails = ({ params, searchParams }: PageProps) => {
     useGetAMediaData(mediaId);
   const isRoom = params?.room !== "room";
   const isMeetup = params?.meetup !== "meetup";
+  const paramsMediaId = searchParams?.mediaId;
 
   const backRoute = toSpace(
     {
       page: "archive",
       extension: [archiveId],
+      queryParams: paramsMediaId
+        ? {
+            [SearchParams.MEDIA_ID]: paramsMediaId,
+          }
+        : {},
     },
     isRoom,
     isMeetup,
@@ -37,6 +44,11 @@ const ContentDetails = ({ params, searchParams }: PageProps) => {
     {
       page: "archive",
       extension: [archiveId, "edit", mediaId],
+      queryParams: paramsMediaId
+        ? {
+            [SearchParams.MEDIA_ID]: paramsMediaId,
+          }
+        : {},
     },
     isRoom,
     isMeetup,

@@ -33,7 +33,12 @@ import useShelf, { useShelves } from "hooks/api/useShelf";
 import createNumArray from "utils/arrar/createNumArray";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import useStream from "hooks/api/useStream";
-import { useParams, usePathname, useRouter } from "next/navigation";
+import {
+  useParams,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation";
 import getFileExtension from "utils/string/getFileExtension";
 import TippyTooltip from "library/tippy";
 import MediaRollOverInfo from "./partials/MediaRollOverInfo.component";
@@ -80,6 +85,8 @@ const ContentList = (props: ContentListProps) => {
   const isRoom = params?.room !== "room";
   const isMeetup = params?.meetup !== "meetup";
   const navigate = useNavigation();
+  const searchParams: any = useSearchParams();
+  const paramsMediaId = searchParams.get("mediaId");
 
   return (
     <section className={styles.contentContainer}>
@@ -137,6 +144,11 @@ const ContentList = (props: ContentListProps) => {
                         {
                           page: "archive",
                           extension: [params?.archiveId, "details", _id],
+                          queryParams: paramsMediaId
+                            ? {
+                                [SearchParams.MEDIA_ID]: paramsMediaId,
+                              }
+                            : {},
                         },
                         isRoom,
                         isMeetup,
@@ -202,6 +214,11 @@ const ContentList = (props: ContentListProps) => {
                                   "comments",
                                   `${linkType === LinkTypeEnum.Blog ? `blogId_${blogId}` : `mediaId_${_id}`}`,
                                 ],
+                                queryParams: paramsMediaId
+                                  ? {
+                                      [SearchParams.MEDIA_ID]: paramsMediaId,
+                                    }
+                                  : {},
                               },
                               isRoom,
                               isMeetup,
@@ -376,27 +393,36 @@ function MediaHeading({ name }: { name: string }) {
   const [isTruncatedHeading, setIsTruncatedHeading] = useState(false);
 
   useEffect(() => {
-    const element = headingRef?.current;
+    const element = headingRef.current;
 
-    if (element) {
+    if (!element) return;
+
+    const checkIfTruncated = () => {
       setIsTruncatedHeading(element.scrollWidth > element.clientWidth);
-    }
-  }, [name]); // Re-run effect if name changes
+    };
+
+    // Initial check
+    checkIfTruncated();
+
+    // Observe changes in size to re-check truncation
+    const resizeObserver = new ResizeObserver(checkIfTruncated);
+    resizeObserver.observe(element);
+
+    // Clean up the observer on component unmount
+    return () => {
+      resizeObserver.disconnect();
+    };
+  }, [name]); // Re-run effect if the name changes
 
   return (
-    <>
-      {isTruncatedHeading ? (
-        <TippyTooltip content={name}>
-          <h6 className="truncate line-clamp-one" ref={headingRef}>
-            {name}
-          </h6>
-        </TippyTooltip>
-      ) : (
-        <h6 className="truncate line-clamp-one" ref={headingRef}>
-          {name}
-        </h6>
-      )}
-    </>
+    <TippyTooltip
+      content={isTruncatedHeading ? name : ""}
+      disabled={!isTruncatedHeading}
+    >
+      <h6 className="truncate line-clamp-one" ref={headingRef}>
+        {name}
+      </h6>
+    </TippyTooltip>
   );
 }
 
