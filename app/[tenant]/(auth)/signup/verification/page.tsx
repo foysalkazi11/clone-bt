@@ -65,6 +65,7 @@ const VerificationPage = ({ params }: { params: { tenant: string } }) => {
         return window.location.reload();
       } else throw new Error("Could not confirm sign up");
     } catch (error: any) {
+      console.error(error);
       toastError(error.message);
       setLoading(false);
     } finally {

@@ -3,7 +3,7 @@
 import SpaceThread from "@atomic/organism/Threads/Space/SpaceThread.component";
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import React from "react";
+import React, { useEffect } from "react";
 import getCenterWidth from "utils/ui/getCenterWidth";
 
 import styles from "./page.module.scss";
@@ -11,16 +11,14 @@ import useSwipe from "library/swipeable";
 import { EmbedViewer } from "@atomic/molecules/Docviewer/Viewer.component";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
-import { useRouter } from "next/navigation";
 
 const ThreadView = ({
   searchParams,
 }: {
   searchParams: { [key in SearchParams]: string };
 }) => {
-  const router = useRouter();
   const isMd = useMediaQuery("md");
-  const { left, right, toggle } = usePanel();
+  const { left, right, toggle, closePanel, openPanel } = usePanel();
 
   const centerPanel = useSwipe({
     onSwipedLeft: () => toggle("right"),
@@ -28,8 +26,16 @@ const ThreadView = ({
   });
 
   const mediaId = searchParams[SearchParams.MEDIA_ID] as string;
-  console.log(mediaId);
   const { data } = useGetAMediaData(mediaId);
+
+  useEffect(() => {
+    if (mediaId) {
+      closePanel("left");
+    }
+    return () => {
+      openPanel("left");
+    };
+  }, [closePanel, mediaId, openPanel]);
 
   return (
     <div style={getCenterWidth(left, right, isMd)} {...centerPanel}>

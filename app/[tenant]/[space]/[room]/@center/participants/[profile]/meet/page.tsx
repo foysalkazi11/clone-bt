@@ -1,7 +1,19 @@
-import React from "react";
-import styles from "./page.module.scss";
+"use client";
 
-const page = () => {
+import React, { useEffect } from "react";
+import styles from "./page.module.scss";
+import { usePanel } from "context/Panel.context";
+
+const ParticipantStream = () => {
+  // const { closePanel, openPanel } = usePanel();
+
+  // // useEffect(() => {
+  // //   closePanel("left");
+  // //   // return () => {
+  // //   //   openPanel("left");
+  // //   // };
+  // // }, [closePanel, openPanel]);
+
   return (
     <main className={styles.meetup}>
       <video
@@ -11,4 +23,4 @@ const page = () => {
   );
 };
 
-export default page;
+export default ParticipantStream;

@@ -1,7 +1,8 @@
 "use client";
-import React, { Fragment } from "react";
+import React, { useEffect } from "react";
 import styles from "./page.module.scss";
 import Toolbar from "./partials/Toolbar.component";
+import { usePanel } from "context/Panel.context";
 
 const MeetupLayout = () => {
   return (

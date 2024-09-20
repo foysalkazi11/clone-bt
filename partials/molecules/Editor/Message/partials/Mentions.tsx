@@ -39,7 +39,9 @@ const suggestion = (
           spaceId: space,
         },
       },
+      pollInterval: 5000,
     });
+
     return [
       ...(query === "" || query.startsWith("s")
         ? [
@@ -212,7 +214,7 @@ const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
           </li>
         ))
       ) : (
-        <div className="item">No result</div>
+        <li className={styles.mention__suggestion}>No result</li>
       )}
     </ul>
   );

@@ -36,12 +36,16 @@ interface IPanelContext extends IPanelState {
    * @param panel the panel to be toggled
    */
   toggle: (panel: TPanel) => void;
+  openPanel: (panel: TPanel) => void;
+  closePanel: (panel: TPanel) => void;
 }
 
 const DEFAULT_PANEL_CONTEXT: IPanelContext = {
   ...DEFAULT_PANEL_STATE,
   navigate: () => {},
   toggle: () => {},
+  openPanel: () => {},
+  closePanel: () => {},
 };
 const PanelContext = createContext(DEFAULT_PANEL_CONTEXT);
 
@@ -67,13 +71,6 @@ const PanelProvider = (prop: PropsWithChildren) => {
     }
   }, [isMobile]);
 
-  const toggle = (panel: TPanel) => {
-    setState({
-      ...state,
-      [panel]: !state[panel],
-    });
-  };
-
   /** Handling mobile panel navigation */
   const navigatePanel = useCallback((panel: TPanel) => {
     setState({
@@ -82,6 +79,27 @@ const PanelProvider = (prop: PropsWithChildren) => {
       right: false,
       [panel]: true,
     });
+  }, []);
+
+  const toggle = (panel: TPanel) => {
+    setState({
+      ...state,
+      [panel]: !state[panel],
+    });
+  };
+
+  const openPanel = useCallback((panel: TPanel) => {
+    setState((prev) => ({
+      ...prev,
+      [panel]: true,
+    }));
+  }, []);
+
+  const closePanel = useCallback((panel: TPanel) => {
+    setState((prev) => ({
+      ...prev,
+      [panel]: false,
+    }));
   }, []);
 
   useEffect(() => {
@@ -101,7 +119,9 @@ const PanelProvider = (prop: PropsWithChildren) => {
   };
 
   return (
-    <PanelContext.Provider value={{ ...state, navigate, toggle }}>
+    <PanelContext.Provider
+      value={{ ...state, navigate, toggle, openPanel, closePanel }}
+    >
       {prop.children}
     </PanelContext.Provider>
   );

@@ -314,7 +314,7 @@ const ImageTool = ({ editor }: { editor: Editor }) => {
       headers: {
         "content-type": "image/png",
       },
-      url: `https://eqcdhpo7l3.execute-api.us-east-1.amazonaws.com/prod/api/v1/image/convert-webp?image_name=${fileName}&folder_name=${folderName}`,
+      url: `${process.env.NEXT_PUBLIC_FILE_UPLOAD_API}/api/v1/image/convert-webp?image_name=${fileName}&folder_name=${folderName}`,
       data: file,
     }).then((res) => {
       const url = res.data?.data?.file_url;

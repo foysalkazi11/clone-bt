@@ -73,7 +73,6 @@ const ContentList = (props: ContentListProps) => {
   const modal = useModal();
   const shelves = useShelves();
   const toggleShelf = useShelf(shelves);
-  const { addToStream } = useStream();
   const isMobile = useMediaQuery("sm");
   const router = useRouter();
   const pathname = usePathname();
@@ -95,10 +94,8 @@ const ContentList = (props: ContentListProps) => {
             url,
             mediaType,
             senderInfo,
-            roomInfo,
             spaceInfo,
             createdAt,
-            modifiedAt,
             linkType,
             blogId,
           } = media;

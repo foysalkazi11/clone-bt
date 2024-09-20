@@ -10,7 +10,7 @@ const amplifyConfig = {
     scope: ["phone", "email", "openid", "profile"],
     redirectSignIn: process.env.NEXT_PUBLIC_REDIRECT_SIGN_IN,
     redirectSignOut: process.env.NEXT_PUBLIC_REDIRECT_SIGN_OUT,
-    responseType: "code",
+    responseType: "token",
   },
 };
 
