@@ -14,8 +14,6 @@ import { GeneralViewerFooter } from "./ViewerFooter";
 const Image = (content: ContentFragment) => {
   const { url, name } = content;
   const [zoom, setZoom] = React.useState(1);
-  const [offsetX, setOffsetX] = React.useState(0);
-  const [offsetY, setOffsetY] = React.useState(0);
   const [isFullScreen, setIsFullScreen] = React.useState(false);
   const imageRef = React.useRef<HTMLImageElement>(null);
   const [position, setPosition] = React.useState({ x: 0, y: 0 });
@@ -32,6 +30,9 @@ const Image = (content: ContentFragment) => {
     setIsFullScreen(false);
     setZoom(1);
   };
+
+  // Calculate the zoom percentage
+  const zoomPercentage = Math.round(zoom * 100);
   return (
     <Fragment>
       <div className={styles.imageWrapper}>
@@ -52,6 +53,7 @@ const Image = (content: ContentFragment) => {
         handleZoomIn={handleZoomIn}
         handleZoomOut={handleZoomOut}
         content={content}
+        zoomPercentage={zoomPercentage}
       />
     </Fragment>
   );
@@ -64,6 +66,7 @@ type ImageToolBarProps = {
   handleNormalView: () => void;
   imageInfo?: any;
   content: ContentFragment;
+  zoomPercentage: number;
 };
 
 const ImageToolBar = ({
@@ -72,6 +75,7 @@ const ImageToolBar = ({
   handleZoomIn,
   handleZoomOut,
   content,
+  zoomPercentage,
 }: ImageToolBarProps) => {
   return (
     <GeneralViewerFooter
@@ -102,6 +106,9 @@ const ImageToolBar = ({
             icon={faArrowDownLeftAndArrowUpRightToCenter}
             size={18}
           />
+
+          {/* Display the zoom percentage */}
+          <span className={styles.imageZoomPercent}>{zoomPercentage}%</span>
         </div>
       }
     />

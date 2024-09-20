@@ -54,7 +54,9 @@
     h6 {
       color: var(--foreground-dark);
       font-size: 1.4rem;
-      // flex-grow: 1;
+      flex-grow: 1;
+      // width: 100%;
+      // max-width: 90%;
       // text-overflow: ellipsis;
       // overflow: hidden;
       // white-space: nowrap;

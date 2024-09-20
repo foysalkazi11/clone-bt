@@ -76,12 +76,10 @@ export const EmbedViewer = (props: ViewerProps) => {
           onClick={onHide}
           className="mr-10"
         />
-        <h3>
-          <Icon size={32} className="mr-10">
-            {icon}
-          </Icon>
-          {name}
-        </h3>
+        <Icon size={32} className="mr-10">
+          {icon}
+        </Icon>
+        <h3 className={`truncate line-clamp-two`}>{name}</h3>
         <div className="flex ai-center">
           <IconButton
             style={{ marginRight: "0.5rem" }}
@@ -115,9 +113,13 @@ export const EmbedViewer = (props: ViewerProps) => {
               />
             </Link>
           )}
-          <Link href={url || ""} download>
-            <IconButton icon={faArrowDownToLine} iconSize={20} />
-          </Link>
+          {content.mediaType === MediaTypeEnum.Link ||
+          content.mediaType === MediaTypeEnum.Blog ? null : (
+            <Link href={url || ""} download>
+              <IconButton icon={faArrowDownToLine} iconSize={20} />
+            </Link>
+          )}
+
           <Menu
             items={[
               ...(shelves?.length
