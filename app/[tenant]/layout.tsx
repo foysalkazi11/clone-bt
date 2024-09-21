@@ -66,7 +66,7 @@ export async function generateMetadata(
   // optionally access and extend (rather than replace) parent metadata
   const previousImages = (await parent).openGraph?.images || [];
   const metaData = data.getATenantByTenantIdGlobal;
-  const url = `https://app.bigtopa.com/${tenant}`;
+  const url = `${process.env.NEXT_PUBLIC_HOSTING_DOMAIN}/${tenant}`;
   return {
     title: metaData.tenantName,
     description: metaData.description,
