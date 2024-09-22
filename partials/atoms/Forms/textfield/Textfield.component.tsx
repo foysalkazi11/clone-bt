@@ -7,6 +7,7 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   /** Optional label for the text field. */
   label?: string;
   variant?: "primary" | "secondary";
+  validationObj?: InputValidationObjType;
 }
 
 const Textfield: React.FC<TextFieldProps> = (props) => {
@@ -15,6 +16,7 @@ const Textfield: React.FC<TextFieldProps> = (props) => {
     label = "Label",
     className,
     variant = "primary",
+    validationObj = {},
     ...textfieldProps
   } = props;
 

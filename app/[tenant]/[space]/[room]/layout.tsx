@@ -1,14 +1,14 @@
-import { GET_MY_SPACES, GET_SPACE_BY_ID } from "@graphql/space.graphql";
+import { GET_SPACE_BY_ID } from "@graphql/space.graphql";
 import SpaceProvider, { HomeSpace } from "context/Space.context";
 import { getClient } from "library/apollo/server";
 import { SpaceQuery, SpaceType } from "@type/graphql";
 import { ApolloQueryResult } from "@apollo/client";
 import StreamLayout from "./wrapper";
 import PanelProvider from "context/Panel.context";
-
 import styles from "./layout.module.scss";
 import React from "react";
 import RoomProvider from "context/Room.context";
+import MeetupWrapper from "./MeetupWrapper";
 
 interface SpaceLayoutProps {
   params: Params;
@@ -23,7 +23,7 @@ const regex = /rooms\/([^\/]+)/;
 
 async function SpaceLayout(props: SpaceLayoutProps) {
   const { children, params, center, sidemenu } = props;
-  const { space } = params;
+  const { space, tenant } = params;
 
   const isHome = space === "home";
   const client = getClient();
@@ -45,11 +45,13 @@ async function SpaceLayout(props: SpaceLayoutProps) {
     <SpaceProvider params={params} data={data!?.getSpaceById}>
       <RoomProvider space={space}>
         <PanelProvider>
-          <div className={styles.container}>
-            {sidemenu}
-            {center}
-            <StreamLayout>{children}</StreamLayout>
-          </div>
+          <MeetupWrapper>
+            <div className={styles.container}>
+              {sidemenu}
+              {center}
+              <StreamLayout>{children}</StreamLayout>
+            </div>
+          </MeetupWrapper>
         </PanelProvider>
       </RoomProvider>
     </SpaceProvider>

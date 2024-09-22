@@ -52,3 +52,19 @@ export const SPACE_ICON: { [key: string]: any } = {
   [SpaceType.Work]: faBriefcase,
   [SpaceType.Provider]: faUser,
 };
+
+export enum MeetupNowInvitesType {
+  Everyone = "EVERYONE",
+  Users = "USERS",
+}
+
+export const MEETUP_NOW_INVITES: Option[] = [
+  {
+    id: "Everyone",
+    value: MeetupNowInvitesType.Everyone,
+  },
+  {
+    id: "Users",
+    value: MeetupNowInvitesType.Users,
+  },
+];

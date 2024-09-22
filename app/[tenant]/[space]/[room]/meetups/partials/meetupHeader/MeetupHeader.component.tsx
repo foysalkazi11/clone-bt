@@ -13,9 +13,10 @@ const MeetupHeader = ({ title = "", onBack = () => {} }: MeetupHeaderProps) => {
       <h2>
         <IconButton
           icon={faArrowLeft}
-          size={30}
+          size={32}
           className="mr-10"
           onClick={onBack}
+          variant="outline"
         />
 
         {title}

@@ -1,0 +1,82 @@
+"use client";
+import React from "react";
+import styles from "./Mirror.module.scss";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import {
+  faMicrophone,
+  faMicrophoneSlash,
+  faVideo,
+  faVideoSlash,
+} from "@fortawesome/pro-solid-svg-icons";
+import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
+import MirrorSettings, { MeetupButton } from "./MirrorSettings.component";
+import { CameraPreview, useMeetup } from "@bigtopa/meetup-react";
+const menu = ["Settings", "Background", "Appearance"] as const;
+
+type MirrorProps = {
+  joinNow?: () => void;
+};
+const Mirror = ({ joinNow = () => {} }: MirrorProps) => {
+  const [tabValue, setTabValue] =
+    React.useState<(typeof menu)[number]>("Settings");
+  const { state, actions } = useMeetup();
+
+  return (
+    <div className={styles.mirrorContainer}>
+      <MeetupButton butText="Enter Meetup" onClick={joinNow} />
+      <div className={styles.mirrorContainer__imageContainer}>
+        <CameraPreview
+          // width={"100%"}
+          // height={"32rem"}
+          className={`${styles.mirrorContainer__imageContainer__preview}`}
+        />
+        {/* <img src="/background/person.png" alt="img" /> */}
+        <div className={styles.mirrorContainer__controlButtons}>
+          <IconButton
+            size={32}
+            variant="primary"
+            icon={state.isCameraEnabled ? faVideo : faVideoSlash}
+            iconSize={14}
+            onClick={() =>
+              state.isCameraEnabled
+                ? actions.disableCamera()
+                : actions.enableCamera()
+            }
+          />
+          <IconButton
+            size={32}
+            variant="primary"
+            icon={state.isMicrophoneEnabled ? faMicrophone : faMicrophoneSlash}
+            iconSize={14}
+            onClick={() =>
+              state.isMicrophoneEnabled
+                ? actions.disableMicrophone()
+                : actions.enableMicrophone()
+            }
+          />
+        </div>
+      </div>
+
+      <div className={styles.mirrorContainer__tabContainer}>
+        <TabMenu
+          menus={menu}
+          value={tabValue}
+          setTabValue={setTabValue}
+          variant="outlined"
+        >
+          <TabContent id="Settings" value={tabValue}>
+            <MirrorSettings joinNow={joinNow} />
+          </TabContent>
+          <TabContent id="Background" value={tabValue}>
+            <div>Background</div>
+          </TabContent>
+          <TabContent id="Appearance" value={tabValue}>
+            <div>Appearance</div>
+          </TabContent>
+        </TabMenu>
+      </div>
+    </div>
+  );
+};
+
+export default Mirror;

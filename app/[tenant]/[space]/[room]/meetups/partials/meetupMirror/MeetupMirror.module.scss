@@ -4,7 +4,7 @@
   width: 100%;
   @include sidePanelPaddingWrapper;
 
-  background-color: white;
+  background-color: var(--background-light);
 
   &__tabContainer {
     width: 100%;

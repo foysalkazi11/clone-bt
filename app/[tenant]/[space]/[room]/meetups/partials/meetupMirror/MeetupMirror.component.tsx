@@ -5,9 +5,14 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
-import Mirror from "./mirror/Mirror.component";
+// import Mirror from "./mirror/Mirror.component";
 import MeetupHeader from "../meetupHeader/MeetupHeader.component";
 import { MeetupPanel } from "../../page";
+import Mirror from "@atomic/organism/mirror/Mirror.component";
+import useNavigation from "hooks/useNavigation";
+import { useParams, useRouter } from "next/navigation";
+import routes from "routes";
+import notification from "@atomic/atoms/Notification.component";
 
 const menu = ["Mirror", "Peek"] as const;
 
@@ -28,18 +33,59 @@ const defaultMeetupDetails: TMeetupDetails = {
 };
 
 type MeetupMirrorProps = {
+  meetupId: string;
   changePanel?: (panel: MeetupPanel) => void;
 };
 
-const MeetupMirror = ({ changePanel = () => {} }: MeetupMirrorProps) => {
+const MeetupMirror = ({
+  meetupId,
+  changePanel = () => {},
+}: MeetupMirrorProps) => {
   const [toggler, setToggler] = React.useState(true);
   const [tabValue, setTabValue] =
     React.useState<(typeof menu)[number]>("Mirror");
+  const { room, meetup, space } = useParams();
+  const navigate = useNavigation();
+  const isRoom = room !== "room";
+  const isMeetup = meetup !== "meetup";
+  const router = useRouter();
 
   const methods = useForm({
     defaultValues: defaultMeetupDetails,
     resolver: zodResolver(meetupDetailsSchema),
   });
+
+  const handleJoinMeet = async () => {
+    if (!meetupId) return notification("error", "No meetup found !!!");
+
+    const streamRoute = navigate.toSpace(
+      {
+        page: routes.library.meetups,
+        extension: [meetupId, "stream"],
+      },
+      isRoom,
+      isMeetup,
+    );
+    router.push(streamRoute);
+  };
+
+  // try {
+  //   await actions.joinMeetup("66ed99fc1d4eeafa247468d3");
+  // } catch (error: any) {
+  //   notification(
+  //     "error",
+  //     error?.response?.data?.message || "Not able to join meeting",
+  //   );
+  // }
+
+  // const handleLeave = async () => {
+  //   try {
+  //     await actions.leaveMeetup();
+  //     console.log("Meeting left successfully");
+  //   } catch (error) {
+  //     console.error("Error leaving meeting:", error);
+  //   }
+  // };
 
   return (
     <React.Fragment>
@@ -55,10 +101,10 @@ const MeetupMirror = ({ changePanel = () => {} }: MeetupMirrorProps) => {
           variant="outlined"
         >
           <TabContent id="Mirror" value={tabValue}>
-            <Mirror />
+            <Mirror joinNow={handleJoinMeet} />
           </TabContent>
           <TabContent id="Peek" value={tabValue}>
-            <Mirror />
+            <Mirror joinNow={handleJoinMeet} />
           </TabContent>
         </TabMenu>
       </div>

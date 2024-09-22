@@ -1,7 +1,7 @@
 @import "mixins";
 
 .meetups {
-  background-color: white;
+  background-color: var(--background-light);
   // min-height: 100vh;
   &__header {
     @include flex(between);
@@ -14,7 +14,8 @@
   }
   &__actions {
     > button {
-      border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
+      border: 1px solid
+        light-dark(var(--light-border-theme), var(--dark-border-theme));
       border-radius: 50%;
       padding: 8px;
       &:not(:last-child) {
@@ -32,7 +33,7 @@
     }
   }
   &__items {
-    @include sidePanelPaddingWrapper;
+    // @include sidePanelPaddingWrapper;
   }
   &__formContainer {
     width: 100%;
@@ -49,7 +50,7 @@
     @include respond(md) {
       gap: 1rem;
     }
-    flex-wrap: wrap;
+    // flex-wrap: wrap;
 
     &__item {
       width: 10rem;

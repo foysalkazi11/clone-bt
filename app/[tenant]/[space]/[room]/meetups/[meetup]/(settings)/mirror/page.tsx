@@ -5,12 +5,15 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
-import Mirror from "./partials/meetupMirror/Mirror.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
+import Mirror from "@atomic/organism/mirror/Mirror.component";
+import { useParams, useRouter } from "next/navigation";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 type MeetupPanel = "meetup" | "schedule" | "mirror";
 
-const menu = ["Mirror", "Peek"] as const;
+const preJoinMenu = ["Mirror", "Peek"] as const;
 
 const meetupDetailsSchema = z.object({
   meetupName: z.string(),
@@ -31,12 +34,24 @@ const defaultMeetupDetails: TMeetupDetails = {
 const MeetupMirrorPage = () => {
   const [toggler, setToggler] = React.useState(true);
   const [tabValue, setTabValue] =
-    React.useState<(typeof menu)[number]>("Mirror");
+    React.useState<(typeof preJoinMenu)[number]>("Mirror");
+  const { room, meetup, space } = useParams();
+  const navigate = useNavigation();
+  const isRoom = room !== "room";
+  const isMeetup = meetup !== "meetup";
+  const router = useRouter();
 
-  const methods = useForm({
-    defaultValues: defaultMeetupDetails,
-    resolver: zodResolver(meetupDetailsSchema),
-  });
+  const handleJoinMeet = async () => {
+    // await actions.joinMeeting((space as string) || "");
+    const streamRoute = navigate.toSpace(
+      {
+        page: routes.library_meetup.stream,
+      },
+      isRoom,
+      isMeetup,
+    );
+    router.push(streamRoute);
+  };
 
   return (
     <React.Fragment>
@@ -44,13 +59,13 @@ const MeetupMirrorPage = () => {
 
       <div className={styles.meetupMirrorContainer}>
         <TabMenu
-          menus={menu}
+          menus={preJoinMenu}
           value={tabValue}
           setTabValue={setTabValue}
           variant="outlined"
         >
           <TabContent id="Mirror" value={tabValue}>
-            <Mirror />
+            <Mirror joinNow={handleJoinMeet} />
           </TabContent>
           <TabContent id="Peek" value={tabValue}>
             <Mirror />

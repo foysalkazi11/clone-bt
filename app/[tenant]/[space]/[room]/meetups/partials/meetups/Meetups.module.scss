@@ -14,7 +14,8 @@
   }
   &__actions {
     > button {
-      border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
+      border: 1px solid
+        light-dark(var(--light-border-theme), var(--dark-border-theme));
       border-radius: 50%;
       padding: 8px;
       &:not(:last-child) {
@@ -38,7 +39,9 @@
 
 .meetup {
   padding: 2rem 0;
-  border-bottom: 1px solid var(--border);
+  &:not(:last-child) {
+    border-bottom: 1px solid var(--border);
+  }
   > h3 {
     font-size: 1.6rem;
     font-weight: 500;

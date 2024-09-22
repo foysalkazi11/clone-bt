@@ -11,10 +11,18 @@ const defaultOptions = [
 interface DropdownProps extends InputHTMLAttributes<HTMLSelectElement> {
   label?: string;
   options: Option[];
+  showPlaceholderLabel?: boolean;
 }
 
 const Dropdown = (props: DropdownProps) => {
-  const { label, className, options = [], name, ...dropdownProps } = props;
+  const {
+    label,
+    className,
+    options = [],
+    name,
+    showPlaceholderLabel = true,
+    ...dropdownProps
+  } = props;
 
   // const {
   //   formState: { errors },
@@ -29,7 +37,8 @@ const Dropdown = (props: DropdownProps) => {
   return (
     <div className={`${styles.field} ${className}`}>
       <select placeholder="" {...dropdownProps} {...register(name)}>
-        <option value="">{label}</option>
+        {showPlaceholderLabel && <option value="">{label}</option>}
+
         {options.map((option) => (
           <option value={option?.value} key={option.id}>
             {option?.id}
