@@ -69,30 +69,30 @@ const LibraryMenu = (props: LibraryMenuProps) => {
   >();
   const isRoom = room !== "room";
   const isMeetup = meetup !== "meetup";
-
   const archives = useShelves();
   const { notification, onResetNotification } = useNotification();
 
   return (
     <div className={styles.menuScroll}>
-      {archives?.map((archive) => (
-        <Link
-          key={archive._id}
-          title={archive.archiveName}
-          link={navigate.toSpace(
-            {
-              page: "archive",
-              extension: [archive._id],
-            },
-            isRoom,
-            isMeetup,
-          )}
-          rightPanel
-          icon={faFolders}
-          active={archiveId === archive._id}
-          isShelf
-        />
-      ))}
+      {!meetup &&
+        archives?.map((archive) => (
+          <Link
+            key={archive._id}
+            title={archive.archiveName}
+            link={navigate.toSpace(
+              {
+                page: "archive",
+                extension: [archive._id],
+              },
+              isRoom,
+              isMeetup,
+            )}
+            rightPanel
+            icon={faFolders}
+            active={archiveId === archive._id}
+            isShelf
+          />
+        ))}
       {libraries.map((menu) => (
         <Link
           key={menu.link}
@@ -123,6 +123,7 @@ export const SettingsMenu = ({ activeMenu, menus }: SettingsMenuProps) => {
   const navigate = useNavigation();
   const { space, room, meetup } = useParams<Params>();
   const isRoom = room !== "room";
+  const isMeetup = meetup !== "meetup";
   return (
     <div className={styles.menuScroll}>
       {menus.map((menu) => (
@@ -135,6 +136,7 @@ export const SettingsMenu = ({ activeMenu, menus }: SettingsMenuProps) => {
               page: menu.link,
             },
             isRoom,
+            isMeetup,
           )}
           icon={menu.icon}
           active={menu.link === activeMenu}

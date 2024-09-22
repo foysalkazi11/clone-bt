@@ -19,29 +19,47 @@ import {
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { MeetupPanel } from "../../page";
 import { useRouter } from "next/navigation";
+import notification from "@atomic/atoms/Notification.component";
+import { useMeetup } from "@bigtopa/meetup-react";
+import { Meetup as MeetupType } from "@bigtopa/meetup-react/lib/types";
 
 type MeetupProps = {
-  changePanel?: (panel: MeetupPanel) => void;
+  changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
 };
 const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
   const [toggler, setToggler] = useState(true);
-  const router = useRouter();
-
+  const { actions } = useMeetup();
+  const [meetups, setMeetups] = useState<MeetupType[]>([]);
   const menu: TMenu[] = useMemo(
     () => [
       {
         title: "Meetup Now",
         icon: faCirclePlay,
-        handler: () => router.push("meetups/234234/stream"),
+        handler: () => changePanel("createMeetupNow"),
       },
       {
         title: "Schedule",
         icon: faCalendarDaysLight,
-        handler: () => changePanel("schedule"),
+        handler: () => changePanel("scheduleMeetup"),
       },
     ],
-    [changePanel, router],
+    [changePanel],
   );
+
+  const handleGetMeetups = React.useCallback(async () => {
+    try {
+      const response = await actions.getInstantMeetups();
+
+      setMeetups(response.data);
+    } catch (error) {
+      notification("error", "Error getting scheduled meetups");
+    }
+  }, [actions]);
+
+  React.useEffect(() => {
+    handleGetMeetups();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className={styles.meetups}>
@@ -66,25 +84,36 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
           }}
         />
         <div className={styles.meetups__items}>
-          <Meetup changePanel={changePanel} />
-          <Meetup changePanel={changePanel} />
-          <Meetup changePanel={changePanel} />
+          {meetups?.map((meetup) => {
+            return (
+              <SingleMeetup
+                key={meetup._id}
+                meetup={meetup}
+                changePanel={changePanel}
+              />
+            );
+          })}
         </div>
       </div>
     </div>
   );
 };
 
-const Meetup = ({ changePanel = () => {} }: MeetupProps) => {
+type SingleMeetupProps = MeetupProps & { meetup: MeetupType };
+
+const SingleMeetup = ({
+  changePanel = () => {},
+  meetup,
+}: SingleMeetupProps) => {
   return (
     <div className={styles.meetup}>
-      <h3>30 Day Blending Challenge: Season 3</h3>
-      <p>
-        Hands on creating Refreshing drink and prepping strategies for busy
-        people.
-      </p>
-      <span>Now, Today</span>
-      <MeetupButton onClick={() => changePanel("mirror")} />
+      <h3>{meetup?.title}</h3>
+      <p>{meetup?.description || ""}</p>
+      <span>
+        {" "}
+        <Icon icon={faCirclePlay} color="primary" /> Now, Today
+      </span>
+      <MeetupButton onClick={() => changePanel("mirror", meetup?._id)} />
     </div>
   );
 };

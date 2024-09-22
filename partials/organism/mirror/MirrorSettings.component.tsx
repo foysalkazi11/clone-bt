@@ -8,8 +8,16 @@ import { z } from "zod";
 import { FormProvider, useForm, useFormContext } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { faCircleChevronRight } from "@fortawesome/pro-regular-svg-icons";
+import {
+  useAudioInputDevices,
+  useMeetup,
+  useVideoInputDevices,
+} from "@bigtopa/meetup-react";
+import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 const cameraOptions = ["Logitech Webcam C930e", "System Camera"];
 const microphoneOptions = [
@@ -33,7 +41,49 @@ const defaultSettings: TSettings = {
   speaker: "",
 };
 
-const MirrorSettings = () => {
+type MirrorSettingsProps = {
+  joinNow?: () => void;
+};
+
+const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
+  const { videoInputDevices } = useVideoInputDevices();
+  const { audioInputDevices } = useAudioInputDevices();
+  const { state, actions } = useMeetup();
+  const { room, meetup, space } = useParams();
+  const navigate = useNavigation();
+  const isRoom = room !== "room";
+  const isMeetup = meetup !== "meetup";
+  // console.log(state.activeDeviceMap.camera);
+  // console.log(state.activeDeviceMap.microphone);
+  // console.log({
+  //   isMicrophoneEnabled: state.isMicrophoneEnabled,
+  //   isCameraEnabled: state.isCameraEnabled,
+  //   isScreenShareEnabled: state.isScreenShared,
+  //   localParticipant: state.localParticipant,
+  //   remoteParticipant: state.remoteParticipant,
+  // });
+
+  const [selectedVideoDevice, setSelectedVideoDevice] = React.useState<
+    string | undefined
+  >(state.activeDeviceMap.camera || "");
+  const [selectedAudioDevice, setSelectedAudioDevice] = React.useState<
+    string | undefined
+  >(state.activeDeviceMap.microphone || "");
+
+  const handleCameraChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    const deviceId = event.target.value;
+    setSelectedVideoDevice(deviceId);
+    actions.switchCameraDevice(deviceId);
+  };
+
+  const handleMicrophoneChange = (
+    event: React.ChangeEvent<HTMLSelectElement>,
+  ) => {
+    const deviceId = event.target.value;
+    setSelectedAudioDevice(deviceId);
+    actions.switchMicrophoneDevice(deviceId);
+  };
+
   const router = useRouter();
   const methods = useForm({
     defaultValues: defaultSettings,
@@ -44,13 +94,66 @@ const MirrorSettings = () => {
     router.push("meetups/234234/stream");
   };
 
+  const handleJoinMeet = async () => {
+    // await actions.joinMeeting((space as string) || "");
+    const streamRoute = navigate.toSpace(
+      {
+        page: routes.library_meetup.stream,
+      },
+      isRoom,
+      isMeetup,
+    );
+    router.push(streamRoute);
+  };
+
   return (
-    <FormProvider {...methods}>
-      <form
-        className={styles.mirrorSettingsContainer}
-        onSubmit={methods.handleSubmit(onSubmit)}
-      >
-        <Setting name="camera" label="Cameras" options={cameraOptions} />
+    <div
+      className={styles.mirrorSettingsContainer}
+      // onSubmit={methods.handleSubmit(onSubmit)}
+    >
+      {/* <MeetupButton butText="Enter Meetup" onClick={joinNow} /> */}
+      <div className={styles.mirrorSettingsContainer__singleSetting}>
+        <FontAwesomeIcon color={"var(--foreground)"} icon={faGear} />
+        <Dropdown
+          className={styles.mirrorSettingsContainer__dropdown}
+          options={videoInputDevices.map((device) => ({
+            id: device.label || `Camera ${device.deviceId}`,
+            value: device.deviceId,
+          }))}
+          onChange={handleCameraChange}
+          value={selectedVideoDevice || ""}
+          label="Select Camera"
+          showPlaceholderLabel={false}
+        />
+
+        {/* <div className={styles.mirrorSettingsContainer__singleSetting__checker}>
+          {rightSight}
+        </div> */}
+      </div>
+
+      <div className={styles.mirrorSettingsContainer__singleSetting}>
+        <FontAwesomeIcon color={"var(--foreground)"} icon={faGear} />
+        <Dropdown
+          className={styles.mirrorSettingsContainer__dropdown}
+          options={audioInputDevices.map((device) => ({
+            id: device.label || `Camera ${device.deviceId}`,
+            value: device.deviceId,
+          }))}
+          onChange={handleMicrophoneChange}
+          value={selectedAudioDevice || ""}
+          label="Select Microphone"
+          showPlaceholderLabel={false}
+        />
+
+        {/* <div className={styles.mirrorSettingsContainer__singleSetting__checker}>
+          {rightSight}
+        </div> */}
+      </div>
+    </div>
+  );
+};
+{
+  /* <Setting name="camera" label="Cameras" options={cameraOptions} />
         <Setting
           name="microphone"
           label="Microphones"
@@ -62,13 +165,8 @@ const MirrorSettings = () => {
           label="Speakers"
           options={speakerOptions}
           rightSight={<PlayBtn />}
-        />
-        <MeetupButton butText="Enter Meetup" type="submit" />
-      </form>
-    </FormProvider>
-  );
-};
-
+        /> */
+}
 const SoundWaveBtn = () => {
   return (
     <div className={styles.soundWaveBtn}>
@@ -157,7 +255,7 @@ type MeetupButtonProps = React.ComponentPropsWithoutRef<"button"> & {
   butText?: string;
 };
 
-const MeetupButton = ({
+export const MeetupButton = ({
   butText = "Join Now",
   ...props
 }: MeetupButtonProps) => {

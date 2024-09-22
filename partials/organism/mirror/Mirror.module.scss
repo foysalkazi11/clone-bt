@@ -1,15 +1,26 @@
 @import "mixins";
 
 .mirrorContainer {
+  width: 100%;
+  // max-width: 46rem;
+  height: auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
   &__imageContainer {
     width: 100%;
-    max-width: 46rem;
-    height: 32rem;
+    height: 100%;
     position: relative;
-    img {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    &__preview {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       border-radius: 0.5rem;
     }
   }
@@ -54,6 +65,9 @@
       flex: 1;
     }
   }
+  &__dropdown {
+    width: 100%;
+  }
 }
 
 .dropdownList {
@@ -95,7 +109,8 @@
 
 .meetupButton {
   @include flex(C);
-  margin-top: 1rem;
+  // margin: 1rem auto;
+  margin-bottom: 2rem;
   font-size: 1.4rem;
   border: 1px solid var(--primary, #fe5d1f);
   padding: 7px 15px;

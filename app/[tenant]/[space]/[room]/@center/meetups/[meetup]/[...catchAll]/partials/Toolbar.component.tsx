@@ -19,9 +19,12 @@ import Tippy, { TippyPopover } from "library/tippy";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import useNavigation from "hooks/useNavigation";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import routes from "routes";
-const tools: {
+import { useMeetup } from "@bigtopa/meetup-react";
+import { faArrowRightFromBracket } from "@fortawesome/pro-light-svg-icons";
+
+const toolBoxMenus: {
   name: string;
   icon: IconDefinition;
   handler?: () => void;
@@ -70,53 +73,135 @@ const Toolbar = () => {
 
   const navigation = useNavigation();
   const router = useRouter();
+  const { space, tenant, room, meetup } = useParams();
+  const { state, actions } = useMeetup();
+  const isRoom = room !== "room";
+  const isMeetup = meetup !== "meetup";
 
-  const toolbarMenu = [
-    ...tools,
-    {
-      name: "Close",
-      icon: faRectangleXmark,
-      handler: () =>
-        router.push(navigation.toSpace({ page: routes.library.meetups })),
-    },
-    // {
-    //   name: "More",
-    //   icon: faEllipsisVertical,
-    // },
-  ];
+  console.log({
+    isMicrophoneEnabled: state.isMicrophoneEnabled,
+    isCameraEnabled: state.isCameraEnabled,
+    isScreenShareEnabled: state.isScreenShared,
+    localParticipant: state.localParticipant,
+    remoteParticipant: state.remoteParticipant,
+  });
+
+  const leaveMeetup = React.useCallback(async () => {
+    try {
+      await actions.leaveMeetup();
+      actions.disableCamera();
+      actions.disableMicrophone();
+      router.push(navigation.toSpace({ page: routes.library.meetups }));
+    } catch (error) {
+      router.push(navigation.toSpace({ page: routes.library.meetups }));
+    }
+  }, [actions, navigation, router]);
+
+  const leaveMeetupForAll = React.useCallback(async () => {
+    try {
+      await actions.exitForAll((meetup as string) || "");
+      actions.disableCamera();
+      actions.disableMicrophone();
+      router.push(navigation.toSpace({ page: routes.library.meetups }));
+    } catch (error) {
+      router.push(navigation.toSpace({ page: routes.library.meetups }));
+    }
+  }, [actions, navigation, router, meetup]);
+
+  const toolbarMenus: {
+    name: string;
+    icon: IconDefinition;
+    active?: boolean;
+    handler?: () => void;
+  }[] = React.useMemo(
+    () => [
+      {
+        name: "Microphone",
+        icon: faMicrophone,
+        active: state.isMicrophoneEnabled,
+        handler: () =>
+          state.isMicrophoneEnabled
+            ? actions.disableMicrophone()
+            : actions.enableMicrophone(),
+      },
+      {
+        name: "Video",
+        icon: faVideo,
+        active: state.isCameraEnabled,
+        handler: () =>
+          state.isCameraEnabled
+            ? actions.disableCamera()
+            : actions.enableCamera(),
+      },
+      {
+        name: "Monitor",
+        icon: faDesktop,
+        active: state.isScreenShared,
+        handler: () =>
+          state.isScreenShared
+            ? actions.startScreenShare()
+            : actions.stopScreenShare(),
+      },
+      {
+        name: "Board",
+        icon: faChalkboard,
+      },
+      {
+        name: "Question",
+        icon: faMessageQuestion,
+      },
+
+      {
+        name: "Emoji",
+        icon: faFaceSmile,
+      },
+      {
+        name: "Hand",
+        icon: faHand,
+      },
+
+      {
+        name: "leave",
+        icon: faArrowRightFromBracket,
+        handler: leaveMeetup,
+        active: true,
+      },
+      {
+        name: "Close",
+        icon: faRectangleXmark,
+        handler: leaveMeetupForAll,
+        active: true,
+      },
+    ],
+    [state, actions, leaveMeetup, leaveMeetupForAll],
+  );
 
   return (
-    <div className={styles.toolbarContainer}>
-      {toolbarMenu?.map((menu) => (
-        <Icon
-          key={menu.name}
-          color={isActive(menu.name) ? "var(--primary)" : "var(--foreground)"}
-          icon={menu.icon}
-          size={24}
-          onClick={() => (menu.handler ? menu.handler() : null)}
-        />
-      ))}
-      <TippyPopover content={<ToolBox />}>
+    <div>
+      <div className={styles.toolbarContainer}>
+        {toolbarMenus?.map((menu) => (
+          <Icon
+            key={menu.name}
+            color={menu?.active ? "var(--primary)" : "var(--foreground)"}
+            icon={menu.icon}
+            size={24}
+            onClick={() => (menu?.handler ? menu.handler() : null)}
+          />
+        ))}
+        {/* <TippyPopover content={<ToolBox />}>
         <Icon
           color={isActive("More") ? "var(--primary)" : "var(--foreground)"}
           icon={faEllipsisVertical}
           size={24}
           style={{ cursor: "pointer" }}
         />
-      </TippyPopover>
+      </TippyPopover> */}
+      </div>
     </div>
   );
 };
 
 const ToolBox = () => {
-  const toolboxMenu = [
-    ...tools,
-    {
-      name: "Screen Cast",
-      icon: faScreencast,
-    },
-  ];
-
   return (
     <div className={styles.toolboxContainer}>
       <div className={styles.toolboxContainer__header}>
@@ -125,7 +210,7 @@ const ToolBox = () => {
         <Icon icon={faEllipsisVertical} size={18} />
       </div>
       <div className={styles.toolboxContainer__toolbox}>
-        {toolboxMenu?.map((menu) => (
+        {toolBoxMenus?.map((menu) => (
           <Icon key={menu.name} icon={menu.icon} size={24} />
         ))}
       </div>

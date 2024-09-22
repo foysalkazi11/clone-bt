@@ -37,21 +37,30 @@ const Schedule = () => {
           <div className={styles.meetups__dateTimeContainer}>
             <Textfield
               // className={styles.meetups__dateTimeContainer__item}
-              style={{ maxWidth: "15rem", width: "100%" }}
+              style={{
+                // maxWidth: "15rem"
+                flex: 2,
+              }}
               type="date"
               label="Date"
               name="date"
             />
             <Textfield
               // className={styles.meetups__dateTimeContainer__item}
-              style={{ maxWidth: "14rem", width: "100%" }}
+              style={{
+                // maxWidth: "14rem",
+                flex: 2,
+              }}
               type="time"
               label="Time"
               name="time"
             />
             <Textfield
               // className={styles.meetups__dateTimeContainer__item}
-              style={{ maxWidth: "10rem", width: "100%" }}
+              style={{
+                // maxWidth: "10rem"
+                flex: 1,
+              }}
               type="number"
               label="Duration"
               name="duration"
@@ -62,7 +71,7 @@ const Schedule = () => {
               type="submit"
               align="center"
               variant="contained"
-              color="secondary"
+              color="primary"
               width={220}
             >
               {"Save Meetup"}
