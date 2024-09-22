@@ -8,7 +8,10 @@ const useImage = (initState: any[] = []) => {
   const imageUrls = useRef<Image[]>([]);
 
   const postImages = useCallback(
-    async (newImages: (Image | File)[] = [], folderName: string = "first_folder"): Promise<Image[]> => {
+    async (
+      newImages: (Image | File)[] = [],
+      folderName: string = "first_folder",
+    ): Promise<Image[]> => {
       const loading = toast.loading("Uploading Image", {
         position: toast.POSITION.TOP_RIGHT,
       });
@@ -38,7 +41,7 @@ const useImage = (initState: any[] = []) => {
                 headers: {
                   "content-type": "image/png",
                 },
-                url: `https://eqcdhpo7l3.execute-api.us-east-1.amazonaws.com/prod/api/v1/image/convert-webp?image_name=${fileName}&folder_name=${folderName}`,
+                url: `${process.env.NEXT_PUBLIC_FILE_UPLOAD_API}/api/v1/image/convert-webp?image_name=${fileName}&folder_name=${folderName}`,
                 data: file,
               }),
             );

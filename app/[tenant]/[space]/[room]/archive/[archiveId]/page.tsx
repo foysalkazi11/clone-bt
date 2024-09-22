@@ -155,8 +155,8 @@ const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {
               activeTagLength={mediaFilterCriteria.tags.length}
             />
             <SortBy
-              onChange={(sortBy) => updateFilterCriteria("sortBy", sortBy)}
               sortBy={mediaFilterCriteria.sortBy}
+              onChange={(sortBy) => updateFilterCriteria("sortBy", sortBy)}
             />
           </div>
         </header>

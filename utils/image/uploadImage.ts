@@ -41,7 +41,7 @@ export async function uploadImage(
       headers: {
         "content-type": "image/png",
       },
-      url: `https://eqcdhpo7l3.execute-api.us-east-1.amazonaws.com/prod/api/v1/image/convert-webp?image_name=${fileName}&folder_name=${folderName}&request_for=bigtopa&request_id=${request_id}`,
+      url: `${process.env.NEXT_PUBLIC_FILE_UPLOAD_API}/api/v1/image/convert-webp?image_name=${fileName}&folder_name=${folderName}&request_for=bigtopa&request_id=${request_id}`,
       data: file,
       onUploadProgress,
     }),
@@ -66,7 +66,7 @@ export async function uploadImageByPath(
       headers: {
         "content-type": "image/png",
       },
-      url: `https://eqcdhpo7l3.execute-api.us-east-1.amazonaws.com/prod/api/v1/space/upload_image?path=${path}`,
+      url: `${process.env.NEXT_PUBLIC_FILE_UPLOAD_API}/api/v1/space/upload_image?path=${path}`,
       data: file,
     }),
   );

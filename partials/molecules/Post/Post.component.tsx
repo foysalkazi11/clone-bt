@@ -53,6 +53,8 @@ export const DEFAULT_SELECTED: TSelectedMessage = {
 };
 
 export interface PostProps extends Message {
+  /** If the post is a comment */
+  isComment?: boolean;
   /** If the post is a reply */
   isReply?: boolean;
   /** To track the last post */
@@ -80,6 +82,7 @@ export interface PostProps extends Message {
 const Post = (props: PostProps) => {
   const {
     isReply,
+    isComment,
     sameDay,
     postRef,
     hasActions = true,
@@ -153,7 +156,7 @@ const Post = (props: PostProps) => {
       </button>
       <div className={styles.post__content}>
         <div className={styles.post__content_main}>
-          {inheritance?.link && !isReply && !profile && (
+          {inheritance?.link && !isReply && !isComment && !profile && (
             <TippyTooltip content={inheritance.breadcrumb}>
               <Link href={inheritance?.link} className={styles.post__space}>
                 {mediaId && (
