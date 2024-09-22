@@ -269,6 +269,7 @@ const Comments = ({
           {loading && data?.listMessagesForSpace.prevToken && <PostSkeleton />}
           <div id="bottom" ref={bottomRef} />
           <Streams
+            isComment
             streams={posts}
             selected={selected}
             streamsElements={postsRef.current}
