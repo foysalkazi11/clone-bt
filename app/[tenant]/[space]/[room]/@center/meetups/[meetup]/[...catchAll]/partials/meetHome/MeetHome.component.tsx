@@ -66,20 +66,33 @@ const MeetHome = () => {
   }
 
   return (
-    <div className={styles.meetupContainer}>
+    <div className={styles.meetupParticipantContainer}>
       <>
         {state?.localParticipant && (
           <MeetupParticipantProvider participant={state.localParticipant}>
             <ParticipantView
-              width={600}
-              height={400}
-              className="rounded-lg shadow-md"
+              // width={600}
+              // height={400}
+              containerClassName={
+                styles.meetupParticipantContainer__participantContainer
+              }
+              className={styles.meetupParticipantContainer__participant}
+              noVideoOverlay={
+                <img
+                  src="/placeholder/user_placeholder.webp"
+                  className={styles.meetupParticipantContainer__participant}
+                  alt="img"
+                />
+              }
             />
-            <ScreenShareView
-              width={600}
-              height={400}
-              className="rounded-lg shadow-md mt-4"
-            />
+            {state.isScreenShared && (
+              <ScreenShareView
+                // width={600}
+                // height={400}
+                // className="rounded-lg shadow-md mt-4"
+                className={styles.meetupParticipantContainer__participant}
+              />
+            )}
           </MeetupParticipantProvider>
         )}
 
@@ -90,15 +103,28 @@ const MeetHome = () => {
               participant={participant}
             >
               <ParticipantView
-                width={600}
-                height={400}
-                className="rounded-lg shadow-md"
+                // width={600}
+                // height={400}
+                containerClassName={
+                  styles.meetupParticipantContainer__participantContainer
+                }
+                className={styles.meetupParticipantContainer__participant}
+                noVideoOverlay={
+                  <img
+                    src="/placeholder/user_placeholder.webp"
+                    className={styles.meetupParticipantContainer__participant}
+                    alt="img"
+                  />
+                }
               />
-              <ScreenShareView
-                width={600}
-                height={400}
-                className="rounded-lg shadow-md mt-4"
-              />
+              {state.isScreenShared && (
+                <ScreenShareView
+                  // width={600}
+                  // height={400}
+                  // className="rounded-lg shadow-md mt-4"
+                  className={styles.meetupParticipantContainer__participant}
+                />
+              )}
             </MeetupParticipantProvider>
           ))}
       </>
