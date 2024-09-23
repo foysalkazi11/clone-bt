@@ -19,15 +19,6 @@ import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 
-const cameraOptions = ["Logitech Webcam C930e", "System Camera"];
-const microphoneOptions = [
-  "Headset Microphone (Plantronics C320)",
-  "Standard Microphone",
-];
-const speakerOptions = [
-  "Headset Earphone (Plantronics C320)",
-  "Standard Speaker",
-];
 type setting = "camera" | "microphone" | "speaker";
 const settingsSchema = z.object({
   camera: z.string(),
@@ -53,15 +44,15 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
   const navigate = useNavigation();
   const isRoom = room !== "room";
   const isMeetup = meetup !== "meetup";
-  // console.log(state.activeDeviceMap.camera);
-  // console.log(state.activeDeviceMap.microphone);
-  // console.log({
-  //   isMicrophoneEnabled: state.isMicrophoneEnabled,
-  //   isCameraEnabled: state.isCameraEnabled,
-  //   isScreenShareEnabled: state.isScreenShared,
-  //   localParticipant: state.localParticipant,
-  //   remoteParticipant: state.remoteParticipant,
-  // });
+
+  console.log("meetup mirror..........");
+  console.log({
+    isMicrophoneEnabled: state.isMicrophoneEnabled,
+    isCameraEnabled: state.isCameraEnabled,
+    isScreenShareEnabled: state.isScreenShared,
+    localParticipant: state.localParticipant,
+    remoteParticipant: state.remoteParticipant,
+  });
 
   const [selectedVideoDevice, setSelectedVideoDevice] = React.useState<
     string | undefined

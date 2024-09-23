@@ -22,7 +22,10 @@ import useNavigation from "hooks/useNavigation";
 import { useParams, useRouter } from "next/navigation";
 import routes from "routes";
 import { useMeetup } from "@bigtopa/meetup-react";
-import { faArrowRightFromBracket } from "@fortawesome/pro-light-svg-icons";
+import {
+  faArrowRightFromBracket,
+  faDisplaySlash,
+} from "@fortawesome/pro-light-svg-icons";
 
 const toolBoxMenus: {
   name: string;
@@ -78,6 +81,7 @@ const Toolbar = () => {
   const isRoom = room !== "room";
   const isMeetup = meetup !== "meetup";
 
+  console.log("toolbar..........");
   console.log({
     isMicrophoneEnabled: state.isMicrophoneEnabled,
     isCameraEnabled: state.isCameraEnabled,
@@ -134,13 +138,13 @@ const Toolbar = () => {
             : actions.enableCamera(),
       },
       {
-        name: "Monitor",
+        name: "Screen Share",
         icon: faDesktop,
         active: state.isScreenShared,
         handler: () =>
           state.isScreenShared
-            ? actions.startScreenShare()
-            : actions.stopScreenShare(),
+            ? actions.stopScreenShare()
+            : actions.startScreenShare(),
       },
       {
         name: "Board",

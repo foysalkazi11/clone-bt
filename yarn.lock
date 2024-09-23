@@ -1872,9 +1872,9 @@
     rxjs "^7.8.1"
     socket.io-client "^4.7.5"
 
-"@bigtopa/meetup-react@./pack/bigtopa-meetup-react.tgz":
-  version "0.1.0-beta.1"
-  resolved "./pack/bigtopa-meetup-react.tgz#68b7f9b25b38681be8e513b81f497cd55e9644aa"
+"@bigtopa/meetup-react@./pack/bigtopa-meetup-react-0.1.0-beta.4.tgz":
+  version "0.1.0-beta.4"
+  resolved "./pack/bigtopa-meetup-react-0.1.0-beta.4.tgz#4fdbdab9abd2cb4bddcc1d425f57f75b74041c45"
   dependencies:
     axios "^1.7.7"
     jose "^5.8.0"
