@@ -81,7 +81,7 @@ const Toolbar = () => {
   const isRoom = room !== "room";
   const isMeetup = meetup !== "meetup";
 
-  console.log("toolbar..........");
+  console.log("..........");
   console.log({
     isMicrophoneEnabled: state.isMicrophoneEnabled,
     isCameraEnabled: state.isCameraEnabled,
