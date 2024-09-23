@@ -13,18 +13,18 @@
   margin-top: 2rem;
   width: 100%;
   height: auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  // display: flex;
+  // align-items: center;
+  // justify-content: center;
   // flex-wrap: wrap;
-  // display: grid;
-  // grid-template-columns: 1fr 1fr;
-  // grid-template-rows: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto;
   gap: 1rem;
   padding-right: 0.5rem;
   @include respond(md) {
-    flex-direction: column;
-    // grid-template-columns: 1fr;
+    // flex-direction: column;
+    grid-template-columns: 1fr;
   }
 
   overflow: hidden;
