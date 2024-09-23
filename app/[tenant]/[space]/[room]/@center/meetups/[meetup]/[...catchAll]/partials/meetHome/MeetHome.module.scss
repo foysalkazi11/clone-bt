@@ -49,47 +49,61 @@
 
 //flex layout
 
+// Import any mixins or variables you have set up
+
 .meetupParticipantContainer {
   margin-top: 2rem;
   width: 100%;
-  height: auto;
+  height: 100%;
   display: flex;
   flex-wrap: wrap; // Allow wrapping of participants to the next line
   justify-content: center; // Center participants in the container
   gap: 1rem; // Spacing between participant items
   padding-right: 0.5rem;
   overflow: auto;
-  overflow-y: auto;
-  @include autoScrollbar(5px);
 
-  @include respond(md) {
-    flex-direction: column; // Stack participants vertically on smaller screens
-  }
+  // @include respond(lg) {
+  //   flex-direction: column; // Stack participants vertically on smaller screens
+  //   justify-content: flex-start;
+  // }
 
   &__participantContainer {
     width: calc(
       50% - 1rem
     ); // Take half the container width minus the gap for large screens
     max-width: 100%;
-    height: 100%;
+    height: auto;
+    max-height: 40rem;
     display: flex;
     align-items: center;
-    // justify-content: center;
+    justify-content: center;
     flex-direction: column;
-    object-fit: cover;
+    object-fit: contain;
 
-    @include respond(md) {
+    @include respond(lg) {
       width: 100%; // Full width on smaller screens
+      justify-content: flex-start;
+      align-items: flex-start;
     }
   }
 
   &__participant {
     width: 100%;
-    max-width: 100%;
-    min-width: 20rem;
+    // max-width: 100%;
+    // min-width: 20rem;
     height: 100%;
     object-fit: contain;
     border-radius: 5px;
+  }
+  &__userPlaceholder {
+    width: 100%;
+    // max-width: 100%;
+    // min-width: 20rem;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 5px;
+    background-color: var(--background-light);
+    padding: 1rem;
   }
 
   // Adjust styles when there is only one participant
