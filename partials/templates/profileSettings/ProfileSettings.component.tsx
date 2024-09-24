@@ -123,86 +123,102 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
   return (
     <SpaceWrapper>
       <FormProvider {...methods}>
-        <Actionbar title={props?.headerTitle}>
-          {/* <IconButton
+        {/* <Actionbar title={props?.headerTitle}>
+           <IconButton
             icon={faSave}
             variant="outline"
             onClick={methods.handleSubmit(onSpaceChange)}
-          /> */}
-        </Actionbar>
+          /> 
+        </Actionbar> */}
         <form
           className={styles.form}
           onSubmit={methods.handleSubmit(onSpaceChange)}
         >
-          <h3 className={styles.form__title}> {props?.contentTitle}</h3>
-          <Textfield name="name" label="Space Name" className="mt-40 mb-30" />
-          <Textarea name="description" label="Description" className="mb-40" />
-          <div className={styles.uploadFileContainer}>
+          <div className={styles.form__contentContainer}>
             <div>
-              <fieldset className={styles.upload}>
-                <h3 className={styles.form__title}>Banner</h3>
-                <p>
-                  Recommended <strong>1200x360</strong>
-                </p>
-                <div className={styles.upload__banner}>
-                  {banner ? (
-                    <div className={styles.upload__preview}>
-                      <IconButton
-                        icon={faTimes}
-                        variant="primary"
-                        size={20}
-                        iconSize={12}
-                        onClick={() => setBanner("")}
-                      />
-                      <img src={getImage(banner)} alt="" />
-                    </div>
-                  ) : (
-                    <label>
-                      <p>
-                        Drag and drop file here or <i>browse</i> to choose file
-                      </p>
-                      <input
-                        type="file"
-                        onChange={(e) => setBanner(e.target.files?.[0]!)}
-                      />
-                    </label>
-                  )}
-                </div>
-              </fieldset>
+              <h3 className={styles.form__title}> {props?.contentTitle}</h3>
+              <Textfield
+                name="name"
+                label="Space Name"
+                className="mt-40 mb-30"
+              />
+              <Textarea
+                name="description"
+                label="Description"
+                className="mb-40"
+              />
             </div>
-            <div>
-              <fieldset className={styles.upload}>
-                <h3 className={styles.form__title}>Discovery</h3>
-                <p>
-                  Recommended <strong>640x360</strong>
-                </p>
-                <div className={styles.upload__discovery}>
-                  {image ? (
-                    <div className={styles.upload__preview}>
-                      <IconButton
-                        icon={faTimes}
-                        variant="primary"
-                        size={20}
-                        iconSize={12}
-                        onClick={() => setImage(null)}
-                      />
-                      <img src={getImage(image)} alt="" />
-                    </div>
-                  ) : (
-                    <label>
-                      <p>
-                        Drag and drop file here or <i>browse</i> to choose file
-                      </p>
-                      <input
-                        type="file"
-                        onChange={(e) => setImage(e.target.files?.[0]!)}
-                      />
-                    </label>
-                  )}
-                </div>
-              </fieldset>
+
+            <div className={styles.uploadFileContainer}>
+              <div>
+                <fieldset className={styles.upload}>
+                  <h3 className={styles.form__title}>Banner</h3>
+                  <p>
+                    Recommended <strong>1200x360</strong>
+                  </p>
+                  <div className={styles.upload__banner}>
+                    {banner ? (
+                      <div className={styles.upload__preview}>
+                        <IconButton
+                          icon={faTimes}
+                          variant="primary"
+                          size={20}
+                          iconSize={12}
+                          onClick={() => setBanner("")}
+                        />
+                        <img src={getImage(banner)} alt="" />
+                      </div>
+                    ) : (
+                      <label>
+                        <p>
+                          Drag and drop file here or <i>browse</i> to choose
+                          file
+                        </p>
+                        <input
+                          type="file"
+                          onChange={(e) => setBanner(e.target.files?.[0]!)}
+                        />
+                      </label>
+                    )}
+                  </div>
+                </fieldset>
+              </div>
+              <div>
+                <fieldset className={styles.upload}>
+                  <h3 className={styles.form__title}>Discovery</h3>
+                  <p>
+                    Recommended <strong>640x360</strong>
+                  </p>
+                  <div className={styles.upload__discovery}>
+                    {image ? (
+                      <div className={styles.upload__preview}>
+                        <IconButton
+                          icon={faTimes}
+                          variant="primary"
+                          size={20}
+                          iconSize={12}
+                          onClick={() => setImage(null)}
+                        />
+                        <img src={getImage(image)} alt="" />
+                      </div>
+                    ) : (
+                      <label>
+                        <p>
+                          Drag and drop file here or <i>browse</i> to choose
+                          file
+                        </p>
+                        <input
+                          type="file"
+                          onChange={(e) => setImage(e.target.files?.[0]!)}
+                        />
+                      </label>
+                    )}
+                  </div>
+                </fieldset>
+              </div>
             </div>
           </div>
+
           <div className={styles.submitBtn}>
             <Button
               type="submit"

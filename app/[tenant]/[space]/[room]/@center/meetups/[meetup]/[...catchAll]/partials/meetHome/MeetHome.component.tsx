@@ -32,7 +32,10 @@ const MeetHome = () => {
 
   const handleJoinMeet = React.useCallback(async () => {
     try {
-      await actions.joinMeetup((meetup as string) || "");
+      await actions.joinMeetup(
+        (meetup as string) || "",
+        (space as string) || "",
+      );
       setJoin(true);
     } catch (error: any) {
       notification(
@@ -41,7 +44,7 @@ const MeetHome = () => {
       );
       router.push(streamRoute);
     }
-  }, [actions, meetup, router, streamRoute]);
+  }, [actions, meetup, router, streamRoute, space]);
 
   const handleLeave = async () => {
     try {

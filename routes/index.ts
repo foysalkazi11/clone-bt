@@ -45,7 +45,7 @@ const routes = Object.freeze({
       createSpace: "settings/spaces/create-space",
       participants: "settings/participants",
       monetize: "settings/monetize",
-      market: "settings/meetups",
+      market: "settings/market",
       users: "settings/users",
       invited: "settings/invited",
     },
@@ -54,6 +54,7 @@ const routes = Object.freeze({
       access: "settings/access",
       participant: "settings/space-participant",
       streams: "settings/streams",
+      meetups: "settings/meetups",
     },
     room: {
       profile: "settings/room-profile",
