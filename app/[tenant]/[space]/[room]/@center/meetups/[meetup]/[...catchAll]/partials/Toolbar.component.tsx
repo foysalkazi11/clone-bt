@@ -26,6 +26,7 @@ import {
   faArrowRightFromBracket,
   faDisplaySlash,
 } from "@fortawesome/pro-light-svg-icons";
+import TippyTooltip from "library/tippy";
 
 const toolBoxMenus: {
   name: string;
@@ -164,33 +165,34 @@ const Toolbar = () => {
         icon: faHand,
       },
 
+      // {
+      //   name: "leave",
+      //   icon: faArrowRightFromBracket,
+      //   handler: leaveMeetup,
+      //   active: true,
+      // },
       {
-        name: "leave",
-        icon: faArrowRightFromBracket,
+        name: "Leave",
+        icon: faRectangleXmark,
         handler: leaveMeetup,
         active: true,
       },
-      {
-        name: "Close",
-        icon: faRectangleXmark,
-        handler: leaveMeetupForAll,
-        active: true,
-      },
     ],
-    [state, actions, leaveMeetup, leaveMeetupForAll],
+    [state, actions, leaveMeetup],
   );
 
   return (
     <div>
       <div className={styles.toolbarContainer}>
         {toolbarMenus?.map((menu) => (
-          <Icon
-            key={menu.name}
-            color={menu?.active ? "var(--primary)" : "var(--foreground)"}
-            icon={menu.icon}
-            size={24}
-            onClick={() => (menu?.handler ? menu.handler() : null)}
-          />
+          <TippyTooltip key={menu.name} placement="top" content={menu?.name}>
+            <Icon
+              color={menu?.active ? "var(--primary)" : "var(--foreground)"}
+              icon={menu.icon}
+              size={24}
+              onClick={() => (menu?.handler ? menu.handler() : null)}
+            />
+          </TippyTooltip>
         ))}
         {/* <TippyPopover content={<ToolBox />}>
         <Icon

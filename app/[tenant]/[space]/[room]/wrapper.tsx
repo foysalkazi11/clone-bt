@@ -63,13 +63,15 @@ const StreamLayout = ({ children }: any) => {
   //     ? Fragment
   //     : Panel;
 
-  const Wrapper =
-    (isHome && pathname.includes("settings")) ||
-    pathname.includes("/settings/space-participant") ||
-    pathname.includes("/settings/room-participant") ||
-    pathname.includes("/settings/invited")
-      ? Fragment
-      : Panel;
+  // const Wrapper =
+  //   (isHome && pathname.includes("settings")) ||
+  //   pathname.includes("/settings/space-participant") ||
+  //   pathname.includes("/settings/room-participant") ||
+  //   pathname.includes("/settings/invited")
+  //     ? Fragment
+  //     : Panel;
+
+  const Wrapper = pathname.includes("/settings") ? Fragment : Panel;
 
   return (
     <Wrapper

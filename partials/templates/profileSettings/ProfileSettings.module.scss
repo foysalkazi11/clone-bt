@@ -1,6 +1,15 @@
 @import "mixins";
 .form {
   @include sidePanelPaddingWrapper;
+  &__contentContainer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+    column-gap: 2rem;
+    @include respond(xl) {
+      grid-template-columns: 1fr;
+    }
+  }
   &__title {
     font-size: 1.8rem;
     font-weight: 500;

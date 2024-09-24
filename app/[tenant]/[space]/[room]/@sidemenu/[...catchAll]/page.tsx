@@ -84,6 +84,11 @@ function getSpaceType(space: string, spaces: MySpacesQuery["getMySpaces"]) {
 
 const COMMON_SPACE_DETAILS_SETTINGS_MENU = [
   {
+    link: routes.settings.space.dashboard,
+    title: "Dashboard",
+    icon: faChartColumn,
+  },
+  {
     link: routes.settings.community.profile,
     title: "Profile",
     icon: faCircleUser,
@@ -99,7 +104,11 @@ const COMMON_SPACE_DETAILS_SETTINGS_MENU = [
     title: "Streams",
     icon: faBarsStaggered,
   },
-  { link: routes.settings.space.market, title: "Meetups", icon: faCameraWeb },
+  {
+    link: routes.settings.community.meetups,
+    title: "Meetups",
+    icon: faCameraWeb,
+  },
 ];
 
 const SPACE_SETTINGS_MENU = {

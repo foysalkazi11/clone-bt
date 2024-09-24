@@ -18,7 +18,7 @@ import {
 } from "@fortawesome/pro-light-svg-icons";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { MeetupPanel } from "../../page";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import notification from "@atomic/atoms/Notification.component";
 import { useMeetup } from "@bigtopa/meetup-react";
 import { Meetup as MeetupType } from "@bigtopa/meetup-react/lib/types";
@@ -30,6 +30,7 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
   const [toggler, setToggler] = useState(true);
   const { actions } = useMeetup();
   const [meetups, setMeetups] = useState<MeetupType[]>([]);
+  const { space } = useParams();
   const menu: TMenu[] = useMemo(
     () => [
       {
@@ -48,13 +49,13 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
 
   const handleGetMeetups = React.useCallback(async () => {
     try {
-      const response = await actions.getInstantMeetups();
+      const response = await actions.getInstantMeetups(space as string);
 
       setMeetups(response.data);
     } catch (error) {
       notification("error", "Error getting scheduled meetups");
     }
-  }, [actions]);
+  }, [actions, space]);
 
   React.useEffect(() => {
     handleGetMeetups();

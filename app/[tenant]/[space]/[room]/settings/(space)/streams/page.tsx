@@ -11,6 +11,8 @@ import { EDIT_SPACE } from "@graphql/space.graphql";
 import { ParticipantsSettingsInput, StreamSettingsInput } from "@type/graphql";
 import { useSpace, useSpaceDispatch } from "context/Space.context";
 import { useRouter } from "next/navigation";
+import SettingPageWrapper from "../../../SettingPageWrapper";
+import { faBarsStaggered } from "@fortawesome/pro-light-svg-icons";
 
 const StreamsSettings = (props: { params: Params }) => {
   const { params } = props;
@@ -57,8 +59,13 @@ const StreamsSettings = (props: { params: Params }) => {
 
   return (
     <SpaceWrapper>
-      <div>
-        <Actionbar title="Streams" />
+      <SettingPageWrapper
+        headerProps={{
+          middleIcon: faBarsStaggered,
+          middleText: "Streams",
+        }}
+      >
+        {/* <Actionbar title="Streams" /> */}
         <div className={styles.streams}>
           <h5 className={styles.streams__title}>Space Features</h5>
           <fieldset className={styles.streams__detail}>
@@ -80,7 +87,7 @@ const StreamsSettings = (props: { params: Params }) => {
             </label>
           </fieldset>
         </div>
-      </div>
+      </SettingPageWrapper>
     </SpaceWrapper>
   );
 };
