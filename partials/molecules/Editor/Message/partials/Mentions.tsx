@@ -20,6 +20,7 @@ import {
 import { SuggestionOptions } from "@tiptap/suggestion";
 import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
+import Status from "@atomic/atoms/Status/Status.component";
 
 type TGetSuggestion = LazyQueryExecFunction<
   GetUserMentionListQuery,
@@ -66,6 +67,7 @@ const suggestion = (
         if (!props.clientRect) {
           return;
         }
+
         reactRenderer = new ReactRenderer(MentionList, {
           props: {
             ...props,
@@ -81,6 +83,7 @@ const suggestion = (
           interactive: true,
           trigger: "manual",
           placement: "bottom-start",
+          maxWidth: "auto",
         });
       },
 
@@ -206,9 +209,10 @@ const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
             <b className={styles.mention__suggestion__displayname}>
               @{item?.displayName}
             </b>
+            <Status online size="small" className="ml-5 mr-5" />
             {item?.firstName && (
               <span className={styles.mention__suggestion__name}>
-                - {item?.firstName} {item?.lastName}
+                {item?.firstName} {item?.lastName}
               </span>
             )}
           </li>

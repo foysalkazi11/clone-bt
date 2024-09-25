@@ -197,7 +197,7 @@ const Frame = (props: ContentFragment) => {
   else if (mediaType === MediaTypeEnum.Link) return <ExternalLink {...props} />;
   else if (mediaType === MediaTypeEnum.File) return <Document {...props} />;
   else if (mediaType === MediaTypeEnum.Audio) return <Audio {...props} />;
-  else return <Unsupported />;
+  else return <Unsupported url={props.url} placeholder="opened file" />;
 };
 
 export const useModal = () => {

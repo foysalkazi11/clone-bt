@@ -20,6 +20,7 @@
   &__content {
     color: #666;
     flex-grow: 1;
+    text-align: left;
   }
   &__header {
     @include flex(between);
