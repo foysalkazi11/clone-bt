@@ -211,3 +211,56 @@ query GetMuteStatus {
   }
 }
 `);
+
+export const GET_SPACE_HUB_SETTINGS = gql(`
+query GetASpaceHubSetting($input: SpaceHubSettingInput!) {
+  getASpaceHubSetting(input: $input) {
+    _id
+    settings {
+      embeddedCode
+      link
+      participantAccess {
+        creatingMeetups
+        creatingRoom
+        invitingParticipants
+        libraryCollection
+        publishingPosts
+      }
+      profileVisibility {
+        directMeet
+        directMessage
+        isTurnedOn
+        latestPostAndContent
+        location
+      }
+      spaceAccess
+    }
+  }
+}
+`);
+export const EDIT_SPACE_HUB_SETTINGS = gql(`
+mutation EditAHubSetting($input: EditAHubSettingInput!) {
+  editAHubSetting(input: $input) {
+    _id
+    settings {
+      embeddedCode
+      link
+      participantAccess {
+        creatingMeetups
+        creatingRoom
+        invitingParticipants
+        libraryCollection
+        publishingPosts
+      }
+      profileVisibility {
+        directMeet
+        directMessage
+        isTurnedOn
+        latestPostAndContent
+        location
+      }
+      spaceAccess
+    }
+  }
+}
+`);

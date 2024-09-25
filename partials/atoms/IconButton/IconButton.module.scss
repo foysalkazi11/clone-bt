@@ -7,8 +7,8 @@
   appearance: none;
   font-family: inherit;
   padding: 0 25px;
-  height: 40px;
-  width: 40px;
+  height: 32px;
+  width: 32px;
   border-radius: 5px;
   font-size: 16px;
   display: inline-flex;
@@ -81,9 +81,15 @@
 
 .btn-icon-fade {
   @extend .btn-icon;
-  color: var(--foreground);
+
+  svg {
+    color: var(--foreground);
+  }
   &:hover {
     background-color: var(--background-dark);
+    svg {
+      color: var(--primary);
+    }
   }
 }
 

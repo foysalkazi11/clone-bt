@@ -110,12 +110,12 @@
 
 .bottomSaveBtn {
   margin-top: 3rem;
-  display: none;
+  display: flex;
   justify-content: center;
   align-items: center;
-  @include respond(md) {
-    display: flex;
-  }
+  // @include respond(md) {
+  //   display: flex;
+  // }
 }
 
 .participant {
