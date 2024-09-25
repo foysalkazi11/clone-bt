@@ -40,6 +40,8 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
 import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
 import { UseData } from "@atomic/organism/invite/InviteUser/InviteUser.component";
+import Button from "@atomic/atoms/Button/Button.component";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 // import ParticipantList from "./partials/participantList/ParticipantList.component";
 // import CollectionList from "./partials/groupList/GroupList.component";
 
@@ -203,7 +205,7 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
       <AdminHeader
         onClose={() => router.push(spaces)}
         leftIcon={spaceId ? faArrowLeft : faTimes}
-        middleText={`${spaceId ? "Edit" : "Create"} Space`}
+        middleText={`${spaceId ? "Update" : "Create"} Space`}
         middleIcon={faGrid2}
       />
       <div className={styles.createSpaceContainer}>
@@ -212,7 +214,7 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
             className={styles.spaceform}
             onSubmit={methods.handleSubmit(onSpaceCreate)}
           >
-            <HideOnMobile>
+            {/* <HideOnMobile>
               <header className="flex ai-center jc-between mb-30">
                 <h1
                   className={styles.spaceform__heading}
@@ -224,7 +226,7 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
                   loading={loading || updateSpaceLoading}
                 />
               </header>
-            </HideOnMobile>
+            </HideOnMobile> */}
             <div className={styles.spaceContentContainer}>
               <div>
                 <h2 className={styles.spaceform__title}>About Space</h2>
@@ -301,12 +303,23 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
               </div>
             </div>
             <div className={styles.bottomSaveBtn}>
-              <SaveButton
+              <Button
                 type="submit"
-                butText={"Save"}
-                loading={loading || updateSpaceLoading}
+                variant="contained"
+                color="secondary"
+                butSize="lg"
+                // loading={loading || updateSpaceLoading}
                 // onClick={() => methods.handleSubmit(onSpaceCreate)}
-              />
+              >
+                {" "}
+                {loading || updateSpaceLoading ? (
+                  <Spinner />
+                ) : spaceId ? (
+                  "Update Space"
+                ) : (
+                  "Create Space"
+                )}
+              </Button>
             </div>
           </form>
         </FormProvider>

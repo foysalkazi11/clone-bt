@@ -1,0 +1,24 @@
+.participantAccessTitle {
+  font-size: 1.8rem;
+  font-weight: 500;
+  color: var(--foreground);
+  margin-bottom: 2rem;
+}
+
+.participantAccessContainer {
+  width: 100%;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 2rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+
+  &__singleParticipant {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+}

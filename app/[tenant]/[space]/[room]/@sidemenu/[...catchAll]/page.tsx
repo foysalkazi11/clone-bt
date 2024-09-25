@@ -15,6 +15,7 @@ import {
   faMegaphone,
   faSackDollar,
   faUser,
+  faLockKeyhole,
 } from "@fortawesome/pro-light-svg-icons";
 import routes from "routes";
 import { MySpacesQuery, SpaceType } from "@type/graphql";
@@ -98,6 +99,11 @@ const COMMON_SPACE_DETAILS_SETTINGS_MENU = [
     link: routes.settings.community.participant,
     title: "Participant",
     icon: faCircleUser,
+  },
+  {
+    link: routes.settings.community.access,
+    title: "Access",
+    icon: faLockKeyhole,
   },
   {
     link: routes.settings.community.streams,

@@ -8,6 +8,7 @@ interface ButtonProps extends InputHTMLAttributes<HTMLButtonElement> {
   width?: Size;
   align?: "center" | "left" | "right";
   children: React.ReactNode;
+  butSize?: "lg" | "md" | "sm" | "";
 }
 
 const Button: React.FC<ButtonProps> = (props) => {
@@ -21,6 +22,7 @@ const Button: React.FC<ButtonProps> = (props) => {
     type,
     disabled,
     align,
+    butSize = "",
     ...buttonProps
   } = props;
 
@@ -40,7 +42,7 @@ const Button: React.FC<ButtonProps> = (props) => {
     <button
       className={`${styles[`btn${variantClass}-${color}`]} ${
         fullWidth ? styles.fullWidth : ""
-      } ${disabled ? styles.disabled : ""} ${className ? className : ""}`}
+      } ${disabled ? styles.disabled : ""} ${className ? className : ""} ${styles[butSize]}`}
       {...buttonProps}
       style={{ width, textAlign: align, ...buttonProps.style }}
     >
