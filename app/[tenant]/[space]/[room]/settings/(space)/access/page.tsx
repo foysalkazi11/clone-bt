@@ -98,6 +98,7 @@ const SpaceAccess = ({ params }: PageProps) => {
     variables: { input: spaceSettingsInput },
     onCompleted: (data) => {
       const settings = data.getASpaceHubSetting.settings;
+
       methods.reset({
         link: shareLink,
         embeddedCode: embedLink,

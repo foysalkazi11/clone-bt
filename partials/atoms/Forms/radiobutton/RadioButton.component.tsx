@@ -32,6 +32,8 @@ const RadioButton = (props: RadioButtonProps) => {
   if (formContext && name) {
     register = formContext.register;
   }
+  // console.log({ register: typeof register === "function" });
+  const isRegistered = typeof register === "function";
 
   const isObj = options.length > 0 && typeof options[0] === "object";
 
@@ -42,31 +44,42 @@ const RadioButton = (props: RadioButtonProps) => {
         className={styles.radioButtonContainer}
         style={radioButtonsContainerStyle}
       >
-        {options &&
-          options.map((option, index) => {
-            const id = isObj ? (option as Option).id : (option as string);
-            const value = isObj ? (option as Option).value : (option as string);
-            return (
-              <label
-                key={value}
-                htmlFor={id}
-                className={`${styles.custom_radio}`}
-              >
-                <input
-                  type="radio"
-                  id={id}
-                  name={name}
-                  value={value}
-                  checked={selected === value}
-                  {...InputProps}
-                  {...register(name)}
-                />
-                <div className={styles.custom_radio_content}>
-                  <h5>{id}</h5>
-                </div>
-              </label>
-            );
-          })}
+        {options.length
+          ? options.map((option, index) => {
+              const id = isObj ? (option as Option).id : (option as string);
+              const value = isObj
+                ? (option as Option).value
+                : (option as string);
+              let inputProps: React.ComponentPropsWithRef<"input"> =
+                isRegistered
+                  ? {
+                      ...register(name),
+                    }
+                  : {
+                      checked: value === selected,
+                    };
+
+              return (
+                <label
+                  key={value}
+                  htmlFor={id}
+                  className={`${styles.custom_radio}`}
+                >
+                  <input
+                    type="radio"
+                    id={id}
+                    name={name}
+                    value={value}
+                    {...InputProps}
+                    {...inputProps}
+                  />
+                  <div className={styles.custom_radio_content}>
+                    <h5>{id}</h5>
+                  </div>
+                </label>
+              );
+            })
+          : null}
       </div>
     </div>
   );
