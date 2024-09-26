@@ -47,7 +47,7 @@ const MeetupMirror = ({
   const { room, meetup, space } = useParams();
   const navigate = useNavigation();
   const isRoom = room !== "room";
-  const isMeetup = meetup !== "meetup";
+  const isMeetup = meetup ? meetup !== "meetup" : false;
   const router = useRouter();
 
   const methods = useForm({

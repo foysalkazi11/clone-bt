@@ -21,7 +21,7 @@ const MeetHome = () => {
   const router = useRouter();
 
   const isRoom = room !== "room";
-  const isMeetup = meetup !== "meetup";
+  const isMeetup = meetup ? meetup !== "meetup" : false;
 
   const streamRoute = navigate.toSpace(
     {

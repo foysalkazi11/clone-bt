@@ -24,7 +24,7 @@ const ContentDetails = ({ params, searchParams }: PageProps) => {
   const { media, thumbnail, icon, userName, userImage, data, loading } =
     useGetAMediaData(mediaId);
   const isRoom = params?.room !== "room";
-  const isMeetup = params?.meetup !== "meetup";
+  const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
   const paramsMediaId = searchParams?.mediaId;
 
   const backRoute = toSpace(

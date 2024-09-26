@@ -40,9 +40,9 @@ const ThreadView = ({
     };
   }, [closePanel, mediaId, openPanel]);
 
-  if (pathname.includes("/settings")) {
-    return null;
-  }
+  // if (pathname.includes("/settings")) {
+  //   return null;
+  // }
 
   return (
     <div style={getCenterWidth(left, right, isMd)} {...centerPanel}>

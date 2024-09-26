@@ -6,6 +6,8 @@ import ProfileSettings, {
 } from "@atomic/templates/profileSettings/ProfileSettings.component";
 import { EDIT_ROOM, GET_ROOM } from "@graphql/room.graphql";
 import React from "react";
+import SettingPageWrapper from "../../../SettingPageWrapper";
+import { faCircleUser } from "@fortawesome/pro-light-svg-icons";
 
 const RoomProfile = () => {
   const { name, description, roomImage, discoveryImage, spaceId, slug } =
@@ -73,7 +75,16 @@ const RoomProfile = () => {
     ],
   );
 
-  return <ProfileSettings {...updateProfileProps} />;
+  return (
+    <SettingPageWrapper
+      headerProps={{
+        middleIcon: faCircleUser,
+        middleText: updateProfileProps.headerTitle,
+      }}
+    >
+      <ProfileSettings {...updateProfileProps} />
+    </SettingPageWrapper>
+  );
 };
 
 export default RoomProfile;

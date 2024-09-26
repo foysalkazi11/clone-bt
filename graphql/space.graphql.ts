@@ -234,6 +234,7 @@ query GetASpaceHubSetting($input: SpaceHubSettingInput!) {
         location
       }
       spaceAccess
+      enablingAddingMembers
     }
   }
 }
@@ -260,6 +261,7 @@ mutation EditAHubSetting($input: EditAHubSettingInput!) {
         location
       }
       spaceAccess
+      enablingAddingMembers
     }
   }
 }

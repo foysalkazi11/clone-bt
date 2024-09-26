@@ -1,15 +1,15 @@
 import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
 import { SPACE_USER_TYPE, TENANT_USER_TYPE } from "data/users";
 import { useParams } from "next/navigation";
-import React, { useContext } from "react";
+import React from "react";
 import styles from "./ParticipantAccess.module.scss";
 import { RoleType } from "@type/graphql";
-import { useFormContext } from "react-hook-form";
 
 const ParticipantAccess = () => {
-  const { space } = useParams();
+  const { space, room, meetup } = useParams();
   const isSpace = space !== "home";
-  const methods = useFormContext();
+  const isRoom = room !== "room";
+  const isMeetup = meetup ? meetup !== "meetup" : false;
 
   const role = isSpace ? SPACE_USER_TYPE : TENANT_USER_TYPE;
   const onChange = (fieldName: string, fieldValue: string) => {
@@ -19,13 +19,16 @@ const ParticipantAccess = () => {
     <div>
       <h3 className={styles.participantAccessTitle}>Participant Access</h3>
       <div className={styles.participantAccessContainer}>
-        <SingleAccess
-          name="Create Rooms"
-          inputName="participantAccess.creatingRoom"
-          value={RoleType.User}
-          onChange={onChange}
-          role={role}
-        />
+        {!isRoom && !isMeetup && (
+          <SingleAccess
+            name="Create Rooms"
+            inputName="participantAccess.creatingRoom"
+            value={RoleType.User}
+            onChange={onChange}
+            role={role}
+          />
+        )}
+
         <SingleAccess
           name="Publish Post"
           inputName="participantAccess.publishingPosts"
@@ -47,13 +50,15 @@ const ParticipantAccess = () => {
           onChange={onChange}
           role={role}
         />
-        <SingleAccess
-          name="create Meetups"
-          inputName="participantAccess.creatingMeetups"
-          value={RoleType.User}
-          onChange={onChange}
-          role={role}
-        />
+        {!isMeetup && (
+          <SingleAccess
+            name="create Meetups"
+            inputName="participantAccess.creatingMeetups"
+            value={RoleType.User}
+            onChange={onChange}
+            role={role}
+          />
+        )}
         <SingleAccess
           name="Apps"
           inputName="participantAccess.apps"

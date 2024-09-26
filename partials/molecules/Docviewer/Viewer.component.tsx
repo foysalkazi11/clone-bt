@@ -60,7 +60,7 @@ export const EmbedViewer = (props: ViewerProps) => {
   const { toSpace } = useNavigation();
   const params = useParams();
   const isRoom = params?.room !== "room";
-  const isMeetup = params?.meetup !== "meetup";
+  const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
   const shelves = useShelves();
   const toggleShelf = useShelf(shelves);
   if (!content) return;
