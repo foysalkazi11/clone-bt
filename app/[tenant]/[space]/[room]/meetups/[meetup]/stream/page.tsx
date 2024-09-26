@@ -4,7 +4,9 @@ import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import React from "react";
 import styles from "./page.module.scss";
 
-const Stream = () => {
+const Stream = ({ params }: PageProps) => {
+  // console.log({ params });
+
   return (
     <React.Fragment>
       <Actionbar title="Stream" />

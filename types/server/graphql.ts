@@ -278,6 +278,7 @@ export type CreateEditGroup = {
 
 export type CreateEditHubSettingInput = {
   embeddedCode: Scalars["String"]["input"];
+  enablingAddingMembers: Scalars["Boolean"]["input"];
   link: Scalars["String"]["input"];
   participantAccess: ParticipantAccessInput;
   profileVisibility: ProfileVisibilityInput;
@@ -297,6 +298,7 @@ export type CreateEditMediaFileInput = {
 
 export type CreateEditMeetup = {
   description?: InputMaybe<Scalars["String"]["input"]>;
+  meetStatus?: InputMaybe<MeetStatusEnum>;
   meetupDateString?: InputMaybe<Scalars["String"]["input"]>;
   meetupDuration?: InputMaybe<Scalars["Float"]["input"]>;
   meetupTime?: InputMaybe<Scalars["String"]["input"]>;
@@ -414,13 +416,14 @@ export type CreateEditUser = {
 export type CreateNewMeetupInput = {
   createdBy?: InputMaybe<Scalars["ID"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  meetStatus?: InputMaybe<MeetStatusEnum>;
   meetupDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
   meetupDateString: Scalars["String"]["input"];
-  meetupDuration: Scalars["Float"]["input"];
-  meetupTime: Scalars["String"]["input"];
+  meetupDuration?: InputMaybe<Scalars["Float"]["input"]>;
+  meetupTime?: InputMaybe<Scalars["String"]["input"]>;
   meetupType: MeetupTypeEnum;
   name: Scalars["String"]["input"];
-  recording: Recording;
+  recording?: InputMaybe<Recording>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["ID"]["input"]>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
@@ -993,6 +996,7 @@ export type GuestFacilitator = {
 export type HubSetting = {
   __typename?: "HubSetting";
   embeddedCode?: Maybe<Scalars["String"]["output"]>;
+  enablingAddingMembers?: Maybe<Scalars["Boolean"]["output"]>;
   link?: Maybe<Scalars["String"]["output"]>;
   participantAccess?: Maybe<ParticipantAccess>;
   profileVisibility?: Maybe<ProfileVisibility>;
@@ -1343,12 +1347,20 @@ export type MediaWithPagination = {
   total: Scalars["Float"]["output"];
 };
 
+export enum MeetStatusEnum {
+  Closed = "CLOSED",
+  Created = "CREATED",
+  Scheduled = "SCHEDULED",
+  Started = "STARTED",
+}
+
 export type Meetup = {
   __typename?: "Meetup";
   _id: Scalars["ID"]["output"];
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   createdBy?: Maybe<Member>;
   description: Scalars["String"]["output"];
+  meetStatus?: Maybe<MeetStatusEnum>;
   meetupDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
   meetupDateString: Scalars["String"]["output"];
   meetupDuration: Scalars["Float"]["output"];
@@ -6219,6 +6231,7 @@ export type GetASpaceHubSettingQuery = {
       embeddedCode?: string | null;
       link?: string | null;
       spaceAccess?: SpaceAccessEnum | null;
+      enablingAddingMembers?: boolean | null;
       participantAccess?: {
         __typename?: "ParticipantAccess";
         creatingMeetups?: TenantRoleType | null;
@@ -6253,6 +6266,7 @@ export type EditAHubSettingMutation = {
       embeddedCode?: string | null;
       link?: string | null;
       spaceAccess?: SpaceAccessEnum | null;
+      enablingAddingMembers?: boolean | null;
       participantAccess?: {
         __typename?: "ParticipantAccess";
         creatingMeetups?: TenantRoleType | null;
@@ -17415,6 +17429,10 @@ export const GetASpaceHubSettingDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "spaceAccess" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "enablingAddingMembers" },
+                      },
                     ],
                   },
                 },
@@ -17553,6 +17571,10 @@ export const EditAHubSettingDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "spaceAccess" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "enablingAddingMembers" },
                       },
                     ],
                   },

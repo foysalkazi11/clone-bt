@@ -43,7 +43,7 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
   const { room, meetup, space } = useParams();
   const navigate = useNavigation();
   const isRoom = room !== "room";
-  const isMeetup = meetup !== "meetup";
+  const isMeetup = meetup ? meetup !== "meetup" : false;
 
   console.log("meetup mirror..........");
   console.log({

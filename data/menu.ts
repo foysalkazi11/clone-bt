@@ -21,6 +21,7 @@ import {
   faBarsStaggered,
   faSquareUser,
   faUser,
+  faLockKeyhole,
 } from "@fortawesome/pro-light-svg-icons";
 import { SpaceType } from "@type/graphql";
 import routes from "routes";
@@ -156,4 +157,9 @@ export const LIBRARY_MENU_FOR_MEETUP: TLink[] = [
 
 export const SETTINGS_MENU_FOR_MEETUP: TLink[] = [
   { link: routes.settings_meetup.mirror, title: "Mirror", icon: faSquarePen },
+  // {
+  //   link: routes.settings.community.access,
+  //   title: "Access",
+  //   icon: faLockKeyhole,
+  // },
 ];

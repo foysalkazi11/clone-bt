@@ -46,7 +46,7 @@ function GeneralTextField(
         <div className={`${styles.inputWithIcon} ${styles[border]}`}>
           <input
             name={name}
-            className={`${styles.input} `}
+            className={`${styles.input}`}
             type={type}
             placeholder={placeholder}
             ref={ref}

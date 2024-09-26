@@ -162,4 +162,9 @@ const ROOM_SETTINGS_MENU = [
     title: "Participant",
     icon: faCircleUser,
   },
+  {
+    link: routes.settings.community.access,
+    title: "Access",
+    icon: faLockKeyhole,
+  },
 ];

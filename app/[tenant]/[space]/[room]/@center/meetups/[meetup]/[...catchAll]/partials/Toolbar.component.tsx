@@ -80,7 +80,7 @@ const Toolbar = () => {
   const { space, tenant, room, meetup } = useParams();
   const { state, actions } = useMeetup();
   const isRoom = room !== "room";
-  const isMeetup = meetup !== "meetup";
+  const isMeetup = meetup ? meetup !== "meetup" : false;
 
   console.log("..........");
   console.log({

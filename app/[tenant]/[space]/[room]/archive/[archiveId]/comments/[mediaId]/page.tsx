@@ -108,7 +108,7 @@ const MediaComments = ({ params, searchParams }: PageProps) => {
   ]);
 
   const isRoom = params?.room !== "room";
-  const isMeetup = params?.meetup !== "meetup";
+  const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
   const paramsMediaId = searchParams?.mediaId;
 
   const backRoute = toSpace(

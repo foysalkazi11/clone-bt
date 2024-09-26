@@ -68,7 +68,7 @@ const LibraryMenu = (props: LibraryMenuProps) => {
     Params & { archiveId: string }
   >();
   const isRoom = room !== "room";
-  const isMeetup = meetup !== "meetup";
+  const isMeetup = meetup ? meetup !== "meetup" : false;
   const archives = useShelves();
   const { notification, onResetNotification } = useNotification();
 
@@ -123,7 +123,7 @@ export const SettingsMenu = ({ activeMenu, menus }: SettingsMenuProps) => {
   const navigate = useNavigation();
   const { space, room, meetup } = useParams<Params>();
   const isRoom = room !== "room";
-  const isMeetup = meetup !== "meetup";
+  const isMeetup = meetup ? meetup !== "meetup" : false;
   return (
     <div className={styles.menuScroll}>
       {menus.map((menu) => (

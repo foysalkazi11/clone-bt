@@ -82,7 +82,7 @@ const ContentList = (props: ContentListProps) => {
   const router = useRouter();
   const pathname = usePathname();
   const isRoom = params?.room !== "room";
-  const isMeetup = params?.meetup !== "meetup";
+  const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
   const navigate = useNavigation();
   const searchParams: any = useSearchParams();
   const paramsMediaId = searchParams.get("mediaId");

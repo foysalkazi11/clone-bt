@@ -70,7 +70,7 @@ export const DetailsAndCommentsRoute = (content: ContentFragment) => {
   const { toSpace } = useNavigation();
 
   const isRoom = params?.room !== "room";
-  const isMeetup = params?.meetup !== "meetup";
+  const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
 
   const details = toSpace(
     {

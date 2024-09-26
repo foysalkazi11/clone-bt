@@ -2,7 +2,6 @@
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
 import React, { Fragment } from "react";
 import styles from "./Access.module.scss";
-import routes from "routes";
 import { useSpace, useSpaceDispatch } from "context/Space.context";
 import { CreateEditSpace } from "@type/graphql";
 import { useParams } from "next/navigation";
@@ -10,6 +9,8 @@ import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
 import { SPACE_ACCESS } from "data/spaces";
 import useEditSpace from "hooks/api/useEditSpace";
 import { useFormContext } from "react-hook-form";
+import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
+import useAccessLink from "hooks/interface/useAccessLink";
 
 interface SpaceAccessProps {
   params: Params;
@@ -20,7 +21,7 @@ const Access = () => {
   const dispatch = useSpaceDispatch();
   const methods = useFormContext();
 
-  const { shareLink, embedLink } = getAccess(params);
+  const { shareLink, embedLink } = useAccessLink(params);
 
   const { handleEditSpace } = useEditSpace();
 
@@ -55,6 +56,15 @@ const Access = () => {
               name="spaceAccess"
               selected={methods.watch("spaceAccess")}
               // onChange={(e) => onAccessChange(e, "spaceAccess")}
+            />
+          </fieldset>
+
+          <fieldset className={styles.access__toggle}>
+            <label>Enable adding Members from space</label>
+            <Togglebutton
+              // checked={settings.profileView}
+              // onChange={(e) => onSettingChange(e, "profileView")}
+              name="enablingAddingMembers"
             />
           </fieldset>
 
@@ -119,13 +129,6 @@ const Access = () => {
       </Fragment>
     </SpaceWrapper>
   );
-};
-
-const getAccess = (params: Params) => {
-  const { tenant, spaceType, space } = params;
-  const SPACE_LINK = `${process.env.NEXT_PUBLIC_HOSTING_DOMAIN}/${tenant}/${space}/${routes.library.meetups}`;
-  const SPACE_EMBED = `<iframe src="${process.env.NEXT_PUBLIC_HOSTING_DOMAIN}/${tenant}/${space}" width="100%" height="100%" />`;
-  return { shareLink: SPACE_LINK, embedLink: SPACE_EMBED };
 };
 
 export default Access;
