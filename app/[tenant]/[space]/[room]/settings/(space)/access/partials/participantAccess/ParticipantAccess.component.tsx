@@ -61,7 +61,7 @@ const ParticipantAccess = () => {
         )}
         <SingleAccess
           name="Apps"
-          inputName="participantAccess.apps"
+          inputName="participantAccess.app"
           value={RoleType.User}
           onChange={onChange}
           role={role}

@@ -41,6 +41,7 @@ const accessSchema = z.object({
     libraryCollection: z.nativeEnum(TenantRoleType),
     invitingParticipants: z.nativeEnum(TenantRoleType),
     creatingMeetups: z.nativeEnum(TenantRoleType),
+    app: z.nativeEnum(TenantRoleType),
   }),
   profileVisibility: z.object({
     isTurnedOn: z.boolean(),
@@ -62,6 +63,7 @@ let accessDefault: TAccess = {
     libraryCollection: TenantRoleType.User,
     invitingParticipants: TenantRoleType.User,
     creatingMeetups: TenantRoleType.User,
+    app: TenantRoleType.User,
   },
   profileVisibility: {
     isTurnedOn: true,
@@ -111,6 +113,7 @@ const SpaceAccess = ({ params }: PageProps) => {
           invitingParticipants:
             settings.participantAccess?.invitingParticipants!,
           creatingMeetups: settings.participantAccess?.creatingMeetups!,
+          app: settings.participantAccess?.app!,
         },
         profileVisibility: {
           isTurnedOn: settings.profileVisibility?.isTurnedOn!,

@@ -31,6 +31,12 @@ export type Scalars = {
   AWSDateTime: { input: any; output: any };
 };
 
+export type AcceptRequestAccessInput = {
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
+  userId: Scalars["String"]["input"];
+};
+
 export type AcceptTenantInviteInput = {
   email: Scalars["String"]["input"];
   inviteId: Scalars["String"]["input"];
@@ -138,18 +144,11 @@ export type BasicMediaDataType = {
 
 export type BasicMeetup = {
   __typename?: "BasicMeetup";
-  _id: Scalars["ID"]["output"];
-  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  _id?: Maybe<Scalars["ID"]["output"]>;
   description?: Maybe<Scalars["String"]["output"]>;
-  meetupDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
-  meetupDateString?: Maybe<Scalars["String"]["output"]>;
-  meetupDuration?: Maybe<Scalars["Float"]["output"]>;
-  meetupTime?: Maybe<Scalars["String"]["output"]>;
-  meetupType: MeetupTypeEnum;
-  name: Scalars["String"]["output"];
-  recording?: Maybe<Recording>;
-  slug: Scalars["String"]["output"];
-  updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  meetId?: Maybe<Scalars["String"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
+  slug?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type BasicRoom = {
@@ -294,6 +293,15 @@ export type CreateEditMediaFileInput = {
   name?: InputMaybe<Scalars["String"]["input"]>;
   pricing?: InputMaybe<MediaPricingInput>;
   tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
+};
+
+export type CreateEditMeetStreamInput = {
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  meetStatus?: InputMaybe<MeetStatusEnum>;
+  meetUsersType?: InputMaybe<MeetUsersTypeEnum>;
+  meetupType?: InputMaybe<MeetupTypeEnum>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  users?: InputMaybe<Array<Scalars["String"]["input"]>>;
 };
 
 export type CreateEditMeetup = {
@@ -607,6 +615,11 @@ export type EditGroup = {
 export type EditMediaFileInput = {
   editId: Scalars["String"]["input"];
   editableObject: CreateEditMediaFileInput;
+};
+
+export type EditMeetStreamInput = {
+  createEditMeetStream: CreateEditMeetStreamInput;
+  editId: Scalars["ID"]["input"];
 };
 
 export type EditMeetup = {
@@ -1089,6 +1102,7 @@ export enum InviteStatusType {
   Expired = "EXPIRED",
   Pending = "PENDING",
   Rejected = "REJECTED",
+  Requested = "REQUESTED",
 }
 
 export type InviteToSpaceUser = {
@@ -1347,11 +1361,47 @@ export type MediaWithPagination = {
   total: Scalars["Float"]["output"];
 };
 
+export type MeetForStream = {
+  __typename?: "MeetForStream";
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  createdBy?: Maybe<Member>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  meetId: Scalars["String"]["output"];
+  meetStatus: MeetStatusEnum;
+  meetupType: MeetupTypeEnum;
+  name: Scalars["String"]["output"];
+  roomId?: Maybe<BasicRoom>;
+  spaceId: BasicSpace;
+};
+
+export type MeetForStreamInput = {
+  createdBy: Scalars["ID"]["input"];
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  meetId: Scalars["String"]["input"];
+  meetStatus?: InputMaybe<MeetStatusEnum>;
+  meetUsersType: MeetUsersTypeEnum;
+  meetupType: MeetupTypeEnum;
+  name: Scalars["String"]["input"];
+  room?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["ID"]["input"]>;
+  space: Scalars["String"]["input"];
+  spaceId?: InputMaybe<Scalars["ID"]["input"]>;
+  tenant: Scalars["String"]["input"];
+  tenantId?: InputMaybe<Scalars["ID"]["input"]>;
+  users?: InputMaybe<Array<Scalars["String"]["input"]>>;
+};
+
 export enum MeetStatusEnum {
   Closed = "CLOSED",
   Created = "CREATED",
   Scheduled = "SCHEDULED",
   Started = "STARTED",
+}
+
+export enum MeetUsersTypeEnum {
+  Custom = "CUSTOM",
+  EntityType = "ENTITY_TYPE",
+  SelectFromEntity = "SELECT_FROM_ENTITY",
 }
 
 export type Meetup = {
@@ -1609,6 +1659,7 @@ export type Mutation = {
    */
   DONT_USE_THIS: Scalars["String"]["output"];
   acceptInviteSystemRole: Scalars["String"]["output"];
+  acceptRequestAccess: Scalars["String"]["output"];
   acceptRoomInvite: Scalars["String"]["output"];
   acceptSpaceInvite: Scalars["String"]["output"];
   acceptTenantInvite: Scalars["String"]["output"];
@@ -1644,6 +1695,7 @@ export type Mutation = {
   createNewGroup: Group;
   /**   Media Data */
   createNewMediaData: MediaTypesWithNextToken;
+  createNewMeetForStream: Scalars["String"]["output"];
   /**
    *   Emoji
    *  addEmojis(input: AddEmojiInput!): String!
@@ -1680,6 +1732,8 @@ export type Mutation = {
   /**   space settings */
   editAHubSetting: HubSettingPopulated;
   editAMediaData: MediaDataType;
+  /**   Meet Stream */
+  editAMeetForStream: Scalars["String"]["output"];
   editAMeetup: Meetup;
   editAMessage: Message;
   editASpace: Space;
@@ -1692,6 +1746,7 @@ export type Mutation = {
   joinASpace: Scalars["String"]["output"];
   leaveASpace: Scalars["String"]["output"];
   muteASpace: Scalars["Boolean"]["output"];
+  removeAMeetForStream: Scalars["String"]["output"];
   removeASpace: Scalars["String"]["output"];
   removeAllInternalEntity: Scalars["String"]["output"];
   removeAllTenantMedias: Scalars["String"]["output"];
@@ -1699,6 +1754,7 @@ export type Mutation = {
   removeMemberFromASpaceRoom: Scalars["String"]["output"];
   removeUserFromTenant: Scalars["String"]["output"];
   removeUsers: Scalars["String"]["output"];
+  requestSpaceAccess: Scalars["String"]["output"];
   toggleMuteStatusForABlog: Scalars["Boolean"]["output"];
   toggleMuteStatusForAMedia: Scalars["Boolean"]["output"];
   togglePinMessage: Scalars["Boolean"]["output"];
@@ -1722,6 +1778,10 @@ export type Mutation = {
 
 export type MutationAcceptInviteSystemRoleArgs = {
   token: Scalars["String"]["input"];
+};
+
+export type MutationAcceptRequestAccessArgs = {
+  input: AcceptRequestAccessInput;
 };
 
 export type MutationAcceptRoomInviteArgs = {
@@ -1811,6 +1871,10 @@ export type MutationCreateNewGroupArgs = {
 
 export type MutationCreateNewMediaDataArgs = {
   input: NewMediaDataInput;
+};
+
+export type MutationCreateNewMeetForStreamArgs = {
+  input: MeetForStreamInput;
 };
 
 export type MutationCreateNewMeetupArgs = {
@@ -1905,6 +1969,10 @@ export type MutationEditAMediaDataArgs = {
   input: EditMediaFileInput;
 };
 
+export type MutationEditAMeetForStreamArgs = {
+  input: EditMeetStreamInput;
+};
+
 export type MutationEditAMeetupArgs = {
   input: EditMeetup;
 };
@@ -1953,6 +2021,10 @@ export type MutationMuteASpaceArgs = {
   input: LeaveASpaceInput;
 };
 
+export type MutationRemoveAMeetForStreamArgs = {
+  meetId: Scalars["String"]["input"];
+};
+
 export type MutationRemoveASpaceArgs = {
   spaceId: Scalars["String"]["input"];
 };
@@ -1979,6 +2051,10 @@ export type MutationRemoveUserFromTenantArgs = {
 
 export type MutationRemoveUsersArgs = {
   input: RemoveUsersInput;
+};
+
+export type MutationRequestSpaceAccessArgs = {
+  input: RequestAccessInput;
 };
 
 export type MutationToggleMuteStatusForABlogArgs = {
@@ -2106,6 +2182,7 @@ export enum NotificationTypeEnum {
 
 export type ParticipantAccess = {
   __typename?: "ParticipantAccess";
+  app?: Maybe<TenantRoleType>;
   creatingMeetups?: Maybe<TenantRoleType>;
   creatingRoom?: Maybe<TenantRoleType>;
   invitingParticipants?: Maybe<TenantRoleType>;
@@ -2114,6 +2191,7 @@ export type ParticipantAccess = {
 };
 
 export type ParticipantAccessInput = {
+  app: TenantRoleType;
   creatingMeetups: TenantRoleType;
   creatingRoom: TenantRoleType;
   invitingParticipants: TenantRoleType;
@@ -2632,6 +2710,11 @@ export type ReplyMessageInput = {
   parentId: Scalars["String"]["input"];
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
+};
+
+export type RequestAccessInput = {
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
 };
 
 export enum RoleType {
@@ -3495,7 +3578,11 @@ export type BreadcrumbQuery = {
       spaceType: string;
     };
     room?: { __typename?: "BasicRoom"; name: string; slug: string } | null;
-    meetup?: { __typename?: "BasicMeetup"; slug: string; name: string } | null;
+    meetup?: {
+      __typename?: "BasicMeetup";
+      slug?: string | null;
+      name?: string | null;
+    } | null;
     bRoom?: { __typename?: "BasicBRoom"; slug: string; name: string } | null;
   };
 };
@@ -6239,6 +6326,7 @@ export type GetASpaceHubSettingQuery = {
         invitingParticipants?: TenantRoleType | null;
         libraryCollection?: TenantRoleType | null;
         publishingPosts?: TenantRoleType | null;
+        app?: TenantRoleType | null;
       } | null;
       profileVisibility?: {
         __typename?: "ProfileVisibility";
@@ -6274,6 +6362,7 @@ export type EditAHubSettingMutation = {
         invitingParticipants?: TenantRoleType | null;
         libraryCollection?: TenantRoleType | null;
         publishingPosts?: TenantRoleType | null;
+        app?: TenantRoleType | null;
       } | null;
       profileVisibility?: {
         __typename?: "ProfileVisibility";
@@ -17390,6 +17479,10 @@ export const GetASpaceHubSettingDocument = {
                               kind: "Field",
                               name: { kind: "Name", value: "publishingPosts" },
                             },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "app" },
+                            },
                           ],
                         },
                       },
@@ -17532,6 +17625,10 @@ export const EditAHubSettingDocument = {
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "publishingPosts" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "app" },
                             },
                           ],
                         },

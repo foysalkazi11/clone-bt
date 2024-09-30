@@ -225,6 +225,7 @@ query GetASpaceHubSetting($input: SpaceHubSettingInput!) {
         invitingParticipants
         libraryCollection
         publishingPosts
+        app
       }
       profileVisibility {
         directMeet
@@ -252,6 +253,7 @@ mutation EditAHubSetting($input: EditAHubSettingInput!) {
         invitingParticipants
         libraryCollection
         publishingPosts
+        app
       }
       profileVisibility {
         directMeet
