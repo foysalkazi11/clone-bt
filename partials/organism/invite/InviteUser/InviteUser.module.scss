@@ -161,7 +161,7 @@
     width: 100%;
   }
   &__userRole {
-    width: 13rem;
+    // width: 13rem;
     flex-shrink: 0;
     @include respond("md") {
       width: 100%;

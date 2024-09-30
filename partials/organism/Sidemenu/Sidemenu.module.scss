@@ -111,11 +111,14 @@
     flex-grow: 1;
     text-align: left;
   }
+  // &:hover {
+  //   background-color: light-dark(
+  //     var(--background-light),
+  //     var(--background-dark)
+  //   );
+  // }
   &:hover {
-    background-color: light-dark(
-      var(--background-light),
-      var(--background-dark)
-    );
+    background-color: var(--background-dark);
   }
   &--active,
   &--active:hover {
