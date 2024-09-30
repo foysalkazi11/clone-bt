@@ -42,8 +42,8 @@ import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
 import { UseData } from "@atomic/organism/invite/InviteUser/InviteUser.component";
 import Button from "@atomic/atoms/Button/Button.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-// import ParticipantList from "./partials/participantList/ParticipantList.component";
-// import CollectionList from "./partials/groupList/GroupList.component";
+import ParticipantList from "./partials/participantList/ParticipantList.component";
+import CollectionList from "./partials/groupList/GroupList.component";
 
 const spaceSchema = z.object({
   name: z.string().trim().min(1, { message: "Required" }),
@@ -399,7 +399,7 @@ const Group = ({
         />
       </div>
 
-      {/* {toggler ? (
+      {toggler ? (
         <CollectionList
           toggleCollectionPanel={toggleCollectionPanel}
           selectedCollections={selectedCollections}
@@ -420,7 +420,7 @@ const Group = ({
             isOpenParticipantListPanel={isOpenParticipantListPanel}
           />
         </>
-      )} */}
+      )}
     </div>
   );
 };

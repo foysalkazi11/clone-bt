@@ -88,6 +88,71 @@
   }
 }
 
+.group {
+  margin-top: 2rem;
+  &__field {
+    position: relative;
+    border: 1px solid #d6d6d6;
+    width: 100%;
+    display: block;
+    padding: 5px;
+    border-radius: 5px;
+  }
+  &__input {
+    width: 100%;
+    border: none;
+    padding: 1rem;
+    padding-left: 4rem;
+    color: #707070;
+    &:focus {
+      outline: none;
+    }
+  }
+  &__search {
+    position: absolute;
+    left: 1.5rem;
+    top: 50%;
+    transform: translateY(-55%);
+    color: #707070;
+  }
+  &__addBtn {
+    position: absolute;
+    right: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: var(--secondary-color);
+    color: white;
+    height: calc(100% - 10px);
+    width: 8rem;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    svg {
+      margin-right: 1rem;
+    }
+  }
+  &__list {
+    margin-top: 3rem;
+    border: 1px solid #d6d6d6;
+    padding: 1rem;
+    border-radius: 5px;
+    min-height: 10rem;
+    legend {
+      color: var(--foreground-dark);
+      font-size: 1.4rem;
+    }
+  }
+  &__selectedCollectionContainer {
+    width: 100%;
+    display: flex;
+    height: auto;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+}
+
 .togglerContainer {
   width: 100%;
   max-width: 100%;

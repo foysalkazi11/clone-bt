@@ -298,7 +298,7 @@ const Summary = (props: UserQuery["getUserInfo"]) => {
         )}
       </Upload>
       <div className={styles.summary__info}>
-        <h2>{props?.displayName}</h2>
+        <h2>{`${props?.firstName} ${props?.lastName}`} </h2>
         <p>{capitalizeFirstLetter(props?.role?.toLowerCase() || "")}</p>
         <p>{props?.email}</p>
       </div>
