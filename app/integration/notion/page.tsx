@@ -24,11 +24,11 @@ const NotionIntegration = () => {
     }
   }, [searchParams]);
 
-  useEffect(() => {
-    if (sessionStorage.getItem("notion_token")) {
-      redirect("/blending/home/apps/notion");
-    }
-  });
+  // useEffect(() => {
+  //   if (sessionStorage.getItem("notion_token")) {
+  //     redirect("/blending/home/apps/notion");
+  //   }
+  // });
 
   return <div>Authenticating...</div>;
 };
