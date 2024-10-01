@@ -1862,9 +1862,9 @@
   resolved "https://registry.yarnpkg.com/@base2/pretty-print-object/-/pretty-print-object-1.0.1.tgz#371ba8be66d556812dc7fb169ebc3c08378f69d4"
   integrity sha512-4iri8i1AqYHJE2DstZYkyEprg6Pq6sKx3xn5FpySk9sNhH7qN2LLlHJCfDTZRILNwQNPD7mATWM0TBui7uC1pA==
 
-"@bigtopa/meetup-react@./pack/bigtopa-meetup-react-0.1.0-beta.3.tgz":
-  version "0.1.0-beta.3"
-  resolved "./pack/bigtopa-meetup-react-0.1.0-beta.3.tgz#bfb30bc75977a31b4e7bd4dadc7c2ff0b8ed17ed"
+"@bigtopa/meetup-react@./pack/bigtopa-meetup-react-0.1.0-beta.4.tgz":
+  version "0.1.0-beta.4"
+  resolved "./pack/bigtopa-meetup-react-0.1.0-beta.4.tgz#4fdbdab9abd2cb4bddcc1d425f57f75b74041c45"
   dependencies:
     axios "^1.7.7"
     jose "^5.8.0"
@@ -1872,6 +1872,19 @@
     rxjs "^7.8.1"
     socket.io-client "^4.7.5"
 
+<<<<<<< HEAD
+=======
+"@bigtopa/meetup-react@./pack/bigtopa-meetup-react-0.1.0-beta.5.tgz":
+  version "0.1.0-beta.5"
+  resolved "./pack/bigtopa-meetup-react-0.1.0-beta.5.tgz#ec253f58d6ac78e6194e9adca949cdfc70812041"
+  dependencies:
+    axios "^1.7.7"
+    jose "^5.8.0"
+    livekit-client "^2.5.1"
+    rxjs "^7.8.1"
+    socket.io-client "^4.7.5"
+
+>>>>>>> 2c301688f88679af32f9d3d9a5d540888a8eeefb
 "@bufbuild/protobuf@^1.7.2":
   version "1.10.0"
   resolved "https://registry.yarnpkg.com/@bufbuild/protobuf/-/protobuf-1.10.0.tgz#1a67ac889c2d464a3492b3e54c38f80517963b16"

@@ -148,6 +148,7 @@
   width: 100%;
   max-width: 115rem;
   height: auto;
+  min-height: calc(100vh - (var(--header) * 2));
   background-color: var(--background-light);
   border: 1px solid var(--border);
   border-top: none;

@@ -6,6 +6,8 @@ import { EDIT_SPACE } from "@graphql/space.graphql";
 import ProfileSettings, {
   ProfileSettingsProps,
 } from "@atomic/templates/profileSettings/ProfileSettings.component";
+import SettingPageWrapper from "../../../SettingPageWrapper";
+import { faCircleUser } from "@fortawesome/pro-light-svg-icons";
 
 const SpaceProfile = ({ params }: PageProps) => {
   const { space } = useSpace();
@@ -47,7 +49,16 @@ const SpaceProfile = ({ params }: PageProps) => {
     [],
   );
 
-  return <ProfileSettings {...updateProfileProps} />;
+  return (
+    <SettingPageWrapper
+      headerProps={{
+        middleIcon: faCircleUser,
+        middleText: updateProfileProps.headerTitle,
+      }}
+    >
+      <ProfileSettings {...updateProfileProps} />
+    </SettingPageWrapper>
+  );
 };
 
 export default SpaceProfile;

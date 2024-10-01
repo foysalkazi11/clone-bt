@@ -145,12 +145,12 @@ const TenantProfile = ({ params }: PageProps) => {
             className={styles.spaceform}
             onSubmit={methods.handleSubmit(onEditTenant)}
           >
-            <HideOnMobile>
+            {/* <HideOnMobile>
               <header className="flex ai-center jc-between mb-30">
                 <h1 className={styles.spaceform__heading}>Profile Settings</h1>
                 <SaveButton loading={loading} />
               </header>
-            </HideOnMobile>
+            </HideOnMobile> */}
             <div
               className={`${styles.gridLayout} ${styles.gridLayout__responsiveMd}`}
             >
@@ -218,7 +218,7 @@ const TenantProfile = ({ params }: PageProps) => {
               </div>
             </div>
             <div className={styles.bottomSaveBtn}>
-              <SaveButton loading={loading} />
+              <SaveButton style={{ width: "22rem" }} loading={loading} />
             </div>
           </form>
         </FormProvider>
