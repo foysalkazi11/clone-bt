@@ -19,36 +19,36 @@ const Visibility = () => {
   const params: Params = useParams();
   const { space } = useSpace();
   const dispatch = useSpaceDispatch();
-  const { participantsSettings: settings } = space;
+  // const { participantsSettings: settings } = space;
   const { handleEditSpace } = useEditSpace();
-  const onSettingChange = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-    key: keyof ParticipantsSettingsInput,
-  ) => {
-    dispatch({
-      type: "SET_SPACE",
-      payload: {
-        ...space,
-        participantsSettings: {
-          ...space.participantsSettings,
-          [key]: e.target.checked,
-        },
-      },
-    });
-    await handleEditSpace({
-      editId: params.space,
-      editableObject: {
-        participantsSettings: {
-          chatHistory: settings.chatHistory,
-          directMessage: settings.directMessage,
-          meetCall: settings.meetCall,
-          location: settings.location,
-          profileView: settings.profileView,
-          [key]: e.target.checked,
-        },
-      },
-    });
-  };
+  // const onSettingChange = async (
+  //   e: React.ChangeEvent<HTMLInputElement>,
+  //   key: keyof ParticipantsSettingsInput,
+  // ) => {
+  //   dispatch({
+  //     type: "SET_SPACE",
+  //     payload: {
+  //       ...space,
+  //       participantsSettings: {
+  //         ...space.participantsSettings,
+  //         [key]: e.target.checked,
+  //       },
+  //     },
+  //   });
+  //   await handleEditSpace({
+  //     editId: params.space,
+  //     editableObject: {
+  //       participantsSettings: {
+  //         chatHistory: settings.chatHistory,
+  //         directMessage: settings.directMessage,
+  //         meetCall: settings.meetCall,
+  //         location: settings.location,
+  //         profileView: settings.profileView,
+  //         [key]: e.target.checked,
+  //       },
+  //     },
+  //   });
+  // };
 
   return (
     <SpaceWrapper>

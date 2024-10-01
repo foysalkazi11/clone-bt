@@ -37,10 +37,11 @@ import Tabs from "@atomic/atoms/Tabs/Tabs.component";
 interface PageProps {
   params: { profile: string; space: string; room: string };
 }
+
 const ProfileFeed = ({ params }: PageProps) => {
   const { space } = useSpace();
-  const { chatHistory, directMessage, location, meetCall } =
-    space.participantsSettings;
+  const { latestPostAndContent, directMessage, location, directMeet } =
+    space.hubSettingInfo!?.settings.profileVisibility;
 
   const pathname = usePathname();
   const navigation = useNavigation();
@@ -133,7 +134,7 @@ const ProfileFeed = ({ params }: PageProps) => {
             )}
           </div>
           <menu className={styles.summary__menu}>
-            {space.participantsSettings.directMessage}
+            {directMessage}
             {directMessage && (
               <Link
                 href={navigation.toSpace({
@@ -147,7 +148,7 @@ const ProfileFeed = ({ params }: PageProps) => {
                 <IconButton size={20} icon={faCommentLines} />
               </Link>
             )}
-            {meetCall && (
+            {directMeet && (
               <Link
                 href={navigation.toSpace({
                   page: routes.library.participants,
@@ -160,7 +161,7 @@ const ProfileFeed = ({ params }: PageProps) => {
                 <IconButton size={20} icon={faCameraWeb} />
               </Link>
             )}
-            {chatHistory && (
+            {latestPostAndContent && (
               <Link
                 className={styles.summary__menu_badge}
                 href={navigation.toSpace({

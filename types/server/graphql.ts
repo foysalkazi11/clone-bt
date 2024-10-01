@@ -315,26 +315,30 @@ export type CreateEditMeetup = {
 };
 
 export type CreateEditSpace = {
-  accessTo?: InputMaybe<AccessToType>;
   createdAtStringType?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  /**
+   *   accessTo: AccessToType
+   *  participantsSettings: ParticipantsSettingsInput
+   *  streamSettings: StreamSettingsInput
+   *  requestAccess: Boolean
+   *  isPrivate: Boolean
+   *  spaceAccess: SpaceAccessEnum
+   *  enablingAddingMembers: Boolean
+   */
   discoveryImage?: InputMaybe<Scalars["String"]["input"]>;
+  /**
+   *   isEnabledJoin: Boolean
+   *  isPublishedToDiscovery: Boolean
+   */
   duration?: InputMaybe<Scalars["Float"]["input"]>;
-  enablingAddingMembers?: InputMaybe<Scalars["Boolean"]["input"]>;
   groupIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
-  isEnabledJoin?: InputMaybe<Scalars["Boolean"]["input"]>;
-  isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
-  isPublishedToDiscovery?: InputMaybe<Scalars["Boolean"]["input"]>;
   meetupSolutions?: InputMaybe<MeetupSolutionsInput>;
   members?: InputMaybe<Array<FacilitatorInput>>;
   name?: InputMaybe<Scalars["String"]["input"]>;
-  participantsSettings?: InputMaybe<ParticipantsSettingsInput>;
-  requestAccess?: InputMaybe<Scalars["Boolean"]["input"]>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
-  spaceAccess?: InputMaybe<SpaceAccessEnum>;
   spaceImage?: InputMaybe<ImageInput>;
   spaceType?: InputMaybe<SpaceType>;
-  streamSettings?: InputMaybe<StreamSettingsInput>;
   tickets?: InputMaybe<Array<EventTicket>>;
   userIds?: InputMaybe<Array<InviteUserWhileCreatingSpaceInput>>;
 };
@@ -374,23 +378,25 @@ export type CreateEditSpaceEvent = {
 };
 
 export type CreateEditSpaceRoom = {
-  accessTo?: InputMaybe<AccessToType>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  /**
+   *   isEnabledJoin: Boolean
+   *  isPublishedToDiscovery: Boolean
+   *  accessTo: AccessToType
+   *  participantsSettings: ParticipantsSettingsInput
+   *  streamSettings: StreamSettingsInput
+   *  requestAccess: Boolean
+   *  isPrivate: Boolean
+   *  roomAccess: SpaceAccessEnum
+   *  enablingAddingMembers: Boolean
+   */
   discoveryImage?: InputMaybe<Scalars["String"]["input"]>;
-  enablingAddingMembers?: InputMaybe<Scalars["Boolean"]["input"]>;
   groupIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
-  isEnabledJoin?: InputMaybe<Scalars["Boolean"]["input"]>;
-  isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
-  isPublishedToDiscovery?: InputMaybe<Scalars["Boolean"]["input"]>;
   meetupSolutions?: InputMaybe<MeetupSolutionsInput>;
   members?: InputMaybe<Array<FacilitatorInput>>;
   name?: InputMaybe<Scalars["String"]["input"]>;
-  participantsSettings?: InputMaybe<ParticipantsSettingsInput>;
-  requestAccess?: InputMaybe<Scalars["Boolean"]["input"]>;
-  roomAccess?: InputMaybe<SpaceAccessEnum>;
   roomImage?: InputMaybe<ImageInput>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
-  streamSettings?: InputMaybe<StreamSettingsInput>;
   userIds?: InputMaybe<Array<InviteUserWhileCreatingSpaceInput>>;
 };
 
@@ -441,27 +447,31 @@ export type CreateNewMeetupInput = {
 };
 
 export type CreateNewSpace = {
-  accessTo?: InputMaybe<AccessToType>;
   createdAtStringType?: InputMaybe<Scalars["String"]["input"]>;
+  /**   isEnabledJoin: Boolean */
   createdBy?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  /**   enablingAddingMembers: Boolean */
   discoveryImage?: InputMaybe<Scalars["String"]["input"]>;
+  /**
+   *   isPublishedToDiscovery: Boolean
+   *  requestAccess: Boolean
+   *  isPrivate: Boolean
+   */
   duration?: InputMaybe<Scalars["Float"]["input"]>;
-  enablingAddingMembers?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /**
+   *   accessTo: AccessToType
+   *  participantsSettings: ParticipantsSettingsInput
+   *  streamSettings: StreamSettingsInput
+   *  spaceAccess: SpaceAccessEnum
+   */
   groupIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
-  isEnabledJoin?: InputMaybe<Scalars["Boolean"]["input"]>;
-  isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
-  isPublishedToDiscovery?: InputMaybe<Scalars["Boolean"]["input"]>;
   meetupSolutions: MeetupSolutionsInput;
   members?: InputMaybe<Array<FacilitatorInput>>;
   name: Scalars["String"]["input"];
-  participantsSettings?: InputMaybe<ParticipantsSettingsInput>;
-  requestAccess?: InputMaybe<Scalars["Boolean"]["input"]>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
-  spaceAccess?: InputMaybe<SpaceAccessEnum>;
   spaceImage?: InputMaybe<ImageInput>;
   spaceType: SpaceType;
-  streamSettings?: InputMaybe<StreamSettingsInput>;
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
   tickets?: InputMaybe<Array<EventTicket>>;
   userIds?: InputMaybe<Array<InviteUserWhileCreatingSpaceInput>>;
@@ -506,27 +516,31 @@ export type CreateNewSpaceBlog = {
 };
 
 export type CreateNewSpaceRoom = {
-  accessTo?: InputMaybe<AccessToType>;
+  /**   isEnabledJoin: Boolean */
   createdBy?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  /**   enablingAddingMembers: Boolean */
   discoveryImage?: InputMaybe<Scalars["String"]["input"]>;
+  /**
+   *   isPublishedToDiscovery: Boolean
+   *  requestAccess: Boolean
+   *  isPrivate: Boolean
+   */
   duration?: InputMaybe<Scalars["Float"]["input"]>;
-  enablingAddingMembers?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /**
+   *   accessTo: AccessToType
+   *  participantsSettings: ParticipantsSettingsInput
+   *  streamSettings: StreamSettingsInput
+   *  roomAccess: SpaceAccessEnum
+   */
   groupIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
-  isEnabledJoin?: InputMaybe<Scalars["Boolean"]["input"]>;
-  isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
-  isPublishedToDiscovery?: InputMaybe<Scalars["Boolean"]["input"]>;
   meetupSolutions: MeetupSolutionsInput;
   members?: InputMaybe<Array<FacilitatorInput>>;
   name: Scalars["String"]["input"];
-  participantsSettings?: InputMaybe<ParticipantsSettingsInput>;
-  requestAccess?: InputMaybe<Scalars["Boolean"]["input"]>;
-  roomAccess?: InputMaybe<SpaceAccessEnum>;
   roomImage?: InputMaybe<ImageInput>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
   spaceSlug: Scalars["String"]["input"];
-  streamSettings?: InputMaybe<StreamSettingsInput>;
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
   userIds?: InputMaybe<Array<InviteUserWhileCreatingSpaceInput>>;
 };
@@ -1008,12 +1022,12 @@ export type GuestFacilitator = {
 
 export type HubSetting = {
   __typename?: "HubSetting";
-  embeddedCode?: Maybe<Scalars["String"]["output"]>;
-  enablingAddingMembers?: Maybe<Scalars["Boolean"]["output"]>;
-  link?: Maybe<Scalars["String"]["output"]>;
-  participantAccess?: Maybe<ParticipantAccess>;
-  profileVisibility?: Maybe<ProfileVisibility>;
-  spaceAccess?: Maybe<SpaceAccessEnum>;
+  embeddedCode: Scalars["String"]["output"];
+  enablingAddingMembers: Scalars["Boolean"]["output"];
+  link: Scalars["String"]["output"];
+  participantAccess: ParticipantAccess;
+  profileVisibility: ProfileVisibility;
+  spaceAccess: SpaceAccessEnum;
 };
 
 export type HubSettingPopulated = {
@@ -1375,7 +1389,7 @@ export type MeetForStream = {
 };
 
 export type MeetForStreamInput = {
-  createdBy: Scalars["ID"]["input"];
+  createdBy?: InputMaybe<Scalars["ID"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   meetId: Scalars["String"]["input"];
   meetStatus?: InputMaybe<MeetStatusEnum>;
@@ -1386,7 +1400,7 @@ export type MeetForStreamInput = {
   roomId?: InputMaybe<Scalars["ID"]["input"]>;
   space: Scalars["String"]["input"];
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
-  tenant: Scalars["String"]["input"];
+  tenant?: InputMaybe<Scalars["String"]["input"]>;
   tenantId?: InputMaybe<Scalars["ID"]["input"]>;
   users?: InputMaybe<Array<Scalars["String"]["input"]>>;
 };
@@ -2182,12 +2196,12 @@ export enum NotificationTypeEnum {
 
 export type ParticipantAccess = {
   __typename?: "ParticipantAccess";
-  app?: Maybe<TenantRoleType>;
-  creatingMeetups?: Maybe<TenantRoleType>;
-  creatingRoom?: Maybe<TenantRoleType>;
-  invitingParticipants?: Maybe<TenantRoleType>;
-  libraryCollection?: Maybe<TenantRoleType>;
-  publishingPosts?: Maybe<TenantRoleType>;
+  app: TenantRoleType;
+  creatingMeetups: TenantRoleType;
+  creatingRoom: TenantRoleType;
+  invitingParticipants: TenantRoleType;
+  libraryCollection: TenantRoleType;
+  publishingPosts: TenantRoleType;
 };
 
 export type ParticipantAccessInput = {
@@ -2285,7 +2299,7 @@ export type PopulatedSpaceArchive = {
   icon?: Maybe<Scalars["String"]["output"]>;
   roomId: SpaceRoom;
   spaceBlogs: Array<Scalars["String"]["output"]>;
-  spaceId: Space;
+  spaceId: BasicSpace;
 };
 
 export type PricingType = {
@@ -2297,11 +2311,11 @@ export type PricingType = {
 
 export type ProfileVisibility = {
   __typename?: "ProfileVisibility";
-  directMeet?: Maybe<Scalars["Boolean"]["output"]>;
-  directMessage?: Maybe<Scalars["Boolean"]["output"]>;
-  isTurnedOn?: Maybe<Scalars["Boolean"]["output"]>;
-  latestPostAndContent?: Maybe<Scalars["Boolean"]["output"]>;
-  location?: Maybe<Scalars["Boolean"]["output"]>;
+  directMeet: Scalars["Boolean"]["output"];
+  directMessage: Scalars["Boolean"]["output"];
+  isTurnedOn: Scalars["Boolean"]["output"];
+  latestPostAndContent: Scalars["Boolean"]["output"];
+  location: Scalars["Boolean"]["output"];
 };
 
 export type ProfileVisibilityInput = {
@@ -2820,31 +2834,38 @@ export type SingleUserMessagesInput = {
 export type Space = {
   __typename?: "Space";
   _id: Scalars["ID"]["output"];
-  accessTo?: Maybe<Scalars["String"]["output"]>;
   createdAt: Scalars["AWSDateTime"]["output"];
+  /**
+   *   isEnabledJoin: Boolean
+   *  isPublishedToDiscovery: Boolean
+   */
   createdAtDateType?: Maybe<Scalars["AWSDateTime"]["output"]>;
   createdAtStringType?: Maybe<Scalars["String"]["output"]>;
   createdBy?: Maybe<Member>;
   description?: Maybe<Scalars["String"]["output"]>;
   discoveryImage?: Maybe<Scalars["String"]["output"]>;
   duration?: Maybe<Scalars["Float"]["output"]>;
+  /**
+   *   requestAccess: Boolean
+   *  isPrivate: Boolean
+   *  spaceAccess: SpaceAccessEnum
+   */
   enablingAddingMembers?: Maybe<Scalars["Boolean"]["output"]>;
   groupIds?: Maybe<Array<Group>>;
-  isEnabledJoin?: Maybe<Scalars["Boolean"]["output"]>;
-  isPrivate?: Maybe<Scalars["Boolean"]["output"]>;
-  isPublishedToDiscovery?: Maybe<Scalars["Boolean"]["output"]>;
+  hubSettingInfo?: Maybe<HubSettingPopulated>;
   meetupSolutions?: Maybe<MeetupSolutions>;
   members: Array<MemberFacilitator>;
+  /**
+   *   accessTo: String
+   *  participantsSettings: ParticipantsSettingsType!
+   *  streamSettings: StreamSettingsType!
+   */
   mySpaceRole?: Maybe<SpaceRoleType>;
   name: Scalars["String"]["output"];
   participantCount?: Maybe<Scalars["Float"]["output"]>;
-  participantsSettings: ParticipantsSettingsType;
-  requestAccess?: Maybe<Scalars["Boolean"]["output"]>;
   slug: Scalars["String"]["output"];
-  spaceAccess?: Maybe<SpaceAccessEnum>;
   spaceImage?: Maybe<ImageWithHash>;
   spaceType: SpaceType;
-  streamSettings: StreamSettingsType;
   tenant?: Maybe<Tenant>;
   tickets?: Maybe<Array<EventTicketType>>;
   userIds?: Maybe<Array<UserInviteData>>;
@@ -2875,7 +2896,7 @@ export type SpaceBlog = {
   myRating?: Maybe<Scalars["Float"]["output"]>;
   ratingsCount?: Maybe<Scalars["Float"]["output"]>;
   slug: Scalars["String"]["output"];
-  spaceId: Space;
+  spaceId: BasicSpace;
   title: Scalars["String"]["output"];
   totalRatings?: Maybe<Scalars["Float"]["output"]>;
   type?: Maybe<Scalars["String"]["output"]>;
@@ -2956,19 +2977,19 @@ export enum SpaceRoleType {
 export type SpaceRoom = {
   __typename?: "SpaceRoom";
   _id: Scalars["ID"]["output"];
-  accessTo?: Maybe<Scalars["String"]["output"]>;
   createdAt: Scalars["AWSDateTime"]["output"];
   createdBy?: Maybe<Member>;
   description?: Maybe<Scalars["String"]["output"]>;
-  enablingAddingMembers?: Maybe<Scalars["Boolean"]["output"]>;
-  isActive?: Maybe<Scalars["Boolean"]["output"]>;
-  isPrivate?: Maybe<Scalars["Boolean"]["output"]>;
+  hubSettingInfo?: Maybe<HubSettingPopulated>;
+  /**
+   *   requestAccess: Boolean
+   *  participantsSettings: ParticipantsSettingsType
+   */
   meetupSolutions?: Maybe<MeetupSolutions>;
+  /**   isPrivate: Boolean */
   members?: Maybe<Array<MemberFacilitator>>;
+  /**   isActive: Boolean */
   name: Scalars["String"]["output"];
-  participantsSettings?: Maybe<ParticipantsSettingsType>;
-  requestAccess?: Maybe<Scalars["Boolean"]["output"]>;
-  roomAccess?: Maybe<SpaceAccessEnum>;
   slug: Scalars["String"]["output"];
   spaceId: Scalars["ID"]["output"];
   updatedAt: Scalars["AWSDateTime"]["output"];
@@ -2984,6 +3005,7 @@ export type SpaceRoomPopulated = {
   discoveryImage?: Maybe<Scalars["String"]["output"]>;
   enablingAddingMembers?: Maybe<Scalars["Boolean"]["output"]>;
   groupIds?: Maybe<Array<Group>>;
+  hubSettingInfo?: Maybe<HubSettingPopulated>;
   isEnabledJoin?: Maybe<Scalars["Boolean"]["output"]>;
   isPrivate?: Maybe<Scalars["Boolean"]["output"]>;
   isPublishedToDiscovery?: Maybe<Scalars["Boolean"]["output"]>;
@@ -3608,7 +3630,7 @@ export type BlogFragment = {
     displayName?: string | null;
     image?: string | null;
   };
-  spaceId: { __typename?: "Space"; slug: string; spaceType: SpaceType };
+  spaceId: { __typename?: "BasicSpace"; slug: string; spaceType: string };
 };
 
 export type CreateBlogMutationVariables = Exact<{
@@ -3642,7 +3664,7 @@ export type CreateBlogMutation = {
       displayName?: string | null;
       image?: string | null;
     };
-    spaceId: { __typename?: "Space"; slug: string; spaceType: SpaceType };
+    spaceId: { __typename?: "BasicSpace"; slug: string; spaceType: string };
   };
 };
 
@@ -3673,7 +3695,7 @@ export type EditBlogMutation = {
       displayName?: string | null;
       image?: string | null;
     };
-    spaceId: { __typename?: "Space"; slug: string; spaceType: SpaceType };
+    spaceId: { __typename?: "BasicSpace"; slug: string; spaceType: string };
   };
 };
 
@@ -3716,7 +3738,7 @@ export type BlogsQuery = {
         displayName?: string | null;
         image?: string | null;
       };
-      spaceId: { __typename?: "Space"; slug: string; spaceType: SpaceType };
+      spaceId: { __typename?: "BasicSpace"; slug: string; spaceType: string };
     }>;
   };
 };
@@ -3748,7 +3770,7 @@ export type GetASpaceBlogByIdQuery = {
       displayName?: string | null;
       image?: string | null;
     };
-    spaceId: { __typename?: "Space"; slug: string; spaceType: SpaceType };
+    spaceId: { __typename?: "BasicSpace"; slug: string; spaceType: string };
   };
 };
 
@@ -5967,8 +5989,6 @@ export type SpaceFragment = {
   _id: string;
   name: string;
   slug: string;
-  isEnabledJoin?: boolean | null;
-  isPublishedToDiscovery?: boolean | null;
   spaceType: SpaceType;
   banner?: string | null;
   image?: {
@@ -5983,12 +6003,15 @@ export type SpaceDiscoveryFragment = {
   _id: string;
   name: string;
   slug: string;
-  isEnabledJoin?: boolean | null;
   spaceType: SpaceType;
   image?: {
     __typename?: "ImageWithHash";
     hash?: string | null;
     url?: string | null;
+  } | null;
+  hubSettingInfo?: {
+    __typename?: "HubSettingPopulated";
+    settings: { __typename?: "HubSetting"; spaceAccess: SpaceAccessEnum };
   } | null;
   members: Array<{ __typename?: "MemberFacilitator"; email?: string | null }>;
 };
@@ -6001,15 +6024,34 @@ export type SpaceQuery = {
   __typename?: "Query";
   getSpaceById: {
     __typename?: "Space";
-    spaceAccess?: SpaceAccessEnum | null;
     description?: string | null;
     _id: string;
     name: string;
     slug: string;
-    isEnabledJoin?: boolean | null;
-    isPublishedToDiscovery?: boolean | null;
     spaceType: SpaceType;
     banner?: string | null;
+    hubSettingInfo?: {
+      __typename?: "HubSettingPopulated";
+      settings: {
+        __typename?: "HubSetting";
+        spaceAccess: SpaceAccessEnum;
+        profileVisibility: {
+          __typename?: "ProfileVisibility";
+          directMessage: boolean;
+          directMeet: boolean;
+          location: boolean;
+          isTurnedOn: boolean;
+          latestPostAndContent: boolean;
+        };
+        participantAccess: {
+          __typename?: "ParticipantAccess";
+          creatingRoom: TenantRoleType;
+          invitingParticipants: TenantRoleType;
+          publishingPosts: TenantRoleType;
+          libraryCollection: TenantRoleType;
+        };
+      };
+    } | null;
     meetupSolutions?: {
       __typename?: "MeetupSolutions";
       broadCast: boolean;
@@ -6017,21 +6059,6 @@ export type SpaceQuery = {
       meetings: boolean;
       webinars: boolean;
     } | null;
-    participantsSettings: {
-      __typename?: "ParticipantsSettingsType";
-      chatHistory: boolean;
-      directMessage: boolean;
-      location: boolean;
-      meetCall: boolean;
-      profileView: boolean;
-    };
-    streamSettings: {
-      __typename?: "StreamSettingsType";
-      createPosts: boolean;
-      createRooms: boolean;
-      inviteParticipants: boolean;
-      libraryCollections: boolean;
-    };
     image?: {
       __typename?: "ImageWithHash";
       hash?: string | null;
@@ -6054,12 +6081,15 @@ export type GlobalSpacesQuery = {
       _id: string;
       name: string;
       slug: string;
-      isEnabledJoin?: boolean | null;
       spaceType: SpaceType;
       image?: {
         __typename?: "ImageWithHash";
         hash?: string | null;
         url?: string | null;
+      } | null;
+      hubSettingInfo?: {
+        __typename?: "HubSettingPopulated";
+        settings: { __typename?: "HubSetting"; spaceAccess: SpaceAccessEnum };
       } | null;
       members: Array<{
         __typename?: "MemberFacilitator";
@@ -6083,12 +6113,15 @@ export type GlobalUserSpacesQuery = {
       _id: string;
       name: string;
       slug: string;
-      isEnabledJoin?: boolean | null;
       spaceType: SpaceType;
       image?: {
         __typename?: "ImageWithHash";
         hash?: string | null;
         url?: string | null;
+      } | null;
+      hubSettingInfo?: {
+        __typename?: "HubSettingPopulated";
+        settings: { __typename?: "HubSetting"; spaceAccess: SpaceAccessEnum };
       } | null;
       members: Array<{
         __typename?: "MemberFacilitator";
@@ -6153,8 +6186,6 @@ export type MySpacesQuery = {
     _id: string;
     name: string;
     slug: string;
-    isEnabledJoin?: boolean | null;
-    isPublishedToDiscovery?: boolean | null;
     spaceType: SpaceType;
     banner?: string | null;
     image?: {
@@ -6183,8 +6214,6 @@ export type CreateSpaceMutation = {
     _id: string;
     name: string;
     slug: string;
-    isEnabledJoin?: boolean | null;
-    isPublishedToDiscovery?: boolean | null;
     spaceType: SpaceType;
     banner?: string | null;
     image?: {
@@ -6206,8 +6235,6 @@ export type EditSpaceMutation = {
     _id: string;
     name: string;
     slug: string;
-    isEnabledJoin?: boolean | null;
-    isPublishedToDiscovery?: boolean | null;
     spaceType: SpaceType;
     banner?: string | null;
     image?: {
@@ -6315,27 +6342,27 @@ export type GetASpaceHubSettingQuery = {
     _id: string;
     settings: {
       __typename?: "HubSetting";
-      embeddedCode?: string | null;
-      link?: string | null;
-      spaceAccess?: SpaceAccessEnum | null;
-      enablingAddingMembers?: boolean | null;
-      participantAccess?: {
+      embeddedCode: string;
+      link: string;
+      spaceAccess: SpaceAccessEnum;
+      enablingAddingMembers: boolean;
+      participantAccess: {
         __typename?: "ParticipantAccess";
-        creatingMeetups?: TenantRoleType | null;
-        creatingRoom?: TenantRoleType | null;
-        invitingParticipants?: TenantRoleType | null;
-        libraryCollection?: TenantRoleType | null;
-        publishingPosts?: TenantRoleType | null;
-        app?: TenantRoleType | null;
-      } | null;
-      profileVisibility?: {
+        creatingMeetups: TenantRoleType;
+        creatingRoom: TenantRoleType;
+        invitingParticipants: TenantRoleType;
+        libraryCollection: TenantRoleType;
+        publishingPosts: TenantRoleType;
+        app: TenantRoleType;
+      };
+      profileVisibility: {
         __typename?: "ProfileVisibility";
-        directMeet?: boolean | null;
-        directMessage?: boolean | null;
-        isTurnedOn?: boolean | null;
-        latestPostAndContent?: boolean | null;
-        location?: boolean | null;
-      } | null;
+        directMeet: boolean;
+        directMessage: boolean;
+        isTurnedOn: boolean;
+        latestPostAndContent: boolean;
+        location: boolean;
+      };
     };
   };
 };
@@ -6351,27 +6378,27 @@ export type EditAHubSettingMutation = {
     _id: string;
     settings: {
       __typename?: "HubSetting";
-      embeddedCode?: string | null;
-      link?: string | null;
-      spaceAccess?: SpaceAccessEnum | null;
-      enablingAddingMembers?: boolean | null;
-      participantAccess?: {
+      embeddedCode: string;
+      link: string;
+      spaceAccess: SpaceAccessEnum;
+      enablingAddingMembers: boolean;
+      participantAccess: {
         __typename?: "ParticipantAccess";
-        creatingMeetups?: TenantRoleType | null;
-        creatingRoom?: TenantRoleType | null;
-        invitingParticipants?: TenantRoleType | null;
-        libraryCollection?: TenantRoleType | null;
-        publishingPosts?: TenantRoleType | null;
-        app?: TenantRoleType | null;
-      } | null;
-      profileVisibility?: {
+        creatingMeetups: TenantRoleType;
+        creatingRoom: TenantRoleType;
+        invitingParticipants: TenantRoleType;
+        libraryCollection: TenantRoleType;
+        publishingPosts: TenantRoleType;
+        app: TenantRoleType;
+      };
+      profileVisibility: {
         __typename?: "ProfileVisibility";
-        directMeet?: boolean | null;
-        directMessage?: boolean | null;
-        isTurnedOn?: boolean | null;
-        latestPostAndContent?: boolean | null;
-        location?: boolean | null;
-      } | null;
+        directMeet: boolean;
+        directMessage: boolean;
+        isTurnedOn: boolean;
+        latestPostAndContent: boolean;
+        location: boolean;
+      };
     };
   };
 };
@@ -8671,11 +8698,6 @@ export const SpaceFragmentDoc = {
               ],
             },
           },
-          { kind: "Field", name: { kind: "Name", value: "isEnabledJoin" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "isPublishedToDiscovery" },
-          },
           { kind: "Field", name: { kind: "Name", value: "spaceType" } },
         ],
       },
@@ -8710,7 +8732,28 @@ export const SpaceDiscoveryFragmentDoc = {
               ],
             },
           },
-          { kind: "Field", name: { kind: "Name", value: "isEnabledJoin" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "hubSettingInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "settings" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaceAccess" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "spaceType" } },
           {
             kind: "Field",
@@ -16210,8 +16253,107 @@ export const SpaceDocument = {
                   kind: "FragmentSpread",
                   name: { kind: "Name", value: "Space" },
                 },
-                { kind: "Field", name: { kind: "Name", value: "spaceAccess" } },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "hubSettingInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "settings" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "spaceAccess" },
+                            },
+                            {
+                              kind: "Field",
+                              name: {
+                                kind: "Name",
+                                value: "profileVisibility",
+                              },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "directMessage",
+                                    },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "directMeet" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "location" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "isTurnedOn" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "latestPostAndContent",
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: {
+                                kind: "Name",
+                                value: "participantAccess",
+                              },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "creatingRoom",
+                                    },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "invitingParticipants",
+                                    },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "publishingPosts",
+                                    },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "libraryCollection",
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "meetupSolutions" },
@@ -16230,60 +16372,6 @@ export const SpaceDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "webinars" },
-                      },
-                    ],
-                  },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "participantsSettings" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "chatHistory" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "directMessage" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "location" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "meetCall" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "profileView" },
-                      },
-                    ],
-                  },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "streamSettings" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "createPosts" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "createRooms" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "inviteParticipants" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "libraryCollections" },
                       },
                     ],
                   },
@@ -16323,11 +16411,6 @@ export const SpaceDocument = {
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
             },
-          },
-          { kind: "Field", name: { kind: "Name", value: "isEnabledJoin" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "isPublishedToDiscovery" },
           },
           { kind: "Field", name: { kind: "Name", value: "spaceType" } },
         ],
@@ -16422,7 +16505,28 @@ export const GlobalSpacesDocument = {
               ],
             },
           },
-          { kind: "Field", name: { kind: "Name", value: "isEnabledJoin" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "hubSettingInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "settings" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaceAccess" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "spaceType" } },
           {
             kind: "Field",
@@ -16526,7 +16630,28 @@ export const GlobalUserSpacesDocument = {
               ],
             },
           },
-          { kind: "Field", name: { kind: "Name", value: "isEnabledJoin" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "hubSettingInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "settings" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaceAccess" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "spaceType" } },
           {
             kind: "Field",
@@ -16784,11 +16909,6 @@ export const MySpacesDocument = {
               ],
             },
           },
-          { kind: "Field", name: { kind: "Name", value: "isEnabledJoin" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "isPublishedToDiscovery" },
-          },
           { kind: "Field", name: { kind: "Name", value: "spaceType" } },
         ],
       },
@@ -16890,11 +17010,6 @@ export const CreateSpaceDocument = {
               ],
             },
           },
-          { kind: "Field", name: { kind: "Name", value: "isEnabledJoin" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "isPublishedToDiscovery" },
-          },
           { kind: "Field", name: { kind: "Name", value: "spaceType" } },
         ],
       },
@@ -16979,11 +17094,6 @@ export const EditSpaceDocument = {
                 { kind: "Field", name: { kind: "Name", value: "url" } },
               ],
             },
-          },
-          { kind: "Field", name: { kind: "Name", value: "isEnabledJoin" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "isPublishedToDiscovery" },
           },
           { kind: "Field", name: { kind: "Name", value: "spaceType" } },
         ],

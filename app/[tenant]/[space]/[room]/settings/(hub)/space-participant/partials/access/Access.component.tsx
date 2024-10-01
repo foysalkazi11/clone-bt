@@ -24,7 +24,7 @@ const Access = () => {
 
   const onAccessChange = async (
     e: React.ChangeEvent<HTMLInputElement>,
-    key: keyof CreateEditSpace,
+    key: string,
   ) => {
     const value = e.target.value;
     dispatch({
@@ -51,7 +51,7 @@ const Access = () => {
             <RadioButton
               options={SPACE_ACCESS}
               name="spaceAccess"
-              selected={space.spaceAccess || ""}
+              selected={space.hubSettingInfo?.settings.spaceAccess || ""}
               onChange={(e) => onAccessChange(e, "spaceAccess")}
             />
           </fieldset>

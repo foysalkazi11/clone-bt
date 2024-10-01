@@ -33,8 +33,8 @@ export const Grid = (props: IParticipants) => {
   const { ref, postCount, onlineStatus, ...member } = props;
   const navigation = useNavigation();
   const { space } = useSpace();
-  const { chatHistory, directMessage, location, meetCall } =
-    space.participantsSettings;
+  const { latestPostAndContent, directMessage, directMeet } =
+    space.hubSettingInfo!?.settings.profileVisibility;
 
   return (
     <article ref={ref} className={styles.member}>
@@ -60,10 +60,10 @@ export const Grid = (props: IParticipants) => {
         </figcaption>
       </figure>
       {directMessage ||
-        meetCall ||
-        (chatHistory && (
+        directMeet ||
+        (latestPostAndContent && (
           <menu className={styles.member__action}>
-            {space.participantsSettings.directMessage}
+            {directMessage}
             {directMessage && (
               <Link
                 href={navigation.toSpace({
@@ -77,8 +77,8 @@ export const Grid = (props: IParticipants) => {
                 <IconButton size={20} icon={faCommentLines} />
               </Link>
             )}
-            {meetCall && <IconButton size={20} icon={faCameraWeb} />}
-            {chatHistory && (
+            {directMeet && <IconButton size={20} icon={faCameraWeb} />}
+            {latestPostAndContent && (
               <Link
                 className={styles.list__badge}
                 href={navigation.toSpace({
