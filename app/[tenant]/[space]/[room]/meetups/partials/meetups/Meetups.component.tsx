@@ -114,7 +114,10 @@ const SingleMeetup = ({
         {" "}
         <Icon icon={faCirclePlay} color="primary" /> Now, Today
       </span>
-      <MeetupButton onClick={() => changePanel("mirror", meetup?._id)} />
+      <MeetupButton
+        //@ts-ignore
+        onClick={() => changePanel("mirror", meetup?._id || meetup?.id)}
+      />
     </div>
   );
 };

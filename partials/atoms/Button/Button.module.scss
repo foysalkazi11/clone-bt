@@ -182,3 +182,12 @@
     border: 1px solid transparent;
   }
 }
+.lg {
+  width: var(--large-button);
+}
+.md {
+  width: var(--medium-button);
+}
+.sm {
+  width: var(--small-button);
+}

@@ -1,8 +1,16 @@
 @import "mixins";
-.access {
-  @include sidePanelPaddingWrapper;
+.accessContainer {
+  // @include sidePanelPaddingWrapper;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto;
+  gap: 2rem;
+  @include respond(md) {
+    grid-template-columns: 1fr;
+  }
+
   &__title {
-    font-size: 1.6rem;
+    font-size: 1.8rem;
     font-weight: 500;
     color: #1c1c1c;
     margin-bottom: 3rem;

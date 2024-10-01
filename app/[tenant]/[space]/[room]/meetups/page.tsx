@@ -21,6 +21,7 @@ const MeetupsPage = () => {
     (panel: MeetupPanel, meetupId: string = "") => {
       setActiveSchedulePanel(panel);
       setCurrentMeetupId(meetupId);
+      console.log(meetupId);
     },
     [],
   );

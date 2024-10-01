@@ -37,7 +37,7 @@ const ArchiveListPage = ({
   const [uploadedFiles, setUploadedFiles] = React.useState<TFileInfo[]>([]);
   const [linkInfo, setLinkInfo] = React.useState<TLinkInfo[]>([]);
   const isRoom = room !== "room";
-  const isMeetup = meetup !== "meetup";
+  const isMeetup = meetup ? meetup !== "meetup" : false;
   const paramsMediaId = searchParams?.mediaId;
 
   const backRoute = toSpace(

@@ -47,13 +47,14 @@ const MeetupMirror = ({
   const { room, meetup, space } = useParams();
   const navigate = useNavigation();
   const isRoom = room !== "room";
-  const isMeetup = meetup !== "meetup";
+  const isMeetup = meetup ? meetup !== "meetup" : false;
   const router = useRouter();
 
   const methods = useForm({
     defaultValues: defaultMeetupDetails,
     resolver: zodResolver(meetupDetailsSchema),
   });
+  console.log({ meetupId });
 
   const handleJoinMeet = async () => {
     if (!meetupId) return notification("error", "No meetup found !!!");

@@ -114,6 +114,7 @@ const UserMenu = () => {
           src={imagePaths.profile(tenant, user, "avatar", true)}
           status={user ? "online" : "offline"}
           isUser={!!user}
+          className="pointer"
         />
       </Menu>
     </div>
