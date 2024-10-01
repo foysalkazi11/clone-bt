@@ -22,6 +22,8 @@ import { useParams, useRouter } from "next/navigation";
 import notification from "@atomic/atoms/Notification.component";
 import { useMeetup } from "@bigtopa/meetup-react";
 import { Meetup as MeetupType } from "@bigtopa/meetup-react/lib/types";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -31,6 +33,7 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
   const { actions } = useMeetup();
   const [meetups, setMeetups] = useState<MeetupType[]>([]);
   const { space } = useParams();
+
   const menu: TMenu[] = useMemo(
     () => [
       {
@@ -106,6 +109,22 @@ const SingleMeetup = ({
   changePanel = () => {},
   meetup,
 }: SingleMeetupProps) => {
+  const { room } = useParams();
+  const { toSpace } = useNavigation();
+  const router = useRouter();
+  const isRoom = room !== "room";
+
+  const handleRedirectMirrorPage = (mirrorId: string) => {
+    const mirrorRoute = toSpace(
+      {
+        page: routes.library.meetups,
+        extension: ["mirror", mirrorId],
+      },
+      isRoom,
+    );
+    router.push(mirrorRoute);
+  };
+
   return (
     <div className={styles.meetup}>
       <h3>{meetup?.title}</h3>
@@ -115,8 +134,10 @@ const SingleMeetup = ({
         <Icon icon={faCirclePlay} color="primary" /> Now, Today
       </span>
       <MeetupButton
-        //@ts-ignore
-        onClick={() => changePanel("mirror", meetup?._id || meetup?.id)}
+        onClick={() =>
+          //@ts-ignore
+          handleRedirectMirrorPage(meetup?._id || meetup?.id)
+        }
       />
     </div>
   );
