@@ -57,16 +57,17 @@ const Viewer = (props: React.PropsWithChildren<ViewerProps>) => {
 
 export const EmbedViewer = (props: ViewerProps) => {
   const { content, show, onHide } = props;
-  const { toSpace } = useNavigation();
   const params = useParams();
+  const { toSpace } = useNavigation();
+  const shelves = useShelves();
   const isRoom = params?.room !== "room";
   const isMeetup = params?.meetup !== "meetup";
-  const shelves = useShelves();
   const toggleShelf = useShelf(shelves);
-  if (!content) return;
-  const { name, type = "unknown", url } = content;
-  const { thumbnail, icon } = getImage(content);
 
+  if (!content) return;
+
+  const { name, url } = content;
+  const { icon } = getImage(content);
   return (
     <Fragment>
       <header className={styles.viewer__header}>

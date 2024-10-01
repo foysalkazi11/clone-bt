@@ -63,9 +63,7 @@ const ExternalLink = (props: ContentFragment) => {
     return <Loader />;
   }
 
-  return iframeError ? (
-    <Unsupported placeholder="web page" url={url} />
-  ) : (
+  return (
     <iframe
       ref={iframeRef}
       src={url}

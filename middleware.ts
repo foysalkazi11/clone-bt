@@ -103,6 +103,7 @@ const GLOBAL_AUTH_PAGES = [
 const GLOBAL_PROTECTED_PAGES = [
   "/account/dashboard",
   "/account/complete-profile",
+  `/integration/notion`,
 ];
 
 // To handle only tenant specific auth pages
