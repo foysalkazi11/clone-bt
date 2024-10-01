@@ -4,14 +4,16 @@ import React from "react";
 import getDateDistance from "utils/date/getDateDistance";
 import { formatFileSize } from "utils/string/convertFileData";
 import getUserName from "utils/string/userName";
-import styles from "../Viewer.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faCircleInfo, faCommentLines } from "@fortawesome/pro-light-svg-icons";
-import router, { useRouter, useSearchParams } from "next/navigation";
-import useNavigation from "hooks/useNavigation";
+import { useRouter } from "next/navigation";
 import { useParams } from "next/navigation";
 import { ContentFragment } from "../Viewer.component";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
+
+import useNavigation from "hooks/useNavigation";
+
+import styles from "../Viewer.module.scss";
 
 const ViewerFooter = ({ children }: { children: React.ReactNode }) => {
   return <div className={styles.toolbar}>{children}</div>;
@@ -70,7 +72,7 @@ export const DetailsAndCommentsRoute = (content: ContentFragment) => {
   const { toSpace } = useNavigation();
 
   const isRoom = params?.room !== "room";
-  const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
+  const isMeetup = params?.meetup !== "meetup";
 
   const details = toSpace(
     {

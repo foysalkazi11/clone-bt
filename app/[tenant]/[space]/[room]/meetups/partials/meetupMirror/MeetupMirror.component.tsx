@@ -54,7 +54,6 @@ const MeetupMirror = ({
     defaultValues: defaultMeetupDetails,
     resolver: zodResolver(meetupDetailsSchema),
   });
-  console.log({ meetupId });
 
   const handleJoinMeet = async () => {
     if (!meetupId) return notification("error", "No meetup found !!!");

@@ -251,7 +251,7 @@ export const MeetupButton = ({
   ...props
 }: MeetupButtonProps) => {
   return (
-    <button {...props} className={styles.meetupButton}>
+    <button {...props} className={`${styles.meetupButton} ${props?.className}`}>
       {butText}
       <Icon icon={faCircleChevronRight} size={20} />
     </button>

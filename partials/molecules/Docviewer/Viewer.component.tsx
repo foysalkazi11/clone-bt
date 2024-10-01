@@ -57,16 +57,17 @@ const Viewer = (props: React.PropsWithChildren<ViewerProps>) => {
 
 export const EmbedViewer = (props: ViewerProps) => {
   const { content, show, onHide } = props;
-  const { toSpace } = useNavigation();
   const params = useParams();
-  const isRoom = params?.room !== "room";
-  const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
+  const { toSpace } = useNavigation();
   const shelves = useShelves();
+  const isRoom = params?.room !== "room";
+  const isMeetup = params?.meetup !== "meetup";
   const toggleShelf = useShelf(shelves);
-  if (!content) return;
-  const { name, type = "unknown", url } = content;
-  const { thumbnail, icon } = getImage(content);
 
+  if (!content) return;
+
+  const { name, url } = content;
+  const { icon } = getImage(content);
   return (
     <Fragment>
       <header className={styles.viewer__header}>
@@ -197,7 +198,7 @@ const Frame = (props: ContentFragment) => {
   else if (mediaType === MediaTypeEnum.Link) return <ExternalLink {...props} />;
   else if (mediaType === MediaTypeEnum.File) return <Document {...props} />;
   else if (mediaType === MediaTypeEnum.Audio) return <Audio {...props} />;
-  else return <Unsupported />;
+  else return <Unsupported url={props.url} placeholder="opened file" />;
 };
 
 export const useModal = () => {

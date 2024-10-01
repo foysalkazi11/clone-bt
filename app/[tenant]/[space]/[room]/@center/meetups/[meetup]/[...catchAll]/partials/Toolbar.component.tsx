@@ -115,7 +115,7 @@ const Toolbar = () => {
     } catch (error) {
       router.push(navigation.toSpace({ page: routes.library.meetups }));
     }
-  }, [actions, navigation, router, meetup]);
+  }, [actions, navigation, router, meetup, handleUpdateMeetStatus]);
 
   const toolbarMenus: {
     name: string;

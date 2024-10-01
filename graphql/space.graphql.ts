@@ -10,8 +10,6 @@ export const SPACE_FRAGMENT = gql(`
       hash
       url
     }
-    isEnabledJoin
-    isPublishedToDiscovery
     spaceType
   }
 `);
@@ -25,7 +23,11 @@ export const SPACE_DISCOVERY_FRAGMENT = gql(`
       hash
       url
     }
-    isEnabledJoin
+    hubSettingInfo {
+      settings {
+        spaceAccess
+      }
+    }
     spaceType
     members {
       email
@@ -33,30 +35,36 @@ export const SPACE_DISCOVERY_FRAGMENT = gql(`
   }
 `);
 
+// getAHubSetting
+
 export const GET_SPACE_BY_ID = gql(`
   query Space($spaceId: String!) {
     getSpaceById(spaceId: $spaceId) {
       ...Space
-      spaceAccess
       description
+      hubSettingInfo {
+        settings {
+          spaceAccess
+          profileVisibility {
+            directMessage
+            directMeet
+            location
+            isTurnedOn
+            latestPostAndContent
+          }
+          participantAccess {
+            creatingRoom
+            invitingParticipants
+            publishingPosts
+            libraryCollection
+          }
+        }
+      }
       meetupSolutions {
         broadCast
         meet
         meetings
         webinars
-      }
-      participantsSettings {
-        chatHistory
-        directMessage
-        location
-        meetCall
-        profileView
-      }
-      streamSettings {
-        createPosts
-        createRooms
-        inviteParticipants
-        libraryCollections
       }
     }
   }

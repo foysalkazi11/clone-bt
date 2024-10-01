@@ -13,6 +13,7 @@ export const GET_SPACE_MESSAGES = gql(`
     $mediaId: String
     $parentId: String
     $blogId: String
+    $meetId: String
   ) {
     listMessagesForSpace(
       input: {
@@ -28,6 +29,7 @@ export const GET_SPACE_MESSAGES = gql(`
         mediaId: $mediaId
         parentId: $parentId
         blogId: $blogId
+        meetId: $meetId
       }
     ) {
       nextToken
@@ -183,6 +185,9 @@ gql(`
     roomInfo {
       name
       slug
+    }
+     meetInfo {
+      meetId
     }
     replySiblingParentId {
       senderInfo {

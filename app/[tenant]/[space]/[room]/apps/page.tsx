@@ -2,28 +2,24 @@
 import { useSpace } from "context/Space.context";
 import React, { Fragment, useState } from "react";
 import styles from "./page.module.scss";
+import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
+import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { faPlus } from "@fortawesome/pro-regular-svg-icons";
 
 const AppsPage = () => {
-  const { id, tenant } = useSpace();
-  const [items, setItems] = useState(
-    [...new Array(100)].map((_, index) => index),
-  );
+  const [searchTerm, setSearchTerm] = useState("");
+
   return (
     <Fragment>
-      <div>
-        <button
-          onClick={() => {
-            setItems((prev) => [Math.random(), ...prev]);
-          }}
-        >
-          Add
-        </button>
-      </div>
-      <div className={styles.app}>
-        {items.map((number, index) => {
-          return <h3 key={index}>{number}</h3>;
-        })}
-      </div>
+      <Actionbar hasSearch title="Apps">
+        <Searchbox
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value.trim())}
+          onReset={() => setSearchTerm("")}
+        />
+        <IconButton icon={faPlus} />
+      </Actionbar>
     </Fragment>
   );
 };

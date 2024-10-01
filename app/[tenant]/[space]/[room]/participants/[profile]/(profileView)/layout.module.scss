@@ -40,7 +40,8 @@
       @include flex(center);
       height: 2.3rem;
       width: 2.3rem;
-      border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
+      border: 1px solid
+        light-dark(var(--light-border-theme), var(--dark-border-theme));
       font-size: 1.2rem;
       border-radius: 50%;
     }
@@ -91,12 +92,5 @@
   }
   &::after {
     right: 0;
-  }
-}
-
-.latestPostContainer {
-  padding: 0 2rem;
-  @include respond(xl) {
-    padding: 0;
   }
 }

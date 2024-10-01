@@ -8,35 +8,44 @@ import {
   useEffect,
   useReducer,
 } from "react";
-import { SpaceQuery, SpaceType } from "@type/graphql";
-
-const windowObj =
-  process.env.NODE_ENV === "development"
-    ? { matchMedia: () => ({ matches: true }) }
-    : window;
+import {
+  SpaceAccessEnum,
+  SpaceQuery,
+  SpaceType,
+  TenantRoleType,
+} from "@type/graphql";
 
 export const HomeSpace: TSpaceData = {
   _id: "home",
   name: "Space Hub",
-  isEnabledJoin: false,
-  isPublishedToDiscovery: false,
   image: null,
   banner: "",
   slug: "home",
   spaceType: SpaceType.All,
-  spaceAccess: null,
-  participantsSettings: {
-    chatHistory: false,
-    directMessage: false,
-    location: false,
-    meetCall: false,
-    profileView: false,
+  description: "",
+  hubSettingInfo: {
+    settings: {
+      spaceAccess: SpaceAccessEnum.Private,
+      participantAccess: {
+        creatingRoom: TenantRoleType.Owner,
+        invitingParticipants: TenantRoleType.Owner,
+        libraryCollection: TenantRoleType.Owner,
+        publishingPosts: TenantRoleType.Owner,
+      },
+      profileVisibility: {
+        directMeet: false,
+        directMessage: false,
+        isTurnedOn: false,
+        latestPostAndContent: false,
+        location: false,
+      },
+    },
   },
-  streamSettings: {
-    createPosts: false,
-    createRooms: false,
-    inviteParticipants: false,
-    libraryCollections: false,
+  meetupSolutions: {
+    broadCast: false,
+    meet: false,
+    meetings: false,
+    webinars: false,
   },
 };
 
@@ -57,6 +66,7 @@ interface ISpaceContext {
   state: TSpace;
   dispatch: React.Dispatch<TSpaceAction>;
 }
+
 export const SpaceContext = createContext<ISpaceContext>({
   state: DefaultSpaceContext,
   dispatch: () => {},

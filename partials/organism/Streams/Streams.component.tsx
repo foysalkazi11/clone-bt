@@ -58,6 +58,7 @@ export const Streams = (props: StreamsProps) => {
     return (
       <Fragment key={_id}>
         <div
+          //@ts-ignore
           ref={(element) => (streamsElements[_id!] = element!)}
           style={{
             background:

@@ -28,15 +28,20 @@ import { GET_USER_SPECIFIC_POST } from "@graphql/participant.graphql";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import getUserName from "utils/string/userName";
-import { usePathname } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
+import { GET_CONTENTS } from "@graphql/contents.graphql";
+import ContentList from "@atomic/templates/contents/ContentList.component";
+import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
+import Tabs from "@atomic/atoms/Tabs/Tabs.component";
 
 interface PageProps {
-  params: { profile: string; space: string };
+  params: { profile: string; space: string; room: string };
 }
+
 const ProfileFeed = ({ params }: PageProps) => {
   const { space } = useSpace();
-  const { chatHistory, directMessage, location, meetCall } =
-    space.participantsSettings;
+  const { latestPostAndContent, directMessage, location, directMeet } =
+    space.hubSettingInfo!?.settings.profileVisibility;
 
   const pathname = usePathname();
   const navigation = useNavigation();
@@ -46,19 +51,50 @@ const ProfileFeed = ({ params }: PageProps) => {
     variables: { userId: params.profile },
     skip: !params.profile,
   });
-  const { data, fetchMore } = useQuery(GET_USER_SPECIFIC_POST, {
-    variables: { nextToken: "", space: params.space, user: params.profile },
+  const { data: posts, fetchMore: fetchMorePosts } = useQuery(
+    GET_USER_SPECIFIC_POST,
+    {
+      variables: { nextToken: "", space: params.space, user: params.profile },
+    },
+  );
+
+  const {
+    data: contents,
+    loading,
+    fetchMore: fetchMoreContents,
+  } = useQuery(GET_CONTENTS, {
+    variables: {
+      space: space.slug,
+      room: params.room !== "room" ? params.room : "",
+      limit: 5,
+      userId: user?.getUserInfo._id,
+      nextToken: "",
+    },
   });
 
-  const handleFetch = useCallback(async () => {
-    if (data?.listSingleUserMessages?.nextToken !== "") {
-      fetchMore({
+  const onFetchMorePost = useCallback(async () => {
+    if (posts?.listSingleUserMessages?.nextToken !== "") {
+      fetchMorePosts({
         variables: {
-          nextToken: data?.listSingleUserMessages?.nextToken,
+          nextToken: posts?.listSingleUserMessages?.nextToken,
         },
       });
     }
-  }, [data?.listSingleUserMessages?.nextToken, fetchMore]);
+  }, [posts?.listSingleUserMessages?.nextToken, fetchMorePosts]);
+
+  const onFetchMoreContent = () => {
+    if (loading || !contents) return;
+    const hasMoreData = contents.listUserFileBundle.nextToken !== "";
+    if (contents.listUserFileBundle && hasMoreData) {
+      fetchMoreContents({
+        variables: {
+          nextToken: contents.listUserFileBundle.nextToken,
+        },
+      });
+    }
+  };
+
+  const observer = useIntersectionObserver(onFetchMoreContent);
 
   const member = user?.getUserInfo;
   return (
@@ -98,7 +134,7 @@ const ProfileFeed = ({ params }: PageProps) => {
             )}
           </div>
           <menu className={styles.summary__menu}>
-            {space.participantsSettings.directMessage}
+            {directMessage}
             {directMessage && (
               <Link
                 href={navigation.toSpace({
@@ -112,7 +148,7 @@ const ProfileFeed = ({ params }: PageProps) => {
                 <IconButton size={20} icon={faCommentLines} />
               </Link>
             )}
-            {meetCall && (
+            {directMeet && (
               <Link
                 href={navigation.toSpace({
                   page: routes.library.participants,
@@ -125,7 +161,7 @@ const ProfileFeed = ({ params }: PageProps) => {
                 <IconButton size={20} icon={faCameraWeb} />
               </Link>
             )}
-            {chatHistory && (
+            {latestPostAndContent && (
               <Link
                 className={styles.summary__menu_badge}
                 href={navigation.toSpace({
@@ -138,23 +174,49 @@ const ProfileFeed = ({ params }: PageProps) => {
             )}
           </menu>
         </div>
-        <h4 className={styles.divider}>Latest Posts</h4>
-        <div className={styles.latestPostContainer}>
-          {data?.listSingleUserMessages.items.map((post) => (
-            <Link
-              key={post._id}
-              href={navigation.toSpace({
-                spaceType: post.spaceInfo?.spaceType,
-                space: post.spaceInfo?.slug,
-                page: routes.library.participants,
-                extension: [member?._id!],
-                queryParams: { [SearchParams.MESSAGE_POINTER]: post._id! },
-              })}
-            >
-              <Post {...post} hasActions={false} />
-            </Link>
-          ))}
-        </div>
+        <h4 className={styles.divider}>
+          <Tabs
+            centered
+            ariaLabel="Latest Data from Participants"
+            tabs={[
+              {
+                label: "Post",
+                content: (
+                  <div className={styles.latestPostContainer}>
+                    {posts?.listSingleUserMessages.items.map((post) => (
+                      <Link
+                        key={post._id}
+                        href={navigation.toSpace({
+                          spaceType: post.spaceInfo?.spaceType,
+                          space: post.spaceInfo?.slug,
+                          page: routes.library.participants,
+                          extension: [member?._id!],
+                          queryParams: {
+                            [SearchParams.MESSAGE_POINTER]: post._id!,
+                          },
+                        })}
+                      >
+                        <Post {...post} hasActions={false} />
+                      </Link>
+                    ))}
+                  </div>
+                ),
+              },
+              {
+                label: "Content",
+                content: (
+                  <ContentList
+                    loading={loading}
+                    observer={observer}
+                    contents={contents?.listUserFileBundle.mediaData ?? []}
+                    contentFrom="pageContent"
+                  />
+                ),
+              },
+            ]}
+          />
+        </h4>
+        <div className={styles.latestPostContainer}></div>
       </Fragment>
     </SpaceWrapper>
   );

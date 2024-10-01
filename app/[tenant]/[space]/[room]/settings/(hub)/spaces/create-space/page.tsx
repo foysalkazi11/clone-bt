@@ -101,20 +101,15 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
     variables: { spaceId },
     skip: !spaceId,
     onCompleted: ({ getSpaceById }) => {
-      const {
-        name,
-        description,
-        spaceType,
-        meetupSolutions,
-        spaceAccess,
-        isEnabledJoin,
-      } = getSpaceById;
+      const { name, description, spaceType, hubSettingInfo, meetupSolutions } =
+        getSpaceById;
+      const spaceAccess = hubSettingInfo?.settings?.spaceAccess;
       methods.reset({
         name,
         spaceType,
         description: description || "",
         spaceAccess: spaceAccess as SpaceAccessEnum | undefined,
-        isEnabledJoin: isEnabledJoin as boolean,
+        isEnabledJoin: spaceAccess === SpaceAccessEnum.Public,
       });
       setSolutions({
         meet: meetupSolutions?.meet as boolean,
@@ -173,8 +168,6 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
               name: data.name,
               slug: "blending-workspace",
               image: null,
-              isEnabledJoin: true,
-              isPublishedToDiscovery: true,
               spaceType: data.spaceType,
               __typename: "Space",
             },

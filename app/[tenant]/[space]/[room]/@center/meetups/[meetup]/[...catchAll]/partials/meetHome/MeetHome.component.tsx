@@ -48,7 +48,7 @@ const MeetHome = () => {
       );
       router.push(streamRoute);
     }
-  }, [actions, meetup, router, streamRoute, space]);
+  }, [actions, meetup, router, streamRoute, space, handleUpdateMeetStatus]);
 
   const handleLeave = async () => {
     try {
@@ -70,7 +70,7 @@ const MeetHome = () => {
   if (!join) {
     return (
       <div className={styles.meetupContainer}>
-        <Spinner variant="orange" size={50} />
+        <Spinner variant="primary" size={50} />
       </div>
     );
   }

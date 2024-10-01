@@ -18,13 +18,22 @@ interface IUsePost {
   mediaId?: string;
   blogId?: string;
   archiveId?: string;
+  meetId?: string;
+  room?: string;
 }
 const usePostMessage = (
   onReset: () => void,
   data: IUsePost,
   variables?: TSpaceMessageQuery,
 ) => {
-  const { selected, mediaId = "", blogId = "", archiveId = "" } = data;
+  const {
+    selected,
+    mediaId = "",
+    blogId = "",
+    archiveId = "",
+    meetId = "",
+    room = "",
+  } = data;
   const { id, name } = useUser();
   const { space, id: spaceId } = useSpace();
   const { roomSlug } = useRoom();
@@ -103,6 +112,7 @@ const usePostMessage = (
               archiveId: archiveId || "",
               mediaId: mediaId || "",
               blogId: blogId || "",
+              meetId: meetId || "",
               ...content,
             },
           },
