@@ -75,6 +75,12 @@ const documents = {
     types.WithdrawInviteDocument,
   "\n  mutation AcceptRoomInvite($token: String!) {\n  acceptRoomInvite(token: $token)\n}":
     types.AcceptRoomInviteDocument,
+  "\n  mutation CreateNewMeetForStream($input: MeetForStreamInput!) {\n  createNewMeetForStream(input: $input)\n}   \n":
+    types.CreateNewMeetForStreamDocument,
+  "\n  mutation EditAMeetForStream($input: EditMeetStreamInput!) {\n  editAMeetForStream(input: $input)\n} \n":
+    types.EditAMeetForStreamDocument,
+  "\n  mutation RemoveAMeetForStream($meetId: String!) {\n  removeAMeetForStream(meetId: $meetId)\n}\n":
+    types.RemoveAMeetForStreamDocument,
   "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n    createdAt\n  }\n":
     types.MentionFragmentDoc,
   "\n  query Mentions($input: MentionsQueryInput!) {\n    listMentions(input: $input) {\n      items {\n        ...Mention\n      }\n    }\n  }\n":
@@ -455,6 +461,24 @@ export function gql(
 export function gql(
   source: "\n  mutation AcceptRoomInvite($token: String!) {\n  acceptRoomInvite(token: $token)\n}",
 ): (typeof documents)["\n  mutation AcceptRoomInvite($token: String!) {\n  acceptRoomInvite(token: $token)\n}"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation CreateNewMeetForStream($input: MeetForStreamInput!) {\n  createNewMeetForStream(input: $input)\n}   \n",
+): (typeof documents)["\n  mutation CreateNewMeetForStream($input: MeetForStreamInput!) {\n  createNewMeetForStream(input: $input)\n}   \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation EditAMeetForStream($input: EditMeetStreamInput!) {\n  editAMeetForStream(input: $input)\n} \n",
+): (typeof documents)["\n  mutation EditAMeetForStream($input: EditMeetStreamInput!) {\n  editAMeetForStream(input: $input)\n} \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation RemoveAMeetForStream($meetId: String!) {\n  removeAMeetForStream(meetId: $meetId)\n}\n",
+): (typeof documents)["\n  mutation RemoveAMeetForStream($meetId: String!) {\n  removeAMeetForStream(meetId: $meetId)\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -27,6 +27,8 @@ import {
   faDisplaySlash,
 } from "@fortawesome/pro-light-svg-icons";
 import TippyTooltip from "library/tippy";
+import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
+import { MeetStatusEnum } from "@type/graphql";
 
 const toolBoxMenus: {
   name: string;
@@ -81,6 +83,7 @@ const Toolbar = () => {
   const { state, actions } = useMeetup();
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
+  const handleUpdateMeetStatus = useUpdateMeetStatus();
 
   console.log("..........");
   console.log({
@@ -107,6 +110,7 @@ const Toolbar = () => {
       await actions.exitForAll((meetup as string) || "");
       actions.disableCamera();
       actions.disableMicrophone();
+      await handleUpdateMeetStatus(MeetStatusEnum.Closed);
       router.push(navigation.toSpace({ page: routes.library.meetups }));
     } catch (error) {
       router.push(navigation.toSpace({ page: routes.library.meetups }));

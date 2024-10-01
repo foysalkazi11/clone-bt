@@ -4793,6 +4793,33 @@ export type AcceptRoomInviteMutation = {
   acceptRoomInvite: string;
 };
 
+export type CreateNewMeetForStreamMutationVariables = Exact<{
+  input: MeetForStreamInput;
+}>;
+
+export type CreateNewMeetForStreamMutation = {
+  __typename?: "Mutation";
+  createNewMeetForStream: string;
+};
+
+export type EditAMeetForStreamMutationVariables = Exact<{
+  input: EditMeetStreamInput;
+}>;
+
+export type EditAMeetForStreamMutation = {
+  __typename?: "Mutation";
+  editAMeetForStream: string;
+};
+
+export type RemoveAMeetForStreamMutationVariables = Exact<{
+  meetId: Scalars["String"]["input"];
+}>;
+
+export type RemoveAMeetForStreamMutation = {
+  __typename?: "Mutation";
+  removeAMeetForStream: string;
+};
+
 export type MentionFragment = {
   __typename?: "MentionedMessages";
   _id?: string | null;
@@ -12461,6 +12488,150 @@ export const AcceptRoomInviteDocument = {
 } as unknown as DocumentNode<
   AcceptRoomInviteMutation,
   AcceptRoomInviteMutationVariables
+>;
+export const CreateNewMeetForStreamDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "CreateNewMeetForStream" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "MeetForStreamInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createNewMeetForStream" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  CreateNewMeetForStreamMutation,
+  CreateNewMeetForStreamMutationVariables
+>;
+export const EditAMeetForStreamDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "EditAMeetForStream" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "EditMeetStreamInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "editAMeetForStream" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  EditAMeetForStreamMutation,
+  EditAMeetForStreamMutationVariables
+>;
+export const RemoveAMeetForStreamDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "RemoveAMeetForStream" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "meetId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "removeAMeetForStream" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "meetId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "meetId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  RemoveAMeetForStreamMutation,
+  RemoveAMeetForStreamMutationVariables
 >;
 export const MentionsDocument = {
   kind: "Document",
