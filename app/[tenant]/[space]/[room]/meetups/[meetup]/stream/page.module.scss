@@ -1,8 +1,36 @@
+@import "mixins";
 .streamContainer {
   display: flex;
   flex-direction: column;
   min-height: calc(100% - 7rem);
   &__container {
     flex-grow: 1;
+  }
+}
+
+.messagePanelContainer {
+  height: calc(100vh - (var(--header) * 2));
+  display: flex;
+  flex-direction: column;
+  @include respond(md) {
+    height: 100%;
+  }
+
+  &__messagesContainer {
+    flex-grow: 1;
+    overflow: auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column-reverse;
+    // gap: 3.5rem;
+    // @include sidePanelPaddingWrapper;
+    @include autoScrollbar(5px);
+  }
+
+  &__editor {
+    width: 100%;
+    padding: 1.5rem;
+    // box-shadow: 0 -7px 7px -1px rgba(0, 0, 0, 0.04);
+    border-top: 1px solid var(--border);
   }
 }

@@ -109,7 +109,7 @@
 
 .meetupButton {
   @include flex(C);
-  margin-top: 1rem;
+  // margin-bottom: 1rem;
   font-size: 1.4rem;
   border: 1px solid var(--foreground-dark);
   padding: 7px 15px;

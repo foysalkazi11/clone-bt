@@ -26,6 +26,7 @@ export const QUERY_POLICIES = {
       "$mediaId",
       "$parentId",
       "$blogId",
+      "$meetId",
     ],
     merge(existing: any, incoming: any, { args }: any) {
       if (args.input.parentId) {
@@ -248,7 +249,7 @@ export const handleToUpdateCacheMessage = (
   cache: ApolloCache<object>,
   message: Message,
 ) => {
-  const { mediaId, blogId, roomInfo, spaceInfo } = message;
+  const { mediaId, blogId, roomInfo, spaceInfo, meetInfo } = message;
   const variablesHub: TSpaceMessageQuery = {
     messageId: "",
     nextToken: "",
@@ -297,6 +298,20 @@ export const handleToUpdateCacheMessage = (
       room: roomInfo?.slug || "",
       space: spaceInfo?.slug || "",
       user: "",
+    };
+    addCommentToMedia(cache, message, variables);
+  }
+
+  if (meetInfo?.meetId) {
+    console.log({ meetInfo });
+
+    const variables: TSpaceMessageQuery = {
+      order: MessageOrderType.Ascending,
+      nextToken: "",
+      prevToken: "",
+      space: spaceInfo?.slug || "",
+      meetId: meetInfo?.meetId || "",
+      room: roomInfo?.slug || "",
     };
     addCommentToMedia(cache, message, variables);
   }

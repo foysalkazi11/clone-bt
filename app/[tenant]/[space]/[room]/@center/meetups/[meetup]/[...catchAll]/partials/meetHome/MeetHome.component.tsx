@@ -9,9 +9,10 @@ import {
   ScreenShareView,
   useMeetup,
 } from "@bigtopa/meetup-react";
-
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import { MeetStatusEnum } from "@type/graphql";
+import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
 
 const MeetHome = () => {
   const [join, setJoin] = useState(false);
@@ -19,6 +20,8 @@ const MeetHome = () => {
   const { space, room, meetup } = useParams();
   const navigate = useNavigation();
   const router = useRouter();
+
+  const handleUpdateMeetStatus = useUpdateMeetStatus();
 
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
@@ -37,6 +40,7 @@ const MeetHome = () => {
         (space as string) || "",
       );
       setJoin(true);
+      handleUpdateMeetStatus(MeetStatusEnum.Started);
     } catch (error: any) {
       notification(
         "error",
@@ -44,7 +48,7 @@ const MeetHome = () => {
       );
       router.push(streamRoute);
     }
-  }, [actions, meetup, router, streamRoute, space]);
+  }, [actions, meetup, router, streamRoute, space, handleUpdateMeetStatus]);
 
   const handleLeave = async () => {
     try {
@@ -66,7 +70,7 @@ const MeetHome = () => {
   if (!join) {
     return (
       <div className={styles.meetupContainer}>
-        <Spinner variant="orange" size={50} />
+        <Spinner variant="primary" size={50} />
       </div>
     );
   }
