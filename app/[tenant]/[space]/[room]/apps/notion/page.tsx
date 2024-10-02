@@ -1,11 +1,29 @@
-import React from "react";
+"use client";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
+import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
+import { faPlus } from "@fortawesome/pro-light-svg-icons";
+import React, { Fragment, useState } from "react";
+import usePages from "./hooks/usePages";
 
 const NotionApps = () => {
+  const [searchTerm, setSearchTerm] = useState("");
+  const pages = usePages();
   return (
-    <a href="https://api.notion.com/v1/oauth/authorize?client_id=10ad872b-594c-80e4-840c-0037d873e332&response_type=code&owner=user&redirect_uri=https%3A%2F%2Fdev.bigtopa.com%2Fintegration%2Fnotion">
-      Add to Notion
-    </a>
+    <Fragment>
+      <Actionbar hasSearch title="Apps">
+        <Searchbox
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value.trim())}
+          onReset={() => setSearchTerm("")}
+        />
+        <IconButton icon={faPlus} />
+      </Actionbar>
+      <section></section>
+    </Fragment>
   );
 };
 
 export default NotionApps;
+
+// ngrok http --url=hugely-closing-haddock.ngrok-free.app 3000
