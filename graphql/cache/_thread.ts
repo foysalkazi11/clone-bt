@@ -244,6 +244,26 @@ export const addCommentToMedia = (
     });
   }
 };
+export const addCommentToMeetStream = (
+  cache: ApolloCache<object>,
+  message: Message,
+  input?: TSpaceMessageQuery,
+) => {
+  cache.updateQuery({ query: GET_SPACE_MESSAGES, variables: input }, (data) => {
+    if (!data?.listMessagesForSpace) return;
+    const isExisting = data?.listMessagesForSpace.items.some(
+      (item) => item._id === message._id,
+    );
+
+    if (isExisting) return;
+    return {
+      listMessagesForSpace: {
+        ...data?.listMessagesForSpace,
+        items: [message],
+      },
+    };
+  });
+};
 
 export const handleToUpdateCacheMessage = (
   cache: ApolloCache<object>,
@@ -303,8 +323,6 @@ export const handleToUpdateCacheMessage = (
   }
 
   if (meetInfo?.meetId) {
-    console.log({ meetInfo });
-
     const variables: TSpaceMessageQuery = {
       order: MessageOrderType.Ascending,
       nextToken: "",
@@ -313,6 +331,6 @@ export const handleToUpdateCacheMessage = (
       meetId: meetInfo?.meetId || "",
       room: roomInfo?.slug || "",
     };
-    addCommentToMedia(cache, message, variables);
+    addCommentToMeetStream(cache, message, variables);
   }
 };
