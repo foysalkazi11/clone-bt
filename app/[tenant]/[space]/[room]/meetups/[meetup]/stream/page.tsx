@@ -1,7 +1,7 @@
 "use client";
 import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import styles from "./page.module.scss";
 import { Streams } from "@atomic/organism/Streams/Streams.component";
 import { PostSkeleton } from "@atomic/organism/Threads/Space/SpaceThread.component";
@@ -20,6 +20,7 @@ import useSpaceMessage, { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import { MessageOrderType, SpaceMessageInput } from "@type/graphql";
 import usePagination from "@atomic/organism/Threads/hooks/usePagination";
+import useSubscribe from "@atomic/organism/Threads/hooks/useSubscribe";
 
 const Stream = ({ params }: PageProps) => {
   const { tenant = "", space = "", meetup = "", room = "" } = params;
@@ -83,6 +84,7 @@ const Stream = ({ params }: PageProps) => {
       }
     },
   );
+  const onSubscribe = useSubscribe(space, subscribeToMore);
   const { topRef, bottomRef } = usePagination(
     data,
     loading,
@@ -115,6 +117,10 @@ const Stream = ({ params }: PageProps) => {
     },
     variables,
   );
+
+  useEffect(() => {
+    if (space !== "home") onSubscribe();
+  }, [space, onSubscribe]);
 
   return (
     <React.Fragment>

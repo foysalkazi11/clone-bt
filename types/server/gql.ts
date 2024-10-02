@@ -75,7 +75,7 @@ const documents = {
     types.WithdrawInviteDocument,
   "\n  mutation AcceptRoomInvite($token: String!) {\n  acceptRoomInvite(token: $token)\n}":
     types.AcceptRoomInviteDocument,
-  "\n  mutation CreateNewMeetForStream($input: MeetForStreamInput!) {\n  createNewMeetForStream(input: $input)\n}   \n":
+  "\n mutation CreateNewMeetForStream($input: MeetForStreamInput!) {\n  createNewMeetForStream(input: $input) {\n      _id\n    space\n    content\n    createdAt\n    mediaId\n    blogId\n    senderId\n    senderInfo {\n      _id\n      displayName\n    }\n  \n    parentId\n    isPinned\n    totalReplies\n   \n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n     meetInfo {\n      meetId\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n      }\n    }\n   \n    mediaInfo {\n      _id\n      name\n    }\n    tenantId\n   \n  }\n}   \n":
     types.CreateNewMeetForStreamDocument,
   "\n  mutation EditAMeetForStream($input: EditMeetStreamInput!) {\n  editAMeetForStream(input: $input)\n} \n":
     types.EditAMeetForStreamDocument,
@@ -465,8 +465,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation CreateNewMeetForStream($input: MeetForStreamInput!) {\n  createNewMeetForStream(input: $input)\n}   \n",
-): (typeof documents)["\n  mutation CreateNewMeetForStream($input: MeetForStreamInput!) {\n  createNewMeetForStream(input: $input)\n}   \n"];
+  source: "\n mutation CreateNewMeetForStream($input: MeetForStreamInput!) {\n  createNewMeetForStream(input: $input) {\n      _id\n    space\n    content\n    createdAt\n    mediaId\n    blogId\n    senderId\n    senderInfo {\n      _id\n      displayName\n    }\n  \n    parentId\n    isPinned\n    totalReplies\n   \n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n     meetInfo {\n      meetId\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n      }\n    }\n   \n    mediaInfo {\n      _id\n      name\n    }\n    tenantId\n   \n  }\n}   \n",
+): (typeof documents)["\n mutation CreateNewMeetForStream($input: MeetForStreamInput!) {\n  createNewMeetForStream(input: $input) {\n      _id\n    space\n    content\n    createdAt\n    mediaId\n    blogId\n    senderId\n    senderInfo {\n      _id\n      displayName\n    }\n  \n    parentId\n    isPinned\n    totalReplies\n   \n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n     meetInfo {\n      meetId\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n      }\n    }\n   \n    mediaInfo {\n      _id\n      name\n    }\n    tenantId\n   \n  }\n}   \n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
