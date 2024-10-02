@@ -4815,6 +4815,33 @@ export type AcceptRoomInviteMutation = {
   acceptRoomInvite: string;
 };
 
+export type CreateNewMeetForStreamMutationVariables = Exact<{
+  input: MeetForStreamInput;
+}>;
+
+export type CreateNewMeetForStreamMutation = {
+  __typename?: "Mutation";
+  createNewMeetForStream: string;
+};
+
+export type EditAMeetForStreamMutationVariables = Exact<{
+  input: EditMeetStreamInput;
+}>;
+
+export type EditAMeetForStreamMutation = {
+  __typename?: "Mutation";
+  editAMeetForStream: string;
+};
+
+export type RemoveAMeetForStreamMutationVariables = Exact<{
+  meetId: Scalars["String"]["input"];
+}>;
+
+export type RemoveAMeetForStreamMutation = {
+  __typename?: "Mutation";
+  removeAMeetForStream: string;
+};
+
 export type MentionFragment = {
   __typename?: "MentionedMessages";
   _id?: string | null;
@@ -5135,6 +5162,10 @@ export type UserMessagesQuery = {
           name: string;
           slug: string;
         } | null;
+        meetInfo?: {
+          __typename?: "BasicMeetup";
+          meetId?: string | null;
+        } | null;
         replySiblingParentId?: {
           __typename?: "Message";
           senderInfo?: {
@@ -5218,6 +5249,7 @@ export type UserMessagesQuery = {
         name: string;
         slug: string;
       } | null;
+      meetInfo?: { __typename?: "BasicMeetup"; meetId?: string | null } | null;
       replySiblingParentId?: {
         __typename?: "Message";
         senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
@@ -6603,6 +6635,7 @@ export type SpaceMessageQueryVariables = Exact<{
   mediaId?: InputMaybe<Scalars["String"]["input"]>;
   parentId?: InputMaybe<Scalars["String"]["input"]>;
   blogId?: InputMaybe<Scalars["String"]["input"]>;
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
 }>;
 
 export type SpaceMessageQuery = {
@@ -6704,6 +6737,10 @@ export type SpaceMessageQuery = {
           name: string;
           slug: string;
         } | null;
+        meetInfo?: {
+          __typename?: "BasicMeetup";
+          meetId?: string | null;
+        } | null;
         replySiblingParentId?: {
           __typename?: "Message";
           senderInfo?: {
@@ -6787,6 +6824,7 @@ export type SpaceMessageQuery = {
         name: string;
         slug: string;
       } | null;
+      meetInfo?: { __typename?: "BasicMeetup"; meetId?: string | null } | null;
       replySiblingParentId?: {
         __typename?: "Message";
         senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
@@ -6902,6 +6940,7 @@ export type OnSpaceMessageSubscription = {
         name: string;
         slug: string;
       } | null;
+      meetInfo?: { __typename?: "BasicMeetup"; meetId?: string | null } | null;
       replySiblingParentId?: {
         __typename?: "Message";
         senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
@@ -6978,6 +7017,7 @@ export type OnSpaceMessageSubscription = {
       spaceType: string;
     } | null;
     roomInfo?: { __typename?: "BasicRoom"; name: string; slug: string } | null;
+    meetInfo?: { __typename?: "BasicMeetup"; meetId?: string | null } | null;
     replySiblingParentId?: {
       __typename?: "Message";
       senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
@@ -7092,6 +7132,7 @@ export type CreatePostMutation = {
         name: string;
         slug: string;
       } | null;
+      meetInfo?: { __typename?: "BasicMeetup"; meetId?: string | null } | null;
       replySiblingParentId?: {
         __typename?: "Message";
         senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
@@ -7168,6 +7209,7 @@ export type CreatePostMutation = {
       spaceType: string;
     } | null;
     roomInfo?: { __typename?: "BasicRoom"; name: string; slug: string } | null;
+    meetInfo?: { __typename?: "BasicMeetup"; meetId?: string | null } | null;
     replySiblingParentId?: {
       __typename?: "Message";
       senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
@@ -7282,6 +7324,7 @@ export type EditPostMutation = {
         name: string;
         slug: string;
       } | null;
+      meetInfo?: { __typename?: "BasicMeetup"; meetId?: string | null } | null;
       replySiblingParentId?: {
         __typename?: "Message";
         senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
@@ -7358,6 +7401,7 @@ export type EditPostMutation = {
       spaceType: string;
     } | null;
     roomInfo?: { __typename?: "BasicRoom"; name: string; slug: string } | null;
+    meetInfo?: { __typename?: "BasicMeetup"; meetId?: string | null } | null;
     replySiblingParentId?: {
       __typename?: "Message";
       senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
@@ -7503,6 +7547,7 @@ export type MessageFragmentFragment = {
     spaceType: string;
   } | null;
   roomInfo?: { __typename?: "BasicRoom"; name: string; slug: string } | null;
+  meetInfo?: { __typename?: "BasicMeetup"; meetId?: string | null } | null;
   replySiblingParentId?: {
     __typename?: "Message";
     senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
@@ -7606,6 +7651,7 @@ export type MessageFragment = {
       spaceType: string;
     } | null;
     roomInfo?: { __typename?: "BasicRoom"; name: string; slug: string } | null;
+    meetInfo?: { __typename?: "BasicMeetup"; meetId?: string | null } | null;
     replySiblingParentId?: {
       __typename?: "Message";
       senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
@@ -7682,6 +7728,7 @@ export type MessageFragment = {
     spaceType: string;
   } | null;
   roomInfo?: { __typename?: "BasicRoom"; name: string; slug: string } | null;
+  meetInfo?: { __typename?: "BasicMeetup"; meetId?: string | null } | null;
   replySiblingParentId?: {
     __typename?: "Message";
     senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
@@ -8855,6 +8902,16 @@ export const MessageFragmentFragmentDoc = {
           },
           {
             kind: "Field",
+            name: { kind: "Name", value: "meetInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "meetId" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
             name: { kind: "Name", value: "replySiblingParentId" },
             selectionSet: {
               kind: "SelectionSet",
@@ -9176,6 +9233,16 @@ export const MessageFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "meetId" } },
               ],
             },
           },
@@ -12505,6 +12572,150 @@ export const AcceptRoomInviteDocument = {
   AcceptRoomInviteMutation,
   AcceptRoomInviteMutationVariables
 >;
+export const CreateNewMeetForStreamDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "CreateNewMeetForStream" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "MeetForStreamInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createNewMeetForStream" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  CreateNewMeetForStreamMutation,
+  CreateNewMeetForStreamMutationVariables
+>;
+export const EditAMeetForStreamDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "EditAMeetForStream" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "EditMeetStreamInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "editAMeetForStream" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  EditAMeetForStreamMutation,
+  EditAMeetForStreamMutationVariables
+>;
+export const RemoveAMeetForStreamDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "RemoveAMeetForStream" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "meetId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "removeAMeetForStream" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "meetId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "meetId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  RemoveAMeetForStreamMutation,
+  RemoveAMeetForStreamMutationVariables
+>;
 export const MentionsDocument = {
   kind: "Document",
   definitions: [
@@ -13722,6 +13933,16 @@ export const UserMessagesDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "meetId" } },
               ],
             },
           },
@@ -18672,6 +18893,14 @@ export const SpaceMessageDocument = {
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "meetId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -18777,6 +19006,14 @@ export const SpaceMessageDocument = {
                       value: {
                         kind: "Variable",
                         name: { kind: "Name", value: "blogId" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "meetId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "meetId" },
                       },
                     },
                   ],
@@ -19029,6 +19266,16 @@ export const SpaceMessageDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "meetId" } },
               ],
             },
           },
@@ -19347,6 +19594,16 @@ export const OnSpaceMessageDocument = {
           },
           {
             kind: "Field",
+            name: { kind: "Name", value: "meetInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "meetId" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
             name: { kind: "Name", value: "replySiblingParentId" },
             selectionSet: {
               kind: "SelectionSet",
@@ -19660,6 +19917,16 @@ export const CreatePostDocument = {
           },
           {
             kind: "Field",
+            name: { kind: "Name", value: "meetInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "meetId" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
             name: { kind: "Name", value: "replySiblingParentId" },
             selectionSet: {
               kind: "SelectionSet",
@@ -19968,6 +20235,16 @@ export const EditPostDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "meetId" } },
               ],
             },
           },

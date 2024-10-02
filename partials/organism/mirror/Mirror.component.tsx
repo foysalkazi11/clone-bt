@@ -23,7 +23,11 @@ const Mirror = ({ joinNow = () => {} }: MirrorProps) => {
 
   return (
     <div className={styles.mirrorContainer}>
-      <MeetupButton butText="Enter Meetup" onClick={joinNow} />
+      <MeetupButton
+        butText="Enter Meetup"
+        onClick={joinNow}
+        className="mb-20"
+      />
       <div className={styles.mirrorContainer__imageContainer}>
         <CameraPreview
           // width={"100%"}

@@ -1,5 +1,5 @@
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import React from "react";
+import React, { Fragment } from "react";
 import styles from "./AdminHeader.module.scss";
 import { IconDefinition, faArrowLeft } from "@fortawesome/pro-light-svg-icons";
 import { faGrid } from "@fortawesome/pro-solid-svg-icons";
@@ -56,6 +56,28 @@ const AdminHeader = ({
       </div>
       {rightSide}
     </div>
+  );
+};
+
+type SettingPageWrapperProps = {
+  headerProps?: AdminHeaderProps;
+  children: React.ReactNode;
+};
+
+export const SettingPageWrapper = ({
+  headerProps,
+  children,
+}: SettingPageWrapperProps) => {
+  return (
+    <Fragment>
+      <AdminHeader
+        {...headerProps}
+        // onClose={() => router.push(participants)}
+        // middleText="Profile Settings"
+        // middleIcon={faBuilding}
+      />
+      <div className={styles.settingsPageWrapper}>{children}</div>
+    </Fragment>
   );
 };
 
