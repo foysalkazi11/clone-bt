@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { PAGE_DATA } from "data/page";
 
 const usePages = () => {
   const [pages, setPages] = useState(null);
@@ -10,7 +11,7 @@ const usePages = () => {
     });
     console.log(response);
   }, []);
-  return pages;
+  return PAGE_DATA;
 };
 
 export default usePages;
