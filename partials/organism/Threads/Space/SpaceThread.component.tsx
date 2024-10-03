@@ -1,37 +1,29 @@
 "use client";
-import React, { Fragment, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Drawer } from "vaul";
-
 import ThreadHeader from "../partials/Header.component";
 import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
-
 import { useSpace } from "context/Space.context";
 import {
   DEFAULT_SELECTED,
   TSelectedMessage,
 } from "@atomic/molecules/Post/Post.component";
-import { useTenant } from "context/Tenant.context";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import { useParams, useSearchParams } from "next/navigation";
-import { MessageOrderType, SpaceMessageQuery } from "@type/graphql";
-
+import { MessageOrderType } from "@type/graphql";
 import usePost from "../hooks/usePost";
 import useDelete from "../hooks/useDelete";
 import useReaction from "../hooks/useReaction";
 import useCopyMessage from "../hooks/useCopyMessage";
-
 import styles from "./SpaceThread.module.scss";
 import usePagination from "../hooks/usePagination";
 import useSubscribe from "../hooks/useSubscribe";
 import usePinMessage from "../hooks/usePin";
 import OptionDrawer from "../partials/Options.component";
-
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { MessageParams } from "../types";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import Viewer from "@atomic/molecules/Docviewer/Viewer.component";
-
-import useSpaceMessage from "hooks/api/useSpaceMessage";
 import { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import { useRoom } from "context/Room.context";
 import { useQuery } from "@apollo/client";
@@ -328,3 +320,32 @@ export const PostSkeleton = () => {
     </div>
   ));
 };
+
+// on subscribe create new meetup
+// const { data: createNewMeetupData } = useSubscription(
+//   SUBSCRIBE_CREATE_NEW_MEETUP,
+//   {
+//     variables: {
+//       tenantId: tenant as string,
+//       space: spaceId === "home" ? "" : (spaceId as string),
+//       room: room === "room" ? "" : (room as string),
+//     },
+//     onData: ({ client, data }) => {
+//       console.log({ onData: data });
+
+//       if (data.data?.onCreateNewMeetup) return;
+//       const message = data.data?.onCreateNewMeetup;
+//       if (message) {
+//         const isMyMessage = message.senderId === id;
+//         if (isMyMessage) return;
+//         console.log({ message });
+
+//         //addMessageToThread(cache, data?.createMessage);
+//         handleToUpdateCacheMessage(client.cache, message);
+//       }
+//     },
+//     onComplete: () => {
+//       console.log("Create new Meetup subScription create successfully");
+//     },
+//   },
+// );

@@ -7,6 +7,7 @@ import Post, {
 
 import styles from "./Streams.module.scss";
 import { parseISO, isSameDay, format, isToday, isYesterday } from "date-fns";
+import PostForMeet from "@atomic/molecules/Post/postForMeet/PostForMeet.component";
 
 export interface StreamsProps extends PostProps {
   /** Selected message */
@@ -67,11 +68,20 @@ export const Streams = (props: StreamsProps) => {
                 : "var(--background-light)",
           }}
         >
-          <Post
-            {...stream}
-            {...methods}
-            onReply={() => onReplies({ parent: stream, sibling: null })}
-          />
+          {stream.meetInfo ? (
+            <PostForMeet
+              {...stream}
+              {...methods}
+              onReply={() => onReplies({ parent: stream, sibling: null })}
+            />
+          ) : (
+            <Post
+              {...stream}
+              {...methods}
+              onReply={() => onReplies({ parent: stream, sibling: null })}
+            />
+          )}
+
           {/* To view all reply */}
           {totalReplies! > 0 && (
             <button

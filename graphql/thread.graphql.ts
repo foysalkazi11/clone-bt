@@ -186,8 +186,23 @@ gql(`
       name
       slug
     }
-     meetInfo {
+        meetInfo {
       meetId
+      participants {
+        _id
+        displayName
+        firstName
+        image
+        lastName
+      }
+      description
+      name
+      meetupType
+      meetStatus
+      meetNowEndTime
+      slug
+      createdAt
+      _id
     }
     replySiblingParentId {
       senderInfo {

@@ -1,0 +1,306 @@
+import { format, parseISO } from "date-fns";
+import React, { Fragment } from "react";
+import styles from "./PostForMeet.module.scss";
+import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import {
+  faThumbTack,
+  faReply,
+  faEdit,
+  faTrash,
+  faEllipsis,
+  faFolders,
+  faMessagePen,
+} from "@fortawesome/pro-regular-svg-icons";
+import {
+  faPlay,
+  faThumbTack as faThumbTackSolid,
+} from "@fortawesome/pro-solid-svg-icons";
+import useEditorContent from "hooks/utils/useEditorContent";
+import Link from "next/link";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
+// import EmojiKeyboard, { Emojis } from "./partials/Emoji";
+import Menu from "@atomic/atoms/Menu/Menu.component";
+import { useUser } from "context/Auth.context";
+import { EmojiClickData } from "emoji-picker-react";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
+import { EModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
+import { MessageParams } from "@atomic/organism/Threads/types";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
+import TippyTooltip from "library/tippy";
+import { formatDateDetails } from "utils/date/formateDate";
+
+import { useSpace } from "context/Space.context";
+import { usePanel } from "context/Panel.context";
+import { useParams, useRouter } from "next/navigation";
+import { ContentFragment, MeetStatusEnum } from "@type/graphql";
+// import Content from "../Content/Content.component";
+import imagePaths from "configs/images";
+import { useTenant } from "context/Tenant.context";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import getDateAgo from "utils/date/getDateAgo";
+import EmojiKeyboard, { Emojis } from "../partials/Emoji";
+import Content from "../../Content/Content.component";
+import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
+import notification from "@atomic/atoms/Notification.component";
+import { useRoom } from "context/Room.context";
+
+export type TSelectedMessage = {
+  parent: Message | null;
+  sibling: Message | null;
+};
+
+export const DEFAULT_SELECTED: TSelectedMessage = {
+  /** Main message / Parent message */
+  parent: null,
+  /** Reply message */
+  sibling: null,
+};
+
+export interface PostProps extends Message {
+  /** If the post is a comment */
+  isComment?: boolean;
+  /** If the post is a reply */
+  isReply?: boolean;
+  /** To track the last post */
+  postRef?: any;
+  /** To show action menu */
+  hasActions?: boolean;
+  /** To show the date of the post */
+  sameDay?: boolean;
+  /** Handler for opening file or image in modal */
+  onModal?: (context: ContentFragment) => void;
+  /** Handler for replying to a post */
+  onReply?: () => void;
+  /** Handler for displaying menu on mobile version */
+  onShowOptions?: (message: Message) => void;
+  /** Handler to pin message */
+  onPinMessage?: (message: Message) => void;
+  /** Handler to edit message */
+  onEdit?: (message: Message) => void;
+  /** Handler to delete message */
+  onDelete?: (id: string, space: string) => void;
+  /** Handler to react to message */
+  onReact?: (id: string, emoji: Partial<EmojiClickData>) => void;
+}
+
+const PostForMeet = (props: PostProps) => {
+  const {
+    isReply,
+    isComment,
+    sameDay,
+    postRef,
+    hasActions = true,
+    onModal = () => {},
+    onReply,
+    onShowOptions,
+    onPinMessage = () => {},
+    onEdit = () => {},
+    onDelete = () => {},
+    onReact = () => {},
+    ...message
+  } = props;
+
+  const {
+    _id,
+    senderInfo,
+    replySiblingParentId,
+    spaceInfo,
+    createdAt,
+    content,
+    isPinned,
+    links,
+    emojis,
+    inheritance,
+    mediaId,
+    blogInfo,
+    files,
+    meetInfo,
+  } = message;
+
+  const { profile } = useParams<MessageParams>();
+  const { id: userId } = useUser();
+  const { id: tenant } = useTenant();
+
+  const { navigate } = usePanel();
+  const navigation = useNavigation();
+  const router = useRouter();
+  const output = useEditorContent(content!);
+  const { isRoom } = useRoom();
+
+  const handleJoinMeet = async (meetId: string) => {
+    if (!meetId) return notification("error", "No meetup found !!!");
+
+    const streamRoute = navigation.toSpace(
+      {
+        page: routes.library.meetups,
+        extension: ["mirror", meetId],
+      },
+      isRoom,
+    );
+    router.push(streamRoute);
+  };
+
+  let touchTimer: any;
+  const onTouchStart = () => {
+    touchTimer = setTimeout(() => {
+      onShowOptions!(message);
+      touchTimer = null;
+    }, 1000);
+  };
+  const onTouchEnd = () => {
+    clearTimeout(touchTimer);
+  };
+
+  const participantURL = navigation.toSpace({
+    page: routes.library.participants,
+    extension: [senderInfo!._id],
+  });
+
+  const date = parseISO(createdAt);
+  return (
+    <article
+      ref={postRef}
+      className={styles.post}
+      style={isReply ? { padding: "1rem 2rem 1rem 8rem" } : {}}
+      {...(onShowOptions ? { onTouchStart, onTouchEnd } : {})}
+    >
+      <button onClick={() => navigate("right", participantURL)}>
+        <Link href={participantURL}>
+          <IconButton
+            size={40}
+            variant="primary"
+            icon={faPlay}
+            className="mr-20"
+          />
+          {/* <Avatar
+            size="4rem"
+            src={imagePaths.profile(tenant, senderInfo!._id, "avatar", true)}
+            className="mr-20"
+          /> */}
+        </Link>
+      </button>
+      <div className={styles.post__content}>
+        <div className={styles.post__content_main}>
+          {inheritance?.link && !isReply && !isComment && !profile && (
+            <TippyTooltip content={inheritance.breadcrumb}>
+              <Link href={inheritance?.link} className={styles.post__space}>
+                {mediaId && (
+                  <Icon icon={faFolders} size={16} className="mr-5" />
+                )}
+                {blogInfo && (
+                  <Icon icon={faMessagePen} size={16} className="mr-5" />
+                )}
+                {inheritance?.source}
+              </Link>
+            </TippyTooltip>
+          )}
+          <header className={styles.post__header}>
+            <div className={styles.post__info}>
+              <h4>{meetInfo?.name}</h4>
+              <a></a>
+              {createdAt ? (
+                <TippyTooltip content={getDateAgo(date)}>
+                  <span className="ml-10 mr-10">{format(date, "h:mm a")}</span>
+                </TippyTooltip>
+              ) : (
+                ""
+              )}
+
+              {replySiblingParentId?.senderInfo?.displayName && (
+                <span>(@{replySiblingParentId?.senderInfo?.displayName})</span>
+              )}
+            </div>
+            {hasActions && (
+              <div id="post" className={styles.post__action}>
+                <IconButton
+                  icon={isPinned ? faThumbTackSolid : faThumbTack}
+                  size={25}
+                  iconSize={15}
+                  style={isPinned ? { visibility: "visible", opacity: 1 } : {}}
+                  onClick={() => onPinMessage(message)}
+                />
+                <EmojiKeyboard id={_id!} onReact={onReact} />
+                <IconButton
+                  icon={faReply}
+                  size={25}
+                  iconSize={15}
+                  onClick={onReply}
+                />
+                {senderInfo?._id === userId && (
+                  <Menu
+                    items={[
+                      ...(senderInfo?._id === userId
+                        ? [
+                            {
+                              title: "Edit",
+                              icon: faEdit,
+                              handler: () => onEdit(message),
+                            },
+                            {
+                              title: "Delete",
+                              icon: faTrash,
+                              handler: () => onDelete(_id!, spaceInfo?.slug!),
+                            },
+                          ]
+                        : []),
+                    ]}
+                  >
+                    <IconButton icon={faEllipsis} size={25} iconSize={15} />
+                  </Menu>
+                )}
+              </div>
+            )}
+          </header>
+          <p
+            className={styles.post__message}
+            dangerouslySetInnerHTML={{ __html: output }}
+          />
+          <div className={styles.post__participants}>
+            <span>
+              {meetInfo?.meetStatus === MeetStatusEnum.Created ||
+              meetInfo?.meetStatus === MeetStatusEnum.Started
+                ? `Now, Today`
+                : `Created`}
+            </span>
+            <div className="d-flex ai-center">
+              {meetInfo?.participants?.map((participant) => {
+                return (
+                  <Avatar
+                    key={participant._id}
+                    size="2rem"
+                    src={participant.image}
+                  />
+                );
+              })}
+            </div>
+          </div>
+          {(meetInfo?.meetStatus === MeetStatusEnum.Created ||
+            meetInfo?.meetStatus === MeetStatusEnum.Started) && (
+            <MeetupButton
+              onClick={() => handleJoinMeet(meetInfo?.meetId || "")}
+            />
+          )}
+        </div>
+        <section className={styles.files}>
+          {files &&
+            files.length > 0 &&
+            files.map((file) => (
+              <Content key={file._id} content={file} onViewContent={onModal} />
+            ))}
+          {links &&
+            links.length > 0 &&
+            links.map((link) => (
+              <Content key={link._id} content={link} onViewContent={onModal} />
+            ))}
+        </section>
+        {emojis && emojis.length > 0 ? (
+          <Emojis id={_id!} emojis={emojis} onReact={onReact} />
+        ) : null}
+      </div>
+    </article>
+  );
+};
+
+export default PostForMeet;
