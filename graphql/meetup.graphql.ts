@@ -1,8 +1,7 @@
 import { gql } from "@type/gql";
 
-export const CREATE_NEW_MEET_FOR_STREAM = gql(`
- mutation CreateNewMeetForStream($input: MeetForStreamInput!) {
-  createNewMeetForStream(input: $input) {
+gql(`
+  fragment MessageFragmentMeetup on Message {
       _id
     space
     content
@@ -57,14 +56,37 @@ export const CREATE_NEW_MEET_FOR_STREAM = gql(`
       name
     }
     tenantId
+  }
+  fragment MessageMeetup on Message {
+    ...MessageFragmentMeetup
+    replies {
+      ...MessageFragmentMeetup
+    }
+  }
+`);
+
+export const CREATE_NEW_MEET_FOR_STREAM = gql(`
+ mutation CreateNewMeetForStream($input: MeetForStreamInput!) {
+  createNewMeetForStream(input: $input) {
+    ...MessageMeetup
    
   }
 }   
 `);
 
+export const SUBSCRIBE_CREATE_NEW_MEETUP = gql(`
+  subscription OnCreateNewMeetup($space: String, $room: String, $tenantId: String) {
+  onCreateNewMeetup(space: $space, room: $room, tenantId: $tenantId) {
+      ...MessageMeetup
+    }
+  }
+`);
+
 export const EDIT_A_MEET_FOR_STREAM = gql(`
   mutation EditAMeetForStream($input: EditMeetStreamInput!) {
-  editAMeetForStream(input: $input)
+  editAMeetForStream(input: $input){
+  ...MessageMeetup
+  }
 } 
 `);
 

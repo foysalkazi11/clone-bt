@@ -24,6 +24,8 @@ import {
   MeetUsersTypeEnum,
   MeetupTypeEnum,
 } from "@type/graphql";
+import { handleToUpdateCacheMessage } from "@graphql/cache/_thread";
+import { useUser } from "context/Auth.context";
 
 type TMeetupInfo = {
   name: string;
@@ -48,10 +50,16 @@ const defaultMeetupDetails: TMeetupDetails = {
 
 const CreateMeetupNow = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
   const { space, room, tenant } = useParams();
-  // const { id: userId } = useUser();
+  const { id: userId } = useUser();
   const { actions } = useMeetup();
   const [crateMeetupLoading, setCreateMeetupLoading] = React.useState(false);
-  const [createNewMeetupForStream] = useMutation(CREATE_NEW_MEET_FOR_STREAM);
+  const [createNewMeetupForStream] = useMutation(CREATE_NEW_MEET_FOR_STREAM, {
+    update(cache, { data }) {
+      if (!data || !data?.createNewMeetForStream) return;
+      //addMessageToThread(cache, data?.createMessage);
+      handleToUpdateCacheMessage(cache, data?.createNewMeetForStream);
+    },
+  });
 
   const methods = useForm({
     defaultValues: defaultMeetupDetails,
@@ -85,9 +93,11 @@ const CreateMeetupNow = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
       spaceId: (space as string) || "",
       title: value.meetupName,
       description: value.description || "",
-      type: "Meet",
-      subType: undefined,
+      type: "Meeting",
+      // subType: undefined,
       state: "Instant",
+      tenantId: tenant as string,
+      userId,
     };
 
     try {
