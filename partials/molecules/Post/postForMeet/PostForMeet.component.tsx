@@ -124,23 +124,27 @@ const PostForMeet = (props: PostProps) => {
   const { id: tenant } = useTenant();
 
   const { navigate } = usePanel();
-  const navigation = useNavigation();
+  const { toSpace } = useNavigation();
   const router = useRouter();
   const output = useEditorContent(content!);
   const { isRoom } = useRoom();
 
-  const handleJoinMeet = async (meetId: string) => {
-    if (!meetId) return notification("error", "No meetup found !!!");
+  const handleJoinMeet = React.useCallback(
+    async (meetId: string) => {
+      if (!meetId) return notification("error", "No meetup found !!!");
 
-    const streamRoute = navigation.toSpace(
-      {
-        page: routes.library.meetups,
-        extension: ["mirror", meetId],
-      },
-      isRoom,
-    );
-    router.push(streamRoute);
-  };
+      const streamRoute = toSpace(
+        {
+          space: spaceInfo?.slug,
+          page: "meetups",
+          extension: ["mirror", meetId],
+        },
+        isRoom,
+      );
+      router.push(streamRoute);
+    },
+    [spaceInfo?.slug, router, isRoom, toSpace],
+  );
 
   let touchTimer: any;
   const onTouchStart = () => {
@@ -153,7 +157,7 @@ const PostForMeet = (props: PostProps) => {
     clearTimeout(touchTimer);
   };
 
-  const participantURL = navigation.toSpace({
+  const participantURL = toSpace({
     page: routes.library.participants,
     extension: [senderInfo!._id],
   });

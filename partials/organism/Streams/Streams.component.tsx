@@ -68,7 +68,7 @@ export const Streams = (props: StreamsProps) => {
                 : "var(--background-light)",
           }}
         >
-          {stream.meetInfo ? (
+          {stream.meetInfo && !stream?.parentId ? (
             <PostForMeet
               {...stream}
               {...methods}
