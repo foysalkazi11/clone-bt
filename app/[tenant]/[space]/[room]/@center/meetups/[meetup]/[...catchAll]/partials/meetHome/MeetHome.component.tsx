@@ -26,9 +26,14 @@ const MeetHome = () => {
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
 
+  console.log({
+    localParticipant: state.localParticipant,
+    remoteParticipant: state.remoteParticipant,
+  });
+
   const streamRoute = navigate.toSpace(
     {
-      page: routes.library.meetups,
+      page: "meetups",
     },
     isRoom,
   );
@@ -40,7 +45,7 @@ const MeetHome = () => {
         (space as string) || "",
       );
       setJoin(true);
-      handleUpdateMeetStatus(MeetStatusEnum.Started);
+      handleUpdateMeetStatus({ meetStatus: MeetStatusEnum.Started });
     } catch (error: any) {
       notification(
         "error",

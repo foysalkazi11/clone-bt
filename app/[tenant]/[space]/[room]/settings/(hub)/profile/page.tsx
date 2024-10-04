@@ -23,6 +23,8 @@ import { useRouter } from "next/navigation";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faCloudArrowUp, faUpload } from "@fortawesome/pro-regular-svg-icons";
 import Upload from "@atomic/organism/Upload/Upload.component";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { faTimes } from "@fortawesome/pro-light-svg-icons";
 
 const tenantSchema = z.object({
   tenantName: z.string(),
@@ -238,19 +240,30 @@ const TenantImage = ({ title, recommended, state, setState }: any) => {
     <fieldset className={styles.upload}>
       <h5>{title}</h5>
       <p>Recommended {recommended}</p>
-      <Upload dragClass={styles.upload_dragging} onUpload={onUpload}>
-        {(isDragging) =>
-          isDragging ? (
-            <Icon icon={faCloudArrowUp} size={50} />
-          ) : (
-            <p>
-              Drag and drop file here or <i>browse</i> to choose file
-            </p>
-          )
-        }
-      </Upload>
-      {state && (
-        <img className={styles.upload__preview} src={getImage(state)} alt="" />
+
+      {state ? (
+        <div className={styles.upload__preview}>
+          <IconButton
+            icon={faTimes}
+            variant="primary"
+            size={20}
+            iconSize={12}
+            onClick={() => setState("")}
+          />
+          <img src={getImage(state)} alt="" />
+        </div>
+      ) : (
+        <Upload dragClass={styles.upload_dragging} onUpload={onUpload}>
+          {(isDragging) =>
+            isDragging ? (
+              <Icon icon={faCloudArrowUp} size={50} />
+            ) : (
+              <p>
+                Drag and drop file here or <i>browse</i> to choose file
+              </p>
+            )
+          }
+        </Upload>
       )}
     </fieldset>
   );

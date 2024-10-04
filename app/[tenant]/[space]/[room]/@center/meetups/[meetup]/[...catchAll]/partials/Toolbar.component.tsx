@@ -79,20 +79,19 @@ const Toolbar = () => {
 
   const navigation = useNavigation();
   const router = useRouter();
-  const { space, tenant, room, meetup } = useParams();
+  const { meetup } = useParams();
   const { state, actions } = useMeetup();
-  const isRoom = room !== "room";
-  const isMeetup = meetup ? meetup !== "meetup" : false;
+  // const isRoom = room !== "room";
+  // const isMeetup = meetup ? meetup !== "meetup" : false;
   const handleUpdateMeetStatus = useUpdateMeetStatus();
 
-  console.log("..........");
-  console.log({
-    isMicrophoneEnabled: state.isMicrophoneEnabled,
-    isCameraEnabled: state.isCameraEnabled,
-    isScreenShareEnabled: state.isScreenShared,
-    localParticipant: state.localParticipant,
-    remoteParticipant: state.remoteParticipant,
-  });
+  // console.log({
+  //   isMicrophoneEnabled: state.isMicrophoneEnabled,
+  //   isCameraEnabled: state.isCameraEnabled,
+  //   isScreenShareEnabled: state.isScreenShared,
+  //   localParticipant: state.localParticipant,
+  //   remoteParticipant: state.remoteParticipant,
+  // });
 
   const leaveMeetup = React.useCallback(async () => {
     try {
@@ -110,7 +109,7 @@ const Toolbar = () => {
       await actions.exitForAll((meetup as string) || "");
       actions.disableCamera();
       actions.disableMicrophone();
-      await handleUpdateMeetStatus(MeetStatusEnum.Closed);
+      await handleUpdateMeetStatus({ meetStatus: MeetStatusEnum.Closed });
       router.push(navigation.toSpace({ page: routes.library.meetups }));
     } catch (error) {
       router.push(navigation.toSpace({ page: routes.library.meetups }));
