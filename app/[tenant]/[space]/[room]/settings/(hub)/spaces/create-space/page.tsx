@@ -58,12 +58,12 @@ const spaceDefault: TSpace = {
   description: "",
   spaceType: SpaceType.Community,
   spaceAccess: SpaceAccessEnum.Public,
-  isEnabledJoin: false,
+  isEnabledJoin: true,
 };
 
 const defaultSolutions = {
   meet: false,
-  meetings: false,
+  meetings: true,
   webinars: false,
   broadCast: false,
 };
@@ -144,7 +144,9 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
             data: {
               editId: spaceId,
               editableObject: {
-                ...data,
+                name: data?.name,
+                description: data?.description,
+                spaceType: data.spaceType,
                 meetupSolutions: solutions,
                 // groupIds,
                 // userIds,
@@ -156,7 +158,9 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
         await createSpace({
           variables: {
             data: {
-              ...data,
+              name: data?.name,
+              description: data?.description,
+              spaceType: data.spaceType,
               meetupSolutions: solutions,
               groupIds,
               userIds,
