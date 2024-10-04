@@ -109,21 +109,25 @@ const SingleMeetup = ({
   changePanel = () => {},
   meetup,
 }: SingleMeetupProps) => {
-  const { room } = useParams();
+  const { room, space } = useParams();
   const { toSpace } = useNavigation();
   const router = useRouter();
   const isRoom = room !== "room";
 
-  const handleRedirectMirrorPage = (mirrorId: string) => {
-    const mirrorRoute = toSpace(
-      {
-        page: routes.library.meetups,
-        extension: ["mirror", mirrorId],
-      },
-      isRoom,
-    );
-    router.push(mirrorRoute);
-  };
+  const handleRedirectMirrorPage = React.useCallback(
+    (mirrorId: string, spaceId: string) => {
+      const mirrorRoute = toSpace(
+        {
+          space: spaceId || (space as string),
+          page: "meetups",
+          extension: ["mirror", mirrorId],
+        },
+        isRoom,
+      );
+      router.push(mirrorRoute);
+    },
+    [space, router, isRoom, toSpace],
+  );
 
   return (
     <div className={styles.meetup}>
@@ -133,7 +137,12 @@ const SingleMeetup = ({
         {" "}
         <Icon icon={faCirclePlay} color="primary" /> Now, Today
       </span>
-      <MeetupButton onClick={() => handleRedirectMirrorPage(meetup.id || "")} />
+      <MeetupButton
+        onClick={() =>
+          // @ts-ignore
+          handleRedirectMirrorPage(meetup.id || "", meetup.spaceId)
+        }
+      />
     </div>
   );
 };
