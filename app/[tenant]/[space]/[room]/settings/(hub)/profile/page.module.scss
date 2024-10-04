@@ -97,10 +97,27 @@
     }
   }
   &__preview {
-    margin-top: 1rem;
-    height: 7rem;
+    height: 11.2rem;
     width: 100%;
-    object-fit: contain;
+    margin-top: 1rem;
+    position: relative;
+    border: 1px solid #ccc;
+    border-radius: 0.5rem;
+    &:hover button {
+      visibility: visible;
+    }
+
+    button {
+      visibility: hidden;
+      position: absolute;
+      right: 5px;
+      top: 5px;
+    }
+    img {
+      height: 100%;
+      width: 100%;
+      object-fit: contain;
+    }
   }
   &__dragging {
     background-color: var(--background);
