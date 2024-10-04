@@ -70,7 +70,7 @@ const CollectionList = ({
     return collections;
   }, [debounceValue, collections]);
 
-  console.log({ collections: allCollectionsForTenant, filteredCollections });
+  // console.log({ collections: allCollectionsForTenant, filteredCollections });
 
   // user list
   const list = React.useCallback((group: TSelectedCollection) => {
