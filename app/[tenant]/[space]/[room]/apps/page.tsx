@@ -6,10 +6,34 @@ import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faPlus } from "@fortawesome/pro-regular-svg-icons";
+import APPS, { IApp } from "data/apps";
+import SortBy from "@atomic/molecules/SortBy/SortBy.component";
+import { FileBundleSortEnum } from "@type/graphql";
 
-const AppsPage = () => {
+const AppsPage = ({ params }: { params: Params }) => {
   const [searchTerm, setSearchTerm] = useState("");
+  const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
+    FileBundleSortEnum.Ascending,
+  );
 
+  const onOpenApps = (app: IApp) => {
+    // Store Tenant
+    sessionStorage.setItem(
+      `${app.name.toLocaleLowerCase()}_redirected_from`,
+      params.tenant,
+    );
+    // Open App in a new browser
+    const width = 600;
+    const height = 700;
+    const left = (window.innerWidth - width) / 2;
+    const top = (window.innerHeight - height) / 2;
+    console.log(app.url);
+    window.open(
+      app.url,
+      "_blank",
+      `width=${width},height=${height},top=${top},left=${left},noopener,noreferrer`,
+    );
+  };
   return (
     <Fragment>
       <Actionbar hasSearch title="Apps">
@@ -20,12 +44,24 @@ const AppsPage = () => {
         />
         <IconButton icon={faPlus} />
       </Actionbar>
-      <section>
-        <div>
-          <p>Notion</p>
-          <a href="https://api.notion.com/v1/oauth/authorize?client_id=10ad872b-594c-80e4-840c-0037d873e332&response_type=code&owner=user&redirect_uri=https%3A%2F%2Fhugely-closing-haddock.ngrok-free.app%2Fintegration%2Fnotion">
-            Add to Notion
-          </a>
+      <section className={styles.container}>
+        <header className={styles.actions}>
+          <span>3 Active Apps</span>
+          <SortBy sortBy={sortBy} onChange={setSortBy} />
+        </header>
+        <div className={styles.apps}>
+          {APPS.map((app) => (
+            <button
+              key={app.name}
+              className={styles.apps__item}
+              onClick={() => onOpenApps(app)}
+            >
+              <div className={styles.apps__image}>
+                <img src={app.image} alt={app.name} />
+              </div>
+              <p>{app.name}</p>
+            </button>
+          ))}
         </div>
       </section>
     </Fragment>

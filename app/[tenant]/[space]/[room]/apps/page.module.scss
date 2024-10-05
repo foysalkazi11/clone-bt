@@ -1,22 +1,52 @@
-.app {
-  height: 100vh;
-  width: 100%;
-  overflow-y: scroll;
-  background-color: sandybrown;
-  display: flex;
-  flex-direction: column-reverse;
-  position: relative;
-  h3 {
-    background-color: white;
-    padding: 1rem;
-    width: 30rem;
+@import "mixins";
+
+.container {
+  margin: 2rem;
+}
+
+.actions {
+  @include flex(between);
+  color: var(--foreground);
+  margin-bottom: 3rem;
+  & > button {
+    color: var(--foreground);
+    > svg {
+      color: var(--foreground);
+      margin-right: 5px;
+    }
+  }
+}
+
+.apps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: 15rem;
+  gap: 2rem; /* Optional: spacing between grid items */
+  max-width: 100%;
+  &__item {
+    border: 1px solid var(--background-dark);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    height: 100%;
+    width: 100%;
+    p {
+      line-height: 5rem;
+      text-align: center;
+      background-color: var(--background);
+      font-size: 1.4rem;
+      font-weight: 500;
+      color: var(--foreground);
+    }
+  }
+  &__image {
+    height: 10rem;
     display: flex;
     align-items: center;
-    flex-direction: column-reverse;
-    margin: auto;
     justify-content: center;
-    &:not(:last-child) {
-      margin-top: 1rem;
+    img {
+      object-fit: contain;
+      height: 6rem;
     }
   }
 }

@@ -16,6 +16,7 @@ interface ActionbarProps {
   /** To control the header for formview */
   isForm?: boolean;
   title?: string;
+  image?: string;
   hasSearch?: boolean;
   onAdd?: () => void;
   onSearch?: () => void;
@@ -28,7 +29,7 @@ interface ActionbarProps {
 }
 
 const Actionbar = (props: ActionbarProps) => {
-  const { children, title, onBack, onCustomBack, hasSearch } = props;
+  const { children, title, image, onBack, onCustomBack, hasSearch } = props;
 
   const ref = useRef<any>(null);
   const isMobile = useMediaQuery("md");
@@ -75,6 +76,7 @@ const Actionbar = (props: ActionbarProps) => {
           ) : (
             <Icon icon={icon} className="mr-10" color="primary" size={24} />
           ))}
+        {image && <img src={image} alt="logo" width={32} className="mr-10" />}
         {title}
       </h2>
       <div style={{ paddingRight: hasSearch ? 37 : "0" }}>{children}</div>

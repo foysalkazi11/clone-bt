@@ -13,6 +13,10 @@ import "prismjs/themes/prism-tomorrow.css";
 
 // used for rendering equations (optional)
 import "katex/dist/katex.min.css";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
+import { faPlus } from "@fortawesome/pro-light-svg-icons";
+import { NOTION } from "data/apps";
 
 const NotionPreview = async () => {
   const notion = new NotionAPI({

@@ -1,0 +1,36 @@
+export interface IApp {
+  name: string;
+  image: string;
+  url: string;
+}
+
+const GOOGLE_DRIVE: IApp = {
+  name: "Google Drive",
+  image:
+    "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Google_Drive_icon_%282020%29.svg/512px-Google_Drive_icon_%282020%29.svg.png",
+  url: "/integration/google-drive",
+};
+
+export const NOTION: IApp = {
+  name: "Notion",
+  image:
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQPHB9Xa7hoeksKmqc67pUKtLIgmDiinPf55w&s",
+  url: `https://api.notion.com/v1/oauth/authorize?client_id=${process.env.NEXT_PUBLIC_NOTION_CLIENT_ID}&response_type=code&owner=user&redirect_uri=${encodeURIComponent(process.env.NEXT_PUBLIC_NOTION_REDIRECT_URI!)}`,
+};
+
+const JIRA: IApp = {
+  name: "Jira",
+  image:
+    "https://static-00.iconduck.com/assets.00/jira-icon-2048x2048-nmec2job.png",
+  url: "",
+};
+
+const BLENDING: IApp = {
+  name: "Blending Tracker",
+  image: "https://development-bigtopa-bucket.s3.amazonaws.com/blending/logo",
+  url: "",
+};
+
+const APPS: IApp[] = [GOOGLE_DRIVE, NOTION, JIRA, BLENDING];
+
+export default APPS;

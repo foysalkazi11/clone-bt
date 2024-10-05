@@ -9,6 +9,7 @@ import ReactTree, { TreeNode } from "rc-tree";
 import "rc-tree/assets/index.css";
 
 import styles from "./page.module.scss";
+import { NOTION } from "data/apps";
 
 const NotionApps = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -16,15 +17,10 @@ const NotionApps = () => {
   const onChange = () => {};
   return (
     <Fragment>
-      <Actionbar hasSearch title="Apps">
-        <Searchbox
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value.trim())}
-          onReset={() => setSearchTerm("")}
-        />
+      <Actionbar title={NOTION.name} image={NOTION.image} onBack={() => ""}>
         <IconButton icon={faPlus} />
       </Actionbar>
-      <section>
+      <section className={styles.notion}>
         <ReactTree
           autoExpandParent
           defaultExpandAll
