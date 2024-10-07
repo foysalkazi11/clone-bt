@@ -270,7 +270,7 @@ const ContentList = (props: ContentListProps) => {
                                             // roomId: roomInfo?._id,
                                             url: media.url,
                                             name: media.name,
-                                            title: media.name || "",
+                                            // title: media.name || "",
                                             image: media.image || "",
                                           },
                                         ],

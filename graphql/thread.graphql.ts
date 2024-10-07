@@ -54,7 +54,7 @@ export const GET_SPACE_MESSAGES = gql(`
         type
         mediaType
         name
-        title
+        
         description
         image
         thumbnail

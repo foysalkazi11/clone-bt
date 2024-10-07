@@ -58,7 +58,7 @@ const MeetHome = () => {
       );
       router.push(streamRoute);
     }
-  }, [actions, meetup, router, streamRoute, space, handleUpdateMeetStatus]);
+  }, [actions, meetup, router, streamRoute, space, handleUpdateMeetStatus, id]);
 
   const handleLeave = async () => {
     try {
