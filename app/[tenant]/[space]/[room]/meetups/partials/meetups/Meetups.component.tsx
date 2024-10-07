@@ -24,6 +24,7 @@ import { useMeetup } from "@bigtopa/meetup-react";
 import { Meetup as MeetupType } from "@bigtopa/meetup-react/lib/types";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -151,16 +152,16 @@ type MeetupButtonProps = React.ComponentPropsWithoutRef<"button"> & {
   butText?: string;
 };
 
-export const MeetupButton = ({
-  butText = "Join Now",
-  ...props
-}: MeetupButtonProps) => {
-  return (
-    <button {...props} className={styles.meetupButton}>
-      {butText}
-      <Icon icon={faCircleChevronRight} size={20} />
-    </button>
-  );
-};
+// export const MeetupButton = ({
+//   butText = "Join Now",
+//   ...props
+// }: MeetupButtonProps) => {
+//   return (
+//     <button {...props} className={styles.meetupButton}>
+//       {butText}
+//       <Icon icon={faCircleChevronRight} size={20} />
+//     </button>
+//   );
+// };
 
 export default Meetups;

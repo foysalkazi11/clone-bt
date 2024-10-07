@@ -9,7 +9,7 @@ import { FormProvider, useForm, useFormContext } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useRouter } from "next/navigation";
-import { MeetupButton } from "../../meetups/Meetups.component";
+import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
 
 const cameraOptions = ["Logitech Webcam C930e", "System Camera"];
 const microphoneOptions = [

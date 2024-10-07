@@ -167,6 +167,8 @@ gql(`
     senderInfo {
       _id
       displayName
+      firstName
+      lastName
     }
     files {
       ...Content
@@ -207,6 +209,8 @@ gql(`
     replySiblingParentId {
       senderInfo {
         displayName
+        firstName
+      lastName
       }
     }
     emojis {
@@ -250,6 +254,8 @@ gql(`
       userId {
         _id
         displayName
+        firstName
+      lastName
       }
     }
   }
