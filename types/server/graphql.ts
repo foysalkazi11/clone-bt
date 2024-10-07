@@ -4141,6 +4141,8 @@ export type DirectMessageFragmentFragment = {
         __typename?: "Member";
         _id: string;
         displayName?: string | null;
+        firstName?: string | null;
+        lastName?: string | null;
       };
     }> | null;
   }> | null;
@@ -4217,6 +4219,8 @@ export type DirectMessageFragment = {
           __typename?: "Member";
           _id: string;
           displayName?: string | null;
+          firstName?: string | null;
+          lastName?: string | null;
         };
       }> | null;
     }> | null;
@@ -4270,6 +4274,8 @@ export type DirectMessageFragment = {
         __typename?: "Member";
         _id: string;
         displayName?: string | null;
+        firstName?: string | null;
+        lastName?: string | null;
       };
     }> | null;
   }> | null;
@@ -4384,6 +4390,8 @@ export type OnDirectMessageSubscription = {
             __typename?: "Member";
             _id: string;
             displayName?: string | null;
+            firstName?: string | null;
+            lastName?: string | null;
           };
         }> | null;
       }> | null;
@@ -4437,6 +4445,8 @@ export type OnDirectMessageSubscription = {
           __typename?: "Member";
           _id: string;
           displayName?: string | null;
+          firstName?: string | null;
+          lastName?: string | null;
         };
       }> | null;
     }> | null;
@@ -4538,6 +4548,8 @@ export type DirectMessageQuery = {
               __typename?: "Member";
               _id: string;
               displayName?: string | null;
+              firstName?: string | null;
+              lastName?: string | null;
             };
           }> | null;
         }> | null;
@@ -4591,6 +4603,8 @@ export type DirectMessageQuery = {
             __typename?: "Member";
             _id: string;
             displayName?: string | null;
+            firstName?: string | null;
+            lastName?: string | null;
           };
         }> | null;
       }> | null;
@@ -4675,6 +4689,8 @@ export type PostDirectMessageMutation = {
             __typename?: "Member";
             _id: string;
             displayName?: string | null;
+            firstName?: string | null;
+            lastName?: string | null;
           };
         }> | null;
       }> | null;
@@ -4728,6 +4744,8 @@ export type PostDirectMessageMutation = {
           __typename?: "Member";
           _id: string;
           displayName?: string | null;
+          firstName?: string | null;
+          lastName?: string | null;
         };
       }> | null;
     }> | null;
@@ -4851,6 +4869,8 @@ export type MessageFragmentMeetupFragment = {
     __typename?: "UserProfile";
     _id: string;
     displayName: string;
+    firstName?: string | null;
+    lastName?: string | null;
   } | null;
   spaceInfo?: {
     __typename?: "BasicSpace";
@@ -4881,7 +4901,12 @@ export type MessageFragmentMeetupFragment = {
   } | null;
   replySiblingParentId?: {
     __typename?: "Message";
-    senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+    senderInfo?: {
+      __typename?: "UserProfile";
+      displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
+    } | null;
   } | null;
   mediaInfo?: {
     __typename?: "BasicMediaDataType";
@@ -4920,6 +4945,8 @@ export type MessageMeetupFragment = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
     } | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
@@ -4950,7 +4977,12 @@ export type MessageMeetupFragment = {
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
-      senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+      senderInfo?: {
+        __typename?: "UserProfile";
+        displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
+      } | null;
     } | null;
     mediaInfo?: {
       __typename?: "BasicMediaDataType";
@@ -4962,6 +4994,8 @@ export type MessageMeetupFragment = {
     __typename?: "UserProfile";
     _id: string;
     displayName: string;
+    firstName?: string | null;
+    lastName?: string | null;
   } | null;
   spaceInfo?: {
     __typename?: "BasicSpace";
@@ -4992,7 +5026,12 @@ export type MessageMeetupFragment = {
   } | null;
   replySiblingParentId?: {
     __typename?: "Message";
-    senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+    senderInfo?: {
+      __typename?: "UserProfile";
+      displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
+    } | null;
   } | null;
   mediaInfo?: {
     __typename?: "BasicMediaDataType";
@@ -5037,6 +5076,8 @@ export type CreateNewMeetForStreamMutation = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
       } | null;
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -5071,7 +5112,12 @@ export type CreateNewMeetForStreamMutation = {
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
-        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+        senderInfo?: {
+          __typename?: "UserProfile";
+          displayName: string;
+          firstName?: string | null;
+          lastName?: string | null;
+        } | null;
       } | null;
       mediaInfo?: {
         __typename?: "BasicMediaDataType";
@@ -5083,6 +5129,8 @@ export type CreateNewMeetForStreamMutation = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
     } | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
@@ -5113,7 +5161,12 @@ export type CreateNewMeetForStreamMutation = {
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
-      senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+      senderInfo?: {
+        __typename?: "UserProfile";
+        displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
+      } | null;
     } | null;
     mediaInfo?: {
       __typename?: "BasicMediaDataType";
@@ -5161,6 +5214,8 @@ export type OnCreateNewMeetupSubscription = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
       } | null;
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -5195,7 +5250,12 @@ export type OnCreateNewMeetupSubscription = {
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
-        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+        senderInfo?: {
+          __typename?: "UserProfile";
+          displayName: string;
+          firstName?: string | null;
+          lastName?: string | null;
+        } | null;
       } | null;
       mediaInfo?: {
         __typename?: "BasicMediaDataType";
@@ -5207,6 +5267,8 @@ export type OnCreateNewMeetupSubscription = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
     } | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
@@ -5237,7 +5299,12 @@ export type OnCreateNewMeetupSubscription = {
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
-      senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+      senderInfo?: {
+        __typename?: "UserProfile";
+        displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
+      } | null;
     } | null;
     mediaInfo?: {
       __typename?: "BasicMediaDataType";
@@ -5283,6 +5350,8 @@ export type EditAMeetForStreamMutation = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
       } | null;
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -5317,7 +5386,12 @@ export type EditAMeetForStreamMutation = {
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
-        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+        senderInfo?: {
+          __typename?: "UserProfile";
+          displayName: string;
+          firstName?: string | null;
+          lastName?: string | null;
+        } | null;
       } | null;
       mediaInfo?: {
         __typename?: "BasicMediaDataType";
@@ -5329,6 +5403,8 @@ export type EditAMeetForStreamMutation = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
     } | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
@@ -5359,7 +5435,12 @@ export type EditAMeetForStreamMutation = {
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
-      senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+      senderInfo?: {
+        __typename?: "UserProfile";
+        displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
+      } | null;
     } | null;
     mediaInfo?: {
       __typename?: "BasicMediaDataType";
@@ -5664,6 +5745,8 @@ export type UserMessagesQuery = {
           __typename?: "UserProfile";
           _id: string;
           displayName: string;
+          firstName?: string | null;
+          lastName?: string | null;
         } | null;
         files?: Array<{
           __typename?: "MediaDataType";
@@ -5723,6 +5806,8 @@ export type UserMessagesQuery = {
           senderInfo?: {
             __typename?: "UserProfile";
             displayName: string;
+            firstName?: string | null;
+            lastName?: string | null;
           } | null;
         } | null;
         emojis?: Array<{
@@ -5738,6 +5823,8 @@ export type UserMessagesQuery = {
               __typename?: "Member";
               _id: string;
               displayName?: string | null;
+              firstName?: string | null;
+              lastName?: string | null;
             };
           }> | null;
         }> | null;
@@ -5767,6 +5854,8 @@ export type UserMessagesQuery = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
       } | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -5823,7 +5912,12 @@ export type UserMessagesQuery = {
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
-        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+        senderInfo?: {
+          __typename?: "UserProfile";
+          displayName: string;
+          firstName?: string | null;
+          lastName?: string | null;
+        } | null;
       } | null;
       emojis?: Array<{
         __typename?: "Emoji";
@@ -5838,6 +5932,8 @@ export type UserMessagesQuery = {
             __typename?: "Member";
             _id: string;
             displayName?: string | null;
+            firstName?: string | null;
+            lastName?: string | null;
           };
         }> | null;
       }> | null;
@@ -7268,6 +7364,8 @@ export type SpaceMessageQuery = {
           __typename?: "UserProfile";
           _id: string;
           displayName: string;
+          firstName?: string | null;
+          lastName?: string | null;
         } | null;
         files?: Array<{
           __typename?: "MediaDataType";
@@ -7327,6 +7425,8 @@ export type SpaceMessageQuery = {
           senderInfo?: {
             __typename?: "UserProfile";
             displayName: string;
+            firstName?: string | null;
+            lastName?: string | null;
           } | null;
         } | null;
         emojis?: Array<{
@@ -7342,6 +7442,8 @@ export type SpaceMessageQuery = {
               __typename?: "Member";
               _id: string;
               displayName?: string | null;
+              firstName?: string | null;
+              lastName?: string | null;
             };
           }> | null;
         }> | null;
@@ -7371,6 +7473,8 @@ export type SpaceMessageQuery = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
       } | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -7427,7 +7531,12 @@ export type SpaceMessageQuery = {
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
-        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+        senderInfo?: {
+          __typename?: "UserProfile";
+          displayName: string;
+          firstName?: string | null;
+          lastName?: string | null;
+        } | null;
       } | null;
       emojis?: Array<{
         __typename?: "Emoji";
@@ -7442,6 +7551,8 @@ export type SpaceMessageQuery = {
             __typename?: "Member";
             _id: string;
             displayName?: string | null;
+            firstName?: string | null;
+            lastName?: string | null;
           };
         }> | null;
       }> | null;
@@ -7506,6 +7617,8 @@ export type OnSpaceMessageSubscription = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
       } | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -7562,7 +7675,12 @@ export type OnSpaceMessageSubscription = {
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
-        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+        senderInfo?: {
+          __typename?: "UserProfile";
+          displayName: string;
+          firstName?: string | null;
+          lastName?: string | null;
+        } | null;
       } | null;
       emojis?: Array<{
         __typename?: "Emoji";
@@ -7577,6 +7695,8 @@ export type OnSpaceMessageSubscription = {
             __typename?: "Member";
             _id: string;
             displayName?: string | null;
+            firstName?: string | null;
+            lastName?: string | null;
           };
         }> | null;
       }> | null;
@@ -7606,6 +7726,8 @@ export type OnSpaceMessageSubscription = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
     } | null;
     files?: Array<{
       __typename?: "MediaDataType";
@@ -7658,7 +7780,12 @@ export type OnSpaceMessageSubscription = {
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
-      senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+      senderInfo?: {
+        __typename?: "UserProfile";
+        displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
+      } | null;
     } | null;
     emojis?: Array<{
       __typename?: "Emoji";
@@ -7673,6 +7800,8 @@ export type OnSpaceMessageSubscription = {
           __typename?: "Member";
           _id: string;
           displayName?: string | null;
+          firstName?: string | null;
+          lastName?: string | null;
         };
       }> | null;
     }> | null;
@@ -7736,6 +7865,8 @@ export type CreatePostMutation = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
       } | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -7792,7 +7923,12 @@ export type CreatePostMutation = {
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
-        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+        senderInfo?: {
+          __typename?: "UserProfile";
+          displayName: string;
+          firstName?: string | null;
+          lastName?: string | null;
+        } | null;
       } | null;
       emojis?: Array<{
         __typename?: "Emoji";
@@ -7807,6 +7943,8 @@ export type CreatePostMutation = {
             __typename?: "Member";
             _id: string;
             displayName?: string | null;
+            firstName?: string | null;
+            lastName?: string | null;
           };
         }> | null;
       }> | null;
@@ -7836,6 +7974,8 @@ export type CreatePostMutation = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
     } | null;
     files?: Array<{
       __typename?: "MediaDataType";
@@ -7888,7 +8028,12 @@ export type CreatePostMutation = {
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
-      senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+      senderInfo?: {
+        __typename?: "UserProfile";
+        displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
+      } | null;
     } | null;
     emojis?: Array<{
       __typename?: "Emoji";
@@ -7903,6 +8048,8 @@ export type CreatePostMutation = {
           __typename?: "Member";
           _id: string;
           displayName?: string | null;
+          firstName?: string | null;
+          lastName?: string | null;
         };
       }> | null;
     }> | null;
@@ -7966,6 +8113,8 @@ export type EditPostMutation = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
       } | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -8022,7 +8171,12 @@ export type EditPostMutation = {
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
-        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+        senderInfo?: {
+          __typename?: "UserProfile";
+          displayName: string;
+          firstName?: string | null;
+          lastName?: string | null;
+        } | null;
       } | null;
       emojis?: Array<{
         __typename?: "Emoji";
@@ -8037,6 +8191,8 @@ export type EditPostMutation = {
             __typename?: "Member";
             _id: string;
             displayName?: string | null;
+            firstName?: string | null;
+            lastName?: string | null;
           };
         }> | null;
       }> | null;
@@ -8066,6 +8222,8 @@ export type EditPostMutation = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
     } | null;
     files?: Array<{
       __typename?: "MediaDataType";
@@ -8118,7 +8276,12 @@ export type EditPostMutation = {
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
-      senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+      senderInfo?: {
+        __typename?: "UserProfile";
+        displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
+      } | null;
     } | null;
     emojis?: Array<{
       __typename?: "Emoji";
@@ -8133,6 +8296,8 @@ export type EditPostMutation = {
           __typename?: "Member";
           _id: string;
           displayName?: string | null;
+          firstName?: string | null;
+          lastName?: string | null;
         };
       }> | null;
     }> | null;
@@ -8231,6 +8396,8 @@ export type MessageFragmentFragment = {
     __typename?: "UserProfile";
     _id: string;
     displayName: string;
+    firstName?: string | null;
+    lastName?: string | null;
   } | null;
   files?: Array<{
     __typename?: "MediaDataType";
@@ -8283,7 +8450,12 @@ export type MessageFragmentFragment = {
   } | null;
   replySiblingParentId?: {
     __typename?: "Message";
-    senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+    senderInfo?: {
+      __typename?: "UserProfile";
+      displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
+    } | null;
   } | null;
   emojis?: Array<{
     __typename?: "Emoji";
@@ -8298,6 +8470,8 @@ export type MessageFragmentFragment = {
         __typename?: "Member";
         _id: string;
         displayName?: string | null;
+        firstName?: string | null;
+        lastName?: string | null;
       };
     }> | null;
   }> | null;
@@ -8354,6 +8528,8 @@ export type MessageFragment = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
     } | null;
     files?: Array<{
       __typename?: "MediaDataType";
@@ -8406,7 +8582,12 @@ export type MessageFragment = {
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
-      senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+      senderInfo?: {
+        __typename?: "UserProfile";
+        displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
+      } | null;
     } | null;
     emojis?: Array<{
       __typename?: "Emoji";
@@ -8421,6 +8602,8 @@ export type MessageFragment = {
           __typename?: "Member";
           _id: string;
           displayName?: string | null;
+          firstName?: string | null;
+          lastName?: string | null;
         };
       }> | null;
     }> | null;
@@ -8450,6 +8633,8 @@ export type MessageFragment = {
     __typename?: "UserProfile";
     _id: string;
     displayName: string;
+    firstName?: string | null;
+    lastName?: string | null;
   } | null;
   files?: Array<{
     __typename?: "MediaDataType";
@@ -8502,7 +8687,12 @@ export type MessageFragment = {
   } | null;
   replySiblingParentId?: {
     __typename?: "Message";
-    senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+    senderInfo?: {
+      __typename?: "UserProfile";
+      displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
+    } | null;
   } | null;
   emojis?: Array<{
     __typename?: "Emoji";
@@ -8517,6 +8707,8 @@ export type MessageFragment = {
         __typename?: "Member";
         _id: string;
         displayName?: string | null;
+        firstName?: string | null;
+        lastName?: string | null;
       };
     }> | null;
   }> | null;
@@ -8552,7 +8744,13 @@ export type EmojiFragmentFragment = {
   skinTone: string;
   userList?: Array<{
     __typename?: "EmojiUserList";
-    userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+    userId: {
+      __typename?: "Member";
+      _id: string;
+      displayName?: string | null;
+      firstName?: string | null;
+      lastName?: string | null;
+    };
   }> | null;
 };
 
@@ -8794,6 +8992,14 @@ export const EmojiFragmentFragmentDoc = {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
                     ],
                   },
                 },
@@ -8966,6 +9172,14 @@ export const DirectMessageFragmentFragmentDoc = {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
                     ],
                   },
                 },
@@ -9062,6 +9276,14 @@ export const DirectMessageFragmentDoc = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -9207,6 +9429,8 @@ export const MessageFragmentMeetupFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -9295,6 +9519,14 @@ export const MessageFragmentMeetupFragmentDoc = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -9377,6 +9609,8 @@ export const MessageMeetupFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -9465,6 +9699,14 @@ export const MessageMeetupFragmentDoc = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -9921,6 +10163,8 @@ export const MessageFragmentFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -10035,6 +10279,14 @@ export const MessageFragmentFragmentDoc = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -10160,6 +10412,14 @@ export const MessageFragmentFragmentDoc = {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
                     ],
                   },
                 },
@@ -10257,6 +10517,14 @@ export const MessageFragmentDoc = {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
                     ],
                   },
                 },
@@ -10291,6 +10559,8 @@ export const MessageFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -10405,6 +10675,14 @@ export const MessageFragmentDoc = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -12516,6 +12794,14 @@ export const OnDirectMessageDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
                     ],
                   },
                 },
@@ -12953,6 +13239,14 @@ export const DirectMessageDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
                     ],
                   },
                 },
@@ -13200,6 +13494,14 @@ export const PostDirectMessageDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -13793,6 +14095,8 @@ export const CreateNewMeetForStreamDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -13881,6 +14185,14 @@ export const CreateNewMeetForStreamDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -14038,6 +14350,8 @@ export const OnCreateNewMeetupDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -14126,6 +14440,14 @@ export const OnCreateNewMeetupDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -14260,6 +14582,8 @@ export const EditAMeetForStreamDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -14348,6 +14672,14 @@ export const EditAMeetForStreamDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -15584,6 +15916,14 @@ export const UserMessagesDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
                     ],
                   },
                 },
@@ -15618,6 +15958,8 @@ export const UserMessagesDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -15732,6 +16074,14 @@ export const UserMessagesDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -20920,6 +21270,14 @@ export const SpaceMessageDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
                     ],
                   },
                 },
@@ -20954,6 +21312,8 @@ export const SpaceMessageDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -21068,6 +21428,14 @@ export const SpaceMessageDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -21277,6 +21645,14 @@ export const OnSpaceMessageDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
                     ],
                   },
                 },
@@ -21311,6 +21687,8 @@ export const OnSpaceMessageDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -21425,6 +21803,14 @@ export const OnSpaceMessageDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -21634,6 +22020,14 @@ export const CreatePostDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
                     ],
                   },
                 },
@@ -21668,6 +22062,8 @@ export const CreatePostDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -21782,6 +22178,14 @@ export const CreatePostDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -21991,6 +22395,14 @@ export const EditPostDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
                     ],
                   },
                 },
@@ -22025,6 +22437,8 @@ export const EditPostDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -22139,6 +22553,14 @@ export const EditPostDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },

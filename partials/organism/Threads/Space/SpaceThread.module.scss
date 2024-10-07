@@ -75,7 +75,9 @@ $banner: 23.8rem;
   }
   &__content {
     flex-grow: 1;
-    overflow: auto;
+    //  overflow: auto;
+    overflow: hidden;
+    overflow-y: auto;
     display: flex;
     flex-direction: column-reverse;
     padding-bottom: 2rem;

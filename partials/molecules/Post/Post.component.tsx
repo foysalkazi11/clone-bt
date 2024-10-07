@@ -39,6 +39,7 @@ import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import getDateAgo from "utils/date/getDateAgo";
+import getUserName from "utils/string/userName";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -171,7 +172,7 @@ const Post = (props: PostProps) => {
           )}
           <header className={styles.post__header}>
             <div className={styles.post__info}>
-              <h4>{senderInfo?.displayName}</h4>
+              <h4>{getUserName(senderInfo)}</h4>
               <a></a>
               {createdAt ? (
                 <TippyTooltip content={getDateAgo(date)}>
@@ -181,7 +182,7 @@ const Post = (props: PostProps) => {
                 ""
               )}
               {replySiblingParentId?.senderInfo?.displayName && (
-                <span>(@{replySiblingParentId?.senderInfo?.displayName})</span>
+                <span>(@{getUserName(replySiblingParentId?.senderInfo)})</span>
               )}
             </div>
             {hasActions && (
