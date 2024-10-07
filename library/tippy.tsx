@@ -9,6 +9,7 @@ const TippyTooltip = (props: TippyProps) => {
       disabled={!content}
       delay={500}
       placement={placement}
+      // role="popover"
       {...rest}
       render={(attrs) => (
         <div

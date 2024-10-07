@@ -147,7 +147,7 @@ const documents = {
     types.ShelfContentDocument,
   "\n  mutation AddOrRemoveContentsToASpaceArchive(\n    $input: AddOrRemoveBlogsToASpaceArchiveInput!\n  ) {\n    addOrRemoveContentsToASpaceArchive(input: $input)\n  }\n":
     types.AddOrRemoveContentsToASpaceArchiveDocument,
-  "\n mutation CreateNewMediaData($input: NewMediaDataInput!) {\n  createNewMediaData(input: $input) {\n     mediaData {\n        ...MediaContent\n      }\n  }\n}\n":
+  "\n mutation ($input: NewMediaDataInput!) {\n  createNewMediaData(input: $input) {\n     mediaData {\n        ...MediaContent\n      }\n  }\n}\n":
     types.CreateNewMediaDataDocument,
   "\n query LinkPreview($link: String) {\n  linkPreview(link: $link) {\n    _id\n\t\tlink\n\t\ttitle: name\n\t\tdescription\n\t\timage\n\t\tplatform{\n\t\t\tname\n\t\t\tfavicon\n\t\t}\n    url\n  }\n}\n":
     types.LinkPreviewDocument,
