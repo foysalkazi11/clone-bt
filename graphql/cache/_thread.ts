@@ -269,7 +269,7 @@ export const handleToUpdateCacheMessage = (
   cache: ApolloCache<object>,
   message: Message,
 ) => {
-  const { mediaId, blogId, roomInfo, spaceInfo, meetInfo } = message;
+  const { mediaId, blogId, roomInfo, spaceInfo, meetInfo, parentId } = message;
   const variablesHub: TSpaceMessageQuery = {
     messageId: "",
     nextToken: "",
@@ -322,7 +322,7 @@ export const handleToUpdateCacheMessage = (
     addCommentToMedia(cache, message, variables);
   }
 
-  if (meetInfo?.meetId) {
+  if (meetInfo?.meetId && parentId) {
     const variables: TSpaceMessageQuery = {
       order: MessageOrderType.Ascending,
       nextToken: "",

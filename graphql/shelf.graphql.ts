@@ -17,7 +17,6 @@ gql(`
     image
     mediaType
     hash
-    title: name
     thumbnail
     downloadUrl
     location
@@ -198,7 +197,6 @@ query GetAMediaData($mediaId: String!) {
         linkType
         blogId
         hash
-        title: name
         thumbnail
       location
       size
@@ -245,7 +243,7 @@ mutation EditAMediaData($input: EditMediaFileInput!) {
         image
         mediaType
         hash
-        title: name
+
         thumbnail
       location
       size

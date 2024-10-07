@@ -302,6 +302,7 @@ export type CreateEditMediaFileInput = {
 
 export type CreateEditMeetStreamInput = {
   description?: InputMaybe<Scalars["String"]["input"]>;
+  meetNowEndTime?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
   meetStatus?: InputMaybe<MeetStatusEnum>;
   meetUsersType?: InputMaybe<MeetUsersTypeEnum>;
   meetupType?: InputMaybe<MeetupTypeEnum>;
@@ -1213,8 +1214,15 @@ export type MediaDataType = {
   blogId?: Maybe<Scalars["ID"]["output"]>;
   createdAt?: Maybe<Scalars["String"]["output"]>;
   customThumbnail?: Maybe<Scalars["String"]["output"]>;
-  /**  1 */
+  /**
+   *   link: String #2
+   *  title: String #1
+   */
   description?: Maybe<Scalars["String"]["output"]>;
+  /**
+   *   author: Member
+   *  thumbnail: String
+   */
   downloadUrl?: Maybe<Scalars["String"]["output"]>;
   fileMetaData?: Maybe<FileMetaData>;
   groupIds?: Maybe<Array<Group>>;
@@ -1222,7 +1230,6 @@ export type MediaDataType = {
   image: Scalars["String"]["output"];
   imageHash?: Maybe<Scalars["String"]["output"]>;
   imageMetaData?: Maybe<ImageMetaData>;
-  link?: Maybe<Scalars["String"]["output"]>;
   linkMetaData?: Maybe<LinkMetaData>;
   linkType?: Maybe<LinkTypeEnum>;
   loading?: Maybe<Scalars["Boolean"]["output"]>;
@@ -1242,10 +1249,7 @@ export type MediaDataType = {
   spaceId?: Maybe<Scalars["String"]["output"]>;
   spaceInfo?: Maybe<BasicSpace>;
   tags?: Maybe<Array<Scalars["String"]["output"]>>;
-  /**   author: Member */
   thumbnail?: Maybe<Scalars["String"]["output"]>;
-  /**  2 */
-  title?: Maybe<Scalars["String"]["output"]>;
   totalRatings?: Maybe<Scalars["Float"]["output"]>;
   /**  2 */
   type?: Maybe<Scalars["String"]["output"]>;
@@ -1259,7 +1263,10 @@ export type MediaFileInput = {
   audioMetaData?: InputMaybe<AudioMetaDataInput>;
   blogId?: InputMaybe<Scalars["String"]["input"]>;
   createdAt?: InputMaybe<Scalars["String"]["input"]>;
-  /**  1 */
+  /**
+   *   link: String #2
+   *  title: String #1
+   */
   description?: InputMaybe<Scalars["String"]["input"]>;
   downloadUrl?: InputMaybe<Scalars["String"]["input"]>;
   fileMetaData?: InputMaybe<FileMetaDataInput>;
@@ -1269,7 +1276,6 @@ export type MediaFileInput = {
   image: Scalars["String"]["input"];
   imageHash?: InputMaybe<Scalars["String"]["input"]>;
   imageMetaData?: InputMaybe<ImageMetaDataInput>;
-  link?: InputMaybe<Scalars["String"]["input"]>;
   linkMetaData?: InputMaybe<LinkMetaDataInput>;
   linkType?: InputMaybe<LinkTypeEnum>;
   loading?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -1283,8 +1289,7 @@ export type MediaFileInput = {
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
   spaceInfo?: InputMaybe<Scalars["ID"]["input"]>;
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
-  /**  2 */
-  title?: InputMaybe<Scalars["String"]["input"]>;
+  thumbnail?: InputMaybe<Scalars["String"]["input"]>;
   /**  2 */
   type?: InputMaybe<Scalars["String"]["input"]>;
   /**  1 */
@@ -6080,7 +6085,6 @@ export type MediaContentFragment = {
   tags?: Array<string> | null;
   createdAt?: string | null;
   modifiedAt?: string | null;
-  title: string;
   audioMetaData?: {
     __typename?: "AudioMetaData";
     duration?: string | null;
@@ -6234,7 +6238,6 @@ export type ShelfContentQuery = {
       tags?: Array<string> | null;
       createdAt?: string | null;
       modifiedAt?: string | null;
-      title: string;
       audioMetaData?: {
         __typename?: "AudioMetaData";
         duration?: string | null;
@@ -6317,7 +6320,6 @@ export type CreateNewMediaDataMutation = {
       tags?: Array<string> | null;
       createdAt?: string | null;
       modifiedAt?: string | null;
-      title: string;
       audioMetaData?: {
         __typename?: "AudioMetaData";
         duration?: string | null;
@@ -6413,7 +6415,6 @@ export type GetAMediaDataQuery = {
     customThumbnail?: string | null;
     tags?: Array<string> | null;
     downloadUrl?: string | null;
-    title: string;
     senderInfo?: {
       __typename?: "Member";
       _id: string;
@@ -6492,7 +6493,6 @@ export type EditAMediaDataMutation = {
     downloadUrl?: string | null;
     linkType?: LinkTypeEnum | null;
     blogId?: string | null;
-    title: string;
     senderInfo?: {
       __typename?: "Member";
       _id: string;
@@ -7232,7 +7232,6 @@ export type SpaceMessageQuery = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       name: string;
-      title?: string | null;
       description?: string | null;
       image: string;
       thumbnail?: string | null;
@@ -9687,11 +9686,6 @@ export const MediaContentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "image" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "hash" } },
-          {
-            kind: "Field",
-            alias: { kind: "Name", value: "title" },
-            name: { kind: "Name", value: "name" },
-          },
           { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
           { kind: "Field", name: { kind: "Name", value: "location" } },
@@ -17041,11 +17035,6 @@ export const ShelfContentDocument = {
           { kind: "Field", name: { kind: "Name", value: "image" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "hash" } },
-          {
-            kind: "Field",
-            alias: { kind: "Name", value: "title" },
-            name: { kind: "Name", value: "name" },
-          },
           { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
           { kind: "Field", name: { kind: "Name", value: "location" } },
@@ -17277,11 +17266,6 @@ export const CreateNewMediaDataDocument = {
           { kind: "Field", name: { kind: "Name", value: "image" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "hash" } },
-          {
-            kind: "Field",
-            alias: { kind: "Name", value: "title" },
-            name: { kind: "Name", value: "name" },
-          },
           { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
           { kind: "Field", name: { kind: "Name", value: "location" } },
@@ -17547,11 +17531,6 @@ export const GetAMediaDataDocument = {
                 { kind: "Field", name: { kind: "Name", value: "linkType" } },
                 { kind: "Field", name: { kind: "Name", value: "blogId" } },
                 { kind: "Field", name: { kind: "Name", value: "hash" } },
-                {
-                  kind: "Field",
-                  alias: { kind: "Name", value: "title" },
-                  name: { kind: "Name", value: "name" },
-                },
                 { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
                 { kind: "Field", name: { kind: "Name", value: "location" } },
                 { kind: "Field", name: { kind: "Name", value: "size" } },
@@ -17616,11 +17595,6 @@ export const GetAMediaDataDocument = {
           { kind: "Field", name: { kind: "Name", value: "image" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "hash" } },
-          {
-            kind: "Field",
-            alias: { kind: "Name", value: "title" },
-            name: { kind: "Name", value: "name" },
-          },
           { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
           { kind: "Field", name: { kind: "Name", value: "location" } },
@@ -17816,11 +17790,6 @@ export const EditAMediaDataDocument = {
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "mediaType" } },
                 { kind: "Field", name: { kind: "Name", value: "hash" } },
-                {
-                  kind: "Field",
-                  alias: { kind: "Name", value: "title" },
-                  name: { kind: "Name", value: "name" },
-                },
                 { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
                 { kind: "Field", name: { kind: "Name", value: "location" } },
                 { kind: "Field", name: { kind: "Name", value: "size" } },
@@ -17885,11 +17854,6 @@ export const EditAMediaDataDocument = {
           { kind: "Field", name: { kind: "Name", value: "image" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "hash" } },
-          {
-            kind: "Field",
-            alias: { kind: "Name", value: "title" },
-            name: { kind: "Name", value: "name" },
-          },
           { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
           { kind: "Field", name: { kind: "Name", value: "location" } },
@@ -20864,7 +20828,6 @@ export const SpaceMessageDocument = {
                         name: { kind: "Name", value: "mediaType" },
                       },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
-                      { kind: "Field", name: { kind: "Name", value: "title" } },
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "description" },

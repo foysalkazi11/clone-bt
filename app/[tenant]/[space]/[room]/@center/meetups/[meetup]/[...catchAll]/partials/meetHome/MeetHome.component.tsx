@@ -13,6 +13,7 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { MeetStatusEnum } from "@type/graphql";
 import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
+import { useUser } from "context/Auth.context";
 
 const MeetHome = () => {
   const [join, setJoin] = useState(false);
@@ -20,6 +21,7 @@ const MeetHome = () => {
   const { space, room, meetup } = useParams();
   const navigate = useNavigation();
   const router = useRouter();
+  const { id } = useUser();
 
   const handleUpdateMeetStatus = useUpdateMeetStatus();
 
@@ -45,7 +47,10 @@ const MeetHome = () => {
         (space as string) || "",
       );
       setJoin(true);
-      handleUpdateMeetStatus({ meetStatus: MeetStatusEnum.Started });
+      handleUpdateMeetStatus({
+        meetStatus: MeetStatusEnum.Started,
+        participants: [id],
+      });
     } catch (error: any) {
       notification(
         "error",
@@ -53,7 +58,7 @@ const MeetHome = () => {
       );
       router.push(streamRoute);
     }
-  }, [actions, meetup, router, streamRoute, space, handleUpdateMeetStatus]);
+  }, [actions, meetup, router, streamRoute, space, handleUpdateMeetStatus, id]);
 
   const handleLeave = async () => {
     try {

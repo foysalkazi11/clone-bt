@@ -34,7 +34,12 @@ import { formatDateDetails } from "utils/date/formateDate";
 import { useSpace } from "context/Space.context";
 import { usePanel } from "context/Panel.context";
 import { useParams, useRouter } from "next/navigation";
-import { ContentFragment, MeetStatusEnum } from "@type/graphql";
+import {
+  BasicMeetup,
+  ContentFragment,
+  MeetStatusEnum,
+  Member,
+} from "@type/graphql";
 // import Content from "../Content/Content.component";
 import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
@@ -45,6 +50,7 @@ import Content from "../../Content/Content.component";
 import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
 import notification from "@atomic/atoms/Notification.component";
 import { useRoom } from "context/Room.context";
+import getUserName from "utils/string/userName";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -118,6 +124,7 @@ const PostForMeet = (props: PostProps) => {
     files,
     meetInfo,
   } = message;
+  // console.log({ meetInfo });
 
   const { profile } = useParams<MessageParams>();
   const { id: userId } = useUser();
@@ -259,8 +266,12 @@ const PostForMeet = (props: PostProps) => {
           </header>
           <p
             className={styles.post__message}
-            dangerouslySetInnerHTML={{ __html: output }}
-          />
+            // dangerouslySetInnerHTML={{
+            //   __html: output || "",
+            // }}
+          >
+            {meetInfo?.description}
+          </p>
           <div className={styles.post__participants}>
             <span>
               {meetInfo?.meetStatus === MeetStatusEnum.Created ||
@@ -268,17 +279,27 @@ const PostForMeet = (props: PostProps) => {
                 ? `Now, Today`
                 : `Created`}
             </span>
-            <div className="d-flex ai-center">
-              {meetInfo?.participants?.map((participant) => {
-                return (
-                  <Avatar
-                    key={participant._id}
-                    size="2rem"
-                    src={participant.image}
-                  />
-                );
-              })}
-            </div>
+            <TippyTooltip
+              content={
+                <ParticipantsTootView
+                  //@ts-ignore
+                  participants={meetInfo?.participants}
+                />
+              }
+            >
+              <div className="d-flex ai-center">
+                {meetInfo?.participants?.map((participant) => {
+                  return (
+                    <Avatar
+                      key={participant._id}
+                      size="2rem"
+                      src={participant.image}
+                      className={styles.post__participantsStack}
+                    />
+                  );
+                })}
+              </div>
+            </TippyTooltip>
           </div>
           {(meetInfo?.meetStatus === MeetStatusEnum.Created ||
             meetInfo?.meetStatus === MeetStatusEnum.Started) && (
@@ -308,3 +329,25 @@ const PostForMeet = (props: PostProps) => {
 };
 
 export default PostForMeet;
+
+const ParticipantsTootView = ({
+  participants,
+}: {
+  participants: BasicMeetup["participants"] | undefined | null;
+}) => {
+  return (
+    <div className={styles.post__participantsTooltipContainer}>
+      {participants?.map((participant) => (
+        <div
+          key={participant._id}
+          className={
+            styles.post__participantsTooltipContainer__singleParticipant
+          }
+        >
+          <Avatar size={20} src={participant?.image || ""} />
+          <span>{getUserName(participant)}</span>
+        </div>
+      ))}
+    </div>
+  );
+};

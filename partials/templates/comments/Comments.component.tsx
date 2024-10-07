@@ -207,7 +207,7 @@ const Comments = ({
       mediaInfoProps = {
         icon: getImage(mediaInfo as MediaDataType)?.icon,
         loading,
-        name: mediaInfo.title || mediaInfo.name || "No title",
+        name: mediaInfo?.name || "No title",
       };
       userRatingProps = {
         loading: loading,
