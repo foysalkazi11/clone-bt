@@ -3,25 +3,25 @@
 .summary {
   @include flex(center);
   flex-direction: column;
-  padding: 2rem 1rem;
+  margin-top: 2rem;
   &__info {
-    margin: auto;
     @include flex(between);
-    margin-top: 2rem;
-    gap: 1rem;
-    h3 {
+    width: 100%;
+    margin: 2rem;
+    padding: 1.5rem 8rem;
+    background-color: var(--background);
+    > h3 {
       @include flex(center);
-      // margin-right: 2rem;
     }
-    // div {
-    //   display: flex;
-    //   font-size: 1.3rem;
-    //   color: var(--foreground);
-    //   > * {
-    //     margin-left: 1rem;
-    //   }
-    // }
-
+    > div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+  &__details {
+    @include flex(between);
+    gap: 2rem;
     &__text {
       font-size: 1.4rem;
       color: var(--foreground-light);

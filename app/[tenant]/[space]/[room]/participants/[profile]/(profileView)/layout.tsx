@@ -19,6 +19,7 @@ import {
   faCameraWeb,
   faPhone,
   faPersonCircleCheck,
+  faEllipsisV,
 } from "@fortawesome/pro-light-svg-icons";
 import Link from "next/link";
 import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
@@ -33,6 +34,7 @@ import { GET_CONTENTS } from "@graphql/contents.graphql";
 import ContentList from "@atomic/templates/contents/ContentList.component";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import Tabs from "@atomic/atoms/Tabs/Tabs.component";
+import Menu from "@atomic/atoms/Menu/Menu.component";
 
 interface PageProps {
   params: { profile: string; space: string; room: string };
@@ -113,21 +115,26 @@ const ProfileFeed = ({ params }: PageProps) => {
               <Status className="mr-10" online={status[member?._id!]} />
               {`${getUserName(member)}`}
             </h3>
-            <LocationAndTime
-              location={member?.location || ""}
-              timeZone={member?.timeZone || ""}
-              containerStyle={{ fontSize: "1.4rem" }}
-            />
+            <div>
+              <LocationAndTime
+                location={member?.location || ""}
+                timeZone={member?.timeZone || ""}
+                containerStyle={{ fontSize: "1.4rem", marginRight: "1rem" }}
+              />
+              <Menu items={[{ title: "Mute", icon: faCameraWeb }]}>
+                <IconButton icon={faEllipsisV} size={28} />
+              </Menu>
+            </div>
           </div>
-          <div className={styles.summary__info}>
+          <div className={styles.summary__details}>
             {member?.phoneNumber && (
-              <p className={styles.summary__info__text}>
+              <p className={styles.summary__details__text}>
                 <FontAwesomeIcon icon={faPhone} className="mr-5" />
                 {`${member?.phoneNumber}`}
               </p>
             )}
             {member?.title && (
-              <p className={styles.summary__info__text}>
+              <p className={styles.summary__details__text}>
                 <FontAwesomeIcon icon={faPersonCircleCheck} className="mr-5" />
                 {`${capitalizeFirstLetter(member?.title?.toLowerCase() || "")}`}
               </p>
@@ -180,7 +187,7 @@ const ProfileFeed = ({ params }: PageProps) => {
             ariaLabel="Latest Data from Participants"
             tabs={[
               {
-                label: "Post",
+                label: "Posts",
                 content: (
                   <div className={styles.latestPostContainer}>
                     {posts?.listSingleUserMessages.items.map((post) => (
