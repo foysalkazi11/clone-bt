@@ -13,7 +13,11 @@ const GoogleDrive = () => {
   const { folderId } = useParams();
   return (
     <Fragment>
-      <Actionbar title={GOOGLE_DRIVE.name} image={GOOGLE_DRIVE.image}>
+      <Actionbar
+        title={GOOGLE_DRIVE.name}
+        image={GOOGLE_DRIVE.image}
+        onBack={() => ""}
+      >
         <IconButton icon={faSearch} variant="outline" />
       </Actionbar>
       {/* <div className={styles.table__details}>

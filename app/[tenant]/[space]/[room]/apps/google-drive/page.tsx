@@ -12,17 +12,10 @@ import DynamicTreeView from "./partials/Treeview";
 const GoogleDrivePanel = () => {
   return (
     <Fragment>
-      <Actionbar
-        title={GOOGLE_DRIVE.name}
-        image={GOOGLE_DRIVE.image}
-        onBack={() => ""}
-      >
+      <Actionbar title={GOOGLE_DRIVE.name} image={GOOGLE_DRIVE.image}>
         <IconButton icon={faPlus} />
       </Actionbar>
       <DynamicTreeView />
-      {/* <CustomDynamicTree /> */}
-      {/* <Filesystem /> */}
-      {/* <Demo /> */}
     </Fragment>
   );
 };
