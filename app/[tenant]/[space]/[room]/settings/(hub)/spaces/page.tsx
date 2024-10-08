@@ -30,6 +30,7 @@ import notification from "@atomic/atoms/Notification.component";
 import FilteringOptions from "@atomic/molecules/Filter/FilteringOptions/FilteringOptions";
 import AbsolutePanelPanel from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePanel.component";
 import useFilter from "@atomic/templates/participants/partials/useFilter";
+import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 
 const AdminParticipant = ({ params }: PageProps) => {
   const router = useRouter();
@@ -144,12 +145,14 @@ const AdminParticipant = ({ params }: PageProps) => {
   }, [debounceValue]);
 
   return (
-    <Fragment>
-      <AdminHeader
+    <SettingPageWrapper
+      headerProps={{ onClose: () => router.push(participants) }}
+    >
+      {/* <AdminHeader
         onClose={() => router.push(participants)}
         middleIcon={faGrid2}
         middleText="Space"
-      />
+      /> */}
       <div className={styles.spaceContainer}>
         {/* <div className={styles.close}>
           <Headline
@@ -234,7 +237,7 @@ const AdminParticipant = ({ params }: PageProps) => {
           filterCriteriaOption={filterCriteria}
         />
       </AbsolutePanelPanel>
-    </Fragment>
+    </SettingPageWrapper>
   );
 };
 

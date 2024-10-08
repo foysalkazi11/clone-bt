@@ -15,6 +15,7 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { useRouter } from "next/navigation";
 import InviteModal from "@atomic/templates/participants/partials/invite/Invite.component";
+import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 
 const RoomParticipant = ({ params }: PageProps) => {
   const [inviteModal, setInviteModal] = React.useState(false);
@@ -64,12 +65,14 @@ const RoomParticipant = ({ params }: PageProps) => {
   });
 
   return (
-    <div>
-      <AdminHeader
+    <SettingPageWrapper
+      headerProps={{ onClose: () => router.push(participants) }}
+    >
+      {/* <AdminHeader
         onClose={() => router.push(participants)}
         middleIcon={faUsersGear}
         middleText="Participants"
-      />
+      /> */}
       <div className={styles.participantContainer}>
         <InviteModal
           spaceSlug={params?.space}
@@ -104,7 +107,7 @@ const RoomParticipant = ({ params }: PageProps) => {
           totalCount={data?.getAllMembersOfASpace.total}
         />
       </div>
-    </div>
+    </SettingPageWrapper>
   );
 };
 

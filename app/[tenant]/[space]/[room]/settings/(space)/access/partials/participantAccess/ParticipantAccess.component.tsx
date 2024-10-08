@@ -18,6 +18,11 @@ const ParticipantAccess = () => {
   return (
     <div>
       <h3 className={styles.participantAccessTitle}>Participant Access</h3>
+      <div className={styles.menuNameContainer}>
+        <span>Features</span>
+        <span className={styles.menuNameContainer__menu}>Roles</span>
+      </div>
+
       <div className={styles.participantAccessContainer}>
         {!isRoom && !isMeetup && (
           <SingleAccess
@@ -88,13 +93,16 @@ const SingleAccess = ({
 }: SingleAccessProps) => {
   return (
     <div className={styles.participantAccessContainer__singleParticipant}>
-      <label>{name}</label>
+      <span>{name}</span>
       <Dropdown
         name={inputName}
         // value={value}
         options={TENANT_USER_TYPE}
-        label="Role"
+        // label="Role"
         showPlaceholderLabel={false}
+        className={
+          styles.participantAccessContainer__singleParticipant__selectBox
+        }
       />
     </div>
   );

@@ -82,6 +82,7 @@ $banner: 23.8rem;
     flex-direction: column-reverse;
     padding-bottom: 2rem;
     overflow-anchor: none;
+    text-wrap: wrap;
     @include autoScrollbar(5px);
     @include respond(md) {
       width: 100%;

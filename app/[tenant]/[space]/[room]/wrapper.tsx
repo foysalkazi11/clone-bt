@@ -2,7 +2,7 @@
 import React, { Fragment, useMemo } from "react";
 
 import { faCommentLines, faFolders } from "@fortawesome/pro-light-svg-icons";
-import { SETTINGS_MENU, LIBRARY_MENU } from "data/menu";
+import { SPACE_SETTINGS_MENU, LIBRARY_MENU } from "data/menu";
 
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import { usePathname } from "next/navigation";
@@ -42,7 +42,9 @@ const StreamLayout = ({ children }: any) => {
       return faFolders;
     }
 
-    const menulist = isSettingsMenu ? SETTINGS_MENU[spaceType] : LIBRARY_MENU;
+    const menulist = isSettingsMenu
+      ? SPACE_SETTINGS_MENU[spaceType]
+      : LIBRARY_MENU;
 
     return menulist.find((item) => activeMenu.startsWith(item.link))?.icon;
   }, [isRoom, isSettingsMenu, pathname, roomSlug, slug, spaceType]);

@@ -124,6 +124,7 @@
     width: 100%;
     color: var(--primary, #fe5d1f);
     text-wrap: wrap;
+    line-break: anywhere;
     &:hover {
       text-decoration: underline;
     }
@@ -247,5 +248,7 @@
   a {
     text-decoration: underline;
     color: var(--primary, #fe5d1f);
+    text-wrap: wrap;
+    line-break: anywhere;
   }
 }
