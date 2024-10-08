@@ -36,6 +36,7 @@ import { faUserGear } from "@fortawesome/pro-solid-svg-icons";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { TInviteUser } from "@atomic/organism/invite/sentInvite/SentInvite.component";
+import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 
 const InvitedList = ({ params, searchParams }: PageProps) => {
   const [searchInput, setSearchInput] = React.useState<string>("");
@@ -328,12 +329,12 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
 
   const isMd = useMediaQuery("md");
   return (
-    <>
-      <AdminHeader
+    <SettingPageWrapper>
+      {/* <AdminHeader
         onClose={() => router.back()}
         middleIcon={faUserGear}
         middleText="View Invites"
-      />
+      /> */}
       <div className={styles.inviteContainer}>
         {/* <InviteModal spaceSlug={spaceSlug} show={inviteModal} onHide={() => setInviteModal(false)} /> */}
         {/* <div className={styles.close}>
@@ -395,7 +396,7 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
           filterCriteriaOption={participantFilterCriteria}
         />
       </AbsolutePanelPanel>
-    </>
+    </SettingPageWrapper>
   );
 };
 

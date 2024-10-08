@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
-import SettingPageWrapper from "../../../SettingPageWrapper";
 import { faSackDollar } from "@fortawesome/pro-light-svg-icons";
+import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 
 const page = () => {
   return (

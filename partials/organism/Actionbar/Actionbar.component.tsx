@@ -4,7 +4,7 @@ import React, { useMemo, useRef } from "react";
 import styles from "./Actionbar.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Link from "next/link";
-import { TSpaceType, SETTINGS_MENU, LIBRARY_MENU } from "data/menu";
+import { TSpaceType, SPACE_SETTINGS_MENU, LIBRARY_MENU } from "data/menu";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -44,7 +44,9 @@ const Actionbar = (props: ActionbarProps) => {
   const icon = useMemo(() => {
     const activeMenu = pathname?.split(`${slug}/`)[1] || "";
     const isSettingsMenu = pathname.includes("/settings");
-    const menulist = isSettingsMenu ? SETTINGS_MENU[spaceType] : LIBRARY_MENU;
+    const menulist = isSettingsMenu
+      ? SPACE_SETTINGS_MENU[spaceType]
+      : LIBRARY_MENU;
 
     return menulist.find((item) => item.link === activeMenu)?.icon;
   }, [pathname, slug, spaceType]);

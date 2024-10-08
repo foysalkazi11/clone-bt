@@ -4,7 +4,11 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: auto;
-  gap: 2rem;
+  row-gap: 2rem;
+  column-gap: 4rem;
+  @include respond(lg) {
+    column-gap: 2rem;
+  }
   @include respond(md) {
     grid-template-columns: 1fr;
   }

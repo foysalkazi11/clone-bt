@@ -44,6 +44,7 @@ import Button from "@atomic/atoms/Button/Button.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import ParticipantList from "./partials/participantList/ParticipantList.component";
 import CollectionList from "./partials/groupList/GroupList.component";
+import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 
 const spaceSchema = z.object({
   name: z.string().trim().min(1, { message: "Required" }),
@@ -198,7 +199,14 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
   });
 
   return (
-    <Fragment>
+    <Fragment
+    // headerProps={{
+    //   onClose: () => router.push(spaces),
+    //   leftIcon: spaceId ? faArrowLeft : faTimes,
+    //   middleText:`${spaceId ? "Update" : "Create"} Space`,
+    //   middleIcon:faGrid2,
+    // }}
+    >
       <AdminHeader
         onClose={() => router.push(spaces)}
         leftIcon={spaceId ? faArrowLeft : faTimes}

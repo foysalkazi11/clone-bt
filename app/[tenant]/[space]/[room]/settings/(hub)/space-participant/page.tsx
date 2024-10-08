@@ -24,20 +24,20 @@ const SpaceParticipant = ({ params }: PageProps) => {
     <Fragment>
       <Participants
         spaceSlug={params.space || ""}
-        moreMenu={
-          <>
-            <Icon
-              onClick={toggleSettingsPanel}
-              icon={faGear}
-              color="primary"
-              size={16}
-              className="pointer"
-            />
-          </>
-        }
+        // moreMenu={
+        //   <>
+        //     <Icon
+        //       onClick={toggleSettingsPanel}
+        //       icon={faGear}
+        //       color="primary"
+        //       size={16}
+        //       className="pointer"
+        //     />
+        //   </>
+        // }
       />
 
-      <AbsolutePanelPanel
+      {/* <AbsolutePanelPanel
         open={isOpenSettingsPanel}
         onToggle={toggleSettingsPanel}
         onOpen={() => setIsOpenSettingsPanel(true)}
@@ -67,7 +67,7 @@ const SpaceParticipant = ({ params }: PageProps) => {
             {toggler ? <Access /> : <Visibility />}
           </div>
         </div>
-      </AbsolutePanelPanel>
+      </AbsolutePanelPanel> */}
     </Fragment>
   );
 };

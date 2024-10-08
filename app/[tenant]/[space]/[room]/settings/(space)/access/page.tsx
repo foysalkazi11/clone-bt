@@ -16,7 +16,6 @@ import {
   TenantRoleType,
 } from "@type/graphql";
 import { useRouter } from "next/navigation";
-import SettingPageWrapper from "../../../SettingPageWrapper";
 import { faLockKeyhole } from "@fortawesome/pro-light-svg-icons";
 import Access from "./partials/access/Access.component";
 import Visibility from "./partials/visibility/Visibility.component";
@@ -28,6 +27,7 @@ import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import notification from "@atomic/atoms/Notification.component";
 import useAccessLink from "hooks/interface/useAccessLink";
+import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 
 const accessSchema = z.object({
   // name: z.string().trim().min(1, { message: "Required" }),

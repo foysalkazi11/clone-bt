@@ -56,6 +56,7 @@ import { REMOVE_USERS } from "@graphql/user.graphql";
 import useRemoveUser from "./partials/useReomveUser";
 import { faThinTagCirclePlus } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import useFilter from "./partials/useFilter";
+import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 
 type TCollectionData = {
   items?: string[];
@@ -343,12 +344,14 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
   const isMd = useMediaQuery("md");
 
   return (
-    <Fragment>
-      <AdminHeader
+    <SettingPageWrapper
+      headerProps={{ onClose: () => router.push(participants) }}
+    >
+      {/* <AdminHeader
         onClose={() => router.push(participants)}
         middleIcon={faUsersGear}
         middleText="Participants"
-      />
+      /> */}
       <div className={styles.participantContainer}>
         <InviteModal
           spaceSlug={spaceSlug}
@@ -496,7 +499,7 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
           activeCollectionSlug={singleCollectionData.slug || ""}
         />
       </AbsolutePanelPanel>
-    </Fragment>
+    </SettingPageWrapper>
   );
 };
 
