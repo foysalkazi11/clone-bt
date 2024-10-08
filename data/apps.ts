@@ -4,7 +4,7 @@ export interface IApp {
   url: string;
 }
 
-const GOOGLE_DRIVE: IApp = {
+export const GOOGLE_DRIVE: IApp = {
   name: "Google Drive",
   image:
     "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Google_Drive_icon_%282020%29.svg/512px-Google_Drive_icon_%282020%29.svg.png",

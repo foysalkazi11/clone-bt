@@ -1,0 +1,49 @@
+@import "mixins";
+
+.data_table {
+    // max-height: 400px; /* Set a maximum height to enable vertical scrolling */
+    // overflow-y: scroll; /* Always show vertical scroll */
+    // overflow-x: scroll; /* Enable horizontal scroll when needed */
+    white-space: nowrap; /* Prevent text wrapping inside table cells */
+    @include autoScrollbar(2px);
+    
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+  
+      th,
+      td {
+        padding: 15px 16px;
+        text-align: left;
+      }
+      
+      thead {
+        font-family: 'Proxima Nova';
+        color: #707070;
+        position: sticky;
+        top: 0;
+        background-color: #ffffff;
+        z-index: 1; /* Keeps the header above scrolling content */
+        border-bottom: 1px solid #70778B;
+      }
+
+      tbody {
+        font-family: "Inter";
+      }
+  
+      tbody tr:hover {
+        background-color: #f0f0f0; /* Highlight the row on hover */
+      }
+      .name_cell {
+        display: flex;
+        align-items: center;
+        gap: 20px; // Space between icon and text
+      }
+      .button_cell {
+        display: flex;
+        align-items: center;
+        // margin-left: 5px;
+      }
+    }
+  }  

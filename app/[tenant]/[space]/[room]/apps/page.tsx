@@ -9,27 +9,40 @@ import { faPlus } from "@fortawesome/pro-regular-svg-icons";
 import APPS, { IApp } from "data/apps";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import { FileBundleSortEnum } from "@type/graphql";
+import axios from "axios";
+import { useUser } from "context/Auth.context";
 
 const AppsPage = ({ params }: { params: Params }) => {
+  const { token } = useUser();
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
     FileBundleSortEnum.Ascending,
   );
 
-  const onOpenApps = (app: IApp) => {
+  const onOpenApps = async (app: IApp) => {
     // Store Tenant
     sessionStorage.setItem(
       `${app.name.toLocaleLowerCase()}_redirected_from`,
       params.tenant,
     );
-    // Open App in a new browser
+
+    const response = await axios.get(
+      "http://localhost:3001/api/v1/drive/auth/url",
+      {
+        headers: {
+          Authorization: token,
+        },
+      },
+    );
+    const url = response.data.authUrl;
+
+    // Open App
     const width = 600;
     const height = 700;
     const left = (window.innerWidth - width) / 2;
     const top = (window.innerHeight - height) / 2;
-    console.log(app.url);
     window.open(
-      app.url,
+      url,
       "_blank",
       `width=${width},height=${height},top=${top},left=${left},noopener,noreferrer`,
     );
