@@ -1,14 +1,23 @@
 import { ApolloCache } from "@apollo/client";
-import { addCommentToMedia } from "@graphql/cache/_thread";
+import {
+  addCommentToMedia,
+  addCommentToMeetStream,
+} from "@graphql/cache/_thread";
 import { MessageOrderType } from "@type/graphql";
+import { useMuteStatus } from "context/Mute.context";
 import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 
 const useUpdateCacheMessage = () => {
+  const { muteStatus } = useMuteStatus();
+  console.log({ muteStatus });
+
   const handleToUpdateCacheMessage = (
     cache: ApolloCache<object>,
     message: Message,
   ) => {
-    const { mediaId, blogId, roomInfo, spaceInfo } = message;
+    const { mediaId, blogId, roomInfo, spaceInfo, meetInfo, parentId } =
+      message;
+
     const variablesHub: TSpaceMessageQuery = {
       messageId: "",
       nextToken: "",
@@ -59,6 +68,18 @@ const useUpdateCacheMessage = () => {
         user: "",
       };
       addCommentToMedia(cache, message, variables);
+    }
+
+    if (meetInfo?.meetId && parentId) {
+      const variables: TSpaceMessageQuery = {
+        order: MessageOrderType.Ascending,
+        nextToken: "",
+        prevToken: "",
+        space: spaceInfo?.slug || "",
+        meetId: meetInfo?.meetId || "",
+        room: roomInfo?.slug || "",
+      };
+      addCommentToMeetStream(cache, message, variables);
     }
   };
 

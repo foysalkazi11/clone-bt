@@ -216,6 +216,7 @@ query GetMuteStatus {
     mutedSpaceList
     unMutedBlogList
     unMutedMediaList
+    muteUserList
   }
 }
 `);

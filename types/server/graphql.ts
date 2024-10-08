@@ -1771,6 +1771,7 @@ export type Mutation = {
   joinASpace: Scalars["String"]["output"];
   leaveASpace: Scalars["String"]["output"];
   muteASpace: Scalars["Boolean"]["output"];
+  muteAUser: Scalars["Boolean"]["output"];
   removeAMeetForStream: Scalars["String"]["output"];
   removeASpace: Scalars["String"]["output"];
   removeAllInternalEntity: Scalars["String"]["output"];
@@ -2046,6 +2047,10 @@ export type MutationMuteASpaceArgs = {
   input: LeaveASpaceInput;
 };
 
+export type MutationMuteAUserArgs = {
+  userId: Scalars["String"]["input"];
+};
+
 export type MutationRemoveAMeetForStreamArgs = {
   meetId: Scalars["String"]["input"];
 };
@@ -2142,6 +2147,7 @@ export type MutationWithdrawTenantInviteArgs = {
 
 export type MuteStatus = {
   __typename?: "MuteStatus";
+  muteUserList: Array<Scalars["String"]["output"]>;
   mutedRoomList: Array<Scalars["String"]["output"]>;
   mutedSpaceList: Array<Scalars["String"]["output"]>;
   unMutedBlogList: Array<Scalars["String"]["output"]>;
@@ -2412,6 +2418,7 @@ export type Query = {
   /**   User */
   getUserInfo: Member;
   getUserMentionList: Array<UserProfile>;
+  getUserMuteStatus: Scalars["String"]["output"];
   getUsersForSpaceInviteList: Array<UserProfileAndEmail>;
   /**
    *   dynamodb lambda resolver
@@ -2631,6 +2638,10 @@ export type QueryGetUserInfoArgs = {
 
 export type QueryGetUserMentionListArgs = {
   input: MentionListFilter;
+};
+
+export type QueryGetUserMuteStatusArgs = {
+  userId: Scalars["String"]["input"];
 };
 
 export type QueryGetUsersForSpaceInviteListArgs = {
@@ -7022,6 +7033,7 @@ export type GetMuteStatusQuery = {
     mutedSpaceList: Array<string>;
     unMutedBlogList: Array<string>;
     unMutedMediaList: Array<string>;
+    muteUserList: Array<string>;
   };
 };
 
@@ -19806,6 +19818,10 @@ export const GetMuteStatusDocument = {
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "unMutedMediaList" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "muteUserList" },
                 },
               ],
             },

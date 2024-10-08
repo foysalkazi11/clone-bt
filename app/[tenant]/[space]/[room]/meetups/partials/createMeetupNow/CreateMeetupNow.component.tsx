@@ -24,8 +24,9 @@ import {
   MeetUsersTypeEnum,
   MeetupTypeEnum,
 } from "@type/graphql";
-import { handleToUpdateCacheMessage } from "@graphql/cache/_thread";
+//import { handleToUpdateCacheMessage } from "@graphql/cache/_thread";
 import { useUser } from "context/Auth.context";
+import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
 
 type TMeetupInfo = {
   name: string;
@@ -52,6 +53,7 @@ const CreateMeetupNow = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
   const { space, room, tenant } = useParams();
   const { id: userId } = useUser();
   const { actions } = useMeetup();
+  const handleToUpdateCacheMessage = useUpdateCacheMessage();
   const [crateMeetupLoading, setCreateMeetupLoading] = React.useState(false);
   const [createNewMeetupForStream] = useMutation(CREATE_NEW_MEET_FOR_STREAM, {
     update(cache, { data }) {

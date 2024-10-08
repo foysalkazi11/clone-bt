@@ -199,7 +199,7 @@ const documents = {
     types.MuteASpaceDocument,
   "\nmutation LeaveASpace($input: LeaveASpaceInput!) {\n  leaveASpace(input: $input)\n}\n":
     types.LeaveASpaceDocument,
-  "\nquery GetMuteStatus {\n  getMuteStatus {\n    mutedRoomList\n    mutedSpaceList\n    unMutedBlogList\n    unMutedMediaList\n  }\n}\n":
+  "\nquery GetMuteStatus {\n  getMuteStatus {\n    mutedRoomList\n    mutedSpaceList\n    unMutedBlogList\n    unMutedMediaList\n    muteUserList\n  }\n}\n":
     types.GetMuteStatusDocument,
   "\nquery GetASpaceHubSetting($input: SpaceHubSettingInput!) {\n  getASpaceHubSetting(input: $input) {\n    _id\n    settings {\n      embeddedCode\n      link\n      participantAccess {\n        creatingMeetups\n        creatingRoom\n        invitingParticipants\n        libraryCollection\n        publishingPosts\n        app\n      }\n      profileVisibility {\n        directMeet\n        directMessage\n        isTurnedOn\n        latestPostAndContent\n        location\n      }\n      spaceAccess\n      enablingAddingMembers\n    }\n  }\n}\n":
     types.GetASpaceHubSettingDocument,
@@ -841,8 +841,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\nquery GetMuteStatus {\n  getMuteStatus {\n    mutedRoomList\n    mutedSpaceList\n    unMutedBlogList\n    unMutedMediaList\n  }\n}\n",
-): (typeof documents)["\nquery GetMuteStatus {\n  getMuteStatus {\n    mutedRoomList\n    mutedSpaceList\n    unMutedBlogList\n    unMutedMediaList\n  }\n}\n"];
+  source: "\nquery GetMuteStatus {\n  getMuteStatus {\n    mutedRoomList\n    mutedSpaceList\n    unMutedBlogList\n    unMutedMediaList\n    muteUserList\n  }\n}\n",
+): (typeof documents)["\nquery GetMuteStatus {\n  getMuteStatus {\n    mutedRoomList\n    mutedSpaceList\n    unMutedBlogList\n    unMutedMediaList\n    muteUserList\n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
