@@ -40,17 +40,18 @@ import Link from "@tiptap/extension-link";
 import Mention from "@tiptap/extension-mention";
 import { format, isToday } from "date-fns";
 import { useIsMounted } from "hooks/interface/useIsMounted";
-import {
-  GET_ALL_SPACES,
-  GET_SPACE_MUTE_STATUS,
-  LEAVE_A_SPACE,
-  MUTE_A_SPACE,
-} from "@graphql/space.graphql";
+import { GET_ALL_SPACES } from "@graphql/space.graphql";
 import notification from "@atomic/atoms/Notification.component";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { GET_ALL_ROOMS } from "@graphql/room.graphql";
 import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+import {
+  GET_SPACE_MUTE_STATUS,
+  LEAVE_A_SPACE,
+  MUTE_A_SPACE,
+} from "@graphql/mute.graphql";
+import { useMuteStatus } from "context/Mute.context";
 
 type TList = SearchMessageQuery["listMessagesForSpace"]["items"][number];
 interface ThreadHeaderProps {
@@ -84,6 +85,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   const [muteSpace] = useMutation(MUTE_A_SPACE);
   const [leaveSpace] = useMutation(LEAVE_A_SPACE);
   const navigation = useNavigation();
+  const { updateMuteStatus } = useMuteStatus();
 
   const isMobile = useMediaQuery("md");
 
@@ -93,8 +95,17 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
       try {
         await muteSpace({
           variables: { input: { spaceId, roomId } },
+          // onCompleted(data, clientOptions) {
+          //   if (data?.muteASpace === undefined) return;
+          //   if (isRoom) {
+          //     updateMuteStatus("mutedRoomList", roomId, data?.muteASpace);
+          //   } else {
+          //     updateMuteStatus("mutedSpaceList", spaceId, data?.muteASpace);
+          //   }
+          // },
           update: (cache, result) => {
             if (result.data?.muteASpace === undefined) return;
+
             cache.writeQuery({
               query: GET_SPACE_MUTE_STATUS,
               variables: { input: { spaceId, roomId } },
@@ -102,6 +113,20 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
                 getSpaceMuteStatus: result.data?.muteASpace,
               },
             });
+
+            if (isRoom) {
+              updateMuteStatus(
+                "mutedRoomList",
+                roomId,
+                result.data?.muteASpace,
+              );
+            } else {
+              updateMuteStatus(
+                "mutedSpaceList",
+                spaceId,
+                result.data?.muteASpace,
+              );
+            }
           },
         });
         notification(
@@ -116,7 +141,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
         );
       }
     },
-    [muteSpace, spaceMuteStatus?.getSpaceMuteStatus],
+    [muteSpace, spaceMuteStatus?.getSpaceMuteStatus, updateMuteStatus],
   );
 
   const handleLeaveSpace = React.useCallback(

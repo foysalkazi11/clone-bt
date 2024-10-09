@@ -1,7 +1,8 @@
 "use client";
 import { useApolloClient, useQuery } from "@apollo/client";
-import { GET_MUTE_STATUS } from "@graphql/space.graphql";
-import { MuteStatus, TenantGlobalInfoQuery } from "@type/graphql";
+import { GET_MUTE_STATUS } from "@graphql/mute.graphql";
+
+import { MuteStatus } from "@type/graphql";
 import React, { createContext, useContext } from "react";
 
 interface TMuteStatus {
@@ -15,9 +16,13 @@ interface TMuteStatus {
 
 const MuteContext = createContext<{
   muteStatus: MuteStatus | undefined;
-  updateMuteStatus: (status: MuteStatus) => void;
+  updateMuteStatus: (
+    key: keyof Omit<MuteStatus, "__typename" | "mutedRoomsWithSpace">,
+    value: string,
+    shouldAdd: boolean,
+  ) => void;
   isExist: (
-    key: keyof Omit<MuteStatus, "__typename">,
+    key: keyof Omit<MuteStatus, "__typename" | "mutedRoomsWithSpace">,
     value: string,
   ) => boolean;
 }>({
@@ -28,6 +33,7 @@ const MuteContext = createContext<{
     unMutedBlogList: [],
     unMutedMediaList: [],
     muteUserList: [],
+    mutedRoomsWithSpace: [],
   },
   updateMuteStatus: () => {},
   isExist: () => false,
@@ -44,21 +50,37 @@ const MuteStatusProvider: React.FC<MuteProviderProps> = (props) => {
   });
   //   console.log({ muteStatus: data });
 
-  const isExist = (
-    key: keyof Omit<MuteStatus, "__typename">,
-    value: string,
-  ) => {
-    if (!data?.getMuteStatus) return false;
-    if (!data?.getMuteStatus?.[key]) return false;
-    return data?.getMuteStatus?.[key].includes(value);
-  };
+  const isExist = React.useCallback(
+    (
+      key: keyof Omit<MuteStatus, "__typename" | "mutedRoomsWithSpace">,
+      value: string,
+    ) => {
+      if (!data?.getMuteStatus) return false;
+      if (!data?.getMuteStatus?.[key]) return false;
+      return data?.getMuteStatus?.[key].includes(value);
+    },
+    [data?.getMuteStatus],
+  );
 
-  const updateMuteStatus = (status: MuteStatus) => {
-    cache.writeQuery({
-      query: GET_MUTE_STATUS,
-      data: { getMuteStatus: status },
-    });
-  };
+  const updateMuteStatus = React.useCallback(
+    (
+      key: keyof Omit<MuteStatus, "__typename" | "mutedRoomsWithSpace">,
+      value: string,
+      shouldAdd: boolean,
+    ) => {
+      if (!data?.getMuteStatus) return;
+      if (!data?.getMuteStatus?.[key]) return;
+      const listToUpdate = data?.getMuteStatus?.[key] || []; // Get the current list from muteStatus or an empty array if undefined
+      const updatedList = shouldAdd
+        ? [...listToUpdate, value] // Add the id to the list
+        : listToUpdate.filter((item) => item !== value); // Remove the id from the list
+      cache.writeQuery({
+        query: GET_MUTE_STATUS,
+        data: { getMuteStatus: { ...data?.getMuteStatus, [key]: updatedList } },
+      });
+    },
+    [data?.getMuteStatus],
+  );
   return (
     <MuteContext.Provider
       value={{

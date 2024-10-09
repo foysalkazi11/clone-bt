@@ -8,29 +8,53 @@ import { useMuteStatus } from "context/Mute.context";
 import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 
 const useUpdateCacheMessage = () => {
-  const { muteStatus } = useMuteStatus();
+  const { muteStatus, isExist } = useMuteStatus();
   console.log({ muteStatus });
 
   const handleToUpdateCacheMessage = (
     cache: ApolloCache<object>,
     message: Message,
   ) => {
-    const { mediaId, blogId, roomInfo, spaceInfo, meetInfo, parentId } =
-      message;
+    const {
+      mediaId,
+      blogId,
+      roomInfo,
+      spaceInfo,
+      meetInfo,
+      parentId,
+      senderId,
+      senderInfo,
+      space,
+    } = message;
 
-    const variablesHub: TSpaceMessageQuery = {
-      messageId: "",
-      nextToken: "",
-      order: MessageOrderType.Ascending,
-      prevToken: "",
-      receiver: "",
-      room: "",
-      space: "home",
-      user: "",
-    };
-    addCommentToMedia(cache, message, variablesHub);
+    if (
+      (!senderId || !isExist("muteUserList", senderId as string)) && // Only check if senderId exists
+      (!space || !isExist("mutedSpaceList", space as string)) && // Only check if space exists
+      (!roomInfo?.slug || !isExist("mutedRoomList", roomInfo.slug as string)) && // Only check if roomInfo.slug exists
+      (!mediaId || isExist("unMutedMediaList", mediaId as string)) && // Only check if mediaId exists
+      (!blogId || isExist("unMutedBlogList", blogId as string)) // Only check if blogId exists
+    ) {
+      const variablesHub: TSpaceMessageQuery = {
+        messageId: "",
+        nextToken: "",
+        order: MessageOrderType.Ascending,
+        prevToken: "",
+        receiver: "",
+        room: "",
+        space: "home",
+        user: "",
+      };
+      addCommentToMedia(cache, message, variablesHub);
+    }
 
-    if (spaceInfo?.slug !== "home") {
+    if (
+      spaceInfo?.slug !== "home" &&
+      (!senderId || !isExist("muteUserList", senderId as string)) && // Only check if senderId exists
+      // (!space || !isExist("mutedSpaceList", space as string)) && // Only check if space exists
+      (!roomInfo?.slug || !isExist("mutedRoomList", roomInfo.slug as string)) && // Only check if roomInfo.slug exists
+      (!mediaId || isExist("unMutedMediaList", mediaId as string)) && // Only check if mediaId exists
+      (!blogId || isExist("unMutedBlogList", blogId as string)) // Only check if blogId exists
+    ) {
       const variablesSpace: TSpaceMessageQuery = {
         messageId: "",
         nextToken: "",

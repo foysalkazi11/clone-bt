@@ -1,5 +1,5 @@
 "use client";
-import { useQuery, useReactiveVar } from "@apollo/client";
+import { useMutation, useQuery, useReactiveVar } from "@apollo/client";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Status from "@atomic/atoms/Status/Status.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
@@ -20,6 +20,7 @@ import {
   faPhone,
   faPersonCircleCheck,
   faEllipsisV,
+  faCommentSlash,
 } from "@fortawesome/pro-light-svg-icons";
 import Link from "next/link";
 import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
@@ -34,7 +35,12 @@ import { GET_CONTENTS } from "@graphql/contents.graphql";
 import ContentList from "@atomic/templates/contents/ContentList.component";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import Tabs from "@atomic/atoms/Tabs/Tabs.component";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
+import { GET_USER_MUTE_STATUS, MUTE_A_USER } from "@graphql/mute.graphql";
+import { useUser } from "context/Auth.context";
+import { useMuteStatus } from "context/Mute.context";
+import notification from "@atomic/atoms/Notification.component";
+import Icon from "@atomic/atoms/Icon/Icon.component";
 
 interface PageProps {
   params: { profile: string; space: string; room: string };
@@ -44,10 +50,17 @@ const ProfileFeed = ({ params }: PageProps) => {
   const { space } = useSpace();
   const { latestPostAndContent, directMessage, location, directMeet } =
     space.hubSettingInfo!?.settings.profileVisibility;
+  const { id: userId } = useUser();
 
   const pathname = usePathname();
   const navigation = useNavigation();
   const status = useReactiveVar(userStatus);
+  const { data: userMuteStatus } = useQuery(GET_USER_MUTE_STATUS, {
+    variables: { userId },
+  });
+
+  const [toggleMuteUser] = useMutation(MUTE_A_USER);
+  const { updateMuteStatus } = useMuteStatus();
 
   const { data: user } = useQuery(GET_USER, {
     variables: { userId: params.profile },
@@ -73,6 +86,57 @@ const ProfileFeed = ({ params }: PageProps) => {
       nextToken: "",
     },
   });
+
+  //handle mute media
+  const handleToggleMuteUser = useCallback(
+    async (userId: string) => {
+      try {
+        await toggleMuteUser({
+          variables: { userId },
+
+          update: (cache, result) => {
+            if (result.data?.muteAUser === undefined) return;
+            cache.writeQuery({
+              query: GET_USER_MUTE_STATUS,
+              variables: { userId },
+              data: {
+                getUserMuteStatus: result.data.muteAUser,
+              },
+            });
+            updateMuteStatus("muteUserList", userId, result.data?.muteAUser);
+          },
+        });
+        notification(
+          "success",
+          ` ${userMuteStatus?.getUserMuteStatus ? "UnMute" : "Mute"} successfully`,
+        );
+      } catch (error) {
+        console.log(error);
+        notification(
+          "error",
+          `${userMuteStatus?.getUserMuteStatus ? "UnMute" : "Mute"} failed`,
+        );
+      }
+    },
+    [toggleMuteUser, userMuteStatus?.getUserMuteStatus, updateMuteStatus],
+  );
+
+  // mute menu
+  const menus: TMenu[] = React.useMemo(() => {
+    return [
+      {
+        title: `${userMuteStatus?.getUserMuteStatus ? "UnMute" : "Mute"} User`,
+        icon: faCommentSlash,
+        handler: () => handleToggleMuteUser(userId),
+        isSelected: userMuteStatus?.getUserMuteStatus,
+      },
+    ];
+  }, [
+    userMuteStatus?.getUserMuteStatus,
+    handleToggleMuteUser,
+    userId,
+    // handleLeaveSpace,
+  ]);
 
   const onFetchMorePost = useCallback(async () => {
     if (posts?.listSingleUserMessages?.nextToken !== "") {
@@ -107,7 +171,21 @@ const ProfileFeed = ({ params }: PageProps) => {
           onBack={() =>
             navigation.toSpace({ page: routes.library.participants })
           }
-        />
+        >
+          <div className="flex ai-center gap-10">
+            {userMuteStatus?.getUserMuteStatus && (
+              <Icon icon={faCommentSlash} size={20} />
+            )}
+            <Menu placement="bottom" items={menus}>
+              <IconButton
+                variant="fade"
+                icon={faEllipsisV}
+                className="pointer"
+                size={30}
+              />
+            </Menu>
+          </div>
+        </Actionbar>
         <div className={styles.summary}>
           <Avatar size={200} src={member?.image} />
           <div className={styles.summary__info}>
@@ -121,9 +199,9 @@ const ProfileFeed = ({ params }: PageProps) => {
                 timeZone={member?.timeZone || ""}
                 containerStyle={{ fontSize: "1.4rem", marginRight: "1rem" }}
               />
-              <Menu items={[{ title: "Mute", icon: faCameraWeb }]}>
+              {/* <Menu items={[{ title: "Mute", icon: faCameraWeb }]}>
                 <IconButton icon={faEllipsisV} size={28} />
-              </Menu>
+              </Menu> */}
             </div>
           </div>
           <div className={styles.summary__details}>

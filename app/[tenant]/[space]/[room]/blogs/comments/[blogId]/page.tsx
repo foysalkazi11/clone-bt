@@ -14,8 +14,10 @@ import {
 import {
   GET_BLOG_MUTE_STATUS,
   TOGGLE_MUTE_STATUS_FOR_BLOG,
-} from "@graphql/blog.graphql";
+} from "@graphql/mute.graphql";
+
 import { MessageOrderType } from "@type/graphql";
+import { useMuteStatus } from "context/Mute.context";
 import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 import useNavigation from "hooks/useNavigation";
 import React from "react";
@@ -51,6 +53,7 @@ const BlogComments = ({ params }: PageProps) => {
     variables: { blogId },
   });
   const [toggleMuteBlog] = useMutation(TOGGLE_MUTE_STATUS_FOR_BLOG);
+  const { updateMuteStatus } = useMuteStatus();
 
   //handle mute media
   const handleMuteBlog = React.useCallback(
@@ -68,6 +71,11 @@ const BlogComments = ({ params }: PageProps) => {
                 getBlogMuteStatus: result.data?.toggleMuteStatusForABlog,
               },
             });
+            updateMuteStatus(
+              "unMutedMediaList",
+              blogId,
+              !result.data?.toggleMuteStatusForABlog,
+            );
           },
         });
         notification(
@@ -82,7 +90,7 @@ const BlogComments = ({ params }: PageProps) => {
         );
       }
     },
-    [toggleMuteBlog, blogMuteStatus?.getBlogMuteStatus],
+    [toggleMuteBlog, blogMuteStatus?.getBlogMuteStatus, updateMuteStatus],
   );
 
   // mute menu
