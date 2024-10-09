@@ -29,11 +29,20 @@ const Mirror = ({ joinNow = () => {} }: MirrorProps) => {
         className="mb-20"
       />
       <div className={styles.mirrorContainer__imageContainer}>
-        <CameraPreview
-          // width={"100%"}
-          // height={"32rem"}
-          className={`${styles.mirrorContainer__imageContainer__preview}`}
-        />
+        {state.isCameraEnabled ? (
+          <CameraPreview
+            // width={"100%"}
+            // height={"32rem"}
+            className={`${styles.mirrorContainer__imageContainer__preview}`}
+          />
+        ) : (
+          <img
+            src="/placeholder/user_placeholder.webp"
+            alt="img"
+            className={`${styles.mirrorContainer__imageContainer__placeholder}`}
+          />
+        )}
+
         {/* <img src="/background/person.png" alt="img" /> */}
         <div className={styles.mirrorContainer__controlButtons}>
           <IconButton

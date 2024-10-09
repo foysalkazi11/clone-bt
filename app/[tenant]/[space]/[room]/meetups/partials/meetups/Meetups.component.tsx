@@ -92,7 +92,7 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
           {meetups?.map((meetup) => {
             return (
               <SingleMeetup
-                key={meetup.id}
+                key={meetup._id}
                 meetup={meetup}
                 changePanel={changePanel}
               />
@@ -141,7 +141,7 @@ const SingleMeetup = ({
       <MeetupButton
         onClick={() =>
           // @ts-ignore
-          handleRedirectMirrorPage(meetup.id || "", meetup.spaceId)
+          handleRedirectMirrorPage(meetup?._id || "", meetup?.spaceId)
         }
       />
     </div>
