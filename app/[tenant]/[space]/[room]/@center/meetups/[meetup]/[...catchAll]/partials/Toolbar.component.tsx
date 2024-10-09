@@ -96,8 +96,8 @@ const Toolbar = () => {
   const leaveMeetup = React.useCallback(async () => {
     try {
       await actions.leaveMeetup();
-      actions.disableCamera();
-      actions.disableMicrophone();
+      // actions.disableCamera();
+      // actions.disableMicrophone();
       router.push(navigation.toSpace({ page: routes.library.meetups }));
     } catch (error) {
       router.push(navigation.toSpace({ page: routes.library.meetups }));
@@ -107,8 +107,8 @@ const Toolbar = () => {
   const leaveMeetupForAll = React.useCallback(async () => {
     try {
       await actions.exitForAll((meetup as string) || "");
-      actions.disableCamera();
-      actions.disableMicrophone();
+      // actions.disableCamera();
+      // actions.disableMicrophone();
       await handleUpdateMeetStatus({ meetStatus: MeetStatusEnum.Closed });
       router.push(navigation.toSpace({ page: routes.library.meetups }));
     } catch (error) {

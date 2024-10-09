@@ -1928,6 +1928,16 @@
     rxjs "^7.8.1"
     socket.io-client "^4.7.5"
 
+"@bigtopa/meetup-react@./pack/bigtopa-meetup-react-0.1.0-beta.8.tgz":
+  version "0.1.0-beta.8"
+  resolved "./pack/bigtopa-meetup-react-0.1.0-beta.8.tgz#5d01407dd55157529d6e0948b907cbd11ab4358c"
+  dependencies:
+    axios "^1.7.7"
+    jose "^5.8.0"
+    livekit-client "^2.5.1"
+    rxjs "^7.8.1"
+    socket.io-client "^4.7.5"
+
 "@bufbuild/protobuf@^1.10.0":
   version "1.10.0"
   resolved "https://registry.yarnpkg.com/@bufbuild/protobuf/-/protobuf-1.10.0.tgz#1a67ac889c2d464a3492b3e54c38f80517963b16"
