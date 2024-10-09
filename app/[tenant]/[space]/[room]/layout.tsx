@@ -9,6 +9,7 @@ import styles from "./layout.module.scss";
 import React from "react";
 import RoomProvider from "context/Room.context";
 import MeetupWrapper from "./MeetupWrapper";
+import MuteStatusProvider from "context/Mute.context";
 
 interface SpaceLayoutProps {
   params: Params;
@@ -46,11 +47,13 @@ async function SpaceLayout(props: SpaceLayoutProps) {
       <RoomProvider space={space}>
         <PanelProvider>
           <MeetupWrapper>
-            <div className={styles.container}>
-              {sidemenu}
-              {center}
-              <StreamLayout>{children}</StreamLayout>
-            </div>
+            <MuteStatusProvider>
+              <div className={styles.container}>
+                {sidemenu}
+                {center}
+                <StreamLayout>{children}</StreamLayout>
+              </div>
+            </MuteStatusProvider>
           </MeetupWrapper>
         </PanelProvider>
       </RoomProvider>

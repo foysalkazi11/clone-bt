@@ -182,7 +182,8 @@ const SpaceThread = () => {
   };
 
   useEffect(() => {
-    if (id !== "home") onSubscribe();
+    // if (id !== "home") onSubscribe();
+    onSubscribe();
   }, [id, onSubscribe]);
 
   const onFeedScroll = () => {
