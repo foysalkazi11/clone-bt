@@ -8,9 +8,7 @@ import { useMuteStatus } from "context/Mute.context";
 import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 
 const useUpdateCacheMessage = () => {
-  const { muteStatus, isExist } = useMuteStatus();
-  console.log({ muteStatus });
-
+  const { isExist } = useMuteStatus();
   const handleToUpdateCacheMessage = (
     cache: ApolloCache<object>,
     message: Message,
@@ -68,7 +66,10 @@ const useUpdateCacheMessage = () => {
       addCommentToMedia(cache, message, variablesSpace);
     }
 
-    if (mediaId || blogId) {
+    if (
+      (!senderId || !isExist("muteUserList", senderId as string)) &&
+      (mediaId || blogId)
+    ) {
       const variables: TSpaceMessageQuery = {
         order: MessageOrderType.Ascending,
         nextToken: "",
@@ -80,7 +81,10 @@ const useUpdateCacheMessage = () => {
       addCommentToMedia(cache, message, variables);
     }
 
-    if (roomInfo?.slug) {
+    if (
+      (!senderId || !isExist("muteUserList", senderId as string)) &&
+      roomInfo?.slug
+    ) {
       const variables: TSpaceMessageQuery = {
         messageId: "",
         nextToken: "",
@@ -94,7 +98,11 @@ const useUpdateCacheMessage = () => {
       addCommentToMedia(cache, message, variables);
     }
 
-    if (meetInfo?.meetId && parentId) {
+    if (
+      (!senderId || !isExist("muteUserList", senderId as string)) &&
+      meetInfo?.meetId &&
+      parentId
+    ) {
       const variables: TSpaceMessageQuery = {
         order: MessageOrderType.Ascending,
         nextToken: "",
