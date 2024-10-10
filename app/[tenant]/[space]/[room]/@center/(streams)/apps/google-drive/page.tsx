@@ -3,14 +3,29 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faSearch } from "@fortawesome/pro-light-svg-icons";
 import { GOOGLE_DRIVE } from "data/apps";
-import React, { Fragment } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 
 import styles from "./page.module.scss";
 import DataTable from "./partials/DataTable.component";
-import { useParams } from "next/navigation";
+import { useUser } from "context/Auth.context";
+import axios from "library/axios";
+interface GoogleDriveProps {
+  searchParams: {
+    folder: string;
+  };
+}
+const GoogleDrive = ({ searchParams }: GoogleDriveProps) => {
+  const { folder } = searchParams;
+  const { token } = useUser();
 
-const GoogleDrive = () => {
-  const { folderId } = useParams();
+  const [files, setFiles] = useState([]);
+  useEffect(() => {
+    if (!folder || !token) return;
+    axios.get(`drive/folders/${folder}`).then((res) => {
+      setFiles(res.data.data.file?.items);
+    });
+  }, [folder, token]);
+
   return (
     <Fragment>
       <Actionbar
@@ -20,9 +35,9 @@ const GoogleDrive = () => {
       >
         <IconButton icon={faSearch} variant="outline" />
       </Actionbar>
-      {/* <div className={styles.table__details}>
-        <DataTable url={`http://localhost:8000/listFilesFF/${folderId}`} />
-      </div> */}
+      <div className={styles.table__details}>
+        <DataTable files={files} />
+      </div>
     </Fragment>
   );
 };

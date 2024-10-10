@@ -55,6 +55,12 @@ declare global {
     onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
     onBlur?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   };
+
+  type FrameMessage = {
+    error: any | null;
+    data: any | null;
+    success: boolean;
+  };
 }
 
 interface Content {

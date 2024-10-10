@@ -5,9 +5,8 @@ import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faPlus } from "@fortawesome/pro-light-svg-icons";
 import { GOOGLE_DRIVE } from "data/apps";
 import React, { Fragment } from "react";
-import Filesystem from "./partials/Filesystem";
-import CustomDynamicTree from "./partials/Tree";
 import DynamicTreeView from "./partials/Treeview";
+import { DriveProvider } from "./context/Drive.context";
 
 const GoogleDrivePanel = () => {
   return (

@@ -1,41 +1,41 @@
 "use client";
+import { error } from "console";
+import axios from "library/axios";
 import { useSearchParams } from "next/navigation";
-import axios from "axios";
 import React, { useEffect } from "react";
 
 const GoogleDriveIntegration = () => {
   const searchParams = useSearchParams();
-
+  const code = searchParams.get("code");
   useEffect(() => {
-    const code = searchParams.get("code");
-
+    if (!code) return;
     const exchangeCodeForToken = async (code: string) => {
       try {
         const response = await axios.post("/drive/auth/session", {
           code,
         });
-
-        if (window) {
-          window.opener.postMessage("XXX+++++XXX", window.location.origin);
-        }
-
-        // window.opener.postMessage("XXX+++++XXX", window.location.origin);
-
-        console.log(response.data.data.access_token);
-        sessionStorage.setItem(
-          "google_drive_token",
-          response.data.access_token,
-        );
+        const message: FrameMessage = {
+          success: true,
+          data: { token: response.data.access_token },
+          error: null,
+        };
+        window.opener.postMessage(message, window.location.origin);
       } catch (error) {
-        console.error("Error exchanging code for token:", error);
+        const message: FrameMessage = {
+          success: false,
+          data: null,
+          error: error,
+        };
+        window.opener.postMessage(message, window.location.origin);
       }
+      window.close();
     };
     if (code) {
       exchangeCodeForToken(code);
     }
-  }, [searchParams]);
+  }, [code]);
 
-  return <div>GoogleDriveIntegration</div>;
+  return <div>Connecting with the Google Drive...</div>;
 };
 
 export default GoogleDriveIntegration;
