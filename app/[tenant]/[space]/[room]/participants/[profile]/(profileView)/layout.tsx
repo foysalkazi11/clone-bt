@@ -50,13 +50,13 @@ const ProfileFeed = ({ params }: PageProps) => {
   const { space } = useSpace();
   const { latestPostAndContent, directMessage, location, directMeet } =
     space.hubSettingInfo!?.settings.profileVisibility;
-  const { id: userId } = useUser();
+  // const { id: userId } = useUser();
 
   const pathname = usePathname();
   const navigation = useNavigation();
   const status = useReactiveVar(userStatus);
   const { data: userMuteStatus } = useQuery(GET_USER_MUTE_STATUS, {
-    variables: { userId },
+    variables: { userId: params.profile },
   });
 
   const [toggleMuteUser] = useMutation(MUTE_A_USER);
@@ -127,14 +127,14 @@ const ProfileFeed = ({ params }: PageProps) => {
       {
         title: `${userMuteStatus?.getUserMuteStatus ? "UnMute" : "Mute"} User`,
         icon: faCommentSlash,
-        handler: () => handleToggleMuteUser(userId),
+        handler: () => handleToggleMuteUser(params.profile),
         isSelected: userMuteStatus?.getUserMuteStatus,
       },
     ];
   }, [
     userMuteStatus?.getUserMuteStatus,
     handleToggleMuteUser,
-    userId,
+    params.profile,
     // handleLeaveSpace,
   ]);
 

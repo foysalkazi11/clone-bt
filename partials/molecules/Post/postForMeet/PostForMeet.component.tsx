@@ -178,19 +178,18 @@ const PostForMeet = (props: PostProps) => {
       {...(onShowOptions ? { onTouchStart, onTouchEnd } : {})}
     >
       <button onClick={() => navigate("right", participantURL)}>
-        <Link href={participantURL}>
-          <IconButton
-            size={40}
-            variant="primary"
-            icon={faPlay}
-            className="mr-20"
-          />
-          {/* <Avatar
+        {/* <Link href={participantURL}></Link> */}
+        <IconButton
+          size={40}
+          variant="primary"
+          icon={faPlay}
+          className="mr-20"
+        />
+        {/* <Avatar
             size="4rem"
             src={imagePaths.profile(tenant, senderInfo!._id, "avatar", true)}
             className="mr-20"
           /> */}
-        </Link>
       </button>
       <div className={styles.post__content}>
         <div className={styles.post__content_main}>
