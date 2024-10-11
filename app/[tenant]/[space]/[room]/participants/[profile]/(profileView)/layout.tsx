@@ -23,21 +23,19 @@ import {
   faCommentSlash,
 } from "@fortawesome/pro-light-svg-icons";
 import Link from "next/link";
-import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
 import Post from "@atomic/molecules/Post/Post.component";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { GET_USER_SPECIFIC_POST } from "@graphql/participant.graphql";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import getUserName from "utils/string/userName";
-import { useParams, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { GET_CONTENTS } from "@graphql/contents.graphql";
 import ContentList from "@atomic/templates/contents/ContentList.component";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import Tabs from "@atomic/atoms/Tabs/Tabs.component";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { GET_USER_MUTE_STATUS, MUTE_A_USER } from "@graphql/mute.graphql";
-import { useUser } from "context/Auth.context";
 import { useMuteStatus } from "context/Mute.context";
 import notification from "@atomic/atoms/Notification.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";

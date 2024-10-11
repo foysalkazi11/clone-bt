@@ -14,6 +14,7 @@ export const GET_SPACE_MESSAGES = gql(`
     $parentId: String
     $blogId: String
     $meetId: String
+    $getPastMeetUp: Boolean
   ) {
     listMessagesForSpace(
       input: {
@@ -30,6 +31,7 @@ export const GET_SPACE_MESSAGES = gql(`
         parentId: $parentId
         blogId: $blogId
         meetId: $meetId
+        getPastMeetUp: $getPastMeetUp
       }
     ) {
       nextToken
