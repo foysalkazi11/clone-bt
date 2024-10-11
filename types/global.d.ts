@@ -57,6 +57,7 @@ declare global {
   };
 
   type FrameMessage = {
+    type: "Notion" | "Google_Drive";
     error: any | null;
     data: any | null;
     success: boolean;
