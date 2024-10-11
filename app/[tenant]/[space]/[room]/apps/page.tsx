@@ -11,14 +11,27 @@ import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import { FileBundleSortEnum } from "@type/graphql";
 import { useUser } from "context/Auth.context";
 import axios from "library/axios";
+import { useTenant } from "context/Tenant.context";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 const AppsPage = ({ params }: { params: Params }) => {
+  const navigation = useNavigation();
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
     FileBundleSortEnum.Ascending,
   );
+
+  const { token } = useUser();
+  const { slug: tenant } = useTenant();
+
   const onOpenApps = async (app: IApp) => {
-    const response = await axios.get("/drive/auth/url");
+    const response = await axios.get("/drive/auth/url", {
+      headers: {
+        Authorization: token,
+        Tenant: tenant,
+      },
+    });
     const url = response.data.authUrl;
 
     if (typeof window !== "undefined") {
@@ -43,7 +56,12 @@ const AppsPage = ({ params }: { params: Params }) => {
     if (event.origin === expectedOrigin) {
       const { success, data } = event.data as FrameMessage;
       if (success) {
+        console.log(data.token);
         localStorage.setItem("drive_token", data.token);
+        navigation.toSpace({
+          page: routes.library.apps,
+          extension: ["google-drive"],
+        });
       }
     } else {
       console.error("Origin mismatch: Ignoring message");

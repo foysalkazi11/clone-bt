@@ -1,19 +1,30 @@
 "use client";
 import { error } from "console";
+import { useUser } from "context/Auth.context";
 import axios from "library/axios";
 import { useSearchParams } from "next/navigation";
 import React, { useEffect } from "react";
 
 const GoogleDriveIntegration = () => {
   const searchParams = useSearchParams();
+  const { token } = useUser();
   const code = searchParams.get("code");
+  console.log(token);
   useEffect(() => {
     if (!code) return;
     const exchangeCodeForToken = async (code: string) => {
       try {
-        const response = await axios.post("/drive/auth/session", {
-          code,
-        });
+        const response = await axios.post(
+          "/drive/auth/session",
+          {
+            code,
+          },
+          {
+            headers: {
+              Authorization: token,
+            },
+          },
+        );
         const message: FrameMessage = {
           success: true,
           data: { token: response.data.access_token },

@@ -9,6 +9,9 @@ import styles from "./page.module.scss";
 import DataTable from "./partials/DataTable.component";
 import { useUser } from "context/Auth.context";
 import axios from "library/axios";
+import { useTenant } from "context/Tenant.context";
+import Combobox from "@atomic/atoms/Forms/combobox/Combobox.component";
+import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
 interface GoogleDriveProps {
   searchParams: {
     folder: string;
@@ -17,14 +20,23 @@ interface GoogleDriveProps {
 const GoogleDrive = ({ searchParams }: GoogleDriveProps) => {
   const { folder } = searchParams;
   const { token } = useUser();
+  const { slug: tenant } = useTenant();
 
   const [files, setFiles] = useState([]);
   useEffect(() => {
     if (!folder || !token) return;
-    axios.get(`drive/folders/${folder}`).then((res) => {
-      setFiles(res.data.data.file?.items);
-    });
-  }, [folder, token]);
+    axios
+      .get(`drive/folders/${folder}`, {
+        headers: {
+          Authorization: token,
+          Tenant: tenant,
+          "X-Service-Access-Token": localStorage.getItem("drive_token")!,
+        },
+      })
+      .then((res) => {
+        setFiles(res.data.data.file?.items);
+      });
+  }, [folder, tenant, token]);
 
   return (
     <Fragment>

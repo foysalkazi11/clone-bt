@@ -26,11 +26,15 @@ export async function middleware(request: NextRequest) {
     session?.tokens?.accessToken !== undefined;
 
   if (loggedIn) {
+    console.log("************||||||||##########************");
     // Redirecting to tenant dashboard if the user tries to visit non-tenant specific auth pages
     if (GLOBAL_AUTH_PAGES.includes(pathname))
       return NextResponse.redirect(new URL(`/account/dashboard`, request.url));
 
     const email = session?.tokens?.idToken?.payload?.email as string;
+
+    const token = session?.tokens?.idToken?.toString() || "global";
+    response.headers.set("token", token);
 
     // For non-tenant specific protected pages like tenant dashboard
     if (GLOBAL_PROTECTED_PAGES.includes(pathname)) {
@@ -48,9 +52,6 @@ export async function middleware(request: NextRequest) {
     if (user && isAuthPath(pathname, tenant)) {
       return tenantRedirect;
     }
-
-    const token = session?.tokens?.idToken?.toString() || "global";
-    response.headers.set("token", token);
 
     // If the user exists in this tenant and is logged in
     if (user) {

@@ -22,6 +22,8 @@ import { MediaTypeEnum } from "@type/graphql";
 import { useShelves } from "hooks/api/useShelf";
 import { useParams } from "next/navigation";
 import axios from "library/axios";
+import { useUser } from "context/Auth.context";
+import { useTenant } from "context/Tenant.context";
 
 type DataTableProps = {
   files: FileData[];
@@ -132,6 +134,9 @@ const columns = [
     cell: (info) => {
       const params = useParams<Params>();
       const shelves = useShelves();
+      const { token } = useUser();
+      const { slug: tenant } = useTenant();
+
       return (
         <Menu
           items={[
@@ -143,11 +148,22 @@ const columns = [
                 icon: faFolders,
                 isSelected: false,
                 handler: () => {
-                  axios.post("drive/add-shelf", {
-                    fileId: info.row.original.id,
-                    shelfId: folder._id,
-                    space: params.space,
-                  });
+                  axios.post(
+                    "drive/add-shelf",
+                    {
+                      fileId: info.row.original.id,
+                      shelfId: folder._id,
+                      space: params.space,
+                    },
+                    {
+                      headers: {
+                        Authorization: token,
+                        Tenant: tenant,
+                        "X-Service-Access-Token":
+                          localStorage.getItem("drive_token")!,
+                      },
+                    },
+                  );
                 },
               })),
             },
