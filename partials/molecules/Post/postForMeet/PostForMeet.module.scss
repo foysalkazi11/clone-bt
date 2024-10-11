@@ -79,7 +79,7 @@
     display: flex;
     gap: 1.5rem;
     align-items: center;
-    span {
+    &__status {
       font-size: 1.2rem;
       font-weight: 500;
       color: var(--foreground);
@@ -99,6 +99,10 @@
       // margin-left: 0; // Reset margin on hover
       z-index: 2; // Bring hovered avatar on top
     }
+  }
+  &__participantsLeftCount {
+    color: var(--primary, #fe5d1f);
+    font-size: 1.2rem;
   }
   &__participantsTooltipContainer {
     width: 100%;
