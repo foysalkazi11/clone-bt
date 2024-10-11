@@ -125,8 +125,6 @@ const PostForMeet = (props: PostProps) => {
     files,
     meetInfo,
   } = message;
-  console.log({ meetInfo });
-
   const { profile } = useParams<MessageParams>();
   const { id: userId } = useUser();
 
@@ -308,7 +306,7 @@ const PostForMeet = (props: PostProps) => {
 
 export default PostForMeet;
 
-const MeetUpStatus = ({
+export const MeetUpStatus = ({
   meetInfo,
 }: {
   meetInfo: BasicMeetup;
@@ -336,7 +334,7 @@ const MeetUpStatus = ({
   return <span className={styles.post__participants__status}>{status}</span>;
 };
 
-const ParticipantsView = ({
+export const ParticipantsView = ({
   participants,
 }: {
   participants: BasicMeetup["participants"] | undefined | null;
@@ -359,26 +357,36 @@ const ParticipantsView = ({
         </div>
       }
     >
-      <div className="d-flex ai-center gap-10">
-        <div className="d-flex ai-center">
-          {participants?.slice(0, 4)?.map((participant) => {
-            return (
-              <Avatar
-                key={participant._id}
-                size="2rem"
-                src={participant.image}
-                className={styles.post__participantsStack}
-              />
-            );
-          })}
-        </div>
-        {participants?.length && participants?.length > 4 ? (
-          <span className={styles.post__participantsLeftCount}>
-            +{participants.length - 4}
-          </span>
-        ) : null}
-        <span></span>
-      </div>
+      <ParticipantsStack participants={participants} />
     </TippyTooltip>
+  );
+};
+
+export const ParticipantsStack = ({
+  participants,
+}: {
+  participants: BasicMeetup["participants"] | undefined | null;
+}) => {
+  return (
+    <div className="d-flex ai-center gap-10">
+      <div className="d-flex ai-center">
+        {participants?.slice(0, 4)?.map((participant) => {
+          return (
+            <Avatar
+              key={participant._id}
+              size="2rem"
+              src={participant.image}
+              className={styles.post__participantsStack}
+            />
+          );
+        })}
+      </div>
+      {participants?.length && participants?.length > 4 ? (
+        <span className={styles.post__participantsLeftCount}>
+          +{participants.length - 4}
+        </span>
+      ) : null}
+      <span></span>
+    </div>
   );
 };

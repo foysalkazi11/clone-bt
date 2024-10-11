@@ -2982,6 +2982,7 @@ export type SpaceMessageInput = {
   directMessageId?: InputMaybe<Scalars["String"]["input"]>;
   directMessagesReceiverIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   filter?: InputMaybe<FileBundleFilter>;
+  getPastMeetUp?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit: Scalars["Int"]["input"];
   mediaId?: InputMaybe<Scalars["String"]["input"]>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
@@ -7337,6 +7338,7 @@ export type SpaceMessageQueryVariables = Exact<{
   parentId?: InputMaybe<Scalars["String"]["input"]>;
   blogId?: InputMaybe<Scalars["String"]["input"]>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
+  getPastMeetUp?: InputMaybe<Scalars["Boolean"]["input"]>;
 }>;
 
 export type SpaceMessageQuery = {
@@ -21139,6 +21141,14 @@ export const SpaceMessageDocument = {
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "getPastMeetUp" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "Boolean" } },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -21252,6 +21262,14 @@ export const SpaceMessageDocument = {
                       value: {
                         kind: "Variable",
                         name: { kind: "Name", value: "meetId" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "getPastMeetUp" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "getPastMeetUp" },
                       },
                     },
                   ],
