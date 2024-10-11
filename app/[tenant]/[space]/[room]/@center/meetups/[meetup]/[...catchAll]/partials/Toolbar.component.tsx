@@ -29,6 +29,7 @@ import {
 import TippyTooltip from "library/tippy";
 import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
 import { MeetStatusEnum } from "@type/graphql";
+import Button from "@atomic/atoms/Button/Button.component";
 
 const toolBoxMenus: {
   name: string;
@@ -174,14 +175,14 @@ const Toolbar = () => {
       //   handler: leaveMeetup,
       //   active: true,
       // },
-      {
-        name: "Leave",
-        icon: faRectangleXmark,
-        handler: leaveMeetup,
-        active: true,
-      },
+      // {
+      //   name: "Leave",
+      //   icon: faRectangleXmark,
+      //   handler: leaveMeetup,
+      //   active: true,
+      // },
     ],
-    [state, actions, leaveMeetup],
+    [state, actions],
   );
 
   return (
@@ -197,6 +198,22 @@ const Toolbar = () => {
             />
           </TippyTooltip>
         ))}
+        <TippyPopover
+          placement="bottom"
+          content={
+            <LeaveMeetingPopover
+              leaveMeetup={leaveMeetup}
+              leaveMeetupForAll={leaveMeetupForAll}
+            />
+          }
+        >
+          <Icon
+            color={"var(--primary)"}
+            icon={faRectangleXmark}
+            size={24}
+            // onClick={() => (menu?.handler ? menu.handler() : null)}
+          />
+        </TippyPopover>
         {/* <TippyPopover content={<ToolBox />}>
         <Icon
           color={isActive("More") ? "var(--primary)" : "var(--foreground)"}
@@ -205,6 +222,44 @@ const Toolbar = () => {
           style={{ cursor: "pointer" }}
         />
       </TippyPopover> */}
+      </div>
+    </div>
+  );
+};
+
+type LeaveMeetingPopoverProps = {
+  leaveMeetup: () => void;
+  leaveMeetupForAll: () => void;
+};
+
+const LeaveMeetingPopover = ({
+  leaveMeetup,
+  leaveMeetupForAll,
+}: LeaveMeetingPopoverProps) => {
+  return (
+    <div className={styles.leaveMeetingPopover}>
+      <p className={styles.leaveMeetingPopover__title}>
+        Are you sure you want to leave this meeting?
+      </p>
+      <div className={styles.leaveMeetingPopover__actions}>
+        <Button
+          butSize="lg"
+          variant="contained"
+          color="primary"
+          onClick={leaveMeetup}
+        >
+          {" "}
+          Only Me
+        </Button>
+        <Button
+          butSize="lg"
+          variant="outlined"
+          color="primary"
+          onClick={leaveMeetupForAll}
+        >
+          {" "}
+          For All
+        </Button>
       </div>
     </div>
   );

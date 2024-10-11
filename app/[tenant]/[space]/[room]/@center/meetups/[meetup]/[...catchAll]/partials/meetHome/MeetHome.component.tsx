@@ -19,6 +19,7 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faMicrophone } from "@fortawesome/pro-light-svg-icons";
 import { faMicrophoneSlash } from "@fortawesome/pro-solid-svg-icons";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import { useGridLayout } from "hooks/interface/meet/useGridLayout";
 
 const MeetHome = () => {
   const [join, setJoin] = useState(false);
@@ -27,6 +28,8 @@ const MeetHome = () => {
   const navigate = useNavigation();
   const router = useRouter();
   const { id } = useUser();
+  const gridRef = React.useRef<HTMLDivElement>(null);
+  const { ref, rows, columns } = useGridLayout(gridRef);
 
   const handleUpdateMeetStatus = useUpdateMeetStatus();
 
@@ -90,11 +93,13 @@ const MeetHome = () => {
     );
   }
 
+  console.log({ rows, columns });
+  //${isSingleParticipant ? styles.singleParticipant : ""}
   return (
     <div
-      className={`${styles.meetupParticipantContainer} ${
-        isSingleParticipant ? styles.singleParticipant : ""
-      }`}
+      className={`${styles.meetupParticipantContainer} 
+      `}
+      // ref={ref}
     >
       {state.localParticipant && (
         <MeetupParticipantProvider participant={state.localParticipant}>
@@ -115,7 +120,13 @@ const MeetHome = () => {
   );
 };
 
-const ParticipantViewContainer = () => {
+type ParticipantViewContainerProps = {
+  containerStyle?: React.CSSProperties;
+};
+
+const ParticipantViewContainer = ({
+  containerStyle = {},
+}: ParticipantViewContainerProps) => {
   const { state } = useMeetupParticipant();
   const userInfo = state.participant?.metadata
     ? JSON.parse((state.participant?.metadata as string) || "")
@@ -125,19 +136,21 @@ const ParticipantViewContainer = () => {
     <>
       <ParticipantView
         containerClassName={`${styles.meetupParticipantContainer__participantContainer} ${state?.isSpeaking ? styles["meetupParticipantContainer__participantContainer--isSpeaking"] : ""}`}
+        containerStyle={containerStyle}
         className={styles.meetupParticipantContainer__participant}
         noVideoOverlay={
           <div className={styles.meetupParticipantContainer__userPlaceholder}>
             <Avatar src={userInfo?.image} size={150} />
           </div>
         }
-        showInfoBar={true}
-        infoBar={<UserInfoBar />}
-      />
-
-      <ScreenShareView
-        className={styles.meetupParticipantContainer__participant}
-      />
+      >
+        <UserInfoBar />
+      </ParticipantView>
+      {state?.isScreenShared && (
+        <ScreenShareView
+          className={styles.meetupParticipantContainer__participant}
+        />
+      )}
     </>
   );
 };

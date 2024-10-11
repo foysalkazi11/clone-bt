@@ -52,6 +52,7 @@
 // Import any mixins or variables you have set up
 
 .meetupParticipantContainer {
+  //flex layout
   margin-top: 2rem;
   width: 100%;
   height: 100%;
@@ -62,6 +63,41 @@
   padding-right: 0.5rem;
   overflow: auto;
 
+  // display: grid;
+  // // grid-template-columns: repeat(auto-fill, minmax(30rem, 1fr));
+  // // grid-auto-rows: minmax(30rem, 1fr);
+  // // Dynamically adjust grid layout based on the number of children
+  // grid-template-columns: repeat(
+  //   auto-fill,
+  //   minmax(25%, 1fr)
+  // ); // For big screens, max 4 participants per row
+  // @include respond(lg){
+  //   grid-template-columns: repeat(
+  //     auto-fit,
+  //     minmax(33.33%, 1fr)
+  //   ); // For larger screens, max 3 participants per row
+  // }
+  // @include respond(md){
+  //   grid-template-columns: repeat(
+  //     auto-fit,
+  //     minmax(50%, 1fr)
+  //   ); // For medium screens, max 2 participants per row
+  // }
+  // @include respond(sm){
+  //   grid-template-columns: repeat(
+  //     auto-fit,
+  //     minmax(100%, 1fr)
+  //   ); // For small screens, max 1 participants per row
+  // }
+
+  // grid-gap: 1rem;
+  // width: 100%;
+  // height: 100%;
+  // max-width: 100%;
+  // max-height: 100%;
+  // padding: 1rem;
+  // overflow: auto;
+
   // @include respond(lg) {
   //   flex-direction: column; // Stack participants vertically on smaller screens
   //   justify-content: flex-start;
@@ -69,12 +105,20 @@
 
   &__participantContainer {
     position: relative;
-    width: calc(
+
+    // width: 100%;
+    // max-width: 100%;
+    // height: 100%;
+    // max-height: 100%;
+
+    width: 100%;
+    max-width: calc(
       50% - 1rem
     ); // Take half the container width minus the gap for large screens
-    max-width: 100%;
+    height: 100%;
     height: auto;
     max-height: 40rem;
+
     display: flex;
     align-items: center;
     justify-content: center;
@@ -89,11 +133,11 @@
       border-color: var(--primary);
       box-shadow: 0 0 10px var(--primary); // Optional glowing effect
     }
-    @include respond(lg) {
-      width: 100%; // Full width on smaller screens
-      justify-content: flex-start;
-      align-items: flex-start;
-    }
+    // @include respond(lg) {
+    //   width: 100%; // Full width on smaller screens
+    //   justify-content: flex-start;
+    //   align-items: flex-start;
+    // }
   }
 
   &__participant {
@@ -105,6 +149,7 @@
     border-radius: 0.5rem;
     // background-color: var(--background-dark);
   }
+
   &__userPlaceholder {
     width: 100%;
     // max-width: 100%;
