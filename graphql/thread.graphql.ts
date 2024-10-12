@@ -14,6 +14,7 @@ export const GET_SPACE_MESSAGES = gql(`
     $parentId: String
     $blogId: String
     $meetId: String
+    $getPastMeetUp: Boolean
   ) {
     listMessagesForSpace(
       input: {
@@ -30,6 +31,7 @@ export const GET_SPACE_MESSAGES = gql(`
         parentId: $parentId
         blogId: $blogId
         meetId: $meetId
+        getPastMeetUp: $getPastMeetUp
       }
     ) {
       nextToken
@@ -54,7 +56,7 @@ export const GET_SPACE_MESSAGES = gql(`
         type
         mediaType
         name
-        title
+        
         description
         image
         thumbnail
@@ -167,6 +169,8 @@ gql(`
     senderInfo {
       _id
       displayName
+      firstName
+      lastName
     }
     files {
       ...Content
@@ -207,6 +211,8 @@ gql(`
     replySiblingParentId {
       senderInfo {
         displayName
+        firstName
+      lastName
       }
     }
     emojis {
@@ -250,6 +256,8 @@ gql(`
       userId {
         _id
         displayName
+        firstName
+      lastName
       }
     }
   }

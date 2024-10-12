@@ -144,7 +144,7 @@ export const EmbedViewer = (props: ViewerProps) => {
                                   // roomId: roomInfo?._id,
                                   url: content?.url,
                                   name: content?.name,
-                                  title: content?.name || "",
+                                  // title: content?.name || "",
                                   image: content?.image || "",
                                 },
                               ],

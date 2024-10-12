@@ -2,8 +2,8 @@
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
 import React from "react";
 import styles from "./page.module.scss";
-import SettingPageWrapper from "../../../SettingPageWrapper";
 import { faCameraWeb } from "@fortawesome/pro-light-svg-icons";
+import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 
 const MeetupSettings = () => {
   return (

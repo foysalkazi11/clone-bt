@@ -68,18 +68,60 @@
     visibility: visible;
   }
   &__message {
-    @include EditorContent();
+    // @include EditorContent();
+    color: var(--foreground);
+    font-size: 1.6rem;
+    line-height: 2rem;
   }
 
   &__participants {
     margin: 1rem 0;
     display: flex;
-    gap: 1rem;
+    gap: 1.5rem;
     align-items: center;
-    span {
+    &__status {
       font-size: 1.2rem;
       font-weight: 500;
       color: var(--foreground);
+    }
+  }
+
+  &__participantsStack {
+    margin-left: -5px; // Half overlap for each avatar
+    transition:
+      transform 0.3s ease,
+      margin-left 0.3s ease;
+    z-index: 1;
+    border: 1px solid #fff;
+
+    &:hover {
+      transform: scale(1.1);
+      // margin-left: 0; // Reset margin on hover
+      z-index: 2; // Bring hovered avatar on top
+    }
+  }
+  &__participantsLeftCount {
+    color: var(--primary, #fe5d1f);
+    font-size: 1.2rem;
+  }
+  &__participantsTooltipContainer {
+    width: 100%;
+    max-width: 16rem;
+    height: 100%;
+    max-height: 22rem;
+    overflow-y: auto;
+    @include autoScrollbar(5px);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    &__singleParticipant {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      color: var(--foreground);
+      font-size: 1.4rem;
+      font-weight: 500;
     }
   }
 

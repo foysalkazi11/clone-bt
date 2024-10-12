@@ -7,7 +7,7 @@
     top: 50%;
     transform: translateY(-50%);
     background-color: var(--background);
-    color: gray;
+    color: var(--foreground);
     padding: 0 0.3rem;
     margin: 0 1.5rem;
     transition: 0.1s ease-out;
@@ -21,9 +21,25 @@
     border: 1px solid #d6d6d6;
     border-radius: 5px;
     padding: 1rem 1.5rem;
-    color: gray;
+    padding-right: 3rem;
+    color: var(--foreground);
     width: 100%;
     transition: 0.1s ease-out;
+
+    appearance: none; // Hide the default dropdown arrow
+    -webkit-appearance: none;
+    -moz-appearance: none;
+  }
+
+  &__customIcon {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none; // Prevent the SVG from blocking select clicks
+    width: 1.6rem; // Adjust size
+    height: 1.6rem;
+    fill: var(--foreground); // Change color if needed
   }
   select:focus {
     border-color: var(--primary, #fe5d1f);

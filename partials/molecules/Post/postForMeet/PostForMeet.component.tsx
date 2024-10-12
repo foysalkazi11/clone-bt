@@ -34,7 +34,12 @@ import { formatDateDetails } from "utils/date/formateDate";
 import { useSpace } from "context/Space.context";
 import { usePanel } from "context/Panel.context";
 import { useParams, useRouter } from "next/navigation";
-import { ContentFragment, MeetStatusEnum } from "@type/graphql";
+import {
+  BasicMeetup,
+  ContentFragment,
+  MeetStatusEnum,
+  Member,
+} from "@type/graphql";
 // import Content from "../Content/Content.component";
 import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
@@ -45,6 +50,8 @@ import Content from "../../Content/Content.component";
 import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
 import notification from "@atomic/atoms/Notification.component";
 import { useRoom } from "context/Room.context";
+import getUserName from "utils/string/userName";
+import { calculateTimeDuration } from "utils/date/calculateTimeDuration";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -118,10 +125,8 @@ const PostForMeet = (props: PostProps) => {
     files,
     meetInfo,
   } = message;
-
   const { profile } = useParams<MessageParams>();
   const { id: userId } = useUser();
-  const { id: tenant } = useTenant();
 
   const { navigate } = usePanel();
   const { toSpace } = useNavigation();
@@ -163,6 +168,7 @@ const PostForMeet = (props: PostProps) => {
   });
 
   const date = parseISO(createdAt);
+
   return (
     <article
       ref={postRef}
@@ -171,19 +177,19 @@ const PostForMeet = (props: PostProps) => {
       {...(onShowOptions ? { onTouchStart, onTouchEnd } : {})}
     >
       <button onClick={() => navigate("right", participantURL)}>
-        <Link href={participantURL}>
-          <IconButton
-            size={40}
-            variant="primary"
-            icon={faPlay}
-            className="mr-20"
-          />
-          {/* <Avatar
+        {/* <Link href={participantURL}></Link> */}
+        <IconButton
+          size={40}
+          variant="primary"
+          icon={faPlay}
+          className="mr-20"
+          style={{ cursor: "default" }}
+        />
+        {/* <Avatar
             size="4rem"
             src={imagePaths.profile(tenant, senderInfo!._id, "avatar", true)}
             className="mr-20"
           /> */}
-        </Link>
       </button>
       <div className={styles.post__content}>
         <div className={styles.post__content_main}>
@@ -259,26 +265,17 @@ const PostForMeet = (props: PostProps) => {
           </header>
           <p
             className={styles.post__message}
-            dangerouslySetInnerHTML={{ __html: output }}
-          />
+            // dangerouslySetInnerHTML={{
+            //   __html: output || "",
+            // }}
+          >
+            {meetInfo?.description}
+          </p>
           <div className={styles.post__participants}>
-            <span>
-              {meetInfo?.meetStatus === MeetStatusEnum.Created ||
-              meetInfo?.meetStatus === MeetStatusEnum.Started
-                ? `Now, Today`
-                : `Created`}
-            </span>
-            <div className="d-flex ai-center">
-              {meetInfo?.participants?.map((participant) => {
-                return (
-                  <Avatar
-                    key={participant._id}
-                    size="2rem"
-                    src={participant.image}
-                  />
-                );
-              })}
-            </div>
+            {/* @ts-ignore */}
+            <MeetUpStatus meetInfo={meetInfo} />
+            {/* @ts-ignore */}
+            <ParticipantsView participants={meetInfo?.participants} />
           </div>
           {(meetInfo?.meetStatus === MeetStatusEnum.Created ||
             meetInfo?.meetStatus === MeetStatusEnum.Started) && (
@@ -308,3 +305,88 @@ const PostForMeet = (props: PostProps) => {
 };
 
 export default PostForMeet;
+
+export const MeetUpStatus = ({
+  meetInfo,
+}: {
+  meetInfo: BasicMeetup;
+}): React.ReactNode => {
+  if (!meetInfo) return "";
+
+  let status = "";
+  switch (meetInfo.meetStatus) {
+    case MeetStatusEnum.Created || MeetStatusEnum.Started:
+      status = "Now, Today";
+      break;
+    case MeetStatusEnum.Closed:
+      status = calculateTimeDuration(
+        meetInfo.createdAt,
+        meetInfo.meetNowEndTime,
+      );
+      break;
+    // case MeetStatusEnum.COMPLETED:
+    //   status = "Completed";
+    default:
+      status = "Not Started";
+      break;
+  }
+
+  return <span className={styles.post__participants__status}>{status}</span>;
+};
+
+export const ParticipantsView = ({
+  participants,
+}: {
+  participants: BasicMeetup["participants"] | undefined | null;
+}) => {
+  return (
+    <TippyTooltip
+      content={
+        <div className={styles.post__participantsTooltipContainer}>
+          {participants?.map((participant) => (
+            <div
+              key={participant._id}
+              className={
+                styles.post__participantsTooltipContainer__singleParticipant
+              }
+            >
+              <Avatar size={20} src={participant?.image || ""} />
+              <span>{getUserName(participant)}</span>
+            </div>
+          ))}
+        </div>
+      }
+    >
+      <ParticipantsStack participants={participants} />
+    </TippyTooltip>
+  );
+};
+
+export const ParticipantsStack = ({
+  participants,
+}: {
+  participants: BasicMeetup["participants"] | undefined | null;
+}) => {
+  return (
+    <div className="d-flex ai-center gap-10">
+      <div className="d-flex ai-center">
+        {participants?.slice(0, 4)?.map((participant) => {
+          return (
+            <Avatar
+              key={participant._id}
+              size="2rem"
+              src={participant.image}
+              className={styles.post__participantsStack}
+            />
+          );
+        })}
+      </div>
+      {participants?.length && participants?.length > 4 ? (
+        <span className={styles.post__participantsLeftCount}>
+          +{participants.length - 4}
+        </span>
+      ) : null}
+      <span></span>
+    </div>
+  );
+};

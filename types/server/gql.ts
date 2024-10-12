@@ -29,10 +29,6 @@ const documents = {
     types.GetASpaceBlogByIdDocument,
   "\n  query BlogMeta($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      title\n    }\n  }\n":
     types.BlogMetaDocument,
-  "\n query GetBlogMuteStatus($blogId: String!){\n  getBlogMuteStatus(blogId: $blogId)\n}\n":
-    types.GetBlogMuteStatusDocument,
-  "\n mutation ToggleMuteStatusForABlog($toggleMuteStatusForABlogBlogId2: String!) {\n  toggleMuteStatusForABlog(blogId: $toggleMuteStatusForABlogBlogId2)\n}\n":
-    types.ToggleMuteStatusForABlogDocument,
   "\n  query GetAllGroupsForATenant {\n  getAllGroupsForATenant {\n    _id\n    description\n    groupName \n    itemCount\n    items\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n":
     types.GetAllGroupsForATenantDocument,
   "\n  query GetAllGroupsForASpace($input: GetAllGroupsForASpaceInput!) {\n  getAllGroupsForASpace(input: $input) {\n    _id\n    description\n    groupName\n    items\n    itemCount\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n":
@@ -75,7 +71,7 @@ const documents = {
     types.WithdrawInviteDocument,
   "\n  mutation AcceptRoomInvite($token: String!) {\n  acceptRoomInvite(token: $token)\n}":
     types.AcceptRoomInviteDocument,
-  "\n  fragment MessageFragmentMeetup on Message {\n      _id\n    space\n    content\n    createdAt\n    mediaId\n    blogId\n    senderId\n    senderInfo {\n      _id\n      displayName\n    }\n  \n    parentId\n    isPinned\n    totalReplies\n   \n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n     meetInfo {\n      meetId\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n      }\n    }\n   \n    mediaInfo {\n      _id\n      name\n    }\n    tenantId\n  }\n  fragment MessageMeetup on Message {\n    ...MessageFragmentMeetup\n    replies {\n      ...MessageFragmentMeetup\n    }\n  }\n":
+  "\n  fragment MessageFragmentMeetup on Message {\n      _id\n    space\n    content\n    createdAt\n    mediaId\n    blogId\n    senderId\n    senderInfo {\n      _id\n      displayName\n      firstName\n      lastName\n    }\n  \n    parentId\n    isPinned\n    totalReplies\n   \n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n     meetInfo {\n      meetId\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        firstName\n      lastName\n      }\n    }\n   \n    mediaInfo {\n      _id\n      name\n    }\n    tenantId\n  }\n  fragment MessageMeetup on Message {\n    ...MessageFragmentMeetup\n    replies {\n      ...MessageFragmentMeetup\n    }\n  }\n":
     types.MessageFragmentMeetupFragmentDoc,
   "\n mutation CreateNewMeetForStream($input: MeetForStreamInput!) {\n  createNewMeetForStream(input: $input) {\n    ...MessageMeetup\n   \n  }\n}   \n":
     types.CreateNewMeetForStreamDocument,
@@ -93,6 +89,26 @@ const documents = {
     types.GetUserMentionListDocument,
   "\n  subscription OnMention($space: String!, $targetUserId: String!) {\n    onCreateMessageMentioned(space: $space, targetUserId: $targetUserId) {\n      ...Mention\n    }\n  }\n":
     types.OnMentionDocument,
+  "\n query GetSpaceMuteStatus($input: LeaveASpaceInput!) {\n  getSpaceMuteStatus(input: $input)\n}\n":
+    types.GetSpaceMuteStatusDocument,
+  "\n mutation MuteASpace($input: LeaveASpaceInput!) {\n  muteASpace(input: $input)\n}\n":
+    types.MuteASpaceDocument,
+  "\nmutation LeaveASpace($input: LeaveASpaceInput!) {\n  leaveASpace(input: $input)\n}\n":
+    types.LeaveASpaceDocument,
+  "\nquery GetMuteStatus {\n  getMuteStatus {\n    mutedRoomList\n    mutedSpaceList\n    unMutedBlogList\n    unMutedMediaList\n    muteUserList\n     mutedRoomsWithSpace {\n      room\n      space\n    }\n  }\n}\n":
+    types.GetMuteStatusDocument,
+  "\n query GetMediaMuteStatus($mediaId: String!) {\n  getMediaMuteStatus(mediaId: $mediaId)\n}\n":
+    types.GetMediaMuteStatusDocument,
+  "\n mutation ToggleMuteStatusForAMedia($toggleMuteStatusForAMediaMediaId2: String!) {\n  toggleMuteStatusForAMedia(mediaId: $toggleMuteStatusForAMediaMediaId2)\n}\n":
+    types.ToggleMuteStatusForAMediaDocument,
+  "\n query GetBlogMuteStatus($blogId: String!){\n  getBlogMuteStatus(blogId: $blogId)\n}\n":
+    types.GetBlogMuteStatusDocument,
+  "\n mutation ToggleMuteStatusForABlog($toggleMuteStatusForABlogBlogId2: String!) {\n  toggleMuteStatusForABlog(blogId: $toggleMuteStatusForABlogBlogId2)\n}\n":
+    types.ToggleMuteStatusForABlogDocument,
+  "\nquery GetUserMuteStatus($userId: String!) {\n  getUserMuteStatus(userId: $userId)\n}\n":
+    types.GetUserMuteStatusDocument,
+  "\nmutation MuteAUser($userId: String!) {\n  muteAUser(userId: $userId)\n}\n":
+    types.MuteAUserDocument,
   "\n  fragment Notification on Notification {\n    tenant\n    space\n    userId\n    type\n    meetups\n    rooms\n    participants\n    saved\n    mentions\n    messages\n    apps\n    contents\n    blogs\n  }\n":
     types.NotificationFragmentDoc,
   "\n  query Notifications($input: NotificationInput!) {\n    listNotification(input: $input) {\n      ...Notification\n    }\n  }\n":
@@ -131,7 +147,7 @@ const documents = {
     types.SavedMessagesDocument,
   "\n  fragment Shelf on SimpleSpaceArchive {\n    _id\n    archiveName\n    description\n    files\n  }\n":
     types.ShelfFragmentDoc,
-  "\n  fragment MediaContent on MediaDataType {\n    _id\n    name\n    url\n    type\n    image\n    mediaType\n    hash\n    title: name\n    thumbnail\n    downloadUrl\n    location\n    size\n    customThumbnail\n    linkType\n    blogId\n    averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    tags\n    audioMetaData {\n      duration\n    }\n    videoMetaData {\n      duration\n    }\n    linkMetaData {\n      canonicalUrl\n    }\n    pricing {\n      cost\n      currency\n      discount\n    }\n    spaceInfo {\n      name\n      slug\n      spaceType\n      _id\n    }\n    roomInfo {\n      slug\n      _id\n    }\n    senderInfo {\n      image\n      displayName\n      firstName\n      lastName\n      _id\n    }\n    createdAt\n    modifiedAt\n  }\n":
+  "\n  fragment MediaContent on MediaDataType {\n    _id\n    name\n    url\n    type\n    image\n    mediaType\n    hash\n    thumbnail\n    downloadUrl\n    location\n    size\n    customThumbnail\n    linkType\n    blogId\n    averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    tags\n    audioMetaData {\n      duration\n    }\n    videoMetaData {\n      duration\n    }\n    linkMetaData {\n      canonicalUrl\n    }\n    pricing {\n      cost\n      currency\n      discount\n    }\n    spaceInfo {\n      name\n      slug\n      spaceType\n      _id\n    }\n    roomInfo {\n      slug\n      _id\n    }\n    senderInfo {\n      image\n      displayName\n      firstName\n      lastName\n      _id\n    }\n    createdAt\n    modifiedAt\n  }\n":
     types.MediaContentFragmentDoc,
   "\n  mutation CreateArchive($data: CreateNewSpaceArchive!) {\n    createNewSpaceArchive(input: $data) {\n      ...Shelf\n    }\n  }\n":
     types.CreateArchiveDocument,
@@ -151,16 +167,12 @@ const documents = {
     types.CreateNewMediaDataDocument,
   "\n query LinkPreview($link: String) {\n  linkPreview(link: $link) {\n    _id\n\t\tlink\n\t\ttitle: name\n\t\tdescription\n\t\timage\n\t\tplatform{\n\t\t\tname\n\t\t\tfavicon\n\t\t}\n    url\n  }\n}\n":
     types.LinkPreviewDocument,
-  "\nquery GetAMediaData($mediaId: String!) {\n  getAMediaData(mediaId: $mediaId) {\n  ...MediaContent\n    _id\n    createdAt\n    modifiedAt\n     averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n     senderInfo {\n      _id\n      displayName\n        firstName\n        lastName\n        image\n    }\n    \n      access\n      description\n        name\n        url\n        type\n        image\n        mediaType\n        linkType\n        blogId\n        hash\n        title: name\n        thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    \n  }\n}\n":
+  "\nquery GetAMediaData($mediaId: String!) {\n  getAMediaData(mediaId: $mediaId) {\n  ...MediaContent\n    _id\n    createdAt\n    modifiedAt\n     averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n     senderInfo {\n      _id\n      displayName\n        firstName\n        lastName\n        image\n    }\n    \n      access\n      description\n        name\n        url\n        type\n        image\n        mediaType\n        linkType\n        blogId\n        hash\n        thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    \n  }\n}\n":
     types.GetAMediaDataDocument,
-  "\nmutation EditAMediaData($input: EditMediaFileInput!) {\n  editAMediaData(input: $input) {\n  ...MediaContent\n     _id\n    createdAt\n    modifiedAt\n     averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    senderInfo {\n      _id\n      displayName\n        firstName\n        lastName\n        image\n    }\n    \n      access\n      description\n        name\n        url\n        type\n        image\n        mediaType\n        hash\n        title: name\n        thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    \n  }\n}\n":
+  "\nmutation EditAMediaData($input: EditMediaFileInput!) {\n  editAMediaData(input: $input) {\n  ...MediaContent\n     _id\n    createdAt\n    modifiedAt\n     averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    senderInfo {\n      _id\n      displayName\n        firstName\n        lastName\n        image\n    }\n    \n      access\n      description\n        name\n        url\n        type\n        image\n        mediaType\n        hash\n\n        thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    \n  }\n}\n":
     types.EditAMediaDataDocument,
   "\n mutation AddMediaRating($input: AddMediaRatingInput!) {\n  addMediaRating(input: $input) {\n    totalRatings\n    ratingsCount\n    myRating\n    averageRatings\n  }\n}\n":
     types.AddMediaRatingDocument,
-  "\n query GetMediaMuteStatus($mediaId: String!) {\n  getMediaMuteStatus(mediaId: $mediaId)\n}\n":
-    types.GetMediaMuteStatusDocument,
-  "\n mutation ToggleMuteStatusForAMedia($toggleMuteStatusForAMediaMediaId2: String!) {\n  toggleMuteStatusForAMedia(mediaId: $toggleMuteStatusForAMediaMediaId2)\n}\n":
-    types.ToggleMuteStatusForAMediaDocument,
   "\nquery GetAllMediaTagsForAArchive($spaceArchiveId: ID!) {\n  getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)\n}\n":
     types.GetAllMediaTagsForAArchiveDocument,
   "\n  fragment Space on Space {\n    _id\n    name\n    slug\n    banner: discoveryImage\n    image: spaceImage {\n      hash\n      url\n    }\n    spaceType\n  }\n":
@@ -193,14 +205,6 @@ const documents = {
     types.GetSpaceEmbedDocument,
   "\n  query GetAllSpacesForAdmin($input: GetSpaceInput!) {\n    getAllSpacesForAdmin(input: $input) {\n      spaces {\n        _id\n        name\n        slug\n        spaceType\n        createdAt\n        participantCount\n        visitationCount\n      }\n      total\n    }\n  }\n":
     types.GetAllSpacesForAdminDocument,
-  "\n query GetSpaceMuteStatus($input: LeaveASpaceInput!) {\n  getSpaceMuteStatus(input: $input)\n}\n":
-    types.GetSpaceMuteStatusDocument,
-  "\n mutation MuteASpace($input: LeaveASpaceInput!) {\n  muteASpace(input: $input)\n}\n":
-    types.MuteASpaceDocument,
-  "\nmutation LeaveASpace($input: LeaveASpaceInput!) {\n  leaveASpace(input: $input)\n}\n":
-    types.LeaveASpaceDocument,
-  "\nquery GetMuteStatus {\n  getMuteStatus {\n    mutedRoomList\n    mutedSpaceList\n    unMutedBlogList\n    unMutedMediaList\n  }\n}\n":
-    types.GetMuteStatusDocument,
   "\nquery GetASpaceHubSetting($input: SpaceHubSettingInput!) {\n  getASpaceHubSetting(input: $input) {\n    _id\n    settings {\n      embeddedCode\n      link\n      participantAccess {\n        creatingMeetups\n        creatingRoom\n        invitingParticipants\n        libraryCollection\n        publishingPosts\n        app\n      }\n      profileVisibility {\n        directMeet\n        directMessage\n        isTurnedOn\n        latestPostAndContent\n        location\n      }\n      spaceAccess\n      enablingAddingMembers\n    }\n  }\n}\n":
     types.GetASpaceHubSettingDocument,
   "\nmutation EditAHubSetting($input: EditAHubSettingInput!) {\n  editAHubSetting(input: $input) {\n    _id\n    settings {\n      embeddedCode\n      link\n      participantAccess {\n        creatingMeetups\n        creatingRoom\n        invitingParticipants\n        libraryCollection\n        publishingPosts\n        app\n      }\n      profileVisibility {\n        directMeet\n        directMessage\n        isTurnedOn\n        latestPostAndContent\n        location\n      }\n      spaceAccess\n      enablingAddingMembers\n    }\n  }\n}\n":
@@ -231,7 +235,7 @@ const documents = {
     types.GetUsersForSpaceInviteListDocument,
   "\n  query TenantEditTheme($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n    }\n  }\n":
     types.TenantEditThemeDocument,
-  "\n  query SpaceMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n    $meetId: String\n  ) {\n    listMessagesForSpace(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n        meetId: $meetId\n      }\n    ) {\n      nextToken\n      prevToken\n      isFirstPage\n      blogInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        title\n        description\n      }\n      mediaInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        mediaType\n        name\n        title\n        description\n        image\n        thumbnail\n        customThumbnail\n        linkType\n      }\n\n      items {\n        ...Message\n      }\n    }\n  }\n":
+  "\n  query SpaceMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n    $meetId: String\n    $getPastMeetUp: Boolean\n  ) {\n    listMessagesForSpace(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n        meetId: $meetId\n        getPastMeetUp: $getPastMeetUp\n      }\n    ) {\n      nextToken\n      prevToken\n      isFirstPage\n      blogInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        title\n        description\n      }\n      mediaInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        mediaType\n        name\n        \n        description\n        image\n        thumbnail\n        customThumbnail\n        linkType\n      }\n\n      items {\n        ...Message\n      }\n    }\n  }\n":
     types.SpaceMessageDocument,
   "\n  subscription OnSpaceMessage($space: String!) {\n    onCreateMessageBySpaceId(space: $space) {\n      ...Message\n    }\n  }\n":
     types.OnSpaceMessageDocument,
@@ -245,9 +249,9 @@ const documents = {
     types.ToggleReactionDocument,
   "\n  query SearchMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n    $mediaType: MediaTypeEnum\n  ) {\n    listMessagesForSpace(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        filter: {\n          searchTerm: $searchTerm\n          fileType: $fileType\n          userId: $userId\n          mediaType: $mediaType\n        }\n      }\n    ) {\n      items {\n        _id\n        content\n        createdAt\n        senderInfo {\n          _id\n          firstName\n          lastName\n          displayName\n          image\n        }\n      }\n    }\n  }\n":
     types.SearchMessageDocument,
-  "\n  fragment MessageFragment on Message {\n    _id\n    space\n    content\n    createdAt\n    mediaId\n    blogId\n    senderId\n    senderInfo {\n      _id\n      displayName\n    }\n    files {\n      ...Content\n    }\n    parentId\n    isPinned\n    totalReplies\n    links {\n      ...Content\n    }\n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n        meetInfo {\n      meetId\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    blogInfo {\n      _id\n      title\n    }\n    archiveInfo {\n      _id\n      archiveName\n    }\n    mediaInfo {\n      _id\n      name\n    }\n    tenantId\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment Message on Message {\n    ...MessageFragment\n    replies {\n      ...MessageFragment\n    }\n  }\n":
+  "\n  fragment MessageFragment on Message {\n    _id\n    space\n    content\n    createdAt\n    mediaId\n    blogId\n    senderId\n    senderInfo {\n      _id\n      displayName\n      firstName\n      lastName\n    }\n    files {\n      ...Content\n    }\n    parentId\n    isPinned\n    totalReplies\n    links {\n      ...Content\n    }\n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n        meetInfo {\n      meetId\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        firstName\n      lastName\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    blogInfo {\n      _id\n      title\n    }\n    archiveInfo {\n      _id\n      archiveName\n    }\n    mediaInfo {\n      _id\n      name\n    }\n    tenantId\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment Message on Message {\n    ...MessageFragment\n    replies {\n      ...MessageFragment\n    }\n  }\n":
     types.MessageFragmentFragmentDoc,
-  "\n  fragment EmojiFragment on Emoji {\n    name\n    emoji\n    emojiCode\n    image\n    skinTone\n    userList {\n      userId {\n        _id\n        displayName\n      }\n    }\n  }\n":
+  "\n  fragment EmojiFragment on Emoji {\n    name\n    emoji\n    emojiCode\n    image\n    skinTone\n    userList {\n      userId {\n        _id\n        displayName\n        firstName\n      lastName\n      }\n    }\n  }\n":
     types.EmojiFragmentFragmentDoc,
   "\n  query User($userId: String) {\n    getUserInfo(userId: $userId) {\n      _id\n      displayName\n      email\n      firstName\n      image\n      lastName\n      role\n      location\n      description\n      timeZone\n      postCount\n      phoneNumber\n      title\n    }\n  }\n":
     types.UserDocument,
@@ -327,18 +331,6 @@ export function gql(
 export function gql(
   source: "\n  query BlogMeta($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      title\n    }\n  }\n",
 ): (typeof documents)["\n  query BlogMeta($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      title\n    }\n  }\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(
-  source: "\n query GetBlogMuteStatus($blogId: String!){\n  getBlogMuteStatus(blogId: $blogId)\n}\n",
-): (typeof documents)["\n query GetBlogMuteStatus($blogId: String!){\n  getBlogMuteStatus(blogId: $blogId)\n}\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(
-  source: "\n mutation ToggleMuteStatusForABlog($toggleMuteStatusForABlogBlogId2: String!) {\n  toggleMuteStatusForABlog(blogId: $toggleMuteStatusForABlogBlogId2)\n}\n",
-): (typeof documents)["\n mutation ToggleMuteStatusForABlog($toggleMuteStatusForABlogBlogId2: String!) {\n  toggleMuteStatusForABlog(blogId: $toggleMuteStatusForABlogBlogId2)\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -469,8 +461,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment MessageFragmentMeetup on Message {\n      _id\n    space\n    content\n    createdAt\n    mediaId\n    blogId\n    senderId\n    senderInfo {\n      _id\n      displayName\n    }\n  \n    parentId\n    isPinned\n    totalReplies\n   \n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n     meetInfo {\n      meetId\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n      }\n    }\n   \n    mediaInfo {\n      _id\n      name\n    }\n    tenantId\n  }\n  fragment MessageMeetup on Message {\n    ...MessageFragmentMeetup\n    replies {\n      ...MessageFragmentMeetup\n    }\n  }\n",
-): (typeof documents)["\n  fragment MessageFragmentMeetup on Message {\n      _id\n    space\n    content\n    createdAt\n    mediaId\n    blogId\n    senderId\n    senderInfo {\n      _id\n      displayName\n    }\n  \n    parentId\n    isPinned\n    totalReplies\n   \n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n     meetInfo {\n      meetId\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n      }\n    }\n   \n    mediaInfo {\n      _id\n      name\n    }\n    tenantId\n  }\n  fragment MessageMeetup on Message {\n    ...MessageFragmentMeetup\n    replies {\n      ...MessageFragmentMeetup\n    }\n  }\n"];
+  source: "\n  fragment MessageFragmentMeetup on Message {\n      _id\n    space\n    content\n    createdAt\n    mediaId\n    blogId\n    senderId\n    senderInfo {\n      _id\n      displayName\n      firstName\n      lastName\n    }\n  \n    parentId\n    isPinned\n    totalReplies\n   \n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n     meetInfo {\n      meetId\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        firstName\n      lastName\n      }\n    }\n   \n    mediaInfo {\n      _id\n      name\n    }\n    tenantId\n  }\n  fragment MessageMeetup on Message {\n    ...MessageFragmentMeetup\n    replies {\n      ...MessageFragmentMeetup\n    }\n  }\n",
+): (typeof documents)["\n  fragment MessageFragmentMeetup on Message {\n      _id\n    space\n    content\n    createdAt\n    mediaId\n    blogId\n    senderId\n    senderInfo {\n      _id\n      displayName\n      firstName\n      lastName\n    }\n  \n    parentId\n    isPinned\n    totalReplies\n   \n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n     meetInfo {\n      meetId\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        firstName\n      lastName\n      }\n    }\n   \n    mediaInfo {\n      _id\n      name\n    }\n    tenantId\n  }\n  fragment MessageMeetup on Message {\n    ...MessageFragmentMeetup\n    replies {\n      ...MessageFragmentMeetup\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -519,6 +511,66 @@ export function gql(
 export function gql(
   source: "\n  subscription OnMention($space: String!, $targetUserId: String!) {\n    onCreateMessageMentioned(space: $space, targetUserId: $targetUserId) {\n      ...Mention\n    }\n  }\n",
 ): (typeof documents)["\n  subscription OnMention($space: String!, $targetUserId: String!) {\n    onCreateMessageMentioned(space: $space, targetUserId: $targetUserId) {\n      ...Mention\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n query GetSpaceMuteStatus($input: LeaveASpaceInput!) {\n  getSpaceMuteStatus(input: $input)\n}\n",
+): (typeof documents)["\n query GetSpaceMuteStatus($input: LeaveASpaceInput!) {\n  getSpaceMuteStatus(input: $input)\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n mutation MuteASpace($input: LeaveASpaceInput!) {\n  muteASpace(input: $input)\n}\n",
+): (typeof documents)["\n mutation MuteASpace($input: LeaveASpaceInput!) {\n  muteASpace(input: $input)\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\nmutation LeaveASpace($input: LeaveASpaceInput!) {\n  leaveASpace(input: $input)\n}\n",
+): (typeof documents)["\nmutation LeaveASpace($input: LeaveASpaceInput!) {\n  leaveASpace(input: $input)\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\nquery GetMuteStatus {\n  getMuteStatus {\n    mutedRoomList\n    mutedSpaceList\n    unMutedBlogList\n    unMutedMediaList\n    muteUserList\n     mutedRoomsWithSpace {\n      room\n      space\n    }\n  }\n}\n",
+): (typeof documents)["\nquery GetMuteStatus {\n  getMuteStatus {\n    mutedRoomList\n    mutedSpaceList\n    unMutedBlogList\n    unMutedMediaList\n    muteUserList\n     mutedRoomsWithSpace {\n      room\n      space\n    }\n  }\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n query GetMediaMuteStatus($mediaId: String!) {\n  getMediaMuteStatus(mediaId: $mediaId)\n}\n",
+): (typeof documents)["\n query GetMediaMuteStatus($mediaId: String!) {\n  getMediaMuteStatus(mediaId: $mediaId)\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n mutation ToggleMuteStatusForAMedia($toggleMuteStatusForAMediaMediaId2: String!) {\n  toggleMuteStatusForAMedia(mediaId: $toggleMuteStatusForAMediaMediaId2)\n}\n",
+): (typeof documents)["\n mutation ToggleMuteStatusForAMedia($toggleMuteStatusForAMediaMediaId2: String!) {\n  toggleMuteStatusForAMedia(mediaId: $toggleMuteStatusForAMediaMediaId2)\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n query GetBlogMuteStatus($blogId: String!){\n  getBlogMuteStatus(blogId: $blogId)\n}\n",
+): (typeof documents)["\n query GetBlogMuteStatus($blogId: String!){\n  getBlogMuteStatus(blogId: $blogId)\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n mutation ToggleMuteStatusForABlog($toggleMuteStatusForABlogBlogId2: String!) {\n  toggleMuteStatusForABlog(blogId: $toggleMuteStatusForABlogBlogId2)\n}\n",
+): (typeof documents)["\n mutation ToggleMuteStatusForABlog($toggleMuteStatusForABlogBlogId2: String!) {\n  toggleMuteStatusForABlog(blogId: $toggleMuteStatusForABlogBlogId2)\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\nquery GetUserMuteStatus($userId: String!) {\n  getUserMuteStatus(userId: $userId)\n}\n",
+): (typeof documents)["\nquery GetUserMuteStatus($userId: String!) {\n  getUserMuteStatus(userId: $userId)\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\nmutation MuteAUser($userId: String!) {\n  muteAUser(userId: $userId)\n}\n",
+): (typeof documents)["\nmutation MuteAUser($userId: String!) {\n  muteAUser(userId: $userId)\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -637,8 +689,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment MediaContent on MediaDataType {\n    _id\n    name\n    url\n    type\n    image\n    mediaType\n    hash\n    title: name\n    thumbnail\n    downloadUrl\n    location\n    size\n    customThumbnail\n    linkType\n    blogId\n    averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    tags\n    audioMetaData {\n      duration\n    }\n    videoMetaData {\n      duration\n    }\n    linkMetaData {\n      canonicalUrl\n    }\n    pricing {\n      cost\n      currency\n      discount\n    }\n    spaceInfo {\n      name\n      slug\n      spaceType\n      _id\n    }\n    roomInfo {\n      slug\n      _id\n    }\n    senderInfo {\n      image\n      displayName\n      firstName\n      lastName\n      _id\n    }\n    createdAt\n    modifiedAt\n  }\n",
-): (typeof documents)["\n  fragment MediaContent on MediaDataType {\n    _id\n    name\n    url\n    type\n    image\n    mediaType\n    hash\n    title: name\n    thumbnail\n    downloadUrl\n    location\n    size\n    customThumbnail\n    linkType\n    blogId\n    averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    tags\n    audioMetaData {\n      duration\n    }\n    videoMetaData {\n      duration\n    }\n    linkMetaData {\n      canonicalUrl\n    }\n    pricing {\n      cost\n      currency\n      discount\n    }\n    spaceInfo {\n      name\n      slug\n      spaceType\n      _id\n    }\n    roomInfo {\n      slug\n      _id\n    }\n    senderInfo {\n      image\n      displayName\n      firstName\n      lastName\n      _id\n    }\n    createdAt\n    modifiedAt\n  }\n"];
+  source: "\n  fragment MediaContent on MediaDataType {\n    _id\n    name\n    url\n    type\n    image\n    mediaType\n    hash\n    thumbnail\n    downloadUrl\n    location\n    size\n    customThumbnail\n    linkType\n    blogId\n    averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    tags\n    audioMetaData {\n      duration\n    }\n    videoMetaData {\n      duration\n    }\n    linkMetaData {\n      canonicalUrl\n    }\n    pricing {\n      cost\n      currency\n      discount\n    }\n    spaceInfo {\n      name\n      slug\n      spaceType\n      _id\n    }\n    roomInfo {\n      slug\n      _id\n    }\n    senderInfo {\n      image\n      displayName\n      firstName\n      lastName\n      _id\n    }\n    createdAt\n    modifiedAt\n  }\n",
+): (typeof documents)["\n  fragment MediaContent on MediaDataType {\n    _id\n    name\n    url\n    type\n    image\n    mediaType\n    hash\n    thumbnail\n    downloadUrl\n    location\n    size\n    customThumbnail\n    linkType\n    blogId\n    averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    tags\n    audioMetaData {\n      duration\n    }\n    videoMetaData {\n      duration\n    }\n    linkMetaData {\n      canonicalUrl\n    }\n    pricing {\n      cost\n      currency\n      discount\n    }\n    spaceInfo {\n      name\n      slug\n      spaceType\n      _id\n    }\n    roomInfo {\n      slug\n      _id\n    }\n    senderInfo {\n      image\n      displayName\n      firstName\n      lastName\n      _id\n    }\n    createdAt\n    modifiedAt\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -697,32 +749,20 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\nquery GetAMediaData($mediaId: String!) {\n  getAMediaData(mediaId: $mediaId) {\n  ...MediaContent\n    _id\n    createdAt\n    modifiedAt\n     averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n     senderInfo {\n      _id\n      displayName\n        firstName\n        lastName\n        image\n    }\n    \n      access\n      description\n        name\n        url\n        type\n        image\n        mediaType\n        linkType\n        blogId\n        hash\n        title: name\n        thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    \n  }\n}\n",
-): (typeof documents)["\nquery GetAMediaData($mediaId: String!) {\n  getAMediaData(mediaId: $mediaId) {\n  ...MediaContent\n    _id\n    createdAt\n    modifiedAt\n     averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n     senderInfo {\n      _id\n      displayName\n        firstName\n        lastName\n        image\n    }\n    \n      access\n      description\n        name\n        url\n        type\n        image\n        mediaType\n        linkType\n        blogId\n        hash\n        title: name\n        thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    \n  }\n}\n"];
+  source: "\nquery GetAMediaData($mediaId: String!) {\n  getAMediaData(mediaId: $mediaId) {\n  ...MediaContent\n    _id\n    createdAt\n    modifiedAt\n     averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n     senderInfo {\n      _id\n      displayName\n        firstName\n        lastName\n        image\n    }\n    \n      access\n      description\n        name\n        url\n        type\n        image\n        mediaType\n        linkType\n        blogId\n        hash\n        thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    \n  }\n}\n",
+): (typeof documents)["\nquery GetAMediaData($mediaId: String!) {\n  getAMediaData(mediaId: $mediaId) {\n  ...MediaContent\n    _id\n    createdAt\n    modifiedAt\n     averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n     senderInfo {\n      _id\n      displayName\n        firstName\n        lastName\n        image\n    }\n    \n      access\n      description\n        name\n        url\n        type\n        image\n        mediaType\n        linkType\n        blogId\n        hash\n        thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    \n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\nmutation EditAMediaData($input: EditMediaFileInput!) {\n  editAMediaData(input: $input) {\n  ...MediaContent\n     _id\n    createdAt\n    modifiedAt\n     averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    senderInfo {\n      _id\n      displayName\n        firstName\n        lastName\n        image\n    }\n    \n      access\n      description\n        name\n        url\n        type\n        image\n        mediaType\n        hash\n        title: name\n        thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    \n  }\n}\n",
-): (typeof documents)["\nmutation EditAMediaData($input: EditMediaFileInput!) {\n  editAMediaData(input: $input) {\n  ...MediaContent\n     _id\n    createdAt\n    modifiedAt\n     averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    senderInfo {\n      _id\n      displayName\n        firstName\n        lastName\n        image\n    }\n    \n      access\n      description\n        name\n        url\n        type\n        image\n        mediaType\n        hash\n        title: name\n        thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    \n  }\n}\n"];
+  source: "\nmutation EditAMediaData($input: EditMediaFileInput!) {\n  editAMediaData(input: $input) {\n  ...MediaContent\n     _id\n    createdAt\n    modifiedAt\n     averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    senderInfo {\n      _id\n      displayName\n        firstName\n        lastName\n        image\n    }\n    \n      access\n      description\n        name\n        url\n        type\n        image\n        mediaType\n        hash\n\n        thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    \n  }\n}\n",
+): (typeof documents)["\nmutation EditAMediaData($input: EditMediaFileInput!) {\n  editAMediaData(input: $input) {\n  ...MediaContent\n     _id\n    createdAt\n    modifiedAt\n     averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    senderInfo {\n      _id\n      displayName\n        firstName\n        lastName\n        image\n    }\n    \n      access\n      description\n        name\n        url\n        type\n        image\n        mediaType\n        hash\n\n        thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    \n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
   source: "\n mutation AddMediaRating($input: AddMediaRatingInput!) {\n  addMediaRating(input: $input) {\n    totalRatings\n    ratingsCount\n    myRating\n    averageRatings\n  }\n}\n",
 ): (typeof documents)["\n mutation AddMediaRating($input: AddMediaRatingInput!) {\n  addMediaRating(input: $input) {\n    totalRatings\n    ratingsCount\n    myRating\n    averageRatings\n  }\n}\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(
-  source: "\n query GetMediaMuteStatus($mediaId: String!) {\n  getMediaMuteStatus(mediaId: $mediaId)\n}\n",
-): (typeof documents)["\n query GetMediaMuteStatus($mediaId: String!) {\n  getMediaMuteStatus(mediaId: $mediaId)\n}\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(
-  source: "\n mutation ToggleMuteStatusForAMedia($toggleMuteStatusForAMediaMediaId2: String!) {\n  toggleMuteStatusForAMedia(mediaId: $toggleMuteStatusForAMediaMediaId2)\n}\n",
-): (typeof documents)["\n mutation ToggleMuteStatusForAMedia($toggleMuteStatusForAMediaMediaId2: String!) {\n  toggleMuteStatusForAMedia(mediaId: $toggleMuteStatusForAMediaMediaId2)\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -823,30 +863,6 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n query GetSpaceMuteStatus($input: LeaveASpaceInput!) {\n  getSpaceMuteStatus(input: $input)\n}\n",
-): (typeof documents)["\n query GetSpaceMuteStatus($input: LeaveASpaceInput!) {\n  getSpaceMuteStatus(input: $input)\n}\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(
-  source: "\n mutation MuteASpace($input: LeaveASpaceInput!) {\n  muteASpace(input: $input)\n}\n",
-): (typeof documents)["\n mutation MuteASpace($input: LeaveASpaceInput!) {\n  muteASpace(input: $input)\n}\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(
-  source: "\nmutation LeaveASpace($input: LeaveASpaceInput!) {\n  leaveASpace(input: $input)\n}\n",
-): (typeof documents)["\nmutation LeaveASpace($input: LeaveASpaceInput!) {\n  leaveASpace(input: $input)\n}\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(
-  source: "\nquery GetMuteStatus {\n  getMuteStatus {\n    mutedRoomList\n    mutedSpaceList\n    unMutedBlogList\n    unMutedMediaList\n  }\n}\n",
-): (typeof documents)["\nquery GetMuteStatus {\n  getMuteStatus {\n    mutedRoomList\n    mutedSpaceList\n    unMutedBlogList\n    unMutedMediaList\n  }\n}\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(
   source: "\nquery GetASpaceHubSetting($input: SpaceHubSettingInput!) {\n  getASpaceHubSetting(input: $input) {\n    _id\n    settings {\n      embeddedCode\n      link\n      participantAccess {\n        creatingMeetups\n        creatingRoom\n        invitingParticipants\n        libraryCollection\n        publishingPosts\n        app\n      }\n      profileVisibility {\n        directMeet\n        directMessage\n        isTurnedOn\n        latestPostAndContent\n        location\n      }\n      spaceAccess\n      enablingAddingMembers\n    }\n  }\n}\n",
 ): (typeof documents)["\nquery GetASpaceHubSetting($input: SpaceHubSettingInput!) {\n  getASpaceHubSetting(input: $input) {\n    _id\n    settings {\n      embeddedCode\n      link\n      participantAccess {\n        creatingMeetups\n        creatingRoom\n        invitingParticipants\n        libraryCollection\n        publishingPosts\n        app\n      }\n      profileVisibility {\n        directMeet\n        directMessage\n        isTurnedOn\n        latestPostAndContent\n        location\n      }\n      spaceAccess\n      enablingAddingMembers\n    }\n  }\n}\n"];
 /**
@@ -937,8 +953,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query SpaceMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n    $meetId: String\n  ) {\n    listMessagesForSpace(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n        meetId: $meetId\n      }\n    ) {\n      nextToken\n      prevToken\n      isFirstPage\n      blogInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        title\n        description\n      }\n      mediaInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        mediaType\n        name\n        title\n        description\n        image\n        thumbnail\n        customThumbnail\n        linkType\n      }\n\n      items {\n        ...Message\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query SpaceMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n    $meetId: String\n  ) {\n    listMessagesForSpace(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n        meetId: $meetId\n      }\n    ) {\n      nextToken\n      prevToken\n      isFirstPage\n      blogInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        title\n        description\n      }\n      mediaInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        mediaType\n        name\n        title\n        description\n        image\n        thumbnail\n        customThumbnail\n        linkType\n      }\n\n      items {\n        ...Message\n      }\n    }\n  }\n"];
+  source: "\n  query SpaceMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n    $meetId: String\n    $getPastMeetUp: Boolean\n  ) {\n    listMessagesForSpace(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n        meetId: $meetId\n        getPastMeetUp: $getPastMeetUp\n      }\n    ) {\n      nextToken\n      prevToken\n      isFirstPage\n      blogInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        title\n        description\n      }\n      mediaInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        mediaType\n        name\n        \n        description\n        image\n        thumbnail\n        customThumbnail\n        linkType\n      }\n\n      items {\n        ...Message\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query SpaceMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n    $meetId: String\n    $getPastMeetUp: Boolean\n  ) {\n    listMessagesForSpace(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n        meetId: $meetId\n        getPastMeetUp: $getPastMeetUp\n      }\n    ) {\n      nextToken\n      prevToken\n      isFirstPage\n      blogInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        title\n        description\n      }\n      mediaInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        mediaType\n        name\n        \n        description\n        image\n        thumbnail\n        customThumbnail\n        linkType\n      }\n\n      items {\n        ...Message\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -979,14 +995,14 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment MessageFragment on Message {\n    _id\n    space\n    content\n    createdAt\n    mediaId\n    blogId\n    senderId\n    senderInfo {\n      _id\n      displayName\n    }\n    files {\n      ...Content\n    }\n    parentId\n    isPinned\n    totalReplies\n    links {\n      ...Content\n    }\n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n        meetInfo {\n      meetId\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    blogInfo {\n      _id\n      title\n    }\n    archiveInfo {\n      _id\n      archiveName\n    }\n    mediaInfo {\n      _id\n      name\n    }\n    tenantId\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment Message on Message {\n    ...MessageFragment\n    replies {\n      ...MessageFragment\n    }\n  }\n",
-): (typeof documents)["\n  fragment MessageFragment on Message {\n    _id\n    space\n    content\n    createdAt\n    mediaId\n    blogId\n    senderId\n    senderInfo {\n      _id\n      displayName\n    }\n    files {\n      ...Content\n    }\n    parentId\n    isPinned\n    totalReplies\n    links {\n      ...Content\n    }\n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n        meetInfo {\n      meetId\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    blogInfo {\n      _id\n      title\n    }\n    archiveInfo {\n      _id\n      archiveName\n    }\n    mediaInfo {\n      _id\n      name\n    }\n    tenantId\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment Message on Message {\n    ...MessageFragment\n    replies {\n      ...MessageFragment\n    }\n  }\n"];
+  source: "\n  fragment MessageFragment on Message {\n    _id\n    space\n    content\n    createdAt\n    mediaId\n    blogId\n    senderId\n    senderInfo {\n      _id\n      displayName\n      firstName\n      lastName\n    }\n    files {\n      ...Content\n    }\n    parentId\n    isPinned\n    totalReplies\n    links {\n      ...Content\n    }\n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n        meetInfo {\n      meetId\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        firstName\n      lastName\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    blogInfo {\n      _id\n      title\n    }\n    archiveInfo {\n      _id\n      archiveName\n    }\n    mediaInfo {\n      _id\n      name\n    }\n    tenantId\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment Message on Message {\n    ...MessageFragment\n    replies {\n      ...MessageFragment\n    }\n  }\n",
+): (typeof documents)["\n  fragment MessageFragment on Message {\n    _id\n    space\n    content\n    createdAt\n    mediaId\n    blogId\n    senderId\n    senderInfo {\n      _id\n      displayName\n      firstName\n      lastName\n    }\n    files {\n      ...Content\n    }\n    parentId\n    isPinned\n    totalReplies\n    links {\n      ...Content\n    }\n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n        meetInfo {\n      meetId\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        firstName\n      lastName\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    blogInfo {\n      _id\n      title\n    }\n    archiveInfo {\n      _id\n      archiveName\n    }\n    mediaInfo {\n      _id\n      name\n    }\n    tenantId\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment Message on Message {\n    ...MessageFragment\n    replies {\n      ...MessageFragment\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment EmojiFragment on Emoji {\n    name\n    emoji\n    emojiCode\n    image\n    skinTone\n    userList {\n      userId {\n        _id\n        displayName\n      }\n    }\n  }\n",
-): (typeof documents)["\n  fragment EmojiFragment on Emoji {\n    name\n    emoji\n    emojiCode\n    image\n    skinTone\n    userList {\n      userId {\n        _id\n        displayName\n      }\n    }\n  }\n"];
+  source: "\n  fragment EmojiFragment on Emoji {\n    name\n    emoji\n    emojiCode\n    image\n    skinTone\n    userList {\n      userId {\n        _id\n        displayName\n        firstName\n      lastName\n      }\n    }\n  }\n",
+): (typeof documents)["\n  fragment EmojiFragment on Emoji {\n    name\n    emoji\n    emojiCode\n    image\n    skinTone\n    userList {\n      userId {\n        _id\n        displayName\n        firstName\n      lastName\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

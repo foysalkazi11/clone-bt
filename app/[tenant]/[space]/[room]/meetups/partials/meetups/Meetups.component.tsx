@@ -24,6 +24,8 @@ import { useMeetup } from "@bigtopa/meetup-react";
 import { Meetup as MeetupType } from "@bigtopa/meetup-react/lib/types";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
+import PastMeetups from "./partials/past/PastMeetups.component";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -55,8 +57,11 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
       const response = await actions.getInstantMeetups(space as string);
 
       setMeetups(response.data);
-    } catch (error) {
-      notification("error", "Error getting scheduled meetups");
+    } catch (error: any) {
+      notification(
+        "error",
+        error?.response?.data?.message || "Error getting  meetups",
+      );
     }
   }, [actions, space]);
 
@@ -69,10 +74,11 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
     <div className={styles.meetups}>
       <Actionbar title="Meetups">
         <div className={styles.meetupActionButtons}>
+          {!toggler && <IconButton variant="outline" icon={faSearch} />}
           <Menu items={menu}>
             <IconButton variant="outline" icon={faPlus} />
           </Menu>
-          <IconButton variant="outline" icon={faSearch} />
+
           {/* <IconButton variant="outline" icon={faCalendarDays} /> */}
         </div>
       </Actionbar>
@@ -88,15 +94,19 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
           }}
         />
         <div className={styles.meetups__items}>
-          {meetups?.map((meetup) => {
-            return (
-              <SingleMeetup
-                key={meetup.id}
-                meetup={meetup}
-                changePanel={changePanel}
-              />
-            );
-          })}
+          {toggler ? (
+            meetups?.map((meetup) => {
+              return (
+                <SingleMeetup
+                  key={meetup._id}
+                  meetup={meetup}
+                  changePanel={changePanel}
+                />
+              );
+            })
+          ) : (
+            <PastMeetups />
+          )}
         </div>
       </div>
     </div>
@@ -105,10 +115,7 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
 
 type SingleMeetupProps = MeetupProps & { meetup: MeetupType };
 
-const SingleMeetup = ({
-  changePanel = () => {},
-  meetup,
-}: SingleMeetupProps) => {
+const SingleMeetup = ({ meetup }: SingleMeetupProps) => {
   const { room, space } = useParams();
   const { toSpace } = useNavigation();
   const router = useRouter();
@@ -140,7 +147,7 @@ const SingleMeetup = ({
       <MeetupButton
         onClick={() =>
           // @ts-ignore
-          handleRedirectMirrorPage(meetup.id || "", meetup.spaceId)
+          handleRedirectMirrorPage(meetup?._id || "", meetup?.spaceId)
         }
       />
     </div>
@@ -151,16 +158,16 @@ type MeetupButtonProps = React.ComponentPropsWithoutRef<"button"> & {
   butText?: string;
 };
 
-export const MeetupButton = ({
-  butText = "Join Now",
-  ...props
-}: MeetupButtonProps) => {
-  return (
-    <button {...props} className={styles.meetupButton}>
-      {butText}
-      <Icon icon={faCircleChevronRight} size={20} />
-    </button>
-  );
-};
+// export const MeetupButton = ({
+//   butText = "Join Now",
+//   ...props
+// }: MeetupButtonProps) => {
+//   return (
+//     <button {...props} className={styles.meetupButton}>
+//       {butText}
+//       <Icon icon={faCircleChevronRight} size={20} />
+//     </button>
+//   );
+// };
 
 export default Meetups;

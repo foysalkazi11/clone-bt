@@ -25,6 +25,7 @@ import { faCloudArrowUp, faUpload } from "@fortawesome/pro-regular-svg-icons";
 import Upload from "@atomic/organism/Upload/Upload.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
+import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 
 const tenantSchema = z.object({
   tenantName: z.string(),
@@ -134,12 +135,14 @@ const TenantProfile = ({ params }: PageProps) => {
   });
 
   return (
-    <Fragment>
-      <AdminHeader
+    <SettingPageWrapper
+      headerProps={{ onClose: () => router.push(participants) }}
+    >
+      {/* <AdminHeader
         onClose={() => router.push(participants)}
         middleText="Profile Settings"
         middleIcon={faBuilding}
-      />
+      /> */}
       <div className={styles.profileContainer}>
         {/* <Headline title="Profile Settings" icon={faBuilding} /> */}
         <FormProvider {...methods}>
@@ -225,7 +228,7 @@ const TenantProfile = ({ params }: PageProps) => {
           </form>
         </FormProvider>
       </div>
-    </Fragment>
+    </SettingPageWrapper>
   );
 };
 

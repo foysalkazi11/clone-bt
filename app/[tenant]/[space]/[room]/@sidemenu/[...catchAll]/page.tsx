@@ -22,6 +22,7 @@ import { MySpacesQuery, SpaceType } from "@type/graphql";
 import { getClient } from "library/apollo/server";
 import { GET_MY_SPACES } from "@graphql/space.graphql";
 import Sidemenu from "../partials/Sidemenu";
+import { ROOM_SETTINGS_MENU, SPACE_SETTINGS_MENU } from "data/menu";
 
 interface SpaceSidemenuProps {
   params: Params;
@@ -82,89 +83,3 @@ export default SpaceSidemenu;
 function getSpaceType(space: string, spaces: MySpacesQuery["getMySpaces"]) {
   return spaces.find((s) => s.slug === space)?.spaceType || SpaceType.All;
 }
-
-const COMMON_SPACE_DETAILS_SETTINGS_MENU = [
-  {
-    link: routes.settings.space.dashboard,
-    title: "Dashboard",
-    icon: faChartColumn,
-  },
-  {
-    link: routes.settings.community.profile,
-    title: "Profile",
-    icon: faCircleUser,
-    size: 30,
-  },
-  {
-    link: routes.settings.community.participant,
-    title: "Participant",
-    icon: faCircleUser,
-  },
-  {
-    link: routes.settings.community.access,
-    title: "Access",
-    icon: faLockKeyhole,
-  },
-  {
-    link: routes.settings.community.streams,
-    title: "Streams",
-    icon: faBarsStaggered,
-  },
-  {
-    link: routes.settings.community.meetups,
-    title: "Meetups",
-    icon: faCameraWeb,
-  },
-];
-
-const SPACE_SETTINGS_MENU = {
-  [SpaceType.All]: [
-    {
-      link: routes.settings.space.dashboard,
-      title: "Dashboard",
-      icon: faChartColumn,
-    },
-    {
-      link: routes.settings.space.profile,
-      title: "Profile",
-      icon: faUser,
-      size: 30,
-    },
-    { link: routes.settings.space.spaces, title: "Spaces", icon: faGrid2 },
-    {
-      link: routes.settings.space.participants,
-      title: "Participants",
-      icon: faCircleUser,
-    },
-    {
-      link: routes.settings.space.monetize,
-      title: "Monetize",
-      icon: faSackDollar,
-    },
-    { link: routes.settings.space.market, title: "Market", icon: faMegaphone },
-  ],
-  [SpaceType.Community]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
-  [SpaceType.Event]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
-  [SpaceType.Provider]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
-  [SpaceType.Work]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
-};
-
-const ROOM_SETTINGS_MENU = [
-  {
-    link: routes.settings.room.profile,
-    title: "Profile",
-    icon: faCircleUser,
-    size: 30,
-  },
-
-  {
-    link: routes.settings.room.participant,
-    title: "Participant",
-    icon: faCircleUser,
-  },
-  {
-    link: routes.settings.community.access,
-    title: "Access",
-    icon: faLockKeyhole,
-  },
-];

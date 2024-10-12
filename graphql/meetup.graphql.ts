@@ -12,6 +12,8 @@ gql(`
     senderInfo {
       _id
       displayName
+      firstName
+      lastName
     }
   
     parentId
@@ -48,6 +50,8 @@ gql(`
     replySiblingParentId {
       senderInfo {
         displayName
+        firstName
+      lastName
       }
     }
    

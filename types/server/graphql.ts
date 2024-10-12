@@ -302,6 +302,7 @@ export type CreateEditMediaFileInput = {
 
 export type CreateEditMeetStreamInput = {
   description?: InputMaybe<Scalars["String"]["input"]>;
+  meetNowEndTime?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
   meetStatus?: InputMaybe<MeetStatusEnum>;
   meetUsersType?: InputMaybe<MeetUsersTypeEnum>;
   meetupType?: InputMaybe<MeetupTypeEnum>;
@@ -1213,8 +1214,15 @@ export type MediaDataType = {
   blogId?: Maybe<Scalars["ID"]["output"]>;
   createdAt?: Maybe<Scalars["String"]["output"]>;
   customThumbnail?: Maybe<Scalars["String"]["output"]>;
-  /**  1 */
+  /**
+   *   link: String #2
+   *  title: String #1
+   */
   description?: Maybe<Scalars["String"]["output"]>;
+  /**
+   *   author: Member
+   *  thumbnail: String
+   */
   downloadUrl?: Maybe<Scalars["String"]["output"]>;
   fileMetaData?: Maybe<FileMetaData>;
   groupIds?: Maybe<Array<Group>>;
@@ -1222,7 +1230,6 @@ export type MediaDataType = {
   image: Scalars["String"]["output"];
   imageHash?: Maybe<Scalars["String"]["output"]>;
   imageMetaData?: Maybe<ImageMetaData>;
-  link?: Maybe<Scalars["String"]["output"]>;
   linkMetaData?: Maybe<LinkMetaData>;
   linkType?: Maybe<LinkTypeEnum>;
   loading?: Maybe<Scalars["Boolean"]["output"]>;
@@ -1242,10 +1249,7 @@ export type MediaDataType = {
   spaceId?: Maybe<Scalars["String"]["output"]>;
   spaceInfo?: Maybe<BasicSpace>;
   tags?: Maybe<Array<Scalars["String"]["output"]>>;
-  /**   author: Member */
   thumbnail?: Maybe<Scalars["String"]["output"]>;
-  /**  2 */
-  title?: Maybe<Scalars["String"]["output"]>;
   totalRatings?: Maybe<Scalars["Float"]["output"]>;
   /**  2 */
   type?: Maybe<Scalars["String"]["output"]>;
@@ -1259,7 +1263,10 @@ export type MediaFileInput = {
   audioMetaData?: InputMaybe<AudioMetaDataInput>;
   blogId?: InputMaybe<Scalars["String"]["input"]>;
   createdAt?: InputMaybe<Scalars["String"]["input"]>;
-  /**  1 */
+  /**
+   *   link: String #2
+   *  title: String #1
+   */
   description?: InputMaybe<Scalars["String"]["input"]>;
   downloadUrl?: InputMaybe<Scalars["String"]["input"]>;
   fileMetaData?: InputMaybe<FileMetaDataInput>;
@@ -1269,7 +1276,6 @@ export type MediaFileInput = {
   image: Scalars["String"]["input"];
   imageHash?: InputMaybe<Scalars["String"]["input"]>;
   imageMetaData?: InputMaybe<ImageMetaDataInput>;
-  link?: InputMaybe<Scalars["String"]["input"]>;
   linkMetaData?: InputMaybe<LinkMetaDataInput>;
   linkType?: InputMaybe<LinkTypeEnum>;
   loading?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -1283,8 +1289,7 @@ export type MediaFileInput = {
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
   spaceInfo?: InputMaybe<Scalars["ID"]["input"]>;
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
-  /**  2 */
-  title?: InputMaybe<Scalars["String"]["input"]>;
+  thumbnail?: InputMaybe<Scalars["String"]["input"]>;
   /**  2 */
   type?: InputMaybe<Scalars["String"]["input"]>;
   /**  1 */
@@ -1766,6 +1771,7 @@ export type Mutation = {
   joinASpace: Scalars["String"]["output"];
   leaveASpace: Scalars["String"]["output"];
   muteASpace: Scalars["Boolean"]["output"];
+  muteAUser: Scalars["Boolean"]["output"];
   removeAMeetForStream: Scalars["String"]["output"];
   removeASpace: Scalars["String"]["output"];
   removeAllInternalEntity: Scalars["String"]["output"];
@@ -2041,6 +2047,10 @@ export type MutationMuteASpaceArgs = {
   input: LeaveASpaceInput;
 };
 
+export type MutationMuteAUserArgs = {
+  userId: Scalars["String"]["input"];
+};
+
 export type MutationRemoveAMeetForStreamArgs = {
   meetId: Scalars["String"]["input"];
 };
@@ -2137,7 +2147,9 @@ export type MutationWithdrawTenantInviteArgs = {
 
 export type MuteStatus = {
   __typename?: "MuteStatus";
+  muteUserList: Array<Scalars["String"]["output"]>;
   mutedRoomList: Array<Scalars["String"]["output"]>;
+  mutedRoomsWithSpace: Array<RoomsWithSpace>;
   mutedSpaceList: Array<Scalars["String"]["output"]>;
   unMutedBlogList: Array<Scalars["String"]["output"]>;
   unMutedMediaList: Array<Scalars["String"]["output"]>;
@@ -2407,6 +2419,7 @@ export type Query = {
   /**   User */
   getUserInfo: Member;
   getUserMentionList: Array<UserProfile>;
+  getUserMuteStatus: Scalars["Boolean"]["output"];
   getUsersForSpaceInviteList: Array<UserProfileAndEmail>;
   /**
    *   dynamodb lambda resolver
@@ -2628,6 +2641,10 @@ export type QueryGetUserMentionListArgs = {
   input: MentionListFilter;
 };
 
+export type QueryGetUserMuteStatusArgs = {
+  userId: Scalars["String"]["input"];
+};
+
 export type QueryGetUsersForSpaceInviteListArgs = {
   input: UsersForSpaceInviteListInput;
 };
@@ -2757,6 +2774,12 @@ export type RoomMessageInput = {
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   room: Scalars["String"]["input"];
   space: Scalars["String"]["input"];
+};
+
+export type RoomsWithSpace = {
+  __typename?: "RoomsWithSpace";
+  room: Scalars["String"]["output"];
+  space: Scalars["String"]["output"];
 };
 
 export type SearchContextInput = {
@@ -2959,6 +2982,7 @@ export type SpaceMessageInput = {
   directMessageId?: InputMaybe<Scalars["String"]["input"]>;
   directMessagesReceiverIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   filter?: InputMaybe<FileBundleFilter>;
+  getPastMeetUp?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit: Scalars["Int"]["input"];
   mediaId?: InputMaybe<Scalars["String"]["input"]>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
@@ -3797,24 +3821,6 @@ export type BlogMetaQuery = {
   getASpaceBlogById: { __typename?: "SpaceBlog"; title: string };
 };
 
-export type GetBlogMuteStatusQueryVariables = Exact<{
-  blogId: Scalars["String"]["input"];
-}>;
-
-export type GetBlogMuteStatusQuery = {
-  __typename?: "Query";
-  getBlogMuteStatus: boolean;
-};
-
-export type ToggleMuteStatusForABlogMutationVariables = Exact<{
-  toggleMuteStatusForABlogBlogId2: Scalars["String"]["input"];
-}>;
-
-export type ToggleMuteStatusForABlogMutation = {
-  __typename?: "Mutation";
-  toggleMuteStatusForABlog: boolean;
-};
-
 export type GetAllGroupsForATenantQueryVariables = Exact<{
   [key: string]: never;
 }>;
@@ -4136,6 +4142,8 @@ export type DirectMessageFragmentFragment = {
         __typename?: "Member";
         _id: string;
         displayName?: string | null;
+        firstName?: string | null;
+        lastName?: string | null;
       };
     }> | null;
   }> | null;
@@ -4212,6 +4220,8 @@ export type DirectMessageFragment = {
           __typename?: "Member";
           _id: string;
           displayName?: string | null;
+          firstName?: string | null;
+          lastName?: string | null;
         };
       }> | null;
     }> | null;
@@ -4265,6 +4275,8 @@ export type DirectMessageFragment = {
         __typename?: "Member";
         _id: string;
         displayName?: string | null;
+        firstName?: string | null;
+        lastName?: string | null;
       };
     }> | null;
   }> | null;
@@ -4379,6 +4391,8 @@ export type OnDirectMessageSubscription = {
             __typename?: "Member";
             _id: string;
             displayName?: string | null;
+            firstName?: string | null;
+            lastName?: string | null;
           };
         }> | null;
       }> | null;
@@ -4432,6 +4446,8 @@ export type OnDirectMessageSubscription = {
           __typename?: "Member";
           _id: string;
           displayName?: string | null;
+          firstName?: string | null;
+          lastName?: string | null;
         };
       }> | null;
     }> | null;
@@ -4533,6 +4549,8 @@ export type DirectMessageQuery = {
               __typename?: "Member";
               _id: string;
               displayName?: string | null;
+              firstName?: string | null;
+              lastName?: string | null;
             };
           }> | null;
         }> | null;
@@ -4586,6 +4604,8 @@ export type DirectMessageQuery = {
             __typename?: "Member";
             _id: string;
             displayName?: string | null;
+            firstName?: string | null;
+            lastName?: string | null;
           };
         }> | null;
       }> | null;
@@ -4670,6 +4690,8 @@ export type PostDirectMessageMutation = {
             __typename?: "Member";
             _id: string;
             displayName?: string | null;
+            firstName?: string | null;
+            lastName?: string | null;
           };
         }> | null;
       }> | null;
@@ -4723,6 +4745,8 @@ export type PostDirectMessageMutation = {
           __typename?: "Member";
           _id: string;
           displayName?: string | null;
+          firstName?: string | null;
+          lastName?: string | null;
         };
       }> | null;
     }> | null;
@@ -4846,6 +4870,8 @@ export type MessageFragmentMeetupFragment = {
     __typename?: "UserProfile";
     _id: string;
     displayName: string;
+    firstName?: string | null;
+    lastName?: string | null;
   } | null;
   spaceInfo?: {
     __typename?: "BasicSpace";
@@ -4876,7 +4902,12 @@ export type MessageFragmentMeetupFragment = {
   } | null;
   replySiblingParentId?: {
     __typename?: "Message";
-    senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+    senderInfo?: {
+      __typename?: "UserProfile";
+      displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
+    } | null;
   } | null;
   mediaInfo?: {
     __typename?: "BasicMediaDataType";
@@ -4915,6 +4946,8 @@ export type MessageMeetupFragment = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
     } | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
@@ -4945,7 +4978,12 @@ export type MessageMeetupFragment = {
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
-      senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+      senderInfo?: {
+        __typename?: "UserProfile";
+        displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
+      } | null;
     } | null;
     mediaInfo?: {
       __typename?: "BasicMediaDataType";
@@ -4957,6 +4995,8 @@ export type MessageMeetupFragment = {
     __typename?: "UserProfile";
     _id: string;
     displayName: string;
+    firstName?: string | null;
+    lastName?: string | null;
   } | null;
   spaceInfo?: {
     __typename?: "BasicSpace";
@@ -4987,7 +5027,12 @@ export type MessageMeetupFragment = {
   } | null;
   replySiblingParentId?: {
     __typename?: "Message";
-    senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+    senderInfo?: {
+      __typename?: "UserProfile";
+      displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
+    } | null;
   } | null;
   mediaInfo?: {
     __typename?: "BasicMediaDataType";
@@ -5032,6 +5077,8 @@ export type CreateNewMeetForStreamMutation = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
       } | null;
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -5066,7 +5113,12 @@ export type CreateNewMeetForStreamMutation = {
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
-        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+        senderInfo?: {
+          __typename?: "UserProfile";
+          displayName: string;
+          firstName?: string | null;
+          lastName?: string | null;
+        } | null;
       } | null;
       mediaInfo?: {
         __typename?: "BasicMediaDataType";
@@ -5078,6 +5130,8 @@ export type CreateNewMeetForStreamMutation = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
     } | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
@@ -5108,7 +5162,12 @@ export type CreateNewMeetForStreamMutation = {
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
-      senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+      senderInfo?: {
+        __typename?: "UserProfile";
+        displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
+      } | null;
     } | null;
     mediaInfo?: {
       __typename?: "BasicMediaDataType";
@@ -5156,6 +5215,8 @@ export type OnCreateNewMeetupSubscription = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
       } | null;
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -5190,7 +5251,12 @@ export type OnCreateNewMeetupSubscription = {
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
-        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+        senderInfo?: {
+          __typename?: "UserProfile";
+          displayName: string;
+          firstName?: string | null;
+          lastName?: string | null;
+        } | null;
       } | null;
       mediaInfo?: {
         __typename?: "BasicMediaDataType";
@@ -5202,6 +5268,8 @@ export type OnCreateNewMeetupSubscription = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
     } | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
@@ -5232,7 +5300,12 @@ export type OnCreateNewMeetupSubscription = {
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
-      senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+      senderInfo?: {
+        __typename?: "UserProfile";
+        displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
+      } | null;
     } | null;
     mediaInfo?: {
       __typename?: "BasicMediaDataType";
@@ -5278,6 +5351,8 @@ export type EditAMeetForStreamMutation = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
       } | null;
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -5312,7 +5387,12 @@ export type EditAMeetForStreamMutation = {
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
-        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+        senderInfo?: {
+          __typename?: "UserProfile";
+          displayName: string;
+          firstName?: string | null;
+          lastName?: string | null;
+        } | null;
       } | null;
       mediaInfo?: {
         __typename?: "BasicMediaDataType";
@@ -5324,6 +5404,8 @@ export type EditAMeetForStreamMutation = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
     } | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
@@ -5354,7 +5436,12 @@ export type EditAMeetForStreamMutation = {
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
-      senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+      senderInfo?: {
+        __typename?: "UserProfile";
+        displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
+      } | null;
     } | null;
     mediaInfo?: {
       __typename?: "BasicMediaDataType";
@@ -5453,6 +5540,103 @@ export type OnMentionSubscription = {
     spaceInfo?: { __typename?: "BasicSpace"; name: string } | null;
   };
 };
+
+export type GetSpaceMuteStatusQueryVariables = Exact<{
+  input: LeaveASpaceInput;
+}>;
+
+export type GetSpaceMuteStatusQuery = {
+  __typename?: "Query";
+  getSpaceMuteStatus: boolean;
+};
+
+export type MuteASpaceMutationVariables = Exact<{
+  input: LeaveASpaceInput;
+}>;
+
+export type MuteASpaceMutation = {
+  __typename?: "Mutation";
+  muteASpace: boolean;
+};
+
+export type LeaveASpaceMutationVariables = Exact<{
+  input: LeaveASpaceInput;
+}>;
+
+export type LeaveASpaceMutation = {
+  __typename?: "Mutation";
+  leaveASpace: string;
+};
+
+export type GetMuteStatusQueryVariables = Exact<{ [key: string]: never }>;
+
+export type GetMuteStatusQuery = {
+  __typename?: "Query";
+  getMuteStatus: {
+    __typename?: "MuteStatus";
+    mutedRoomList: Array<string>;
+    mutedSpaceList: Array<string>;
+    unMutedBlogList: Array<string>;
+    unMutedMediaList: Array<string>;
+    muteUserList: Array<string>;
+    mutedRoomsWithSpace: Array<{
+      __typename?: "RoomsWithSpace";
+      room: string;
+      space: string;
+    }>;
+  };
+};
+
+export type GetMediaMuteStatusQueryVariables = Exact<{
+  mediaId: Scalars["String"]["input"];
+}>;
+
+export type GetMediaMuteStatusQuery = {
+  __typename?: "Query";
+  getMediaMuteStatus: boolean;
+};
+
+export type ToggleMuteStatusForAMediaMutationVariables = Exact<{
+  toggleMuteStatusForAMediaMediaId2: Scalars["String"]["input"];
+}>;
+
+export type ToggleMuteStatusForAMediaMutation = {
+  __typename?: "Mutation";
+  toggleMuteStatusForAMedia: boolean;
+};
+
+export type GetBlogMuteStatusQueryVariables = Exact<{
+  blogId: Scalars["String"]["input"];
+}>;
+
+export type GetBlogMuteStatusQuery = {
+  __typename?: "Query";
+  getBlogMuteStatus: boolean;
+};
+
+export type ToggleMuteStatusForABlogMutationVariables = Exact<{
+  toggleMuteStatusForABlogBlogId2: Scalars["String"]["input"];
+}>;
+
+export type ToggleMuteStatusForABlogMutation = {
+  __typename?: "Mutation";
+  toggleMuteStatusForABlog: boolean;
+};
+
+export type GetUserMuteStatusQueryVariables = Exact<{
+  userId: Scalars["String"]["input"];
+}>;
+
+export type GetUserMuteStatusQuery = {
+  __typename?: "Query";
+  getUserMuteStatus: boolean;
+};
+
+export type MuteAUserMutationVariables = Exact<{
+  userId: Scalars["String"]["input"];
+}>;
+
+export type MuteAUserMutation = { __typename?: "Mutation"; muteAUser: boolean };
 
 export type NotificationFragment = {
   __typename?: "Notification";
@@ -5659,6 +5843,8 @@ export type UserMessagesQuery = {
           __typename?: "UserProfile";
           _id: string;
           displayName: string;
+          firstName?: string | null;
+          lastName?: string | null;
         } | null;
         files?: Array<{
           __typename?: "MediaDataType";
@@ -5718,6 +5904,8 @@ export type UserMessagesQuery = {
           senderInfo?: {
             __typename?: "UserProfile";
             displayName: string;
+            firstName?: string | null;
+            lastName?: string | null;
           } | null;
         } | null;
         emojis?: Array<{
@@ -5733,6 +5921,8 @@ export type UserMessagesQuery = {
               __typename?: "Member";
               _id: string;
               displayName?: string | null;
+              firstName?: string | null;
+              lastName?: string | null;
             };
           }> | null;
         }> | null;
@@ -5762,6 +5952,8 @@ export type UserMessagesQuery = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
       } | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -5818,7 +6010,12 @@ export type UserMessagesQuery = {
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
-        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+        senderInfo?: {
+          __typename?: "UserProfile";
+          displayName: string;
+          firstName?: string | null;
+          lastName?: string | null;
+        } | null;
       } | null;
       emojis?: Array<{
         __typename?: "Emoji";
@@ -5833,6 +6030,8 @@ export type UserMessagesQuery = {
             __typename?: "Member";
             _id: string;
             displayName?: string | null;
+            firstName?: string | null;
+            lastName?: string | null;
           };
         }> | null;
       }> | null;
@@ -6080,7 +6279,6 @@ export type MediaContentFragment = {
   tags?: Array<string> | null;
   createdAt?: string | null;
   modifiedAt?: string | null;
-  title: string;
   audioMetaData?: {
     __typename?: "AudioMetaData";
     duration?: string | null;
@@ -6234,7 +6432,6 @@ export type ShelfContentQuery = {
       tags?: Array<string> | null;
       createdAt?: string | null;
       modifiedAt?: string | null;
-      title: string;
       audioMetaData?: {
         __typename?: "AudioMetaData";
         duration?: string | null;
@@ -6317,7 +6514,6 @@ export type CreateNewMediaDataMutation = {
       tags?: Array<string> | null;
       createdAt?: string | null;
       modifiedAt?: string | null;
-      title: string;
       audioMetaData?: {
         __typename?: "AudioMetaData";
         duration?: string | null;
@@ -6413,7 +6609,6 @@ export type GetAMediaDataQuery = {
     customThumbnail?: string | null;
     tags?: Array<string> | null;
     downloadUrl?: string | null;
-    title: string;
     senderInfo?: {
       __typename?: "Member";
       _id: string;
@@ -6492,7 +6687,6 @@ export type EditAMediaDataMutation = {
     downloadUrl?: string | null;
     linkType?: LinkTypeEnum | null;
     blogId?: string | null;
-    title: string;
     senderInfo?: {
       __typename?: "Member";
       _id: string;
@@ -6553,24 +6747,6 @@ export type AddMediaRatingMutation = {
     myRating: number;
     averageRatings: number;
   };
-};
-
-export type GetMediaMuteStatusQueryVariables = Exact<{
-  mediaId: Scalars["String"]["input"];
-}>;
-
-export type GetMediaMuteStatusQuery = {
-  __typename?: "Query";
-  getMediaMuteStatus: boolean;
-};
-
-export type ToggleMuteStatusForAMediaMutationVariables = Exact<{
-  toggleMuteStatusForAMediaMediaId2: Scalars["String"]["input"];
-}>;
-
-export type ToggleMuteStatusForAMediaMutation = {
-  __typename?: "Mutation";
-  toggleMuteStatusForAMedia: boolean;
 };
 
 export type GetAllMediaTagsForAArchiveQueryVariables = Exact<{
@@ -6889,46 +7065,6 @@ export type GetAllSpacesForAdminQuery = {
   };
 };
 
-export type GetSpaceMuteStatusQueryVariables = Exact<{
-  input: LeaveASpaceInput;
-}>;
-
-export type GetSpaceMuteStatusQuery = {
-  __typename?: "Query";
-  getSpaceMuteStatus: boolean;
-};
-
-export type MuteASpaceMutationVariables = Exact<{
-  input: LeaveASpaceInput;
-}>;
-
-export type MuteASpaceMutation = {
-  __typename?: "Mutation";
-  muteASpace: boolean;
-};
-
-export type LeaveASpaceMutationVariables = Exact<{
-  input: LeaveASpaceInput;
-}>;
-
-export type LeaveASpaceMutation = {
-  __typename?: "Mutation";
-  leaveASpace: string;
-};
-
-export type GetMuteStatusQueryVariables = Exact<{ [key: string]: never }>;
-
-export type GetMuteStatusQuery = {
-  __typename?: "Query";
-  getMuteStatus: {
-    __typename?: "MuteStatus";
-    mutedRoomList: Array<string>;
-    mutedSpaceList: Array<string>;
-    unMutedBlogList: Array<string>;
-    unMutedMediaList: Array<string>;
-  };
-};
-
 export type GetASpaceHubSettingQueryVariables = Exact<{
   input: SpaceHubSettingInput;
 }>;
@@ -7202,6 +7338,7 @@ export type SpaceMessageQueryVariables = Exact<{
   parentId?: InputMaybe<Scalars["String"]["input"]>;
   blogId?: InputMaybe<Scalars["String"]["input"]>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
+  getPastMeetUp?: InputMaybe<Scalars["Boolean"]["input"]>;
 }>;
 
 export type SpaceMessageQuery = {
@@ -7232,7 +7369,6 @@ export type SpaceMessageQuery = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       name: string;
-      title?: string | null;
       description?: string | null;
       image: string;
       thumbnail?: string | null;
@@ -7269,6 +7405,8 @@ export type SpaceMessageQuery = {
           __typename?: "UserProfile";
           _id: string;
           displayName: string;
+          firstName?: string | null;
+          lastName?: string | null;
         } | null;
         files?: Array<{
           __typename?: "MediaDataType";
@@ -7328,6 +7466,8 @@ export type SpaceMessageQuery = {
           senderInfo?: {
             __typename?: "UserProfile";
             displayName: string;
+            firstName?: string | null;
+            lastName?: string | null;
           } | null;
         } | null;
         emojis?: Array<{
@@ -7343,6 +7483,8 @@ export type SpaceMessageQuery = {
               __typename?: "Member";
               _id: string;
               displayName?: string | null;
+              firstName?: string | null;
+              lastName?: string | null;
             };
           }> | null;
         }> | null;
@@ -7372,6 +7514,8 @@ export type SpaceMessageQuery = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
       } | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -7428,7 +7572,12 @@ export type SpaceMessageQuery = {
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
-        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+        senderInfo?: {
+          __typename?: "UserProfile";
+          displayName: string;
+          firstName?: string | null;
+          lastName?: string | null;
+        } | null;
       } | null;
       emojis?: Array<{
         __typename?: "Emoji";
@@ -7443,6 +7592,8 @@ export type SpaceMessageQuery = {
             __typename?: "Member";
             _id: string;
             displayName?: string | null;
+            firstName?: string | null;
+            lastName?: string | null;
           };
         }> | null;
       }> | null;
@@ -7507,6 +7658,8 @@ export type OnSpaceMessageSubscription = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
       } | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -7563,7 +7716,12 @@ export type OnSpaceMessageSubscription = {
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
-        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+        senderInfo?: {
+          __typename?: "UserProfile";
+          displayName: string;
+          firstName?: string | null;
+          lastName?: string | null;
+        } | null;
       } | null;
       emojis?: Array<{
         __typename?: "Emoji";
@@ -7578,6 +7736,8 @@ export type OnSpaceMessageSubscription = {
             __typename?: "Member";
             _id: string;
             displayName?: string | null;
+            firstName?: string | null;
+            lastName?: string | null;
           };
         }> | null;
       }> | null;
@@ -7607,6 +7767,8 @@ export type OnSpaceMessageSubscription = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
     } | null;
     files?: Array<{
       __typename?: "MediaDataType";
@@ -7659,7 +7821,12 @@ export type OnSpaceMessageSubscription = {
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
-      senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+      senderInfo?: {
+        __typename?: "UserProfile";
+        displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
+      } | null;
     } | null;
     emojis?: Array<{
       __typename?: "Emoji";
@@ -7674,6 +7841,8 @@ export type OnSpaceMessageSubscription = {
           __typename?: "Member";
           _id: string;
           displayName?: string | null;
+          firstName?: string | null;
+          lastName?: string | null;
         };
       }> | null;
     }> | null;
@@ -7737,6 +7906,8 @@ export type CreatePostMutation = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
       } | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -7793,7 +7964,12 @@ export type CreatePostMutation = {
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
-        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+        senderInfo?: {
+          __typename?: "UserProfile";
+          displayName: string;
+          firstName?: string | null;
+          lastName?: string | null;
+        } | null;
       } | null;
       emojis?: Array<{
         __typename?: "Emoji";
@@ -7808,6 +7984,8 @@ export type CreatePostMutation = {
             __typename?: "Member";
             _id: string;
             displayName?: string | null;
+            firstName?: string | null;
+            lastName?: string | null;
           };
         }> | null;
       }> | null;
@@ -7837,6 +8015,8 @@ export type CreatePostMutation = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
     } | null;
     files?: Array<{
       __typename?: "MediaDataType";
@@ -7889,7 +8069,12 @@ export type CreatePostMutation = {
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
-      senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+      senderInfo?: {
+        __typename?: "UserProfile";
+        displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
+      } | null;
     } | null;
     emojis?: Array<{
       __typename?: "Emoji";
@@ -7904,6 +8089,8 @@ export type CreatePostMutation = {
           __typename?: "Member";
           _id: string;
           displayName?: string | null;
+          firstName?: string | null;
+          lastName?: string | null;
         };
       }> | null;
     }> | null;
@@ -7967,6 +8154,8 @@ export type EditPostMutation = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
       } | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -8023,7 +8212,12 @@ export type EditPostMutation = {
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
-        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+        senderInfo?: {
+          __typename?: "UserProfile";
+          displayName: string;
+          firstName?: string | null;
+          lastName?: string | null;
+        } | null;
       } | null;
       emojis?: Array<{
         __typename?: "Emoji";
@@ -8038,6 +8232,8 @@ export type EditPostMutation = {
             __typename?: "Member";
             _id: string;
             displayName?: string | null;
+            firstName?: string | null;
+            lastName?: string | null;
           };
         }> | null;
       }> | null;
@@ -8067,6 +8263,8 @@ export type EditPostMutation = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
     } | null;
     files?: Array<{
       __typename?: "MediaDataType";
@@ -8119,7 +8317,12 @@ export type EditPostMutation = {
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
-      senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+      senderInfo?: {
+        __typename?: "UserProfile";
+        displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
+      } | null;
     } | null;
     emojis?: Array<{
       __typename?: "Emoji";
@@ -8134,6 +8337,8 @@ export type EditPostMutation = {
           __typename?: "Member";
           _id: string;
           displayName?: string | null;
+          firstName?: string | null;
+          lastName?: string | null;
         };
       }> | null;
     }> | null;
@@ -8232,6 +8437,8 @@ export type MessageFragmentFragment = {
     __typename?: "UserProfile";
     _id: string;
     displayName: string;
+    firstName?: string | null;
+    lastName?: string | null;
   } | null;
   files?: Array<{
     __typename?: "MediaDataType";
@@ -8284,7 +8491,12 @@ export type MessageFragmentFragment = {
   } | null;
   replySiblingParentId?: {
     __typename?: "Message";
-    senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+    senderInfo?: {
+      __typename?: "UserProfile";
+      displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
+    } | null;
   } | null;
   emojis?: Array<{
     __typename?: "Emoji";
@@ -8299,6 +8511,8 @@ export type MessageFragmentFragment = {
         __typename?: "Member";
         _id: string;
         displayName?: string | null;
+        firstName?: string | null;
+        lastName?: string | null;
       };
     }> | null;
   }> | null;
@@ -8355,6 +8569,8 @@ export type MessageFragment = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
     } | null;
     files?: Array<{
       __typename?: "MediaDataType";
@@ -8407,7 +8623,12 @@ export type MessageFragment = {
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
-      senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+      senderInfo?: {
+        __typename?: "UserProfile";
+        displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
+      } | null;
     } | null;
     emojis?: Array<{
       __typename?: "Emoji";
@@ -8422,6 +8643,8 @@ export type MessageFragment = {
           __typename?: "Member";
           _id: string;
           displayName?: string | null;
+          firstName?: string | null;
+          lastName?: string | null;
         };
       }> | null;
     }> | null;
@@ -8451,6 +8674,8 @@ export type MessageFragment = {
     __typename?: "UserProfile";
     _id: string;
     displayName: string;
+    firstName?: string | null;
+    lastName?: string | null;
   } | null;
   files?: Array<{
     __typename?: "MediaDataType";
@@ -8503,7 +8728,12 @@ export type MessageFragment = {
   } | null;
   replySiblingParentId?: {
     __typename?: "Message";
-    senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+    senderInfo?: {
+      __typename?: "UserProfile";
+      displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
+    } | null;
   } | null;
   emojis?: Array<{
     __typename?: "Emoji";
@@ -8518,6 +8748,8 @@ export type MessageFragment = {
         __typename?: "Member";
         _id: string;
         displayName?: string | null;
+        firstName?: string | null;
+        lastName?: string | null;
       };
     }> | null;
   }> | null;
@@ -8553,7 +8785,13 @@ export type EmojiFragmentFragment = {
   skinTone: string;
   userList?: Array<{
     __typename?: "EmojiUserList";
-    userId: { __typename?: "Member"; _id: string; displayName?: string | null };
+    userId: {
+      __typename?: "Member";
+      _id: string;
+      displayName?: string | null;
+      firstName?: string | null;
+      lastName?: string | null;
+    };
   }> | null;
 };
 
@@ -8795,6 +9033,14 @@ export const EmojiFragmentFragmentDoc = {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
                     ],
                   },
                 },
@@ -8967,6 +9213,14 @@ export const DirectMessageFragmentFragmentDoc = {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
                     ],
                   },
                 },
@@ -9063,6 +9317,14 @@ export const DirectMessageFragmentDoc = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -9208,6 +9470,8 @@ export const MessageFragmentMeetupFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -9296,6 +9560,14 @@ export const MessageFragmentMeetupFragmentDoc = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -9378,6 +9650,8 @@ export const MessageMeetupFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -9466,6 +9740,14 @@ export const MessageMeetupFragmentDoc = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -9687,11 +9969,6 @@ export const MediaContentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "image" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "hash" } },
-          {
-            kind: "Field",
-            alias: { kind: "Name", value: "title" },
-            name: { kind: "Name", value: "name" },
-          },
           { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
           { kind: "Field", name: { kind: "Name", value: "location" } },
@@ -9927,6 +10204,8 @@ export const MessageFragmentFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -10041,6 +10320,14 @@ export const MessageFragmentFragmentDoc = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -10166,6 +10453,14 @@ export const MessageFragmentFragmentDoc = {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
                     ],
                   },
                 },
@@ -10263,6 +10558,14 @@ export const MessageFragmentDoc = {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
                     ],
                   },
                 },
@@ -10297,6 +10600,8 @@ export const MessageFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -10411,6 +10716,14 @@ export const MessageFragmentDoc = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -11237,105 +11550,6 @@ export const BlogMetaDocument = {
     },
   ],
 } as unknown as DocumentNode<BlogMetaQuery, BlogMetaQueryVariables>;
-export const GetBlogMuteStatusDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "GetBlogMuteStatus" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "blogId" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "String" },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "getBlogMuteStatus" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "blogId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "blogId" },
-                },
-              },
-            ],
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  GetBlogMuteStatusQuery,
-  GetBlogMuteStatusQueryVariables
->;
-export const ToggleMuteStatusForABlogDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "ToggleMuteStatusForABlog" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "toggleMuteStatusForABlogBlogId2" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "String" },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "toggleMuteStatusForABlog" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "blogId" },
-                value: {
-                  kind: "Variable",
-                  name: {
-                    kind: "Name",
-                    value: "toggleMuteStatusForABlogBlogId2",
-                  },
-                },
-              },
-            ],
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  ToggleMuteStatusForABlogMutation,
-  ToggleMuteStatusForABlogMutationVariables
->;
 export const GetAllGroupsForATenantDocument = {
   kind: "Document",
   definitions: [
@@ -12522,6 +12736,14 @@ export const OnDirectMessageDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
                     ],
                   },
                 },
@@ -12959,6 +13181,14 @@ export const DirectMessageDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
                     ],
                   },
                 },
@@ -13206,6 +13436,14 @@ export const PostDirectMessageDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -13799,6 +14037,8 @@ export const CreateNewMeetForStreamDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -13887,6 +14127,14 @@ export const CreateNewMeetForStreamDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -14044,6 +14292,8 @@ export const OnCreateNewMeetupDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -14132,6 +14382,14 @@ export const OnCreateNewMeetupDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -14266,6 +14524,8 @@ export const EditAMeetForStreamDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -14354,6 +14614,14 @@ export const EditAMeetForStreamDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -14738,6 +15006,490 @@ export const OnMentionDocument = {
   OnMentionSubscription,
   OnMentionSubscriptionVariables
 >;
+export const GetSpaceMuteStatusDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetSpaceMuteStatus" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "LeaveASpaceInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getSpaceMuteStatus" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetSpaceMuteStatusQuery,
+  GetSpaceMuteStatusQueryVariables
+>;
+export const MuteASpaceDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "MuteASpace" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "LeaveASpaceInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "muteASpace" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<MuteASpaceMutation, MuteASpaceMutationVariables>;
+export const LeaveASpaceDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "LeaveASpace" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "LeaveASpaceInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "leaveASpace" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<LeaveASpaceMutation, LeaveASpaceMutationVariables>;
+export const GetMuteStatusDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetMuteStatus" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getMuteStatus" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "mutedRoomList" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "mutedSpaceList" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "unMutedBlogList" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "unMutedMediaList" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "muteUserList" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "mutedRoomsWithSpace" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "room" } },
+                      { kind: "Field", name: { kind: "Name", value: "space" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetMuteStatusQuery, GetMuteStatusQueryVariables>;
+export const GetMediaMuteStatusDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetMediaMuteStatus" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "mediaId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getMediaMuteStatus" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "mediaId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "mediaId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetMediaMuteStatusQuery,
+  GetMediaMuteStatusQueryVariables
+>;
+export const ToggleMuteStatusForAMediaDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "ToggleMuteStatusForAMedia" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "toggleMuteStatusForAMediaMediaId2" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "toggleMuteStatusForAMedia" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "mediaId" },
+                value: {
+                  kind: "Variable",
+                  name: {
+                    kind: "Name",
+                    value: "toggleMuteStatusForAMediaMediaId2",
+                  },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  ToggleMuteStatusForAMediaMutation,
+  ToggleMuteStatusForAMediaMutationVariables
+>;
+export const GetBlogMuteStatusDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetBlogMuteStatus" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "blogId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getBlogMuteStatus" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "blogId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "blogId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetBlogMuteStatusQuery,
+  GetBlogMuteStatusQueryVariables
+>;
+export const ToggleMuteStatusForABlogDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "ToggleMuteStatusForABlog" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "toggleMuteStatusForABlogBlogId2" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "toggleMuteStatusForABlog" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "blogId" },
+                value: {
+                  kind: "Variable",
+                  name: {
+                    kind: "Name",
+                    value: "toggleMuteStatusForABlogBlogId2",
+                  },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  ToggleMuteStatusForABlogMutation,
+  ToggleMuteStatusForABlogMutationVariables
+>;
+export const GetUserMuteStatusDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetUserMuteStatus" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "userId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getUserMuteStatus" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "userId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "userId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetUserMuteStatusQuery,
+  GetUserMuteStatusQueryVariables
+>;
+export const MuteAUserDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "MuteAUser" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "userId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "muteAUser" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "userId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "userId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<MuteAUserMutation, MuteAUserMutationVariables>;
 export const NotificationsDocument = {
   kind: "Document",
   definitions: [
@@ -15590,6 +16342,14 @@ export const UserMessagesDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
                     ],
                   },
                 },
@@ -15624,6 +16384,8 @@ export const UserMessagesDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -15738,6 +16500,14 @@ export const UserMessagesDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -17041,11 +17811,6 @@ export const ShelfContentDocument = {
           { kind: "Field", name: { kind: "Name", value: "image" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "hash" } },
-          {
-            kind: "Field",
-            alias: { kind: "Name", value: "title" },
-            name: { kind: "Name", value: "name" },
-          },
           { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
           { kind: "Field", name: { kind: "Name", value: "location" } },
@@ -17277,11 +18042,6 @@ export const CreateNewMediaDataDocument = {
           { kind: "Field", name: { kind: "Name", value: "image" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "hash" } },
-          {
-            kind: "Field",
-            alias: { kind: "Name", value: "title" },
-            name: { kind: "Name", value: "name" },
-          },
           { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
           { kind: "Field", name: { kind: "Name", value: "location" } },
@@ -17547,11 +18307,6 @@ export const GetAMediaDataDocument = {
                 { kind: "Field", name: { kind: "Name", value: "linkType" } },
                 { kind: "Field", name: { kind: "Name", value: "blogId" } },
                 { kind: "Field", name: { kind: "Name", value: "hash" } },
-                {
-                  kind: "Field",
-                  alias: { kind: "Name", value: "title" },
-                  name: { kind: "Name", value: "name" },
-                },
                 { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
                 { kind: "Field", name: { kind: "Name", value: "location" } },
                 { kind: "Field", name: { kind: "Name", value: "size" } },
@@ -17616,11 +18371,6 @@ export const GetAMediaDataDocument = {
           { kind: "Field", name: { kind: "Name", value: "image" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "hash" } },
-          {
-            kind: "Field",
-            alias: { kind: "Name", value: "title" },
-            name: { kind: "Name", value: "name" },
-          },
           { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
           { kind: "Field", name: { kind: "Name", value: "location" } },
@@ -17816,11 +18566,6 @@ export const EditAMediaDataDocument = {
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "mediaType" } },
                 { kind: "Field", name: { kind: "Name", value: "hash" } },
-                {
-                  kind: "Field",
-                  alias: { kind: "Name", value: "title" },
-                  name: { kind: "Name", value: "name" },
-                },
                 { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
                 { kind: "Field", name: { kind: "Name", value: "location" } },
                 { kind: "Field", name: { kind: "Name", value: "size" } },
@@ -17885,11 +18630,6 @@ export const EditAMediaDataDocument = {
           { kind: "Field", name: { kind: "Name", value: "image" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "hash" } },
-          {
-            kind: "Field",
-            alias: { kind: "Name", value: "title" },
-            name: { kind: "Name", value: "name" },
-          },
           { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
           { kind: "Field", name: { kind: "Name", value: "location" } },
@@ -18060,105 +18800,6 @@ export const AddMediaRatingDocument = {
 } as unknown as DocumentNode<
   AddMediaRatingMutation,
   AddMediaRatingMutationVariables
->;
-export const GetMediaMuteStatusDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "GetMediaMuteStatus" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "mediaId" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "String" },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "getMediaMuteStatus" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "mediaId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "mediaId" },
-                },
-              },
-            ],
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  GetMediaMuteStatusQuery,
-  GetMediaMuteStatusQueryVariables
->;
-export const ToggleMuteStatusForAMediaDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "ToggleMuteStatusForAMedia" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "toggleMuteStatusForAMediaMediaId2" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "String" },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "toggleMuteStatusForAMedia" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "mediaId" },
-                value: {
-                  kind: "Variable",
-                  name: {
-                    kind: "Name",
-                    value: "toggleMuteStatusForAMediaMediaId2",
-                  },
-                },
-              },
-            ],
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  ToggleMuteStatusForAMediaMutation,
-  ToggleMuteStatusForAMediaMutationVariables
 >;
 export const GetAllMediaTagsForAArchiveDocument = {
   kind: "Document",
@@ -19323,184 +19964,6 @@ export const GetAllSpacesForAdminDocument = {
   GetAllSpacesForAdminQuery,
   GetAllSpacesForAdminQueryVariables
 >;
-export const GetSpaceMuteStatusDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "GetSpaceMuteStatus" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "input" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "LeaveASpaceInput" },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "getSpaceMuteStatus" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "input" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "input" },
-                },
-              },
-            ],
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  GetSpaceMuteStatusQuery,
-  GetSpaceMuteStatusQueryVariables
->;
-export const MuteASpaceDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "MuteASpace" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "input" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "LeaveASpaceInput" },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "muteASpace" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "input" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "input" },
-                },
-              },
-            ],
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<MuteASpaceMutation, MuteASpaceMutationVariables>;
-export const LeaveASpaceDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "LeaveASpace" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "input" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "LeaveASpaceInput" },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "leaveASpace" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "input" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "input" },
-                },
-              },
-            ],
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<LeaveASpaceMutation, LeaveASpaceMutationVariables>;
-export const GetMuteStatusDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "GetMuteStatus" },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "getMuteStatus" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "mutedRoomList" },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "mutedSpaceList" },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "unMutedBlogList" },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "unMutedMediaList" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<GetMuteStatusQuery, GetMuteStatusQueryVariables>;
 export const GetASpaceHubSettingDocument = {
   kind: "Document",
   definitions: [
@@ -20678,6 +21141,14 @@ export const SpaceMessageDocument = {
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "getPastMeetUp" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "Boolean" } },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -20793,6 +21264,14 @@ export const SpaceMessageDocument = {
                         name: { kind: "Name", value: "meetId" },
                       },
                     },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "getPastMeetUp" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "getPastMeetUp" },
+                      },
+                    },
                   ],
                 },
               },
@@ -20864,7 +21343,6 @@ export const SpaceMessageDocument = {
                         name: { kind: "Name", value: "mediaType" },
                       },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
-                      { kind: "Field", name: { kind: "Name", value: "title" } },
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "description" },
@@ -20957,6 +21435,14 @@ export const SpaceMessageDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
                     ],
                   },
                 },
@@ -20991,6 +21477,8 @@ export const SpaceMessageDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -21105,6 +21593,14 @@ export const SpaceMessageDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -21314,6 +21810,14 @@ export const OnSpaceMessageDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
                     ],
                   },
                 },
@@ -21348,6 +21852,8 @@ export const OnSpaceMessageDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -21462,6 +21968,14 @@ export const OnSpaceMessageDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -21671,6 +22185,14 @@ export const CreatePostDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
                     ],
                   },
                 },
@@ -21705,6 +22227,8 @@ export const CreatePostDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -21819,6 +22343,14 @@ export const CreatePostDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },
@@ -22028,6 +22560,14 @@ export const EditPostDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
                     ],
                   },
                 },
@@ -22062,6 +22602,8 @@ export const EditPostDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -22176,6 +22718,14 @@ export const EditPostDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
                       },
                     ],
                   },

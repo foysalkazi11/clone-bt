@@ -15,11 +15,12 @@ import {
 } from "@fortawesome/pro-light-svg-icons";
 import { useQuery, useMutation } from "@apollo/client";
 import notification from "@atomic/atoms/Notification.component";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import {
   GET_MEDIA_MUTE_STATUS,
   TOGGLE_MUTE_STATUS_FOR_MEDIA,
-} from "@graphql/shelf.graphql";
-import { SearchParams } from "@atomic/organism/Threads/types/enums";
+} from "@graphql/mute.graphql";
+import { useMuteStatus } from "context/Mute.context";
 
 const MediaComments = ({ params, searchParams }: PageProps) => {
   const { tenant, space, archiveId } = params;
@@ -47,6 +48,7 @@ const MediaComments = ({ params, searchParams }: PageProps) => {
     variables: { mediaId },
   });
   const [toggleMuteSpaceMedia] = useMutation(TOGGLE_MUTE_STATUS_FOR_MEDIA);
+  const { updateMuteStatus } = useMuteStatus();
 
   //handle mute media
   const handleMuteMedia = useCallback(
@@ -55,6 +57,14 @@ const MediaComments = ({ params, searchParams }: PageProps) => {
       try {
         await toggleMuteSpaceMedia({
           variables: { toggleMuteStatusForAMediaMediaId2: mediaId },
+          // onCompleted(data, clientOptions) {
+          //   if (data.toggleMuteStatusForAMedia === undefined) return;
+          //   updateMuteStatus(
+          //     "unMutedMediaList",
+          //     mediaId,
+          //     !data.toggleMuteStatusForAMedia,
+          //   );
+          // },
           update: (cache, result) => {
             if (result.data?.toggleMuteStatusForAMedia === undefined) return;
             cache.writeQuery({
@@ -64,6 +74,11 @@ const MediaComments = ({ params, searchParams }: PageProps) => {
                 getMediaMuteStatus: result.data?.toggleMuteStatusForAMedia,
               },
             });
+            updateMuteStatus(
+              "unMutedMediaList",
+              mediaId,
+              !result.data?.toggleMuteStatusForAMedia,
+            );
           },
         });
         notification(
@@ -78,7 +93,11 @@ const MediaComments = ({ params, searchParams }: PageProps) => {
         );
       }
     },
-    [toggleMuteSpaceMedia, mediaMuteStatus?.getMediaMuteStatus],
+    [
+      toggleMuteSpaceMedia,
+      mediaMuteStatus?.getMediaMuteStatus,
+      updateMuteStatus,
+    ],
   );
 
   // mute menu

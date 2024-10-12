@@ -8,11 +8,18 @@ import {
   ParticipantView,
   ScreenShareView,
   useMeetup,
+  useMeetupParticipant,
 } from "@bigtopa/meetup-react";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { MeetStatusEnum } from "@type/graphql";
 import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
+import { useUser } from "context/Auth.context";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { faMicrophone } from "@fortawesome/pro-light-svg-icons";
+import { faMicrophoneSlash } from "@fortawesome/pro-solid-svg-icons";
+import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import { useGridLayout } from "hooks/interface/meet/useGridLayout";
 
 const MeetHome = () => {
   const [join, setJoin] = useState(false);
@@ -20,16 +27,19 @@ const MeetHome = () => {
   const { space, room, meetup } = useParams();
   const navigate = useNavigation();
   const router = useRouter();
+  const { id } = useUser();
+  const gridRef = React.useRef<HTMLDivElement>(null);
+  const { ref, rows, columns } = useGridLayout(gridRef);
 
   const handleUpdateMeetStatus = useUpdateMeetStatus();
 
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
 
-  console.log({
-    localParticipant: state.localParticipant,
-    remoteParticipant: state.remoteParticipant,
-  });
+  // console.log({
+  //   localParticipant: state.localParticipant,
+  //   remoteParticipant: state.remoteParticipant,
+  // });
 
   const streamRoute = navigate.toSpace(
     {
@@ -45,7 +55,10 @@ const MeetHome = () => {
         (space as string) || "",
       );
       setJoin(true);
-      handleUpdateMeetStatus({ meetStatus: MeetStatusEnum.Started });
+      handleUpdateMeetStatus({
+        meetStatus: MeetStatusEnum.Started,
+        participants: [id],
+      });
     } catch (error: any) {
       notification(
         "error",
@@ -53,7 +66,7 @@ const MeetHome = () => {
       );
       router.push(streamRoute);
     }
-  }, [actions, meetup, router, streamRoute, space, handleUpdateMeetStatus]);
+  }, [actions, meetup, router, streamRoute, space, handleUpdateMeetStatus, id]);
 
   const handleLeave = async () => {
     try {
@@ -80,54 +93,81 @@ const MeetHome = () => {
     );
   }
 
+  console.log({ rows, columns });
+  //${isSingleParticipant ? styles.singleParticipant : ""}
   return (
     <div
-      className={`${styles.meetupParticipantContainer} ${
-        isSingleParticipant ? styles.singleParticipant : ""
-      }`}
+      className={`${styles.meetupParticipantContainer} 
+      `}
+      // ref={ref}
     >
       {state.localParticipant && (
         <MeetupParticipantProvider participant={state.localParticipant}>
-          <ParticipantView
-            containerClassName={`${styles.meetupParticipantContainer__participantContainer}`}
-            className={styles.meetupParticipantContainer__participant}
-            noVideoOverlay={
-              <img
-                src="/placeholder/user_placeholder.webp"
-                className={styles.meetupParticipantContainer__userPlaceholder}
-                alt="img"
-              />
-            }
-          />
-
-          <ScreenShareView
-            className={styles.meetupParticipantContainer__participant}
-          />
+          <ParticipantViewContainer />
         </MeetupParticipantProvider>
       )}
 
       {state.remoteParticipant &&
         state.remoteParticipant.map((participant, index) => (
-          <MeetupParticipantProvider key={index} participant={participant}>
-            <ParticipantView
-              containerClassName={
-                styles.meetupParticipantContainer__participantContainer
-              }
-              className={styles.meetupParticipantContainer__participant}
-              noVideoOverlay={
-                <img
-                  src="/placeholder/user_placeholder.webp"
-                  className={styles.meetupParticipantContainer__userPlaceholder}
-                  alt="img"
-                />
-              }
-            />
-
-            <ScreenShareView
-              className={styles.meetupParticipantContainer__participant}
-            />
+          <MeetupParticipantProvider
+            key={participant?.name + "." + index}
+            participant={participant}
+          >
+            <ParticipantViewContainer />
           </MeetupParticipantProvider>
         ))}
+    </div>
+  );
+};
+
+type ParticipantViewContainerProps = {
+  containerStyle?: React.CSSProperties;
+};
+
+const ParticipantViewContainer = ({
+  containerStyle = {},
+}: ParticipantViewContainerProps) => {
+  const { state } = useMeetupParticipant();
+  const userInfo = state.participant?.metadata
+    ? JSON.parse((state.participant?.metadata as string) || "")
+    : {};
+
+  return (
+    <>
+      <ParticipantView
+        containerClassName={`${styles.meetupParticipantContainer__participantContainer} ${state?.isSpeaking ? styles["meetupParticipantContainer__participantContainer--isSpeaking"] : ""}`}
+        containerStyle={containerStyle}
+        className={styles.meetupParticipantContainer__participant}
+        noVideoOverlay={
+          <div className={styles.meetupParticipantContainer__userPlaceholder}>
+            <Avatar src={userInfo?.image} size={150} />
+          </div>
+        }
+      >
+        <UserInfoBar />
+      </ParticipantView>
+      {state?.isScreenShared && (
+        <ScreenShareView
+          className={styles.meetupParticipantContainer__participant}
+        />
+      )}
+    </>
+  );
+};
+
+const UserInfoBar = () => {
+  const { state } = useMeetupParticipant();
+  // const userInfo = JSON.parse((state.participant?.metadata as string) || "");
+  // console.log({ userInfo });
+
+  return (
+    <div className={`${styles.meetupParticipantContainer__infoBar}`}>
+      <div
+        className={`${styles.meetupParticipantContainer__infoBar__userName}`}
+      >
+        {state.isAudioMuted && <Icon icon={faMicrophoneSlash} />}
+        <span>{state.participant?.name || state?.title}</span>
+      </div>
     </div>
   );
 };

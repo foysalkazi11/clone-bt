@@ -2,17 +2,19 @@ import { useApolloClient } from "@apollo/client";
 import {
   addCommentToMedia,
   addMessageToThread,
-  handleToUpdateCacheMessage,
+  //handleToUpdateCacheMessage,
 } from "@graphql/cache/_thread";
 import { SUBSCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
 import { OnSpaceMessageSubscription } from "@type/graphql";
 import { useUser } from "context/Auth.context";
 
 import { useCallback } from "react";
+import useUpdateCacheMessage from "./useUpdateCacheMessage";
 
 const useSubscribe = (space: string, subscribeToMore: any) => {
   const { id } = useUser();
   const { cache } = useApolloClient();
+  const handleToUpdateCacheMessage = useUpdateCacheMessage();
   const onSubscribe = useCallback(() => {
     subscribeToMore({
       document: SUBSCRIBE_SPACE_MESSAGE,
