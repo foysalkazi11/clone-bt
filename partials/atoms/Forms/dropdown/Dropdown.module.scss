@@ -6,7 +6,7 @@
     left: 0;
     top: 50%;
     transform: translateY(-50%);
-    background-color: var(--background);
+    background-color: var(--background-light);
     color: gray;
     padding: 0 0.3rem;
     margin: 0 1.5rem;
@@ -24,6 +24,7 @@
     color: gray;
     width: 100%;
     transition: 0.1s ease-out;
+    background-color: var(--background-light);
   }
   select:focus {
     border-color: var(--primary, #fe5d1f);

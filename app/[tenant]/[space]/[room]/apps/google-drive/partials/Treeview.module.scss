@@ -27,6 +27,12 @@
     &:hover {
       background-color: var(--background-dark);
     }
+    &--open {
+      color: var(--primary);
+      svg {
+        color: var(--primary);
+      }
+    }
   }
   &__folder {
     display: inline-block;

@@ -10,23 +10,25 @@ import DataTable from "./partials/DataTable.component";
 import { useUser } from "context/Auth.context";
 import axios from "library/axios";
 import { useTenant } from "context/Tenant.context";
-import Combobox from "@atomic/atoms/Forms/combobox/Combobox.component";
-import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
+import Breadcrumb from "app/[tenant]/[space]/[room]/apps/google-drive/partials/Breadcrumb";
+
 interface GoogleDriveProps {
   searchParams: {
     folder: string;
   };
 }
 const GoogleDrive = ({ searchParams }: GoogleDriveProps) => {
-  const { folder } = searchParams;
+  const { folder = "home" } = searchParams;
   const { token } = useUser();
   const { slug: tenant } = useTenant();
 
   const [files, setFiles] = useState([]);
+  const [breadcrumbs, setBreadcrumbs] = useState([]);
+
   useEffect(() => {
     if (!folder || !token) return;
     axios
-      .get(`drive/folders/${folder}`, {
+      .get(`drive/folders/${folder}?queryType=files&rootName=my-drive`, {
         headers: {
           Authorization: token,
           Tenant: tenant,
@@ -35,6 +37,7 @@ const GoogleDrive = ({ searchParams }: GoogleDriveProps) => {
       })
       .then((res) => {
         setFiles(res.data.data.file?.items);
+        setBreadcrumbs(res.data.data.breadcrumbs);
       });
   }, [folder, tenant, token]);
 
@@ -48,6 +51,7 @@ const GoogleDrive = ({ searchParams }: GoogleDriveProps) => {
         <IconButton icon={faSearch} variant="outline" />
       </Actionbar>
       <div className={styles.table__details}>
+        <Breadcrumb breadcrumbs={breadcrumbs} />
         <DataTable files={files} />
       </div>
     </Fragment>

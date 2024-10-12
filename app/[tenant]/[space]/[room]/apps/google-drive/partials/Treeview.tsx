@@ -10,14 +10,13 @@ import {
   faComputer,
   faDiscDrive,
   faFolder,
+  faFolderOpen,
   faHome,
 } from "@fortawesome/pro-solid-svg-icons";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import axios from "library/axios";
-import { AxiosHeaders } from "axios";
 import { useTenant } from "context/Tenant.context";
-import { Tenant } from "../../../../../../../types/server/graphql";
 
 interface TreeNode {
   id: string;
@@ -36,20 +35,8 @@ const fetchChildren = async (
   nodeId: string,
   headers: { [key: string]: string },
 ): Promise<TreeNode[]> => {
-  if (nodeId === "my-drive") {
-    return await axios
-      .get("drive/my-drive", {
-        headers,
-      })
-      .then((res) =>
-        res.data.data.folder?.items.map((item: any) => ({
-          id: item.id,
-          name: item.name,
-        })),
-      );
-  }
   return await axios
-    .get(`drive/folders/${nodeId}`, {
+    .get(`drive/folders/${nodeId}?queryType=folders`, {
       headers,
     })
     .then((res) => {
@@ -67,7 +54,11 @@ const TreeNodeComponent: React.FC<TreeNodeProps> = React.memo(
   ({ node, level = 0, maxDepth = Infinity }) => {
     const { token } = useUser();
     const { slug: tenant } = useTenant();
+
     const pathName = usePathname();
+    const searchParams = useSearchParams();
+    const folder = searchParams.get("folder");
+    const isFolderOpened = folder === node.id;
 
     const [isOpen, setIsOpen] = useState<boolean>(false);
     const [children, setChildren] = useState<TreeNode[]>([]);
@@ -93,7 +84,9 @@ const TreeNodeComponent: React.FC<TreeNodeProps> = React.memo(
 
     return (
       <div className={styles.node} style={{ marginLeft: level * 16 }}>
-        <div className={styles.node__content}>
+        <div
+          className={`${styles.node__content} ${isFolderOpened ? styles["node__content--open"] : ""}`}
+        >
           <button className={styles.node__expand} onClick={handleToggle}>
             {node.isLeaf ? (
               <span className={styles["node__expand--placeholder"]}></span>
@@ -104,12 +97,15 @@ const TreeNodeComponent: React.FC<TreeNodeProps> = React.memo(
             )}
           </button>
           <Link
-            className={styles.node__folder}
             shallow
             href={`${pathName}/?folder=${node.id}`}
+            className={styles.node__folder}
           >
             <span className={styles.node__icon}>
-              <Icon icon={node.icon || faFolder} size={18} />
+              <Icon
+                icon={node.icon || (isFolderOpened ? faFolderOpen : faFolder)}
+                size={18}
+              />
             </span>
             <span>{node.name}</span>
           </Link>

@@ -1,82 +1,31 @@
 import React from "react";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { faBtSpace } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
-import { faChevronRight, faDoorOpen } from "@fortawesome/pro-regular-svg-icons";
-import { faHome } from "@fortawesome/pro-solid-svg-icons";
-import { SPACE_ICON } from "data/spaces";
-
-import styles from "./Breadcrumb.module.scss";
-import { GET_BREADCRUMB } from "@graphql/application.graphql";
-import { getClient } from "library/apollo/server";
+import { faChevronRight } from "@fortawesome/pro-regular-svg-icons";
 import Link from "next/link";
 
-const Breadcrumb = async (props: Params) => {
-  const { tenant, space, room, breakoutRoom, meetup } = props;
-
-  const isHome = space === "home";
-  const isRoom = room !== "room";
-
-  const client = getClient();
-  const { data } = await client.query({
-    query: GET_BREADCRUMB,
-    variables: {
-      space: space,
-      room: isRoom ? room : "",
-      meetup,
-      bRoom: breakoutRoom,
-    },
-  });
-
-  const breadcrumb = data.getBreadCrumb || {
-    space: null,
-    room: null,
-    meetup: null,
-    bRoom: null,
-  };
-
+import styles from "./Breadcrumb.module.scss";
+import { usePathname } from "next/navigation";
+export interface IBreadcrumb {
+  id: string;
+  name: string;
+}
+const Breadcrumb = (props: { breadcrumbs: IBreadcrumb[] }) => {
+  const { breadcrumbs } = props;
+  const pathName = usePathname();
   return (
     <div className={styles.breadcrumbs}>
-      <Link href={`/${tenant}`}>
-        <Icon icon={faHome} size={16} />
-      </Link>
-      <Link
-        className={isHome ? styles.active : ""}
-        href={`/${tenant}/home/meetups`}
-      >
-        <Icon icon={faChevronRight} size={16} />
-        <div>
-          <Icon icon={faBtSpace} size={16} className="mr-5" />
-          Space Hub
-        </div>
-      </Link>
-      {!isHome && (
-        <Link
-          className={Boolean(room || meetup) ? "" : styles.active}
-          href={`/${tenant}/${space}/participants`}
-        >
-          <Icon icon={faChevronRight} size={16} />
-          <div>
-            <Icon
-              icon={SPACE_ICON[breadcrumb.space.spaceType.toLocaleUpperCase()]}
-              size={16}
-              className="mr-5"
-            />
-            {breadcrumb.space.name}
-          </div>
-        </Link>
-      )}
-      {isRoom && breadcrumb.room && (
-        <Link
-          className={meetup ? "" : styles.active}
-          href={`/${tenant}/${space}/rooms/${room}/participants`}
-        >
-          <Icon icon={faChevronRight} size={16} />
-          <div>
-            <Icon icon={faDoorOpen} size={16} className="mr-5" />
-            {breadcrumb.room.name}
-          </div>
-        </Link>
-      )}
+      {breadcrumbs &&
+        breadcrumbs.length > 0 &&
+        breadcrumbs.map((breadcrumb, index) => (
+          <Link
+            href={`${pathName}/?folder=${breadcrumb.id}`}
+            key={breadcrumb.id}
+            className={index + 1 === breadcrumbs.length ? styles.active : ""}
+          >
+            {index === 0 ? null : <Icon icon={faChevronRight} size={16} />}
+            <div>{breadcrumb.name.trim()}</div>
+          </Link>
+        ))}
     </div>
   );
 };
