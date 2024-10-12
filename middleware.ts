@@ -26,7 +26,6 @@ export async function middleware(request: NextRequest) {
     session?.tokens?.accessToken !== undefined;
 
   if (loggedIn) {
-    console.log("************||||||||##########************");
     // Redirecting to tenant dashboard if the user tries to visit non-tenant specific auth pages
     if (GLOBAL_AUTH_PAGES.includes(pathname))
       return NextResponse.redirect(new URL(`/account/dashboard`, request.url));

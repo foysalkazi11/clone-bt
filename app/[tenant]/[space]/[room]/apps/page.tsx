@@ -1,6 +1,6 @@
 "use client";
 import { useSpace } from "context/Space.context";
-import React, { Fragment, useEffect, useState } from "react";
+import React, { Fragment, useCallback, useEffect, useState } from "react";
 import styles from "./page.module.scss";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
@@ -14,8 +14,10 @@ import axios from "library/axios";
 import { useTenant } from "context/Tenant.context";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import { useRouter } from "next/navigation";
 
 const AppsPage = ({ params }: { params: Params }) => {
+  const router = useRouter();
   const navigation = useNavigation();
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
@@ -25,7 +27,7 @@ const AppsPage = ({ params }: { params: Params }) => {
   const { token } = useUser();
   const { slug: tenant } = useTenant();
 
-  const onOpenApps = async (app: IApp) => {
+  const onOpenDrive = async () => {
     const response = await axios.get("/drive/auth/url", {
       headers: {
         Authorization: token,
@@ -40,7 +42,7 @@ const AppsPage = ({ params }: { params: Params }) => {
       const left = (window.innerWidth - width) / 2;
       const top = (window.innerHeight - height) / 2;
       const popupWindow = window.open(
-        url, // Assuming you have a page at /popup for the popup window
+        url,
         "PopupWindow",
         `width=${width},height=${height},left=${left},top=${top}`,
       );
@@ -51,29 +53,66 @@ const AppsPage = ({ params }: { params: Params }) => {
     }
   };
 
-  const handlePopupMessage = (event: MessageEvent) => {
-    const expectedOrigin = window.location.origin;
-    if (event.origin === expectedOrigin) {
-      const { success, data } = event.data as FrameMessage;
-      if (success) {
-        console.log(data.token);
-        localStorage.setItem("drive_token", data.token);
-        navigation.toSpace({
-          page: routes.library.apps,
-          extension: ["google-drive"],
-        });
+  const handlePopupMessage = useCallback(
+    (event: MessageEvent) => {
+      const expectedOrigin = window.location.origin;
+      if (event.origin === expectedOrigin) {
+        const { type, success, data, error } = event.data as FrameMessage;
+        if (!success) return console.log(error.message);
+        if (type === "Google_Drive") {
+          localStorage.setItem("drive_token", data.token);
+          router.push(
+            navigation.toSpace({
+              page: routes.library.apps,
+              extension: ["google-drive"],
+            }),
+          );
+        } else if (type === "Notion") {
+          localStorage.setItem("notion_token", data.token);
+          router.push(
+            navigation.toSpace({
+              page: routes.library.apps,
+              extension: ["notion"],
+            }),
+          );
+        }
+      } else {
+        console.error("Origin mismatch: Ignoring message");
       }
-    } else {
-      console.error("Origin mismatch: Ignoring message");
-    }
-  };
+    },
+    [navigation, router],
+  );
 
   useEffect(() => {
     return () => {
       window.removeEventListener("message", handlePopupMessage);
     };
-  }, []);
+  }, [handlePopupMessage]);
 
+  const onOpenNotion = () => {
+    if (typeof window !== "undefined") {
+      const width = 600;
+      const height = 710;
+      const left = (window.innerWidth - width) / 2;
+      const top = (window.innerHeight - height) / 2;
+      const popupWindow = window.open(
+        "https://api.notion.com/v1/oauth/authorize?client_id=115d872b-594c-8071-aebf-0037f1d352cb&response_type=code&owner=user&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fintegration%2Fnotion",
+        "PopupWindow",
+        `width=${width},height=${height},left=${left},top=${top}`,
+      );
+
+      if (popupWindow) {
+        window.addEventListener("message", handlePopupMessage);
+      }
+    }
+  };
+  const onOpenApps = (app: IApp) => {
+    if (app.name === "Notion") {
+      onOpenNotion();
+    } else if (app.name === "Google Drive") {
+      onOpenDrive();
+    }
+  };
   return (
     <Fragment>
       <Actionbar hasSearch title="Apps">
