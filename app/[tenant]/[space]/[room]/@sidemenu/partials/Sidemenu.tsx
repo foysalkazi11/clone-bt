@@ -8,6 +8,7 @@ import {
   faHome,
 } from "@fortawesome/pro-solid-svg-icons";
 import React, { useState } from "react";
+import { faSpacesSolid } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
 import styles from "./Sidemenu.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -35,7 +36,7 @@ const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
 
 const PARENT_MENU_ICONS = {
-  Spaces: faGridRound,
+  Spaces: faSpacesSolid,
   Library: faBooks,
   Settings: faGear,
 };

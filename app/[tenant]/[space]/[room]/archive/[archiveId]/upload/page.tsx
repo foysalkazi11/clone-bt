@@ -56,7 +56,7 @@ const ArchiveListPage = ({
 
   // link upload to backend
   const onLinkUploadToBacked = async (linkInfos: TLinkInfo[]) => {
-    const links: NewMediaDataInput["files"] = linkInfos?.map((link) => {
+    const links: NewMediaDataInput["files"] = linkInfos?.map((linkInfo) => {
       const {
         __typename,
         isUpdatedBackend,
@@ -64,23 +64,26 @@ const ArchiveListPage = ({
         title,
         _id,
         url,
+        link,
         ...rest
-      } = link;
-      return {
+      } = linkInfo;
+
+      const file: MediaFileInput = {
         ...rest,
         name: title,
         linkType: LinkTypeEnum.Link,
         // thumbnail: rest.image || "",
-        url: rest.link || "",
+        url: link || "",
         mediaType: MediaTypeEnum.Link,
         platform: {
           name: platform?.name,
           favicon: platform?.favicon,
         },
         linkMetaData: {
-          canonicalUrl: url || rest.link || "",
+          canonicalUrl: url || link || "",
         },
       };
+      return file;
     });
 
     try {

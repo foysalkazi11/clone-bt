@@ -11,7 +11,7 @@ import {
 } from "@type/graphql";
 
 const useCreateNewMediaData = () => {
-  const [updateShelf] = useMutation(CREATE_NEW_MEDIA_DATA);
+  const [updateShelf, { loading }] = useMutation(CREATE_NEW_MEDIA_DATA);
   const updateShelfData = useUpdateShelfDate();
   const addToNewMediaData = async (input: NewMediaDataInput) => {
     await updateShelf({

@@ -52,7 +52,7 @@ const defaultMeetupDetails: TMeetupDetails = {
 const CreateMeetupNow = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
   const { space, room, tenant } = useParams();
   const { id: userId } = useUser();
-  const { actions } = useMeetup();
+  const { actions, service } = useMeetup();
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
   const [crateMeetupLoading, setCreateMeetupLoading] = React.useState(false);
   const [createNewMeetupForStream] = useMutation(CREATE_NEW_MEET_FOR_STREAM, {
@@ -104,9 +104,9 @@ const CreateMeetupNow = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
 
     try {
       setCreateMeetupLoading(true);
-      const response = await actions.createMeetup(dataToSend);
+      const response = await service.createMeetup(dataToSend);
       await handleCreateMeetupForStream({
-        // @ts-ignore
+        //@ts-expect-error
         meetId: response.data._id || response.data.id || "",
         name: response.data.title,
         description: response.data.description || "",

@@ -108,7 +108,7 @@ const ContentEdit = ({ params, searchParams }: PageProps) => {
   const backRoute = toSpace(
     {
       page: "archive",
-      extension: [archiveId],
+      extension: [archiveId, "details", mediaId],
       queryParams: paramsMediaId
         ? {
             [SearchParams.MEDIA_ID]: paramsMediaId,

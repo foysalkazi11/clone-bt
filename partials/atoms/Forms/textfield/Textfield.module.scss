@@ -7,7 +7,7 @@
     left: 0;
     top: 50%;
     transform: translateY(-50%);
-    background-color: var(--background);
+    background-color: transparent;
     color: gray;
     padding: 0 0.3rem;
     margin: 0 1.5rem;
@@ -33,6 +33,7 @@
     color: var(--primary, #fe5d1f);
     top: 0;
     transform: translateY(-50%) scale(0.9);
+    background-color: var(--background);
   }
   &__input__secondary:focus {
     border-color: var(--secondary);
@@ -41,10 +42,12 @@
     color: var(--secondary);
     top: 0;
     transform: translateY(-50%) scale(0.9);
+    background-color: var(--background);
   }
   &__input:not(:placeholder-shown) + label {
     top: 0;
     transform: translateY(-50%) scale(0.9);
+    background-color: var(--background);
   }
 
   &__errorMessage {
