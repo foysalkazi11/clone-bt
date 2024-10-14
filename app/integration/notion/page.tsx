@@ -1,35 +1,54 @@
 "use client";
-import { redirect, useSearchParams } from "next/navigation";
+import { useUser } from "context/Auth.context";
+import axios from "library/axios";
+import { useSearchParams } from "next/navigation";
 import React, { useEffect } from "react";
-import axios from "axios";
 
 const NotionIntegration = () => {
+  const { token } = useUser();
   const searchParams = useSearchParams();
+  const code = searchParams.get("code");
 
   useEffect(() => {
-    const code = searchParams.get("code");
-
+    if (!code) return;
     const exchangeCodeForToken = async (code: string) => {
       try {
         const response = await axios.post(
-          "http://localhost:3001/api/v1/notion",
+          "/notion/auth/session",
           {
             code,
           },
+          {
+            headers: {
+              Authorization: token,
+            },
+          },
         );
-        // window.opener.postMessage("XXX+++++XXX", window.location.origin);
-        console.log(response.data.data.access_token);
-        sessionStorage.setItem("notion_token", response.data.data.access_token);
+        const message: FrameMessage = {
+          type: "Notion",
+          success: true,
+          data: { token: response.data.data.access_token },
+          error: null,
+        };
+        console.log(message);
+        window.opener.postMessage(message, window.location.origin);
       } catch (error) {
-        console.error("Error exchanging code for token:", error);
+        const message: FrameMessage = {
+          type: "Notion",
+          success: false,
+          data: null,
+          error: error,
+        };
+        window.opener.postMessage(message, window.location.origin);
       }
+      window.close();
     };
     if (code) {
       exchangeCodeForToken(code);
     }
-  }, [searchParams]);
+  }, [code, token]);
 
-  return <div>Authenticating...</div>;
+  return <div>Connecting with the Notion...</div>;
 };
 
 export default NotionIntegration;

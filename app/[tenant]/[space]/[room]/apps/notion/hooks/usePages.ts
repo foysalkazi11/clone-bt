@@ -1,16 +1,25 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { PAGE_DATA } from "data/page";
+import axios from "library/axios";
+import { useTenant } from "context/Tenant.context";
+import { useUser } from "context/Auth.context";
 
 const usePages = () => {
+  const { token } = useUser();
+  const { slug: tenant } = useTenant();
   const [pages, setPages] = useState(null);
   useEffect(() => {
-    const token = sessionStorage.getItem("notion_token");
-    const response = axios.post("http://localhost:8080/notion/pages", {
-      token,
-    });
-    console.log(response);
-  }, []);
+    axios
+      .get("notion/pages", {
+        headers: {
+          Authorization: token,
+          Tenant: tenant,
+          "x-notion-access-token": localStorage.getItem("notion_token"),
+        },
+      })
+      .then((res) => setPages(res.data.data));
+  }, [tenant, token]);
+  console.log(pages);
   return PAGE_DATA;
 };
 

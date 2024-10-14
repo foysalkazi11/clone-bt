@@ -55,6 +55,13 @@ declare global {
     onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
     onBlur?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   };
+
+  type FrameMessage = {
+    type: "Notion" | "Google_Drive";
+    error: any | null;
+    data: any | null;
+    success: boolean;
+  };
 }
 
 interface Content {

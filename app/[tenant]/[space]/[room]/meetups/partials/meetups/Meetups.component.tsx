@@ -63,7 +63,7 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
         error?.response?.data?.message || "Error getting  meetups",
       );
     }
-  }, [actions, space]);
+  }, [space, service]);
 
   React.useEffect(() => {
     handleGetMeetups();

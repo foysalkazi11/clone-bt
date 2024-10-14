@@ -1,0 +1,52 @@
+"use client";
+import { useUser } from "context/Auth.context";
+import axios from "library/axios";
+import { useSearchParams } from "next/navigation";
+import React, { useEffect } from "react";
+
+const GoogleDriveIntegration = () => {
+  const { token } = useUser();
+  const searchParams = useSearchParams();
+  const code = searchParams.get("code");
+  useEffect(() => {
+    if (!code) return;
+    const exchangeCodeForToken = async (code: string) => {
+      try {
+        const response = await axios.post(
+          "/drive/auth/session",
+          {
+            code,
+          },
+          {
+            headers: {
+              Authorization: token,
+            },
+          },
+        );
+        const message: FrameMessage = {
+          type: "Google_Drive",
+          success: true,
+          data: { token: response.data.access_token },
+          error: null,
+        };
+        window.opener.postMessage(message, window.location.origin);
+      } catch (error) {
+        const message: FrameMessage = {
+          type: "Google_Drive",
+          success: false,
+          data: null,
+          error: error,
+        };
+        window.opener.postMessage(message, window.location.origin);
+      }
+      window.close();
+    };
+    if (code) {
+      exchangeCodeForToken(code);
+    }
+  }, [code, token]);
+
+  return <div>Connecting with the Google Drive...</div>;
+};
+
+export default GoogleDriveIntegration;

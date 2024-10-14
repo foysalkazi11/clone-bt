@@ -1,13 +1,11 @@
-import { CREATE_USER } from "@graphql/user.graphql";
 import { RoleType } from "@type/graphql";
 import { getSession } from "library/amplify";
-import { getClient } from "library/apollo/server";
 import { NextResponse, NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
   const response = NextResponse.next();
 
-  const { pathname, basePath } = request.nextUrl;
+  const { pathname } = request.nextUrl;
   response.headers.set("Pathname", pathname);
 
   // Filtering only document type network request
@@ -34,6 +32,9 @@ export async function middleware(request: NextRequest) {
 
     const email = session?.tokens?.idToken?.payload?.email as string;
 
+    const token = session?.tokens?.idToken?.toString() || "global";
+    response.headers.set("token", token);
+
     // For non-tenant specific protected pages like tenant dashboard
     if (GLOBAL_PROTECTED_PAGES.includes(pathname)) {
       response.headers.set("email", email);
@@ -51,9 +52,6 @@ export async function middleware(request: NextRequest) {
       return tenantRedirect;
     }
 
-    const token = session?.tokens?.idToken?.toString() || "global";
-    response.headers.set("token", token);
-
     // If the user exists in this tenant and is logged in
     if (user) {
       response.headers.set("id", user?.uId);
@@ -68,13 +66,13 @@ export async function middleware(request: NextRequest) {
       else return tenantRedirect;
     }
   } else {
-    // If the user is accessing non-tenant specific public pages
-    if (isPublicPath(pathname, tenant)) return response;
-    // If the user is accessing non-tenant specific restricted pages
-    else if (GLOBAL_PROTECTED_PAGES.includes(pathname))
-      return NextResponse.redirect(new URL(`/account/join`, request.url));
-    // If the user is accessing tenant specific restricted pages
-    else return tenantRedirect;
+    // // If the user is accessing non-tenant specific public pages
+    // if (isPublicPath(pathname, tenant)) return response;
+    // // If the user is accessing non-tenant specific restricted pages
+    // else if (GLOBAL_PROTECTED_PAGES.includes(pathname))
+    //   return NextResponse.redirect(new URL(`/account/join`, request.url));
+    // // If the user is accessing tenant specific restricted pages
+    // else return tenantRedirect;
   }
 }
 
@@ -104,6 +102,7 @@ const GLOBAL_PROTECTED_PAGES = [
   "/account/dashboard",
   "/account/complete-profile",
   `/integration/notion`,
+  `/integration/google-drive`,
 ];
 
 // To handle only tenant specific auth pages
