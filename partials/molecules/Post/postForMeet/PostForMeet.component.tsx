@@ -179,11 +179,15 @@ const PostForMeet = (props: PostProps) => {
       <button onClick={() => navigate("right", participantURL)}>
         {/* <Link href={participantURL}></Link> */}
         <IconButton
-          size={40}
+          size={36}
           variant="primary"
           icon={faPlay}
           className="mr-20"
-          style={{ cursor: "default" }}
+          style={{
+            cursor: "default",
+            border: "4px solid var(--background-dark)",
+          }}
+          iconSize={14}
         />
         {/* <Avatar
             size="4rem"
@@ -315,10 +319,12 @@ export const MeetUpStatus = ({
   meetInfo: BasicMeetup;
 }): React.ReactNode => {
   if (!meetInfo) return "";
-
   let status = "";
   switch (meetInfo.meetStatus) {
-    case MeetStatusEnum.Created || MeetStatusEnum.Started:
+    case MeetStatusEnum.Created:
+      status = "Now, Today";
+      break;
+    case MeetStatusEnum.Started:
       status = "Now, Today";
       break;
     case MeetStatusEnum.Closed:

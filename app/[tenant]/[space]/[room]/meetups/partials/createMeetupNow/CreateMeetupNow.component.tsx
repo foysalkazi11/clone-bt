@@ -106,7 +106,7 @@ const CreateMeetupNow = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
       setCreateMeetupLoading(true);
       const response = await service.createMeetup(dataToSend);
       await handleCreateMeetupForStream({
-        //@ts-expect-error
+        //@ts-ignore
         meetId: response.data._id || response.data.id || "",
         name: response.data.title,
         description: response.data.description || "",
