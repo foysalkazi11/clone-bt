@@ -45,6 +45,7 @@ import MediaRollOverInfo from "./partials/MediaRollOverInfo.component";
 import getUserName from "utils/string/userName";
 import Viewer, { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import { getPlaceholderImage } from "utils/image/getImage";
+import notification from "@atomic/atoms/Notification.component";
 
 export type Content = ContentsQuery["listUserFileBundle"]["mediaData"][number];
 //type Content = MediaDataType;
@@ -86,6 +87,39 @@ const ContentList = (props: ContentListProps) => {
   const navigate = useNavigation();
   const searchParams: any = useSearchParams();
   const paramsMediaId = searchParams.get("mediaId");
+
+  const addMediaToShelf = React.useCallback(
+    (media: Content, shelveId: string, isExist: boolean) => {
+      const { _id, spaceInfo, createdAt } = media;
+
+      if (isExist) {
+        notification("info", "Media already exists");
+      } else {
+        toggleShelf(
+          {
+            files: [
+              {
+                _id: _id!,
+                mediaType: media.mediaType,
+                spaceId: spaceInfo?._id || "",
+                createdAt,
+                // roomId: roomInfo?._id,
+                url: media.url,
+                name: media.name,
+                // title: media.name || "",
+                image: media.image || "",
+              },
+            ],
+            archiveId: shelveId,
+            spaceId,
+          },
+          "ADD",
+          [media],
+        );
+      }
+    },
+    [spaceId],
+  );
 
   return (
     <section className={styles.contentContainer}>
@@ -259,27 +293,12 @@ const ContentList = (props: ContentListProps) => {
                                   icon: faFolders,
                                   isSelected: folder.files?.includes(_id || ""),
                                   handler: () =>
-                                    toggleShelf(
-                                      {
-                                        files: [
-                                          {
-                                            _id: _id!,
-                                            mediaType: media.mediaType,
-                                            spaceId: spaceInfo?._id || "",
-                                            createdAt,
-                                            // roomId: roomInfo?._id,
-                                            url: media.url,
-                                            name: media.name,
-                                            // title: media.name || "",
-                                            image: media.image || "",
-                                          },
-                                        ],
-                                        archiveId: folder._id,
-                                        spaceId,
-                                      },
-                                      "ADD",
-                                      //@ts-ignore
-                                      [media],
+                                    addMediaToShelf(
+                                      media,
+                                      folder?._id,
+                                      folder.files?.includes(
+                                        _id || "",
+                                      ) as boolean,
                                     ),
                                 })),
                               },

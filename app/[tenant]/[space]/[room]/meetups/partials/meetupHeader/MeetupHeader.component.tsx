@@ -16,7 +16,7 @@ const MeetupHeader = ({ title = "", onBack = () => {} }: MeetupHeaderProps) => {
           size={32}
           className="mr-10"
           onClick={onBack}
-          variant="outline"
+          variant="fade"
         />
 
         {title}
