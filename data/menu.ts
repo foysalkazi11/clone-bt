@@ -25,7 +25,10 @@ import {
 } from "@fortawesome/pro-light-svg-icons";
 import { SpaceType } from "@type/graphql";
 import routes from "routes";
-import { faIconSpaceSqu } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+import {
+  faIconSpaceSqu,
+  faSpacesOpen,
+} from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
 export type TSpaceType = keyof typeof SPACE_SETTINGS_MENU;
 export type TLink = {
@@ -64,7 +67,7 @@ const COMMON_SPACE_DETAILS_SETTINGS_MENU = [
   {
     link: routes.settings.community.profile,
     title: "Profile",
-    icon: faUser,
+    icon: faBuilding,
     size: 30,
   },
   {
@@ -105,10 +108,10 @@ export const SPACE_SETTINGS_MENU = {
     {
       link: routes.settings.space.profile,
       title: "Profile",
-      icon: faUser,
+      icon: faBuilding,
       size: 30,
     },
-    { link: routes.settings.space.spaces, title: "Spaces", icon: faGrid2 },
+    { link: routes.settings.space.spaces, title: "Spaces", icon: faSpacesOpen },
     {
       link: routes.settings.space.participants,
       title: "Participants",
@@ -131,7 +134,7 @@ export const ROOM_SETTINGS_MENU = [
   {
     link: routes.settings.room.profile,
     title: "Profile",
-    icon: faCircleUser,
+    icon: faBuilding,
     size: 30,
   },
 

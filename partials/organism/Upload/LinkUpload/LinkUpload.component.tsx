@@ -111,7 +111,7 @@ const LinkUpload = ({
             height={42}
             disabled={loading}
             // onClick={(e) => handleSubmit(e)}
-            style={{ backgroundColor: "var(--background)" }}
+            // style={{ backgroundColor: "var(--background)" }}
           >
             {loading ? <Spinner size={24} /> : <Icon icon={faPlus} size={24} />}
           </Button>

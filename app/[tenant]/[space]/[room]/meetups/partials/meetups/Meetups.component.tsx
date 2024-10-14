@@ -32,7 +32,7 @@ type MeetupProps = {
 };
 const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
   const [toggler, setToggler] = useState(true);
-  const { actions } = useMeetup();
+  const { actions, service } = useMeetup();
   const [meetups, setMeetups] = useState<MeetupType[]>([]);
   const { space } = useParams();
 
@@ -54,7 +54,7 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
 
   const handleGetMeetups = React.useCallback(async () => {
     try {
-      const response = await actions.getInstantMeetups(space as string);
+      const response = await service.getInstantMeetups(space as string);
 
       setMeetups(response.data);
     } catch (error: any) {
@@ -63,7 +63,7 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
         error?.response?.data?.message || "Error getting  meetups",
       );
     }
-  }, [actions, space]);
+  }, [space, service]);
 
   React.useEffect(() => {
     handleGetMeetups();

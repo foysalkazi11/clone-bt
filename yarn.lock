@@ -95,10 +95,10 @@
   dependencies:
     default-browser-id "3.0.0"
 
-"@awesome.me/kit-9001a4104b@^1.0.33":
-  version "1.0.35"
-  resolved "https://npm.fontawesome.com/@awesome.me/kit-9001a4104b/-/1.0.35/kit-9001a4104b-1.0.35.tgz#88a7ab4e382ca191738318175974e118192069bf"
-  integrity sha512-qwWE0qlX2wLtzKxInnsPLBzONG4jvT2Yd4Ug34bJTwt8Wm9gS6rplKdmSANl6A0m5SBNolBYabCLpDxxGInhGA==
+"@awesome.me/kit-9001a4104b@^1.0.37":
+  version "1.0.37"
+  resolved "https://npm.fontawesome.com/@awesome.me/kit-9001a4104b/-/1.0.37/kit-9001a4104b-1.0.37.tgz#d31d8331119ec499059076c993ad4404a753f489"
+  integrity sha512-1QjlTgjTEKWw72FYQykPFlTFwRjN69KObZWcLEfCqFAnBdjZ0Q5CsWUkAPZmtgA5HU9ZrCnrxNFQalgtYitGLg==
   dependencies:
     "@fortawesome/fontawesome-common-types" "^6.6.0"
 
@@ -1906,9 +1906,9 @@
   resolved "https://registry.yarnpkg.com/@base2/pretty-print-object/-/pretty-print-object-1.0.1.tgz#371ba8be66d556812dc7fb169ebc3c08378f69d4"
   integrity sha512-4iri8i1AqYHJE2DstZYkyEprg6Pq6sKx3xn5FpySk9sNhH7qN2LLlHJCfDTZRILNwQNPD7mATWM0TBui7uC1pA==
 
-"@bigtopa/meetup-react@./pack/bigtopa-meetup-react-0.1.0-beta.11.tgz":
-  version "0.1.0-beta.11"
-  resolved "./pack/bigtopa-meetup-react-0.1.0-beta.11.tgz#a9860959c03ae37c0220c882db1a39e90fbd3537"
+"@bigtopa/meetup-react@./pack/bigtopa-meetup-react-0.1.0-beta.12.tgz":
+  version "0.1.0-beta.12"
+  resolved "./pack/bigtopa-meetup-react-0.1.0-beta.12.tgz#b7b6dbac0902b1d271863eddaaf70d83ff958794"
   dependencies:
     axios "^1.7.7"
     jose "^5.8.0"

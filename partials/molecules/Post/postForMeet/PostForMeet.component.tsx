@@ -274,8 +274,11 @@ const PostForMeet = (props: PostProps) => {
           <div className={styles.post__participants}>
             {/* @ts-ignore */}
             <MeetUpStatus meetInfo={meetInfo} />
-            {/* @ts-ignore */}
-            <ParticipantsView participants={meetInfo?.participants} />
+
+            <ParticipantsView
+              /* @ts-ignore */
+              participants={meetInfo?.participants || []}
+            />
           </div>
           {(meetInfo?.meetStatus === MeetStatusEnum.Created ||
             meetInfo?.meetStatus === MeetStatusEnum.Started) && (
@@ -341,6 +344,7 @@ export const ParticipantsView = ({
 }) => {
   return (
     <TippyTooltip
+      placement="top"
       content={
         <div className={styles.post__participantsTooltipContainer}>
           {participants?.map((participant) => (
@@ -357,7 +361,9 @@ export const ParticipantsView = ({
         </div>
       }
     >
-      <ParticipantsStack participants={participants} />
+      <div>
+        <ParticipantsStack participants={participants || []} />
+      </div>
     </TippyTooltip>
   );
 };
