@@ -3,28 +3,34 @@
   align-items: center;
   border: 1px solid #d6d6d6;
   border-radius: 3rem;
-  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  padding: 1.6rem 1.6rem;
+  padding-right: 0.8rem;
   gap: 0.5rem;
   height: 3.5rem;
-  color: var(--primary);
+  color: var(--foreground);
   transition: all 0.3s;
   &:hover {
-    background-color: #ffa079;
+    background-color: var(--background-dark);
     color: var(--color-white);
+    color: var(--primary);
   }
   &:hover .tag__removeIcon {
-    visibility: visible;
+    display: block;
+  }
+  &:hover .tag__name {
+    padding-right: 0;
   }
 
   &__name {
     font-size: 14px;
     font-weight: 400;
     line-height: 18.62px;
+    padding-right: 0.8rem;
     // color: #0c152e;
   }
 
   &__removeIcon {
     transition: all 0.3s;
-    visibility: hidden;
+    display: none;
   }
 }

@@ -8,6 +8,7 @@ import {
   faTimes,
 } from "@fortawesome/pro-light-svg-icons";
 import { JoinDateFilterObject } from "@type/graphql";
+import Tag from "@atomic/atoms/Tag/Tag.component";
 
 type TagProps = {
   criteria: TUserFilterCriteria[];
@@ -86,18 +87,22 @@ const Chip = (props: ChipProps) => {
       ? chip.value
       : arrangeTagForJoinDate(chip.value);
   return (
-    <div key={chip.filterCriteria} className={styles.chip} style={style}>
-      <span className={styles.chip__title}>{value}</span>
-      {removeHandler && (
-        <IconButton
-          icon={faTimes}
-          size="1.6rem"
-          iconSize="1.2rem"
-          className={styles.chip__remove}
-          onClick={() => removeHandler!(chip?.filterCriteria, chip?.value)}
-        />
-      )}
-    </div>
+    <Tag
+      tagName={value}
+      onDelete={() => removeHandler!(chip?.filterCriteria, chip?.value)}
+    />
+    // <div key={chip.filterCriteria} className={styles.chip} style={style}>
+    //   <span className={styles.chip__title}>{value}</span>
+    //   {removeHandler && (
+    //     <IconButton
+    //       icon={faTimes}
+    //       size="1.6rem"
+    //       iconSize="1.2rem"
+    //       className={styles.chip__remove}
+    //       onClick={() => removeHandler!(chip?.filterCriteria, chip?.value)}
+    //     />
+    //   )}
+    // </div>
   );
 };
 
