@@ -30,7 +30,6 @@ const NotionIntegration = () => {
           data: { token: response.data.data.access_token },
           error: null,
         };
-        console.log(message);
         window.opener.postMessage(message, window.location.origin);
       } catch (error) {
         const message: FrameMessage = {

@@ -38,17 +38,31 @@ const AppsPage = ({ params }: { params: Params }) => {
 
     if (typeof window !== "undefined") {
       const width = 600;
-      const height = 700;
-      const left = (window.innerWidth - width) / 2;
-      const top = (window.innerHeight - height) / 2;
-      const popupWindow = window.open(
-        url,
-        "PopupWindow",
-        `width=${width},height=${height},left=${left},top=${top}`,
-      );
+      const height = 800;
+
+      // Calculate the position for centering the popup
+      const left = (screen.width - width) / 2;
+      const top = (screen.height - height) / 2;
+
+      // Construct the window features string
+      const features = `width=${width},height=${height},top=${top},left=${left}`;
+
+      const title = "Google Drive";
+      const popupWindow = window.open(url, title, features);
 
       if (popupWindow) {
         window.addEventListener("message", handlePopupMessage);
+        popupWindow.onload = function () {
+          // Access the document of the new window
+          let body = popupWindow.document.body;
+
+          // Get the size of the content
+          let contentWidth = body.scrollWidth;
+          let contentHeight = body.scrollHeight;
+
+          // Resize the window based on content size
+          popupWindow.resizeTo(contentWidth, contentHeight);
+        };
       }
     }
   };
