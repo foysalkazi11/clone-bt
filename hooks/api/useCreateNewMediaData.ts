@@ -55,7 +55,6 @@ export const useUpdateShelfDate = () => {
       },
       (data) => {
         if (!data) return;
-
         return {
           getAllMediaDataByArchiveId: {
             ...data.getAllMediaDataByArchiveId,

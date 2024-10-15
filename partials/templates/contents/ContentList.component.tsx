@@ -355,7 +355,7 @@ const ContentList = (props: ContentListProps) => {
                                   ),
                               },
                               {
-                                title: "Delete",
+                                title: "Remove",
                                 icon: faTrash,
                                 handler: () =>
                                   toggleShelf(
@@ -375,6 +375,7 @@ const ContentList = (props: ContentListProps) => {
                                       spaceId,
                                     },
                                     "REMOVE",
+                                    [media],
                                   ),
                               },
                             ]

@@ -1,4 +1,9 @@
-import { useApolloClient, useMutation, useQuery } from "@apollo/client";
+import {
+  Reference,
+  useApolloClient,
+  useMutation,
+  useQuery,
+} from "@apollo/client";
 import {
   notificationLoading,
   notificationUpdate,
@@ -38,41 +43,78 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
           input,
         },
         update(client) {
-          if (action === "REMOVE" && files?.[0]) {
-            return client.evict({
-              id: client.identify({
-                __typename: "MediaDataType",
-                _id: files[0]._id, // was file[0]?.mediaId before,
-              }),
+          if (files?.[0]) {
+            //cache.identify({ __typename: "Message", _id: messageId }),
+            const cacheId = client.identify(media[0]);
+
+            if (!cacheId) return;
+            if (action) {
+              // remove media from shelf
+              client.modify({
+                fields: {
+                  getAllMediaDataByArchiveId: (
+                    prevMessages,
+                    { readField, toReference, storeFieldName },
+                  ) => {
+                    //storeFieldName can be use to modify data in the cache
+                    // Checking if there is any message with this id already exists
+                    const isExisting = prevMessages?.mediaData.some(
+                      (ref: Reference) =>
+                        readField("_id", ref) === files[0]._id,
+                    );
+                    if (isExisting) {
+                      return {
+                        ...prevMessages,
+                        total: prevMessages?.total - 1,
+                        mediaData: prevMessages?.mediaData.filter(
+                          (ref: Reference) =>
+                            readField("_id", ref) !== files[0]._id,
+                        ),
+                      };
+                    } else {
+                      return {
+                        ...prevMessages,
+                        total: prevMessages?.total + 1,
+                        mediaData: [
+                          ...prevMessages.mediaData,
+                          toReference(cacheId),
+                        ],
+                      };
+                    }
+                  },
+                },
+              });
+            }
+            // update shelf item
+            client.writeQuery({
+              query: GET_ARCHIVES,
+              variables: { spaceId: spaceId || "" },
+              data: {
+                //@ts-ignore
+                getAllSpaceArchives:
+                  shelves?.map((archive) =>
+                    archive._id === archiveId
+                      ? {
+                          ...archive,
+                          files: archive?.files?.includes(
+                            files?.[0]._id || "", // was file[0]?.mediaId before,
+                          )
+                            ? archive.files?.filter(
+                                (file) => file !== files?.[0]._id || "", // was file[0]?.mediaId before,
+                              )
+                            : [
+                                ...(archive?.files || []),
+                                ...(files?.map((file) => file?._id) || []), // was file[0]?.mediaId before,
+                              ],
+                        }
+                      : archive,
+                  ) || [],
+              },
             });
-          }
-          client.writeQuery({
-            query: GET_ARCHIVES,
-            variables: { spaceId: spaceId || "" },
-            data: {
-              //@ts-ignore
-              getAllSpaceArchives:
-                shelves?.map((archive) =>
-                  archive._id === archiveId
-                    ? {
-                        ...archive,
-                        files: archive?.files?.includes(
-                          files?.[0]._id || "", // was file[0]?.mediaId before,
-                        )
-                          ? archive.files?.filter(
-                              (file) => file !== files?.[0]._id || "", // was file[0]?.mediaId before,
-                            )
-                          : [
-                              ...(archive?.files || []),
-                              ...(files?.map((file) => file?._id) || []), // was file[0]?.mediaId before,
-                            ],
-                      }
-                    : archive,
-                ) || [],
-            },
-          });
-          if (action !== "REMOVE") {
-            updateShelfData(archiveId, client, media);
+            // add media to shelf
+            // if (action === "ADD") {
+            //   updateShelfData(archiveId, client, media);
+            // }
           }
         },
       });
