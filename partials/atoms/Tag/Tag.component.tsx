@@ -6,22 +6,30 @@ type TagProps = {
   onDelete?: (arg: any) => void;
   item?: any;
   tagName: string;
+  showRemoveIcon?: boolean;
 };
 
-const Tag = ({ item = {}, onDelete = () => {}, tagName = "Tag" }: TagProps) => {
+const Tag = ({
+  item = {},
+  onDelete = () => {},
+  tagName = "Tag",
+  showRemoveIcon = true,
+}: TagProps) => {
   return (
     <div className={styles.tag} key={item._id}>
       <p className={styles.tag__name}>{tagName}</p>
-      <div className={styles.tag__removeIcon}>
-        <IconButton
-          onClick={() => onDelete(item)}
-          icon={faTimes}
-          size={18}
-          variant="outline"
-          iconSize={12}
-          type="button"
-        />
-      </div>
+      {showRemoveIcon && (
+        <div className={styles.tag__removeIcon}>
+          <IconButton
+            onClick={() => onDelete(item)}
+            icon={faTimes}
+            size={16}
+            variant="primary"
+            iconSize={12}
+            type="button"
+          />
+        </div>
+      )}
     </div>
   );
 };
