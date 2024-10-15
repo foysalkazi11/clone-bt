@@ -265,72 +265,72 @@ export const addCommentToMeetStream = (
   });
 };
 
-export const handleToUpdateCacheMessage = (
-  cache: ApolloCache<object>,
-  message: Message,
-) => {
-  const { mediaId, blogId, roomInfo, spaceInfo, meetInfo, parentId } = message;
-  const variablesHub: TSpaceMessageQuery = {
-    messageId: "",
-    nextToken: "",
-    order: MessageOrderType.Ascending,
-    prevToken: "",
-    receiver: "",
-    room: "",
-    space: "home",
-    user: "",
-  };
-  addCommentToMedia(cache, message, variablesHub);
+// export const handleToUpdateCacheMessage = (
+//   cache: ApolloCache<object>,
+//   message: Message,
+// ) => {
+//   const { mediaId, blogId, roomInfo, spaceInfo, meetInfo, parentId } = message;
+//   const variablesHub: TSpaceMessageQuery = {
+//     messageId: "",
+//     nextToken: "",
+//     order: MessageOrderType.Ascending,
+//     prevToken: "",
+//     receiver: "",
+//     room: "",
+//     space: "home",
+//     user: "",
+//   };
+//   addCommentToMedia(cache, message, variablesHub);
 
-  if (spaceInfo?.slug !== "home") {
-    const variablesSpace: TSpaceMessageQuery = {
-      messageId: "",
-      nextToken: "",
-      order: MessageOrderType.Ascending,
-      prevToken: "",
-      receiver: "",
-      room: "",
-      space: spaceInfo?.slug || "",
-      user: "",
-    };
-    addCommentToMedia(cache, message, variablesSpace);
-  }
+//   if (spaceInfo?.slug !== "home") {
+//     const variablesSpace: TSpaceMessageQuery = {
+//       messageId: "",
+//       nextToken: "",
+//       order: MessageOrderType.Ascending,
+//       prevToken: "",
+//       receiver: "",
+//       room: "",
+//       space: spaceInfo?.slug || "",
+//       user: "",
+//     };
+//     addCommentToMedia(cache, message, variablesSpace);
+//   }
 
-  if (mediaId || blogId) {
-    const variables: TSpaceMessageQuery = {
-      order: MessageOrderType.Ascending,
-      nextToken: "",
-      prevToken: "",
-      space: spaceInfo?.slug || "",
-      mediaId: message.mediaId || "",
-      blogId: message.blogId || "",
-    };
-    addCommentToMedia(cache, message, variables);
-  }
+//   if (mediaId || blogId) {
+//     const variables: TSpaceMessageQuery = {
+//       order: MessageOrderType.Ascending,
+//       nextToken: "",
+//       prevToken: "",
+//       space: spaceInfo?.slug || "",
+//       mediaId: message.mediaId || "",
+//       blogId: message.blogId || "",
+//     };
+//     addCommentToMedia(cache, message, variables);
+//   }
 
-  if (roomInfo?.slug) {
-    const variables: TSpaceMessageQuery = {
-      messageId: "",
-      nextToken: "",
-      order: MessageOrderType.Ascending,
-      prevToken: "",
-      receiver: "",
-      room: roomInfo?.slug || "",
-      space: spaceInfo?.slug || "",
-      user: "",
-    };
-    addCommentToMedia(cache, message, variables);
-  }
+//   if (roomInfo?.slug) {
+//     const variables: TSpaceMessageQuery = {
+//       messageId: "",
+//       nextToken: "",
+//       order: MessageOrderType.Ascending,
+//       prevToken: "",
+//       receiver: "",
+//       room: roomInfo?.slug || "",
+//       space: spaceInfo?.slug || "",
+//       user: "",
+//     };
+//     addCommentToMedia(cache, message, variables);
+//   }
 
-  if (meetInfo?.meetId && parentId) {
-    const variables: TSpaceMessageQuery = {
-      order: MessageOrderType.Ascending,
-      nextToken: "",
-      prevToken: "",
-      space: spaceInfo?.slug || "",
-      meetId: meetInfo?.meetId || "",
-      room: roomInfo?.slug || "",
-    };
-    addCommentToMeetStream(cache, message, variables);
-  }
-};
+//   if (meetInfo?.meetId && parentId) {
+//     const variables: TSpaceMessageQuery = {
+//       order: MessageOrderType.Ascending,
+//       nextToken: "",
+//       prevToken: "",
+//       space: spaceInfo?.slug || "",
+//       meetId: meetInfo?.meetId || "",
+//       room: roomInfo?.slug || "",
+//     };
+//     addCommentToMeetStream(cache, message, variables);
+//   }
+// };
