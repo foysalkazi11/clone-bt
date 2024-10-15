@@ -10,6 +10,10 @@ import "rc-tree/assets/index.css";
 
 import styles from "./page.module.scss";
 import { NOTION } from "data/apps";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { faFileLines } from "@fortawesome/pro-regular-svg-icons";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const NotionApps = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -17,7 +21,7 @@ const NotionApps = () => {
   const onChange = () => {};
   return (
     <Fragment>
-      <Actionbar title={NOTION.name} image={NOTION.image} onBack={() => ""}>
+      <Actionbar title={NOTION.name} image={NOTION.image}>
         <IconButton icon={faPlus} />
       </Actionbar>
       <section className={styles.notion}>
@@ -25,23 +29,11 @@ const NotionApps = () => {
           autoExpandParent
           defaultExpandAll
           showIcon={false}
+          selectable={false}
           checkedKeys={[]}
           onCheck={onChange}
         >
-          {renderTreeNodes(pages.data)}
-          {/* <TreeNode
-            key={"Notion"}
-            className={styles.node}
-            title={<Title icon="space" name="30 Days Blending Challenge" />}
-          >
-            {pages.data?.map((room) => (
-              <TreeNode
-                key={room.id}
-                className={styles.node}
-                title={<Title icon="room" name={room.title} />}
-              />
-            ))}
-          </TreeNode> */}
+          {renderTreeNodes(pages)}
         </ReactTree>
       </section>
     </Fragment>
@@ -55,29 +47,37 @@ const renderTreeNodes = (data: any) =>
   data.map((item: any) => (
     <TreeNode
       key={item.id}
-      title={<Title icon={item.icon} name={item.title} />}
+      className={styles.node}
+      title={<Title id={item.id} icon={item.icon} name={item.title} />}
     >
-      {/* Check if there are children, and if so, call the function recursively */}
       {item.children &&
         item.children.length > 0 &&
         renderTreeNodes(item.children)}
     </TreeNode>
   ));
 
-const Title = ({ icon, name }: { icon: string; name: string }) => {
-  // if (type === "space") {
-  //   icon = faHome;
-  // }
-  // if (type === "room") {
-  //   icon = faDoorClosed;
-  // }
-
+const Title = ({
+  icon,
+  name,
+  id,
+}: {
+  id: string;
+  name: string;
+  icon: string;
+}) => {
+  const pathName = usePathname();
   return (
-    <span className={styles.node__title}>
-      {/* <Icon icon={icon} className={`mr-5 ${styles.node__icon}`} size={12} /> */}
+    <Link
+      shallow
+      href={`${pathName}?page=${id}`}
+      className={styles.node__title}
+    >
+      <Icon
+        icon={faFileLines}
+        className={`mr-5 ${styles.node__icon}`}
+        size={16}
+      />
       {name}
-    </span>
+    </Link>
   );
 };
-
-// ngrok http --url=hugely-closing-haddock.ngrok-free.app 3000

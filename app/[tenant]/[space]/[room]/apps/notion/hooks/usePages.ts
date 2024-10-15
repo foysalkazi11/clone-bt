@@ -4,10 +4,16 @@ import axios from "library/axios";
 import { useTenant } from "context/Tenant.context";
 import { useUser } from "context/Auth.context";
 
+interface IPages {
+  id: string;
+  icon: string;
+  title: string;
+  children: IPages[];
+}
 const usePages = () => {
   const { token } = useUser();
   const { slug: tenant } = useTenant();
-  const [pages, setPages] = useState(null);
+  const [pages, setPages] = useState<IPages[]>([]);
   useEffect(() => {
     axios
       .get("notion/pages", {
@@ -20,7 +26,7 @@ const usePages = () => {
       .then((res) => setPages(res.data.data));
   }, [tenant, token]);
   console.log(pages);
-  return PAGE_DATA;
+  return pages;
 };
 
 export default usePages;
