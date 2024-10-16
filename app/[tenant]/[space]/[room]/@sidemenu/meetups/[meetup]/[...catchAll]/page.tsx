@@ -1,3 +1,4 @@
+"use client";
 import React from "react";
 import Sidemenu from "../../../partials/Sidemenu";
 import {
@@ -5,12 +6,17 @@ import {
   SETTINGS_MENU_FOR_MEETUP,
   TLink,
 } from "data/menu";
+import { useMeetupContext } from "context/Meetup.context";
 
 interface SpaceSidemenuProps {
   params: Params;
 }
-const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
+const SpaceSidemenu = ({ params }: SpaceSidemenuProps) => {
   const { space } = params;
+
+  const { userMeetupStatus } = useMeetupContext();
+
+  if (!userMeetupStatus?.isJoined) return null;
   return (
     <Sidemenu
       float

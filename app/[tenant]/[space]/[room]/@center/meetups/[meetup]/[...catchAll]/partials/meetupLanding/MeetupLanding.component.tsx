@@ -1,0 +1,78 @@
+import { format } from "date-fns";
+import React from "react";
+import styles from "./MeetupLanding.module.scss";
+import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
+import Mirror from "@atomic/organism/mirror/Mirror.component";
+import { useMeetupContext } from "context/Meetup.context";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import {
+  faCalendar,
+  faCalendarDays,
+  faMagnifyingGlass,
+} from "@fortawesome/pro-regular-svg-icons";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import Picked from "../picked/Picked.component";
+import useJoinMeetup from "../hooks/useJoinMeetup";
+import Button from "@atomic/atoms/Button/Button.component";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import { faCircleChevronRight } from "@fortawesome/pro-regular-svg-icons";
+
+const MeetupLanding = () => {
+  const today = new Date();
+  const formattedDate = format(today, "MMM d, yyyy");
+  const { updateUserMeetupStatus } = useMeetupContext();
+  const { handleJoinMeet, loading } = useJoinMeetup();
+
+  return (
+    <div className={styles.meetupLandingContainer}>
+      <span className={styles.meetupLandingContainer__todayDate}>
+        <Icon color="primary" icon={faCalendarDays} className="mr-10" />
+        {formattedDate}
+      </span>
+      <h1 className={styles.meetupLandingContainer__title}>
+        Welcome to the Meetup!
+      </h1>
+      <p className={styles.meetupLandingContainer__description}>
+        This is a sample meetup landing page of current meetup.
+      </p>
+      <div className={styles.meetupLandingContainer__joinBtn}>
+        <Button disabled={loading} onClick={handleJoinMeet} butSize="lg">
+          {loading ? (
+            <Spinner variant="white" size={20} />
+          ) : (
+            <div className="d-flex ai-center gap-20">
+              <span>Enter Meetup</span>
+
+              <Icon icon={faCircleChevronRight} size={20} />
+            </div>
+          )}
+        </Button>
+      </div>
+      {/* <MeetupButton
+        className={styles.meetupLandingContainer__joinBtn}
+        butText="Enter Meetup"
+        onClick={handleJoinMeet}
+        loading={loading}
+        variant="primary"
+      /> */}
+      <div className={styles.meetupLandingContainer__contentContainer}>
+        <div className={styles.meetupLandingContainer__previewContainer}>
+          <div className="d-flex ai-center jc-center gap-10 pb-20">
+            <IconButton
+              icon={faMagnifyingGlass}
+              color="primary"
+              variant="primary"
+            />
+            <h2 className={styles.meetupLandingContainer__previewTitle}>
+              Mirror
+            </h2>
+          </div>
+          <Mirror showJoinButton={false} />
+        </div>
+        <Picked />
+      </div>
+    </div>
+  );
+};
+
+export default MeetupLanding;

@@ -20,6 +20,8 @@ import { faMicrophone } from "@fortawesome/pro-light-svg-icons";
 import { faMicrophoneSlash } from "@fortawesome/pro-solid-svg-icons";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useGridLayout } from "hooks/interface/meet/useGridLayout";
+import { useMeetupContext } from "context/Meetup.context";
+import useJoinMeetup from "../hooks/useJoinMeetup";
 
 const MeetHome = () => {
   const [join, setJoin] = useState(false);
@@ -30,11 +32,13 @@ const MeetHome = () => {
   const { id } = useUser();
   const gridRef = React.useRef<HTMLDivElement>(null);
   const { ref, rows, columns } = useGridLayout(gridRef);
+  const { updateUserMeetupStatus, userMeetupStatus } = useMeetupContext();
 
   const handleUpdateMeetStatus = useUpdateMeetStatus();
 
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
+  const { handleJoinMeet, loading } = useJoinMeetup();
 
   // console.log({
   //   localParticipant: state.localParticipant,
@@ -48,25 +52,26 @@ const MeetHome = () => {
     isRoom,
   );
 
-  const handleJoinMeet = React.useCallback(async () => {
-    try {
-      await actions.joinMeetup(
-        (meetup as string) || "",
-        (space as string) || "",
-      );
-      setJoin(true);
-      handleUpdateMeetStatus({
-        meetStatus: MeetStatusEnum.Started,
-        participants: [id],
-      });
-    } catch (error: any) {
-      notification(
-        "error",
-        error?.response?.data?.message || "Not able to join meeting",
-      );
-      router.push(streamRoute);
-    }
-  }, [actions, meetup, router, streamRoute, space, handleUpdateMeetStatus, id]);
+  // const handleJoinMeet = React.useCallback(async () => {
+  //   try {
+  //     await actions.joinMeetup(
+  //       (meetup as string) || "",
+  //       (space as string) || "",
+  //     );
+  //     // setJoin(true);
+  //     updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
+  //     handleUpdateMeetStatus({
+  //       meetStatus: MeetStatusEnum.Started,
+  //       participants: [id],
+  //     });
+  //   } catch (error: any) {
+  //     notification(
+  //       "error",
+  //       error?.response?.data?.message || "Not able to join meeting",
+  //     );
+  //     router.push(streamRoute);
+  //   }
+  // }, [actions, meetup, router, streamRoute, space, handleUpdateMeetStatus, id]);
 
   const handleLeave = async () => {
     try {
@@ -78,14 +83,17 @@ const MeetHome = () => {
   };
 
   useEffect(() => {
-    handleJoinMeet();
+    if (!userMeetupStatus?.isJoined) {
+      handleJoinMeet();
+    }
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Determine if it's a single participant view
   const isSingleParticipant = state.remoteParticipant.length === 0;
 
-  if (!join) {
+  if (!userMeetupStatus?.isJoined) {
     return (
       <div className={styles.meetupContainer}>
         <Spinner variant="primary" size={50} />
@@ -93,7 +101,7 @@ const MeetHome = () => {
     );
   }
 
-  console.log({ rows, columns });
+  // console.log({ rows, columns });
   //${isSingleParticipant ? styles.singleParticipant : ""}
   return (
     <div

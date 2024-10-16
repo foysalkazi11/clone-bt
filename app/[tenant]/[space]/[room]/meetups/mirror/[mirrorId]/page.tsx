@@ -14,6 +14,7 @@ import { useParams, useRouter } from "next/navigation";
 import routes from "routes";
 import notification from "@atomic/atoms/Notification.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
+import { useMeetupContext } from "context/Meetup.context";
 
 const menu = ["Mirror", "Peek"] as const;
 
@@ -47,6 +48,7 @@ const MeetupMirror = ({ params }: PageProps) => {
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const router = useRouter();
+  const { updateUserMeetupStatus } = useMeetupContext();
 
   const methods = useForm({
     defaultValues: defaultMeetupDetails,
@@ -64,6 +66,7 @@ const MeetupMirror = ({ params }: PageProps) => {
       isRoom,
       isMeetup,
     );
+    updateUserMeetupStatus({ isPreviewed: true, isJoined: false });
     router.push(streamRoute);
   };
 

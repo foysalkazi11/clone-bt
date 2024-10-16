@@ -15,19 +15,23 @@ const menu = ["Settings", "Background", "Appearance"] as const;
 
 type MirrorProps = {
   joinNow?: () => void;
+  showJoinButton?: boolean;
 };
-const Mirror = ({ joinNow = () => {} }: MirrorProps) => {
+const Mirror = ({ joinNow = () => {}, showJoinButton = true }: MirrorProps) => {
   const [tabValue, setTabValue] =
     React.useState<(typeof menu)[number]>("Settings");
   const { state, actions } = useMeetup();
 
   return (
     <div className={styles.mirrorContainer}>
-      <MeetupButton
-        butText="Enter Meetup"
-        onClick={joinNow}
-        className="mb-20"
-      />
+      {showJoinButton && (
+        <MeetupButton
+          butText="Enter Meetup"
+          onClick={joinNow}
+          className="mb-20"
+        />
+      )}
+
       <div className={styles.mirrorContainer__imageContainer}>
         {state.isCameraEnabled ? (
           <CameraPreview

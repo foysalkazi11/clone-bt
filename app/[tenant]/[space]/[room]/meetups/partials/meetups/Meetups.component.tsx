@@ -145,6 +145,7 @@ const SingleMeetup = ({ meetup }: SingleMeetupProps) => {
         <Icon icon={faCirclePlay} color="primary" /> Now, Today
       </span>
       <MeetupButton
+        className="mt-10"
         onClick={() =>
           // @ts-ignore
           handleRedirectMirrorPage(meetup?._id || "", meetup?.spaceId)
