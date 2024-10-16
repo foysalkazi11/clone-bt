@@ -1,3 +1,4 @@
+import { User } from "./../partials/atoms/Forms/textfield/Textfield.stories";
 import { gql } from "@type/gql";
 
 export const GET_USER = gql(`
@@ -54,4 +55,13 @@ export const REMOVE_USERS = gql(`
 mutation RemoveUsers($input: RemoveUsersInput!) {
   removeUsers(input: $input)
 }
+`);
+
+export const GET_USER_NAME = gql(`
+  query UserName($userId: String) {
+    getUserInfo(userId: $userId) {
+      firstName
+      lastName
+    }
+  }
 `);

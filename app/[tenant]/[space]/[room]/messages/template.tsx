@@ -4,25 +4,50 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faSearch } from "@fortawesome/pro-light-svg-icons";
 import { GET_CONVERSATION } from "@graphql/direct-message.graphql";
-import { useParams } from "next/navigation";
+import { useRouter, useParams, usePathname } from "next/navigation";
 import React, { Fragment, useState } from "react";
 import createNumArray from "utils/arrar/createNumArray";
 import Message from "app/[tenant]/[space]/[room]/messages/partials/Message.component";
 import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
+import { useUser } from "context/Auth.context";
 
 const MessageList = () => {
-  const params = useParams<Params>();
+  const params = useParams<Params & { profile?: string }>();
+  const pathname = usePathname();
+  const router = useRouter();
+  const { id } = useUser();
+
   const [showAll, setShowAll] = useState(false);
   const { data, loading } = useQuery(GET_CONVERSATION, {
     variables: {
       input: {
-        space: showAll ? "home" : params.space ?? "",
+        space: showAll ? "home" : (params.space ?? ""),
         room: showAll ? "" : params.room !== "room" ? params.room : "",
         limit: 10,
         nextToken: "",
       },
     },
-    fetchPolicy: "network-only",
+    // fetchPolicy: "network-only",
+    onCompleted(data) {
+      if (params.profile) return;
+
+      const { senderId, receiverId, senderInfo, receiverInfo } =
+        data.listChatsUsers.participants[0];
+      const userInfo =
+        receiverId === id
+          ? {
+              _id: senderId,
+              displayName: senderInfo?.displayName,
+            }
+          : {
+              _id: receiverId,
+              displayName: receiverInfo?.displayName,
+            };
+
+      router.push(
+        `${pathname}/${userInfo._id}?userName=${userInfo.displayName}`,
+      );
+    },
   });
   return (
     <Fragment>
