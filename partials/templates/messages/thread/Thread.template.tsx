@@ -74,6 +74,7 @@ const MessageThread = (props: MessageThreadProps) => {
     GET_MESSAGE_STREAM,
     {
       variables,
+      skip: profile === "",
       notifyOnNetworkStatusChange: true,
       onCompleted(data) {
         /**
@@ -180,6 +181,19 @@ const MessageThread = (props: MessageThreadProps) => {
     setShowDrawer(false);
     setSelected(DEFAULT_SELECTED);
   };
+
+  // const userInfo =
+  //   receiverId === id
+  //     ? {
+  //         _id: senderId,
+  //         displayName: senderInfo?.displayName,
+  //         image: "",
+  //       }
+  //     : {
+  //         _id: receiverId,
+  //         displayName: receiverInfo?.displayName,
+  //         image: "",
+  //       };
 
   return (
     <Drawer.Root

@@ -6,7 +6,6 @@ import useNavigation from "hooks/useNavigation";
 import { useRouter } from "next/navigation";
 import React from "react";
 import MediaDetailsHeader from "../../partials/header/MediaDetailsHeader.component";
-import { MediaDataType } from "@type/graphql";
 import styles from "./page.module.scss";
 import Tag from "../../partials/tag/Tag.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
@@ -115,7 +114,7 @@ const ContentDetails = ({ params, searchParams }: PageProps) => {
           <div>
             <h4 className={styles.mediaDetailsContainer__title}>Properties</h4>
             <div>
-              <MediaInfo info={arrangeMetadataInfo(media as MediaDataType)} />
+              <MediaInfo info={arrangeMetadataInfo(media)} />
             </div>
           </div>
         </div>
