@@ -18,6 +18,7 @@ import {
 import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 type setting = "camera" | "microphone" | "speaker";
 const settingsSchema = z.object({
@@ -244,16 +245,30 @@ const Setting = ({
 
 type MeetupButtonProps = React.ComponentPropsWithoutRef<"button"> & {
   butText?: string;
+  loading?: boolean;
+  variant?: "primary" | "";
 };
 
 export const MeetupButton = ({
   butText = "Join Now",
+  loading = false,
+  variant = "",
   ...props
 }: MeetupButtonProps) => {
   return (
-    <button {...props} className={`${styles.meetupButton} ${props?.className}`}>
-      {butText}
-      <Icon icon={faCircleChevronRight} size={20} />
+    <button
+      {...props}
+      className={`${styles.meetupButton} ${styles[`meetupButton--${variant}`]}  ${props?.className}`}
+    >
+      {loading ? (
+        <Spinner variant="primary" size={20} />
+      ) : (
+        <div className="d-flex ai-center gap-10">
+          <span>{butText}</span>
+
+          <Icon icon={faCircleChevronRight} size={20} />
+        </div>
+      )}
     </button>
   );
 };

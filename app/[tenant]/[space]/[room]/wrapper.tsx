@@ -5,25 +5,28 @@ import { faCommentLines, faFolders } from "@fortawesome/pro-light-svg-icons";
 import { SPACE_SETTINGS_MENU, LIBRARY_MENU } from "data/menu";
 
 import Panel from "@atomic/molecules/Panel/Panel.component";
-import { usePathname } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { usePanel } from "context/Panel.context";
 import useSwipe from "library/swipeable";
 import { useSpace } from "context/Space.context";
 
 import styles from "./wrapper.module.scss";
 import { useRoom } from "context/Room.context";
+import { useMeetupContext } from "context/Meetup.context";
 
 const StreamLayout = ({ children }: any) => {
   const { right, toggle } = usePanel();
   const rightPanel = useSwipe({
     onSwipedRight: () => toggle("right"),
   });
-
+  const params = useParams();
   const {
     isHome,
     space: { slug, spaceType },
   } = useSpace();
   const { isRoom, roomSlug } = useRoom();
+  const { userMeetupStatus } = useMeetupContext();
+  const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
 
   const pathname = usePathname();
   const isSettingsMenu = pathname.includes("/settings");
@@ -74,6 +77,7 @@ const StreamLayout = ({ children }: any) => {
   //     : Panel;
 
   const Wrapper = pathname.includes("/settings") ? Fragment : Panel;
+  if (isMeetup && !userMeetupStatus?.isJoined) return null;
 
   return (
     <Wrapper

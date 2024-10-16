@@ -1,15 +1,15 @@
 import { GET_SPACE_BY_ID } from "@graphql/space.graphql";
 import SpaceProvider, { HomeSpace } from "context/Space.context";
 import { getClient } from "library/apollo/server";
-import { SpaceQuery, SpaceType } from "@type/graphql";
+import { SpaceQuery } from "@type/graphql";
 import { ApolloQueryResult } from "@apollo/client";
 import StreamLayout from "./wrapper";
 import PanelProvider from "context/Panel.context";
 import styles from "./layout.module.scss";
 import React from "react";
 import RoomProvider from "context/Room.context";
-import MeetupWrapper from "./MeetupWrapper";
 import MuteStatusProvider from "context/Mute.context";
+import MeetupContextProvider from "context/Meetup.context";
 
 interface SpaceLayoutProps {
   params: Params;
@@ -46,7 +46,7 @@ async function SpaceLayout(props: SpaceLayoutProps) {
     <SpaceProvider params={params} data={data!?.getSpaceById}>
       <RoomProvider space={space}>
         <PanelProvider>
-          <MeetupWrapper>
+          <MeetupContextProvider>
             <MuteStatusProvider>
               <div className={styles.container}>
                 {sidemenu}
@@ -54,7 +54,7 @@ async function SpaceLayout(props: SpaceLayoutProps) {
                 <StreamLayout>{children}</StreamLayout>
               </div>
             </MuteStatusProvider>
-          </MeetupWrapper>
+          </MeetupContextProvider>
         </PanelProvider>
       </RoomProvider>
     </SpaceProvider>

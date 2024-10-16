@@ -1,0 +1,55 @@
+.pickedContainer {
+  width: 100%;
+  max-width: 50rem;
+  height: auto;
+  display: flex;
+  //   align-items: center;
+  //   justify-content: center;
+  flex-direction: column;
+
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 2rem;
+
+  &__pickedTitle {
+    font-size: 2.1rem;
+    color: var(--foreground-dark);
+    // padding-bottom: 2rem;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  &__participantsContainer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap; // to allow items to wrap to the next row
+    gap: 1.6rem; // adjust spacing between items
+
+    &__item {
+      width: calc(50% - 0.8rem);
+      height: 12rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      //   background-color: #f0f0f0;
+      //   padding: 16px;
+      //   border: 1px solid #ddd;
+      //   border-radius: 50%;
+    }
+
+    // General rule for rows alternating between 2 and 1 items:
+    // @for $i from 1 through 100 {
+    //   // Two items in a row (odd rows)
+    //   &__item:nth-child(#{(2 * $i - 1)}),
+    //   &__item:nth-child(#{(2 * $i)}) {
+    //     flex: 0 1 calc(50% - 8px);
+    //   }
+
+    //   // One item in a row (even rows)
+    //   &__item:nth-child(#{(2 * $i + 1)}) {
+    //     flex: 0 1 100%;
+    //   }
+    // }
+  }
+}

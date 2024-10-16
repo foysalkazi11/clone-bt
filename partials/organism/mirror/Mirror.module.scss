@@ -17,7 +17,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--background);
+    background-color: var(--background-dark);
     &__preview {
       width: 100%;
       height: auto;
@@ -133,6 +133,13 @@
 
   &:hover {
     border: 1px solid var(--primary, #fe5d1f);
-    color: var(--primary, #fe5d1f);
+    background-color: var(--primary, #fe5d1f);
+    color: var(--color-white);
+  }
+
+  &--primary {
+    border: 1px solid var(--primary, #fe5d1f);
+    background-color: var(--primary, #fe5d1f);
+    color: var(--color-white);
   }
 }
