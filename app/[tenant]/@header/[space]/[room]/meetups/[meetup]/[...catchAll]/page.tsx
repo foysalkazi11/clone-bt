@@ -1,3 +1,4 @@
+"use client";
 import Link from "next/link";
 import React from "react";
 
@@ -7,14 +8,14 @@ import UserMenu from "@atomic/organism/UserMenu/User.component";
 import Breadcrumb from "@atomic/molecules/Breadcrumb/Breadcrumb.component";
 import TenantName from "app/[tenant]/@header/partials/TenantName";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
-// import { useUser } from "context/Auth.context";
+import { useUser } from "context/Auth.context";
 
 interface HeaderProps {
   params: Params;
 }
-const MeetupHeader = async ({ params }: HeaderProps) => {
+const MeetupHeader = ({ params }: HeaderProps) => {
   const { tenant } = params;
-  // const { id: user } = useUser();
+  const { id: user } = useUser();
   return (
     <header className={`${styles.header} ${styles["header--space"]}`}>
       <div className={styles.header__wrapper}>
@@ -29,14 +30,14 @@ const MeetupHeader = async ({ params }: HeaderProps) => {
           <TenantName />
         </div>
       </div>
-      <UserMenu />
-      {/* <Avatar
+      {/* <UserMenu /> */}
+      <Avatar
         size="3.5rem"
         src={imagePaths.profile(tenant, user, "avatar", true)}
         status={user ? "online" : "offline"}
         isUser={!!user}
         className="pointer"
-      /> */}
+      />
     </header>
   );
 };
