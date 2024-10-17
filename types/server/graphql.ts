@@ -937,6 +937,7 @@ export enum MediaTypeEnum {
 }
 
 export type MeetForStreamInput = {
+  chatId?: InputMaybe<Scalars["String"]["input"]>;
   createdBy?: InputMaybe<Scalars["ID"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   meetId: Scalars["String"]["input"];
@@ -944,6 +945,7 @@ export type MeetForStreamInput = {
   meetUsersType: MeetUsersTypeEnum;
   meetupType: MeetupTypeEnum;
   name: Scalars["String"]["input"];
+  receiverId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["ID"]["input"]>;
   space: Scalars["String"]["input"];
@@ -963,6 +965,8 @@ export enum MeetStatusEnum {
 export enum MeetUsersTypeEnum {
   Custom = "CUSTOM",
   EntityType = "ENTITY_TYPE",
+  Group = "GROUP",
+  OneToOne = "ONE_TO_ONE",
   SelectFromEntity = "SELECT_FROM_ENTITY",
 }
 

@@ -15,6 +15,7 @@ import { useTenant } from "context/Tenant.context";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 const AppsPage = ({ params }: { params: Params }) => {
   const router = useRouter();
@@ -135,7 +136,14 @@ const AppsPage = ({ params }: { params: Params }) => {
           onChange={(e) => setSearchTerm(e.target.value.trim())}
           onReset={() => setSearchTerm("")}
         />
-        <IconButton icon={faPlus} />
+        <Link
+          href={navigation.toSpace({
+            page: routes.library.apps,
+            extension: ["manage-apps"],
+          })}
+        >
+          <IconButton icon={faPlus} />
+        </Link>
       </Actionbar>
       <section className={styles.container}>
         <header className={styles.actions}>

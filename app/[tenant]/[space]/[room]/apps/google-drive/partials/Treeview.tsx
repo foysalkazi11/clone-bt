@@ -17,6 +17,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import axios from "library/axios";
 import { useTenant } from "context/Tenant.context";
+import useFolders from "../hooks/useFolders";
 
 interface TreeNode {
   id: string;
@@ -29,31 +30,12 @@ interface TreeNodeProps {
   node: TreeNode;
   level?: number;
   maxDepth?: number;
+  email: string;
 }
 
-const fetchChildren = async (
-  nodeId: string,
-  headers: { [key: string]: string },
-): Promise<TreeNode[]> => {
-  return await axios
-    .get(`drive/folders/${nodeId}?queryType=folders`, {
-      headers,
-    })
-    .then((res) => {
-      const folders = res.data.data.folder?.items;
-      return folders.length === 0
-        ? []
-        : folders?.map((item: any) => ({
-            id: item.id,
-            name: item.name,
-          }));
-    });
-};
-
 const TreeNodeComponent: React.FC<TreeNodeProps> = React.memo(
-  ({ node, level = 0, maxDepth = Infinity }) => {
-    const { token } = useUser();
-    const { slug: tenant } = useTenant();
+  ({ email, node, level = 0, maxDepth = Infinity }) => {
+    const fetchChildren = useFolders(email);
 
     const pathName = usePathname();
     const searchParams = useSearchParams();
@@ -68,18 +50,14 @@ const TreeNodeComponent: React.FC<TreeNodeProps> = React.memo(
       async (e: React.MouseEvent) => {
         if (!isOpen && children.length === 0 && level < maxDepth) {
           setIsLoading(true);
-          const fetchedChildren = await fetchChildren(node.id, {
-            Authorization: token,
-            Tenant: tenant,
-            "X-Service-Access-Token": localStorage.getItem("drive_token")!,
-          });
+          const fetchedChildren = await fetchChildren(node.id);
           setChildren(fetchedChildren);
           setIsLoading(false);
         }
         setIsOpen(!isOpen);
         e.stopPropagation();
       },
-      [isOpen, children.length, level, maxDepth, node.id, token, tenant],
+      [children.length, fetchChildren, isOpen, level, maxDepth, node.id],
     );
 
     return (
@@ -118,6 +96,7 @@ const TreeNodeComponent: React.FC<TreeNodeProps> = React.memo(
                 node={child}
                 level={level + 1}
                 maxDepth={maxDepth}
+                email={email}
               />
             ))}
           </div>
@@ -129,9 +108,13 @@ const TreeNodeComponent: React.FC<TreeNodeProps> = React.memo(
 
 interface DynamicTreeViewProps {
   maxDepth?: number;
+  email: string;
 }
 
-const DynamicTreeView: React.FC<DynamicTreeViewProps> = ({ maxDepth = 5 }) => {
+const DynamicTreeView: React.FC<DynamicTreeViewProps> = ({
+  maxDepth = 5,
+  email,
+}) => {
   const rootNodes: TreeNode[] = [
     { id: "home", name: "Home", isLeaf: true, icon: faHome },
     { id: "my-drive", name: "My Drive", icon: faDiscDrive },
@@ -141,7 +124,12 @@ const DynamicTreeView: React.FC<DynamicTreeViewProps> = ({ maxDepth = 5 }) => {
   return (
     <div className={styles.tree}>
       {rootNodes.map((node) => (
-        <TreeNodeComponent key={node.id} node={node} maxDepth={maxDepth} />
+        <TreeNodeComponent
+          key={node.id}
+          node={node}
+          maxDepth={maxDepth}
+          email={email}
+        />
       ))}
     </div>
   );
