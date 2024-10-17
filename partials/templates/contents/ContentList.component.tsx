@@ -24,7 +24,7 @@ import {
 import { FILE_TYPE_ICONS } from "data/icons";
 import Link from "next/link";
 import routes from "routes";
-import getDateDistance from "utils/date/getDateDistance";
+import getDateDistance, { dateInfo } from "utils/date/getDateDistance";
 import styles from "./ContentList.module.scss";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useNavigation from "hooks/useNavigation";
@@ -32,7 +32,6 @@ import { useSpace } from "context/Space.context";
 import useShelf, { useShelves } from "hooks/api/useShelf";
 import createNumArray from "utils/arrar/createNumArray";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
-import useStream from "hooks/api/useStream";
 import {
   useParams,
   usePathname,
@@ -142,6 +141,7 @@ const ContentList = (props: ContentListProps) => {
           } = media;
           const { thumbnail, icon } = getImage(media);
           const timestamp = createdAt && getDateDistance(createdAt);
+          const dateDetails = createdAt && dateInfo(createdAt);
           const isLastItem = index + 1 === contents.length;
           const userName = getUserName(senderInfo);
 
@@ -219,19 +219,20 @@ const ContentList = (props: ContentListProps) => {
                     styles[`image__caption--${isMobile ? "mobile" : "desktop"}`]
                   }
                 >
-                  <Avatar
-                    src={senderInfo?.image}
-                    size="1.6rem"
-                    className="mr-10"
-                    userName={userName || ""}
-                    avatarClick={() => onAvatarClick(senderInfo?._id || "")}
-                  />
-
-                  <p>
-                    {timestamp === "less than a minute"
-                      ? "Seconds ago"
-                      : timestamp}
-                  </p>
+                  <div className="d-flex ai-center">
+                    <Avatar
+                      src={senderInfo?.image}
+                      size="1.6rem"
+                      className="mr-10"
+                      userName={userName || ""}
+                      avatarClick={() => onAvatarClick(senderInfo?._id || "")}
+                    />
+                    <TippyTooltip content={dateDetails}>
+                      <p className={styles[`image__caption__date`]}>
+                        {timestamp}
+                      </p>
+                    </TippyTooltip>
+                  </div>
 
                   <span>
                     <Link
@@ -432,11 +433,12 @@ function MediaHeading({ name }: { name: string }) {
   }, [name]); // Re-run effect if the name changes
 
   return (
-    <TippyTooltip
-      content={isTruncatedHeading ? name : ""}
-      disabled={!isTruncatedHeading}
-    >
-      <h6 className="truncate line-clamp-one" ref={headingRef}>
+    <TippyTooltip content={isTruncatedHeading ? name : ""}>
+      <h6
+        // style={{ width: "100%" }}
+        // className="truncate line-clamp-one"
+        ref={headingRef}
+      >
         {name}
       </h6>
     </TippyTooltip>
