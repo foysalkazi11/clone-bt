@@ -11,10 +11,14 @@ interface IMeetupContext {
     isJoined: boolean;
   };
   updateUserMeetupStatus: (value: IMeetupContext["userMeetupStatus"]) => void;
+  isMeetup: boolean;
+  meetupId: string;
 }
 const MeetupContext = createContext<IMeetupContext>({
   userMeetupStatus: { isPreviewed: false, isJoined: false },
   updateUserMeetupStatus: () => {},
+  isMeetup: false,
+  meetupId: "",
 });
 
 const MeetupContextProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -27,7 +31,8 @@ const MeetupContextProvider: React.FC<{ children: React.ReactNode }> = ({
     isJoined: false,
   });
   const { idTokenString } = useAuthSession();
-  const { tenant } = useParams();
+  const { tenant, meetup } = useParams();
+  const isMeetup = meetup ? meetup !== "meetup" : false;
   //   if (!idTokenString) return children;
 
   const updateUserMeetupStatus = (
@@ -38,7 +43,12 @@ const MeetupContextProvider: React.FC<{ children: React.ReactNode }> = ({
 
   return (
     <MeetupContext.Provider
-      value={{ userMeetupStatus, updateUserMeetupStatus }}
+      value={{
+        userMeetupStatus,
+        updateUserMeetupStatus,
+        isMeetup,
+        meetupId: isMeetup ? (meetup as string) : "",
+      }}
     >
       {idTokenString ? (
         <MeetupProvider

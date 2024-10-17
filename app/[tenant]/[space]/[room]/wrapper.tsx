@@ -5,7 +5,7 @@ import { faCommentLines, faFolders } from "@fortawesome/pro-light-svg-icons";
 import { SPACE_SETTINGS_MENU, LIBRARY_MENU } from "data/menu";
 
 import Panel from "@atomic/molecules/Panel/Panel.component";
-import { useParams, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { usePanel } from "context/Panel.context";
 import useSwipe from "library/swipeable";
 import { useSpace } from "context/Space.context";
@@ -19,14 +19,12 @@ const StreamLayout = ({ children }: any) => {
   const rightPanel = useSwipe({
     onSwipedRight: () => toggle("right"),
   });
-  const params = useParams();
   const {
     isHome,
     space: { slug, spaceType },
   } = useSpace();
   const { isRoom, roomSlug } = useRoom();
-  const { userMeetupStatus } = useMeetupContext();
-  const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
+  const { userMeetupStatus, isMeetup } = useMeetupContext();
 
   const pathname = usePathname();
   const isSettingsMenu = pathname.includes("/settings");
