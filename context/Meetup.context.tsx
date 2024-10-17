@@ -1,5 +1,5 @@
 "use client";
-import { MeetupProvider } from "@bigtopa/meetup-react";
+import { MeetupProvider } from "@av-meetup-react/contexts";
 import { useAuthSession } from "hooks/api/useAuthSession";
 import { useParams } from "next/navigation";
 import React from "react";
@@ -52,11 +52,8 @@ const MeetupContextProvider: React.FC<{ children: React.ReactNode }> = ({
     >
       {idTokenString ? (
         <MeetupProvider
-          environment="development" // environment env will change based on current development
-          configuration={{
-            token: idTokenString,
-            tenantId: (tenant as string) || "",
-          }}
+          token={idTokenString}
+          tenantId={(tenant as string) || ""}
         >
           {children}
         </MeetupProvider>

@@ -21,7 +21,7 @@ import Menu from "@atomic/atoms/Menu/Menu.component";
 import useNavigation from "hooks/useNavigation";
 import { useParams, useRouter } from "next/navigation";
 import routes from "routes";
-import { useMeetup } from "@bigtopa/meetup-react";
+import { useMeetup } from "@av-meetup-react/contexts";
 import {
   faArrowRightFromBracket,
   faDisplaySlash,

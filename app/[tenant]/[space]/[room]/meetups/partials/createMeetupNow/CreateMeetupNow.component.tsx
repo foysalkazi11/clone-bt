@@ -10,8 +10,8 @@ import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useParams } from "next/navigation";
-import { useMeetup } from "@bigtopa/meetup-react";
-import { MeetupInput } from "@bigtopa/meetup-react/lib/types";
+import { useMeetup } from "@av-meetup-react/contexts";
+import { CreateMeetupInput } from "@av-meetup-core/types";
 import notification from "@atomic/atoms/Notification.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
@@ -21,12 +21,13 @@ import { CREATE_NEW_MEET_FOR_STREAM } from "@graphql/meetup.graphql";
 import {
   MeetForStreamInput,
   MeetStatusEnum,
-  MeetUsersTypeEnum,
   MeetupTypeEnum,
+  MeetUsersTypeEnum,
 } from "@type/graphql";
 //import { handleToUpdateCacheMessage } from "@graphql/cache/_thread";
 import { useUser } from "context/Auth.context";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
+import { AVMeetupType } from "@av-meetup-core/enums";
 
 type TMeetupInfo = {
   name: string;
@@ -91,35 +92,32 @@ const CreateMeetupNow = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
   };
 
   const handleCreateMeetup = async (value: TMeetupDetails) => {
-    const dataToSend: MeetupInput = {
-      spaceId: (space as string) || "",
-      title: value.meetupName,
-      description: value.description || "",
-      type: "Meeting",
-      // subType: undefined,
-      state: "Instant",
-      tenantId: tenant as string,
-      userId,
-    };
-
-    try {
-      setCreateMeetupLoading(true);
-      const response = await service.createMeetup(dataToSend);
-      await handleCreateMeetupForStream({
-        //@ts-ignore
-        meetId: response.data._id || response.data.id || "",
-        name: response.data.title,
-        description: response.data.description || "",
-      });
-      notification("success", "Meetup created successfully");
-      setCreateMeetupLoading(false);
-      changePanel("meetup");
-    } catch (error: any) {
-      notification(
-        "error",
-        error?.response?.data?.message || error?.message || "creating meetup",
-      );
-      setCreateMeetupLoading(false);
+    if (service) {
+      const dataToSend: CreateMeetupInput = {
+        spaceId: (space as string) || "",
+        title: value.meetupName,
+        description: value.description || "",
+        type: AVMeetupType.Meeting,
+      };
+      try {
+        setCreateMeetupLoading(true);
+        const response = await service.createMeetup(dataToSend);
+        await handleCreateMeetupForStream({
+          //@ts-ignore
+          meetId: response.id || "",
+          name: response.title,
+          description: response.description || "",
+        });
+        notification("success", "Meetup created successfully");
+        setCreateMeetupLoading(false);
+        changePanel("meetup");
+      } catch (error: any) {
+        notification(
+          "error",
+          error?.response?.data?.message || error?.message || "creating meetup",
+        );
+        setCreateMeetupLoading(false);
+      }
     }
   };
 

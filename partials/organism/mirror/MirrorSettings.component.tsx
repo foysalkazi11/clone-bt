@@ -10,11 +10,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useParams, useRouter } from "next/navigation";
 import { faCircleChevronRight } from "@fortawesome/pro-regular-svg-icons";
+import { useMeetup } from "@av-meetup-react/contexts";
 import {
   useAudioInputDevices,
-  useMeetup,
   useVideoInputDevices,
-} from "@bigtopa/meetup-react";
+  useAudioOutputDevices,
+} from "@av-meetup-react/hooks";
 import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";

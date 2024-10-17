@@ -1,5 +1,5 @@
 import notification from "@atomic/atoms/Notification.component";
-import { useMeetup } from "@bigtopa/meetup-react";
+import { useMeetup } from "@av-meetup-react/contexts";
 import { MeetStatusEnum } from "@type/graphql";
 import { useUser } from "context/Auth.context";
 import { useMeetupContext } from "context/Meetup.context";

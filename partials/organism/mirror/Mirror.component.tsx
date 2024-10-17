@@ -10,7 +10,8 @@ import {
 } from "@fortawesome/pro-solid-svg-icons";
 import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
 import MirrorSettings, { MeetupButton } from "./MirrorSettings.component";
-import { CameraPreview, useMeetup } from "@bigtopa/meetup-react";
+import { useMeetup } from "@av-meetup-react/contexts";
+import { CameraPreview } from "@av-meetup-react/components";
 const menu = ["Settings", "Background", "Appearance"] as const;
 
 type MirrorProps = {

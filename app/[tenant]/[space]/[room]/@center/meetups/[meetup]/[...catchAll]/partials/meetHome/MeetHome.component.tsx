@@ -5,11 +5,10 @@ import styles from "./MeetHome.module.scss";
 import notification from "@atomic/atoms/Notification.component";
 import {
   MeetupParticipantProvider,
-  ParticipantView,
-  ScreenShareView,
   useMeetup,
   useMeetupParticipant,
-} from "@bigtopa/meetup-react";
+} from "@av-meetup-react/contexts";
+import { ParticipantView, ScreenShareView } from "@av-meetup-react/components";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { MeetStatusEnum } from "@type/graphql";

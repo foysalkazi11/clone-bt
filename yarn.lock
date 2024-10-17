@@ -2527,22 +2527,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@bigtopa/meetup-react@file:./pack/bigtopa-meetup-react-0.1.0-beta.12.tgz::locator=space%40workspace%3A.":
-  version: 0.1.0-beta.12
-  resolution: "@bigtopa/meetup-react@file:./pack/bigtopa-meetup-react-0.1.0-beta.12.tgz::locator=space%40workspace%3A."
-  dependencies:
-    axios: ^1.7.7
-    jose: ^5.8.0
-    livekit-client: ^2.5.1
-    rxjs: ^7.8.1
-    socket.io-client: ^4.7.5
-  peerDependencies:
-    react: ^18.3.1
-    react-dom: ^18.3.1
-  checksum: d732cd8cf11de0399023d825939397c0aff76ee753ef9675bd1f98905cc978b69bfb7dba19bb330921bcf010b964bf79d9551cf33dbdcd27625a726745151126
-  languageName: node
-  linkType: hard
-
 "@bufbuild/protobuf@npm:^1.10.0":
   version: 1.10.0
   resolution: "@bufbuild/protobuf@npm:1.10.0"
@@ -3843,12 +3827,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@livekit/protocol@npm:1.23.0":
-  version: 1.23.0
-  resolution: "@livekit/protocol@npm:1.23.0"
+"@livekit/protocol@npm:1.24.0":
+  version: 1.24.0
+  resolution: "@livekit/protocol@npm:1.24.0"
   dependencies:
     "@bufbuild/protobuf": ^1.10.0
-  checksum: 7e657ede2840a4cb5f44c7c112f4f707025fb670e42dbf5c1b284a03e5f588463e17d122fc377576ae473b6ad5415862bb6d0c3e470db205614565f92e98fc1a
+  checksum: 2c993ba779f0fc08b7f5e7305ba8dac3ddd5895520371203cfaecab1d1787c389a195e37c5c09cf667481a38b2548f77e21949571cffc5b592fdb086d557e3e7
   languageName: node
   linkType: hard
 
@@ -5698,13 +5682,6 @@ __metadata:
     "@smithy/types": ^3.5.0
     tslib: ^2.6.2
   checksum: 8375e3530c19565f98e3a6ccbf2a332939f3d01817f0d100d8fcf6033eac2233df9debef181572dce2589e76aae140a3cc713d8715d4b29f73a294a48f857575
-  languageName: node
-  linkType: hard
-
-"@socket.io/component-emitter@npm:~3.1.0":
-  version: 3.1.2
-  resolution: "@socket.io/component-emitter@npm:3.1.2"
-  checksum: 89888f00699eb34e3070624eb7b8161fa29f064aeb1389a48f02195d55dd7c52a504e52160016859f6d6dffddd54324623cdd47fd34b3d46f9ed96c18c456edc
   languageName: node
   linkType: hard
 
@@ -9128,7 +9105,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"axios@npm:^1.7.4, axios@npm:^1.7.7":
+"axios@npm:^1.7.4":
   version: 1.7.7
   resolution: "axios@npm:1.7.7"
   dependencies:
@@ -10767,7 +10744,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"debug@npm:4, debug@npm:^4.1.0, debug@npm:^4.1.1, debug@npm:^4.3.1, debug@npm:^4.3.2, debug@npm:^4.3.4, debug@npm:^4.3.5, debug@npm:~4.3.1, debug@npm:~4.3.2":
+"debug@npm:4, debug@npm:^4.1.0, debug@npm:^4.1.1, debug@npm:^4.3.1, debug@npm:^4.3.2, debug@npm:^4.3.4, debug@npm:^4.3.5":
   version: 4.3.7
   resolution: "debug@npm:4.3.7"
   dependencies:
@@ -11315,26 +11292,6 @@ __metadata:
     fast-json-parse: ^1.0.3
     objectorarray: ^1.0.5
   checksum: c352831088fce745a39ddbd5f87a17e073ea6556e7e96e9010d945a3f3020f836b9a84657123fa01e897db9216f4b080d950b5ded9bf3a8227f14a34efaaaf7c
-  languageName: node
-  linkType: hard
-
-"engine.io-client@npm:~6.6.1":
-  version: 6.6.1
-  resolution: "engine.io-client@npm:6.6.1"
-  dependencies:
-    "@socket.io/component-emitter": ~3.1.0
-    debug: ~4.3.1
-    engine.io-parser: ~5.2.1
-    ws: ~8.17.1
-    xmlhttprequest-ssl: ~2.1.1
-  checksum: 9c79559e8ea072d7ee57fe9af9742043818af9180a1e9da06225435400f6577556f60f4c0bb397c53c951a7cf02c7dba003d7bdb00ac752fd67a1c58cf8433e8
-  languageName: node
-  linkType: hard
-
-"engine.io-parser@npm:~5.2.1":
-  version: 5.2.3
-  resolution: "engine.io-parser@npm:5.2.3"
-  checksum: a76d998b794ce8bbcade833064d949715781fdb9e9cf9b33ecf617d16355ddfd7772f12bb63aaec0f497d63266c6db441129c5aa24c60582270f810c696a6cf8
   languageName: node
   linkType: hard
 
@@ -14469,7 +14426,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"jose@npm:^5.0.0, jose@npm:^5.8.0":
+"jose@npm:^5.0.0":
   version: 5.9.3
   resolution: "jose@npm:5.9.3"
   checksum: d128f2b90daf76f14eb22a81528e4f1cd99aa73613ae9d7edad69479c0ae9c29d571108e21d6ac33c3892de7bea24c4a4b99b4eb63354ebe566683c719ee334e
@@ -14838,11 +14795,11 @@ __metadata:
   languageName: node
   linkType: hard
 
-"livekit-client@npm:^2.5.1":
-  version: 2.5.7
-  resolution: "livekit-client@npm:2.5.7"
+"livekit-client@npm:^2.5.9":
+  version: 2.5.9
+  resolution: "livekit-client@npm:2.5.9"
   dependencies:
-    "@livekit/protocol": 1.23.0
+    "@livekit/protocol": 1.24.0
     events: ^3.3.0
     loglevel: ^1.8.0
     sdp-transform: ^2.14.1
@@ -14850,7 +14807,7 @@ __metadata:
     tslib: 2.7.0
     typed-emitter: ^2.1.0
     webrtc-adapter: ^9.0.0
-  checksum: ff8aa2032e5019bbd5a6e1a3be0f306247a3d56d00437b9ca4503602c08bc138cc34c25f581d80c0f7ce0aa75ae324be3503fc3e8851ff1dbd85b5bdfc061364
+  checksum: d143fc9e1b3af9d84306d84eb702132eb6cd501ac875934e6d07d6e73b92431e022e2e41821850b8e3cebb84f4a043484bcfd4a11951d98b9c8056d2c33f6ced
   languageName: node
   linkType: hard
 
@@ -19096,28 +19053,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"socket.io-client@npm:^4.7.5":
-  version: 4.8.0
-  resolution: "socket.io-client@npm:4.8.0"
-  dependencies:
-    "@socket.io/component-emitter": ~3.1.0
-    debug: ~4.3.2
-    engine.io-client: ~6.6.1
-    socket.io-parser: ~4.2.4
-  checksum: fab8b231f08755eae1792e29b505df5eeed827fbef6df3af840806938b0f0a57262cd814126eebb818f2ab7a823961c59d6a0864b7e11f9cfb216363d634ab48
-  languageName: node
-  linkType: hard
-
-"socket.io-parser@npm:~4.2.4":
-  version: 4.2.4
-  resolution: "socket.io-parser@npm:4.2.4"
-  dependencies:
-    "@socket.io/component-emitter": ~3.1.0
-    debug: ~4.3.1
-  checksum: 61540ef99af33e6a562b9effe0fad769bcb7ec6a301aba5a64b3a8bccb611a0abdbe25f469933ab80072582006a78ca136bf0ad8adff9c77c9953581285e2263
-  languageName: node
-  linkType: hard
-
 "socks-proxy-agent@npm:^8.0.3":
   version: 8.0.4
   resolution: "socks-proxy-agent@npm:8.0.4"
@@ -19192,7 +19127,6 @@ __metadata:
     "@apollo/experimental-nextjs-app-support": ^0.11.2
     "@awesome.me/kit-9001a4104b": ^1.0.37
     "@aws-amplify/adapter-nextjs": ^1.0.13
-    "@bigtopa/meetup-react": ./pack/bigtopa-meetup-react-0.1.0-beta.12.tgz
     "@fortawesome/fontawesome-pro": ^6.5.1
     "@fortawesome/fontawesome-svg-core": ^6.5.1
     "@fortawesome/pro-light-svg-icons": ^6.5.1
@@ -19253,6 +19187,7 @@ __metadata:
     husky: ^9.0.11
     intl-tel-input: ^23.8.1
     jsdom: ^23.0.1
+    livekit-client: ^2.5.9
     lodash: ^4.17.21
     next: ^14.2.5
     next-nprogress-bar: ^2.3.5
@@ -21458,21 +21393,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ws@npm:~8.17.1":
-  version: 8.17.1
-  resolution: "ws@npm:8.17.1"
-  peerDependencies:
-    bufferutil: ^4.0.1
-    utf-8-validate: ">=5.0.2"
-  peerDependenciesMeta:
-    bufferutil:
-      optional: true
-    utf-8-validate:
-      optional: true
-  checksum: 442badcce1f1178ec87a0b5372ae2e9771e07c4929a3180321901f226127f252441e8689d765aa5cfba5f50ac60dd830954afc5aeae81609aefa11d3ddf5cecf
-  languageName: node
-  linkType: hard
-
 "xml-name-validator@npm:^5.0.0":
   version: 5.0.0
   resolution: "xml-name-validator@npm:5.0.0"
@@ -21484,13 +21404,6 @@ __metadata:
   version: 2.2.0
   resolution: "xmlchars@npm:2.2.0"
   checksum: 8c70ac94070ccca03f47a81fcce3b271bd1f37a591bf5424e787ae313fcb9c212f5f6786e1fa82076a2c632c0141552babcd85698c437506dfa6ae2d58723062
-  languageName: node
-  linkType: hard
-
-"xmlhttprequest-ssl@npm:~2.1.1":
-  version: 2.1.1
-  resolution: "xmlhttprequest-ssl@npm:2.1.1"
-  checksum: f427f17c3692e1832c327a0a19d4dfec5cfcc669b79b26a51ac35fd7a17ab474c3bb7339673b12130b2311ce1b251fe15dfc65aabc1c839862f01f138c71985b
   languageName: node
   linkType: hard
 
