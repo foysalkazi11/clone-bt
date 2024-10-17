@@ -1,0 +1,75 @@
+import {
+  AVMeetupModeStatus,
+  AVMeetupParticipantRoleType,
+  AVMeetupType,
+} from "../enums";
+
+export interface FilterOptionsInput {
+  spaceId?: string;
+  status?: AVMeetupModeStatus[];
+  startTime?: Date;
+  endTime?: Date;
+  title?: string;
+  description?: string;
+  type?: AVMeetupType[];
+  duration?: number;
+  tenantId?: string;
+  metadata?: Record<string, string>;
+}
+
+export interface CreateMeetupParticipantInput {
+  email: string;
+  id: string;
+}
+// Updated interface using enums
+export interface CreateMeetupInput {
+  spaceId: string | undefined;
+  title?: string;
+  description?: string;
+  type: AVMeetupType;
+  participants?: CreateMeetupParticipantInput[];
+  startTime?: Date;
+  duration?: number;
+}
+
+export interface MeetupUpdateInput {
+  id?: string;
+  title?: string;
+  description?: string;
+  type?: AVMeetupType;
+  participants?: ParticipantType[];
+  startTime?: Date;
+  endTime?: Date;
+  duration?: number;
+  spaceId?: string;
+  tenantId?: string;
+  metadata?: Record<string, string>;
+}
+
+export interface ParticipantType {
+  _id?: string;
+  displayName?: string;
+  image?: string;
+}
+
+export interface ParticipantInput {
+  meetupId: string;
+  email: string;
+}
+
+export interface AddParticipantInput {
+  meetupId: string;
+  email: string;
+  role: AVMeetupParticipantRoleType;
+}
+
+export interface UpdateParticipantRoleInput {
+  meetupId: string;
+  email: string;
+  newRole: AVMeetupParticipantRoleType;
+}
+
+export interface KickParticipantInput {
+  roomName: string;
+  identity: string;
+}

@@ -26,13 +26,17 @@
       "@pages/*": ["styles/pages/*"],
       "@graphql/*": ["graphql/*"],
       "@type": ["types/server/"],
-      "@type/*": ["types/server/*"]
+      "@type/*": ["types/server/*"],
+      "@av-meetup-react/*": ["packages/av-meetup-react/*"],
+      "@av-meetup-core/*": ["packages/av-meetup-core/*"],
+      "@av-meetup-layouts/*": ["packages/av-meetup-layouts/*"]
     }
   },
   "include": [
     "types/next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",
+    "environment.d.ts",
     ".next/types/**/*.ts",
     "app/[tenant]/[spaceType]/[space]/meetups/[meetup]/partials/meetupMenu",
     "partials/atoms/Picture/Picture.comptsx"
