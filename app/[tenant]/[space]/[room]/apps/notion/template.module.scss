@@ -1,0 +1,18 @@
+.node {
+  margin-bottom: 7px !important;
+  &:hover {
+    color: var(--primary);
+  }
+  &__title {
+    margin-left: 10px;
+    display: flex;
+    align-items: center;
+  }
+}
+
+.notion {
+  padding: 2rem;
+  &__tree {
+    display: initial;
+  }
+}
