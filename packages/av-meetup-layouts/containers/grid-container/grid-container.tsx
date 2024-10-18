@@ -1,46 +1,65 @@
-import { createRef, HTMLProps, PropsWithoutRef, PureComponent } from "react";
+import {
+  HTMLProps,
+  PropsWithoutRef,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   defaultState,
   GridContainerContext,
-  GridContainerState,
 } from "@av-meetup-layouts/containers/grid-container/grid-context";
 
 interface Props extends PropsWithoutRef<HTMLProps<HTMLDivElement>> {
   totalItems: number;
 }
 
-export class GridContainer extends PureComponent<Props, GridContainerState> {
-  state: GridContainerState = defaultState;
-  ref = createRef<HTMLDivElement>();
-  resizeObserver: ResizeObserver;
+function GridContainer(props: Props) {
+  const { children, totalItems, ...restProps } = props;
+  const [container, setContainer] = useState<{ width: number; height: number }>(
+    defaultState.container,
+  );
 
-  constructor(props: Props) {
-    super(props);
-    this.resizeObserver = new ResizeObserver(this.resizeObserverCallback);
-  }
+  const ref = useRef<HTMLDivElement | null>(null);
+  const resizeObserverRef = useRef<ResizeObserver | null>(null);
 
-  componentDidMount() {
-    if (this.ref.current) {
-      this.calculateGrid();
-      this.resizeObserver.observe(this.ref.current);
+  useEffect(() => {
+    if (!ref.current) {
+      return () => {};
     }
-  }
 
-  componentDidUpdate(prevProps: Readonly<Props>) {
-    if (this.props.totalItems !== prevProps.totalItems) {
-      this.calculateGrid();
+    const resizeHandler = (entries: ResizeObserverEntry[]) => {
+      const entry = entries.find((item) => ref.current === item.target);
+      if (entry) {
+        const { width, height } = entry.contentRect;
+        setContainer({ width, height });
+      }
+    };
+
+    const calculateContainer = () => {
+      if (ref.current) {
+        const clientWidth = ref.current.clientWidth;
+        const clientHeight = ref.current.clientHeight;
+        setContainer({ width: clientWidth, height: clientHeight });
+      }
+    };
+
+    if (ref.current) {
+      calculateContainer();
+      resizeObserverRef.current = new ResizeObserver(resizeHandler);
+      resizeObserverRef.current.observe(ref.current);
     }
-  }
 
-  componentWillUnmount() {
-    this.resizeObserver.disconnect();
-  }
+    return () => {
+      if (resizeObserverRef.current) {
+        resizeObserverRef.current.disconnect();
+      }
+    };
+  }, [setContainer]);
 
-  resizeObserverCallback = () => {
-    this.calculateGrid();
-  };
-
-  parseRatio(ratioString: string) {
+  const parseRatio = useCallback((ratioString: string) => {
     if (ratioString && ratioString.includes(":")) {
       const [width, height] = ratioString.split(":").map(Number);
       if (!(isNaN(width) || isNaN(height) || height === 0 || width === 0)) {
@@ -54,17 +73,12 @@ export class GridContainer extends PureComponent<Props, GridContainerState> {
       width: 16,
       height: 9,
     };
-  }
+  }, []);
 
-  calculateGrid() {
-    if (!this.ref.current) return;
-
-    const { width: aspectWidth, height: aspectHeight } =
-      this.parseRatio("16:9");
-
-    const totalItems = this.props.totalItems;
-    const clientWidth = this.ref.current.clientWidth;
-    const clientHeight = this.ref.current.clientHeight;
+  const state = useMemo(() => {
+    const { width: aspectWidth, height: aspectHeight } = parseRatio("16:9");
+    const clientWidth = container.width;
+    const clientHeight = container.height;
 
     let bestRows = 0;
     let bestCols = 0;
@@ -94,8 +108,7 @@ export class GridContainer extends PureComponent<Props, GridContainerState> {
         }
       }
     }
-
-    this.setState({
+    return {
       container: {
         width: clientWidth,
         height: clientHeight,
@@ -106,17 +119,14 @@ export class GridContainer extends PureComponent<Props, GridContainerState> {
       },
       rows: bestRows,
       cols: bestCols,
-    });
-  }
+    };
+  }, [container, parseRatio, totalItems]);
 
-  render() {
-    const { children, totalItems, ...restProps } = this.props;
-    return (
-      <GridContainerContext.Provider value={this.state}>
-        <div ref={this.ref} data-total-items={totalItems} {...restProps}>
-          {children}
-        </div>
-      </GridContainerContext.Provider>
-    );
-  }
+  return (
+    <GridContainerContext.Provider value={state}>
+      <div ref={ref} data-total-items={totalItems} {...restProps}>
+        {children}
+      </div>
+    </GridContainerContext.Provider>
+  );
 }
