@@ -55,6 +55,7 @@ const MuteStatusProvider: React.FC<MuteProviderProps> = (props) => {
       key: keyof Omit<MuteStatus, "__typename" | "mutedRoomsWithSpace">,
       value: string,
     ) => {
+      if (!data) return false;
       if (!data?.getMuteStatus) return false;
       if (!data?.getMuteStatus?.[key]) return false;
       return data?.getMuteStatus?.[key].includes(value);
@@ -73,7 +74,7 @@ const MuteStatusProvider: React.FC<MuteProviderProps> = (props) => {
       const listToUpdate = data?.getMuteStatus?.[key] || []; // Get the current list from muteStatus or an empty array if undefined
       const updatedList = shouldAdd
         ? [...listToUpdate, value] // Add the id to the list
-        : listToUpdate.filter((item) => item !== value); // Remove the id from the list
+        : listToUpdate.filter((item: any) => item !== value); // Remove the id from the list
       cache.writeQuery({
         query: GET_MUTE_STATUS,
         data: { getMuteStatus: { ...data?.getMuteStatus, [key]: updatedList } },

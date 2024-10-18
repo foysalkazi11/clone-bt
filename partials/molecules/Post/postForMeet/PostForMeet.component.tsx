@@ -34,12 +34,7 @@ import { formatDateDetails } from "utils/date/formateDate";
 import { useSpace } from "context/Space.context";
 import { usePanel } from "context/Panel.context";
 import { useParams, useRouter } from "next/navigation";
-import {
-  BasicMeetup,
-  ContentFragment,
-  MeetStatusEnum,
-  Member,
-} from "@type/graphql";
+import { BasicMeetup, ContentFragment, MeetStatusEnum } from "@type/graphql";
 // import Content from "../Content/Content.component";
 import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";

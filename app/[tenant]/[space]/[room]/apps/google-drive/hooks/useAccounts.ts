@@ -6,11 +6,9 @@ export interface Account {
   email: string;
 }
 interface IUseAccount {
-  onCompleted: (accounts: Account[]) => void;
+  onCompleted?: (accounts: Account[]) => void;
 }
-const useAccounts = (props: IUseAccount) => {
-  const { onCompleted } = props;
-
+const useAccounts = (props?: IUseAccount) => {
   const { token } = useUser();
   const [users, setUsers] = useState<Account[]>([]);
 
@@ -24,7 +22,7 @@ const useAccounts = (props: IUseAccount) => {
       })
       .then((res) => {
         setUsers(res.data.data.accounts);
-        onCompleted(res.data.data.accounts);
+        props && props.onCompleted && props.onCompleted(res.data.data.accounts);
       });
   }, [token]);
 

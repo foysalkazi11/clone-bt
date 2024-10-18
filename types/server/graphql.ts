@@ -1040,6 +1040,23 @@ export type MongoQueryInput = {
   nextPage?: InputMaybe<Scalars["Int"]["input"]>;
 };
 
+export type NewApplicationInput = {
+  addedBy?: InputMaybe<Scalars["ID"]["input"]>;
+  authentication_url?: InputMaybe<Scalars["String"]["input"]>;
+  description: Scalars["String"]["input"];
+  isAuthenticated?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isInstalled?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isTurnedOn?: InputMaybe<Scalars["Boolean"]["input"]>;
+  logo?: InputMaybe<Scalars["String"]["input"]>;
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
+  name: Scalars["String"]["input"];
+  redirect_url?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
+  userId?: InputMaybe<Scalars["String"]["input"]>;
+  version?: InputMaybe<Scalars["String"]["input"]>;
+};
+
 export type NewMediaDataInput = {
   /**
    *   images: [ImageInput!]

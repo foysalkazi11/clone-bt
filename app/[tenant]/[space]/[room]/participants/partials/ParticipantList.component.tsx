@@ -10,7 +10,7 @@ import { GET_SPACE_MEMBERS } from "@graphql/participant.graphql";
 import { UPDATE_LAST_SPACE_ACCESS } from "@graphql/space.graphql";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import routes from "routes";
-import { FileBundleSortEnum, Member } from "@type/graphql";
+import { FileBundleSortEnum } from "@type/graphql";
 import { ListSkeleton, GridSkeleton } from "./Skeleton.component";
 import { List, Grid } from "./View.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
@@ -84,7 +84,7 @@ const ParticipantList = (props: { searchTerm: string }) => {
                     // className={styles.gridContainer}
                   >
                     <Grid
-                      {...(member as Member)}
+                      {...member}
                       postCount={postCount}
                       onlineStatus={status}
                     />
@@ -109,7 +109,7 @@ const ParticipantList = (props: { searchTerm: string }) => {
                     }
                   >
                     <List
-                      {...(member as Member)}
+                      {...member}
                       postCount={postCount}
                       onlineStatus={status}
                     />
