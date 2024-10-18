@@ -55,24 +55,24 @@
   > span {
     font-size: 1.4rem;
   }
-  > button {
-    @include flex(C);
-    margin-top: 1rem;
-    font-size: 1.4rem;
-    border: 1px solid var(--foreground-dark);
-    padding: 7px 15px;
-    color: var(--foreground);
-    border-radius: 5px;
-    transition: all 0.3s;
-    > svg {
-      margin-left: 10px;
-    }
+  // > button {
+  //   @include flex(C);
+  //   margin-top: 1rem;
+  //   font-size: 1.4rem;
+  //   border: 1px solid var(--foreground-dark);
+  //   padding: 7px 15px;
+  //   color: var(--foreground);
+  //   border-radius: 5px;
+  //   transition: all 0.3s;
+  //   > svg {
+  //     margin-left: 10px;
+  //   }
 
-    &:hover {
-      border: 1px solid var(--primary, #fe5d1f);
-      color: var(--primary, #fe5d1f);
-    }
-  }
+  //   &:hover {
+  //     border: 1px solid var(--primary, #fe5d1f);
+  //     color: var(--primary, #fe5d1f);
+  //   }
+  // }
 }
 
 .meetupActionButtons {

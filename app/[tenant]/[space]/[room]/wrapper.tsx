@@ -12,18 +12,19 @@ import { useSpace } from "context/Space.context";
 
 import styles from "./wrapper.module.scss";
 import { useRoom } from "context/Room.context";
+import { useMeetupContext } from "context/Meetup.context";
 
 const StreamLayout = ({ children }: any) => {
   const { right, toggle } = usePanel();
   const rightPanel = useSwipe({
     onSwipedRight: () => toggle("right"),
   });
-
   const {
     isHome,
     space: { slug, spaceType },
   } = useSpace();
   const { isRoom, roomSlug } = useRoom();
+  const { userMeetupStatus, isMeetup } = useMeetupContext();
 
   const pathname = usePathname();
   const isSettingsMenu = pathname.includes("/settings");
@@ -74,6 +75,7 @@ const StreamLayout = ({ children }: any) => {
   //     : Panel;
 
   const Wrapper = pathname.includes("/settings") ? Fragment : Panel;
+  if (isMeetup && !userMeetupStatus?.isJoined) return null;
 
   return (
     <Wrapper

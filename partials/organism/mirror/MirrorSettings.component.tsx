@@ -18,6 +18,8 @@ import {
 import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import Wave from "./partials/wave/Wave.component";
 
 type setting = "camera" | "microphone" | "speaker";
 const settingsSchema = z.object({
@@ -40,19 +42,19 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
   const { videoInputDevices } = useVideoInputDevices();
   const { audioInputDevices } = useAudioInputDevices();
   const { state, actions } = useMeetup();
-  const { room, meetup, space } = useParams();
+  const { room, meetup } = useParams();
   const navigate = useNavigation();
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
 
-  console.log("meetup mirror..........");
-  console.log({
-    isMicrophoneEnabled: state.isMicrophoneEnabled,
-    isCameraEnabled: state.isCameraEnabled,
-    isScreenShareEnabled: state.isScreenShared,
-    localParticipant: state.localParticipant,
-    remoteParticipant: state.remoteParticipant,
-  });
+  // console.log("meetup mirror..........");
+  // console.log({
+  //   isMicrophoneEnabled: state.isMicrophoneEnabled,
+  //   isCameraEnabled: state.isCameraEnabled,
+  //   isScreenShareEnabled: state.isScreenShared,
+  //   localParticipant: state.localParticipant,
+  //   remoteParticipant: state.remoteParticipant,
+  // });
 
   const [selectedVideoDevice, setSelectedVideoDevice] = React.useState<
     string | undefined
@@ -117,9 +119,9 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
           showPlaceholderLabel={false}
         />
 
-        {/* <div className={styles.mirrorSettingsContainer__singleSetting__checker}>
-          {rightSight}
-        </div> */}
+        <div className={styles.mirrorSettingsContainer__singleSetting__checker}>
+          <div style={{ width: "3.6rem" }}></div>
+        </div>
       </div>
 
       <div className={styles.mirrorSettingsContainer__singleSetting}>
@@ -136,9 +138,9 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
           showPlaceholderLabel={false}
         />
 
-        {/* <div className={styles.mirrorSettingsContainer__singleSetting__checker}>
-          {rightSight}
-        </div> */}
+        <div className={styles.mirrorSettingsContainer__singleSetting__checker}>
+          <Wave isSpeaking={false} />
+        </div>
       </div>
     </div>
   );
@@ -244,16 +246,30 @@ const Setting = ({
 
 type MeetupButtonProps = React.ComponentPropsWithoutRef<"button"> & {
   butText?: string;
+  loading?: boolean;
+  variant?: "primary" | "";
 };
 
 export const MeetupButton = ({
   butText = "Join Now",
+  loading = false,
+  variant = "",
   ...props
 }: MeetupButtonProps) => {
   return (
-    <button {...props} className={`${styles.meetupButton} ${props?.className}`}>
-      {butText}
-      <Icon icon={faCircleChevronRight} size={20} />
+    <button
+      {...props}
+      className={`${styles.meetupButton} ${styles[`meetupButton--${variant}`]}  ${props?.className}`}
+    >
+      {loading ? (
+        <Spinner variant="primary" size={20} />
+      ) : (
+        <div className="d-flex ai-center gap-10">
+          <span>{butText}</span>
+
+          <Icon icon={faCircleChevronRight} size={20} />
+        </div>
+      )}
     </button>
   );
 };
