@@ -1,6 +1,6 @@
 import React from "react";
 import styles from "./View.module.scss";
-import { Member } from "@type/graphql";
+
 import {
   faCameraWeb,
   faCommentLines,

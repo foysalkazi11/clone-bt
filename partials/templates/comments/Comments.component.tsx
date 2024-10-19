@@ -12,7 +12,6 @@ import {
   faTimes,
   faTrash,
 } from "@fortawesome/pro-light-svg-icons";
-import { MediaDataType } from "@type/graphql";
 import { useParams, useRouter } from "next/navigation";
 import React, { useMemo, useRef, useState } from "react";
 import styles from "./Comments.module.scss";

@@ -7,7 +7,7 @@ import { useParams } from "next/navigation";
 import { GET_USERS_FOR_SPACE_INVITE_LIST } from "@graphql/tenant.graphql";
 import { useLazyQuery } from "@apollo/client";
 import Suggestion from "../../Suggestion/Suggestion.component";
-import { RoleType, UserProfileAndEmail } from "@type/graphql";
+import { RoleType } from "@type/graphql";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";

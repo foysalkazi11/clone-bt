@@ -1,7 +1,6 @@
 import { useQuery } from "@apollo/client";
 import { getImage } from "@atomic/templates/contents/ContentList.component";
 import { GET_A_MEDIA_DATA } from "@graphql/shelf.graphql";
-import { MediaDataType } from "@type/graphql";
 import getUserName from "utils/string/userName";
 
 const useGetAMediaData = (mediaId: string) => {

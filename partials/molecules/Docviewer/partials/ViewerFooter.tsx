@@ -1,5 +1,5 @@
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
-import { LinkTypeEnum, MediaTypeEnum, Member } from "@type/graphql";
+import { LinkTypeEnum, MediaTypeEnum } from "@type/graphql";
 import React from "react";
 import getDateDistance from "utils/date/getDateDistance";
 import { formatFileSize } from "utils/string/convertFileData";

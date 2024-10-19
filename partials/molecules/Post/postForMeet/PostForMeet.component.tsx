@@ -34,7 +34,7 @@ import { formatDateDetails } from "utils/date/formateDate";
 import { useSpace } from "context/Space.context";
 import { usePanel } from "context/Panel.context";
 import { useParams, useRouter } from "next/navigation";
-import { BasicMeetup, ContentFragment, MeetStatusEnum } from "@type/graphql";
+import { ContentFragment, MeetStatusEnum } from "@type/graphql";
 // import Content from "../Content/Content.component";
 import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
@@ -348,7 +348,7 @@ export const ParticipantsView = ({
       placement="top"
       content={
         <div className={styles.post__participantsTooltipContainer}>
-          {participants?.map((participant) => (
+          {participants?.map((participant: any) => (
             <div
               key={participant._id}
               className={
@@ -377,7 +377,7 @@ export const ParticipantsStack = ({
   return (
     <div className="d-flex ai-center gap-10">
       <div className="d-flex ai-center">
-        {participants?.slice(0, 4)?.map((participant) => {
+        {participants?.slice(0, 4)?.map((participant: any) => {
           return (
             <Avatar
               key={participant._id}
