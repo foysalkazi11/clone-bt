@@ -21,6 +21,7 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import Wave from "./partials/wave/Wave.component";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 
 type setting = "camera" | "microphone" | "speaker";
 const settingsSchema = z.object({
@@ -42,6 +43,7 @@ type MirrorSettingsProps = {
 const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
   const { videoInputDevices } = useVideoInputDevices();
   const { audioInputDevices } = useAudioInputDevices();
+  const { audioOutputDevices } = useAudioOutputDevices();
   const { state, actions } = useMeetup();
   const { room, meetup } = useParams();
   const navigate = useNavigation();
@@ -64,6 +66,10 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
     string | undefined
   >(state.activeDeviceMap.microphone || "");
 
+  const [selectedSpeakerDevice, setSelectedSpeakerDevice] = React.useState<
+    string | undefined
+  >(audioOutputDevices[0]?.label || "");
+
   const handleCameraChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const deviceId = event.target.value;
     setSelectedVideoDevice(deviceId);
@@ -76,6 +82,11 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
     const deviceId = event.target.value;
     setSelectedAudioDevice(deviceId);
     actions.switchMicrophoneDevice(deviceId);
+  };
+  const handleSpeakerChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    const deviceId = event.target.value;
+    setSelectedSpeakerDevice(deviceId);
+    //actions.switchMicrophoneDevice(deviceId); // change microphone to speaker device
   };
 
   const router = useRouter();
@@ -141,6 +152,30 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
 
         <div className={styles.mirrorSettingsContainer__singleSetting__checker}>
           <Wave isSpeaking={false} />
+        </div>
+      </div>
+
+      <div className={styles.mirrorSettingsContainer__singleSetting}>
+        <FontAwesomeIcon color={"var(--foreground)"} icon={faGear} />
+        <Dropdown
+          className={styles.mirrorSettingsContainer__dropdown}
+          options={audioOutputDevices.map((device) => ({
+            id: device.label || `Speaker ${device.deviceId}`,
+            value: device.deviceId,
+          }))}
+          onChange={handleSpeakerChange}
+          value={selectedAudioDevice || ""}
+          label="Select Speakers"
+          showPlaceholderLabel={false}
+        />
+
+        <div className={styles.mirrorSettingsContainer__singleSetting__checker}>
+          <IconButton
+            size={36}
+            icon={faPlay}
+            variant="outline"
+            iconColor="primary"
+          />
         </div>
       </div>
     </div>

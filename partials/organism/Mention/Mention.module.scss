@@ -1,0 +1,61 @@
+@import "mixins";
+.mention-input {
+  position: relative;
+
+  .selected-users {
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    .selected-user {
+      display: inline-block;
+      background-color: var(--background-dark);
+      padding: 5px 10px;
+      border-radius: 20px;
+      //   margin-right: 10px;
+      font-size: 14px;
+      color: var(--foreground);
+    }
+  }
+
+  .input-field {
+    width: 100%;
+    padding: 10px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+  }
+
+  .user-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    background-color: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    max-height: 150px;
+    overflow-y: auto;
+    @include scrollbar(4px);
+
+    .user-item {
+      padding: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+
+      &:hover {
+        background: light-dark(var(--primary-light-10), var(--primary-dark-10));
+      }
+    }
+    &__displayName {
+      color: var(--foreground-dark);
+    }
+
+    .no-user {
+      padding: 10px;
+      color: #999;
+    }
+  }
+}

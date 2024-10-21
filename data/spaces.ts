@@ -64,7 +64,7 @@ export const MEETUP_NOW_INVITES: Option[] = [
     value: MeetupNowInvitesType.Everyone,
   },
   {
-    id: "Users",
+    id: "Participants",
     value: MeetupNowInvitesType.Users,
   },
 ];

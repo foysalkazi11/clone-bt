@@ -23,11 +23,13 @@ import {
   MeetStatusEnum,
   MeetupTypeEnum,
   MeetUsersTypeEnum,
+  UserProfile,
 } from "@type/graphql";
 //import { handleToUpdateCacheMessage } from "@graphql/cache/_thread";
 import { useUser } from "context/Auth.context";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
 import { AVMeetupType } from "@av-meetup-core/enums";
+import MentionInput from "@atomic/organism/Mention/Mention.component";
 
 type TMeetupInfo = {
   name: string;
@@ -42,12 +44,14 @@ const meetupDetailsSchema = z.object({
   meetupName: z.string().trim().min(1, { message: "Meetup name required" }),
   description: z.string().nullable(),
   invites: z.nativeEnum(MeetupNowInvitesType),
+  // participants: z.array(UserProfile),
 });
 type TMeetupDetails = z.infer<typeof meetupDetailsSchema>;
 const defaultMeetupDetails: TMeetupDetails = {
   meetupName: "",
   description: "",
   invites: MeetupNowInvitesType.Everyone,
+  // participants: [],
 };
 
 const CreateMeetupNow = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
@@ -56,6 +60,7 @@ const CreateMeetupNow = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
   const { actions, service } = useMeetup();
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
   const [crateMeetupLoading, setCreateMeetupLoading] = React.useState(false);
+  const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]); // Selected users
   const [createNewMeetupForStream] = useMutation(CREATE_NEW_MEET_FOR_STREAM, {
     update(cache, { data }) {
       if (!data || !data?.createNewMeetForStream) return;
@@ -69,6 +74,8 @@ const CreateMeetupNow = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
     resolver: zodResolver(meetupDetailsSchema),
   });
 
+  const inviteWatch = methods.watch("invites");
+
   const handleCreateMeetupForStream = async (meetupInfo: TMeetupInfo) => {
     const isRoom = room !== "room";
     const input: MeetForStreamInput = {
@@ -79,7 +86,7 @@ const CreateMeetupNow = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
       // createdBy: userId,
       meetUsersType: MeetUsersTypeEnum.EntityType,
       meetupType: MeetupTypeEnum.MeetNow,
-      users: [],
+      users: selectedUsers?.map((user) => user?._id),
       meetStatus: MeetStatusEnum.Created,
     };
     try {
@@ -98,6 +105,10 @@ const CreateMeetupNow = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
         title: value.meetupName,
         description: value.description || "",
         type: AVMeetupType.Meeting,
+        participants: selectedUsers?.map((user) => ({
+          email: user?.email || "",
+          id: user?._id,
+        })),
       };
       try {
         setCreateMeetupLoading(true);
@@ -133,12 +144,17 @@ const CreateMeetupNow = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
             <fieldset className={styles.meetups__invites}>
               <label>Invites </label>
               <RadioButton
-                selected={methods.watch("invites")}
+                selected={inviteWatch}
                 options={MEETUP_NOW_INVITES}
                 name="invites"
               />
             </fieldset>
-
+            {inviteWatch === MeetupNowInvitesType.Users && (
+              <MentionInput
+                selectedUsers={selectedUsers}
+                setSelectedUsers={setSelectedUsers}
+              />
+            )}
             <Textfield label="Meetup Name" name="meetupName" />
             <Textarea label="Description" name="description" />
 
