@@ -23,13 +23,17 @@ import {
   MeetStatusEnum,
   MeetupTypeEnum,
   MeetUsersTypeEnum,
-  UserProfile,
+  // UserProfile,
 } from "@type/graphql";
 //import { handleToUpdateCacheMessage } from "@graphql/cache/_thread";
 import { useUser } from "context/Auth.context";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
 import { AVMeetupType } from "@av-meetup-core/enums";
 import MentionInput from "@atomic/organism/Mention/Mention.component";
+import {
+  useToCreateNewMeetup,
+  useToCreateNewMeetupForStream,
+} from "hooks/api/meetup/useToCreateNewMeetup";
 
 type TMeetupInfo = {
   name: string;
@@ -68,6 +72,8 @@ const CreateMeetupNow = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
       handleToUpdateCacheMessage(cache, data?.createNewMeetForStream);
     },
   });
+  const handleCreateNewMeetup = useToCreateNewMeetup();
+  const handleCreateMeetupForStream = useToCreateNewMeetupForStream();
 
   const methods = useForm({
     defaultValues: defaultMeetupDetails,
@@ -76,59 +82,47 @@ const CreateMeetupNow = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
 
   const inviteWatch = methods.watch("invites");
 
-  const handleCreateMeetupForStream = async (meetupInfo: TMeetupInfo) => {
-    const isRoom = room !== "room";
-    const input: MeetForStreamInput = {
-      ...meetupInfo,
-      // tenant: tenant as string,
-      space: space as string,
-      room: isRoom ? (room as string) : null,
-      // createdBy: userId,
-      meetUsersType: MeetUsersTypeEnum.EntityType,
-      meetupType: MeetupTypeEnum.MeetNow,
-      users: selectedUsers?.map((user) => user?._id),
-      meetStatus: MeetStatusEnum.Created,
+  const handleCreateMeetup = async (value: TMeetupDetails) => {
+    const dataToSend: CreateMeetupInput = {
+      spaceId: (space as string) || "",
+      title: value.meetupName,
+      description: value.description || "",
+      type: AVMeetupType.Meeting,
+      participants: selectedUsers?.map((user) => ({
+        email: user?.email || "",
+        id: user?._id,
+      })),
     };
     try {
-      const res = await createNewMeetupForStream({ variables: { input } });
-    } catch (error: any) {
-      throw new Error(
-        error.message || `Not able to createMeetup for ${meetupInfo.name}`,
-      );
-    }
-  };
-
-  const handleCreateMeetup = async (value: TMeetupDetails) => {
-    if (service) {
-      const dataToSend: CreateMeetupInput = {
-        spaceId: (space as string) || "",
-        title: value.meetupName,
-        description: value.description || "",
-        type: AVMeetupType.Meeting,
-        participants: selectedUsers?.map((user) => ({
-          email: user?.email || "",
-          id: user?._id,
-        })),
+      setCreateMeetupLoading(true);
+      const response = await handleCreateNewMeetup(dataToSend);
+      const isRoom = room !== "room";
+      const input: MeetForStreamInput = {
+        meetId: response.id || "",
+        name: response.title,
+        description: response.description || "",
+        // tenant: tenant as string,
+        space: space as string,
+        room: isRoom ? (room as string) : null,
+        // createdBy: userId,
+        meetUsersType: selectedUsers?.length
+          ? MeetUsersTypeEnum.SelectFromEntity
+          : MeetUsersTypeEnum.EntityType,
+        meetupType: MeetupTypeEnum.MeetNow,
+        users: selectedUsers?.map((user) => user?._id),
+        meetStatus: MeetStatusEnum.Created,
       };
-      try {
-        setCreateMeetupLoading(true);
-        const response = await service.createMeetup(dataToSend);
-        await handleCreateMeetupForStream({
-          //@ts-ignore
-          meetId: response.id || "",
-          name: response.title,
-          description: response.description || "",
-        });
-        notification("success", "Meetup created successfully");
-        setCreateMeetupLoading(false);
-        changePanel("meetup");
-      } catch (error: any) {
-        notification(
-          "error",
-          error?.response?.data?.message || error?.message || "creating meetup",
-        );
-        setCreateMeetupLoading(false);
-      }
+
+      await handleCreateMeetupForStream(input);
+      notification("success", "Meetup created successfully");
+      setCreateMeetupLoading(false);
+      changePanel("meetup");
+    } catch (error: any) {
+      notification(
+        "error",
+        error?.response?.data?.message || error?.message || "creating meetup",
+      );
+      setCreateMeetupLoading(false);
     }
   };
 

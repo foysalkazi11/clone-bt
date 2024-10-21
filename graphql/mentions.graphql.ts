@@ -35,6 +35,7 @@ export const GET_MENTION_SUGGESTION = gql(`
       displayName
       firstName
       lastName
+      email
     }
   }
 `);

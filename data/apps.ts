@@ -2,6 +2,7 @@ export interface IApp {
   name: string;
   image: string;
   url: string;
+  description?: string;
 }
 
 export const GOOGLE_DRIVE: IApp = {
@@ -9,6 +10,8 @@ export const GOOGLE_DRIVE: IApp = {
   image:
     "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Google_Drive_icon_%282020%29.svg/512px-Google_Drive_icon_%282020%29.svg.png",
   url: "/integration/google-drive",
+  description:
+    "Directly search google drive, post to stream and preview in document viewer.",
 };
 
 export const NOTION: IApp = {
@@ -16,6 +19,8 @@ export const NOTION: IApp = {
   image:
     "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQPHB9Xa7hoeksKmqc67pUKtLIgmDiinPf55w&s",
   url: `https://api.notion.com/v1/oauth/authorize?client_id=${process.env.NEXT_PUBLIC_NOTION_CLIENT_ID}&response_type=code&owner=user&redirect_uri=${encodeURIComponent(process.env.NEXT_PUBLIC_NOTION_REDIRECT_URI!)}`,
+  description:
+    "Notion is a versatile tool for note-taking, task management, and collaboration in one customizable workspace.",
 };
 
 const JIRA: IApp = {

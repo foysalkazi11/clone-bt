@@ -26,6 +26,7 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
 import PastMeetups from "./partials/past/PastMeetups.component";
+import { AVMeetupType } from "@av-meetup-core/enums";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -51,12 +52,17 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
     ],
     [changePanel],
   );
-
+  AVMeetupType;
   const handleGetMeetups = React.useCallback(async () => {
     if (service) {
       try {
         const response = await service.getMeetups({
           spaceId: space as string,
+          // type: [
+          //   AVMeetupType.Meeting,
+          //   AVMeetupType.ProviderMeet,
+          //   AVMeetupType.DMMeet,
+          // ],
         });
 
         setMeetups(response);

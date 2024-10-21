@@ -8,12 +8,7 @@ import Headline from "@atomic/molecules/Headline/Headline.component";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import { faTimes, faUserGear } from "@fortawesome/pro-light-svg-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  RoleType,
-  InviteType,
-  InviteInput,
-  UserProfileAndEmail,
-} from "@type/graphql";
+import { RoleType, InviteType, InviteInput } from "@type/graphql";
 import { TENANT_USER_TYPE, SPACE_USER_TYPE } from "data/users";
 import { useForm, SubmitHandler, FormProvider } from "react-hook-form";
 import { z } from "zod";

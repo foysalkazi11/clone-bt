@@ -28,7 +28,6 @@ import styles from "./page.module.scss";
 import useDebounce from "hooks/useDebounce";
 import useFilterContent from "hooks/api/useFilterContent";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
-import { MediaDataType } from "@type/graphql";
 import FilterByTags from "./partials/filterByTags/FilterByTags.component";
 
 const ArchiveListPage = (props: { params: Params & { archiveId: string } }) => {

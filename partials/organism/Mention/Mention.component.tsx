@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import styles from "./Mention.module.scss";
 import { useLazyQuery } from "@apollo/client";
 import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
-import { UserProfile } from "@type/graphql";
+// import { UserProfile } from "@type/graphql";
 import getUserName from "utils/string/userName";
 import notification from "@atomic/atoms/Notification.component";
 import { useParams } from "next/navigation";
@@ -12,6 +12,7 @@ import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import imagePaths from "configs/images";
 import Tag from "@atomic/atoms/Tag/Tag.component";
+import useDebounce from "hooks/useDebounce";
 // import Tippy from "@tippyjs/react";
 // import "tippy.js/dist/tippy.css"; // Import Tippy.js default styles
 // import "./MentionInput.scss";
@@ -32,6 +33,7 @@ const MentionInput: React.FC<MentionInputProps> = ({
   //const [filteredUsers, setFilteredUsers] = useState<TUser[]>([]); // Filtered user list
   const [showUserList, setShowUserList] = useState<boolean>(false); // Show/Hide popover
   const { space, tenant } = useParams();
+  const debounceValue = useDebounce(inputValue, 300);
   const [getSuggestion, { data }] = useLazyQuery(GET_MENTION_SUGGESTION, {
     //   variables: {
     //     input: {
@@ -58,12 +60,11 @@ const MentionInput: React.FC<MentionInputProps> = ({
 
   // Detect "@" and trigger GraphQL query to get user suggestions
   useEffect(() => {
-    const atIndex = inputValue.lastIndexOf("@");
+    const atIndex = debounceValue.lastIndexOf("@");
 
     // If "@" is typed and there's something after it
-    if (atIndex !== -1 && inputValue.length > atIndex + 1) {
-      const query = inputValue.slice(atIndex + 1).toLowerCase();
-      console.log(query);
+    if (atIndex !== -1 && debounceValue.length > atIndex + 1) {
+      const query = debounceValue.slice(atIndex + 1).toLowerCase();
 
       // Call the getSuggestion function, passing the query string after "@"
       handleGetUserSuggestions(query);
@@ -73,7 +74,7 @@ const MentionInput: React.FC<MentionInputProps> = ({
     } else {
       setShowUserList(false); // Hide the list if "@" is not present or not followed by a string
     }
-  }, [inputValue, getSuggestion]);
+  }, [debounceValue, getSuggestion]);
 
   //   // Detect "@" and update user list
   //   useEffect(() => {

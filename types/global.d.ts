@@ -1,5 +1,8 @@
 import { Dispatch as SetState, SetStateAction } from "react";
-import { JoinDateFilterObject } from "@type/graphql";
+import {
+  GetAllMediaDataByArchiveId,
+  JoinDateFilterObject,
+} from "@type/graphql";
 import { TSpaceType } from "data/menu";
 
 declare global {

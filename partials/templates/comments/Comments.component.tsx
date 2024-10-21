@@ -12,7 +12,6 @@ import {
   faTimes,
   faTrash,
 } from "@fortawesome/pro-light-svg-icons";
-import { MediaDataType, UserProfile } from "@type/graphql";
 import { useParams, useRouter } from "next/navigation";
 import React, { useMemo, useRef, useState } from "react";
 import styles from "./Comments.module.scss";
@@ -324,54 +323,6 @@ const Comments = ({
 //     </div>
 //   );
 // };
-
-const MessageAction = () => {
-  const isPinned = false;
-  const onReact = () => {};
-  const _id = "";
-  const userId = "";
-  const senderProfile = {} as UserProfile;
-  return (
-    <div id="post" className={styles.singleMessageContainer__action}>
-      <IconButton
-        icon={isPinned ? faThumbTackSolid : faThumbTack}
-        size={25}
-        iconSize={15}
-        style={isPinned ? { visibility: "visible", opacity: 1 } : {}}
-        // onClick={() => onPinMessage(message)}
-      />
-      <EmojiKeyboard id={_id!} onReact={onReact} />
-      <IconButton
-        icon={faReply}
-        size={25}
-        iconSize={15}
-        // onClick={onReply}
-      />
-      {senderProfile?._id === userId && (
-        <Menu
-          items={[
-            ...(senderProfile?._id === userId
-              ? [
-                  {
-                    title: "Edit",
-                    icon: faEdit,
-                    // handler: () => onEdit(message),
-                  },
-                  {
-                    title: "Delete",
-                    icon: faTrash,
-                    // handler: () => onDelete(_id!),
-                  },
-                ]
-              : []),
-          ]}
-        >
-          <IconButton icon={faEllipsis} size={25} iconSize={15} />
-        </Menu>
-      )}
-    </div>
-  );
-};
 
 type UserRatingProps = {
   userName?: string;

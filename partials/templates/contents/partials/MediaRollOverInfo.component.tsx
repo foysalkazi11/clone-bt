@@ -1,6 +1,6 @@
 import React from "react";
 import styles from "../ContentList.module.scss";
-import { MediaDataType, MediaTypeEnum } from "@type/graphql";
+import { MediaTypeEnum } from "@type/graphql";
 import getUserName from "utils/string/userName";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import getLocaleDateString from "utils/date/getLocaleDateString";

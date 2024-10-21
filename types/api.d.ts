@@ -23,6 +23,12 @@ declare global {
     tId: string;
   };
   type FilterUser = FilterUserQuery["filterUser"]["users"][number];
+  type MediaDataType = any;
+  type UserProfileAndEmail = any;
+  type BasicMeetup = any;
+  type MuteStatus = any;
+  type Member = any;
+  type UserProfile = any;
 }
 
 export {};

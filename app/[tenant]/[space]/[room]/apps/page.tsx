@@ -15,6 +15,8 @@ import { useTenant } from "context/Tenant.context";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import cookie from "js-cookie";
 
 const AppsPage = ({ params }: { params: Params }) => {
   const router = useRouter();
@@ -82,7 +84,9 @@ const AppsPage = ({ params }: { params: Params }) => {
             }),
           );
         } else if (type === "Notion") {
-          localStorage.setItem("notion_token", data.token);
+          // localStorage.setItem("notion_token", data.token);
+          cookie.set("notion_token", data.token, { sameSite: "strict" });
+
           router.push(
             navigation.toSpace({
               page: routes.library.apps,
@@ -120,6 +124,7 @@ const AppsPage = ({ params }: { params: Params }) => {
       }
     }
   };
+
   const onOpenApps = (app: IApp) => {
     if (app.name === "Notion") {
       onOpenNotion();
@@ -127,6 +132,7 @@ const AppsPage = ({ params }: { params: Params }) => {
       onOpenDrive();
     }
   };
+
   return (
     <Fragment>
       <Actionbar hasSearch title="Apps">
@@ -135,7 +141,14 @@ const AppsPage = ({ params }: { params: Params }) => {
           onChange={(e) => setSearchTerm(e.target.value.trim())}
           onReset={() => setSearchTerm("")}
         />
-        <IconButton icon={faPlus} />
+        <Link
+          href={navigation.toSpace({
+            page: routes.library.apps,
+            extension: ["manage-apps"],
+          })}
+        >
+          <IconButton icon={faPlus} />
+        </Link>
       </Actionbar>
       <section className={styles.container}>
         <header className={styles.actions}>

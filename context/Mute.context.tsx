@@ -2,7 +2,6 @@
 import { useApolloClient, useQuery } from "@apollo/client";
 import { GET_MUTE_STATUS } from "@graphql/mute.graphql";
 
-import { MuteStatus } from "@type/graphql";
 import React, { createContext, useContext } from "react";
 
 interface TMuteStatus {
@@ -55,8 +54,11 @@ const MuteStatusProvider: React.FC<MuteProviderProps> = (props) => {
       key: keyof Omit<MuteStatus, "__typename" | "mutedRoomsWithSpace">,
       value: string,
     ) => {
+      if (!data) return false;
       if (!data?.getMuteStatus) return false;
+      //@ts-ignore
       if (!data?.getMuteStatus?.[key]) return false;
+      //@ts-ignore
       return data?.getMuteStatus?.[key].includes(value);
     },
     [data?.getMuteStatus],
@@ -69,11 +71,13 @@ const MuteStatusProvider: React.FC<MuteProviderProps> = (props) => {
       shouldAdd: boolean,
     ) => {
       if (!data?.getMuteStatus) return;
+      //@ts-ignore
       if (!data?.getMuteStatus?.[key]) return;
+      //@ts-ignore
       const listToUpdate = data?.getMuteStatus?.[key] || []; // Get the current list from muteStatus or an empty array if undefined
       const updatedList = shouldAdd
         ? [...listToUpdate, value] // Add the id to the list
-        : listToUpdate.filter((item) => item !== value); // Remove the id from the list
+        : listToUpdate.filter((item: any) => item !== value); // Remove the id from the list
       cache.writeQuery({
         query: GET_MUTE_STATUS,
         data: { getMuteStatus: { ...data?.getMuteStatus, [key]: updatedList } },

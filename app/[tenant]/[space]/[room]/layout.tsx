@@ -29,10 +29,6 @@ async function SpaceLayout(props: SpaceLayoutProps) {
   const isHome = space === "home";
   const client = getClient();
 
-  // const { data: mySpaces } = await client.query({
-  //   query: GET_MY_SPACES,
-  // });
-
   const { data } = isHome
     ? DEFAULT_SPACE
     : await client.query({

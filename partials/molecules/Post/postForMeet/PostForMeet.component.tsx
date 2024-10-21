@@ -34,12 +34,7 @@ import { formatDateDetails } from "utils/date/formateDate";
 import { useSpace } from "context/Space.context";
 import { usePanel } from "context/Panel.context";
 import { useParams, useRouter } from "next/navigation";
-import {
-  BasicMeetup,
-  ContentFragment,
-  MeetStatusEnum,
-  Member,
-} from "@type/graphql";
+import { ContentFragment, MeetStatusEnum, MeetupTypeEnum } from "@type/graphql";
 // import Content from "../Content/Content.component";
 import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
@@ -127,6 +122,7 @@ const PostForMeet = (props: PostProps) => {
   } = message;
   const { profile } = useParams<MessageParams>();
   const { id: userId } = useUser();
+  // console.log({ meetInfo, senderInfo, spaceInfo });
 
   const { navigate } = usePanel();
   const { toSpace } = useNavigation();
@@ -135,17 +131,34 @@ const PostForMeet = (props: PostProps) => {
   const { isRoom } = useRoom();
 
   const handleJoinMeet = React.useCallback(
-    async (meetId: string) => {
-      if (!meetId) return notification("error", "No meetup found !!!");
+    async (meetupInfo: BasicMeetup) => {
+      if (meetupInfo?.meetId)
+        return notification("error", "No meetup found !!!");
+      let streamRoute = "";
+      if (meetupInfo?.meetupType === MeetupTypeEnum.Meet) {
+        streamRoute = toSpace(
+          {
+            space: spaceInfo?.slug,
+            page: routes.library.participants,
+            extension: ["", "mirror"],
+            queryParams: {
+              [SearchParams.MEMBER_NAME]: meetupInfo?.name!,
+              meetup: meetupInfo?.meetId || "",
+            },
+          },
+          isRoom,
+        );
+      } else {
+        streamRoute = toSpace(
+          {
+            space: spaceInfo?.slug,
+            page: "meetups",
+            extension: ["mirror", meetupInfo?.meetId],
+          },
+          isRoom,
+        );
+      }
 
-      const streamRoute = toSpace(
-        {
-          space: spaceInfo?.slug,
-          page: "meetups",
-          extension: ["mirror", meetId],
-        },
-        isRoom,
-      );
       router.push(streamRoute);
     },
     [spaceInfo?.slug, router, isRoom, toSpace],
@@ -286,9 +299,7 @@ const PostForMeet = (props: PostProps) => {
           </div>
           {(meetInfo?.meetStatus === MeetStatusEnum.Created ||
             meetInfo?.meetStatus === MeetStatusEnum.Started) && (
-            <MeetupButton
-              onClick={() => handleJoinMeet(meetInfo?.meetId || "")}
-            />
+            <MeetupButton onClick={() => handleJoinMeet(meetInfo)} />
           )}
         </div>
         <section className={styles.files}>
@@ -353,7 +364,7 @@ export const ParticipantsView = ({
       placement="top"
       content={
         <div className={styles.post__participantsTooltipContainer}>
-          {participants?.map((participant) => (
+          {participants?.map((participant: any) => (
             <div
               key={participant._id}
               className={
@@ -382,7 +393,7 @@ export const ParticipantsStack = ({
   return (
     <div className="d-flex ai-center gap-10">
       <div className="d-flex ai-center">
-        {participants?.slice(0, 4)?.map((participant) => {
+        {participants?.slice(0, 4)?.map((participant: any) => {
           return (
             <Avatar
               key={participant._id}

@@ -34,7 +34,7 @@
     background-color: var(--background);
     border: 1px solid var(--border);
     border-radius: 4px;
-    max-height: 150px;
+    max-height: 200px;
     overflow-y: auto;
     @include scrollbar(4px);
 

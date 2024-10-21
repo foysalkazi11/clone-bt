@@ -1,6 +1,6 @@
 import React from "react";
 import styles from "./View.module.scss";
-import { Member } from "@type/graphql";
+
 import {
   faCameraWeb,
   faCommentLines,
@@ -14,10 +14,7 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import Status from "@atomic/atoms/Status/Status.component";
-import Clock, { LocationAndTime } from "./Timezone.component";
-import { keepTillComma } from "utils/string/split";
-import Icon from "@atomic/atoms/Icon/Icon.component";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { LocationAndTime } from "./Timezone.component";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import getUserName from "utils/string/userName";
 

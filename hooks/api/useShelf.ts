@@ -12,7 +12,6 @@ import { GET_ARCHIVES, UPDATE_SHELF } from "@graphql/shelf.graphql";
 import {
   AddOrRemoveBlogsToASpaceArchiveInput,
   GetArchivesQuery,
-  MediaDataType,
 } from "@type/graphql";
 import { useRoom } from "context/Room.context";
 import { useSpace } from "context/Space.context";
@@ -36,7 +35,6 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
   ) => {
     const { files, archiveId, spaceId = "" } = input;
     const tostId = notificationLoading();
-    const updateShelfData = useUpdateShelfDate();
     try {
       await updateShelf({
         variables: {
