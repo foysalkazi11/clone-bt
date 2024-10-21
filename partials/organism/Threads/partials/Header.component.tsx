@@ -55,12 +55,13 @@ import { useMuteStatus } from "context/Mute.context";
 
 type TList = SearchMessageQuery["listMessagesForSpace"]["items"][number];
 interface ThreadHeaderProps {
+  avatar?: string;
   memberName: string;
   isSearchEnabled?: boolean;
 }
 
 const ThreadHeader = (props: ThreadHeaderProps) => {
-  const { memberName, isSearchEnabled = true } = props;
+  const { avatar, memberName, isSearchEnabled = true } = props;
   const router = useRouter();
   const { profile, space: spaceSlug } = useParams<Params & MessageParams>();
 
@@ -403,7 +404,11 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
               className="mr-20"
             />
           )}
-          <Icon icon={icon} size={20} color="var(--primary)" />
+          {avatar ? (
+            <Avatar src={avatar} className="mr-10" size={32} />
+          ) : (
+            <Icon icon={icon} size={20} color="var(--primary)" />
+          )}
           {headline || <Skeleton width={300} />}
         </h3>
 

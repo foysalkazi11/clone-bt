@@ -244,7 +244,7 @@ const ProfileFeed = ({ params }: PageProps) => {
                 <IconButton size={20} icon={faCameraWeb} />
               </Link>
             )}
-            {latestPostAndContent && (
+            {/* {latestPostAndContent && (
               <Link
                 className={styles.summary__menu_badge}
                 href={navigation.toSpace({
@@ -254,7 +254,7 @@ const ProfileFeed = ({ params }: PageProps) => {
               >
                 {member?.postCount}
               </Link>
-            )}
+            )} */}
           </menu>
         </div>
         <h4 className={styles.divider}>
