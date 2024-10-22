@@ -14,21 +14,34 @@ interface ContentProps {
 }
 const Content = (props: ContentProps) => {
   const { content, onViewContent } = props;
-  const { _id, name, image, type } = content;
+  const { _id, name, image, type, mediaType } = content;
+  const isLink = mediaType === MediaTypeEnum.Link;
   return (
     <li className={styles.content}>
       <p className={styles.content__meta}>
         <span>
-          <Icon size={18} className="mr-5">
-            {content.linkMetaData?.platform?.favicon}
-          </Icon>
-          <img
-            src={content.linkMetaData?.platform?.favicon!}
-            alt={content.linkMetaData?.platform?.name!}
-          />
-          {type}
+          {isLink ? (
+            <img
+              src={content.linkMetaData?.platform?.favicon!}
+              alt={content.linkMetaData?.platform?.name!}
+              width={18}
+              height={18}
+              className={styles.content__linkIcon}
+            />
+          ) : (
+            <Icon size={18} className="mr-5">
+              {
+                FILE_TYPE_ICONS[
+                  mediaType === MediaTypeEnum.File
+                    ? (type ?? "unknown")
+                    : mediaType
+                ]
+              }
+            </Icon>
+          )}
+          {isLink ? content.linkMetaData?.platform?.name : type}
         </span>
-        <span>220kb</span>
+        {!isLink && <span>220kb</span>}
       </p>
       <figure key={_id} onClick={() => onViewContent(content)}>
         <img src={image} alt={name} />

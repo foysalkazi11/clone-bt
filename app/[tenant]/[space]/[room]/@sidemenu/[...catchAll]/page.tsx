@@ -31,17 +31,10 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
   const { space, room } = params;
   const isRoom = room !== "room";
 
-  const client = getClient();
-  const { data } = await client.query({
-    query: GET_MY_SPACES,
-  });
-  const mySpaces = data.getMySpaces;
-
   return (
     <Sidemenu
       isHome={space === "home"}
       params={params}
-      spaces={mySpaces}
       libraries={[
         { link: routes.library.meetups, title: "Meetups", icon: faCameraWeb },
         {
@@ -72,14 +65,12 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
       settings={
         isRoom
           ? ROOM_SETTINGS_MENU
-          : SPACE_SETTINGS_MENU[getSpaceType(space, mySpaces)]
+          : SPACE_SETTINGS_MENU[
+              space === "home" ? SpaceType.All : SpaceType.Community
+            ]
       }
     />
   );
 };
 
 export default SpaceSidemenu;
-
-function getSpaceType(space: string, spaces: MySpacesQuery["getMySpaces"]) {
-  return spaces.find((s) => s.slug === space)?.spaceType || SpaceType.All;
-}

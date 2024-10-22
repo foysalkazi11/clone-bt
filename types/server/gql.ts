@@ -212,6 +212,12 @@ const documents = {
     types.GetASpaceHubSettingDocument,
   "\nmutation EditAHubSetting($input: EditAHubSettingInput!) {\n  editAHubSetting(input: $input) {\n    _id\n    settings {\n      embeddedCode\n      link\n      participantAccess {\n        creatingMeetups\n        creatingRoom\n        invitingParticipants\n        libraryCollection\n        publishingPosts\n        app\n      }\n      profileVisibility {\n        directMeet\n        directMessage\n        isTurnedOn\n        latestPostAndContent\n        location\n      }\n      spaceAccess\n      enablingAddingMembers\n    }\n  }\n}\n":
     types.EditAHubSettingDocument,
+  "\n  fragment SpaceList on Space {\n    _id\n    name\n    slug\n    spaceType\n  }\n":
+    types.SpaceListFragmentDoc,
+  "\n  query MySpaceList {\n    getMySpaces {\n      ...SpaceList\n    }\n  }\n":
+    types.MySpaceListDocument,
+  "\n  query RecommendedSpaceList($input: GetSpaceInput!) {\n    getAllSpaces(input: $input) {\n      spaces {\n        ...SpaceList\n        description\n        hubSettingInfo {\n          settings {\n            spaceAccess\n          }\n        }\n      }\n    }\n  }\n":
+    types.RecommendedSpaceListDocument,
   "\n  mutation CreateTenant($input: CreateNewTenantInput!) {\n    createNewTenant(input: $input) {\n      ownerInfo {\n        _id\n        displayName\n        email\n        image\n        role\n      }\n    }\n  }\n":
     types.CreateTenantDocument,
   "\n  mutation CreateNewTenantUser($input: CreateNewTenantUserInput!) {\n  createNewTenantUser(input: $input)\n}\n":
@@ -882,6 +888,24 @@ export function gql(
 export function gql(
   source: "\nmutation EditAHubSetting($input: EditAHubSettingInput!) {\n  editAHubSetting(input: $input) {\n    _id\n    settings {\n      embeddedCode\n      link\n      participantAccess {\n        creatingMeetups\n        creatingRoom\n        invitingParticipants\n        libraryCollection\n        publishingPosts\n        app\n      }\n      profileVisibility {\n        directMeet\n        directMessage\n        isTurnedOn\n        latestPostAndContent\n        location\n      }\n      spaceAccess\n      enablingAddingMembers\n    }\n  }\n}\n",
 ): (typeof documents)["\nmutation EditAHubSetting($input: EditAHubSettingInput!) {\n  editAHubSetting(input: $input) {\n    _id\n    settings {\n      embeddedCode\n      link\n      participantAccess {\n        creatingMeetups\n        creatingRoom\n        invitingParticipants\n        libraryCollection\n        publishingPosts\n        app\n      }\n      profileVisibility {\n        directMeet\n        directMessage\n        isTurnedOn\n        latestPostAndContent\n        location\n      }\n      spaceAccess\n      enablingAddingMembers\n    }\n  }\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  fragment SpaceList on Space {\n    _id\n    name\n    slug\n    spaceType\n  }\n",
+): (typeof documents)["\n  fragment SpaceList on Space {\n    _id\n    name\n    slug\n    spaceType\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query MySpaceList {\n    getMySpaces {\n      ...SpaceList\n    }\n  }\n",
+): (typeof documents)["\n  query MySpaceList {\n    getMySpaces {\n      ...SpaceList\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query RecommendedSpaceList($input: GetSpaceInput!) {\n    getAllSpaces(input: $input) {\n      spaces {\n        ...SpaceList\n        description\n        hubSettingInfo {\n          settings {\n            spaceAccess\n          }\n        }\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query RecommendedSpaceList($input: GetSpaceInput!) {\n    getAllSpaces(input: $input) {\n      spaces {\n        ...SpaceList\n        description\n        hubSettingInfo {\n          settings {\n            spaceAccess\n          }\n        }\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

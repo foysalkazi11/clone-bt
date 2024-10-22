@@ -4,28 +4,47 @@ import { useSpace } from "context/Space.context";
 import React, { Fragment } from "react";
 import { useQuery } from "@apollo/client";
 import { faFolders } from "@fortawesome/pro-light-svg-icons";
-import {
-  GetArchivesQuery,
-  MySpacesQuery,
-  NotificationsQuery,
-} from "@type/graphql";
+import { NotificationsQuery } from "@type/graphql";
 import { SPACE_ICON } from "data/spaces";
-import { TLink, TSpaceType } from "data/menu";
+import { TLink } from "data/menu";
 
 import Link from "./Link";
 import useNavigation from "hooks/useNavigation";
-import { useRoom } from "context/Room.context";
 import routes from "routes";
-import { GET_ARCHIVES } from "@graphql/shelf.graphql";
 import { useParams } from "next/navigation";
 import { useNotification } from "context/Notification.context";
 import { useShelves } from "hooks/api/useShelf";
 import styles from "../Sidemenu.module.scss";
-export const SpaceMenu = (props: { spaces: MySpacesQuery["getMySpaces"] }) => {
-  const { spaces } = props;
+import {
+  GET_GLOBAL_SPACE_LIST,
+  GET_MY_SPACE_LIST,
+} from "@graphql/space.graphql";
+
+export const SpaceMenu = () => {
   const navigate = useNavigation();
   const { id, isHome } = useSpace();
+  const { data: myspaces, loading: myspacesloading } =
+    useQuery(GET_MY_SPACE_LIST);
+  const { data: globalSpaces, loading: globalSpacesLoading } = useQuery(
+    GET_GLOBAL_SPACE_LIST,
+    {
+      variables: {
+        input: {
+          page: 1,
+        },
+      },
+    },
+  );
 
+  if (myspacesloading || globalSpacesLoading) {
+    return (
+      <div className={styles.menuScroll}>
+        {[...new Array(10)].map((index) => (
+          <Link.Skeleton key={index} />
+        ))}
+      </div>
+    );
+  }
   return (
     <div className={styles.menuScroll}>
       <Link
@@ -38,7 +57,7 @@ export const SpaceMenu = (props: { spaces: MySpacesQuery["getMySpaces"] }) => {
         icon={SPACE_ICON["SPACE"]}
         active={isHome}
       />
-      {spaces?.map((space) => (
+      {myspaces?.getMySpaces?.map((space) => (
         <Link
           key={space.slug}
           title={space.name}
@@ -49,6 +68,22 @@ export const SpaceMenu = (props: { spaces: MySpacesQuery["getMySpaces"] }) => {
           })}
           icon={SPACE_ICON[space.spaceType]}
           active={id === space.slug}
+        />
+      ))}
+      <hr className={styles.divider} />
+      {globalSpaces?.getAllSpaces?.spaces?.map((space) => (
+        <Link
+          key={space.slug}
+          title={space.name}
+          link={navigate.toSpace({
+            spaceType: space.spaceType.toLowerCase(),
+            space: space.slug,
+            page: routes.library.participants,
+          })}
+          icon={SPACE_ICON[space.spaceType]}
+          active={id === space.slug}
+          description={space.description ?? ""}
+          isPrivate={space.hubSettingInfo?.settings.spaceAccess === "PRIVATE"}
         />
       ))}
     </div>

@@ -277,3 +277,36 @@ mutation EditAHubSetting($input: EditAHubSettingInput!) {
   }
 }
 `);
+
+export const SPACE_LIST_FRAGMENT = gql(`
+  fragment SpaceList on Space {
+    _id
+    name
+    slug
+    spaceType
+  }
+`);
+
+export const GET_MY_SPACE_LIST = gql(`
+  query MySpaceList {
+    getMySpaces {
+      ...SpaceList
+    }
+  }
+`);
+
+export const GET_GLOBAL_SPACE_LIST = gql(`
+  query RecommendedSpaceList($input: GetSpaceInput!) {
+    getAllSpaces(input: $input) {
+      spaces {
+        ...SpaceList
+        description
+        hubSettingInfo {
+          settings {
+            spaceAccess
+          }
+        }
+      }
+    }
+  }
+`);

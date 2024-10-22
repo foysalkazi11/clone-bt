@@ -25,11 +25,11 @@ import useSwipe from "library/swipeable";
 import { MySpacesQuery } from "@type/graphql";
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import AddToArchive from "@atomic/organism/Sidemenu/partials/Archive";
+import AddToArchive from "app/[tenant]/[space]/[room]/@sidemenu/partials/partials/Archive";
 import LibraryMenu, {
   SpaceMenu,
   SettingsMenu,
-} from "@atomic/organism/Sidemenu/partials/Navbar";
+} from "app/[tenant]/[space]/[room]/@sidemenu/partials/partials/Navbar";
 import { TLink } from "data/menu";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
@@ -46,13 +46,12 @@ interface SidemenuProps {
   open?: boolean;
   isHome: boolean;
   params: Params;
-  spaces: MySpacesQuery["getMySpaces"];
   libraries: TLink[];
   settings: TLink[];
 }
 
 const Sidemenu: React.FC<SidemenuProps> = (props) => {
-  const { isHome, float = false, params, spaces, libraries, settings } = props;
+  const { isHome, float = false, params, libraries, settings } = props;
   const { space } = params;
 
   const { image } = useUser();
@@ -114,9 +113,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
           </span>
         </header>
         <nav className={styles.menu__list}>
-          {active === "Spaces" && spaces.length ? (
-            <SpaceMenu spaces={spaces} />
-          ) : null}
+          {active === "Spaces" ? <SpaceMenu /> : null}
           {active === "Library" && libraries.length ? (
             <LibraryMenu libraries={libraries} activeMenu={activeMenu} />
           ) : null}

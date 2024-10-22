@@ -5208,6 +5208,50 @@ export type EditAHubSettingMutation = {
   };
 };
 
+export type SpaceListFragment = {
+  __typename?: "Space";
+  _id: string;
+  name: string;
+  slug: string;
+  spaceType: SpaceType;
+};
+
+export type MySpaceListQueryVariables = Exact<{ [key: string]: never }>;
+
+export type MySpaceListQuery = {
+  __typename?: "Query";
+  getMySpaces: Array<{
+    __typename?: "Space";
+    _id: string;
+    name: string;
+    slug: string;
+    spaceType: SpaceType;
+  }>;
+};
+
+export type RecommendedSpaceListQueryVariables = Exact<{
+  input: GetSpaceInput;
+}>;
+
+export type RecommendedSpaceListQuery = {
+  __typename?: "Query";
+  getAllSpaces: {
+    __typename?: "SpacesWithPagination";
+    spaces: Array<{
+      __typename?: "Space";
+      description?: string | null;
+      _id: string;
+      name: string;
+      slug: string;
+      spaceType: SpaceType;
+      hubSettingInfo?: {
+        __typename?: "HubSettingPopulated";
+        settings: { __typename?: "HubSetting"; spaceAccess: SpaceAccessEnum };
+      } | null;
+    }>;
+  };
+};
+
 export type CreateTenantMutationVariables = Exact<{
   input: CreateNewTenantInput;
 }>;
@@ -8505,6 +8549,28 @@ export const SpaceDiscoveryFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<SpaceDiscoveryFragment, unknown>;
+export const SpaceListFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SpaceList" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Space" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SpaceListFragment, unknown>;
 export const MessageFragmentFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -18800,6 +18866,163 @@ export const EditAHubSettingDocument = {
 } as unknown as DocumentNode<
   EditAHubSettingMutation,
   EditAHubSettingMutationVariables
+>;
+export const MySpaceListDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "MySpaceList" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getMySpaces" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "SpaceList" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SpaceList" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Space" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<MySpaceListQuery, MySpaceListQueryVariables>;
+export const RecommendedSpaceListDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "RecommendedSpaceList" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetSpaceInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllSpaces" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "spaces" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "SpaceList" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "description" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "hubSettingInfo" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "settings" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "spaceAccess",
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SpaceList" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Space" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  RecommendedSpaceListQuery,
+  RecommendedSpaceListQueryVariables
 >;
 export const CreateTenantDocument = {
   kind: "Document",
