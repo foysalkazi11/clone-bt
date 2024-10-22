@@ -115,6 +115,7 @@ export class MeetupProvider extends Component<
     this.actions = {
       getLocalTracks: this.getLocalTracks.bind(this),
       joinMeetup: this.joinMeetup.bind(this),
+      joinPeek: this.joinPeek.bind(this),
       exitForAll: this.exitForAll.bind(this),
       leaveMeetup: this.leaveMeetup.bind(this),
       enableCamera: this.enableCamera.bind(this),
@@ -212,6 +213,59 @@ export class MeetupProvider extends Component<
       throw error; // Re-throw to let the caller handle it
     }
   }
+
+  private async joinPeek(id: string): Promise<JoinPeekResponse['joinPeek']> {
+    try {
+      const response = await this.meetupService.joinPeek(id);
+
+      console.log('checking response', response);
+
+      if (response) {
+        const {
+          permissions,
+          tokenResponse: { token, serverUri },
+        } = response;
+
+        await this.connectRoom(serverUri, token);
+
+        // Update state with connection information and permissions
+        this.setState((prevState) => ({
+          externalState: {
+            ...prevState.externalState,
+            isConnected: true,
+          },
+          permissions: {
+            ...prevState.permissions,
+            ...permissions,
+          },
+        }));
+
+        AVSessionStorage.setItem('session-state', {
+          isCameraEnabled: this.state.externalState.isCameraEnabled,
+          isMicrophoneEnabled: this.state.externalState.isMicrophoneEnabled,
+          defaultCamera: this.state.externalState.activeDeviceMap.camera,
+          defaultMicrophone:
+          this.state.externalState.activeDeviceMap.microphone,
+          defaultSpeaker: this.state.externalState.activeDeviceMap.speaker,
+        });
+
+        this.setState((prevState) => ({
+          externalState: {
+            ...prevState.externalState,
+            isActive: true,
+          },
+        }));
+
+        return response;
+      }
+
+      return response;
+    } catch (error) {
+      console.error('Failed to join meetup:', error);
+      throw error;
+    }
+  }
+
 
   private async leaveMeetup(): Promise<LeaveMeetupResponse> {
     const { localParticipant, remoteParticipant, localTracks } =
