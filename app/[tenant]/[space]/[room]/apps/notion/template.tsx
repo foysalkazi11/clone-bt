@@ -22,7 +22,7 @@ const NotionApps = () => {
   const pages = usePages();
   const params = useParams<{ page?: string }>();
   const pathname = usePathname();
-  if (!params.page && pages.length > 0) {
+  if (!pathname.includes("configure") && !params.page && pages.length > 0) {
     redirect(`${pathname}/${pages[0].id}`);
   }
   return (

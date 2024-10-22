@@ -10,6 +10,12 @@ gql(`
     loading
     type
     mediaType
+    linkMetaData {
+      platform {
+        name
+        favicon
+      }
+    }
   }
 `);
 

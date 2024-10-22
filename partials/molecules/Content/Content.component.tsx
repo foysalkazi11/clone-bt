@@ -14,18 +14,18 @@ interface ContentProps {
 }
 const Content = (props: ContentProps) => {
   const { content, onViewContent } = props;
-  const { _id, name, image, type, mediaType } = content;
+  const { _id, name, image, type } = content;
   return (
     <li className={styles.content}>
       <p className={styles.content__meta}>
         <span>
           <Icon size={18} className="mr-5">
-            {
-              FILE_TYPE_ICONS[
-                mediaType === MediaTypeEnum.File ? type ?? "unknown" : mediaType
-              ]
-            }
+            {content.linkMetaData?.platform?.favicon}
           </Icon>
+          <img
+            src={content.linkMetaData?.platform?.favicon!}
+            alt={content.linkMetaData?.platform?.name!}
+          />
           {type}
         </span>
         <span>220kb</span>

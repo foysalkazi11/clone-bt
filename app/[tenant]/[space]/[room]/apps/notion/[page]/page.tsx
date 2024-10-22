@@ -12,14 +12,17 @@ import { NOTION } from "data/apps";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faFileLines } from "@fortawesome/pro-regular-svg-icons";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
 import usePages from "../hooks/usePages";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 
 const NotionApps = () => {
   const [searchTerm, setSearchTerm] = useState("");
+  const [email, setEmail] = useState("");
+
   const pages = usePages();
+  const users: any[] = [];
   const onChange = () => {};
   return (
     <Fragment>
@@ -27,6 +30,13 @@ const NotionApps = () => {
         <IconButton icon={faPlus} />
       </Actionbar>
       <section className={styles.notion}>
+        <Dropdown
+          className="mb-30 mt-10"
+          label="Select Drive"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          options={users.map((user) => ({ id: user.email, value: user.email }))}
+        />
         <ReactTree
           autoExpandParent
           defaultExpandAll

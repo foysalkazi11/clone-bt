@@ -4,17 +4,15 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faTools, faTrash } from "@fortawesome/pro-light-svg-icons";
-import { faPlus, faTimes } from "@fortawesome/pro-regular-svg-icons";
+import { faPlus } from "@fortawesome/pro-regular-svg-icons";
 import { GOOGLE_DRIVE, NOTION } from "data/apps";
-import React, { Fragment, useCallback, useEffect, useState } from "react";
+import React, { Fragment, useState } from "react";
 
 import styles from "./page.module.scss";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
-import axios from "library/axios";
-import { useUser } from "context/Auth.context";
-import { useTenant } from "context/Tenant.context";
-import { useRouter } from "next/navigation";
+import useGoogleDrive from "hooks/api/apps/google-drive/useGoogleDrive";
+import useNotion from "hooks/api/apps/notion/useNotion";
 
 const ManageApps = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -75,80 +73,7 @@ const InstalledApps = () => {
 };
 
 const GoogleDrive = () => {
-  const { token } = useUser();
-  const { slug: tenant } = useTenant();
-
-  const router = useRouter();
-  const navigation = useNavigation();
-
-  const onOpenDrive = async () => {
-    const response = await axios.get("/drive/auth/url", {
-      headers: {
-        Authorization: token,
-        Tenant: tenant,
-      },
-    });
-    const url = response.data.authUrl;
-
-    if (typeof window !== "undefined") {
-      const width = 600;
-      const height = 800;
-
-      // Calculate the position for centering the popup
-      const left = (screen.width - width) / 2;
-      const top = (screen.height - height) / 2;
-
-      // Construct the window features string
-      const features = `width=${width},height=${height},top=${top},left=${left}`;
-
-      const title = "Google Drive";
-      const popupWindow = window.open(url, title, features);
-
-      if (popupWindow) {
-        window.addEventListener("message", handlePopupMessage);
-        popupWindow.onload = function () {
-          // Access the document of the new window
-          let body = popupWindow.document.body;
-
-          // Get the size of the content
-          let contentWidth = body.scrollWidth;
-          let contentHeight = body.scrollHeight;
-
-          // Resize the window based on content size
-          popupWindow.resizeTo(contentWidth, contentHeight);
-        };
-      }
-    }
-  };
-
-  const handlePopupMessage = useCallback(
-    (event: MessageEvent) => {
-      const expectedOrigin = window.location.origin;
-      if (event.origin === expectedOrigin) {
-        const { type, success, data, error } = event.data as FrameMessage;
-        if (!success) return console.log(error.message);
-        if (type === "Google_Drive") {
-          localStorage.setItem("drive_token", data.token);
-          router.push(
-            navigation.toSpace({
-              page: routes.library.apps,
-              extension: ["google-drive", "configure"],
-            }),
-          );
-        }
-      } else {
-        console.error("Origin mismatch: Ignoring message");
-      }
-    },
-    [navigation, router],
-  );
-
-  useEffect(() => {
-    return () => {
-      window.removeEventListener("message", handlePopupMessage);
-    };
-  }, [handlePopupMessage]);
-
+  const onOpenDrive = useGoogleDrive();
   return (
     <article className={styles.recommended}>
       <img
@@ -173,6 +98,7 @@ const GoogleDrive = () => {
 };
 
 const Notion = () => {
+  const onAddNotionAccount = useNotion();
   return (
     <article className={styles.recommended}>
       <img src={NOTION.image} alt="" className={styles.recommended__image} />
@@ -180,7 +106,12 @@ const Notion = () => {
         <h3>{NOTION.name}</h3>
         <p>{NOTION.description}</p>
         <div className={styles.recommended__actions}>
-          <IconButton icon={faPlus} variant="secondary" size={30} />
+          <IconButton
+            icon={faPlus}
+            variant="secondary"
+            size={30}
+            onClick={onAddNotionAccount}
+          />
         </div>
       </div>
     </article>

@@ -866,11 +866,13 @@ export type LinkData = {
 export type LinkMetaDataInput = {
   /**   Keywords are a list of strings. */
   author?: InputMaybe<Scalars["String"]["input"]>;
+  canEmbed?: InputMaybe<Scalars["Boolean"]["input"]>;
   canonicalUrl?: InputMaybe<Scalars["String"]["input"]>;
   charset?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   keywords?: InputMaybe<Array<Scalars["String"]["input"]>>;
   openGraphData?: InputMaybe<Scalars["String"]["input"]>;
+  platform?: InputMaybe<PlatformInput>;
   title?: InputMaybe<Scalars["String"]["input"]>;
   twitterCardData?: InputMaybe<Scalars["String"]["input"]>;
   viewportSettings?: InputMaybe<Scalars["String"]["input"]>;
@@ -1504,6 +1506,18 @@ export type BreadcrumbQuery = {
   };
 };
 
+export type GetAllEnabledAppsQueryVariables = Exact<{ [key: string]: never }>;
+
+export type GetAllEnabledAppsQuery = {
+  __typename?: "Query";
+  getAllInstalledApps: Array<{
+    __typename?: "Application";
+    _id: string;
+    name: string;
+    logo?: string | null;
+  }>;
+};
+
 export type BlogFragment = {
   __typename?: "SpaceBlog";
   _id: string;
@@ -1832,6 +1846,14 @@ export type ContentFragment = {
   loading?: boolean | null;
   type?: string | null;
   mediaType: MediaTypeEnum;
+  linkMetaData?: {
+    __typename?: "LinkMetaData";
+    platform?: {
+      __typename?: "Platform";
+      name?: string | null;
+      favicon?: string | null;
+    } | null;
+  } | null;
 };
 
 export type ContentsQueryVariables = Exact<{
@@ -1888,6 +1910,14 @@ export type ContentsQuery = {
         lastName?: string | null;
         _id: string;
       } | null;
+      linkMetaData?: {
+        __typename?: "LinkMetaData";
+        platform?: {
+          __typename?: "Platform";
+          name?: string | null;
+          favicon?: string | null;
+        } | null;
+      } | null;
     }>;
   };
 };
@@ -1927,6 +1957,14 @@ export type GetContentQuery = {
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
+    linkMetaData?: {
+      __typename?: "LinkMetaData";
+      platform?: {
+        __typename?: "Platform";
+        name?: string | null;
+        favicon?: string | null;
+      } | null;
+    } | null;
   };
 };
 
@@ -1970,6 +2008,14 @@ export type DirectMessageFragmentFragment = {
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
+    linkMetaData?: {
+      __typename?: "LinkMetaData";
+      platform?: {
+        __typename?: "Platform";
+        name?: string | null;
+        favicon?: string | null;
+      } | null;
+    } | null;
   }> | null;
   links?: Array<{
     __typename?: "MediaDataType";
@@ -1981,6 +2027,14 @@ export type DirectMessageFragmentFragment = {
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
+    linkMetaData?: {
+      __typename?: "LinkMetaData";
+      platform?: {
+        __typename?: "Platform";
+        name?: string | null;
+        favicon?: string | null;
+      } | null;
+    } | null;
   }> | null;
   replySiblingParentId?: {
     __typename?: "Message";
@@ -2048,6 +2102,14 @@ export type DirectMessageFragment = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      linkMetaData?: {
+        __typename?: "LinkMetaData";
+        platform?: {
+          __typename?: "Platform";
+          name?: string | null;
+          favicon?: string | null;
+        } | null;
+      } | null;
     }> | null;
     links?: Array<{
       __typename?: "MediaDataType";
@@ -2059,6 +2121,14 @@ export type DirectMessageFragment = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      linkMetaData?: {
+        __typename?: "LinkMetaData";
+        platform?: {
+          __typename?: "Platform";
+          name?: string | null;
+          favicon?: string | null;
+        } | null;
+      } | null;
     }> | null;
     replySiblingParentId?: {
       __typename?: "Message";
@@ -2103,6 +2173,14 @@ export type DirectMessageFragment = {
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
+    linkMetaData?: {
+      __typename?: "LinkMetaData";
+      platform?: {
+        __typename?: "Platform";
+        name?: string | null;
+        favicon?: string | null;
+      } | null;
+    } | null;
   }> | null;
   links?: Array<{
     __typename?: "MediaDataType";
@@ -2114,6 +2192,14 @@ export type DirectMessageFragment = {
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
+    linkMetaData?: {
+      __typename?: "LinkMetaData";
+      platform?: {
+        __typename?: "Platform";
+        name?: string | null;
+        favicon?: string | null;
+      } | null;
+    } | null;
   }> | null;
   replySiblingParentId?: {
     __typename?: "Message";
@@ -2219,6 +2305,14 @@ export type OnDirectMessageSubscription = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        linkMetaData?: {
+          __typename?: "LinkMetaData";
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
       }> | null;
       links?: Array<{
         __typename?: "MediaDataType";
@@ -2230,6 +2324,14 @@ export type OnDirectMessageSubscription = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        linkMetaData?: {
+          __typename?: "LinkMetaData";
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
       }> | null;
       replySiblingParentId?: {
         __typename?: "Message";
@@ -2274,6 +2376,14 @@ export type OnDirectMessageSubscription = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      linkMetaData?: {
+        __typename?: "LinkMetaData";
+        platform?: {
+          __typename?: "Platform";
+          name?: string | null;
+          favicon?: string | null;
+        } | null;
+      } | null;
     }> | null;
     links?: Array<{
       __typename?: "MediaDataType";
@@ -2285,6 +2395,14 @@ export type OnDirectMessageSubscription = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      linkMetaData?: {
+        __typename?: "LinkMetaData";
+        platform?: {
+          __typename?: "Platform";
+          name?: string | null;
+          favicon?: string | null;
+        } | null;
+      } | null;
     }> | null;
     replySiblingParentId?: {
       __typename?: "Message";
@@ -2374,6 +2492,14 @@ export type DirectMessageQuery = {
           loading?: boolean | null;
           type?: string | null;
           mediaType: MediaTypeEnum;
+          linkMetaData?: {
+            __typename?: "LinkMetaData";
+            platform?: {
+              __typename?: "Platform";
+              name?: string | null;
+              favicon?: string | null;
+            } | null;
+          } | null;
         }> | null;
         links?: Array<{
           __typename?: "MediaDataType";
@@ -2385,6 +2511,14 @@ export type DirectMessageQuery = {
           loading?: boolean | null;
           type?: string | null;
           mediaType: MediaTypeEnum;
+          linkMetaData?: {
+            __typename?: "LinkMetaData";
+            platform?: {
+              __typename?: "Platform";
+              name?: string | null;
+              favicon?: string | null;
+            } | null;
+          } | null;
         }> | null;
         replySiblingParentId?: {
           __typename?: "Message";
@@ -2432,6 +2566,14 @@ export type DirectMessageQuery = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        linkMetaData?: {
+          __typename?: "LinkMetaData";
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
       }> | null;
       links?: Array<{
         __typename?: "MediaDataType";
@@ -2443,6 +2585,14 @@ export type DirectMessageQuery = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        linkMetaData?: {
+          __typename?: "LinkMetaData";
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
       }> | null;
       replySiblingParentId?: {
         __typename?: "Message";
@@ -2518,6 +2668,14 @@ export type PostDirectMessageMutation = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        linkMetaData?: {
+          __typename?: "LinkMetaData";
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
       }> | null;
       links?: Array<{
         __typename?: "MediaDataType";
@@ -2529,6 +2687,14 @@ export type PostDirectMessageMutation = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        linkMetaData?: {
+          __typename?: "LinkMetaData";
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
       }> | null;
       replySiblingParentId?: {
         __typename?: "Message";
@@ -2573,6 +2739,14 @@ export type PostDirectMessageMutation = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      linkMetaData?: {
+        __typename?: "LinkMetaData";
+        platform?: {
+          __typename?: "Platform";
+          name?: string | null;
+          favicon?: string | null;
+        } | null;
+      } | null;
     }> | null;
     links?: Array<{
       __typename?: "MediaDataType";
@@ -2584,6 +2758,14 @@ export type PostDirectMessageMutation = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      linkMetaData?: {
+        __typename?: "LinkMetaData";
+        platform?: {
+          __typename?: "Platform";
+          name?: string | null;
+          favicon?: string | null;
+        } | null;
+      } | null;
     }> | null;
     replySiblingParentId?: {
       __typename?: "Message";
@@ -3713,6 +3895,14 @@ export type UserMessagesQuery = {
           loading?: boolean | null;
           type?: string | null;
           mediaType: MediaTypeEnum;
+          linkMetaData?: {
+            __typename?: "LinkMetaData";
+            platform?: {
+              __typename?: "Platform";
+              name?: string | null;
+              favicon?: string | null;
+            } | null;
+          } | null;
         }> | null;
         links?: Array<{
           __typename?: "MediaDataType";
@@ -3724,6 +3914,14 @@ export type UserMessagesQuery = {
           loading?: boolean | null;
           type?: string | null;
           mediaType: MediaTypeEnum;
+          linkMetaData?: {
+            __typename?: "LinkMetaData";
+            platform?: {
+              __typename?: "Platform";
+              name?: string | null;
+              favicon?: string | null;
+            } | null;
+          } | null;
         }> | null;
         spaceInfo?: {
           __typename?: "BasicSpace";
@@ -3822,6 +4020,14 @@ export type UserMessagesQuery = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        linkMetaData?: {
+          __typename?: "LinkMetaData";
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
       }> | null;
       links?: Array<{
         __typename?: "MediaDataType";
@@ -3833,6 +4039,14 @@ export type UserMessagesQuery = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        linkMetaData?: {
+          __typename?: "LinkMetaData";
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
       }> | null;
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -5275,6 +5489,14 @@ export type SpaceMessageQuery = {
           loading?: boolean | null;
           type?: string | null;
           mediaType: MediaTypeEnum;
+          linkMetaData?: {
+            __typename?: "LinkMetaData";
+            platform?: {
+              __typename?: "Platform";
+              name?: string | null;
+              favicon?: string | null;
+            } | null;
+          } | null;
         }> | null;
         links?: Array<{
           __typename?: "MediaDataType";
@@ -5286,6 +5508,14 @@ export type SpaceMessageQuery = {
           loading?: boolean | null;
           type?: string | null;
           mediaType: MediaTypeEnum;
+          linkMetaData?: {
+            __typename?: "LinkMetaData";
+            platform?: {
+              __typename?: "Platform";
+              name?: string | null;
+              favicon?: string | null;
+            } | null;
+          } | null;
         }> | null;
         spaceInfo?: {
           __typename?: "BasicSpace";
@@ -5384,6 +5614,14 @@ export type SpaceMessageQuery = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        linkMetaData?: {
+          __typename?: "LinkMetaData";
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
       }> | null;
       links?: Array<{
         __typename?: "MediaDataType";
@@ -5395,6 +5633,14 @@ export type SpaceMessageQuery = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        linkMetaData?: {
+          __typename?: "LinkMetaData";
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
       }> | null;
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -5528,6 +5774,14 @@ export type OnSpaceMessageSubscription = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        linkMetaData?: {
+          __typename?: "LinkMetaData";
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
       }> | null;
       links?: Array<{
         __typename?: "MediaDataType";
@@ -5539,6 +5793,14 @@ export type OnSpaceMessageSubscription = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        linkMetaData?: {
+          __typename?: "LinkMetaData";
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
       }> | null;
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -5637,6 +5899,14 @@ export type OnSpaceMessageSubscription = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      linkMetaData?: {
+        __typename?: "LinkMetaData";
+        platform?: {
+          __typename?: "Platform";
+          name?: string | null;
+          favicon?: string | null;
+        } | null;
+      } | null;
     }> | null;
     links?: Array<{
       __typename?: "MediaDataType";
@@ -5648,6 +5918,14 @@ export type OnSpaceMessageSubscription = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      linkMetaData?: {
+        __typename?: "LinkMetaData";
+        platform?: {
+          __typename?: "Platform";
+          name?: string | null;
+          favicon?: string | null;
+        } | null;
+      } | null;
     }> | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
@@ -5776,6 +6054,14 @@ export type CreatePostMutation = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        linkMetaData?: {
+          __typename?: "LinkMetaData";
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
       }> | null;
       links?: Array<{
         __typename?: "MediaDataType";
@@ -5787,6 +6073,14 @@ export type CreatePostMutation = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        linkMetaData?: {
+          __typename?: "LinkMetaData";
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
       }> | null;
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -5885,6 +6179,14 @@ export type CreatePostMutation = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      linkMetaData?: {
+        __typename?: "LinkMetaData";
+        platform?: {
+          __typename?: "Platform";
+          name?: string | null;
+          favicon?: string | null;
+        } | null;
+      } | null;
     }> | null;
     links?: Array<{
       __typename?: "MediaDataType";
@@ -5896,6 +6198,14 @@ export type CreatePostMutation = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      linkMetaData?: {
+        __typename?: "LinkMetaData";
+        platform?: {
+          __typename?: "Platform";
+          name?: string | null;
+          favicon?: string | null;
+        } | null;
+      } | null;
     }> | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
@@ -6024,6 +6334,14 @@ export type EditPostMutation = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        linkMetaData?: {
+          __typename?: "LinkMetaData";
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
       }> | null;
       links?: Array<{
         __typename?: "MediaDataType";
@@ -6035,6 +6353,14 @@ export type EditPostMutation = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        linkMetaData?: {
+          __typename?: "LinkMetaData";
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
       }> | null;
       spaceInfo?: {
         __typename?: "BasicSpace";
@@ -6133,6 +6459,14 @@ export type EditPostMutation = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      linkMetaData?: {
+        __typename?: "LinkMetaData";
+        platform?: {
+          __typename?: "Platform";
+          name?: string | null;
+          favicon?: string | null;
+        } | null;
+      } | null;
     }> | null;
     links?: Array<{
       __typename?: "MediaDataType";
@@ -6144,6 +6478,14 @@ export type EditPostMutation = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      linkMetaData?: {
+        __typename?: "LinkMetaData";
+        platform?: {
+          __typename?: "Platform";
+          name?: string | null;
+          favicon?: string | null;
+        } | null;
+      } | null;
     }> | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
@@ -6307,6 +6649,14 @@ export type MessageFragmentFragment = {
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
+    linkMetaData?: {
+      __typename?: "LinkMetaData";
+      platform?: {
+        __typename?: "Platform";
+        name?: string | null;
+        favicon?: string | null;
+      } | null;
+    } | null;
   }> | null;
   links?: Array<{
     __typename?: "MediaDataType";
@@ -6318,6 +6668,14 @@ export type MessageFragmentFragment = {
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
+    linkMetaData?: {
+      __typename?: "LinkMetaData";
+      platform?: {
+        __typename?: "Platform";
+        name?: string | null;
+        favicon?: string | null;
+      } | null;
+    } | null;
   }> | null;
   spaceInfo?: {
     __typename?: "BasicSpace";
@@ -6439,6 +6797,14 @@ export type MessageFragment = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      linkMetaData?: {
+        __typename?: "LinkMetaData";
+        platform?: {
+          __typename?: "Platform";
+          name?: string | null;
+          favicon?: string | null;
+        } | null;
+      } | null;
     }> | null;
     links?: Array<{
       __typename?: "MediaDataType";
@@ -6450,6 +6816,14 @@ export type MessageFragment = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      linkMetaData?: {
+        __typename?: "LinkMetaData";
+        platform?: {
+          __typename?: "Platform";
+          name?: string | null;
+          favicon?: string | null;
+        } | null;
+      } | null;
     }> | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
@@ -6544,6 +6918,14 @@ export type MessageFragment = {
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
+    linkMetaData?: {
+      __typename?: "LinkMetaData";
+      platform?: {
+        __typename?: "Platform";
+        name?: string | null;
+        favicon?: string | null;
+      } | null;
+    } | null;
   }> | null;
   links?: Array<{
     __typename?: "MediaDataType";
@@ -6555,6 +6937,14 @@ export type MessageFragment = {
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
+    linkMetaData?: {
+      __typename?: "LinkMetaData";
+      platform?: {
+        __typename?: "Platform";
+        name?: string | null;
+        favicon?: string | null;
+      } | null;
+    } | null;
   }> | null;
   spaceInfo?: {
     __typename?: "BasicSpace";
@@ -6863,6 +7253,29 @@ export const ContentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "linkMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -7048,6 +7461,29 @@ export const DirectMessageFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "linkMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -7153,6 +7589,29 @@ export const DirectMessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "linkMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -8288,6 +8747,29 @@ export const MessageFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "linkMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -8393,6 +8875,29 @@ export const MessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "linkMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -8820,6 +9325,36 @@ export const BreadcrumbDocument = {
     },
   ],
 } as unknown as DocumentNode<BreadcrumbQuery, BreadcrumbQueryVariables>;
+export const GetAllEnabledAppsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAllEnabledApps" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllInstalledApps" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "logo" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetAllEnabledAppsQuery,
+  GetAllEnabledAppsQueryVariables
+>;
 export const CreateBlogDocument = {
   kind: "Document",
   definitions: [
@@ -10236,6 +10771,29 @@ export const ContentsDocument = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "linkMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -10366,6 +10924,29 @@ export const GetContentDocument = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "linkMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -10571,6 +11152,29 @@ export const OnDirectMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "linkMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -11016,6 +11620,29 @@ export const DirectMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "linkMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -11272,6 +11899,29 @@ export const PostDirectMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "linkMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -14177,6 +14827,29 @@ export const UserMessagesDocument = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "linkMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -19270,6 +19943,29 @@ export const SpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "linkMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -19645,6 +20341,29 @@ export const OnSpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "linkMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -20020,6 +20739,29 @@ export const CreatePostDocument = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "linkMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -20395,6 +21137,29 @@ export const EditPostDocument = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "linkMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },

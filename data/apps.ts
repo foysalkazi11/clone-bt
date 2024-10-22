@@ -1,4 +1,5 @@
 export interface IApp {
+  id: string;
   name: string;
   image: string;
   url: string;
@@ -6,6 +7,7 @@ export interface IApp {
 }
 
 export const GOOGLE_DRIVE: IApp = {
+  id: "google-drive",
   name: "Google Drive",
   image:
     "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Google_Drive_icon_%282020%29.svg/512px-Google_Drive_icon_%282020%29.svg.png",
@@ -15,6 +17,7 @@ export const GOOGLE_DRIVE: IApp = {
 };
 
 export const NOTION: IApp = {
+  id: "notion",
   name: "Notion",
   image:
     "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQPHB9Xa7hoeksKmqc67pUKtLIgmDiinPf55w&s",
@@ -24,6 +27,7 @@ export const NOTION: IApp = {
 };
 
 const JIRA: IApp = {
+  id: "jira",
   name: "Jira",
   image:
     "https://static-00.iconduck.com/assets.00/jira-icon-2048x2048-nmec2job.png",
@@ -31,6 +35,7 @@ const JIRA: IApp = {
 };
 
 const BLENDING: IApp = {
+  id: "blending",
   name: "Blending Tracker",
   image: "https://development-bigtopa-bucket.s3.amazonaws.com/blending/logo",
   url: "",

@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import useGoogleDrive from "hooks/api/apps/google-drive/useGoogleDrive";
 
 const ConfigureApp = () => {
   const users = useAccounts();
@@ -82,9 +83,10 @@ const About = () => {
 
 const Settings = (props: { users: Account[] }) => {
   const { users } = props;
+  const onAddGoogleAccount = useGoogleDrive();
   return (
     <section className={styles.settings}>
-      <button className={styles.settings__add}>
+      <button className={styles.settings__add} onClick={onAddGoogleAccount}>
         <Icon icon={faPlus} color="secondary" /> Add a Google Drive
       </button>
       <ul className={styles.settings__users}>
