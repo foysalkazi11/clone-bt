@@ -8,60 +8,70 @@ const ExternalLink = (props: ContentFragment) => {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [iframeError, setIframeError] = useState(false);
+  const [isEmbeddable, setIsEmbeddable] = useState<boolean | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  // useEffect(() => {
-  //   let timeoutId: NodeJS.Timeout;
+  useEffect(() => {
+    const checkEmbeddable = () => {
+      const iframe = document.createElement("iframe");
+      iframe.style.display = "none";
 
-  //   const checkIframeLoaded = () => {
-  //     if (iframeRef.current) {
-  //       try {
-  //         // Check if we can access the iframe's content
-  //         const iframeDoc =
-  //           iframeRef.current.contentDocument ||
-  //           iframeRef.current.contentWindow?.document;
-  //         if (iframeDoc && iframeDoc.readyState === "complete") {
-  //           setIsLoading(false);
-  //           return;
-  //         }
-  //       } catch (e) {
-  //         // If we can't access the iframe's content, it might be due to CORS restrictions
-  //         // In this case, we'll assume it loaded successfully
-  //         setIsLoading(false);
-  //         return;
-  //       }
-  //     }
+      const timeoutId = setTimeout(() => {
+        setError("Request timed out");
+        document.body.removeChild(iframe);
+      }, 5000);
 
-  //     // If we haven't returned yet, schedule another check
-  //     timeoutId = setTimeout(checkIframeLoaded, 100);
-  //   };
+      iframe.onload = () => {
+        clearTimeout(timeoutId);
+        try {
+          // Attempt to access iframe content
+          const _ = iframe?.contentWindow!.location.href;
+          setIsEmbeddable(true);
+          setError(null);
+        } catch (e) {
+          setIsEmbeddable(false);
+          setError(
+            "This website cannot be embedded due to security restrictions",
+          );
+        } finally {
+          document.body.removeChild(iframe);
+        }
+      };
 
-  //   // Start checking
-  //   checkIframeLoaded();
+      iframe.onerror = () => {
+        clearTimeout(timeoutId);
+        document.body.removeChild(iframe);
+        setIsEmbeddable(false);
+        setError("Failed to load the website");
+      };
 
-  //   // Set a maximum timeout (e.g., 10 seconds)
-  //   const maxTimeout = setTimeout(() => {
-  //     setIsLoading(false);
-  //     setIframeError(true);
-  //   }, 30000);
+      iframe.src = url;
+      document.body.appendChild(iframe);
+    };
 
-  //   return () => {
-  //     clearTimeout(timeoutId);
-  //     clearTimeout(maxTimeout);
-  //   };
-  // }, [url]);
+    if (url) {
+      checkEmbeddable();
+    }
 
-  // const handleIframeLoad = () => {
-  //   setIsLoading(false);
-  // };
+    return () => {
+      // Cleanup any iframes on unmount
+      const testIframe = document.querySelector(
+        'iframe[style="display: none;"]',
+      );
+      if (testIframe) {
+        document.body.removeChild(testIframe);
+      }
+    };
+  }, [url]);
+  console.log(isEmbeddable);
 
-  // const handleIframeError = () => {
-  //   setIsLoading(false);
-  //   setIframeError(true);
-  // };
+  if (isEmbeddable === null) {
+    return <Loader />;
+  }
 
-  // if (isLoading) {
-  //   return <Loader />;
-  // }
+  if (!isEmbeddable) {
+    return <Unsupported url={url} placeholder="opened website" />;
+  }
 
   return (
     <iframe

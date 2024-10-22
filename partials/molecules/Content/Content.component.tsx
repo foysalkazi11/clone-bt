@@ -24,8 +24,6 @@ const Content = (props: ContentProps) => {
             <img
               src={content.linkMetaData?.platform?.favicon!}
               alt={content.linkMetaData?.platform?.name!}
-              width={18}
-              height={18}
               className={styles.content__linkIcon}
             />
           ) : (

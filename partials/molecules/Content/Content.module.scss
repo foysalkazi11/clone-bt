@@ -74,6 +74,12 @@ $footerHeight: 5rem;
   &__createDate {
     font-size: 1.2rem !important;
   }
+
+  &__linkIcon {
+    height: 18px;
+    width: 18px;
+    border-radius: 50%;
+  }
 }
 
 .gridSkeleton {
