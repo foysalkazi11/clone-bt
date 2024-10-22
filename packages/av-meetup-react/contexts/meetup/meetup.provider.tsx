@@ -23,9 +23,9 @@ import {
   AVStorageMap,
 } from "../../types";
 import { decoder, encoder } from "../../utility/helpers";
-import MeetupContext from "./meetup.context";
+import { MeetupContext } from "./meetup.context";
 import { MeetupService } from "@av-meetup-core/services";
-import { JoinMeetupResponse } from "@av-meetup-core/schemas";
+import { JoinMeetupResponse, JoinPeekResponse } from "@av-meetup-core/schemas";
 import { BrowserStorage } from "@av-meetup-core/utility";
 
 interface MeetupProviderProps {
@@ -214,11 +214,11 @@ export class MeetupProvider extends Component<
     }
   }
 
-  private async joinPeek(id: string): Promise<JoinPeekResponse['joinPeek']> {
+  private async joinPeek(id: string): Promise<JoinPeekResponse["joinPeek"]> {
     try {
       const response = await this.meetupService.joinPeek(id);
 
-      console.log('checking response', response);
+      console.log("checking response", response);
 
       if (response) {
         const {
@@ -240,12 +240,12 @@ export class MeetupProvider extends Component<
           },
         }));
 
-        AVSessionStorage.setItem('session-state', {
+        this.storage.setItem("session-state", {
           isCameraEnabled: this.state.externalState.isCameraEnabled,
           isMicrophoneEnabled: this.state.externalState.isMicrophoneEnabled,
           defaultCamera: this.state.externalState.activeDeviceMap.camera,
           defaultMicrophone:
-          this.state.externalState.activeDeviceMap.microphone,
+            this.state.externalState.activeDeviceMap.microphone,
           defaultSpeaker: this.state.externalState.activeDeviceMap.speaker,
         });
 
@@ -261,11 +261,10 @@ export class MeetupProvider extends Component<
 
       return response;
     } catch (error) {
-      console.error('Failed to join meetup:', error);
+      console.error("Failed to join meetup:", error);
       throw error;
     }
   }
-
 
   private async leaveMeetup(): Promise<LeaveMeetupResponse> {
     const { localParticipant, remoteParticipant, localTracks } =

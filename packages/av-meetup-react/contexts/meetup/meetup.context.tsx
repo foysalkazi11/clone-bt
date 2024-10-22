@@ -48,8 +48,8 @@ const defaultActions: MeetupActions = {
     return {} as Promise<JoinMeetupResponse["joinMeetup"]>;
   },
   joinPeek: async (meetupId: string) => {
-    console.log('joinMeetup:', meetupId);
-    return {} as Promise<JoinPeekResponse['joinPeek']>;
+    console.log("joinMeetup:", meetupId);
+    return {} as Promise<JoinPeekResponse["joinPeek"]>;
   },
   exitForAll: async (meetupId: string) => {
     console.log("joinMeetup:", meetupId);
@@ -113,7 +113,7 @@ const defaultPermissions = {
   canCreateBlog: false,
   canCreateCanvasPages: false,
 };
-const MeetupContext = createContext<MeetupContextType>({
+export const MeetupContext = createContext<MeetupContextType>({
   state: defaultState,
   actions: defaultActions,
   permissions: defaultPermissions,
@@ -121,5 +121,3 @@ const MeetupContext = createContext<MeetupContextType>({
     canvas: new Observable<CanvasAction>(),
   },
 });
-
-export default MeetupContext;

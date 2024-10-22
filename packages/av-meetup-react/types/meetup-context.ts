@@ -30,6 +30,7 @@ export interface InternalState {
 interface ActiveDeviceMap {
   microphone: string;
   camera: string;
+  speaker: string;
 }
 
 export interface MeetupState {
@@ -63,7 +64,7 @@ export interface MeetupActions {
     meetupId: string,
     spaceId: string,
   ) => Promise<JoinMeetupResponse["joinMeetup"]>;
-  joinPeek: (meetupId: string) => Promise<JoinPeekResponse['joinPeek']>;
+  joinPeek: (meetupId: string) => Promise<JoinPeekResponse["joinPeek"]>;
   leaveMeetup: () => Promise<LeaveMeetupResponse>;
   exitForAll: (meetupId: string) => Promise<void>;
   enableCamera(): void;

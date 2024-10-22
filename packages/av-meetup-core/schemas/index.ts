@@ -9,3 +9,4 @@ export * from "./remove-participant.graphql";
 export * from "./update-participant-role.graphql";
 export * from "./join-meetup.graphql";
 export * from "./exit-for-all.graphql";
+export * from "./join-peek.graphql";
