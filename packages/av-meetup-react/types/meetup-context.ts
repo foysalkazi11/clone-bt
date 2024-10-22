@@ -15,6 +15,7 @@ import {
   AVMeetupModeStatus,
   AVMeetupParticipantRoleType,
 } from "@av-meetup-core/enums";
+import { JoinPeekResponse } from "@av-meetup-core/schemas/join-peek.graphql";
 
 export interface RoomInput {
   name: string;
@@ -62,6 +63,7 @@ export interface MeetupActions {
     meetupId: string,
     spaceId: string,
   ) => Promise<JoinMeetupResponse["joinMeetup"]>;
+  joinPeek: (meetupId: string) => Promise<JoinPeekResponse['joinPeek']>;
   leaveMeetup: () => Promise<LeaveMeetupResponse>;
   exitForAll: (meetupId: string) => Promise<void>;
   enableCamera(): void;
