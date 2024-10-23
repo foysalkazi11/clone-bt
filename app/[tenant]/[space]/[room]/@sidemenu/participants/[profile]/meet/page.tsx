@@ -40,7 +40,7 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
       float
       isHome={space === "home"}
       params={params}
-      spaces={mySpaces}
+      //  spaces={mySpaces}
       libraries={[
         { link: routes.library.meetups, title: "Meetups", icon: faCameraWeb },
         {

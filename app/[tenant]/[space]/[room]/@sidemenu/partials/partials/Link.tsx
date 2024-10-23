@@ -7,11 +7,9 @@ import React, { useEffect, useState } from "react";
 
 import styles from "../Sidemenu.module.scss";
 import Anchor from "@atomic/atoms/Anchor/Anchor.component";
-import { useTenant } from "context/Tenant.context";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Menu from "@atomic/atoms/Menu/Menu.component";
-import Options from "@atomic/molecules/Options.component";
+import { faInfoCircle, faLock } from "@fortawesome/pro-solid-svg-icons";
+import TippyTooltip from "library/tippy";
 
 interface LinkProps extends TLink {
   /** If the menu is active */
@@ -29,6 +27,8 @@ interface LinkProps extends TLink {
   isShelf?: boolean;
   /** Size of icon if not provided the apply default value */
   size?: number;
+  description?: string;
+  isPrivate?: boolean;
 }
 const Link = (props: LinkProps) => {
   const {
@@ -38,8 +38,10 @@ const Link = (props: LinkProps) => {
     active,
     notification,
     isShelf,
+    description,
     onResetNotification = () => {},
     size = 20,
+    isPrivate,
   } = props;
 
   return (
@@ -50,10 +52,17 @@ const Link = (props: LinkProps) => {
       onClick={onResetNotification}
     >
       <Icon className={styles.link__icon} icon={icon} size={size} />
-      <h4>{title}</h4>
+      <h4>
+        {title} {isPrivate && <Icon icon={faLock} size={12} className="ml-5" />}
+      </h4>
       {notification && +notification !== 0 ? (
         <span className={styles.link__notification}>{notification}</span>
       ) : null}
+      {description && (
+        <TippyTooltip content={"description"}>
+          <Icon className={styles.link__info} icon={faInfoCircle} />
+        </TippyTooltip>
+      )}
     </Anchor>
   );
 };
@@ -63,9 +72,9 @@ export default Link;
 const LinkSkeleton = () => {
   return (
     <div className={styles.linkSkeleton}>
-      <Skeleton width={20} height={20} className={styles.linkSkeleton__icon} />
+      <Skeleton width={25} height={25} className={styles.linkSkeleton__icon} />
       <div className={styles.linkSkeleton__content}>
-        <Skeleton line={1} width={"75%"} />
+        <Skeleton height={25} width={"100%"} />
       </div>
     </div>
   );

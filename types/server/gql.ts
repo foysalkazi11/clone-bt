@@ -16,6 +16,8 @@ import { TypedDocumentNode as DocumentNode } from "@graphql-typed-document-node/
 const documents = {
   "\n  query Breadcrumb($space: String!, $room: String, $meetup: ID, $bRoom: ID) {\n    getBreadCrumb(\n      input: { space: $space, room: $room, meetUp: $meetup, bRoom: $bRoom }\n    ) {\n      space {\n        name\n        slug\n        spaceType\n      }\n      room {\n        name\n        slug\n      }\n      meetup {\n        slug\n        name\n      }\n      bRoom {\n        slug\n        name\n      }\n    }\n  }\n":
     types.BreadcrumbDocument,
+  "\n  query GetAllEnabledApps {\n    getAllInstalledApps {\n      _id\n      name\n      logo\n    }\n  }\n":
+    types.GetAllEnabledAppsDocument,
   "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n     coverImage\n      images\n      averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    author {\n      displayName\n      image\n    }\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n":
     types.BlogFragmentDoc,
   "\n  mutation CreateBlog(\n    $space: String!\n    $archive: ID!\n    $title: String!\n    $body: String\n    $description: String\n  ) {\n    createNewSpaceBlog(\n      input: {\n        spaceSlug: $space\n        title: $title\n        body: $body\n        description: $description\n        archiveId: $archive\n      }\n    ) {\n      ...Blog\n    }\n  }\n":
@@ -44,7 +46,7 @@ const documents = {
     types.DeleteAGroupDocument,
   "\n query ViewItemsInAUserGroup($input: ViewGroupItemsInput!) {\n  viewItemsInAUserGroup(input: $input) {\n    users {\n      _id\n      createdAt\n      displayName\n      email\n      firstName\n      image\n      lastName\n      location\n      phoneNumber\n      role\n    }\n    total\n    dynamicFilterServer\n    dynamicFilterClient\n  }\n}\n":
     types.ViewItemsInAUserGroupDocument,
-  "\n  fragment Content on MediaDataType {\n    _id\n    name\n    url\n    image\n    downloadUrl\n    loading\n    type\n    mediaType\n  }\n":
+  "\n  fragment Content on MediaDataType {\n    _id\n    name\n    url\n    image\n    downloadUrl\n    loading\n    type\n    mediaType\n    linkMetaData {\n      platform {\n        name\n        favicon\n      }\n    }\n  }\n":
     types.ContentFragmentDoc,
   "\n  query Contents(\n    $limit: Int!\n    $space: String!\n    $room: String\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n  ) {\n    listUserFileBundle(\n      input: {\n        limit: $limit\n        space: $space\n        room: $room\n        filter: {\n          mediaType: $mediaType\n          searchTerm: $searchTerm\n          fileType: $fileType\n          userId: $userId\n        }\n        sortBy: $sortBy\n        nextToken: $nextToken\n      }\n    ) {\n      mediaData {\n        ...Content\n        type\n        location\n        size\n        customThumbnail\n        linkType\n          blogId\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n          displayName\n          firstName\n          lastName\n          _id\n        }\n        createdAt\n        modifiedAt\n      }\n      nextToken\n    }\n  }\n":
     types.ContentsDocument,
@@ -210,6 +212,12 @@ const documents = {
     types.GetASpaceHubSettingDocument,
   "\nmutation EditAHubSetting($input: EditAHubSettingInput!) {\n  editAHubSetting(input: $input) {\n    _id\n    settings {\n      embeddedCode\n      link\n      participantAccess {\n        creatingMeetups\n        creatingRoom\n        invitingParticipants\n        libraryCollection\n        publishingPosts\n        app\n      }\n      profileVisibility {\n        directMeet\n        directMessage\n        isTurnedOn\n        latestPostAndContent\n        location\n      }\n      spaceAccess\n      enablingAddingMembers\n    }\n  }\n}\n":
     types.EditAHubSettingDocument,
+  "\n  fragment SpaceList on Space {\n    _id\n    name\n    slug\n    spaceType\n  }\n":
+    types.SpaceListFragmentDoc,
+  "\n  query MySpaceList {\n    getMySpaces {\n      ...SpaceList\n    }\n  }\n":
+    types.MySpaceListDocument,
+  "\n  query RecommendedSpaceList($input: GetSpaceInput!) {\n    getAllSpaces(input: $input) {\n      spaces {\n        ...SpaceList\n        description\n        hubSettingInfo {\n          settings {\n            spaceAccess\n          }\n        }\n      }\n    }\n  }\n":
+    types.RecommendedSpaceListDocument,
   "\n  mutation CreateTenant($input: CreateNewTenantInput!) {\n    createNewTenant(input: $input) {\n      ownerInfo {\n        _id\n        displayName\n        email\n        image\n        role\n      }\n    }\n  }\n":
     types.CreateTenantDocument,
   "\n  mutation CreateNewTenantUser($input: CreateNewTenantUserInput!) {\n  createNewTenantUser(input: $input)\n}\n":
@@ -298,6 +306,12 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
+  source: "\n  query GetAllEnabledApps {\n    getAllInstalledApps {\n      _id\n      name\n      logo\n    }\n  }\n",
+): (typeof documents)["\n  query GetAllEnabledApps {\n    getAllInstalledApps {\n      _id\n      name\n      logo\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
   source: "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n     coverImage\n      images\n      averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    author {\n      displayName\n      image\n    }\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n",
 ): (typeof documents)["\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n     coverImage\n      images\n      averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    author {\n      displayName\n      image\n    }\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n"];
 /**
@@ -382,8 +396,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Content on MediaDataType {\n    _id\n    name\n    url\n    image\n    downloadUrl\n    loading\n    type\n    mediaType\n  }\n",
-): (typeof documents)["\n  fragment Content on MediaDataType {\n    _id\n    name\n    url\n    image\n    downloadUrl\n    loading\n    type\n    mediaType\n  }\n"];
+  source: "\n  fragment Content on MediaDataType {\n    _id\n    name\n    url\n    image\n    downloadUrl\n    loading\n    type\n    mediaType\n    linkMetaData {\n      platform {\n        name\n        favicon\n      }\n    }\n  }\n",
+): (typeof documents)["\n  fragment Content on MediaDataType {\n    _id\n    name\n    url\n    image\n    downloadUrl\n    loading\n    type\n    mediaType\n    linkMetaData {\n      platform {\n        name\n        favicon\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -876,6 +890,24 @@ export function gql(
 export function gql(
   source: "\nmutation EditAHubSetting($input: EditAHubSettingInput!) {\n  editAHubSetting(input: $input) {\n    _id\n    settings {\n      embeddedCode\n      link\n      participantAccess {\n        creatingMeetups\n        creatingRoom\n        invitingParticipants\n        libraryCollection\n        publishingPosts\n        app\n      }\n      profileVisibility {\n        directMeet\n        directMessage\n        isTurnedOn\n        latestPostAndContent\n        location\n      }\n      spaceAccess\n      enablingAddingMembers\n    }\n  }\n}\n",
 ): (typeof documents)["\nmutation EditAHubSetting($input: EditAHubSettingInput!) {\n  editAHubSetting(input: $input) {\n    _id\n    settings {\n      embeddedCode\n      link\n      participantAccess {\n        creatingMeetups\n        creatingRoom\n        invitingParticipants\n        libraryCollection\n        publishingPosts\n        app\n      }\n      profileVisibility {\n        directMeet\n        directMessage\n        isTurnedOn\n        latestPostAndContent\n        location\n      }\n      spaceAccess\n      enablingAddingMembers\n    }\n  }\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  fragment SpaceList on Space {\n    _id\n    name\n    slug\n    spaceType\n  }\n",
+): (typeof documents)["\n  fragment SpaceList on Space {\n    _id\n    name\n    slug\n    spaceType\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query MySpaceList {\n    getMySpaces {\n      ...SpaceList\n    }\n  }\n",
+): (typeof documents)["\n  query MySpaceList {\n    getMySpaces {\n      ...SpaceList\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query RecommendedSpaceList($input: GetSpaceInput!) {\n    getAllSpaces(input: $input) {\n      spaces {\n        ...SpaceList\n        description\n        hubSettingInfo {\n          settings {\n            spaceAccess\n          }\n        }\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query RecommendedSpaceList($input: GetSpaceInput!) {\n    getAllSpaces(input: $input) {\n      spaces {\n        ...SpaceList\n        description\n        hubSettingInfo {\n          settings {\n            spaceAccess\n          }\n        }\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

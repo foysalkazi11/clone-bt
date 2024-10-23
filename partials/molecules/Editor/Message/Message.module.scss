@@ -234,7 +234,7 @@
       0px 10px 20px rgba(0, 0, 0, 0.1);
     @include scrollbar(4px);
   }
-  w &__suggestion {
+  &__suggestion {
     display: flex;
     align-items: center;
     gap: 0.5rem;

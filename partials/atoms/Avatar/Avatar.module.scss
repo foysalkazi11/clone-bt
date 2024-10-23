@@ -1,6 +1,7 @@
 .avatar {
   border-radius: 50%;
   position: relative;
+  overflow: hidden;
   > img {
     height: 100%;
     width: 100%;

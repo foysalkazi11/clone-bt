@@ -18,11 +18,11 @@ import routes from "routes";
 import usePages from "./hooks/usePages";
 import { faCaretDown, faCaretRight } from "@fortawesome/pro-solid-svg-icons";
 
-const NotionApps = () => {
+const NotionApps = ({ children }: React.PropsWithChildren) => {
   const pages = usePages();
   const params = useParams<{ page?: string }>();
   const pathname = usePathname();
-  if (!params.page && pages.length > 0) {
+  if (!pathname.includes("configure") && !params.page && pages.length > 0) {
     redirect(`${pathname}/${pages[0].id}`);
   }
   return (
@@ -44,6 +44,7 @@ const NotionApps = () => {
             )
           }
         >
+          {children}
           {renderTreeNodes(pages)}
         </ReactTree>
       </section>
@@ -78,6 +79,7 @@ const Title = ({
   icon: string;
 }) => {
   const navigation = useNavigation();
+
   return (
     <Link
       shallow

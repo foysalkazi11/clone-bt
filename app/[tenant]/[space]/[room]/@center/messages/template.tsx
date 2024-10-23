@@ -11,8 +11,7 @@ import MessageThread from "@atomic/templates/messages/thread/Thread.template";
 import ThreadHeader from "@atomic/organism/Threads/partials/Header.component";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { useParams, useSearchParams } from "next/navigation";
-import { useQuery } from "@apollo/client";
-import { GET_USER_NAME } from "@graphql/user.graphql";
+import imagePaths from "configs/images";
 
 const DirectMessage = () => {
   const isMd = useMediaQuery("md");
@@ -37,7 +36,10 @@ const DirectMessage = () => {
     <div style={getCenterWidth(left, right, isMd)} {...centerPanel}>
       <div className={styles.thread}>
         <div className={styles.thread__container}>
-          <ThreadHeader memberName={memberName} />
+          <ThreadHeader
+            avatar={imagePaths.profile(profile, profile, "avatar", true)}
+            memberName={memberName}
+          />
           <MessageThread />
         </div>
       </div>

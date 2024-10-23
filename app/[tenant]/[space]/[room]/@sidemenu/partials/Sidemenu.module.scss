@@ -23,8 +23,9 @@
   }
   &__header {
     height: var(--center-panel-header);
-    padding: 0 var(--padding-left);
-    border-bottom: 1px solid var(--border);
+    padding-left: calc(var(--padding-left) + 1rem);
+    padding-right: 1rem;
+    border-bottom: 1px solid #e2e8f0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -69,8 +70,9 @@
       width: 100%;
       text-align: left;
       padding: 1rem 1.25rem;
+      padding-left: calc(var(--padding-left) + 1rem);
       box-shadow: none;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid #e2e8f0;
       color: #707070;
       &:hover > svg {
         color: var(--primary, #fe5d1f);
@@ -88,6 +90,10 @@
 
 .link {
   width: 100%;
+  border-radius: 5px;
+  &:not(:last-child) {
+    margin-bottom: 3px;
+  }
   // Link
   > a {
     padding: 0 var(--padding-left) 0;
@@ -110,13 +116,25 @@
     color: var(--foreground);
     flex-grow: 1;
     text-align: left;
+    display: flex;
+    align-items: center;
+    svg {
+      margin-left: 5px;
+    }
+  }
+  &__info {
+    color: var(--foreground);
+    display: none;
   }
   &:hover {
-    background-color: rgba(237, 242, 247, 1);
+    background-color: var(--background-dark);
+    .link__info {
+      display: block;
+    }
   }
   &--active,
   &--active:hover {
-    background: var(--primary-light-4);
+    background: light-dark(var(--primary-light-10), var(--primary-dark-10));
   }
   &__notification {
     background-color: var(--primary, #fe5d1f);
@@ -134,10 +152,33 @@
   padding: 1rem 1.25rem;
   display: flex;
   align-items: center;
+  &:not(:last-child) {
+    margin-bottom: 5px;
+  }
   &__icon {
     margin-right: 2rem;
   }
   &__content {
     width: 100%;
   }
+}
+
+.menuScroll {
+  padding: 0 1rem;
+  overflow-y: auto; // Vertical scrolling, scrollbar appears only when needed
+  overflow-x: hidden; // No horizontal scrollbar
+  height: calc(
+    100vh - (var(--center-panel-header) + var(--center-panel-header) + 102px)
+  );
+  width: 100%;
+
+  @include autoScrollbar(6px);
+}
+
+.divider {
+  background-color: var(--foreground-light);
+  height: 1px;
+  border: 0;
+  width: 65%;
+  margin: 1rem auto 2rem;
 }
