@@ -3,9 +3,10 @@ export interface AVSessionRoomState {
   isMicrophoneEnabled: boolean;
   defaultCamera?: string;
   defaultMicrophone?: string;
+  defaultSpeaker?: string;
 }
 
 export interface AVStorageMap {
   [key: string]: unknown; // Add an index signature
-  'session-state': AVSessionRoomState;
+  "session-state": AVSessionRoomState;
 }

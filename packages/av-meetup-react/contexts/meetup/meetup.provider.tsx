@@ -23,9 +23,9 @@ import {
   AVStorageMap,
 } from "../../types";
 import { decoder, encoder } from "../../utility/helpers";
-import MeetupContext from "./meetup.context";
+import { MeetupContext } from "./meetup.context";
 import { MeetupService } from "@av-meetup-core/services";
-import { JoinMeetupResponse } from "@av-meetup-core/schemas";
+import { JoinMeetupResponse, JoinPeekResponse } from "@av-meetup-core/schemas";
 import { BrowserStorage } from "@av-meetup-core/utility";
 
 interface MeetupProviderProps {
@@ -115,6 +115,7 @@ export class MeetupProvider extends Component<
     this.actions = {
       getLocalTracks: this.getLocalTracks.bind(this),
       joinMeetup: this.joinMeetup.bind(this),
+      joinPeek: this.joinPeek.bind(this),
       exitForAll: this.exitForAll.bind(this),
       leaveMeetup: this.leaveMeetup.bind(this),
       enableCamera: this.enableCamera.bind(this),
@@ -210,6 +211,58 @@ export class MeetupProvider extends Component<
     } catch (error) {
       console.error("Failed to join meetup:", error);
       throw error; // Re-throw to let the caller handle it
+    }
+  }
+
+  private async joinPeek(id: string): Promise<JoinPeekResponse["joinPeek"]> {
+    try {
+      const response = await this.meetupService.joinPeek(id);
+
+      console.log("checking response", response);
+
+      if (response) {
+        const {
+          permissions,
+          tokenResponse: { token, serverUri },
+        } = response;
+
+        await this.connectRoom(serverUri, token);
+
+        // Update state with connection information and permissions
+        this.setState((prevState) => ({
+          externalState: {
+            ...prevState.externalState,
+            isConnected: true,
+          },
+          permissions: {
+            ...prevState.permissions,
+            ...permissions,
+          },
+        }));
+
+        this.storage.setItem("session-state", {
+          isCameraEnabled: this.state.externalState.isCameraEnabled,
+          isMicrophoneEnabled: this.state.externalState.isMicrophoneEnabled,
+          defaultCamera: this.state.externalState.activeDeviceMap.camera,
+          defaultMicrophone:
+            this.state.externalState.activeDeviceMap.microphone,
+          defaultSpeaker: this.state.externalState.activeDeviceMap.speaker,
+        });
+
+        this.setState((prevState) => ({
+          externalState: {
+            ...prevState.externalState,
+            isActive: true,
+          },
+        }));
+
+        return response;
+      }
+
+      return response;
+    } catch (error) {
+      console.error("Failed to join meetup:", error);
+      throw error;
     }
   }
 

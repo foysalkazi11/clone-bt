@@ -59,6 +59,7 @@ import {
   KickParticipantResponse,
   KickParticipantVariables,
 } from "@av-meetup-core/schemas/kick-participant.graphql";
+import { JOIN_PEEK, JoinPeekResponse, JoinPeekVariables } from "@av-meetup-core/schemas/join-peek.graphql";
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
@@ -105,6 +106,27 @@ export class MeetupService {
 
       if (response.data) {
         return response.data.joinMeetup;
+      }
+      throw response.errors;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async joinPeek(
+    id: string,
+  ): Promise<JoinPeekResponse['joinPeek']> {
+    try {
+      const response = await this.client.mutate<
+        JoinPeekResponse,
+        JoinPeekVariables
+      >({
+        mutation: JOIN_PEEK,
+        variables: { id },
+      });
+
+      if (response.data) {
+        return response.data.joinPeek;
       }
       throw response.errors;
     } catch (error) {

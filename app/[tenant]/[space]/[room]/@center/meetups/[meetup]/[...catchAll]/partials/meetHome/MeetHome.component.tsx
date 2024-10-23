@@ -21,7 +21,6 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useGridLayout } from "hooks/interface/meet/useGridLayout";
 import { useMeetupContext } from "context/Meetup.context";
 import useJoinMeetup from "../hooks/useJoinMeetup";
-import { GridContainer } from "@av-meetup-layouts/containers";
 
 const MeetHome = () => {
   const [join, setJoin] = useState(false);

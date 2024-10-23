@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useContext } from 'react';
-import MeetupContext from './meetup.context';
+import { useContext } from "react";
+import { MeetupContext } from "./meetup.context";
 
 export const useMeetup = () => {
   return useContext(MeetupContext);
