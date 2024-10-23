@@ -13,6 +13,7 @@ import {
   faMessagePen,
 } from "@fortawesome/pro-regular-svg-icons";
 import {
+  faCameraWeb,
   faPlay,
   faThumbTack as faThumbTackSolid,
 } from "@fortawesome/pro-solid-svg-icons";
@@ -33,8 +34,8 @@ import { formatDateDetails } from "utils/date/formateDate";
 
 import { useSpace } from "context/Space.context";
 import { usePanel } from "context/Panel.context";
-import { useParams, useRouter } from "next/navigation";
-import { ContentFragment, MeetStatusEnum } from "@type/graphql";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { ContentFragment, MeetStatusEnum, MeetupTypeEnum } from "@type/graphql";
 // import Content from "../Content/Content.component";
 import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
@@ -119,9 +120,15 @@ const PostForMeet = (props: PostProps) => {
     blogInfo,
     files,
     meetInfo,
+    receiverInfo,
   } = message;
+  // console.log({ postForMeet: message });
+
   const { profile } = useParams<MessageParams>();
+  const searchParams = useSearchParams();
+
   const { id: userId } = useUser();
+  // console.log({ meetInfo, senderInfo, spaceInfo });
 
   const { navigate } = usePanel();
   const { toSpace } = useNavigation();
@@ -130,17 +137,35 @@ const PostForMeet = (props: PostProps) => {
   const { isRoom } = useRoom();
 
   const handleJoinMeet = React.useCallback(
-    async (meetId: string) => {
-      if (!meetId) return notification("error", "No meetup found !!!");
+    async (meetupInfo: BasicMeetup, receiverInfo: UserProfile) => {
+      if (!meetupInfo?.meetId)
+        return notification("error", "No meetup found !!!");
+      let streamRoute = "";
+      if (meetupInfo?.meetupType === MeetupTypeEnum.Meet) {
+        streamRoute = toSpace(
+          {
+            space: spaceInfo?.slug,
+            page: routes.library.participants,
+            extension: [profile || receiverInfo?._id || "", "mirror"],
+            queryParams: {
+              [SearchParams.MEMBER_NAME]:
+                searchParams.get("userName") || receiverInfo?.displayName,
+              meetup: meetupInfo?.meetId || "",
+            },
+          },
+          isRoom,
+        );
+      } else {
+        streamRoute = toSpace(
+          {
+            space: spaceInfo?.slug,
+            page: "meetups",
+            extension: ["mirror", meetupInfo?.meetId],
+          },
+          isRoom,
+        );
+      }
 
-      const streamRoute = toSpace(
-        {
-          space: spaceInfo?.slug,
-          page: "meetups",
-          extension: ["mirror", meetId],
-        },
-        isRoom,
-      );
       router.push(streamRoute);
     },
     [spaceInfo?.slug, router, isRoom, toSpace],
@@ -176,7 +201,9 @@ const PostForMeet = (props: PostProps) => {
         <IconButton
           size={36}
           variant="primary"
-          icon={faPlay}
+          icon={
+            meetInfo?.meetupType === MeetupTypeEnum.Meet ? faCameraWeb : faPlay
+          }
           className="mr-20"
           style={{
             cursor: "default",
@@ -282,7 +309,7 @@ const PostForMeet = (props: PostProps) => {
           {(meetInfo?.meetStatus === MeetStatusEnum.Created ||
             meetInfo?.meetStatus === MeetStatusEnum.Started) && (
             <MeetupButton
-              onClick={() => handleJoinMeet(meetInfo?.meetId || "")}
+              onClick={() => handleJoinMeet(meetInfo, receiverInfo)}
             />
           )}
         </div>

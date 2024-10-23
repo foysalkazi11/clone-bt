@@ -22,7 +22,7 @@ const SpaceSidemenu = ({ params }: SpaceSidemenuProps) => {
       float
       isHome={space === "home"}
       params={params}
-      spaces={[]}
+      // spaces={[]}
       libraries={LIBRARY_MENU_FOR_MEETUP}
       settings={SETTINGS_MENU_FOR_MEETUP}
     />

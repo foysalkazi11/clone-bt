@@ -5,11 +5,10 @@ import styles from "./MeetHome.module.scss";
 import notification from "@atomic/atoms/Notification.component";
 import {
   MeetupParticipantProvider,
-  ParticipantView,
-  ScreenShareView,
   useMeetup,
   useMeetupParticipant,
-} from "@bigtopa/meetup-react";
+} from "@av-meetup-react/contexts";
+import { ParticipantView, ScreenShareView } from "@av-meetup-react/components";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { MeetStatusEnum } from "@type/graphql";
@@ -103,10 +102,53 @@ const MeetHome = () => {
 
   // console.log({ rows, columns });
   //${isSingleParticipant ? styles.singleParticipant : ""}
+
+  // const totalParticipants = React.useMemo(
+  //   () =>
+  //     state?.remoteParticipant?.length
+  //       ? state?.remoteParticipant?.length + 1
+  //       : 1,
+  //   [],
+  // );
+  // const itemDimension = React.useMemo(() => {
+  //   let dimension = {
+  //     maxWidth: "calc(100% - 1rem)",
+  //     maxHeight: "calc(100% - 2rem)",
+  //   };
+  //   console.log(itemDimension);
+
+  //   switch (totalParticipants) {
+  //     case 1:
+  //       dimension = { ...dimension };
+  //       break;
+  //     case 2:
+  //       dimension = { ...dimension, maxWidth: "calc(50% - 1rem)" };
+  //       break;
+  //     case 3:
+  //       dimension = {
+  //         maxHeight: "calc(50% - 2rem)",
+  //         maxWidth: "calc(50% - 1rem)",
+  //       };
+  //       break;
+  //     case 4:
+  //       dimension = {
+  //         maxHeight: "calc(50% - 2rem)",
+  //         maxWidth: "calc(50% - 1rem)",
+  //       };
+  //       break;
+
+  //     default:
+  //       dimension = {
+  //         maxHeight: "calc(50% - 2rem)",
+  //         maxWidth: "calc(50% - 1rem)",
+  //       };
+  //       break;
+  //   }
+  //   return dimension;
+  // }, [totalParticipants]);
   return (
     <div
-      className={`${styles.meetupParticipantContainer} 
-      `}
+      className={`${styles.meetupParticipantContainer}`}
       // ref={ref}
     >
       {state.localParticipant && (

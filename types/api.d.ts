@@ -28,6 +28,7 @@ declare global {
   type BasicMeetup = any;
   type MuteStatus = any;
   type Member = any;
+  type UserProfile = any;
 }
 
 export {};

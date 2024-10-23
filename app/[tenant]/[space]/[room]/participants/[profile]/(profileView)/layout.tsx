@@ -29,7 +29,7 @@ import { GET_USER_SPECIFIC_POST } from "@graphql/participant.graphql";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import getUserName from "utils/string/userName";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { GET_CONTENTS } from "@graphql/contents.graphql";
 import ContentList from "@atomic/templates/contents/ContentList.component";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
@@ -39,6 +39,12 @@ import { GET_USER_MUTE_STATUS, MUTE_A_USER } from "@graphql/mute.graphql";
 import { useMuteStatus } from "context/Mute.context";
 import notification from "@atomic/atoms/Notification.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
+import {
+  TOneToOneMeetupInput,
+  useToCreateOneToOneMeetup,
+} from "hooks/api/meetup/useToCreateNewMeetup";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import { useUser } from "context/Auth.context";
 
 interface PageProps {
   params: { profile: string; space: string; room: string };
@@ -48,7 +54,7 @@ const ProfileFeed = ({ params }: PageProps) => {
   const { space } = useSpace();
   const { latestPostAndContent, directMessage, location, directMeet } =
     space.hubSettingInfo!?.settings.profileVisibility;
-  // const { id: userId } = useUser();
+  const { id: userId } = useUser();
 
   const pathname = usePathname();
   const navigation = useNavigation();
@@ -84,6 +90,38 @@ const ProfileFeed = ({ params }: PageProps) => {
       nextToken: "",
     },
   });
+  const { handleCreateOneToOneMeetup, crateMeetupLoading } =
+    useToCreateOneToOneMeetup();
+  const router = useRouter();
+
+  const createNewMeetup = async (member: Member) => {
+    try {
+      const input: TOneToOneMeetupInput = {
+        meetupName: member?.displayName || "",
+        description: `Meet with ${member?.displayName}`,
+        participants: {
+          id: member?._id || "",
+          email: member?.email || "",
+        },
+        userId: member?._id || "",
+      };
+      const response = await handleCreateOneToOneMeetup(input);
+
+      router.push(
+        navigation.toSpace({
+          page: routes.library.participants,
+          extension: [member?._id!, "mirror"],
+          queryParams: {
+            [SearchParams.MEMBER_NAME]: member?.displayName!,
+            meetup: response?.id || "",
+          },
+        }),
+      );
+    } catch (error) {
+      console.log(error);
+      notification("error", "Create Meetup Failed");
+    }
+  };
 
   //handle mute media
   const handleToggleMuteUser = useCallback(
@@ -231,20 +269,27 @@ const ProfileFeed = ({ params }: PageProps) => {
                 <IconButton size={20} icon={faCommentLines} />
               </Link>
             )}
-            {directMeet && (
-              <Link
-                href={navigation.toSpace({
-                  page: routes.library.participants,
-                  extension: [member?._id!, "meet"],
-                  queryParams: {
-                    [SearchParams.MEMBER_NAME]: member?.displayName!,
-                  },
-                })}
-              >
-                <IconButton size={20} icon={faCameraWeb} />
-              </Link>
-            )}
-            {/* {latestPostAndContent && (
+            {directMeet &&
+              params?.profile !== userId &&
+              // <Link
+              //   href={navigation.toSpace({
+              //     page: routes.library.participants,
+              //     extension: [member?._id!, "meet"],
+              //     queryParams: {
+              //       [SearchParams.MEMBER_NAME]: member?.displayName!,
+              //     },
+              //   })}
+              // >  </Link>
+              (crateMeetupLoading ? (
+                <Spinner size={20} variant="primary" />
+              ) : (
+                <IconButton
+                  onClick={() => createNewMeetup(member)}
+                  size={20}
+                  icon={faCameraWeb}
+                />
+              ))}
+            {latestPostAndContent && (
               <Link
                 className={styles.summary__menu_badge}
                 href={navigation.toSpace({
@@ -254,7 +299,7 @@ const ProfileFeed = ({ params }: PageProps) => {
               >
                 {member?.postCount}
               </Link>
-            )} */}
+            )}
           </menu>
         </div>
         <h4 className={styles.divider}>

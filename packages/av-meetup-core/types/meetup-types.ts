@@ -1,0 +1,48 @@
+import { AVMeetupModeStatus, AVMeetupType } from "../enums";
+
+export interface AVMeetup {
+  id?: string;
+  title: string;
+  description?: string;
+  type: AVMeetupType;
+  participants: AVParticipant[];
+  creatorId: string;
+  status: AVMeetupModeStatus;
+  startTime?: Date;
+  endTime?: Date;
+  duration?: number;
+  spaceId: string;
+  tenantId: string;
+  metadata?: Record<string, string>;
+}
+
+export interface AVParticipant {
+  id?: string;
+  email?: string;
+  bigTopaId?: string; // The bigTopaId field
+  role?: string;
+  image?: string;
+  displayName?: string;
+  permissions: AVPermissions; // Permissions type (ensure to import it)
+}
+
+export type AVPermissions = {
+  canAddParticipants: boolean;
+  canRemoveParticipants: boolean;
+  canEnableCamera: boolean;
+  canDisableCamera: boolean;
+  canEnableMicrophone: boolean;
+  canDisableMicrophone: boolean;
+  canMuteParticipantAudio: boolean;
+  canMuteParticipantVideo: boolean;
+  canPassMic: boolean;
+  canPassVideo: boolean;
+  canShareScreen: boolean;
+  canManageBreakoutRooms: boolean;
+  canCreateShelf: boolean;
+  canAddToShelf: boolean;
+  canManageLayouts: boolean;
+  canAddOffers: boolean;
+  canCreateBlog: boolean;
+  canCreateCanvasPages: boolean;
+};

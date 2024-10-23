@@ -8,11 +8,15 @@ gql(`
     senderInfo {
       _id
       displayName
+      lastName
+      firstName
     }
     receiverId
     receiverInfo {
       _id
       displayName
+      lastName
+      firstName
     }
     createdAt
   }
@@ -30,9 +34,14 @@ gql(`
     links {
       ...Content
     }
+    meetInfo {
+     ...MeetupFragment
+    }
     replySiblingParentId {
       senderInfo {
         displayName
+      lastName
+      firstName
       }
     }
     emojis {
@@ -41,12 +50,16 @@ gql(`
     senderId
     senderInfo {
       _id
-      displayName
+     displayName
+      lastName
+      firstName
     }
     receiverId
     receiverInfo {
       _id
       displayName
+      lastName
+      firstName
     }
     tenantId
     parentId

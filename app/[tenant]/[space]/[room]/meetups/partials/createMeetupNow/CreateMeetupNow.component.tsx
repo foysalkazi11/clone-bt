@@ -10,8 +10,8 @@ import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useParams } from "next/navigation";
-import { useMeetup } from "@bigtopa/meetup-react";
-import { MeetupInput } from "@bigtopa/meetup-react/lib/types";
+import { useMeetup } from "@av-meetup-react/contexts";
+import { CreateMeetupInput } from "@av-meetup-core/types";
 import notification from "@atomic/atoms/Notification.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
@@ -21,12 +21,19 @@ import { CREATE_NEW_MEET_FOR_STREAM } from "@graphql/meetup.graphql";
 import {
   MeetForStreamInput,
   MeetStatusEnum,
-  MeetUsersTypeEnum,
   MeetupTypeEnum,
+  MeetUsersTypeEnum,
+  // UserProfile,
 } from "@type/graphql";
 //import { handleToUpdateCacheMessage } from "@graphql/cache/_thread";
 import { useUser } from "context/Auth.context";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
+import { AVMeetupType } from "@av-meetup-core/enums";
+import MentionInput from "@atomic/organism/Mention/Mention.component";
+import {
+  useToCreateNewMeetup,
+  useToCreateNewMeetupForStream,
+} from "hooks/api/meetup/useToCreateNewMeetup";
 
 type TMeetupInfo = {
   name: string;
@@ -41,12 +48,14 @@ const meetupDetailsSchema = z.object({
   meetupName: z.string().trim().min(1, { message: "Meetup name required" }),
   description: z.string().nullable(),
   invites: z.nativeEnum(MeetupNowInvitesType),
+  // participants: z.array(UserProfile),
 });
 type TMeetupDetails = z.infer<typeof meetupDetailsSchema>;
 const defaultMeetupDetails: TMeetupDetails = {
   meetupName: "",
   description: "",
   invites: MeetupNowInvitesType.Everyone,
+  // participants: [],
 };
 
 const CreateMeetupNow = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
@@ -55,62 +64,50 @@ const CreateMeetupNow = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
   const { actions, service } = useMeetup();
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
   const [crateMeetupLoading, setCreateMeetupLoading] = React.useState(false);
-  const [createNewMeetupForStream] = useMutation(CREATE_NEW_MEET_FOR_STREAM, {
-    update(cache, { data }) {
-      if (!data || !data?.createNewMeetForStream) return;
-      //addMessageToThread(cache, data?.createMessage);
-      handleToUpdateCacheMessage(cache, data?.createNewMeetForStream);
-    },
-  });
+  const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]); // Selected users
+
+  const handleCreateNewMeetup = useToCreateNewMeetup();
+  const handleCreateMeetupForStream = useToCreateNewMeetupForStream();
 
   const methods = useForm({
     defaultValues: defaultMeetupDetails,
     resolver: zodResolver(meetupDetailsSchema),
   });
 
-  const handleCreateMeetupForStream = async (meetupInfo: TMeetupInfo) => {
-    const isRoom = room !== "room";
-    const input: MeetForStreamInput = {
-      ...meetupInfo,
-      // tenant: tenant as string,
-      space: space as string,
-      room: isRoom ? (room as string) : null,
-      // createdBy: userId,
-      meetUsersType: MeetUsersTypeEnum.EntityType,
-      meetupType: MeetupTypeEnum.MeetNow,
-      users: [],
-      meetStatus: MeetStatusEnum.Created,
-    };
-    try {
-      const res = await createNewMeetupForStream({ variables: { input } });
-    } catch (error: any) {
-      throw new Error(
-        error.message || `Not able to createMeetup for ${meetupInfo.name}`,
-      );
-    }
-  };
+  const inviteWatch = methods.watch("invites");
 
   const handleCreateMeetup = async (value: TMeetupDetails) => {
-    const dataToSend: MeetupInput = {
+    const dataToSend: CreateMeetupInput = {
       spaceId: (space as string) || "",
       title: value.meetupName,
       description: value.description || "",
-      type: "Meeting",
-      // subType: undefined,
-      state: "Instant",
-      tenantId: tenant as string,
-      userId,
+      type: AVMeetupType.Meeting,
+      participants: selectedUsers?.map((user) => ({
+        email: user?.email || "",
+        id: user?._id,
+      })),
     };
-
     try {
       setCreateMeetupLoading(true);
-      const response = await service.createMeetup(dataToSend);
-      await handleCreateMeetupForStream({
-        //@ts-ignore
-        meetId: response.data._id || response.data.id || "",
-        name: response.data.title,
-        description: response.data.description || "",
-      });
+      const response = await handleCreateNewMeetup(dataToSend);
+      const isRoom = room !== "room";
+      const input: MeetForStreamInput = {
+        meetId: response.id || "",
+        name: response.title,
+        description: response.description || "",
+        // tenant: tenant as string,
+        space: space as string,
+        room: isRoom ? (room as string) : null,
+        // createdBy: userId,
+        meetUsersType: selectedUsers?.length
+          ? MeetUsersTypeEnum.SelectFromEntity
+          : MeetUsersTypeEnum.EntityType,
+        meetupType: MeetupTypeEnum.MeetNow,
+        users: selectedUsers?.map((user) => user?._id),
+        meetStatus: MeetStatusEnum.Created,
+      };
+
+      await handleCreateMeetupForStream(input, handleToUpdateCacheMessage);
       notification("success", "Meetup created successfully");
       setCreateMeetupLoading(false);
       changePanel("meetup");
@@ -135,12 +132,17 @@ const CreateMeetupNow = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
             <fieldset className={styles.meetups__invites}>
               <label>Invites </label>
               <RadioButton
-                selected={methods.watch("invites")}
+                selected={inviteWatch}
                 options={MEETUP_NOW_INVITES}
                 name="invites"
               />
             </fieldset>
-
+            {inviteWatch === MeetupNowInvitesType.Users && (
+              <MentionInput
+                selectedUsers={selectedUsers}
+                setSelectedUsers={setSelectedUsers}
+              />
+            )}
             <Textfield label="Meetup Name" name="meetupName" />
             <Textarea label="Description" name="description" />
 

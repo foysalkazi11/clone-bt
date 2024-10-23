@@ -1,0 +1,38 @@
+import {
+  AudioTrack,
+  Participant,
+  TrackPublication,
+  VideoTrack,
+} from 'livekit-client';
+import { AVMeetupParticipantRoleType } from '@av-meetup-core/enums';
+
+export interface ParticipantState {
+  isAudioEnabled: boolean;
+  isAudioMuted: boolean;
+  isVideoEnabled: boolean;
+  isVideoMuted: boolean;
+  isScreenShared: boolean;
+  isSpeaking: boolean;
+  title?: string;
+  identity?: string;
+  isLocal?: boolean;
+  participant?: Participant;
+  videoPublication?: TrackPublication;
+  videoTrack?: VideoTrack;
+  audioPublication?: TrackPublication;
+  audioTrack?: AudioTrack;
+  screenSharePublication?: TrackPublication;
+  screenShareTrack?: VideoTrack;
+  userInfo: MeetupParticipantMetadata;
+}
+
+export interface MeetupParticipantMetadata {
+  role: AVMeetupParticipantRoleType;
+  image: string;
+  displayName: string;
+  title: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  [key: string]: string;
+}

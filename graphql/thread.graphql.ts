@@ -172,6 +172,13 @@ gql(`
       firstName
       lastName
     }
+     receiverId
+    receiverInfo {
+      _id
+      displayName
+      lastName
+      firstName
+    }
     files {
       ...Content
     }
@@ -190,23 +197,8 @@ gql(`
       name
       slug
     }
-        meetInfo {
-      meetId
-      participants {
-        _id
-        displayName
-        firstName
-        image
-        lastName
-      }
-      description
-      name
-      meetupType
-      meetStatus
-      meetNowEndTime
-      slug
-      createdAt
-      _id
+    meetInfo {
+     ...MeetupFragment
     }
     replySiblingParentId {
       senderInfo {
@@ -260,5 +252,25 @@ gql(`
       lastName
       }
     }
+  }
+`);
+gql(`
+  fragment MeetupFragment on BasicMeetup {
+     meetId
+      participants {
+        _id
+        displayName
+        firstName
+        image
+        lastName
+      }
+      description
+      name
+      meetupType
+      meetStatus
+      meetNowEndTime
+      slug
+      createdAt
+      _id
   }
 `);

@@ -24,6 +24,7 @@ const useAccounts = (props?: IUseAccount) => {
         setUsers(res.data.data.accounts);
         props && props.onCompleted && props.onCompleted(res.data.data.accounts);
       });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   return users;

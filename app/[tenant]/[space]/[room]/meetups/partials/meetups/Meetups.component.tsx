@@ -20,12 +20,13 @@ import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { MeetupPanel } from "../../page";
 import { useParams, useRouter } from "next/navigation";
 import notification from "@atomic/atoms/Notification.component";
-import { useMeetup } from "@bigtopa/meetup-react";
-import { Meetup as MeetupType } from "@bigtopa/meetup-react/lib/types";
+import { useMeetup } from "@av-meetup-react/contexts";
+import { AVMeetup as MeetupType } from "@av-meetup-core/types";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
 import PastMeetups from "./partials/past/PastMeetups.component";
+import { AVMeetupType } from "@av-meetup-core/enums";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -51,17 +52,26 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
     ],
     [changePanel],
   );
-
+  AVMeetupType;
   const handleGetMeetups = React.useCallback(async () => {
-    try {
-      const response = await service.getInstantMeetups(space as string);
+    if (service) {
+      try {
+        const response = await service.getMeetups({
+          spaceId: space as string,
+          // type: [
+          //   AVMeetupType.Meeting,
+          //   AVMeetupType.ProviderMeet,
+          //   AVMeetupType.DMMeet,
+          // ],
+        });
 
-      setMeetups(response.data);
-    } catch (error: any) {
-      notification(
-        "error",
-        error?.response?.data?.message || "Error getting  meetups",
-      );
+        setMeetups(response);
+      } catch (error: any) {
+        notification(
+          "error",
+          error?.response?.data?.message || "Error getting  meetups",
+        );
+      }
     }
   }, [space, service]);
 
@@ -98,7 +108,7 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
             meetups?.map((meetup) => {
               return (
                 <SingleMeetup
-                  key={meetup._id}
+                  key={meetup.id}
                   meetup={meetup}
                   changePanel={changePanel}
                 />

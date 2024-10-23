@@ -1,0 +1,311 @@
+import {
+  ApolloClient,
+  ApolloError,
+  ApolloLink,
+  createHttpLink,
+  InMemoryCache,
+} from "@apollo/client";
+import { setContext } from "@apollo/client/link/context";
+
+import {
+  AddParticipantInput,
+  AVMeetup,
+  AVParticipant,
+  FilterOptionsInput,
+  CreateMeetupInput,
+  MeetupUpdateInput,
+  ParticipantInput,
+  UpdateParticipantRoleInput,
+  KickParticipantInput,
+} from "../types";
+
+import {
+  ADD_PARTICIPANT,
+  AddParticipantResponse,
+  AddParticipantVariables,
+  CREATE_MEETUP,
+  CreateMeetupResponse,
+  CreateMeetupVariables,
+  DELETE_MEETUP,
+  DeleteMeetupResponse,
+  DeleteMeetupVariables,
+  EXIT_FOR_ALL,
+  ExitForAllResponse,
+  ExitForAllVariables,
+  GET_MEETUPS,
+  GET_PARTICIPANT,
+  GetMeetupsResponse,
+  GetMeetupsVariables,
+  GetParticipantResponse,
+  GetParticipantVariables,
+  JOIN_MEETUP,
+  JoinMeetupResponse,
+  JoinMeetupVariables,
+  LIST_PARTICIPANTS,
+  ListParticipantResponse,
+  ListParticipantVariables,
+  REMOVE_PARTICIPANT,
+  RemoveParticipantResponse,
+  RemoveParticipantVariables,
+  UPDATE_MEETUP,
+  UPDATE_PARTICIPANT_ROLE,
+  UpdateMeetupResponse,
+  UpdateMeetupVariables,
+  UpdateParticipantRoleResponse,
+  UpdateParticipantRoleVariables,
+} from "../schemas";
+import {
+  KICK_PARTICIPANT,
+  KickParticipantResponse,
+  KickParticipantVariables,
+} from "@av-meetup-core/schemas/kick-participant.graphql";
+import { JOIN_PEEK, JoinPeekResponse, JoinPeekVariables } from "@av-meetup-core/schemas/join-peek.graphql";
+
+const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
+
+export class MeetupService {
+  private readonly httpLink = createHttpLink({ uri: serviceURL.href });
+  private readonly authLink = setContext((_, con) => {
+    return {
+      headers: {
+        ...con.headers,
+        Cognito: this.token,
+        tenant_id: this.tenantId,
+      },
+    };
+  });
+
+  readonly client = new ApolloClient({
+    link: ApolloLink.from([this.authLink, this.httpLink]),
+    cache: new InMemoryCache(),
+    credentials: "include",
+  });
+
+  constructor(
+    private token: string,
+    private tenantId: string,
+  ) {}
+
+  update(token: string, tenantId: string) {
+    this.token = token;
+    this.tenantId = tenantId;
+  }
+
+  async joinMeetup(
+    id: string,
+    spaceId: string,
+  ): Promise<JoinMeetupResponse["joinMeetup"]> {
+    try {
+      const response = await this.client.mutate<
+        JoinMeetupResponse,
+        JoinMeetupVariables
+      >({
+        mutation: JOIN_MEETUP,
+        variables: { id, spaceId },
+      });
+
+      if (response.data) {
+        return response.data.joinMeetup;
+      }
+      throw response.errors;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async joinPeek(
+    id: string,
+  ): Promise<JoinPeekResponse['joinPeek']> {
+    try {
+      const response = await this.client.mutate<
+        JoinPeekResponse,
+        JoinPeekVariables
+      >({
+        mutation: JOIN_PEEK,
+        variables: { id },
+      });
+
+      if (response.data) {
+        return response.data.joinPeek;
+      }
+      throw response.errors;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async createMeetup(data: CreateMeetupInput): Promise<AVMeetup> {
+    try {
+      const response = await this.client.mutate<
+        CreateMeetupResponse,
+        CreateMeetupVariables
+      >({
+        mutation: CREATE_MEETUP,
+        variables: { data },
+      });
+      return response.data!.createMeetup;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async deleteMeetup(id: string): Promise<AVMeetup> {
+    try {
+      const response = await this.client.mutate<
+        DeleteMeetupResponse,
+        DeleteMeetupVariables
+      >({
+        mutation: DELETE_MEETUP,
+        variables: { id },
+      });
+      return response.data!.deleteMeetup;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async updateMeetup(data: MeetupUpdateInput): Promise<AVMeetup> {
+    try {
+      const response = await this.client.mutate<
+        UpdateMeetupResponse,
+        UpdateMeetupVariables
+      >({
+        mutation: UPDATE_MEETUP,
+        variables: { data },
+      });
+      return response.data!.updateMeetup;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async addParticipant(data: AddParticipantInput): Promise<AVMeetup> {
+    try {
+      const response = await this.client.mutate<
+        AddParticipantResponse,
+        AddParticipantVariables
+      >({
+        mutation: ADD_PARTICIPANT,
+        variables: { data },
+      });
+      return response.data!.addParticipant;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async removeParticipant(
+    data: ParticipantInput,
+  ): Promise<RemoveParticipantResponse["removeParticipant"]> {
+    try {
+      const response = await this.client.mutate<
+        RemoveParticipantResponse,
+        RemoveParticipantVariables
+      >({
+        mutation: REMOVE_PARTICIPANT,
+        variables: { data },
+      });
+      return response.data!.removeParticipant;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async listParticipants(meetupId: string): Promise<AVParticipant[]> {
+    try {
+      const response = await this.client.query<
+        ListParticipantResponse,
+        ListParticipantVariables
+      >({
+        query: LIST_PARTICIPANTS,
+        variables: { meetupId },
+      });
+      return response.data.listParticipants;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async getParticipant(find: ParticipantInput): Promise<AVParticipant> {
+    try {
+      const response = await this.client.query<
+        GetParticipantResponse,
+        GetParticipantVariables
+      >({
+        query: GET_PARTICIPANT,
+        variables: { find },
+      });
+      return response.data!.getParticipant;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async getMeetups(filter?: FilterOptionsInput): Promise<AVMeetup[]> {
+    try {
+      const response = await this.client.query<
+        GetMeetupsResponse,
+        GetMeetupsVariables
+      >({
+        query: GET_MEETUPS,
+        variables: { filter },
+      });
+      return response.data.getMeetups;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async updateParticipantRole(
+    data: UpdateParticipantRoleInput,
+  ): Promise<AVMeetup> {
+    try {
+      const response = await this.client.mutate<
+        UpdateParticipantRoleResponse,
+        UpdateParticipantRoleVariables
+      >({
+        mutation: UPDATE_PARTICIPANT_ROLE,
+        variables: { data },
+      });
+      return response.data!.updateParticipantRole;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async exitForAll(
+    meetupId: string,
+  ): Promise<ExitForAllResponse["exitForAll"]> {
+    try {
+      const response = await this.client.mutate<
+        ExitForAllResponse,
+        ExitForAllVariables
+      >({
+        mutation: EXIT_FOR_ALL,
+        variables: { meetupId }, // Ensure you are passing meetupId
+      });
+      console.log(response.data!.exitForAll); // Corrected case to exitForAll
+      return response.data!.exitForAll;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async kickParticipant(
+    data: KickParticipantInput,
+  ): Promise<KickParticipantResponse["kickParticipant"]> {
+    try {
+      const response = await this.client.mutate<
+        KickParticipantResponse,
+        KickParticipantVariables
+      >({
+        mutation: KICK_PARTICIPANT,
+        variables: { data },
+      });
+      console.log(response.data!.kickParticipant); // Log the response
+      return response.data!.kickParticipant;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+}
