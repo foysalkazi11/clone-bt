@@ -238,7 +238,16 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
       return {
         headline: memberName,
         icon: faUser,
-        onGoBack: () => router.push(pathName.replace(profile, "")),
+        // onGoBack: () => router.push(pathName.replace(profile, "")),
+        onGoBack: () =>
+          router.push(
+            navigation.toSpace(
+              {
+                page: routes.library.participants,
+              },
+              isRoom,
+            ),
+          ),
       };
     }
     // Room

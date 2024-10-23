@@ -58,11 +58,11 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
       try {
         const response = await service.getMeetups({
           spaceId: space as string,
-          // type: [
-          //   AVMeetupType.Meeting,
-          //   AVMeetupType.ProviderMeet,
-          //   AVMeetupType.DMMeet,
-          // ],
+          type: [
+            // AVMeetupType.Meeting,
+            // AVMeetupType.DMMeet,
+            // AVMeetupType.Webinar,
+          ],
         });
 
         setMeetups(response);
@@ -157,8 +157,7 @@ const SingleMeetup = ({ meetup }: SingleMeetupProps) => {
       <MeetupButton
         className="mt-10"
         onClick={() =>
-          // @ts-ignore
-          handleRedirectMirrorPage(meetup?._id || "", meetup?.spaceId)
+          handleRedirectMirrorPage(meetup?.id || "", meetup?.spaceId)
         }
       />
     </div>
