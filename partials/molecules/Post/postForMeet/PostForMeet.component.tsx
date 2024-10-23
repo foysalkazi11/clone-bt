@@ -13,6 +13,7 @@ import {
   faMessagePen,
 } from "@fortawesome/pro-regular-svg-icons";
 import {
+  faCameraWeb,
   faPlay,
   faThumbTack as faThumbTackSolid,
 } from "@fortawesome/pro-solid-svg-icons";
@@ -33,7 +34,7 @@ import { formatDateDetails } from "utils/date/formateDate";
 
 import { useSpace } from "context/Space.context";
 import { usePanel } from "context/Panel.context";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ContentFragment, MeetStatusEnum, MeetupTypeEnum } from "@type/graphql";
 // import Content from "../Content/Content.component";
 import imagePaths from "configs/images";
@@ -119,8 +120,13 @@ const PostForMeet = (props: PostProps) => {
     blogInfo,
     files,
     meetInfo,
+    receiverInfo,
   } = message;
+  // console.log({ postForMeet: message });
+
   const { profile } = useParams<MessageParams>();
+  const searchParams = useSearchParams();
+
   const { id: userId } = useUser();
   // console.log({ meetInfo, senderInfo, spaceInfo });
 
@@ -131,8 +137,8 @@ const PostForMeet = (props: PostProps) => {
   const { isRoom } = useRoom();
 
   const handleJoinMeet = React.useCallback(
-    async (meetupInfo: BasicMeetup) => {
-      if (meetupInfo?.meetId)
+    async (meetupInfo: BasicMeetup, receiverInfo: UserProfile) => {
+      if (!meetupInfo?.meetId)
         return notification("error", "No meetup found !!!");
       let streamRoute = "";
       if (meetupInfo?.meetupType === MeetupTypeEnum.Meet) {
@@ -140,9 +146,10 @@ const PostForMeet = (props: PostProps) => {
           {
             space: spaceInfo?.slug,
             page: routes.library.participants,
-            extension: ["", "mirror"],
+            extension: [profile || receiverInfo?._id || "", "mirror"],
             queryParams: {
-              [SearchParams.MEMBER_NAME]: meetupInfo?.name!,
+              [SearchParams.MEMBER_NAME]:
+                searchParams.get("userName") || receiverInfo?.displayName,
               meetup: meetupInfo?.meetId || "",
             },
           },
@@ -194,7 +201,9 @@ const PostForMeet = (props: PostProps) => {
         <IconButton
           size={36}
           variant="primary"
-          icon={faPlay}
+          icon={
+            meetInfo?.meetupType === MeetupTypeEnum.Meet ? faCameraWeb : faPlay
+          }
           className="mr-20"
           style={{
             cursor: "default",
@@ -299,7 +308,9 @@ const PostForMeet = (props: PostProps) => {
           </div>
           {(meetInfo?.meetStatus === MeetStatusEnum.Created ||
             meetInfo?.meetStatus === MeetStatusEnum.Started) && (
-            <MeetupButton onClick={() => handleJoinMeet(meetInfo)} />
+            <MeetupButton
+              onClick={() => handleJoinMeet(meetInfo, receiverInfo)}
+            />
           )}
         </div>
         <section className={styles.files}>

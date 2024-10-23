@@ -60,6 +60,7 @@ gql(`
       name
     }
     tenantId
+    receiverId
   }
   fragment MessageMeetup on Message {
     ...MessageFragmentMeetup

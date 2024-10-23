@@ -40,6 +40,7 @@ import { useTenant } from "context/Tenant.context";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import getDateAgo from "utils/date/getDateAgo";
 import getUserName from "utils/string/userName";
+import { UserPopupMenu } from "@atomic/organism/UserMenu/User.component";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -147,13 +148,18 @@ const Post = (props: PostProps) => {
       {...(onShowOptions ? { onTouchStart, onTouchEnd } : {})}
     >
       <button onClick={() => navigate("right", participantURL)}>
-        <Link href={participantURL}>
-          <Avatar
-            size="4rem"
-            src={imagePaths.profile(tenant, senderInfo!._id, "avatar", true)}
-            className="mr-20"
-          />
-        </Link>
+        <TippyTooltip
+          content={<UserPopupMenu userInfo={senderInfo} />}
+          interactive={true}
+        >
+          <Link href={participantURL}>
+            <Avatar
+              size="4rem"
+              src={imagePaths.profile(tenant, senderInfo!._id, "avatar", true)}
+              className="mr-20"
+            />
+          </Link>
+        </TippyTooltip>
       </button>
       <div className={styles.post__content}>
         <div className={styles.post__content_main}>

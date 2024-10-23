@@ -44,6 +44,7 @@ import {
   useToCreateOneToOneMeetup,
 } from "hooks/api/meetup/useToCreateNewMeetup";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import { useUser } from "context/Auth.context";
 
 interface PageProps {
   params: { profile: string; space: string; room: string };
@@ -53,7 +54,7 @@ const ProfileFeed = ({ params }: PageProps) => {
   const { space } = useSpace();
   const { latestPostAndContent, directMessage, location, directMeet } =
     space.hubSettingInfo!?.settings.profileVisibility;
-  // const { id: userId } = useUser();
+  const { id: userId } = useUser();
 
   const pathname = usePathname();
   const navigation = useNavigation();
@@ -93,11 +94,17 @@ const ProfileFeed = ({ params }: PageProps) => {
     useToCreateOneToOneMeetup();
   const router = useRouter();
 
-  const createNewMeetup = async (
-    input: TOneToOneMeetupInput,
-    member: Member,
-  ) => {
+  const createNewMeetup = async (member: Member) => {
     try {
+      const input: TOneToOneMeetupInput = {
+        meetupName: member?.displayName || "",
+        description: `Meet with ${member?.displayName}`,
+        participants: {
+          id: member?._id || "",
+          email: member?.email || "",
+        },
+        userId: member?._id || "",
+      };
       const response = await handleCreateOneToOneMeetup(input);
 
       router.push(
@@ -263,6 +270,7 @@ const ProfileFeed = ({ params }: PageProps) => {
               </Link>
             )}
             {directMeet &&
+              params?.profile !== userId &&
               // <Link
               //   href={navigation.toSpace({
               //     page: routes.library.participants,
@@ -276,20 +284,7 @@ const ProfileFeed = ({ params }: PageProps) => {
                 <Spinner size={20} variant="primary" />
               ) : (
                 <IconButton
-                  onClick={() =>
-                    createNewMeetup(
-                      {
-                        meetupName: member?.displayName || "",
-                        description: `Meet with ${member?.displayName}`,
-                        participants: {
-                          id: member?._id || "",
-                          email: member?.email || "",
-                        },
-                        userId: member?._id || "",
-                      },
-                      member,
-                    )
-                  }
+                  onClick={() => createNewMeetup(member)}
                   size={20}
                   icon={faCameraWeb}
                 />

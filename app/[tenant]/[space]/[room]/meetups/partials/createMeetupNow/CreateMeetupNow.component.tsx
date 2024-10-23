@@ -65,13 +65,7 @@ const CreateMeetupNow = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
   const [crateMeetupLoading, setCreateMeetupLoading] = React.useState(false);
   const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]); // Selected users
-  const [createNewMeetupForStream] = useMutation(CREATE_NEW_MEET_FOR_STREAM, {
-    update(cache, { data }) {
-      if (!data || !data?.createNewMeetForStream) return;
-      //addMessageToThread(cache, data?.createMessage);
-      handleToUpdateCacheMessage(cache, data?.createNewMeetForStream);
-    },
-  });
+
   const handleCreateNewMeetup = useToCreateNewMeetup();
   const handleCreateMeetupForStream = useToCreateNewMeetupForStream();
 
@@ -113,7 +107,7 @@ const CreateMeetupNow = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
         meetStatus: MeetStatusEnum.Created,
       };
 
-      await handleCreateMeetupForStream(input);
+      await handleCreateMeetupForStream(input, handleToUpdateCacheMessage);
       notification("success", "Meetup created successfully");
       setCreateMeetupLoading(false);
       changePanel("meetup");

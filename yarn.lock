@@ -3982,6 +3982,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@notionhq/client@npm:^2.2.15":
+  version: 2.2.15
+  resolution: "@notionhq/client@npm:2.2.15"
+  dependencies:
+    "@types/node-fetch": ^2.5.10
+    node-fetch: ^2.6.1
+  checksum: ff14b61f448f661536379bb7ea497f3c15e5dff568ad5f3edd5e4c67668520911356c7dc0f1877a7b1307d2fd8010e9693b7e3bfdae3522e47fb0882705622a4
+  languageName: node
+  linkType: hard
+
 "@npmcli/agent@npm:^2.0.0":
   version: 2.2.2
   resolution: "@npmcli/agent@npm:2.2.2"
@@ -7671,7 +7681,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/node-fetch@npm:^2.6.4":
+"@types/node-fetch@npm:^2.5.10, @types/node-fetch@npm:^2.6.4":
   version: 2.6.11
   resolution: "@types/node-fetch@npm:2.6.11"
   dependencies:
@@ -15938,6 +15948,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"notion-compat@npm:^6.16.0":
+  version: 6.16.0
+  resolution: "notion-compat@npm:6.16.0"
+  dependencies:
+    notion-types: ^6.16.0
+    notion-utils: ^6.16.0
+    p-queue: ^7.2.0
+  peerDependencies:
+    "@notionhq/client": ^1.0.4
+  checksum: 9082c6007a583bf5d44f01e9a6c66a18c719336fc12a869109be013f13224c3c695cbb2b0d799f607f8478c28df891bcf76b52af507e2e112d54d898feec8566
+  languageName: node
+  linkType: hard
+
 "notion-types@npm:^6.16.0":
   version: 6.16.0
   resolution: "notion-types@npm:6.16.0"
@@ -19137,6 +19160,7 @@ __metadata:
     "@graphql-codegen/client-preset": ^4.1.0
     "@graphql-typed-document-node/core": ^3.2.0
     "@hookform/resolvers": ^3.3.4
+    "@notionhq/client": ^2.2.15
     "@storybook/addon-essentials": 7.6.7
     "@storybook/addon-interactions": 7.6.7
     "@storybook/addon-links": 7.6.7
@@ -19192,6 +19216,7 @@ __metadata:
     next: ^14.2.5
     next-nprogress-bar: ^2.3.5
     notion-client: ^6.16.0
+    notion-compat: ^6.16.0
     prettier: ^3.2.5
     rc-tree: ^5.8.2
     react: ^18

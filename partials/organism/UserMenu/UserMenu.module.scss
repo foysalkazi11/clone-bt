@@ -47,3 +47,19 @@
     border: 1px solid white;
   }
 }
+
+.userPopupMenu {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  // background-color: var(--background);
+  border-radius: 0.8rem;
+  // border: 1px solid var(--border);
+  // padding: 0.5rem 1rem;
+  transition: all 0.3s;
+
+  // &:hover {
+  //   background-color: var(--background-dark);
+  // }
+  // min-width: 15rem;
+}

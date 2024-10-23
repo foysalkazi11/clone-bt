@@ -118,7 +118,7 @@
     ); // Take half the container width minus the gap for large screens
     height: 100%;
     height: auto;
-    max-height: 40rem;
+    max-height: calc(50% - 2rem);
 
     display: flex;
     align-items: center;

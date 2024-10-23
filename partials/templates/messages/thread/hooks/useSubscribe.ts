@@ -20,6 +20,7 @@ const useSubscribe = (subscribeToMore: any) => {
         if (!subscriptionData.data) return prev;
         const message = (subscriptionData.data as OnDirectMessageSubscription)
           ?.onUserMessageCreatedByParticipant;
+        // console.log("onSubscribe direct", message);
 
         const isMyMessage = message.senderId === receiverId;
         if (isMyMessage) return prev;

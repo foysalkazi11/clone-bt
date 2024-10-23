@@ -98,6 +98,28 @@ export type AddOrRemoveItemsOnAGroupInput = {
   slugs: Array<Scalars["String"]["input"]>;
 };
 
+export type ApplicationEditData = {
+  authentication_url?: InputMaybe<Scalars["String"]["input"]>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  isAuthenticated?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isInstalled?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isTurnedOn?: InputMaybe<Scalars["Boolean"]["input"]>;
+  logo?: InputMaybe<Scalars["String"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  redirect_url?: InputMaybe<Scalars["String"]["input"]>;
+  version?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type ApplicationSettingForUser = {
+  isTurnedOn: Scalars["Boolean"]["input"];
+};
+
+export type ApplicationSettingInput = {
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
+};
+
 export type AudioMetaDataInput = {
   album?: InputMaybe<Scalars["String"]["input"]>;
   artist?: InputMaybe<Scalars["String"]["input"]>;
@@ -511,6 +533,14 @@ export type EditAStreamControlSetting = {
   spaceId: Scalars["String"]["input"];
 };
 
+export type EditApplicationSetting = {
+  appId: Scalars["String"]["input"];
+  data: ApplicationSettingForUser;
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
+};
+
 export type EditGroup = {
   editableObject: CreateEditGroup;
   slug: Scalars["String"]["input"];
@@ -866,11 +896,13 @@ export type LinkData = {
 export type LinkMetaDataInput = {
   /**   Keywords are a list of strings. */
   author?: InputMaybe<Scalars["String"]["input"]>;
+  canEmbed?: InputMaybe<Scalars["Boolean"]["input"]>;
   canonicalUrl?: InputMaybe<Scalars["String"]["input"]>;
   charset?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   keywords?: InputMaybe<Array<Scalars["String"]["input"]>>;
   openGraphData?: InputMaybe<Scalars["String"]["input"]>;
+  platform?: InputMaybe<PlatformInput>;
   title?: InputMaybe<Scalars["String"]["input"]>;
   twitterCardData?: InputMaybe<Scalars["String"]["input"]>;
   viewportSettings?: InputMaybe<Scalars["String"]["input"]>;
@@ -1046,14 +1078,10 @@ export type NewApplicationInput = {
   description: Scalars["String"]["input"];
   isAuthenticated?: InputMaybe<Scalars["Boolean"]["input"]>;
   isInstalled?: InputMaybe<Scalars["Boolean"]["input"]>;
-  isTurnedOn?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isTurnedOn: Scalars["Boolean"]["input"];
   logo?: InputMaybe<Scalars["String"]["input"]>;
-  meetId?: InputMaybe<Scalars["String"]["input"]>;
   name: Scalars["String"]["input"];
   redirect_url?: InputMaybe<Scalars["String"]["input"]>;
-  roomId?: InputMaybe<Scalars["String"]["input"]>;
-  spaceId: Scalars["String"]["input"];
-  userId?: InputMaybe<Scalars["String"]["input"]>;
   version?: InputMaybe<Scalars["String"]["input"]>;
 };
 
@@ -1328,6 +1356,11 @@ export enum TenantRoleType {
 export type Test = {
   age?: InputMaybe<Scalars["Int"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type UpdateAnApplicationSettingForAdminInput = {
+  applicationId: Scalars["ID"]["input"];
+  updateData: ApplicationEditData;
 };
 
 export type UpdateFileInfoInput = {
@@ -1941,11 +1974,15 @@ export type ConversationFragment = {
     __typename?: "UserProfile";
     _id: string;
     displayName: string;
+    lastName?: string | null;
+    firstName?: string | null;
   } | null;
   receiverInfo?: {
     __typename?: "UserProfile";
     _id: string;
     displayName: string;
+    lastName?: string | null;
+    firstName?: string | null;
   } | null;
 };
 
@@ -1982,9 +2019,34 @@ export type DirectMessageFragmentFragment = {
     type?: string | null;
     mediaType: MediaTypeEnum;
   }> | null;
+  meetInfo?: {
+    __typename?: "BasicMeetup";
+    meetId?: string | null;
+    description?: string | null;
+    name?: string | null;
+    meetupType?: MeetupTypeEnum | null;
+    meetStatus?: MeetStatusEnum | null;
+    meetNowEndTime?: any | null;
+    slug?: string | null;
+    createdAt?: any | null;
+    _id?: string | null;
+    participants?: Array<{
+      __typename?: "Member";
+      _id: string;
+      displayName?: string | null;
+      firstName?: string | null;
+      image?: string | null;
+      lastName?: string | null;
+    }> | null;
+  } | null;
   replySiblingParentId?: {
     __typename?: "Message";
-    senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+    senderInfo?: {
+      __typename?: "UserProfile";
+      displayName: string;
+      lastName?: string | null;
+      firstName?: string | null;
+    } | null;
   } | null;
   emojis?: Array<{
     __typename?: "Emoji";
@@ -2008,11 +2070,15 @@ export type DirectMessageFragmentFragment = {
     __typename?: "UserProfile";
     _id: string;
     displayName: string;
+    lastName?: string | null;
+    firstName?: string | null;
   } | null;
   receiverInfo?: {
     __typename?: "UserProfile";
     _id: string;
     displayName: string;
+    lastName?: string | null;
+    firstName?: string | null;
   } | null;
 };
 
@@ -2060,9 +2126,34 @@ export type DirectMessageFragment = {
       type?: string | null;
       mediaType: MediaTypeEnum;
     }> | null;
+    meetInfo?: {
+      __typename?: "BasicMeetup";
+      meetId?: string | null;
+      description?: string | null;
+      name?: string | null;
+      meetupType?: MeetupTypeEnum | null;
+      meetStatus?: MeetStatusEnum | null;
+      meetNowEndTime?: any | null;
+      slug?: string | null;
+      createdAt?: any | null;
+      _id?: string | null;
+      participants?: Array<{
+        __typename?: "Member";
+        _id: string;
+        displayName?: string | null;
+        firstName?: string | null;
+        image?: string | null;
+        lastName?: string | null;
+      }> | null;
+    } | null;
     replySiblingParentId?: {
       __typename?: "Message";
-      senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+      senderInfo?: {
+        __typename?: "UserProfile";
+        displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
+      } | null;
     } | null;
     emojis?: Array<{
       __typename?: "Emoji";
@@ -2086,11 +2177,15 @@ export type DirectMessageFragment = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      lastName?: string | null;
+      firstName?: string | null;
     } | null;
     receiverInfo?: {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      lastName?: string | null;
+      firstName?: string | null;
     } | null;
   }> | null;
   files?: Array<{
@@ -2115,9 +2210,34 @@ export type DirectMessageFragment = {
     type?: string | null;
     mediaType: MediaTypeEnum;
   }> | null;
+  meetInfo?: {
+    __typename?: "BasicMeetup";
+    meetId?: string | null;
+    description?: string | null;
+    name?: string | null;
+    meetupType?: MeetupTypeEnum | null;
+    meetStatus?: MeetStatusEnum | null;
+    meetNowEndTime?: any | null;
+    slug?: string | null;
+    createdAt?: any | null;
+    _id?: string | null;
+    participants?: Array<{
+      __typename?: "Member";
+      _id: string;
+      displayName?: string | null;
+      firstName?: string | null;
+      image?: string | null;
+      lastName?: string | null;
+    }> | null;
+  } | null;
   replySiblingParentId?: {
     __typename?: "Message";
-    senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+    senderInfo?: {
+      __typename?: "UserProfile";
+      displayName: string;
+      lastName?: string | null;
+      firstName?: string | null;
+    } | null;
   } | null;
   emojis?: Array<{
     __typename?: "Emoji";
@@ -2141,11 +2261,15 @@ export type DirectMessageFragment = {
     __typename?: "UserProfile";
     _id: string;
     displayName: string;
+    lastName?: string | null;
+    firstName?: string | null;
   } | null;
   receiverInfo?: {
     __typename?: "UserProfile";
     _id: string;
     displayName: string;
+    lastName?: string | null;
+    firstName?: string | null;
   } | null;
 };
 
@@ -2170,11 +2294,15 @@ export type DirectConversationQuery = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
       } | null;
     }>;
   };
@@ -2231,9 +2359,34 @@ export type OnDirectMessageSubscription = {
         type?: string | null;
         mediaType: MediaTypeEnum;
       }> | null;
+      meetInfo?: {
+        __typename?: "BasicMeetup";
+        meetId?: string | null;
+        description?: string | null;
+        name?: string | null;
+        meetupType?: MeetupTypeEnum | null;
+        meetStatus?: MeetStatusEnum | null;
+        meetNowEndTime?: any | null;
+        slug?: string | null;
+        createdAt?: any | null;
+        _id?: string | null;
+        participants?: Array<{
+          __typename?: "Member";
+          _id: string;
+          displayName?: string | null;
+          firstName?: string | null;
+          image?: string | null;
+          lastName?: string | null;
+        }> | null;
+      } | null;
       replySiblingParentId?: {
         __typename?: "Message";
-        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+        senderInfo?: {
+          __typename?: "UserProfile";
+          displayName: string;
+          lastName?: string | null;
+          firstName?: string | null;
+        } | null;
       } | null;
       emojis?: Array<{
         __typename?: "Emoji";
@@ -2257,11 +2410,15 @@ export type OnDirectMessageSubscription = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
       } | null;
     }> | null;
     files?: Array<{
@@ -2286,9 +2443,34 @@ export type OnDirectMessageSubscription = {
       type?: string | null;
       mediaType: MediaTypeEnum;
     }> | null;
+    meetInfo?: {
+      __typename?: "BasicMeetup";
+      meetId?: string | null;
+      description?: string | null;
+      name?: string | null;
+      meetupType?: MeetupTypeEnum | null;
+      meetStatus?: MeetStatusEnum | null;
+      meetNowEndTime?: any | null;
+      slug?: string | null;
+      createdAt?: any | null;
+      _id?: string | null;
+      participants?: Array<{
+        __typename?: "Member";
+        _id: string;
+        displayName?: string | null;
+        firstName?: string | null;
+        image?: string | null;
+        lastName?: string | null;
+      }> | null;
+    } | null;
     replySiblingParentId?: {
       __typename?: "Message";
-      senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+      senderInfo?: {
+        __typename?: "UserProfile";
+        displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
+      } | null;
     } | null;
     emojis?: Array<{
       __typename?: "Emoji";
@@ -2312,11 +2494,15 @@ export type OnDirectMessageSubscription = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      lastName?: string | null;
+      firstName?: string | null;
     } | null;
     receiverInfo?: {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      lastName?: string | null;
+      firstName?: string | null;
     } | null;
   };
 };
@@ -2386,11 +2572,33 @@ export type DirectMessageQuery = {
           type?: string | null;
           mediaType: MediaTypeEnum;
         }> | null;
+        meetInfo?: {
+          __typename?: "BasicMeetup";
+          meetId?: string | null;
+          description?: string | null;
+          name?: string | null;
+          meetupType?: MeetupTypeEnum | null;
+          meetStatus?: MeetStatusEnum | null;
+          meetNowEndTime?: any | null;
+          slug?: string | null;
+          createdAt?: any | null;
+          _id?: string | null;
+          participants?: Array<{
+            __typename?: "Member";
+            _id: string;
+            displayName?: string | null;
+            firstName?: string | null;
+            image?: string | null;
+            lastName?: string | null;
+          }> | null;
+        } | null;
         replySiblingParentId?: {
           __typename?: "Message";
           senderInfo?: {
             __typename?: "UserProfile";
             displayName: string;
+            lastName?: string | null;
+            firstName?: string | null;
           } | null;
         } | null;
         emojis?: Array<{
@@ -2415,11 +2623,15 @@ export type DirectMessageQuery = {
           __typename?: "UserProfile";
           _id: string;
           displayName: string;
+          lastName?: string | null;
+          firstName?: string | null;
         } | null;
         receiverInfo?: {
           __typename?: "UserProfile";
           _id: string;
           displayName: string;
+          lastName?: string | null;
+          firstName?: string | null;
         } | null;
       }> | null;
       files?: Array<{
@@ -2444,9 +2656,34 @@ export type DirectMessageQuery = {
         type?: string | null;
         mediaType: MediaTypeEnum;
       }> | null;
+      meetInfo?: {
+        __typename?: "BasicMeetup";
+        meetId?: string | null;
+        description?: string | null;
+        name?: string | null;
+        meetupType?: MeetupTypeEnum | null;
+        meetStatus?: MeetStatusEnum | null;
+        meetNowEndTime?: any | null;
+        slug?: string | null;
+        createdAt?: any | null;
+        _id?: string | null;
+        participants?: Array<{
+          __typename?: "Member";
+          _id: string;
+          displayName?: string | null;
+          firstName?: string | null;
+          image?: string | null;
+          lastName?: string | null;
+        }> | null;
+      } | null;
       replySiblingParentId?: {
         __typename?: "Message";
-        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+        senderInfo?: {
+          __typename?: "UserProfile";
+          displayName: string;
+          lastName?: string | null;
+          firstName?: string | null;
+        } | null;
       } | null;
       emojis?: Array<{
         __typename?: "Emoji";
@@ -2470,11 +2707,15 @@ export type DirectMessageQuery = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
       } | null;
     }>;
   };
@@ -2530,9 +2771,34 @@ export type PostDirectMessageMutation = {
         type?: string | null;
         mediaType: MediaTypeEnum;
       }> | null;
+      meetInfo?: {
+        __typename?: "BasicMeetup";
+        meetId?: string | null;
+        description?: string | null;
+        name?: string | null;
+        meetupType?: MeetupTypeEnum | null;
+        meetStatus?: MeetStatusEnum | null;
+        meetNowEndTime?: any | null;
+        slug?: string | null;
+        createdAt?: any | null;
+        _id?: string | null;
+        participants?: Array<{
+          __typename?: "Member";
+          _id: string;
+          displayName?: string | null;
+          firstName?: string | null;
+          image?: string | null;
+          lastName?: string | null;
+        }> | null;
+      } | null;
       replySiblingParentId?: {
         __typename?: "Message";
-        senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+        senderInfo?: {
+          __typename?: "UserProfile";
+          displayName: string;
+          lastName?: string | null;
+          firstName?: string | null;
+        } | null;
       } | null;
       emojis?: Array<{
         __typename?: "Emoji";
@@ -2556,11 +2822,15 @@ export type PostDirectMessageMutation = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
       } | null;
     }> | null;
     files?: Array<{
@@ -2585,9 +2855,34 @@ export type PostDirectMessageMutation = {
       type?: string | null;
       mediaType: MediaTypeEnum;
     }> | null;
+    meetInfo?: {
+      __typename?: "BasicMeetup";
+      meetId?: string | null;
+      description?: string | null;
+      name?: string | null;
+      meetupType?: MeetupTypeEnum | null;
+      meetStatus?: MeetStatusEnum | null;
+      meetNowEndTime?: any | null;
+      slug?: string | null;
+      createdAt?: any | null;
+      _id?: string | null;
+      participants?: Array<{
+        __typename?: "Member";
+        _id: string;
+        displayName?: string | null;
+        firstName?: string | null;
+        image?: string | null;
+        lastName?: string | null;
+      }> | null;
+    } | null;
     replySiblingParentId?: {
       __typename?: "Message";
-      senderInfo?: { __typename?: "UserProfile"; displayName: string } | null;
+      senderInfo?: {
+        __typename?: "UserProfile";
+        displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
+      } | null;
     } | null;
     emojis?: Array<{
       __typename?: "Emoji";
@@ -2611,11 +2906,15 @@ export type PostDirectMessageMutation = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      lastName?: string | null;
+      firstName?: string | null;
     } | null;
     receiverInfo?: {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      lastName?: string | null;
+      firstName?: string | null;
     } | null;
   } | null;
 };
@@ -2723,6 +3022,7 @@ export type MessageFragmentMeetupFragment = {
   isPinned?: boolean | null;
   totalReplies?: number | null;
   tenantId?: string | null;
+  receiverId?: string | null;
   senderInfo?: {
     __typename?: "UserProfile";
     _id: string;
@@ -2786,6 +3086,7 @@ export type MessageMeetupFragment = {
   isPinned?: boolean | null;
   totalReplies?: number | null;
   tenantId?: string | null;
+  receiverId?: string | null;
   replies?: Array<{
     __typename?: "Message";
     _id?: string | null;
@@ -2799,6 +3100,7 @@ export type MessageMeetupFragment = {
     isPinned?: boolean | null;
     totalReplies?: number | null;
     tenantId?: string | null;
+    receiverId?: string | null;
     senderInfo?: {
       __typename?: "UserProfile";
       _id: string;
@@ -2917,6 +3219,7 @@ export type CreateNewMeetForStreamMutation = {
     isPinned?: boolean | null;
     totalReplies?: number | null;
     tenantId?: string | null;
+    receiverId?: string | null;
     replies?: Array<{
       __typename?: "Message";
       _id?: string | null;
@@ -2930,6 +3233,7 @@ export type CreateNewMeetForStreamMutation = {
       isPinned?: boolean | null;
       totalReplies?: number | null;
       tenantId?: string | null;
+      receiverId?: string | null;
       senderInfo?: {
         __typename?: "UserProfile";
         _id: string;
@@ -3055,6 +3359,7 @@ export type OnCreateNewMeetupSubscription = {
     isPinned?: boolean | null;
     totalReplies?: number | null;
     tenantId?: string | null;
+    receiverId?: string | null;
     replies?: Array<{
       __typename?: "Message";
       _id?: string | null;
@@ -3068,6 +3373,7 @@ export type OnCreateNewMeetupSubscription = {
       isPinned?: boolean | null;
       totalReplies?: number | null;
       tenantId?: string | null;
+      receiverId?: string | null;
       senderInfo?: {
         __typename?: "UserProfile";
         _id: string;
@@ -3191,6 +3497,7 @@ export type EditAMeetForStreamMutation = {
     isPinned?: boolean | null;
     totalReplies?: number | null;
     tenantId?: string | null;
+    receiverId?: string | null;
     replies?: Array<{
       __typename?: "Message";
       _id?: string | null;
@@ -3204,6 +3511,7 @@ export type EditAMeetForStreamMutation = {
       isPinned?: boolean | null;
       totalReplies?: number | null;
       tenantId?: string | null;
+      receiverId?: string | null;
       senderInfo?: {
         __typename?: "UserProfile";
         _id: string;
@@ -3680,6 +3988,7 @@ export type UserMessagesQuery = {
       mediaId?: string | null;
       blogId?: string | null;
       senderId?: string | null;
+      receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
@@ -3693,6 +4002,7 @@ export type UserMessagesQuery = {
         mediaId?: string | null;
         blogId?: string | null;
         senderId?: string | null;
+        receiverId?: string | null;
         parentId?: string | null;
         isPinned?: boolean | null;
         totalReplies?: number | null;
@@ -3703,6 +4013,13 @@ export type UserMessagesQuery = {
           displayName: string;
           firstName?: string | null;
           lastName?: string | null;
+        } | null;
+        receiverInfo?: {
+          __typename?: "UserProfile";
+          _id: string;
+          displayName: string;
+          lastName?: string | null;
+          firstName?: string | null;
         } | null;
         files?: Array<{
           __typename?: "MediaDataType";
@@ -3812,6 +4129,13 @@ export type UserMessagesQuery = {
         displayName: string;
         firstName?: string | null;
         lastName?: string | null;
+      } | null;
+      receiverInfo?: {
+        __typename?: "UserProfile";
+        _id: string;
+        displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
       } | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -5242,6 +5566,7 @@ export type SpaceMessageQuery = {
       mediaId?: string | null;
       blogId?: string | null;
       senderId?: string | null;
+      receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
@@ -5255,6 +5580,7 @@ export type SpaceMessageQuery = {
         mediaId?: string | null;
         blogId?: string | null;
         senderId?: string | null;
+        receiverId?: string | null;
         parentId?: string | null;
         isPinned?: boolean | null;
         totalReplies?: number | null;
@@ -5265,6 +5591,13 @@ export type SpaceMessageQuery = {
           displayName: string;
           firstName?: string | null;
           lastName?: string | null;
+        } | null;
+        receiverInfo?: {
+          __typename?: "UserProfile";
+          _id: string;
+          displayName: string;
+          lastName?: string | null;
+          firstName?: string | null;
         } | null;
         files?: Array<{
           __typename?: "MediaDataType";
@@ -5374,6 +5707,13 @@ export type SpaceMessageQuery = {
         displayName: string;
         firstName?: string | null;
         lastName?: string | null;
+      } | null;
+      receiverInfo?: {
+        __typename?: "UserProfile";
+        _id: string;
+        displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
       } | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -5495,6 +5835,7 @@ export type OnSpaceMessageSubscription = {
     mediaId?: string | null;
     blogId?: string | null;
     senderId?: string | null;
+    receiverId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
@@ -5508,6 +5849,7 @@ export type OnSpaceMessageSubscription = {
       mediaId?: string | null;
       blogId?: string | null;
       senderId?: string | null;
+      receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
@@ -5518,6 +5860,13 @@ export type OnSpaceMessageSubscription = {
         displayName: string;
         firstName?: string | null;
         lastName?: string | null;
+      } | null;
+      receiverInfo?: {
+        __typename?: "UserProfile";
+        _id: string;
+        displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
       } | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -5627,6 +5976,13 @@ export type OnSpaceMessageSubscription = {
       displayName: string;
       firstName?: string | null;
       lastName?: string | null;
+    } | null;
+    receiverInfo?: {
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+      lastName?: string | null;
+      firstName?: string | null;
     } | null;
     files?: Array<{
       __typename?: "MediaDataType";
@@ -5743,6 +6099,7 @@ export type CreatePostMutation = {
     mediaId?: string | null;
     blogId?: string | null;
     senderId?: string | null;
+    receiverId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
@@ -5756,6 +6113,7 @@ export type CreatePostMutation = {
       mediaId?: string | null;
       blogId?: string | null;
       senderId?: string | null;
+      receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
@@ -5766,6 +6124,13 @@ export type CreatePostMutation = {
         displayName: string;
         firstName?: string | null;
         lastName?: string | null;
+      } | null;
+      receiverInfo?: {
+        __typename?: "UserProfile";
+        _id: string;
+        displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
       } | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -5875,6 +6240,13 @@ export type CreatePostMutation = {
       displayName: string;
       firstName?: string | null;
       lastName?: string | null;
+    } | null;
+    receiverInfo?: {
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+      lastName?: string | null;
+      firstName?: string | null;
     } | null;
     files?: Array<{
       __typename?: "MediaDataType";
@@ -5991,6 +6363,7 @@ export type EditPostMutation = {
     mediaId?: string | null;
     blogId?: string | null;
     senderId?: string | null;
+    receiverId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
@@ -6004,6 +6377,7 @@ export type EditPostMutation = {
       mediaId?: string | null;
       blogId?: string | null;
       senderId?: string | null;
+      receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
@@ -6014,6 +6388,13 @@ export type EditPostMutation = {
         displayName: string;
         firstName?: string | null;
         lastName?: string | null;
+      } | null;
+      receiverInfo?: {
+        __typename?: "UserProfile";
+        _id: string;
+        displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
       } | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -6123,6 +6504,13 @@ export type EditPostMutation = {
       displayName: string;
       firstName?: string | null;
       lastName?: string | null;
+    } | null;
+    receiverInfo?: {
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+      lastName?: string | null;
+      firstName?: string | null;
     } | null;
     files?: Array<{
       __typename?: "MediaDataType";
@@ -6287,6 +6675,7 @@ export type MessageFragmentFragment = {
   mediaId?: string | null;
   blogId?: string | null;
   senderId?: string | null;
+  receiverId?: string | null;
   parentId?: string | null;
   isPinned?: boolean | null;
   totalReplies?: number | null;
@@ -6297,6 +6686,13 @@ export type MessageFragmentFragment = {
     displayName: string;
     firstName?: string | null;
     lastName?: string | null;
+  } | null;
+  receiverInfo?: {
+    __typename?: "UserProfile";
+    _id: string;
+    displayName: string;
+    lastName?: string | null;
+    firstName?: string | null;
   } | null;
   files?: Array<{
     __typename?: "MediaDataType";
@@ -6406,6 +6802,7 @@ export type MessageFragment = {
   mediaId?: string | null;
   blogId?: string | null;
   senderId?: string | null;
+  receiverId?: string | null;
   parentId?: string | null;
   isPinned?: boolean | null;
   totalReplies?: number | null;
@@ -6419,6 +6816,7 @@ export type MessageFragment = {
     mediaId?: string | null;
     blogId?: string | null;
     senderId?: string | null;
+    receiverId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
@@ -6429,6 +6827,13 @@ export type MessageFragment = {
       displayName: string;
       firstName?: string | null;
       lastName?: string | null;
+    } | null;
+    receiverInfo?: {
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+      lastName?: string | null;
+      firstName?: string | null;
     } | null;
     files?: Array<{
       __typename?: "MediaDataType";
@@ -6534,6 +6939,13 @@ export type MessageFragment = {
     displayName: string;
     firstName?: string | null;
     lastName?: string | null;
+  } | null;
+  receiverInfo?: {
+    __typename?: "UserProfile";
+    _id: string;
+    displayName: string;
+    lastName?: string | null;
+    firstName?: string | null;
   } | null;
   files?: Array<{
     __typename?: "MediaDataType";
@@ -6650,6 +7062,27 @@ export type EmojiFragmentFragment = {
       firstName?: string | null;
       lastName?: string | null;
     };
+  }> | null;
+};
+
+export type MeetupFragmentFragment = {
+  __typename?: "BasicMeetup";
+  meetId?: string | null;
+  description?: string | null;
+  name?: string | null;
+  meetupType?: MeetupTypeEnum | null;
+  meetStatus?: MeetStatusEnum | null;
+  meetNowEndTime?: any | null;
+  slug?: string | null;
+  createdAt?: any | null;
+  _id?: string | null;
+  participants?: Array<{
+    __typename?: "Member";
+    _id: string;
+    displayName?: string | null;
+    firstName?: string | null;
+    image?: string | null;
+    lastName?: string | null;
   }> | null;
 };
 
@@ -6822,6 +7255,8 @@ export const ConversationFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
               ],
             },
           },
@@ -6834,6 +7269,8 @@ export const ConversationFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
               ],
             },
           },
@@ -6869,6 +7306,47 @@ export const ContentFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<ContentFragment, unknown>;
+export const MeetupFragmentFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MeetupFragment" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "BasicMeetup" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "participants" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "meetupType" } },
+          { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "meetNowEndTime" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<MeetupFragmentFragment, unknown>;
 export const EmojiFragmentFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -6968,6 +7446,19 @@ export const DirectMessageFragmentFragmentDoc = {
           },
           {
             kind: "Field",
+            name: { kind: "Name", value: "meetInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MeetupFragment" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
             name: { kind: "Name", value: "replySiblingParentId" },
             selectionSet: {
               kind: "SelectionSet",
@@ -6981,6 +7472,14 @@ export const DirectMessageFragmentFragmentDoc = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
                       },
                     ],
                   },
@@ -7010,6 +7509,8 @@ export const DirectMessageFragmentFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
               ],
             },
           },
@@ -7022,6 +7523,8 @@ export const DirectMessageFragmentFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
               ],
             },
           },
@@ -7049,6 +7552,42 @@ export const DirectMessageFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MeetupFragment" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "BasicMeetup" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "participants" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "meetupType" } },
+          { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "meetNowEndTime" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
         ],
       },
     },
@@ -7159,6 +7698,42 @@ export const DirectMessageFragmentDoc = {
     },
     {
       kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MeetupFragment" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "BasicMeetup" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "participants" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "meetupType" } },
+          { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "meetNowEndTime" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
       name: { kind: "Name", value: "EmojiFragment" },
       typeCondition: {
         kind: "NamedType",
@@ -7248,6 +7823,19 @@ export const DirectMessageFragmentDoc = {
           },
           {
             kind: "Field",
+            name: { kind: "Name", value: "meetInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MeetupFragment" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
             name: { kind: "Name", value: "replySiblingParentId" },
             selectionSet: {
               kind: "SelectionSet",
@@ -7261,6 +7849,14 @@ export const DirectMessageFragmentDoc = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
                       },
                     ],
                   },
@@ -7290,6 +7886,8 @@ export const DirectMessageFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
               ],
             },
           },
@@ -7302,6 +7900,8 @@ export const DirectMessageFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
               ],
             },
           },
@@ -7458,6 +8058,7 @@ export const MessageFragmentMeetupFragmentDoc = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
         ],
       },
     },
@@ -7638,6 +8239,7 @@ export const MessageMeetupFragmentDoc = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
         ],
       },
     },
@@ -8080,6 +8682,20 @@ export const MessageFragmentFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "receiverInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+              ],
+            },
+          },
           {
             kind: "Field",
             name: { kind: "Name", value: "files" },
@@ -8138,41 +8754,10 @@ export const MessageFragmentFragmentDoc = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "meetId" } },
                 {
-                  kind: "Field",
-                  name: { kind: "Name", value: "participants" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "displayName" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "firstName" },
-                      },
-                      { kind: "Field", name: { kind: "Name", value: "image" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "lastName" },
-                      },
-                    ],
-                  },
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MeetupFragment" },
                 },
-                { kind: "Field", name: { kind: "Name", value: "description" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-                { kind: "Field", name: { kind: "Name", value: "meetupType" } },
-                { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "meetNowEndTime" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "slug" } },
-                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
               ],
             },
           },
@@ -8294,6 +8879,42 @@ export const MessageFragmentFragmentDoc = {
     },
     {
       kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MeetupFragment" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "BasicMeetup" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "participants" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "meetupType" } },
+          { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "meetNowEndTime" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
       name: { kind: "Name", value: "EmojiFragment" },
       typeCondition: {
         kind: "NamedType",
@@ -8399,6 +9020,42 @@ export const MessageFragmentDoc = {
     },
     {
       kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MeetupFragment" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "BasicMeetup" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "participants" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "meetupType" } },
+          { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "meetNowEndTime" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
       name: { kind: "Name", value: "EmojiFragment" },
       typeCondition: {
         kind: "NamedType",
@@ -8476,6 +9133,20 @@ export const MessageFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "receiverInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+              ],
+            },
+          },
           {
             kind: "Field",
             name: { kind: "Name", value: "files" },
@@ -8534,41 +9205,10 @@ export const MessageFragmentDoc = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "meetId" } },
                 {
-                  kind: "Field",
-                  name: { kind: "Name", value: "participants" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "displayName" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "firstName" },
-                      },
-                      { kind: "Field", name: { kind: "Name", value: "image" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "lastName" },
-                      },
-                    ],
-                  },
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MeetupFragment" },
                 },
-                { kind: "Field", name: { kind: "Name", value: "description" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-                { kind: "Field", name: { kind: "Name", value: "meetupType" } },
-                { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "meetNowEndTime" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "slug" } },
-                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
               ],
             },
           },
@@ -10456,6 +11096,8 @@ export const DirectConversationDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
               ],
             },
           },
@@ -10468,6 +11110,8 @@ export const DirectConversationDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
               ],
             },
           },
@@ -10577,6 +11221,42 @@ export const OnDirectMessageDocument = {
     },
     {
       kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MeetupFragment" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "BasicMeetup" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "participants" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "meetupType" } },
+          { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "meetNowEndTime" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
       name: { kind: "Name", value: "EmojiFragment" },
       typeCondition: {
         kind: "NamedType",
@@ -10666,6 +11346,19 @@ export const OnDirectMessageDocument = {
           },
           {
             kind: "Field",
+            name: { kind: "Name", value: "meetInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MeetupFragment" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
             name: { kind: "Name", value: "replySiblingParentId" },
             selectionSet: {
               kind: "SelectionSet",
@@ -10679,6 +11372,14 @@ export const OnDirectMessageDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
                       },
                     ],
                   },
@@ -10708,6 +11409,8 @@ export const OnDirectMessageDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
               ],
             },
           },
@@ -10720,6 +11423,8 @@ export const OnDirectMessageDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
               ],
             },
           },
@@ -11022,6 +11727,42 @@ export const DirectMessageDocument = {
     },
     {
       kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MeetupFragment" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "BasicMeetup" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "participants" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "meetupType" } },
+          { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "meetNowEndTime" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
       name: { kind: "Name", value: "EmojiFragment" },
       typeCondition: {
         kind: "NamedType",
@@ -11111,6 +11852,19 @@ export const DirectMessageDocument = {
           },
           {
             kind: "Field",
+            name: { kind: "Name", value: "meetInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MeetupFragment" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
             name: { kind: "Name", value: "replySiblingParentId" },
             selectionSet: {
               kind: "SelectionSet",
@@ -11124,6 +11878,14 @@ export const DirectMessageDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
                       },
                     ],
                   },
@@ -11153,6 +11915,8 @@ export const DirectMessageDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
               ],
             },
           },
@@ -11165,6 +11929,8 @@ export const DirectMessageDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
               ],
             },
           },
@@ -11278,6 +12044,42 @@ export const PostDirectMessageDocument = {
     },
     {
       kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MeetupFragment" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "BasicMeetup" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "participants" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "meetupType" } },
+          { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "meetNowEndTime" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
       name: { kind: "Name", value: "EmojiFragment" },
       typeCondition: {
         kind: "NamedType",
@@ -11367,6 +12169,19 @@ export const PostDirectMessageDocument = {
           },
           {
             kind: "Field",
+            name: { kind: "Name", value: "meetInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MeetupFragment" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
             name: { kind: "Name", value: "replySiblingParentId" },
             selectionSet: {
               kind: "SelectionSet",
@@ -11380,6 +12195,14 @@ export const PostDirectMessageDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
                       },
                     ],
                   },
@@ -11409,6 +12232,8 @@ export const PostDirectMessageDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
               ],
             },
           },
@@ -11421,6 +12246,8 @@ export const PostDirectMessageDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
               ],
             },
           },
@@ -12025,6 +12852,7 @@ export const CreateNewMeetForStreamDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
         ],
       },
     },
@@ -12280,6 +13108,7 @@ export const OnCreateNewMeetupDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
         ],
       },
     },
@@ -12512,6 +13341,7 @@ export const EditAMeetForStreamDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
         ],
       },
     },
@@ -14184,6 +15014,42 @@ export const UserMessagesDocument = {
     },
     {
       kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MeetupFragment" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "BasicMeetup" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "participants" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "meetupType" } },
+          { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "meetNowEndTime" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
       name: { kind: "Name", value: "EmojiFragment" },
       typeCondition: {
         kind: "NamedType",
@@ -14261,6 +15127,20 @@ export const UserMessagesDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "receiverInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+              ],
+            },
+          },
           {
             kind: "Field",
             name: { kind: "Name", value: "files" },
@@ -14319,41 +15199,10 @@ export const UserMessagesDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "meetId" } },
                 {
-                  kind: "Field",
-                  name: { kind: "Name", value: "participants" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "displayName" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "firstName" },
-                      },
-                      { kind: "Field", name: { kind: "Name", value: "image" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "lastName" },
-                      },
-                    ],
-                  },
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MeetupFragment" },
                 },
-                { kind: "Field", name: { kind: "Name", value: "description" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-                { kind: "Field", name: { kind: "Name", value: "meetupType" } },
-                { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "meetNowEndTime" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "slug" } },
-                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
               ],
             },
           },
@@ -19277,6 +20126,42 @@ export const SpaceMessageDocument = {
     },
     {
       kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MeetupFragment" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "BasicMeetup" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "participants" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "meetupType" } },
+          { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "meetNowEndTime" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
       name: { kind: "Name", value: "EmojiFragment" },
       typeCondition: {
         kind: "NamedType",
@@ -19354,6 +20239,20 @@ export const SpaceMessageDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "receiverInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+              ],
+            },
+          },
           {
             kind: "Field",
             name: { kind: "Name", value: "files" },
@@ -19412,41 +20311,10 @@ export const SpaceMessageDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "meetId" } },
                 {
-                  kind: "Field",
-                  name: { kind: "Name", value: "participants" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "displayName" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "firstName" },
-                      },
-                      { kind: "Field", name: { kind: "Name", value: "image" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "lastName" },
-                      },
-                    ],
-                  },
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MeetupFragment" },
                 },
-                { kind: "Field", name: { kind: "Name", value: "description" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-                { kind: "Field", name: { kind: "Name", value: "meetupType" } },
-                { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "meetNowEndTime" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "slug" } },
-                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
               ],
             },
           },
@@ -19652,6 +20520,42 @@ export const OnSpaceMessageDocument = {
     },
     {
       kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MeetupFragment" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "BasicMeetup" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "participants" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "meetupType" } },
+          { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "meetNowEndTime" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
       name: { kind: "Name", value: "EmojiFragment" },
       typeCondition: {
         kind: "NamedType",
@@ -19729,6 +20633,20 @@ export const OnSpaceMessageDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "receiverInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+              ],
+            },
+          },
           {
             kind: "Field",
             name: { kind: "Name", value: "files" },
@@ -19787,41 +20705,10 @@ export const OnSpaceMessageDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "meetId" } },
                 {
-                  kind: "Field",
-                  name: { kind: "Name", value: "participants" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "displayName" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "firstName" },
-                      },
-                      { kind: "Field", name: { kind: "Name", value: "image" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "lastName" },
-                      },
-                    ],
-                  },
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MeetupFragment" },
                 },
-                { kind: "Field", name: { kind: "Name", value: "description" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-                { kind: "Field", name: { kind: "Name", value: "meetupType" } },
-                { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "meetNowEndTime" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "slug" } },
-                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
               ],
             },
           },
@@ -20027,6 +20914,42 @@ export const CreatePostDocument = {
     },
     {
       kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MeetupFragment" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "BasicMeetup" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "participants" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "meetupType" } },
+          { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "meetNowEndTime" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
       name: { kind: "Name", value: "EmojiFragment" },
       typeCondition: {
         kind: "NamedType",
@@ -20104,6 +21027,20 @@ export const CreatePostDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "receiverInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+              ],
+            },
+          },
           {
             kind: "Field",
             name: { kind: "Name", value: "files" },
@@ -20162,41 +21099,10 @@ export const CreatePostDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "meetId" } },
                 {
-                  kind: "Field",
-                  name: { kind: "Name", value: "participants" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "displayName" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "firstName" },
-                      },
-                      { kind: "Field", name: { kind: "Name", value: "image" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "lastName" },
-                      },
-                    ],
-                  },
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MeetupFragment" },
                 },
-                { kind: "Field", name: { kind: "Name", value: "description" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-                { kind: "Field", name: { kind: "Name", value: "meetupType" } },
-                { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "meetNowEndTime" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "slug" } },
-                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
               ],
             },
           },
@@ -20402,6 +21308,42 @@ export const EditPostDocument = {
     },
     {
       kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MeetupFragment" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "BasicMeetup" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "participants" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "meetupType" } },
+          { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "meetNowEndTime" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
       name: { kind: "Name", value: "EmojiFragment" },
       typeCondition: {
         kind: "NamedType",
@@ -20479,6 +21421,20 @@ export const EditPostDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "receiverInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+              ],
+            },
+          },
           {
             kind: "Field",
             name: { kind: "Name", value: "files" },
@@ -20537,41 +21493,10 @@ export const EditPostDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "meetId" } },
                 {
-                  kind: "Field",
-                  name: { kind: "Name", value: "participants" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "displayName" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "firstName" },
-                      },
-                      { kind: "Field", name: { kind: "Name", value: "image" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "lastName" },
-                      },
-                    ],
-                  },
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MeetupFragment" },
                 },
-                { kind: "Field", name: { kind: "Name", value: "description" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-                { kind: "Field", name: { kind: "Name", value: "meetupType" } },
-                { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "meetNowEndTime" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "slug" } },
-                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
               ],
             },
           },

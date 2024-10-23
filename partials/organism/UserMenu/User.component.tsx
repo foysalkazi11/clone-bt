@@ -21,9 +21,28 @@ import Link from "next/link";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBell } from "@fortawesome/pro-solid-svg-icons";
+import {
+  faCommentLines,
+  faCameraWeb,
+  faPhone,
+  faPersonCircleCheck,
+  faEllipsisV,
+  faCommentSlash,
+  faCircleUser,
+} from "@fortawesome/pro-light-svg-icons";
 import { useMutation, useQuery } from "@apollo/client";
 import { EDIT_TENANT_THEME } from "@graphql/tenant.graphql";
 import { useTheme } from "context/Theme.context";
+import { TippyPopover } from "library/tippy";
+import useNavigation from "hooks/useNavigation";
+import { SearchParams } from "../Threads/types/enums";
+import {
+  TOneToOneMeetupInput,
+  useToCreateOneToOneMeetup,
+} from "hooks/api/meetup/useToCreateNewMeetup";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import notification from "@atomic/atoms/Notification.component";
+
 const UserMenu = () => {
   const { id: tenant } = useTenant();
   const { space } = useParams();
@@ -117,6 +136,94 @@ const UserMenu = () => {
           className="pointer"
         />
       </Menu>
+    </div>
+  );
+};
+
+type UserPopupMenu = {
+  userInfo: UserProfile;
+};
+
+export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
+  const navigation = useNavigation();
+  const router = useRouter();
+  const { id: userId } = useUser();
+  const { handleCreateOneToOneMeetup, crateMeetupLoading } =
+    useToCreateOneToOneMeetup();
+  // console.log({ userInfo, userId });
+
+  const createNewMeetup = async (member: Member) => {
+    try {
+      const input: TOneToOneMeetupInput = {
+        meetupName: member?.displayName || "",
+        description: `Meet with ${member?.displayName}`,
+        participants: {
+          id: member?._id || "",
+          email: member?.email || "",
+        },
+        userId: member?._id || "",
+      };
+      const response = await handleCreateOneToOneMeetup(input);
+
+      router.push(
+        navigation.toSpace({
+          page: routes.library.participants,
+          extension: [member?._id!, "mirror"],
+          queryParams: {
+            [SearchParams.MEMBER_NAME]: member?.displayName!,
+            meetup: response?.id || "",
+          },
+        }),
+      );
+    } catch (error) {
+      console.log(error);
+      notification("error", "Create Meetup Failed");
+    }
+  };
+
+  return (
+    <div className={styles.userPopupMenu}>
+      <IconButton
+        onClick={() =>
+          router.push(
+            navigation.toSpace({
+              page: routes.library.participants,
+              extension: [userInfo?._id!, "message"],
+              queryParams: {
+                [SearchParams.MEMBER_NAME]: userInfo?.displayName!,
+              },
+            }),
+          )
+        }
+        icon={faCommentLines}
+        size={25}
+        iconSize={15}
+      />
+      {userInfo?._id !== userId &&
+        (crateMeetupLoading ? (
+          <Spinner size={25} variant="primary" />
+        ) : (
+          <IconButton
+            onClick={() => createNewMeetup(userInfo)}
+            icon={faCameraWeb}
+            size={25}
+            iconSize={15}
+          />
+        ))}
+
+      <IconButton
+        onClick={() =>
+          router.push(
+            navigation.toSpace({
+              page: routes.library.participants,
+              extension: [userInfo!._id],
+            }),
+          )
+        }
+        icon={faCircleUser}
+        size={25}
+        iconSize={15}
+      />
     </div>
   );
 };

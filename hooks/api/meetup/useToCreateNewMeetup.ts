@@ -1,4 +1,4 @@
-import { useMutation } from "@apollo/client";
+import { ApolloCache, useMutation } from "@apollo/client";
 import notification from "@atomic/atoms/Notification.component";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
 import { AVMeetupType } from "@av-meetup-core/enums";
@@ -7,6 +7,7 @@ import {
   CreateMeetupParticipantInput,
 } from "@av-meetup-core/types";
 import { useMeetup } from "@av-meetup-react/contexts";
+import { addDirectMessageToThread } from "@graphql/cache/_message";
 import { CREATE_NEW_MEET_FOR_STREAM } from "@graphql/meetup.graphql";
 import {
   MeetForStreamInput,
@@ -14,6 +15,7 @@ import {
   MeetUsersTypeEnum,
   MeetupTypeEnum,
 } from "@type/graphql";
+import { useUser } from "context/Auth.context";
 import useNavigation from "hooks/useNavigation";
 import { useParams, useRouter } from "next/navigation";
 import React from "react";
@@ -23,16 +25,6 @@ export const useToCreateNewMeetup = () => {
   const { actions, service } = useMeetup();
   const handleCreateMeetup = async (value: CreateMeetupInput) => {
     if (!service) throw new Error("Not able to create new meetup ");
-    //   const dataToSend: CreateMeetupInput = {
-    //     spaceId: (space as string) || "",
-    //     title: value.meetupName,
-    //     description: value.description || "",
-    //     type: AVMeetupType.Meeting,
-    //     participants: selectedUsers?.map((user) => ({
-    //       email: user?.email || "",
-    //       id: user?._id,
-    //     })),
-    //   };
     try {
       const response = await service.createMeetup(value);
 
@@ -45,30 +37,24 @@ export const useToCreateNewMeetup = () => {
 };
 
 export const useToCreateNewMeetupForStream = () => {
-  const handleToUpdateCacheMessage = useUpdateCacheMessage();
-  const [createNewMeetupForStream] = useMutation(CREATE_NEW_MEET_FOR_STREAM, {
-    update(cache, { data }) {
-      if (!data || !data?.createNewMeetForStream) return;
-      //addMessageToThread(cache, data?.createMessage);
-      handleToUpdateCacheMessage(cache, data?.createNewMeetForStream);
-    },
-  });
+  const [createNewMeetupForStream] = useMutation(
+    CREATE_NEW_MEET_FOR_STREAM,
+    {},
+  );
 
-  const handleCreateMeetupForStream = async (input: MeetForStreamInput) => {
-    //   const isRoom = room !== "room";
-    //   const input: MeetForStreamInput = {
-    //     ...meetupInfo,
-    //     // tenant: tenant as string,
-    //     space: space as string,
-    //     room: isRoom ? (room as string) : null,
-    //     // createdBy: userId,
-    //     meetUsersType: MeetUsersTypeEnum.EntityType,
-    //     meetupType: MeetupTypeEnum.MeetNow,
-    //     users: selectedUsers?.map((user) => user?._id),
-    //     meetStatus: MeetStatusEnum.Created,
-    //   };
+  const handleCreateMeetupForStream = async (
+    input: MeetForStreamInput,
+    onUpdateCache: (cache: ApolloCache<object>, message: Message) => void,
+  ) => {
     try {
-      await createNewMeetupForStream({ variables: { input } });
+      await createNewMeetupForStream({
+        variables: { input },
+        update(cache, { data }) {
+          if (!data || !data?.createNewMeetForStream) return;
+          //addMessageToThread(cache, data?.createMessage);
+          onUpdateCache(cache, data?.createNewMeetForStream);
+        },
+      });
     } catch (error: any) {
       throw new Error(error);
     }
@@ -89,8 +75,9 @@ export const useToCreateOneToOneMeetup = () => {
   const handleCreateMeetupForStream = useToCreateNewMeetupForStream();
   const { space, room } = useParams();
   const [crateMeetupLoading, setCreateMeetupLoading] = React.useState(false);
-  const router = useRouter();
-  const { toSpace } = useNavigation();
+  const { id: receiverId } = useUser();
+  // const router = useRouter();
+  // const { toSpace } = useNavigation();
   const isRoom = room !== "room";
 
   const handleCreateOneToOneMeetup = async (value: TOneToOneMeetupInput) => {
@@ -111,6 +98,7 @@ export const useToCreateOneToOneMeetup = () => {
         description: response.description || "",
         // tenant: tenant as string,
         space: space as string,
+        // spaceId: "",
         room: isRoom ? (room as string) : null,
         // createdBy: userId,
         meetUsersType: MeetUsersTypeEnum.OneToOne,
@@ -120,21 +108,17 @@ export const useToCreateOneToOneMeetup = () => {
         receiverId: value?.participants?.id,
       };
 
-      await handleCreateMeetupForStream(input);
+      await handleCreateMeetupForStream(input, (cache, message) => {
+        const isMyMessage = message.senderId === receiverId;
+        // console.log(message, isMyMessage);
+
+        if (isMyMessage) {
+          addDirectMessageToThread(cache, message);
+        }
+      });
+
       setCreateMeetupLoading(false);
       return response;
-      //   router.push(
-      //     toSpace(
-      //       {
-      //         page: routes.library.participants,
-      //         extension: [value?.userId!, "mirror"],
-      //         //   queryParams: {
-      //         //     [SearchParams.MEMBER_NAME]: member?.displayName!,
-      //         //   },
-      //       },
-      //       isRoom,
-      //     ),
-      //   );
     } catch (error: any) {
       setCreateMeetupLoading(false);
       console.log(error);
