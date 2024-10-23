@@ -10,15 +10,30 @@ import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
 
 import styles from "./page.module.scss";
 import useAccounts from "./hooks/useAccounts";
-import { useDrive } from "./context/Drive.context";
+import { useRouter } from "next/navigation";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 const GoogleDrivePanel = () => {
   const [email, setEmail] = useState("");
-  const { driveStatus } = useDrive();
+  const router = useRouter();
+  const navigation = useNavigation();
+
+  const onChangeAccount = (email: string) => {
+    setEmail(email);
+
+    router.push(
+      navigation.toSpace({
+        page: routes.library.apps,
+        extension: ["google-drive"],
+        queryParams: { email },
+      }),
+    );
+  };
 
   const users = useAccounts({
     onCompleted: (accounts) => {
-      setEmail(accounts[0].email);
+      onChangeAccount(accounts[0].email);
     },
   });
 
@@ -32,7 +47,7 @@ const GoogleDrivePanel = () => {
           className="mb-30 mt-10"
           label="Select Drive"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => onChangeAccount(e.target.value)}
           options={users.map((user) => ({ id: user.email, value: user.email }))}
         />
         <hr />

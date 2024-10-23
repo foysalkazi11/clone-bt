@@ -76,7 +76,7 @@ const TreeNodeComponent: React.FC<TreeNodeProps> = React.memo(
           </button>
           <Link
             shallow
-            href={`${pathName}/?folder=${node.id}`}
+            href={`${pathName}/?email=${email}&folder=${node.id}`}
             className={styles.node__folder}
           >
             <span className={styles.node__icon}>

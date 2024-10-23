@@ -15,10 +15,11 @@ import Breadcrumb from "app/[tenant]/[space]/[room]/apps/google-drive/partials/B
 interface GoogleDriveProps {
   searchParams: {
     folder: string;
+    email: string;
   };
 }
 const GoogleDrive = ({ searchParams }: GoogleDriveProps) => {
-  const { folder = "home" } = searchParams;
+  const { folder = "home", email } = searchParams;
   const { token } = useUser();
   const { slug: tenant } = useTenant();
 
@@ -26,20 +27,20 @@ const GoogleDrive = ({ searchParams }: GoogleDriveProps) => {
   const [breadcrumbs, setBreadcrumbs] = useState([]);
 
   useEffect(() => {
-    if (!folder || !token) return;
+    if (!folder || !token || !email) return;
     axios
       .get(`drive/folders/${folder}?queryType=files&rootName=my-drive`, {
         headers: {
           Authorization: token,
           Tenant: tenant,
-          "X-Service-Access-Token": localStorage.getItem("drive_token")!,
+          "x-google-drive-email": email,
         },
       })
       .then((res) => {
         setFiles(res.data.data.file?.items);
         setBreadcrumbs(res.data.data.breadcrumbs);
       });
-  }, [folder, tenant, token]);
+  }, [email, folder, tenant, token]);
 
   return (
     <Fragment>

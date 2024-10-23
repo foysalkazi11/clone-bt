@@ -9,7 +9,6 @@ import {
   faEllipsisV,
   faFolders,
 } from "@fortawesome/pro-regular-svg-icons";
-import { info } from "console";
 import { useUser } from "context/Auth.context";
 import { useRoom } from "context/Room.context";
 import { useSpace } from "context/Space.context";
