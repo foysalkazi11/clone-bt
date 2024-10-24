@@ -12,7 +12,7 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import Link from "next/link";
 import { useQuery } from "@apollo/client";
-import { GET_ALL_ACTIVE_APPS } from "@graphql/apps.graphql";
+import { GET_ALL_INSTALLED_APPS } from "@graphql/apps.graphql";
 
 const AppsPage = ({ params }: { params: Params }) => {
   const navigation = useNavigation();
@@ -21,7 +21,14 @@ const AppsPage = ({ params }: { params: Params }) => {
     FileBundleSortEnum.Ascending,
   );
 
-  const { data } = useQuery(GET_ALL_ACTIVE_APPS);
+  const { data } = useQuery(GET_ALL_INSTALLED_APPS, {
+    variables: {
+      input: {
+        spaceId: params.space,
+        filterOnlyActiveOnes: true,
+      },
+    },
+  });
 
   return (
     <Fragment>
