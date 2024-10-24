@@ -43,6 +43,14 @@ export type AcceptTenantInviteInput = {
   tenantId: Scalars["String"]["input"];
 };
 
+export enum AccessStatus {
+  Enter = "ENTER",
+  Join = "JOIN",
+  Joined = "JOINED",
+  Pending = "PENDING",
+  Request = "REQUEST",
+}
+
 export enum AccessToType {
   All = "ALL",
   MembersOnly = "MEMBERS_ONLY",
@@ -96,6 +104,35 @@ export type AddOrRemoveItemsOnAGroupInput = {
   addItems?: InputMaybe<Array<Scalars["String"]["input"]>>;
   removeItems?: InputMaybe<Array<Scalars["String"]["input"]>>;
   slugs: Array<Scalars["String"]["input"]>;
+};
+
+export type ApplicationEditData = {
+  authentication_url?: InputMaybe<Scalars["String"]["input"]>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  isAuthenticated?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isInstalled?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isTurnedOn?: InputMaybe<Scalars["Boolean"]["input"]>;
+  logo?: InputMaybe<Scalars["String"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  redirect_url?: InputMaybe<Scalars["String"]["input"]>;
+  version?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type ApplicationSettingForUser = {
+  authentication_url?: InputMaybe<Scalars["String"]["input"]>;
+  isAuthenticated?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isInstalled?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isTurnedOn?: InputMaybe<Scalars["Boolean"]["input"]>;
+  redirect_url?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type ApplicationSettingInput = {
+  filterOnlyActiveOnes?: InputMaybe<Scalars["Boolean"]["input"]>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
+  page?: InputMaybe<Scalars["Int"]["input"]>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
 };
 
 export type AudioMetaDataInput = {
@@ -508,6 +545,14 @@ export type EditAHubSettingInput = {
 
 export type EditAStreamControlSetting = {
   settings: StreamControlSettingInput;
+  spaceId: Scalars["String"]["input"];
+};
+
+export type EditApplicationSetting = {
+  appSettingId: Scalars["String"]["input"];
+  data: ApplicationSettingForUser;
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
 };
 
@@ -1048,14 +1093,10 @@ export type NewApplicationInput = {
   description: Scalars["String"]["input"];
   isAuthenticated?: InputMaybe<Scalars["Boolean"]["input"]>;
   isInstalled?: InputMaybe<Scalars["Boolean"]["input"]>;
-  isTurnedOn?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isTurnedOn: Scalars["Boolean"]["input"];
   logo?: InputMaybe<Scalars["String"]["input"]>;
-  meetId?: InputMaybe<Scalars["String"]["input"]>;
   name: Scalars["String"]["input"];
   redirect_url?: InputMaybe<Scalars["String"]["input"]>;
-  roomId?: InputMaybe<Scalars["String"]["input"]>;
-  spaceId: Scalars["String"]["input"];
-  userId?: InputMaybe<Scalars["String"]["input"]>;
   version?: InputMaybe<Scalars["String"]["input"]>;
 };
 
@@ -1199,6 +1240,7 @@ export type ReplyMessageInput = {
 };
 
 export type RequestAccessInput = {
+  note?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
 };
@@ -1330,6 +1372,11 @@ export enum TenantRoleType {
 export type Test = {
   age?: InputMaybe<Scalars["Int"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type UpdateAnApplicationSettingForAdminInput = {
+  applicationId: Scalars["ID"]["input"];
+  updateData: ApplicationEditData;
 };
 
 export type UpdateFileInfoInput = {
@@ -1504,18 +1551,6 @@ export type BreadcrumbQuery = {
     } | null;
     bRoom?: { __typename?: "BasicBRoom"; slug: string; name: string } | null;
   };
-};
-
-export type GetAllEnabledAppsQueryVariables = Exact<{ [key: string]: never }>;
-
-export type GetAllEnabledAppsQuery = {
-  __typename?: "Query";
-  getAllInstalledApps: Array<{
-    __typename?: "Application";
-    _id: string;
-    name: string;
-    logo?: string | null;
-  }>;
 };
 
 export type BlogFragment = {
@@ -4137,6 +4172,8 @@ export type RoomFragment = {
   slug: string;
   name: string;
   description?: string | null;
+  accessStatus?: AccessStatus | null;
+  participantCount?: number | null;
   spaceId?: {
     __typename?: "BasicSpace";
     slug: string;
@@ -4176,6 +4213,8 @@ export type GetAllRoomsQuery = {
     slug: string;
     name: string;
     description?: string | null;
+    accessStatus?: AccessStatus | null;
+    participantCount?: number | null;
     spaceId?: {
       __typename?: "BasicSpace";
       slug: string;
@@ -4279,6 +4318,8 @@ export type CreateRoomMutation = {
     slug: string;
     name: string;
     description?: string | null;
+    accessStatus?: AccessStatus | null;
+    participantCount?: number | null;
     spaceId?: {
       __typename?: "BasicSpace";
       slug: string;
@@ -5250,6 +5291,15 @@ export type RecommendedSpaceListQuery = {
       } | null;
     }>;
   };
+};
+
+export type JoinSpaceRequestMutationVariables = Exact<{
+  input: RequestAccessInput;
+}>;
+
+export type JoinSpaceRequestMutation = {
+  __typename?: "Mutation";
+  requestSpaceAccess: string;
 };
 
 export type CreateTenantMutationVariables = Exact<{
@@ -8249,6 +8299,8 @@ export const RoomFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "participantCount" } },
         ],
       },
     },
@@ -9391,36 +9443,6 @@ export const BreadcrumbDocument = {
     },
   ],
 } as unknown as DocumentNode<BreadcrumbQuery, BreadcrumbQueryVariables>;
-export const GetAllEnabledAppsDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "GetAllEnabledApps" },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "getAllInstalledApps" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-                { kind: "Field", name: { kind: "Name", value: "logo" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  GetAllEnabledAppsQuery,
-  GetAllEnabledAppsQueryVariables
->;
 export const CreateBlogDocument = {
   kind: "Document",
   definitions: [
@@ -15298,6 +15320,8 @@ export const GetAllRoomsDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "participantCount" } },
         ],
       },
     },
@@ -15689,6 +15713,8 @@ export const CreateRoomDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "participantCount" } },
         ],
       },
     },
@@ -19023,6 +19049,54 @@ export const RecommendedSpaceListDocument = {
 } as unknown as DocumentNode<
   RecommendedSpaceListQuery,
   RecommendedSpaceListQueryVariables
+>;
+export const JoinSpaceRequestDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "JoinSpaceRequest" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "RequestAccessInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "requestSpaceAccess" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  JoinSpaceRequestMutation,
+  JoinSpaceRequestMutationVariables
 >;
 export const CreateTenantDocument = {
   kind: "Document",

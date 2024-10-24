@@ -12,6 +12,7 @@ import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Link from "next/link";
 import {
+  AccessStatus,
   FileBundleSortEnum,
   GetAllRoomsQuery,
   MediaTypeEnum,
@@ -24,10 +25,15 @@ import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import { useSpace } from "context/Space.context";
-import { useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
 import { GET_ALL_ROOMS } from "@graphql/room.graphql";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import useDebounce from "hooks/useDebounce";
+import Menu from "@atomic/atoms/Menu/Menu.component";
+import { faEllipsisV, faUsers } from "@fortawesome/pro-regular-svg-icons";
+import RequestAccess from "@atomic/organism/Alert/RequestAccess.component";
+import { JOIN_PRIVATE_SPACE_REQUEST } from "@graphql/space.graphql";
+import { useRouter } from "next/navigation";
 
 type TRoom = GetAllRoomsQuery["getAllSpaceRooms"][number];
 const numberArray = createNumArray(5);
@@ -41,9 +47,9 @@ const RoomList = ({ showForm }: RoomListProps) => {
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
     FileBundleSortEnum.Ascending,
   );
+  const [requestingRoom, setRequestingRoom] = useState<TRoom | null>(null);
 
   const query = useDebounce(searchTerm, 500);
-
   const { id: spaceId } = useSpace();
 
   const { data, loading } = useQuery(GET_ALL_ROOMS, {
@@ -51,6 +57,21 @@ const RoomList = ({ showForm }: RoomListProps) => {
       input: { spaceId, filter: { searchTerm: query }, sortBy },
     },
   });
+  const [onRequestPrivate] = useMutation(JOIN_PRIVATE_SPACE_REQUEST);
+  const showJoinRoomModal = (room: TRoom) => setRequestingRoom(room);
+  const onJoinPrivateRoom = (notes: string) => {
+    onRequestPrivate({
+      variables: {
+        input: {
+          spaceId: requestingRoom?.spaceId?.slug!,
+          note: notes,
+          roomId: requestingRoom?.slug,
+        },
+      },
+    });
+  };
+
+  console.log(requestingRoom);
 
   return (
     <Fragment>
@@ -67,6 +88,13 @@ const RoomList = ({ showForm }: RoomListProps) => {
           onReset={() => setSearchTerm("")}
         />
       </Actionbar>
+      <RequestAccess
+        name={requestingRoom?.name}
+        type="room"
+        show={requestingRoom !== null}
+        onSubmit={onJoinPrivateRoom}
+        hideModal={() => setRequestingRoom(null)}
+      />
       <div className={styles.wrapper}>
         <div className={styles.actions}>
           <span>{data?.getAllSpaceRooms?.length || 0} Results</span>
@@ -82,7 +110,11 @@ const RoomList = ({ showForm }: RoomListProps) => {
           <RoomListSkeleton />
         ) : (
           data?.getAllSpaceRooms.map((room) => (
-            <Room key={room?._id} {...room} />
+            <Room
+              key={room?._id}
+              {...room}
+              onShowJoinRequest={showJoinRoomModal}
+            />
           ))
         )}
       </div>
@@ -93,34 +125,75 @@ const RoomList = ({ showForm }: RoomListProps) => {
 const RoomListSkeleton = () =>
   numberArray.map((num) => <Room.Skeleton key={num} />);
 
-const Room = (props: TRoom) => {
+interface RoomProps {
+  onShowJoinRequest: (room: TRoom) => void;
+}
+const Room = (props: RoomProps & TRoom) => {
   const isMobile = useMediaQuery("md");
   const { toggle } = usePanel();
+  const router = useRouter();
 
   const navigation = useNavigation();
-  const { slug, name, description, spaceId } = props;
+  const {
+    slug,
+    name,
+    description,
+    spaceId,
+    accessStatus,
+    participantCount,
+    onShowJoinRequest,
+  } = props;
 
-  const roomRoute = navigation.toSpace({
-    space: spaceId?.slug,
-    page: routes.library.rooms,
-    extension: [slug, routes.library.participants],
-  });
+  const onRoomEnter = () => {
+    if (accessStatus === AccessStatus.Request) {
+      onShowJoinRequest(props);
+    } else if (accessStatus === AccessStatus.Enter) {
+      isMobile && toggle("right");
+      router.push(
+        navigation.toSpace({
+          space: spaceId?.slug,
+          page: routes.library.rooms,
+          extension: [slug, routes.library.participants],
+        }),
+      );
+    }
+  };
   return (
-    <div className={styles.room}>
-      <h3>{name}</h3>
+    <article className={styles.room}>
+      <header className={styles.room__header}>
+        <h3>{name}</h3>
+        <Menu
+          items={[
+            {
+              title: "Copy Room Link",
+              handler(value) {},
+            },
+            ...(accessStatus === AccessStatus.Pending
+              ? [
+                  {
+                    title: "Cancel Request",
+                    handler() {},
+                  },
+                ]
+              : []),
+          ]}
+        >
+          <IconButton icon={faEllipsisV} />
+        </Menu>
+      </header>
       <p>{description}</p>
       <div className={styles.room__action}>
         <span>
-          Meetup <i>3</i>
+          <Icon icon={faUsers} size={15} />
+          <i>{participantCount}</i>
+          <i>2</i>
         </span>
-        <button onClick={() => isMobile && toggle("right")}>
-          <Link href={roomRoute}>
-            Enter
-            <Icon icon={faChevronRight} size={15} />
-          </Link>
+        <button onClick={onRoomEnter}>
+          {accessStatus?.toLowerCase()}
+          <Icon icon={faChevronRight} size={15} />
         </button>
       </div>
-    </div>
+    </article>
   );
 };
 

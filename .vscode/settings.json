@@ -1,5 +1,8 @@
 {
   "CodeGPT.apiKey": "CodeGPT Plus Beta",
   "editor.fontSize": 18,
-  "editor.wordWrap": "on"
+  "editor.wordWrap": "on",
+  "editor.smoothScrolling": false,
+  "editor.scrollBeyondLastLine": false,
+  "editor.minimap.enabled": false
 }
