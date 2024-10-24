@@ -10,6 +10,8 @@ export const ROOM_FRAGMENT = gql(`
       slug
       spaceType
     }
+    accessStatus
+    participantCount
   }
 `);
 

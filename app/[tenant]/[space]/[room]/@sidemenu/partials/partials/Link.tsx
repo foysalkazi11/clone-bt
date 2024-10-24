@@ -18,8 +18,8 @@ interface LinkProps extends TLink {
   slug?: string;
   /** Notification count */
   notification?: any;
-  /** Reset notification count on clicking link */
-  onResetNotification?: () => void;
+  /** Handler on clicking link */
+  onClick?: () => void;
   /** If the menu is in library or space settings menu mainly targeted for three column window */
   rightPanel?: boolean;
 
@@ -39,7 +39,7 @@ const Link = (props: LinkProps) => {
     notification,
     isShelf,
     description,
-    onResetNotification = () => {},
+    onClick = () => {},
     size = 20,
     isPrivate,
   } = props;
@@ -49,7 +49,7 @@ const Link = (props: LinkProps) => {
       panel="right"
       href={link}
       className={`${styles.link} ${active ? styles["link--active"] : ""} `}
-      onClick={onResetNotification}
+      onClick={onClick}
     >
       <Icon className={styles.link__icon} icon={icon} size={size} />
       <h4>

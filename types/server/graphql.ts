@@ -4518,6 +4518,8 @@ export type RoomFragment = {
   slug: string;
   name: string;
   description?: string | null;
+  accessStatus?: AccessStatus | null;
+  participantCount?: number | null;
   spaceId?: {
     __typename?: "BasicSpace";
     slug: string;
@@ -4557,6 +4559,8 @@ export type GetAllRoomsQuery = {
     slug: string;
     name: string;
     description?: string | null;
+    accessStatus?: AccessStatus | null;
+    participantCount?: number | null;
     spaceId?: {
       __typename?: "BasicSpace";
       slug: string;
@@ -4660,6 +4664,8 @@ export type CreateRoomMutation = {
     slug: string;
     name: string;
     description?: string | null;
+    accessStatus?: AccessStatus | null;
+    participantCount?: number | null;
     spaceId?: {
       __typename?: "BasicSpace";
       slug: string;
@@ -5631,6 +5637,15 @@ export type RecommendedSpaceListQuery = {
       } | null;
     }>;
   };
+};
+
+export type JoinSpaceRequestMutationVariables = Exact<{
+  input: RequestAccessInput;
+}>;
+
+export type JoinSpaceRequestMutation = {
+  __typename?: "Mutation";
+  requestSpaceAccess: string;
 };
 
 export type CreateTenantMutationVariables = Exact<{
@@ -8908,6 +8923,8 @@ export const RoomFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "participantCount" } },
         ],
       },
     },
@@ -16379,6 +16396,8 @@ export const GetAllRoomsDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "participantCount" } },
         ],
       },
     },
@@ -16770,6 +16789,8 @@ export const CreateRoomDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "participantCount" } },
         ],
       },
     },
@@ -20104,6 +20125,54 @@ export const RecommendedSpaceListDocument = {
 } as unknown as DocumentNode<
   RecommendedSpaceListQuery,
   RecommendedSpaceListQueryVariables
+>;
+export const JoinSpaceRequestDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "JoinSpaceRequest" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "RequestAccessInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "requestSpaceAccess" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  JoinSpaceRequestMutation,
+  JoinSpaceRequestMutationVariables
 >;
 export const CreateTenantDocument = {
   kind: "Document",

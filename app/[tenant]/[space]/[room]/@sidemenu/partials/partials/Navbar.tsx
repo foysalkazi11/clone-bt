@@ -1,12 +1,20 @@
 "use client";
 
 import { useSpace } from "context/Space.context";
-import React, { Fragment } from "react";
-import { useQuery } from "@apollo/client";
-import { faFolders } from "@fortawesome/pro-light-svg-icons";
-import { NotificationsQuery } from "@type/graphql";
+import React, { Fragment, useState } from "react";
+import { useMutation, useQuery } from "@apollo/client";
+import {
+  faFolders,
+  faInfoCircle,
+  faLock,
+} from "@fortawesome/pro-solid-svg-icons";
+import {
+  NotificationsQuery,
+  RecommendedSpaceListQuery,
+  SpaceAccessEnum,
+} from "@type/graphql";
 import { SPACE_ICON } from "data/spaces";
-import { TLink } from "data/menu";
+import { TLink, TSpaceType } from "data/menu";
 
 import Link from "./Link";
 import useNavigation from "hooks/useNavigation";
@@ -18,11 +26,23 @@ import styles from "../Sidemenu.module.scss";
 import {
   GET_GLOBAL_SPACE_LIST,
   GET_MY_SPACE_LIST,
+  JOIN_PRIVATE_SPACE_REQUEST,
+  JOIN_SPACE,
 } from "@graphql/space.graphql";
+import RequestAccess from "@atomic/organism/Alert/RequestAccess.component";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import TippyTooltip from "library/tippy";
+import PublicJoin from "@atomic/organism/Alert/PublicJoin.component";
 
+type GlobalSpace = RecommendedSpaceListQuery["getAllSpaces"]["spaces"][number];
 export const SpaceMenu = () => {
   const navigate = useNavigation();
   const { id, isHome } = useSpace();
+
+  const [requestingSpace, setRequestingSpace] = useState<GlobalSpace | null>(
+    null,
+  );
+
   const { data: myspaces, loading: myspacesloading } =
     useQuery(GET_MY_SPACE_LIST);
   const { data: globalSpaces, loading: globalSpacesLoading } = useQuery(
@@ -36,6 +56,40 @@ export const SpaceMenu = () => {
     },
   );
 
+  const [onJoinPublic] = useMutation(JOIN_SPACE);
+  const [onRequestPrivate] = useMutation(JOIN_PRIVATE_SPACE_REQUEST);
+
+  const onJoinPublicSpace = async () => {
+    if (
+      requestingSpace?.hubSettingInfo?.settings.spaceAccess !==
+      SpaceAccessEnum.Public
+    )
+      return;
+
+    onJoinPublic({
+      variables: {
+        spaceId: requestingSpace.slug,
+      },
+    });
+  };
+
+  const onJoinPrivateSpace = (notes: string) => {
+    if (
+      requestingSpace?.hubSettingInfo?.settings.spaceAccess !==
+      SpaceAccessEnum.Private
+    )
+      return;
+
+    onRequestPrivate({
+      variables: {
+        input: {
+          spaceId: requestingSpace.slug,
+          note: notes,
+        },
+      },
+    });
+  };
+
   if (myspacesloading || globalSpacesLoading) {
     return (
       <div className={styles.menuScroll}>
@@ -47,6 +101,29 @@ export const SpaceMenu = () => {
   }
   return (
     <div className={styles.menuScroll}>
+      <RequestAccess
+        name={requestingSpace?.name}
+        type={requestingSpace?.spaceType}
+        show={
+          requestingSpace !== null &&
+          requestingSpace.hubSettingInfo?.settings.spaceAccess ===
+            SpaceAccessEnum.Private
+        }
+        onSubmit={onJoinPrivateSpace}
+        hideModal={() => setRequestingSpace(null)}
+      />
+      <PublicJoin
+        title="Join Space"
+        name={requestingSpace?.name}
+        type={requestingSpace?.spaceType}
+        show={
+          requestingSpace !== null &&
+          requestingSpace.hubSettingInfo?.settings.spaceAccess ===
+            SpaceAccessEnum.Public
+        }
+        onSubmit={onJoinPublicSpace}
+        hideModal={() => setRequestingSpace(null)}
+      />
       <Link
         title="Space Hub"
         link={navigate.toSpace({
@@ -71,21 +148,34 @@ export const SpaceMenu = () => {
         />
       ))}
       <hr className={styles.divider} />
-      {globalSpaces?.getAllSpaces?.spaces?.map((space) => (
-        <Link
-          key={space.slug}
-          title={space.name}
-          link={navigate.toSpace({
-            spaceType: space.spaceType.toLowerCase(),
-            space: space.slug,
-            page: routes.library.participants,
-          })}
-          icon={SPACE_ICON[space.spaceType]}
-          active={id === space.slug}
-          description={space.description ?? ""}
-          isPrivate={space.hubSettingInfo?.settings.spaceAccess === "PRIVATE"}
-        />
-      ))}
+      {globalSpaces?.getAllSpaces?.spaces?.map((space) => {
+        const access = space.hubSettingInfo?.settings.spaceAccess;
+        const isPrivate = access === "PRIVATE";
+        return (
+          <button
+            key={space.slug}
+            className={styles.link}
+            onClick={() => setRequestingSpace(space)}
+          >
+            <a>
+              <Icon
+                className={styles.link__icon}
+                icon={SPACE_ICON[space.spaceType]}
+                size={20}
+              />
+              <h4>
+                {space.name}
+                {isPrivate && <Icon icon={faLock} size={12} className="ml-5" />}
+              </h4>
+              {space.description && (
+                <TippyTooltip content={"description"}>
+                  <Icon className={styles.link__info} icon={faInfoCircle} />
+                </TippyTooltip>
+              )}
+            </a>
+          </button>
+        );
+      })}
     </div>
   );
 };
@@ -143,7 +233,7 @@ const LibraryMenu = (props: LibraryMenuProps) => {
           rightPanel
           active={activeMenu.includes(menu.link)}
           notification={notification[menu.link as TMenuKey]!}
-          onResetNotification={() => onResetNotification(menu.link as TMenuKey)}
+          onClick={() => onResetNotification(menu.link as TMenuKey)}
         />
       ))}
     </div>
