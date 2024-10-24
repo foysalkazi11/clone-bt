@@ -95,7 +95,8 @@
     margin-bottom: 3px;
   }
   // Link
-  > a {
+  > a,
+  > button {
     padding: 0 var(--padding-left) 0;
     width: 100%;
     height: 4rem;

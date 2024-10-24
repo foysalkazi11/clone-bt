@@ -310,3 +310,9 @@ export const GET_GLOBAL_SPACE_LIST = gql(`
     }
   }
 `);
+
+export const JOIN_PRIVATE_SPACE_REQUEST = gql(`
+  mutation JoinSpaceRequest($input: RequestAccessInput!) {
+    requestSpaceAccess(input: $input)
+  }
+`);

@@ -16,8 +16,12 @@ import { TypedDocumentNode as DocumentNode } from "@graphql-typed-document-node/
 const documents = {
   "\n  query Breadcrumb($space: String!, $room: String, $meetup: ID, $bRoom: ID) {\n    getBreadCrumb(\n      input: { space: $space, room: $room, meetUp: $meetup, bRoom: $bRoom }\n    ) {\n      space {\n        name\n        slug\n        spaceType\n      }\n      room {\n        name\n        slug\n      }\n      meetup {\n        slug\n        name\n      }\n      bRoom {\n        slug\n        name\n      }\n    }\n  }\n":
     types.BreadcrumbDocument,
-  "\n  query GetAllEnabledApps {\n    getAllInstalledApps {\n      _id\n      name\n      logo\n    }\n  }\n":
-    types.GetAllEnabledAppsDocument,
+  "\n  query InstalledApps($input: ApplicationSettingInput!) {\n    getAllInstalledApps(input: $input) {\n      _id\n      appId {\n        _id\n        description\n        logo\n        name\n        redirect_url\n      }\n      isTurnedOn\n    }\n  }\n":
+    types.InstalledAppsDocument,
+  "\n  query RecommendedApps($input: ApplicationSettingInput!) {\n    getAllRecommendedApps(input: $input) {\n      _id\n      appId {\n        _id\n        logo\n        name\n        authentication_url\n        version\n        description\n      }\n    }\n  }\n":
+    types.RecommendedAppsDocument,
+  "\n  mutation UpdateAnApplicationSettingForUser($input: EditApplicationSetting!) {\n    updateAnApplicationSettingForUser(input: $input) {\n      _id\n    }\n  }\n":
+    types.UpdateAnApplicationSettingForUserDocument,
   "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n     coverImage\n      images\n      averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    author {\n      displayName\n      image\n    }\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n":
     types.BlogFragmentDoc,
   "\n  mutation CreateBlog(\n    $space: String!\n    $archive: ID!\n    $title: String!\n    $body: String\n    $description: String\n  ) {\n    createNewSpaceBlog(\n      input: {\n        spaceSlug: $space\n        title: $title\n        body: $body\n        description: $description\n        archiveId: $archive\n      }\n    ) {\n      ...Blog\n    }\n  }\n":
@@ -130,7 +134,7 @@ const documents = {
     types.MembersDocument,
   "\n  query UserMessages(\n    $space: String!\n    $room: String\n    $user: String\n    $nextToken: String\n  ) {\n    listSingleUserMessages(\n      input: {\n        limit: 50\n        space: $space\n        room: $room\n        userId: $user\n        nextToken: $nextToken\n      }\n    ) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n":
     types.UserMessagesDocument,
-  "\n  fragment Room on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n":
+  "\n  fragment Room on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    spaceId {\n      slug\n      spaceType\n    }\n    accessStatus\n    participantCount\n  }\n":
     types.RoomFragmentDoc,
   "\n  fragment RoomDetails on SpaceRoomPopulated {\n     _id\n      slug\n      name\n      description\n      isPrivate\n    roomImage {\n      hash\n      url\n    }\n    discoveryImage\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n":
     types.RoomDetailsFragmentDoc,
@@ -218,6 +222,8 @@ const documents = {
     types.MySpaceListDocument,
   "\n  query RecommendedSpaceList($input: GetSpaceInput!) {\n    getAllSpaces(input: $input) {\n      spaces {\n        ...SpaceList\n        description\n        hubSettingInfo {\n          settings {\n            spaceAccess\n          }\n        }\n      }\n    }\n  }\n":
     types.RecommendedSpaceListDocument,
+  "\n  mutation JoinSpaceRequest($input: RequestAccessInput!) {\n    requestSpaceAccess(input: $input)\n  }\n":
+    types.JoinSpaceRequestDocument,
   "\n  mutation CreateTenant($input: CreateNewTenantInput!) {\n    createNewTenant(input: $input) {\n      ownerInfo {\n        _id\n        displayName\n        email\n        image\n        role\n      }\n    }\n  }\n":
     types.CreateTenantDocument,
   "\n  mutation CreateNewTenantUser($input: CreateNewTenantUserInput!) {\n  createNewTenantUser(input: $input)\n}\n":
@@ -306,8 +312,20 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetAllEnabledApps {\n    getAllInstalledApps {\n      _id\n      name\n      logo\n    }\n  }\n",
-): (typeof documents)["\n  query GetAllEnabledApps {\n    getAllInstalledApps {\n      _id\n      name\n      logo\n    }\n  }\n"];
+  source: "\n  query InstalledApps($input: ApplicationSettingInput!) {\n    getAllInstalledApps(input: $input) {\n      _id\n      appId {\n        _id\n        description\n        logo\n        name\n        redirect_url\n      }\n      isTurnedOn\n    }\n  }\n",
+): (typeof documents)["\n  query InstalledApps($input: ApplicationSettingInput!) {\n    getAllInstalledApps(input: $input) {\n      _id\n      appId {\n        _id\n        description\n        logo\n        name\n        redirect_url\n      }\n      isTurnedOn\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query RecommendedApps($input: ApplicationSettingInput!) {\n    getAllRecommendedApps(input: $input) {\n      _id\n      appId {\n        _id\n        logo\n        name\n        authentication_url\n        version\n        description\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query RecommendedApps($input: ApplicationSettingInput!) {\n    getAllRecommendedApps(input: $input) {\n      _id\n      appId {\n        _id\n        logo\n        name\n        authentication_url\n        version\n        description\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation UpdateAnApplicationSettingForUser($input: EditApplicationSetting!) {\n    updateAnApplicationSettingForUser(input: $input) {\n      _id\n    }\n  }\n",
+): (typeof documents)["\n  mutation UpdateAnApplicationSettingForUser($input: EditApplicationSetting!) {\n    updateAnApplicationSettingForUser(input: $input) {\n      _id\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -648,8 +666,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Room on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n",
-): (typeof documents)["\n  fragment Room on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n"];
+  source: "\n  fragment Room on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    spaceId {\n      slug\n      spaceType\n    }\n    accessStatus\n    participantCount\n  }\n",
+): (typeof documents)["\n  fragment Room on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    spaceId {\n      slug\n      spaceType\n    }\n    accessStatus\n    participantCount\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -908,6 +926,12 @@ export function gql(
 export function gql(
   source: "\n  query RecommendedSpaceList($input: GetSpaceInput!) {\n    getAllSpaces(input: $input) {\n      spaces {\n        ...SpaceList\n        description\n        hubSettingInfo {\n          settings {\n            spaceAccess\n          }\n        }\n      }\n    }\n  }\n",
 ): (typeof documents)["\n  query RecommendedSpaceList($input: GetSpaceInput!) {\n    getAllSpaces(input: $input) {\n      spaces {\n        ...SpaceList\n        description\n        hubSettingInfo {\n          settings {\n            spaceAccess\n          }\n        }\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation JoinSpaceRequest($input: RequestAccessInput!) {\n    requestSpaceAccess(input: $input)\n  }\n",
+): (typeof documents)["\n  mutation JoinSpaceRequest($input: RequestAccessInput!) {\n    requestSpaceAccess(input: $input)\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

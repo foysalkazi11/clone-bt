@@ -43,6 +43,14 @@ export type AcceptTenantInviteInput = {
   tenantId: Scalars["String"]["input"];
 };
 
+export enum AccessStatus {
+  Enter = "ENTER",
+  Join = "JOIN",
+  Joined = "JOINED",
+  Pending = "PENDING",
+  Request = "REQUEST",
+}
+
 export enum AccessToType {
   All = "ALL",
   MembersOnly = "MEMBERS_ONLY",
@@ -111,11 +119,18 @@ export type ApplicationEditData = {
 };
 
 export type ApplicationSettingForUser = {
-  isTurnedOn: Scalars["Boolean"]["input"];
+  authentication_url?: InputMaybe<Scalars["String"]["input"]>;
+  isAuthenticated?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isInstalled?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isTurnedOn?: InputMaybe<Scalars["Boolean"]["input"]>;
+  redirect_url?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type ApplicationSettingInput = {
+  filterOnlyActiveOnes?: InputMaybe<Scalars["Boolean"]["input"]>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
+  page?: InputMaybe<Scalars["Int"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
 };
@@ -534,7 +549,7 @@ export type EditAStreamControlSetting = {
 };
 
 export type EditApplicationSetting = {
-  appId: Scalars["String"]["input"];
+  appSettingId: Scalars["String"]["input"];
   data: ApplicationSettingForUser;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1225,6 +1240,7 @@ export type ReplyMessageInput = {
 };
 
 export type RequestAccessInput = {
+  note?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
 };
@@ -1537,16 +1553,58 @@ export type BreadcrumbQuery = {
   };
 };
 
-export type GetAllEnabledAppsQueryVariables = Exact<{ [key: string]: never }>;
+export type InstalledAppsQueryVariables = Exact<{
+  input: ApplicationSettingInput;
+}>;
 
-export type GetAllEnabledAppsQuery = {
+export type InstalledAppsQuery = {
   __typename?: "Query";
   getAllInstalledApps: Array<{
-    __typename?: "Application";
+    __typename?: "ApplicationSetting";
     _id: string;
-    name: string;
-    logo?: string | null;
+    isTurnedOn?: boolean | null;
+    appId: {
+      __typename?: "Application";
+      _id: string;
+      description: string;
+      logo?: string | null;
+      name: string;
+      redirect_url?: string | null;
+    };
   }>;
+};
+
+export type RecommendedAppsQueryVariables = Exact<{
+  input: ApplicationSettingInput;
+}>;
+
+export type RecommendedAppsQuery = {
+  __typename?: "Query";
+  getAllRecommendedApps: Array<{
+    __typename?: "ApplicationSetting";
+    _id: string;
+    appId: {
+      __typename?: "Application";
+      _id: string;
+      logo?: string | null;
+      name: string;
+      authentication_url?: string | null;
+      version?: string | null;
+      description: string;
+    };
+  }>;
+};
+
+export type UpdateAnApplicationSettingForUserMutationVariables = Exact<{
+  input: EditApplicationSetting;
+}>;
+
+export type UpdateAnApplicationSettingForUserMutation = {
+  __typename?: "Mutation";
+  updateAnApplicationSettingForUser: {
+    __typename?: "ApplicationSetting";
+    _id: string;
+  };
 };
 
 export type BlogFragment = {
@@ -4460,6 +4518,8 @@ export type RoomFragment = {
   slug: string;
   name: string;
   description?: string | null;
+  accessStatus?: AccessStatus | null;
+  participantCount?: number | null;
   spaceId?: {
     __typename?: "BasicSpace";
     slug: string;
@@ -4499,6 +4559,8 @@ export type GetAllRoomsQuery = {
     slug: string;
     name: string;
     description?: string | null;
+    accessStatus?: AccessStatus | null;
+    participantCount?: number | null;
     spaceId?: {
       __typename?: "BasicSpace";
       slug: string;
@@ -4602,6 +4664,8 @@ export type CreateRoomMutation = {
     slug: string;
     name: string;
     description?: string | null;
+    accessStatus?: AccessStatus | null;
+    participantCount?: number | null;
     spaceId?: {
       __typename?: "BasicSpace";
       slug: string;
@@ -5573,6 +5637,15 @@ export type RecommendedSpaceListQuery = {
       } | null;
     }>;
   };
+};
+
+export type JoinSpaceRequestMutationVariables = Exact<{
+  input: RequestAccessInput;
+}>;
+
+export type JoinSpaceRequestMutation = {
+  __typename?: "Mutation";
+  requestSpaceAccess: string;
 };
 
 export type CreateTenantMutationVariables = Exact<{
@@ -8850,6 +8923,8 @@ export const RoomFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "participantCount" } },
         ],
       },
     },
@@ -10030,25 +10105,145 @@ export const BreadcrumbDocument = {
     },
   ],
 } as unknown as DocumentNode<BreadcrumbQuery, BreadcrumbQueryVariables>;
-export const GetAllEnabledAppsDocument = {
+export const InstalledAppsDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "query",
-      name: { kind: "Name", value: "GetAllEnabledApps" },
+      name: { kind: "Name", value: "InstalledApps" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "ApplicationSettingInput" },
+            },
+          },
+        },
+      ],
       selectionSet: {
         kind: "SelectionSet",
         selections: [
           {
             kind: "Field",
             name: { kind: "Name", value: "getAllInstalledApps" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
             selectionSet: {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-                { kind: "Field", name: { kind: "Name", value: "logo" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "appId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "description" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "logo" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "redirect_url" },
+                      },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "isTurnedOn" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<InstalledAppsQuery, InstalledAppsQueryVariables>;
+export const RecommendedAppsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "RecommendedApps" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "ApplicationSettingInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllRecommendedApps" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "appId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "logo" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "authentication_url" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "version" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "description" },
+                      },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -10057,8 +10252,62 @@ export const GetAllEnabledAppsDocument = {
     },
   ],
 } as unknown as DocumentNode<
-  GetAllEnabledAppsQuery,
-  GetAllEnabledAppsQueryVariables
+  RecommendedAppsQuery,
+  RecommendedAppsQueryVariables
+>;
+export const UpdateAnApplicationSettingForUserDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "UpdateAnApplicationSettingForUser" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "EditApplicationSetting" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "updateAnApplicationSettingForUser" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  UpdateAnApplicationSettingForUserMutation,
+  UpdateAnApplicationSettingForUserMutationVariables
 >;
 export const CreateBlogDocument = {
   kind: "Document",
@@ -16147,6 +16396,8 @@ export const GetAllRoomsDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "participantCount" } },
         ],
       },
     },
@@ -16538,6 +16789,8 @@ export const CreateRoomDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "participantCount" } },
         ],
       },
     },
@@ -19872,6 +20125,54 @@ export const RecommendedSpaceListDocument = {
 } as unknown as DocumentNode<
   RecommendedSpaceListQuery,
   RecommendedSpaceListQueryVariables
+>;
+export const JoinSpaceRequestDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "JoinSpaceRequest" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "RequestAccessInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "requestSpaceAccess" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  JoinSpaceRequestMutation,
+  JoinSpaceRequestMutationVariables
 >;
 export const CreateTenantDocument = {
   kind: "Document",

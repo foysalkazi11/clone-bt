@@ -24,11 +24,14 @@
   &:not(:last-child) {
     margin-bottom: 1rem;
   }
-  > h3 {
-    color: var(--primary, #fe5d1f);
+  &__header {
+    @include flex(between);
     margin-bottom: 1rem;
-    font-size: 1.8rem;
-    font-weight: 500;
+    > h3 {
+      color: var(--primary, #fe5d1f);
+      font-size: 1.8rem;
+      font-weight: 500;
+    }
   }
   > p {
     margin-bottom: 1rem;
@@ -37,19 +40,21 @@
     @include flex(between);
     > span {
       @include flex(c);
+      > svg {
+        margin-right: 1rem;
+      }
       > i {
-        display: block;
-        border: 1px solid #e2e8f0;
-        padding: 2px 10px;
-        border-radius: 40%;
-        margin-left: 1.5rem;
-        font-size: 1.4rem;
+        padding: 0 1rem;
+        &:not(:last-child) {
+          border-right: 1px solid var(--foreground-dark);
+        }
       }
     }
-    a {
+    button {
       @include flex(between);
       border: 1px solid #e2e8f0;
       font-size: 16px;
+      text-transform: capitalize;
       padding: 0 0px 0 20px;
       border-radius: 15px;
       > svg {
