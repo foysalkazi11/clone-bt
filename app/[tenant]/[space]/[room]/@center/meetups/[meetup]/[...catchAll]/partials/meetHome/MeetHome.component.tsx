@@ -55,7 +55,7 @@ const MeetHome = () => {
   return (
     <Layout>
       <div
-        className={`${styles.meetupParticipantContainer}`}
+        className={`${styles.meetupGridContainer}`}
         // ref={ref}
       >
         {state.localParticipant && (
@@ -97,11 +97,11 @@ const ParticipantViewContainer = ({
   return (
     <>
       <ParticipantView
-        containerClassName={`${styles.meetupParticipantContainer__participantContainer} ${state?.isSpeaking ? styles["meetupParticipantContainer__participantContainer--isSpeaking"] : ""}`}
+        containerClassName={`${styles.meetupGridContainer__participantContainer} ${state?.isSpeaking ? styles["meetupGridContainer__participantContainer--isSpeaking"] : ""}`}
         containerStyle={containerStyle}
-        className={styles.meetupParticipantContainer__participant}
+        className={styles.meetupGridContainer__participant}
         noVideoOverlay={
-          <div className={styles.meetupParticipantContainer__userPlaceholder}>
+          <div className={styles.meetupGridContainer__userPlaceholder}>
             <Avatar src={userInfo?.image} size={150} />
           </div>
         }
@@ -109,9 +109,7 @@ const ParticipantViewContainer = ({
         <UserInfoBar />
       </ParticipantView>
       {state?.isScreenShared && (
-        <ScreenShareView
-          className={styles.meetupParticipantContainer__participant}
-        />
+        <ScreenShareView className={styles.meetupGridContainer__participant} />
       )}
     </>
   );
@@ -123,10 +121,8 @@ const UserInfoBar = () => {
   // console.log({ userInfo });
 
   return (
-    <div className={`${styles.meetupParticipantContainer__infoBar}`}>
-      <div
-        className={`${styles.meetupParticipantContainer__infoBar__userName}`}
-      >
+    <div className={`${styles.meetupGridContainer__infoBar}`}>
+      <div className={`${styles.meetupGridContainer__infoBar__userName}`}>
         {state.isAudioMuted && <Icon icon={faMicrophoneSlash} />}
         <span>{state.participant?.name || state?.title}</span>
       </div>

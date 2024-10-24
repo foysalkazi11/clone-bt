@@ -10,47 +10,7 @@
   margin-top: 2rem;
 }
 
-// .meetupParticipantContainer {
-//   margin-top: 2rem;
-//   width: 100%;
-//   height: auto;
-//   // display: flex;
-//   // align-items: center;
-//   // justify-content: center;
-//   // flex-wrap: wrap;
-//   display: grid;
-//   grid-template-columns: 1fr 1fr;
-//   grid-template-rows: auto;
-//   gap: 1rem;
-//   padding-right: 0.5rem;
-//   @include respond(md) {
-//     // flex-direction: column;
-//     grid-template-columns: 1fr;
-//   }
-
-//   overflow: hidden;
-//   overflow-y: auto;
-//   @include autoScrollbar(5px);
-
-//   &__participantContainer {
-//     width: 100%;
-//     height: auto;
-//     object-fit: contain;
-//   }
-
-//   &__participant {
-//     width: 100%;
-//     max-width: 100%;
-//     min-width: 20rem;
-//     height: auto;
-//     object-fit: contain;
-//     border-radius: 5px;
-//   }
-// }
-
 //flex layout
-
-// Import any mixins or variables you have set up
 
 .meetupParticipantContainer {
   //flex layout
@@ -199,5 +159,107 @@
   // Highlight and size adjustments for the local participant
   &__participantContainer.local {
     flex: 2; // Grow twice the size of others
+  }
+}
+
+// grid layout
+
+.meetupGridContainer {
+  padding-top: 2rem;
+  width: 100%;
+  height: 100%;
+  gap: 1rem; // Spacing between participant items
+  padding-right: 0.5rem;
+  overflow: auto;
+  display: grid;
+  grid-auto-rows: minmax(25rem, 1fr);
+  //Dynamically adjust grid layout based on the number of children
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(25%, 1fr)
+  ); // For big screens, max 4 participants per row
+
+  @include respond(lg) {
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(33.33%, 1fr)
+    ); // For larger screens, max 3 participants per row
+  }
+  @include respond(md) {
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(50%, 1fr)
+    ); // For medium screens, max 2 participants per row
+  }
+  @include respond(sm) {
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(100%, 1fr)
+    ); // For small screens, max 1 participants per row
+  }
+
+  &__participantContainer {
+    position: relative;
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    object-fit: contain;
+
+    border: 2px solid transparent;
+    border-radius: 0.5rem;
+    transition: all 0.3s ease; // Smooth transition for border changes
+
+    &--isSpeaking {
+      border-color: var(--primary);
+      box-shadow: 0 0 10px var(--primary); // Optional glowing effect
+    }
+  }
+
+  &__participant {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 0.5rem;
+  }
+
+  &__userPlaceholder {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 0.5rem;
+    background-color: var(--background-dark);
+    padding: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__infoBar {
+    position: absolute;
+    // background-color: rgba(0, 0, 0, 0.5);
+    bottom: 0.5rem;
+    left: 0.5rem;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    // justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 1.4rem;
+    line-height: 1;
+    z-index: 1;
+
+    &__userName {
+      display: flex;
+      align-items: center;
+      padding: 0.5rem;
+      background-color: rgba(0, 0, 0, 0.5);
+      border-radius: 0.5rem;
+      gap: 0.5rem;
+      color: var(--color-grey-2);
+    }
   }
 }
