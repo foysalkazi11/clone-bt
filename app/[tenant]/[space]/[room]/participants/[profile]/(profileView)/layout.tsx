@@ -9,9 +9,8 @@ import { userStatus } from "hooks/api/useActivitiyStatus";
 import useNavigation from "hooks/useNavigation";
 import React, { Fragment, useCallback } from "react";
 import routes from "routes";
-
 import styles from "./layout.module.scss";
-import Clock, { LocationAndTime } from "../../partials/Timezone.component";
+import { LocationAndTime } from "../../partials/Timezone.component";
 import { useSpace } from "context/Space.context";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import {
@@ -29,7 +28,6 @@ import { GET_USER_SPECIFIC_POST } from "@graphql/participant.graphql";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import getUserName from "utils/string/userName";
-import { usePathname, useRouter } from "next/navigation";
 import { GET_CONTENTS } from "@graphql/contents.graphql";
 import ContentList from "@atomic/templates/contents/ContentList.component";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
@@ -39,10 +37,7 @@ import { GET_USER_MUTE_STATUS, MUTE_A_USER } from "@graphql/mute.graphql";
 import { useMuteStatus } from "context/Mute.context";
 import notification from "@atomic/atoms/Notification.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import {
-  TOneToOneMeetupInput,
-  useToCreateOneToOneMeetup,
-} from "hooks/api/meetup/useToCreateNewMeetup";
+import { useToCreateOneToOneMeetup } from "hooks/api/meetup/useToCreateNewMeetup";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useUser } from "context/Auth.context";
 
@@ -56,7 +51,6 @@ const ProfileFeed = ({ params }: PageProps) => {
     space.hubSettingInfo!?.settings.profileVisibility;
   const { id: userId } = useUser();
 
-  const pathname = usePathname();
   const navigation = useNavigation();
   const status = useReactiveVar(userStatus);
   const { data: userMuteStatus } = useQuery(GET_USER_MUTE_STATUS, {
@@ -92,36 +86,6 @@ const ProfileFeed = ({ params }: PageProps) => {
   });
   const { handleCreateOneToOneMeetup, crateMeetupLoading } =
     useToCreateOneToOneMeetup();
-  const router = useRouter();
-
-  const createNewMeetup = async (member: Member) => {
-    try {
-      const input: TOneToOneMeetupInput = {
-        meetupName: member?.displayName || "",
-        description: `Meet with ${member?.displayName}`,
-        participants: {
-          id: member?._id || "",
-          email: member?.email || "",
-        },
-        userId: member?._id || "",
-      };
-      const response = await handleCreateOneToOneMeetup(input);
-
-      router.push(
-        navigation.toSpace({
-          page: routes.library.participants,
-          extension: [member?._id!, "mirror"],
-          queryParams: {
-            [SearchParams.MEMBER_NAME]: member?.displayName!,
-            meetup: response?.id || "",
-          },
-        }),
-      );
-    } catch (error) {
-      console.log(error);
-      notification("error", "Create Meetup Failed");
-    }
-  };
 
   //handle mute media
   const handleToggleMuteUser = useCallback(
@@ -284,7 +248,7 @@ const ProfileFeed = ({ params }: PageProps) => {
                 <Spinner size={20} variant="primary" />
               ) : (
                 <IconButton
-                  onClick={() => createNewMeetup(member)}
+                  onClick={() => handleCreateOneToOneMeetup(member)}
                   size={20}
                   icon={faCameraWeb}
                 />

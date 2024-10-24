@@ -18,7 +18,7 @@
   }
 
   &__header {
-    color: #70778b;
+    color: var(--foreground-dark);
     font-size: 1.3rem;
     font-weight: 700;
     padding-top: 2rem;
@@ -29,6 +29,7 @@
     display: flex;
     flex-direction: column;
     gap: 2rem;
+    overflow: auto;
   }
 
   &__name {
@@ -37,12 +38,12 @@
     gap: 1rem;
     font-size: 1.4rem;
     font-weight: 400;
-    color: #0c152e;
+    color: var(--foreground-dark);
   }
   &__info {
     font-size: 1.1rem;
     font-weight: 400;
-    color: #70778b;
+    color: var(--foreground);
   }
 }
 

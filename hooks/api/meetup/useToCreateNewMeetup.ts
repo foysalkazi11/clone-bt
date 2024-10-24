@@ -1,6 +1,7 @@
 import { ApolloCache, useMutation } from "@apollo/client";
 import notification from "@atomic/atoms/Notification.component";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { AVMeetupType } from "@av-meetup-core/enums";
 import {
   CreateMeetupInput,
@@ -76,18 +77,24 @@ export const useToCreateOneToOneMeetup = () => {
   const { space, room } = useParams();
   const [crateMeetupLoading, setCreateMeetupLoading] = React.useState(false);
   const { id: receiverId } = useUser();
-  // const router = useRouter();
-  // const { toSpace } = useNavigation();
+  const router = useRouter();
+  const navigation = useNavigation();
   const isRoom = room !== "room";
 
-  const handleCreateOneToOneMeetup = async (value: TOneToOneMeetupInput) => {
+  const handleCreateOneToOneMeetup = async (member: Member) => {
     const dataToSend: CreateMeetupInput = {
       spaceId: (space as string) || "",
-      title: value.meetupName,
-      description: value.description || "",
+      title: member?.displayName || "",
+      description: `Meet with ${member?.displayName}`,
       type: AVMeetupType.DMMeet,
-      participants: [value.participants],
+      participants: [
+        {
+          id: member?._id || "",
+          email: member?.email || "",
+        },
+      ],
     };
+
     setCreateMeetupLoading(true);
     try {
       const response = await handleCreateNewMeetup(dataToSend);
@@ -105,7 +112,7 @@ export const useToCreateOneToOneMeetup = () => {
         meetupType: MeetupTypeEnum.Meet,
         //    users: selectedUsers?.map((user) => user?._id),
         meetStatus: MeetStatusEnum.Created,
-        receiverId: value?.participants?.id,
+        receiverId: member?._id || "",
       };
 
       await handleCreateMeetupForStream(input, (cache, message) => {
@@ -118,13 +125,23 @@ export const useToCreateOneToOneMeetup = () => {
       });
 
       setCreateMeetupLoading(false);
-      return response;
+      // return response;
+      router.push(
+        navigation.toSpace({
+          page: routes.library.participants,
+          extension: [member?._id!, "mirror"],
+          queryParams: {
+            [SearchParams.MEMBER_NAME]: member?.displayName!,
+            meetup: response?.id || "",
+          },
+        }),
+      );
     } catch (error: any) {
       setCreateMeetupLoading(false);
       console.log(error);
 
-      throw new Error(error);
-      //notification("error", error?.message || "Create Meetup Failed");
+      //throw new Error(error);
+      notification("error", error?.message || "Create Meetup Failed");
     }
   };
 

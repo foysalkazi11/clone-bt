@@ -68,7 +68,7 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
 
   const [selectedSpeakerDevice, setSelectedSpeakerDevice] = React.useState<
     string | undefined
-  >(audioOutputDevices[0]?.label || "");
+  >(state.activeDeviceMap.speaker || "");
 
   const handleCameraChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const deviceId = event.target.value;
@@ -164,7 +164,7 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
             value: device.deviceId,
           }))}
           onChange={handleSpeakerChange}
-          value={selectedAudioDevice || ""}
+          value={selectedSpeakerDevice || ""}
           label="Select Speakers"
           showPlaceholderLabel={false}
         />

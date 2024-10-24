@@ -30,6 +30,7 @@ import {
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import useWithdrawInvite from "hooks/api/useWithdrawInvite";
 import { updateSpaceInviteList } from "app/[tenant]/[space]/[room]/settings/(hub)/invited/partials/utils";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 const numArray = createNumArray(7);
 
 export type TInviteUser = {
@@ -216,7 +217,7 @@ const SingleInvitee = ({
         {capitalizeFirstLetter(status?.toLowerCase() as string)}
       </p>
       <Menu items={moreMenu}>
-        <Icon size={24} icon={faEllipsisVertical} />
+        <IconButton size={24} icon={faEllipsisVertical} />
       </Menu>
     </div>
   );
