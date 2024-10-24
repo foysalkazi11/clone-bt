@@ -52,17 +52,17 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
     ],
     [changePanel],
   );
-  AVMeetupType;
+
   const handleGetMeetups = React.useCallback(async () => {
     if (service) {
       try {
         const response = await service.getMeetups({
           spaceId: space as string,
-          type: [
-            // AVMeetupType.Meeting,
-            // AVMeetupType.DMMeet,
-            // AVMeetupType.Webinar,
-          ],
+          // type: [
+          //   AVMeetupType.Meeting,
+          //   AVMeetupType.DMMeet,
+          //   AVMeetupType.Webinar,
+          // ],
         });
 
         setMeetups(response);
