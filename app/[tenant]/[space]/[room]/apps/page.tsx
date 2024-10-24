@@ -49,21 +49,21 @@ const AppsPage = ({ params }: { params: Params }) => {
       </Actionbar>
       <section className={styles.container}>
         <header className={styles.actions}>
-          <span>3 Active Apps</span>
+          <span>{data?.getAllInstalledApps.length || 0} Active Apps</span>
           <SortBy sortBy={sortBy} onChange={setSortBy} />
         </header>
         <div className={styles.apps}>
-          {APPS.map((app) => (
+          {data?.getAllInstalledApps.map(({ appId: app }) => (
             <Link
-              key={app.name}
+              key={app._id}
               className={styles.apps__item}
               href={navigation.toSpace({
                 page: routes.library.apps,
-                extension: [app.id],
+                extension: [app.redirect_url!],
               })}
             >
               <div className={styles.apps__image}>
-                <img src={app.image} alt={app.name} />
+                <img src={app.logo!} alt={app.name} />
               </div>
               <p>{app.name}</p>
             </Link>
