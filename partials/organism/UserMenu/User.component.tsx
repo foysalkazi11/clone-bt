@@ -152,35 +152,6 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
     useToCreateOneToOneMeetup();
   // console.log({ userInfo, userId });
 
-  const createNewMeetup = async (member: Member) => {
-    try {
-      const input: TOneToOneMeetupInput = {
-        meetupName: member?.displayName || "",
-        description: `Meet with ${member?.displayName}`,
-        participants: {
-          id: member?._id || "",
-          email: member?.email || "",
-        },
-        userId: member?._id || "",
-      };
-      const response = await handleCreateOneToOneMeetup(input);
-
-      router.push(
-        navigation.toSpace({
-          page: routes.library.participants,
-          extension: [member?._id!, "mirror"],
-          queryParams: {
-            [SearchParams.MEMBER_NAME]: member?.displayName!,
-            meetup: response?.id || "",
-          },
-        }),
-      );
-    } catch (error) {
-      console.log(error);
-      notification("error", "Create Meetup Failed");
-    }
-  };
-
   return (
     <div className={styles.userPopupMenu}>
       <IconButton
@@ -201,10 +172,10 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
       />
       {userInfo?._id !== userId &&
         (crateMeetupLoading ? (
-          <Spinner size={25} variant="primary" />
+          <Spinner size={15} variant="primary" />
         ) : (
           <IconButton
-            onClick={() => createNewMeetup(userInfo)}
+            onClick={() => handleCreateOneToOneMeetup(userInfo)}
             icon={faCameraWeb}
             size={25}
             iconSize={15}

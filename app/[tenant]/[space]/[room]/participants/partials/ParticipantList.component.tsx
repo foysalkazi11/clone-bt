@@ -47,7 +47,9 @@ const ParticipantList = (props: { searchTerm: string }) => {
     if (space && space !== "home") {
       updateLastSpaceAccess({ variables: { spaceId: space } });
     }
-  }, [space, updateLastSpaceAccess]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <Fragment>
       <header className={styles.actions}>

@@ -17,6 +17,11 @@ import Status from "@atomic/atoms/Status/Status.component";
 import { LocationAndTime } from "./Timezone.component";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import getUserName from "utils/string/userName";
+import { useUser } from "context/Auth.context";
+import { useToCreateOneToOneMeetup } from "hooks/api/meetup/useToCreateNewMeetup";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import TippyTooltip from "library/tippy";
+import { UserPopupMenu } from "@atomic/organism/UserMenu/User.component";
 
 interface IParticipants extends Member {
   onlineStatus: {
@@ -36,14 +41,20 @@ export const Grid = (props: IParticipants) => {
   return (
     <article ref={ref} className={styles.member}>
       <figure className={styles.member__main}>
-        <Link
-          href={navigation.toSpace({
-            page: routes.library.participants,
-            extension: [member._id],
-          })}
+        <TippyTooltip
+          content={<UserPopupMenu userInfo={member} />}
+          interactive={true}
         >
-          <img src={member.image!} alt={member.displayName!} />
-        </Link>
+          <Link
+            href={navigation.toSpace({
+              page: routes.library.participants,
+              extension: [member._id],
+            })}
+          >
+            <img src={member.image!} alt={member.displayName!} />
+          </Link>
+        </TippyTooltip>
+
         <figcaption className={styles.member__content}>
           <div className="flex ai-center pb-5">
             <Status className="mr-5" online={onlineStatus[member._id]} />{" "}
@@ -92,6 +103,11 @@ export const Grid = (props: IParticipants) => {
   );
 };
 
+// <TippyTooltip
+//     content={<UserPopupMenu userInfo={member} />}
+//     interactive={true}
+//   ></TippyTooltip>
+
 const GridSkeleton = () => {
   return (
     <div className={styles.gridSkeleton}>
@@ -114,6 +130,9 @@ Grid.Skeleton = GridSkeleton;
 export const List = (props: IParticipants) => {
   const { ref, postCount, onlineStatus, ...member } = props;
   const { id, tenant } = useSpace();
+  const { id: userId } = useUser();
+  const { handleCreateOneToOneMeetup, crateMeetupLoading } =
+    useToCreateOneToOneMeetup();
   return (
     <article ref={ref} className={styles.list__card}>
       <Avatar src={member?.image} />
@@ -134,7 +153,17 @@ export const List = (props: IParticipants) => {
           >
             <IconButton size={20} icon={faCommentLines} />
           </Link>
-          <IconButton size={20} icon={faCameraWeb} />
+          {member._id !== userId &&
+            (crateMeetupLoading ? (
+              <Spinner size={20} variant="primary" />
+            ) : (
+              <IconButton
+                onClick={() => handleCreateOneToOneMeetup(member)}
+                size={20}
+                icon={faCameraWeb}
+              />
+            ))}
+
           <Link
             className={styles.list__badge}
             href={`/${tenant}/${id}/participants/${member._id}`}
