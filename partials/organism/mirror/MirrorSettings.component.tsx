@@ -9,7 +9,10 @@ import { FormProvider, useForm, useFormContext } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useParams, useRouter } from "next/navigation";
-import { faCircleChevronRight } from "@fortawesome/pro-regular-svg-icons";
+import {
+  IconDefinition,
+  faCircleChevronRight,
+} from "@fortawesome/pro-regular-svg-icons";
 import { useMeetup } from "@av-meetup-react/contexts";
 import {
   useAudioInputDevices,
@@ -284,12 +287,14 @@ type MeetupButtonProps = React.ComponentPropsWithoutRef<"button"> & {
   butText?: string;
   loading?: boolean;
   variant?: "primary" | "";
+  icon?: IconDefinition;
 };
 
 export const MeetupButton = ({
   butText = "Join Now",
   loading = false,
   variant = "",
+  icon = faCircleChevronRight,
   ...props
 }: MeetupButtonProps) => {
   return (
@@ -303,7 +308,7 @@ export const MeetupButton = ({
         <div className="d-flex ai-center gap-10">
           <span>{butText}</span>
 
-          <Icon icon={faCircleChevronRight} size={20} />
+          <Icon icon={icon} size={20} />
         </div>
       )}
     </button>
