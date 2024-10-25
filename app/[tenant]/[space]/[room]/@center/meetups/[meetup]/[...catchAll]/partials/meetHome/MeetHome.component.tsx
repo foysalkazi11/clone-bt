@@ -13,9 +13,9 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useMeetupContext } from "context/Meetup.context";
 import useJoinMeetup from "../hooks/useJoinMeetup";
 
+type TParticipantLayout = "normal" | "screenShare" | "presenter" | "focus";
+
 const MeetHome = () => {
-  const { state } = useMeetup();
-  const gridRef = React.useRef<HTMLDivElement>(null);
   const { userMeetupStatus } = useMeetupContext();
   const { handleJoinMeet, loading } = useJoinMeetup();
 
@@ -23,15 +23,6 @@ const MeetHome = () => {
   //   localParticipant: state.localParticipant,
   //   remoteParticipant: state.remoteParticipant,
   // });
-
-  const totalParticipants = React.useMemo(
-    () =>
-      state?.remoteParticipant?.length
-        ? state?.remoteParticipant?.length + 1
-        : 1,
-    [state?.remoteParticipant?.length],
-  );
-  console.log({ totalParticipants });
 
   useEffect(() => {
     if (!userMeetupStatus?.isJoined) {
@@ -52,52 +43,119 @@ const MeetHome = () => {
     );
   }
 
-  return (
-    <Layout>
-      <div
-        className={`${styles.meetupGridContainer}`}
-        // ref={ref}
-      >
-        {state.localParticipant && (
-          <MeetupParticipantProvider participant={state.localParticipant}>
-            <ParticipantViewContainer />
-          </MeetupParticipantProvider>
-        )}
-
-        {state.remoteParticipant &&
-          state.remoteParticipant.map((participant, index) => (
-            <MeetupParticipantProvider
-              key={participant?.name + "." + index}
-              participant={participant}
-            >
-              <ParticipantViewContainer />
-            </MeetupParticipantProvider>
-          ))}
-      </div>
-    </Layout>
-  );
+  return <Layout />;
 };
 
-const Layout = ({ children }: { children: React.ReactNode }) => {
-  return <>{children}</>;
+const Layout = () => {
+  const { state } = useMeetup();
+  const gridRef = React.useRef<HTMLDivElement>(null);
+  const [layoutMode, setLayoutMode] =
+    React.useState<TParticipantLayout>("normal");
+
+  //   const activeLayout = React.useMemo<TParticipantLayout>(() => {
+  //     let layout: TParticipantLayout = "normal";
+
+  //     return layout;
+  //   },[]);
+
+  // const totalParticipants = React.useMemo(
+  //   () =>
+  //     state?.remoteParticipant?.length
+  //       ? state?.remoteParticipant?.length + 1
+  //       : 1,
+  //   [state?.remoteParticipant?.length],
+  // );
+  // console.log({ totalParticipants });
+
+  // React.useEffect(() => {
+  //   if (gridRef.current && totalParticipants) {
+  //     gridRef.current.style.setProperty(
+  //       "--participant-count",
+  //       totalParticipants.toString(),
+  //     );
+  //   }
+  // }, [gridRef, totalParticipants]);
+
+  useEffect(() => {
+    if (state?.isScreenShared) {
+      setLayoutMode("screenShare");
+    } else {
+      setLayoutMode("normal");
+    }
+  }, [state?.isScreenShared]);
+
+  return (
+    <div
+      className={`${styles.meetupGridContainer} ${styles[`meetupGridContainer--${layoutMode}`]}`}
+      ref={gridRef}
+    >
+      {state.localParticipant && (
+        <MeetupParticipantProvider participant={state.localParticipant}>
+          <ParticipantViewContainer layoutMode={layoutMode} />
+        </MeetupParticipantProvider>
+      )}
+
+      {state.remoteParticipant &&
+        state.remoteParticipant.map((participant, index) => (
+          <MeetupParticipantProvider
+            key={participant?.name + "." + index}
+            participant={participant}
+          >
+            <ParticipantViewContainer layoutMode={layoutMode} />
+          </MeetupParticipantProvider>
+        ))}
+    </div>
+  );
 };
 
 type ParticipantViewContainerProps = {
   containerStyle?: React.CSSProperties;
+  layoutMode?: TParticipantLayout;
 };
 
 const ParticipantViewContainer = ({
   containerStyle = {},
+  layoutMode = "normal",
 }: ParticipantViewContainerProps) => {
   const { state } = useMeetupParticipant();
   const userInfo = state.participant?.metadata
     ? JSON.parse((state.participant?.metadata as string) || "")
     : {};
 
+  if (layoutMode === "screenShare") {
+    return (
+      <>
+        <div
+          className={`${styles["meetupGridContainer__participantContainer--inColumn"]}`}
+        >
+          <ParticipantView
+            containerClassName={`${styles.meetupGridContainer__participantContainer} ${state?.isSpeaking && styles["meetupGridContainer__participantContainer--isSpeaking"]} `}
+            containerStyle={containerStyle}
+            className={styles.meetupGridContainer__participant}
+            noVideoOverlay={
+              <div className={styles.meetupGridContainer__userPlaceholder}>
+                <Avatar src={userInfo?.image} size={150} />
+              </div>
+            }
+          >
+            <UserInfoBar />
+          </ParticipantView>
+        </div>
+
+        {state?.isScreenShared && (
+          <ScreenShareView
+            containerClassName={`${styles.meetupGridContainer__participantContainer} ${styles["meetupGridContainer__participantContainer--screenSharing"]}`}
+            className={styles.meetupGridContainer__participant}
+          />
+        )}
+      </>
+    );
+  }
+
   return (
     <>
       <ParticipantView
-        containerClassName={`${styles.meetupGridContainer__participantContainer} ${state?.isSpeaking ? styles["meetupGridContainer__participantContainer--isSpeaking"] : ""}`}
+        containerClassName={`${styles.meetupGridContainer__participantContainer} ${state?.isSpeaking && styles["meetupGridContainer__participantContainer--isSpeaking"]} `}
         containerStyle={containerStyle}
         className={styles.meetupGridContainer__participant}
         noVideoOverlay={
@@ -108,8 +166,12 @@ const ParticipantViewContainer = ({
       >
         <UserInfoBar />
       </ParticipantView>
+
       {state?.isScreenShared && (
-        <ScreenShareView className={styles.meetupGridContainer__participant} />
+        <ScreenShareView
+          containerClassName={`${styles.meetupGridContainer__participantContainer} ${styles["meetupGridContainer__participantContainer--screenSharing"]}`}
+          className={styles.meetupGridContainer__participant}
+        />
       )}
     </>
   );
@@ -131,6 +193,152 @@ const UserInfoBar = () => {
 };
 
 export default MeetHome;
+
+// const ParticipantGrid = ({ participants }: any) => {
+//   // Layout state (normal, screenShare, presenter, focus)
+//   const [layoutMode, setLayoutMode] = useState("normal");
+
+//   const screenSharingParticipant = participants.find((p) => p.isScreenSharing);
+//   const focusedParticipant = participants.find((p) => p.isFocused);
+//   const otherParticipants = participants.filter(
+//     (p) => !p.isScreenSharing && !p.isFocused,
+//   );
+
+//   const renderParticipants = () => {
+//     switch (layoutMode) {
+//       case "screenShare":
+//         return (
+//           <>
+//             <div
+//               key={screenSharingParticipant.id}
+//               className={classNames(
+//                 "meetupGridContainer__participantContainer",
+//                 "meetupGridContainer__participantContainer--screenSharing",
+//               )}
+//             >
+//               <div className="meetupGridContainer__participant">
+//                 {/* Screen sharing participant video */}
+//               </div>
+//               <div className="meetupGridContainer__infoBar">
+//                 <span className="meetupGridContainer__infoBar__userName">
+//                   {screenSharingParticipant.name} (Screen Sharing)
+//                 </span>
+//               </div>
+//             </div>
+//             <div className="meetupGridContainer__participantContainer--inColumn">
+//               {otherParticipants.map((participant) => (
+//                 <div
+//                   key={participant.id}
+//                   className="meetupGridContainer__participantContainer"
+//                 >
+//                   <div className="meetupGridContainer__participant">
+//                     {/* Other participants */}
+//                   </div>
+//                   <div className="meetupGridContainer__infoBar">
+//                     <span className="meetupGridContainer__infoBar__userName">
+//                       {participant.name}
+//                     </span>
+//                   </div>
+//                 </div>
+//               ))}
+//             </div>
+//           </>
+//         );
+
+//       case "focus":
+//         return (
+//           <>
+//             <div
+//               key={focusedParticipant.id}
+//               className={classNames(
+//                 "meetupGridContainer__participantContainer",
+//                 "meetupGridContainer__participantContainer--focus",
+//               )}
+//             >
+//               <div className="meetupGridContainer__participant">
+//                 {/* Focused participant video */}
+//               </div>
+//               <div className="meetupGridContainer__infoBar">
+//                 <span className="meetupGridContainer__infoBar__userName">
+//                   {focusedParticipant.name}
+//                 </span>
+//               </div>
+//             </div>
+//             {otherParticipants.map((participant) => (
+//               <div
+//                 key={participant.id}
+//                 className="meetupGridContainer__participantContainer"
+//               >
+//                 <div className="meetupGridContainer__participant">
+//                   {/* Other participants */}
+//                 </div>
+//                 <div className="meetupGridContainer__infoBar">
+//                   <span className="meetupGridContainer__infoBar__userName">
+//                     {participant.name}
+//                   </span>
+//                 </div>
+//               </div>
+//             ))}
+//           </>
+//         );
+
+//       case "presenter":
+//         return (
+//           <div
+//             key={screenSharingParticipant.id}
+//             className="meetupGridContainer__participantContainer meetupGridContainer__participantContainer--screenSharing"
+//           >
+//             <div className="meetupGridContainer__participant">
+//               {/* Presenter full-screen */}
+//             </div>
+//             <div className="meetupGridContainer__infoBar">
+//               <span className="meetupGridContainer__infoBar__userName">
+//                 {screenSharingParticipant.name} (Presenter)
+//               </span>
+//             </div>
+//           </div>
+//         );
+
+//       default: // normal layout
+//         return (
+//           <>
+//             {participants.map((participant) => (
+//               <div
+//                 key={participant.id}
+//                 className="meetupGridContainer__participantContainer"
+//               >
+//                 <div className="meetupGridContainer__participant">
+//                   {/* Participant video */}
+//                 </div>
+//                 <div className="meetupGridContainer__infoBar">
+//                   <span className="meetupGridContainer__infoBar__userName">
+//                     {participant.name}
+//                   </span>
+//                 </div>
+//               </div>
+//             ))}
+//           </>
+//         );
+//     }
+//   };
+
+//   return (
+//     <div
+//       className={classNames(
+//         "meetupGridContainer",
+//         `meetupGridContainer--${layoutMode}`,
+//       )}
+//     >
+//       {renderParticipants()}
+//       <button onClick={() => setLayoutMode("normal")}>Normal View</button>
+//       <button onClick={() => setLayoutMode("screenShare")}>
+//         Screen Share View
+//       </button>
+//       <button onClick={() => setLayoutMode("focus")}>Focus View</button>
+//       <button onClick={() => setLayoutMode("presenter")}>Presenter View</button>
+//     </div>
+//   );
+// };
 
 // const itemDimension = React.useMemo(() => {
 //   let dimension = {
