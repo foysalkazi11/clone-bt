@@ -13,6 +13,12 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import useGoogleDrive from "hooks/api/apps/google-drive/useGoogleDrive";
 import useNotion from "hooks/api/apps/notion/useNotion";
+import { useQuery } from "@apollo/client";
+import {
+  GET_ALL_INSTALLED_APPS,
+  GET_RECOMMENDED_APPS,
+} from "@graphql/apps.graphql";
+import { useSpace } from "context/Space.context";
 
 const ManageApps = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -35,65 +41,113 @@ const ManageApps = () => {
         />
       </Actionbar>
       <section className={styles.wrapper}>
-        <h4>3 Apps Installed</h4>
-        <div className={styles.wrapper__apps}>
-          <InstalledApps />
-        </div>
-        <h4>Recommended</h4>
-        <div className={styles.wrapper__apps}>
-          <GoogleDrive />
-          <Notion />
-        </div>
+        <InstalledApps />
+        <RecommendedApps />
       </section>
     </Fragment>
   );
 };
 
 const InstalledApps = () => {
+  const { id } = useSpace();
+  const { data } = useQuery(GET_ALL_INSTALLED_APPS, {
+    variables: {
+      input: {
+        spaceId: id,
+      },
+    },
+  });
+
+  if (data?.getAllInstalledApps.length === 0) return null;
+
   return (
-    <article className={styles.installed}>
-      <img
-        src={GOOGLE_DRIVE.image}
-        alt=""
-        className={styles.installed__image}
-      />
-      <div className={styles.installed__content}>
-        <h3>{GOOGLE_DRIVE.name}</h3>
-        <p>{GOOGLE_DRIVE.description}</p>
-        <div className={styles.installed__actions}>
-          <span>
-            <IconButton icon={faTrash} />
-            <IconButton icon={faTools} />
-          </span>
-          <Togglebutton size={40} />
-        </div>
+    <Fragment>
+      <h4>{data?.getAllInstalledApps.length} Apps Installed</h4>
+      <div className={styles.wrapper__apps}>
+        {data?.getAllInstalledApps.map(({ appId: app, isTurnedOn }) => (
+          <article key={app._id} className={styles.installed}>
+            <img src={app.logo!} alt="" className={styles.installed__image} />
+            <div className={styles.installed__content}>
+              <h3>{app.name}</h3>
+              <p>{app.description}</p>
+              <div className={styles.installed__actions}>
+                <span>
+                  <IconButton icon={faTrash} />
+                  <IconButton icon={faTools} />
+                </span>
+                <Togglebutton size={40} checked={isTurnedOn ?? false} />
+              </div>
+            </div>
+          </article>
+        ))}
       </div>
-    </article>
+    </Fragment>
+  );
+};
+
+const RecommendedApps = () => {
+  const { id } = useSpace();
+  const { data } = useQuery(GET_RECOMMENDED_APPS, {
+    variables: {
+      input: {
+        spaceId: id,
+      },
+    },
+  });
+  return (
+    <Fragment>
+      <h4>Recommended</h4>
+      <div className={styles.wrapper__apps}>
+        {data?.getAllRecommendedApps.map(({ appId: app }) => (
+          <article key={app._id} className={styles.recommended}>
+            <img
+              src={GOOGLE_DRIVE.image}
+              alt=""
+              className={styles.recommended__image}
+            />
+            <div className={styles.recommended__content}>
+              <h3>{GOOGLE_DRIVE.name}</h3>
+              <p>{GOOGLE_DRIVE.description}</p>
+              <div className={styles.recommended__actions}>
+                <IconButton
+                  icon={faPlus}
+                  variant="secondary"
+                  size={30}
+                  // onClick={onOpenDrive}
+                />
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </Fragment>
   );
 };
 
 const GoogleDrive = () => {
   const onOpenDrive = useGoogleDrive();
   return (
-    <article className={styles.recommended}>
-      <img
-        src={GOOGLE_DRIVE.image}
-        alt=""
-        className={styles.recommended__image}
-      />
-      <div className={styles.recommended__content}>
-        <h3>{GOOGLE_DRIVE.name}</h3>
-        <p>{GOOGLE_DRIVE.description}</p>
-        <div className={styles.recommended__actions}>
-          <IconButton
-            icon={faPlus}
-            variant="secondary"
-            size={30}
-            onClick={onOpenDrive}
-          />
+    <Fragment>
+      <article className={styles.recommended}>
+        <img
+          src={GOOGLE_DRIVE.image}
+          alt=""
+          className={styles.recommended__image}
+        />
+        <div className={styles.recommended__content}>
+          <h3>{GOOGLE_DRIVE.name}</h3>
+          <p>{GOOGLE_DRIVE.description}</p>
+          <div className={styles.recommended__actions}>
+            <IconButton
+              icon={faPlus}
+              variant="secondary"
+              size={30}
+              onClick={onOpenDrive}
+            />
+          </div>
         </div>
-      </div>
-    </article>
+      </article>
+    </Fragment>
   );
 };
 
