@@ -26,6 +26,7 @@ export interface CreateMeetupInput {
   spaceId: string | undefined;
   title?: string;
   description?: string;
+  everyone?: boolean;
   type: AVMeetupType;
   participants?: CreateMeetupParticipantInput[];
   startTime?: Date;

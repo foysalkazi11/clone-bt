@@ -82,6 +82,7 @@ const CreateMeetupNow = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
       title: value.meetupName,
       description: value.description || "",
       type: AVMeetupType.Meeting,
+      everyone: value.invites === MeetupNowInvitesType.Everyone,
       participants: selectedUsers?.map((user) => ({
         email: user?.email || "",
         id: user?._id,
