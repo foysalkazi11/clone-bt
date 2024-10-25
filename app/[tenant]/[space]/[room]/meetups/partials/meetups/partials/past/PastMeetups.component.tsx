@@ -1,9 +1,14 @@
 import { useQuery } from "@apollo/client";
 import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import React from "react";
 import styles from "./PastMeetups.module.scss";
-import { faCirclePlay } from "@fortawesome/pro-light-svg-icons";
+import {
+  faCalendarDay,
+  faCameraWeb,
+  faCirclePlay,
+  faCommentLines,
+} from "@fortawesome/pro-light-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import {
   MeetUpStatus,
@@ -12,12 +17,22 @@ import {
 import useSpaceMessage from "hooks/api/useSpaceMessage";
 import usePagination from "@atomic/organism/Threads/hooks/usePagination";
 import { PostSkeleton } from "@atomic/organism/Threads/Space/SpaceThread.component";
+import { dateInfo } from "utils/date/getDateDistance";
+import { MeetupTypeEnum } from "@type/graphql";
+import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
+import { useRouter } from "next/navigation";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 const PastMeetups = () => {
   const { space } = useParams();
   const postsRef = React.useRef<HTMLDivElement>(null);
   // Id of the last message of previously fetched list
   const prevPosition = React.useRef("");
+  const router = useRouter();
+  const pathName = usePathname();
+  const navigation = useNavigation();
 
   // const { data, loading } = useQuery(GET_SPACE_MESSAGES, {
   //   variables: { getPastMeetUp: true, space: space as string },
@@ -53,6 +68,44 @@ const PastMeetups = () => {
 
   const meetups = data?.listMessagesForSpace?.items || [];
 
+  const meetIcon = (meetupType: MeetupTypeEnum) => {
+    let icon = faCirclePlay;
+    switch (meetupType) {
+      case MeetupTypeEnum.Meet:
+        icon = faCameraWeb;
+        break;
+      case MeetupTypeEnum.Meeting:
+        icon = faCalendarDay;
+        break;
+
+      default:
+        break;
+    }
+
+    return icon;
+  };
+
+  const navigateToStream = (message: Message) => {
+    const { meetInfo, senderInfo } = message;
+    if (meetInfo?.meetupType === MeetupTypeEnum.MeetNow) {
+      router.push(
+        `${pathName}?${SearchParams.MESSAGE_POINTER}=${message?._id}`,
+      );
+    }
+    if (meetInfo?.meetupType === MeetupTypeEnum.Meet) {
+      router.push(
+        navigation.toSpace({
+          page: routes.library.participants,
+          extension: [senderInfo?._id!, "message"],
+          queryParams: {
+            [SearchParams.MEMBER_NAME]: senderInfo?.displayName!,
+            [SearchParams.MESSAGE_POINTER]: message?._id!,
+          },
+        }),
+      );
+    }
+  };
+
   return (
     <>
       <div id="bottom" ref={bottomRef} />
@@ -64,22 +117,31 @@ const PastMeetups = () => {
           const { meetInfo } = meet;
           return (
             <div key={meet?._id} className={styles.meetup}>
-              <h3>{meetInfo?.name}</h3>
+              <div className="d-flex ai-center gap-10 pb-10">
+                <h3 className={styles.meetup__title}>{meetInfo?.name}</h3>{" "}
+                <span className={styles.meetup__timeAndDate}>
+                  {dateInfo(meetInfo?.createdAt)}
+                </span>
+              </div>
+
               <p>{meetInfo?.description}</p>
               <div className="d-flex ai-center gap-10">
                 {" "}
-                <Icon icon={faCirclePlay} color="primary" />
+                <Icon
+                  icon={meetIcon(meetInfo?.meetupType as MeetupTypeEnum)}
+                  color="primary"
+                />
                 {/* @ts-ignore */}
                 <MeetUpStatus meetInfo={meetInfo} />
                 {/* @ts-ignore */}
                 <ParticipantsView participants={meetInfo?.participants} />
               </div>
-              {/* <MeetupButton
-              onClick={() =>
-                // @ts-ignore
-                handleRedirectMirrorPage(meetup?._id || "", meetup?.spaceId)
-              }
-            /> */}
+              <MeetupButton
+                butText="Stream"
+                icon={faCommentLines}
+                className="mt-10"
+                onClick={() => navigateToStream(meet)}
+              />
             </div>
           );
         })}
