@@ -139,7 +139,6 @@ export const SpaceMenu = () => {
           key={space.slug}
           title={space.name}
           link={navigate.toSpace({
-            spaceType: space.spaceType.toLowerCase(),
             space: space.slug,
             page: routes.library.participants,
           })}

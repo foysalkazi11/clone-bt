@@ -115,11 +115,13 @@ export type ApplicationEditData = {
   logo?: InputMaybe<Scalars["String"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
   redirect_url?: InputMaybe<Scalars["String"]["input"]>;
+  slug?: InputMaybe<Scalars["String"]["input"]>;
   version?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type ApplicationSettingForUser = {
   authentication_url?: InputMaybe<Scalars["String"]["input"]>;
+  installedAt?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
   isAuthenticated?: InputMaybe<Scalars["Boolean"]["input"]>;
   isInstalled?: InputMaybe<Scalars["Boolean"]["input"]>;
   isTurnedOn?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -1097,6 +1099,7 @@ export type NewApplicationInput = {
   logo?: InputMaybe<Scalars["String"]["input"]>;
   name: Scalars["String"]["input"];
   redirect_url?: InputMaybe<Scalars["String"]["input"]>;
+  slug?: InputMaybe<Scalars["String"]["input"]>;
   version?: InputMaybe<Scalars["String"]["input"]>;
 };
 
@@ -5378,6 +5381,7 @@ export type GetAllRecentSpacesQuery = {
       name: string;
       slug: string;
       entityType?: EntityEnum | null;
+      spaceType?: string | null;
       memberCount?: number | null;
       image?: {
         __typename?: "ImageWithHash";
@@ -19077,6 +19081,10 @@ export const GetAllRecentSpacesDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "entityType" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaceType" },
                       },
                       {
                         kind: "Field",
