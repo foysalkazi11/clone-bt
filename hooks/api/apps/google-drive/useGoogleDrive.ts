@@ -14,7 +14,7 @@ const useGoogleDrive = () => {
   const navigation = useNavigation();
 
   const onOpenDrive = async () => {
-    const response = await axios.get("/drive/auth/url", {
+    const response = await axios.get("/google-drive/auth/url", {
       headers: {
         Authorization: token,
         Tenant: tenant,

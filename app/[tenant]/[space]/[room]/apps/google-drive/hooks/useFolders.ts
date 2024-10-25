@@ -16,7 +16,7 @@ const useFolders = (email: string) => {
 
   const fetchChildren = async (nodeId: string): Promise<TreeNode[]> => {
     return await axios
-      .get(`drive/folders/${nodeId}?queryType=folders`, {
+      .get(`google-drive/folders/${nodeId}?queryType=folders`, {
         headers: {
           Authorization: token,
           Tenant: tenant,

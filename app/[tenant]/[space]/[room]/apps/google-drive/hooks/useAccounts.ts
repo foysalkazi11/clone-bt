@@ -15,7 +15,7 @@ const useAccounts = (props?: IUseAccount) => {
   useEffect(() => {
     if (!token) return;
     axios
-      .get("drive/accounts", {
+      .get("google-drive/accounts", {
         headers: {
           Authorization: token,
         },

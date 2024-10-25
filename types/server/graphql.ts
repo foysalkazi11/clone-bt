@@ -106,6 +106,14 @@ export type AddOrRemoveItemsOnAGroupInput = {
   slugs: Array<Scalars["String"]["input"]>;
 };
 
+export type AddToFavoriteListInput = {
+  doAdd?: InputMaybe<Scalars["Boolean"]["input"]>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  page?: InputMaybe<Scalars["Int"]["input"]>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
+};
+
 export type ApplicationEditData = {
   authentication_url?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
@@ -1556,6 +1564,17 @@ export type BreadcrumbQuery = {
   };
 };
 
+export type ApplicationFragment = {
+  __typename?: "Application";
+  _id: string;
+  slug: string;
+  name: string;
+  description: string;
+  logo?: string | null;
+  redirect_url?: string | null;
+  authentication_url?: string | null;
+};
+
 export type InstalledAppsQueryVariables = Exact<{
   input: ApplicationSettingInput;
 }>;
@@ -1569,10 +1588,12 @@ export type InstalledAppsQuery = {
     appId: {
       __typename?: "Application";
       _id: string;
+      slug: string;
+      name: string;
       description: string;
       logo?: string | null;
-      name: string;
       redirect_url?: string | null;
+      authentication_url?: string | null;
     };
   }>;
 };
@@ -1589,11 +1610,12 @@ export type RecommendedAppsQuery = {
     appId: {
       __typename?: "Application";
       _id: string;
-      logo?: string | null;
+      slug: string;
       name: string;
-      authentication_url?: string | null;
-      version?: string | null;
       description: string;
+      logo?: string | null;
+      redirect_url?: string | null;
+      authentication_url?: string | null;
     };
   }>;
 };
@@ -7686,6 +7708,34 @@ export type UserNameQuery = {
   };
 };
 
+export const ApplicationFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Application" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Application" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "logo" } },
+          { kind: "Field", name: { kind: "Name", value: "redirect_url" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "authentication_url" },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<ApplicationFragment, unknown>;
 export const BlogFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -10158,16 +10208,9 @@ export const InstalledAppsDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
                       {
-                        kind: "Field",
-                        name: { kind: "Name", value: "description" },
-                      },
-                      { kind: "Field", name: { kind: "Name", value: "logo" } },
-                      { kind: "Field", name: { kind: "Name", value: "name" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "redirect_url" },
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "Application" },
                       },
                     ],
                   },
@@ -10175,6 +10218,29 @@ export const InstalledAppsDocument = {
                 { kind: "Field", name: { kind: "Name", value: "isTurnedOn" } },
               ],
             },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Application" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Application" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "logo" } },
+          { kind: "Field", name: { kind: "Name", value: "redirect_url" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "authentication_url" },
           },
         ],
       },
@@ -10230,26 +10296,38 @@ export const RecommendedAppsDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
-                      { kind: "Field", name: { kind: "Name", value: "logo" } },
-                      { kind: "Field", name: { kind: "Name", value: "name" } },
                       {
-                        kind: "Field",
-                        name: { kind: "Name", value: "authentication_url" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "version" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "description" },
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "Application" },
                       },
                     ],
                   },
                 },
               ],
             },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Application" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Application" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "logo" } },
+          { kind: "Field", name: { kind: "Name", value: "redirect_url" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "authentication_url" },
           },
         ],
       },

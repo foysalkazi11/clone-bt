@@ -1,4 +1,6 @@
 "use client";
+import { useMutation } from "@apollo/client";
+import { MODIFY_INSTALLED_APP } from "@graphql/apps.graphql";
 import { useUser } from "context/Auth.context";
 import axios from "library/axios";
 import { useSearchParams } from "next/navigation";
@@ -13,7 +15,7 @@ const GoogleDriveIntegration = () => {
     const exchangeCodeForToken = async (code: string) => {
       try {
         const response = await axios.post(
-          "/drive/auth/session",
+          "/google-drive/auth/session",
           {
             code,
           },
@@ -23,12 +25,14 @@ const GoogleDriveIntegration = () => {
             },
           },
         );
+
         const message: FrameMessage = {
           type: "Google_Drive",
           success: true,
           data: { token: response.data.access_token },
           error: null,
         };
+
         window.opener.postMessage(message, window.location.origin);
       } catch (error) {
         const message: FrameMessage = {
@@ -39,7 +43,7 @@ const GoogleDriveIntegration = () => {
         };
         window.opener.postMessage(message, window.location.origin);
       }
-      window.close();
+      // window.close();
     };
     if (code) {
       exchangeCodeForToken(code);

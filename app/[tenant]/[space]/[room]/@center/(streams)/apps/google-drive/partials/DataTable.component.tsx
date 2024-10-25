@@ -149,7 +149,7 @@ const columns = [
                 isSelected: false,
                 handler: () => {
                   axios.post(
-                    "drive/add-shelf",
+                    "google-drive/add-shelf",
                     {
                       fileId: info.row.original.id,
                       shelfId: folder._id,
