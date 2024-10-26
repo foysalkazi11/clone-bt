@@ -15,6 +15,7 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import useGoogleDrive from "hooks/api/apps/google-drive/useGoogleDrive";
+import useInstallApps from "../../hooks/useInstallApps";
 
 const ConfigureApp = () => {
   const users = useAccounts();
@@ -83,18 +84,18 @@ const About = () => {
 
 const Settings = (props: { users: Account[] }) => {
   const { users } = props;
-  const onAddGoogleAccount = useGoogleDrive();
+  const onInstallGoogleDrive = useGoogleDrive();
   return (
     <section className={styles.settings}>
-      <button className={styles.settings__add} onClick={onAddGoogleAccount}>
+      <button className={styles.settings__add} onClick={onInstallGoogleDrive}>
         <Icon icon={faPlus} color="secondary" /> Add a Google Drive
       </button>
       <ul className={styles.settings__users}>
         {users.map((user) => (
-          <li key={user.email}>
+          <li key={user.appId}>
             <h3>
               <Icon icon={faEnvelope} color="secondary" size={20} />{" "}
-              {user.email}
+              {user.appId}
             </h3>
             <IconButton icon={faEllipsisV} />
           </li>

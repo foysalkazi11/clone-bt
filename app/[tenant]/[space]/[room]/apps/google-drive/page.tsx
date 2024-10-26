@@ -2,7 +2,7 @@
 
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import { faPlus } from "@fortawesome/pro-light-svg-icons";
+import { faGear, faPlus } from "@fortawesome/pro-light-svg-icons";
 import { GOOGLE_DRIVE } from "data/apps";
 import React, { Fragment, useState } from "react";
 import DynamicTreeView from "./partials/Treeview";
@@ -13,6 +13,7 @@ import useAccounts from "./hooks/useAccounts";
 import { useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import Link from "next/link";
 
 const GoogleDrivePanel = () => {
   const [email, setEmail] = useState("");
@@ -33,14 +34,21 @@ const GoogleDrivePanel = () => {
 
   const users = useAccounts({
     onCompleted: (accounts) => {
-      onChangeAccount(accounts[0].email);
+      onChangeAccount(accounts[0].appId);
     },
   });
 
   return (
     <Fragment>
       <Actionbar title={GOOGLE_DRIVE.name} image={GOOGLE_DRIVE.image}>
-        <IconButton icon={faPlus} variant="outline" />
+        <Link
+          href={navigation.toSpace({
+            page: routes.library.apps,
+            extension: ["google-drive", "configure"],
+          })}
+        >
+          <IconButton icon={faGear} variant="outline" />
+        </Link>
       </Actionbar>
       <section className={styles.wrapper}>
         <Dropdown
@@ -48,7 +56,7 @@ const GoogleDrivePanel = () => {
           label="Select Drive"
           value={email}
           onChange={(e) => onChangeAccount(e.target.value)}
-          options={users.map((user) => ({ id: user.email, value: user.email }))}
+          options={users.map((user) => ({ id: user.appId, value: user.appId }))}
         />
         <hr />
         <DynamicTreeView email={email} />

@@ -3,7 +3,7 @@ import axios from "library/axios";
 import React, { useCallback, useEffect, useState } from "react";
 
 export interface Account {
-  email: string;
+  appId: string;
 }
 interface IUseAccount {
   onCompleted?: (accounts: Account[]) => void;

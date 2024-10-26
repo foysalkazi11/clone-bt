@@ -28,6 +28,7 @@ import {
   RecommendedAppsQuery,
 } from "../../../../../../../types/server/graphql";
 import { useRouter } from "next/navigation";
+import useInstallApps from "../../hooks/useInstallApps";
 
 const ManageApps = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -96,12 +97,6 @@ const InstalledApps = () => {
 
 const RecommendedApps = () => {
   const { id } = useSpace();
-  const { token } = useUser();
-  const { slug: tenant } = useTenant();
-
-  const router = useRouter();
-  const navigation = useNavigation();
-
   const { data } = useQuery(GET_RECOMMENDED_APPS, {
     variables: {
       input: {
@@ -109,85 +104,8 @@ const RecommendedApps = () => {
       },
     },
   });
-  const [installApp] = useMutation(MODIFY_INSTALLED_APP);
 
-  const onInstallApp = async (appId: string, app: ApplicationFragment) => {
-    const response = await axios.get(`/${app.slug}/auth/url`, {
-      headers: {
-        Authorization: token,
-        Tenant: tenant,
-      },
-    });
-    const url = response.data.data.url;
-
-    if (typeof window !== "undefined") {
-      const width = 600;
-      const height = 800;
-
-      // Calculate the position for centering the popup
-      const left = (screen.width - width) / 2;
-      const top = (screen.height - height) / 2;
-
-      // Construct the window features string
-      const features = `width=${width},height=${height},top=${top},left=${left}`;
-
-      sessionStorage.setItem("appSettingId", appId);
-
-      const title = app.name;
-      const popupWindow = window.open(url, title, features);
-
-      if (popupWindow) {
-        window.addEventListener("message", handlePopupMessage);
-        popupWindow.onload = function () {
-          // Access the document of the new window
-          let body = popupWindow.document.body;
-
-          // Get the size of the content
-          let contentWidth = body.scrollWidth;
-          let contentHeight = body.scrollHeight;
-
-          // Resize the window based on content size
-          popupWindow.resizeTo(contentWidth, contentHeight);
-        };
-      }
-    }
-  };
-
-  const handlePopupMessage = useCallback(
-    async (event: MessageEvent) => {
-      const expectedOrigin = window.location.origin;
-      if (event.origin === expectedOrigin) {
-        const { type, success, data, error } = event.data as FrameMessage;
-        if (!success) return console.log(error.message);
-        if (type === "Google_Drive") {
-          await installApp({
-            variables: {
-              input: {
-                spaceId: id,
-                appSettingId: sessionStorage.getItem("appSettingId")!,
-                data: {
-                  isInstalled: true,
-                  isTurnedOn: true,
-                  isAuthenticated: true,
-                },
-              },
-            },
-          });
-          sessionStorage.removeItem("appSettingId");
-          localStorage.setItem("drive_token", data.token);
-          router.push(
-            navigation.toSpace({
-              page: routes.library.apps,
-              extension: ["google-drive", "configure"],
-            }),
-          );
-        }
-      } else {
-        console.error("Origin mismatch: Ignoring message");
-      }
-    },
-    [id, installApp, navigation, router],
-  );
+  const onInstallApp = useInstallApps();
 
   return (
     <Fragment>
