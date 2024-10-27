@@ -1950,6 +1950,74 @@ export type ViewItemsInAUserGroupQuery = {
   };
 };
 
+export type CancelRequestSpaceAccessMutationVariables = Exact<{
+  input: RequestAccessInput;
+}>;
+
+export type CancelRequestSpaceAccessMutation = {
+  __typename?: "Mutation";
+  cancelRequestSpaceAccess: string;
+};
+
+export type GetAllFavoriteEntitiesQueryVariables = Exact<{
+  input: GetSpaceInput;
+}>;
+
+export type GetAllFavoriteEntitiesQuery = {
+  __typename?: "Query";
+  getAllFavoriteEntities: {
+    __typename?: "EntitiesWithPagination";
+    total: number;
+    entities: Array<{
+      __typename?: "EntityType";
+      _id: string;
+      name: string;
+      slug: string;
+      entityType?: EntityEnum | null;
+      spaceType?: string | null;
+      memberCount?: number | null;
+      image?: {
+        __typename?: "ImageWithHash";
+        hash?: string | null;
+        url?: string | null;
+      } | null;
+      room?: {
+        __typename?: "BasicRoom";
+        slug: string;
+        name: string;
+        _id?: string | null;
+      } | null;
+      space?: {
+        __typename?: "BasicSpace";
+        _id: string;
+        slug: string;
+        name: string;
+      } | null;
+    }>;
+  };
+};
+
+export type ToggleFavouriteMutationVariables = Exact<{
+  input: AddToFavoriteListInput;
+}>;
+
+export type ToggleFavouriteMutation = {
+  __typename?: "Mutation";
+  addOrRemoveAnEntityToFavoriteList: {
+    __typename?: "EntitiesWithPagination";
+    entities: Array<{ __typename?: "EntityType"; _id: string }>;
+  };
+};
+
+export type GetFavouriteStatusQueryVariables = Exact<{
+  input: SpaceHubSettingInput;
+}>;
+
+export type GetFavouriteStatusQuery = {
+  __typename?: "Query";
+  checkIfItemAddedToFavoriteList: boolean;
+};
+
 export type ContentFragment = {
   __typename?: "MediaDataType";
   _id: string;
@@ -11477,6 +11545,302 @@ export const ViewItemsInAUserGroupDocument = {
 } as unknown as DocumentNode<
   ViewItemsInAUserGroupQuery,
   ViewItemsInAUserGroupQueryVariables
+>;
+export const CancelRequestSpaceAccessDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "CancelRequestSpaceAccess" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "RequestAccessInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "cancelRequestSpaceAccess" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  CancelRequestSpaceAccessMutation,
+  CancelRequestSpaceAccessMutationVariables
+>;
+export const GetAllFavoriteEntitiesDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAllFavoriteEntities" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetSpaceInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllFavoriteEntities" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "entities" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      { kind: "Field", name: { kind: "Name", value: "slug" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "entityType" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaceType" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "image" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "hash" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "url" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "memberCount" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "room" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "slug" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "name" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "space" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "slug" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "name" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "total" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetAllFavoriteEntitiesQuery,
+  GetAllFavoriteEntitiesQueryVariables
+>;
+export const ToggleFavouriteDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "ToggleFavourite" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "AddToFavoriteListInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "addOrRemoveAnEntityToFavoriteList" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "entities" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  ToggleFavouriteMutation,
+  ToggleFavouriteMutationVariables
+>;
+export const GetFavouriteStatusDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetFavouriteStatus" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "SpaceHubSettingInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "checkIfItemAddedToFavoriteList" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetFavouriteStatusQuery,
+  GetFavouriteStatusQueryVariables
 >;
 export const ContentsDocument = {
   kind: "Document",

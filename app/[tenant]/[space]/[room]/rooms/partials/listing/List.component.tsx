@@ -34,6 +34,7 @@ import { faEllipsisV, faUsers } from "@fortawesome/pro-regular-svg-icons";
 import RequestAccess from "@atomic/organism/Alert/RequestAccess.component";
 import { JOIN_PRIVATE_SPACE_REQUEST } from "@graphql/space.graphql";
 import { useRouter } from "next/navigation";
+import { CANCEL_JOIN_REQUEST } from "@graphql/component/Authorization.graphql";
 
 type TRoom = GetAllRoomsQuery["getAllSpaceRooms"][number];
 const numberArray = createNumArray(5);
@@ -58,6 +59,8 @@ const RoomList = ({ showForm }: RoomListProps) => {
     },
   });
   const [onRequestPrivate] = useMutation(JOIN_PRIVATE_SPACE_REQUEST);
+  const [onCancelRequest] = useMutation(CANCEL_JOIN_REQUEST);
+
   const showJoinRoomModal = (room: TRoom) => setRequestingRoom(room);
   const onJoinPrivateRoom = (notes: string) => {
     onRequestPrivate({
@@ -66,6 +69,16 @@ const RoomList = ({ showForm }: RoomListProps) => {
           spaceId: requestingRoom?.spaceId?.slug!,
           note: notes,
           roomId: requestingRoom?.slug,
+        },
+      },
+    });
+  };
+  const onCancelPrivateRequest = (spaceId: string, roomId: string) => {
+    onCancelRequest({
+      variables: {
+        input: {
+          spaceId,
+          roomId,
         },
       },
     });
@@ -114,6 +127,7 @@ const RoomList = ({ showForm }: RoomListProps) => {
               key={room?._id}
               {...room}
               onShowJoinRequest={showJoinRoomModal}
+              onCancelRequest={onCancelPrivateRequest}
             />
           ))
         )}
@@ -127,6 +141,7 @@ const RoomListSkeleton = () =>
 
 interface RoomProps {
   onShowJoinRequest: (room: TRoom) => void;
+  onCancelRequest: (spaceId: string, roomId: string) => void;
 }
 const Room = (props: RoomProps & TRoom) => {
   const isMobile = useMediaQuery("md");
@@ -142,6 +157,7 @@ const Room = (props: RoomProps & TRoom) => {
     accessStatus,
     participantCount,
     onShowJoinRequest,
+    onCancelRequest,
   } = props;
 
   const onRoomEnter = () => {
@@ -172,7 +188,7 @@ const Room = (props: RoomProps & TRoom) => {
               ? [
                   {
                     title: "Cancel Request",
-                    handler() {},
+                    handler: () => onCancelRequest(spaceId?.slug!, slug),
                   },
                 ]
               : []),

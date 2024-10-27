@@ -16,6 +16,7 @@ import { faDoorOpen } from "@fortawesome/pro-light-svg-icons";
 import Link from "next/link";
 import { useTenant } from "context/Tenant.context";
 import routes from "routes";
+import { GET_ALL_FAVOURITES } from "@graphql/component/Favourite.graphql";
 
 const QuickNavigation = () => {
   const [opened, setOpened] = useState(false);
@@ -41,7 +42,15 @@ export default QuickNavigation;
 
 const Drawer = () => {
   const { slug: tenant } = useTenant();
-  const { data } = useQuery(GET_ALL_RECENT_SPACES, {
+  const { data: recent } = useQuery(GET_ALL_RECENT_SPACES, {
+    variables: {
+      input: {
+        limit: 8,
+        page: 1,
+      },
+    },
+  });
+  const { data: favourites } = useQuery(GET_ALL_FAVOURITES, {
     variables: {
       input: {
         limit: 8,
@@ -59,7 +68,7 @@ const Drawer = () => {
         Recent <Icon icon={faClock} />
       </h3>
       <ul className={styles.drawer__menu}>
-        {data?.getAllRecentEntities.spaces.map((space) => {
+        {recent?.getAllRecentEntities.spaces.map((space) => {
           const isRoom = space.entityType === EntityEnum.Room;
           const url = isRoom
             ? `/${tenant}/${space.space?.slug}/${routes.library.rooms}/${space.slug}/${routes.library.participants}`
@@ -82,7 +91,7 @@ const Drawer = () => {
         Favorite <Icon icon={faStar} />
       </h3>
       <ul className={styles.drawer__menu}>
-        {data?.getAllRecentEntities.spaces.map((space) => (
+        {favourites?.getAllFavoriteEntities.entities.map((space) => (
           <li key={space._id}>
             <Icon
               className={styles.link__icon}
@@ -92,7 +101,7 @@ const Drawer = () => {
                   : SPACE_ICON[space.spaceType!]
               }
               size={20}
-            />{" "}
+            />
             {space.name}
           </li>
         ))}
