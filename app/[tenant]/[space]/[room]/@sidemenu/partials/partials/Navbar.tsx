@@ -32,9 +32,9 @@ import {
 } from "@graphql/space.graphql";
 import RequestAccess from "@atomic/organism/Alert/RequestAccess.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import TippyTooltip from "library/tippy";
 import PublicJoin from "@atomic/organism/Alert/PublicJoin.component";
 import { useRouter } from "next/navigation";
+import TippyTooltip from "library/tippy";
 
 type GlobalSpace = RecommendedSpaceListQuery["getAllSpaces"]["spaces"][number];
 const globalVariables: RecommendedSpaceListQueryVariables = {
@@ -205,8 +205,10 @@ export const SpaceMenu = () => {
                 {isPrivate && <Icon icon={faLock} size={12} className="ml-5" />}
               </h4>
               {space.description && (
-                <TippyTooltip content={"description"}>
-                  <Icon className={styles.link__info} icon={faInfoCircle} />
+                <TippyTooltip content={space.description}>
+                  <i className={styles.link__info}>
+                    <Icon icon={faInfoCircle} />
+                  </i>
                 </TippyTooltip>
               )}
             </a>

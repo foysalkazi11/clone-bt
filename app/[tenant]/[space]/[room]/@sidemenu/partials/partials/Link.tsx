@@ -58,11 +58,6 @@ const Link = (props: LinkProps) => {
       {notification && +notification !== 0 ? (
         <span className={styles.link__notification}>{notification}</span>
       ) : null}
-      {description && (
-        <TippyTooltip content={"description"}>
-          <Icon className={styles.link__info} icon={faInfoCircle} />
-        </TippyTooltip>
-      )}
     </Anchor>
   );
 };

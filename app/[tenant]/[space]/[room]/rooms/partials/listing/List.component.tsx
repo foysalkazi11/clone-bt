@@ -35,6 +35,8 @@ import RequestAccess from "@atomic/organism/Alert/RequestAccess.component";
 import { JOIN_PRIVATE_SPACE_REQUEST } from "@graphql/space.graphql";
 import { useRouter } from "next/navigation";
 import { CANCEL_JOIN_REQUEST } from "@graphql/component/Authorization.graphql";
+import TippyTooltip from "library/tippy";
+import { faInfoCircle } from "@fortawesome/pro-solid-svg-icons";
 
 type TRoom = GetAllRoomsQuery["getAllSpaceRooms"][number];
 const numberArray = createNumArray(5);
@@ -208,29 +210,36 @@ const Room = (props: RoomProps & TRoom) => {
     <article className={styles.room}>
       <header className={styles.room__header}>
         <h3>{name}</h3>
-        <Menu
-          items={[
-            {
-              title: "Copy Room Link",
-              handler(value) {},
-            },
-            ...(accessStatus === AccessStatus.Pending
-              ? [
-                  {
-                    title: "Cancel Request",
-                    handler: () =>
-                      onCancelRequest(
-                        `${__typename}:${_id}`,
-                        spaceId?.slug!,
-                        slug,
-                      ),
-                  },
-                ]
-              : []),
-          ]}
-        >
-          <IconButton icon={faEllipsisV} />
-        </Menu>
+        <span className="flex ai-center">
+          <TippyTooltip content={description}>
+            <i>
+              <Icon icon={faInfoCircle} size={18} />
+            </i>
+          </TippyTooltip>
+          <Menu
+            items={[
+              {
+                title: "Copy Room Link",
+                handler(value) {},
+              },
+              ...(accessStatus === AccessStatus.Pending
+                ? [
+                    {
+                      title: "Cancel Request",
+                      handler: () =>
+                        onCancelRequest(
+                          `${__typename}:${_id}`,
+                          spaceId?.slug!,
+                          slug,
+                        ),
+                    },
+                  ]
+                : []),
+            ]}
+          >
+            <IconButton icon={faEllipsisV} />
+          </Menu>
+        </span>
       </header>
       <p>{description}</p>
       <div className={styles.room__action}>
