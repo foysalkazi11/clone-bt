@@ -71,15 +71,43 @@ const RoomList = ({ showForm }: RoomListProps) => {
           roomId: requestingRoom?.slug,
         },
       },
+      update: (cache) => {
+        cache.modify({
+          id: cache.identify({
+            __typename: requestingRoom?.__typename,
+            id: requestingRoom?._id,
+          }),
+          fields: {
+            accessStatus() {
+              return AccessStatus.Pending;
+            },
+          },
+        });
+      },
     });
   };
-  const onCancelPrivateRequest = (spaceId: string, roomId: string) => {
+  const onCancelPrivateRequest = (
+    cacheId: string,
+    spaceId: string,
+    roomId: string,
+  ) => {
     onCancelRequest({
       variables: {
         input: {
           spaceId,
           roomId,
         },
+      },
+      update: (cache) => {
+        console.log(cacheId);
+        cache.modify({
+          id: cacheId,
+          fields: {
+            accessStatus() {
+              return AccessStatus.Request;
+            },
+          },
+        });
       },
     });
   };
@@ -141,7 +169,7 @@ const RoomListSkeleton = () =>
 
 interface RoomProps {
   onShowJoinRequest: (room: TRoom) => void;
-  onCancelRequest: (spaceId: string, roomId: string) => void;
+  onCancelRequest: (cacheId: string, spaceId: string, roomId: string) => void;
 }
 const Room = (props: RoomProps & TRoom) => {
   const isMobile = useMediaQuery("md");
@@ -150,6 +178,8 @@ const Room = (props: RoomProps & TRoom) => {
 
   const navigation = useNavigation();
   const {
+    __typename,
+    _id,
     slug,
     name,
     description,
@@ -188,7 +218,12 @@ const Room = (props: RoomProps & TRoom) => {
               ? [
                   {
                     title: "Cancel Request",
-                    handler: () => onCancelRequest(spaceId?.slug!, slug),
+                    handler: () =>
+                      onCancelRequest(
+                        `${__typename}:${_id}`,
+                        spaceId?.slug!,
+                        slug,
+                      ),
                   },
                 ]
               : []),
