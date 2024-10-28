@@ -11,6 +11,7 @@ import {
 import {
   NotificationsQuery,
   RecommendedSpaceListQuery,
+  RecommendedSpaceListQueryVariables,
   SpaceAccessEnum,
 } from "@type/graphql";
 import { SPACE_ICON } from "data/spaces";
@@ -33,10 +34,17 @@ import RequestAccess from "@atomic/organism/Alert/RequestAccess.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import TippyTooltip from "library/tippy";
 import PublicJoin from "@atomic/organism/Alert/PublicJoin.component";
+import { useRouter } from "next/navigation";
 
 type GlobalSpace = RecommendedSpaceListQuery["getAllSpaces"]["spaces"][number];
+const globalVariables: RecommendedSpaceListQueryVariables = {
+  input: {
+    page: 1,
+  },
+};
 export const SpaceMenu = () => {
   const navigate = useNavigation();
+  const router = useRouter();
   const { id, isHome } = useSpace();
 
   const [requestingSpace, setRequestingSpace] = useState<GlobalSpace | null>(
@@ -47,16 +55,12 @@ export const SpaceMenu = () => {
     useQuery(GET_MY_SPACE_LIST);
   const { data: globalSpaces, loading: globalSpacesLoading } = useQuery(
     GET_GLOBAL_SPACE_LIST,
-    {
-      variables: {
-        input: {
-          page: 1,
-        },
-      },
-    },
+    { variables: globalVariables },
   );
 
-  const [onJoinPublic] = useMutation(JOIN_SPACE);
+  const [onJoinPublic] = useMutation(JOIN_SPACE, {
+    refetchQueries: [GET_GLOBAL_SPACE_LIST],
+  });
   const [onRequestPrivate] = useMutation(JOIN_PRIVATE_SPACE_REQUEST);
 
   const onJoinPublicSpace = async () => {
@@ -69,6 +73,40 @@ export const SpaceMenu = () => {
     onJoinPublic({
       variables: {
         spaceId: requestingSpace.slug,
+      },
+      update: (cache) => {
+        cache.writeQuery({
+          query: GET_MY_SPACE_LIST,
+          data: {
+            getMySpaces: [...myspaces?.getMySpaces!, requestingSpace],
+          },
+        });
+        // console.log({
+        //   ...globalSpaces?.getAllSpaces,
+        //   spaces: globalSpaces!.getAllSpaces.spaces.filter(
+        //     (space) => space.slug !== requestingSpace.slug,
+        //   ),
+        // });
+        // cache.writeQuery({
+        //   query: GET_GLOBAL_SPACE_LIST,
+        //   variables: globalVariables,
+        //   data: {
+        //     getAllSpaces: {
+        //       ...globalSpaces?.getAllSpaces,
+        //       spaces: globalSpaces!.getAllSpaces.spaces.filter(
+        //         (space) => space.slug !== requestingSpace.slug,
+        //       ),
+        //     },
+        //   },
+        // });
+      },
+      onCompleted: () => {
+        router.push(
+          navigate.toSpace({
+            space: requestingSpace.slug,
+            page: routes.library.participants,
+          }),
+        );
       },
     });
   };
