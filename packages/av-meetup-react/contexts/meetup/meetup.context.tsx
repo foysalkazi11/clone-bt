@@ -27,6 +27,7 @@ const defaultState: MeetupState = {
   activeDeviceMap: {
     microphone: undefined,
     camera: undefined,
+    speaker: undefined,
   },
   localTracks: [],
 };
@@ -86,6 +87,9 @@ const defaultActions: MeetupActions = {
     console.log(deviceId);
   },
   switchMicrophoneDevice(deviceId: string) {
+    console.log(deviceId);
+  },
+  switchSpeakerDevice(deviceId: string) {
     console.log(deviceId);
   },
   updateCanvasSubject(newCanvasData: CanvasAction) {

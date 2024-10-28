@@ -9,6 +9,7 @@ import {
 } from "livekit-client";
 import { MeetupParticipantMetadata } from "@av-meetup-react/types";
 import { AVMeetupParticipantRoleType } from "@av-meetup-core/enums";
+import { defaultPermissions } from "@av-meetup-react/contexts/meetup-participant/meetup-participant.context";
 
 export function useParticipantState(participant: Participant) {
   const [isAudioEnabled, setIsAudioEnabled] = useState<boolean>(false);
@@ -55,6 +56,7 @@ export function useParticipantState(participant: Participant) {
     firstName: "",
     lastName: "",
     email: "",
+    permissions: defaultPermissions
   });
 
   const getParticipantMetadata = useCallback(() => {

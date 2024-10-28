@@ -5,6 +5,7 @@ import {
   VideoTrack,
 } from 'livekit-client';
 import { AVMeetupParticipantRoleType } from '@av-meetup-core/enums';
+import { AVPermissions } from "@av-meetup-core/types";
 
 export interface ParticipantState {
   isAudioEnabled: boolean;
@@ -34,5 +35,6 @@ export interface MeetupParticipantMetadata {
   firstName: string;
   lastName: string;
   email: string;
-  [key: string]: string;
+  permissions: AVPermissions;
+  [key: string]: string | AVPermissions;
 }
