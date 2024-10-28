@@ -41,13 +41,7 @@
     > span {
       @include flex(c);
       > svg {
-        margin-right: 1rem;
-      }
-      > i {
-        padding: 0 1rem;
-        &:not(:last-child) {
-          border-right: 1px solid var(--foreground-dark);
-        }
+        margin-right: 5px;
       }
     }
     button {

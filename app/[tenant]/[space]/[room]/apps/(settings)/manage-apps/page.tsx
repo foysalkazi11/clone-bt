@@ -18,16 +18,9 @@ import { useMutation, useQuery } from "@apollo/client";
 import {
   GET_ALL_INSTALLED_APPS,
   GET_RECOMMENDED_APPS,
-  MODIFY_INSTALLED_APP,
 } from "@graphql/apps.graphql";
+
 import { useSpace } from "context/Space.context";
-import { useTenant } from "context/Tenant.context";
-import { useUser } from "context/Auth.context";
-import {
-  ApplicationFragment,
-  RecommendedAppsQuery,
-} from "../../../../../../../types/server/graphql";
-import { useRouter } from "next/navigation";
 import useInstallApps from "../../hooks/useInstallApps";
 
 const ManageApps = () => {

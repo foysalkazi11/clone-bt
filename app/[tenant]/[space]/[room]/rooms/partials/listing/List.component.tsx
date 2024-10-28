@@ -36,7 +36,7 @@ import { JOIN_PRIVATE_SPACE_REQUEST } from "@graphql/space.graphql";
 import { useRouter } from "next/navigation";
 import { CANCEL_JOIN_REQUEST } from "@graphql/component/Authorization.graphql";
 import TippyTooltip from "library/tippy";
-import { faInfoCircle } from "@fortawesome/pro-solid-svg-icons";
+import { faInfoCircle, faLock } from "@fortawesome/pro-solid-svg-icons";
 
 type TRoom = GetAllRoomsQuery["getAllSpaceRooms"][number];
 const numberArray = createNumArray(5);
@@ -209,7 +209,18 @@ const Room = (props: RoomProps & TRoom) => {
   return (
     <article className={styles.room}>
       <header className={styles.room__header}>
-        <h3>{name}</h3>
+        <h3>
+          {name}
+          {accessStatus === AccessStatus.Request && (
+            <Icon
+              icon={faLock}
+              size={12}
+              color="gray"
+              className="ml-5"
+              style={{ transform: "translateY(-2px)" }}
+            />
+          )}
+        </h3>
         <span className="flex ai-center">
           <TippyTooltip content={description}>
             <i>
@@ -246,7 +257,6 @@ const Room = (props: RoomProps & TRoom) => {
         <span>
           <Icon icon={faUsers} size={15} />
           <i>{participantCount}</i>
-          <i>2</i>
         </span>
         <button onClick={onRoomEnter}>
           {accessStatus?.toLowerCase()}
