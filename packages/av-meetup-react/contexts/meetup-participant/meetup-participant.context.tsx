@@ -4,6 +4,27 @@ import { createContext } from 'react';
 import { ParticipantState } from '../../types';
 import { AVMeetupParticipantRoleType } from '@av-meetup-core/enums';
 
+export const defaultPermissions = {
+  canAddParticipants: false,
+  canRemoveParticipants: false,
+  canEnableCamera: false,
+  canDisableCamera: false,
+  canEnableMicrophone: false,
+  canDisableMicrophone: false,
+  canMuteParticipantAudio: false,
+  canMuteParticipantVideo: false,
+  canPassMic: false,
+  canPassVideo: false,
+  canShareScreen: false,
+  canManageBreakoutRooms: false,
+  canCreateShelf: false,
+  canAddToShelf: false,
+  canManageLayouts: false,
+  canAddOffers: false,
+  canCreateBlog: false,
+  canCreateCanvasPages: false,
+};
+
 const defaultState: ParticipantState = {
   isAudioEnabled: false,
   isAudioMuted: false,
@@ -19,6 +40,7 @@ const defaultState: ParticipantState = {
     firstName: '',
     lastName: '',
     email: '',
+    permissions: defaultPermissions,
   },
 };
 

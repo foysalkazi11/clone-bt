@@ -77,6 +77,7 @@ export interface MeetupActions {
   disableCanvas(): void;
   switchCameraDevice(deviceId: string): void;
   switchMicrophoneDevice(deviceId: string): void;
+  switchSpeakerDevice(deviceId: string): void;
   updateCanvasSubject(newCanvasData: CanvasAction): void;
 }
 

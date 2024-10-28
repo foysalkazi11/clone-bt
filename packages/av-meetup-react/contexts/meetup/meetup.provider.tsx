@@ -20,7 +20,7 @@ import {
   MeetupParticipantMetadata,
   MeetupState,
   AVPermissions,
-  AVStorageMap,
+  AVStorageMap, AVSessionUpdateState,
 } from "../../types";
 import { decoder, encoder } from "../../utility/helpers";
 import { MeetupContext } from "./meetup.context";
@@ -57,6 +57,7 @@ export class MeetupProvider extends Component<
       activeDeviceMap: {
         camera: undefined,
         microphone: undefined,
+        speaker: undefined,
       },
       localTracks: [],
     },
@@ -128,6 +129,7 @@ export class MeetupProvider extends Component<
       disableCanvas: this.disableCanvas.bind(this),
       switchCameraDevice: this.switchCameraDevice.bind(this),
       switchMicrophoneDevice: this.switchMicrophoneDevice.bind(this),
+      switchSpeakerDevice: this.switchSpeakerDevice.bind(this),
       updateCanvasSubject: this.updateCanvasSubject.bind(this),
     };
   }
@@ -151,6 +153,10 @@ export class MeetupProvider extends Component<
           isActive: true,
           isCameraEnabled: participantSession.isCameraEnabled,
           isMicrophoneEnabled: participantSession.isMicrophoneEnabled,
+          activeDeviceMap: {
+            camera: participantSession.defaultCamera,
+            microphone: participantSession.defaultMicrophone,
+          },
         },
       }));
     }
@@ -189,13 +195,13 @@ export class MeetupProvider extends Component<
           },
         }));
 
-        this.storage.setItem("session-state", {
-          isCameraEnabled: this.state.externalState.isCameraEnabled,
-          isMicrophoneEnabled: this.state.externalState.isMicrophoneEnabled,
-          defaultCamera: this.state.externalState.activeDeviceMap.camera,
-          defaultMicrophone:
-            this.state.externalState.activeDeviceMap.microphone,
-        });
+        const participantSession = this.storage.getItem('session-state');
+        if (participantSession?.isMicrophoneEnabled) {
+          await this.enableMicrophone();
+        }
+        if (participantSession?.isCameraEnabled) {
+          await this.enableCamera();
+        }
 
         this.setState((prevState) => ({
           externalState: {
@@ -239,15 +245,6 @@ export class MeetupProvider extends Component<
             ...permissions,
           },
         }));
-
-        this.storage.setItem("session-state", {
-          isCameraEnabled: this.state.externalState.isCameraEnabled,
-          isMicrophoneEnabled: this.state.externalState.isMicrophoneEnabled,
-          defaultCamera: this.state.externalState.activeDeviceMap.camera,
-          defaultMicrophone:
-            this.state.externalState.activeDeviceMap.microphone,
-          defaultSpeaker: this.state.externalState.activeDeviceMap.speaker,
-        });
 
         this.setState((prevState) => ({
           externalState: {
@@ -409,6 +406,28 @@ export class MeetupProvider extends Component<
     }
   }
 
+  updateSessionState({
+     isCameraEnabled,
+     isMicrophoneEnabled,
+     defaultCamera,
+     defaultMicrophone,
+     defaultSpeaker,
+   }: AVSessionUpdateState) {
+    this.storage.setItem('session-state', {
+      isCameraEnabled:
+        isCameraEnabled ?? this.state.externalState.isCameraEnabled,
+      isMicrophoneEnabled:
+        isMicrophoneEnabled ?? this.state.externalState.isMicrophoneEnabled,
+      defaultCamera:
+        defaultCamera ?? this.state.externalState.activeDeviceMap.camera,
+      defaultMicrophone:
+        defaultMicrophone ??
+        this.state.externalState.activeDeviceMap.microphone,
+      defaultSpeaker:
+        defaultSpeaker ?? this.state.externalState.activeDeviceMap.speaker,
+    });
+  }
+
   async getLocalTracks(): Promise<LocalTrack[]> {
     const { localTracks } = await this.getRoomAndLocalTracks();
     return localTracks;
@@ -459,7 +478,7 @@ export class MeetupProvider extends Component<
           new Room({
             stopLocalTrackOnUnpublish: true,
           });
-
+        const participantSession = this.storage.getItem('session-state');
         const audioInputDevices = await Room.getLocalDevices(
           "audioinput",
           true,
@@ -493,9 +512,13 @@ export class MeetupProvider extends Component<
         );
         const isMicrophoneEnabled = audioTrack ? !audioTrack.isMuted : false;
 
-        this.storage.setItem("session-state", {
-          isCameraEnabled: isCameraEnabled,
-          isMicrophoneEnabled: isMicrophoneEnabled,
+        this.updateSessionState({
+          isCameraEnabled,
+          isMicrophoneEnabled,
+          defaultCamera:
+            participantSession?.defaultCamera ?? videoDevice?.deviceId,
+          defaultMicrophone:
+            participantSession?.defaultMicrophone ?? audioDevice?.deviceId,
         });
         this.setState(
           (state) => ({
@@ -601,6 +624,7 @@ export class MeetupProvider extends Component<
             ? { deviceId: { exact: videoDevice.deviceId } }
             : false,
         };
+        const participantSession = this.storage.getItem('session-state');
 
         // Create new video track
         const newVideoTracks =
@@ -609,9 +633,10 @@ export class MeetupProvider extends Component<
           (item) => item.kind === Track.Kind.Video,
         );
         const isCameraEnabled = videoTrack ? !videoTrack.isMuted : false;
-        this.storage.setItem("session-state", {
-          isCameraEnabled: isCameraEnabled,
-          isMicrophoneEnabled: this.state.externalState.isMicrophoneEnabled,
+        this.updateSessionState({
+          isCameraEnabled,
+          defaultCamera:
+            participantSession?.defaultCamera ?? videoDevice?.deviceId,
         });
         const localTracks = [...existingLocalTracks, ...newVideoTracks];
 
@@ -664,7 +689,7 @@ export class MeetupProvider extends Component<
             return;
           }
         }
-
+        const participantSession = this.storage.getItem('session-state');
         // Create a new room if not existing
         const room =
           existingRoom ?? new Room({ stopLocalTrackOnUnpublish: true });
@@ -691,11 +716,11 @@ export class MeetupProvider extends Component<
           (item) => item.kind === Track.Kind.Audio,
         );
         const isMicrophoneEnabled = audioTrack ? !audioTrack.isMuted : false;
-        this.storage.setItem("session-state", {
-          isCameraEnabled: this.state.externalState.isCameraEnabled,
-          isMicrophoneEnabled: isMicrophoneEnabled,
+        this.updateSessionState({
+          isMicrophoneEnabled,
+          defaultMicrophone:
+            participantSession?.defaultMicrophone ?? audioDevice?.deviceId,
         });
-        // Merge the new track with existing localTracks
         const localTracks = [...existingLocalTracks, ...newAudioTracks];
 
         // Update state and resolve
@@ -765,9 +790,8 @@ export class MeetupProvider extends Component<
             await room.localParticipant.publishTrack(videoTrack);
           } else {
             await room.localParticipant.setCameraEnabled(false);
-            this.storage.setItem("session-state", {
+            this.updateSessionState({
               isCameraEnabled: false,
-              isMicrophoneEnabled: this.state.externalState.isMicrophoneEnabled,
             });
           }
 
@@ -779,6 +803,9 @@ export class MeetupProvider extends Component<
             await room.localParticipant.publishTrack(audioTrack);
           } else {
             await room.localParticipant.setMicrophoneEnabled(false);
+            this.updateSessionState({
+              isMicrophoneEnabled: false,
+            });
           }
         }
 
@@ -935,10 +962,6 @@ export class MeetupProvider extends Component<
 
         if (!this.room.localParticipant.isCameraEnabled) {
           await this.room.localParticipant.setCameraEnabled(true);
-          this.storage.setItem("session-state", {
-            isCameraEnabled: true,
-            isMicrophoneEnabled: this.state.externalState.isMicrophoneEnabled,
-          });
         }
       }
 
@@ -963,6 +986,9 @@ export class MeetupProvider extends Component<
           },
         };
       });
+      this.updateSessionState({
+        defaultCamera: deviceId,
+      });
     }
   };
 
@@ -983,10 +1009,6 @@ export class MeetupProvider extends Component<
 
         if (!this.room.localParticipant.isMicrophoneEnabled) {
           await this.room.localParticipant.setMicrophoneEnabled(true);
-          this.storage.setItem("session-state", {
-            isCameraEnabled: this.state.externalState.isMicrophoneEnabled,
-            isMicrophoneEnabled: true,
-          });
         }
       }
 
@@ -1011,11 +1033,37 @@ export class MeetupProvider extends Component<
           },
         };
       });
+      this.updateSessionState({
+        defaultMicrophone: deviceId,
+      });
     }
+  };
+
+  switchSpeakerDevice = async (deviceId: string) => {
+    const { room, remoteParticipant } = this.state.externalState;
+    if (room && remoteParticipant) {
+      remoteParticipant.forEach((participant) => {
+        participant.setAudioOutput({
+          deviceId,
+        });
+      });
+    }
+    this.setState((prevState) => ({
+      externalState: {
+        ...prevState.externalState,
+        activeDeviceMap: {
+          speaker: deviceId,
+        },
+      },
+    }));
+    this.updateSessionState({
+      defaultSpeaker: deviceId,
+    });
   };
 
   enableCamera = async () => {
     const { room } = this.state.externalState;
+    await this.setVideoTracks();
     if (room && this.isConnected) {
       if (this.state.permissions.canEnableCamera) {
         await room.localParticipant.setCameraEnabled(true);
@@ -1025,31 +1073,11 @@ export class MeetupProvider extends Component<
             isCameraEnabled: room.localParticipant.isCameraEnabled,
           },
         }));
-        this.storage.setItem("session-state", {
+        this.updateSessionState({
           isCameraEnabled: room.localParticipant.isCameraEnabled,
-          isMicrophoneEnabled: this.state.externalState.isMicrophoneEnabled,
         });
-        console.log("🚀 ~ Camera enabled");
+        console.log('🚀 ~ Camera enabled');
       }
-    } else if (!this.isConnected) {
-      await this.setVideoTracks();
-      const videoTrack = this.state.externalState.localTracks.find(
-        (item) => item.kind === Track.Kind.Video,
-      );
-      if (videoTrack) {
-        await videoTrack.unmute();
-        this.setState((prevState) => ({
-          externalState: {
-            ...prevState.externalState,
-            isCameraEnabled: !videoTrack.isMuted,
-          },
-        }));
-        this.storage.setItem("session-state", {
-          isCameraEnabled: !videoTrack.isMuted,
-          isMicrophoneEnabled: this.state.externalState.isMicrophoneEnabled,
-        });
-      }
-      console.log("🚀 ~ Camera enabled");
     }
   };
 
@@ -1060,12 +1088,12 @@ export class MeetupProvider extends Component<
       if (this.state.permissions.canDisableCamera) {
         await room.localParticipant.setCameraEnabled(false);
         const localTracks = this.state.externalState.localTracks.filter(
-          (track) => track.kind !== Track.Kind.Video,
+          (track) => track.kind !== Track.Kind.Video
         );
-        this.storage.setItem("session-state", {
+        this.updateSessionState({
           isCameraEnabled: false,
-          isMicrophoneEnabled: this.state.externalState.isMicrophoneEnabled,
         });
+
         this.setState((prevState) => ({
           externalState: {
             ...prevState.externalState,
@@ -1073,71 +1101,28 @@ export class MeetupProvider extends Component<
             isCameraEnabled: false,
           },
         }));
-        console.log("🚀 ~ Camera disabled");
+        console.log('🚀 ~ Camera disabled');
       }
-    } else if (!this.isConnected) {
-      const videoTrack = this.state.externalState.localTracks.find(
-        (item) => item.kind === Track.Kind.Video,
-      );
-      if (videoTrack) {
-        videoTrack.stop();
-        this.setState((prevState) => ({
-          externalState: {
-            ...prevState.externalState,
-            localTracks: prevState.externalState.localTracks.filter(
-              (track) => track.kind !== Track.Kind.Video,
-            ), // Remove video track
-            isCameraEnabled: false,
-          },
-        }));
-        this.storage.setItem("session-state", {
-          isCameraEnabled: false,
-          isMicrophoneEnabled: this.state.externalState.isMicrophoneEnabled,
-        });
-      }
-      console.log("🚀 ~ Camera disabled");
     }
   };
 
   enableMicrophone = async () => {
-    // Add microphone track
-
     const { room } = this.state.externalState;
-
+    await this.setAudioTracks();
     if (room && this.isConnected) {
       if (this.state.permissions.canEnableMicrophone) {
         await room.localParticipant.setMicrophoneEnabled(true);
-        this.storage.setItem("session-state", {
-          isCameraEnabled: this.state.externalState.isCameraEnabled,
+        this.updateSessionState({
           isMicrophoneEnabled: true,
         });
-        console.log("setting session in enable Microphone for microphone");
+        console.log('setting session in enable Microphone for microphone');
         this.setState((prevState) => ({
           externalState: {
             ...prevState.externalState,
             isMicrophoneEnabled: room.localParticipant.isMicrophoneEnabled,
           },
         }));
-        console.log("🚀 ~ Microphone enabled");
-      }
-    } else if (!this.isConnected) {
-      await this.setAudioTracks();
-      const audioTrack = this.state.externalState.localTracks.find(
-        (item) => item.kind === Track.Kind.Audio,
-      );
-      if (audioTrack) {
-        await audioTrack.unmute();
-        this.setState((prevState) => ({
-          externalState: {
-            ...prevState.externalState,
-            isMicrophoneEnabled: !audioTrack.isMuted,
-          },
-        }));
-        this.storage.setItem("session-state", {
-          isCameraEnabled: this.state.externalState.isCameraEnabled,
-          isMicrophoneEnabled: !audioTrack.isMuted,
-        });
-        console.log("🚀 ~ Microphone enabled");
+        console.log('🚀 ~ Microphone enabled');
       }
     }
   };
@@ -1149,42 +1134,21 @@ export class MeetupProvider extends Component<
       if (this.state.permissions.canDisableMicrophone) {
         await room.localParticipant.setMicrophoneEnabled(false);
         const localTracks = this.state.externalState.localTracks.filter(
-          (track) => track.kind !== Track.Kind.Audio,
+          (track) => track.kind !== Track.Kind.Audio
         ); // Keep non-audio tracks
-        this.storage.setItem("session-state", {
-          isCameraEnabled: this.state.externalState.isCameraEnabled,
+        this.updateSessionState({
           isMicrophoneEnabled: false,
         });
-        console.log("setting session in disable microhpone for microphone");
+
+        console.log('setting session in disable microhpone for microphone');
         this.setState((prevState) => ({
           externalState: {
             ...prevState.externalState,
-            localTracks, // Update without audio track
+            localTracks,
             isMicrophoneEnabled: false,
           },
         }));
-        console.log("🚀 ~ Microphone disabled");
-      }
-    } else if (!this.isConnected) {
-      const audioTrack = this.state.externalState.localTracks.find(
-        (item) => item.kind === Track.Kind.Audio,
-      );
-      if (audioTrack) {
-        audioTrack.stop();
-        this.setState((prevState) => ({
-          externalState: {
-            ...prevState.externalState,
-            localTracks: prevState.externalState.localTracks.filter(
-              (track) => track.kind !== Track.Kind.Audio,
-            ),
-            isMicrophoneEnabled: false,
-          },
-        }));
-        this.storage.setItem("session-state", {
-          isCameraEnabled: this.state.externalState.isCameraEnabled,
-          isMicrophoneEnabled: false,
-        });
-        console.log("🚀 ~ Microphone disabled");
+        console.log('🚀 ~ Microphone disabled');
       }
     }
   };
