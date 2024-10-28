@@ -58,9 +58,9 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
       try {
         const response = await service.getMeetups({
           spaceId: space as string,
-          type: [AVMeetupType.Meeting, AVMeetupType.DMMeet],
+          type: [AVMeetupType.Meeting],
         });
-
+        //AVMeetupType.DMMeet
         setMeetups(response);
       } catch (error: any) {
         notification(

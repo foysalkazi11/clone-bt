@@ -80,7 +80,7 @@ const Toolbar = () => {
 
   const navigation = useNavigation();
   const router = useRouter();
-  const { meetup } = useParams();
+  const { meetup, profile } = useParams();
   const { state, actions } = useMeetup();
   // const isRoom = room !== "room";
   // const isMeetup = meetup ? meetup !== "meetup" : false;
@@ -94,16 +94,29 @@ const Toolbar = () => {
   //   remoteParticipant: state.remoteParticipant,
   // });
 
+  const handleRedirect = React.useCallback(() => {
+    if (profile) {
+      router.push(
+        navigation.toSpace({
+          page: routes.library.participants,
+          extension: [profile as string],
+        }),
+      );
+    } else {
+      router.push(navigation.toSpace({ page: routes.library.meetups }));
+    }
+  }, [profile, router, navigation]);
+
   const leaveMeetup = React.useCallback(async () => {
     try {
       await actions.leaveMeetup();
       // actions.disableCamera();
       // actions.disableMicrophone();
-      router.push(navigation.toSpace({ page: routes.library.meetups }));
+      handleRedirect();
     } catch (error) {
-      router.push(navigation.toSpace({ page: routes.library.meetups }));
+      handleRedirect();
     }
-  }, [actions, navigation, router]);
+  }, [actions, handleRedirect]);
 
   const leaveMeetupForAll = React.useCallback(async () => {
     try {
@@ -111,11 +124,11 @@ const Toolbar = () => {
       // actions.disableCamera();
       // actions.disableMicrophone();
       await handleUpdateMeetStatus({ meetStatus: MeetStatusEnum.Closed });
-      router.push(navigation.toSpace({ page: routes.library.meetups }));
+      handleRedirect();
     } catch (error) {
-      router.push(navigation.toSpace({ page: routes.library.meetups }));
+      handleRedirect();
     }
-  }, [actions, navigation, router, meetup, handleUpdateMeetStatus]);
+  }, [actions, meetup, handleUpdateMeetStatus, handleRedirect]);
 
   const toolbarMenus: {
     name: string;

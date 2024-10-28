@@ -3,7 +3,7 @@ import {
   addCommentToMedia,
   addCommentToMeetStream,
 } from "@graphql/cache/_thread";
-import { MessageOrderType } from "@type/graphql";
+import { MeetupTypeEnum, MessageOrderType } from "@type/graphql";
 import { useMuteStatus } from "context/Mute.context";
 import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 
@@ -23,7 +23,9 @@ const useUpdateCacheMessage = () => {
       senderId,
       senderInfo,
       space,
+      receiverId,
     } = message;
+    //console.log({ message });
 
     if (
       (!senderId || !isExist("muteUserList", senderId as string)) && // Only check if senderId exists
@@ -98,6 +100,24 @@ const useUpdateCacheMessage = () => {
       addCommentToMedia(cache, message, variables);
     }
 
+    if (
+      (!senderId || !isExist("muteUserList", senderId as string)) &&
+      meetInfo?.meetId &&
+      meetInfo.meetupType === MeetupTypeEnum.Meet &&
+      parentId
+    ) {
+      const variables: TSpaceMessageQuery = {
+        order: MessageOrderType.Ascending,
+        nextToken: "",
+        prevToken: "",
+        space: "home",
+        room: roomInfo?.slug || "",
+        user: "",
+        messageId: "",
+        receiver: receiverId,
+      };
+      addCommentToMedia(cache, message, variables);
+    }
     if (
       (!senderId || !isExist("muteUserList", senderId as string)) &&
       meetInfo?.meetId &&

@@ -11,10 +11,12 @@ import MessageThread from "@atomic/templates/messages/thread/Thread.template";
 import ThreadHeader from "@atomic/organism/Threads/partials/Header.component";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { useSearchParams } from "next/navigation";
+import imagePaths from "configs/images";
 
-const DirectMessage = () => {
+const DirectMessage = ({ params }: PageProps) => {
   const isMd = useMediaQuery("md");
   const { left, right, toggle } = usePanel();
+  const { tenant, profile } = params; // profile id and tenant id are passed as params in the URL path.
 
   const searchParams = useSearchParams();
   const memberName = searchParams.get(SearchParams.MEMBER_NAME) ?? "";
@@ -28,7 +30,10 @@ const DirectMessage = () => {
     <div style={getCenterWidth(left, right, isMd)} {...centerPanel}>
       <div className={styles.thread}>
         <div className={styles.thread__container}>
-          <ThreadHeader memberName={memberName} />
+          <ThreadHeader
+            avatar={imagePaths.profile(tenant, profile, "avatar", true)}
+            memberName={memberName}
+          />
           <MessageThread />
         </div>
       </div>

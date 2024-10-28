@@ -3,11 +3,8 @@
 import { useSpace } from "context/Space.context";
 import React, { Fragment, useState } from "react";
 import { useMutation, useQuery } from "@apollo/client";
-import {
-  faFolders,
-  faInfoCircle,
-  faLock,
-} from "@fortawesome/pro-solid-svg-icons";
+import { faInfoCircle, faLock } from "@fortawesome/pro-solid-svg-icons";
+import { faFolders } from "@fortawesome/pro-light-svg-icons";
 import {
   NotificationsQuery,
   RecommendedSpaceListQuery,
