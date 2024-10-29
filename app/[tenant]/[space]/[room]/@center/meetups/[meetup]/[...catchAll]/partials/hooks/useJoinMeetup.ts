@@ -1,5 +1,5 @@
 import notification from "@atomic/atoms/Notification.component";
-import { useMeetup } from "@av-meetup-react/contexts";
+import { useMeetup, usePreview } from "@av-meetup-react/contexts";
 import { MeetStatusEnum } from "@type/graphql";
 import { useUser } from "context/Auth.context";
 import { useMeetupContext } from "context/Meetup.context";
@@ -11,6 +11,7 @@ import React from "react";
 
 const useJoinMeetup = () => {
   const { actions } = useMeetup();
+  const { actions: previewActions } = usePreview();
   const { space, room, meetup } = useParams();
   const { updateUserMeetupStatus } = useMeetupContext();
   const handleUpdateMeetStatus = useUpdateMeetStatus();
@@ -22,6 +23,7 @@ const useJoinMeetup = () => {
   const handleJoinMeet = React.useCallback(async () => {
     setLoading(true);
     try {
+      previewActions.exitPreview();
       await actions.joinMeetup(
         (meetup as string) || "",
         (space as string) || "",

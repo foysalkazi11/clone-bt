@@ -15,6 +15,7 @@ import routes from "routes";
 import notification from "@atomic/atoms/Notification.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { useMeetupContext } from "context/Meetup.context";
+import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider";
 
 const menu = ["Mirror", "Peek"] as const;
 
@@ -110,10 +111,14 @@ const MeetupMirror = ({ params }: PageProps) => {
           variant="outlined"
         >
           <TabContent id="Mirror" value={tabValue}>
+            <PreviewProvider>
             <Mirror joinNow={handleJoinMeet} />
+            </PreviewProvider>
           </TabContent>
           <TabContent id="Peek" value={tabValue}>
+            <PreviewProvider>
             <Mirror joinNow={handleJoinMeet} />
+            </PreviewProvider>
           </TabContent>
         </TabMenu>
       </div>

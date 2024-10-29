@@ -15,7 +15,6 @@ export interface PreviewState {
 }
 
 export interface PreviewActions {
-  getLocalTracks: () => Promise<LocalTrack[]>;
   enableCamera(): void;
   disableCamera(): void;
   enableMicrophone(): void;

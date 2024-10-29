@@ -1,55 +1,35 @@
-'use client';
-
 import { createContext } from 'react';
 import { PreviewActions, PreviewState } from "@av-meetup-react/types";
 
-const defaultState: PreviewState = {
-  isMicrophoneEnabled: false,
-  isCameraEnabled: false,
+// Define a default state and actions
+const defaultPreviewState: PreviewState = {
   room: undefined,
+  isCameraEnabled: false,
+  isMicrophoneEnabled: false,
   activeDeviceMap: {
-    microphone: undefined,
     camera: undefined,
+    microphone: undefined,
     speaker: undefined,
   },
   localTracks: [],
 };
 
-export interface PreviewContextType {
-  state: PreviewState;
-  actions: PreviewActions;
-}
-
-const defaultActions: PreviewActions = {
-  getLocalTracks: async () => {
-    return [];
-  },
-  enableCamera() {
-    console.log('camera enabled');
-  },
-  disableCamera() {
-    console.log('camera disabled');
-  },
-  enableMicrophone() {
-    console.log('microphone enabled');
-  },
-  exitPreview() {
-    console.log('microphone enabled');
-  },
-  disableMicrophone() {
-    console.log('microphone disabled');
-  },
-  switchCameraDevice(deviceId: string) {
-    console.log(deviceId);
-  },
-  switchMicrophoneDevice(deviceId: string) {
-    console.log(deviceId);
-  },
+const defaultPreviewActions: PreviewActions = {
+  enableCamera: async () => {},
+  disableCamera: async () => {},
+  enableMicrophone: async () => {},
+  disableMicrophone: async () => {},
+  switchCameraDevice: async () => {},
+  switchMicrophoneDevice: async () => {},
+  exitPreview: () => {},
 };
 
-const PreviewContext = createContext<PreviewContextType>({
-  state: defaultState,
-  actions: defaultActions,
+const PreviewContext = createContext<{
+  state: PreviewState;
+  actions: PreviewActions;
+}>({
+  state: defaultPreviewState,
+  actions: defaultPreviewActions,
 });
 
 export default PreviewContext;

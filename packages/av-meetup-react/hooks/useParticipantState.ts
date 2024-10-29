@@ -56,7 +56,7 @@ export function useParticipantState(participant: Participant) {
     firstName: "",
     lastName: "",
     email: "",
-    permissions: defaultPermissions
+    permissions: defaultPermissions,
   });
 
   const getParticipantMetadata = useCallback(() => {
@@ -110,10 +110,30 @@ export function useParticipantState(participant: Participant) {
     if (metadata) {
       setUserInfo(metadata);
     }
-  }, [participant, getParticipantMetadata]);
+  }, [
+    participant,
+    getParticipantMetadata,
+    setVideoPublication,
+    setVideoTrack,
+    setAudioPublication,
+    setAudioTrack,
+    setScreenSharePublication,
+    setScreenShareTrack,
+    setIsSpeaking,
+    seIsLocal,
+    setIsVideoEnabled,
+    setIsVideoMuted,
+    setIsAudioEnabled,
+    setIsAudioMuted,
+    setIsScreenShareEnabled,
+    setTitle,
+    setIdentity,
+    setUserInfo,
+  ]);
 
   useEffect(() => {
     if (!participant) return () => {};
+    onParticipantChange();
     participant
       .on(ParticipantEvent.AttributesChanged, onParticipantChange)
       .on(ParticipantEvent.AudioStreamAcquired, onParticipantChange)
