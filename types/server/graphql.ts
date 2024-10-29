@@ -106,6 +106,14 @@ export type AddOrRemoveItemsOnAGroupInput = {
   slugs: Array<Scalars["String"]["input"]>;
 };
 
+export type AddToFavoriteListInput = {
+  doAdd?: InputMaybe<Scalars["Boolean"]["input"]>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  page?: InputMaybe<Scalars["Int"]["input"]>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
+};
+
 export type ApplicationEditData = {
   authentication_url?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
@@ -115,11 +123,13 @@ export type ApplicationEditData = {
   logo?: InputMaybe<Scalars["String"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
   redirect_url?: InputMaybe<Scalars["String"]["input"]>;
+  slug?: InputMaybe<Scalars["String"]["input"]>;
   version?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type ApplicationSettingForUser = {
   authentication_url?: InputMaybe<Scalars["String"]["input"]>;
+  installedAt?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
   isAuthenticated?: InputMaybe<Scalars["Boolean"]["input"]>;
   isInstalled?: InputMaybe<Scalars["Boolean"]["input"]>;
   isTurnedOn?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -1097,6 +1107,7 @@ export type NewApplicationInput = {
   logo?: InputMaybe<Scalars["String"]["input"]>;
   name: Scalars["String"]["input"];
   redirect_url?: InputMaybe<Scalars["String"]["input"]>;
+  slug?: InputMaybe<Scalars["String"]["input"]>;
   version?: InputMaybe<Scalars["String"]["input"]>;
 };
 
@@ -1301,6 +1312,7 @@ export type SpaceHubSettingInput = {
 
 export type SpaceMessageInput = {
   blogId?: InputMaybe<Scalars["String"]["input"]>;
+  chatId?: InputMaybe<Scalars["String"]["input"]>;
   directMessageId?: InputMaybe<Scalars["String"]["input"]>;
   directMessagesReceiverIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   filter?: InputMaybe<FileBundleFilter>;
@@ -1553,6 +1565,17 @@ export type BreadcrumbQuery = {
   };
 };
 
+export type ApplicationFragment = {
+  __typename?: "Application";
+  _id: string;
+  slug: string;
+  name: string;
+  description: string;
+  logo?: string | null;
+  redirect_url?: string | null;
+  authentication_url?: string | null;
+};
+
 export type InstalledAppsQueryVariables = Exact<{
   input: ApplicationSettingInput;
 }>;
@@ -1566,10 +1589,12 @@ export type InstalledAppsQuery = {
     appId: {
       __typename?: "Application";
       _id: string;
+      slug: string;
+      name: string;
       description: string;
       logo?: string | null;
-      name: string;
       redirect_url?: string | null;
+      authentication_url?: string | null;
     };
   }>;
 };
@@ -1586,11 +1611,12 @@ export type RecommendedAppsQuery = {
     appId: {
       __typename?: "Application";
       _id: string;
-      logo?: string | null;
+      slug: string;
       name: string;
-      authentication_url?: string | null;
-      version?: string | null;
       description: string;
+      logo?: string | null;
+      redirect_url?: string | null;
+      authentication_url?: string | null;
     };
   }>;
 };
@@ -1923,6 +1949,74 @@ export type ViewItemsInAUserGroupQuery = {
       role?: RoleType | null;
     }>;
   };
+};
+
+export type CancelRequestSpaceAccessMutationVariables = Exact<{
+  input: RequestAccessInput;
+}>;
+
+export type CancelRequestSpaceAccessMutation = {
+  __typename?: "Mutation";
+  cancelRequestSpaceAccess: string;
+};
+
+export type GetAllFavoriteEntitiesQueryVariables = Exact<{
+  input: GetSpaceInput;
+}>;
+
+export type GetAllFavoriteEntitiesQuery = {
+  __typename?: "Query";
+  getAllFavoriteEntities: {
+    __typename?: "EntitiesWithPagination";
+    total: number;
+    entities: Array<{
+      __typename?: "EntityType";
+      _id: string;
+      name: string;
+      slug: string;
+      entityType?: EntityEnum | null;
+      spaceType?: string | null;
+      memberCount?: number | null;
+      image?: {
+        __typename?: "ImageWithHash";
+        hash?: string | null;
+        url?: string | null;
+      } | null;
+      room?: {
+        __typename?: "BasicRoom";
+        slug: string;
+        name: string;
+        _id?: string | null;
+      } | null;
+      space?: {
+        __typename?: "BasicSpace";
+        _id: string;
+        slug: string;
+        name: string;
+      } | null;
+    }>;
+  };
+};
+
+export type ToggleFavouriteMutationVariables = Exact<{
+  input: AddToFavoriteListInput;
+}>;
+
+export type ToggleFavouriteMutation = {
+  __typename?: "Mutation";
+  addOrRemoveAnEntityToFavoriteList: {
+    __typename?: "EntitiesWithPagination";
+    entities: Array<{ __typename?: "EntityType"; _id: string }>;
+  };
+};
+
+export type GetFavouriteStatusQueryVariables = Exact<{
+  input: SpaceHubSettingInput;
+}>;
+
+export type GetFavouriteStatusQuery = {
+  __typename?: "Query";
+  checkIfItemAddedToFavoriteList: boolean;
 };
 
 export type ContentFragment = {
@@ -4747,7 +4841,16 @@ export type MediaContentFragment = {
   } | null;
   linkMetaData?: {
     __typename?: "LinkMetaData";
-    canonicalUrl?: string | null;
+    platform?: {
+      __typename?: "Platform";
+      favicon?: string | null;
+      name?: string | null;
+    } | null;
+  } | null;
+  platform?: {
+    __typename?: "Platform";
+    favicon?: string | null;
+    name?: string | null;
   } | null;
   pricing?: {
     __typename?: "PricingType";
@@ -4900,7 +5003,16 @@ export type ShelfContentQuery = {
       } | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
-        canonicalUrl?: string | null;
+        platform?: {
+          __typename?: "Platform";
+          favicon?: string | null;
+          name?: string | null;
+        } | null;
+      } | null;
+      platform?: {
+        __typename?: "Platform";
+        favicon?: string | null;
+        name?: string | null;
       } | null;
       pricing?: {
         __typename?: "PricingType";
@@ -4982,7 +5094,16 @@ export type CreateNewMediaDataMutation = {
       } | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
-        canonicalUrl?: string | null;
+        platform?: {
+          __typename?: "Platform";
+          favicon?: string | null;
+          name?: string | null;
+        } | null;
+      } | null;
+      platform?: {
+        __typename?: "Platform";
+        favicon?: string | null;
+        name?: string | null;
       } | null;
       pricing?: {
         __typename?: "PricingType";
@@ -5097,7 +5218,16 @@ export type GetAMediaDataQuery = {
     } | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
-      canonicalUrl?: string | null;
+      platform?: {
+        __typename?: "Platform";
+        favicon?: string | null;
+        name?: string | null;
+      } | null;
+    } | null;
+    platform?: {
+      __typename?: "Platform";
+      favicon?: string | null;
+      name?: string | null;
     } | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
@@ -5175,7 +5305,16 @@ export type EditAMediaDataMutation = {
     } | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
-      canonicalUrl?: string | null;
+      platform?: {
+        __typename?: "Platform";
+        favicon?: string | null;
+        name?: string | null;
+      } | null;
+    } | null;
+    platform?: {
+      __typename?: "Platform";
+      favicon?: string | null;
+      name?: string | null;
     } | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
@@ -5378,6 +5517,7 @@ export type GetAllRecentSpacesQuery = {
       name: string;
       slug: string;
       entityType?: EntityEnum | null;
+      spaceType?: string | null;
       memberCount?: number | null;
       image?: {
         __typename?: "ImageWithHash";
@@ -7682,6 +7822,34 @@ export type UserNameQuery = {
   };
 };
 
+export const ApplicationFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Application" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Application" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "logo" } },
+          { kind: "Field", name: { kind: "Name", value: "redirect_url" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "authentication_url" },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<ApplicationFragment, unknown>;
 export const BlogFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -9058,8 +9226,29 @@ export const MediaContentFragmentDoc = {
               selections: [
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "canonicalUrl" },
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
                 },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "platform" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "favicon" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
             },
           },
@@ -10154,16 +10343,9 @@ export const InstalledAppsDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
                       {
-                        kind: "Field",
-                        name: { kind: "Name", value: "description" },
-                      },
-                      { kind: "Field", name: { kind: "Name", value: "logo" } },
-                      { kind: "Field", name: { kind: "Name", value: "name" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "redirect_url" },
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "Application" },
                       },
                     ],
                   },
@@ -10171,6 +10353,29 @@ export const InstalledAppsDocument = {
                 { kind: "Field", name: { kind: "Name", value: "isTurnedOn" } },
               ],
             },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Application" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Application" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "logo" } },
+          { kind: "Field", name: { kind: "Name", value: "redirect_url" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "authentication_url" },
           },
         ],
       },
@@ -10226,26 +10431,38 @@ export const RecommendedAppsDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
-                      { kind: "Field", name: { kind: "Name", value: "logo" } },
-                      { kind: "Field", name: { kind: "Name", value: "name" } },
                       {
-                        kind: "Field",
-                        name: { kind: "Name", value: "authentication_url" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "version" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "description" },
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "Application" },
                       },
                     ],
                   },
                 },
               ],
             },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Application" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Application" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "logo" } },
+          { kind: "Field", name: { kind: "Name", value: "redirect_url" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "authentication_url" },
           },
         ],
       },
@@ -11395,6 +11612,302 @@ export const ViewItemsInAUserGroupDocument = {
 } as unknown as DocumentNode<
   ViewItemsInAUserGroupQuery,
   ViewItemsInAUserGroupQueryVariables
+>;
+export const CancelRequestSpaceAccessDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "CancelRequestSpaceAccess" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "RequestAccessInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "cancelRequestSpaceAccess" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  CancelRequestSpaceAccessMutation,
+  CancelRequestSpaceAccessMutationVariables
+>;
+export const GetAllFavoriteEntitiesDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAllFavoriteEntities" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetSpaceInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllFavoriteEntities" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "entities" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      { kind: "Field", name: { kind: "Name", value: "slug" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "entityType" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaceType" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "image" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "hash" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "url" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "memberCount" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "room" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "slug" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "name" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "space" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "slug" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "name" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "total" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetAllFavoriteEntitiesQuery,
+  GetAllFavoriteEntitiesQueryVariables
+>;
+export const ToggleFavouriteDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "ToggleFavourite" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "AddToFavoriteListInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "addOrRemoveAnEntityToFavoriteList" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "entities" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  ToggleFavouriteMutation,
+  ToggleFavouriteMutationVariables
+>;
+export const GetFavouriteStatusDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetFavouriteStatus" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "SpaceHubSettingInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "checkIfItemAddedToFavoriteList" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetFavouriteStatusQuery,
+  GetFavouriteStatusQueryVariables
 >;
 export const ContentsDocument = {
   kind: "Document",
@@ -17562,8 +18075,29 @@ export const ShelfContentDocument = {
               selections: [
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "canonicalUrl" },
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
                 },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "platform" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "favicon" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
             },
           },
@@ -17793,8 +18327,29 @@ export const CreateNewMediaDataDocument = {
               selections: [
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "canonicalUrl" },
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
                 },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "platform" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "favicon" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
             },
           },
@@ -18122,8 +18677,29 @@ export const GetAMediaDataDocument = {
               selections: [
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "canonicalUrl" },
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
                 },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "platform" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "favicon" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
             },
           },
@@ -18381,8 +18957,29 @@ export const EditAMediaDataDocument = {
               selections: [
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "canonicalUrl" },
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
                 },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "platform" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "favicon" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
             },
           },
@@ -19077,6 +19674,10 @@ export const GetAllRecentSpacesDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "entityType" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaceType" },
                       },
                       {
                         kind: "Field",

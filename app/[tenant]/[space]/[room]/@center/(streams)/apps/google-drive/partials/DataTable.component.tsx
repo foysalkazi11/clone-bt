@@ -20,7 +20,7 @@ import {
 } from "@fortawesome/pro-regular-svg-icons";
 import { MediaTypeEnum } from "@type/graphql";
 import { useShelves } from "hooks/api/useShelf";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import axios from "library/axios";
 import { useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
@@ -133,6 +133,7 @@ const columns = [
     header: "",
     cell: (info) => {
       const params = useParams<Params>();
+      const searchParams = useSearchParams();
       const shelves = useShelves();
       const { token } = useUser();
       const { slug: tenant } = useTenant();
@@ -149,7 +150,7 @@ const columns = [
                 isSelected: false,
                 handler: () => {
                   axios.post(
-                    "drive/add-shelf",
+                    "google-drive/add-shelf",
                     {
                       fileId: info.row.original.id,
                       shelfId: folder._id,
@@ -159,8 +160,7 @@ const columns = [
                       headers: {
                         Authorization: token,
                         Tenant: tenant,
-                        "X-Service-Access-Token":
-                          localStorage.getItem("drive_token")!,
+                        "x-google-drive-email": searchParams.get("email"),
                       },
                     },
                   );
@@ -170,6 +170,22 @@ const columns = [
             {
               title: "Add to Stream",
               icon: faBarsStaggered,
+              handler: () => {
+                axios.post(
+                  "google-drive/add-stream",
+                  {
+                    fileId: info.row.original.id,
+                    space: params.space,
+                  },
+                  {
+                    headers: {
+                      Authorization: token,
+                      Tenant: tenant,
+                      "x-google-drive-email": searchParams.get("email"),
+                    },
+                  },
+                );
+              },
             },
             {
               title: "Download",

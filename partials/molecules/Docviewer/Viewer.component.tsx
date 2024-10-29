@@ -66,7 +66,7 @@ export const EmbedViewer = (props: ViewerProps) => {
 
   if (!content) return;
 
-  const { name, url } = content;
+  const { name, url, linkMetaData, mediaType } = content;
   const { icon } = getImage(content);
   return (
     <Fragment>
@@ -77,9 +77,19 @@ export const EmbedViewer = (props: ViewerProps) => {
           onClick={onHide}
           className="mr-10"
         />
-        <Icon size={32} className="mr-10">
-          {icon}
-        </Icon>
+        {mediaType === MediaTypeEnum.Link ? (
+          <img
+            src={linkMetaData?.platform?.favicon!}
+            alt={linkMetaData?.platform?.name!}
+            height={32}
+            width={32}
+            className="mr-10"
+          />
+        ) : (
+          <Icon size={32} className="mr-10">
+            {icon}
+          </Icon>
+        )}
         <h3 className={`truncate line-clamp-two`}>{name}</h3>
         <div className="flex ai-center">
           <IconButton

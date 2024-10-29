@@ -42,6 +42,7 @@ import {
 } from "hooks/api/meetup/useToCreateNewMeetup";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import notification from "@atomic/atoms/Notification.component";
+import QuickNavigation from "./QuickNavigation/QuickNavigation.component";
 
 const UserMenu = () => {
   const { id: tenant } = useTenant();
@@ -104,23 +105,7 @@ const UserMenu = () => {
 
   return (
     <div className="d-flex ai-center">
-      {/* <div className={styles.counterContainer}>
-
-      <div className={styles.counterContainer}>
-        <IconButton size={"3.5rem"} style={{ backgroundColor: "#D9D9D9" }}>
-          <FontAwesomeIcon icon={faBell} color="#3E3E3E" />
-        </IconButton>
-        <span className={styles.counterContainer__counter}>{2}</span>
-      </div> */}
-      {/* {space && (
-        <IconButton
-          size={"3.5rem"}
-          icon={theme === "dark" ? faMoonStars : faSunBright}
-          variant="outline"
-          className="mr-20"
-          onClick={toggleTheme}
-        />
-      )} */}
+      <QuickNavigation />
       <IconButton
         size={"3.5rem"}
         icon={faBell}

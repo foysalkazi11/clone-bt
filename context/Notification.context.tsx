@@ -115,7 +115,7 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
     onData({ client: { cache }, data }) {
       const conversation = data.data?.onUserMessageCreatedByParticipant;
       if (!conversation) return;
-      console.log("Notification context", conversation);
+      // console.log("Notification context", conversation);
 
       addConversation(cache, conversation, { myself: id, space });
 

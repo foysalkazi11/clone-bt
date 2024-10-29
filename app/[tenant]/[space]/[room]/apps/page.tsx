@@ -59,7 +59,7 @@ const AppsPage = ({ params }: { params: Params }) => {
               className={styles.apps__item}
               href={navigation.toSpace({
                 page: routes.library.apps,
-                extension: [app.redirect_url!],
+                extension: [app.slug],
               })}
             >
               <div className={styles.apps__image}>

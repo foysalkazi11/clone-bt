@@ -14,13 +14,13 @@ const useGoogleDrive = () => {
   const navigation = useNavigation();
 
   const onOpenDrive = async () => {
-    const response = await axios.get("/drive/auth/url", {
+    const response = await axios.get("/google-drive/auth/url", {
       headers: {
         Authorization: token,
         Tenant: tenant,
       },
     });
-    const url = response.data.authUrl;
+    const url = response.data.data.url;
 
     if (typeof window !== "undefined") {
       const width = 600;
@@ -53,27 +53,15 @@ const useGoogleDrive = () => {
     }
   };
 
-  const handlePopupMessage = useCallback(
-    (event: MessageEvent) => {
-      const expectedOrigin = window.location.origin;
-      if (event.origin === expectedOrigin) {
-        const { type, success, data, error } = event.data as FrameMessage;
-        if (!success) return console.log(error.message);
-        if (type === "Google_Drive") {
-          localStorage.setItem("drive_token", data.token);
-          router.push(
-            navigation.toSpace({
-              page: routes.library.apps,
-              extension: ["google-drive", "configure"],
-            }),
-          );
-        }
-      } else {
-        console.error("Origin mismatch: Ignoring message");
-      }
-    },
-    [navigation, router],
-  );
+  const handlePopupMessage = useCallback((event: MessageEvent) => {
+    const expectedOrigin = window.location.origin;
+    if (event.origin === expectedOrigin) {
+      const { type, success, data, error } = event.data as FrameMessage;
+      if (!success) return console.log(error.message);
+    } else {
+      console.error("Origin mismatch: Ignoring message");
+    }
+  }, []);
 
   useEffect(() => {
     return () => {

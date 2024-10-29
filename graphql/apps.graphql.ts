@@ -1,15 +1,23 @@
 import { gql } from "@type/gql";
 
+gql(`
+  fragment Application on Application {
+    _id
+    slug
+    name
+    description
+    logo
+    redirect_url
+    authentication_url
+  }
+`);
+
 export const GET_ALL_INSTALLED_APPS = gql(`
   query InstalledApps($input: ApplicationSettingInput!) {
     getAllInstalledApps(input: $input) {
       _id
       appId {
-        _id
-        description
-        logo
-        name
-        redirect_url
+        ...Application
       }
       isTurnedOn
     }
@@ -21,12 +29,7 @@ export const GET_RECOMMENDED_APPS = gql(`
     getAllRecommendedApps(input: $input) {
       _id
       appId {
-        _id
-        logo
-        name
-        authentication_url
-        version
-        description
+        ...Application
       }
     }
   }

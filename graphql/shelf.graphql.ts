@@ -35,9 +35,16 @@ gql(`
     videoMetaData {
       duration
     }
-    linkMetaData {
-      canonicalUrl
-    }
+     linkMetaData {
+        platform {
+          favicon
+          name
+        }
+      }
+      platform {
+        favicon
+        name
+      }
     pricing {
       cost
       currency

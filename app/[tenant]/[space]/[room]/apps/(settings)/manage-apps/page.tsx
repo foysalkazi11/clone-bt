@@ -6,19 +6,29 @@ import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faTools, faTrash } from "@fortawesome/pro-light-svg-icons";
 import { faPlus } from "@fortawesome/pro-regular-svg-icons";
 import { GOOGLE_DRIVE, NOTION } from "data/apps";
-import React, { Fragment, useState } from "react";
+import axios from "library/axios";
+import React, { Fragment, useCallback, useState } from "react";
 
 import styles from "./page.module.scss";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import useGoogleDrive from "hooks/api/apps/google-drive/useGoogleDrive";
 import useNotion from "hooks/api/apps/notion/useNotion";
-import { useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
 import {
   GET_ALL_INSTALLED_APPS,
   GET_RECOMMENDED_APPS,
+  MODIFY_INSTALLED_APP,
 } from "@graphql/apps.graphql";
 import { useSpace } from "context/Space.context";
+import { useTenant } from "context/Tenant.context";
+import { useUser } from "context/Auth.context";
+import {
+  ApplicationFragment,
+  RecommendedAppsQuery,
+} from "../../../../../../../types/server/graphql";
+import { useRouter } from "next/navigation";
+import useInstallApps from "../../hooks/useInstallApps";
 
 const ManageApps = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -94,26 +104,25 @@ const RecommendedApps = () => {
       },
     },
   });
+
+  const onInstallApp = useInstallApps();
+
   return (
     <Fragment>
       <h4>Recommended</h4>
       <div className={styles.wrapper__apps}>
-        {data?.getAllRecommendedApps.map(({ appId: app }) => (
+        {data?.getAllRecommendedApps.map(({ _id, appId: app }) => (
           <article key={app._id} className={styles.recommended}>
-            <img
-              src={GOOGLE_DRIVE.image}
-              alt=""
-              className={styles.recommended__image}
-            />
+            <img src={app.logo!} alt="" className={styles.recommended__image} />
             <div className={styles.recommended__content}>
-              <h3>{GOOGLE_DRIVE.name}</h3>
-              <p>{GOOGLE_DRIVE.description}</p>
+              <h3>{app.name}</h3>
+              <p>{app.description}</p>
               <div className={styles.recommended__actions}>
                 <IconButton
                   icon={faPlus}
                   variant="secondary"
                   size={30}
-                  // onClick={onOpenDrive}
+                  onClick={() => onInstallApp(_id, app)}
                 />
               </div>
             </div>

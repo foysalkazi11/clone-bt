@@ -100,6 +100,7 @@ export const GET_ALL_RECENT_SPACES = gql(`
         name
         slug
         entityType
+        spaceType
         image {
           hash
           url

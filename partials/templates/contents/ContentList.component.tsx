@@ -133,6 +133,7 @@ const ContentList = (props: ContentListProps) => {
             createdAt,
             linkType,
             blogId,
+            linkMetaData,
           } = media;
           const { thumbnail, icon } = getImage(media);
           const timestamp = createdAt && getDateDistance(createdAt);
@@ -147,6 +148,7 @@ const ContentList = (props: ContentListProps) => {
               className={styles.image}
             >
               <TippyTooltip
+                interactive={true}
                 arrow={false}
                 content={
                   <MediaRollOverInfo
@@ -194,18 +196,28 @@ const ContentList = (props: ContentListProps) => {
               />
               <figcaption>
                 <div className="flex ai-center">
-                  <Icon
-                    size={20}
-                    className="mr-5"
-                    onClick={() =>
-                      onFileIconClick(
-                        getFileExtension(media?.url || ""),
-                        mediaType,
-                      )
-                    }
-                  >
-                    {icon}
-                  </Icon>
+                  {mediaType === MediaTypeEnum.Link &&
+                  linkMetaData?.platform?.favicon ? (
+                    <img
+                      src={linkMetaData?.platform?.favicon!}
+                      alt={linkMetaData?.platform?.name!}
+                      className={styles.image__linkImage}
+                    />
+                  ) : (
+                    <Icon
+                      size={20}
+                      className="mr-5"
+                      onClick={() =>
+                        onFileIconClick(
+                          getFileExtension(media?.url || ""),
+                          mediaType,
+                        )
+                      }
+                    >
+                      {icon}
+                    </Icon>
+                  )}
+
                   <MediaHeading name={media.name || ""} />
                 </div>
 

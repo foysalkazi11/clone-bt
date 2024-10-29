@@ -20,7 +20,7 @@ const Content = (props: ContentProps) => {
     <li className={styles.content}>
       <p className={styles.content__meta}>
         <span>
-          {isLink ? (
+          {isLink && content.linkMetaData?.platform?.favicon ? (
             <img
               src={content.linkMetaData?.platform?.favicon!}
               alt={content.linkMetaData?.platform?.name!}

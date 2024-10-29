@@ -29,7 +29,7 @@ const GoogleDrive = ({ searchParams }: GoogleDriveProps) => {
   useEffect(() => {
     if (!folder || !token || !email) return;
     axios
-      .get(`drive/folders/${folder}?queryType=files&rootName=my-drive`, {
+      .get(`google-drive/folders/${folder}?queryType=files&rootName=my-drive`, {
         headers: {
           Authorization: token,
           Tenant: tenant,

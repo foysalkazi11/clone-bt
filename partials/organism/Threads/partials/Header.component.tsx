@@ -52,6 +52,14 @@ import {
   MUTE_A_SPACE,
 } from "@graphql/mute.graphql";
 import { useMuteStatus } from "context/Mute.context";
+import { faStar as faStarSolid } from "@fortawesome/pro-solid-svg-icons";
+import { faStar as faStarRegular } from "@fortawesome/pro-regular-svg-icons";
+import {
+  GET_FAVOURITE_STATUS,
+  TOGGLE_FAVOURITE,
+} from "@graphql/component/Favourite.graphql";
+import { ca } from "date-fns/locale";
+import { GetFavouriteStatusQueryVariables } from "../../../../types/server/graphql";
 
 type TList = SearchMessageQuery["listMessagesForSpace"]["items"][number];
 interface ThreadHeaderProps {
@@ -83,8 +91,20 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     variables: { input: { spaceId, roomId: roomSlug } },
     skip: isHome,
   });
+  const favouriteVariable: GetFavouriteStatusQueryVariables = {
+    input: {
+      spaceId: spaceId,
+      roomId: roomSlug || undefined,
+    },
+  };
+  const { data: favouriteStatus } = useQuery(GET_FAVOURITE_STATUS, {
+    variables: favouriteVariable,
+  });
   const [muteSpace] = useMutation(MUTE_A_SPACE);
   const [leaveSpace] = useMutation(LEAVE_A_SPACE);
+  const [toggleFavourite] = useMutation(TOGGLE_FAVOURITE, {
+    refetchQueries: [GET_FAVOURITE_STATUS],
+  });
   const navigation = useNavigation();
   const { updateMuteStatus } = useMuteStatus();
 
@@ -375,6 +395,8 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     closeSuggestion(); // Close suggestion box when suggestion is clicked
   };
 
+  const isFavourite = favouriteStatus?.checkIfItemAddedToFavoriteList;
+  console.log(isFavourite);
   const menus: TMenu[] = React.useMemo(() => {
     return [
       {
@@ -382,6 +404,37 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
         icon: faCommentSlash,
         handler: () => handleMuteSpace(spaceId, roomSlug),
         isSelected: spaceMuteStatus?.getSpaceMuteStatus,
+      },
+      {
+        title: "Favourite",
+        icon: isFavourite ? faStarSolid : faStarRegular,
+        handler: () =>
+          toggleFavourite({
+            variables: {
+              input: {
+                spaceId,
+                limit: 8,
+                page: 1,
+                roomId: roomSlug,
+                doAdd: !isFavourite,
+              },
+            },
+            // update(cache) {
+            //   // cache.modify({
+            //   //   fields: {
+            //   //     checkIfItemAddedToFavoriteList: () => !isFavourite,
+            //   //   },
+            //   // });
+            //   cache.writeQuery({
+            //     query: GET_FAVOURITE_STATUS,
+            //     variables: favouriteVariable,
+            //     data: {
+            //       checkIfItemAddedToFavoriteList: true,
+            //     },
+            //   });
+            // },
+          }),
+        isSelected: isFavourite,
       },
       {
         title: `${roomSlug ? "Room" : "Space"} Timeline`,
@@ -395,10 +448,12 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     ];
   }, [
     spaceMuteStatus?.getSpaceMuteStatus,
-    spaceId,
-    handleLeaveSpace,
-    handleMuteSpace,
     roomSlug,
+    isFavourite,
+    handleMuteSpace,
+    spaceId,
+    toggleFavourite,
+    handleLeaveSpace,
   ]);
 
   return (
@@ -423,8 +478,11 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
 
         {!isHome && (
           <div className="flex ai-center gap-10">
-            {spaceMuteStatus?.getSpaceMuteStatus && (
+            {/* {spaceMuteStatus?.getSpaceMuteStatus && (
               <Icon icon={faCommentSlash} size={20} />
+            )} */}
+            {favouriteStatus?.checkIfItemAddedToFavoriteList && (
+              <Icon icon={faStarSolid} size={20} />
             )}
             <Menu placement="bottom" items={menus}>
               <IconButton size={32} icon={faEllipsisV} className="pointer" />
