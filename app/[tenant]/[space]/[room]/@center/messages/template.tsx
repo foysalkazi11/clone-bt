@@ -16,7 +16,7 @@ import imagePaths from "configs/images";
 const DirectMessage = () => {
   const isMd = useMediaQuery("md");
   const { left, right, toggle } = usePanel();
-  const { profile } = useParams<{ profile: string }>();
+  const { profile, tenant } = useParams<{ profile: string; tenant: string }>();
 
   const searchParams = useSearchParams();
   const memberName = searchParams.get(SearchParams.MEMBER_NAME) ?? "";
@@ -37,7 +37,7 @@ const DirectMessage = () => {
       <div className={styles.thread}>
         <div className={styles.thread__container}>
           <ThreadHeader
-            avatar={imagePaths.profile(profile, profile, "avatar", true)}
+            avatar={imagePaths.profile(tenant, profile, "avatar", true)}
             memberName={memberName}
           />
           <MessageThread />

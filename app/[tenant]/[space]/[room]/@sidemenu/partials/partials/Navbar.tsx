@@ -17,7 +17,7 @@ import { TLink, TSpaceType } from "data/menu";
 import Link from "./Link";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useNotification } from "context/Notification.context";
 import { useShelves } from "hooks/api/useShelf";
 import styles from "../Sidemenu.module.scss";
@@ -223,6 +223,9 @@ interface LibraryMenuProps {
 }
 const LibraryMenu = (props: LibraryMenuProps) => {
   const { libraries, activeMenu } = props;
+  const queryParams = useSearchParams();
+  // Convert URLSearchParams to a plain object
+  const queryParamsObject = Object.fromEntries(queryParams.entries());
 
   const navigate = useNavigation();
   const { space, room, archiveId, meetup } = useParams<
@@ -244,6 +247,9 @@ const LibraryMenu = (props: LibraryMenuProps) => {
               {
                 page: "archive",
                 extension: [archive._id],
+                queryParams: {
+                  ...queryParamsObject,
+                },
               },
               isRoom,
               isMeetup,
@@ -261,6 +267,9 @@ const LibraryMenu = (props: LibraryMenuProps) => {
           link={navigate.toSpace(
             {
               page: menu.link,
+              queryParams: {
+                ...queryParamsObject,
+              },
             },
             isRoom,
             isMeetup,
@@ -283,6 +292,9 @@ interface SettingsMenuProps {
 export const SettingsMenu = ({ activeMenu, menus }: SettingsMenuProps) => {
   const navigate = useNavigation();
   const { space, room, meetup } = useParams<Params>();
+  const queryParams = useSearchParams();
+  // Convert URLSearchParams to a plain object
+  const queryParamsObject = Object.fromEntries(queryParams.entries());
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
   return (
@@ -295,6 +307,9 @@ export const SettingsMenu = ({ activeMenu, menus }: SettingsMenuProps) => {
             {
               space: space,
               page: menu.link,
+              queryParams: {
+                ...queryParamsObject,
+              },
             },
             isRoom,
             isMeetup,
