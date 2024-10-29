@@ -4,7 +4,7 @@ import styles from "./page.module.scss";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import { faPlus } from "@fortawesome/pro-regular-svg-icons";
+import { faGridRound2Plus, faPlus } from "@fortawesome/pro-regular-svg-icons";
 import APPS from "data/apps";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import { FileBundleSortEnum } from "@type/graphql";
@@ -13,6 +13,8 @@ import routes from "routes";
 import Link from "next/link";
 import { useQuery } from "@apollo/client";
 import { GET_ALL_INSTALLED_APPS } from "@graphql/apps.graphql";
+import Menu from "@atomic/atoms/Menu/Menu.component";
+import { faEllipsisV } from "@fortawesome/pro-light-svg-icons";
 
 const AppsPage = ({ params }: { params: Params }) => {
   const navigation = useNavigation();
@@ -32,20 +34,22 @@ const AppsPage = ({ params }: { params: Params }) => {
 
   return (
     <Fragment>
-      <Actionbar hasSearch title="Apps">
-        <Searchbox
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value.trim())}
-          onReset={() => setSearchTerm("")}
-        />
-        <Link
-          href={navigation.toSpace({
-            page: routes.library.apps,
-            extension: ["manage-apps"],
-          })}
+      <Actionbar title="Apps">
+        <IconButton icon={faPlus} variant="outline" className="mr-10" />
+        <Menu
+          items={[
+            {
+              title: "Manage Apps",
+              icon: faGridRound2Plus,
+              url: navigation.toSpace({
+                page: routes.library.apps,
+                extension: ["manage-apps"],
+              }),
+            },
+          ]}
         >
-          <IconButton icon={faPlus} />
-        </Link>
+          <IconButton icon={faEllipsisV} variant="outline" className="mr-5" />
+        </Menu>
       </Actionbar>
       <section className={styles.container}>
         <header className={styles.actions}>

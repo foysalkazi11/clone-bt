@@ -11,6 +11,7 @@ gql(`
     type
     mediaType
     linkMetaData {
+      canEmbed
       platform {
         name
         favicon
