@@ -53,7 +53,7 @@ const Searchbox = (props: SearchboxProps) => {
       <IconButton
         icon={show ? faTimes : faSearch}
         variant="outline"
-        // className="mr-5"
+        className={show ? "mr-10" : ""}
         onClick={handleToggleInput}
       />
     </div>
