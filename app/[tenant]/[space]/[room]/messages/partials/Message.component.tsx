@@ -19,6 +19,7 @@ import { useParams } from "next/navigation";
 
 const Message = (message: ConversationFragment) => {
   const {
+    chatId,
     createdAt,
     plainContent,
     senderId,
@@ -52,10 +53,7 @@ const Message = (message: ConversationFragment) => {
     <Link
       href={navigation.toSpace({
         page: routes.library.messages,
-        extension: [userInfo?._id!],
-        queryParams: {
-          [SearchParams.MEMBER_NAME]: userInfo.displayName ?? "Unknown",
-        },
+        extension: [chatId!],
       })}
     >
       <article
