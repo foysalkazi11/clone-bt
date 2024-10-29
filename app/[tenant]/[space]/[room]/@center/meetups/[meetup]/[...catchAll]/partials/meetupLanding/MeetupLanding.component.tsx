@@ -16,6 +16,7 @@ import useJoinMeetup from "../hooks/useJoinMeetup";
 import Button from "@atomic/atoms/Button/Button.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { faCircleChevronRight } from "@fortawesome/pro-regular-svg-icons";
+import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider";
 
 const MeetupLanding = () => {
   const today = new Date();
@@ -67,7 +68,9 @@ const MeetupLanding = () => {
               Mirror
             </h2>
           </div>
+          <PreviewProvider>
           <Mirror showJoinButton={false} />
+          </PreviewProvider>
         </div>
         <Picked />
       </div>
