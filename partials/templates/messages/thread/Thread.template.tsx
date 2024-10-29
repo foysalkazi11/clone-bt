@@ -39,7 +39,7 @@ interface MessageThreadProps {
   editor?: boolean;
 }
 const MessageThread = (props: MessageThreadProps) => {
-  const { profile = "" } = useParams<MessageParams>();
+  const { profile = "", meetup } = useParams();
 
   const searchParams = useSearchParams();
   const memberId = searchParams.get(SearchParams.MEMBER_ID) ?? "";
@@ -67,14 +67,14 @@ const MessageThread = (props: MessageThreadProps) => {
     room: roomSlug,
     user: memberId,
     messageId: messagePointer,
-    receiver: profile,
+    receiver: profile as string,
   };
 
   const { data, loading, fetchMore, subscribeToMore, client } = useQuery(
     GET_MESSAGE_STREAM,
     {
       variables,
-      skip: profile === "",
+      skip: (profile as string) === "",
       notifyOnNetworkStatusChange: true,
       onCompleted(data) {
         /**
@@ -169,9 +169,10 @@ const MessageThread = (props: MessageThreadProps) => {
     handleReset,
     {
       selected,
-      receiver: profile,
+      receiver: profile as string,
       memberId,
       messagePointer,
+      meetup: meetup as string,
     },
     variables,
   );

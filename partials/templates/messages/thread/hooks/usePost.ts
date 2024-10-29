@@ -22,13 +22,14 @@ interface IUsePost {
   messagePointer?: string | undefined;
   mediaId?: string;
   blogId?: string;
+  meetup?: string;
 }
 const usePostMessage = (
   onReset: () => void,
   data: IUsePost,
   variables: any,
 ) => {
-  const { receiver, selected, mediaId = "", blogId = "" } = data;
+  const { receiver, selected, mediaId = "", blogId = "", meetup = "" } = data;
   const { id, name } = useUser();
   const { id: spaceId } = useSpace();
   const { roomSlug } = useRoom();
@@ -101,7 +102,14 @@ const usePostMessage = (
       } else {
         postMessage({
           variables: {
-            input: { ...post, receiverId: receiver, mediaId, blogId },
+            input: {
+              ...post,
+              receiverId: receiver,
+              mediaId,
+              blogId,
+              meetId: meetup,
+              chatId: "",
+            },
           },
           optimisticResponse: {
             createDirectMessage: optimisticPost,

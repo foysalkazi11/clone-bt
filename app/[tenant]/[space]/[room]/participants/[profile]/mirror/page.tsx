@@ -66,7 +66,7 @@ const MeetupMirror = ({ params, searchParams }: PageProps) => {
     const streamRoute = navigate.toSpace(
       {
         page: routes.library.meetups,
-        extension: [searchParams?.meetup, "stream"],
+        extension: [searchParams?.meetup, "stream", params?.profile],
       },
       isRoom,
       isMeetup,

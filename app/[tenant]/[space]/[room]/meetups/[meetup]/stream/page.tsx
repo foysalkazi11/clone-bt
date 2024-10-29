@@ -6,7 +6,7 @@ import styles from "./page.module.scss";
 import { Streams } from "@atomic/organism/Streams/Streams.component";
 import { PostSkeleton } from "@atomic/organism/Threads/Space/SpaceThread.component";
 import data from "intl-tel-input/data";
-import { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
+import Viewer, { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import {
   DEFAULT_SELECTED,
   TSelectedMessage,
@@ -124,6 +124,7 @@ const Stream = ({ params }: PageProps) => {
 
   return (
     <React.Fragment>
+      <Viewer {...modal} />
       <Actionbar title="Stream" />
       <div className={styles.messagePanelContainer}>
         <div className={styles.messagePanelContainer__messagesContainer}>

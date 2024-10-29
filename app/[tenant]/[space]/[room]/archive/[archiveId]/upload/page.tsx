@@ -81,6 +81,10 @@ const ArchiveListPage = ({
         },
         linkMetaData: {
           canonicalUrl: url || link || "",
+          platform: {
+            favicon: platform?.favicon,
+            name: platform?.name,
+          },
         },
       };
       return file;

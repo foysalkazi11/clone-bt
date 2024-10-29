@@ -4866,7 +4866,16 @@ export type MediaContentFragment = {
   } | null;
   linkMetaData?: {
     __typename?: "LinkMetaData";
-    canonicalUrl?: string | null;
+    platform?: {
+      __typename?: "Platform";
+      favicon?: string | null;
+      name?: string | null;
+    } | null;
+  } | null;
+  platform?: {
+    __typename?: "Platform";
+    favicon?: string | null;
+    name?: string | null;
   } | null;
   pricing?: {
     __typename?: "PricingType";
@@ -5019,7 +5028,16 @@ export type ShelfContentQuery = {
       } | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
-        canonicalUrl?: string | null;
+        platform?: {
+          __typename?: "Platform";
+          favicon?: string | null;
+          name?: string | null;
+        } | null;
+      } | null;
+      platform?: {
+        __typename?: "Platform";
+        favicon?: string | null;
+        name?: string | null;
       } | null;
       pricing?: {
         __typename?: "PricingType";
@@ -5101,7 +5119,16 @@ export type CreateNewMediaDataMutation = {
       } | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
-        canonicalUrl?: string | null;
+        platform?: {
+          __typename?: "Platform";
+          favicon?: string | null;
+          name?: string | null;
+        } | null;
+      } | null;
+      platform?: {
+        __typename?: "Platform";
+        favicon?: string | null;
+        name?: string | null;
       } | null;
       pricing?: {
         __typename?: "PricingType";
@@ -5216,7 +5243,16 @@ export type GetAMediaDataQuery = {
     } | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
-      canonicalUrl?: string | null;
+      platform?: {
+        __typename?: "Platform";
+        favicon?: string | null;
+        name?: string | null;
+      } | null;
+    } | null;
+    platform?: {
+      __typename?: "Platform";
+      favicon?: string | null;
+      name?: string | null;
     } | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
@@ -5294,7 +5330,16 @@ export type EditAMediaDataMutation = {
     } | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
-      canonicalUrl?: string | null;
+      platform?: {
+        __typename?: "Platform";
+        favicon?: string | null;
+        name?: string | null;
+      } | null;
+    } | null;
+    platform?: {
+      __typename?: "Platform";
+      favicon?: string | null;
+      name?: string | null;
     } | null;
     spaceInfo?: {
       __typename?: "BasicSpace";
@@ -9231,8 +9276,29 @@ export const MediaContentFragmentDoc = {
               selections: [
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "canonicalUrl" },
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
                 },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "platform" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "favicon" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
             },
           },
@@ -18067,8 +18133,29 @@ export const ShelfContentDocument = {
               selections: [
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "canonicalUrl" },
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
                 },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "platform" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "favicon" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
             },
           },
@@ -18298,8 +18385,29 @@ export const CreateNewMediaDataDocument = {
               selections: [
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "canonicalUrl" },
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
                 },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "platform" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "favicon" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
             },
           },
@@ -18627,8 +18735,29 @@ export const GetAMediaDataDocument = {
               selections: [
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "canonicalUrl" },
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
                 },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "platform" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "favicon" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
             },
           },
@@ -18886,8 +19015,29 @@ export const EditAMediaDataDocument = {
               selections: [
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "canonicalUrl" },
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
                 },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "platform" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "favicon" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
               ],
             },
           },

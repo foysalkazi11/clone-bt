@@ -147,14 +147,12 @@ export function addDirectMessageToThread(
           const isExisting = prevMessages?.items.some(
             (ref: Reference) => readField("_id", ref) === message._id,
           );
-          if (isExisting) {
-            return prevMessages;
-          } else {
-            return {
-              ...prevMessages,
-              items: [toReference(cacheId), ...prevMessages.items],
-            };
-          }
+          if (isExisting) return;
+
+          return {
+            ...prevMessages,
+            items: [toReference(cacheId), ...prevMessages.items],
+          };
         },
       },
     });
@@ -163,8 +161,12 @@ export function addDirectMessageToThread(
     cache.modify({
       id: `${message?.__typename}:${message?.parentId}`,
       fields: {
-        totalReplies: (prev) => prev + 1,
-        replies(prevReplies = [], { toReference }) {
+        // totalReplies: (prev) => prev + 1,
+        replies(prevReplies = [], { toReference, readField }) {
+          const isExisting = prevReplies?.some(
+            (ref: Reference) => readField("_id", ref) === message._id,
+          );
+          if (isExisting) return;
           return [...prevReplies, toReference(cacheId)];
         },
       },
