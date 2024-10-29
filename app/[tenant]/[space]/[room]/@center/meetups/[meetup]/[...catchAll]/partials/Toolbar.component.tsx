@@ -19,7 +19,7 @@ import Tippy, { TippyPopover } from "library/tippy";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import useNavigation from "hooks/useNavigation";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import routes from "routes";
 import { useMeetup } from "@av-meetup-react/contexts";
 import {
@@ -30,6 +30,7 @@ import TippyTooltip from "library/tippy";
 import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
 import { MeetStatusEnum } from "@type/graphql";
 import Button from "@atomic/atoms/Button/Button.component";
+import { faMirror } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
 const toolBoxMenus: {
   name: string;
@@ -52,18 +53,10 @@ const toolBoxMenus: {
     name: "Board",
     icon: faChalkboard,
   },
-  {
-    name: "Question",
-    icon: faMessageQuestion,
-  },
 
   {
-    name: "Emoji",
-    icon: faFaceSmile,
-  },
-  {
-    name: "Hand",
-    icon: faHand,
+    name: "Mirror",
+    icon: faMirror,
   },
 ];
 
@@ -85,6 +78,9 @@ const Toolbar = () => {
   // const isRoom = room !== "room";
   // const isMeetup = meetup ? meetup !== "meetup" : false;
   const handleUpdateMeetStatus = useUpdateMeetStatus();
+  const queryParams = useSearchParams();
+  // Convert URLSearchParams to a plain object
+  const queryParamsObject = Object.fromEntries(queryParams.entries());
 
   // console.log({
   //   isMicrophoneEnabled: state.isMicrophoneEnabled,
@@ -130,6 +126,18 @@ const Toolbar = () => {
     }
   }, [actions, meetup, handleUpdateMeetStatus, handleRedirect]);
 
+  const mirrorRoute = useCallback(() => {
+    router.push(
+      navigation.toSpace({
+        page: routes.library.meetups,
+        extension: [meetup as string, "mirror"],
+        queryParams: {
+          ...queryParamsObject,
+        },
+      }),
+    );
+  }, [router, navigation, meetup, queryParamsObject]);
+
   const toolbarMenus: {
     name: string;
     icon: IconDefinition;
@@ -172,42 +180,36 @@ const Toolbar = () => {
         name: "Question",
         icon: faMessageQuestion,
       },
-
       {
-        name: "Emoji",
-        icon: faFaceSmile,
+        name: "Mirror",
+        icon: faMirror,
+        handler: mirrorRoute,
       },
-      {
-        name: "Hand",
-        icon: faHand,
-      },
-
-      // {
-      //   name: "leave",
-      //   icon: faArrowRightFromBracket,
-      //   handler: leaveMeetup,
-      //   active: true,
-      // },
-      // {
-      //   name: "Leave",
-      //   icon: faRectangleXmark,
-      //   handler: leaveMeetup,
-      //   active: true,
-      // },
     ],
-    [state, actions],
+    [
+      state.isMicrophoneEnabled,
+      state.isCameraEnabled,
+      state.isScreenShared,
+      mirrorRoute,
+      actions,
+    ],
   );
 
   return (
     <div>
       <div className={styles.toolbarContainer}>
         {toolbarMenus?.map((menu) => (
-          <TippyTooltip key={menu.name} placement="top" content={menu?.name}>
+          <TippyTooltip
+            key={menu.name}
+            placement="top"
+            content={<p>menu?.name</p>}
+          >
             <Icon
               color={menu?.active ? "var(--primary)" : "var(--foreground)"}
               icon={menu.icon}
               size={24}
               onClick={() => (menu?.handler ? menu.handler() : null)}
+              className="pointer"
             />
           </TippyTooltip>
         ))}

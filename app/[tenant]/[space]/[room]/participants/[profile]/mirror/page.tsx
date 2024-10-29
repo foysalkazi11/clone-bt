@@ -34,7 +34,7 @@ const defaultMeetupDetails: TMeetupDetails = {
 };
 
 const MeetupMirror = ({ params, searchParams }: PageProps) => {
-  console.log({ params, searchParams });
+  // console.log({ params, searchParams });
 
   const { profile } = params;
   const [tabValue, setTabValue] =
@@ -66,7 +66,8 @@ const MeetupMirror = ({ params, searchParams }: PageProps) => {
     const streamRoute = navigate.toSpace(
       {
         page: routes.library.meetups,
-        extension: [searchParams?.meetup, "stream", params?.profile],
+        extension: [searchParams?.meetup, "stream"],
+        queryParams: { profile: profile },
       },
       isRoom,
       isMeetup,

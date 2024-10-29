@@ -162,7 +162,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
         );
       }
     },
-    [muteSpace, spaceMuteStatus?.getSpaceMuteStatus, updateMuteStatus],
+    [muteSpace, spaceMuteStatus?.getSpaceMuteStatus, updateMuteStatus, isRoom],
   );
 
   const handleLeaveSpace = React.useCallback(
@@ -227,7 +227,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
         notification("error", `${platform} left failed`);
       }
     },
-    [],
+    [leaveSpace, navigation, router],
   );
   const handleSearchMessage = React.useCallback(
     async (searchText: string) => {
@@ -243,14 +243,14 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
         console.log(error);
       }
     },
-    [searchMessage],
+    [roomSlug, searchMessage, space.slug],
   );
 
   React.useEffect(() => {
     if (isMount) {
       handleSearchMessage(debounceValue);
     }
-  }, [debounceValue]);
+  }, [debounceValue, handleSearchMessage, isMount]);
 
   const { headline, icon, onGoBack } = useMemo(() => {
     // Direct Message
@@ -306,17 +306,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     else {
       return { headline: "", icon: null, onGoBack: null };
     }
-  }, [
-    isHome,
-    isRoom,
-    memberName,
-    name,
-    navigation,
-    pathName,
-    profile,
-    router,
-    space,
-  ]);
+  }, [isHome, isRoom, memberName, name, navigation, profile, router, space]);
 
   const closeSuggestion = () => {
     setShowSuggestionBox(false);
