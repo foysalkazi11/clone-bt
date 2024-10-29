@@ -459,28 +459,45 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   return (
     <>
       <header className={styles.header}>
-        <h3>
-          {onGoBack && (
-            <IconButton
-              icon={faArrowLeft}
-              variant="fade"
-              onClick={onGoBack}
-              className="mr-20"
+        <div className={styles.header__leftSide}>
+          <h3 className={styles.header__headline}>
+            {onGoBack && (
+              <IconButton
+                icon={faArrowLeft}
+                variant="fade"
+                onClick={onGoBack}
+                className="mr-20"
+              />
+            )}
+            {avatar ? (
+              <Avatar src={avatar} className="mr-10" size={32} />
+            ) : (
+              <Icon icon={icon} size={20} color="var(--primary)" />
+            )}
+            {headline || <Skeleton width={300} />}
+          </h3>
+
+          {isSearchEnabled && (
+            <Searchbox
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              onReset={() => {
+                setSearchTerm("");
+                setShowSuggestionBox(false);
+                router.push(pathName);
+              }}
+              searchContainerClassName={`${styles.searchInput}`}
+              onFocus={handleInputFocus}
+              // onBlur={handleInputBlur}
             />
           )}
-          {avatar ? (
-            <Avatar src={avatar} className="mr-10" size={32} />
-          ) : (
-            <Icon icon={icon} size={20} color="var(--primary)" />
-          )}
-          {headline || <Skeleton width={300} />}
-        </h3>
+        </div>
 
         {!isHome && (
           <div className="flex ai-center gap-10">
-            {/* {spaceMuteStatus?.getSpaceMuteStatus && (
+            {spaceMuteStatus?.getSpaceMuteStatus && (
               <Icon icon={faCommentSlash} size={20} />
-            )} */}
+            )}
             {favouriteStatus?.checkIfItemAddedToFavoriteList && (
               <Icon icon={faStarSolid} size={20} />
             )}
@@ -489,21 +506,8 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
             </Menu>
           </div>
         )}
-        {isSearchEnabled && (
-          <Searchbox
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            onReset={() => {
-              setSearchTerm("");
-              setShowSuggestionBox(false);
-              router.push(pathName);
-            }}
-            searchContainerClassName={`${styles.searchInput} ${spaceMuteStatus?.getSpaceMuteStatus ? styles[`searchInput--isSpaceMute`] : ""}`}
-            onFocus={handleInputFocus}
-            // onBlur={handleInputBlur}
-          />
-        )}
       </header>
+
       <div className={styles.searchContainer}>
         <Suggestion
           suggestions={suggestions}

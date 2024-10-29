@@ -19,14 +19,14 @@ $gutter-gap: 2rem;
     .inputBox {
       flex-grow: 1;
       padding: 13px;
-      width: auto;
+      width: 100%;
       transform: scaleX(1);
     }
   }
 
   .inputBox {
-    flex-grow: 0;
-    width: 0;
+    flex-grow: 1;
+    width: 100%;
     transform: scaleX(0);
     transform-origin: right center;
     background: var(--background-light);

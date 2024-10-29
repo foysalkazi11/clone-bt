@@ -1,6 +1,7 @@
 @import "mixins";
 
 .header {
+  position: relative;
   z-index: 101;
   width: 100%;
   background-color: var(--background-light);
@@ -15,12 +16,13 @@
     // justify-content: center;
     padding: 0 3rem;
   }
-  > h3 {
+  > h3,
+  &__headline {
     font-size: 2.4rem;
     font-weight: 300;
     display: flex;
     align-items: center;
-    justify-content: center;
+    // justify-content: center;
     color: var(--color-text);
     margin-right: 1rem;
     @include respond(md) {
@@ -31,20 +33,28 @@
       color: var(--primary, #fe5d1f);
     }
   }
+
+  &__leftSide {
+    flex-grow: 1;
+    width: 100%;
+    position: relative;
+  }
 }
 
 .searchInput {
-  top: 3rem !important;
-  right: 6rem !important;
-  // width: 100% !important;
-  max-width: calc(100% - 11rem) !important;
+  top: 1rem;
+  right: 1rem !important;
+
+  width: 100%;
+
+  // max-width: calc(100% - 11rem) !important;
   @include respond(sm) {
-    max-width: calc(100% - 6rem) !important;
-    right: 3rem !important;
+    // max-width: calc(100% - 6rem) !important;
+    // right: 2rem !important;
   }
   &--isSpaceMute {
-    right: 9rem !important;
-    max-width: calc(100% - 14rem) !important;
+    // right: 9rem !important;
+    // max-width: calc(100% - 14rem) !important;
   }
 }
 
@@ -54,9 +64,9 @@
   // right: 6rem;
   width: 100%;
   margin: 0 auto;
-  max-width: calc(100% - 11rem);
+  // max-width: calc(100% - 11rem);
   @include respond(sm) {
-    max-width: calc(100% - 6rem);
+    // max-width: calc(100% - 6rem);
     // right: 3rem;
   }
 }
