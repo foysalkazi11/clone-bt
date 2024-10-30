@@ -10,7 +10,7 @@ import {
 } from "@fortawesome/pro-solid-svg-icons";
 import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
 import MirrorSettings, { MeetupButton } from "./MirrorSettings.component";
-import { useMeetup } from "@av-meetup-react/contexts";
+import { usePreview } from "@av-meetup-react/contexts";
 import { CameraPreview } from "@av-meetup-react/components";
 const menu = ["Settings", "Background", "Appearance"] as const;
 
@@ -21,7 +21,7 @@ type MirrorProps = {
 const Mirror = ({ joinNow = () => {}, showJoinButton = true }: MirrorProps) => {
   const [tabValue, setTabValue] =
     React.useState<(typeof menu)[number]>("Settings");
-  const { state, actions } = useMeetup();
+  const { state, actions} = usePreview();
 
   return (
     <div className={styles.mirrorContainer}>

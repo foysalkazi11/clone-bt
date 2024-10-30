@@ -11,11 +11,10 @@ import { CanvasAction } from "./canvas-meetup-types";
 import { JoinMeetupResponse } from "@av-meetup-core/schemas";
 import { AVParticipant } from "@av-meetup-core/types";
 import {
-  AVMeetupType,
   AVMeetupModeStatus,
   AVMeetupParticipantRoleType,
+  AVMeetupType,
 } from "@av-meetup-core/enums";
-import { JoinPeekResponse } from "@av-meetup-core/schemas/join-peek.graphql";
 
 export interface RoomInput {
   name: string;
@@ -64,7 +63,6 @@ export interface MeetupActions {
     meetupId: string,
     spaceId: string,
   ) => Promise<JoinMeetupResponse["joinMeetup"]>;
-  joinPeek: (meetupId: string) => Promise<JoinPeekResponse["joinPeek"]>;
   leaveMeetup: () => Promise<LeaveMeetupResponse>;
   exitForAll: (meetupId: string) => Promise<void>;
   enableCamera(): void;
@@ -77,6 +75,7 @@ export interface MeetupActions {
   disableCanvas(): void;
   switchCameraDevice(deviceId: string): void;
   switchMicrophoneDevice(deviceId: string): void;
+  switchSpeakerDevice(deviceId: string): void;
   updateCanvasSubject(newCanvasData: CanvasAction): void;
 }
 

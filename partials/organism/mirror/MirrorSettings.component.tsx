@@ -13,7 +13,7 @@ import {
   IconDefinition,
   faCircleChevronRight,
 } from "@fortawesome/pro-regular-svg-icons";
-import { useMeetup } from "@av-meetup-react/contexts";
+import { useMeetup, usePreview } from "@av-meetup-react/contexts";
 import {
   useAudioInputDevices,
   useVideoInputDevices,
@@ -47,7 +47,7 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
   const { videoInputDevices } = useVideoInputDevices();
   const { audioInputDevices } = useAudioInputDevices();
   const { audioOutputDevices } = useAudioOutputDevices();
-  const { state, actions } = useMeetup();
+  const { state, actions } = usePreview();
   const { room, meetup } = useParams();
   const navigate = useNavigation();
   const isRoom = room !== "room";

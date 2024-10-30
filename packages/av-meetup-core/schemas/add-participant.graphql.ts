@@ -1,11 +1,15 @@
-import { gql } from "@apollo/client/core";
-import { AddParticipantInput, AVMeetup } from "../types";
+import { gql } from '@apollo/client/core';
+import { AddParticipantInput, AVMeetup } from '../types';
 
 export const ADD_PARTICIPANT = gql(`
    mutation AddParticipant($data: AddMeetupParticipant!) {
       addParticipant(data: $data) {
-        id
-        email
+        type
+    title
+    description
+    participants{
+      email
+    }
       }
     }
 `);
