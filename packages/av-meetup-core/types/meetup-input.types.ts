@@ -60,8 +60,15 @@ export interface ParticipantInput {
 
 export interface AddParticipantInput {
   meetupId: string;
+  participants: AVParticipantInput[];
+}
+
+export interface AVParticipantInput {
   email: string;
-  role: AVMeetupParticipantRoleType;
+  bigTopaId?: string;
+  role?: AVMeetupParticipantRoleType;
+  image?: string;
+  displayName?: string;
 }
 
 export interface UpdateParticipantRoleInput {

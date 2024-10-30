@@ -65,6 +65,7 @@ const ArchiveListPage = ({
         _id,
         url,
         link,
+        canEmbed,
         ...rest
       } = linkInfo;
 
@@ -85,6 +86,7 @@ const ArchiveListPage = ({
             favicon: platform?.favicon,
             name: platform?.name,
           },
+          canEmbed,
         },
       };
       return file;

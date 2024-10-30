@@ -5,8 +5,6 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
-// import Mirror from "./mirror/Mirror.component";
-// import MeetupHeader from "../meetupHeader/MeetupHeader.component";
 import { MeetupPanel } from "../../page";
 import Mirror from "@atomic/organism/mirror/Mirror.component";
 import useNavigation from "hooks/useNavigation";
@@ -15,6 +13,10 @@ import routes from "routes";
 import notification from "@atomic/atoms/Notification.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { useMeetupContext } from "context/Meetup.context";
+import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider";
+import Picked from "@atomic/organism/peek/Peek.component";
+import PeekProvider from "@av-meetup-react/contexts/peek/peek.provider";
+import { useAuthSession } from "hooks/api/useAuthSession";
 
 const menu = ["Mirror", "Peek"] as const;
 
@@ -40,7 +42,7 @@ type MeetupMirrorProps = {
 };
 
 const MeetupMirror = ({ params }: PageProps) => {
-  const { mirrorId } = params;
+  const { mirrorId, tenant: tenantId } = params;
   const [tabValue, setTabValue] =
     React.useState<(typeof menu)[number]>("Mirror");
   const { room, meetup, space } = useParams();
@@ -49,6 +51,7 @@ const MeetupMirror = ({ params }: PageProps) => {
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const router = useRouter();
   const { updateUserMeetupStatus } = useMeetupContext();
+  const { idTokenString } = useAuthSession();
 
   const methods = useForm({
     defaultValues: defaultMeetupDetails,
@@ -110,10 +113,16 @@ const MeetupMirror = ({ params }: PageProps) => {
           variant="outlined"
         >
           <TabContent id="Mirror" value={tabValue}>
-            <Mirror joinNow={handleJoinMeet} />
+            <PreviewProvider>
+              <Mirror joinNow={handleJoinMeet} />
+            </PreviewProvider>
           </TabContent>
           <TabContent id="Peek" value={tabValue}>
-            <Mirror joinNow={handleJoinMeet} />
+            {idTokenString && mirrorId ? (
+              <PeekProvider token={idTokenString} tenantId={tenantId}>
+                <Picked meetupId={mirrorId} />
+              </PeekProvider>
+            ) : null}
           </TabContent>
         </TabMenu>
       </div>

@@ -5303,6 +5303,8 @@ export type LinkPreviewQuery = {
     description?: string | null;
     image: string;
     url: string;
+    canEmbed?: boolean | null;
+    linkType?: LinkTypeEnum | null;
     title: string;
     platform?: {
       __typename?: "Platform";
@@ -19026,6 +19028,8 @@ export const LinkPreviewDocument = {
                   },
                 },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
+                { kind: "Field", name: { kind: "Name", value: "canEmbed" } },
+                { kind: "Field", name: { kind: "Name", value: "linkType" } },
               ],
             },
           },

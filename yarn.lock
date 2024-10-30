@@ -144,12 +144,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@awesome.me/kit-9001a4104b@npm:^1.0.37":
-  version: 1.0.37
-  resolution: "@awesome.me/kit-9001a4104b@npm:1.0.37::__archiveUrl=https%3A%2F%2Fnpm.fontawesome.com%2F%40awesome.me%2Fkit-9001a4104b%2F-%2F1.0.37%2Fkit-9001a4104b-1.0.37.tgz"
+"@awesome.me/kit-9001a4104b@npm:^1.0.38":
+  version: 1.0.38
+  resolution: "@awesome.me/kit-9001a4104b@npm:1.0.38::__archiveUrl=https%3A%2F%2Fnpm.fontawesome.com%2F%40awesome.me%2Fkit-9001a4104b%2F-%2F1.0.38%2Fkit-9001a4104b-1.0.38.tgz"
   dependencies:
     "@fortawesome/fontawesome-common-types": ^6.6.0
-  checksum: 8f631c64baf1249f4c3b801c3a8276f75141c07ab2291f17c8aaef0302aa19ff7d17afa6497e7582e99f30109e5fd76b94b8383aea1ef3586e441df38ebed2c3
+  checksum: c88466b1b2d415b2c48fc734ed9829041af03813fb71eca33168e42cc73132dd20057a2d237e00ab18795ef7bd933b10e3be16a0e71265d0ec28c208b8197c13
   languageName: node
   linkType: hard
 
@@ -19148,7 +19148,7 @@ __metadata:
   dependencies:
     "@apollo/client": ^3.11.4
     "@apollo/experimental-nextjs-app-support": ^0.11.2
-    "@awesome.me/kit-9001a4104b": ^1.0.37
+    "@awesome.me/kit-9001a4104b": ^1.0.38
     "@aws-amplify/adapter-nextjs": ^1.0.13
     "@fortawesome/fontawesome-pro": ^6.5.1
     "@fortawesome/fontawesome-svg-core": ^6.5.1

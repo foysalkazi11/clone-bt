@@ -1,6 +1,6 @@
 'use client';
 
-import { useMeetup } from '../contexts';
+import { useMeetup, usePreview } from "../contexts";
 import { type HTMLProps, useMemo } from 'react';
 import { Track } from 'livekit-client';
 import { VideoTrackView } from './video-track-view';
@@ -21,7 +21,7 @@ type Props = Pick<
 >;
 
 export function CameraPreview(props: Props) {
-  const { state } = useMeetup();
+  const { state } = usePreview();
 
   const localTracks = useMemo(() => {
     return state.localTracks;

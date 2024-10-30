@@ -28,14 +28,29 @@
 
     &__item {
       width: calc(50% - 0.8rem);
-      height: 12rem;
+      height: auto;
       display: flex;
       align-items: center;
       justify-content: center;
+      position: relative;
+      flex-direction: column;
       //   background-color: #f0f0f0;
       //   padding: 16px;
       //   border: 1px solid #ddd;
       //   border-radius: 50%;
+    }
+    &__videoPreview {
+      width: 12rem;
+      height: 12rem;
+      object-fit: cover;
+      border-radius: 50%;
+      background-color: var(--background-light);
+    }
+    &__userInfoBar {
+      margin-top: 1rem;
+      width: 100%;
+      text-align: center;
+      justify-content: center;
     }
 
     // General rule for rows alternating between 2 and 1 items:

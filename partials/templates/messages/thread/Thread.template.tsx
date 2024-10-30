@@ -39,9 +39,12 @@ interface MessageThreadProps {
   editor?: boolean;
 }
 const MessageThread = (props: MessageThreadProps) => {
-  const { profile = "", meetup } = useParams();
-
   const searchParams = useSearchParams();
+  const params = useParams();
+  const { meetup = "" } = params;
+  const profile = params?.profile || searchParams.get("profile");
+  //console.log({ profile });
+
   const memberId = searchParams.get(SearchParams.MEMBER_ID) ?? "";
   const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
 

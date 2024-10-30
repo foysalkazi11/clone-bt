@@ -12,6 +12,7 @@ import { faMicrophoneSlash } from "@fortawesome/pro-solid-svg-icons";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useMeetupContext } from "context/Meetup.context";
 import useJoinMeetup from "../hooks/useJoinMeetup";
+import MeetupUserInfoBar from "@atomic/molecules/meetupUserInfoBar/MeetupUserInfoBar.component";
 
 type TParticipantLayout = "normal" | "screenShare" | "presenter" | "focus";
 
@@ -138,7 +139,9 @@ const ParticipantViewContainer = ({
               </div>
             }
           >
-            <UserInfoBar />
+            <MeetupUserInfoBar
+              className={styles.meetupGridContainer__userInfoBar}
+            />
           </ParticipantView>
         </div>
 
@@ -164,7 +167,9 @@ const ParticipantViewContainer = ({
           </div>
         }
       >
-        <UserInfoBar />
+        <MeetupUserInfoBar
+          className={styles.meetupGridContainer__userInfoBar}
+        />
       </ParticipantView>
 
       {state?.isScreenShared && (
@@ -174,21 +179,6 @@ const ParticipantViewContainer = ({
         />
       )}
     </>
-  );
-};
-
-const UserInfoBar = () => {
-  const { state } = useMeetupParticipant();
-  // const userInfo = JSON.parse((state.participant?.metadata as string) || "");
-  // console.log({ userInfo });
-
-  return (
-    <div className={`${styles.meetupGridContainer__infoBar}`}>
-      <div className={`${styles.meetupGridContainer__infoBar__userName}`}>
-        {state.isAudioMuted && <Icon icon={faMicrophoneSlash} />}
-        <span>{state.participant?.name || state?.title}</span>
-      </div>
-    </div>
   );
 };
 

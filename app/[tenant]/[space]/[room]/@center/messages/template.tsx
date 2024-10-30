@@ -17,7 +17,7 @@ import { GET_CHAT_INFO } from "@graphql/direct-message.graphql";
 const DirectMessage = () => {
   const isMd = useMediaQuery("md");
   const { left, right, toggle } = usePanel();
-  const { profile } = useParams<{ profile: string }>();
+  const { profile, tenant } = useParams<{ profile: string; tenant: string }>();
 
   const searchParams = useSearchParams();
   const memberName = searchParams.get(SearchParams.MEMBER_NAME) ?? "";
