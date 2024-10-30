@@ -9,7 +9,7 @@ import { userStatus } from "hooks/api/useActivitiyStatus";
 import useNavigation from "hooks/useNavigation";
 import React, { Fragment, useCallback } from "react";
 import routes from "routes";
-import styles from "./layout.module.scss";
+import styles from "./index.module.scss";
 import { useSpace } from "context/Space.context";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import {
