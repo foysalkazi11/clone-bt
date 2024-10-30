@@ -16,13 +16,13 @@ import { TypedDocumentNode as DocumentNode } from "@graphql-typed-document-node/
 const documents = {
   "\n  query Breadcrumb($space: String!, $room: String, $meetup: ID, $bRoom: ID) {\n    getBreadCrumb(\n      input: { space: $space, room: $room, meetUp: $meetup, bRoom: $bRoom }\n    ) {\n      space {\n        name\n        slug\n        spaceType\n      }\n      room {\n        name\n        slug\n      }\n      meetup {\n        slug\n        name\n      }\n      bRoom {\n        slug\n        name\n      }\n    }\n  }\n":
     types.BreadcrumbDocument,
-  "\n  fragment Application on Application {\n    _id\n    slug\n    name\n    description\n    logo\n    redirect_url\n    authentication_url\n  }\n":
+  "\n  fragment Application on Application {\n    _id\n    slug\n    name\n    description\n    logo\n    redirect_url\n    authentication_url\n  }\n  fragment ApplicationSetting on ApplicationSetting {\n    _id\n    appId {\n      ...Application\n    }\n    isTurnedOn\n  }\n":
     types.ApplicationFragmentDoc,
-  "\n  query InstalledApps($input: ApplicationSettingInput!) {\n    getAllInstalledApps(input: $input) {\n      _id\n      appId {\n        ...Application\n      }\n      isTurnedOn\n    }\n  }\n":
+  "\n  query InstalledApps($input: ApplicationSettingInput!) {\n    getAllInstalledApps(input: $input) {\n      ...ApplicationSetting\n    }\n  }\n":
     types.InstalledAppsDocument,
-  "\n  query RecommendedApps($input: ApplicationSettingInput!) {\n    getAllRecommendedApps(input: $input) {\n      _id\n      appId {\n        ...Application\n      }\n    }\n  }\n":
+  "\n  query RecommendedApps($input: ApplicationSettingInput!) {\n    getAllRecommendedApps(input: $input) {\n      ...ApplicationSetting\n    }\n  }\n":
     types.RecommendedAppsDocument,
-  "\n  mutation UpdateAnApplicationSettingForUser($input: EditApplicationSetting!) {\n    updateAnApplicationSettingForUser(input: $input) {\n      _id\n    }\n  }\n":
+  "\n  mutation UpdateAnApplicationSettingForUser($input: EditApplicationSetting!) {\n    updateAnApplicationSettingForUser(input: $input) {\n      ...ApplicationSetting\n    }\n  }\n":
     types.UpdateAnApplicationSettingForUserDocument,
   "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n     coverImage\n      images\n      averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    author {\n      displayName\n      image\n    }\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n":
     types.BlogFragmentDoc,
@@ -74,12 +74,18 @@ const documents = {
     types.DirectMessageFragmentFragmentDoc,
   "\n  query DirectConversation($input: ChatUsersQueryInput!) {\n    listChatsUsers(input: $input) {\n      participants {\n        ...Conversation\n      }\n      otherUsers\n      nextToken\n    }\n  }\n":
     types.DirectConversationDocument,
+  "\n  query DirectConversations($input: ChatUsersQueryInput!) {\n    listChatData(input: $input) {\n      nextToken\n      participants {\n        _id\n        chatId\n        senderId\n        chatInfo {\n          altName\n          chatLogo\n          userList {\n            _id\n          }\n          chatUserName\n        }\n        plainContent\n        createdAt\n      }\n    }\n  }\n":
+    types.DirectConversationsDocument,
   "\n  subscription OnDirectMessage($tenantId: String!, $receiverId: String!) {\n    onUserMessageCreatedByParticipant(\n      tenantId: $tenantId\n      receiverId: $receiverId\n    ) {\n      ...DirectMessage\n    }\n  }\n":
     types.OnDirectMessageDocument,
-  "\n  query DirectMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n  ) {\n    listDirectMessagesForAUser(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n      }\n    ) {\n      isFirstPage\n      nextToken\n      prevToken\n      items {\n        ...DirectMessage\n      }\n    }\n  }\n":
+  "\n  query DirectMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $chatId: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n  ) {\n    listDirectMessagesForAUser(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        chatId: $chatId\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n      }\n    ) {\n      isFirstPage\n      nextToken\n      prevToken\n      items {\n        ...DirectMessage\n      }\n    }\n  }\n":
     types.DirectMessageDocument,
   "\n  mutation PostDirectMessage($input: MessageInput) {\n    createDirectMessage(input: $input) {\n      ...DirectMessage\n    }\n  }\n":
     types.PostDirectMessageDocument,
+  "\n  query ChatDetails($chatId: String!) {\n    getAChatInfo(chatId: $chatId) {\n      chatUserName\n      chatLogo\n    }\n  }\n":
+    types.ChatDetailsDocument,
+  "\n  mutation StartConversation($userIds: [String!]!) {\n    createNewChat(userIds: $userIds)\n  }\n":
+    types.StartConversationDocument,
   "\n  query GetTenantInviteInfo($input: GetTenantInviteInfoInput!) {\n  getTenantInviteInfo(input: $input) {\n    tenantInvites {\n\t\t\t_id\n\t\t\temail\n\t\t\tfirstName\n\t\t\tlastName\n\t\t\tstatus\n\t\t\tdisplayName\n\t\t\tmessage\n\t\t\trole\n\t\t\tcreatedBy {\n\t\t\t\t_id\n\t\t\t\temail\n\t\t\t\tfirstName\n\t\t\t\tlastName\n\t\t\t\tdisplayName\n\t\t\t\timage\n\t\t\t}\n\t\t\tcreatedAt\n\t\t}\n    total\n  }\n}\n":
     types.GetTenantInviteInfoDocument,
   "\n  query GetSpaceInviteInfo($input: GetSpaceInviteInput!) {\n  getSpaceInviteInfo(input: $input) {\n    spaceInvites{\n\t\t\t\t_id\n\t\tuserId{\n\t\t\t_id\n\t\t\temail\n\t\t\tdisplayName\n            firstName\n            lastName\n            image\n\t\t}\n\t\ttenantId\n\t\trole\n\t\tstatus\n\t\tmessage\n\t\tjoinDate\n\t\tcreatedBy{\n\t\t\t_id\n\t\t\temail\n\t\t\tfirstName\n\t\t\timage\n\t\t\tdisplayName\n\t\t}\n\t\tcreatedAt\n\t}\n    total\n  }\n}\n":
@@ -322,26 +328,26 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Application on Application {\n    _id\n    slug\n    name\n    description\n    logo\n    redirect_url\n    authentication_url\n  }\n",
-): (typeof documents)["\n  fragment Application on Application {\n    _id\n    slug\n    name\n    description\n    logo\n    redirect_url\n    authentication_url\n  }\n"];
+  source: "\n  fragment Application on Application {\n    _id\n    slug\n    name\n    description\n    logo\n    redirect_url\n    authentication_url\n  }\n  fragment ApplicationSetting on ApplicationSetting {\n    _id\n    appId {\n      ...Application\n    }\n    isTurnedOn\n  }\n",
+): (typeof documents)["\n  fragment Application on Application {\n    _id\n    slug\n    name\n    description\n    logo\n    redirect_url\n    authentication_url\n  }\n  fragment ApplicationSetting on ApplicationSetting {\n    _id\n    appId {\n      ...Application\n    }\n    isTurnedOn\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query InstalledApps($input: ApplicationSettingInput!) {\n    getAllInstalledApps(input: $input) {\n      _id\n      appId {\n        ...Application\n      }\n      isTurnedOn\n    }\n  }\n",
-): (typeof documents)["\n  query InstalledApps($input: ApplicationSettingInput!) {\n    getAllInstalledApps(input: $input) {\n      _id\n      appId {\n        ...Application\n      }\n      isTurnedOn\n    }\n  }\n"];
+  source: "\n  query InstalledApps($input: ApplicationSettingInput!) {\n    getAllInstalledApps(input: $input) {\n      ...ApplicationSetting\n    }\n  }\n",
+): (typeof documents)["\n  query InstalledApps($input: ApplicationSettingInput!) {\n    getAllInstalledApps(input: $input) {\n      ...ApplicationSetting\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query RecommendedApps($input: ApplicationSettingInput!) {\n    getAllRecommendedApps(input: $input) {\n      _id\n      appId {\n        ...Application\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query RecommendedApps($input: ApplicationSettingInput!) {\n    getAllRecommendedApps(input: $input) {\n      _id\n      appId {\n        ...Application\n      }\n    }\n  }\n"];
+  source: "\n  query RecommendedApps($input: ApplicationSettingInput!) {\n    getAllRecommendedApps(input: $input) {\n      ...ApplicationSetting\n    }\n  }\n",
+): (typeof documents)["\n  query RecommendedApps($input: ApplicationSettingInput!) {\n    getAllRecommendedApps(input: $input) {\n      ...ApplicationSetting\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation UpdateAnApplicationSettingForUser($input: EditApplicationSetting!) {\n    updateAnApplicationSettingForUser(input: $input) {\n      _id\n    }\n  }\n",
-): (typeof documents)["\n  mutation UpdateAnApplicationSettingForUser($input: EditApplicationSetting!) {\n    updateAnApplicationSettingForUser(input: $input) {\n      _id\n    }\n  }\n"];
+  source: "\n  mutation UpdateAnApplicationSettingForUser($input: EditApplicationSetting!) {\n    updateAnApplicationSettingForUser(input: $input) {\n      ...ApplicationSetting\n    }\n  }\n",
+): (typeof documents)["\n  mutation UpdateAnApplicationSettingForUser($input: EditApplicationSetting!) {\n    updateAnApplicationSettingForUser(input: $input) {\n      ...ApplicationSetting\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -496,20 +502,38 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
+  source: "\n  query DirectConversations($input: ChatUsersQueryInput!) {\n    listChatData(input: $input) {\n      nextToken\n      participants {\n        _id\n        chatId\n        senderId\n        chatInfo {\n          altName\n          chatLogo\n          userList {\n            _id\n          }\n          chatUserName\n        }\n        plainContent\n        createdAt\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query DirectConversations($input: ChatUsersQueryInput!) {\n    listChatData(input: $input) {\n      nextToken\n      participants {\n        _id\n        chatId\n        senderId\n        chatInfo {\n          altName\n          chatLogo\n          userList {\n            _id\n          }\n          chatUserName\n        }\n        plainContent\n        createdAt\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
   source: "\n  subscription OnDirectMessage($tenantId: String!, $receiverId: String!) {\n    onUserMessageCreatedByParticipant(\n      tenantId: $tenantId\n      receiverId: $receiverId\n    ) {\n      ...DirectMessage\n    }\n  }\n",
 ): (typeof documents)["\n  subscription OnDirectMessage($tenantId: String!, $receiverId: String!) {\n    onUserMessageCreatedByParticipant(\n      tenantId: $tenantId\n      receiverId: $receiverId\n    ) {\n      ...DirectMessage\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query DirectMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n  ) {\n    listDirectMessagesForAUser(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n      }\n    ) {\n      isFirstPage\n      nextToken\n      prevToken\n      items {\n        ...DirectMessage\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query DirectMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n  ) {\n    listDirectMessagesForAUser(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n      }\n    ) {\n      isFirstPage\n      nextToken\n      prevToken\n      items {\n        ...DirectMessage\n      }\n    }\n  }\n"];
+  source: "\n  query DirectMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $chatId: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n  ) {\n    listDirectMessagesForAUser(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        chatId: $chatId\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n      }\n    ) {\n      isFirstPage\n      nextToken\n      prevToken\n      items {\n        ...DirectMessage\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query DirectMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $chatId: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n  ) {\n    listDirectMessagesForAUser(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        chatId: $chatId\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n      }\n    ) {\n      isFirstPage\n      nextToken\n      prevToken\n      items {\n        ...DirectMessage\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
   source: "\n  mutation PostDirectMessage($input: MessageInput) {\n    createDirectMessage(input: $input) {\n      ...DirectMessage\n    }\n  }\n",
 ): (typeof documents)["\n  mutation PostDirectMessage($input: MessageInput) {\n    createDirectMessage(input: $input) {\n      ...DirectMessage\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query ChatDetails($chatId: String!) {\n    getAChatInfo(chatId: $chatId) {\n      chatUserName\n      chatLogo\n    }\n  }\n",
+): (typeof documents)["\n  query ChatDetails($chatId: String!) {\n    getAChatInfo(chatId: $chatId) {\n      chatUserName\n      chatLogo\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation StartConversation($userIds: [String!]!) {\n    createNewChat(userIds: $userIds)\n  }\n",
+): (typeof documents)["\n  mutation StartConversation($userIds: [String!]!) {\n    createNewChat(userIds: $userIds)\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -11,7 +11,8 @@ import MessageThread from "@atomic/templates/messages/thread/Thread.template";
 import ThreadHeader from "@atomic/organism/Threads/partials/Header.component";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { useParams, useSearchParams } from "next/navigation";
-import imagePaths from "configs/images";
+import { useQuery } from "@apollo/client";
+import { GET_CHAT_INFO } from "@graphql/direct-message.graphql";
 
 const DirectMessage = () => {
   const isMd = useMediaQuery("md");
@@ -26,19 +27,19 @@ const DirectMessage = () => {
     onSwipedRight: () => toggle("left"),
   });
 
-  // const { data } = useQuery(GET_USER_NAME, {
-  //   variables: {
-  //     userId: profile,
-  //   },
-  // });
+  const { data } = useQuery(GET_CHAT_INFO, {
+    variables: {
+      chatId: profile,
+    },
+  });
 
   return (
     <div style={getCenterWidth(left, right, isMd)} {...centerPanel}>
       <div className={styles.thread}>
         <div className={styles.thread__container}>
           <ThreadHeader
-            avatar={imagePaths.profile(profile, profile, "avatar", true)}
-            memberName={memberName}
+            avatar={data?.getAChatInfo.chatLogo!}
+            memberName={data?.getAChatInfo.chatUserName!}
           />
           <MessageThread />
         </div>

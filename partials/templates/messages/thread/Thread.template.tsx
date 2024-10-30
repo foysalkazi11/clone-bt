@@ -12,7 +12,7 @@ import {
 import { useTenant } from "context/Tenant.context";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import { useParams, useSearchParams } from "next/navigation";
-import { MessageOrderType } from "@type/graphql";
+import { DirectMessageQueryVariables, MessageOrderType } from "@type/graphql";
 
 import styles from "./Thread.module.scss";
 
@@ -59,7 +59,7 @@ const MessageThread = (props: MessageThreadProps) => {
   // Id of the last message of previously fetched list
   const prevPosition = useRef("");
 
-  const variables = {
+  const variables: DirectMessageQueryVariables = {
     order: MessageOrderType.Ascending,
     nextToken: "",
     prevToken: "",
@@ -67,7 +67,7 @@ const MessageThread = (props: MessageThreadProps) => {
     room: roomSlug,
     user: memberId,
     messageId: messagePointer,
-    receiver: profile as string,
+    chatId: profile as string,
   };
 
   const { data, loading, fetchMore, subscribeToMore, client } = useQuery(

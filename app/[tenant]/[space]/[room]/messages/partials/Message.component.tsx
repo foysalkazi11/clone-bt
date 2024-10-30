@@ -7,7 +7,11 @@ import getDateDistance from "utils/date/getDateDistance";
 import { userStatus } from "hooks/api/useActivitiyStatus";
 import Status from "@atomic/atoms/Status/Status.component";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
-import { ConversationFragment } from "@type/graphql";
+import {
+  ConversationFragment,
+  DirectConversationQuery,
+  DirectConversationsQuery,
+} from "@type/graphql";
 import { useUser } from "context/Auth.context";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
@@ -17,15 +21,11 @@ import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
 import { useParams } from "next/navigation";
 
-const Message = (message: ConversationFragment) => {
-  const {
-    createdAt,
-    plainContent,
-    senderId,
-    senderInfo,
-    receiverId,
-    receiverInfo,
-  } = message;
+type Conversation =
+  DirectConversationsQuery["listChatData"]["participants"][number];
+const Message = (message: Conversation) => {
+  const { chatId, chatInfo, createdAt, senderId, plainContent } = message;
+  const { altName, chatLogo, userList, chatUserName } = chatInfo!;
 
   const { id } = useUser();
   const { id: tenant } = useTenant();
@@ -34,41 +34,46 @@ const Message = (message: ConversationFragment) => {
 
   const status = userStatus();
 
-  const userInfo =
-    receiverId === id
-      ? {
-          _id: senderId,
-          displayName: senderInfo?.displayName,
-          image: "",
-        }
-      : {
-          _id: receiverId,
-          displayName: receiverInfo?.displayName,
-          image: "",
-        };
+  // const userInfo =
+  //   receiverId === id
+  //     ? {
+  //         _id: senderId,
+  //         displayName: senderInfo?.displayName,
+  //         image: "",
+  //       }
+  //     : {
+  //         _id: receiverId,
+  //         displayName: receiverInfo?.displayName,
+  //         image: "",
+  //       };
 
   const date = getDateDistance(createdAt);
+  const name = altName || chatUserName;
+  const logo =
+    chatLogo ||
+    imagePaths.profile(
+      tenant,
+      userList[userList.length - 1]._id,
+      "avatar",
+      true,
+    );
+  // const status = status[userInfo?._id!];
+  const conversationStatus = true;
   return (
     <Link
       href={navigation.toSpace({
         page: routes.library.messages,
-        extension: [userInfo?._id!],
-        queryParams: {
-          [SearchParams.MEMBER_NAME]: userInfo.displayName ?? "Unknown",
-        },
+        extension: [chatId!],
       })}
     >
       <article
-        className={`${styles.message} ${profile === userInfo?._id ? styles["message--active"] : ""}`}
+        className={`${styles.message} ${profile === chatId ? styles["message--active"] : ""}`}
       >
-        <Avatar
-          size="4.5rem"
-          src={imagePaths.profile(tenant, userInfo?._id!, "avatar", true)}
-        />
+        <Avatar size="4.5rem" src={logo} />
         <div className={styles.message__content}>
           <header className={styles.message__title}>
-            <Status online={status[userInfo?._id!]} />
-            <h3>{userInfo?.displayName}</h3>
+            <Status online={conversationStatus} />
+            <h3>{name}</h3>
             <span>{date}</span>
           </header>
           <p className={styles.message__text}>

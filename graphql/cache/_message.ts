@@ -12,7 +12,7 @@ export const QUERY_POLICIES = {
       "$user",
       "$room",
       "$messageId",
-      "$receiver",
+      "$chatId",
       "$messageId",
       "$order",
       "$searchTerm",
