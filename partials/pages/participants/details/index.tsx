@@ -10,7 +10,6 @@ import useNavigation from "hooks/useNavigation";
 import React, { Fragment, useCallback } from "react";
 import routes from "routes";
 import styles from "./layout.module.scss";
-import { LocationAndTime } from "../../partials/Timezone.component";
 import { useSpace } from "context/Space.context";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import {
@@ -40,8 +39,9 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useToCreateOneToOneMeetup } from "hooks/api/meetup/useToCreateNewMeetup";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useUser } from "context/Auth.context";
+import { LocationAndTime } from "@atomic/pages/participants/partials/Timezone.component";
 
-interface PageProps {
+export interface PageProps {
   params: { profile: string; space: string; room: string };
 }
 

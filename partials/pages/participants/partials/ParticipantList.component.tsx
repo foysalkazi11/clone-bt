@@ -1,5 +1,5 @@
 import React, { Fragment, useEffect, useState } from "react";
-import styles from "../page.module.scss";
+import styles from "../index.module.scss";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { useParams } from "next/navigation";
 import { useSpace } from "context/Space.context";

@@ -2238,6 +2238,7 @@ export type GetContentQuery = {
 export type ConversationFragment = {
   __typename?: "Message";
   _id?: string | null;
+  chatId?: string | null;
   plainContent?: string | null;
   senderId?: string | null;
   receiverId?: string | null;
@@ -2612,6 +2613,7 @@ export type DirectConversationQuery = {
     participants: Array<{
       __typename?: "Message";
       _id?: string | null;
+      chatId?: string | null;
       plainContent?: string | null;
       senderId?: string | null;
       receiverId?: string | null;
@@ -8153,6 +8155,7 @@ export const ConversationFragmentDoc = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "plainContent" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           {
@@ -12824,6 +12827,7 @@ export const DirectConversationDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "plainContent" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           {

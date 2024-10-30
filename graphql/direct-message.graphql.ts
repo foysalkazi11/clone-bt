@@ -3,6 +3,7 @@ import { gql } from "@type/gql";
 gql(`
   fragment Conversation on Message {
     _id
+    chatId
     plainContent
     senderId
     senderInfo {
