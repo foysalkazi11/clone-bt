@@ -171,6 +171,8 @@ export const LINK_PREVIEW = gql(`
 			favicon
 		}
     url
+    canEmbed
+    linkType
   }
 }
 `);
