@@ -124,8 +124,9 @@ const PostForMeet = (props: PostProps) => {
   } = message;
   // console.log({ postForMeet: message });
 
-  const { profile } = useParams<MessageParams>();
+  const params = useParams<MessageParams>();
   const searchParams = useSearchParams();
+  const profile = params.profile || searchParams.get("profile");
 
   const { id: userId } = useUser();
   // console.log({ meetInfo, senderInfo, spaceInfo });
@@ -168,7 +169,7 @@ const PostForMeet = (props: PostProps) => {
 
       router.push(streamRoute);
     },
-    [spaceInfo?.slug, router, isRoom, toSpace],
+    [router, toSpace, spaceInfo?.slug, profile, searchParams, isRoom],
   );
 
   let touchTimer: any;

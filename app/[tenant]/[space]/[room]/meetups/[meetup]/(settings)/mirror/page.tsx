@@ -10,6 +10,7 @@ import Mirror from "@atomic/organism/mirror/Mirror.component";
 import { useParams, useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider";
 
 type MeetupPanel = "meetup" | "schedule" | "mirror";
 
@@ -65,7 +66,9 @@ const MeetupMirrorPage = () => {
           variant="outlined"
         >
           <TabContent id="Mirror" value={tabValue}>
+            <PreviewProvider>
             <Mirror joinNow={handleJoinMeet} />
+            </PreviewProvider>
           </TabContent>
           <TabContent id="Peek" value={tabValue}>
             <Mirror />

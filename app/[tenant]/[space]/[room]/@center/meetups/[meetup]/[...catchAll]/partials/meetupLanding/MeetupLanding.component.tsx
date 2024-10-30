@@ -11,17 +11,23 @@ import {
   faMagnifyingGlass,
 } from "@fortawesome/pro-regular-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Picked from "../picked/Picked.component";
 import useJoinMeetup from "../hooks/useJoinMeetup";
 import Button from "@atomic/atoms/Button/Button.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { faCircleChevronRight } from "@fortawesome/pro-regular-svg-icons";
+import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider";
+import Picked from "@atomic/organism/peek/Peek.component";
+import PeekProvider from "@av-meetup-react/contexts/peek/peek.provider";
+import { useTenant } from "context/Tenant.context";
+import { useAuthSession } from "hooks/api/useAuthSession";
 
 const MeetupLanding = () => {
   const today = new Date();
   const formattedDate = format(today, "MMM d, yyyy");
-  const { updateUserMeetupStatus } = useMeetupContext();
+  const { meetupId } = useMeetupContext();
   const { handleJoinMeet, loading } = useJoinMeetup();
+  const { idTokenString } = useAuthSession();
+  const { slug: tenantId } = useTenant();
 
   return (
     <div className={styles.meetupLandingContainer}>
@@ -67,9 +73,15 @@ const MeetupLanding = () => {
               Mirror
             </h2>
           </div>
-          <Mirror showJoinButton={false} />
+          <PreviewProvider>
+            <Mirror showJoinButton={false} />
+          </PreviewProvider>
         </div>
-        <Picked />
+        {idTokenString && meetupId ? (
+          <PeekProvider token={idTokenString} tenantId={tenantId}>
+            <Picked meetupId={meetupId} />
+          </PeekProvider>
+        ) : null}
       </div>
     </div>
   );
