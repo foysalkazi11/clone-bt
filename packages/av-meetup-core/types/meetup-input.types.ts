@@ -71,6 +71,11 @@ export interface AVParticipantInput {
   displayName?: string;
 }
 
+export interface ChangeLayoutInput {
+  meetupId: string;
+  layout: string;
+}
+
 export interface UpdateParticipantRoleInput {
   meetupId: string;
   email: string;

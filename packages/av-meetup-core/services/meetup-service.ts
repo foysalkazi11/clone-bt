@@ -17,12 +17,16 @@ import {
   ParticipantInput,
   UpdateParticipantRoleInput,
   KickParticipantInput,
+  ChangeLayoutInput,
 } from "../types";
 
 import {
   ADD_PARTICIPANT,
   AddParticipantResponse,
   AddParticipantVariables,
+  CHANGE_LAYOUT,
+  ChangeLayoutResponse,
+  ChangeLayoutVariables,
   CREATE_MEETUP,
   CreateMeetupResponse,
   CreateMeetupVariables,
@@ -59,7 +63,11 @@ import {
   KickParticipantResponse,
   KickParticipantVariables,
 } from "@av-meetup-core/schemas/kick-participant.graphql";
-import { JOIN_PEEK, JoinPeekResponse, JoinPeekVariables } from "@av-meetup-core/schemas/join-peek.graphql";
+import {
+  JOIN_PEEK,
+  JoinPeekResponse,
+  JoinPeekVariables,
+} from "@av-meetup-core/schemas/join-peek.graphql";
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
@@ -113,9 +121,7 @@ export class MeetupService {
     }
   }
 
-  async joinPeek(
-    id: string,
-  ): Promise<JoinPeekResponse['joinPeek']> {
+  async joinPeek(id: string): Promise<JoinPeekResponse["joinPeek"]> {
     try {
       const response = await this.client.mutate<
         JoinPeekResponse,
@@ -304,6 +310,21 @@ export class MeetupService {
       });
       console.log(response.data!.kickParticipant); // Log the response
       return response.data!.kickParticipant;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  public async changeLayout(data: ChangeLayoutInput): Promise<AVMeetup> {
+    try {
+      const response = await this.client.mutate<
+        ChangeLayoutResponse,
+        ChangeLayoutVariables
+      >({
+        mutation: CHANGE_LAYOUT,
+        variables: { data },
+      });
+      return response.data!.changeLayout;
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }

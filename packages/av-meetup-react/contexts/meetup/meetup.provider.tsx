@@ -61,6 +61,7 @@ export class MeetupProvider extends Component<
         speaker: undefined,
       },
       localTracks: [],
+      layout: "",
     },
     permissions: {
       canAddParticipants: false,
@@ -865,7 +866,9 @@ export class MeetupProvider extends Component<
       .on(RoomEvent.LocalTrackSubscribed, this.onParticipantsChanged)
       .on(RoomEvent.AudioPlaybackStatusChanged, this.onParticipantsChanged)
       .on(RoomEvent.DataReceived, this.handleDataReceived)
-      .on(RoomEvent.ParticipantMetadataChanged, this.onParticipantsChanged);
+      .on(RoomEvent.ParticipantMetadataChanged, this.onParticipantsChanged)
+      .on(RoomEvent.ActiveDeviceChanged, this.onParticipantsChanged)
+      .on(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged);
   }
 
   detachRoomListeners(room: Room) {
@@ -883,7 +886,10 @@ export class MeetupProvider extends Component<
       .off(RoomEvent.LocalTrackSubscribed, this.onParticipantsChanged)
       .off(RoomEvent.LocalAudioSilenceDetected, this.onParticipantsChanged)
       .off(RoomEvent.AudioPlaybackStatusChanged, this.onParticipantsChanged)
-      .off(RoomEvent.DataReceived, this.handleDataReceived);
+      .off(RoomEvent.DataReceived, this.handleDataReceived)
+      .off(RoomEvent.ParticipantMetadataChanged, this.onParticipantsChanged)
+      .off(RoomEvent.ActiveDeviceChanged, this.onParticipantsChanged)
+      .off(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged);
 
     this.state.externalState.localTracks.forEach((item) => item.stop());
 
@@ -915,8 +921,18 @@ export class MeetupProvider extends Component<
     }
   };
 
-  onParticipantsChanged = () => {
+  onParticipantsChanged = async () => {
     const { room, isCanvasStarted } = this.state.externalState;
+
+    const metadata = room?.metadata;
+    let updatedMetadata: { layout: string };
+    if (metadata) {
+      updatedMetadata = JSON.parse(metadata);
+    } else {
+      updatedMetadata = {
+        layout: "",
+      };
+    }
 
     if (!room || typeof room !== "object") {
       console.error("Room is not an object or is undefined:", room);
@@ -932,7 +948,7 @@ export class MeetupProvider extends Component<
       const whiteboardStateData = encoder.encode(
         JSON.stringify({ isCanvasStarted }),
       );
-      room.localParticipant.publishData(whiteboardStateData, {
+      await room.localParticipant.publishData(whiteboardStateData, {
         topic: "whiteboardState",
       });
     }
@@ -955,6 +971,7 @@ export class MeetupProvider extends Component<
         isMicrophoneEnabled: room.localParticipant.isMicrophoneEnabled,
         isScreenShared: room.localParticipant.isScreenShareEnabled,
         remoteParticipant: remotes,
+        layout: updatedMetadata.layout,
       },
     }));
   };

@@ -45,6 +45,7 @@ export interface MeetupState {
   room?: Room;
   activeDeviceMap: Partial<ActiveDeviceMap>;
   localTracks: LocalTrack<Track.Kind>[];
+  layout: string;
 }
 
 export interface CreateTokenResponse {

@@ -29,6 +29,7 @@ const defaultState: MeetupState = {
     speaker: undefined,
   },
   localTracks: [],
+  layout: "",
 };
 
 export interface MeetupContextType {
