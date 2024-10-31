@@ -13,6 +13,8 @@ import {
   AVMeetup,
   AVParticipant,
   ChangeLayoutInput,
+  PinSpeakerInput,
+  UnpinSpeakerInput,
 } from "@av-meetup-core/types";
 import {
   AVMeetupModeStatus,
@@ -50,6 +52,7 @@ export interface MeetupState {
   activeDeviceMap: Partial<ActiveDeviceMap>;
   localTracks: LocalTrack<Track.Kind>[];
   layout: string;
+  pinnedSpeakers: string[];
 }
 
 export interface CreateTokenResponse {
@@ -71,6 +74,8 @@ export interface MeetupActions {
   leaveMeetup: () => Promise<LeaveMeetupResponse>;
   exitForAll: (meetupId: string) => Promise<void>;
   changeLayout(data: ChangeLayoutInput): Promise<AVMeetup>;
+  pinSpeaker(data: PinSpeakerInput): Promise<AVMeetup>;
+  unpinSpeaker(data: UnpinSpeakerInput): Promise<AVMeetup>;
   enableCamera(): void;
   disableCamera(): void;
   enableMicrophone(): void;
