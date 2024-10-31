@@ -18,10 +18,13 @@ import { useMutation, useQuery } from "@apollo/client";
 import {
   GET_ALL_INSTALLED_APPS,
   GET_RECOMMENDED_APPS,
+  MODIFY_INSTALLED_APP,
 } from "@graphql/apps.graphql";
 
 import { useSpace } from "context/Space.context";
 import useInstallApps from "../../hooks/useInstallApps";
+import { InstalledAppsQuery } from "@type/graphql";
+import { is } from "date-fns/locale";
 
 const ManageApps = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -51,6 +54,7 @@ const ManageApps = () => {
   );
 };
 
+type App = InstalledAppsQuery["getAllInstalledApps"][number];
 const InstalledApps = () => {
   const { id } = useSpace();
   const { data } = useQuery(GET_ALL_INSTALLED_APPS, {
@@ -60,16 +64,39 @@ const InstalledApps = () => {
       },
     },
   });
+  const [modifyApp] = useMutation(MODIFY_INSTALLED_APP);
 
   if (data?.getAllInstalledApps.length === 0) return null;
+
+  const onToggleActive = (isOn: boolean, appId: string) => {
+    modifyApp({
+      variables: {
+        input: {
+          appSettingId: appId,
+          spaceId: id,
+          data: {
+            isTurnedOn: isOn,
+          },
+        },
+      },
+      update: (cache) => {
+        cache.modify({
+          id: `ApplicationSetting:${appId}`,
+          fields: {
+            isTurnedOn: () => isOn,
+          },
+        });
+      },
+    });
+  };
 
   return (
     <Fragment>
       <h4>{data?.getAllInstalledApps.length} Apps Installed</h4>
       <div className={styles.wrapper__apps}>
-        {data?.getAllInstalledApps.map(({ appId: app, isTurnedOn }) => (
+        {data?.getAllInstalledApps.map(({ _id, appId: app, isTurnedOn }) => (
           <article key={app._id} className={styles.installed}>
-            <img src={app.logo!} alt="" className={styles.installed__image} />
+            <img src={app?.logo!} alt="" className={styles.installed__image} />
             <div className={styles.installed__content}>
               <h3>{app.name}</h3>
               <p>{app.description}</p>
@@ -78,7 +105,11 @@ const InstalledApps = () => {
                   <IconButton icon={faTrash} />
                   <IconButton icon={faTools} />
                 </span>
-                <Togglebutton size={40} checked={isTurnedOn ?? false} />
+                <Togglebutton
+                  size={40}
+                  checked={isTurnedOn || false}
+                  onChange={(e) => onToggleActive(e.target.checked, _id)}
+                />
               </div>
             </div>
           </article>
@@ -104,7 +135,7 @@ const RecommendedApps = () => {
     <Fragment>
       <h4>Recommended</h4>
       <div className={styles.wrapper__apps}>
-        {data?.getAllRecommendedApps.map(({ _id, appId: app }) => (
+        {data?.getAllRecommendedApps.map(({ _id, appId: app, isTurnedOn }) => (
           <article key={app._id} className={styles.recommended}>
             <img src={app.logo!} alt="" className={styles.recommended__image} />
             <div className={styles.recommended__content}>
@@ -115,6 +146,7 @@ const RecommendedApps = () => {
                   icon={faPlus}
                   variant="secondary"
                   size={30}
+                  disabled={isTurnedOn || false}
                   onClick={() => onInstallApp(_id, app)}
                 />
               </div>

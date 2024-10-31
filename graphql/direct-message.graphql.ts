@@ -3,6 +3,7 @@ import { gql } from "@type/gql";
 gql(`
   fragment Conversation on Message {
     _id
+    chatId
     plainContent
     senderId
     senderInfo {
@@ -85,6 +86,29 @@ export const GET_CONVERSATION = gql(`
   }
 `);
 
+export const GET_DIRECT_MESSAGE = gql(`
+  query DirectConversations($input: ChatUsersQueryInput!) {
+    listChatData(input: $input) {
+      nextToken
+      participants {
+        _id
+        chatId
+        senderId
+        chatInfo {
+          altName
+          chatLogo
+          userList {
+            _id
+          }
+          chatUserName
+        }
+        plainContent
+        createdAt
+      }
+    }
+  }
+`);
+
 export const SUBSCRIBE_CONVERSATION = gql(`
   subscription OnDirectMessage($tenantId: String!, $receiverId: String!) {
     onUserMessageCreatedByParticipant(
@@ -105,7 +129,7 @@ export const GET_MESSAGE_STREAM = gql(`
     $order: MessageOrderType
     $messageId: String
     $room: String
-    $receiver: String
+    $chatId: String
     $mediaId: String
     $parentId: String
     $blogId: String
@@ -120,7 +144,7 @@ export const GET_MESSAGE_STREAM = gql(`
         prevToken: $prevToken
         messageId: $messageId
         room: $room
-        receiverId: $receiver
+        chatId: $chatId
         mediaId: $mediaId
         parentId: $parentId
         blogId: $blogId
@@ -141,5 +165,20 @@ export const CREATE_DIRECT_MESSAGE = gql(`
     createDirectMessage(input: $input) {
       ...DirectMessage
     }
+  }
+`);
+
+export const GET_CHAT_INFO = gql(`
+  query ChatDetails($chatId: String!) {
+    getAChatInfo(chatId: $chatId) {
+      chatUserName
+      chatLogo
+    }
+  }
+`);
+
+export const START_CONVERSATION = gql(`
+  mutation StartConversation($userIds: [String!]!) {
+    createNewChat(userIds: $userIds)
   }
 `);

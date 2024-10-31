@@ -35,16 +35,17 @@ gql(`
     videoMetaData {
       duration
     }
-     linkMetaData {
-        platform {
-          favicon
-          name
-        }
-      }
+    linkMetaData {
+      canEmbed
       platform {
-        favicon
         name
+        favicon
       }
+    }
+    platform {
+      favicon
+      name
+    }
     pricing {
       cost
       currency
@@ -178,35 +179,35 @@ export const LINK_PREVIEW = gql(`
 `);
 
 export const GET_A_MEDIA_DATA = gql(`
-query GetAMediaData($mediaId: String!) {
-  getAMediaData(mediaId: $mediaId) {
-  ...MediaContent
-    _id
-    createdAt
-    modifiedAt
-     averageRatings
-    myRating
-    ratingsCount
-    totalRatings
-     senderInfo {
+  query GetAMediaData($mediaId: String!) {
+    getAMediaData(mediaId: $mediaId) {
+      ...MediaContent
       _id
-      displayName
+      createdAt
+      modifiedAt
+      averageRatings
+      myRating
+      ratingsCount
+      totalRatings
+      senderInfo {
+        _id
+        displayName
         firstName
         lastName
         image
-    }
-    
+      }
+
       access
       description
-        name
-        url
-        type
-        image
-        mediaType
-        linkType
-        blogId
-        hash
-        thumbnail
+      name
+      url
+      type
+      image
+      mediaType
+      linkType
+      blogId
+      hash
+      thumbnail
       location
       size
       customThumbnail
@@ -221,9 +222,8 @@ query GetAMediaData($mediaId: String!) {
         currency
         discount
       }
-    
+    }
   }
-}
 `);
 export const EDIT_A_MEDIA_DATA = gql(`
 mutation EditAMediaData($input: EditMediaFileInput!) {

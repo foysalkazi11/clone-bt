@@ -3,7 +3,7 @@ import { useQuery } from "@apollo/client";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faSearch } from "@fortawesome/pro-light-svg-icons";
-import { GET_CONVERSATION } from "@graphql/direct-message.graphql";
+import { GET_DIRECT_MESSAGE } from "@graphql/direct-message.graphql";
 import { useRouter, useParams, usePathname } from "next/navigation";
 import React, { Fragment, useState } from "react";
 import createNumArray from "utils/arrar/createNumArray";
@@ -18,7 +18,7 @@ const MessageList = () => {
   const { id } = useUser();
 
   const [showAll, setShowAll] = useState(false);
-  const { data, loading } = useQuery(GET_CONVERSATION, {
+  const { data, loading } = useQuery(GET_DIRECT_MESSAGE, {
     variables: {
       input: {
         space: showAll ? "home" : (params.space ?? ""),
@@ -27,26 +27,11 @@ const MessageList = () => {
         nextToken: "",
       },
     },
-    // fetchPolicy: "network-only",
     onCompleted(data) {
       if (params.profile) return;
 
-      const { senderId, receiverId, senderInfo, receiverInfo } =
-        data.listChatsUsers.participants[0];
-      const userInfo =
-        receiverId === id
-          ? {
-              _id: senderId,
-              displayName: senderInfo?.displayName,
-            }
-          : {
-              _id: receiverId,
-              displayName: receiverInfo?.displayName,
-            };
-
-      router.push(
-        `${pathname}/${userInfo._id}?userName=${userInfo.displayName}`,
-      );
+      const { chatId } = data.listChatData.participants[0];
+      router.push(`${pathname}/${chatId}`);
     },
   });
   return (
@@ -65,7 +50,7 @@ const MessageList = () => {
         {loading ? (
           <MessagesLayoutSkeleton />
         ) : (
-          data?.listChatsUsers.participants.map((conversation, i) => (
+          data?.listChatData.participants.map((conversation, i) => (
             <Message key={i} {...conversation} />
           ))
         )}
