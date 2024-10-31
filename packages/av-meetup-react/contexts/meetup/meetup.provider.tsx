@@ -28,6 +28,7 @@ import { MeetupContext } from "./meetup.context";
 import { MeetupService } from "@av-meetup-core/services";
 import { JoinMeetupResponse } from "@av-meetup-core/schemas";
 import { BrowserStorage } from "@av-meetup-core/utility";
+import { AVMeetup, ChangeLayoutInput } from "@av-meetup-core/types";
 
 interface MeetupProviderProps {
   token: string;
@@ -116,6 +117,7 @@ export class MeetupProvider extends Component<
     this.canvasObserver = this.canvasSubject.asObservable();
 
     this.actions = {
+      changeLayout: this.changeLayout.bind(this),
       getLocalTracks: this.getLocalTracks.bind(this),
       joinMeetup: this.joinMeetup.bind(this),
       exitForAll: this.exitForAll.bind(this),
@@ -1288,6 +1290,10 @@ export class MeetupProvider extends Component<
   exitForAll = async (meetupId: string) => {
     await this.meetupService.exitForAll(meetupId);
   };
+
+  async changeLayout(data: ChangeLayoutInput): Promise<AVMeetup> {
+    return this.meetupService.changeLayout(data);
+  }
 
   private readonly actions: MeetupActions;
   render() {

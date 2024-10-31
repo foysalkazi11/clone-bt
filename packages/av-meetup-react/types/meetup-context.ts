@@ -9,7 +9,11 @@ import { Observable } from "rxjs";
 import { CanvasAction } from "./canvas-meetup-types";
 
 import { JoinMeetupResponse } from "@av-meetup-core/schemas";
-import { AVParticipant } from "@av-meetup-core/types";
+import {
+  AVMeetup,
+  AVParticipant,
+  ChangeLayoutInput,
+} from "@av-meetup-core/types";
 import {
   AVMeetupModeStatus,
   AVMeetupParticipantRoleType,
@@ -66,6 +70,7 @@ export interface MeetupActions {
   ) => Promise<JoinMeetupResponse["joinMeetup"]>;
   leaveMeetup: () => Promise<LeaveMeetupResponse>;
   exitForAll: (meetupId: string) => Promise<void>;
+  changeLayout(data: ChangeLayoutInput): Promise<AVMeetup>;
   enableCamera(): void;
   disableCamera(): void;
   enableMicrophone(): void;
