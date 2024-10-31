@@ -798,6 +798,7 @@ export type GetAllMeetupsForASpaceInput = {
 };
 
 export type GetAllMembersOfASpaceInput = {
+  chatId?: InputMaybe<Scalars["String"]["input"]>;
   filter?: InputMaybe<FileBundleFilter>;
   forFacilitators?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
@@ -2666,6 +2667,7 @@ export type DirectConversationsQuery = {
 export type OnDirectMessageSubscriptionVariables = Exact<{
   tenantId: Scalars["String"]["input"];
   receiverId: Scalars["String"]["input"];
+  chatId: Scalars["String"]["input"];
 }>;
 
 export type OnDirectMessageSubscription = {
@@ -4394,6 +4396,7 @@ export type GetAllMembersQueryVariables = Exact<{
   roomId?: InputMaybe<Scalars["String"]["input"]>;
   searchTerm?: InputMaybe<Scalars["String"]["input"]>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
+  chatId?: InputMaybe<Scalars["String"]["input"]>;
 }>;
 
 export type GetAllMembersQuery = {
@@ -13022,6 +13025,20 @@ export const OnDirectMessageDocument = {
             },
           },
         },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "chatId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -13040,10 +13057,10 @@ export const OnDirectMessageDocument = {
               },
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "receiverId" },
+                name: { kind: "Name", value: "chatId" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "receiverId" },
+                  name: { kind: "Name", value: "chatId" },
                 },
               },
             ],
@@ -16649,6 +16666,14 @@ export const GetAllMembersDocument = {
             name: { kind: "Name", value: "FileBundleSortEnum" },
           },
         },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "chatId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -16715,6 +16740,14 @@ export const GetAllMembersDocument = {
                       value: {
                         kind: "Variable",
                         name: { kind: "Name", value: "sortBy" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "chatId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "chatId" },
                       },
                     },
                   ],

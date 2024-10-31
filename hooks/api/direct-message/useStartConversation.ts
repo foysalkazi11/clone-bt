@@ -9,12 +9,19 @@ const useStartConversation = () => {
   const router = useRouter();
   const navigation = useNavigation();
   const [createChat] = useMutation(START_CONVERSATION);
-  async function startConversation(chatId: string, userIds: string[]) {
-    await createChat({ variables: { userIds } });
+  async function startConversation(userIds: string[]) {
+    const { data } = await createChat({ variables: { userIds } });
+    if (!data?.createNewChat) {
+      return;
+    }
     router.push(
       navigation.toSpace({
-        page: routes.library.participants,
-        extension: [chatId, routes.library.participants],
+        page: routes.library.messages,
+        extension: [
+          data?.createNewChat,
+          "conversation",
+          routes.library.participants,
+        ],
       }),
     );
   }

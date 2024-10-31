@@ -110,11 +110,12 @@ export const GET_DIRECT_MESSAGE = gql(`
 `);
 
 export const SUBSCRIBE_CONVERSATION = gql(`
-  subscription OnDirectMessage($tenantId: String!, $receiverId: String!) {
-    onUserMessageCreatedByParticipant(
-      tenantId: $tenantId
-      receiverId: $receiverId
-    ) {
+  subscription OnDirectMessage(
+    $tenantId: String!
+    $receiverId: String!
+    $chatId: String!
+  ) {
+    onUserMessageCreatedByParticipant(tenantId: $tenantId, chatId: $chatId) {
       ...DirectMessage
     }
   }

@@ -20,7 +20,7 @@ import routes from "routes";
 import { MySpacesQuery, SpaceType } from "@type/graphql";
 import { getClient } from "library/apollo/server";
 import { GET_MY_SPACES } from "@graphql/space.graphql";
-import Sidemenu from "../../../partials/Sidemenu";
+import Sidemenu from "../../../../partials/Sidemenu";
 
 interface SpaceSidemenuProps {
   params: Params & { profile: string };
@@ -34,7 +34,6 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
       isHome={space === "home"}
       params={params}
       libraries={[
-        { link: routes.library.meetups, title: "Meetups", icon: faCameraWeb },
         {
           link: getRoute(profile, routes.library.participants),
           title: "Participants",
@@ -47,7 +46,6 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
           title: "Contents",
           icon: faLayerGroup,
         },
-        { link: routes.library.blogs, title: "Blogs", icon: faMessagePen },
       ]}
       settings={[]}
     />

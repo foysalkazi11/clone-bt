@@ -7,7 +7,7 @@ import { GET_CONVERSATION } from "@graphql/direct-message.graphql";
 import { useParams } from "next/navigation";
 import React, { Fragment, useState } from "react";
 import createNumArray from "utils/arrar/createNumArray";
-import Message from "app/[tenant]/[space]/[room]/messages/partials/Message.component";
+import Message from "@atomic/pages/direct-message/partials/Message.component";
 import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
 
 const MessageList = () => {
@@ -16,7 +16,7 @@ const MessageList = () => {
   const { data, loading } = useQuery(GET_CONVERSATION, {
     variables: {
       input: {
-        space: showAll ? "home" : params.space ?? "",
+        space: showAll ? "home" : (params.space ?? ""),
         room: showAll ? "" : params.room !== "room" ? params.room : "",
         limit: 10,
         nextToken: "",

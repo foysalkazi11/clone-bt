@@ -7,7 +7,7 @@ import { GET_DIRECT_MESSAGE } from "@graphql/direct-message.graphql";
 import { useRouter, useParams, usePathname } from "next/navigation";
 import React, { Fragment, useState } from "react";
 import createNumArray from "utils/arrar/createNumArray";
-import Message from "app/[tenant]/[space]/[room]/messages/partials/Message.component";
+import Message from "@atomic/pages/direct-message/partials/Message.component";
 import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
 import { useUser } from "context/Auth.context";
 
