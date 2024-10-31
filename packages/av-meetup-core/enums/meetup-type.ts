@@ -12,3 +12,20 @@ export enum AVMeetupModeStatus {
   Started = "Started",
   Closed = "Closed",
 }
+
+export enum AVMeetupIntervalEnum {
+  Daily = "daily",
+  Weekly = "weekly",
+  Monthly = "monthly",
+  Yearly = "yearly",
+}
+
+export enum AVMeetupDaysEnum {
+  Sunday = "sunday",
+  Monday = "monday",
+  Tuesday = "tuesday",
+  Wednesday = "wednesday",
+  Thursday = "thursday",
+  Friday = "friday",
+  Saturday = "saturday",
+}

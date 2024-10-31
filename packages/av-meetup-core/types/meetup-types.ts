@@ -1,7 +1,23 @@
-import { AVMeetupModeStatus, AVMeetupType } from "../enums";
+import {
+  AVMeetupDaysEnum,
+  AVMeetupIntervalEnum,
+  AVMeetupModeStatus,
+  AVMeetupType,
+} from "../enums";
 
+export interface MeetupRecurrence {
+  interval: AVMeetupIntervalEnum;
+  intervalCount: number;
+  endAfterOccurrence: number;
+  endDate?: Date;
+  weeklyDays?: AVMeetupDaysEnum[];
+  monthlyDate?: number;
+  yearlyMonth?: number;
+  yearlyDate?: number;
+}
 export interface AVMeetup {
   id?: string;
+  uid?: string;
   title: string;
   description?: string;
   type: AVMeetupType;
@@ -13,11 +29,14 @@ export interface AVMeetup {
   duration?: number;
   spaceId: string;
   tenantId: string;
+  recurring: boolean;
+  recurrence?: MeetupRecurrence;
   metadata?: Record<string, string>;
 }
 
 export interface AVParticipant {
   id?: string;
+  uid?: string;
   email?: string;
   bigTopaId?: string; // The bigTopaId field
   role?: string;
