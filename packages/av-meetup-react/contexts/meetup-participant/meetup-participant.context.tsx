@@ -35,6 +35,8 @@ const defaultState: ParticipantState = {
   isSpeaking: false,
   userInfo: {
     role: AVMeetupParticipantRoleType.Guest,
+    id: "",
+    uid: "",
     image: "",
     displayName: "",
     title: "",

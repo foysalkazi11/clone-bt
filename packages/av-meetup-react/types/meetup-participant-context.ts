@@ -30,6 +30,8 @@ export interface ParticipantState {
 
 export interface MeetupParticipantMetadata {
   role: AVMeetupParticipantRoleType;
+  id: string;
+  uid: string;
   image: string;
   displayName: string;
   title: string;
