@@ -3,11 +3,12 @@ import {
   Participant,
   TrackPublication,
   VideoTrack,
-} from 'livekit-client';
-import { AVMeetupParticipantRoleType } from '@av-meetup-core/enums';
+} from "livekit-client";
+import { AVMeetupParticipantRoleType } from "@av-meetup-core/enums";
 import { AVPermissions } from "@av-meetup-core/types";
 
 export interface ParticipantState {
+  isPinned: boolean;
   isAudioEnabled: boolean;
   isAudioMuted: boolean;
   isVideoEnabled: boolean;
@@ -36,5 +37,6 @@ export interface MeetupParticipantMetadata {
   lastName: string;
   email: string;
   permissions: AVPermissions;
-  [key: string]: string | AVPermissions;
+  isPinned: boolean;
+  [key: string]: string | boolean | number | AVPermissions;
 }
