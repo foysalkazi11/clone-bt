@@ -18,6 +18,8 @@ import {
   UpdateParticipantRoleInput,
   KickParticipantInput,
   ChangeLayoutInput,
+  PinSpeakerInput,
+  UnpinSpeakerInput,
 } from "../types";
 
 import {
@@ -48,9 +50,15 @@ import {
   LIST_PARTICIPANTS,
   ListParticipantResponse,
   ListParticipantVariables,
+  PIN_SPEAKER,
+  PinSpeakerResponse,
+  PinSpeakerVariables,
   REMOVE_PARTICIPANT,
   RemoveParticipantResponse,
   RemoveParticipantVariables,
+  UNPIN_SPEAKER,
+  UnpinSpeakerResponse,
+  UnpinSpeakerVariables,
   UPDATE_MEETUP,
   UPDATE_PARTICIPANT_ROLE,
   UpdateMeetupResponse,
@@ -315,7 +323,7 @@ export class MeetupService {
     }
   }
 
-  public async changeLayout(data: ChangeLayoutInput): Promise<AVMeetup> {
+  async changeLayout(data: ChangeLayoutInput): Promise<AVMeetup> {
     try {
       const response = await this.client.mutate<
         ChangeLayoutResponse,
@@ -325,6 +333,36 @@ export class MeetupService {
         variables: { data },
       });
       return response.data!.changeLayout;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async pinSpeaker(data: PinSpeakerInput): Promise<AVMeetup> {
+    try {
+      const response = await this.client.mutate<
+        PinSpeakerResponse,
+        PinSpeakerVariables
+      >({
+        mutation: PIN_SPEAKER,
+        variables: { data },
+      });
+      return response.data!.pinSpeaker;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async unpinSpeaker(data: UnpinSpeakerInput): Promise<AVMeetup> {
+    try {
+      const response = await this.client.mutate<
+        UnpinSpeakerResponse,
+        UnpinSpeakerVariables
+      >({
+        mutation: UNPIN_SPEAKER,
+        variables: { data },
+      });
+      return response.data!.unpinSpeaker;
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }

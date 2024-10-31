@@ -76,6 +76,16 @@ export interface ChangeLayoutInput {
   layout: string;
 }
 
+export interface PinSpeakerInput {
+  meetupId: string;
+  pinnedSpeakers: string[];
+}
+
+export interface UnpinSpeakerInput {
+  meetupId: string;
+  speaker: string;
+}
+
 export interface UpdateParticipantRoleInput {
   meetupId: string;
   email: string;

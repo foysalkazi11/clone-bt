@@ -28,7 +28,12 @@ import { MeetupContext } from "./meetup.context";
 import { MeetupService } from "@av-meetup-core/services";
 import { JoinMeetupResponse } from "@av-meetup-core/schemas";
 import { BrowserStorage } from "@av-meetup-core/utility";
-import { AVMeetup, ChangeLayoutInput } from "@av-meetup-core/types";
+import {
+  AVMeetup,
+  ChangeLayoutInput,
+  PinSpeakerInput,
+  UnpinSpeakerInput,
+} from "@av-meetup-core/types";
 
 interface MeetupProviderProps {
   token: string;
@@ -63,6 +68,7 @@ export class MeetupProvider extends Component<
       },
       localTracks: [],
       layout: "",
+      pinnedSpeakers: [],
     },
     permissions: {
       canAddParticipants: false,
@@ -118,6 +124,8 @@ export class MeetupProvider extends Component<
 
     this.actions = {
       changeLayout: this.changeLayout.bind(this),
+      pinSpeaker: this.pinSpeaker.bind(this),
+      unpinSpeaker: this.unpinSpeaker.bind(this),
       getLocalTracks: this.getLocalTracks.bind(this),
       joinMeetup: this.joinMeetup.bind(this),
       exitForAll: this.exitForAll.bind(this),
@@ -854,6 +862,7 @@ export class MeetupProvider extends Component<
 
   attachRoomListeners(room: Room) {
     room
+      .on(RoomEvent.Connected, this.onParticipantsChanged)
       .on(RoomEvent.ParticipantConnected, this.onParticipantsChanged)
       .on(RoomEvent.ParticipantDisconnected, this.onParticipantsChanged)
       .on(RoomEvent.TrackMuted, this.onParticipantsChanged)
@@ -875,6 +884,7 @@ export class MeetupProvider extends Component<
 
   detachRoomListeners(room: Room) {
     room
+      .off(RoomEvent.Connected, this.onParticipantsChanged)
       .off(RoomEvent.ParticipantConnected, this.onParticipantsChanged)
       .off(RoomEvent.ParticipantDisconnected, this.onParticipantsChanged)
       .off(RoomEvent.TrackMuted, this.onParticipantsChanged)
@@ -927,12 +937,13 @@ export class MeetupProvider extends Component<
     const { room, isCanvasStarted } = this.state.externalState;
 
     const metadata = room?.metadata;
-    let updatedMetadata: { layout: string };
+    let updatedMetadata: { layout: string; pinnedSpeakers: string[] };
     if (metadata) {
       updatedMetadata = JSON.parse(metadata);
     } else {
       updatedMetadata = {
         layout: "",
+        pinnedSpeakers: [],
       };
     }
 
@@ -973,7 +984,8 @@ export class MeetupProvider extends Component<
         isMicrophoneEnabled: room.localParticipant.isMicrophoneEnabled,
         isScreenShared: room.localParticipant.isScreenShareEnabled,
         remoteParticipant: remotes,
-        layout: updatedMetadata.layout,
+        layout: updatedMetadata.layout ?? "",
+        pinnedSpeakers: updatedMetadata.pinnedSpeakers ?? [],
       },
     }));
   };
@@ -1293,6 +1305,14 @@ export class MeetupProvider extends Component<
 
   async changeLayout(data: ChangeLayoutInput): Promise<AVMeetup> {
     return this.meetupService.changeLayout(data);
+  }
+
+  async pinSpeaker(data: PinSpeakerInput): Promise<AVMeetup> {
+    return this.meetupService.pinSpeaker(data);
+  }
+
+  async unpinSpeaker(data: UnpinSpeakerInput): Promise<AVMeetup> {
+    return this.meetupService.unpinSpeaker(data);
   }
 
   private readonly actions: MeetupActions;
