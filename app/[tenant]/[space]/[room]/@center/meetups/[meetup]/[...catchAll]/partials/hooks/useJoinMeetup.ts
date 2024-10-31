@@ -5,9 +5,10 @@ import { useUser } from "context/Auth.context";
 import { useMeetupContext } from "context/Meetup.context";
 import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
 import useNavigation from "hooks/useNavigation";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 
 import React from "react";
+import routes from "routes";
 
 const useJoinMeetup = () => {
   const { actions } = useMeetup();
@@ -19,6 +20,21 @@ const useJoinMeetup = () => {
   const { id } = useUser();
   const navigate = useNavigation();
   const [loading, setLoading] = React.useState(false);
+  const queryParams = useSearchParams();
+  const profile = queryParams.get("profile");
+
+  const handleRedirect = React.useCallback(() => {
+    if (profile) {
+      router.push(
+        navigate.toSpace({
+          page: routes.library.participants,
+          extension: [profile as string],
+        }),
+      );
+    } else {
+      router.push(navigate.toSpace({ page: routes.library.meetups }));
+    }
+  }, [profile, router, navigate]);
 
   const handleJoinMeet = React.useCallback(async () => {
     setLoading(true);
@@ -41,13 +57,7 @@ const useJoinMeetup = () => {
         "error",
         error?.response?.data?.message || "Not able to join meeting",
       );
-      const streamRoute = navigate.toSpace(
-        {
-          page: "meetups",
-        },
-        room !== "room",
-      );
-      router.push(streamRoute);
+      handleRedirect();
     }
   }, [
     previewActions,
@@ -57,12 +67,10 @@ const useJoinMeetup = () => {
     updateUserMeetupStatus,
     handleUpdateMeetStatus,
     id,
-    navigate,
-    room,
-    router,
+    handleRedirect,
   ]);
 
-  return { loading, handleJoinMeet };
+  return { loading, handleJoinMeet, handleRedirect };
 };
 
 export default useJoinMeetup;
