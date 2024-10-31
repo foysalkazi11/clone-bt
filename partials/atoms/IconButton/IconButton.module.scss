@@ -145,6 +145,21 @@
     // background-color: lighten($color: var(--secondary), $amount: 5);
   }
 }
+.btn-icon-secondary-light {
+  @extend .btn-icon;
+  border-color: light-dark(
+    var(--secondary-light-10),
+    var(--secondary-dark-10)
+  ) !important;
+  background: light-dark(
+    var(--secondary-light-10),
+    var(--secondary-dark-10)
+  ) !important;
+  color: var(--secondary);
+  &:hover {
+    // background-color: lighten($color: var(--secondary), $amount: 5);
+  }
+}
 
 .btn-icon-disabled {
   @extend .btn-icon;

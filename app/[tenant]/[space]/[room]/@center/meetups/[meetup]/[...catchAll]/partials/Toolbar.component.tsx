@@ -31,6 +31,7 @@ import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
 import { MeetStatusEnum } from "@type/graphql";
 import Button from "@atomic/atoms/Button/Button.component";
 import { faMirror } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+import useJoinMeetup from "./hooks/useJoinMeetup";
 
 const toolBoxMenus: {
   name: string;
@@ -61,19 +62,10 @@ const toolBoxMenus: {
 ];
 
 const Toolbar = () => {
-  const [activeMenus, setActiveMenus] = React.useState([
-    "Microphone",
-    "Video",
-    "Close",
-  ]);
-  const isActive = useCallback(
-    (tool: string) => activeMenus.includes(tool),
-    [activeMenus],
-  );
-
+  const { handleRedirect } = useJoinMeetup();
   const navigation = useNavigation();
   const router = useRouter();
-  const { meetup, profile } = useParams();
+  const { meetup } = useParams();
   const { state, actions } = useMeetup();
   // const isRoom = room !== "room";
   // const isMeetup = meetup ? meetup !== "meetup" : false;
@@ -89,19 +81,6 @@ const Toolbar = () => {
   //   localParticipant: state.localParticipant,
   //   remoteParticipant: state.remoteParticipant,
   // });
-
-  const handleRedirect = React.useCallback(() => {
-    if (profile) {
-      router.push(
-        navigation.toSpace({
-          page: routes.library.participants,
-          extension: [profile as string],
-        }),
-      );
-    } else {
-      router.push(navigation.toSpace({ page: routes.library.meetups }));
-    }
-  }, [profile, router, navigation]);
 
   const leaveMeetup = React.useCallback(async () => {
     try {
@@ -177,8 +156,8 @@ const Toolbar = () => {
         icon: faChalkboard,
       },
       {
-        name: "Question",
-        icon: faMessageQuestion,
+        name: "Cast",
+        icon: faScreencast,
       },
       {
         name: "Mirror",

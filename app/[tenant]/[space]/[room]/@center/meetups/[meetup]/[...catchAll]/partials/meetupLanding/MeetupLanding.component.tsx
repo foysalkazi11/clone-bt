@@ -64,11 +64,7 @@ const MeetupLanding = () => {
       <div className={styles.meetupLandingContainer__contentContainer}>
         <div className={styles.meetupLandingContainer__previewContainer}>
           <div className="d-flex ai-center jc-center gap-10 pb-20">
-            <IconButton
-              icon={faMagnifyingGlass}
-              color="primary"
-              variant="primary"
-            />
+            <IconButton icon={faMagnifyingGlass} variant="secondaryLight" />
             <h2 className={styles.meetupLandingContainer__previewTitle}>
               Mirror
             </h2>
