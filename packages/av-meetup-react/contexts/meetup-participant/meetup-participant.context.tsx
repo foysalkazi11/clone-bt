@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext } from "react";
-import { ParticipantState } from "../../types";
+import { ParticipantActions, ParticipantState } from "../../types";
 import { AVMeetupParticipantRoleType } from "@av-meetup-core/enums";
 
 export const defaultPermissions = {
@@ -48,11 +48,18 @@ const defaultState: ParticipantState = {
   },
 };
 
+const defaultActions: ParticipantActions = {
+  pinParticipant: async () => {},
+  unpinParticipant: async () => {},
+};
+
 export interface MeetupParticipantContextInterface {
   state: ParticipantState;
+  actions: ParticipantActions;
 }
 
 export const MeetupParticipantContext =
   createContext<MeetupParticipantContextInterface>({
     state: defaultState,
+    actions: defaultActions,
   });

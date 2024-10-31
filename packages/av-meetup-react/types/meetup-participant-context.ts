@@ -28,6 +28,11 @@ export interface ParticipantState {
   userInfo: MeetupParticipantMetadata;
 }
 
+export interface ParticipantActions {
+  pinParticipant(): Promise<void>;
+  unpinParticipant(): Promise<void>;
+}
+
 export interface MeetupParticipantMetadata {
   role: AVMeetupParticipantRoleType;
   id: string;

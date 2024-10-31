@@ -91,12 +91,12 @@ export interface ChangeLayoutInput {
 }
 
 export interface PinSpeakerInput {
-  meetupId: string;
-  pinnedSpeakers: string[];
+  room: string;
+  speaker: string;
 }
 
 export interface UnpinSpeakerInput {
-  meetupId: string;
+  room: string;
   speaker: string;
 }
 

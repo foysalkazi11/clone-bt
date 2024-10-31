@@ -51,6 +51,8 @@ export function useParticipantState(participant: Participant) {
 
   const [userInfo, setUserInfo] = useState<MeetupParticipantMetadata>({
     role: AVMeetupParticipantRoleType.Guest,
+    id: "",
+    uid: "",
     image: "",
     displayName: "",
     title: "",

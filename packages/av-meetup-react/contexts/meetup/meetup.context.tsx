@@ -12,12 +12,7 @@ import {
 
 import { MeetupService } from "@av-meetup-core/services";
 import { JoinMeetupResponse } from "@av-meetup-core/schemas";
-import {
-  AVMeetup,
-  ChangeLayoutInput,
-  PinSpeakerInput,
-  UnpinSpeakerInput,
-} from "@av-meetup-core/types";
+import { AVMeetup, ChangeLayoutInput } from "@av-meetup-core/types";
 
 const defaultState: MeetupState = {
   isAuthenticated: false,
@@ -55,14 +50,7 @@ const defaultActions: MeetupActions = {
     console.log("changeLayout:", data);
     return {} as Promise<AVMeetup>;
   },
-  pinSpeaker(data: PinSpeakerInput): Promise<AVMeetup> {
-    console.log("changeLayout:", data);
-    return {} as Promise<AVMeetup>;
-  },
-  unpinSpeaker(data: UnpinSpeakerInput): Promise<AVMeetup> {
-    console.log("changeLayout:", data);
-    return {} as Promise<AVMeetup>;
-  },
+
   joinMeetup: async (meetupId: string, spaceId: string) => {
     console.log("joinMeetup:", meetupId, spaceId);
     return {} as Promise<JoinMeetupResponse["joinMeetup"]>;
