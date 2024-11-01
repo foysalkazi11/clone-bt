@@ -34,6 +34,8 @@ export function MeetupParticipantProvider(props: PropsWithChildren<Props>) {
   const service = useMeetupService();
 
   const pinParticipant = useCallback(async () => {
+    console.log("checking user Info", userInfo);
+
     if (userInfo && !userInfo.isPinned && state.room && service) {
       const name = state.room.name;
       const identity = userInfo.id;
@@ -49,7 +51,7 @@ export function MeetupParticipantProvider(props: PropsWithChildren<Props>) {
     if (userInfo && userInfo.isPinned && state.room && service) {
       const name = state.room.name;
       const identity = userInfo.id;
-      console.log("Pin");
+      console.log("Unpin");
       await service.unpinSpeaker({
         room: name,
         speaker: identity,
