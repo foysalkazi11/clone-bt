@@ -1,9 +1,9 @@
 import { gql } from "@type/gql";
 
 export const GET_BREADCRUMB = gql(`
-  query Breadcrumb($space: String!, $room: String, $meetup: ID, $bRoom: ID) {
+  query Breadcrumb($space: String!, $room: String, $meetup: ID, $bRoom: ID, $chatId: String) {
     getBreadCrumb(
-      input: { space: $space, room: $room, meetUp: $meetup, bRoom: $bRoom }
+      input: { space: $space, room: $room, meetUp: $meetup, bRoom: $bRoom, chatId: $chatId }
     ) {
       space {
         name
@@ -22,6 +22,7 @@ export const GET_BREADCRUMB = gql(`
         slug
         name
       }
+      chatUserName
     }
   }
 `);

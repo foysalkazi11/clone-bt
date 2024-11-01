@@ -20,7 +20,7 @@ import routes from "routes";
 import { MySpacesQuery, SpaceType } from "@type/graphql";
 import { getClient } from "library/apollo/server";
 import { GET_MY_SPACES } from "@graphql/space.graphql";
-import Sidemenu from "../../../partials/Sidemenu";
+import Sidemenu from "../../../../partials/Sidemenu";
 
 interface SpaceSidemenuProps {
   params: Params & { profile: string };
@@ -34,20 +34,26 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
       isHome={space === "home"}
       params={params}
       libraries={[
-        { link: routes.library.meetups, title: "Meetups", icon: faCameraWeb },
         {
           link: getRoute(profile, routes.library.participants),
           title: "Participants",
           icon: faCircleUser,
         },
-        { link: routes.library.saved, title: "Saved Items", icon: faThumbTack },
-        { link: routes.library.apps, title: "Apps", icon: faRocket },
+        {
+          link: getRoute(profile, routes.library.saved),
+          title: "Saved Items",
+          icon: faThumbTack,
+        },
+        {
+          link: getRoute(profile, routes.library.apps),
+          title: "Apps",
+          icon: faRocket,
+        },
         {
           link: getRoute(profile, routes.library.contents),
           title: "Contents",
           icon: faLayerGroup,
         },
-        { link: routes.library.blogs, title: "Blogs", icon: faMessagePen },
       ]}
       settings={[]}
     />
@@ -56,8 +62,8 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
 
 export default SpaceSidemenu;
 
-function getRoute(user: string, url: string) {
-  return `${routes.library.participants}/${user}/message/${url}`;
+function getRoute(chatId: string, url: string) {
+  return `${routes.library.messages}/${chatId}/conversation/${url}`;
 }
 
 // function getSpaceType(space: string, spaces: MySpacesQuery["getMySpaces"]) {

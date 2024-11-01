@@ -30,10 +30,10 @@ const DirectMessage = ({ params }: PageProps) => {
     <div style={getCenterWidth(left, right, isMd)} {...centerPanel}>
       <div className={styles.thread}>
         <div className={styles.thread__container}>
-          <ThreadHeader
+          {/* <ThreadHeader
             avatar={imagePaths.profile(tenant, profile, "avatar", true)}
             memberName={memberName}
-          />
+          /> */}
           <MessageThread />
         </div>
       </div>

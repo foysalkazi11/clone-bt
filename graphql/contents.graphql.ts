@@ -31,12 +31,14 @@ export const GET_CONTENTS = gql(`
     $searchTerm: String
     $fileType: String
     $userId: String
+    $chatId: String
   ) {
     listUserFileBundle(
       input: {
         limit: $limit
         space: $space
         room: $room
+        chatId: $chatId
         filter: {
           mediaType: $mediaType
           searchTerm: $searchTerm
