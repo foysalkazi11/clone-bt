@@ -3,7 +3,7 @@ import { useQuery } from "@apollo/client";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faSearch } from "@fortawesome/pro-light-svg-icons";
-import { GET_DIRECT_MESSAGE } from "@graphql/direct-message.graphql";
+import { GET_CONVERSATION } from "@graphql/direct-message.graphql";
 import { useRouter, useParams, usePathname } from "next/navigation";
 import React, { Fragment, useState } from "react";
 import createNumArray from "utils/arrar/createNumArray";
@@ -18,7 +18,7 @@ const MessageList = () => {
   const { id } = useUser();
 
   const [showAll, setShowAll] = useState(false);
-  const { data, loading } = useQuery(GET_DIRECT_MESSAGE, {
+  const { data, loading } = useQuery(GET_CONVERSATION, {
     variables: {
       input: {
         space: showAll ? "home" : (params.space ?? ""),

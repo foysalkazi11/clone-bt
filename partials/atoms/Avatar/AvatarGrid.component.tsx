@@ -5,46 +5,16 @@ import imagePaths from "configs/images";
 import { useParams } from "next/navigation";
 import Tippy from "@tippyjs/react";
 import Avatar from "./Avatar.component";
+import { useUser } from "context/Auth.context";
 
 interface AvatarGridProps {
   participants: ChatFragment["userList"];
   className?: string;
 }
 
-// const participants = [
-//   {
-//     __typename: "UserProfile",
-//     _id: "66e929795462c773c390065e",
-//     displayName: "Md Foysal Kazi",
-//   },
-//   {
-//     __typename: "UserProfile",
-//     _id: "66eabed2b0ae701534a3a4b1",
-//     displayName: "Abir Azim Badhon Badhon",
-//   },
-//   {
-//     __typename: "UserProfile",
-//     _id: "66e929795462c773c390065e",
-//     displayName: "Md Foysal Kazi",
-//   },
-//   {
-//     __typename: "UserProfile",
-//     _id: "66eabed2b0ae701534a3a4b1",
-//     displayName: "Abir Azim Badhon Badhon",
-//   },
-//   {
-//     __typename: "UserProfile",
-//     _id: "66e929795462c773c390065e",
-//     displayName: "Md Foysal Kazi",
-//   },
-//   {
-//     __typename: "UserProfile",
-//     _id: "66eabed2b0ae701534a3a4b1",
-//     displayName: "Abir Azim Badhon Badhon",
-//   },
-// ];
 const AvatarGrid = ({ participants, className }: AvatarGridProps) => {
   const { tenant } = useParams<Params>();
+  const { id } = useUser();
   const displayParticipants = participants.slice(0, 4);
   const remainingParticipants = participants.slice(4);
 
@@ -54,7 +24,7 @@ const AvatarGrid = ({ participants, className }: AvatarGridProps) => {
       case 1:
         return styles["container__single"];
       case 2:
-        return styles["container__dual"];
+        return styles["container__single"];
       case 3:
         return styles["container__triple"];
       default:
@@ -71,13 +41,14 @@ const AvatarGrid = ({ participants, className }: AvatarGridProps) => {
   }, []);
 
   // Empty state
-  if (displayParticipants.length === 0) {
+  if (displayParticipants.length === 2) {
+    const otherUser = displayParticipants.find((user) => user._id !== id);
     return (
-      <div className={styles.block}>
-        <div className={styles["container__single"]}>
-          <div className={`${styles.avatar} ${styles["avatar__empty"]}`} />
-        </div>
-      </div>
+      <Avatar
+        src={imagePaths.profile(tenant, otherUser!._id, "avatar", true)}
+        size={40}
+        className="mr-10"
+      />
     );
   }
 

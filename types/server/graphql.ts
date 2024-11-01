@@ -2254,26 +2254,21 @@ export type ChatFragment = {
 };
 
 export type ConversationFragment = {
-  __typename?: "Message";
+  __typename?: "ChatData";
   _id?: string | null;
   chatId?: string | null;
-  plainContent?: string | null;
   senderId?: string | null;
-  receiverId?: string | null;
+  plainContent?: string | null;
   createdAt?: any | null;
-  senderInfo?: {
-    __typename?: "UserProfile";
-    _id: string;
-    displayName: string;
-    lastName?: string | null;
-    firstName?: string | null;
-  } | null;
-  receiverInfo?: {
-    __typename?: "UserProfile";
-    _id: string;
-    displayName: string;
-    lastName?: string | null;
-    firstName?: string | null;
+  chatInfo?: {
+    __typename?: "ChatInfo";
+    chatUserName?: string | null;
+    chatLogo?: string | null;
+    userList: Array<{
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+    }>;
   } | null;
 };
 
@@ -2618,42 +2613,6 @@ export type DirectMessageFragment = {
   } | null;
 };
 
-export type DirectConversationQueryVariables = Exact<{
-  input: ChatUsersQueryInput;
-}>;
-
-export type DirectConversationQuery = {
-  __typename?: "Query";
-  listChatsUsers: {
-    __typename?: "ChatList";
-    otherUsers?: Array<string> | null;
-    nextToken?: string | null;
-    participants: Array<{
-      __typename?: "Message";
-      _id?: string | null;
-      chatId?: string | null;
-      plainContent?: string | null;
-      senderId?: string | null;
-      receiverId?: string | null;
-      createdAt?: any | null;
-      senderInfo?: {
-        __typename?: "UserProfile";
-        _id: string;
-        displayName: string;
-        lastName?: string | null;
-        firstName?: string | null;
-      } | null;
-      receiverInfo?: {
-        __typename?: "UserProfile";
-        _id: string;
-        displayName: string;
-        lastName?: string | null;
-        firstName?: string | null;
-      } | null;
-    }>;
-  };
-};
-
 export type DirectConversationsQueryVariables = Exact<{
   input: ChatUsersQueryInput;
 }>;
@@ -2684,238 +2643,29 @@ export type DirectConversationsQuery = {
   };
 };
 
-export type OnDirectMessageSubscriptionVariables = Exact<{
+export type OnCreateDirectMessagesSubscriptionVariables = Exact<{
   tenantId: Scalars["String"]["input"];
   receiverId: Scalars["String"]["input"];
-  chatId: Scalars["String"]["input"];
 }>;
 
-export type OnDirectMessageSubscription = {
+export type OnCreateDirectMessagesSubscription = {
   __typename?: "Subscription";
-  onUserMessageCreatedByParticipant: {
-    __typename?: "Message";
-    createdAt?: any | null;
+  onCreateDirectMessages: {
+    __typename?: "ChatData";
     _id?: string | null;
-    content?: string | null;
-    plainContent?: string | null;
+    chatId?: string | null;
     senderId?: string | null;
-    receiverId?: string | null;
-    tenantId?: string | null;
-    parentId?: string | null;
-    totalReplies?: number | null;
-    replies?: Array<{
-      __typename?: "Message";
-      createdAt?: any | null;
-      _id?: string | null;
-      content?: string | null;
-      plainContent?: string | null;
-      senderId?: string | null;
-      receiverId?: string | null;
-      tenantId?: string | null;
-      parentId?: string | null;
-      totalReplies?: number | null;
-      files?: Array<{
-        __typename?: "MediaDataType";
-        _id: string;
-        name: string;
-        url: string;
-        image: string;
-        downloadUrl?: string | null;
-        loading?: boolean | null;
-        type?: string | null;
-        mediaType: MediaTypeEnum;
-        linkMetaData?: {
-          __typename?: "LinkMetaData";
-          canEmbed?: boolean | null;
-          platform?: {
-            __typename?: "Platform";
-            name?: string | null;
-            favicon?: string | null;
-          } | null;
-        } | null;
-      }> | null;
-      links?: Array<{
-        __typename?: "MediaDataType";
-        _id: string;
-        name: string;
-        url: string;
-        image: string;
-        downloadUrl?: string | null;
-        loading?: boolean | null;
-        type?: string | null;
-        mediaType: MediaTypeEnum;
-        linkMetaData?: {
-          __typename?: "LinkMetaData";
-          canEmbed?: boolean | null;
-          platform?: {
-            __typename?: "Platform";
-            name?: string | null;
-            favicon?: string | null;
-          } | null;
-        } | null;
-      }> | null;
-      meetInfo?: {
-        __typename?: "BasicMeetup";
-        meetId?: string | null;
-        description?: string | null;
-        name?: string | null;
-        meetupType?: MeetupTypeEnum | null;
-        meetStatus?: MeetStatusEnum | null;
-        meetNowEndTime?: any | null;
-        slug?: string | null;
-        createdAt?: any | null;
-        _id?: string | null;
-        participants?: Array<{
-          __typename?: "Member";
-          _id: string;
-          displayName?: string | null;
-          firstName?: string | null;
-          image?: string | null;
-          lastName?: string | null;
-        }> | null;
-      } | null;
-      replySiblingParentId?: {
-        __typename?: "Message";
-        senderInfo?: {
-          __typename?: "UserProfile";
-          displayName: string;
-          lastName?: string | null;
-          firstName?: string | null;
-        } | null;
-      } | null;
-      emojis?: Array<{
-        __typename?: "Emoji";
-        name: string;
-        emoji: string;
-        emojiCode: string;
-        image: string;
-        skinTone: string;
-        userList?: Array<{
-          __typename?: "EmojiUserList";
-          userId: {
-            __typename?: "Member";
-            _id: string;
-            displayName?: string | null;
-            firstName?: string | null;
-            lastName?: string | null;
-          };
-        }> | null;
-      }> | null;
-      senderInfo?: {
+    plainContent?: string | null;
+    createdAt?: any | null;
+    chatInfo?: {
+      __typename?: "ChatInfo";
+      chatUserName?: string | null;
+      chatLogo?: string | null;
+      userList: Array<{
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
-        lastName?: string | null;
-        firstName?: string | null;
-      } | null;
-      receiverInfo?: {
-        __typename?: "UserProfile";
-        _id: string;
-        displayName: string;
-        lastName?: string | null;
-        firstName?: string | null;
-      } | null;
-    }> | null;
-    files?: Array<{
-      __typename?: "MediaDataType";
-      _id: string;
-      name: string;
-      url: string;
-      image: string;
-      downloadUrl?: string | null;
-      loading?: boolean | null;
-      type?: string | null;
-      mediaType: MediaTypeEnum;
-      linkMetaData?: {
-        __typename?: "LinkMetaData";
-        canEmbed?: boolean | null;
-        platform?: {
-          __typename?: "Platform";
-          name?: string | null;
-          favicon?: string | null;
-        } | null;
-      } | null;
-    }> | null;
-    links?: Array<{
-      __typename?: "MediaDataType";
-      _id: string;
-      name: string;
-      url: string;
-      image: string;
-      downloadUrl?: string | null;
-      loading?: boolean | null;
-      type?: string | null;
-      mediaType: MediaTypeEnum;
-      linkMetaData?: {
-        __typename?: "LinkMetaData";
-        canEmbed?: boolean | null;
-        platform?: {
-          __typename?: "Platform";
-          name?: string | null;
-          favicon?: string | null;
-        } | null;
-      } | null;
-    }> | null;
-    meetInfo?: {
-      __typename?: "BasicMeetup";
-      meetId?: string | null;
-      description?: string | null;
-      name?: string | null;
-      meetupType?: MeetupTypeEnum | null;
-      meetStatus?: MeetStatusEnum | null;
-      meetNowEndTime?: any | null;
-      slug?: string | null;
-      createdAt?: any | null;
-      _id?: string | null;
-      participants?: Array<{
-        __typename?: "Member";
-        _id: string;
-        displayName?: string | null;
-        firstName?: string | null;
-        image?: string | null;
-        lastName?: string | null;
-      }> | null;
-    } | null;
-    replySiblingParentId?: {
-      __typename?: "Message";
-      senderInfo?: {
-        __typename?: "UserProfile";
-        displayName: string;
-        lastName?: string | null;
-        firstName?: string | null;
-      } | null;
-    } | null;
-    emojis?: Array<{
-      __typename?: "Emoji";
-      name: string;
-      emoji: string;
-      emojiCode: string;
-      image: string;
-      skinTone: string;
-      userList?: Array<{
-        __typename?: "EmojiUserList";
-        userId: {
-          __typename?: "Member";
-          _id: string;
-          displayName?: string | null;
-          firstName?: string | null;
-          lastName?: string | null;
-        };
-      }> | null;
-    }> | null;
-    senderInfo?: {
-      __typename?: "UserProfile";
-      _id: string;
-      displayName: string;
-      lastName?: string | null;
-      firstName?: string | null;
-    } | null;
-    receiverInfo?: {
-      __typename?: "UserProfile";
-      _id: string;
-      displayName: string;
-      lastName?: string | null;
-      firstName?: string | null;
+      }>;
     } | null;
   };
 };
@@ -3402,6 +3152,241 @@ export type PostDirectMessageMutation = {
       firstName?: string | null;
     } | null;
   } | null;
+};
+
+export type OnDirectMessageSubscriptionVariables = Exact<{
+  tenantId: Scalars["String"]["input"];
+  chatId: Scalars["String"]["input"];
+}>;
+
+export type OnDirectMessageSubscription = {
+  __typename?: "Subscription";
+  onUserMessageCreatedByParticipant: {
+    __typename?: "Message";
+    createdAt?: any | null;
+    _id?: string | null;
+    content?: string | null;
+    plainContent?: string | null;
+    senderId?: string | null;
+    receiverId?: string | null;
+    tenantId?: string | null;
+    parentId?: string | null;
+    totalReplies?: number | null;
+    replies?: Array<{
+      __typename?: "Message";
+      createdAt?: any | null;
+      _id?: string | null;
+      content?: string | null;
+      plainContent?: string | null;
+      senderId?: string | null;
+      receiverId?: string | null;
+      tenantId?: string | null;
+      parentId?: string | null;
+      totalReplies?: number | null;
+      files?: Array<{
+        __typename?: "MediaDataType";
+        _id: string;
+        name: string;
+        url: string;
+        image: string;
+        downloadUrl?: string | null;
+        loading?: boolean | null;
+        type?: string | null;
+        mediaType: MediaTypeEnum;
+        linkMetaData?: {
+          __typename?: "LinkMetaData";
+          canEmbed?: boolean | null;
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
+      }> | null;
+      links?: Array<{
+        __typename?: "MediaDataType";
+        _id: string;
+        name: string;
+        url: string;
+        image: string;
+        downloadUrl?: string | null;
+        loading?: boolean | null;
+        type?: string | null;
+        mediaType: MediaTypeEnum;
+        linkMetaData?: {
+          __typename?: "LinkMetaData";
+          canEmbed?: boolean | null;
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
+      }> | null;
+      meetInfo?: {
+        __typename?: "BasicMeetup";
+        meetId?: string | null;
+        description?: string | null;
+        name?: string | null;
+        meetupType?: MeetupTypeEnum | null;
+        meetStatus?: MeetStatusEnum | null;
+        meetNowEndTime?: any | null;
+        slug?: string | null;
+        createdAt?: any | null;
+        _id?: string | null;
+        participants?: Array<{
+          __typename?: "Member";
+          _id: string;
+          displayName?: string | null;
+          firstName?: string | null;
+          image?: string | null;
+          lastName?: string | null;
+        }> | null;
+      } | null;
+      replySiblingParentId?: {
+        __typename?: "Message";
+        senderInfo?: {
+          __typename?: "UserProfile";
+          displayName: string;
+          lastName?: string | null;
+          firstName?: string | null;
+        } | null;
+      } | null;
+      emojis?: Array<{
+        __typename?: "Emoji";
+        name: string;
+        emoji: string;
+        emojiCode: string;
+        image: string;
+        skinTone: string;
+        userList?: Array<{
+          __typename?: "EmojiUserList";
+          userId: {
+            __typename?: "Member";
+            _id: string;
+            displayName?: string | null;
+            firstName?: string | null;
+            lastName?: string | null;
+          };
+        }> | null;
+      }> | null;
+      senderInfo?: {
+        __typename?: "UserProfile";
+        _id: string;
+        displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
+      } | null;
+      receiverInfo?: {
+        __typename?: "UserProfile";
+        _id: string;
+        displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
+      } | null;
+    }> | null;
+    files?: Array<{
+      __typename?: "MediaDataType";
+      _id: string;
+      name: string;
+      url: string;
+      image: string;
+      downloadUrl?: string | null;
+      loading?: boolean | null;
+      type?: string | null;
+      mediaType: MediaTypeEnum;
+      linkMetaData?: {
+        __typename?: "LinkMetaData";
+        canEmbed?: boolean | null;
+        platform?: {
+          __typename?: "Platform";
+          name?: string | null;
+          favicon?: string | null;
+        } | null;
+      } | null;
+    }> | null;
+    links?: Array<{
+      __typename?: "MediaDataType";
+      _id: string;
+      name: string;
+      url: string;
+      image: string;
+      downloadUrl?: string | null;
+      loading?: boolean | null;
+      type?: string | null;
+      mediaType: MediaTypeEnum;
+      linkMetaData?: {
+        __typename?: "LinkMetaData";
+        canEmbed?: boolean | null;
+        platform?: {
+          __typename?: "Platform";
+          name?: string | null;
+          favicon?: string | null;
+        } | null;
+      } | null;
+    }> | null;
+    meetInfo?: {
+      __typename?: "BasicMeetup";
+      meetId?: string | null;
+      description?: string | null;
+      name?: string | null;
+      meetupType?: MeetupTypeEnum | null;
+      meetStatus?: MeetStatusEnum | null;
+      meetNowEndTime?: any | null;
+      slug?: string | null;
+      createdAt?: any | null;
+      _id?: string | null;
+      participants?: Array<{
+        __typename?: "Member";
+        _id: string;
+        displayName?: string | null;
+        firstName?: string | null;
+        image?: string | null;
+        lastName?: string | null;
+      }> | null;
+    } | null;
+    replySiblingParentId?: {
+      __typename?: "Message";
+      senderInfo?: {
+        __typename?: "UserProfile";
+        displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
+      } | null;
+    } | null;
+    emojis?: Array<{
+      __typename?: "Emoji";
+      name: string;
+      emoji: string;
+      emojiCode: string;
+      image: string;
+      skinTone: string;
+      userList?: Array<{
+        __typename?: "EmojiUserList";
+        userId: {
+          __typename?: "Member";
+          _id: string;
+          displayName?: string | null;
+          firstName?: string | null;
+          lastName?: string | null;
+        };
+      }> | null;
+    }> | null;
+    senderInfo?: {
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+      lastName?: string | null;
+      firstName?: string | null;
+    } | null;
+    receiverInfo?: {
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+      lastName?: string | null;
+      firstName?: string | null;
+    } | null;
+  };
 };
 
 export type ChatDetailsQueryVariables = Exact<{
@@ -8213,43 +8198,55 @@ export const ConversationFragmentDoc = {
       name: { kind: "Name", value: "Conversation" },
       typeCondition: {
         kind: "NamedType",
-        name: { kind: "Name", value: "Message" },
+        name: { kind: "Name", value: "ChatData" },
       },
       selectionSet: {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
-          { kind: "Field", name: { kind: "Name", value: "plainContent" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "senderInfo" },
+            name: { kind: "Name", value: "chatInfo" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "lastName" } },
-                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Chat" },
+                },
               ],
             },
           },
-          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
+          { kind: "Field", name: { kind: "Name", value: "plainContent" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Chat" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "ChatInfo" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "chatUserName" } },
+          { kind: "Field", name: { kind: "Name", value: "chatLogo" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "receiverInfo" },
+            name: { kind: "Name", value: "userList" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "lastName" } },
-                { kind: "Field", name: { kind: "Name", value: "firstName" } },
               ],
             },
           },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
         ],
       },
     },
@@ -12854,119 +12851,6 @@ export const GetContentDocument = {
     },
   ],
 } as unknown as DocumentNode<GetContentQuery, GetContentQueryVariables>;
-export const DirectConversationDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "DirectConversation" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "input" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "ChatUsersQueryInput" },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "listChatsUsers" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "input" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "input" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "participants" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "FragmentSpread",
-                        name: { kind: "Name", value: "Conversation" },
-                      },
-                    ],
-                  },
-                },
-                { kind: "Field", name: { kind: "Name", value: "otherUsers" } },
-                { kind: "Field", name: { kind: "Name", value: "nextToken" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "Conversation" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "Message" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "chatId" } },
-          { kind: "Field", name: { kind: "Name", value: "plainContent" } },
-          { kind: "Field", name: { kind: "Name", value: "senderId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "senderInfo" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "lastName" } },
-                { kind: "Field", name: { kind: "Name", value: "firstName" } },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "receiverInfo" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "lastName" } },
-                { kind: "Field", name: { kind: "Name", value: "firstName" } },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  DirectConversationQuery,
-  DirectConversationQueryVariables
->;
 export const DirectConversationsDocument = {
   kind: "Document",
   definitions: [
@@ -13016,35 +12900,9 @@ export const DirectConversationsDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
                       {
-                        kind: "Field",
-                        name: { kind: "Name", value: "chatId" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "senderId" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "chatInfo" },
-                        selectionSet: {
-                          kind: "SelectionSet",
-                          selections: [
-                            {
-                              kind: "FragmentSpread",
-                              name: { kind: "Name", value: "Chat" },
-                            },
-                          ],
-                        },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "plainContent" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "createdAt" },
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "Conversation" },
                       },
                     ],
                   },
@@ -13081,18 +12939,49 @@ export const DirectConversationsDocument = {
         ],
       },
     },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Conversation" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "ChatData" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "chatId" } },
+          { kind: "Field", name: { kind: "Name", value: "senderId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "chatInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Chat" },
+                },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "plainContent" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+        ],
+      },
+    },
   ],
 } as unknown as DocumentNode<
   DirectConversationsQuery,
   DirectConversationsQueryVariables
 >;
-export const OnDirectMessageDocument = {
+export const OnCreateDirectMessagesDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "subscription",
-      name: { kind: "Name", value: "OnDirectMessage" },
+      name: { kind: "Name", value: "OnCreateDirectMessages" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
@@ -13122,27 +13011,13 @@ export const OnDirectMessageDocument = {
             },
           },
         },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "chatId" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "String" },
-            },
-          },
-        },
       ],
       selectionSet: {
         kind: "SelectionSet",
         selections: [
           {
             kind: "Field",
-            name: { kind: "Name", value: "onUserMessageCreatedByParticipant" },
+            name: { kind: "Name", value: "onCreateDirectMessages" },
             arguments: [
               {
                 kind: "Argument",
@@ -13154,10 +13029,10 @@ export const OnDirectMessageDocument = {
               },
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "chatId" },
+                name: { kind: "Name", value: "receiverId" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "chatId" },
+                  name: { kind: "Name", value: "receiverId" },
                 },
               },
             ],
@@ -13166,7 +13041,7 @@ export const OnDirectMessageDocument = {
               selections: [
                 {
                   kind: "FragmentSpread",
-                  name: { kind: "Name", value: "DirectMessage" },
+                  name: { kind: "Name", value: "Conversation" },
                 },
               ],
             },
@@ -13176,128 +13051,24 @@ export const OnDirectMessageDocument = {
     },
     {
       kind: "FragmentDefinition",
-      name: { kind: "Name", value: "Content" },
+      name: { kind: "Name", value: "Chat" },
       typeCondition: {
         kind: "NamedType",
-        name: { kind: "Name", value: "MediaDataType" },
+        name: { kind: "Name", value: "ChatInfo" },
       },
       selectionSet: {
         kind: "SelectionSet",
         selections: [
-          { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "name" } },
-          { kind: "Field", name: { kind: "Name", value: "url" } },
-          { kind: "Field", name: { kind: "Name", value: "image" } },
-          { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
-          { kind: "Field", name: { kind: "Name", value: "loading" } },
-          { kind: "Field", name: { kind: "Name", value: "type" } },
-          { kind: "Field", name: { kind: "Name", value: "mediaType" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "linkMetaData" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "canEmbed" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "platform" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "name" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "favicon" },
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "MeetupFragment" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "BasicMeetup" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "meetId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "participants" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "firstName" } },
-                { kind: "Field", name: { kind: "Name", value: "image" } },
-                { kind: "Field", name: { kind: "Name", value: "lastName" } },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "description" } },
-          { kind: "Field", name: { kind: "Name", value: "name" } },
-          { kind: "Field", name: { kind: "Name", value: "meetupType" } },
-          { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
-          { kind: "Field", name: { kind: "Name", value: "meetNowEndTime" } },
-          { kind: "Field", name: { kind: "Name", value: "slug" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-          { kind: "Field", name: { kind: "Name", value: "_id" } },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "EmojiFragment" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "Emoji" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "name" } },
-          { kind: "Field", name: { kind: "Name", value: "emoji" } },
-          { kind: "Field", name: { kind: "Name", value: "emojiCode" } },
-          { kind: "Field", name: { kind: "Name", value: "image" } },
-          { kind: "Field", name: { kind: "Name", value: "skinTone" } },
+          { kind: "Field", name: { kind: "Name", value: "chatUserName" } },
+          { kind: "Field", name: { kind: "Name", value: "chatLogo" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "userList" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "userId" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "displayName" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "firstName" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "lastName" },
-                      },
-                    ],
-                  },
-                },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
               ],
             },
           },
@@ -13306,168 +13077,39 @@ export const OnDirectMessageDocument = {
     },
     {
       kind: "FragmentDefinition",
-      name: { kind: "Name", value: "DirectMessageFragment" },
+      name: { kind: "Name", value: "Conversation" },
       typeCondition: {
         kind: "NamedType",
-        name: { kind: "Name", value: "Message" },
+        name: { kind: "Name", value: "ChatData" },
       },
       selectionSet: {
         kind: "SelectionSet",
         selections: [
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "content" } },
-          { kind: "Field", name: { kind: "Name", value: "plainContent" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "files" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "Content" },
-                },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "links" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "Content" },
-                },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "meetInfo" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "MeetupFragment" },
-                },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "replySiblingParentId" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "senderInfo" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "displayName" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "lastName" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "firstName" },
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "emojis" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "EmojiFragment" },
-                },
-              ],
-            },
-          },
+          { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "senderInfo" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "lastName" } },
-                { kind: "Field", name: { kind: "Name", value: "firstName" } },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "receiverInfo" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "lastName" } },
-                { kind: "Field", name: { kind: "Name", value: "firstName" } },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
-          { kind: "Field", name: { kind: "Name", value: "parentId" } },
-          { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "DirectMessage" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "Message" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "FragmentSpread",
-            name: { kind: "Name", value: "DirectMessageFragment" },
-          },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "replies" },
+            name: { kind: "Name", value: "chatInfo" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
                 {
                   kind: "FragmentSpread",
-                  name: { kind: "Name", value: "DirectMessageFragment" },
+                  name: { kind: "Name", value: "Chat" },
                 },
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "plainContent" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
         ],
       },
     },
   ],
 } as unknown as DocumentNode<
-  OnDirectMessageSubscription,
-  OnDirectMessageSubscriptionVariables
+  OnCreateDirectMessagesSubscription,
+  OnCreateDirectMessagesSubscriptionVariables
 >;
 export const DirectMessageDocument = {
   kind: "Document",
@@ -14339,6 +13981,375 @@ export const PostDirectMessageDocument = {
 } as unknown as DocumentNode<
   PostDirectMessageMutation,
   PostDirectMessageMutationVariables
+>;
+export const OnDirectMessageDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "subscription",
+      name: { kind: "Name", value: "OnDirectMessage" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "tenantId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "chatId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "onUserMessageCreatedByParticipant" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "tenantId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "tenantId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "chatId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "chatId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "DirectMessage" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Content" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "MediaDataType" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "url" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "loading" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "linkMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "canEmbed" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MeetupFragment" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "BasicMeetup" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "participants" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "meetupType" } },
+          { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "meetNowEndTime" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "EmojiFragment" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Emoji" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "emoji" } },
+          { kind: "Field", name: { kind: "Name", value: "emojiCode" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "skinTone" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "userId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "DirectMessageFragment" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Message" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "content" } },
+          { kind: "Field", name: { kind: "Name", value: "plainContent" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "files" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Content" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "links" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Content" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MeetupFragment" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "replySiblingParentId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "senderInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "emojis" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "EmojiFragment" },
+                },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "senderId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "senderInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "receiverInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          { kind: "Field", name: { kind: "Name", value: "parentId" } },
+          { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "DirectMessage" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Message" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "FragmentSpread",
+            name: { kind: "Name", value: "DirectMessageFragment" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "replies" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "DirectMessageFragment" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  OnDirectMessageSubscription,
+  OnDirectMessageSubscriptionVariables
 >;
 export const ChatDetailsDocument = {
   kind: "Document",

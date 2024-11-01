@@ -37,7 +37,7 @@ const Breadcrumb = (props: Params) => {
 
   console.log(profile, props, data);
 
-  if (!loading) return null;
+  if (loading) return null;
   const breadcrumb = data?.getBreadCrumb || {
     space: null,
     room: null,

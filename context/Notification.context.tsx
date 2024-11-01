@@ -113,9 +113,8 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
       receiverId: id,
     },
     onData({ client: { cache }, data }) {
-      const conversation = data.data?.onUserMessageCreatedByParticipant;
+      const conversation = data.data?.onCreateDirectMessages;
       if (!conversation) return;
-      // console.log("Notification context", conversation);
 
       addConversation(cache, conversation, { myself: id, space });
 
@@ -125,24 +124,13 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
         messages: (prev.messages || 0) + 1,
       }));
 
-      const userInfo =
-        conversation.receiverInfo?._id === id
-          ? {
-              _id: conversation.senderInfo?._id,
-              displayName: conversation.senderInfo?.displayName,
-            }
-          : {
-              _id: conversation.receiverInfo?._id,
-              displayName: conversation.receiverInfo?.displayName,
-            };
-
       // Pushing Notification
       pushNotification({
-        title: `${conversation.senderInfo?.displayName}`,
+        title: `${conversation.chatInfo?.chatUserName}`,
         body: conversation.plainContent!,
         icon: getTenantImage("logo", tenantId),
         tag: "message",
-        data: `/${tenantId}/${space}/${routes.library.messages}/${userInfo?._id}?${SearchParams.MEMBER_NAME}=${userInfo?.displayName}`,
+        data: `/${tenantId}/${space}/${routes.library.messages}/${conversation?.chatId}`,
         onClick: (link) => router.push(link),
       });
     },

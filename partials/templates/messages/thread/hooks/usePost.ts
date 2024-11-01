@@ -40,10 +40,10 @@ const usePostMessage = (
     update(cache, { data }) {
       if (!data || !data?.createDirectMessage) return;
       addDirectMessageToThread(cache, data?.createDirectMessage);
-      addConversation(cache, data?.createDirectMessage, {
-        space: spaceId,
-        myself: id,
-      });
+      // addConversation(cache, data?.createDirectMessage, {
+      //   space: spaceId,
+      //   myself: id,
+      // });
     },
   });
   const [editMessage] = useMutation(EDIT_POST);

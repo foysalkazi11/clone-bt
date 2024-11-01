@@ -54,15 +54,13 @@ export const QUERY_POLICIES = {
 /** To add chat to the conversation list */
 export const addConversation = (
   cache: ApolloCache<object>,
-  message: DirectMessageFragment,
+  message: ConversationFragment,
   properties: {
     space: string;
     myself: string;
   },
 ) => {
   const { space, myself } = properties;
-  const otherSelf =
-    message.receiverId === myself ? message.senderId : message.receiverId;
 
   const conversations = cache.readQuery({
     query: GET_CONVERSATION,
@@ -79,52 +77,51 @@ export const addConversation = (
   if (!conversations) return;
 
   // To check if the conversation already exists and if exist we are modifying immidiately to reduce time complexity
-  let isExisting = false;
-  const modifiedChats = conversations.listChatsUsers?.participants?.map(
-    (participant) => {
-      const participantId =
-        participant.receiverId === myself
-          ? participant.senderId
-          : participant.receiverId;
+  // let isExisting = false;
+  // const modifiedChats = conversations.listChatData.participants?.map(
+  //   (participant) => {
+  //     const participantId =
+  //       participant.receiverId === myself
+  //         ? participant.senderId
+  //         : participant.receiverId;
 
-      if (otherSelf === participantId) {
-        isExisting = true;
-        return {
-          __typename: message.__typename,
-          _id: message._id,
-          senderId: message.senderId,
-          senderInfo: message.senderInfo,
-          receiverId: message.receiverId,
-          receiverInfo: message.receiverInfo,
-          createdAt: message.createdAt,
-          plainContent: message.plainContent,
-        };
-      } else {
-        return participant;
-      }
-    },
-  );
+  //     if (otherSelf === participantId) {
+  //       isExisting = true;
+  //       return {
+  //         __typename: message.__typename,
+  //         _id: message._id,
+  //         senderId: message.senderId,
+  //         senderInfo: message.senderInfo,
+  //         receiverId: message.receiverId,
+  //         receiverInfo: message.receiverInfo,
+  //         createdAt: message.createdAt,
+  //         plainContent: message.plainContent,
+  //       };
+  //     } else {
+  //       return participant;
+  //     }
+  //   },
+  // );
 
-  cache.writeQuery({
-    query: GET_CONVERSATION,
-    variables: {
-      input: {
-        space,
-        nextToken: conversations.listChatsUsers.nextToken,
-        limit: 10,
-        remainingUsers: [],
-        room: "",
-      },
-    },
-    data: {
-      listChatsUsers: {
-        ...conversations.listChatsUsers,
-        participants: isExisting
-          ? modifiedChats
-          : [...conversations.listChatsUsers.participants, message],
-      },
-    },
-  });
+  // cache.writeQuery({
+  //   query: GET_CONVERSATION,
+  //   variables: {
+  //     input: {
+  //       space: showAll ? "home" : ( ?? ""),
+  //       room: showAll ? "" : params.room !== "room" ? params.room : "",
+  //       limit: 10,
+  //       nextToken: "",
+  //     },
+  //   },
+  //   data: {
+  //     listChatsUsers: {
+  //       ...conversations.listChatsUsers,
+  //       participants: isExisting
+  //         ? modifiedChats
+  //         : [...conversations.listChatsUsers.participants, message],
+  //     },
+  //   },
+  // });
 };
 
 export function addDirectMessageToThread(

@@ -9,27 +9,14 @@ gql(`
       displayName
     }
   }
-`);
-
-gql(`
-  fragment Conversation on Message {
+  fragment Conversation on ChatData {
     _id
     chatId
-    plainContent
     senderId
-    senderInfo {
-      _id
-      displayName
-      lastName
-      firstName
+    chatInfo {
+      ...Chat
     }
-    receiverId
-    receiverInfo {
-      _id
-      displayName
-      lastName
-      firstName
-    }
+    plainContent
     createdAt
   }
 `);
@@ -86,43 +73,23 @@ gql(`
 `);
 
 export const GET_CONVERSATION = gql(`
-  query DirectConversation($input: ChatUsersQueryInput!) {
-    listChatsUsers(input: $input) {
-      participants {
-        ...Conversation
-      }
-      otherUsers
-      nextToken
-    }
-  }
-`);
-
-export const GET_DIRECT_MESSAGE = gql(`
   query DirectConversations($input: ChatUsersQueryInput!) {
     listChatData(input: $input) {
       nextToken
       participants {
-        _id
-        chatId
-        senderId
-        chatInfo {
-          ...Chat
-        }
-        plainContent
-        createdAt
+        ...Conversation
       }
     }
   }
 `);
 
 export const SUBSCRIBE_CONVERSATION = gql(`
-  subscription OnDirectMessage(
+  subscription OnCreateDirectMessages(
     $tenantId: String!
     $receiverId: String!
-    $chatId: String!
   ) {
-    onUserMessageCreatedByParticipant(tenantId: $tenantId, chatId: $chatId) {
-      ...DirectMessage
+    onCreateDirectMessages(tenantId: $tenantId, receiverId: $receiverId) {
+      ...Conversation
     }
   }
 `);
@@ -170,6 +137,14 @@ export const GET_MESSAGE_STREAM = gql(`
 export const CREATE_DIRECT_MESSAGE = gql(`
   mutation PostDirectMessage($input: MessageInput) {
     createDirectMessage(input: $input) {
+      ...DirectMessage
+    }
+  }
+`);
+
+export const SUBSCRIBE_TO_DIRECT_MESSAGE = gql(`
+  subscription OnDirectMessage($tenantId: String!, $chatId: String!) {
+    onUserMessageCreatedByParticipant(tenantId: $tenantId, chatId: $chatId) {
       ...DirectMessage
     }
   }

@@ -68,22 +68,20 @@ const documents = {
     types.OnThumbnailUploadConfirmedDocument,
   "\n  query GetContent($mediaId: String!) {\n    getAMediaData(mediaId: $mediaId) {\n      ...Content\n    }\n  }\n":
     types.GetContentDocument,
-  "\n  fragment Chat on ChatInfo {\n    chatUserName\n    chatLogo\n    userList {\n      _id\n      displayName\n    }\n  }\n":
+  "\n  fragment Chat on ChatInfo {\n    chatUserName\n    chatLogo\n    userList {\n      _id\n      displayName\n    }\n  }\n  fragment Conversation on ChatData {\n    _id\n    chatId\n    senderId\n    chatInfo {\n      ...Chat\n    }\n    plainContent\n    createdAt\n  }\n":
     types.ChatFragmentDoc,
-  "\n  fragment Conversation on Message {\n    _id\n    chatId\n    plainContent\n    senderId\n    senderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n    }\n    receiverId\n    receiverInfo {\n      _id\n      displayName\n      lastName\n      firstName\n    }\n    createdAt\n  }\n":
-    types.ConversationFragmentDoc,
   "\n  fragment DirectMessageFragment on Message {\n    createdAt\n    _id\n    content\n    plainContent\n    files {\n      ...Content\n    }\n    links {\n      ...Content\n    }\n    meetInfo {\n     ...MeetupFragment\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n      lastName\n      firstName\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    senderId\n    senderInfo {\n      _id\n     displayName\n      lastName\n      firstName\n    }\n    receiverId\n    receiverInfo {\n      _id\n      displayName\n      lastName\n      firstName\n    }\n    tenantId\n    parentId\n    totalReplies\n  }\n  fragment DirectMessage on Message {\n    ...DirectMessageFragment\n    replies {\n      ...DirectMessageFragment\n    }\n  }\n":
     types.DirectMessageFragmentFragmentDoc,
-  "\n  query DirectConversation($input: ChatUsersQueryInput!) {\n    listChatsUsers(input: $input) {\n      participants {\n        ...Conversation\n      }\n      otherUsers\n      nextToken\n    }\n  }\n":
-    types.DirectConversationDocument,
-  "\n  query DirectConversations($input: ChatUsersQueryInput!) {\n    listChatData(input: $input) {\n      nextToken\n      participants {\n        _id\n        chatId\n        senderId\n        chatInfo {\n          ...Chat\n        }\n        plainContent\n        createdAt\n      }\n    }\n  }\n":
+  "\n  query DirectConversations($input: ChatUsersQueryInput!) {\n    listChatData(input: $input) {\n      nextToken\n      participants {\n        ...Conversation\n      }\n    }\n  }\n":
     types.DirectConversationsDocument,
-  "\n  subscription OnDirectMessage(\n    $tenantId: String!\n    $receiverId: String!\n    $chatId: String!\n  ) {\n    onUserMessageCreatedByParticipant(tenantId: $tenantId, chatId: $chatId) {\n      ...DirectMessage\n    }\n  }\n":
-    types.OnDirectMessageDocument,
+  "\n  subscription OnCreateDirectMessages(\n    $tenantId: String!\n    $receiverId: String!\n  ) {\n    onCreateDirectMessages(tenantId: $tenantId, receiverId: $receiverId) {\n      ...Conversation\n    }\n  }\n":
+    types.OnCreateDirectMessagesDocument,
   "\n  query DirectMessage(\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $chatId: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n  ) {\n    listDirectMessagesForAUser(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        chatId: $chatId\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n      }\n    ) {\n      isFirstPage\n      nextToken\n      prevToken\n      items {\n        ...DirectMessage\n      }\n    }\n  }\n":
     types.DirectMessageDocument,
   "\n  mutation PostDirectMessage($input: MessageInput) {\n    createDirectMessage(input: $input) {\n      ...DirectMessage\n    }\n  }\n":
     types.PostDirectMessageDocument,
+  "\n  subscription OnDirectMessage($tenantId: String!, $chatId: String!) {\n    onUserMessageCreatedByParticipant(tenantId: $tenantId, chatId: $chatId) {\n      ...DirectMessage\n    }\n  }\n":
+    types.OnDirectMessageDocument,
   "\n  query ChatDetails($chatId: String!) {\n    getAChatInfo(chatId: $chatId) {\n      ...Chat\n    }\n  }\n":
     types.ChatDetailsDocument,
   "\n  mutation StartConversation($userIds: [String!]!) {\n    createNewChat(userIds: $userIds)\n  }\n":
@@ -486,14 +484,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Chat on ChatInfo {\n    chatUserName\n    chatLogo\n    userList {\n      _id\n      displayName\n    }\n  }\n",
-): (typeof documents)["\n  fragment Chat on ChatInfo {\n    chatUserName\n    chatLogo\n    userList {\n      _id\n      displayName\n    }\n  }\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(
-  source: "\n  fragment Conversation on Message {\n    _id\n    chatId\n    plainContent\n    senderId\n    senderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n    }\n    receiverId\n    receiverInfo {\n      _id\n      displayName\n      lastName\n      firstName\n    }\n    createdAt\n  }\n",
-): (typeof documents)["\n  fragment Conversation on Message {\n    _id\n    chatId\n    plainContent\n    senderId\n    senderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n    }\n    receiverId\n    receiverInfo {\n      _id\n      displayName\n      lastName\n      firstName\n    }\n    createdAt\n  }\n"];
+  source: "\n  fragment Chat on ChatInfo {\n    chatUserName\n    chatLogo\n    userList {\n      _id\n      displayName\n    }\n  }\n  fragment Conversation on ChatData {\n    _id\n    chatId\n    senderId\n    chatInfo {\n      ...Chat\n    }\n    plainContent\n    createdAt\n  }\n",
+): (typeof documents)["\n  fragment Chat on ChatInfo {\n    chatUserName\n    chatLogo\n    userList {\n      _id\n      displayName\n    }\n  }\n  fragment Conversation on ChatData {\n    _id\n    chatId\n    senderId\n    chatInfo {\n      ...Chat\n    }\n    plainContent\n    createdAt\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -504,20 +496,14 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query DirectConversation($input: ChatUsersQueryInput!) {\n    listChatsUsers(input: $input) {\n      participants {\n        ...Conversation\n      }\n      otherUsers\n      nextToken\n    }\n  }\n",
-): (typeof documents)["\n  query DirectConversation($input: ChatUsersQueryInput!) {\n    listChatsUsers(input: $input) {\n      participants {\n        ...Conversation\n      }\n      otherUsers\n      nextToken\n    }\n  }\n"];
+  source: "\n  query DirectConversations($input: ChatUsersQueryInput!) {\n    listChatData(input: $input) {\n      nextToken\n      participants {\n        ...Conversation\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query DirectConversations($input: ChatUsersQueryInput!) {\n    listChatData(input: $input) {\n      nextToken\n      participants {\n        ...Conversation\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query DirectConversations($input: ChatUsersQueryInput!) {\n    listChatData(input: $input) {\n      nextToken\n      participants {\n        _id\n        chatId\n        senderId\n        chatInfo {\n          ...Chat\n        }\n        plainContent\n        createdAt\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query DirectConversations($input: ChatUsersQueryInput!) {\n    listChatData(input: $input) {\n      nextToken\n      participants {\n        _id\n        chatId\n        senderId\n        chatInfo {\n          ...Chat\n        }\n        plainContent\n        createdAt\n      }\n    }\n  }\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(
-  source: "\n  subscription OnDirectMessage(\n    $tenantId: String!\n    $receiverId: String!\n    $chatId: String!\n  ) {\n    onUserMessageCreatedByParticipant(tenantId: $tenantId, chatId: $chatId) {\n      ...DirectMessage\n    }\n  }\n",
-): (typeof documents)["\n  subscription OnDirectMessage(\n    $tenantId: String!\n    $receiverId: String!\n    $chatId: String!\n  ) {\n    onUserMessageCreatedByParticipant(tenantId: $tenantId, chatId: $chatId) {\n      ...DirectMessage\n    }\n  }\n"];
+  source: "\n  subscription OnCreateDirectMessages(\n    $tenantId: String!\n    $receiverId: String!\n  ) {\n    onCreateDirectMessages(tenantId: $tenantId, receiverId: $receiverId) {\n      ...Conversation\n    }\n  }\n",
+): (typeof documents)["\n  subscription OnCreateDirectMessages(\n    $tenantId: String!\n    $receiverId: String!\n  ) {\n    onCreateDirectMessages(tenantId: $tenantId, receiverId: $receiverId) {\n      ...Conversation\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -530,6 +516,12 @@ export function gql(
 export function gql(
   source: "\n  mutation PostDirectMessage($input: MessageInput) {\n    createDirectMessage(input: $input) {\n      ...DirectMessage\n    }\n  }\n",
 ): (typeof documents)["\n  mutation PostDirectMessage($input: MessageInput) {\n    createDirectMessage(input: $input) {\n      ...DirectMessage\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  subscription OnDirectMessage($tenantId: String!, $chatId: String!) {\n    onUserMessageCreatedByParticipant(tenantId: $tenantId, chatId: $chatId) {\n      ...DirectMessage\n    }\n  }\n",
+): (typeof documents)["\n  subscription OnDirectMessage($tenantId: String!, $chatId: String!) {\n    onUserMessageCreatedByParticipant(tenantId: $tenantId, chatId: $chatId) {\n      ...DirectMessage\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
