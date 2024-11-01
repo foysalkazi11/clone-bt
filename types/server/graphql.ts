@@ -137,6 +137,7 @@ export type ApplicationSettingForUser = {
 };
 
 export type ApplicationSettingInput = {
+  chatId?: InputMaybe<Scalars["String"]["input"]>;
   filterOnlyActiveOnes?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit?: InputMaybe<Scalars["Int"]["input"]>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
@@ -247,6 +248,7 @@ export enum ColorMoodEnum {
 export type CreateEditChatInfo = {
   altName?: InputMaybe<Scalars["String"]["input"]>;
   chatLogo?: InputMaybe<Scalars["String"]["input"]>;
+  chatUserName?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type CreateEditGroup = {
@@ -554,7 +556,7 @@ export type CreateNewTenantUserInput = {
 };
 
 export type CreateUserChatInput = {
-  chatId?: InputMaybe<Scalars["String"]["input"]>;
+  chatUserName?: InputMaybe<Scalars["String"]["input"]>;
   userIds: Array<Scalars["ID"]["input"]>;
 };
 
@@ -825,6 +827,7 @@ export type GetAllSpaceRoomInput = {
 
 export type GetBreadCrumbInput = {
   bRoom?: InputMaybe<Scalars["ID"]["input"]>;
+  chatId?: InputMaybe<Scalars["String"]["input"]>;
   meetUp?: InputMaybe<Scalars["ID"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
@@ -1228,9 +1231,9 @@ export type PinMessageInput = {
 };
 
 export type PinQueryInput = {
+  chatId?: InputMaybe<Scalars["String"]["input"]>;
   limit: Scalars["Int"]["input"];
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
-  receiverId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
 };
@@ -1597,12 +1600,14 @@ export type BreadcrumbQueryVariables = Exact<{
   room?: InputMaybe<Scalars["String"]["input"]>;
   meetup?: InputMaybe<Scalars["ID"]["input"]>;
   bRoom?: InputMaybe<Scalars["ID"]["input"]>;
+  chatId?: InputMaybe<Scalars["String"]["input"]>;
 }>;
 
 export type BreadcrumbQuery = {
   __typename?: "Query";
   getBreadCrumb: {
     __typename?: "BreadCrumb";
+    chatUserName?: string | null;
     space: {
       __typename?: "BasicSpace";
       name: string;
@@ -2132,6 +2137,7 @@ export type ContentsQueryVariables = Exact<{
   searchTerm?: InputMaybe<Scalars["String"]["input"]>;
   fileType?: InputMaybe<Scalars["String"]["input"]>;
   userId?: InputMaybe<Scalars["String"]["input"]>;
+  chatId?: InputMaybe<Scalars["String"]["input"]>;
 }>;
 
 export type ContentsQuery = {
@@ -2234,6 +2240,17 @@ export type GetContentQuery = {
       } | null;
     } | null;
   };
+};
+
+export type ChatFragment = {
+  __typename?: "ChatInfo";
+  chatUserName?: string | null;
+  chatLogo?: string | null;
+  userList: Array<{
+    __typename?: "UserProfile";
+    _id: string;
+    displayName: string;
+  }>;
 };
 
 export type ConversationFragment = {
@@ -2655,10 +2672,13 @@ export type DirectConversationsQuery = {
       createdAt?: any | null;
       chatInfo?: {
         __typename?: "ChatInfo";
-        altName?: string | null;
-        chatLogo?: string | null;
         chatUserName?: string | null;
-        userList: Array<{ __typename?: "UserProfile"; _id: string }>;
+        chatLogo?: string | null;
+        userList: Array<{
+          __typename?: "UserProfile";
+          _id: string;
+          displayName: string;
+        }>;
       } | null;
     }>;
   };
@@ -3394,6 +3414,11 @@ export type ChatDetailsQuery = {
     __typename?: "ChatInfo";
     chatUserName?: string | null;
     chatLogo?: string | null;
+    userList: Array<{
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+    }>;
   };
 };
 
@@ -8149,6 +8174,37 @@ export const BlogFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<BlogFragment, unknown>;
+export const ChatFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Chat" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "ChatInfo" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "chatUserName" } },
+          { kind: "Field", name: { kind: "Name", value: "chatLogo" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<ChatFragment, unknown>;
 export const ConversationFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -10437,6 +10493,14 @@ export const BreadcrumbDocument = {
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
         },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "chatId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -10481,6 +10545,14 @@ export const BreadcrumbDocument = {
                       value: {
                         kind: "Variable",
                         name: { kind: "Name", value: "bRoom" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "chatId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "chatId" },
                       },
                     },
                   ],
@@ -10537,6 +10609,10 @@ export const BreadcrumbDocument = {
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                     ],
                   },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "chatUserName" },
                 },
               ],
             },
@@ -12342,6 +12418,14 @@ export const ContentsDocument = {
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "chatId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -12378,6 +12462,14 @@ export const ContentsDocument = {
                       value: {
                         kind: "Variable",
                         name: { kind: "Name", value: "room" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "chatId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "chatId" },
                       },
                     },
                     {
@@ -12940,29 +13032,8 @@ export const DirectConversationsDocument = {
                           kind: "SelectionSet",
                           selections: [
                             {
-                              kind: "Field",
-                              name: { kind: "Name", value: "altName" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "chatLogo" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "userList" },
-                              selectionSet: {
-                                kind: "SelectionSet",
-                                selections: [
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "_id" },
-                                  },
-                                ],
-                              },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "chatUserName" },
+                              kind: "FragmentSpread",
+                              name: { kind: "Name", value: "Chat" },
                             },
                           ],
                         },
@@ -12978,6 +13049,32 @@ export const DirectConversationsDocument = {
                     ],
                   },
                 },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Chat" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "ChatInfo" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "chatUserName" } },
+          { kind: "Field", name: { kind: "Name", value: "chatLogo" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
               ],
             },
           },
@@ -14286,10 +14383,35 @@ export const ChatDetailsDocument = {
               kind: "SelectionSet",
               selections: [
                 {
-                  kind: "Field",
-                  name: { kind: "Name", value: "chatUserName" },
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Chat" },
                 },
-                { kind: "Field", name: { kind: "Name", value: "chatLogo" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Chat" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "ChatInfo" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "chatUserName" } },
+          { kind: "Field", name: { kind: "Name", value: "chatLogo" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
               ],
             },
           },

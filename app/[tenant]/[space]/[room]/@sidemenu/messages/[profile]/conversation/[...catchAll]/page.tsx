@@ -39,8 +39,16 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
           title: "Participants",
           icon: faCircleUser,
         },
-        { link: routes.library.saved, title: "Saved Items", icon: faThumbTack },
-        { link: routes.library.apps, title: "Apps", icon: faRocket },
+        {
+          link: getRoute(profile, routes.library.saved),
+          title: "Saved Items",
+          icon: faThumbTack,
+        },
+        {
+          link: getRoute(profile, routes.library.apps),
+          title: "Apps",
+          icon: faRocket,
+        },
         {
           link: getRoute(profile, routes.library.contents),
           title: "Contents",
@@ -54,8 +62,8 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
 
 export default SpaceSidemenu;
 
-function getRoute(user: string, url: string) {
-  return `${routes.library.participants}/${user}/message/${url}`;
+function getRoute(chatId: string, url: string) {
+  return `${routes.library.messages}/${chatId}/conversation/${url}`;
 }
 
 // function getSpaceType(space: string, spaces: MySpacesQuery["getMySpaces"]) {

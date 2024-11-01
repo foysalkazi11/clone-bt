@@ -1,6 +1,17 @@
 import { gql } from "@type/gql";
 
 gql(`
+  fragment Chat on ChatInfo {
+    chatUserName
+    chatLogo
+    userList {
+      _id
+      displayName
+    }
+  }
+`);
+
+gql(`
   fragment Conversation on Message {
     _id
     chatId
@@ -95,12 +106,7 @@ export const GET_DIRECT_MESSAGE = gql(`
         chatId
         senderId
         chatInfo {
-          altName
-          chatLogo
-          userList {
-            _id
-          }
-          chatUserName
+          ...Chat
         }
         plainContent
         createdAt
@@ -172,8 +178,7 @@ export const CREATE_DIRECT_MESSAGE = gql(`
 export const GET_CHAT_INFO = gql(`
   query ChatDetails($chatId: String!) {
     getAChatInfo(chatId: $chatId) {
-      chatUserName
-      chatLogo
+      ...Chat
     }
   }
 `);

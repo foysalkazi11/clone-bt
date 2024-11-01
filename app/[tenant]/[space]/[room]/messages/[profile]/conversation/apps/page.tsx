@@ -1,7 +1,8 @@
+import AppsPage from "@atomic/pages/apps/page";
 import React from "react";
 
-const page = () => {
-  return <div>page</div>;
+const page = (props: any) => {
+  return <AppsPage {...props} />;
 };
 
 export default page;

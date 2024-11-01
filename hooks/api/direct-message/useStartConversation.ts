@@ -1,5 +1,6 @@
 import { useMutation } from "@apollo/client";
 import { START_CONVERSATION } from "@graphql/direct-message.graphql";
+import { useUser } from "context/Auth.context";
 import useNavigation from "hooks/useNavigation";
 import { useRouter } from "next/navigation";
 import React from "react";
@@ -8,14 +9,18 @@ import routes from "routes";
 const useStartConversation = () => {
   const router = useRouter();
   const navigation = useNavigation();
+  const { id } = useUser();
   const [createChat] = useMutation(START_CONVERSATION);
   async function startConversation(userIds: string[]) {
-    const { data } = await createChat({ variables: { userIds } });
+    const { data } = await createChat({
+      variables: { userIds: [...userIds, id] },
+    });
     if (!data?.createNewChat) {
       return;
     }
     router.push(
       navigation.toSpace({
+        space: "home",
         page: routes.library.messages,
         extension: [
           data?.createNewChat,

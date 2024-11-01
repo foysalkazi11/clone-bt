@@ -14,6 +14,7 @@ import {
   addConversation,
   addDirectMessageToThread,
 } from "@graphql/cache/_message";
+import { useParams } from "next/navigation";
 
 interface IUsePost {
   selected: TSelectedMessage;
@@ -33,6 +34,7 @@ const usePostMessage = (
   const { id, name } = useUser();
   const { id: spaceId } = useSpace();
   const { roomSlug } = useRoom();
+  const { profile } = useParams<{ profile: string }>();
 
   const [postMessage] = useMutation(CREATE_DIRECT_MESSAGE, {
     update(cache, { data }) {
@@ -82,18 +84,10 @@ const usePostMessage = (
         replies: [],
       };
 
-      const post: MessageInput = {
-        space: spaceId,
-        room: roomSlug,
-        parentId: selected.parent?._id,
-        replySiblingParentId: selected.sibling?._id,
-        ...content,
-      };
-
       if (editId !== "") {
         editMessage({
           variables: {
-            input: { ...post, _id: editId },
+            input: { ...content, _id: editId },
           },
           optimisticResponse: {
             editAMessage: optimisticPost,
@@ -103,12 +97,16 @@ const usePostMessage = (
         postMessage({
           variables: {
             input: {
-              ...post,
+              chatId: profile || "",
               receiverId: receiver,
               mediaId,
               blogId,
               meetId: meetup,
-              chatId: "",
+              space: spaceId,
+              room: roomSlug,
+              parentId: selected.parent?._id,
+              replySiblingParentId: selected.sibling?._id,
+              ...content,
             },
           },
           optimisticResponse: {
@@ -119,17 +117,20 @@ const usePostMessage = (
       onReset();
     },
     [
-      selected,
+      selected.sibling,
+      selected.parent?._id,
       id,
       name,
+      receiver,
       spaceId,
       roomSlug,
+      profile,
       onReset,
       editMessage,
       postMessage,
-      receiver,
       mediaId,
       blogId,
+      meetup,
     ],
   );
   return handlePost;
