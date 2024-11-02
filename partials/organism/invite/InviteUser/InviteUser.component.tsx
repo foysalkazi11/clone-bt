@@ -252,7 +252,7 @@ export const InviteForm = ({
         },
       });
     }
-  }, [debounceValue, getUsersList, meetupId, roomId, space]);
+  }, [debounceValue, getUsersList, inviteLabel, meetupId, roomId, space]);
 
   return (
     <FormProvider {...methods}>

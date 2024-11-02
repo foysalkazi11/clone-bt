@@ -12,6 +12,7 @@ import { AVMeetupParticipantRoleType } from "@av-meetup-core/enums";
 import { defaultPermissions } from "@av-meetup-react/contexts/meetup-participant/meetup-participant.context";
 
 export function useParticipantState(participant: Participant) {
+  const [isPinned, setIsPinned] = useState<boolean>(false);
   const [isAudioEnabled, setIsAudioEnabled] = useState<boolean>(false);
   const [isAudioMuted, setIsAudioMuted] = useState<boolean>(false);
   const [isVideoEnabled, setIsVideoEnabled] = useState<boolean>(false);
@@ -50,6 +51,8 @@ export function useParticipantState(participant: Participant) {
 
   const [userInfo, setUserInfo] = useState<MeetupParticipantMetadata>({
     role: AVMeetupParticipantRoleType.Guest,
+    id: "",
+    uid: "",
     image: "",
     displayName: "",
     title: "",
@@ -57,6 +60,7 @@ export function useParticipantState(participant: Participant) {
     lastName: "",
     email: "",
     permissions: defaultPermissions,
+    isPinned: false,
   });
 
   const getParticipantMetadata = useCallback(() => {
@@ -108,6 +112,7 @@ export function useParticipantState(participant: Participant) {
     setIdentity(participant.identity || "");
     const metadata = getParticipantMetadata();
     if (metadata) {
+      setIsPinned(metadata?.isPinned ?? false);
       setUserInfo(metadata);
     }
   }, [
@@ -163,6 +168,7 @@ export function useParticipantState(participant: Participant) {
   }, [participant, onParticipantChange]);
 
   return {
+    isPinned,
     isAudioEnabled,
     isAudioMuted,
     isVideoEnabled,

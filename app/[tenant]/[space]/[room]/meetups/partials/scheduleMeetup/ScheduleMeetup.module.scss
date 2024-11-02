@@ -44,17 +44,24 @@
 
   &__dateTimeContainer {
     width: 100%;
-    display: flex;
-    align-items: center;
+    // display: flex;
+    // align-items: center;
+    display: grid;
+    grid-template-columns: 2fr 2fr 1fr;
     gap: 2rem;
-    @include respond(md) {
-      gap: 1rem;
+    @include respond(xl) {
+      grid-template-columns: 1fr 1fr;
+      // gap: 1rem;
+    }
+    @include respond(lg) {
+      grid-template-columns: 1fr;
+      // gap: 1rem;
     }
     // flex-wrap: wrap;
 
     &__item {
-      width: 10rem;
-      flex-shrink: 0;
+      width: 100%;
+      // flex-shrink: 0;
     }
   }
 }

@@ -1,8 +1,21 @@
 import {
+  AVMeetupDaysEnum,
+  AVMeetupIntervalEnum,
   AVMeetupModeStatus,
   AVMeetupParticipantRoleType,
   AVMeetupType,
 } from "../enums";
+
+export interface MeetupRecurrenceDto {
+  interval: AVMeetupIntervalEnum;
+  intervalCount: number;
+  endAfterOccurrence: number;
+  endDate?: Date;
+  weeklyDays?: AVMeetupDaysEnum[];
+  monthlyDate?: number;
+  yearlyMonth?: number;
+  yearlyDate?: number;
+}
 
 export interface FilterOptionsInput {
   spaceId?: string;
@@ -29,6 +42,7 @@ export interface CreateMeetupInput {
   everyone?: boolean;
   type: AVMeetupType;
   participants?: CreateMeetupParticipantInput[];
+  recurrence?: MeetupRecurrenceDto;
   startTime?: Date;
   duration?: number;
 }
@@ -43,7 +57,7 @@ export interface MeetupUpdateInput {
   endTime?: Date;
   duration?: number;
   spaceId?: string;
-  tenantId?: string;
+  recurrence?: MeetupRecurrenceDto;
   metadata?: Record<string, string>;
 }
 
@@ -69,6 +83,21 @@ export interface AVParticipantInput {
   role?: AVMeetupParticipantRoleType;
   image?: string;
   displayName?: string;
+}
+
+export interface ChangeLayoutInput {
+  meetupId: string;
+  layout: string;
+}
+
+export interface PinSpeakerInput {
+  room: string;
+  speaker: string;
+}
+
+export interface UnpinSpeakerInput {
+  room: string;
+  speaker: string;
 }
 
 export interface UpdateParticipantRoleInput {

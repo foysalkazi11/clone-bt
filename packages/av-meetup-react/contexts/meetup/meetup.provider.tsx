@@ -28,6 +28,7 @@ import { MeetupContext } from "./meetup.context";
 import { MeetupService } from "@av-meetup-core/services";
 import { JoinMeetupResponse } from "@av-meetup-core/schemas";
 import { BrowserStorage } from "@av-meetup-core/utility";
+import { AVMeetup, ChangeLayoutInput } from "@av-meetup-core/types";
 
 interface MeetupProviderProps {
   token: string;
@@ -61,6 +62,8 @@ export class MeetupProvider extends Component<
         speaker: undefined,
       },
       localTracks: [],
+      layout: "grid",
+      pinnedSpeakers: [],
     },
     permissions: {
       canAddParticipants: false,
@@ -115,6 +118,7 @@ export class MeetupProvider extends Component<
     this.canvasObserver = this.canvasSubject.asObservable();
 
     this.actions = {
+      changeLayout: this.changeLayout.bind(this),
       getLocalTracks: this.getLocalTracks.bind(this),
       joinMeetup: this.joinMeetup.bind(this),
       exitForAll: this.exitForAll.bind(this),
@@ -851,6 +855,7 @@ export class MeetupProvider extends Component<
 
   attachRoomListeners(room: Room) {
     room
+      .on(RoomEvent.Connected, this.onParticipantsChanged)
       .on(RoomEvent.ParticipantConnected, this.onParticipantsChanged)
       .on(RoomEvent.ParticipantDisconnected, this.onParticipantsChanged)
       .on(RoomEvent.TrackMuted, this.onParticipantsChanged)
@@ -865,11 +870,14 @@ export class MeetupProvider extends Component<
       .on(RoomEvent.LocalTrackSubscribed, this.onParticipantsChanged)
       .on(RoomEvent.AudioPlaybackStatusChanged, this.onParticipantsChanged)
       .on(RoomEvent.DataReceived, this.handleDataReceived)
-      .on(RoomEvent.ParticipantMetadataChanged, this.onParticipantsChanged);
+      .on(RoomEvent.ParticipantMetadataChanged, this.onParticipantsChanged)
+      .on(RoomEvent.ActiveDeviceChanged, this.onParticipantsChanged)
+      .on(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged);
   }
 
   detachRoomListeners(room: Room) {
     room
+      .off(RoomEvent.Connected, this.onParticipantsChanged)
       .off(RoomEvent.ParticipantConnected, this.onParticipantsChanged)
       .off(RoomEvent.ParticipantDisconnected, this.onParticipantsChanged)
       .off(RoomEvent.TrackMuted, this.onParticipantsChanged)
@@ -883,7 +891,10 @@ export class MeetupProvider extends Component<
       .off(RoomEvent.LocalTrackSubscribed, this.onParticipantsChanged)
       .off(RoomEvent.LocalAudioSilenceDetected, this.onParticipantsChanged)
       .off(RoomEvent.AudioPlaybackStatusChanged, this.onParticipantsChanged)
-      .off(RoomEvent.DataReceived, this.handleDataReceived);
+      .off(RoomEvent.DataReceived, this.handleDataReceived)
+      .off(RoomEvent.ParticipantMetadataChanged, this.onParticipantsChanged)
+      .off(RoomEvent.ActiveDeviceChanged, this.onParticipantsChanged)
+      .off(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged);
 
     this.state.externalState.localTracks.forEach((item) => item.stop());
 
@@ -915,8 +926,22 @@ export class MeetupProvider extends Component<
     }
   };
 
-  onParticipantsChanged = () => {
+  onParticipantsChanged = async () => {
     const { room, isCanvasStarted } = this.state.externalState;
+
+    const metadata = room?.metadata;
+    let updatedMetadata: { layout: string; pinnedSpeakers: string[] };
+    if (metadata) {
+      updatedMetadata = JSON.parse(metadata);
+      if (!updatedMetadata.layout) {
+        updatedMetadata.layout = "grid";
+      }
+    } else {
+      updatedMetadata = {
+        layout: "grid",
+        pinnedSpeakers: [],
+      };
+    }
 
     if (!room || typeof room !== "object") {
       console.error("Room is not an object or is undefined:", room);
@@ -932,7 +957,7 @@ export class MeetupProvider extends Component<
       const whiteboardStateData = encoder.encode(
         JSON.stringify({ isCanvasStarted }),
       );
-      room.localParticipant.publishData(whiteboardStateData, {
+      await room.localParticipant.publishData(whiteboardStateData, {
         topic: "whiteboardState",
       });
     }
@@ -955,6 +980,8 @@ export class MeetupProvider extends Component<
         isMicrophoneEnabled: room.localParticipant.isMicrophoneEnabled,
         isScreenShared: room.localParticipant.isScreenShareEnabled,
         remoteParticipant: remotes,
+        layout: updatedMetadata.layout ?? "grid",
+        pinnedSpeakers: updatedMetadata.pinnedSpeakers ?? [],
       },
     }));
   };
@@ -1271,6 +1298,10 @@ export class MeetupProvider extends Component<
   exitForAll = async (meetupId: string) => {
     await this.meetupService.exitForAll(meetupId);
   };
+
+  async changeLayout(data: ChangeLayoutInput): Promise<AVMeetup> {
+    return this.meetupService.changeLayout(data);
+  }
 
   private readonly actions: MeetupActions;
   render() {

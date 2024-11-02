@@ -17,12 +17,18 @@ import {
   ParticipantInput,
   UpdateParticipantRoleInput,
   KickParticipantInput,
+  ChangeLayoutInput,
+  PinSpeakerInput,
+  UnpinSpeakerInput,
 } from "../types";
 
 import {
   ADD_PARTICIPANT,
   AddParticipantResponse,
   AddParticipantVariables,
+  CHANGE_LAYOUT,
+  ChangeLayoutResponse,
+  ChangeLayoutVariables,
   CREATE_MEETUP,
   CreateMeetupResponse,
   CreateMeetupVariables,
@@ -44,9 +50,15 @@ import {
   LIST_PARTICIPANTS,
   ListParticipantResponse,
   ListParticipantVariables,
+  PIN_SPEAKER,
+  PinSpeakerResponse,
+  PinSpeakerVariables,
   REMOVE_PARTICIPANT,
   RemoveParticipantResponse,
   RemoveParticipantVariables,
+  UNPIN_SPEAKER,
+  UnpinSpeakerResponse,
+  UnpinSpeakerVariables,
   UPDATE_MEETUP,
   UPDATE_PARTICIPANT_ROLE,
   UpdateMeetupResponse,
@@ -59,7 +71,11 @@ import {
   KickParticipantResponse,
   KickParticipantVariables,
 } from "@av-meetup-core/schemas/kick-participant.graphql";
-import { JOIN_PEEK, JoinPeekResponse, JoinPeekVariables } from "@av-meetup-core/schemas/join-peek.graphql";
+import {
+  JOIN_PEEK,
+  JoinPeekResponse,
+  JoinPeekVariables,
+} from "@av-meetup-core/schemas/join-peek.graphql";
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
@@ -113,9 +129,7 @@ export class MeetupService {
     }
   }
 
-  async joinPeek(
-    id: string,
-  ): Promise<JoinPeekResponse['joinPeek']> {
+  async joinPeek(id: string): Promise<JoinPeekResponse["joinPeek"]> {
     try {
       const response = await this.client.mutate<
         JoinPeekResponse,
@@ -304,6 +318,51 @@ export class MeetupService {
       });
       console.log(response.data!.kickParticipant); // Log the response
       return response.data!.kickParticipant;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async changeLayout(data: ChangeLayoutInput): Promise<AVMeetup> {
+    try {
+      const response = await this.client.mutate<
+        ChangeLayoutResponse,
+        ChangeLayoutVariables
+      >({
+        mutation: CHANGE_LAYOUT,
+        variables: { data },
+      });
+      return response.data!.changeLayout;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async pinSpeaker(data: PinSpeakerInput): Promise<AVMeetup> {
+    try {
+      const response = await this.client.mutate<
+        PinSpeakerResponse,
+        PinSpeakerVariables
+      >({
+        mutation: PIN_SPEAKER,
+        variables: { data },
+      });
+      return response.data!.pinSpeaker;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async unpinSpeaker(data: UnpinSpeakerInput): Promise<AVMeetup> {
+    try {
+      const response = await this.client.mutate<
+        UnpinSpeakerResponse,
+        UnpinSpeakerVariables
+      >({
+        mutation: UNPIN_SPEAKER,
+        variables: { data },
+      });
+      return response.data!.unpinSpeaker;
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }

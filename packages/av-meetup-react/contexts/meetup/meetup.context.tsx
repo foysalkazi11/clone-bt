@@ -12,6 +12,7 @@ import {
 
 import { MeetupService } from "@av-meetup-core/services";
 import { JoinMeetupResponse } from "@av-meetup-core/schemas";
+import { AVMeetup, ChangeLayoutInput } from "@av-meetup-core/types";
 
 const defaultState: MeetupState = {
   isAuthenticated: false,
@@ -29,6 +30,8 @@ const defaultState: MeetupState = {
     speaker: undefined,
   },
   localTracks: [],
+  layout: "",
+  pinnedSpeakers: [],
 };
 
 export interface MeetupContextType {
@@ -36,13 +39,18 @@ export interface MeetupContextType {
   actions: MeetupActions;
   permissions: AVPermissions;
   observers: MeetupLiveObserver;
-  service?: Omit<MeetupService, "joinMeetup" | "exitForAll">;
+  service?: Omit<MeetupService, "joinMeetup" | "exitForAll" | "changeLayout">;
 }
 
 const defaultActions: MeetupActions = {
   getLocalTracks: async () => {
     return [];
   },
+  changeLayout(data: ChangeLayoutInput): Promise<AVMeetup> {
+    console.log("changeLayout:", data);
+    return {} as Promise<AVMeetup>;
+  },
+
   joinMeetup: async (meetupId: string, spaceId: string) => {
     console.log("joinMeetup:", meetupId, spaceId);
     return {} as Promise<JoinMeetupResponse["joinMeetup"]>;

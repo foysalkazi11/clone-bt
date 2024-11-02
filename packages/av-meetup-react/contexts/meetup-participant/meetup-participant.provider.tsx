@@ -1,9 +1,10 @@
 "use client";
 
-import { PropsWithChildren } from "react";
+import { PropsWithChildren, useCallback } from "react";
 import { Participant } from "livekit-client";
 import { MeetupParticipantContext } from "./meetup-participant.context";
 import { useParticipantState } from "@av-meetup-react/hooks";
+import { useMeetupService, useMeetupState } from "@av-meetup-react/contexts";
 
 interface Props {
   participant: Participant;
@@ -11,6 +12,7 @@ interface Props {
 
 export function MeetupParticipantProvider(props: PropsWithChildren<Props>) {
   const {
+    isPinned,
     isLocal,
     isAudioEnabled,
     isVideoEnabled,
@@ -28,15 +30,46 @@ export function MeetupParticipantProvider(props: PropsWithChildren<Props>) {
     title,
     identity,
   } = useParticipantState(props.participant);
+  const state = useMeetupState();
+  const service = useMeetupService();
+
+  const pinParticipant = useCallback(async () => {
+    if (userInfo && !userInfo.isPinned && state.room && service) {
+      const name = state.room.name;
+      const identity = userInfo.id;
+      console.log("Pin");
+      await service.pinSpeaker({
+        room: name,
+        speaker: identity,
+      });
+    }
+  }, [userInfo, state.room, service]);
+
+  const unpinParticipant = useCallback(async () => {
+    if (userInfo && userInfo.isPinned && state.room && service) {
+      const name = state.room.name;
+      const identity = userInfo.id;
+      console.log("Pin");
+      await service.unpinSpeaker({
+        room: name,
+        speaker: identity,
+      });
+    }
+  }, [userInfo, state.room, service]);
 
   return (
     <MeetupParticipantContext.Provider
       value={{
+        actions: {
+          pinParticipant,
+          unpinParticipant,
+        },
         state: {
           participant: props.participant,
           title,
           identity,
           isLocal,
+          isPinned,
           isSpeaking,
           isVideoMuted,
           isAudioMuted,
