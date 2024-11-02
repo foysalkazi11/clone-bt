@@ -7,7 +7,7 @@ import GroupStream from "./partials/groupStrem/GroupStream.component";
 import MessageThread from "@atomic/templates/messages/thread/Thread.template";
 
 const Stream = ({ params, searchParams }: PageProps) => {
-  console.log({ params, searchParams });
+  // console.log({ params, searchParams });
   const profile = searchParams["profile"];
   //console.log({ profile });
 
