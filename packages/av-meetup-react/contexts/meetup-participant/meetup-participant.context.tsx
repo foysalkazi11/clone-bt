@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { createContext } from 'react';
-import { ParticipantState } from '../../types';
-import { AVMeetupParticipantRoleType } from '@av-meetup-core/enums';
+import { createContext } from "react";
+import { ParticipantActions, ParticipantState } from "../../types";
+import { AVMeetupParticipantRoleType } from "@av-meetup-core/enums";
 
 export const defaultPermissions = {
   canAddParticipants: false,
@@ -26,6 +26,7 @@ export const defaultPermissions = {
 };
 
 const defaultState: ParticipantState = {
+  isPinned: false,
   isAudioEnabled: false,
   isAudioMuted: false,
   isVideoEnabled: false,
@@ -34,21 +35,31 @@ const defaultState: ParticipantState = {
   isSpeaking: false,
   userInfo: {
     role: AVMeetupParticipantRoleType.Guest,
-    image: '',
-    displayName: '',
-    title: '',
-    firstName: '',
-    lastName: '',
-    email: '',
+    id: "",
+    uid: "",
+    image: "",
+    displayName: "",
+    title: "",
+    firstName: "",
+    lastName: "",
+    email: "",
+    isPinned: false,
     permissions: defaultPermissions,
   },
 };
 
+const defaultActions: ParticipantActions = {
+  pinParticipant: async () => {},
+  unpinParticipant: async () => {},
+};
+
 export interface MeetupParticipantContextInterface {
   state: ParticipantState;
+  actions: ParticipantActions;
 }
 
 export const MeetupParticipantContext =
   createContext<MeetupParticipantContextInterface>({
     state: defaultState,
+    actions: defaultActions,
   });

@@ -391,7 +391,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   };
 
   const isFavourite = favouriteStatus?.checkIfItemAddedToFavoriteList;
-  console.log(isFavourite);
+  // console.log(isFavourite);
   const menus: TMenu[] = React.useMemo(() => {
     return [
       {
