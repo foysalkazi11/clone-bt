@@ -1,7 +1,8 @@
-import React, { Fragment } from "react";
+import ConversationPage from "@atomic/pages/direct-message";
+import React from "react";
 
 const DirectMessage = () => {
-  return <Fragment />;
+  return <ConversationPage />;
 };
 
 export default DirectMessage;

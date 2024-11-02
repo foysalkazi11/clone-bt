@@ -228,17 +228,18 @@ const LibraryMenu = (props: LibraryMenuProps) => {
   const queryParamsObject = Object.fromEntries(queryParams.entries());
 
   const navigate = useNavigation();
-  const { space, room, archiveId, meetup } = useParams<
-    Params & { archiveId: string }
+  const { space, room, archiveId, meetup, profile } = useParams<
+    Params & { archiveId: string; profile: string }
   >();
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
+  const showShelf = !meetup && !profile;
   const archives = useShelves();
   const { notification, onResetNotification } = useNotification();
 
   return (
     <div className={styles.menuScroll}>
-      {!meetup &&
+      {showShelf &&
         archives?.map((archive) => (
           <Link
             key={archive._id}

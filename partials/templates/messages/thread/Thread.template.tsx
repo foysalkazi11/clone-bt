@@ -42,8 +42,8 @@ const MessageThread = (props: MessageThreadProps) => {
   const searchParams = useSearchParams();
   const params = useParams();
   const { meetup = "" } = params;
-  const profile = params?.profile || searchParams.get("profile");
-  //console.log({ profile });
+  const profile = params?.profile;
+  console.log(params);
 
   const memberId = searchParams.get(SearchParams.MEMBER_ID) ?? "";
   const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";

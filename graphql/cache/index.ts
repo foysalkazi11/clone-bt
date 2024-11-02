@@ -23,7 +23,7 @@ const cache: InMemoryCacheConfig = {
         ...MESSAGE_QUERY_POLICIES,
         ...THREAD_QUERY_POLICIES,
         getAllMembersOfASpace: {
-          keyArgs: ["$spaceId", "$roomId", "$searchTerm", "$sortBy"],
+          keyArgs: ["$spaceId", "$roomId", "$searchTerm", "$sortBy", "$chatId"],
           merge(existing, incoming) {
             const users = [...(existing?.users || [])];
             incoming?.users.forEach((incoming: any) => {
