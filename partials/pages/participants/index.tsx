@@ -12,21 +12,23 @@ import {
 import ParticipantList from "./partials/ParticipantList.component";
 import InviteUser from "./partials/InviteUser.component";
 import { useRoom } from "context/Room.context";
-import { useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import routes from "routes";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import useDebounce from "hooks/useDebounce";
 
 type Panels = "ParticipantList" | "InviteParticipant";
 
-const ParticipantsPage = ({ params, searchParams }: PageProps) => {
+const ParticipantsPage = ({ params }: PageProps) => {
   const [panel, setPanel] = useState<Panels>("ParticipantList");
   const [searchTerm, setSearchTerm] = useState("");
 
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
 
   const router = useRouter();
+  const pathname = usePathname();
   const { slug: roomId = "", isRoom, isPrivate } = useRoom();
+  const { profile } = useParams<{ profile?: string }>();
 
   const updatePanel = (panel: Panels) => {
     setPanel(panel);
@@ -60,16 +62,25 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
   return (
     <Fragment>
       <Actionbar title="Participants" hasSearch>
+        {profile && (
+          <IconButton
+            icon={faUserPlus}
+            variant="outline"
+            onClick={() => router.push(`${pathname}/invite`)}
+          />
+        )}
         {/* {panel === "ParticipantList" && inviteUserBtn} */}
-        {panel === "ParticipantList" &&
+        {!profile &&
+          panel === "ParticipantList" &&
           (!roomId ? inviteUserBtn : isPrivateRoom ? inviteUserBtn : null)}
-        {panel === "InviteParticipant" && (
+        {!profile && panel === "InviteParticipant" && (
           <IconButton
             onClick={() => updatePanel("ParticipantList")}
             variant="outline"
             icon={faTimes}
           />
         )}
+        {}
         {panel !== "InviteParticipant" && (
           <Searchbox
             value={searchTerm}

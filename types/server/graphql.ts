@@ -3407,6 +3407,25 @@ export type ChatDetailsQuery = {
   };
 };
 
+export type ChatUsersQueryVariables = Exact<{
+  chatId: Scalars["String"]["input"];
+}>;
+
+export type ChatUsersQuery = {
+  __typename?: "Query";
+  getAChatInfo: {
+    __typename?: "ChatInfo";
+    userList: Array<{
+      __typename?: "UserProfile";
+      _id: string;
+      firstName?: string | null;
+      lastName?: string | null;
+      email?: string | null;
+      displayName: string;
+    }>;
+  };
+};
+
 export type StartConversationMutationVariables = Exact<{
   userIds: Array<Scalars["String"]["input"]> | Scalars["String"]["input"];
 }>;
@@ -14431,6 +14450,79 @@ export const ChatDetailsDocument = {
     },
   ],
 } as unknown as DocumentNode<ChatDetailsQuery, ChatDetailsQueryVariables>;
+export const ChatUsersDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "ChatUsers" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "chatId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAChatInfo" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "chatId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "chatId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "userList" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "email" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<ChatUsersQuery, ChatUsersQueryVariables>;
 export const StartConversationDocument = {
   kind: "Document",
   definitions: [

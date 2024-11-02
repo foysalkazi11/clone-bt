@@ -58,8 +58,8 @@ const Contents = () => {
       });
     }
   };
-
   const observer = useIntersectionObserver(onFetchMore);
+
   return (
     <Fragment>
       <Actionbar hasSearch title="Contents">

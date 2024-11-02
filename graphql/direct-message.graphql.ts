@@ -158,6 +158,20 @@ export const GET_CHAT_INFO = gql(`
   }
 `);
 
+export const GET_CHAT_USERS = gql(`
+  query ChatUsers($chatId: String!) {
+    getAChatInfo(chatId: $chatId) {
+      userList {
+        _id
+        firstName
+        lastName
+        email
+        displayName
+      }
+    }
+  }
+`);
+
 export const START_CONVERSATION = gql(`
   mutation StartConversation($userIds: [String!]!) {
     createNewChat(userIds: $userIds)

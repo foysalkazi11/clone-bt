@@ -9,7 +9,6 @@ import React, { Fragment, useState } from "react";
 import createNumArray from "utils/arrar/createNumArray";
 import Message from "@atomic/pages/direct-message/partials/Message.component";
 import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
-import { useUser } from "context/Auth.context";
 
 const ConversationPage = () => {
   const params = useParams<Params & { profile?: string }>();
@@ -33,6 +32,7 @@ const ConversationPage = () => {
       router.push(`${pathname}/${chatId}`);
     },
   });
+
   return (
     <Fragment>
       <Actionbar title="Direct Messages">

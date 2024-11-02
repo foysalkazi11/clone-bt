@@ -1,0 +1,17 @@
+.form {
+  padding: 2rem 3rem;
+  & > * {
+    margin-bottom: 4rem;
+  }
+  > button {
+    background: var(--secondary);
+    padding: 1.5rem 3rem;
+    width: 30rem;
+    text-align: center;
+    color: white;
+    border-radius: 5px;
+    display: block;
+    margin: 2rem auto;
+    font-size: 1.6rem;
+  }
+}
