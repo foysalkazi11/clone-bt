@@ -121,6 +121,7 @@ const PostForMeet = (props: PostProps) => {
     files,
     meetInfo,
     receiverInfo,
+    chatId,
   } = message;
   // console.log({ postForMeet: message });
 
@@ -138,10 +139,15 @@ const PostForMeet = (props: PostProps) => {
   const { isRoom } = useRoom();
 
   const handleJoinMeet = React.useCallback(
-    async (meetupInfo: BasicMeetup, receiverInfo: UserProfile) => {
+    async (
+      meetupInfo: BasicMeetup,
+      receiverInfo: UserProfile,
+      chatId: string,
+    ) => {
       if (!meetupInfo?.meetId)
         return notification("error", "No meetup found !!!");
       let streamRoute = "";
+
       if (meetupInfo?.meetupType === MeetupTypeEnum.Meet) {
         streamRoute = toSpace(
           {
@@ -152,6 +158,7 @@ const PostForMeet = (props: PostProps) => {
               [SearchParams.MEMBER_NAME]:
                 searchParams.get("userName") || receiverInfo?.displayName,
               meetup: meetupInfo?.meetId || "",
+              chatId: chatId || "",
             },
           },
           isRoom,
@@ -310,7 +317,9 @@ const PostForMeet = (props: PostProps) => {
           {(meetInfo?.meetStatus === MeetStatusEnum.Created ||
             meetInfo?.meetStatus === MeetStatusEnum.Started) && (
             <MeetupButton
-              onClick={() => handleJoinMeet(meetInfo, receiverInfo)}
+              onClick={() =>
+                handleJoinMeet(meetInfo, receiverInfo, chatId as string)
+              }
             />
           )}
         </div>

@@ -166,6 +166,7 @@ gql(`
     mediaId
     blogId
     senderId
+    chatId
     senderInfo {
       _id
       displayName

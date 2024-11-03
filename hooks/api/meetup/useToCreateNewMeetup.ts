@@ -48,7 +48,7 @@ export const useToCreateNewMeetupForStream = () => {
     onUpdateCache: (cache: ApolloCache<object>, message: Message) => void,
   ) => {
     try {
-      await createNewMeetupForStream({
+      const response = await createNewMeetupForStream({
         variables: { input },
         update(cache, { data }) {
           if (!data || !data?.createNewMeetForStream) return;
@@ -56,6 +56,11 @@ export const useToCreateNewMeetupForStream = () => {
           onUpdateCache(cache, data?.createNewMeetForStream);
         },
       });
+      // console.log(
+      //   "createNewMeetupForStream",
+      //   response.data?.createNewMeetForStream,
+      // );
+      return response.data?.createNewMeetForStream;
     } catch (error: any) {
       throw new Error(error);
     }
@@ -115,14 +120,17 @@ export const useToCreateOneToOneMeetup = () => {
         receiverId: member?._id || "",
       };
 
-      await handleCreateMeetupForStream(input, (cache, message) => {
-        const isMyMessage = message.senderId === receiverId;
-        // console.log(message, isMyMessage);
+      const data = await handleCreateMeetupForStream(
+        input,
+        (cache, message) => {
+          const isMyMessage = message.senderId === receiverId;
+          // console.log(message, isMyMessage);
 
-        if (isMyMessage) {
-          addDirectMessageToThread(cache, message);
-        }
-      });
+          if (isMyMessage) {
+            addDirectMessageToThread(cache, message);
+          }
+        },
+      );
 
       setCreateMeetupLoading(false);
       // return response;
@@ -133,6 +141,7 @@ export const useToCreateOneToOneMeetup = () => {
           queryParams: {
             [SearchParams.MEMBER_NAME]: member?.displayName!,
             meetup: response?.id || "",
+            chatId: data?.chatId || "",
           },
         }),
       );
