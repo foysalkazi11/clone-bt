@@ -56,10 +56,10 @@ export const useToCreateNewMeetupForStream = () => {
           onUpdateCache(cache, data?.createNewMeetForStream);
         },
       });
-      console.log(
-        "createNewMeetupForStream",
-        response.data?.createNewMeetForStream,
-      );
+      // console.log(
+      //   "createNewMeetupForStream",
+      //   response.data?.createNewMeetForStream,
+      // );
       return response.data?.createNewMeetForStream;
     } catch (error: any) {
       throw new Error(error);

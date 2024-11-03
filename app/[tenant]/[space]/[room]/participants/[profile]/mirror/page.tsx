@@ -36,7 +36,8 @@ const defaultMeetupDetails: TMeetupDetails = {
 const MeetupMirror = ({ params, searchParams }: PageProps) => {
   // console.log({ params, searchParams });
 
-  const { profile, chatId } = params;
+  const { profile } = params;
+  const chatId = searchParams["chatId"];
   const [tabValue, setTabValue] =
     React.useState<(typeof menu)[number]>("Mirror");
   const { room, meetup, space } = useParams();

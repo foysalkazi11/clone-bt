@@ -123,7 +123,7 @@ const PostForMeet = (props: PostProps) => {
     receiverInfo,
     chatId,
   } = message;
-  console.log({ postForMeet: message });
+  // console.log({ postForMeet: message });
 
   const params = useParams<MessageParams>();
   const searchParams = useSearchParams();
