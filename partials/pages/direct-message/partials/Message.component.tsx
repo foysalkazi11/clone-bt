@@ -2,20 +2,14 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import React from "react";
 
 import styles from "./Message.module.scss";
-import useEditorContent from "hooks/utils/useEditorContent";
 import getDateDistance from "utils/date/getDateDistance";
 import { userStatus } from "hooks/api/useActivitiyStatus";
 import Status from "@atomic/atoms/Status/Status.component";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
-import {
-  ConversationFragment,
-  DirectConversationQuery,
-  DirectConversationsQuery,
-} from "@type/graphql";
+import { DirectConversationsQuery } from "@type/graphql";
 import { useUser } from "context/Auth.context";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
-import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import Link from "next/link";
 import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
@@ -25,30 +19,14 @@ type Conversation =
   DirectConversationsQuery["listChatData"]["participants"][number];
 const Message = (message: Conversation) => {
   const { chatId, chatInfo, createdAt, senderId, plainContent } = message;
-  const { altName, chatLogo, userList, chatUserName } = chatInfo!;
+  const { chatLogo, userList, chatUserName } = chatInfo!;
 
   const { id } = useUser();
   const { id: tenant } = useTenant();
   const navigation = useNavigation();
   const { profile } = useParams<{ profile: string }>();
 
-  const status = userStatus();
-
-  // const userInfo =
-  //   receiverId === id
-  //     ? {
-  //         _id: senderId,
-  //         displayName: senderInfo?.displayName,
-  //         image: "",
-  //       }
-  //     : {
-  //         _id: receiverId,
-  //         displayName: receiverInfo?.displayName,
-  //         image: "",
-  //       };
-
   const date = getDateDistance(createdAt);
-  const name = altName || chatUserName;
   const logo =
     chatLogo ||
     imagePaths.profile(
@@ -73,7 +51,7 @@ const Message = (message: Conversation) => {
         <div className={styles.message__content}>
           <header className={styles.message__title}>
             <Status online={conversationStatus} />
-            <h3>{name}</h3>
+            <h3>{chatUserName}</h3>
             <span>{date}</span>
           </header>
           <p className={styles.message__text}>

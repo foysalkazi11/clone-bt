@@ -40,6 +40,7 @@ import { useToCreateOneToOneMeetup } from "hooks/api/meetup/useToCreateNewMeetup
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useUser } from "context/Auth.context";
 import { LocationAndTime } from "@atomic/pages/participants/partials/Timezone.component";
+import useStartConversation from "hooks/api/direct-message/useStartConversation";
 
 export interface PageProps {
   params: { profile: string; space: string; room: string };
@@ -52,6 +53,7 @@ const ProfileFeed = ({ params }: PageProps) => {
   const { id: userId } = useUser();
 
   const navigation = useNavigation();
+  const startConversation = useStartConversation();
   const status = useReactiveVar(userStatus);
   const { data: userMuteStatus } = useQuery(GET_USER_MUTE_STATUS, {
     variables: { userId: params.profile },
@@ -219,20 +221,7 @@ const ProfileFeed = ({ params }: PageProps) => {
             )}
           </div>
           <menu className={styles.summary__menu}>
-            {directMessage}
-            {directMessage && (
-              <Link
-                href={navigation.toSpace({
-                  page: routes.library.participants,
-                  extension: [member?._id!, "message"],
-                  queryParams: {
-                    [SearchParams.MEMBER_NAME]: member?.displayName!,
-                  },
-                })}
-              >
-                <IconButton size={20} icon={faCommentLines} />
-              </Link>
-            )}
+            {directMessage && <IconButton size={20} icon={faCommentLines} />}
             {directMeet &&
               params?.profile !== userId &&
               // <Link

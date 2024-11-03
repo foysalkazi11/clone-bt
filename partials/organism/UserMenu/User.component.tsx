@@ -43,6 +43,7 @@ import {
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import notification from "@atomic/atoms/Notification.component";
 import QuickNavigation from "./QuickNavigation/QuickNavigation.component";
+import useStartConversation from "hooks/api/direct-message/useStartConversation";
 
 const UserMenu = () => {
   const { id: tenant } = useTenant();
@@ -133,6 +134,7 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
   const navigation = useNavigation();
   const router = useRouter();
   const { id: userId } = useUser();
+  const startConversation = useStartConversation();
   const { handleCreateOneToOneMeetup, crateMeetupLoading } =
     useToCreateOneToOneMeetup();
   // console.log({ userInfo, userId });
@@ -140,7 +142,8 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
   return (
     <div className={styles.userPopupMenu}>
       <IconButton
-        onClick={() =>
+        onClick={() => {
+          startConversation([userInfo?._id!]);
           router.push(
             navigation.toSpace({
               page: routes.library.participants,
@@ -149,8 +152,8 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
                 [SearchParams.MEMBER_NAME]: userInfo?.displayName!,
               },
             }),
-          )
-        }
+          );
+        }}
         icon={faCommentLines}
         size={25}
         iconSize={15}

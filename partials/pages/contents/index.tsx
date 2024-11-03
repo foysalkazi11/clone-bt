@@ -18,10 +18,12 @@ import useDebounce from "hooks/useDebounce";
 import { MediaTypeEnum, FileBundleSortEnum } from "@type/graphql";
 import useFilterContent from "hooks/api/useFilterContent";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
+import { useParams } from "next/navigation";
 
 const Contents = () => {
   const { id } = useSpace();
   const { slug: room } = useRoom();
+  const { profile } = useParams<{ profile: string }>();
 
   const [searchTerm, setSearchTerm] = useState("");
   const [mediaType, setMediaType] = useState<MediaTypeEnum>(MediaTypeEnum.All);
@@ -40,7 +42,7 @@ const Contents = () => {
       room,
       searchTerm: query,
       mediaType,
-      sortBy,
+      chatId: profile,
       nextToken: null,
     },
   });
@@ -56,8 +58,8 @@ const Contents = () => {
       });
     }
   };
-
   const observer = useIntersectionObserver(onFetchMore);
+
   return (
     <Fragment>
       <Actionbar hasSearch title="Contents">

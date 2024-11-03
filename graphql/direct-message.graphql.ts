@@ -1,24 +1,22 @@
 import { gql } from "@type/gql";
 
 gql(`
-  fragment Conversation on Message {
+  fragment Chat on ChatInfo {
+    chatUserName
+    chatLogo
+    userList {
+      _id
+      displayName
+    }
+  }
+  fragment Conversation on ChatData {
     _id
     chatId
-    plainContent
     senderId
-    senderInfo {
-      _id
-      displayName
-      lastName
-      firstName
+    chatInfo {
+      ...Chat
     }
-    receiverId
-    receiverInfo {
-      _id
-      displayName
-      lastName
-      firstName
-    }
+    plainContent
     createdAt
   }
 `);
@@ -75,47 +73,23 @@ gql(`
 `);
 
 export const GET_CONVERSATION = gql(`
-  query DirectConversation($input: ChatUsersQueryInput!) {
-    listChatsUsers(input: $input) {
-      participants {
-        ...Conversation
-      }
-      otherUsers
-      nextToken
-    }
-  }
-`);
-
-export const GET_DIRECT_MESSAGE = gql(`
   query DirectConversations($input: ChatUsersQueryInput!) {
     listChatData(input: $input) {
       nextToken
       participants {
-        _id
-        chatId
-        senderId
-        chatInfo {
-          altName
-          chatLogo
-          userList {
-            _id
-          }
-          chatUserName
-        }
-        plainContent
-        createdAt
+        ...Conversation
       }
     }
   }
 `);
 
 export const SUBSCRIBE_CONVERSATION = gql(`
-  subscription OnDirectMessage($tenantId: String!, $receiverId: String!) {
-    onUserMessageCreatedByParticipant(
-      tenantId: $tenantId
-      receiverId: $receiverId
-    ) {
-      ...DirectMessage
+  subscription OnCreateDirectMessages(
+    $tenantId: String!
+    $receiverId: String!
+  ) {
+    onCreateDirectMessages(tenantId: $tenantId, receiverId: $receiverId) {
+      ...Conversation
     }
   }
 `);
@@ -168,11 +142,32 @@ export const CREATE_DIRECT_MESSAGE = gql(`
   }
 `);
 
+export const SUBSCRIBE_TO_DIRECT_MESSAGE = gql(`
+  subscription OnDirectMessage($tenantId: String!, $chatId: String!) {
+    onUserMessageCreatedByParticipant(tenantId: $tenantId, chatId: $chatId) {
+      ...DirectMessage
+    }
+  }
+`);
+
 export const GET_CHAT_INFO = gql(`
   query ChatDetails($chatId: String!) {
     getAChatInfo(chatId: $chatId) {
-      chatUserName
-      chatLogo
+      ...Chat
+    }
+  }
+`);
+
+export const GET_CHAT_USERS = gql(`
+  query ChatUsers($chatId: String!) {
+    getAChatInfo(chatId: $chatId) {
+      userList {
+        _id
+        firstName
+        lastName
+        email
+        displayName
+      }
     }
   }
 `);

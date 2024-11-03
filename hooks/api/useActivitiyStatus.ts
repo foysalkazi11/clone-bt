@@ -10,9 +10,10 @@ export const userStatus = makeVar<{ [key: string]: boolean }>({});
 
 const breakInterval = 2 * 60 * 1000;
 
-const useActivitiyStatus = (tenantId: string, profile: ITenantUser) => {
-  const { token, id: userId } = profile;
 
+const useActivitiyStatus = (tenantId: string, deviceId: string, profile: ITenantUser) => {
+  const { token, id: userId } = profile;
+ 
   const [socket, setSocket] = useState<WebSocket | null>(null);
 
   // To get all users activity status
@@ -48,7 +49,7 @@ const useActivitiyStatus = (tenantId: string, profile: ITenantUser) => {
     let interval: NodeJS.Timeout;
 
     const socket = new WebSocket(
-      `${process.env.NEXT_PUBLIC_ACTIVITY_SOCKET}/?tenant=${tenantId}&authToken=${token}`,
+      `${process.env.NEXT_PUBLIC_ACTIVITY_SOCKET}/?tenant=${tenantId}&authToken=${token}&deviceId=${deviceId}`,
     );
 
     socket.onopen = () => {
@@ -75,7 +76,7 @@ const useActivitiyStatus = (tenantId: string, profile: ITenantUser) => {
       clearInterval(interval);
       socket.close();
     };
-  }, [userId, tenantId, token]);
+  }, [deviceId, userId, tenantId, token]);
 
   return socket;
 };

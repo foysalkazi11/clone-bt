@@ -31,7 +31,11 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import useDebounce from "hooks/useDebounce";
 import { useLazyQuery, useMutation, useQuery } from "@apollo/client";
 import { SEARCH_MESSAGE } from "@graphql/thread.graphql";
-import { FileBundleSortEnum, SearchMessageQuery } from "@type/graphql";
+import {
+  ChatFragment,
+  FileBundleSortEnum,
+  SearchMessageQuery,
+} from "@type/graphql";
 import { JSONContent, generateHTML } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
@@ -60,16 +64,17 @@ import {
 } from "@graphql/component/Favourite.graphql";
 import { ca } from "date-fns/locale";
 import { GetFavouriteStatusQueryVariables } from "../../../../types/server/graphql";
+import AvatarGrid from "@atomic/atoms/Avatar/AvatarGrid.component";
 
 type TList = SearchMessageQuery["listMessagesForSpace"]["items"][number];
 interface ThreadHeaderProps {
-  avatar?: string;
+  users?: ChatFragment["userList"];
   memberName: string;
   isSearchEnabled?: boolean;
 }
 
 const ThreadHeader = (props: ThreadHeaderProps) => {
-  const { avatar, memberName, isSearchEnabled = true } = props;
+  const { users, memberName, isSearchEnabled = true } = props;
   const router = useRouter();
   const { profile, space: spaceSlug } = useParams<Params & MessageParams>();
 
@@ -459,8 +464,8 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
                 className="mr-20"
               />
             )}
-            {avatar ? (
-              <Avatar src={avatar} className="mr-10" size={32} />
+            {users ? (
+              <AvatarGrid className="mr-10" participants={[...users]} />
             ) : (
               <Icon icon={icon} size={20} color="var(--primary)" />
             )}
