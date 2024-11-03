@@ -7,15 +7,15 @@ import GroupStream from "./partials/groupStrem/GroupStream.component";
 import MessageThread from "@atomic/templates/messages/thread/Thread.template";
 
 const Stream = ({ params, searchParams }: PageProps) => {
-  console.log({ params, searchParams });
-  const profile = searchParams["profile"];
+  // console.log({ params, searchParams });
+  const chatId = searchParams["chatId"];
   //console.log({ profile });
 
   return (
     <>
       <Actionbar title="Stream" />
       <div className={styles.messagePanelContainer}>
-        {profile ? <MessageThread /> : <GroupStream />}
+        {chatId ? <MessageThread /> : <GroupStream />}
       </div>
     </>
   );

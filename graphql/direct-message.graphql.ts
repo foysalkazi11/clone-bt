@@ -63,6 +63,7 @@ gql(`
     tenantId
     parentId
     totalReplies
+    chatId
   }
   fragment DirectMessage on Message {
     ...DirectMessageFragment

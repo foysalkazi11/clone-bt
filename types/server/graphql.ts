@@ -2283,6 +2283,7 @@ export type DirectMessageFragmentFragment = {
   tenantId?: string | null;
   parentId?: string | null;
   totalReplies?: number | null;
+  chatId?: string | null;
   files?: Array<{
     __typename?: "MediaDataType";
     _id: string;
@@ -2397,6 +2398,7 @@ export type DirectMessageFragment = {
   tenantId?: string | null;
   parentId?: string | null;
   totalReplies?: number | null;
+  chatId?: string | null;
   replies?: Array<{
     __typename?: "Message";
     createdAt?: any | null;
@@ -2408,6 +2410,7 @@ export type DirectMessageFragment = {
     tenantId?: string | null;
     parentId?: string | null;
     totalReplies?: number | null;
+    chatId?: string | null;
     files?: Array<{
       __typename?: "MediaDataType";
       _id: string;
@@ -2702,6 +2705,7 @@ export type DirectMessageQuery = {
       tenantId?: string | null;
       parentId?: string | null;
       totalReplies?: number | null;
+      chatId?: string | null;
       replies?: Array<{
         __typename?: "Message";
         createdAt?: any | null;
@@ -2713,6 +2717,7 @@ export type DirectMessageQuery = {
         tenantId?: string | null;
         parentId?: string | null;
         totalReplies?: number | null;
+        chatId?: string | null;
         files?: Array<{
           __typename?: "MediaDataType";
           _id: string;
@@ -2937,6 +2942,7 @@ export type PostDirectMessageMutation = {
     tenantId?: string | null;
     parentId?: string | null;
     totalReplies?: number | null;
+    chatId?: string | null;
     replies?: Array<{
       __typename?: "Message";
       createdAt?: any | null;
@@ -2948,6 +2954,7 @@ export type PostDirectMessageMutation = {
       tenantId?: string | null;
       parentId?: string | null;
       totalReplies?: number | null;
+      chatId?: string | null;
       files?: Array<{
         __typename?: "MediaDataType";
         _id: string;
@@ -3172,6 +3179,7 @@ export type OnDirectMessageSubscription = {
     tenantId?: string | null;
     parentId?: string | null;
     totalReplies?: number | null;
+    chatId?: string | null;
     replies?: Array<{
       __typename?: "Message";
       createdAt?: any | null;
@@ -3183,6 +3191,7 @@ export type OnDirectMessageSubscription = {
       tenantId?: string | null;
       parentId?: string | null;
       totalReplies?: number | null;
+      chatId?: string | null;
       files?: Array<{
         __typename?: "MediaDataType";
         _id: string;
@@ -3534,6 +3543,7 @@ export type MessageFragmentMeetupFragment = {
   mediaId?: string | null;
   blogId?: string | null;
   senderId?: string | null;
+  chatId?: string | null;
   parentId?: string | null;
   isPinned?: boolean | null;
   totalReplies?: number | null;
@@ -3598,6 +3608,7 @@ export type MessageMeetupFragment = {
   mediaId?: string | null;
   blogId?: string | null;
   senderId?: string | null;
+  chatId?: string | null;
   parentId?: string | null;
   isPinned?: boolean | null;
   totalReplies?: number | null;
@@ -3612,6 +3623,7 @@ export type MessageMeetupFragment = {
     mediaId?: string | null;
     blogId?: string | null;
     senderId?: string | null;
+    chatId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
@@ -3731,6 +3743,7 @@ export type CreateNewMeetForStreamMutation = {
     mediaId?: string | null;
     blogId?: string | null;
     senderId?: string | null;
+    chatId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
@@ -3745,6 +3758,7 @@ export type CreateNewMeetForStreamMutation = {
       mediaId?: string | null;
       blogId?: string | null;
       senderId?: string | null;
+      chatId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
@@ -3871,6 +3885,7 @@ export type OnCreateNewMeetupSubscription = {
     mediaId?: string | null;
     blogId?: string | null;
     senderId?: string | null;
+    chatId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
@@ -3885,6 +3900,7 @@ export type OnCreateNewMeetupSubscription = {
       mediaId?: string | null;
       blogId?: string | null;
       senderId?: string | null;
+      chatId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
@@ -4009,6 +4025,7 @@ export type EditAMeetForStreamMutation = {
     mediaId?: string | null;
     blogId?: string | null;
     senderId?: string | null;
+    chatId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
@@ -4023,6 +4040,7 @@ export type EditAMeetForStreamMutation = {
       mediaId?: string | null;
       blogId?: string | null;
       senderId?: string | null;
+      chatId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
@@ -4505,6 +4523,7 @@ export type UserMessagesQuery = {
       mediaId?: string | null;
       blogId?: string | null;
       senderId?: string | null;
+      chatId?: string | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -4519,6 +4538,7 @@ export type UserMessagesQuery = {
         mediaId?: string | null;
         blogId?: string | null;
         senderId?: string | null;
+        chatId?: string | null;
         receiverId?: string | null;
         parentId?: string | null;
         isPinned?: boolean | null;
@@ -6231,6 +6251,7 @@ export type SpaceMessageQuery = {
       mediaId?: string | null;
       blogId?: string | null;
       senderId?: string | null;
+      chatId?: string | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -6245,6 +6266,7 @@ export type SpaceMessageQuery = {
         mediaId?: string | null;
         blogId?: string | null;
         senderId?: string | null;
+        chatId?: string | null;
         receiverId?: string | null;
         parentId?: string | null;
         isPinned?: boolean | null;
@@ -6536,6 +6558,7 @@ export type OnSpaceMessageSubscription = {
     mediaId?: string | null;
     blogId?: string | null;
     senderId?: string | null;
+    chatId?: string | null;
     receiverId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
@@ -6550,6 +6573,7 @@ export type OnSpaceMessageSubscription = {
       mediaId?: string | null;
       blogId?: string | null;
       senderId?: string | null;
+      chatId?: string | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -6836,6 +6860,7 @@ export type CreatePostMutation = {
     mediaId?: string | null;
     blogId?: string | null;
     senderId?: string | null;
+    chatId?: string | null;
     receiverId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
@@ -6850,6 +6875,7 @@ export type CreatePostMutation = {
       mediaId?: string | null;
       blogId?: string | null;
       senderId?: string | null;
+      chatId?: string | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -7136,6 +7162,7 @@ export type EditPostMutation = {
     mediaId?: string | null;
     blogId?: string | null;
     senderId?: string | null;
+    chatId?: string | null;
     receiverId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
@@ -7150,6 +7177,7 @@ export type EditPostMutation = {
       mediaId?: string | null;
       blogId?: string | null;
       senderId?: string | null;
+      chatId?: string | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -7484,6 +7512,7 @@ export type MessageFragmentFragment = {
   mediaId?: string | null;
   blogId?: string | null;
   senderId?: string | null;
+  chatId?: string | null;
   receiverId?: string | null;
   parentId?: string | null;
   isPinned?: boolean | null;
@@ -7629,6 +7658,7 @@ export type MessageFragment = {
   mediaId?: string | null;
   blogId?: string | null;
   senderId?: string | null;
+  chatId?: string | null;
   receiverId?: string | null;
   parentId?: string | null;
   isPinned?: boolean | null;
@@ -7643,6 +7673,7 @@ export type MessageFragment = {
     mediaId?: string | null;
     blogId?: string | null;
     senderId?: string | null;
+    chatId?: string | null;
     receiverId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
@@ -8546,6 +8577,7 @@ export const DirectMessageFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           { kind: "Field", name: { kind: "Name", value: "parentId" } },
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
+          { kind: "Field", name: { kind: "Name", value: "chatId" } },
         ],
       },
     },
@@ -8971,6 +9003,7 @@ export const DirectMessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           { kind: "Field", name: { kind: "Name", value: "parentId" } },
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
+          { kind: "Field", name: { kind: "Name", value: "chatId" } },
         ],
       },
     },
@@ -8996,6 +9029,7 @@ export const MessageFragmentMeetupFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "mediaId" } },
           { kind: "Field", name: { kind: "Name", value: "blogId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
+          { kind: "Field", name: { kind: "Name", value: "chatId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -9177,6 +9211,7 @@ export const MessageMeetupFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "mediaId" } },
           { kind: "Field", name: { kind: "Name", value: "blogId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
+          { kind: "Field", name: { kind: "Name", value: "chatId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -9778,6 +9813,7 @@ export const MessageFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "mediaId" } },
           { kind: "Field", name: { kind: "Name", value: "blogId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
+          { kind: "Field", name: { kind: "Name", value: "chatId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -10277,6 +10313,7 @@ export const MessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "mediaId" } },
           { kind: "Field", name: { kind: "Name", value: "blogId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
+          { kind: "Field", name: { kind: "Name", value: "chatId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -13622,6 +13659,7 @@ export const DirectMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           { kind: "Field", name: { kind: "Name", value: "parentId" } },
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
+          { kind: "Field", name: { kind: "Name", value: "chatId" } },
         ],
       },
     },
@@ -13963,6 +14001,7 @@ export const PostDirectMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           { kind: "Field", name: { kind: "Name", value: "parentId" } },
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
+          { kind: "Field", name: { kind: "Name", value: "chatId" } },
         ],
       },
     },
@@ -14332,6 +14371,7 @@ export const OnDirectMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           { kind: "Field", name: { kind: "Name", value: "parentId" } },
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
+          { kind: "Field", name: { kind: "Name", value: "chatId" } },
         ],
       },
     },
@@ -15012,6 +15052,7 @@ export const CreateNewMeetForStreamDocument = {
           { kind: "Field", name: { kind: "Name", value: "mediaId" } },
           { kind: "Field", name: { kind: "Name", value: "blogId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
+          { kind: "Field", name: { kind: "Name", value: "chatId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -15268,6 +15309,7 @@ export const OnCreateNewMeetupDocument = {
           { kind: "Field", name: { kind: "Name", value: "mediaId" } },
           { kind: "Field", name: { kind: "Name", value: "blogId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
+          { kind: "Field", name: { kind: "Name", value: "chatId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -15501,6 +15543,7 @@ export const EditAMeetForStreamDocument = {
           { kind: "Field", name: { kind: "Name", value: "mediaId" } },
           { kind: "Field", name: { kind: "Name", value: "blogId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
+          { kind: "Field", name: { kind: "Name", value: "chatId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -17439,6 +17482,7 @@ export const UserMessagesDocument = {
           { kind: "Field", name: { kind: "Name", value: "mediaId" } },
           { kind: "Field", name: { kind: "Name", value: "blogId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
+          { kind: "Field", name: { kind: "Name", value: "chatId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -22878,6 +22922,7 @@ export const SpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "mediaId" } },
           { kind: "Field", name: { kind: "Name", value: "blogId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
+          { kind: "Field", name: { kind: "Name", value: "chatId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -23296,6 +23341,7 @@ export const OnSpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "mediaId" } },
           { kind: "Field", name: { kind: "Name", value: "blogId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
+          { kind: "Field", name: { kind: "Name", value: "chatId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -23714,6 +23760,7 @@ export const CreatePostDocument = {
           { kind: "Field", name: { kind: "Name", value: "mediaId" } },
           { kind: "Field", name: { kind: "Name", value: "blogId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
+          { kind: "Field", name: { kind: "Name", value: "chatId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -24132,6 +24179,7 @@ export const EditPostDocument = {
           { kind: "Field", name: { kind: "Name", value: "mediaId" } },
           { kind: "Field", name: { kind: "Name", value: "blogId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
+          { kind: "Field", name: { kind: "Name", value: "chatId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },

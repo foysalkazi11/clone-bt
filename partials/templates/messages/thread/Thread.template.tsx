@@ -42,8 +42,9 @@ const MessageThread = (props: MessageThreadProps) => {
   const searchParams = useSearchParams();
   const params = useParams();
   const { meetup = "" } = params;
+  const chatId = searchParams.get("chatId");
   const profile = params?.profile;
-  console.log(params);
+  // console.log(params);
 
   const memberId = searchParams.get(SearchParams.MEMBER_ID) ?? "";
   const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
@@ -70,7 +71,7 @@ const MessageThread = (props: MessageThreadProps) => {
     room: roomSlug,
     user: memberId,
     messageId: messagePointer,
-    chatId: profile as string,
+    chatId: chatId || "",
   };
 
   const { data, loading, fetchMore, subscribeToMore, client } = useQuery(
@@ -176,6 +177,7 @@ const MessageThread = (props: MessageThreadProps) => {
       memberId,
       messagePointer,
       meetup: meetup as string,
+      chatId: chatId || "",
     },
     variables,
   );
@@ -241,7 +243,7 @@ const MessageThread = (props: MessageThreadProps) => {
           <PostSkeleton />
         )}
       </div>
-      {profile !== "" && (
+      {(profile !== "" || chatId !== "") && (
         <div className={`${styles.feed__editor}`}>
           <MessageForm ref={editorRef} onClick={onPostMessage} />
         </div>

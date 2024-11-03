@@ -24,17 +24,25 @@ interface IUsePost {
   mediaId?: string;
   blogId?: string;
   meetup?: string;
+  chatId?: string;
 }
 const usePostMessage = (
   onReset: () => void,
   data: IUsePost,
   variables: any,
 ) => {
-  const { receiver, selected, mediaId = "", blogId = "", meetup = "" } = data;
+  const {
+    receiver,
+    selected,
+    mediaId = "",
+    blogId = "",
+    meetup = "",
+    chatId = "",
+  } = data;
   const { id, name } = useUser();
   const { id: spaceId } = useSpace();
   const { roomSlug } = useRoom();
-  const { profile } = useParams<{ profile: string }>();
+  // const { profile } = useParams<{ profile: string }>();
 
   const [postMessage] = useMutation(CREATE_DIRECT_MESSAGE, {
     update(cache, { data }) {
@@ -97,7 +105,7 @@ const usePostMessage = (
         postMessage({
           variables: {
             input: {
-              chatId: profile || "",
+              chatId,
               receiverId: receiver,
               mediaId,
               blogId,
@@ -124,13 +132,13 @@ const usePostMessage = (
       receiver,
       spaceId,
       roomSlug,
-      profile,
       onReset,
       editMessage,
       postMessage,
       mediaId,
       blogId,
       meetup,
+      chatId,
     ],
   );
   return handlePost;
