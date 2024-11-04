@@ -2,7 +2,7 @@
 import { Fragment, useEffect, useState } from "react";
 import usePages from "./hooks/usePages";
 import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
-import useAccounts from "./hooks/useAccounts";
+import useAccounts from "../[app]/hooks/useAccounts";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faGear } from "@fortawesome/pro-light-svg-icons";
@@ -75,7 +75,7 @@ const NotionDefault = () => {
         <Link
           href={navigation.toSpace({
             page: routes.library.apps,
-            extension: ["google-drive", "configure"],
+            extension: ["notion", "configure"],
           })}
         >
           <IconButton icon={faGear} variant="outline" />

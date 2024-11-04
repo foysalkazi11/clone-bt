@@ -28,7 +28,7 @@ const useInstallApps = () => {
   const onInstallApp = async (app: {
     id?: string;
     name: string;
-    slug?: string;
+    slug: string;
   }) => {
     const response = await axios.get(`/${app.slug}/auth/url`, {
       headers: {

@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 
 export interface Account {
   appId: string;
+  appName: string;
 }
 interface IUseAccount {
   onCompleted?: (accounts: Account[]) => void;

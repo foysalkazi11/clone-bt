@@ -95,13 +95,13 @@ const About = (props: ApplicationFragment) => {
 };
 
 const Settings = (props: ApplicationFragment & { users: Account[] }) => {
-  const { users, name } = props;
+  const { users, name, slug } = props;
   const onInstallApp = useInstallApps();
   return (
     <section className={styles.settings}>
       <button
         className={styles.settings__add}
-        onClick={() => onInstallApp({ name })}
+        onClick={() => onInstallApp({ name, slug })}
       >
         <Icon icon={faPlus} color="secondary" /> Add a {name}
       </button>
@@ -110,7 +110,7 @@ const Settings = (props: ApplicationFragment & { users: Account[] }) => {
           <li key={user.appId}>
             <h3>
               <Icon icon={faEnvelope} color="secondary" size={20} />
-              {user.appId}
+              {user.appName}
             </h3>
             <IconButton icon={faEllipsisV} />
           </li>
