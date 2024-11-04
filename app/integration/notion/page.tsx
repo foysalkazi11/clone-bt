@@ -40,7 +40,7 @@ const NotionIntegration = () => {
         };
         window.opener.postMessage(message, window.location.origin);
       }
-      window.close();
+      // window.close();
     };
     if (code) {
       exchangeCodeForToken(code);

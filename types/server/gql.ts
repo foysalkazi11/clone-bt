@@ -16,12 +16,14 @@ import { TypedDocumentNode as DocumentNode } from "@graphql-typed-document-node/
 const documents = {
   "\n  query Breadcrumb($space: String!, $room: String, $meetup: ID, $bRoom: ID, $chatId: String) {\n    getBreadCrumb(\n      input: { space: $space, room: $room, meetUp: $meetup, bRoom: $bRoom, chatId: $chatId }\n    ) {\n      space {\n        name\n        slug\n        spaceType\n      }\n      room {\n        name\n        slug\n      }\n      meetup {\n        slug\n        name\n      }\n      bRoom {\n        slug\n        name\n      }\n      chatUserName\n    }\n  }\n":
     types.BreadcrumbDocument,
-  "\n  fragment Application on Application {\n    _id\n    slug\n    name\n    description\n    logo\n    redirect_url\n    authentication_url\n  }\n  fragment ApplicationSetting on ApplicationSetting {\n    _id\n    appId {\n      ...Application\n    }\n    isTurnedOn\n  }\n":
+  "\n  fragment Application on Application {\n    _id\n    slug\n    name\n    description\n    logo\n  }\n  fragment ApplicationSetting on ApplicationSetting {\n    _id\n    appId {\n      ...Application\n    }\n    isTurnedOn\n    installedAt\n  }\n":
     types.ApplicationFragmentDoc,
   "\n  query InstalledApps($input: ApplicationSettingInput!) {\n    getAllInstalledApps(input: $input) {\n      ...ApplicationSetting\n    }\n  }\n":
     types.InstalledAppsDocument,
   "\n  query RecommendedApps($input: ApplicationSettingInput!) {\n    getAllRecommendedApps(input: $input) {\n      ...ApplicationSetting\n    }\n  }\n":
     types.RecommendedAppsDocument,
+  "\n  query AppDetails($slug: String!) {\n    getApplicationBySlugForAdmin(slug: $slug) {\n      ...Application\n    }\n  }\n":
+    types.AppDetailsDocument,
   "\n  mutation UpdateAnApplicationSettingForUser($input: EditApplicationSetting!) {\n    updateAnApplicationSettingForUser(input: $input) {\n      ...ApplicationSetting\n    }\n  }\n":
     types.UpdateAnApplicationSettingForUserDocument,
   "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n     coverImage\n      images\n      averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    author {\n      displayName\n      image\n    }\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n":
@@ -330,8 +332,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Application on Application {\n    _id\n    slug\n    name\n    description\n    logo\n    redirect_url\n    authentication_url\n  }\n  fragment ApplicationSetting on ApplicationSetting {\n    _id\n    appId {\n      ...Application\n    }\n    isTurnedOn\n  }\n",
-): (typeof documents)["\n  fragment Application on Application {\n    _id\n    slug\n    name\n    description\n    logo\n    redirect_url\n    authentication_url\n  }\n  fragment ApplicationSetting on ApplicationSetting {\n    _id\n    appId {\n      ...Application\n    }\n    isTurnedOn\n  }\n"];
+  source: "\n  fragment Application on Application {\n    _id\n    slug\n    name\n    description\n    logo\n  }\n  fragment ApplicationSetting on ApplicationSetting {\n    _id\n    appId {\n      ...Application\n    }\n    isTurnedOn\n    installedAt\n  }\n",
+): (typeof documents)["\n  fragment Application on Application {\n    _id\n    slug\n    name\n    description\n    logo\n  }\n  fragment ApplicationSetting on ApplicationSetting {\n    _id\n    appId {\n      ...Application\n    }\n    isTurnedOn\n    installedAt\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -344,6 +346,12 @@ export function gql(
 export function gql(
   source: "\n  query RecommendedApps($input: ApplicationSettingInput!) {\n    getAllRecommendedApps(input: $input) {\n      ...ApplicationSetting\n    }\n  }\n",
 ): (typeof documents)["\n  query RecommendedApps($input: ApplicationSettingInput!) {\n    getAllRecommendedApps(input: $input) {\n      ...ApplicationSetting\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query AppDetails($slug: String!) {\n    getApplicationBySlugForAdmin(slug: $slug) {\n      ...Application\n    }\n  }\n",
+): (typeof documents)["\n  query AppDetails($slug: String!) {\n    getApplicationBySlugForAdmin(slug: $slug) {\n      ...Application\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -1631,14 +1631,13 @@ export type ApplicationFragment = {
   name: string;
   description: string;
   logo?: string | null;
-  redirect_url?: string | null;
-  authentication_url?: string | null;
 };
 
 export type ApplicationSettingFragment = {
   __typename?: "ApplicationSetting";
   _id: string;
   isTurnedOn?: boolean | null;
+  installedAt?: any | null;
   appId: {
     __typename?: "Application";
     _id: string;
@@ -1646,8 +1645,6 @@ export type ApplicationSettingFragment = {
     name: string;
     description: string;
     logo?: string | null;
-    redirect_url?: string | null;
-    authentication_url?: string | null;
   };
 };
 
@@ -1661,6 +1658,7 @@ export type InstalledAppsQuery = {
     __typename?: "ApplicationSetting";
     _id: string;
     isTurnedOn?: boolean | null;
+    installedAt?: any | null;
     appId: {
       __typename?: "Application";
       _id: string;
@@ -1668,8 +1666,6 @@ export type InstalledAppsQuery = {
       name: string;
       description: string;
       logo?: string | null;
-      redirect_url?: string | null;
-      authentication_url?: string | null;
     };
   }>;
 };
@@ -1684,6 +1680,7 @@ export type RecommendedAppsQuery = {
     __typename?: "ApplicationSetting";
     _id: string;
     isTurnedOn?: boolean | null;
+    installedAt?: any | null;
     appId: {
       __typename?: "Application";
       _id: string;
@@ -1691,10 +1688,24 @@ export type RecommendedAppsQuery = {
       name: string;
       description: string;
       logo?: string | null;
-      redirect_url?: string | null;
-      authentication_url?: string | null;
     };
   }>;
+};
+
+export type AppDetailsQueryVariables = Exact<{
+  slug: Scalars["String"]["input"];
+}>;
+
+export type AppDetailsQuery = {
+  __typename?: "Query";
+  getApplicationBySlugForAdmin: {
+    __typename?: "Application";
+    _id: string;
+    slug: string;
+    name: string;
+    description: string;
+    logo?: string | null;
+  };
 };
 
 export type UpdateAnApplicationSettingForUserMutationVariables = Exact<{
@@ -1707,6 +1718,7 @@ export type UpdateAnApplicationSettingForUserMutation = {
     __typename?: "ApplicationSetting";
     _id: string;
     isTurnedOn?: boolean | null;
+    installedAt?: any | null;
     appId: {
       __typename?: "Application";
       _id: string;
@@ -1714,8 +1726,6 @@ export type UpdateAnApplicationSettingForUserMutation = {
       name: string;
       description: string;
       logo?: string | null;
-      redirect_url?: string | null;
-      authentication_url?: string | null;
     };
   };
 };
@@ -8089,11 +8099,6 @@ export const ApplicationFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "logo" } },
-          { kind: "Field", name: { kind: "Name", value: "redirect_url" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "authentication_url" },
-          },
         ],
       },
     },
@@ -8127,6 +8132,7 @@ export const ApplicationSettingFragmentDoc = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "isTurnedOn" } },
+          { kind: "Field", name: { kind: "Name", value: "installedAt" } },
         ],
       },
     },
@@ -8145,11 +8151,6 @@ export const ApplicationSettingFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "logo" } },
-          { kind: "Field", name: { kind: "Name", value: "redirect_url" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "authentication_url" },
-          },
         ],
       },
     },
@@ -10742,11 +10743,6 @@ export const InstalledAppsDocument = {
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "logo" } },
-          { kind: "Field", name: { kind: "Name", value: "redirect_url" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "authentication_url" },
-          },
         ],
       },
     },
@@ -10775,6 +10771,7 @@ export const InstalledAppsDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "isTurnedOn" } },
+          { kind: "Field", name: { kind: "Name", value: "installedAt" } },
         ],
       },
     },
@@ -10847,11 +10844,6 @@ export const RecommendedAppsDocument = {
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "logo" } },
-          { kind: "Field", name: { kind: "Name", value: "redirect_url" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "authentication_url" },
-          },
         ],
       },
     },
@@ -10880,6 +10872,7 @@ export const RecommendedAppsDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "isTurnedOn" } },
+          { kind: "Field", name: { kind: "Name", value: "installedAt" } },
         ],
       },
     },
@@ -10888,6 +10881,75 @@ export const RecommendedAppsDocument = {
   RecommendedAppsQuery,
   RecommendedAppsQueryVariables
 >;
+export const AppDetailsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "AppDetails" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "slug" } },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getApplicationBySlugForAdmin" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "slug" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "slug" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Application" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Application" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Application" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "logo" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<AppDetailsQuery, AppDetailsQueryVariables>;
 export const UpdateAnApplicationSettingForUserDocument = {
   kind: "Document",
   definitions: [
@@ -10955,11 +11017,6 @@ export const UpdateAnApplicationSettingForUserDocument = {
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "logo" } },
-          { kind: "Field", name: { kind: "Name", value: "redirect_url" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "authentication_url" },
-          },
         ],
       },
     },
@@ -10988,6 +11045,7 @@ export const UpdateAnApplicationSettingForUserDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "isTurnedOn" } },
+          { kind: "Field", name: { kind: "Name", value: "installedAt" } },
         ],
       },
     },
