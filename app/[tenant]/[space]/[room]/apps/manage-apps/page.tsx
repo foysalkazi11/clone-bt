@@ -147,7 +147,13 @@ const RecommendedApps = () => {
                   variant="secondary"
                   size={30}
                   disabled={isTurnedOn || false}
-                  onClick={() => onInstallApp(_id, app)}
+                  onClick={() =>
+                    onInstallApp({
+                      id: _id,
+                      name: app.name,
+                      slug: app.slug,
+                    })
+                  }
                 />
               </div>
             </div>

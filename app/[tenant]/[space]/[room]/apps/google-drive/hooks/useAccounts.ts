@@ -15,7 +15,7 @@ const useAccounts = (props?: IUseAccount) => {
   useEffect(() => {
     if (!token) return;
     axios
-      .get("google-drive/accounts", {
+      .get("notion/accounts", {
         headers: {
           Authorization: token,
         },

@@ -10,14 +10,14 @@ import { useSpace } from "context/Space.context";
 import { useTenant } from "context/Tenant.context";
 import useNavigation from "hooks/useNavigation";
 import axios from "library/axios";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import React, { useCallback, useEffect } from "react";
 import routes from "routes";
 
 const useInstallApps = () => {
   const { id } = useSpace();
   const { token } = useUser();
-  const { slug: tenant } = useTenant();
+  const { tenant } = useParams<Params>();
 
   const router = useRouter();
   const navigation = useNavigation();
@@ -25,7 +25,11 @@ const useInstallApps = () => {
     refetchQueries: [GET_ALL_INSTALLED_APPS, GET_RECOMMENDED_APPS],
   });
 
-  const onInstallApp = async (appId: string, app: ApplicationFragment) => {
+  const onInstallApp = async (app: {
+    id?: string;
+    name: string;
+    slug?: string;
+  }) => {
     const response = await axios.get(`/${app.slug}/auth/url`, {
       headers: {
         Authorization: token,
@@ -45,7 +49,7 @@ const useInstallApps = () => {
       // Construct the window features string
       const features = `width=${width},height=${height},top=${top},left=${left}`;
 
-      sessionStorage.setItem("appSettingId", appId);
+      if (app.id) sessionStorage.setItem("appSettingId", app.id);
 
       const title = app.name;
       const popupWindow = window.open(url, title, features);

@@ -13,11 +13,11 @@ import { faFileLines } from "@fortawesome/pro-regular-svg-icons";
 import Link from "next/link";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
-import usePages from "../hooks/usePages";
 import { faCaretDown, faCaretRight } from "@fortawesome/pro-solid-svg-icons";
 
 const NotionApps = ({ children }: React.PropsWithChildren) => {
-  const pages = usePages();
+  // const pages = usePages();
+  const pages: any[] = [];
   return (
     <Fragment>
       <Actionbar title={NOTION.name} image={NOTION.image}>

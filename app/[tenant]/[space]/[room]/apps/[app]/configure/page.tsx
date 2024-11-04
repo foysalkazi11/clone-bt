@@ -16,6 +16,7 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import useInstallApps from "../../hooks/useInstallApps";
 import { useQuery } from "@apollo/client";
 import { GET_APP_INFO } from "@graphql/apps.graphql";
+import { ApplicationFragment } from "@type/graphql";
 
 const ConfigureApp = ({ params }: { params: { app: string } }) => {
   const { app } = params;
@@ -52,8 +53,11 @@ const ConfigureApp = ({ params }: { params: { app: string } }) => {
         centered
         ariaLabel="Configure App Tabs"
         tabs={[
-          { label: "About", content: <About /> },
-          { label: "Settings", content: <Settings users={users} /> },
+          { label: "About", content: <About {...appData} /> },
+          {
+            label: "Settings",
+            content: <Settings users={users} {...appData} />,
+          },
           { label: "Access & Security", content: <Security /> },
         ]}
       />
@@ -63,14 +67,11 @@ const ConfigureApp = ({ params }: { params: { app: string } }) => {
 
 export default ConfigureApp;
 
-const About = () => {
+const About = (props: ApplicationFragment) => {
+  const { description } = props;
   return (
     <section className={styles.about}>
-      <p>
-        The Google Drive app brings Google&apos;s suite of productivity tools
-        into BigTopa, streamlining file sharing and collaboration across your
-        spaces.
-      </p>
+      <p>{description}</p>
       <h5>Key Features:</h5>
       <ul>
         <li>Rich previews for Google Drive links in Streams and Shelves </li>
@@ -93,19 +94,22 @@ const About = () => {
   );
 };
 
-const Settings = (props: { users: Account[] }) => {
-  const { users } = props;
+const Settings = (props: ApplicationFragment & { users: Account[] }) => {
+  const { users, name } = props;
   const onInstallApp = useInstallApps();
   return (
     <section className={styles.settings}>
-      <button className={styles.settings__add} onClick={onInstallApp}>
-        <Icon icon={faPlus} color="secondary" /> Add a Google Drive
+      <button
+        className={styles.settings__add}
+        onClick={() => onInstallApp({ name })}
+      >
+        <Icon icon={faPlus} color="secondary" /> Add a {name}
       </button>
       <ul className={styles.settings__users}>
         {users.map((user) => (
           <li key={user.appId}>
             <h3>
-              <Icon icon={faEnvelope} color="secondary" size={20} />{" "}
+              <Icon icon={faEnvelope} color="secondary" size={20} />
               {user.appId}
             </h3>
             <IconButton icon={faEllipsisV} />
