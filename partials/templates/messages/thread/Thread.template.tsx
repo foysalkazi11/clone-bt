@@ -71,7 +71,7 @@ const MessageThread = (props: MessageThreadProps) => {
     room: roomSlug,
     user: memberId,
     messageId: messagePointer,
-    chatId: chatId || "",
+    chatId: chatId || (profile as string),
   };
 
   const { data, loading, fetchMore, subscribeToMore, client } = useQuery(
@@ -177,7 +177,7 @@ const MessageThread = (props: MessageThreadProps) => {
       memberId,
       messagePointer,
       meetup: meetup as string,
-      chatId: chatId || "",
+      chatId: chatId || (profile as string),
     },
     variables,
   );
