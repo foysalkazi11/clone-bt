@@ -16,6 +16,8 @@ import { useParams, usePathname, useRouter } from "next/navigation";
 import routes from "routes";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import useDebounce from "hooks/useDebounce";
+import Link from "next/link";
+import Icon from "@atomic/atoms/Icon/Icon.component";
 
 type Panels = "ParticipantList" | "InviteParticipant";
 
@@ -61,14 +63,7 @@ const ParticipantsPage = ({ params }: PageProps) => {
 
   return (
     <Fragment>
-      <Actionbar title="Participants" hasSearch>
-        {profile && (
-          <IconButton
-            icon={faUserPlus}
-            variant="outline"
-            onClick={() => router.push(`${pathname}/invite`)}
-          />
-        )}
+      <Actionbar title="Participants">
         {/* {panel === "ParticipantList" && inviteUserBtn} */}
         {!profile &&
           panel === "ParticipantList" &&
@@ -81,12 +76,17 @@ const ParticipantsPage = ({ params }: PageProps) => {
           />
         )}
         {}
-        {panel !== "InviteParticipant" && (
+        {/* {panel !== "InviteParticipant" && (
           <Searchbox
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             onReset={() => setSearchTerm("")}
           />
+        )} */}
+        {profile && (
+          <Link href={`${pathname}/invite`} className="mr-10">
+            <IconButton icon={faUserPlus} variant="outline" />
+          </Link>
         )}
       </Actionbar>
       <div className={styles.wrapper}>
