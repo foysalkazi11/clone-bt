@@ -1148,10 +1148,10 @@ export type MongoQueryInput = {
 export type NewApplicationInput = {
   addedBy?: InputMaybe<Scalars["ID"]["input"]>;
   authentication_url?: InputMaybe<Scalars["String"]["input"]>;
-  description: Scalars["String"]["input"];
+  description?: InputMaybe<Scalars["String"]["input"]>;
   isAuthenticated?: InputMaybe<Scalars["Boolean"]["input"]>;
   isInstalled?: InputMaybe<Scalars["Boolean"]["input"]>;
-  isTurnedOn: Scalars["Boolean"]["input"];
+  isTurnedOn?: InputMaybe<Scalars["Boolean"]["input"]>;
   logo?: InputMaybe<Scalars["String"]["input"]>;
   name: Scalars["String"]["input"];
   redirect_url?: InputMaybe<Scalars["String"]["input"]>;
