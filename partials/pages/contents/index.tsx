@@ -18,12 +18,14 @@ import useDebounce from "hooks/useDebounce";
 import { MediaTypeEnum, FileBundleSortEnum } from "@type/graphql";
 import useFilterContent from "hooks/api/useFilterContent";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 
 const Contents = () => {
   const { id } = useSpace();
   const { slug: room } = useRoom();
   const { profile } = useParams<{ profile: string }>();
+  const queryParams = useSearchParams();
+  const chatId = queryParams.get("chatId");
 
   const [searchTerm, setSearchTerm] = useState("");
   const [mediaType, setMediaType] = useState<MediaTypeEnum>(MediaTypeEnum.All);
@@ -42,7 +44,7 @@ const Contents = () => {
       room,
       searchTerm: query,
       mediaType,
-      chatId: profile,
+      chatId: profile || chatId,
       nextToken: null,
     },
   });

@@ -33,6 +33,7 @@ const routes = Object.freeze({
     rooms: "breakout-rooms",
     apps: "apps",
     files: "files",
+    contents: "contents",
   },
   settings_meetup: {
     mirror: "mirror",

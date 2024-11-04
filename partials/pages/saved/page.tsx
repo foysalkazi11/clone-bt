@@ -10,6 +10,7 @@ import { useSpace } from "context/Space.context";
 import { GET_SAVED_MESSAGES } from "@graphql/saved.graphql";
 import createNumArray from "utils/arrar/createNumArray";
 import { useRoom } from "context/Room.context";
+import { useSearchParams } from "next/navigation";
 const numberArray = createNumArray(5);
 
 type SavedPageProps = Params & {
@@ -17,6 +18,8 @@ type SavedPageProps = Params & {
 };
 const SavedPage = (props: SavedPageProps) => {
   const { profile } = props;
+  const queryParams = useSearchParams();
+  const chatId = queryParams.get("chatId");
   const { id: space } = useSpace();
   const { slug: room } = useRoom();
   const { data, loading } = useQuery(GET_SAVED_MESSAGES, {
@@ -25,7 +28,7 @@ const SavedPage = (props: SavedPageProps) => {
         limit: 10,
         space,
         room,
-        chatId: profile,
+        chatId: profile || chatId,
       },
     },
   });
