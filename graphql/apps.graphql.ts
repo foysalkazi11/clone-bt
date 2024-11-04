@@ -7,8 +7,6 @@ gql(`
     name
     description
     logo
-    redirect_url
-    authentication_url
   }
   fragment ApplicationSetting on ApplicationSetting {
     _id
@@ -16,6 +14,7 @@ gql(`
       ...Application
     }
     isTurnedOn
+    installedAt
   }
 `);
 
@@ -31,6 +30,14 @@ export const GET_RECOMMENDED_APPS = gql(`
   query RecommendedApps($input: ApplicationSettingInput!) {
     getAllRecommendedApps(input: $input) {
       ...ApplicationSetting
+    }
+  }
+`);
+
+export const GET_APP_INFO = gql(`
+  query AppDetails($slug: String!) {
+    getApplicationBySlugForAdmin(slug: $slug) {
+      ...Application
     }
   }
 `);

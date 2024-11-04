@@ -9,17 +9,28 @@ import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faEllipsisV, faPlus } from "@fortawesome/pro-regular-svg-icons";
 import { faEnvelope } from "@fortawesome/pro-light-svg-icons";
-import useAccounts, { Account } from "../hooks/useAccounts";
-import { useRouter } from "next/navigation";
+import useAccounts, { Account } from "../../google-drive/hooks/useAccounts";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import useGoogleDrive from "hooks/api/apps/google-drive/useGoogleDrive";
 import useInstallApps from "../../hooks/useInstallApps";
+import { useQuery } from "@apollo/client";
+import { GET_APP_INFO } from "@graphql/apps.graphql";
 
-const ConfigureApp = () => {
+const ConfigureApp = ({ params }: { params: { app: string } }) => {
+  const { app } = params;
   const users = useAccounts();
   const navigation = useNavigation();
+  const { data, loading } = useQuery(GET_APP_INFO, {
+    variables: {
+      slug: app,
+    },
+  });
+
+  const appData = data?.getApplicationBySlugForAdmin;
+  if (!appData || loading) {
+    return null;
+  }
   return (
     <Fragment>
       <Actionbar
@@ -28,13 +39,13 @@ const ConfigureApp = () => {
         onBack={() =>
           navigation.toSpace({
             page: routes.library.apps,
-            extension: ["google-drive"],
+            extension: [appData?.slug],
           })
         }
       />
       <header className={styles.configure__header}>
-        <img src={GOOGLE_DRIVE.image} alt="" />
-        <h3>{GOOGLE_DRIVE.name}</h3>
+        <img src={appData.logo!} alt="" />
+        <h3>{appData.name}</h3>
         <p>6.17.20</p>
       </header>
       <Tabs

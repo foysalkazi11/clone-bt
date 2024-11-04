@@ -1,5 +1,9 @@
 import { useMutation } from "@apollo/client";
-import { MODIFY_INSTALLED_APP } from "@graphql/apps.graphql";
+import {
+  GET_ALL_INSTALLED_APPS,
+  GET_RECOMMENDED_APPS,
+  MODIFY_INSTALLED_APP,
+} from "@graphql/apps.graphql";
 import { ApplicationFragment } from "@type/graphql";
 import { useUser } from "context/Auth.context";
 import { useSpace } from "context/Space.context";
@@ -17,7 +21,9 @@ const useInstallApps = () => {
 
   const router = useRouter();
   const navigation = useNavigation();
-  const [installApp] = useMutation(MODIFY_INSTALLED_APP);
+  const [installApp] = useMutation(MODIFY_INSTALLED_APP, {
+    refetchQueries: [GET_ALL_INSTALLED_APPS, GET_RECOMMENDED_APPS],
+  });
 
   const onInstallApp = async (appId: string, app: ApplicationFragment) => {
     const response = await axios.get(`/${app.slug}/auth/url`, {

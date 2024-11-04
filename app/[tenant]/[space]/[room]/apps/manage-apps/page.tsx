@@ -22,7 +22,7 @@ import {
 } from "@graphql/apps.graphql";
 
 import { useSpace } from "context/Space.context";
-import useInstallApps from "../../hooks/useInstallApps";
+import useInstallApps from "../hooks/useInstallApps";
 import { InstalledAppsQuery } from "@type/graphql";
 import { is } from "date-fns/locale";
 
