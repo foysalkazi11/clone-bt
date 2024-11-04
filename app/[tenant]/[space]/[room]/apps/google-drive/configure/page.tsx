@@ -84,10 +84,10 @@ const About = () => {
 
 const Settings = (props: { users: Account[] }) => {
   const { users } = props;
-  const onInstallGoogleDrive = useGoogleDrive();
+  const onInstallApp = useInstallApps();
   return (
     <section className={styles.settings}>
-      <button className={styles.settings__add} onClick={onInstallGoogleDrive}>
+      <button className={styles.settings__add} onClick={onInstallApp}>
         <Icon icon={faPlus} color="secondary" /> Add a Google Drive
       </button>
       <ul className={styles.settings__users}>

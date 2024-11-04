@@ -67,29 +67,34 @@ const useInstallApps = () => {
       if (event.origin === expectedOrigin) {
         const { type, success, data, error } = event.data as FrameMessage;
         if (!success) return console.log(error.message);
-        if (type === "Google_Drive") {
-          await installApp({
-            variables: {
-              input: {
-                spaceId: id,
-                appSettingId: sessionStorage.getItem("appSettingId")!,
-                data: {
-                  isInstalled: true,
-                  isTurnedOn: true,
-                  isAuthenticated: true,
-                },
+        const appId = sessionStorage.getItem("appSettingId");
+        if (!appId) return;
+        await installApp({
+          variables: {
+            input: {
+              spaceId: id,
+              appSettingId: appId,
+              data: {
+                isInstalled: true,
+                isTurnedOn: true,
+                isAuthenticated: true,
               },
             },
+          },
+        })
+          .then((res) => {
+            if (!res.data) return;
+            const { slug } = res.data.updateAnApplicationSettingForUser.appId;
+            router.push(
+              navigation.toSpace({
+                page: routes.library.apps,
+                extension: [slug, "configure"],
+              }),
+            );
+          })
+          .finally(() => {
+            sessionStorage.removeItem("appSettingId");
           });
-          sessionStorage.removeItem("appSettingId");
-          localStorage.setItem("drive_token", data.token);
-          router.push(
-            navigation.toSpace({
-              page: routes.library.apps,
-              extension: ["google-drive", "configure"],
-            }),
-          );
-        }
       } else {
         console.error("Origin mismatch: Ignoring message");
       }
