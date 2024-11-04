@@ -6,7 +6,6 @@ import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faTools, faTrash } from "@fortawesome/pro-light-svg-icons";
 import { faPlus } from "@fortawesome/pro-regular-svg-icons";
 import { GOOGLE_DRIVE, NOTION } from "data/apps";
-import axios from "library/axios";
 import React, { Fragment, useCallback, useState } from "react";
 
 import styles from "./page.module.scss";
@@ -22,9 +21,8 @@ import {
 } from "@graphql/apps.graphql";
 
 import { useSpace } from "context/Space.context";
-import useInstallApps from "../hooks/useInstallApps";
+import useInstallApps from "../[app]/hooks/useInstallApps";
 import { InstalledAppsQuery } from "@type/graphql";
-import { is } from "date-fns/locale";
 
 const ManageApps = () => {
   const [searchTerm, setSearchTerm] = useState("");

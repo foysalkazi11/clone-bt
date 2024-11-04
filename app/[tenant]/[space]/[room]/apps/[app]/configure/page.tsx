@@ -9,19 +9,22 @@ import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faEllipsisV, faPlus } from "@fortawesome/pro-regular-svg-icons";
 import { faEnvelope } from "@fortawesome/pro-light-svg-icons";
-import useAccounts, { Account } from "../../google-drive/hooks/useAccounts";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import useInstallApps from "../../hooks/useInstallApps";
+import useInstallApps from "../hooks/useInstallApps";
 import { useQuery } from "@apollo/client";
 import { GET_APP_INFO } from "@graphql/apps.graphql";
 import { ApplicationFragment } from "@type/graphql";
+import useAccounts, { Account } from "../hooks/useAccounts";
 
 const ConfigureApp = ({ params }: { params: { app: string } }) => {
   const { app } = params;
-  const users = useAccounts();
   const navigation = useNavigation();
+
+  const users = useAccounts({
+    slug: app,
+  });
   const { data, loading } = useQuery(GET_APP_INFO, {
     variables: {
       slug: app,
@@ -32,6 +35,7 @@ const ConfigureApp = ({ params }: { params: { app: string } }) => {
   if (!appData || loading) {
     return null;
   }
+
   return (
     <Fragment>
       <Actionbar

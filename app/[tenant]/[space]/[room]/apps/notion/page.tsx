@@ -38,6 +38,7 @@ const NotionDefault = () => {
   const [pages, setPages] = useState<IPages[]>([]);
 
   const accounts = useAccounts({
+    slug: NOTION.id,
     onCompleted(accounts) {
       onChangeAccount(accounts[0].appId);
     },
@@ -88,7 +89,7 @@ const NotionDefault = () => {
           value={workspace}
           onChange={(e) => onChangeAccount(e.target.value)}
           options={accounts.map((user) => ({
-            id: user.workspaceName,
+            id: user.appName,
             value: user.appId,
           }))}
         />
