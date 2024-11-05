@@ -1,4 +1,4 @@
-import { LocalTrack, Room, Track } from 'livekit-client';
+import { LocalTrack, Room, Track } from "livekit-client";
 
 interface ActiveDeviceMap {
   microphone: string;
@@ -9,7 +9,6 @@ interface ActiveDeviceMap {
 export interface PreviewState {
   isCameraEnabled: boolean;
   isMicrophoneEnabled: boolean;
-  room?: Room;
   activeDeviceMap: Partial<ActiveDeviceMap>;
   localTracks: LocalTrack<Track.Kind>[];
 }

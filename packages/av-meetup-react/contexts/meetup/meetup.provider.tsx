@@ -29,6 +29,7 @@ import { MeetupService } from "@av-meetup-core/services";
 import { JoinMeetupResponse } from "@av-meetup-core/schemas";
 import { BrowserStorage } from "@av-meetup-core/utility";
 import { AVMeetup, ChangeLayoutInput } from "@av-meetup-core/types";
+import { usePreviewActions } from "@av-meetup-react/contexts";
 
 interface MeetupProviderProps {
   token: string;
@@ -87,6 +88,9 @@ export class MeetupProvider extends Component<
     },
   };
   private readonly storage = new BrowserStorage<AVStorageMap>(sessionStorage);
+  private readonly localStorage = new BrowserStorage<AVStorageMap>(
+    localStorage,
+  );
 
   private readonly meetupService: MeetupService;
   canvasSubject: BehaviorSubject<CanvasAction | undefined>;
@@ -175,7 +179,7 @@ export class MeetupProvider extends Component<
     spaceId: string,
   ): Promise<JoinMeetupResponse["joinMeetup"]> {
     try {
-      const participantSession = this.storage.getItem("session-state");
+      const participantSession = this.localStorage.getItem("session-state");
       const response = await this.meetupService.joinMeetup(id, spaceId);
 
       if (participantSession?.isCameraEnabled)
@@ -193,6 +197,30 @@ export class MeetupProvider extends Component<
             isMicrophoneEnabled: participantSession?.isMicrophoneEnabled,
           },
         }));
+
+      if (participantSession?.defaultCamera) {
+        this.setState((prevState) => ({
+          externalState: {
+            ...prevState.externalState,
+            activeDeviceMap: {
+              ...prevState.externalState.activeDeviceMap,
+              camera: participantSession.defaultCamera,
+            },
+          },
+        }));
+      }
+
+      if (participantSession?.defaultMicrophone) {
+        this.setState((prevState) => ({
+          externalState: {
+            ...prevState.externalState,
+            activeDeviceMap: {
+              ...prevState.externalState.activeDeviceMap,
+              microphone: participantSession.defaultMicrophone,
+            },
+          },
+        }));
+      }
 
       console.log("checking response", response);
 
@@ -303,8 +331,8 @@ export class MeetupProvider extends Component<
           },
         }));
 
-        this.disconnectRoom();
-
+        await this.disconnectRoom();
+        this.handleDisconnect();
         return {
           state: true,
           message: "More than one host detected, leaving meetup.",
@@ -329,7 +357,8 @@ export class MeetupProvider extends Component<
           },
         }));
 
-        this.disconnectRoom();
+        await this.disconnectRoom();
+        this.handleDisconnect();
 
         return {
           state: true,
@@ -362,6 +391,7 @@ export class MeetupProvider extends Component<
       }));
 
       await this.disconnectRoom();
+      this.handleDisconnect();
 
       return { state: true, message: "Left meeting successfully" };
     }
@@ -465,7 +495,7 @@ export class MeetupProvider extends Component<
           new Room({
             stopLocalTrackOnUnpublish: true,
           });
-        const participantSession = this.storage.getItem("session-state");
+        const participantSession = this.localStorage.getItem("session-state");
         const audioInputDevices = await Room.getLocalDevices(
           "audioinput",
           true,
@@ -614,7 +644,7 @@ export class MeetupProvider extends Component<
           ? videoInputDevices[0]
           : undefined;
 
-        const participantSession = this.storage.getItem("session-state");
+        const participantSession = this.localStorage.getItem("session-state");
         const options: CreateLocalTracksOptions = {
           video: {
             deviceId: {
@@ -686,7 +716,7 @@ export class MeetupProvider extends Component<
             return;
           }
         }
-        const participantSession = this.storage.getItem("session-state");
+        const participantSession = this.localStorage.getItem("session-state");
         // Create a new room if not existing
         const room =
           existingRoom ?? new Room({ stopLocalTrackOnUnpublish: true });
@@ -1272,28 +1302,21 @@ export class MeetupProvider extends Component<
     }
   };
 
-  // handleDisconnect = () => {
-  //   if (this.state.externalState.room) {
-  //     this.state.externalState.room.disconnect(true);
-  //     if (this.state.externalState.localTracks) {
-  //       this.state.externalState.localTracks.forEach((item) => item.stop());
-  //     }
-  //     this.setState((prevState) => ({
-  //       externalState: {
-  //         ...prevState.externalState,
-  //         localTracks: [],
-  //         room: undefined,
-  //       },
-  //     }));
-  //
-  //     this.setState((prevState) => ({
-  //       internalState: {
-  //         ...prevState.internalState,
-  //         isInit: false,
-  //       },
-  //     }));
-  //   }
-  // };
+  handleDisconnect = async () => {
+    if (this.state.externalState.room) {
+      await this.state.externalState.room.disconnect(true);
+      if (this.state.externalState.localTracks) {
+        this.state.externalState.localTracks.forEach((item) => item.stop());
+      }
+      this.setState((prevState) => ({
+        externalState: {
+          ...prevState.externalState,
+          localTracks: [],
+          room: undefined,
+        },
+      }));
+    }
+  };
 
   exitForAll = async (meetupId: string) => {
     await this.meetupService.exitForAll(meetupId);
