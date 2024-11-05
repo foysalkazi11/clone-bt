@@ -138,7 +138,7 @@ export const TYPE_POLICIES = {
                 };
               } else if (spaceInfo?.slug !== "home") {
                 return {
-                  source: spaceInfo!.name,
+                  source: spaceInfo?.name ?? "",
                   link: route,
                   breadcrumb: "",
                 };
