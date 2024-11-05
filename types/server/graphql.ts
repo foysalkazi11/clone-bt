@@ -4681,6 +4681,11 @@ export type UserMessagesQuery = {
           _id: string;
           name: string;
         } | null;
+        chatInfo?: {
+          __typename?: "ChatInfo";
+          _id: string;
+          chatUserName?: string | null;
+        } | null;
         inheritance?: {
           __typename?: "MessageInheritance";
           source: string;
@@ -4814,6 +4819,11 @@ export type UserMessagesQuery = {
         __typename?: "BasicMediaDataType";
         _id: string;
         name: string;
+      } | null;
+      chatInfo?: {
+        __typename?: "ChatInfo";
+        _id: string;
+        chatUserName?: string | null;
       } | null;
       inheritance?: {
         __typename?: "MessageInheritance";
@@ -6409,6 +6419,11 @@ export type SpaceMessageQuery = {
           _id: string;
           name: string;
         } | null;
+        chatInfo?: {
+          __typename?: "ChatInfo";
+          _id: string;
+          chatUserName?: string | null;
+        } | null;
         inheritance?: {
           __typename?: "MessageInheritance";
           source: string;
@@ -6543,6 +6558,11 @@ export type SpaceMessageQuery = {
         _id: string;
         name: string;
       } | null;
+      chatInfo?: {
+        __typename?: "ChatInfo";
+        _id: string;
+        chatUserName?: string | null;
+      } | null;
       inheritance?: {
         __typename?: "MessageInheritance";
         source: string;
@@ -6554,7 +6574,8 @@ export type SpaceMessageQuery = {
 };
 
 export type OnSpaceMessageSubscriptionVariables = Exact<{
-  space: Scalars["String"]["input"];
+  space?: InputMaybe<Scalars["String"]["input"]>;
+  tenantId: Scalars["String"]["input"];
 }>;
 
 export type OnSpaceMessageSubscription = {
@@ -6716,6 +6737,11 @@ export type OnSpaceMessageSubscription = {
         _id: string;
         name: string;
       } | null;
+      chatInfo?: {
+        __typename?: "ChatInfo";
+        _id: string;
+        chatUserName?: string | null;
+      } | null;
       inheritance?: {
         __typename?: "MessageInheritance";
         source: string;
@@ -6845,6 +6871,11 @@ export type OnSpaceMessageSubscription = {
       __typename?: "BasicMediaDataType";
       _id: string;
       name: string;
+    } | null;
+    chatInfo?: {
+      __typename?: "ChatInfo";
+      _id: string;
+      chatUserName?: string | null;
     } | null;
     inheritance?: {
       __typename?: "MessageInheritance";
@@ -7018,6 +7049,11 @@ export type CreatePostMutation = {
         _id: string;
         name: string;
       } | null;
+      chatInfo?: {
+        __typename?: "ChatInfo";
+        _id: string;
+        chatUserName?: string | null;
+      } | null;
       inheritance?: {
         __typename?: "MessageInheritance";
         source: string;
@@ -7147,6 +7183,11 @@ export type CreatePostMutation = {
       __typename?: "BasicMediaDataType";
       _id: string;
       name: string;
+    } | null;
+    chatInfo?: {
+      __typename?: "ChatInfo";
+      _id: string;
+      chatUserName?: string | null;
     } | null;
     inheritance?: {
       __typename?: "MessageInheritance";
@@ -7320,6 +7361,11 @@ export type EditPostMutation = {
         _id: string;
         name: string;
       } | null;
+      chatInfo?: {
+        __typename?: "ChatInfo";
+        _id: string;
+        chatUserName?: string | null;
+      } | null;
       inheritance?: {
         __typename?: "MessageInheritance";
         source: string;
@@ -7449,6 +7495,11 @@ export type EditPostMutation = {
       __typename?: "BasicMediaDataType";
       _id: string;
       name: string;
+    } | null;
+    chatInfo?: {
+      __typename?: "ChatInfo";
+      _id: string;
+      chatUserName?: string | null;
     } | null;
     inheritance?: {
       __typename?: "MessageInheritance";
@@ -7651,6 +7702,11 @@ export type MessageFragmentFragment = {
     _id: string;
     name: string;
   } | null;
+  chatInfo?: {
+    __typename?: "ChatInfo";
+    _id: string;
+    chatUserName?: string | null;
+  } | null;
   inheritance?: {
     __typename?: "MessageInheritance";
     source: string;
@@ -7812,6 +7868,11 @@ export type MessageFragment = {
       _id: string;
       name: string;
     } | null;
+    chatInfo?: {
+      __typename?: "ChatInfo";
+      _id: string;
+      chatUserName?: string | null;
+    } | null;
     inheritance?: {
       __typename?: "MessageInheritance";
       source: string;
@@ -7941,6 +8002,11 @@ export type MessageFragment = {
     __typename?: "BasicMediaDataType";
     _id: string;
     name: string;
+  } | null;
+  chatInfo?: {
+    __typename?: "ChatInfo";
+    _id: string;
+    chatUserName?: string | null;
   } | null;
   inheritance?: {
     __typename?: "MessageInheritance";
@@ -9983,6 +10049,20 @@ export const MessageFragmentFragmentDoc = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "chatInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "chatUserName" },
+                },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           {
             kind: "Field",
@@ -10480,6 +10560,20 @@ export const MessageFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "chatInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "chatUserName" },
+                },
               ],
             },
           },
@@ -17709,6 +17803,20 @@ export const UserMessagesDocument = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "chatInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "chatUserName" },
+                },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           {
             kind: "Field",
@@ -23149,6 +23257,20 @@ export const SpaceMessageDocument = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "chatInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "chatUserName" },
+                },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           {
             kind: "Field",
@@ -23214,6 +23336,14 @@ export const OnSpaceMessageDocument = {
             kind: "Variable",
             name: { kind: "Name", value: "space" },
           },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "tenantId" },
+          },
           type: {
             kind: "NonNullType",
             type: {
@@ -23236,6 +23366,14 @@ export const OnSpaceMessageDocument = {
                 value: {
                   kind: "Variable",
                   name: { kind: "Name", value: "space" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "tenantId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "tenantId" },
                 },
               },
             ],
@@ -23565,6 +23703,20 @@ export const OnSpaceMessageDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "chatInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "chatUserName" },
+                },
               ],
             },
           },
@@ -23987,6 +24139,20 @@ export const CreatePostDocument = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "chatInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "chatUserName" },
+                },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           {
             kind: "Field",
@@ -24403,6 +24569,20 @@ export const EditPostDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "chatInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "chatUserName" },
+                },
               ],
             },
           },
