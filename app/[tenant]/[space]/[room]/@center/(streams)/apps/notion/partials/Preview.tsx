@@ -4,8 +4,6 @@ import Menu from "@atomic/atoms/Menu/Menu.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import {
   faBarsStaggered,
-  faBoxOpen,
-  faDownload,
   faEllipsisV,
   faFolders,
 } from "@fortawesome/pro-regular-svg-icons";
@@ -16,7 +14,6 @@ import { useTenant } from "context/Tenant.context";
 import { NOTION } from "data/apps";
 import { useShelves } from "hooks/api/useShelf";
 import axios from "library/axios";
-import { useParams } from "next/navigation";
 import React, { Fragment } from "react";
 import { NotionRenderer } from "react-notion-x";
 
@@ -27,13 +24,15 @@ interface PreviewProps {
 }
 const Preview = (props: PreviewProps) => {
   const { pageId, recordMap, notionToken } = props;
-  const shelves = useShelves();
-  const { token } = useUser();
-  const { slug: tenant } = useTenant();
   const { id: space } = useSpace();
   const { slug: room } = useRoom();
 
+  const { token } = useUser();
+  const { slug: tenant } = useTenant();
+
+  const shelves = useShelves();
   if (!recordMap) return <h2>Fetching...</h2>;
+
   return (
     <Fragment>
       <Actionbar title={NOTION.name} image={NOTION.image} onBack={() => ""}>

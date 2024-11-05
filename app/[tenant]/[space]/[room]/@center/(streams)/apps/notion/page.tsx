@@ -1,9 +1,7 @@
 import React from "react";
-import { cookies } from "next/headers";
 import { Client } from "@notionhq/client";
 import { NotionCompatAPI } from "notion-compat";
-
-import Preview from "../partials/Preview";
+import Preview from "./partials/Preview";
 
 // core styles shared by all of react-notion-x (required)
 import "react-notion-x/src/styles.css";
@@ -13,18 +11,28 @@ import "prismjs/themes/prism-tomorrow.css";
 
 // used for rendering equations (optional)
 import "katex/dist/katex.min.css";
+import axios from "library/axios";
+import { useUser } from "context/Auth.context";
 
 interface NotionEmbedProps {
-  params: {
+  searchParams: {
+    workspace: string;
     page: string;
   };
 }
-const NotionEmbed = async ({ params }: NotionEmbedProps) => {
-  const { page } = params;
+const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
+  const { workspace, page } = searchParams;
+  const { token } = useUser();
+  if (!workspace || !page) return null;
 
-  const notionToken = cookies().get("notion_token")?.value as string;
+  const data = await axios.get("notion/token", {
+    headers: {
+      Authorization: token,
+      "x-service-app-id": workspace,
+    },
+  });
+  const notionToken = data.data.data.token;
   const notion = new NotionCompatAPI(new Client({ auth: notionToken }));
-
   const recordMap = await notion.getPage(page);
   return (
     <section style={{ overflow: "auto" }}>

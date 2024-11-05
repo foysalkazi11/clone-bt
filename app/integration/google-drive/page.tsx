@@ -29,7 +29,7 @@ const GoogleDriveIntegration = () => {
         const message: FrameMessage = {
           type: "Google_Drive",
           success: true,
-          data: { token: response.data.access_token },
+          data: { token: response.data.data.appName },
           error: null,
         };
 
@@ -43,7 +43,7 @@ const GoogleDriveIntegration = () => {
         };
         window.opener.postMessage(message, window.location.origin);
       }
-      // window.close();
+      window.close();
     };
     if (code) {
       exchangeCodeForToken(code);

@@ -11,7 +11,7 @@ import React, {
 import { ReactRenderer } from "@tiptap/react";
 import tippy, { Instance, Props } from "tippy.js";
 
-import { LazyQueryExecFunction } from "@apollo/client";
+import { LazyQueryExecFunction, useReactiveVar } from "@apollo/client";
 import {
   GetUserMentionListQuery,
   Exact,
@@ -21,6 +21,7 @@ import { SuggestionOptions } from "@tiptap/suggestion";
 import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
 import Status from "@atomic/atoms/Status/Status.component";
+import { userStatus } from "hooks/api/useActivitiyStatus";
 
 type TGetSuggestion = LazyQueryExecFunction<
   GetUserMentionListQuery,
@@ -127,6 +128,7 @@ interface MentionListProps {
 
 const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
   const { id: tenant } = useTenant();
+  const status = useReactiveVar(userStatus);
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   const selectItem = (index: number) => {
@@ -209,7 +211,11 @@ const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
             <b className={styles.mention__suggestion__displayname}>
               @{item?.displayName}
             </b>
-            <Status online size="small" className="ml-5 mr-5" />
+            <Status
+              online={status[item._id]}
+              size="small"
+              className="ml-5 mr-5"
+            />
             {item?.firstName && (
               <span className={styles.mention__suggestion__name}>
                 {item?.firstName} {item?.lastName}

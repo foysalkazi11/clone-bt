@@ -2,22 +2,40 @@
 
 import Tabs from "@atomic/atoms/Tabs/Tabs.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import { NOTION } from "data/apps";
+import { GOOGLE_DRIVE } from "data/apps";
 import React, { Fragment } from "react";
 
 import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faEllipsisV, faPlus } from "@fortawesome/pro-regular-svg-icons";
 import { faEnvelope } from "@fortawesome/pro-light-svg-icons";
-import { useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import useGoogleDrive from "hooks/api/apps/google-drive/useGoogleDrive";
+import useInstallApps from "../hooks/useInstallApps";
+import { useQuery } from "@apollo/client";
+import { GET_APP_INFO } from "@graphql/apps.graphql";
+import { ApplicationFragment } from "@type/graphql";
+import useAccounts, { Account } from "../hooks/useAccounts";
 
-const ConfigureApp = () => {
-  const users: any = [];
+const ConfigureApp = ({ params }: { params: { app: string } }) => {
+  const { app } = params;
   const navigation = useNavigation();
+
+  const users = useAccounts({
+    slug: app,
+  });
+  const { data, loading } = useQuery(GET_APP_INFO, {
+    variables: {
+      slug: app,
+    },
+  });
+
+  const appData = data?.getApplicationBySlugForAdmin;
+  if (!appData || loading) {
+    return null;
+  }
+
   return (
     <Fragment>
       <Actionbar
@@ -26,21 +44,24 @@ const ConfigureApp = () => {
         onBack={() =>
           navigation.toSpace({
             page: routes.library.apps,
-            extension: ["google-drive"],
+            extension: [appData?.slug],
           })
         }
       />
       <header className={styles.configure__header}>
-        <img src={NOTION.image} alt="" />
-        <h3>{NOTION.name}</h3>
+        <img src={appData.logo!} alt="" />
+        <h3>{appData.name}</h3>
         <p>6.17.20</p>
       </header>
       <Tabs
         centered
         ariaLabel="Configure App Tabs"
         tabs={[
-          { label: "About", content: <About /> },
-          { label: "Settings", content: <Settings users={users} /> },
+          { label: "About", content: <About {...appData} /> },
+          {
+            label: "Settings",
+            content: <Settings users={users} {...appData} />,
+          },
           { label: "Access & Security", content: <Security /> },
         ]}
       />
@@ -50,14 +71,11 @@ const ConfigureApp = () => {
 
 export default ConfigureApp;
 
-const About = () => {
+const About = (props: ApplicationFragment) => {
+  const { description } = props;
   return (
     <section className={styles.about}>
-      <p>
-        The Google Drive app brings Google&apos;s suite of productivity tools
-        into BigTopa, streamlining file sharing and collaboration across your
-        spaces.
-      </p>
+      <p>{description}</p>
       <h5>Key Features:</h5>
       <ul>
         <li>Rich previews for Google Drive links in Streams and Shelves </li>
@@ -80,20 +98,23 @@ const About = () => {
   );
 };
 
-const Settings = (props: { users: any[] }) => {
-  const { users } = props;
-  const onAddGoogleAccount = useGoogleDrive();
+const Settings = (props: ApplicationFragment & { users: Account[] }) => {
+  const { users, name, slug } = props;
+  const onInstallApp = useInstallApps();
   return (
     <section className={styles.settings}>
-      <button className={styles.settings__add} onClick={onAddGoogleAccount}>
-        <Icon icon={faPlus} color="secondary" /> Add a Notion Account
+      <button
+        className={styles.settings__add}
+        onClick={() => onInstallApp({ name, slug })}
+      >
+        <Icon icon={faPlus} color="secondary" /> Add a {name}
       </button>
       <ul className={styles.settings__users}>
         {users.map((user) => (
-          <li key={user.email}>
+          <li key={user.appId}>
             <h3>
-              <Icon icon={faEnvelope} color="secondary" size={20} />{" "}
-              {user.email}
+              <Icon icon={faEnvelope} color="secondary" size={20} />
+              {user.appName}
             </h3>
             <IconButton icon={faEllipsisV} />
           </li>

@@ -72,8 +72,8 @@ export const GET_SPACE_MESSAGES = gql(`
 `);
 
 export const SUBSCRIBE_SPACE_MESSAGE = gql(`
-  subscription OnSpaceMessage($space: String!) {
-    onCreateMessageBySpaceId(space: $space) {
+  subscription OnSpaceMessage($space: String, $tenantId: String!) {
+    onCreateMessageBySpaceId(space: $space, tenantId: $tenantId) {
       ...Message
     }
   }
@@ -173,7 +173,7 @@ gql(`
       firstName
       lastName
     }
-     receiverId
+    receiverId
     receiverInfo {
       _id
       displayName
@@ -222,6 +222,10 @@ gql(`
     mediaInfo {
       _id
       name
+    }
+    chatInfo {
+      _id
+      chatUserName
     }
     tenantId
     inheritance @client {

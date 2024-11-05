@@ -9,11 +9,11 @@ import DynamicTreeView from "./partials/Treeview";
 import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
 
 import styles from "./page.module.scss";
-import useAccounts from "./hooks/useAccounts";
 import { useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import Link from "next/link";
+import useAccounts from "../[app]/hooks/useAccounts";
 
 const GoogleDrivePanel = () => {
   const [email, setEmail] = useState("");
@@ -33,6 +33,7 @@ const GoogleDrivePanel = () => {
   };
 
   const users = useAccounts({
+    slug: GOOGLE_DRIVE.id,
     onCompleted: (accounts) => {
       onChangeAccount(accounts[0].appId);
     },

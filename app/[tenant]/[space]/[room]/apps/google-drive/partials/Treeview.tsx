@@ -1,5 +1,5 @@
 /* eslint-disable react/display-name */
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useUser } from "context/Auth.context";
 import styles from "./Treeview.module.scss";
@@ -31,31 +31,44 @@ interface TreeNodeProps {
   level?: number;
   maxDepth?: number;
   email: string;
+  key?: string;
 }
 
 const TreeNodeComponent: React.FC<TreeNodeProps> = React.memo(
   ({ email, node, level = 0, maxDepth = Infinity }) => {
     const fetchChildren = useFolders(email);
-
     const pathName = usePathname();
     const searchParams = useSearchParams();
     const folder = searchParams.get("folder");
     const isFolderOpened = folder === node.id;
 
-    const [isOpen, setIsOpen] = useState<boolean>(false);
+    const [isOpen, setIsOpen] = useState(false);
     const [children, setChildren] = useState<TreeNode[]>([]);
-    const [isLoading, setIsLoading] = useState<boolean>(false);
+    const [isLoading, setIsLoading] = useState(false);
+
+    // Reset state when email changes
+    useEffect(() => {
+      setIsOpen(false);
+      setChildren([]);
+      setIsLoading(false);
+    }, [email]);
 
     const handleToggle = useCallback(
       async (e: React.MouseEvent) => {
+        e.stopPropagation();
+
         if (!isOpen && children.length === 0 && level < maxDepth) {
           setIsLoading(true);
-          const fetchedChildren = await fetchChildren(node.id);
-          setChildren(fetchedChildren);
-          setIsLoading(false);
+          try {
+            const fetchedChildren = await fetchChildren(node.id);
+            setChildren(fetchedChildren);
+          } catch (error) {
+            console.error("Error fetching children:", error);
+          } finally {
+            setIsLoading(false);
+          }
         }
         setIsOpen(!isOpen);
-        e.stopPropagation();
       },
       [children.length, fetchChildren, isOpen, level, maxDepth, node.id],
     );
@@ -111,21 +124,24 @@ interface DynamicTreeViewProps {
   email: string;
 }
 
+const rootNodes: TreeNode[] = [
+  { id: "home", name: "Home", isLeaf: true, icon: faHome },
+  { id: "my-drive", name: "My Drive", icon: faDiscDrive },
+  { id: "computer", name: "Computer", icon: faComputer },
+];
+
 const DynamicTreeView: React.FC<DynamicTreeViewProps> = ({
   maxDepth = 5,
   email,
 }) => {
-  const rootNodes: TreeNode[] = [
-    { id: "home", name: "Home", isLeaf: true, icon: faHome },
-    { id: "my-drive", name: "My Drive", icon: faDiscDrive },
-    { id: "computer", name: "Computer", icon: faComputer },
-  ];
+  // Key helps force re-render when email changes
+  const treeKey = `tree-${email}`;
 
   return (
-    <div className={styles.tree}>
+    <div className={styles.treeView} key={treeKey}>
       {rootNodes.map((node) => (
         <TreeNodeComponent
-          key={node.id}
+          key={`${node.id}-${email}`}
           node={node}
           maxDepth={maxDepth}
           email={email}

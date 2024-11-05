@@ -1,25 +1,35 @@
 import { useMutation } from "@apollo/client";
-import { MODIFY_INSTALLED_APP } from "@graphql/apps.graphql";
+import {
+  GET_ALL_INSTALLED_APPS,
+  GET_RECOMMENDED_APPS,
+  MODIFY_INSTALLED_APP,
+} from "@graphql/apps.graphql";
 import { ApplicationFragment } from "@type/graphql";
 import { useUser } from "context/Auth.context";
 import { useSpace } from "context/Space.context";
 import { useTenant } from "context/Tenant.context";
 import useNavigation from "hooks/useNavigation";
 import axios from "library/axios";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import React, { useCallback, useEffect } from "react";
 import routes from "routes";
 
 const useInstallApps = () => {
   const { id } = useSpace();
   const { token } = useUser();
-  const { slug: tenant } = useTenant();
+  const { tenant } = useParams<Params>();
 
   const router = useRouter();
   const navigation = useNavigation();
-  const [installApp] = useMutation(MODIFY_INSTALLED_APP);
+  const [installApp] = useMutation(MODIFY_INSTALLED_APP, {
+    refetchQueries: [GET_ALL_INSTALLED_APPS, GET_RECOMMENDED_APPS],
+  });
 
-  const onInstallApp = async (appId: string, app: ApplicationFragment) => {
+  const onInstallApp = async (app: {
+    id?: string;
+    name: string;
+    slug: string;
+  }) => {
     const response = await axios.get(`/${app.slug}/auth/url`, {
       headers: {
         Authorization: token,
@@ -39,7 +49,7 @@ const useInstallApps = () => {
       // Construct the window features string
       const features = `width=${width},height=${height},top=${top},left=${left}`;
 
-      sessionStorage.setItem("appSettingId", appId);
+      if (app.id) sessionStorage.setItem("appSettingId", app.id);
 
       const title = app.name;
       const popupWindow = window.open(url, title, features);
@@ -67,29 +77,34 @@ const useInstallApps = () => {
       if (event.origin === expectedOrigin) {
         const { type, success, data, error } = event.data as FrameMessage;
         if (!success) return console.log(error.message);
-        if (type === "Google_Drive") {
-          await installApp({
-            variables: {
-              input: {
-                spaceId: id,
-                appSettingId: sessionStorage.getItem("appSettingId")!,
-                data: {
-                  isInstalled: true,
-                  isTurnedOn: true,
-                  isAuthenticated: true,
-                },
+        const appId = sessionStorage.getItem("appSettingId");
+        if (!appId) return;
+        await installApp({
+          variables: {
+            input: {
+              spaceId: id,
+              appSettingId: appId,
+              data: {
+                isInstalled: true,
+                isTurnedOn: true,
+                isAuthenticated: true,
               },
             },
+          },
+        })
+          .then((res) => {
+            if (!res.data) return;
+            const { slug } = res.data.updateAnApplicationSettingForUser.appId;
+            router.push(
+              navigation.toSpace({
+                page: routes.library.apps,
+                extension: [slug, "configure"],
+              }),
+            );
+          })
+          .finally(() => {
+            sessionStorage.removeItem("appSettingId");
           });
-          sessionStorage.removeItem("appSettingId");
-          localStorage.setItem("drive_token", data.token);
-          router.push(
-            navigation.toSpace({
-              page: routes.library.apps,
-              extension: ["google-drive", "configure"],
-            }),
-          );
-        }
       } else {
         console.error("Origin mismatch: Ignoring message");
       }

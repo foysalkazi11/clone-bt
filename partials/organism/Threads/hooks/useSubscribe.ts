@@ -10,15 +10,17 @@ import { useUser } from "context/Auth.context";
 
 import { useCallback } from "react";
 import useUpdateCacheMessage from "./useUpdateCacheMessage";
+import { useTenant } from "context/Tenant.context";
 
 const useSubscribe = (space: string, subscribeToMore: any) => {
   const { id } = useUser();
   const { cache } = useApolloClient();
+  const { slug: tenant } = useTenant();
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
   const onSubscribe = useCallback(() => {
     subscribeToMore({
       document: SUBSCRIBE_SPACE_MESSAGE,
-      variables: { space },
+      variables: { ...(space === "home" ? {} : { space }), tenantId: tenant },
       //@ts-ignore -> For not returning anything in updateQuery
       updateQuery: (prev, { subscriptionData }) => {
         if (!subscriptionData) return prev;
