@@ -26,11 +26,7 @@ interface IUsePost {
   meetup?: string;
   chatId?: string;
 }
-const usePostMessage = (
-  onReset: () => void,
-  data: IUsePost,
-  variables: any,
-) => {
+const usePostMessage = (onReset: () => void, data: IUsePost) => {
   const {
     receiver,
     selected,

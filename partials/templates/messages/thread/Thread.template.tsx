@@ -169,18 +169,14 @@ const MessageThread = (props: MessageThreadProps) => {
   const onDeleteMessage = useDelete();
   const onReactMessage = useReaction();
   const onPinMessage = usePinMessage();
-  const onPostMessage = usePost(
-    handleReset,
-    {
-      selected,
-      receiver: profile as string,
-      memberId,
-      messagePointer,
-      meetup: meetup as string,
-      chatId: chatId || (profile as string),
-    },
-    variables,
-  );
+  const onPostMessage = usePost(handleReset, {
+    selected,
+    receiver: profile as string,
+    memberId,
+    messagePointer,
+    meetup: meetup as string,
+    chatId: chatId || (profile as string),
+  });
 
   const modal = useModal();
   const onHideDrawer = () => {

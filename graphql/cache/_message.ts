@@ -57,27 +57,31 @@ export const addConversation = (
   message: ConversationFragment,
   properties: {
     space: string;
+    room: string;
     myself: string;
   },
 ) => {
-  const { space, myself } = properties;
+  const { space, room } = properties;
+  console.log(message);
+  // // const results = cache.readQuery({
+  // //   query: GET_CONVERSATION,
+  // //   variables: {
+  // //     input: {
+  // //       space,
+  // //       room,
+  // //       limit: 10,
+  // //       nextToken: "",
+  // //     },
+  // //   },
+  // // });
+  // // console.log(results);
 
-  const conversations = cache.readQuery({
-    query: GET_CONVERSATION,
-    variables: {
-      input: {
-        space,
-        nextToken: "",
-        limit: 10,
-        remainingUsers: [],
-        room: "",
-      },
-    },
-  });
-  if (!conversations) return;
+  // // if (!results) return;
+
+  // const conversations = results.listChatData.participants || [];
 
   // To check if the conversation already exists and if exist we are modifying immidiately to reduce time complexity
-  // let isExisting = false;
+  // const modifiedChats = [] as ConversationFragment[];
   // const modifiedChats = conversations.listChatData.participants?.map(
   //   (participant) => {
   //     const participantId =
@@ -102,6 +106,33 @@ export const addConversation = (
   //     }
   //   },
   // );
+
+  cache.updateQuery(
+    {
+      query: GET_CONVERSATION,
+      variables: {
+        input: {
+          space,
+          room,
+          limit: 10,
+          nextToken: "",
+        },
+      },
+    },
+    (data) => {
+      if (!data) return;
+      let existingConversations = data.listChatData.participants.filter(
+        (conversation) => conversation._id !== message._id,
+      );
+      return {
+        ...data,
+        listChatData: {
+          ...data.listChatData,
+          participants: [...existingConversations, message],
+        },
+      };
+    },
+  );
 
   // cache.writeQuery({
   //   query: GET_CONVERSATION,
