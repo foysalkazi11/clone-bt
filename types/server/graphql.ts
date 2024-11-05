@@ -2337,6 +2337,7 @@ export type DirectMessageFragmentFragment = {
   meetInfo?: {
     __typename?: "BasicMeetup";
     meetId?: string | null;
+    startedTime?: any | null;
     description?: string | null;
     name?: string | null;
     meetupType?: MeetupTypeEnum | null;
@@ -2464,6 +2465,7 @@ export type DirectMessageFragment = {
     meetInfo?: {
       __typename?: "BasicMeetup";
       meetId?: string | null;
+      startedTime?: any | null;
       description?: string | null;
       name?: string | null;
       meetupType?: MeetupTypeEnum | null;
@@ -2566,6 +2568,7 @@ export type DirectMessageFragment = {
   meetInfo?: {
     __typename?: "BasicMeetup";
     meetId?: string | null;
+    startedTime?: any | null;
     description?: string | null;
     name?: string | null;
     meetupType?: MeetupTypeEnum | null;
@@ -2771,6 +2774,7 @@ export type DirectMessageQuery = {
         meetInfo?: {
           __typename?: "BasicMeetup";
           meetId?: string | null;
+          startedTime?: any | null;
           description?: string | null;
           name?: string | null;
           meetupType?: MeetupTypeEnum | null;
@@ -2873,6 +2877,7 @@ export type DirectMessageQuery = {
       meetInfo?: {
         __typename?: "BasicMeetup";
         meetId?: string | null;
+        startedTime?: any | null;
         description?: string | null;
         name?: string | null;
         meetupType?: MeetupTypeEnum | null;
@@ -3008,6 +3013,7 @@ export type PostDirectMessageMutation = {
       meetInfo?: {
         __typename?: "BasicMeetup";
         meetId?: string | null;
+        startedTime?: any | null;
         description?: string | null;
         name?: string | null;
         meetupType?: MeetupTypeEnum | null;
@@ -3110,6 +3116,7 @@ export type PostDirectMessageMutation = {
     meetInfo?: {
       __typename?: "BasicMeetup";
       meetId?: string | null;
+      startedTime?: any | null;
       description?: string | null;
       name?: string | null;
       meetupType?: MeetupTypeEnum | null;
@@ -3245,6 +3252,7 @@ export type OnDirectMessageSubscription = {
       meetInfo?: {
         __typename?: "BasicMeetup";
         meetId?: string | null;
+        startedTime?: any | null;
         description?: string | null;
         name?: string | null;
         meetupType?: MeetupTypeEnum | null;
@@ -3347,6 +3355,7 @@ export type OnDirectMessageSubscription = {
     meetInfo?: {
       __typename?: "BasicMeetup";
       meetId?: string | null;
+      startedTime?: any | null;
       description?: string | null;
       name?: string | null;
       meetupType?: MeetupTypeEnum | null;
@@ -4622,6 +4631,7 @@ export type UserMessagesQuery = {
         meetInfo?: {
           __typename?: "BasicMeetup";
           meetId?: string | null;
+          startedTime?: any | null;
           description?: string | null;
           name?: string | null;
           meetupType?: MeetupTypeEnum | null;
@@ -4761,6 +4771,7 @@ export type UserMessagesQuery = {
       meetInfo?: {
         __typename?: "BasicMeetup";
         meetId?: string | null;
+        startedTime?: any | null;
         description?: string | null;
         name?: string | null;
         meetupType?: MeetupTypeEnum | null;
@@ -6360,6 +6371,7 @@ export type SpaceMessageQuery = {
         meetInfo?: {
           __typename?: "BasicMeetup";
           meetId?: string | null;
+          startedTime?: any | null;
           description?: string | null;
           name?: string | null;
           meetupType?: MeetupTypeEnum | null;
@@ -6499,6 +6511,7 @@ export type SpaceMessageQuery = {
       meetInfo?: {
         __typename?: "BasicMeetup";
         meetId?: string | null;
+        startedTime?: any | null;
         description?: string | null;
         name?: string | null;
         meetupType?: MeetupTypeEnum | null;
@@ -6678,6 +6691,7 @@ export type OnSpaceMessageSubscription = {
       meetInfo?: {
         __typename?: "BasicMeetup";
         meetId?: string | null;
+        startedTime?: any | null;
         description?: string | null;
         name?: string | null;
         meetupType?: MeetupTypeEnum | null;
@@ -6813,6 +6827,7 @@ export type OnSpaceMessageSubscription = {
     meetInfo?: {
       __typename?: "BasicMeetup";
       meetId?: string | null;
+      startedTime?: any | null;
       description?: string | null;
       name?: string | null;
       meetupType?: MeetupTypeEnum | null;
@@ -6990,6 +7005,7 @@ export type CreatePostMutation = {
       meetInfo?: {
         __typename?: "BasicMeetup";
         meetId?: string | null;
+        startedTime?: any | null;
         description?: string | null;
         name?: string | null;
         meetupType?: MeetupTypeEnum | null;
@@ -7125,6 +7141,7 @@ export type CreatePostMutation = {
     meetInfo?: {
       __typename?: "BasicMeetup";
       meetId?: string | null;
+      startedTime?: any | null;
       description?: string | null;
       name?: string | null;
       meetupType?: MeetupTypeEnum | null;
@@ -7302,6 +7319,7 @@ export type EditPostMutation = {
       meetInfo?: {
         __typename?: "BasicMeetup";
         meetId?: string | null;
+        startedTime?: any | null;
         description?: string | null;
         name?: string | null;
         meetupType?: MeetupTypeEnum | null;
@@ -7437,6 +7455,7 @@ export type EditPostMutation = {
     meetInfo?: {
       __typename?: "BasicMeetup";
       meetId?: string | null;
+      startedTime?: any | null;
       description?: string | null;
       name?: string | null;
       meetupType?: MeetupTypeEnum | null;
@@ -7643,6 +7662,7 @@ export type MessageFragmentFragment = {
   meetInfo?: {
     __typename?: "BasicMeetup";
     meetId?: string | null;
+    startedTime?: any | null;
     description?: string | null;
     name?: string | null;
     meetupType?: MeetupTypeEnum | null;
@@ -7809,6 +7829,7 @@ export type MessageFragment = {
     meetInfo?: {
       __typename?: "BasicMeetup";
       meetId?: string | null;
+      startedTime?: any | null;
       description?: string | null;
       name?: string | null;
       meetupType?: MeetupTypeEnum | null;
@@ -7944,6 +7965,7 @@ export type MessageFragment = {
   meetInfo?: {
     __typename?: "BasicMeetup";
     meetId?: string | null;
+    startedTime?: any | null;
     description?: string | null;
     name?: string | null;
     meetupType?: MeetupTypeEnum | null;
@@ -8038,6 +8060,7 @@ export type EmojiFragmentFragment = {
 export type MeetupFragmentFragment = {
   __typename?: "BasicMeetup";
   meetId?: string | null;
+  startedTime?: any | null;
   description?: string | null;
   name?: string | null;
   meetupType?: MeetupTypeEnum | null;
@@ -8433,6 +8456,7 @@ export const MeetupFragmentFragmentDoc = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          { kind: "Field", name: { kind: "Name", value: "startedTime" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "participants" },
@@ -8704,6 +8728,7 @@ export const DirectMessageFragmentFragmentDoc = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          { kind: "Field", name: { kind: "Name", value: "startedTime" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "participants" },
@@ -8869,6 +8894,7 @@ export const DirectMessageFragmentDoc = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          { kind: "Field", name: { kind: "Name", value: "startedTime" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "participants" },
@@ -10138,6 +10164,7 @@ export const MessageFragmentFragmentDoc = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          { kind: "Field", name: { kind: "Name", value: "startedTime" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "participants" },
@@ -10303,6 +10330,7 @@ export const MessageFragmentDoc = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          { kind: "Field", name: { kind: "Name", value: "startedTime" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "participants" },
@@ -13610,6 +13638,7 @@ export const DirectMessageDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          { kind: "Field", name: { kind: "Name", value: "startedTime" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "participants" },
@@ -13952,6 +13981,7 @@ export const PostDirectMessageDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          { kind: "Field", name: { kind: "Name", value: "startedTime" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "participants" },
@@ -14322,6 +14352,7 @@ export const OnDirectMessageDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          { kind: "Field", name: { kind: "Name", value: "startedTime" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "participants" },
@@ -17543,6 +17574,7 @@ export const UserMessagesDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          { kind: "Field", name: { kind: "Name", value: "startedTime" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "participants" },
@@ -22997,6 +23029,7 @@ export const SpaceMessageDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          { kind: "Field", name: { kind: "Name", value: "startedTime" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "participants" },
@@ -23446,6 +23479,7 @@ export const OnSpaceMessageDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          { kind: "Field", name: { kind: "Name", value: "startedTime" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "participants" },
@@ -23879,6 +23913,7 @@ export const CreatePostDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          { kind: "Field", name: { kind: "Name", value: "startedTime" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "participants" },
@@ -24312,6 +24347,7 @@ export const EditPostDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          { kind: "Field", name: { kind: "Name", value: "startedTime" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "participants" },

@@ -262,6 +262,7 @@ gql(`
 gql(`
   fragment MeetupFragment on BasicMeetup {
      meetId
+     startedTime
       participants {
         _id
         displayName
