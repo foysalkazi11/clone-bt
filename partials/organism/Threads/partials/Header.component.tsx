@@ -15,6 +15,7 @@ import {
   faOctagonXmark,
   faHexagonXmark,
   faComment,
+  faCameraWeb,
 } from "@fortawesome/pro-light-svg-icons";
 import { useSpace } from "context/Space.context";
 import { SPACE_ICON } from "data/spaces";
@@ -65,6 +66,9 @@ import {
 import { ca } from "date-fns/locale";
 import { GetFavouriteStatusQueryVariables } from "../../../../types/server/graphql";
 import AvatarGrid from "@atomic/atoms/Avatar/AvatarGrid.component";
+import { useUser } from "context/Auth.context";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import { useToCreateOneToOneMeetup } from "hooks/api/meetup/useToCreateNewMeetup";
 
 type TList = SearchMessageQuery["listMessagesForSpace"]["items"][number];
 interface ThreadHeaderProps {
@@ -77,7 +81,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   const { users, memberName, isSearchEnabled = true } = props;
   const router = useRouter();
   const { profile, space: spaceSlug } = useParams<Params & MessageParams>();
-
+  const { id: userId } = useUser();
   const pathName = usePathname();
   const { isHome, space, id: spaceId } = useSpace();
   const { name, roomSlug, isRoom, exitRoom } = useRoom();
@@ -85,6 +89,9 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   const [showSuggestionBox, setShowSuggestionBox] = useState(false);
   const debounceValue = useDebounce(searchTerm, 300);
   const [searchMessage, { data, loading }] = useLazyQuery(SEARCH_MESSAGE);
+  const { handleCreateOneToOneMeetup, crateMeetupLoading } =
+    useToCreateOneToOneMeetup();
+
   const suggestions = useMemo(() => {
     return (
       data?.listMessagesForSpace?.items.filter((list) => list?.content) || []
@@ -488,6 +495,17 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
           )}
         </div>
 
+        {/* {profile &&
+          profile !== userId &&
+          (crateMeetupLoading ? (
+            <Spinner size={15} variant="primary" />
+          ) : (
+            <IconButton
+              onClick={() => handleCreateOneToOneMeetup(userInfo)}
+              icon={faCameraWeb}
+              size={20}
+            />
+          ))} */}
         {!isHome && (
           <div className="flex ai-center gap-10">
             {spaceMuteStatus?.getSpaceMuteStatus && (

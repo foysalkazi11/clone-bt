@@ -149,20 +149,14 @@ const PostForMeet = (props: PostProps) => {
       let streamRoute = "";
 
       if (meetupInfo?.meetupType === MeetupTypeEnum.Meet) {
-        streamRoute = toSpace(
-          {
-            space: spaceInfo?.slug,
-            page: routes.library.participants,
-            extension: [profile || receiverInfo?._id || "", "mirror"],
-            queryParams: {
-              [SearchParams.MEMBER_NAME]:
-                searchParams.get("userName") || receiverInfo?.displayName,
-              meetup: meetupInfo?.meetId || "",
-              chatId: chatId || "",
-            },
+        streamRoute = toSpace({
+          space: "home",
+          page: routes.library.messages,
+          extension: [chatId || "", "conversation", "mirror"],
+          queryParams: {
+            meetup: meetupInfo?.meetId || "",
           },
-          isRoom,
-        );
+        });
       } else {
         streamRoute = toSpace(
           {
@@ -176,7 +170,7 @@ const PostForMeet = (props: PostProps) => {
 
       router.push(streamRoute);
     },
-    [router, toSpace, spaceInfo?.slug, profile, searchParams, isRoom],
+    [router, toSpace, spaceInfo?.slug, isRoom],
   );
 
   let touchTimer: any;
@@ -354,10 +348,13 @@ export const MeetUpStatus = ({
   let status = "";
   switch (meetInfo.meetStatus) {
     case MeetStatusEnum.Created:
-      status = "Now, Today";
+      status = "Today, Now";
       break;
     case MeetStatusEnum.Started:
-      status = "Now, Today";
+      status = `Today, Now (${calculateTimeDuration(
+        meetInfo.startedTime || meetInfo.createdAt,
+        meetInfo.meetNowEndTime,
+      )})`;
       break;
     case MeetStatusEnum.Closed:
       status = calculateTimeDuration(

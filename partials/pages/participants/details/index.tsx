@@ -53,7 +53,8 @@ const ProfileFeed = ({ params }: PageProps) => {
   const { id: userId } = useUser();
 
   const navigation = useNavigation();
-  const startConversation = useStartConversation();
+  const { startConversation, loading: startConversationLoading } =
+    useStartConversation();
   const status = useReactiveVar(userStatus);
   const { data: userMuteStatus } = useQuery(GET_USER_MUTE_STATUS, {
     variables: { userId: params.profile },
@@ -221,7 +222,16 @@ const ProfileFeed = ({ params }: PageProps) => {
             )}
           </div>
           <menu className={styles.summary__menu}>
-            {directMessage && <IconButton size={20} icon={faCommentLines} />}
+            {directMessage &&
+              (startConversationLoading ? (
+                <Spinner size={15} variant="primary" />
+              ) : (
+                <IconButton
+                  size={20}
+                  onClick={() => startConversation([member?._id!])}
+                  icon={faCommentLines}
+                />
+              ))}
             {directMeet &&
               params?.profile !== userId &&
               // <Link

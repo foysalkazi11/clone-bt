@@ -134,30 +134,35 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
   const navigation = useNavigation();
   const router = useRouter();
   const { id: userId } = useUser();
-  const startConversation = useStartConversation();
+  const { startConversation, loading: startConversationLoading } =
+    useStartConversation();
   const { handleCreateOneToOneMeetup, crateMeetupLoading } =
     useToCreateOneToOneMeetup();
   // console.log({ userInfo, userId });
 
   return (
     <div className={styles.userPopupMenu}>
-      <IconButton
-        onClick={() => {
-          startConversation([userInfo?._id!]);
-          router.push(
-            navigation.toSpace({
-              page: routes.library.participants,
-              extension: [userInfo?._id!, "message"],
-              queryParams: {
-                [SearchParams.MEMBER_NAME]: userInfo?.displayName!,
-              },
-            }),
-          );
-        }}
-        icon={faCommentLines}
-        size={25}
-        iconSize={15}
-      />
+      {startConversationLoading ? (
+        <Spinner size={15} variant="primary" />
+      ) : (
+        <IconButton
+          onClick={() => {
+            startConversation([userInfo?._id!]);
+            // router.push(
+            //   navigation.toSpace({
+            //     page: routes.library.participants,
+            //     extension: [userInfo?._id!, "message"],
+            //     queryParams: {
+            //       [SearchParams.MEMBER_NAME]: userInfo?.displayName!,
+            //     },
+            //   }),
+            // );
+          }}
+          icon={faCommentLines}
+          size={25}
+          iconSize={15}
+        />
+      )}
       {userInfo?._id !== userId &&
         (crateMeetupLoading ? (
           <Spinner size={15} variant="primary" />
