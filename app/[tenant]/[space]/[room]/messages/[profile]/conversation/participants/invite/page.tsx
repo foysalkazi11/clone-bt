@@ -22,7 +22,7 @@ const InvitePage = () => {
       setUsers(data.getAChatInfo.userList);
     },
   });
-  const startConversation = useStartConversation();
+  const { startConversation } = useStartConversation();
   return (
     <Fragment>
       <Actionbar title="Group Message" onBack={() => ""} />

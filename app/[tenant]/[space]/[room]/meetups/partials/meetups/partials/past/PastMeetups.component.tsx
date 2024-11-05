@@ -26,13 +26,14 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 
 const PastMeetups = () => {
-  const { space } = useParams();
+  const { space, room } = useParams();
   const postsRef = React.useRef<HTMLDivElement>(null);
   // Id of the last message of previously fetched list
   const prevPosition = React.useRef("");
   const router = useRouter();
   const pathName = usePathname();
   const navigation = useNavigation();
+  const isRoom = room !== "room";
 
   // const { data, loading } = useQuery(GET_SPACE_MESSAGES, {
   //   variables: { getPastMeetUp: true, space: space as string },
@@ -42,7 +43,11 @@ const PastMeetups = () => {
   // if (loading) return <Spinner />;
 
   const { data, loading, fetchMore, subscribeToMore } = useSpaceMessage(
-    { getPastMeetUp: true, space: space as string },
+    {
+      getPastMeetUp: true,
+      space: space as string,
+      room: isRoom ? (room as string) : "",
+    },
     true,
     () => {
       /**

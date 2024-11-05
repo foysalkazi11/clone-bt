@@ -136,15 +136,26 @@ export const useToCreateOneToOneMeetup = () => {
       // return response;
       router.push(
         navigation.toSpace({
-          page: routes.library.participants,
-          extension: [member?._id!, "mirror"],
+          space: "home",
+          page: routes.library.messages,
+          extension: [data?.chatId || "", "conversation", "mirror"],
           queryParams: {
-            [SearchParams.MEMBER_NAME]: member?.displayName!,
             meetup: response?.id || "",
-            chatId: data?.chatId || "",
           },
         }),
       );
+
+      // router.push(
+      //   navigation.toSpace({
+      //     page: routes.library.participants,
+      //     extension: [member?._id!, "mirror"],
+      //     queryParams: {
+      //       [SearchParams.MEMBER_NAME]: member?.displayName!,
+      //       meetup: response?.id || "",
+      //       chatId: data?.chatId || "",
+      //     },
+      //   }),
+      // );
     } catch (error: any) {
       setCreateMeetupLoading(false);
       console.log(error);
