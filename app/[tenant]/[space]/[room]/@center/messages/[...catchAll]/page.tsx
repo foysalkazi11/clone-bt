@@ -34,6 +34,7 @@ const DirectMessage = () => {
       chatId: profile,
     },
   });
+  console.log(data);
 
   console.log(data?.getAChatInfo.userList);
 

@@ -26,11 +26,13 @@ const useJoinMeetup = () => {
 
   const handleRedirect = React.useCallback(() => {
     if (chatId) {
-      navigate.toSpace({
-        space: "home",
-        page: routes.library.messages,
-        extension: [chatId, "conversation", routes.library.participants],
-      });
+      router.push(
+        navigate.toSpace({
+          space: "home",
+          page: routes.library.messages,
+          extension: [chatId, "conversation", routes.library.participants],
+        }),
+      );
       //  router.push(
       //    navigate.toSpace({
       //      page: routes.library.participants,
