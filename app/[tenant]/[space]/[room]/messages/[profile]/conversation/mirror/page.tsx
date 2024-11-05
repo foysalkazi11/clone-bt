@@ -37,10 +37,11 @@ const MeetupMirror = ({ params, searchParams }: PageProps) => {
   // console.log({ params, searchParams });
 
   const { profile } = params;
-  const chatId = searchParams["chatId"];
+  // const chatId = searchParams["chatId"];
+  const meetup = searchParams["meetup"];
   const [tabValue, setTabValue] =
     React.useState<(typeof menu)[number]>("Mirror");
-  const { room, meetup, space } = useParams();
+  const { room, space } = useParams();
   const navigate = useNavigation();
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
@@ -53,7 +54,7 @@ const MeetupMirror = ({ params, searchParams }: PageProps) => {
   });
 
   const handleJoinMeet = async () => {
-    if (!chatId) return notification("error", "No chatId found !!!");
+    if (!profile) return notification("error", "No profile found !!!");
 
     // const streamRoute = navigate.toSpace(
     //   {
@@ -67,8 +68,8 @@ const MeetupMirror = ({ params, searchParams }: PageProps) => {
     const streamRoute = navigate.toSpace(
       {
         page: routes.library.meetups,
-        extension: [searchParams?.meetup, "stream"],
-        queryParams: { chatId },
+        extension: [meetup, "stream"],
+        queryParams: { chatId: profile },
       },
       isRoom,
       isMeetup,

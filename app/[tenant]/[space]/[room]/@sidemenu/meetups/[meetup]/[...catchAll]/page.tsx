@@ -20,7 +20,7 @@ const SpaceSidemenu = ({ params }: SpaceSidemenuProps) => {
   return (
     <Sidemenu
       float
-      isHome={space === "home"}
+      isHome={false}
       params={params}
       // spaces={[]}
       libraries={LIBRARY_MENU_FOR_MEETUP}

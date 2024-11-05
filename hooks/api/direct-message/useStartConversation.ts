@@ -10,7 +10,7 @@ const useStartConversation = () => {
   const router = useRouter();
   const navigation = useNavigation();
   const { id } = useUser();
-  const [createChat] = useMutation(START_CONVERSATION);
+  const [createChat, { loading }] = useMutation(START_CONVERSATION);
   async function startConversation(userIds: string[]) {
     const { data } = await createChat({
       variables: { userIds: [...userIds, id] },
@@ -30,7 +30,20 @@ const useStartConversation = () => {
       }),
     );
   }
-  return startConversation;
+  return { startConversation, loading };
 };
 
 export default useStartConversation;
+
+export const useCreateChatId = () => {
+  const [createChat] = useMutation(START_CONVERSATION);
+  const { id } = useUser();
+
+  async function handleCreateChatId(userIds: string[]) {
+    const { data } = await createChat({
+      variables: { userIds: [...userIds, id] },
+    });
+    return data;
+  }
+  return handleCreateChatId;
+};

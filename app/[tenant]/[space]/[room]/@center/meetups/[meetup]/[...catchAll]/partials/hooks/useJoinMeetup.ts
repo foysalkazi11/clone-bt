@@ -21,20 +21,26 @@ const useJoinMeetup = () => {
   const navigate = useNavigation();
   const [loading, setLoading] = React.useState(false);
   const queryParams = useSearchParams();
-  const profile = queryParams.get("profile");
+  const chatId = queryParams.get("chatId");
+  const isRoom = room !== "room";
 
   const handleRedirect = React.useCallback(() => {
-    if (profile) {
-      router.push(
-        navigate.toSpace({
-          page: routes.library.participants,
-          extension: [profile as string],
-        }),
-      );
+    if (chatId) {
+      navigate.toSpace({
+        space: "home",
+        page: routes.library.messages,
+        extension: [chatId, "conversation", routes.library.participants],
+      });
+      //  router.push(
+      //    navigate.toSpace({
+      //      page: routes.library.participants,
+      //      extension: [profile as string],
+      //    }),
+      //  );
     } else {
-      router.push(navigate.toSpace({ page: routes.library.meetups }));
+      router.push(navigate.toSpace({ page: routes.library.meetups }, isRoom));
     }
-  }, [profile, router, navigate]);
+  }, [chatId, router, navigate, isRoom]);
 
   const handleJoinMeet = React.useCallback(async () => {
     setLoading(true);
