@@ -182,22 +182,13 @@ export type BetweenObjet = {
   to: Scalars["String"]["input"];
 };
 
-export type ChatDataEmojiInput = {
-  emoji: Scalars["String"]["input"];
-  emojiCode: Scalars["String"]["input"];
-  emojiCount?: InputMaybe<Scalars["Float"]["input"]>;
-  image: Scalars["String"]["input"];
-  name: Scalars["String"]["input"];
-  skinTone: Scalars["String"]["input"];
-};
-
 export type ChatDataInput = {
   _id?: InputMaybe<Scalars["String"]["input"]>;
   chatId?: InputMaybe<Scalars["String"]["input"]>;
   chatInfo?: InputMaybe<ChatInfoInput>;
   content?: InputMaybe<Scalars["String"]["input"]>;
   createdAt?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
-  emojis?: InputMaybe<Array<ChatDataEmojiInput>>;
+  emojis?: InputMaybe<Array<EmojiInput>>;
   mentions?: InputMaybe<Array<Scalars["String"]["input"]>>;
   plainContent?: InputMaybe<Scalars["String"]["input"]>;
   receiverId?: InputMaybe<Scalars["String"]["input"]>;
@@ -214,12 +205,28 @@ export type ChatInfoInput = {
   chatType?: InputMaybe<ChatTypeEnum>;
   chatUserName?: InputMaybe<Scalars["String"]["input"]>;
   isActive?: InputMaybe<Scalars["Boolean"]["input"]>;
+  userList?: InputMaybe<Array<UserProfileInput>>;
 };
 
 export enum ChatTypeEnum {
   Dm = "DM",
   Group = "GROUP",
 }
+
+export type ChatUserProfileInput = {
+  _id: Scalars["ID"]["input"];
+  createdAt?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  displayName: Scalars["String"]["input"];
+  email?: InputMaybe<Scalars["String"]["input"]>;
+  firstName?: InputMaybe<Scalars["String"]["input"]>;
+  image?: InputMaybe<Scalars["String"]["input"]>;
+  lastName?: InputMaybe<Scalars["String"]["input"]>;
+  location?: InputMaybe<Scalars["String"]["input"]>;
+  phoneNumber?: InputMaybe<Scalars["String"]["input"]>;
+  role?: InputMaybe<RoleType>;
+  timeZone?: InputMaybe<Scalars["String"]["input"]>;
+};
 
 export type ChatUsersQueryInput = {
   limit: Scalars["Int"]["input"];
@@ -691,6 +698,22 @@ export type EditUser = {
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type EmojiInput = {
+  emoji: Scalars["String"]["input"];
+  emojiCode: Scalars["String"]["input"];
+  emojiCount?: InputMaybe<Scalars["Float"]["input"]>;
+  image: Scalars["String"]["input"];
+  name: Scalars["String"]["input"];
+  skinTone: Scalars["String"]["input"];
+  userList?: InputMaybe<Array<EmojiUserListInput>>;
+};
+
+export type EmojiUserListInput = {
+  /**   Assuming 'Member' is represented by an ID */
+  createdAt?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  userId: Scalars["ID"]["input"];
+};
+
 export enum EntityEnum {
   Meet = "MEET",
   Room = "ROOM",
@@ -1041,6 +1064,11 @@ export enum MediaTypeEnum {
   Video = "VIDEO",
 }
 
+export type MeetFilterInput = {
+  meetStatus: MeetStatusEnum;
+  meetupType: MeetupTypeEnum;
+};
+
 export type MeetForStreamInput = {
   chatId?: InputMaybe<Scalars["String"]["input"]>;
   createdBy?: InputMaybe<Scalars["ID"]["input"]>;
@@ -1063,6 +1091,7 @@ export type MeetForStreamInput = {
 export enum MeetStatusEnum {
   Closed = "CLOSED",
   Created = "CREATED",
+  NotClosed = "NOT_CLOSED",
   Scheduled = "SCHEDULED",
   Started = "STARTED",
 }
@@ -1083,6 +1112,7 @@ export type MeetupSolutionsInput = {
 };
 
 export enum MeetupTypeEnum {
+  All = "ALL",
   Broadcast = "BROADCAST",
   Meet = "MEET",
   Meeting = "MEETING",
@@ -1368,6 +1398,7 @@ export type SpaceMessageInput = {
   getPastMeetUp?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit: Scalars["Int"]["input"];
   mediaId?: InputMaybe<Scalars["String"]["input"]>;
+  meetFilter?: InputMaybe<MeetFilterInput>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
   messageId?: InputMaybe<Scalars["String"]["input"]>;
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
@@ -2256,11 +2287,11 @@ export type ChatFragment = {
   __typename?: "ChatInfo";
   chatUserName?: string | null;
   chatLogo?: string | null;
-  userList: Array<{
+  userList?: Array<{
     __typename?: "UserProfile";
     _id: string;
     displayName: string;
-  }>;
+  }> | null;
 };
 
 export type ConversationFragment = {
@@ -2274,11 +2305,11 @@ export type ConversationFragment = {
     __typename?: "ChatInfo";
     chatUserName?: string | null;
     chatLogo?: string | null;
-    userList: Array<{
+    userList?: Array<{
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
-    }>;
+    }> | null;
   } | null;
 };
 
@@ -2289,7 +2320,6 @@ export type DirectMessageFragmentFragment = {
   content?: string | null;
   plainContent?: string | null;
   senderId?: string | null;
-  receiverId?: string | null;
   tenantId?: string | null;
   parentId?: string | null;
   totalReplies?: number | null;
@@ -2389,12 +2419,15 @@ export type DirectMessageFragmentFragment = {
     lastName?: string | null;
     firstName?: string | null;
   } | null;
-  receiverInfo?: {
-    __typename?: "UserProfile";
-    _id: string;
-    displayName: string;
-    lastName?: string | null;
-    firstName?: string | null;
+  chatInfo?: {
+    __typename?: "ChatInfo";
+    chatUserName?: string | null;
+    chatLogo?: string | null;
+    userList?: Array<{
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+    }> | null;
   } | null;
 };
 
@@ -2405,7 +2438,6 @@ export type DirectMessageFragment = {
   content?: string | null;
   plainContent?: string | null;
   senderId?: string | null;
-  receiverId?: string | null;
   tenantId?: string | null;
   parentId?: string | null;
   totalReplies?: number | null;
@@ -2417,7 +2449,6 @@ export type DirectMessageFragment = {
     content?: string | null;
     plainContent?: string | null;
     senderId?: string | null;
-    receiverId?: string | null;
     tenantId?: string | null;
     parentId?: string | null;
     totalReplies?: number | null;
@@ -2517,12 +2548,15 @@ export type DirectMessageFragment = {
       lastName?: string | null;
       firstName?: string | null;
     } | null;
-    receiverInfo?: {
-      __typename?: "UserProfile";
-      _id: string;
-      displayName: string;
-      lastName?: string | null;
-      firstName?: string | null;
+    chatInfo?: {
+      __typename?: "ChatInfo";
+      chatUserName?: string | null;
+      chatLogo?: string | null;
+      userList?: Array<{
+        __typename?: "UserProfile";
+        _id: string;
+        displayName: string;
+      }> | null;
     } | null;
   }> | null;
   files?: Array<{
@@ -2620,12 +2654,15 @@ export type DirectMessageFragment = {
     lastName?: string | null;
     firstName?: string | null;
   } | null;
-  receiverInfo?: {
-    __typename?: "UserProfile";
-    _id: string;
-    displayName: string;
-    lastName?: string | null;
-    firstName?: string | null;
+  chatInfo?: {
+    __typename?: "ChatInfo";
+    chatUserName?: string | null;
+    chatLogo?: string | null;
+    userList?: Array<{
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+    }> | null;
   } | null;
 };
 
@@ -2649,11 +2686,11 @@ export type DirectConversationsQuery = {
         __typename?: "ChatInfo";
         chatUserName?: string | null;
         chatLogo?: string | null;
-        userList: Array<{
+        userList?: Array<{
           __typename?: "UserProfile";
           _id: string;
           displayName: string;
-        }>;
+        }> | null;
       } | null;
     }>;
   };
@@ -2677,11 +2714,11 @@ export type OnCreateDirectMessagesSubscription = {
       __typename?: "ChatInfo";
       chatUserName?: string | null;
       chatLogo?: string | null;
-      userList: Array<{
+      userList?: Array<{
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
-      }>;
+      }> | null;
     } | null;
   };
 };
@@ -2714,7 +2751,6 @@ export type DirectMessageQuery = {
       content?: string | null;
       plainContent?: string | null;
       senderId?: string | null;
-      receiverId?: string | null;
       tenantId?: string | null;
       parentId?: string | null;
       totalReplies?: number | null;
@@ -2726,7 +2762,6 @@ export type DirectMessageQuery = {
         content?: string | null;
         plainContent?: string | null;
         senderId?: string | null;
-        receiverId?: string | null;
         tenantId?: string | null;
         parentId?: string | null;
         totalReplies?: number | null;
@@ -2826,12 +2861,15 @@ export type DirectMessageQuery = {
           lastName?: string | null;
           firstName?: string | null;
         } | null;
-        receiverInfo?: {
-          __typename?: "UserProfile";
-          _id: string;
-          displayName: string;
-          lastName?: string | null;
-          firstName?: string | null;
+        chatInfo?: {
+          __typename?: "ChatInfo";
+          chatUserName?: string | null;
+          chatLogo?: string | null;
+          userList?: Array<{
+            __typename?: "UserProfile";
+            _id: string;
+            displayName: string;
+          }> | null;
         } | null;
       }> | null;
       files?: Array<{
@@ -2929,12 +2967,15 @@ export type DirectMessageQuery = {
         lastName?: string | null;
         firstName?: string | null;
       } | null;
-      receiverInfo?: {
-        __typename?: "UserProfile";
-        _id: string;
-        displayName: string;
-        lastName?: string | null;
-        firstName?: string | null;
+      chatInfo?: {
+        __typename?: "ChatInfo";
+        chatUserName?: string | null;
+        chatLogo?: string | null;
+        userList?: Array<{
+          __typename?: "UserProfile";
+          _id: string;
+          displayName: string;
+        }> | null;
       } | null;
     }>;
   };
@@ -2953,7 +2994,6 @@ export type PostDirectMessageMutation = {
     content?: string | null;
     plainContent?: string | null;
     senderId?: string | null;
-    receiverId?: string | null;
     tenantId?: string | null;
     parentId?: string | null;
     totalReplies?: number | null;
@@ -2965,7 +3005,6 @@ export type PostDirectMessageMutation = {
       content?: string | null;
       plainContent?: string | null;
       senderId?: string | null;
-      receiverId?: string | null;
       tenantId?: string | null;
       parentId?: string | null;
       totalReplies?: number | null;
@@ -3065,12 +3104,15 @@ export type PostDirectMessageMutation = {
         lastName?: string | null;
         firstName?: string | null;
       } | null;
-      receiverInfo?: {
-        __typename?: "UserProfile";
-        _id: string;
-        displayName: string;
-        lastName?: string | null;
-        firstName?: string | null;
+      chatInfo?: {
+        __typename?: "ChatInfo";
+        chatUserName?: string | null;
+        chatLogo?: string | null;
+        userList?: Array<{
+          __typename?: "UserProfile";
+          _id: string;
+          displayName: string;
+        }> | null;
       } | null;
     }> | null;
     files?: Array<{
@@ -3168,12 +3210,15 @@ export type PostDirectMessageMutation = {
       lastName?: string | null;
       firstName?: string | null;
     } | null;
-    receiverInfo?: {
-      __typename?: "UserProfile";
-      _id: string;
-      displayName: string;
-      lastName?: string | null;
-      firstName?: string | null;
+    chatInfo?: {
+      __typename?: "ChatInfo";
+      chatUserName?: string | null;
+      chatLogo?: string | null;
+      userList?: Array<{
+        __typename?: "UserProfile";
+        _id: string;
+        displayName: string;
+      }> | null;
     } | null;
   } | null;
 };
@@ -3192,7 +3237,6 @@ export type OnDirectMessageSubscription = {
     content?: string | null;
     plainContent?: string | null;
     senderId?: string | null;
-    receiverId?: string | null;
     tenantId?: string | null;
     parentId?: string | null;
     totalReplies?: number | null;
@@ -3204,7 +3248,6 @@ export type OnDirectMessageSubscription = {
       content?: string | null;
       plainContent?: string | null;
       senderId?: string | null;
-      receiverId?: string | null;
       tenantId?: string | null;
       parentId?: string | null;
       totalReplies?: number | null;
@@ -3304,12 +3347,15 @@ export type OnDirectMessageSubscription = {
         lastName?: string | null;
         firstName?: string | null;
       } | null;
-      receiverInfo?: {
-        __typename?: "UserProfile";
-        _id: string;
-        displayName: string;
-        lastName?: string | null;
-        firstName?: string | null;
+      chatInfo?: {
+        __typename?: "ChatInfo";
+        chatUserName?: string | null;
+        chatLogo?: string | null;
+        userList?: Array<{
+          __typename?: "UserProfile";
+          _id: string;
+          displayName: string;
+        }> | null;
       } | null;
     }> | null;
     files?: Array<{
@@ -3407,12 +3453,15 @@ export type OnDirectMessageSubscription = {
       lastName?: string | null;
       firstName?: string | null;
     } | null;
-    receiverInfo?: {
-      __typename?: "UserProfile";
-      _id: string;
-      displayName: string;
-      lastName?: string | null;
-      firstName?: string | null;
+    chatInfo?: {
+      __typename?: "ChatInfo";
+      chatUserName?: string | null;
+      chatLogo?: string | null;
+      userList?: Array<{
+        __typename?: "UserProfile";
+        _id: string;
+        displayName: string;
+      }> | null;
     } | null;
   };
 };
@@ -3427,11 +3476,11 @@ export type ChatDetailsQuery = {
     __typename?: "ChatInfo";
     chatUserName?: string | null;
     chatLogo?: string | null;
-    userList: Array<{
+    userList?: Array<{
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
-    }>;
+    }> | null;
   };
 };
 
@@ -3443,14 +3492,14 @@ export type ChatUsersQuery = {
   __typename?: "Query";
   getAChatInfo: {
     __typename?: "ChatInfo";
-    userList: Array<{
+    userList?: Array<{
       __typename?: "UserProfile";
       _id: string;
       firstName?: string | null;
       lastName?: string | null;
       email?: string | null;
       displayName: string;
-    }>;
+    }> | null;
   };
 };
 
@@ -8651,24 +8700,23 @@ export const DirectMessageFragmentFragmentDoc = {
               ],
             },
           },
-          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "receiverInfo" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "lastName" } },
-                { kind: "Field", name: { kind: "Name", value: "firstName" } },
-              ],
-            },
-          },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           { kind: "Field", name: { kind: "Name", value: "parentId" } },
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "chatInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Chat" },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -8797,6 +8845,32 @@ export const DirectMessageFragmentFragmentDoc = {
                     ],
                   },
                 },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Chat" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "ChatInfo" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "chatUserName" } },
+          { kind: "Field", name: { kind: "Name", value: "chatLogo" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
               ],
             },
           },
@@ -8971,6 +9045,32 @@ export const DirectMessageFragmentDoc = {
     },
     {
       kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Chat" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "ChatInfo" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "chatUserName" } },
+          { kind: "Field", name: { kind: "Name", value: "chatLogo" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
       name: { kind: "Name", value: "DirectMessageFragment" },
       typeCondition: {
         kind: "NamedType",
@@ -9079,24 +9179,23 @@ export const DirectMessageFragmentDoc = {
               ],
             },
           },
-          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "receiverInfo" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "lastName" } },
-                { kind: "Field", name: { kind: "Name", value: "firstName" } },
-              ],
-            },
-          },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           { kind: "Field", name: { kind: "Name", value: "parentId" } },
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "chatInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Chat" },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -13715,6 +13814,32 @@ export const DirectMessageDocument = {
     },
     {
       kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Chat" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "ChatInfo" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "chatUserName" } },
+          { kind: "Field", name: { kind: "Name", value: "chatLogo" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
       name: { kind: "Name", value: "DirectMessageFragment" },
       typeCondition: {
         kind: "NamedType",
@@ -13823,24 +13948,23 @@ export const DirectMessageDocument = {
               ],
             },
           },
-          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "receiverInfo" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "lastName" } },
-                { kind: "Field", name: { kind: "Name", value: "firstName" } },
-              ],
-            },
-          },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           { kind: "Field", name: { kind: "Name", value: "parentId" } },
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "chatInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Chat" },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -14058,6 +14182,32 @@ export const PostDirectMessageDocument = {
     },
     {
       kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Chat" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "ChatInfo" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "chatUserName" } },
+          { kind: "Field", name: { kind: "Name", value: "chatLogo" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
       name: { kind: "Name", value: "DirectMessageFragment" },
       typeCondition: {
         kind: "NamedType",
@@ -14166,24 +14316,23 @@ export const PostDirectMessageDocument = {
               ],
             },
           },
-          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "receiverInfo" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "lastName" } },
-                { kind: "Field", name: { kind: "Name", value: "firstName" } },
-              ],
-            },
-          },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           { kind: "Field", name: { kind: "Name", value: "parentId" } },
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "chatInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Chat" },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -14429,6 +14578,32 @@ export const OnDirectMessageDocument = {
     },
     {
       kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Chat" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "ChatInfo" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "chatUserName" } },
+          { kind: "Field", name: { kind: "Name", value: "chatLogo" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
       name: { kind: "Name", value: "DirectMessageFragment" },
       typeCondition: {
         kind: "NamedType",
@@ -14537,24 +14712,23 @@ export const OnDirectMessageDocument = {
               ],
             },
           },
-          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "receiverInfo" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "lastName" } },
-                { kind: "Field", name: { kind: "Name", value: "firstName" } },
-              ],
-            },
-          },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           { kind: "Field", name: { kind: "Name", value: "parentId" } },
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "chatInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Chat" },
+                },
+              ],
+            },
+          },
         ],
       },
     },

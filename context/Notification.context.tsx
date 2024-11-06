@@ -117,7 +117,6 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
       if (!conversation) return;
 
       addConversation(cache, conversation, {
-        myself: id,
         space,
         room: room !== "room" ? room : "",
       });

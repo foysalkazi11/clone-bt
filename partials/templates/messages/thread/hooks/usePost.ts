@@ -43,11 +43,23 @@ const usePostMessage = (onReset: () => void, data: IUsePost) => {
   const [postMessage] = useMutation(CREATE_DIRECT_MESSAGE, {
     update(cache, { data }) {
       if (!data || !data?.createDirectMessage) return;
-      addDirectMessageToThread(cache, data?.createDirectMessage);
-      // addConversation(cache, data?.createDirectMessage, {
-      //   space: spaceId,
-      //   myself: id,
-      // });
+      const message = data?.createDirectMessage;
+      addDirectMessageToThread(cache, message);
+      addConversation(
+        cache,
+        {
+          __typename: "ChatData",
+          _id: data?.createDirectMessage._id,
+          senderId: id,
+          plainContent: message.content,
+          createdAt: message.createdAt,
+          chatInfo: message.chatInfo,
+        },
+        {
+          space: spaceId,
+          room: roomSlug,
+        },
+      );
     },
   });
   const [editMessage] = useMutation(EDIT_POST);
@@ -76,15 +88,11 @@ const usePostMessage = (onReset: () => void, data: IUsePost) => {
           displayName: name,
           __typename: "UserProfile",
         },
-        receiverId: receiver,
-        receiverInfo: {
-          __typename: "UserProfile",
-          _id: receiver!,
-          displayName: "Receiver Name",
-        },
         tenantId: "",
         parentId: selected.parent?._id ?? "",
         totalReplies: 0,
+        chatId: chatId,
+        chatInfo: null,
         replies: [],
       };
 
@@ -93,9 +101,9 @@ const usePostMessage = (onReset: () => void, data: IUsePost) => {
           variables: {
             input: { ...content, _id: editId },
           },
-          optimisticResponse: {
-            editAMessage: optimisticPost,
-          },
+          // optimisticResponse: {
+          //   editAMessage: optimisticPost,
+          // },
         });
       } else {
         postMessage({
