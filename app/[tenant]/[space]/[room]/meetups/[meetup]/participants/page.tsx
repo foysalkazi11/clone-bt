@@ -15,10 +15,12 @@ import TippyTooltip from "library/tippy";
 import createNumArray from "utils/arrar/createNumArray";
 import { useMeetup } from "@av-meetup-react/contexts";
 import { RemoteParticipant } from "livekit-client";
+import ParticipantList from "@atomic/pages/participants/partials/ParticipantList.component";
 
 const numberArr = createNumArray(10);
 
-const Participants = () => {
+const Participants = ({ params, searchParams }: PageProps) => {
+  const chatId = searchParams?.["chatId"];
   const { state } = useMeetup();
   return (
     <React.Fragment>
@@ -27,9 +29,13 @@ const Participants = () => {
         <IconButton variant="outline" icon={faMagnifyingGlass} />
       </Actionbar>
       <div className={styles.participantContainer}>
-        {state?.remoteParticipant?.map((participant, i) => (
-          <Participant key={i} participant={participant} />
-        ))}
+        {chatId ? (
+          <ParticipantList searchTerm={""} />
+        ) : (
+          state?.remoteParticipant?.map((participant, i) => (
+            <Participant key={i} participant={participant} />
+          ))
+        )}
       </div>
     </React.Fragment>
   );

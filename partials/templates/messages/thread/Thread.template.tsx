@@ -78,7 +78,7 @@ const MessageThread = (props: MessageThreadProps) => {
     GET_MESSAGE_STREAM,
     {
       variables,
-      skip: (profile as string) === "",
+      skip: (profile as string) === "" || chatId === "",
       notifyOnNetworkStatusChange: true,
       onCompleted(data) {
         /**
@@ -173,7 +173,7 @@ const MessageThread = (props: MessageThreadProps) => {
     handleReset,
     {
       selected,
-      receiver: profile as string,
+      receiver: (profile as string) || (chatId as string),
       memberId,
       messagePointer,
       meetup: meetup as string,
