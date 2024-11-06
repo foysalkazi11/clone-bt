@@ -9,6 +9,8 @@ import React, { Fragment, useState } from "react";
 import createNumArray from "utils/arrar/createNumArray";
 import Message from "@atomic/pages/direct-message/partials/Message.component";
 import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
+import TippyTooltip, { TippyPopover } from "library/tippy";
+import Tippy from "@tippyjs/react";
 
 const ConversationPage = () => {
   const params = useParams<Params & { profile?: string }>();
@@ -37,11 +39,15 @@ const ConversationPage = () => {
     <Fragment>
       <Actionbar title="Direct Messages">
         <div className="flex ai-center mr-20">
-          <Togglebutton
-            onChange={(e) => {
-              setShowAll(e.target.checked);
-            }}
-          />
+          <TippyTooltip content="View All">
+            <span>
+              <Togglebutton
+                onChange={(e) => {
+                  setShowAll(e.target.checked);
+                }}
+              />
+            </span>
+          </TippyTooltip>
         </div>
         <IconButton variant="outline" icon={faSearch} />
       </Actionbar>
