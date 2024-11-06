@@ -57,71 +57,37 @@ export const addConversation = (
   message: ConversationFragment,
   properties: {
     space: string;
-    myself: string;
+    room: string;
+    myself?: string;
   },
 ) => {
-  const { space, myself } = properties;
-
-  const conversations = cache.readQuery({
-    query: GET_CONVERSATION,
-    variables: {
-      input: {
-        space,
-        nextToken: "",
-        limit: 10,
-        remainingUsers: [],
-        room: "",
+  const { space, room } = properties;
+  cache.updateQuery(
+    {
+      query: GET_CONVERSATION,
+      variables: {
+        input: {
+          space,
+          room,
+          limit: 10,
+          nextToken: "",
+        },
       },
     },
-  });
-  if (!conversations) return;
-
-  // To check if the conversation already exists and if exist we are modifying immidiately to reduce time complexity
-  // let isExisting = false;
-  // const modifiedChats = conversations.listChatData.participants?.map(
-  //   (participant) => {
-  //     const participantId =
-  //       participant.receiverId === myself
-  //         ? participant.senderId
-  //         : participant.receiverId;
-
-  //     if (otherSelf === participantId) {
-  //       isExisting = true;
-  //       return {
-  //         __typename: message.__typename,
-  //         _id: message._id,
-  //         senderId: message.senderId,
-  //         senderInfo: message.senderInfo,
-  //         receiverId: message.receiverId,
-  //         receiverInfo: message.receiverInfo,
-  //         createdAt: message.createdAt,
-  //         plainContent: message.plainContent,
-  //       };
-  //     } else {
-  //       return participant;
-  //     }
-  //   },
-  // );
-
-  // cache.writeQuery({
-  //   query: GET_CONVERSATION,
-  //   variables: {
-  //     input: {
-  //       space: showAll ? "home" : ( ?? ""),
-  //       room: showAll ? "" : params.room !== "room" ? params.room : "",
-  //       limit: 10,
-  //       nextToken: "",
-  //     },
-  //   },
-  //   data: {
-  //     listChatsUsers: {
-  //       ...conversations.listChatsUsers,
-  //       participants: isExisting
-  //         ? modifiedChats
-  //         : [...conversations.listChatsUsers.participants, message],
-  //     },
-  //   },
-  // });
+    (data) => {
+      if (!data) return;
+      let existingConversations = data.listChatData.participants.filter(
+        (conversation) => conversation.chatId !== message.chatId,
+      );
+      return {
+        ...data,
+        listChatData: {
+          ...data.listChatData,
+          participants: [message, ...existingConversations],
+        },
+      };
+    },
+  );
 };
 
 export function addDirectMessageToThread(

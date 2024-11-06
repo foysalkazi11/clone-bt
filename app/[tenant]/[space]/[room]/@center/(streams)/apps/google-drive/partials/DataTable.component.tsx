@@ -160,7 +160,7 @@ const columns = [
                       headers: {
                         Authorization: token,
                         Tenant: tenant,
-                        "x-google-drive-email": searchParams.get("email"),
+                        "x-service-app-id": searchParams.get("email"),
                       },
                     },
                   );
@@ -181,7 +181,7 @@ const columns = [
                     headers: {
                       Authorization: token,
                       Tenant: tenant,
-                      "x-google-drive-email": searchParams.get("email"),
+                      "x-service-app-id": searchParams.get("email"),
                     },
                   },
                 );

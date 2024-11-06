@@ -1,6 +1,7 @@
 import React from "react";
 import { Client } from "@notionhq/client";
 import { NotionCompatAPI } from "notion-compat";
+import { headers } from "next/headers";
 import Preview from "./partials/Preview";
 
 // core styles shared by all of react-notion-x (required)
@@ -22,7 +23,9 @@ interface NotionEmbedProps {
 }
 const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
   const { workspace, page } = searchParams;
-  const { token } = useUser();
+  const headersList = headers();
+  const token = headersList.get("token");
+
   if (!workspace || !page) return null;
 
   const data = await axios.get("notion/token", {

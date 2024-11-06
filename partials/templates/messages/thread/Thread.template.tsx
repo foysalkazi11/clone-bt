@@ -179,7 +179,7 @@ const MessageThread = (props: MessageThreadProps) => {
       meetup: meetup as string,
       chatId: chatId || (profile as string),
     },
-    variables,
+    // variables,
   );
 
   const modal = useModal();

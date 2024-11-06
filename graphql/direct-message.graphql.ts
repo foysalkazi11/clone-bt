@@ -34,13 +34,13 @@ gql(`
       ...Content
     }
     meetInfo {
-     ...MeetupFragment
+      ...MeetupFragment
     }
     replySiblingParentId {
       senderInfo {
         displayName
-      lastName
-      firstName
+        lastName
+        firstName
       }
     }
     emojis {
@@ -48,13 +48,6 @@ gql(`
     }
     senderId
     senderInfo {
-      _id
-     displayName
-      lastName
-      firstName
-    }
-    receiverId
-    receiverInfo {
       _id
       displayName
       lastName
@@ -64,6 +57,9 @@ gql(`
     parentId
     totalReplies
     chatId
+    chatInfo {
+      ...Chat
+    }
   }
   fragment DirectMessage on Message {
     ...DirectMessageFragment

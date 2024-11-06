@@ -40,7 +40,7 @@ const NotificationContext = createContext<INotificationContext>({
 const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
   const { id } = useUser();
   const { id: tenantId } = useTenant();
-  const { space } = useParams<Params>();
+  const { space, room } = useParams<Params>();
 
   const router = useRouter();
   const [notification, setNotification] = useState(DEFAULT_NOTIFICATION);
@@ -116,7 +116,10 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
       const conversation = data.data?.onCreateDirectMessages;
       if (!conversation) return;
 
-      addConversation(cache, conversation, { myself: id, space });
+      addConversation(cache, conversation, {
+        space,
+        room: room !== "room" ? room : "",
+      });
 
       // Sidemenu count update
       setNotification((prev) => ({
