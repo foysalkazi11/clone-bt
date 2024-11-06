@@ -29,6 +29,7 @@ export interface AVMeetup {
   duration?: number;
   spaceId: string;
   tenantId: string;
+  roomId: string;
   recurring: boolean;
   recurrence?: MeetupRecurrence;
   metadata?: Record<string, string>;
