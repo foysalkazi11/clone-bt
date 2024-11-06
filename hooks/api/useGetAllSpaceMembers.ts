@@ -4,7 +4,7 @@ import { PaginationState } from "@tanstack/react-table";
 import { FileBundleSortEnum } from "@type/graphql";
 import { useRoom } from "context/Room.context";
 import { useSpace } from "context/Space.context";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import React from "react";
 
 const useGetAllSpaceMembers = (
@@ -12,6 +12,8 @@ const useGetAllSpaceMembers = (
   sortBy: FileBundleSortEnum = FileBundleSortEnum.Ascending,
 ) => {
   const { profile } = useParams();
+  const queryParams = useSearchParams();
+  const chatId = queryParams.get("chatId");
   const [page, setPage] = React.useState(1);
   // const [{ pageIndex, pageSize }, setPagination] = React.useState<PaginationState>({
   //   pageIndex: 1,
@@ -27,7 +29,7 @@ const useGetAllSpaceMembers = (
       roomId,
       searchTerm,
       sortBy,
-      chatId: profile as string,
+      chatId: (profile as string) || chatId,
     },
   });
   const onFetchMore = (pageNo: number | undefined | null = 0) => {

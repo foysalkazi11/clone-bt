@@ -21,7 +21,7 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 
 type Panels = "ParticipantList" | "InviteParticipant";
 
-const ParticipantsPage = ({ params }: PageProps) => {
+const ParticipantsPage = ({ params, searchParams }: PageProps) => {
   const [panel, setPanel] = useState<Panels>("ParticipantList");
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -30,7 +30,7 @@ const ParticipantsPage = ({ params }: PageProps) => {
   const router = useRouter();
   const pathname = usePathname();
   const { slug: roomId = "", isRoom, isPrivate } = useRoom();
-  const { profile } = useParams<{ profile?: string }>();
+  const profile = params?.profile || searchParams?.["chatId"];
 
   const updatePanel = (panel: Panels) => {
     setPanel(panel);

@@ -1,4 +1,4 @@
-import { useQuery } from "@apollo/client";
+import { useQuery, WatchQueryFetchPolicy } from "@apollo/client";
 import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
 import {
   Exact,
@@ -14,10 +14,11 @@ const useSpaceMessage = (
   variables: TSpaceMessageQuery,
   notifyOnNetworkStatusChange: boolean = false,
   onCompleted: TOnCompleted = () => {},
+  fetchPolicy?: WatchQueryFetchPolicy | undefined,
 ) => {
   const { data, loading, fetchMore, subscribeToMore } = useQuery(
     GET_SPACE_MESSAGES,
-    { variables, notifyOnNetworkStatusChange, onCompleted },
+    { variables, notifyOnNetworkStatusChange, onCompleted, fetchPolicy },
   );
 
   return { data, loading, fetchMore, subscribeToMore };

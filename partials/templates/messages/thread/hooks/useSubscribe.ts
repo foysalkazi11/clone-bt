@@ -4,18 +4,20 @@ import { SUBSCRIBE_TO_DIRECT_MESSAGE } from "@graphql/direct-message.graphql";
 import { OnDirectMessageSubscription } from "@type/graphql";
 import { useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 
 const useSubscribe = (subscribeToMore: any) => {
   const { profile } = useParams<{ profile: string }>();
+  const queryParams = useSearchParams();
+  const chatId = queryParams.get("chatId");
   const { id: receiverId } = useUser();
   const { id: tenantId } = useTenant();
   const { cache } = useApolloClient();
   const onSubscribe = useCallback(() => {
     subscribeToMore({
       document: SUBSCRIBE_TO_DIRECT_MESSAGE,
-      variables: { tenantId, chatId: profile },
+      variables: { tenantId, chatId: profile || chatId },
       //@ts-ignore -> For not returning anything in updateQuery
       updateQuery: (prev, { subscriptionData }) => {
         if (!subscriptionData) return prev;
@@ -29,7 +31,7 @@ const useSubscribe = (subscribeToMore: any) => {
         addDirectMessageToThread(cache, message);
       },
     });
-  }, [cache, profile, receiverId, subscribeToMore, tenantId]);
+  }, [cache, profile, receiverId, subscribeToMore, tenantId, chatId]);
   return onSubscribe;
 };
 

@@ -19,7 +19,7 @@ const InvitePage = () => {
       chatId: profile,
     },
     onCompleted(data) {
-      setUsers(data.getAChatInfo.userList);
+      setUsers(data.getAChatInfo.userList || []);
     },
   });
   const { startConversation } = useStartConversation();

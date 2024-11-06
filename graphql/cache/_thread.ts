@@ -27,6 +27,7 @@ export const QUERY_POLICIES = {
       "$parentId",
       "$blogId",
       "$meetId",
+      "$meetFilter",
     ],
     merge(existing: any, incoming: any, { args }: any) {
       if (args.input.parentId) {

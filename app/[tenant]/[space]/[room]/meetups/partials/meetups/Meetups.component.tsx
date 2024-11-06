@@ -27,6 +27,7 @@ import routes from "routes";
 import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
 import PastMeetups from "./partials/past/PastMeetups.component";
 import { AVMeetupType } from "@av-meetup-core/enums";
+import CurrentMeetups from "./partials/current/CurrentMeetups.component";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -71,10 +72,10 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
     }
   }, [space, service]);
 
-  React.useEffect(() => {
-    handleGetMeetups();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // React.useEffect(() => {
+  //   handleGetMeetups();
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, []);
 
   return (
     <div className={styles.meetups}>
@@ -100,24 +101,22 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
           }}
         />
         <div className={styles.meetups__items}>
-          {toggler ? (
-            meetups?.map((meetup) => {
-              return (
-                <SingleMeetup
-                  key={meetup.id}
-                  meetup={meetup}
-                  changePanel={changePanel}
-                />
-              );
-            })
-          ) : (
-            <PastMeetups />
-          )}
+          {toggler ? <CurrentMeetups /> : <PastMeetups />}
         </div>
       </div>
     </div>
   );
 };
+
+//  meetups?.map((meetup) => {
+//               return (
+//                 <SingleMeetup
+//                   key={meetup.id}
+//                   meetup={meetup}
+//                   changePanel={changePanel}
+//                 />
+//               );
+//             })
 
 type SingleMeetupProps = MeetupProps & { meetup: MeetupType };
 
