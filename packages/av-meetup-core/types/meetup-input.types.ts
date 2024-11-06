@@ -19,6 +19,7 @@ export interface MeetupRecurrenceDto {
 
 export interface FilterOptionsInput {
   spaceId?: string;
+  roomId?: string;
   status?: AVMeetupModeStatus[];
   startTime?: Date;
   endTime?: Date;
@@ -37,6 +38,7 @@ export interface CreateMeetupParticipantInput {
 // Updated interface using enums
 export interface CreateMeetupInput {
   spaceId: string | undefined;
+  roomId?: string;
   title?: string;
   description?: string;
   everyone?: boolean;

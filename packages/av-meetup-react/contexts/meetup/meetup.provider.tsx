@@ -12,14 +12,14 @@ import {
   Track,
 } from "livekit-client";
 
-import { BehaviorSubject, Observable } from "rxjs";
+import { BehaviorSubject, Observable, Subject } from "rxjs";
 import {
-  AVPermissions,
   AVSessionUpdateState,
   AVStorageMap,
   CanvasAction,
   LeaveMeetupResponse,
   MeetupActions,
+  MeetupLiveSubject,
   MeetupParticipantMetadata,
   MeetupState,
 } from "../../types";
@@ -28,8 +28,11 @@ import { MeetupContext } from "./meetup.context";
 import { MeetupService } from "@av-meetup-core/services";
 import { JoinMeetupResponse } from "@av-meetup-core/schemas";
 import { BrowserStorage } from "@av-meetup-core/utility";
-import { AVMeetup, ChangeLayoutInput } from "@av-meetup-core/types";
-import { usePreviewActions } from "@av-meetup-react/contexts";
+import {
+  AVMeetup,
+  AVPermissions,
+  ChangeLayoutInput,
+} from "@av-meetup-core/types";
 
 interface MeetupProviderProps {
   token: string;
@@ -69,6 +72,7 @@ export class MeetupProvider extends Component<
     permissions: {
       canAddParticipants: false,
       canRemoveParticipants: false,
+      canCloseMeetForAll: false,
       canEnableCamera: false,
       canDisableCamera: false,
       canEnableMicrophone: false,
@@ -95,6 +99,9 @@ export class MeetupProvider extends Component<
   private readonly meetupService: MeetupService;
   canvasSubject: BehaviorSubject<CanvasAction | undefined>;
   canvasObserver: Observable<CanvasAction | undefined>;
+  subjects: MeetupLiveSubject = {
+    roomDisconnect: new Subject<string>(),
+  };
   get room() {
     return this.state.externalState.room;
   }
@@ -883,9 +890,14 @@ export class MeetupProvider extends Component<
     this.attachRoomListeners(room);
   };
 
+  disconnectHandler = () => {
+    this.subjects.roomDisconnect.next("disconnect");
+  };
+
   attachRoomListeners(room: Room) {
     room
       .on(RoomEvent.Connected, this.onParticipantsChanged)
+      .on(RoomEvent.Disconnected, this.disconnectHandler)
       .on(RoomEvent.ParticipantConnected, this.onParticipantsChanged)
       .on(RoomEvent.ParticipantDisconnected, this.onParticipantsChanged)
       .on(RoomEvent.TrackMuted, this.onParticipantsChanged)
@@ -908,6 +920,7 @@ export class MeetupProvider extends Component<
   detachRoomListeners(room: Room) {
     room
       .off(RoomEvent.Connected, this.onParticipantsChanged)
+      .off(RoomEvent.Disconnected, this.disconnectHandler)
       .off(RoomEvent.ParticipantConnected, this.onParticipantsChanged)
       .off(RoomEvent.ParticipantDisconnected, this.onParticipantsChanged)
       .off(RoomEvent.TrackMuted, this.onParticipantsChanged)
@@ -1133,112 +1146,131 @@ export class MeetupProvider extends Component<
   };
 
   enableCamera = async () => {
-    const { room } = this.state.externalState;
-    await this.setVideoTracks();
-    if (room && this.isConnected) {
-      if (this.state.permissions.canEnableCamera) {
-        await room.localParticipant.setCameraEnabled(true);
-        this.setState((prevState) => ({
-          externalState: {
-            ...prevState.externalState,
+    if (this.state.permissions.canEnableCamera) {
+      const { room } = this.state.externalState;
+      await this.setVideoTracks();
+      if (room && this.isConnected) {
+        if (this.state.permissions.canEnableCamera) {
+          await room.localParticipant.setCameraEnabled(true);
+          this.setState((prevState) => ({
+            externalState: {
+              ...prevState.externalState,
+              isCameraEnabled: true,
+            },
+          }));
+          this.updateSessionState({
             isCameraEnabled: true,
-          },
-        }));
-        this.updateSessionState({
-          isCameraEnabled: true,
-        });
-        console.log("🚀 ~ Camera enabled");
+          });
+          console.log("🚀 ~ Camera enabled");
+        }
       }
+    } else {
+      console.log("You do not have permission to enable the camera");
     }
   };
 
   disableCamera = async () => {
-    const { room } = this.state.externalState;
+    if (this.state.permissions.canDisableCamera) {
+      const { room } = this.state.externalState;
 
-    if (room && this.isConnected) {
-      if (this.state.permissions.canDisableCamera) {
-        await room.localParticipant.setCameraEnabled(false);
-        const localTracks = this.state.externalState.localTracks.filter(
-          (track) => track.kind !== Track.Kind.Video,
-        );
-        this.updateSessionState({
-          isCameraEnabled: false,
-        });
-
-        this.setState((prevState) => ({
-          externalState: {
-            ...prevState.externalState,
-            localTracks, // Update without video track
+      if (room && this.isConnected) {
+        if (this.state.permissions.canDisableCamera) {
+          await room.localParticipant.setCameraEnabled(false);
+          const localTracks = this.state.externalState.localTracks.filter(
+            (track) => track.kind !== Track.Kind.Video,
+          );
+          this.updateSessionState({
             isCameraEnabled: false,
-          },
-        }));
-        console.log("🚀 ~ Camera disabled");
+          });
+
+          this.setState((prevState) => ({
+            externalState: {
+              ...prevState.externalState,
+              localTracks, // Update without video track
+              isCameraEnabled: false,
+            },
+          }));
+          console.log("🚀 ~ Camera disabled");
+        }
       }
+    } else {
+      console.log("You do not have the permission to disable the camera");
     }
   };
 
   enableMicrophone = async () => {
-    const { room } = this.state.externalState;
-    await this.setAudioTracks();
-    if (room && this.isConnected) {
-      if (this.state.permissions.canEnableMicrophone) {
-        await room.localParticipant.setMicrophoneEnabled(true);
+    if (this.state.permissions.canEnableMicrophone) {
+      const { room } = this.state.externalState;
+      await this.setAudioTracks();
+      if (room && this.isConnected) {
+        if (this.state.permissions.canEnableMicrophone) {
+          await room.localParticipant.setMicrophoneEnabled(true);
 
-        console.log("setting session in enable Microphone for microphone");
-        this.setState((prevState) => ({
-          externalState: {
-            ...prevState.externalState,
+          console.log("setting session in enable Microphone for microphone");
+          this.setState((prevState) => ({
+            externalState: {
+              ...prevState.externalState,
+              isMicrophoneEnabled: true,
+            },
+          }));
+          this.updateSessionState({
             isMicrophoneEnabled: true,
-          },
-        }));
-        this.updateSessionState({
-          isMicrophoneEnabled: true,
-        });
-        console.log("🚀 ~ Microphone enabled");
+          });
+          console.log("🚀 ~ Microphone enabled");
+        }
       }
+    } else {
+      console.log("You do not have the permission to enable the Microphone");
     }
   };
 
   disableMicrophone = async () => {
-    const { room } = this.state.externalState;
-
-    if (room && this.isConnected) {
-      if (this.state.permissions.canDisableMicrophone) {
-        await room.localParticipant.setMicrophoneEnabled(false);
-        const localTracks = this.state.externalState.localTracks.filter(
-          (track) => track.kind !== Track.Kind.Audio,
-        );
-        console.log("setting session in disable microhpone for microphone");
-        this.setState((prevState) => ({
-          externalState: {
-            ...prevState.externalState,
-            localTracks,
+    if (this.state.permissions.canDisableMicrophone) {
+      const { room } = this.state.externalState;
+      if (room && this.isConnected) {
+        if (this.state.permissions.canDisableMicrophone) {
+          await room.localParticipant.setMicrophoneEnabled(false);
+          const localTracks = this.state.externalState.localTracks.filter(
+            (track) => track.kind !== Track.Kind.Audio,
+          );
+          console.log("setting session in disable microhpone for microphone");
+          this.setState((prevState) => ({
+            externalState: {
+              ...prevState.externalState,
+              localTracks,
+              isMicrophoneEnabled: false,
+            },
+          }));
+          this.updateSessionState({
             isMicrophoneEnabled: false,
-          },
-        }));
-        this.updateSessionState({
-          isMicrophoneEnabled: false,
-        });
-        console.log("🚀 ~ Microphone disabled");
+          });
+          console.log("🚀 ~ Microphone disabled");
+        }
       }
+    } else {
+      console.log("You do not have the permission to disable the Microphone");
     }
   };
 
   enableScreenShare = async () => {
-    console.log("🚀 ~ screen share enabled");
+    if (this.state.permissions.canShareScreen) {
+      console.log("🚀 ~ screen share enabled");
 
-    const { room } = this.state.externalState;
+      const { room } = this.state.externalState;
 
-    if (room && this.isConnected) {
-      if (this.state.permissions.canShareScreen) {
-        await room.localParticipant.setScreenShareEnabled(true);
-        this.setState((prevState) => ({
-          externalState: {
-            ...prevState.externalState,
-            isScreenShared: true,
-          },
-        }));
+      if (room && this.isConnected) {
+        if (this.state.permissions.canShareScreen) {
+          await room.localParticipant.setScreenShareEnabled(true);
+          this.setState((prevState) => ({
+            externalState: {
+              ...prevState.externalState,
+              isScreenShared: true,
+            },
+          }));
+        }
       }
+    } else {
+      console.log("You do not have the permission to share the screen");
     }
   };
   disableScreenShare = async () => {
@@ -1319,7 +1351,11 @@ export class MeetupProvider extends Component<
   };
 
   exitForAll = async (meetupId: string) => {
-    await this.meetupService.exitForAll(meetupId);
+    if (this.state.permissions.canCloseMeetForAll) {
+      await this.meetupService.exitForAll(meetupId);
+    } else {
+      console.log("Only owner can close the meeting for all");
+    }
   };
 
   async changeLayout(data: ChangeLayoutInput): Promise<AVMeetup> {
@@ -1339,6 +1375,7 @@ export class MeetupProvider extends Component<
           observers: {
             canvas: this.canvasObserver,
           },
+          subjects: this.subjects,
           service: this.meetupService,
         }}
       >

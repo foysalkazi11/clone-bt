@@ -48,6 +48,7 @@ export interface AVParticipant {
 export type AVPermissions = {
   canAddParticipants: boolean;
   canRemoveParticipants: boolean;
+  canCloseMeetForAll: boolean;
   canEnableCamera: boolean;
   canDisableCamera: boolean;
   canEnableMicrophone: boolean;
