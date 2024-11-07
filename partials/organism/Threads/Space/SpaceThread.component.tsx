@@ -33,7 +33,7 @@ import { getTenantImage } from "configs/images";
 import Picture from "@atomic/atoms/Picture.component";
 
 const SpaceThread = () => {
-  const { profile = "" } = useParams<MessageParams>();
+  const { profile = "", tenant } = useParams<MessageParams>();
 
   const searchParams = useSearchParams();
   const memberId = searchParams.get(SearchParams.MEMBER_ID) ?? "";
@@ -217,7 +217,7 @@ const SpaceThread = () => {
   const banner = React.useMemo(() => {
     let url = "";
     if (isHome) {
-      url = getTenantImage("hub", id);
+      url = getTenantImage("hub", tenant);
     } else if (!isHome && id && !isRoom) {
       url = space.banner || "";
     } else if (isRoom) {

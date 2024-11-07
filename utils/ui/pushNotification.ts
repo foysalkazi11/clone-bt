@@ -5,7 +5,7 @@ interface Notification {
   data?: NotificationOptions["data"];
   /** To maintain id of the notification so that if a new notification comes with this same tag the previous one would be replaced instead of appearing on top */
   tag?: string;
-  onClick?: (data: NotificationOptions["data"]) => void;
+  onClick?: (data: NotificationOptions["data"] & { sound?: string }) => void;
 }
 
 function pushNotification(
@@ -44,6 +44,8 @@ function pushNotification(
           icon,
           tag,
           data,
+          //@ts-ignore
+          sound: "https://www.soundjay.com/misc/sounds/bell-ringing-01.mp3",
           ...options,
         });
       }
