@@ -29,6 +29,7 @@ export interface AVMeetup {
   duration?: number;
   spaceId: string;
   tenantId: string;
+  roomId: string;
   recurring: boolean;
   recurrence?: MeetupRecurrence;
   metadata?: Record<string, string>;
@@ -48,6 +49,7 @@ export interface AVParticipant {
 export type AVPermissions = {
   canAddParticipants: boolean;
   canRemoveParticipants: boolean;
+  canCloseMeetForAll: boolean;
   canEnableCamera: boolean;
   canDisableCamera: boolean;
   canEnableMicrophone: boolean;

@@ -13,6 +13,7 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useMeetupContext } from "context/Meetup.context";
 import useJoinMeetup from "../hooks/useJoinMeetup";
 import MeetupUserInfoBar from "@atomic/molecules/meetupUserInfoBar/MeetupUserInfoBar.component";
+import { useRoomDisconnect } from "@av-meetup-react/hooks";
 
 type TParticipantLayout = "normal" | "screenShare" | "presenter" | "focus";
 
@@ -53,6 +54,9 @@ const Layout = () => {
   const [layoutMode, setLayoutMode] =
     React.useState<TParticipantLayout>("normal");
 
+  useRoomDisconnect(() => {
+    console.log("disconnected");
+  });
   //   const activeLayout = React.useMemo<TParticipantLayout>(() => {
   //     let layout: TParticipantLayout = "normal";
 

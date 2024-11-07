@@ -1,18 +1,22 @@
 "use client";
 
 import { createContext } from "react";
-import { Observable } from "rxjs";
+import { Observable, Subject } from "rxjs";
 import {
-  AVPermissions,
   CanvasAction,
   MeetupActions,
   MeetupLiveObserver,
+  MeetupLiveSubject,
   MeetupState,
 } from "../../types";
 
 import { MeetupService } from "@av-meetup-core/services";
 import { JoinMeetupResponse } from "@av-meetup-core/schemas";
-import { AVMeetup, ChangeLayoutInput } from "@av-meetup-core/types";
+import {
+  AVMeetup,
+  AVPermissions,
+  ChangeLayoutInput,
+} from "@av-meetup-core/types";
 
 const defaultState: MeetupState = {
   isAuthenticated: false,
@@ -39,6 +43,7 @@ export interface MeetupContextType {
   actions: MeetupActions;
   permissions: AVPermissions;
   observers: MeetupLiveObserver;
+  subjects: MeetupLiveSubject;
   service?: Omit<MeetupService, "joinMeetup" | "exitForAll" | "changeLayout">;
 }
 
@@ -103,6 +108,7 @@ const defaultActions: MeetupActions = {
 const defaultPermissions = {
   canAddParticipants: false,
   canRemoveParticipants: false,
+  canCloseMeetForAll: false,
   canEnableCamera: false,
   canDisableCamera: false,
   canEnableMicrophone: false,
@@ -126,5 +132,8 @@ export const MeetupContext = createContext<MeetupContextType>({
   permissions: defaultPermissions,
   observers: {
     canvas: new Observable<CanvasAction>(),
+  },
+  subjects: {
+    roomDisconnect: new Subject<string>(),
   },
 });

@@ -113,9 +113,11 @@ const MeetupMirror = ({ params }: PageProps) => {
           variant="outlined"
         >
           <TabContent id="Mirror" value={tabValue}>
-            <PreviewProvider>
-              <Mirror joinNow={handleJoinMeet} />
-            </PreviewProvider>
+            {!!mirrorId && (
+              <PreviewProvider>
+                <Mirror joinNow={handleJoinMeet} />
+              </PreviewProvider>
+            )}
           </TabContent>
           <TabContent id="Peek" value={tabValue}>
             {idTokenString && mirrorId ? (

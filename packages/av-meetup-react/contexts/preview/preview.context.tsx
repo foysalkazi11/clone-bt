@@ -1,9 +1,8 @@
-import { createContext } from 'react';
+import { createContext } from "react";
 import { PreviewActions, PreviewState } from "@av-meetup-react/types";
 
 // Define a default state and actions
 const defaultPreviewState: PreviewState = {
-  room: undefined,
   isCameraEnabled: false,
   isMicrophoneEnabled: false,
   activeDeviceMap: {
