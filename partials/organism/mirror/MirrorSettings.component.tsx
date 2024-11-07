@@ -1,5 +1,5 @@
 "usa client";
-import React, { useCallback } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import styles from "./Mirror.module.scss";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGear, faPlay } from "@fortawesome/pro-solid-svg-icons";
@@ -44,6 +44,7 @@ type MirrorSettingsProps = {
 };
 
 const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const { videoInputDevices } = useVideoInputDevices();
   const { audioInputDevices } = useAudioInputDevices();
   const { audioOutputDevices } = useAudioOutputDevices();
@@ -73,6 +74,14 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
     string | undefined
   >(state.activeDeviceMap.speaker || "");
 
+  useEffect(() => {
+    if (audioRef.current) {
+      if (state.activeDeviceMap.speaker) {
+        audioRef.current.setSinkId(state.activeDeviceMap.speaker);
+      }
+    }
+  }, [state.activeDeviceMap.speaker]);
+
   const handleCameraChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const deviceId = event.target.value;
     setSelectedVideoDevice(deviceId);
@@ -91,6 +100,18 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
     setSelectedSpeakerDevice(deviceId);
     //actions.switchMicrophoneDevice(deviceId); // change microphone to speaker device
   };
+
+  const checkSpeakerStart = useCallback(() => {
+    if (audioRef.current && audioRef.current.paused) {
+      audioRef.current.play();
+    }
+  }, []);
+
+  const checkSpeakerStop = useCallback(() => {
+    if (audioRef.current && !audioRef.current.paused) {
+      audioRef.current.pause();
+    }
+  }, []);
 
   const router = useRouter();
   const methods = useForm({
@@ -154,7 +175,7 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
         />
 
         <div className={styles.mirrorSettingsContainer__singleSetting__checker}>
-          <Wave isSpeaking={false} />
+          <Wave audioLevel={state.microphoneLevel} />
         </div>
       </div>
 
@@ -174,10 +195,16 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
 
         <div className={styles.mirrorSettingsContainer__singleSetting__checker}>
           <IconButton
+            onClick={checkSpeakerStart}
             size={36}
             icon={faPlay}
             variant="outline"
             iconColor="primary"
+          />
+          <audio
+            ref={audioRef}
+            style={{ display: "none" }}
+            src="/check-speaker.mp3"
           />
         </div>
       </div>

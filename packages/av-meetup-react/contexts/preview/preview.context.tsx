@@ -23,7 +23,6 @@ const defaultPreviewActions: PreviewActions = {
   switchMicrophoneDevice: async () => {},
   switchSpeakerDevice: async () => {},
   exitPreview: () => {},
-  checkSpeaker: () => {},
 };
 
 const PreviewContext = createContext<{

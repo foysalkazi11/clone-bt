@@ -1,4 +1,4 @@
-import { LocalTrack, Room, Track } from "livekit-client";
+import { LocalTrack, Track } from "livekit-client";
 
 interface ActiveDeviceMap {
   microphone: string;
@@ -23,5 +23,4 @@ export interface PreviewActions {
   switchMicrophoneDevice(deviceId: string): void;
   switchSpeakerDevice(deviceId: string): void;
   exitPreview(): void;
-  checkSpeaker(): void;
 }

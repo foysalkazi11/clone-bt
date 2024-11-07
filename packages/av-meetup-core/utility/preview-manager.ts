@@ -13,10 +13,11 @@ import { ActiveDeviceMap } from "@av-meetup-core/types";
 import { v4 as uuidV4 } from "uuid";
 
 export class PreviewManager {
-  private readonly id = uuidV4();
+  readonly id = uuidV4();
   private readonly room: Room;
   private readonly storage: BrowserStorage<AVStorageMap>;
   private state: "none" | "started" | "stopped" = "none";
+  private readonly lockKey = "preview-operations-lock";
   tracks: BehaviorSubject<LocalTrack<Track.Kind>[]>;
   cameraEnabled: BehaviorSubject<boolean>;
   microphoneEnabled: BehaviorSubject<boolean>;
@@ -150,23 +151,21 @@ export class PreviewManager {
   }
 
   async startPreview() {
-    return navigator.locks.request("start-preview", async () => {
+    return navigator.locks.request(this.lockKey, async () => {
       if (this.state === "started") {
         return;
       }
       this.state = "started";
       this.updateStateFromStorage();
       const tracksOptions = await this.getDefaultTracksOptions();
-      console.log(
-        `[${this.id}] -- startPreview => tracksOptions => `,
-        tracksOptions,
-      );
 
-      const tracks =
-        await this.room.localParticipant.createTracks(tracksOptions);
-      console.log(`[${this.id}] -- startPreview => tracks => `, tracks);
+      if (tracksOptions.audio || tracksOptions.video) {
+        const tracks =
+          await this.room.localParticipant.createTracks(tracksOptions);
 
-      this.tracks.next(tracks);
+        this.tracks.next(tracks);
+      }
+
       this.updateStateToStorage();
     });
   }
@@ -178,6 +177,8 @@ export class PreviewManager {
 
     const audioContext = new window.AudioContext();
     const analyser = audioContext.createAnalyser();
+    analyser.smoothingTimeConstant = 0.8;
+    analyser.fftSize = 256;
     const source = audioContext.createMediaStreamSource(track.mediaStream);
     source.connect(analyser);
 
@@ -188,7 +189,8 @@ export class PreviewManager {
       analyser.getByteFrequencyData(dataArray);
       const average =
         dataArray.reduce((acc, value) => acc + value, 0) / bufferLength;
-      const level = average / 256; // Normalize the level to a range of 0-1
+      const gainAdjustedLevel = Math.min(average * 2, 255); // Apply a gain of 2 for louder readings
+      const level = gainAdjustedLevel / 256; // Normalize between 0 and 1
       this.microphoneLevel.next(level);
       requestAnimationFrame(updateLevel);
     };
@@ -203,7 +205,7 @@ export class PreviewManager {
   }
 
   async stopPreview() {
-    return navigator.locks.request("stop-preview", async () => {
+    return navigator.locks.request(this.lockKey, async () => {
       if (this.state === "stopped") {
         return;
       }
@@ -216,49 +218,48 @@ export class PreviewManager {
   }
 
   private async stopTrack(track: LocalTrack<Track.Kind>) {
-    return navigator.locks.request("stop-track", async () => {
-      if (track) {
-        track.stop();
-      }
-    });
+    if (track) {
+      track.stop();
+    }
   }
 
   async setCameraEnabled(enabled: boolean) {
-    return navigator.locks.request("set-media-state", async () => {
+    return navigator.locks.request(this.lockKey, async () => {
       this.cameraEnabled.next(enabled);
       let tracks = this.tracks.value;
       let activeDeviceMap = this.activeDeviceMap.value;
       if (enabled) {
+        const options: CreateLocalTracksOptions = {};
         const devices = await this.getDevices();
         const currentDevice = devices.videoInput.find(
           (item) => item.deviceId === activeDeviceMap.camera,
         );
         if (currentDevice) {
           activeDeviceMap.camera = currentDevice.deviceId;
-          const newTracks = await this.room.localParticipant.createTracks({
-            video: { deviceId: { exact: currentDevice.deviceId } },
-          });
-          tracks = [...tracks, ...newTracks];
+          options.video = { deviceId: { exact: currentDevice.deviceId } };
         } else {
           const firstDevice = devices.videoInput.length
             ? devices.videoInput[0]
             : undefined;
           if (firstDevice) {
             activeDeviceMap.camera = firstDevice.deviceId;
-            const newTracks = await this.room.localParticipant.createTracks({
-              video: { deviceId: { exact: firstDevice.deviceId } },
-            });
-            tracks = [...tracks, ...newTracks];
+            options.video = { deviceId: { exact: firstDevice.deviceId } };
           } else {
             this.cameraEnabled.next(false);
           }
+        }
+
+        if (options.video) {
+          const newTracks =
+            await this.room.localParticipant.createTracks(options);
+          tracks = [...tracks, ...newTracks];
         }
       } else {
         const videoTrack = tracks.find(
           (item) => item.kind === Track.Kind.Video,
         );
         if (videoTrack) {
-          tracks = tracks.filter((track) => track === videoTrack);
+          tracks = tracks.filter((track) => track !== videoTrack);
           await this.stopTrack(videoTrack);
         }
       }
@@ -269,41 +270,43 @@ export class PreviewManager {
   }
 
   async setMicrophoneEnabled(enabled: boolean) {
-    return navigator.locks.request("set-media-state", async () => {
+    return navigator.locks.request(this.lockKey, async () => {
       this.microphoneEnabled.next(enabled);
       let tracks = this.tracks.value;
       let activeDeviceMap = this.activeDeviceMap.value;
       if (enabled) {
+        const options: CreateLocalTracksOptions = {};
+
         const devices = await this.getDevices();
         const currentDevice = devices.audioInput.find(
           (item) => item.deviceId === activeDeviceMap.microphone,
         );
         if (currentDevice) {
           activeDeviceMap.microphone = currentDevice.deviceId;
-          const newTracks = await this.room.localParticipant.createTracks({
-            audio: { deviceId: { exact: currentDevice.deviceId } },
-          });
-          tracks = [...tracks, ...newTracks];
+          options.audio = { deviceId: { exact: currentDevice.deviceId } };
         } else {
           const firstDevice = devices.audioInput.length
             ? devices.audioInput[0]
             : undefined;
           if (firstDevice) {
             activeDeviceMap.microphone = firstDevice.deviceId;
-            const newTracks = await this.room.localParticipant.createTracks({
-              audio: { deviceId: { exact: firstDevice.deviceId } },
-            });
-            tracks = [...tracks, ...newTracks];
+            options.audio = { deviceId: { exact: firstDevice.deviceId } };
           } else {
             this.microphoneEnabled.next(false);
           }
+        }
+
+        if (options.audio) {
+          const newTracks =
+            await this.room.localParticipant.createTracks(options);
+          tracks = [...tracks, ...newTracks];
         }
       } else {
         const videoTrack = tracks.find(
           (item) => item.kind === Track.Kind.Audio,
         );
         if (videoTrack) {
-          tracks = tracks.filter((track) => track === videoTrack);
+          tracks = tracks.filter((track) => track !== videoTrack);
           await this.stopTrack(videoTrack);
         }
       }
@@ -314,7 +317,7 @@ export class PreviewManager {
   }
 
   async switchCamera(deviceId: string) {
-    return navigator.locks.request("set-media-state", async () => {
+    return navigator.locks.request(this.lockKey, async () => {
       if (!deviceId) return;
       let tracks = this.tracks.value;
       let activeDeviceMap = this.activeDeviceMap.value;
@@ -324,10 +327,12 @@ export class PreviewManager {
       );
       if (currentDevice) {
         activeDeviceMap.camera = currentDevice.deviceId;
-        const oldTrack = tracks.find((item) => item.kind === Track.Kind.Video);
-        if (oldTrack) {
-          tracks = tracks.filter((track) => track === oldTrack);
-          await this.stopTrack(oldTrack);
+        const videoTrack = tracks.find(
+          (item) => item.kind === Track.Kind.Video,
+        );
+        if (videoTrack) {
+          tracks = tracks.filter((track) => track !== videoTrack);
+          await this.stopTrack(videoTrack);
         }
         const newTracks = await this.room.localParticipant.createTracks({
           video: { deviceId: { exact: currentDevice.deviceId } },
@@ -342,7 +347,7 @@ export class PreviewManager {
   }
 
   async switchMicrophone(deviceId: string) {
-    return navigator.locks.request("set-media-state", async () => {
+    return navigator.locks.request(this.lockKey, async () => {
       if (!deviceId) return;
       let tracks = this.tracks.value;
       let activeDeviceMap = this.activeDeviceMap.value;
@@ -352,10 +357,12 @@ export class PreviewManager {
       );
       if (currentDevice) {
         activeDeviceMap.microphone = currentDevice.deviceId;
-        const oldTrack = tracks.find((item) => item.kind === Track.Kind.Audio);
-        if (oldTrack) {
-          tracks = tracks.filter((track) => track === oldTrack);
-          await this.stopTrack(oldTrack);
+        const audioTrack = tracks.find(
+          (item) => item.kind === Track.Kind.Audio,
+        );
+        if (audioTrack) {
+          tracks = tracks.filter((track) => track !== audioTrack);
+          await this.stopTrack(audioTrack);
         }
         const newTracks = await this.room.localParticipant.createTracks({
           audio: { deviceId: { exact: currentDevice.deviceId } },
@@ -370,20 +377,16 @@ export class PreviewManager {
   }
 
   async switchSpeaker(deviceId: string) {
-    return navigator.locks.request("set-media-state", async () => {
-      console.log("got this device Id", deviceId);
+    return navigator.locks.request(this.lockKey, async () => {
       if (!deviceId) return;
       let tracks = this.tracks.value;
       let activeDeviceMap = this.activeDeviceMap.value;
 
-      console.log("active device map => ", activeDeviceMap);
       const devices = await this.getDevices();
-      console.log("devices => ", devices);
 
       const currentDevice = devices.audioOutput.find(
         (item) => item.deviceId === deviceId,
       );
-      console.log("current device => ", currentDevice);
 
       if (currentDevice) {
         activeDeviceMap.speaker = currentDevice.deviceId;

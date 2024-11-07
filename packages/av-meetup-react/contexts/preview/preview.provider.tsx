@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  PropsWithChildren,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-} from "react";
+import { PropsWithChildren, useCallback, useEffect, useRef } from "react";
 import { PreviewManager } from "@av-meetup-core/utility";
 import { PreviewActions, PreviewState } from "@av-meetup-react/types";
 import PreviewContext from "@av-meetup-react/contexts/preview/preview.context";
@@ -28,7 +22,6 @@ function PreviewProvider({ children }: PropsWithChildren) {
   const microphoneLevel = useBehaviorSubject(
     previewManager.current.microphoneLevel,
   );
-  const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
     const audioTrack = localTracks.find(
@@ -82,41 +75,6 @@ function PreviewProvider({ children }: PropsWithChildren) {
     previewManager.current.stopPreview();
   }, []);
 
-  const checkSpeaker = useCallback(() => {
-    if (audioRef.current) {
-      const currentSpeaker =
-        previewManager.current.activeDeviceMap.value.speaker;
-      console.log("checking current speaker", currentSpeaker);
-      if (currentSpeaker) {
-        audioRef.current
-          .setSinkId(currentSpeaker)
-          .then(() => {
-            if (audioRef.current)
-              audioRef.current
-                .play()
-                .then(() => {
-                  console.log("Speaker test passed!");
-                })
-                .catch((err) => {
-                  console.error("Speaker test failed:", err);
-                });
-          })
-          .catch((err) => {
-            console.error("Failed to switch audio output device:", err);
-          });
-      } else {
-        audioRef.current
-          .play()
-          .then(() => {
-            console.log("Speaker test passed!");
-          })
-          .catch((err) => {
-            console.error("Speaker test failed: ", err);
-          });
-      }
-    }
-  }, []);
-
   const actions: PreviewActions = {
     enableCamera,
     disableCamera,
@@ -126,7 +84,6 @@ function PreviewProvider({ children }: PropsWithChildren) {
     switchMicrophoneDevice,
     switchSpeakerDevice,
     exitPreview,
-    checkSpeaker,
   };
 
   const state: PreviewState = {
@@ -139,25 +96,9 @@ function PreviewProvider({ children }: PropsWithChildren) {
 
   return (
     <PreviewContext.Provider value={{ state, actions }}>
-      <audio
-        ref={audioRef}
-        style={{ display: "none" }}
-        src="/check-speaker.mp3"
-      />
       {children}
     </PreviewContext.Provider>
   );
 }
 
 export default PreviewProvider;
-
-// Helper function for device selection
-function getDefaultDevice(
-  devices: MediaDeviceInfo[],
-  preferredDeviceId?: string,
-): string | undefined {
-  const preferredDevice = devices.find(
-    (device) => device.deviceId === preferredDeviceId,
-  );
-  return preferredDevice?.deviceId || devices[0]?.deviceId;
-}
