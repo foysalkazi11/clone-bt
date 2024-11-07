@@ -15,6 +15,7 @@ import {
   addDirectMessageToThread,
 } from "@graphql/cache/_message";
 import { useParams } from "next/navigation";
+import { uniqueId } from "lodash";
 
 interface IUsePost {
   selected: TSelectedMessage;
@@ -70,7 +71,7 @@ const usePostMessage = (onReset: () => void, data: IUsePost) => {
       const optimisticPost: DirectMessageFragment = {
         __typename: "Message",
         createdAt,
-        _id: "UNKNOWN" + createdAt,
+        _id: uniqueId(),
         content: content.content,
         files: [],
         links: [],

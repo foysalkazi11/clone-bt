@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 "use client";
-import React, { Fragment, useEffect, useState } from "react";
+import React, { Fragment } from "react";
 import {
   createColumnHelper,
   useReactTable,
@@ -24,6 +24,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import axios from "library/axios";
 import { useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
+import { toastError, toastSuccess } from "library/toast";
 
 type DataTableProps = {
   files: FileData[];
@@ -86,6 +87,13 @@ const DataTable = ({ files }: DataTableProps) => {
                           type: row.original.mimeType,
                           mediaType: MediaTypeEnum.Link,
                           image: row.original.thumbnailLink,
+                          linkMetaData: {
+                            canEmbed: true,
+                            platform: {
+                              name: "Google Drive",
+                              favicon: row.original.iconLink,
+                            },
+                          },
                         })
                       : null
                   }
@@ -119,7 +127,7 @@ const columns = [
   }),
   columnHelper.accessor("mimeType", {
     header: "Type",
-    cell: (info) => info.getValue(),
+    cell: (info) => getType(info.getValue()),
   }),
   columnHelper.accessor("createdTime", {
     header: "Date",
@@ -149,11 +157,42 @@ const columns = [
                 icon: faFolders,
                 isSelected: false,
                 handler: () => {
-                  axios.post(
-                    "google-drive/add-shelf",
+                  axios
+                    .post(
+                      "google-drive/add-shelf",
+                      {
+                        fileId: info.row.original.id,
+                        shelfId: folder._id,
+                        space: params.space,
+                      },
+                      {
+                        headers: {
+                          Authorization: token,
+                          Tenant: tenant,
+                          "x-service-app-id": searchParams.get("email"),
+                        },
+                      },
+                    )
+                    .then(() => {
+                      toastSuccess("File added to the shelf");
+                    })
+                    .catch(() => {
+                      toastError(
+                        "File could not be added to the shelf. Please try again.",
+                      );
+                    });
+                },
+              })),
+            },
+            {
+              title: "Add to Stream",
+              icon: faBarsStaggered,
+              handler: () => {
+                axios
+                  .post(
+                    "google-drive/add-stream",
                     {
                       fileId: info.row.original.id,
-                      shelfId: folder._id,
                       space: params.space,
                     },
                     {
@@ -163,28 +202,15 @@ const columns = [
                         "x-service-app-id": searchParams.get("email"),
                       },
                     },
-                  );
-                },
-              })),
-            },
-            {
-              title: "Add to Stream",
-              icon: faBarsStaggered,
-              handler: () => {
-                axios.post(
-                  "google-drive/add-stream",
-                  {
-                    fileId: info.row.original.id,
-                    space: params.space,
-                  },
-                  {
-                    headers: {
-                      Authorization: token,
-                      Tenant: tenant,
-                      "x-service-app-id": searchParams.get("email"),
-                    },
-                  },
-                );
+                  )
+                  .then(() => {
+                    toastSuccess("File added to the stream");
+                  })
+                  .catch(() => {
+                    toastError(
+                      "File could not be added to the stream. Please try again.",
+                    );
+                  });
               },
             },
             {
@@ -211,4 +237,12 @@ function formatBytes(bytes: number) {
   );
 
   return `${formattedBytes} ${sizes[i]}`;
+}
+
+function getType(mimeType: string) {
+  if (mimeType.includes("application/vnd.google-apps.")) {
+    return mimeType.replace("application/vnd.google-apps.", "");
+  } else {
+    return mimeType;
+  }
 }
