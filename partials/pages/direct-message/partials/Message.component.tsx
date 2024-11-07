@@ -31,7 +31,7 @@ const Message = (message: Conversation) => {
     chatLogo ||
     imagePaths.profile(
       tenant,
-      userList[userList.length - 1]._id,
+      userList?.[userList.length - 1]._id || "",
       "avatar",
       true,
     );

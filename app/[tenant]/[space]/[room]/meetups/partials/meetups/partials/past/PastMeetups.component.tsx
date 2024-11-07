@@ -18,21 +18,25 @@ import useSpaceMessage from "hooks/api/useSpaceMessage";
 import usePagination from "@atomic/organism/Threads/hooks/usePagination";
 import { PostSkeleton } from "@atomic/organism/Threads/Space/SpaceThread.component";
 import { dateInfo } from "utils/date/getDateDistance";
-import { MeetupTypeEnum } from "@type/graphql";
-import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
+import { MeetStatusEnum, MeetupTypeEnum } from "@type/graphql";
+import {
+  MeetupButton,
+  StreamButton,
+} from "@atomic/organism/mirror/MirrorSettings.component";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 
 const PastMeetups = () => {
-  const { space } = useParams();
+  const { space, room } = useParams();
   const postsRef = React.useRef<HTMLDivElement>(null);
   // Id of the last message of previously fetched list
   const prevPosition = React.useRef("");
   const router = useRouter();
   const pathName = usePathname();
   const navigation = useNavigation();
+  const isRoom = room !== "room";
 
   // const { data, loading } = useQuery(GET_SPACE_MESSAGES, {
   //   variables: { getPastMeetUp: true, space: space as string },
@@ -42,7 +46,14 @@ const PastMeetups = () => {
   // if (loading) return <Spinner />;
 
   const { data, loading, fetchMore, subscribeToMore } = useSpaceMessage(
-    { getPastMeetUp: true, space: space as string },
+    {
+      meetFilter: {
+        meetStatus: MeetStatusEnum.Closed,
+        meetupType: MeetupTypeEnum.All,
+      },
+      space: space as string,
+      room: isRoom ? (room as string) : "",
+    },
     true,
     () => {
       /**
@@ -57,6 +68,7 @@ const PastMeetups = () => {
         });
       }
     },
+    "cache-and-network",
   );
 
   const { topRef, bottomRef } = usePagination(
@@ -119,9 +131,6 @@ const PastMeetups = () => {
             <div key={meet?._id} className={styles.meetup}>
               <div className="d-flex ai-center gap-10 pb-10">
                 <h3 className={styles.meetup__title}>{meetInfo?.name}</h3>{" "}
-                <span className={styles.meetup__timeAndDate}>
-                  {dateInfo(meetInfo?.createdAt)}
-                </span>
               </div>
 
               <p>{meetInfo?.description}</p>
@@ -132,11 +141,18 @@ const PastMeetups = () => {
                   color="primary"
                 />
                 {/* @ts-ignore */}
-                <MeetUpStatus meetInfo={meetInfo} />
+                <span className={styles.meetup__timeAndDate}>
+                  {dateInfo(meetInfo?.createdAt)}
+                </span>
+                <MeetUpStatus
+                  style={{ color: "var(--foreground-light)" }}
+                  meetInfo={meetInfo}
+                  showUnderParticipants
+                />
                 {/* @ts-ignore */}
                 <ParticipantsView participants={meetInfo?.participants} />
               </div>
-              <MeetupButton
+              <StreamButton
                 butText="Stream"
                 icon={faCommentLines}
                 className="mt-10"

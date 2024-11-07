@@ -1,7 +1,8 @@
+import SavedPage from "@atomic/pages/saved/page";
 import React from "react";
 
-const Saved = () => {
-  return <div>Saved</div>;
+const Saved = ({ params }: PageProps) => {
+  return <SavedPage {...params} />;
 };
 
 export default Saved;

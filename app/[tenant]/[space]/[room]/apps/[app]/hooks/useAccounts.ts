@@ -4,25 +4,28 @@ import React, { useCallback, useEffect, useState } from "react";
 
 export interface Account {
   appId: string;
+  appName: string;
 }
 interface IUseAccount {
+  slug: string;
   onCompleted?: (accounts: Account[]) => void;
 }
 const useAccounts = (props?: IUseAccount) => {
+  const { slug, onCompleted } = props || {};
   const { token } = useUser();
   const [users, setUsers] = useState<Account[]>([]);
 
   useEffect(() => {
     if (!token) return;
     axios
-      .get("google-drive/accounts", {
+      .get(`${slug}/accounts`, {
         headers: {
           Authorization: token,
         },
       })
       .then((res) => {
         setUsers(res.data.data.accounts);
-        props && props.onCompleted && props.onCompleted(res.data.data.accounts);
+        onCompleted && onCompleted(res.data.data.accounts);
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);

@@ -19,10 +19,10 @@ const InvitePage = () => {
       chatId: profile,
     },
     onCompleted(data) {
-      setUsers(data.getAChatInfo.userList);
+      setUsers(data.getAChatInfo.userList || []);
     },
   });
-  const startConversation = useStartConversation();
+  const { startConversation } = useStartConversation();
   return (
     <Fragment>
       <Actionbar title="Group Message" onBack={() => ""} />

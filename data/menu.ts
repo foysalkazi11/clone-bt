@@ -152,7 +152,7 @@ export const ROOM_SETTINGS_MENU = [
 
 // meetup menus
 export const LIBRARY_MENU_FOR_MEETUP: TLink[] = [
-  { link: routes.library_meetup.agenda, title: "Agenda", icon: faSquarePen },
+  // { link: routes.library_meetup.agenda, title: "Agenda", icon: faSquarePen },
   {
     link: routes.library_meetup.stream,
     title: "Stream",
@@ -168,14 +168,19 @@ export const LIBRARY_MENU_FOR_MEETUP: TLink[] = [
     title: "Saved Items",
     icon: faThumbTack,
   },
-  { link: routes.library_meetup.layout, title: "Layout", icon: faTableLayout },
-  {
-    link: routes.library_meetup.rooms,
-    title: "Breakout Rooms",
-    icon: faDoorClosed,
-  },
+
+  // {
+  //   link: routes.library_meetup.rooms,
+  //   title: "Breakout Rooms",
+  //   icon: faDoorClosed,
+  // },
   { link: routes.library_meetup.apps, title: "Apps", icon: faRocket },
-  { link: routes.library_meetup.files, title: "Files", icon: faLayerGroup },
+  {
+    link: routes.library_meetup.contents,
+    title: "Contents",
+    icon: faLayerGroup,
+  },
+  { link: routes.library_meetup.layout, title: "Layout", icon: faTableLayout },
 ];
 
 export const SETTINGS_MENU_FOR_MEETUP: TLink[] = [

@@ -21,6 +21,7 @@ import useNavigation from "hooks/useNavigation";
 import { useParams, useRouter } from "next/navigation";
 import React from "react";
 import routes from "routes";
+import { useCreateChatId } from "../direct-message/useStartConversation";
 
 export const useToCreateNewMeetup = () => {
   const { actions, service } = useMeetup();
@@ -85,6 +86,7 @@ export const useToCreateOneToOneMeetup = () => {
   const router = useRouter();
   const navigation = useNavigation();
   const isRoom = room !== "room";
+  const handleCreateChatId = useCreateChatId();
 
   const handleCreateOneToOneMeetup = async (member: Member) => {
     const dataToSend: CreateMeetupInput = {
@@ -103,6 +105,7 @@ export const useToCreateOneToOneMeetup = () => {
     setCreateMeetupLoading(true);
     try {
       const response = await handleCreateNewMeetup(dataToSend);
+      const chatId = await handleCreateChatId([member?._id!]);
 
       const input: MeetForStreamInput = {
         meetId: response.id || "",
@@ -117,7 +120,8 @@ export const useToCreateOneToOneMeetup = () => {
         meetupType: MeetupTypeEnum.Meet,
         //    users: selectedUsers?.map((user) => user?._id),
         meetStatus: MeetStatusEnum.Created,
-        receiverId: member?._id || "",
+        chatId: chatId?.createNewChat || member?._id || "",
+        receiverId: chatId?.createNewChat || member?._id || "",
       };
 
       const data = await handleCreateMeetupForStream(
@@ -136,15 +140,30 @@ export const useToCreateOneToOneMeetup = () => {
       // return response;
       router.push(
         navigation.toSpace({
-          page: routes.library.participants,
-          extension: [member?._id!, "mirror"],
+          space: "home",
+          page: routes.library.messages,
+          extension: [
+            chatId?.createNewChat || data?.chatId || "",
+            "conversation",
+            "mirror",
+          ],
           queryParams: {
-            [SearchParams.MEMBER_NAME]: member?.displayName!,
             meetup: response?.id || "",
-            chatId: data?.chatId || "",
           },
         }),
       );
+
+      // router.push(
+      //   navigation.toSpace({
+      //     page: routes.library.participants,
+      //     extension: [member?._id!, "mirror"],
+      //     queryParams: {
+      //       [SearchParams.MEMBER_NAME]: member?.displayName!,
+      //       meetup: response?.id || "",
+      //       chatId: data?.chatId || "",
+      //     },
+      //   }),
+      // );
     } catch (error: any) {
       setCreateMeetupLoading(false);
       console.log(error);

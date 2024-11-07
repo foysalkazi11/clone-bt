@@ -15,6 +15,7 @@ export const GET_SPACE_MESSAGES = gql(`
     $blogId: String
     $meetId: String
     $getPastMeetUp: Boolean
+    $meetFilter: MeetFilterInput
   ) {
     listMessagesForSpace(
       input: {
@@ -32,6 +33,7 @@ export const GET_SPACE_MESSAGES = gql(`
         blogId: $blogId
         meetId: $meetId
         getPastMeetUp: $getPastMeetUp
+        meetFilter: $meetFilter
       }
     ) {
       nextToken
@@ -72,8 +74,8 @@ export const GET_SPACE_MESSAGES = gql(`
 `);
 
 export const SUBSCRIBE_SPACE_MESSAGE = gql(`
-  subscription OnSpaceMessage($space: String!) {
-    onCreateMessageBySpaceId(space: $space) {
+  subscription OnSpaceMessage($space: String, $tenantId: String!) {
+    onCreateMessageBySpaceId(space: $space, tenantId: $tenantId) {
       ...Message
     }
   }
@@ -173,7 +175,7 @@ gql(`
       firstName
       lastName
     }
-     receiverId
+    receiverId
     receiverInfo {
       _id
       displayName
@@ -223,6 +225,10 @@ gql(`
       _id
       name
     }
+    chatInfo {
+      _id
+      chatUserName
+    }
     tenantId
     inheritance @client {
       source
@@ -258,6 +264,7 @@ gql(`
 gql(`
   fragment MeetupFragment on BasicMeetup {
      meetId
+     startedTime
       participants {
         _id
         displayName

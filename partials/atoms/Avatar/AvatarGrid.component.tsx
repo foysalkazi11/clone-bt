@@ -15,8 +15,8 @@ interface AvatarGridProps {
 const AvatarGrid = ({ participants, className }: AvatarGridProps) => {
   const { tenant } = useParams<Params>();
   const { id } = useUser();
-  const displayParticipants = participants.slice(0, 4);
-  const remainingParticipants = participants.slice(4);
+  const displayParticipants = participants?.slice(0, 4) || [];
+  const remainingParticipants = participants?.slice(4) || [];
 
   const getContainerModifier = useCallback((count: number) => {
     switch (count) {
@@ -108,7 +108,7 @@ const UsersPanel = (props: UsersProps) => {
 
   return (
     <ul className={styles.users}>
-      {users.map((participant) => (
+      {users?.map((participant) => (
         <li key={participant._id} className={styles.users__item}>
           <Avatar
             src={imagePaths.profile(tenant, participant._id, "avatar", true)}

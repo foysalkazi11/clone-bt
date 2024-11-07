@@ -33,7 +33,7 @@ const GoogleDrive = ({ searchParams }: GoogleDriveProps) => {
         headers: {
           Authorization: token,
           Tenant: tenant,
-          "x-google-drive-email": email,
+          "x-service-app-id": email,
         },
       })
       .then((res) => {

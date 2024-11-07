@@ -39,7 +39,7 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
           fluid={true}
         >
           <TabContent id="Details" value={tabValue}>
-            <Schedule />
+            <Schedule changePanel={changePanel} />
           </TabContent>
           <TabContent id="Invites" value={tabValue}>
             <Invite

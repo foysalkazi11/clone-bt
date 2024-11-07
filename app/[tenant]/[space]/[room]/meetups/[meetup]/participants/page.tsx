@@ -13,10 +13,15 @@ import React from "react";
 import styles from "./page.module.scss";
 import TippyTooltip from "library/tippy";
 import createNumArray from "utils/arrar/createNumArray";
+import { useMeetup } from "@av-meetup-react/contexts";
+import { RemoteParticipant } from "livekit-client";
+import ParticipantList from "@atomic/pages/participants/partials/ParticipantList.component";
 
 const numberArr = createNumArray(10);
 
-const Participants = () => {
+const Participants = ({ params, searchParams }: PageProps) => {
+  const chatId = searchParams?.["chatId"];
+  const { state } = useMeetup();
   return (
     <React.Fragment>
       <Actionbar title="Participants">
@@ -24,29 +29,34 @@ const Participants = () => {
         <IconButton variant="outline" icon={faMagnifyingGlass} />
       </Actionbar>
       <div className={styles.participantContainer}>
-        {numberArr.map((num, i) => (
-          <Participant key={i} />
-        ))}
+        {chatId ? (
+          <ParticipantList searchTerm={""} />
+        ) : (
+          state?.remoteParticipant?.map((participant, i) => (
+            <Participant key={i} participant={participant} />
+          ))
+        )}
       </div>
     </React.Fragment>
   );
 };
 
 type ParticipantProps = {
-  name?: string;
-  image?: string;
+  participant: RemoteParticipant;
 };
 
-const Participant = ({
-  name = "Participant Name",
-  image = "",
-}: ParticipantProps) => {
+const Participant = ({ participant }: ParticipantProps) => {
+  const userInfo = participant?.metadata
+    ? JSON.parse((participant?.metadata as string) || "")
+    : {};
+  console.log({ participant });
+
   return (
     <div className={styles.singleParticipantContainer}>
       <div className={styles.singleParticipantContainer__leftSide}>
-        <Avatar src={image} size={38} />
+        <Avatar src={userInfo?.image} size={38} />
         <p className={styles.singleParticipantContainer__participantName}>
-          {name}
+          {participant?.name || userInfo?.name}
         </p>
       </div>
       <div className={styles.singleParticipantContainer__rightSide}>

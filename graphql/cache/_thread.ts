@@ -27,6 +27,7 @@ export const QUERY_POLICIES = {
       "$parentId",
       "$blogId",
       "$meetId",
+      "$meetFilter",
     ],
     merge(existing: any, incoming: any, { args }: any) {
       if (args.input.parentId) {
@@ -72,6 +73,7 @@ export const TYPE_POLICIES = {
           const spaceInfo = readField<Message["spaceInfo"]>("spaceInfo");
           const roomInfo = readField<Message["roomInfo"]>("roomInfo");
           const mediaInfo = readField<Reference>("mediaInfo");
+          const chatInfo = readField<Reference>("chatInfo");
           const blogInfo = readField<Reference>("blogInfo");
 
           // Media Handle
@@ -130,6 +132,16 @@ export const TYPE_POLICIES = {
 
             // Hub Level
             if (space === "home") {
+              if (chatInfo) {
+                return {
+                  source: "Direct Message",
+                  link: getLink(
+                    `${routes.library.messages}/${readField("_id", chatInfo)}/${routes.library.participants}?${SearchParams.MESSAGE_POINTER}=${readField("_id")}`,
+                    { tenant, space: "home" },
+                  ),
+                  breadcrumb: "",
+                };
+              }
               if (roomInfo) {
                 return {
                   source: roomInfo.name,
@@ -138,7 +150,7 @@ export const TYPE_POLICIES = {
                 };
               } else if (spaceInfo?.slug !== "home") {
                 return {
-                  source: spaceInfo!.name,
+                  source: spaceInfo?.name ?? "",
                   link: route,
                   breadcrumb: "",
                 };

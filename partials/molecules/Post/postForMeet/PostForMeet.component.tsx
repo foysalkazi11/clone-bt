@@ -149,20 +149,14 @@ const PostForMeet = (props: PostProps) => {
       let streamRoute = "";
 
       if (meetupInfo?.meetupType === MeetupTypeEnum.Meet) {
-        streamRoute = toSpace(
-          {
-            space: spaceInfo?.slug,
-            page: routes.library.participants,
-            extension: [profile || receiverInfo?._id || "", "mirror"],
-            queryParams: {
-              [SearchParams.MEMBER_NAME]:
-                searchParams.get("userName") || receiverInfo?.displayName,
-              meetup: meetupInfo?.meetId || "",
-              chatId: chatId || "",
-            },
+        streamRoute = toSpace({
+          space: "home",
+          page: routes.library.messages,
+          extension: [chatId || "", "conversation", "mirror"],
+          queryParams: {
+            meetup: meetupInfo?.meetId || "",
           },
-          isRoom,
-        );
+        });
       } else {
         streamRoute = toSpace(
           {
@@ -176,7 +170,7 @@ const PostForMeet = (props: PostProps) => {
 
       router.push(streamRoute);
     },
-    [router, toSpace, spaceInfo?.slug, profile, searchParams, isRoom],
+    [router, toSpace, spaceInfo?.slug, isRoom],
   );
 
   let touchTimer: any;
@@ -345,19 +339,43 @@ const PostForMeet = (props: PostProps) => {
 
 export default PostForMeet;
 
+type MeetUpStatusProps = React.ComponentPropsWithoutRef<"span"> & {
+  meetInfo: BasicMeetup;
+  showUnderParticipants?: boolean;
+};
 export const MeetUpStatus = ({
   meetInfo,
-}: {
-  meetInfo: BasicMeetup;
-}): React.ReactNode => {
+  showUnderParticipants = false,
+  ...rest
+}: MeetUpStatusProps): React.ReactNode => {
+  const [duration, setDuration] = React.useState(
+    calculateTimeDuration(meetInfo.startedTime, ""),
+  );
+
+  React.useEffect(() => {
+    if (
+      meetInfo.meetStatus === MeetStatusEnum.Started &&
+      meetInfo.startedTime
+    ) {
+      const intervalId = setInterval(() => {
+        const duration = calculateTimeDuration(meetInfo?.startedTime || "", "");
+        setDuration(duration);
+      }, 60000); // Update every minute
+
+      // Cleanup function to clear the interval on unmount
+      return () => clearInterval(intervalId);
+    }
+  }, [meetInfo.startedTime, meetInfo.meetStatus]);
+
   if (!meetInfo) return "";
+
   let status = "";
   switch (meetInfo.meetStatus) {
     case MeetStatusEnum.Created:
-      status = "Now, Today";
+      status = "Today, Now";
       break;
     case MeetStatusEnum.Started:
-      status = "Now, Today";
+      status = `Today, Now ${duration ? `(${duration})` : ""}`;
       break;
     case MeetStatusEnum.Closed:
       status = calculateTimeDuration(
@@ -372,7 +390,11 @@ export const MeetUpStatus = ({
       break;
   }
 
-  return <span className={styles.post__participants__status}>{status}</span>;
+  return (
+    <span className={styles.post__participants__status} {...rest}>
+      {showUnderParticipants ? `(${status})` : status}
+    </span>
+  );
 };
 
 export const ParticipantsView = ({

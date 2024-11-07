@@ -71,14 +71,14 @@ const MessageThread = (props: MessageThreadProps) => {
     room: roomSlug,
     user: memberId,
     messageId: messagePointer,
-    chatId: chatId || "",
+    chatId: chatId || (profile as string),
   };
 
   const { data, loading, fetchMore, subscribeToMore, client } = useQuery(
     GET_MESSAGE_STREAM,
     {
       variables,
-      skip: (profile as string) === "",
+      skip: (profile as string) === "" || chatId === "",
       notifyOnNetworkStatusChange: true,
       onCompleted(data) {
         /**
@@ -173,13 +173,13 @@ const MessageThread = (props: MessageThreadProps) => {
     handleReset,
     {
       selected,
-      receiver: profile as string,
+      receiver: (profile as string) || (chatId as string),
       memberId,
       messagePointer,
       meetup: meetup as string,
-      chatId: chatId || "",
+      chatId: chatId || (profile as string),
     },
-    variables,
+    // variables,
   );
 
   const modal = useModal();
