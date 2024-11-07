@@ -64,12 +64,20 @@ const Contents = () => {
 
   return (
     <Fragment>
-      <Actionbar hasSearch title="Contents">
-        <Searchbox
+      <Actionbar
+        hasSearch
+        title="Contents"
+        searchboxProps={{
+          value: searchTerm,
+          onChange: (e) => setSearchTerm(e.target.value.trim()),
+          onReset: () => setSearchTerm(""),
+        }}
+      >
+        {/* <Searchbox
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value.trim())}
           onReset={() => setSearchTerm("")}
-        />
+        /> */}
       </Actionbar>
       <div className={styles.wrapper}>
         <header className={styles.actions}>

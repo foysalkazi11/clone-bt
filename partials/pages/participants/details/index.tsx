@@ -228,7 +228,10 @@ const ProfileFeed = ({ params }: PageProps) => {
               ) : (
                 <IconButton
                   size={20}
-                  onClick={() => startConversation([member?._id!])}
+                  onClick={() => {
+                    params?.profile !== userId &&
+                      startConversation([member?._id!]);
+                  }}
                   icon={faCommentLines}
                 />
               ))}

@@ -70,7 +70,7 @@ const documents = {
     types.OnThumbnailUploadConfirmedDocument,
   "\n  query GetContent($mediaId: String!) {\n    getAMediaData(mediaId: $mediaId) {\n      ...Content\n    }\n  }\n":
     types.GetContentDocument,
-  "\n  fragment Chat on ChatInfo {\n    chatUserName\n    chatLogo\n    userList {\n      _id\n      displayName\n    }\n  }\n  fragment Conversation on ChatData {\n    _id\n    chatId\n    senderId\n    chatInfo {\n      ...Chat\n    }\n    plainContent\n    createdAt\n  }\n":
+  "\n  fragment Chat on ChatInfo {\n    chatUserName\n    chatLogo\n    userList {\n      _id\n      displayName\n      email\n    }\n  }\n  fragment Conversation on ChatData {\n    _id\n    chatId\n    senderId\n    chatInfo {\n      ...Chat\n    }\n    plainContent\n    createdAt\n  }\n":
     types.ChatFragmentDoc,
   "\n  fragment DirectMessageFragment on Message {\n    createdAt\n    _id\n    content\n    plainContent\n    files {\n      ...Content\n    }\n    links {\n      ...Content\n    }\n    meetInfo {\n      ...MeetupFragment\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        lastName\n        firstName\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    senderId\n    senderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n    }\n    tenantId\n    parentId\n    totalReplies\n    chatId\n    chatInfo {\n      ...Chat\n    }\n  }\n  fragment DirectMessage on Message {\n    ...DirectMessageFragment\n    replies {\n      ...DirectMessageFragment\n    }\n  }\n":
     types.DirectMessageFragmentFragmentDoc,
@@ -494,8 +494,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Chat on ChatInfo {\n    chatUserName\n    chatLogo\n    userList {\n      _id\n      displayName\n    }\n  }\n  fragment Conversation on ChatData {\n    _id\n    chatId\n    senderId\n    chatInfo {\n      ...Chat\n    }\n    plainContent\n    createdAt\n  }\n",
-): (typeof documents)["\n  fragment Chat on ChatInfo {\n    chatUserName\n    chatLogo\n    userList {\n      _id\n      displayName\n    }\n  }\n  fragment Conversation on ChatData {\n    _id\n    chatId\n    senderId\n    chatInfo {\n      ...Chat\n    }\n    plainContent\n    createdAt\n  }\n"];
+  source: "\n  fragment Chat on ChatInfo {\n    chatUserName\n    chatLogo\n    userList {\n      _id\n      displayName\n      email\n    }\n  }\n  fragment Conversation on ChatData {\n    _id\n    chatId\n    senderId\n    chatInfo {\n      ...Chat\n    }\n    plainContent\n    createdAt\n  }\n",
+): (typeof documents)["\n  fragment Chat on ChatInfo {\n    chatUserName\n    chatLogo\n    userList {\n      _id\n      displayName\n      email\n    }\n  }\n  fragment Conversation on ChatData {\n    _id\n    chatId\n    senderId\n    chatInfo {\n      ...Chat\n    }\n    plainContent\n    createdAt\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

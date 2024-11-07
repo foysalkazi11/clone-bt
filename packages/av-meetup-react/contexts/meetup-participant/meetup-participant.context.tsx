@@ -23,6 +23,7 @@ export const defaultPermissions = {
   canAddOffers: false,
   canCreateBlog: false,
   canCreateCanvasPages: false,
+  canCloseMeetForAll: false,
 };
 
 const defaultState: ParticipantState = {
@@ -44,7 +45,7 @@ const defaultState: ParticipantState = {
     lastName: "",
     email: "",
     isPinned: false,
-    permissions: defaultPermissions,
+    permissions: { ...defaultPermissions },
   },
 };
 

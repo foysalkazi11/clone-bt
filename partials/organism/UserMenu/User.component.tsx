@@ -147,7 +147,8 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
       ) : (
         <IconButton
           onClick={() => {
-            startConversation([userInfo?._id!]);
+            userInfo?._id !== userId && startConversation([userInfo?._id!]);
+
             // router.push(
             //   navigation.toSpace({
             //     page: routes.library.participants,

@@ -118,18 +118,26 @@ const RoomList = ({ showForm }: RoomListProps) => {
 
   return (
     <Fragment>
-      <Actionbar hasSearch title="Rooms">
+      <Actionbar
+        hasSearch
+        title="Rooms"
+        searchboxProps={{
+          value: searchTerm,
+          onChange: (e) => setSearchTerm(e.target.value.trim()),
+          onReset: () => setSearchTerm(""),
+        }}
+      >
         <IconButton
           className="mr-10"
           icon={faPlus}
           variant="outline"
           onClick={showForm}
         />
-        <Searchbox
+        {/* <Searchbox
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value.trim())}
           onReset={() => setSearchTerm("")}
-        />
+        /> */}
       </Actionbar>
       <RequestAccess
         name={requestingRoom?.name}
