@@ -98,7 +98,7 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
   const handleSpeakerChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const deviceId = event.target.value;
     setSelectedSpeakerDevice(deviceId);
-    //actions.switchMicrophoneDevice(deviceId); // change microphone to speaker device
+    actions.switchSpeakerDevice(deviceId); // change microphone to speaker device
   };
 
   const checkSpeakerStart = useCallback(() => {
