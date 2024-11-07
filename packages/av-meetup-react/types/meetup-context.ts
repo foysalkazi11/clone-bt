@@ -5,7 +5,7 @@ import {
   Room,
   Track,
 } from "livekit-client";
-import { Observable } from "rxjs";
+import { Observable, Subject } from "rxjs";
 import { CanvasAction } from "./canvas-meetup-types";
 
 import { JoinMeetupResponse } from "@av-meetup-core/schemas";
@@ -119,27 +119,10 @@ export interface Meetup {
   metadata?: Record<string, string>;
 }
 
-export type AVPermissions = {
-  canAddParticipants: boolean;
-  canRemoveParticipants: boolean;
-  canEnableCamera: boolean;
-  canDisableCamera: boolean;
-  canEnableMicrophone: boolean;
-  canDisableMicrophone: boolean;
-  canMuteParticipantAudio: boolean;
-  canMuteParticipantVideo: boolean;
-  canPassMic: boolean;
-  canPassVideo: boolean;
-  canShareScreen: boolean;
-  canManageBreakoutRooms: boolean;
-  canCreateShelf: boolean;
-  canAddToShelf: boolean;
-  canManageLayouts: boolean;
-  canAddOffers: boolean;
-  canCreateBlog: boolean;
-  canCreateCanvasPages: boolean;
-};
-
 export interface MeetupLiveObserver {
   canvas: Observable<CanvasAction | undefined>;
+}
+
+export interface MeetupLiveSubject {
+  roomDisconnect: Subject<string>;
 }

@@ -122,24 +122,40 @@
   @include flex(C);
   // margin-bottom: 1rem;
   font-size: 1.4rem;
-  border: 1px solid var(--foreground);
+
   padding: 7px 15px;
-  color: var(--foreground);
+
   border-radius: 5px;
   transition: all 0.3s;
+  background-color: transparent;
   > svg {
     margin-left: 10px;
   }
 
-  &:hover {
-    border: 1px solid var(--primary, #fe5d1f);
-    background-color: var(--primary, #fe5d1f);
-    color: var(--color-white);
-  }
-
   &--primary {
-    border: 1px solid var(--primary, #fe5d1f);
-    background-color: var(--primary, #fe5d1f);
-    color: var(--color-white);
+    border: 1px solid var(--foreground);
+    background-color: transparent;
+    color: var(--foreground);
+
+    &:hover {
+      border-color: var(--primary, #fe5d1f);
+      background-color: var(--primary, #fe5d1f);
+      color: var(--color-white);
+    }
+  }
+  &--stream {
+    color: var(--primary);
+    padding: 5px 0;
+    > svg {
+      color: var(--primary);
+    }
+
+    // &:hover {
+
+    //   color: var(--primary);
+    //   > svg {
+    //     color: var(--primary);
+    //   }
+    // }
   }
 }

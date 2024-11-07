@@ -286,14 +286,14 @@ const Setting = ({
 type MeetupButtonProps = React.ComponentPropsWithoutRef<"button"> & {
   butText?: string;
   loading?: boolean;
-  variant?: "primary" | "";
+  variant?: "primary" | "stream";
   icon?: IconDefinition;
 };
 
 export const MeetupButton = ({
   butText = "Join Now",
   loading = false,
-  variant = "",
+  variant = "primary",
   icon = faCircleChevronRight,
   ...props
 }: MeetupButtonProps) => {
@@ -309,6 +309,30 @@ export const MeetupButton = ({
           <span>{butText}</span>
 
           <Icon icon={icon} size={20} />
+        </div>
+      )}
+    </button>
+  );
+};
+
+export const StreamButton = ({
+  butText = "Join Now",
+  loading = false,
+  variant = "stream",
+  icon = faCircleChevronRight,
+  ...props
+}: MeetupButtonProps) => {
+  return (
+    <button
+      {...props}
+      className={`${styles.meetupButton} ${styles[`meetupButton--${variant}`]}  ${props?.className}`}
+    >
+      {loading ? (
+        <Spinner variant="primary" size={20} />
+      ) : (
+        <div className="d-flex ai-center gap-10">
+          <Icon icon={icon} size={16} />
+          <span>{butText}</span>
         </div>
       )}
     </button>

@@ -11,6 +11,7 @@ export const JOIN_MEETUP = gql(`
        permissions {
         canAddParticipants
         canRemoveParticipants
+        canCloseMeetForAll
         canEnableCamera
         canDisableCamera
         canEnableMicrophone

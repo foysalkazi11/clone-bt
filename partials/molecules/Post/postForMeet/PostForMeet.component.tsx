@@ -339,22 +339,43 @@ const PostForMeet = (props: PostProps) => {
 
 export default PostForMeet;
 
+type MeetUpStatusProps = React.ComponentPropsWithoutRef<"span"> & {
+  meetInfo: BasicMeetup;
+  showUnderParticipants?: boolean;
+};
 export const MeetUpStatus = ({
   meetInfo,
-}: {
-  meetInfo: BasicMeetup;
-}): React.ReactNode => {
+  showUnderParticipants = false,
+  ...rest
+}: MeetUpStatusProps): React.ReactNode => {
+  const [duration, setDuration] = React.useState(
+    calculateTimeDuration(meetInfo.startedTime, ""),
+  );
+
+  React.useEffect(() => {
+    if (
+      meetInfo.meetStatus === MeetStatusEnum.Started &&
+      meetInfo.startedTime
+    ) {
+      const intervalId = setInterval(() => {
+        const duration = calculateTimeDuration(meetInfo?.startedTime || "", "");
+        setDuration(duration);
+      }, 60000); // Update every minute
+
+      // Cleanup function to clear the interval on unmount
+      return () => clearInterval(intervalId);
+    }
+  }, [meetInfo.startedTime, meetInfo.meetStatus]);
+
   if (!meetInfo) return "";
+
   let status = "";
   switch (meetInfo.meetStatus) {
     case MeetStatusEnum.Created:
       status = "Today, Now";
       break;
     case MeetStatusEnum.Started:
-      status = `Today, Now (${calculateTimeDuration(
-        meetInfo.startedTime || meetInfo.createdAt,
-        meetInfo.meetNowEndTime,
-      )})`;
+      status = `Today, Now ${duration ? `(${duration})` : ""}`;
       break;
     case MeetStatusEnum.Closed:
       status = calculateTimeDuration(
@@ -369,7 +390,11 @@ export const MeetUpStatus = ({
       break;
   }
 
-  return <span className={styles.post__participants__status}>{status}</span>;
+  return (
+    <span className={styles.post__participants__status} {...rest}>
+      {showUnderParticipants ? `(${status})` : status}
+    </span>
+  );
 };
 
 export const ParticipantsView = ({
