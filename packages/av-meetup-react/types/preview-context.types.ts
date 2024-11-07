@@ -11,6 +11,7 @@ export interface PreviewState {
   isMicrophoneEnabled: boolean;
   activeDeviceMap: Partial<ActiveDeviceMap>;
   localTracks: LocalTrack<Track.Kind>[];
+  microphoneLevel: number;
 }
 
 export interface PreviewActions {
@@ -20,5 +21,7 @@ export interface PreviewActions {
   disableMicrophone(): void;
   switchCameraDevice(deviceId: string): void;
   switchMicrophoneDevice(deviceId: string): void;
+  switchSpeakerDevice(deviceId: string): void;
   exitPreview(): void;
+  checkSpeaker(): void;
 }

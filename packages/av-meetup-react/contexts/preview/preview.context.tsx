@@ -11,6 +11,7 @@ const defaultPreviewState: PreviewState = {
     speaker: undefined,
   },
   localTracks: [],
+  microphoneLevel: 0,
 };
 
 const defaultPreviewActions: PreviewActions = {
@@ -20,7 +21,9 @@ const defaultPreviewActions: PreviewActions = {
   disableMicrophone: async () => {},
   switchCameraDevice: async () => {},
   switchMicrophoneDevice: async () => {},
+  switchSpeakerDevice: async () => {},
   exitPreview: () => {},
+  checkSpeaker: () => {},
 };
 
 const PreviewContext = createContext<{

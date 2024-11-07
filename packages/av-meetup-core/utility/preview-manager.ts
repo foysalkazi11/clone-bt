@@ -21,6 +21,7 @@ export class PreviewManager {
   cameraEnabled: BehaviorSubject<boolean>;
   microphoneEnabled: BehaviorSubject<boolean>;
   activeDeviceMap: BehaviorSubject<ActiveDeviceMap>;
+  microphoneLevel: BehaviorSubject<number>;
 
   constructor() {
     this.storage = new BrowserStorage<AVStorageMap>(localStorage);
@@ -29,6 +30,7 @@ export class PreviewManager {
     this.cameraEnabled = new BehaviorSubject<boolean>(true);
     this.microphoneEnabled = new BehaviorSubject<boolean>(true);
     this.activeDeviceMap = new BehaviorSubject<ActiveDeviceMap>({});
+    this.microphoneLevel = new BehaviorSubject(0);
     this.updateStateFromStorage();
   }
 
@@ -167,6 +169,37 @@ export class PreviewManager {
       this.tracks.next(tracks);
       this.updateStateToStorage();
     });
+  }
+
+  monitorAudioTrack(track: LocalTrack<Track.Kind>) {
+    if (!(track && track.mediaStream)) {
+      return () => {};
+    }
+
+    const audioContext = new window.AudioContext();
+    const analyser = audioContext.createAnalyser();
+    const source = audioContext.createMediaStreamSource(track.mediaStream);
+    source.connect(analyser);
+
+    const bufferLength = analyser.frequencyBinCount;
+    const dataArray = new Uint8Array(bufferLength);
+
+    const updateLevel = () => {
+      analyser.getByteFrequencyData(dataArray);
+      const average =
+        dataArray.reduce((acc, value) => acc + value, 0) / bufferLength;
+      const level = average / 256; // Normalize the level to a range of 0-1
+      this.microphoneLevel.next(level);
+      requestAnimationFrame(updateLevel);
+    };
+
+    updateLevel();
+
+    return () => {
+      source.disconnect();
+      analyser.disconnect();
+      audioContext.close();
+    };
   }
 
   async stopPreview() {
@@ -338,13 +371,20 @@ export class PreviewManager {
 
   async switchSpeaker(deviceId: string) {
     return navigator.locks.request("set-media-state", async () => {
+      console.log("got this device Id", deviceId);
       if (!deviceId) return;
       let tracks = this.tracks.value;
       let activeDeviceMap = this.activeDeviceMap.value;
+
+      console.log("active device map => ", activeDeviceMap);
       const devices = await this.getDevices();
+      console.log("devices => ", devices);
+
       const currentDevice = devices.audioOutput.find(
         (item) => item.deviceId === deviceId,
       );
+      console.log("current device => ", currentDevice);
+
       if (currentDevice) {
         activeDeviceMap.speaker = currentDevice.deviceId;
       }
