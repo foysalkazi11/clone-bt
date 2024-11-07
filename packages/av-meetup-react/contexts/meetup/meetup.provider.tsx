@@ -94,9 +94,9 @@ export class MeetupProvider extends Component<
       canCreateCanvasPages: false,
     },
   };
-  private readonly storage = new BrowserStorage<AVStorageMap>(sessionStorage);
-  private readonly localStorage = new BrowserStorage<AVStorageMap>(
-    localStorage,
+  private readonly storage = new BrowserStorage<AVStorageMap>(localStorage);
+  private readonly sessionStorage = new BrowserStorage<AVStorageMap>(
+    sessionStorage,
   );
 
   private readonly meetupService: MeetupService;
@@ -174,6 +174,7 @@ export class MeetupProvider extends Component<
           activeDeviceMap: {
             camera: participantSession.defaultCamera,
             microphone: participantSession.defaultMicrophone,
+            speaker: participantSession.defaultSpeaker,
           },
         },
       }));
@@ -189,7 +190,7 @@ export class MeetupProvider extends Component<
     spaceId: string,
   ): Promise<JoinMeetupResponse["joinMeetup"]> {
     try {
-      const participantSession = this.localStorage.getItem("session-state");
+      const participantSession = this.storage.getItem("session-state");
       const response = await this.meetupService.joinMeetup(id, spaceId);
 
       if (participantSession?.isCameraEnabled)
@@ -505,7 +506,7 @@ export class MeetupProvider extends Component<
           new Room({
             stopLocalTrackOnUnpublish: true,
           });
-        const participantSession = this.localStorage.getItem("session-state");
+        const participantSession = this.storage.getItem("session-state");
         const audioInputDevices = await Room.getLocalDevices(
           "audioinput",
           true,
@@ -654,7 +655,7 @@ export class MeetupProvider extends Component<
           ? videoInputDevices[0]
           : undefined;
 
-        const participantSession = this.localStorage.getItem("session-state");
+        const participantSession = this.storage.getItem("session-state");
         const options: CreateLocalTracksOptions = {
           video: {
             deviceId: {
@@ -726,7 +727,7 @@ export class MeetupProvider extends Component<
             return;
           }
         }
-        const participantSession = this.localStorage.getItem("session-state");
+        const participantSession = this.storage.getItem("session-state");
         // Create a new room if not existing
         const room =
           existingRoom ?? new Room({ stopLocalTrackOnUnpublish: true });
