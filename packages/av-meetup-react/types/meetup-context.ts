@@ -1,6 +1,7 @@
 import {
   LocalParticipant,
   LocalTrack,
+  Participant,
   RemoteParticipant,
   Room,
   Track,
@@ -51,6 +52,7 @@ export interface MeetupState {
   localTracks: LocalTrack<Track.Kind>[];
   layout: string;
   pinnedSpeakers: string[];
+  presenters: Participant[];
 }
 
 export interface CreateTokenResponse {
@@ -100,7 +102,7 @@ export type MeetupParticipant = {
 };
 
 export type Metadata = {
-  [key: string]: string | number | boolean | Date | Metadata | Metadata[]; // Recursively allows nested objects and arrays
+  [key: string]: string | number | boolean | Date | Metadata | Metadata[];
 };
 
 export interface Meetup {

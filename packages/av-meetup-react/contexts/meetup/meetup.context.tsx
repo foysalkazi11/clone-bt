@@ -36,6 +36,7 @@ const defaultState: MeetupState = {
   localTracks: [],
   layout: "",
   pinnedSpeakers: [],
+  presenters: [],
 };
 
 export interface MeetupContextType {

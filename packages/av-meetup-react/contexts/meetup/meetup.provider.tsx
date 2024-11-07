@@ -5,8 +5,10 @@ import { Component, PropsWithChildren } from "react";
 import {
   CreateLocalTracksOptions,
   DataPacket_Kind,
+  LocalParticipant,
   LocalTrack,
   Participant,
+  RemoteParticipant,
   Room,
   RoomEvent,
   Track,
@@ -68,6 +70,7 @@ export class MeetupProvider extends Component<
       localTracks: [],
       layout: "grid",
       pinnedSpeakers: [],
+      presenters: [],
     },
     permissions: {
       canAddParticipants: false,
@@ -969,8 +972,31 @@ export class MeetupProvider extends Component<
     }
   };
 
+  updatePresenters = (
+    localParticipant: LocalParticipant,
+    remoteParticipants: RemoteParticipant[],
+  ) => {
+    const participants = [localParticipant, ...remoteParticipants];
+
+    const presenters: Participant[] = [];
+
+    participants.map((participant) => {
+      if (participant?.isScreenShareEnabled) {
+        presenters.push(participant);
+      }
+    });
+
+    this.setState((prevState) => ({
+      externalState: {
+        ...prevState.externalState,
+        presenters: presenters ?? [],
+      },
+    }));
+  };
+
   onParticipantsChanged = async () => {
-    const { room, isCanvasStarted } = this.state.externalState;
+    const { room, isCanvasStarted, localParticipant, remoteParticipant } =
+      this.state.externalState;
 
     const metadata = room?.metadata;
     let updatedMetadata: { layout: string; pinnedSpeakers: string[] };
@@ -1004,6 +1030,9 @@ export class MeetupProvider extends Component<
         topic: "whiteboardState",
       });
     }
+
+    if (localParticipant)
+      this.updatePresenters(localParticipant, remoteParticipant);
 
     console.log(
       "Participants changed:",
