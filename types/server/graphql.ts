@@ -1169,7 +1169,6 @@ export type MediaDataInputSubscription = {
    */
   downloadUrl?: InputMaybe<Scalars["String"]["input"]>;
   fileMetaData?: InputMaybe<FileMetaDataInputSubscription>;
-  groupIds?: InputMaybe<Array<GroupInputSubscription>>;
   hash?: InputMaybe<Scalars["String"]["input"]>;
   image: Scalars["String"]["input"];
   imageHash?: InputMaybe<Scalars["String"]["input"]>;
@@ -1186,12 +1185,9 @@ export type MediaDataInputSubscription = {
   pricing?: InputMaybe<PricingInputSubscription>;
   ratingsCount?: InputMaybe<Scalars["Float"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
-  roomInfo?: InputMaybe<BasicRoomInputSubscription>;
-  senderInfo?: InputMaybe<MemberInputSubscription>;
   size?: InputMaybe<Scalars["String"]["input"]>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
-  spaceInfo?: InputMaybe<BasicSpaceInputSubscription>;
   tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
   thumbnail?: InputMaybe<Scalars["String"]["input"]>;
   totalRatings?: InputMaybe<Scalars["Float"]["input"]>;
@@ -1369,12 +1365,7 @@ export type MessageInput = {
   space: Scalars["String"]["input"];
 };
 
-export enum MessageOrderType {
-  Ascending = "ASCENDING",
-  Descending = "DESCENDING",
-}
-
-export type MessageSubscriptionInputSubscription = {
+export type MessageInputSubscription = {
   _id?: InputMaybe<Scalars["String"]["input"]>;
   archiveInfo?: InputMaybe<BasicSpaceArchiveInputSubscription>;
   blogId?: InputMaybe<Scalars["ID"]["input"]>;
@@ -1406,8 +1397,8 @@ export type MessageSubscriptionInputSubscription = {
    *  receiverProfile: UserProfile #sender profile must be removed
    */
   receiverInfo?: InputMaybe<UserProfileInputSubscription>;
-  replies?: InputMaybe<Array<MessageSubscriptionInputSubscription>>;
-  replySiblingParentId?: InputMaybe<MessageSubscriptionInputSubscription>;
+  replies?: InputMaybe<Array<MessageInputSubscription>>;
+  replySiblingParentId?: InputMaybe<MessageInputSubscription>;
   /**  Don't remove and its related for subscription */
   room?: InputMaybe<Scalars["String"]["input"]>;
   roomInfo?: InputMaybe<BasicRoomInputSubscription>;
@@ -1423,6 +1414,11 @@ export type MessageSubscriptionInputSubscription = {
   /**  Don't remove and its related for subscription */
   userSpace?: InputMaybe<Scalars["String"]["input"]>;
 };
+
+export enum MessageOrderType {
+  Ascending = "ASCENDING",
+  Descending = "DESCENDING",
+}
 
 export enum MessageType {
   Room = "ROOM",
@@ -1875,17 +1871,11 @@ export type UserProfileInput = {
 
 export type UserProfileInputSubscription = {
   _id: Scalars["ID"]["input"];
-  createdAt?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
-  description?: InputMaybe<Scalars["String"]["input"]>;
   displayName: Scalars["String"]["input"];
-  email?: InputMaybe<Scalars["String"]["input"]>;
   firstName?: InputMaybe<Scalars["String"]["input"]>;
   image?: InputMaybe<Scalars["String"]["input"]>;
   lastName?: InputMaybe<Scalars["String"]["input"]>;
-  location?: InputMaybe<Scalars["String"]["input"]>;
-  phoneNumber?: InputMaybe<Scalars["String"]["input"]>;
-  role?: InputMaybe<RoleType>;
-  timeZone?: InputMaybe<Scalars["String"]["input"]>;
+  postCount?: InputMaybe<Scalars["Int"]["input"]>;
 };
 
 export type UserQueryMessageInput = {
@@ -2621,6 +2611,7 @@ export type ChatFragment = {
     __typename?: "UserProfile";
     _id: string;
     displayName: string;
+    email?: string | null;
   }> | null;
 };
 
@@ -2639,6 +2630,7 @@ export type ConversationFragment = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      email?: string | null;
     }> | null;
   } | null;
 };
@@ -2757,6 +2749,7 @@ export type DirectMessageFragmentFragment = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      email?: string | null;
     }> | null;
   } | null;
 };
@@ -2886,6 +2879,7 @@ export type DirectMessageFragment = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        email?: string | null;
       }> | null;
     } | null;
   }> | null;
@@ -2992,6 +2986,7 @@ export type DirectMessageFragment = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      email?: string | null;
     }> | null;
   } | null;
 };
@@ -3020,6 +3015,7 @@ export type DirectConversationsQuery = {
           __typename?: "UserProfile";
           _id: string;
           displayName: string;
+          email?: string | null;
         }> | null;
       } | null;
     }>;
@@ -3048,6 +3044,7 @@ export type OnCreateDirectMessagesSubscription = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        email?: string | null;
       }> | null;
     } | null;
   };
@@ -3199,6 +3196,7 @@ export type DirectMessageQuery = {
             __typename?: "UserProfile";
             _id: string;
             displayName: string;
+            email?: string | null;
           }> | null;
         } | null;
       }> | null;
@@ -3305,6 +3303,7 @@ export type DirectMessageQuery = {
           __typename?: "UserProfile";
           _id: string;
           displayName: string;
+          email?: string | null;
         }> | null;
       } | null;
     }>;
@@ -3442,6 +3441,7 @@ export type PostDirectMessageMutation = {
           __typename?: "UserProfile";
           _id: string;
           displayName: string;
+          email?: string | null;
         }> | null;
       } | null;
     }> | null;
@@ -3548,6 +3548,7 @@ export type PostDirectMessageMutation = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        email?: string | null;
       }> | null;
     } | null;
   } | null;
@@ -3685,6 +3686,7 @@ export type OnDirectMessageSubscription = {
           __typename?: "UserProfile";
           _id: string;
           displayName: string;
+          email?: string | null;
         }> | null;
       } | null;
     }> | null;
@@ -3791,6 +3793,7 @@ export type OnDirectMessageSubscription = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        email?: string | null;
       }> | null;
     } | null;
   };
@@ -3810,6 +3813,7 @@ export type ChatDetailsQuery = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      email?: string | null;
     }> | null;
   };
 };
@@ -8702,6 +8706,7 @@ export const ChatFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
               ],
             },
           },
@@ -8764,6 +8769,7 @@ export const ConversationFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
               ],
             },
           },
@@ -9202,6 +9208,7 @@ export const DirectMessageFragmentFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
               ],
             },
           },
@@ -9394,6 +9401,7 @@ export const DirectMessageFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
               ],
             },
           },
@@ -13599,6 +13607,7 @@ export const DirectConversationsDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
               ],
             },
           },
@@ -13735,6 +13744,7 @@ export const OnCreateDirectMessagesDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
               ],
             },
           },
@@ -14163,6 +14173,7 @@ export const DirectMessageDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
               ],
             },
           },
@@ -14531,6 +14542,7 @@ export const PostDirectMessageDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
               ],
             },
           },
@@ -14927,6 +14939,7 @@ export const OnDirectMessageDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
               ],
             },
           },
@@ -15170,6 +15183,7 @@ export const ChatDetailsDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
               ],
             },
           },

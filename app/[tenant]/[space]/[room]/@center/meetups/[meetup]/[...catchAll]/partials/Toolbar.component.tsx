@@ -85,8 +85,8 @@ const Toolbar = () => {
   const leaveMeetup = React.useCallback(async () => {
     try {
       await actions.leaveMeetup();
-      // actions.disableCamera();
-      // actions.disableMicrophone();
+      actions.disableCamera();
+      actions.disableMicrophone();
       handleRedirect();
     } catch (error) {
       handleRedirect();
@@ -96,8 +96,8 @@ const Toolbar = () => {
   const leaveMeetupForAll = React.useCallback(async () => {
     try {
       await actions.exitForAll((meetup as string) || "");
-      // actions.disableCamera();
-      // actions.disableMicrophone();
+      actions.disableCamera();
+      actions.disableMicrophone();
       await handleUpdateMeetStatus({ meetStatus: MeetStatusEnum.Closed });
       handleRedirect();
     } catch (error) {
@@ -205,6 +205,7 @@ const Toolbar = () => {
             color={"var(--primary)"}
             icon={faRectangleXmark}
             size={24}
+            className="pointer"
             // onClick={() => (menu?.handler ? menu.handler() : null)}
           />
         </TippyPopover>

@@ -70,7 +70,15 @@ const BlogList = () => {
   const blogs = data?.getAllSpaceBlogs.blogs ?? [];
   return (
     <Fragment>
-      <Actionbar hasSearch title="Blogs">
+      <Actionbar
+        hasSearch
+        title="Blogs"
+        searchboxProps={{
+          value: searchTerm,
+          onChange: (e) => setSearchTerm(e.target.value.trim()),
+          onReset: () => setSearchTerm(""),
+        }}
+      >
         <Link
           className="mr-10"
           href={navigation.toSpace({
@@ -91,11 +99,11 @@ const BlogList = () => {
             }
           />
         </Link>
-        <Searchbox
+        {/* <Searchbox
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value.trim())}
           onReset={() => setSearchTerm("")}
-        />
+        /> */}
       </Actionbar>
 
       <div className={styles.wrapper}>

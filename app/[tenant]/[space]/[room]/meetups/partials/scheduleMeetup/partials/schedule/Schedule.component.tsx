@@ -66,8 +66,10 @@ const Schedule = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
 
   const handleCreateMeetup = async (value: TMeetupDetails) => {
+    const isRoom = room !== "room";
     const dataToSend: CreateMeetupInput = {
       spaceId: (space as string) || "",
+      roomId: isRoom ? (room as string) : "",
       title: value.meetupName,
       description: value.description || "",
       type: AVMeetupType.Meeting,
@@ -86,7 +88,7 @@ const Schedule = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
     try {
       setCreateMeetupLoading(true);
       const response = await handleCreateNewMeetup(dataToSend);
-      const isRoom = room !== "room";
+
       const input: MeetForStreamInput = {
         meetId: response.id || "",
         name: response.title,

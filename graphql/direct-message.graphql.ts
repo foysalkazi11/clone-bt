@@ -7,6 +7,7 @@ gql(`
     userList {
       _id
       displayName
+      email
     }
   }
   fragment Conversation on ChatData {
