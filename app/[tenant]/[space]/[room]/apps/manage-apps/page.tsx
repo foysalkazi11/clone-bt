@@ -66,7 +66,7 @@ const InstalledApps = () => {
 
   if (data?.getAllInstalledApps.length === 0) return null;
 
-  const onToggleActive = (isOn: boolean, appId: string) => {
+  const onToggleActive = (isOn: boolean, appId: string, installedApp: App) => {
     modifyApp({
       variables: {
         input: {
@@ -84,6 +84,32 @@ const InstalledApps = () => {
             isTurnedOn: () => isOn,
           },
         });
+        cache.updateQuery(
+          {
+            query: GET_ALL_INSTALLED_APPS,
+            variables: {
+              input: {
+                spaceId: id,
+                filterOnlyActiveOnes: true,
+              },
+            },
+          },
+          (data) => {
+            if (!data) return;
+            let newApps: App[] = [];
+            if (isOn) {
+              newApps = [...data?.getAllInstalledApps, installedApp];
+            } else {
+              newApps = data?.getAllInstalledApps.filter(
+                (app) => app._id !== appId,
+              );
+            }
+            return {
+              ...data,
+              getAllInstalledApps: newApps,
+            };
+          },
+        );
       },
     });
   };
@@ -92,26 +118,35 @@ const InstalledApps = () => {
     <Fragment>
       <h4>{data?.getAllInstalledApps.length} Apps Installed</h4>
       <div className={styles.wrapper__apps}>
-        {data?.getAllInstalledApps.map(({ _id, appId: app, isTurnedOn }) => (
-          <article key={app._id} className={styles.installed}>
-            <img src={app?.logo!} alt="" className={styles.installed__image} />
-            <div className={styles.installed__content}>
-              <h3>{app.name}</h3>
-              <p>{app.description}</p>
-              <div className={styles.installed__actions}>
-                <span>
-                  <IconButton icon={faTrash} />
-                  <IconButton icon={faTools} />
-                </span>
-                <Togglebutton
-                  size={40}
-                  checked={isTurnedOn || false}
-                  onChange={(e) => onToggleActive(e.target.checked, _id)}
-                />
+        {data?.getAllInstalledApps.map((installedApp) => {
+          const { _id, appId: app, isTurnedOn } = installedApp;
+          return (
+            <article key={app._id} className={styles.installed}>
+              <img
+                src={app?.logo!}
+                alt=""
+                className={styles.installed__image}
+              />
+              <div className={styles.installed__content}>
+                <h3>{app.name}</h3>
+                <p>{app.description}</p>
+                <div className={styles.installed__actions}>
+                  <span>
+                    <IconButton icon={faTrash} />
+                    <IconButton icon={faTools} />
+                  </span>
+                  <Togglebutton
+                    size={40}
+                    checked={isTurnedOn || false}
+                    onChange={(e) =>
+                      onToggleActive(e.target.checked, _id, installedApp)
+                    }
+                  />
+                </div>
               </div>
-            </div>
-          </article>
-        ))}
+            </article>
+          );
+        })}
       </div>
     </Fragment>
   );

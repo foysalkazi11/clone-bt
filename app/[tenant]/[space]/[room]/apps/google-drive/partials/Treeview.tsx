@@ -39,7 +39,7 @@ const TreeNodeComponent: React.FC<TreeNodeProps> = React.memo(
     const fetchChildren = useFolders(email);
     const pathName = usePathname();
     const searchParams = useSearchParams();
-    const folder = searchParams.get("folder");
+    const folder = searchParams.get("folder") || "home";
     const isFolderOpened = folder === node.id;
 
     const [isOpen, setIsOpen] = useState(false);
