@@ -2611,6 +2611,7 @@ export type ChatFragment = {
     __typename?: "UserProfile";
     _id: string;
     displayName: string;
+    email?: string | null;
   }> | null;
 };
 
@@ -2629,6 +2630,7 @@ export type ConversationFragment = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      email?: string | null;
     }> | null;
   } | null;
 };
@@ -2747,6 +2749,7 @@ export type DirectMessageFragmentFragment = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      email?: string | null;
     }> | null;
   } | null;
 };
@@ -2876,6 +2879,7 @@ export type DirectMessageFragment = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        email?: string | null;
       }> | null;
     } | null;
   }> | null;
@@ -2982,6 +2986,7 @@ export type DirectMessageFragment = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      email?: string | null;
     }> | null;
   } | null;
 };
@@ -3010,6 +3015,7 @@ export type DirectConversationsQuery = {
           __typename?: "UserProfile";
           _id: string;
           displayName: string;
+          email?: string | null;
         }> | null;
       } | null;
     }>;
@@ -3038,6 +3044,7 @@ export type OnCreateDirectMessagesSubscription = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        email?: string | null;
       }> | null;
     } | null;
   };
@@ -3190,6 +3197,7 @@ export type DirectMessageQuery = {
             __typename?: "UserProfile";
             _id: string;
             displayName: string;
+            email?: string | null;
           }> | null;
         } | null;
       }> | null;
@@ -3296,6 +3304,7 @@ export type DirectMessageQuery = {
           __typename?: "UserProfile";
           _id: string;
           displayName: string;
+          email?: string | null;
         }> | null;
       } | null;
     }>;
@@ -3433,6 +3442,7 @@ export type PostDirectMessageMutation = {
           __typename?: "UserProfile";
           _id: string;
           displayName: string;
+          email?: string | null;
         }> | null;
       } | null;
     }> | null;
@@ -3539,6 +3549,7 @@ export type PostDirectMessageMutation = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        email?: string | null;
       }> | null;
     } | null;
   } | null;
@@ -3676,6 +3687,7 @@ export type OnDirectMessageSubscription = {
           __typename?: "UserProfile";
           _id: string;
           displayName: string;
+          email?: string | null;
         }> | null;
       } | null;
     }> | null;
@@ -3782,6 +3794,7 @@ export type OnDirectMessageSubscription = {
         __typename?: "UserProfile";
         _id: string;
         displayName: string;
+        email?: string | null;
       }> | null;
     } | null;
   };
@@ -3801,6 +3814,7 @@ export type ChatDetailsQuery = {
       __typename?: "UserProfile";
       _id: string;
       displayName: string;
+      email?: string | null;
     }> | null;
   };
 };
@@ -8693,6 +8707,7 @@ export const ChatFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
               ],
             },
           },
@@ -8755,6 +8770,7 @@ export const ConversationFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
               ],
             },
           },
@@ -9193,6 +9209,7 @@ export const DirectMessageFragmentFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
               ],
             },
           },
@@ -9385,6 +9402,7 @@ export const DirectMessageFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
               ],
             },
           },
@@ -13590,6 +13608,7 @@ export const DirectConversationsDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
               ],
             },
           },
@@ -13726,6 +13745,7 @@ export const OnCreateDirectMessagesDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
               ],
             },
           },
@@ -14155,6 +14175,7 @@ export const DirectMessageDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
               ],
             },
           },
@@ -14523,6 +14544,7 @@ export const PostDirectMessageDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
               ],
             },
           },
@@ -14919,6 +14941,7 @@ export const OnDirectMessageDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
               ],
             },
           },
@@ -15162,6 +15185,7 @@ export const ChatDetailsDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
               ],
             },
           },

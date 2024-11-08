@@ -88,24 +88,34 @@ export const useToCreateOneToOneMeetup = () => {
   const isRoom = room !== "room";
   const handleCreateChatId = useCreateChatId();
 
-  const handleCreateOneToOneMeetup = async (member: Member) => {
+  const handleCreateOneToOneMeetup = async (
+    member: Member,
+    participants?: CreateMeetupParticipantInput[] | undefined,
+  ) => {
     const dataToSend: CreateMeetupInput = {
       spaceId: (space as string) || "",
+      roomId: isRoom ? (room as string) : "",
       title: member?.displayName || "",
       description: `Meet with ${member?.displayName}`,
       type: AVMeetupType.DMMeet,
-      participants: [
-        {
-          id: member?._id || "",
-          email: member?.email || "",
-        },
-      ],
+      participants: participants?.length
+        ? [...participants]
+        : [
+            {
+              id: member?._id || "",
+              email: member?.email || "",
+            },
+          ],
     };
 
     setCreateMeetupLoading(true);
     try {
       const response = await handleCreateNewMeetup(dataToSend);
-      const chatId = await handleCreateChatId([member?._id!]);
+      const chatId = await handleCreateChatId(
+        participants?.length
+          ? participants?.map((participant) => participant.id)
+          : [member?._id!],
+      );
 
       const input: MeetForStreamInput = {
         meetId: response.id || "",
@@ -120,8 +130,8 @@ export const useToCreateOneToOneMeetup = () => {
         meetupType: MeetupTypeEnum.Meet,
         //    users: selectedUsers?.map((user) => user?._id),
         meetStatus: MeetStatusEnum.Created,
-        chatId: chatId?.createNewChat || member?._id || "",
-        receiverId: chatId?.createNewChat || member?._id || "",
+        chatId: chatId?.createNewChat || "",
+        receiverId: chatId?.createNewChat || "",
       };
 
       const data = await handleCreateMeetupForStream(

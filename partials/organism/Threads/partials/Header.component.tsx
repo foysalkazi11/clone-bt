@@ -16,6 +16,7 @@ import {
   faHexagonXmark,
   faComment,
   faCameraWeb,
+  faStar,
 } from "@fortawesome/pro-light-svg-icons";
 import { useSpace } from "context/Space.context";
 import { SPACE_ICON } from "data/spaces";
@@ -57,7 +58,7 @@ import {
   MUTE_A_SPACE,
 } from "@graphql/mute.graphql";
 import { useMuteStatus } from "context/Mute.context";
-import { faStar as faStarSolid } from "@fortawesome/pro-solid-svg-icons";
+// import { faStar as faStarSolid } from "@fortawesome/pro-solid-svg-icons";
 import { faStar as faStarRegular } from "@fortawesome/pro-regular-svg-icons";
 import {
   GET_FAVOURITE_STATUS,
@@ -69,6 +70,7 @@ import AvatarGrid from "@atomic/atoms/Avatar/AvatarGrid.component";
 import { useUser } from "context/Auth.context";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useToCreateOneToOneMeetup } from "hooks/api/meetup/useToCreateNewMeetup";
+import { CreateMeetupParticipantInput } from "@av-meetup-core/types";
 
 type TList = SearchMessageQuery["listMessagesForSpace"]["items"][number];
 interface ThreadHeaderProps {
@@ -79,6 +81,8 @@ interface ThreadHeaderProps {
 
 const ThreadHeader = (props: ThreadHeaderProps) => {
   const { users, memberName, isSearchEnabled = true } = props;
+  console.log({ users, memberName });
+
   const router = useRouter();
   const { profile, space: spaceSlug } = useParams<Params & MessageParams>();
   const { id: userId } = useUser();
@@ -408,8 +412,8 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
         isSelected: spaceMuteStatus?.getSpaceMuteStatus,
       },
       {
-        title: "Favourite",
-        icon: isFavourite ? faStarSolid : faStarRegular,
+        title: "Favorite",
+        icon: faStar,
         handler: () =>
           toggleFavourite({
             variables: {
@@ -458,6 +462,24 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     handleLeaveSpace,
   ]);
 
+  const createOneToOneMeetup = (
+    users: ChatFragment["userList"],
+    memberName: string,
+  ) => {
+    if (!users || !users?.length)
+      return notification("error", "Participant not found!!!");
+    const filterUser = users?.filter((user) => user?._id !== userId);
+    if (!filterUser?.length)
+      return notification("error", "Participant not found!!!");
+    handleCreateOneToOneMeetup(
+      { displayName: memberName },
+      filterUser?.map((user) => ({
+        id: user?._id || "",
+        email: user?.email || "",
+      })),
+    );
+  };
+
   return (
     <>
       <header className={styles.header}>
@@ -495,26 +517,28 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
           )}
         </div>
 
-        {/* {profile &&
+        {profile &&
           profile !== userId &&
           (crateMeetupLoading ? (
-            <Spinner size={15} variant="primary" />
+            <Spinner size={32} variant="primary" className="mr-10" />
           ) : (
             <IconButton
-              onClick={() => handleCreateOneToOneMeetup(userInfo)}
+              onClick={() => createOneToOneMeetup(users, memberName)}
               icon={faCameraWeb}
-              size={20}
+              // size={20}
+              className="mr-10"
+              variant="outline"
             />
-          ))} */}
+          ))}
         {!isHome && (
           <div className="flex ai-center gap-10">
             {spaceMuteStatus?.getSpaceMuteStatus && (
               <Icon icon={faCommentSlash} size={20} />
             )}
             {favouriteStatus?.checkIfItemAddedToFavoriteList && (
-              <Icon icon={faStarSolid} size={20} />
+              <Icon icon={faStar} size={20} />
             )}
-            <Menu placement="bottom" items={menus}>
+            <Menu placement="bottom-end" items={menus}>
               <IconButton size={32} icon={faEllipsisV} className="pointer" />
             </Menu>
           </div>

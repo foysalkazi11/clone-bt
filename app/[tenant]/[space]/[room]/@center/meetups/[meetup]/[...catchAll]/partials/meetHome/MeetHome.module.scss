@@ -266,6 +266,10 @@
       grid-column: span 2;
       grid-row: span 2;
     }
+    &--isSpeaking {
+      border-color: var(--primary);
+      box-shadow: 0 0 10px var(--primary); // Optional glowing effect
+    }
   }
 
   &__participant {

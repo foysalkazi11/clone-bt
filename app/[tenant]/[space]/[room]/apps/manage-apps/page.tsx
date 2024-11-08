@@ -37,12 +37,17 @@ const ManageApps = () => {
             page: routes.library.apps,
           })
         }
+        searchboxProps={{
+          value: searchTerm,
+          onChange: (e) => setSearchTerm(e.target.value.trim()),
+          onReset: () => setSearchTerm(""),
+        }}
       >
-        <Searchbox
+        {/* <Searchbox
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value.trim())}
           onReset={() => setSearchTerm("")}
-        />
+        /> */}
       </Actionbar>
       <section className={styles.wrapper}>
         <InstalledApps />
