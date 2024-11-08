@@ -292,7 +292,11 @@ const SpaceThread = () => {
         </div> */}
 
       <div className={`${styles.feed__editor}`}>
-        <MessageForm ref={editorRef} onClick={onPostMessage} />
+        <MessageForm
+          ref={editorRef}
+          draftKey={tenant + id + roomSlug}
+          onClick={onPostMessage}
+        />
       </div>
       <OptionDrawer
         selected={selected}

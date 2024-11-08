@@ -18,12 +18,13 @@ import Mention from "@tiptap/extension-mention";
 import TextAlign from "@tiptap/extension-text-align";
 import Placeholder from "@tiptap/extension-placeholder";
 import CodeBlock from "@tiptap/extension-code-block";
-import { EditorContent, useEditor } from "@tiptap/react";
+import { EditorContent, JSONContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import React, {
   Fragment,
   LegacyRef,
   forwardRef,
+  useCallback,
   useEffect,
   useRef,
 } from "react";
@@ -49,8 +50,9 @@ import useImageUpload from "./hooks/useImageUpload";
 import ContentPreview from "./partials/ContentPreview";
 import { ContentFragment } from "@type/graphql";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { GET_CONTENT_BY_ID } from "@graphql/contents.graphql";
+import useMessageDraft from "./hooks/useMessageDraft";
 
 export interface MessageContent {
   content: string;
@@ -60,15 +62,16 @@ export interface MessageContent {
   plainContent: string;
 }
 interface DocumentEditorProps {
-  onClick: (content: MessageContent, editId: string) => void;
+  draftKey?: string;
   placeholder?: string;
+  onClick: (content: MessageContent, editId: string) => void;
 }
 
 const initialHeight = 60;
 
 const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
   (props, ref) => {
-    const { onClick, placeholder = "Write message..." } = props;
+    const { draftKey, onClick, placeholder = "Write message..." } = props;
 
     const searchParams = useSearchParams();
     const contentId =
@@ -106,8 +109,11 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       },
     });
 
+    const storedText = draftKey
+      ? localStorage.getItem("tiptap:" + draftKey)
+      : "";
     const editor = useEditor({
-      content: "",
+      content: storedText ? JSON.parse(storedText) : "",
       extensions: [
         StarterKit.configure({}),
         TextAlign.configure({
@@ -124,7 +130,6 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         }),
         Placeholder.configure({
           emptyEditorClass: "is-editor-empty",
-          // Use a placeholder:
           placeholder,
         }),
         Image.extend({
@@ -170,7 +175,11 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         },
       },
       autofocus: false,
+      onUpdate: ({ editor }) => {
+        onSaveText(editor.getJSON());
+      },
     });
+    const onSaveText = useMessageDraft(draftKey, editor);
 
     const {
       handleTouchEnd,
