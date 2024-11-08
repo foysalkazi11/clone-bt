@@ -5,6 +5,7 @@ import React from "react";
 import styles from "./PastMeetups.module.scss";
 import {
   faCalendarDay,
+  faCalendarDays,
   faCameraWeb,
   faCirclePlay,
   faCommentLines,
@@ -87,7 +88,7 @@ const PastMeetups = () => {
         icon = faCameraWeb;
         break;
       case MeetupTypeEnum.Meeting:
-        icon = faCalendarDay;
+        icon = faCalendarDays;
         break;
 
       default:
@@ -130,20 +131,25 @@ const PastMeetups = () => {
           return (
             <div key={meet?._id} className={styles.meetup}>
               <div className="d-flex ai-center gap-10 pb-10">
+                <Icon
+                  icon={meetIcon(meetInfo?.meetupType as MeetupTypeEnum)}
+                  color="primary"
+                />
                 <h3 className={styles.meetup__title}>{meetInfo?.name}</h3>{" "}
               </div>
 
               <p>{meetInfo?.description}</p>
               <div className="d-flex ai-center gap-10">
                 {" "}
-                <Icon
-                  icon={meetIcon(meetInfo?.meetupType as MeetupTypeEnum)}
-                  color="primary"
-                />
                 {/* @ts-ignore */}
-                <span className={styles.meetup__timeAndDate}>
-                  {dateInfo(meetInfo?.createdAt)}
-                </span>
+                <div className="d-flex ai-center gap-5">
+                  <span className={styles.meetup__timeAndDate}>
+                    {dateInfo(meetInfo?.createdAt).slice(0, 12)}
+                  </span>{" "}
+                  <span className={styles.meetup__time}>
+                    {dateInfo(meetInfo?.createdAt).slice(12)}
+                  </span>
+                </div>
                 <MeetUpStatus
                   style={{ color: "var(--foreground-light)" }}
                   meetInfo={meetInfo}

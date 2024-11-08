@@ -11,7 +11,7 @@ import LibraryMenu, {
 import Link from "next/link";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { IconDefinition, faPlus } from "@fortawesome/pro-regular-svg-icons";
-import { LIBRARY_MENU_FOR_MEETUP, SETTINGS_MENU_FOR_MEETUP } from "data/menu";
+import { LIBRARY_MENU_FOR_MEET, SETTINGS_MENU_FOR_MEETUP } from "data/menu";
 import Anchor from "@atomic/atoms/Anchor/Anchor.component";
 
 const PARENT_MENU = ["Library", "Settings"] as const;
@@ -41,7 +41,7 @@ const MeetupMenu = ({ activeMenu = "" }: MeetupMenuProps) => {
         </header>
         <nav className={styles.menu__list}>
           {open == "Library"
-            ? LIBRARY_MENU_FOR_MEETUP?.map((menu) => {
+            ? LIBRARY_MENU_FOR_MEET?.map((menu) => {
                 return (
                   <MenuItem
                     key={menu.title}

@@ -233,7 +233,8 @@ const LibraryMenu = (props: LibraryMenuProps) => {
   >();
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
-  const showShelf = !meetup && !profile;
+  const chatId = profile || queryParams.get("chatId");
+  const showShelf = !chatId;
   const archives = useShelves();
   const { notification, onResetNotification } = useNotification();
 

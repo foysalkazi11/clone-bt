@@ -406,7 +406,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   const menus: TMenu[] = React.useMemo(() => {
     return [
       {
-        title: `${spaceMuteStatus?.getSpaceMuteStatus ? "UnMute" : "Mute"} ${roomSlug ? "Room" : "Space"}`,
+        title: `${spaceMuteStatus?.getSpaceMuteStatus ? "Unmute" : "Mute"} ${roomSlug ? "Room" : "Space"}`,
         icon: faCommentSlash,
         handler: () => handleMuteSpace(spaceId, roomSlug),
         isSelected: spaceMuteStatus?.getSpaceMuteStatus,
