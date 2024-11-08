@@ -3,7 +3,11 @@ import {
   addCommentToMedia,
   addCommentToMeetStream,
 } from "@graphql/cache/_thread";
-import { MeetupTypeEnum, MessageOrderType } from "@type/graphql";
+import {
+  MeetStatusEnum,
+  MeetupTypeEnum,
+  MessageOrderType,
+} from "@type/graphql";
 import { useMuteStatus } from "context/Mute.context";
 import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 
@@ -133,6 +137,15 @@ const useUpdateCacheMessage = () => {
         room: roomInfo?.slug || "",
       };
       addCommentToMeetStream(cache, message, variables);
+      const CurrentMeetupVariables: TSpaceMessageQuery = {
+        space: spaceInfo?.slug || "",
+        room: roomInfo?.slug || "",
+        meetFilter: {
+          meetStatus: MeetStatusEnum.NotClosed,
+          meetupType: MeetupTypeEnum.All,
+        },
+      };
+      addCommentToMeetStream(cache, message, CurrentMeetupVariables);
     }
   };
 
