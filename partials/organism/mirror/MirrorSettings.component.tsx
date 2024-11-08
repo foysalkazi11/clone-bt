@@ -358,7 +358,7 @@ export const StreamButton = ({
         <Spinner variant="primary" size={20} />
       ) : (
         <div className="d-flex ai-center gap-10">
-          <Icon icon={icon} size={16} />
+          <Icon icon={icon} color="primary" size={16} />
           <span>{butText}</span>
         </div>
       )}

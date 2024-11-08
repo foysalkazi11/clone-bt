@@ -151,7 +151,46 @@ export const ROOM_SETTINGS_MENU = [
 ];
 
 // meetup menus
-export const LIBRARY_MENU_FOR_MEETUP: TLink[] = [
+export const LIBRARY_MENU_FOR_MEET_NOW: TLink[] = [
+  // { link: routes.library_meetup.agenda, title: "Agenda", icon: faSquarePen },
+  {
+    link: routes.library_meetup.stream,
+    title: "Stream",
+    icon: faCommentDots,
+  },
+  {
+    link: routes.library_meetup.participants,
+    title: "Participants",
+    icon: faCircleUser,
+  },
+  {
+    link: routes.library_meetup.saved,
+    title: "Saved Items",
+    icon: faThumbTack,
+  },
+  { link: routes.library.mentions, title: "Mentions", icon: faAt },
+  {
+    link: routes.library.messages,
+    title: "Direct Messages",
+    icon: faMessageDots,
+  },
+
+  // {
+  //   link: routes.library_meetup.rooms,
+  //   title: "Breakout Rooms",
+  //   icon: faDoorClosed,
+  // },
+  { link: routes.library_meetup.apps, title: "Apps", icon: faRocket },
+  {
+    link: routes.library_meetup.contents,
+    title: "Contents",
+    icon: faLayerGroup,
+  },
+  { link: routes.library.blogs, title: "Blogs", icon: faMessagePen },
+  { link: routes.library_meetup.layout, title: "Layout", icon: faTableLayout },
+];
+// meetup menus
+export const LIBRARY_MENU_FOR_MEET: TLink[] = [
   // { link: routes.library_meetup.agenda, title: "Agenda", icon: faSquarePen },
   {
     link: routes.library_meetup.stream,

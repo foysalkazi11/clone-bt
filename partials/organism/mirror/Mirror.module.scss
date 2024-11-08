@@ -144,18 +144,14 @@
     }
   }
   &--stream {
-    color: var(--primary);
+    color: var(--foreground);
     padding: 5px 0;
     > svg {
       color: var(--primary);
     }
 
-    // &:hover {
-
-    //   color: var(--primary);
-    //   > svg {
-    //     color: var(--primary);
-    //   }
-    // }
+    &:hover {
+      color: var(--primary);
+    }
   }
 }

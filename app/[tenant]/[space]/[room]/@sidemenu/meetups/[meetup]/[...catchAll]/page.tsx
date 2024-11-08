@@ -2,28 +2,27 @@
 import React from "react";
 import Sidemenu from "../../../partials/Sidemenu";
 import {
-  LIBRARY_MENU_FOR_MEETUP,
+  LIBRARY_MENU_FOR_MEET,
   SETTINGS_MENU_FOR_MEETUP,
+  LIBRARY_MENU_FOR_MEET_NOW,
   TLink,
 } from "data/menu";
 import { useMeetupContext } from "context/Meetup.context";
 
-interface SpaceSidemenuProps {
-  params: Params;
-}
-const SpaceSidemenu = ({ params }: SpaceSidemenuProps) => {
-  const { space } = params;
+const SpaceSidemenu = ({ params, searchParams }: PageProps) => {
+  const chatId = searchParams["chatId"];
 
   const { userMeetupStatus } = useMeetupContext();
 
   if (!userMeetupStatus?.isJoined) return null;
+
   return (
     <Sidemenu
       float
       isHome={false}
       params={params}
       // spaces={[]}
-      libraries={LIBRARY_MENU_FOR_MEETUP}
+      libraries={chatId ? LIBRARY_MENU_FOR_MEET : LIBRARY_MENU_FOR_MEET_NOW}
       settings={SETTINGS_MENU_FOR_MEETUP}
     />
   );
