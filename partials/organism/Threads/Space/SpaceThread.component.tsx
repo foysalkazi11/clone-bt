@@ -27,7 +27,10 @@ import Viewer from "@atomic/molecules/Docviewer/Viewer.component";
 import { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import { useRoom } from "context/Room.context";
 import { useQuery } from "@apollo/client";
-import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
+import {
+  GET_SPACE_MESSAGES,
+  SUBSCRIBE_HUB_MESSAGE,
+} from "@graphql/thread.graphql";
 import { Streams } from "@atomic/organism/Streams/Streams.component";
 import { getTenantImage } from "configs/images";
 import Picture from "@atomic/atoms/Picture.component";
@@ -289,7 +292,11 @@ const SpaceThread = () => {
         </div> */}
 
       <div className={`${styles.feed__editor}`}>
-        <MessageForm ref={editorRef} onClick={onPostMessage} />
+        <MessageForm
+          ref={editorRef}
+          draftKey={tenant + id + roomSlug}
+          onClick={onPostMessage}
+        />
       </div>
       <OptionDrawer
         selected={selected}
