@@ -107,6 +107,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
     });
 
     const editor = useEditor({
+      content: "",
       extensions: [
         StarterKit.configure({}),
         TextAlign.configure({
@@ -169,7 +170,6 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         },
       },
       autofocus: false,
-      content: ``,
     });
 
     const {

@@ -1169,7 +1169,6 @@ export type MediaDataInputSubscription = {
    */
   downloadUrl?: InputMaybe<Scalars["String"]["input"]>;
   fileMetaData?: InputMaybe<FileMetaDataInputSubscription>;
-  groupIds?: InputMaybe<Array<GroupInputSubscription>>;
   hash?: InputMaybe<Scalars["String"]["input"]>;
   image: Scalars["String"]["input"];
   imageHash?: InputMaybe<Scalars["String"]["input"]>;
@@ -1186,12 +1185,9 @@ export type MediaDataInputSubscription = {
   pricing?: InputMaybe<PricingInputSubscription>;
   ratingsCount?: InputMaybe<Scalars["Float"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
-  roomInfo?: InputMaybe<BasicRoomInputSubscription>;
-  senderInfo?: InputMaybe<MemberInputSubscription>;
   size?: InputMaybe<Scalars["String"]["input"]>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
-  spaceInfo?: InputMaybe<BasicSpaceInputSubscription>;
   tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
   thumbnail?: InputMaybe<Scalars["String"]["input"]>;
   totalRatings?: InputMaybe<Scalars["Float"]["input"]>;
@@ -1369,12 +1365,7 @@ export type MessageInput = {
   space: Scalars["String"]["input"];
 };
 
-export enum MessageOrderType {
-  Ascending = "ASCENDING",
-  Descending = "DESCENDING",
-}
-
-export type MessageSubscriptionInputSubscription = {
+export type MessageInputSubscription = {
   _id?: InputMaybe<Scalars["String"]["input"]>;
   archiveInfo?: InputMaybe<BasicSpaceArchiveInputSubscription>;
   blogId?: InputMaybe<Scalars["ID"]["input"]>;
@@ -1406,8 +1397,8 @@ export type MessageSubscriptionInputSubscription = {
    *  receiverProfile: UserProfile #sender profile must be removed
    */
   receiverInfo?: InputMaybe<UserProfileInputSubscription>;
-  replies?: InputMaybe<Array<MessageSubscriptionInputSubscription>>;
-  replySiblingParentId?: InputMaybe<MessageSubscriptionInputSubscription>;
+  replies?: InputMaybe<Array<MessageInputSubscription>>;
+  replySiblingParentId?: InputMaybe<MessageInputSubscription>;
   /**  Don't remove and its related for subscription */
   room?: InputMaybe<Scalars["String"]["input"]>;
   roomInfo?: InputMaybe<BasicRoomInputSubscription>;
@@ -1423,6 +1414,11 @@ export type MessageSubscriptionInputSubscription = {
   /**  Don't remove and its related for subscription */
   userSpace?: InputMaybe<Scalars["String"]["input"]>;
 };
+
+export enum MessageOrderType {
+  Ascending = "ASCENDING",
+  Descending = "DESCENDING",
+}
 
 export enum MessageType {
   Room = "ROOM",
@@ -1875,17 +1871,11 @@ export type UserProfileInput = {
 
 export type UserProfileInputSubscription = {
   _id: Scalars["ID"]["input"];
-  createdAt?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
-  description?: InputMaybe<Scalars["String"]["input"]>;
   displayName: Scalars["String"]["input"];
-  email?: InputMaybe<Scalars["String"]["input"]>;
   firstName?: InputMaybe<Scalars["String"]["input"]>;
   image?: InputMaybe<Scalars["String"]["input"]>;
   lastName?: InputMaybe<Scalars["String"]["input"]>;
-  location?: InputMaybe<Scalars["String"]["input"]>;
-  phoneNumber?: InputMaybe<Scalars["String"]["input"]>;
-  role?: InputMaybe<RoleType>;
-  timeZone?: InputMaybe<Scalars["String"]["input"]>;
+  postCount?: InputMaybe<Scalars["Int"]["input"]>;
 };
 
 export type UserQueryMessageInput = {
@@ -3072,6 +3062,7 @@ export type DirectMessageQuery = {
   listDirectMessagesForAUser: {
     __typename?: "MessageConnection";
     isFirstPage?: boolean | null;
+    chatId?: string | null;
     nextToken?: string | null;
     prevToken?: string | null;
     items: Array<{
@@ -13991,6 +13982,7 @@ export const DirectMessageDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "isFirstPage" } },
+                { kind: "Field", name: { kind: "Name", value: "chatId" } },
                 { kind: "Field", name: { kind: "Name", value: "nextToken" } },
                 { kind: "Field", name: { kind: "Name", value: "prevToken" } },
                 {

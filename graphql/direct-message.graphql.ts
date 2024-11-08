@@ -122,6 +122,7 @@ export const GET_MESSAGE_STREAM = gql(`
       }
     ) {
       isFirstPage
+      chatId
       nextToken
       prevToken
       items {
