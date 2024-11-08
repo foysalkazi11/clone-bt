@@ -68,7 +68,7 @@ const PastMeetups = () => {
         });
       }
     },
-    // "cache-and-network",
+    "cache-and-network",
   );
 
   const { topRef, bottomRef } = usePagination(
