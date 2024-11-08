@@ -42,7 +42,7 @@ const Content = (props: ContentProps) => {
         {!isLink && <span>220kb</span>}
       </p>
       <figure key={_id} onClick={() => onViewContent(content)}>
-        <img src={image} alt={name} />
+        {image && <img src={image} alt={name} />}
         <figcaption>
           <Clamp as={"h6"} showReadMoreButton={false} noOfLines={2}>
             {name}

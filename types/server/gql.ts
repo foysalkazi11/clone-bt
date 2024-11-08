@@ -274,6 +274,8 @@ const documents = {
     types.SpaceMessageDocument,
   "\n  subscription OnSpaceMessage($space: String, $tenantId: String!) {\n    onCreateMessageBySpaceId(space: $space, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n":
     types.OnSpaceMessageDocument,
+  "\n  subscription OnHubMessage($receiverId: String!, $tenantId: String!) {\n    onCreateHomeMessage(receiverId: $receiverId, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n":
+    types.OnHubMessageDocument,
   "\n  mutation CreatePost($input: MessageInput) {\n    createMessage(input: $input) {\n      ...Message\n    }\n  }\n":
     types.CreatePostDocument,
   "\n  mutation EditPost($input: EditMessageInput!) {\n    editAMessage(input: $input) {\n      ...Message\n    }\n  }\n":
@@ -1102,6 +1104,12 @@ export function gql(
 export function gql(
   source: "\n  subscription OnSpaceMessage($space: String, $tenantId: String!) {\n    onCreateMessageBySpaceId(space: $space, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n",
 ): (typeof documents)["\n  subscription OnSpaceMessage($space: String, $tenantId: String!) {\n    onCreateMessageBySpaceId(space: $space, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  subscription OnHubMessage($receiverId: String!, $tenantId: String!) {\n    onCreateHomeMessage(receiverId: $receiverId, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n",
+): (typeof documents)["\n  subscription OnHubMessage($receiverId: String!, $tenantId: String!) {\n    onCreateHomeMessage(receiverId: $receiverId, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

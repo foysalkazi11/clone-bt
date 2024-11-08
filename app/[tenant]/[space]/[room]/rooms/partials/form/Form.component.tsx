@@ -16,6 +16,7 @@ import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import { AccessStatus } from "@type/graphql";
 
 const createRoomSchema = z.object({
   name: z.string().trim().min(1, { message: "Required" }),
@@ -55,6 +56,10 @@ const RoomForm = ({
   const [createRoom, createState] = useMutation(CREATE_ROOM, {
     update: (cache, { data }) => {
       if (data?.createNewSpaceRoom) {
+        // const room = {
+        //   ...data.createNewSpaceRoom,
+        //   accessStatus: AccessStatus.Enter,
+        // };
         cache.modify({
           fields: {
             getAllSpaceRooms(existing) {

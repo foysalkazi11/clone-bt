@@ -1,11 +1,22 @@
-import { useApolloClient } from "@apollo/client";
+import { OperationVariables, useApolloClient } from "@apollo/client";
 import {
   addCommentToMedia,
   addMessageToThread,
   //handleToUpdateCacheMessage,
 } from "@graphql/cache/_thread";
-import { SUBSCRIBE_SPACE_MESSAGE } from "@graphql/thread.graphql";
-import { OnSpaceMessageSubscription } from "@type/graphql";
+import {
+  SUBSCRIBE_HUB_MESSAGE,
+  SUBSCRIBE_SPACE_MESSAGE,
+} from "@graphql/thread.graphql";
+import {
+  Exact,
+  InputMaybe,
+  MeetFilterInput,
+  OnHubMessageSubscription,
+  OnSpaceMessageSubscription,
+  Scalars,
+  SpaceMessageQuery,
+} from "@type/graphql";
 import { useUser } from "context/Auth.context";
 
 import { useCallback } from "react";
@@ -17,23 +28,59 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
   const { cache } = useApolloClient();
   const { slug: tenant } = useTenant();
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
+
+  const isHome = space === "home";
   const onSubscribe = useCallback(() => {
-    subscribeToMore({
-      document: SUBSCRIBE_SPACE_MESSAGE,
-      variables: { ...(space === "home" ? {} : { space }), tenantId: tenant },
-      //@ts-ignore -> For not returning anything in updateQuery
-      updateQuery: (prev, { subscriptionData }) => {
-        if (!subscriptionData) return prev;
-        if (!subscriptionData.data) return prev;
-        const message = (subscriptionData.data as OnSpaceMessageSubscription)
-          ?.onCreateMessageBySpaceId;
-        const isMyMessage = message.senderId === id;
-        if (isMyMessage) return prev;
-        //addMessageToThread(cache, data?.createMessage);
-        handleToUpdateCacheMessage(cache, message);
-      },
-    });
-  }, [cache, id, space, subscribeToMore]);
+    if (isHome) {
+      console.log({ tenantId: tenant, receiverId: id });
+      subscribeToMore({
+        document: SUBSCRIBE_HUB_MESSAGE,
+        variables: { tenantId: tenant, receiverId: id },
+        updateQuery: (
+          prev: SpaceMessageQuery,
+          {
+            subscriptionData,
+          }: { subscriptionData: { data: OnHubMessageSubscription } },
+        ) => {
+          const message = subscriptionData?.data?.onCreateHomeMessage;
+          if (!message) return prev;
+
+          const isMyMessage = message.senderId === id;
+          if (isMyMessage) return prev;
+
+          handleToUpdateCacheMessage(cache, message);
+        },
+      });
+    } else {
+      subscribeToMore({
+        document: SUBSCRIBE_SPACE_MESSAGE,
+        variables: { tenantId: tenant, space: space },
+        updateQuery: (
+          prev: SpaceMessageQuery,
+          {
+            subscriptionData,
+          }: { subscriptionData: { data: OnSpaceMessageSubscription } },
+        ) => {
+          if (!subscriptionData) return prev;
+          if (!subscriptionData.data) return prev;
+          const message = (subscriptionData.data as OnSpaceMessageSubscription)
+            ?.onCreateMessageBySpaceId;
+          const isMyMessage = message.senderId === id;
+          if (isMyMessage) return prev;
+          //addMessageToThread(cache, data?.createMessage);
+          handleToUpdateCacheMessage(cache, message);
+        },
+      });
+    }
+  }, [
+    cache,
+    handleToUpdateCacheMessage,
+    id,
+    isHome,
+    space,
+    subscribeToMore,
+    tenant,
+  ]);
   return onSubscribe;
 };
 
