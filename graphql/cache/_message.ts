@@ -103,9 +103,10 @@ export function addDirectMessageToThread(
       fields: {
         listDirectMessagesForAUser: (
           prevMessages,
-          { readField, toReference, storeFieldName },
+          { readField, toReference },
         ) => {
-          //storeFieldName can be use to modify data in the cache
+          // So that it doesn't add the same message to other conversations
+          if (prevMessages.chatId !== message.chatId) return;
           // Checking if there is any message with this id already exists
           const isExisting = prevMessages?.items.some(
             (ref: Reference) => readField("_id", ref) === message._id,

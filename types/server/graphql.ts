@@ -3069,6 +3069,7 @@ export type DirectMessageQuery = {
   listDirectMessagesForAUser: {
     __typename?: "MessageConnection";
     isFirstPage?: boolean | null;
+    chatId?: string | null;
     nextToken?: string | null;
     prevToken?: string | null;
     items: Array<{
@@ -14001,6 +14002,7 @@ export const DirectMessageDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "isFirstPage" } },
+                { kind: "Field", name: { kind: "Name", value: "chatId" } },
                 { kind: "Field", name: { kind: "Name", value: "nextToken" } },
                 { kind: "Field", name: { kind: "Name", value: "prevToken" } },
                 {
