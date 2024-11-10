@@ -11,6 +11,8 @@ import { useUser } from "context/Auth.context";
 import axios from "library/axios";
 import { useTenant } from "context/Tenant.context";
 import Breadcrumb from "app/[tenant]/[space]/[room]/apps/google-drive/partials/Breadcrumb";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 interface GoogleDriveProps {
   searchParams: {
@@ -22,6 +24,7 @@ const GoogleDrive = ({ searchParams }: GoogleDriveProps) => {
   const { folder = "home", email } = searchParams;
   const { token } = useUser();
   const { slug: tenant } = useTenant();
+  const navigation = useNavigation();
 
   const [files, setFiles] = useState([]);
   const [breadcrumbs, setBreadcrumbs] = useState([]);
@@ -47,7 +50,7 @@ const GoogleDrive = ({ searchParams }: GoogleDriveProps) => {
       <Actionbar
         title={GOOGLE_DRIVE.name}
         image={GOOGLE_DRIVE.image}
-        onBack={() => ""}
+        onBack={() => navigation.toSpace({ page: routes.library.apps })}
       >
         <IconButton icon={faSearch} variant="outline" />
       </Actionbar>

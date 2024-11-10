@@ -13,9 +13,11 @@ import { useSpace } from "context/Space.context";
 import { useTenant } from "context/Tenant.context";
 import { NOTION } from "data/apps";
 import { useShelves } from "hooks/api/useShelf";
+import useNavigation from "hooks/useNavigation";
 import axios from "library/axios";
 import React, { Fragment } from "react";
 import { NotionRenderer } from "react-notion-x";
+import routes from "routes";
 
 interface PreviewProps {
   pageId: string;
@@ -26,6 +28,7 @@ const Preview = (props: PreviewProps) => {
   const { pageId, recordMap, notionToken } = props;
   const { id: space } = useSpace();
   const { slug: room } = useRoom();
+  const navigation = useNavigation();
 
   const { token } = useUser();
   const { slug: tenant } = useTenant();
@@ -35,7 +38,11 @@ const Preview = (props: PreviewProps) => {
 
   return (
     <Fragment>
-      <Actionbar title={NOTION.name} image={NOTION.image} onBack={() => ""}>
+      <Actionbar
+        title={NOTION.name}
+        image={NOTION.image}
+        onBack={() => navigation.toSpace({ page: routes.library.apps })}
+      >
         <Menu
           items={[
             {

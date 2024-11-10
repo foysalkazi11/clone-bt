@@ -26,7 +26,7 @@ const useMessageDraft = (
 
   const debouncedSaveToLocalStorage = useCallback(
     debounce((json: JSONContent) => {
-      localStorage.setItem("tiptap:" + slug + draftKey, JSON.stringify(json));
+      localStorage.setItem("tiptap:" + draftKey, JSON.stringify(json));
     }, 2000),
     [],
   );

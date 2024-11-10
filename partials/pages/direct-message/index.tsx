@@ -38,17 +38,19 @@ const ConversationPage = () => {
   return (
     <Fragment>
       <Actionbar title="Direct Messages">
-        <div className="flex ai-center mr-20">
-          <TippyTooltip content="View All">
-            <span>
-              <Togglebutton
-                onChange={(e) => {
-                  setShowAll(e.target.checked);
-                }}
-              />
-            </span>
-          </TippyTooltip>
-        </div>
+        {params.space !== "home" && (
+          <div className="flex ai-center mr-20">
+            <TippyTooltip content="View All">
+              <span>
+                <Togglebutton
+                  onChange={(e) => {
+                    setShowAll(e.target.checked);
+                  }}
+                />
+              </span>
+            </TippyTooltip>
+          </div>
+        )}
         <IconButton variant="outline" icon={faSearch} />
       </Actionbar>
       <section className="mt-10">
