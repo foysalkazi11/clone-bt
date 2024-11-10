@@ -1383,6 +1383,19 @@ export class MeetupProvider extends Component<
   exitForAll = async (meetupId: string) => {
     if (this.state.permissions.canCloseMeetForAll) {
       await this.meetupService.exitForAll(meetupId);
+      this.setState((prevState) => ({
+        externalState: {
+          ...prevState.externalState,
+          localTracks: [],
+          room: undefined,
+          pinnedSpeakers: [],
+          presenters: [],
+          localParticipant: undefined,
+          remoteParticipant: [],
+          isConnected: false,
+          isScreenShared: false,
+        },
+      }));
     } else {
       console.log("Only owner can close the meeting for all");
     }
