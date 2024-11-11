@@ -16,6 +16,7 @@ import {
 } from "@graphql/cache/_message";
 import { useParams } from "next/navigation";
 import { uniqueId } from "lodash";
+import isEmpty from "../utils/isEmpty";
 
 interface IUsePost {
   selected: TSelectedMessage;
@@ -67,6 +68,7 @@ const usePostMessage = (onReset: () => void, data: IUsePost) => {
 
   const handlePost = useCallback(
     async (content: MessageContent, editId: string) => {
+      if (isEmpty(content)) return;
       const createdAt = getTimestamp();
       const optimisticPost: DirectMessageFragment = {
         __typename: "Message",

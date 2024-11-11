@@ -219,7 +219,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
     const onSubmit = async () => {
       if (!editor) return;
       const content = editor.getJSON();
-      const plainContent = editor.getText();
+      const plainContent = editor.getText().trim();
 
       onClick(
         {
