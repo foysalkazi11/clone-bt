@@ -169,11 +169,11 @@ export const LIBRARY_MENU_FOR_MEET_NOW: TLink[] = [
     icon: faThumbTack,
   },
   { link: routes.library.mentions, title: "Mentions", icon: faAt },
-  {
-    link: routes.library.messages,
-    title: "Direct Messages",
-    icon: faMessageDots,
-  },
+  // {
+  //   link: routes.library.messages,
+  //   title: "Direct Messages",
+  //   icon: faMessageDots,
+  // },
 
   // {
   //   link: routes.library_meetup.rooms,
