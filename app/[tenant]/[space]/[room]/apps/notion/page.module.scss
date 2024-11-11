@@ -1,3 +1,17 @@
 .wrapper {
   padding: 2rem;
 }
+
+.node {
+  &__title {
+    display: flex;
+    align-items: center;
+  }
+  &__icon {
+    margin-right: 10px;
+  }
+}
+
+.active {
+  color: var(--primary);
+}
