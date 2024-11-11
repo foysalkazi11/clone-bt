@@ -29,6 +29,8 @@ interface IconProps
   title?: string;
   /** Fontawesome icon */
   icon?: IconDefinition;
+  /** If the icon is hosted on some external url */
+  url?: string;
   /** Size for the Icon. i.e "2rem"|"20px"|20 */
   size?: Size;
   /** Color for the icon; Must be in hexa code. i.e #eee | #333 */
@@ -44,10 +46,20 @@ interface IconProps
 }
 
 function Icon(props: IconProps): JSX.Element {
-  const { title, size, style, className, icon, color, children, ...others } =
-    props;
+  const {
+    title,
+    size,
+    style,
+    className,
+    icon,
+    color,
+    url,
+    children,
+    ...others
+  } = props;
 
-  if (icon) {
+  // If there is any custom icon url or icon stored in filestorage then we will be using this icon as a fallback icon
+  if (icon && !url && !children) {
     return (
       <FontAwesomeIcon
         {...(others as unknown as FontAwesomeIconProps)}
@@ -68,7 +80,7 @@ function Icon(props: IconProps): JSX.Element {
 
   return (
     <img
-      src={`/icons/${children}.svg`}
+      src={url || `/icons/${children}.svg`}
       alt="icon"
       style={{
         width: size,

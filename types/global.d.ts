@@ -32,6 +32,7 @@ declare global {
     room: string;
     meetup: string;
     breakoutRoom: string;
+    profile: string;
   };
 
   type TUserFilterCriteria = {

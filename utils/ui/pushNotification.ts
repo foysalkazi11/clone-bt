@@ -45,7 +45,9 @@ function pushNotification(
           tag,
           data,
           //@ts-ignore
-          sound: "https://www.soundjay.com/misc/sounds/bell-ringing-01.mp3",
+          sound:
+            "https://bigtopa-bucket.s3.us-east-1.amazonaws.com/static/apple.mp3",
+          vibrate: [200, 100, 200],
           ...options,
         });
       }
