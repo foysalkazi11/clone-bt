@@ -37,7 +37,9 @@ const Content = (props: ContentProps) => {
               }
             </Icon>
           )}
-          {isLink ? content.linkMetaData?.platform?.name : type}
+          {isLink
+            ? getContentName(content.url, content.linkMetaData?.platform?.name)
+            : type}
         </span>
         {!isLink && <span>220kb</span>}
       </p>
@@ -54,3 +56,11 @@ const Content = (props: ContentProps) => {
 };
 
 export default Content;
+
+function getContentName(url: string, name?: string | null): string {
+  if (name) return name;
+
+  const regex = /https?:\/\/(?:[a-zA-Z0-9-]+\.)?([a-zA-Z0-9-]+\.[a-zA-Z]{2,})/;
+
+  return url.match(regex)?.[1]!;
+}
