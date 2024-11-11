@@ -1,0 +1,13 @@
+@import "mixins";
+
+.mediaEditContainer {
+  @include sidePanelPaddingWrapper;
+  @include autoScrollbar(5px);
+  padding-bottom: 4rem;
+}
+.submitBtn {
+  padding-top: 4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

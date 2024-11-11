@@ -39,16 +39,18 @@ import useDebounce from "hooks/useDebounce";
 import ToggleGridAndList from "@atomic/atoms/ToggleGridAndList/ToggleGridAndList.component";
 import { ImageSkeleton } from "../contents/ContentList.component";
 import { useRouter } from "next/navigation";
+import { useMeetupContext } from "context/Meetup.context";
 const numberArray = createNumArray(6);
 
 type TSingleBlog = BlogsQuery["getAllSpaceBlogs"]["blogs"][number];
 
 const BlogList = () => {
   const { id } = useSpace();
-  const { slug: roomId } = useRoom();
+  const { slug: roomId, isRoom } = useRoom();
   const navigation = useNavigation();
   const navigate = usePanelNavigation("center");
   const [searchTerm, setSearchTerm] = useState("");
+  const { isMeetup, meetupId } = useMeetupContext();
   // const [mediaType, setMediaType] = useState<MediaTypeEnum>(MediaTypeEnum.All);
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
     FileBundleSortEnum.NewFirst,
@@ -81,20 +83,28 @@ const BlogList = () => {
       >
         <Link
           className="mr-10"
-          href={navigation.toSpace({
-            page: routes.library.blogs,
-            extension: ["blog/create"],
-          })}
+          href={navigation.toSpace(
+            {
+              page: routes.library.blogs,
+              extension: ["blog/create"],
+            },
+            isRoom,
+            isMeetup,
+          )}
         >
           <IconButton
             variant="outline"
             icon={faPlus}
             onClick={() =>
               navigate(
-                navigation.toSpace({
-                  page: routes.library.blogs,
-                  extension: ["blog/create"],
-                }),
+                navigation.toSpace(
+                  {
+                    page: routes.library.blogs,
+                    extension: ["blog/create"],
+                  },
+                  isRoom,
+                  isMeetup,
+                ),
               )
             }
           />
@@ -150,21 +160,30 @@ const BlogListSkeleton = () =>
 const useBlogFunctionality = (props: TSingleBlog) => {
   const { __typename, _id, slug, spaceId } = props;
   const { isHome, space } = useSpace();
-  const { slug: roomId } = useRoom();
+  const { slug: roomId, isRoom } = useRoom();
+  const { isMeetup, meetupId } = useMeetupContext();
   const shelves = useShelves();
   const addToShelf = useShelf(shelves);
   const { addToStream } = useStream();
   const { toSpace } = useNavigation();
-  const blogRoute = toSpace({
-    spaceType: spaceId.spaceType,
-    space: spaceId.slug,
-    page: routes.library.blogs,
-    extension: [slug],
-  });
-  const blogCommentsRoute = toSpace({
-    page: routes.library.blogs,
-    extension: [`comments/${_id}`],
-  });
+  const blogRoute = toSpace(
+    {
+      spaceType: spaceId.spaceType,
+      space: spaceId.slug,
+      page: routes.library.blogs,
+      extension: [slug],
+    },
+    isRoom,
+    isMeetup,
+  );
+  const blogCommentsRoute = toSpace(
+    {
+      page: routes.library.blogs,
+      extension: [`comments/${_id}`],
+    },
+    isRoom,
+    isMeetup,
+  );
 
   const [deleteBlog] = useMutation(DELETE_SPACE_BLOG, {
     update(cache) {

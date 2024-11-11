@@ -30,6 +30,7 @@ import useNavigation from "hooks/useNavigation";
 import { useParams } from "next/navigation";
 import { toastSuccess } from "library/toast";
 import { useRoom } from "context/Room.context";
+import notification from "@atomic/atoms/Notification.component";
 
 const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
   const { children } = props;
@@ -99,16 +100,20 @@ const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
   // });
 
   const onDeleteBlog = async () => {
-    await deleteBlog({
-      variables: {
-        input: {
-          spaceId: space,
-          spaceBlogId: blogId,
+    try {
+      await deleteBlog({
+        variables: {
+          input: {
+            spaceId: space,
+            spaceBlogId: blogId,
+          },
         },
-      },
-    });
-    toastSuccess("Blog deleted successfully");
-    router.push(toSpace({ page: routes.library.blogs }));
+      });
+      toastSuccess("Blog deleted successfully");
+      router.push(toSpace({ page: routes.library.blogs }));
+    } catch (error) {
+      notification("error", "Failed to delete blog");
+    }
   };
 
   return (
