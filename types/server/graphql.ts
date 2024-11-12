@@ -532,19 +532,23 @@ export type CreateNewSpace = {
 };
 
 export type CreateNewSpaceArchive = {
+  access?: InputMaybe<SpaceAccessEnum>;
   /**  note */
   archiveName: Scalars["String"]["input"];
   archiveSlug?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  embeddedCode?: InputMaybe<Scalars["String"]["input"]>;
+  enablingAddingMembers?: InputMaybe<Scalars["String"]["input"]>;
   files?: InputMaybe<Array<Scalars["String"]["input"]>>;
   icon?: InputMaybe<Scalars["String"]["input"]>;
-  isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
+  link?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["ID"]["input"]>;
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   spaceBlogs?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   spaceSlug: Scalars["String"]["input"];
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
+  users?: InputMaybe<Array<Scalars["ID"]["input"]>>;
 };
 
 export type CreateNewSpaceBlog = {
@@ -732,11 +736,17 @@ export type EditSpaceArchive = {
 };
 
 export type EditSpaceArchiveNameOrIconInput = {
+  access?: InputMaybe<SpaceAccessEnum>;
   archiveId: Scalars["String"]["input"];
   archiveName?: InputMaybe<Scalars["String"]["input"]>;
   archiveSlug?: InputMaybe<Scalars["String"]["input"]>;
+  embeddedCode?: InputMaybe<Scalars["String"]["input"]>;
+  enablingAddingMembers?: InputMaybe<Scalars["String"]["input"]>;
   icon?: InputMaybe<Scalars["String"]["input"]>;
+  link?: InputMaybe<Scalars["String"]["input"]>;
+  removeUsers?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   spaceId: Scalars["String"]["input"];
+  users?: InputMaybe<Array<Scalars["ID"]["input"]>>;
 };
 
 export type EditSpaceBlog = {
@@ -1377,6 +1387,7 @@ export type MessageInputSubscription = {
   emojis?: InputMaybe<Array<EmojiInput>>;
   files?: InputMaybe<Array<MediaDataInputSubscription>>;
   hasReply?: InputMaybe<Scalars["Boolean"]["input"]>;
+  homeId?: InputMaybe<Scalars["String"]["input"]>;
   images?: InputMaybe<Array<MediaDataInputSubscription>>;
   isPinned?: InputMaybe<Scalars["Boolean"]["input"]>;
   /**  MediaDataType */
@@ -3845,6 +3856,15 @@ export type StartConversationMutationVariables = Exact<{
 export type StartConversationMutation = {
   __typename?: "Mutation";
   createNewChat: string;
+};
+
+export type CheckConversationStatusQueryVariables = Exact<{
+  userIds: Array<Scalars["String"]["input"]> | Scalars["String"]["input"];
+}>;
+
+export type CheckConversationStatusQuery = {
+  __typename?: "Query";
+  checkExistenceOfAChat: boolean;
 };
 
 export type GetTenantInviteInfoQueryVariables = Exact<{
@@ -15635,6 +15655,60 @@ export const StartConversationDocument = {
 } as unknown as DocumentNode<
   StartConversationMutation,
   StartConversationMutationVariables
+>;
+export const CheckConversationStatusDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "CheckConversationStatus" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "userIds" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "ListType",
+              type: {
+                kind: "NonNullType",
+                type: {
+                  kind: "NamedType",
+                  name: { kind: "Name", value: "String" },
+                },
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "checkExistenceOfAChat" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "userIds" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "userIds" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  CheckConversationStatusQuery,
+  CheckConversationStatusQueryVariables
 >;
 export const GetTenantInviteInfoDocument = {
   kind: "Document",

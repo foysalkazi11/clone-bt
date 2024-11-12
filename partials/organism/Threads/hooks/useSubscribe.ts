@@ -45,7 +45,8 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
           const message = subscriptionData?.data?.onCreateHomeMessage;
           if (!message) return prev;
 
-          const isMyMessage = message.senderId === id;
+          const isHomeMessage = !message.chatId && message.space === "home";
+          const isMyMessage = isHomeMessage && message.senderId === id;
           if (isMyMessage) return prev;
 
           handleToUpdateCacheMessage(cache, message);

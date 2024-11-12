@@ -8,8 +8,6 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 export interface ModalProps {
   /** To show modal */
   show?: boolean;
-  /** To set modal title */
-  title?: string;
   /** To set modal height */
   height?: number | string;
   /** To set modal width */
@@ -34,14 +32,30 @@ const Modal: React.FC<ModalProps> = (props) => {
   const { show, children, ...modalProps } = props;
   if (!show || typeof window === "undefined") return null;
   const modalEl = window.document?.getElementById("modal-portal");
-  return ReactDOM.createPortal(<ModalBody {...modalProps}>{children}</ModalBody>, modalEl!);
+  return ReactDOM.createPortal(
+    <ModalBody {...modalProps}>{children}</ModalBody>,
+    modalEl!,
+  );
 };
 
 const ModalBody: React.FC<ModalProps> = (props) => {
-  const { children, hideModal, height, width, overlay, overlayClass, className } = props;
+  const {
+    children,
+    hideModal,
+    height,
+    width,
+    overlay,
+    overlayClass,
+    className,
+  } = props;
   return (
     <Fragment>
-      {overlay && <div className={`${styles.overlay} ${overlayClass || ""}`} onClick={hideModal} />}
+      {overlay && (
+        <div
+          className={`${styles.overlay} ${overlayClass || ""}`}
+          onClick={hideModal}
+        />
+      )}
       <div
         className={`${styles.modal} ${className}`}
         style={{

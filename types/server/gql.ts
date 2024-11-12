@@ -90,6 +90,8 @@ const documents = {
     types.ChatUsersDocument,
   "\n  mutation StartConversation($userIds: [String!]!) {\n    createNewChat(userIds: $userIds)\n  }\n":
     types.StartConversationDocument,
+  "\n  query CheckConversationStatus($userIds: [String!]!) {\n    checkExistenceOfAChat(userIds: $userIds)\n  }\n":
+    types.CheckConversationStatusDocument,
   "\n  query GetTenantInviteInfo($input: GetTenantInviteInfoInput!) {\n  getTenantInviteInfo(input: $input) {\n    tenantInvites {\n\t\t\t_id\n\t\t\temail\n\t\t\tfirstName\n\t\t\tlastName\n\t\t\tstatus\n\t\t\tdisplayName\n\t\t\tmessage\n\t\t\trole\n\t\t\tcreatedBy {\n\t\t\t\t_id\n\t\t\t\temail\n\t\t\t\tfirstName\n\t\t\t\tlastName\n\t\t\t\tdisplayName\n\t\t\t\timage\n\t\t\t}\n\t\t\tcreatedAt\n\t\t}\n    total\n  }\n}\n":
     types.GetTenantInviteInfoDocument,
   "\n  query GetSpaceInviteInfo($input: GetSpaceInviteInput!) {\n  getSpaceInviteInfo(input: $input) {\n    spaceInvites{\n\t\t\t\t_id\n\t\tuserId{\n\t\t\t_id\n\t\t\temail\n\t\t\tdisplayName\n            firstName\n            lastName\n            image\n\t\t}\n\t\ttenantId\n\t\trole\n\t\tstatus\n\t\tmessage\n\t\tjoinDate\n\t\tcreatedBy{\n\t\t\t_id\n\t\t\temail\n\t\t\tfirstName\n\t\t\timage\n\t\t\tdisplayName\n\t\t}\n\t\tcreatedAt\n\t}\n    total\n  }\n}\n":
@@ -552,6 +554,12 @@ export function gql(
 export function gql(
   source: "\n  mutation StartConversation($userIds: [String!]!) {\n    createNewChat(userIds: $userIds)\n  }\n",
 ): (typeof documents)["\n  mutation StartConversation($userIds: [String!]!) {\n    createNewChat(userIds: $userIds)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query CheckConversationStatus($userIds: [String!]!) {\n    checkExistenceOfAChat(userIds: $userIds)\n  }\n",
+): (typeof documents)["\n  query CheckConversationStatus($userIds: [String!]!) {\n    checkExistenceOfAChat(userIds: $userIds)\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

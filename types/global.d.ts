@@ -43,6 +43,7 @@ declare global {
   interface PageProps {
     params?: any;
     searchParams?: any;
+    children?: React.ReactNode;
   }
 
   type InputValidationObjType = {

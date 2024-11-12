@@ -176,3 +176,9 @@ export const START_CONVERSATION = gql(`
     createNewChat(userIds: $userIds)
   }
 `);
+
+export const CHECK_CONVERSATION_EXISTENCE = gql(`
+  query CheckConversationStatus($userIds: [String!]!) {
+    checkExistenceOfAChat(userIds: $userIds)
+  }
+`);
