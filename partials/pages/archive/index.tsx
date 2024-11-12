@@ -30,7 +30,9 @@ import useFilterContent from "hooks/api/useFilterContent";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import FilterByTags from "./partials/filterByTags/FilterByTags.component";
 
-const ArchiveList = (props: PageProps) => {
+const ArchiveList = (
+  props: PageProps & { contentFrom?: "archive" | "pageContent" },
+) => {
   const { archiveId, space } = props.params;
   const router = useRouter();
   const { toSpace } = useNavigation();
@@ -170,7 +172,7 @@ const ArchiveList = (props: PageProps) => {
           loading={loading}
           contents={data?.getAllMediaDataByArchiveId.mediaData || []}
           observer={observer}
-          contentFrom="archive"
+          contentFrom={props.contentFrom || "archive"}
           onAvatarClick={(value) => updateFilterCriteria("userId", value)}
           onFileIconClick={(value, mediaType) => {
             if (mediaType !== "FILE") {
