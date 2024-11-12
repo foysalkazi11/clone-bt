@@ -13,3 +13,5 @@ export * from "./join-peek.graphql";
 export * from "./change-layout.graphql";
 export * from "./pin-speaker.graphql";
 export * from "./unpin-speaker.graphql";
+export * from "./meetup-created-subscription.graphql";
+export * from "./meetup-updated-subscription.graphql";
