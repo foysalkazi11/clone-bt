@@ -30,9 +30,6 @@ const DirectMessage = () => {
       chatId: profile,
     },
   });
-  console.log(data);
-
-  console.log(data?.getAChatInfo.userList);
 
   return (
     <div style={getCenterWidth(left, right, isMd)} {...centerPanel}>
