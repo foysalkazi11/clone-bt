@@ -14,7 +14,7 @@ import Searchbox, {
 } from "@atomic/molecules/Searchbox/Searchbox.component";
 import { useSpace } from "context/Space.context";
 
-interface ActionbarProps {
+type ActionbarProps = React.ComponentPropsWithRef<"header"> & {
   /** To control the header for formview */
   isForm?: boolean;
   title?: string;
@@ -29,10 +29,20 @@ interface ActionbarProps {
   onCustomBack?: (() => void) | null;
   children?: React.ReactNode;
   searchboxProps?: SearchboxProps;
-}
+};
 
 const Actionbar = (props: ActionbarProps) => {
-  const { children, title, image, onBack, onCustomBack, hasSearch } = props;
+  const {
+    children,
+    title,
+    image,
+    onBack,
+    onCustomBack,
+    hasSearch,
+    isForm,
+    className,
+    ...rest
+  } = props;
 
   const ref = useRef<any>(null);
   const isMobile = useMediaQuery("md");
@@ -55,7 +65,7 @@ const Actionbar = (props: ActionbarProps) => {
   }, [pathname, slug, spaceType]);
 
   return (
-    <header className={styles.header}>
+    <header className={`${styles.header} ${className}`} {...rest}>
       <div className={styles.header__leftSide}>
         <h2 ref={ref} className={styles.header__headline}>
           {(isMobile || onBack || onCustomBack) && (

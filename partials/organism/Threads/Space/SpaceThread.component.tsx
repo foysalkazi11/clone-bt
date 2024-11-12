@@ -35,7 +35,11 @@ import { Streams } from "@atomic/organism/Streams/Streams.component";
 import { getTenantImage } from "configs/images";
 import Picture from "@atomic/atoms/Picture.component";
 
-const SpaceThread = () => {
+type TSpaceThread = {
+  showThreadHeader?: boolean;
+};
+
+const SpaceThread = ({ showThreadHeader = true }: TSpaceThread) => {
   const { profile = "", tenant } = useParams<MessageParams>();
 
   const searchParams = useSearchParams();
@@ -228,7 +232,7 @@ const SpaceThread = () => {
     }
 
     return url;
-  }, [isHome, isRoom, id, space.banner, discoveryImageRoom]);
+  }, [isHome, isRoom, id, space.banner, discoveryImageRoom, tenant]);
 
   return (
     <Drawer.Root
@@ -237,7 +241,8 @@ const SpaceThread = () => {
       onRelease={onHideDrawer}
     >
       <Viewer {...modal} />
-      <ThreadHeader memberName={memberName} />
+      {showThreadHeader && <ThreadHeader memberName={memberName} />}
+
       {!profile && hero && banner && (
         <div className={styles.feed__imageBox}>
           <div
