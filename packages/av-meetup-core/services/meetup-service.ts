@@ -4,6 +4,7 @@ import {
   ApolloLink,
   createHttpLink,
   InMemoryCache,
+  split,
 } from "@apollo/client";
 import { setContext } from "@apollo/client/link/context";
 
@@ -50,6 +51,10 @@ import {
   LIST_PARTICIPANTS,
   ListParticipantResponse,
   ListParticipantVariables,
+  MEETUP_CREATED_SUBSCRIPTION,
+  MEETUP_UPDATED_SUBSCRIPTION,
+  MeetupCreatedResponse,
+  MeetupUpdatedResponse,
   PIN_SPEAKER,
   PinSpeakerResponse,
   PinSpeakerVariables,
@@ -76,8 +81,14 @@ import {
   JoinPeekResponse,
   JoinPeekVariables,
 } from "@av-meetup-core/schemas/join-peek.graphql";
+import { WebSocketLink } from "@apollo/client/link/ws";
+import { getMainDefinition } from "@apollo/client/utilities";
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
+const wsServiceURL = new URL(
+  "/graphql",
+  process.env.NEXT_PUBLIC_AV_MEETUP_WS_URI,
+);
 
 export class MeetupService {
   private readonly httpLink = createHttpLink({ uri: serviceURL.href });
@@ -90,9 +101,31 @@ export class MeetupService {
       },
     };
   });
+  private readonly wsLink = new WebSocketLink({
+    uri: wsServiceURL.href,
+    options: {
+      reconnect: true,
+      connectionParams: {
+        cognito: this.token,
+        tenant_id: this.tenantId,
+      },
+    },
+  });
+
+  private readonly link = split(
+    ({ query }) => {
+      const definition = getMainDefinition(query);
+      return (
+        definition.kind === "OperationDefinition" &&
+        definition.operation === "subscription"
+      );
+    },
+    this.wsLink, // Use wsLink for subscriptions
+    ApolloLink.from([this.authLink, this.httpLink]), // Use HTTP link for queries/mutations
+  );
 
   readonly client = new ApolloClient({
-    link: ApolloLink.from([this.authLink, this.httpLink]),
+    link: this.link,
     cache: new InMemoryCache(),
     credentials: "include",
   });
@@ -366,5 +399,39 @@ export class MeetupService {
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }
+  }
+
+  async onMeetupCreated(callback: (meetup: AVMeetup) => void): Promise<void> {
+    this.client
+      .subscribe<MeetupCreatedResponse>({
+        query: MEETUP_CREATED_SUBSCRIPTION,
+      })
+      .subscribe({
+        next(response) {
+          if (response.data) {
+            callback(response.data.meetupCreated);
+          }
+        },
+        error(err) {
+          console.error("Subscription error:", err);
+        },
+      });
+  }
+
+  async onMeetupUpdated(callback: (meetup: AVMeetup) => void): Promise<void> {
+    this.client
+      .subscribe<MeetupUpdatedResponse>({
+        query: MEETUP_UPDATED_SUBSCRIPTION,
+      })
+      .subscribe({
+        next(response) {
+          if (response.data) {
+            callback(response.data.meetupUpdated);
+          }
+        },
+        error(err) {
+          console.error("Subscription error:", err);
+        },
+      });
   }
 }
