@@ -1,6 +1,6 @@
 import { gql } from "@apollo/client/core";
 import { AVMeetup, UnpinSpeakerInput } from "@av-meetup-core/types";
-import { AV_MEETUP_GQL_SCHEMA } from "@av-meetup-core/schemas/av-meetup-schema";
+import { AV_MEETUP_GQL_SCHEMA } from "@av-meetup-core/schemas/general";
 
 export const UNPIN_SPEAKER = gql(`
   mutation UnpinSpeaker($data: UnpinSpeakerDto!) {

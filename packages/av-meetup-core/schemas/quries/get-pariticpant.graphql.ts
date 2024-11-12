@@ -1,6 +1,6 @@
 import { gql } from "@apollo/client/core";
-import { AVParticipant, ParticipantInput } from "../types";
-import { AV_MEETUP_PARTICIPANT_GQL_SCHEMA } from "@av-meetup-core/schemas/av-meetup-schema";
+import { AVParticipant, ParticipantInput } from "../../types";
+import { AV_MEETUP_PARTICIPANT_GQL_SCHEMA } from "@av-meetup-core/schemas/general";
 
 export const GET_PARTICIPANT = gql(`
  query GetParticipant($find: ParticipantInput!) {

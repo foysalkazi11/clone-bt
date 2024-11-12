@@ -52,8 +52,10 @@ import {
   ListParticipantResponse,
   ListParticipantVariables,
   MEETUP_CREATED_SUBSCRIPTION,
+  MEETUP_REMINDER_SUBSCRIPTION,
   MEETUP_UPDATED_SUBSCRIPTION,
   MeetupCreatedResponse,
+  MeetupReminderResponse,
   MeetupUpdatedResponse,
   PIN_SPEAKER,
   PinSpeakerResponse,
@@ -75,19 +77,22 @@ import {
   KICK_PARTICIPANT,
   KickParticipantResponse,
   KickParticipantVariables,
-} from "@av-meetup-core/schemas/kick-participant.graphql";
+} from "@av-meetup-core/schemas/mutations/kick-participant.graphql";
 import {
   JOIN_PEEK,
   JoinPeekResponse,
   JoinPeekVariables,
-} from "@av-meetup-core/schemas/join-peek.graphql";
+} from "@av-meetup-core/schemas/mutations/join-peek.graphql";
 import { WebSocketLink } from "@apollo/client/link/ws";
 import { getMainDefinition } from "@apollo/client/utilities";
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
+
 const wsServiceURL = new URL(
-  "/graphql",
-  process.env.NEXT_PUBLIC_AV_MEETUP_WS_URI,
+  serviceURL.href.replace(
+    /^https?/,
+    serviceURL.protocol === "https:" ? "wss" : "ws",
+  ),
 );
 
 export class MeetupService {
@@ -427,6 +432,23 @@ export class MeetupService {
         next(response) {
           if (response.data) {
             callback(response.data.meetupUpdated);
+          }
+        },
+        error(err) {
+          console.error("Subscription error:", err);
+        },
+      });
+  }
+
+  async onMeetupReminder(callback: (meetup: AVMeetup) => void): Promise<void> {
+    this.client
+      .subscribe<MeetupReminderResponse>({
+        query: MEETUP_REMINDER_SUBSCRIPTION,
+      })
+      .subscribe({
+        next(response) {
+          if (response.data) {
+            callback(response.data.meetupReminder);
           }
         },
         error(err) {

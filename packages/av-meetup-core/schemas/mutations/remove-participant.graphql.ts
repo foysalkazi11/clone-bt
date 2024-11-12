@@ -1,6 +1,6 @@
 import { gql } from "@apollo/client/core";
-import { AVMeetup, ParticipantInput } from "../types";
-import { AV_MEETUP_GQL_SCHEMA } from "@av-meetup-core/schemas/av-meetup-schema";
+import { AVMeetup, ParticipantInput } from "../../types";
+import { AV_MEETUP_GQL_SCHEMA } from "@av-meetup-core/schemas/general";
 
 export const REMOVE_PARTICIPANT = gql(`
    mutation RemoveParticipant($data: ParticipantInput!) {
