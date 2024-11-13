@@ -259,6 +259,12 @@ export type ChatDataInput = {
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export enum ChatHistoryEnum {
+  Al = "AL",
+  None = "NONE",
+  Today = "TODAY",
+}
+
 export type ChatInfoInput = {
   _id: Scalars["ID"]["input"];
   altName?: InputMaybe<Scalars["String"]["input"]>;
@@ -479,6 +485,12 @@ export type CreateEditUser = {
   roleData?: InputMaybe<RoleType>;
   timeZone?: InputMaybe<Scalars["String"]["input"]>;
   title?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type CreateNewChatInput = {
+  chatHistory: ChatHistoryEnum;
+  previousChatId?: InputMaybe<Scalars["String"]["input"]>;
+  userIds: Array<Scalars["String"]["input"]>;
 };
 
 export type CreateNewMeetupInput = {
@@ -1362,6 +1374,7 @@ export type MessageInput = {
   chatId?: InputMaybe<Scalars["ID"]["input"]>;
   content: Scalars["String"]["input"];
   files?: InputMaybe<Array<MediaFileInput>>;
+  isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
   linkUrls?: InputMaybe<Array<Scalars["String"]["input"]>>;
   mediaId?: InputMaybe<Scalars["String"]["input"]>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1369,6 +1382,7 @@ export type MessageInput = {
   mentions?: InputMaybe<Array<Scalars["String"]["input"]>>;
   parentId?: InputMaybe<Scalars["String"]["input"]>;
   plainContent?: InputMaybe<Scalars["String"]["input"]>;
+  privateMessageReceivers?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   receiverId?: InputMaybe<Scalars["ID"]["input"]>;
   replySiblingParentId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
@@ -1390,6 +1404,7 @@ export type MessageInputSubscription = {
   homeId?: InputMaybe<Scalars["String"]["input"]>;
   images?: InputMaybe<Array<MediaDataInputSubscription>>;
   isPinned?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
   /**  MediaDataType */
   links?: InputMaybe<Array<MediaDataInputSubscription>>;
   loading?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -1401,6 +1416,7 @@ export type MessageInputSubscription = {
   parentId?: InputMaybe<Scalars["String"]["input"]>;
   pinnedBy?: InputMaybe<Array<Scalars["String"]["input"]>>;
   plainContent?: InputMaybe<Scalars["String"]["input"]>;
+  privateMessageReceivers?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   receiverId?: InputMaybe<Scalars["String"]["input"]>;
   /**
    *  Don't remove and its related for subscription
@@ -3850,7 +3866,7 @@ export type ChatUsersQuery = {
 };
 
 export type StartConversationMutationVariables = Exact<{
-  userIds: Array<Scalars["String"]["input"]> | Scalars["String"]["input"];
+  input: CreateNewChatInput;
 }>;
 
 export type StartConversationMutation = {
@@ -15614,19 +15630,13 @@ export const StartConversationDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "userIds" },
+            name: { kind: "Name", value: "input" },
           },
           type: {
             kind: "NonNullType",
             type: {
-              kind: "ListType",
-              type: {
-                kind: "NonNullType",
-                type: {
-                  kind: "NamedType",
-                  name: { kind: "Name", value: "String" },
-                },
-              },
+              kind: "NamedType",
+              name: { kind: "Name", value: "CreateNewChatInput" },
             },
           },
         },
@@ -15640,10 +15650,10 @@ export const StartConversationDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "userIds" },
+                name: { kind: "Name", value: "input" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "userIds" },
+                  name: { kind: "Name", value: "input" },
                 },
               },
             ],

@@ -29,6 +29,7 @@ import {
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
 import { set } from "lodash";
+import { ChatHistoryEnum } from "@type/graphql";
 
 type Panels = "ParticipantList" | "InviteParticipant";
 
@@ -125,7 +126,9 @@ const AddParticipant = (props: ModalProps) => {
 
   const [users, setUsers] = useState<any[]>([]);
   const [name, setName] = useState("");
-  const [keepHistory, setKeepHistory] = useState("None");
+  const [keepHistory, setKeepHistory] = useState<ChatHistoryEnum>(
+    ChatHistoryEnum.None,
+  );
   useQuery(GET_CHAT_USERS, {
     variables: {
       chatId: profile,
@@ -188,15 +191,27 @@ const AddParticipant = (props: ModalProps) => {
           <fieldset className={styles.form__fieldset}>
             <p>Include message history?</p>
             <RadioButton
-              options={["None", "Today", "All"]}
+              options={[
+                ChatHistoryEnum.None,
+                ChatHistoryEnum.Today,
+                ChatHistoryEnum.Al,
+              ]}
               name="access"
               selected={keepHistory}
-              onChange={(e) => setKeepHistory(e.target.value)}
+              onChange={(e) =>
+                setKeepHistory(e.target.value as ChatHistoryEnum)
+              }
             />
           </fieldset>
           <button
             className={styles.form__button}
-            onClick={() => startConversation(users.map((user) => user._id))}
+            onClick={() =>
+              startConversation(
+                users.map((user) => user._id),
+                keepHistory,
+                profile,
+              )
+            }
           >
             Create
           </button>

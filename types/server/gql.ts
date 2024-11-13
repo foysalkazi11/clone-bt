@@ -88,7 +88,7 @@ const documents = {
     types.ChatDetailsDocument,
   "\n  query ChatUsers($chatId: String!) {\n    getAChatInfo(chatId: $chatId) {\n      userList {\n        _id\n        firstName\n        lastName\n        email\n        displayName\n      }\n    }\n  }\n":
     types.ChatUsersDocument,
-  "\n  mutation StartConversation($userIds: [String!]!) {\n    createNewChat(userIds: $userIds)\n  }\n":
+  "\n  mutation StartConversation($input: CreateNewChatInput!) {\n    createNewChat(input: $input)\n  }\n":
     types.StartConversationDocument,
   "\n  query CheckConversationStatus($userIds: [String!]!) {\n    checkExistenceOfAChat(userIds: $userIds)\n  }\n":
     types.CheckConversationStatusDocument,
@@ -552,8 +552,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation StartConversation($userIds: [String!]!) {\n    createNewChat(userIds: $userIds)\n  }\n",
-): (typeof documents)["\n  mutation StartConversation($userIds: [String!]!) {\n    createNewChat(userIds: $userIds)\n  }\n"];
+  source: "\n  mutation StartConversation($input: CreateNewChatInput!) {\n    createNewChat(input: $input)\n  }\n",
+): (typeof documents)["\n  mutation StartConversation($input: CreateNewChatInput!) {\n    createNewChat(input: $input)\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
