@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { ReactNode, useCallback, useState } from 'react';
+import { ReactNode, useCallback, useState } from "react";
 
-import { JoinPeekResponse } from '@av-meetup-core/schemas/join-peek.graphql';
-import { MeetupService } from '@av-meetup-core/services';
-import { RemoteParticipant, Room } from 'livekit-client';
+import { JoinPeekResponse } from "@av-meetup-core/schemas/mutations/join-peek.graphql";
+import { MeetupService } from "@av-meetup-core/services";
+import { RemoteParticipant, Room } from "livekit-client";
 import { PeekActions, PeekState } from "@av-meetup-react/types";
 import PeekContext from "@av-meetup-react/contexts/peek/peek.context";
 
@@ -22,8 +22,8 @@ function PeekProvider({ children, token, tenantId }: Props) {
   >([]);
 
   const joinPeek = async (
-    id: string
-  ): Promise<JoinPeekResponse['joinPeek'] | undefined> => {
+    id: string,
+  ): Promise<JoinPeekResponse["joinPeek"] | undefined> => {
     try {
       const response = await meetupService.joinPeek(id);
 
@@ -39,7 +39,7 @@ function PeekProvider({ children, token, tenantId }: Props) {
 
       return undefined;
     } catch (error) {
-      console.error('Failed to join meetup:', error);
+      console.error("Failed to join meetup:", error);
       throw error;
     }
   };
@@ -58,13 +58,13 @@ function PeekProvider({ children, token, tenantId }: Props) {
         stopLocalTrackOnUnpublish: true,
       });
       setRoom(room);
-      room.on('participantConnected', (participant) => {
+      room.on("participantConnected", (participant) => {
         setRemoteParticipants((prev) => [...prev, participant]);
       });
 
-      room.on('participantDisconnected', (participant) => {
+      room.on("participantDisconnected", (participant) => {
         setRemoteParticipants((prev) =>
-          prev.filter((p) => p.sid !== participant.sid)
+          prev.filter((p) => p.sid !== participant.sid),
         );
       });
 
@@ -77,9 +77,9 @@ function PeekProvider({ children, token, tenantId }: Props) {
         : [];
       setRemoteParticipants(remotes);
 
-      console.log('Connected to room:', room);
+      console.log("Connected to room:", room);
     } catch (error) {
-      console.error('Error connecting room:', error);
+      console.error("Error connecting room:", error);
     }
   };
 
