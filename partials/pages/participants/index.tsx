@@ -32,7 +32,11 @@ import { set } from "lodash";
 
 type Panels = "ParticipantList" | "InviteParticipant";
 
-const ParticipantsPage = ({ params, searchParams, children }: PageProps) => {
+const ParticipantsPage = ({
+  params,
+  searchParams,
+  children,
+}: PageProps & { children?: React.ReactNode }) => {
   const [panel, setPanel] = useState<Panels>("ParticipantList");
   const [searchTerm, setSearchTerm] = useState("");
   const [showAddParticipant, setShowAddParticipant] = useState(false);

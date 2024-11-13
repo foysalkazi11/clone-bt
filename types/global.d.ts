@@ -43,7 +43,7 @@ declare global {
   interface PageProps {
     params?: any;
     searchParams?: any;
-    children?: React.ReactNode;
+    // children?: React.ReactNode; // build error day -> Property 'children' is incompatible with index signature.
   }
 
   type InputValidationObjType = {
