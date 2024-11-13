@@ -106,7 +106,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
               roomSlug,
               archiveName: data.name,
               description: data.description,
-              isPrivate: data.isPrivate,
+              // isPrivate: data.isPrivate,
             },
           },
         });
