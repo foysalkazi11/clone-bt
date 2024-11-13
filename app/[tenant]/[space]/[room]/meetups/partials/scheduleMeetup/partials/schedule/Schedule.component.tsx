@@ -66,6 +66,8 @@ const Schedule = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
 
   const handleCreateMeetup = async (value: TMeetupDetails) => {
+    console.log({ shedule: value });
+
     const isRoom = room !== "room";
     const dataToSend: CreateMeetupInput = {
       spaceId: (space as string) || "",
@@ -86,29 +88,27 @@ const Schedule = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
       },
     };
     try {
-      setCreateMeetupLoading(true);
-      const response = await handleCreateNewMeetup(dataToSend);
-
-      const input: MeetForStreamInput = {
-        meetId: response.id || "",
-        name: response.title,
-        description: response.description || "",
-        // tenant: tenant as string,
-        space: space as string,
-        room: isRoom ? (room as string) : null,
-        // createdBy: userId,
-        meetUsersType: selectedUsers?.length
-          ? MeetUsersTypeEnum.SelectFromEntity
-          : MeetUsersTypeEnum.EntityType,
-        meetupType: MeetupTypeEnum.Meeting,
-        users: selectedUsers?.map((user) => user?._id),
-        meetStatus: MeetStatusEnum.Scheduled,
-      };
-
-      await handleCreateMeetupForStream(input, handleToUpdateCacheMessage);
-      notification("success", "Meetup created successfully");
-      setCreateMeetupLoading(false);
-      changePanel("meetup");
+      // setCreateMeetupLoading(true);
+      // const response = await handleCreateNewMeetup(dataToSend);
+      // const input: MeetForStreamInput = {
+      //   meetId: response.id || "",
+      //   name: response.title,
+      //   description: response.description || "",
+      //   // tenant: tenant as string,
+      //   space: space as string,
+      //   room: isRoom ? (room as string) : null,
+      //   // createdBy: userId,
+      //   meetUsersType: selectedUsers?.length
+      //     ? MeetUsersTypeEnum.SelectFromEntity
+      //     : MeetUsersTypeEnum.EntityType,
+      //   meetupType: MeetupTypeEnum.Meeting,
+      //   users: selectedUsers?.map((user) => user?._id),
+      //   meetStatus: MeetStatusEnum.Scheduled,
+      // };
+      // await handleCreateMeetupForStream(input, handleToUpdateCacheMessage);
+      // notification("success", "Meetup created successfully");
+      // setCreateMeetupLoading(false);
+      // changePanel("meetup");
     } catch (error: any) {
       notification(
         "error",
@@ -147,6 +147,7 @@ const Schedule = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
               type="time"
               label="Time"
               name="time"
+              // placeholder="hh:mm AM/PM"
             />
             <Textfield
               className={styles.meetups__dateTimeContainer__item}

@@ -38,5 +38,5 @@ export function formatFileSize(bytes: number) {
     Math.floor(Math.log(bytes) / Math.log(1024)).toString(),
     10,
   );
-  return `${(bytes / Math.pow(1024, i)).toFixed(2)} ${sizes[i]}`;
+  return `${(bytes / Math.pow(1024, i)).toFixed(1)} ${sizes[i]}`;
 }
