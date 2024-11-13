@@ -14,6 +14,7 @@ import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import useNavigation from "hooks/useNavigation";
 
 import styles from "../Viewer.module.scss";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 
 const ViewerFooter = ({ children }: { children: React.ReactNode }) => {
   return <div className={styles.toolbar}>{children}</div>;
@@ -55,9 +56,7 @@ export const AvatarWithTimestamp = (content: ContentFragment) => {
         userName={userName || ""}
         // avatarClick={() => onAvatarClick(senderInfo?._id || "")}
       />
-      <span>
-        {timestamp === "less than a minute" ? "Seconds ago" : timestamp}
-      </span>
+      <span>{timestamp}</span>
       {content.mediaType === MediaTypeEnum.Link ||
       content.mediaType === MediaTypeEnum.Blog ? null : size ? (
         <span>{fileSize}</span>
@@ -104,17 +103,19 @@ export const DetailsAndCommentsRoute = (content: ContentFragment) => {
 
   return (
     <div className="flex ai-center gap-20">
-      <Icon
-        className="pointer"
+      <IconButton
+        // className="pointer"
         onClick={() => router.push(details)}
         icon={faCircleInfo}
-        size={18}
+        size={20}
+        iconSize={16}
       />
-      <Icon
-        className="pointer"
+      <IconButton
+        // className="pointer"
         onClick={() => router.push(commentsRoute)}
         icon={faCommentLines}
-        size={18}
+        size={20}
+        iconSize={16}
       />
     </div>
   );

@@ -44,7 +44,7 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
           <TabContent id="Invites" value={tabValue}>
             <Invite
               handleInviteSubmit={handleInviteUser}
-              role={SPACE_USER_TYPE}
+              // role={SPACE_USER_TYPE}
             />
           </TabContent>
         </TabMenu>
