@@ -13,7 +13,7 @@ export const AV_MEETUP_GQL_SCHEMA = `
   uid
   type
   title
-  creatorId
+  creatorId 
   spaceId
   tenantId
   roomId
@@ -31,5 +31,23 @@ export const AV_MEETUP_GQL_SCHEMA = `
     monthlyDate
     yearlyMonth
     yearlyDate
+  }
+`.trim();
+
+export const AV_SESSION_GQL_SCHEMA = `
+  id 
+  sid 
+  occurrence
+  state
+  startTime
+  endTime
+`.trim();
+
+export const AV_MEETUP_SESSION_GQL_SCHEMA = `
+  meetup {
+    ${AV_MEETUP_GQL_SCHEMA} 
+  }
+  session {
+    ${AV_SESSION_GQL_SCHEMA} 
   }
 `.trim();

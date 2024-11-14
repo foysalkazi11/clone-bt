@@ -2,12 +2,12 @@ export enum AVMeetupType {
   Webinar = "Webinar",
   Broadcast = "Broadcast",
   Meeting = "Meeting",
+  ScheduledMeeting = "ScheduledMeeting",
   ProviderMeet = "ProviderMeet",
   DMMeet = "DMMeet",
 }
 
 export enum AVMeetupModeStatus {
-  Scheduled = "Scheduled",
   Created = "Created",
   Started = "Started",
   Closed = "Closed",
@@ -18,6 +18,12 @@ export enum AVMeetupIntervalEnum {
   Weekly = "weekly",
   Monthly = "monthly",
   Yearly = "yearly",
+}
+
+export enum MeetupSessionStateEnum {
+  Created = "CREATED",
+  Active = "ACTIVE",
+  Closed = "CLOSED",
 }
 
 export enum AVMeetupDaysEnum {

@@ -11,16 +11,17 @@ import { setContext } from "@apollo/client/link/context";
 import {
   AddParticipantInput,
   AVMeetup,
+  AVMeetupWithSession,
   AVParticipant,
-  FilterOptionsInput,
+  ChangeLayoutInput,
   CreateMeetupInput,
+  FilterOptionsInput,
+  KickParticipantInput,
   MeetupUpdateInput,
   ParticipantInput,
-  UpdateParticipantRoleInput,
-  KickParticipantInput,
-  ChangeLayoutInput,
   PinSpeakerInput,
   UnpinSpeakerInput,
+  UpdateParticipantRoleInput,
 } from "../types";
 
 import {
@@ -46,8 +47,14 @@ import {
   GetParticipantResponse,
   GetParticipantVariables,
   JOIN_MEETUP,
+  JOIN_PEEK,
   JoinMeetupResponse,
   JoinMeetupVariables,
+  JoinPeekResponse,
+  JoinPeekVariables,
+  KICK_PARTICIPANT,
+  KickParticipantResponse,
+  KickParticipantVariables,
   LIST_PARTICIPANTS,
   ListParticipantResponse,
   ListParticipantVariables,
@@ -56,6 +63,7 @@ import {
   MEETUP_UPDATED_SUBSCRIPTION,
   MeetupCreatedResponse,
   MeetupReminderResponse,
+  MeetupSubscriptionVariables,
   MeetupUpdatedResponse,
   PIN_SPEAKER,
   PinSpeakerResponse,
@@ -63,6 +71,10 @@ import {
   REMOVE_PARTICIPANT,
   RemoveParticipantResponse,
   RemoveParticipantVariables,
+  SESSION_ENDED_SUBSCRIPTION,
+  SESSION_STARTED_SUBSCRIPTION,
+  SessionEndedResponse,
+  SessionStartedResponse,
   UNPIN_SPEAKER,
   UnpinSpeakerResponse,
   UnpinSpeakerVariables,
@@ -73,16 +85,6 @@ import {
   UpdateParticipantRoleResponse,
   UpdateParticipantRoleVariables,
 } from "../schemas";
-import {
-  KICK_PARTICIPANT,
-  KickParticipantResponse,
-  KickParticipantVariables,
-} from "@av-meetup-core/schemas/mutations/kick-participant.graphql";
-import {
-  JOIN_PEEK,
-  JoinPeekResponse,
-  JoinPeekVariables,
-} from "@av-meetup-core/schemas/mutations/join-peek.graphql";
 import { WebSocketLink } from "@apollo/client/link/ws";
 import { getMainDefinition } from "@apollo/client/utilities";
 
@@ -406,10 +408,14 @@ export class MeetupService {
     }
   }
 
-  async onMeetupCreated(callback: (meetup: AVMeetup) => void): Promise<void> {
+  async onMeetupCreated(
+    callback: (meetup: AVMeetup) => void,
+    variables?: MeetupSubscriptionVariables,
+  ): Promise<void> {
     this.client
-      .subscribe<MeetupCreatedResponse>({
+      .subscribe<MeetupCreatedResponse, MeetupSubscriptionVariables>({
         query: MEETUP_CREATED_SUBSCRIPTION,
+        variables: variables || {},
       })
       .subscribe({
         next(response) {
@@ -423,10 +429,14 @@ export class MeetupService {
       });
   }
 
-  async onMeetupUpdated(callback: (meetup: AVMeetup) => void): Promise<void> {
+  async onMeetupUpdated(
+    callback: (meetup: AVMeetup) => void,
+    variables?: MeetupSubscriptionVariables,
+  ): Promise<void> {
     this.client
       .subscribe<MeetupUpdatedResponse>({
         query: MEETUP_UPDATED_SUBSCRIPTION,
+        variables: variables || {},
       })
       .subscribe({
         next(response) {
@@ -440,15 +450,61 @@ export class MeetupService {
       });
   }
 
-  async onMeetupReminder(callback: (meetup: AVMeetup) => void): Promise<void> {
+  async onMeetupReminder(
+    callback: (meetup: AVMeetup) => void,
+    variables?: MeetupSubscriptionVariables,
+  ): Promise<void> {
     this.client
       .subscribe<MeetupReminderResponse>({
         query: MEETUP_REMINDER_SUBSCRIPTION,
+        variables: variables || {},
       })
       .subscribe({
         next(response) {
           if (response.data) {
             callback(response.data.meetupReminder);
+          }
+        },
+        error(err) {
+          console.error("Subscription error:", err);
+        },
+      });
+  }
+
+  async onSessionStart(
+    callback: (data: AVMeetupWithSession) => void,
+    variables?: MeetupSubscriptionVariables,
+  ): Promise<void> {
+    this.client
+      .subscribe<SessionStartedResponse>({
+        query: SESSION_STARTED_SUBSCRIPTION,
+        variables: variables || {},
+      })
+      .subscribe({
+        next(response) {
+          if (response.data) {
+            callback(response.data.sessionStarted);
+          }
+        },
+        error(err) {
+          console.error("Subscription error:", err);
+        },
+      });
+  }
+
+  async onSessionEnd(
+    callback: (data: AVMeetupWithSession) => void,
+    variables?: MeetupSubscriptionVariables,
+  ): Promise<void> {
+    this.client
+      .subscribe<SessionEndedResponse>({
+        query: SESSION_ENDED_SUBSCRIPTION,
+        variables: variables || {},
+      })
+      .subscribe({
+        next(response) {
+          if (response.data) {
+            callback(response.data.sessionEnded);
           }
         },
         error(err) {
