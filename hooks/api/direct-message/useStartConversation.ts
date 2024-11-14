@@ -12,10 +12,20 @@ const useStartConversation = () => {
   const navigation = useNavigation();
   const { id } = useUser();
   const [createChat, { loading }] = useMutation(START_CONVERSATION);
-  async function startConversation(userIds: string[]) {
+  async function startConversation(
+    userIds: string[],
+    chatHistory?: ChatHistoryEnum,
+    prevChatId?: string,
+    conversationName?: string,
+  ) {
     const { data } = await createChat({
       variables: {
-        input: { userIds: [...userIds, id], chatHistory: ChatHistoryEnum.All },
+        input: {
+          userIds: [...userIds],
+          chatHistory: chatHistory || ChatHistoryEnum.None,
+          chatUserName: conversationName,
+          previousChatId: prevChatId,
+        },
       },
     });
     if (!data?.createNewChat) {
@@ -45,7 +55,7 @@ export const useCreateChatId = () => {
   async function handleCreateChatId(userIds: string[]) {
     const { data } = await createChat({
       variables: {
-        input: { userIds: [...userIds, id], chatHistory: ChatHistoryEnum.All },
+        input: { userIds: [...userIds, id], chatHistory: ChatHistoryEnum.None },
       },
     });
     return data;

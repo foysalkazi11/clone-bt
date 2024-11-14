@@ -17,7 +17,7 @@ export function createApolloClient(token: string, tenant: string = "tenant") {
       headers: {
         ...headers,
         tenant_id: tenant,
-        CustomDate: format(new Date(), "yyyy-MM-dd"),
+        "x-local-time": format(new Date(), "yyyy-MM-dd"),
       },
     };
   });

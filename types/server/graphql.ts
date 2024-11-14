@@ -5518,6 +5518,8 @@ export type ShelfFragment = {
   archiveName: string;
   description: string;
   files?: Array<string> | null;
+  isPrivate?: boolean | null;
+  hasAccess?: boolean | null;
 };
 
 export type MediaContentFragment = {
@@ -5605,6 +5607,8 @@ export type CreateArchiveMutation = {
     archiveName: string;
     description: string;
     files?: Array<string> | null;
+    isPrivate?: boolean | null;
+    hasAccess?: boolean | null;
   };
 };
 
@@ -5620,6 +5624,8 @@ export type EditShelfMutation = {
     archiveName: string;
     description: string;
     files?: Array<string> | null;
+    isPrivate?: boolean | null;
+    hasAccess?: boolean | null;
   };
 };
 
@@ -5645,6 +5651,8 @@ export type GetArchivesQuery = {
     archiveName: string;
     description: string;
     files?: Array<string> | null;
+    isPrivate?: boolean | null;
+    hasAccess?: boolean | null;
   }>;
 };
 
@@ -5660,6 +5668,8 @@ export type GetArchiveQuery = {
     archiveName: string;
     description: string;
     files?: Array<string> | null;
+    isPrivate?: boolean | null;
+    hasAccess?: boolean | null;
   };
 };
 
@@ -10452,6 +10462,8 @@ export const ShelfFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "archiveName" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
         ],
       },
     },
@@ -19546,6 +19558,8 @@ export const CreateArchiveDocument = {
           { kind: "Field", name: { kind: "Name", value: "archiveName" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
         ],
       },
     },
@@ -19620,6 +19634,8 @@ export const EditShelfDocument = {
           { kind: "Field", name: { kind: "Name", value: "archiveName" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
         ],
       },
     },
@@ -19761,6 +19777,8 @@ export const GetArchivesDocument = {
           { kind: "Field", name: { kind: "Name", value: "archiveName" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
         ],
       },
     },
@@ -19829,6 +19847,8 @@ export const GetArchiveDocument = {
           { kind: "Field", name: { kind: "Name", value: "archiveName" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
         ],
       },
     },

@@ -30,6 +30,14 @@
       color: #707070;
     }
   }
+  &__access {
+    > * {
+      margin: 2rem 0;
+    }
+    p {
+      font-weight: 600;
+    }
+  }
   &__checkbox {
     display: flex;
     align-items: center;

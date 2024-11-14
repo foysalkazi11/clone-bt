@@ -1,5 +1,3 @@
-import { useQuery } from "@apollo/client";
-import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
 import { useParams, usePathname } from "next/navigation";
 import React from "react";
 import styles from "./PastMeetups.module.scss";
@@ -38,13 +36,6 @@ const PastMeetups = () => {
   const pathName = usePathname();
   const navigation = useNavigation();
   const isRoom = room !== "room";
-
-  // const { data, loading } = useQuery(GET_SPACE_MESSAGES, {
-  //   variables: { getPastMeetUp: true, space: space as string },
-  // });
-  // console.log({ data });
-
-  // if (loading) return <Spinner />;
 
   const { data, loading, fetchMore, subscribeToMore } = useSpaceMessage(
     {

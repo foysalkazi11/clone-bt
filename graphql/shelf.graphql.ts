@@ -6,6 +6,8 @@ gql(`
     archiveName
     description
     files
+    isPrivate
+    hasAccess
   }
 `);
 gql(`

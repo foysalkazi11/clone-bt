@@ -16,9 +16,9 @@ export const { getClient } = registerApolloClient(() => {
     link: new HttpLink({
       uri: process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT,
       headers: {
-        Tenant_id: tenant,
-        CustomDate: format(new Date(), "yyyy-MM-dd"),
         Authorization: token || "global",
+        tenant_id: tenant,
+        "x-local-time": format(new Date(), "yyyy-MM-dd"),
       },
     }),
   });

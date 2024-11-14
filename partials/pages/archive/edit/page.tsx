@@ -84,6 +84,8 @@ const ContentEdit = ({ params, searchParams }: PageProps) => {
             editableObject: {
               ...rest,
               name,
+              access: rest?.access || SpaceAccessEnum.Public,
+              groupIds: rest?.groupIds || [],
               pricing: {
                 currency: rest?.pricing?.currency || "USD",
                 cost: rest?.pricing?.cost || 0,
