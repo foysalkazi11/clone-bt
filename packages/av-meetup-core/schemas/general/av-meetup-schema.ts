@@ -18,6 +18,10 @@ export const AV_MEETUP_GQL_SCHEMA = `
   tenantId
   roomId
   description
+  status
+  startTime
+  endTime
+  duration
   participants {
     ${AV_MEETUP_PARTICIPANT_GQL_SCHEMA}
   }
