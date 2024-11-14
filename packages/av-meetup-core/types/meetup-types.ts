@@ -3,6 +3,7 @@ import {
   AVMeetupIntervalEnum,
   AVMeetupModeStatus,
   AVMeetupType,
+  MeetupSessionStateEnum,
 } from "../enums";
 
 export interface MeetupRecurrence {
@@ -33,6 +34,21 @@ export interface AVMeetup {
   recurring: boolean;
   recurrence?: MeetupRecurrence;
   metadata?: Record<string, string>;
+}
+
+export interface AVMeetupSession {
+  id?: string;
+  sid: string;
+  meetup?: AVMeetup;
+  occurrence?: string;
+  state: MeetupSessionStateEnum;
+  startTime?: Date;
+  endTime?: Date;
+}
+
+export interface AVMeetupWithSession {
+  meetup: AVMeetup;
+  session: AVMeetupSession;
 }
 
 export interface AVParticipant {
