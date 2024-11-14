@@ -18,9 +18,9 @@ const Invite = ({
   const [toggler, setToggler] = React.useState(true);
 
   return (
-    <div>
-      <div className={styles.radioButtonContainer}>
-        <ToggleCard
+    <div className={styles.radioButtonContainer}>
+      <SentInvite />
+      {/* <ToggleCard
           noRoute
           toggler={toggler}
           setTogglerFunc={setToggler}
@@ -41,7 +41,7 @@ const Invite = ({
         />
       ) : (
         <SentInvite />
-      )}
+      )} */}
     </div>
   );
 };

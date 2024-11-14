@@ -7,7 +7,11 @@ import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
 import Schedule from "./partials/schedule/Schedule.component";
 import Invite from "@atomic/organism/invite/Invite.component";
 import { SPACE_USER_TYPE } from "data/users";
-import { AVMeetupIntervalEnum, AVMeetupType } from "@av-meetup-core/enums";
+import {
+  AVMeetupDaysEnum,
+  AVMeetupIntervalEnum,
+  AVMeetupType,
+} from "@av-meetup-core/enums";
 import { z } from "zod";
 import notification from "@atomic/atoms/Notification.component";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
@@ -20,26 +24,74 @@ import {
 import { useParams } from "next/navigation";
 import { FormProvider, useForm } from "react-hook-form";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
+import {
+  MeetForStreamInput,
+  MeetUsersTypeEnum,
+  MeetupTypeEnum,
+  MeetStatusEnum,
+} from "@type/graphql";
 
-const meetupDetailsSchema = z.object({
-  meetupName: z.string().trim().min(1, { message: "Meetup Name Required" }),
-  description: z.string().optional().nullable(),
-  date: z.string().trim().min(1, { message: "Date Required" }),
-  time: z.string().trim().min(1, { message: "Time Required" }),
-  duration: z.string().trim().min(1, { message: "Duration Required" }),
-  recurring: z.nativeEnum(AVMeetupIntervalEnum),
-});
+export enum ScheduleMeetupType {
+  Once = "ONCE",
+  Reoccurring = "REOCCURRING",
+}
+
+export enum WeeklyDaysType {
+  Sunday = "sunday",
+  Monday = "monday",
+  Tuesday = "tuesday",
+  Wednesday = "wednesday",
+  Thursday = "thursday",
+  Friday = "friday",
+  Saturday = "saturday",
+  All = "all",
+}
+export enum ReoccurringIntervalEnum {
+  None = "none",
+  Daily = "daily",
+  Weekly = "weekly",
+  Monthly = "monthly",
+  Yearly = "yearly",
+}
+
+const meetupDetailsSchema = z
+  .object({
+    meetupName: z.string().trim().min(1, { message: "Meetup Name Required" }),
+    description: z.string().optional().nullable(),
+    date: z.string().optional(), // Initially optional
+    time: z.string().trim().min(1, { message: "Time Required" }), // Required time field
+    duration: z.string().trim().min(1, { message: "Duration Required" }),
+    recurring: z.nativeEnum(ReoccurringIntervalEnum),
+    weeklyDays: z.array(z.nativeEnum(AVMeetupDaysEnum)).optional(), // Conditionally required
+  })
+  .refine(
+    (data) =>
+      data.recurring !== ReoccurringIntervalEnum.None ||
+      (data.date && data.date.trim().length > 0),
+    {
+      message: "Date is required",
+      path: ["date"],
+    },
+  );
 type TMeetupDetails = z.infer<typeof meetupDetailsSchema>;
 const defaultMeetupDetails: TMeetupDetails = {
+  // scheduleMeetingType: ScheduleMeetupType.Once,
   meetupName: "",
   description: "",
   date: "",
   time: "",
   duration: "",
-  recurring: AVMeetupIntervalEnum.Daily,
+  recurring: ReoccurringIntervalEnum.None,
+  weeklyDays: [
+    AVMeetupDaysEnum.Monday,
+    AVMeetupDaysEnum.Tuesday,
+    AVMeetupDaysEnum.Wednesday,
+    AVMeetupDaysEnum.Thursday,
+    AVMeetupDaysEnum.Friday,
+  ], // Default to an array of selected days
 };
 
-const menu = ["Details", "Invites"] as const;
+const menu = ["Details", "Sent"] as const;
 type ScheduleMeetupProps = {
   changePanel?: (panel: MeetupPanel) => void;
 };
@@ -60,8 +112,6 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
 
   const handleCreateMeetup = async (value: TMeetupDetails) => {
-    console.log({ shedule: value });
-
     const isRoom = room !== "room";
     const dataToSend: CreateMeetupInput = {
       spaceId: (space as string) || "",
@@ -69,18 +119,30 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
       title: value.meetupName,
       description: value.description || "",
       type: AVMeetupType.Meeting,
-      everyone: true,
-      participants: [],
+      everyone: selectedUsers?.length ? false : true,
+      participants: selectedUsers?.map((user) => ({
+        email: user?.email || "",
+        id: user?._id,
+      })),
       duration: parseInt(value.duration || "0") || 0,
       startTime: new Date(value.date || new Date()),
-      recurrence: {
-        interval: capitalizeFirstLetter(
-          value.recurring,
-        ) as AVMeetupIntervalEnum,
+      // recurrence: {
+      //   interval: value.recurring,
+      //   intervalCount: 1,
+      //   endAfterOccurrence: 0,
+
+      // },
+    };
+    if (value.recurring !== ReoccurringIntervalEnum.None) {
+      dataToSend.recurrence = {
+        //@ts-ignore
+        interval: value.recurring,
         intervalCount: 1,
         endAfterOccurrence: 0,
-      },
-    };
+        weeklyDays: value.weeklyDays,
+      };
+    }
+    console.log({ schedule: value, dataToSend });
     try {
       // setCreateMeetupLoading(true);
       // const response = await handleCreateNewMeetup(dataToSend);
@@ -134,11 +196,15 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
           <TabContent id="Details" value={tabValue}>
             <FormProvider {...methods}>
               <form onSubmit={methods.handleSubmit(handleCreateMeetup)}>
-                <Schedule changePanel={changePanel} />
+                <Schedule
+                  changePanel={changePanel}
+                  selectedUsers={selectedUsers}
+                  setSelectedUsers={setSelectedUsers}
+                />
               </form>
             </FormProvider>
           </TabContent>
-          <TabContent id="Invites" value={tabValue}>
+          <TabContent id="Sent" value={tabValue}>
             <Invite
               handleInviteSubmit={handleInviteUser}
               // role={SPACE_USER_TYPE}
