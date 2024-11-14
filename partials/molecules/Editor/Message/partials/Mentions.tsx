@@ -32,7 +32,9 @@ type TGetSuggestion = LazyQueryExecFunction<
 const suggestion = (
   getSuggestion: TGetSuggestion,
   space: string,
+  char: string = "@",
 ): Omit<SuggestionOptions<any>, "editor"> => ({
+  char: char,
   items: async ({ query }: { query: string }) => {
     const suggestion = await getSuggestion({
       variables: {
@@ -72,6 +74,7 @@ const suggestion = (
         reactRenderer = new ReactRenderer(MentionList, {
           props: {
             ...props,
+            char,
           },
           editor: props.editor,
         });
@@ -122,6 +125,7 @@ export default suggestion;
 
 interface MentionListProps {
   items: GetUserMentionListQuery["getUserMentionList"];
+  char: string;
   command: (props: any) => void;
   onMention: any;
 }
@@ -134,7 +138,10 @@ const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
   const selectItem = (index: number) => {
     const item = props.items[index];
     if (item) {
-      const mention = { id: item._id, label: item.displayName };
+      const mention = {
+        id: { _id: item._id, char: props.char },
+        label: item.displayName,
+      };
       props.command(mention);
     }
   };

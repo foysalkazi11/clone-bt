@@ -66,25 +66,15 @@ const MediaOptionsForEdit = () => {
           )}
         </fieldset>
       </div>
-      <div>
-        <h4 className={styles.mediaOptionsEditContainer__title}>
-          Assign Groups
-        </h4>
-        <p className={styles.mediaOptionsEditContainer__subTitle}>
-          Enable conferencing types
-        </p>
-        <Group
-          selectedCollections={selectedCollections}
-          setSelectedCollections={setSelectedCollections}
-        />
-      </div>
-      <div>
-        <h4 className={styles.mediaOptionsEditContainer__title}>Pricing</h4>
-        <div className={styles.mediaOptionsEditContainer__pricingContainer}>
-          <Textfield label="Cost" type="number" name="pricing.cost" />
-          <Textfield label="Discount" type="number" name="pricing.discount" />
+      {shelfType === SpaceAccessEnum.Private && (
+        <div>
+          <h4 className={styles.mediaOptionsEditContainer__title}>Pricing</h4>
+          <div className={styles.mediaOptionsEditContainer__pricingContainer}>
+            <Textfield label="Cost" type="number" name="pricing.cost" />
+            <Textfield label="Discount" type="number" name="pricing.discount" />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

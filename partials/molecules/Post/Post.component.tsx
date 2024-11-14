@@ -12,7 +12,10 @@ import {
   faFolders,
   faMessagePen,
 } from "@fortawesome/pro-regular-svg-icons";
-import { faThumbTack as faThumbTackSolid } from "@fortawesome/pro-solid-svg-icons";
+import {
+  faLock,
+  faThumbTack as faThumbTackSolid,
+} from "@fortawesome/pro-solid-svg-icons";
 import useEditorContent from "hooks/utils/useEditorContent";
 import LinkPreview from "./partials/Link";
 import Link from "next/link";
@@ -139,6 +142,8 @@ const Post = (props: PostProps) => {
     extension: [senderInfo!._id],
   });
 
+  console.log(props.isPrivate);
+
   const date = parseISO(createdAt);
   return (
     <article
@@ -178,7 +183,17 @@ const Post = (props: PostProps) => {
           )}
           <header className={styles.post__header}>
             <div className={styles.post__info}>
-              <h4>{getUserName(senderInfo)}</h4>
+              <h4>
+                {getUserName(senderInfo)}
+                {props.isPrivate && (
+                  <Icon
+                    icon={faLock}
+                    size={12}
+                    className="ml-5"
+                    color="primary"
+                  />
+                )}
+              </h4>
               <a></a>
               {createdAt ? (
                 <TippyTooltip content={getDateAgo(date)}>

@@ -10,7 +10,6 @@ import {
   faQuoteRight,
   faSend,
   faStrikethrough,
-  faImage,
 } from "@fortawesome/pro-regular-svg-icons";
 import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
@@ -24,7 +23,6 @@ import React, {
   Fragment,
   LegacyRef,
   forwardRef,
-  useCallback,
   useEffect,
   useRef,
 } from "react";
@@ -53,12 +51,14 @@ import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { usePathname, useSearchParams } from "next/navigation";
 import { GET_CONTENT_BY_ID } from "@graphql/contents.graphql";
 import useMessageDraft from "./hooks/useMessageDraft";
+import parsePrivateMessages from "./utils/parsePrivateMessages";
 
 export interface MessageContent {
   content: string;
   files: ContentFragment[];
   linkUrls: string[];
   mentions: string[];
+  privateMessageReceivers: string[];
   plainContent: string;
 }
 interface DocumentEditorProps {
@@ -72,7 +72,6 @@ const initialHeight = 60;
 const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
   (props, ref) => {
     const { draftKey, onClick, placeholder = "Write message..." } = props;
-
     const searchParams = useSearchParams();
     const contentId =
       searchParams.get(SearchParams.MESSAGE_SHARE_POINTER) ?? "";
@@ -126,12 +125,28 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
           HTMLAttributes: {
             class: styles.mention,
           },
-          suggestion: suggestion(getSuggestion, space),
+          suggestion: suggestion(getSuggestion, space, "!"),
         }),
+        // Mention.configure({
+        //   HTMLAttributes: {
+        //     class: styles.mention,
+        //   },
+        //   suggestion: suggestion(getSuggestion, space),
+        // }),
+
         Placeholder.configure({
           emptyEditorClass: "is-editor-empty",
           placeholder,
         }),
+        // Mention.extend({
+        //   defaultOptions: {},
+        // }).configure({
+        //   HTMLAttributes: {
+        //     class: styles.mention,
+        //   },
+        //   suggestion: suggestion(getSuggestion, space),
+        // }),
+
         Image.extend({
           addProseMirrorPlugins() {
             return [
@@ -227,6 +242,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
           files: contents,
           linkUrls: parseLink(editor),
           mentions: parseMentions(content),
+          privateMessageReceivers: parsePrivateMessages(content),
           plainContent,
         },
         editId,

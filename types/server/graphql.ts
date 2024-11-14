@@ -347,10 +347,11 @@ export type CreateEditMediaFileInput = {
   customThumbnail?: InputMaybe<Scalars["String"]["input"]>;
   /**  1 */
   description?: InputMaybe<Scalars["String"]["input"]>;
-  groupIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   name?: InputMaybe<Scalars["String"]["input"]>;
   pricing?: InputMaybe<MediaPricingInput>;
   tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  users?: InputMaybe<Array<Scalars["String"]["input"]>>;
 };
 
 export type CreateEditMeetStreamInput = {
@@ -767,6 +768,7 @@ export type EditSpaceArchiveNameOrIconInput = {
   archiveSlug?: InputMaybe<Scalars["String"]["input"]>;
   embeddedCode?: InputMaybe<Scalars["String"]["input"]>;
   enablingAddingMembers?: InputMaybe<Scalars["String"]["input"]>;
+  groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   icon?: InputMaybe<Scalars["String"]["input"]>;
   link?: InputMaybe<Scalars["String"]["input"]>;
   removeUsers?: InputMaybe<Array<Scalars["ID"]["input"]>>;
@@ -1235,6 +1237,7 @@ export type MediaDataInputSubscription = {
 
 export type MediaFileInput = {
   _id?: InputMaybe<Scalars["String"]["input"]>;
+  access?: InputMaybe<SpaceAccessEnum>;
   audioMetaData?: InputMaybe<AudioMetaDataInput>;
   blogId?: InputMaybe<Scalars["String"]["input"]>;
   chatId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1248,6 +1251,7 @@ export type MediaFileInput = {
   fileMetaData?: InputMaybe<FileMetaDataInput>;
   fileType?: InputMaybe<Scalars["String"]["input"]>;
   fromMessage?: InputMaybe<Scalars["Boolean"]["input"]>;
+  groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   hash?: InputMaybe<Scalars["String"]["input"]>;
   image: Scalars["String"]["input"];
   imageHash?: InputMaybe<Scalars["String"]["input"]>;
@@ -1260,7 +1264,6 @@ export type MediaFileInput = {
   platform?: InputMaybe<PlatformInput>;
   roomInfo?: InputMaybe<Scalars["ID"]["input"]>;
   senderInfo?: InputMaybe<Scalars["String"]["input"]>;
-  settings?: InputMaybe<MediaSettingsInput>;
   size?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
   spaceInfo?: InputMaybe<Scalars["ID"]["input"]>;
@@ -1270,6 +1273,7 @@ export type MediaFileInput = {
   type?: InputMaybe<Scalars["String"]["input"]>;
   /**  1 */
   url: Scalars["String"]["input"];
+  users?: InputMaybe<Array<Scalars["String"]["input"]>>;
   videoMetaData?: InputMaybe<VideoMetaDataInput>;
 };
 
@@ -5015,6 +5019,7 @@ export type UserMessagesQuery = {
       blogId?: string | null;
       senderId?: string | null;
       chatId?: string | null;
+      isPrivate?: boolean | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -5030,6 +5035,7 @@ export type UserMessagesQuery = {
         blogId?: string | null;
         senderId?: string | null;
         chatId?: string | null;
+        isPrivate?: boolean | null;
         receiverId?: string | null;
         parentId?: string | null;
         isPinned?: boolean | null;
@@ -5924,10 +5930,10 @@ export type GetAMediaDataQuery = {
       image?: string | null;
     } | null;
     groupIds?: Array<{
-      __typename?: "Group";
-      _id: string;
-      groupName: string;
-      slug: string;
+      __typename?: "BasicGroup";
+      _id?: string | null;
+      groupName?: string | null;
+      slug?: string | null;
     }> | null;
     pricing?: {
       __typename?: "PricingType";
@@ -6012,10 +6018,10 @@ export type EditAMediaDataMutation = {
       image?: string | null;
     } | null;
     groupIds?: Array<{
-      __typename?: "Group";
-      _id: string;
-      groupName: string;
-      slug: string;
+      __typename?: "BasicGroup";
+      _id?: string | null;
+      groupName?: string | null;
+      slug?: string | null;
     }> | null;
     pricing?: {
       __typename?: "PricingType";
@@ -6766,6 +6772,7 @@ export type SpaceMessageQuery = {
       blogId?: string | null;
       senderId?: string | null;
       chatId?: string | null;
+      isPrivate?: boolean | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -6781,6 +6788,7 @@ export type SpaceMessageQuery = {
         blogId?: string | null;
         senderId?: string | null;
         chatId?: string | null;
+        isPrivate?: boolean | null;
         receiverId?: string | null;
         parentId?: string | null;
         isPinned?: boolean | null;
@@ -7086,6 +7094,7 @@ export type OnSpaceMessageSubscription = {
     blogId?: string | null;
     senderId?: string | null;
     chatId?: string | null;
+    isPrivate?: boolean | null;
     receiverId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
@@ -7101,6 +7110,7 @@ export type OnSpaceMessageSubscription = {
       blogId?: string | null;
       senderId?: string | null;
       chatId?: string | null;
+      isPrivate?: boolean | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -7401,6 +7411,7 @@ export type OnHubMessageSubscription = {
     blogId?: string | null;
     senderId?: string | null;
     chatId?: string | null;
+    isPrivate?: boolean | null;
     receiverId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
@@ -7416,6 +7427,7 @@ export type OnHubMessageSubscription = {
       blogId?: string | null;
       senderId?: string | null;
       chatId?: string | null;
+      isPrivate?: boolean | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -7715,6 +7727,7 @@ export type CreatePostMutation = {
     blogId?: string | null;
     senderId?: string | null;
     chatId?: string | null;
+    isPrivate?: boolean | null;
     receiverId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
@@ -7730,6 +7743,7 @@ export type CreatePostMutation = {
       blogId?: string | null;
       senderId?: string | null;
       chatId?: string | null;
+      isPrivate?: boolean | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -8029,6 +8043,7 @@ export type EditPostMutation = {
     blogId?: string | null;
     senderId?: string | null;
     chatId?: string | null;
+    isPrivate?: boolean | null;
     receiverId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
@@ -8044,6 +8059,7 @@ export type EditPostMutation = {
       blogId?: string | null;
       senderId?: string | null;
       chatId?: string | null;
+      isPrivate?: boolean | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -8391,6 +8407,7 @@ export type MessageFragmentFragment = {
   blogId?: string | null;
   senderId?: string | null;
   chatId?: string | null;
+  isPrivate?: boolean | null;
   receiverId?: string | null;
   parentId?: string | null;
   isPinned?: boolean | null;
@@ -8543,6 +8560,7 @@ export type MessageFragment = {
   blogId?: string | null;
   senderId?: string | null;
   chatId?: string | null;
+  isPrivate?: boolean | null;
   receiverId?: string | null;
   parentId?: string | null;
   isPinned?: boolean | null;
@@ -8558,6 +8576,7 @@ export type MessageFragment = {
     blogId?: string | null;
     senderId?: string | null;
     chatId?: string | null;
+    isPrivate?: boolean | null;
     receiverId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
@@ -10761,6 +10780,7 @@ export const MessageFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "blogId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
+          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -11277,6 +11297,7 @@ export const MessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "blogId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
+          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -18651,6 +18672,7 @@ export const UserMessagesDocument = {
           { kind: "Field", name: { kind: "Name", value: "blogId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
+          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -24133,6 +24155,7 @@ export const SpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "blogId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
+          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -24583,6 +24606,7 @@ export const OnSpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "blogId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
+          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -25042,6 +25066,7 @@ export const OnHubMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "blogId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
+          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -25476,6 +25501,7 @@ export const CreatePostDocument = {
           { kind: "Field", name: { kind: "Name", value: "blogId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
+          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -25910,6 +25936,7 @@ export const EditPostDocument = {
           { kind: "Field", name: { kind: "Name", value: "blogId" } },
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
+          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
