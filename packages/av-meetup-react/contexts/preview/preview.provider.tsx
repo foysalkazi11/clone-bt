@@ -71,8 +71,9 @@ function PreviewProvider({ children }: PropsWithChildren) {
     await previewManager.current.switchSpeaker(deviceId);
   }, []);
 
-  const exitPreview = useCallback(() => {
-    previewManager.current.stopPreview();
+  const exitPreview = useCallback(async () => {
+    console.log("exit invoked");
+    await previewManager.current.stopPreview();
   }, []);
 
   const actions: PreviewActions = {

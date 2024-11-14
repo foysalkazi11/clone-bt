@@ -1,7 +1,11 @@
 "use client";
 import BlogDetails from "@atomic/pages/blog/details/page";
-
-const BlogDetailsPage = (props: any) => {
+interface BlogDetailsProps {
+  params: Params & {
+    blogId: string;
+  };
+}
+const BlogDetailsPage = (props: BlogDetailsProps) => {
   return <BlogDetails params={props.params} />;
 };
 
