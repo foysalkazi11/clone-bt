@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import styles from "./MediaOptions.module.scss";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
 import { SPACE_ACCESS } from "data/spaces";
@@ -9,22 +9,31 @@ import Group, {
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import { useParams } from "next/navigation";
+import GroupInput from "@atomic/organism/Mention/Group.component";
+import MentionInput from "@atomic/organism/Mention/Mention.component";
+import { SpaceAccessEnum } from "@type/graphql";
 
 const MediaOptionsForEdit = () => {
-  const [selectedCollections, setSelectedCollections] = React.useState<
+  const [selectedCollections, setSelectedCollections] = useState<
     TSelectedCollection[]
   >([]);
+  const [shelfType, setShelfType] = useState<SpaceAccessEnum>(
+    SpaceAccessEnum.Public,
+  );
+  const [participants, setParticipants] = useState<any[]>([]);
+  const [groups, setGroups] = useState<any[]>([]);
+
   const params = useParams();
   const { media } = useGetAMediaData(params?.mediaId as string);
   const formContext = useFormContext();
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (media?.groupIds) {
       setSelectedCollections(media?.groupIds as TSelectedCollection[]);
     }
   }, [media?.groupIds]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const groupIds = selectedCollections?.map((group) => group?._id);
     formContext.setValue("groupIds", groupIds);
   }, [selectedCollections, formContext]);
@@ -32,14 +41,29 @@ const MediaOptionsForEdit = () => {
   return (
     <div className={styles.mediaOptionsEditContainer}>
       <div>
-        <h4 className={styles.mediaOptionsEditContainer__title}>Access</h4>
+        <h4 className={styles.mediaOptionsEditContainer__title}>
+          Content Access
+        </h4>
         <fieldset className={styles.mediaOptionsEditContainer__access}>
-          <label>Visibility: </label>
           <RadioButton
-            options={SPACE_ACCESS}
+            options={[
+              SpaceAccessEnum.Public,
+              SpaceAccessEnum.Private,
+              SpaceAccessEnum.Secret,
+            ]}
             name="access"
-            selected={formContext.watch("access")}
+            selected={shelfType}
+            onChange={(e) => setShelfType(e.target.value as SpaceAccessEnum)}
           />
+          {shelfType !== SpaceAccessEnum.Public && (
+            <Fragment>
+              <MentionInput
+                selectedUsers={participants}
+                setSelectedUsers={setParticipants}
+              />
+              <GroupInput groups={groups} setGroups={setGroups} />
+            </Fragment>
+          )}
         </fieldset>
       </div>
       <div>

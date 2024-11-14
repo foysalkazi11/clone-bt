@@ -242,25 +242,41 @@ const LibraryMenu = (props: LibraryMenuProps) => {
     <div className={styles.menuScroll}>
       {showShelf &&
         archives?.map((archive) => (
-          <Link
+          <button
             key={archive._id}
-            title={archive.archiveName}
-            link={navigate.toSpace(
-              {
-                page: "archive",
-                extension: [archive._id],
-                queryParams: {
-                  ...queryParamsObject,
-                },
-              },
-              isRoom,
-              isMeetup,
-            )}
-            rightPanel
-            icon={faFolders}
-            active={archiveId === archive._id}
-            isShelf
-          />
+            className={styles.link}
+            // onClick={() => setRequestingSpace(space)}
+          >
+            <a>
+              <Icon className={styles.link__icon} icon={faFolders} size={20} />
+              <h4>
+                {archive.archiveName}
+                {archive.isPrivate && !archive.hasAccess && (
+                  <Icon icon={faLock} size={12} className="ml-5" />
+                )}
+              </h4>
+            </a>
+          </button>
+
+          // <Link
+          //   key={archive._id}
+          //   title={archive.archiveName}
+          //   link={navigate.toSpace(
+          //     {
+          //       page: "archive",
+          //       extension: [archive._id],
+          //       queryParams: {
+          //         ...queryParamsObject,
+          //       },
+          //     },
+          //     isRoom,
+          //     isMeetup,
+          //   )}
+          //   rightPanel
+          //   icon={faFolders}
+          //   active={archiveId === archive._id}
+          //   isShelf
+          // />
         ))}
       {libraries.map((menu) => (
         <Link

@@ -1,7 +1,7 @@
 "use client";
 import BlogEditor from "@atomic/pages/blog/edit/page";
 
-const BlogEditorPage = (props: PageProps) => {
+const BlogEditorPage = (props: any) => {
   return <BlogEditor params={props.params} />;
 };
 

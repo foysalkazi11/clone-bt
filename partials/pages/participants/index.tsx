@@ -194,7 +194,7 @@ const AddParticipant = (props: ModalProps) => {
               options={[
                 ChatHistoryEnum.None,
                 ChatHistoryEnum.Today,
-                ChatHistoryEnum.Al,
+                ChatHistoryEnum.All,
               ]}
               name="access"
               selected={keepHistory}
@@ -210,6 +210,7 @@ const AddParticipant = (props: ModalProps) => {
                 users.map((user) => user._id),
                 keepHistory,
                 profile,
+                name,
               )
             }
           >

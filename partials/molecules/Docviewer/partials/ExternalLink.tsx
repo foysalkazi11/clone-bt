@@ -7,7 +7,12 @@ const ExternalLink = (props: ContentFragment) => {
   const { name, url, linkMetaData } = props;
 
   if (!url || !linkMetaData || !linkMetaData.canEmbed)
-    return <Unsupported url={props.url} placeholder="opened website" />;
+    return (
+      <Unsupported
+        url={props.url}
+        placeholder={linkMetaData?.platform?.name || "Website"}
+      />
+    );
 
   return (
     <iframe
