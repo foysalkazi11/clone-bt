@@ -37,7 +37,7 @@ const Schedule = ({
   // const scheduleMeetingTypeWatch = methods.watch("scheduleMeetingType");
   const recurringWatch = methods.watch("recurring");
   //const timeWatch = methods.watch("time");
-  console.log({ recurringWatch });
+  //console.log({ recurringWatch });
 
   const handleTimeChange = (timeValue: string) => {
     //const timeValue = event.target.value;

@@ -81,7 +81,7 @@ interface ThreadHeaderProps {
 
 const ThreadHeader = (props: ThreadHeaderProps) => {
   const { users, memberName, isSearchEnabled = true } = props;
-  console.log({ users, memberName });
+  // console.log({ users, memberName });
 
   const router = useRouter();
   const { profile, space: spaceSlug } = useParams<Params & MessageParams>();

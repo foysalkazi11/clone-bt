@@ -1,5 +1,6 @@
 import { useMutation } from "@apollo/client";
 import { START_CONVERSATION } from "@graphql/direct-message.graphql";
+import { ChatHistoryEnum } from "@type/graphql";
 import { useUser } from "context/Auth.context";
 import useNavigation from "hooks/useNavigation";
 import { useRouter } from "next/navigation";
@@ -13,7 +14,9 @@ const useStartConversation = () => {
   const [createChat, { loading }] = useMutation(START_CONVERSATION);
   async function startConversation(userIds: string[]) {
     const { data } = await createChat({
-      variables: { userIds: [...userIds, id] },
+      variables: {
+        input: { userIds: [...userIds, id], chatHistory: ChatHistoryEnum.All },
+      },
     });
     if (!data?.createNewChat) {
       return;
@@ -41,7 +44,9 @@ export const useCreateChatId = () => {
 
   async function handleCreateChatId(userIds: string[]) {
     const { data } = await createChat({
-      variables: { userIds: [...userIds, id] },
+      variables: {
+        input: { userIds: [...userIds, id], chatHistory: ChatHistoryEnum.All },
+      },
     });
     return data;
   }

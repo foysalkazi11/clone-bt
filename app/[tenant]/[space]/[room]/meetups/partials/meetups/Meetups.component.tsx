@@ -6,7 +6,7 @@ import {
   faPlus,
   faSearch,
 } from "@fortawesome/pro-regular-svg-icons";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import styles from "./Meetups.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
@@ -21,7 +21,7 @@ import { MeetupPanel } from "../../page";
 import { useParams, useRouter } from "next/navigation";
 import notification from "@atomic/atoms/Notification.component";
 import { useMeetup } from "@av-meetup-react/contexts";
-import { AVMeetup as MeetupType } from "@av-meetup-core/types";
+import { AVMeetup, AVMeetup as MeetupType } from "@av-meetup-core/types";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
@@ -72,10 +72,41 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
     }
   }, [space, service]);
 
-  // React.useEffect(() => {
-  //   handleGetMeetups();
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, []);
+  useEffect(() => {
+    console.log({ meetups });
+  }, [meetups]);
+
+  const createMeetup = (meetup: AVMeetup) => {
+    setMeetups((preMeetups) => [meetup, ...preMeetups]);
+    console.log({ createMeetup: meetup });
+  };
+  const updateMeetup = (meetup: AVMeetup) => {
+    setMeetups((preMeetups) =>
+      preMeetups?.map((meet) =>
+        meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
+      ),
+    );
+    console.log({ updateMeetup: meetup });
+  };
+  const reminderMeetup = (meetup: AVMeetup) => {
+    setMeetups((preMeetups) =>
+      preMeetups?.map((meet) =>
+        meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
+      ),
+    );
+    console.log({ reminderMeetup: meetup });
+  };
+
+  React.useEffect(() => {
+    handleGetMeetups();
+  }, [handleGetMeetups]);
+  React.useEffect(() => {
+    if (service) {
+      service?.onMeetupCreated(createMeetup);
+      service?.onMeetupUpdated(updateMeetup);
+      service?.onMeetupReminder(reminderMeetup);
+    }
+  }, [service]);
 
   return (
     <div className={styles.meetups}>
@@ -101,12 +132,26 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
           }}
         />
         <div className={styles.meetups__items}>
-          {toggler ? <CurrentMeetups /> : <PastMeetups />}
+          {toggler ? (
+            meetups?.map((meetup) => {
+              return (
+                <SingleMeetup
+                  key={meetup.id}
+                  meetup={meetup}
+                  changePanel={changePanel}
+                />
+              );
+            })
+          ) : (
+            <PastMeetups />
+          )}
         </div>
       </div>
     </div>
   );
 };
+
+// <CurrentMeetups />
 
 //  meetups?.map((meetup) => {
 //               return (

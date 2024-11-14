@@ -259,6 +259,12 @@ export type ChatDataInput = {
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export enum ChatHistoryEnum {
+  All = "ALL",
+  None = "NONE",
+  Today = "TODAY",
+}
+
 export type ChatInfoInput = {
   _id: Scalars["ID"]["input"];
   altName?: InputMaybe<Scalars["String"]["input"]>;
@@ -349,23 +355,27 @@ export type CreateEditMediaFileInput = {
 
 export type CreateEditMeetStreamInput = {
   description?: InputMaybe<Scalars["String"]["input"]>;
+  isScheduleMeetup?: InputMaybe<Scalars["Boolean"]["input"]>;
   meetNowEndTime?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
   meetStatus?: InputMaybe<MeetStatusEnum>;
   meetUsersType?: InputMaybe<MeetUsersTypeEnum>;
   meetupType?: InputMaybe<MeetupTypeEnum>;
   name?: InputMaybe<Scalars["String"]["input"]>;
   participants?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  scheduleMessageSetting?: InputMaybe<ScheduleMessageSettingInput>;
   users?: InputMaybe<Array<Scalars["String"]["input"]>>;
 };
 
 export type CreateEditMeetup = {
   description?: InputMaybe<Scalars["String"]["input"]>;
+  isScheduleMeetup?: InputMaybe<Scalars["Boolean"]["input"]>;
   meetStatus?: InputMaybe<MeetStatusEnum>;
   meetupDateString?: InputMaybe<Scalars["String"]["input"]>;
   meetupDuration?: InputMaybe<Scalars["Float"]["input"]>;
   meetupTime?: InputMaybe<Scalars["String"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
   recording?: InputMaybe<Recording>;
+  scheduleMessageSetting?: InputMaybe<ScheduleMessageSettingInput>;
 };
 
 export type CreateEditSpace = {
@@ -398,12 +408,19 @@ export type CreateEditSpace = {
 };
 
 export type CreateEditSpaceArchive = {
+  access?: InputMaybe<SpaceAccessEnum>;
   archiveName?: InputMaybe<Scalars["String"]["input"]>;
+  archiveSlug?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  embeddedCode?: InputMaybe<Scalars["String"]["input"]>;
+  enablingAddingMembers?: InputMaybe<Scalars["String"]["input"]>;
   files?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   icon?: InputMaybe<Scalars["String"]["input"]>;
-  isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
+  link?: InputMaybe<Scalars["String"]["input"]>;
+  removeUsers?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   spaceBlogs?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  users?: InputMaybe<Array<Scalars["ID"]["input"]>>;
 };
 
 export type CreateEditSpaceBlog = {
@@ -481,6 +498,13 @@ export type CreateEditUser = {
   title?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type CreateNewChatInput = {
+  chatHistory: ChatHistoryEnum;
+  chatUserName?: InputMaybe<Scalars["String"]["input"]>;
+  previousChatId?: InputMaybe<Scalars["String"]["input"]>;
+  userIds: Array<Scalars["String"]["input"]>;
+};
+
 export type CreateNewMeetupInput = {
   createdBy?: InputMaybe<Scalars["ID"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
@@ -540,6 +564,7 @@ export type CreateNewSpaceArchive = {
   embeddedCode?: InputMaybe<Scalars["String"]["input"]>;
   enablingAddingMembers?: InputMaybe<Scalars["String"]["input"]>;
   files?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   icon?: InputMaybe<Scalars["String"]["input"]>;
   link?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["ID"]["input"]>;
@@ -1235,6 +1260,7 @@ export type MediaFileInput = {
   platform?: InputMaybe<PlatformInput>;
   roomInfo?: InputMaybe<Scalars["ID"]["input"]>;
   senderInfo?: InputMaybe<Scalars["String"]["input"]>;
+  settings?: InputMaybe<MediaSettingsInput>;
   size?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
   spaceInfo?: InputMaybe<Scalars["ID"]["input"]>;
@@ -1251,6 +1277,13 @@ export type MediaPricingInput = {
   cost: Scalars["Float"]["input"];
   currency: Scalars["String"]["input"];
   discount: Scalars["Float"]["input"];
+};
+
+export type MediaSettingsInput = {
+  embeddedCode?: InputMaybe<Scalars["String"]["input"]>;
+  enablingAddingMembers?: InputMaybe<Scalars["Boolean"]["input"]>;
+  link?: InputMaybe<Scalars["String"]["input"]>;
+  mediaAccess: SpaceAccessEnum;
 };
 
 export enum MediaTypeEnum {
@@ -1272,6 +1305,7 @@ export type MeetForStreamInput = {
   chatId?: InputMaybe<Scalars["String"]["input"]>;
   createdBy?: InputMaybe<Scalars["ID"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  isScheduleMeetup?: InputMaybe<Scalars["Boolean"]["input"]>;
   meetId: Scalars["String"]["input"];
   meetStatus?: InputMaybe<MeetStatusEnum>;
   meetUsersType: MeetUsersTypeEnum;
@@ -1280,6 +1314,7 @@ export type MeetForStreamInput = {
   receiverId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["ID"]["input"]>;
+  scheduleMessageSetting?: InputMaybe<ScheduleMessageSettingInput>;
   space: Scalars["String"]["input"];
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   tenant?: InputMaybe<Scalars["String"]["input"]>;
@@ -1362,6 +1397,7 @@ export type MessageInput = {
   chatId?: InputMaybe<Scalars["ID"]["input"]>;
   content: Scalars["String"]["input"];
   files?: InputMaybe<Array<MediaFileInput>>;
+  isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
   linkUrls?: InputMaybe<Array<Scalars["String"]["input"]>>;
   mediaId?: InputMaybe<Scalars["String"]["input"]>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1369,6 +1405,7 @@ export type MessageInput = {
   mentions?: InputMaybe<Array<Scalars["String"]["input"]>>;
   parentId?: InputMaybe<Scalars["String"]["input"]>;
   plainContent?: InputMaybe<Scalars["String"]["input"]>;
+  privateMessageReceivers?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   receiverId?: InputMaybe<Scalars["ID"]["input"]>;
   replySiblingParentId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
@@ -1390,6 +1427,7 @@ export type MessageInputSubscription = {
   homeId?: InputMaybe<Scalars["String"]["input"]>;
   images?: InputMaybe<Array<MediaDataInputSubscription>>;
   isPinned?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
   /**  MediaDataType */
   links?: InputMaybe<Array<MediaDataInputSubscription>>;
   loading?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -1401,6 +1439,7 @@ export type MessageInputSubscription = {
   parentId?: InputMaybe<Scalars["String"]["input"]>;
   pinnedBy?: InputMaybe<Array<Scalars["String"]["input"]>>;
   plainContent?: InputMaybe<Scalars["String"]["input"]>;
+  privateMessageReceivers?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   receiverId?: InputMaybe<Scalars["String"]["input"]>;
   /**
    *  Don't remove and its related for subscription
@@ -1586,6 +1625,14 @@ export enum Recording {
   Yearly = "YEARLY",
 }
 
+export enum RecurringEnum {
+  Daily = "DAILY",
+  Monthly = "MONTHLY",
+  Only = "ONLY",
+  Weekly = "WEEKLY",
+  Yearly = "YEARLY",
+}
+
 export type RemoveMemberFromASpaceInput = {
   spaceId: Scalars["String"]["input"];
   userId: Scalars["String"]["input"];
@@ -1638,6 +1685,15 @@ export type RoomMessageInput = {
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   room: Scalars["String"]["input"];
   space: Scalars["String"]["input"];
+};
+
+export type ScheduleMessageSettingInput = {
+  date?: InputMaybe<Scalars["String"]["input"]>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  duration?: InputMaybe<Scalars["String"]["input"]>;
+  recurring?: InputMaybe<Scalars["String"]["input"]>;
+  time?: InputMaybe<Scalars["String"]["input"]>;
+  weekdays?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
 };
 
 export type SearchContextInput = {
@@ -1945,6 +2001,18 @@ export type ViewGroupItemsInput = {
   page?: InputMaybe<Scalars["Float"]["input"]>;
   slug: Scalars["String"]["input"];
 };
+
+export enum WeekDayEnum {
+  All = "ALL",
+  Friday = "FRIDAY",
+  Monday = "MONDAY",
+  None = "NONE",
+  Saturday = "SATURDAY",
+  Sunday = "SUNDAY",
+  Thursday = "THURSDAY",
+  Tuesday = "TUESDAY",
+  Wednesday = "WEDNESDAY",
+}
 
 export type WithdrawInviteInput = {
   inviteId: Scalars["String"]["input"];
@@ -3850,7 +3918,7 @@ export type ChatUsersQuery = {
 };
 
 export type StartConversationMutationVariables = Exact<{
-  userIds: Array<Scalars["String"]["input"]> | Scalars["String"]["input"];
+  input: CreateNewChatInput;
 }>;
 
 export type StartConversationMutation = {
@@ -15614,19 +15682,13 @@ export const StartConversationDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "userIds" },
+            name: { kind: "Name", value: "input" },
           },
           type: {
             kind: "NonNullType",
             type: {
-              kind: "ListType",
-              type: {
-                kind: "NonNullType",
-                type: {
-                  kind: "NamedType",
-                  name: { kind: "Name", value: "String" },
-                },
-              },
+              kind: "NamedType",
+              name: { kind: "Name", value: "CreateNewChatInput" },
             },
           },
         },
@@ -15640,10 +15702,10 @@ export const StartConversationDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "userIds" },
+                name: { kind: "Name", value: "input" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "userIds" },
+                  name: { kind: "Name", value: "input" },
                 },
               },
             ],

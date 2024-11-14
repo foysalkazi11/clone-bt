@@ -15,7 +15,10 @@ import {
 import { z } from "zod";
 import notification from "@atomic/atoms/Notification.component";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
-import { CreateMeetupInput } from "@av-meetup-core/types";
+import {
+  CreateMeetupInput,
+  CreateMeetupParticipantInput,
+} from "@av-meetup-core/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   useToCreateNewMeetup,
@@ -30,6 +33,7 @@ import {
   MeetupTypeEnum,
   MeetStatusEnum,
 } from "@type/graphql";
+import { useUser } from "context/Auth.context";
 
 export enum ScheduleMeetupType {
   Once = "ONCE",
@@ -102,6 +106,7 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
     React.useState<(typeof menu)[number]>("Details");
   const { space, room } = useParams();
   const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
+  const { email, id } = useUser();
   const methods = useForm({
     defaultValues: defaultMeetupDetails,
     resolver: zodResolver(meetupDetailsSchema),
@@ -113,58 +118,71 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
 
   const handleCreateMeetup = async (value: TMeetupDetails) => {
     const isRoom = room !== "room";
+    const participants: CreateMeetupParticipantInput[] = selectedUsers?.length
+      ? selectedUsers
+          ?.map((user) => ({
+            email: user?.email || "",
+            id: user?._id,
+          }))
+          .concat([{ email, id }])
+      : [];
     const dataToSend: CreateMeetupInput = {
       spaceId: (space as string) || "",
       roomId: isRoom ? (room as string) : "",
       title: value.meetupName,
       description: value.description || "",
       type: AVMeetupType.Meeting,
-      everyone: selectedUsers?.length ? false : true,
-      participants: selectedUsers?.map((user) => ({
-        email: user?.email || "",
-        id: user?._id,
-      })),
+      everyone: participants?.length ? false : true,
+      participants,
       duration: parseInt(value.duration || "0") || 0,
       startTime: new Date(value.date || new Date()),
-      // recurrence: {
-      //   interval: value.recurring,
-      //   intervalCount: 1,
-      //   endAfterOccurrence: 0,
-
-      // },
     };
     if (value.recurring !== ReoccurringIntervalEnum.None) {
       dataToSend.recurrence = {
         //@ts-ignore
-        interval: value.recurring,
+        interval: capitalizeFirstLetter(value.recurring),
         intervalCount: 1,
         endAfterOccurrence: 0,
-        weeklyDays: value.weeklyDays,
+        weeklyDays: value.weeklyDays?.map((day) =>
+          capitalizeFirstLetter(day),
+        ) as AVMeetupDaysEnum[],
       };
     }
     console.log({ schedule: value, dataToSend });
     try {
-      // setCreateMeetupLoading(true);
-      // const response = await handleCreateNewMeetup(dataToSend);
-      // const input: MeetForStreamInput = {
-      //   meetId: response.id || "",
-      //   name: response.title,
-      //   description: response.description || "",
-      //   // tenant: tenant as string,
-      //   space: space as string,
-      //   room: isRoom ? (room as string) : null,
-      //   // createdBy: userId,
-      //   meetUsersType: selectedUsers?.length
-      //     ? MeetUsersTypeEnum.SelectFromEntity
-      //     : MeetUsersTypeEnum.EntityType,
-      //   meetupType: MeetupTypeEnum.Meeting,
-      //   users: selectedUsers?.map((user) => user?._id),
-      //   meetStatus: MeetStatusEnum.Scheduled,
-      // };
-      // await handleCreateMeetupForStream(input, handleToUpdateCacheMessage);
-      // notification("success", "Meetup created successfully");
-      // setCreateMeetupLoading(false);
-      // changePanel("meetup");
+      setCreateMeetupLoading(true);
+      const response = await handleCreateNewMeetup(dataToSend);
+      const input: MeetForStreamInput = {
+        meetId: response.id || "",
+        name: response.title,
+        description: response.description || "",
+        // tenant: tenant as string,
+        space: space as string,
+        room: isRoom ? (room as string) : null,
+        // createdBy: userId,
+        meetUsersType: participants?.length
+          ? MeetUsersTypeEnum.SelectFromEntity
+          : MeetUsersTypeEnum.EntityType,
+        meetupType: MeetupTypeEnum.Meeting,
+        users: participants?.map((user) => user?.id),
+        meetStatus: MeetStatusEnum.Scheduled,
+        isScheduleMeetup: true,
+        scheduleMessageSetting:
+          value.recurring === ReoccurringIntervalEnum.None
+            ? {}
+            : {
+                date: value.date,
+                duration: value.duration,
+                recurring: capitalizeFirstLetter(value.recurring),
+                weekdays: value.weeklyDays?.map((day) =>
+                  capitalizeFirstLetter(day),
+                ),
+              },
+      };
+      await handleCreateMeetupForStream(input, handleToUpdateCacheMessage);
+      notification("success", "Meetup created successfully");
+      setCreateMeetupLoading(false);
+      changePanel("meetup");
     } catch (error: any) {
       notification(
         "error",
@@ -200,6 +218,7 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
                   changePanel={changePanel}
                   selectedUsers={selectedUsers}
                   setSelectedUsers={setSelectedUsers}
+                  createMeetupLoading={createMeetupLoading}
                 />
               </form>
             </FormProvider>
