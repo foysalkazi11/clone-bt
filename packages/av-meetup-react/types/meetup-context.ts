@@ -128,3 +128,9 @@ export interface MeetupLiveObserver {
 export interface MeetupLiveSubject {
   roomDisconnect: Subject<string>;
 }
+
+export enum AudioQuality {
+  Normal = "normal",
+  HD = "hd",
+  Studio = "studio",
+}
