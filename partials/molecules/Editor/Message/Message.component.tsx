@@ -127,13 +127,6 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
           },
           suggestion: suggestion(getSuggestion, space, "!"),
         }),
-        // Mention.configure({
-        //   HTMLAttributes: {
-        //     class: styles.mention,
-        //   },
-        //   suggestion: suggestion(getSuggestion, space),
-        // }),
-
         Placeholder.configure({
           emptyEditorClass: "is-editor-empty",
           placeholder,
