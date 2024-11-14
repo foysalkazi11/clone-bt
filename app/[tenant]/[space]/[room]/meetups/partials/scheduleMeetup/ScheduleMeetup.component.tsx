@@ -131,7 +131,7 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
       roomId: isRoom ? (room as string) : "",
       title: value.meetupName,
       description: value.description || "",
-      type: AVMeetupType.Meeting,
+      type: AVMeetupType.ScheduledMeeting,
       everyone: participants?.length ? false : true,
       participants,
       duration: parseInt(value.duration || "0") || 0,
