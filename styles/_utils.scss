@@ -257,6 +257,10 @@
   font-weight: 600;
   color: var(--foreground-dark);
   cursor: pointer;
+  &__char {
+    color: var(--primary, #fe5d1f);
+    margin-right: 2px;
+  }
 }
 .sr_only {
   position: absolute;

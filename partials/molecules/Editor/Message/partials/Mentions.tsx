@@ -22,6 +22,7 @@ import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
 import Status from "@atomic/atoms/Status/Status.component";
 import { userStatus } from "hooks/api/useActivitiyStatus";
+import Mention from "@tiptap/extension-mention";
 
 type TGetSuggestion = LazyQueryExecFunction<
   GetUserMentionListQuery,
@@ -32,7 +33,10 @@ type TGetSuggestion = LazyQueryExecFunction<
 const suggestion = (
   getSuggestion: TGetSuggestion,
   space: string,
+  char: string = "@",
 ): Omit<SuggestionOptions<any>, "editor"> => ({
+  char: char,
+
   items: async ({ query }: { query: string }) => {
     const suggestion = await getSuggestion({
       variables: {
@@ -72,6 +76,7 @@ const suggestion = (
         reactRenderer = new ReactRenderer(MentionList, {
           props: {
             ...props,
+            char,
           },
           editor: props.editor,
         });
@@ -122,6 +127,7 @@ export default suggestion;
 
 interface MentionListProps {
   items: GetUserMentionListQuery["getUserMentionList"];
+  char: string;
   command: (props: any) => void;
   onMention: any;
 }
@@ -134,7 +140,10 @@ const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
   const selectItem = (index: number) => {
     const item = props.items[index];
     if (item) {
-      const mention = { id: item._id, label: item.displayName };
+      const mention = {
+        id: { _id: item._id, char: props.char },
+        label: item.displayName,
+      };
       props.command(mention);
     }
   };
@@ -231,3 +240,12 @@ const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
 });
 
 MentionList.displayName = "MentionList";
+
+export const CustomMention = Mention.extend({
+  name: "customMention",
+  addKeyboardShortcuts() {
+    return {
+      "Mod-l": () => this.editor.commands.toggleBulletList(),
+    };
+  },
+});

@@ -70,6 +70,7 @@ const RadioButton = (props: RadioButtonProps) => {
                     id={id}
                     name={name}
                     value={value}
+                    checked={selected === value}
                     {...InputProps}
                     {...extraProps}
                   />

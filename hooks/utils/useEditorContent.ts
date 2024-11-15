@@ -1,10 +1,12 @@
 import TextAlign from "@tiptap/extension-text-align";
-import { generateHTML } from "@tiptap/react";
+import { generateHTML, mergeAttributes } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
 import React, { useMemo } from "react";
 import Mention from "@tiptap/extension-mention";
+
+import styles from "./Post.module.scss";
 
 const useEditorContent = (content: string | null | undefined) => {
   const output = useMemo(() => {
@@ -17,8 +19,17 @@ const useEditorContent = (content: string | null | undefined) => {
         Link,
         Image,
         Mention.configure({
-          HTMLAttributes: {
-            class: "mention",
+          renderHTML({ node }) {
+            return [
+              "span",
+              mergeAttributes({ class: "mention" }),
+              [
+                "i",
+                { class: "mention__char" },
+                `${node.attrs?.id?.char || "@"}`,
+              ],
+              `${node.attrs?.label}`,
+            ];
           },
         }),
       ]);
