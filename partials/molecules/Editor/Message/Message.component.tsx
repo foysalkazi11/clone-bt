@@ -10,7 +10,6 @@ import {
   faQuoteRight,
   faSend,
   faStrikethrough,
-  faImage,
 } from "@fortawesome/pro-regular-svg-icons";
 import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
@@ -24,15 +23,17 @@ import React, {
   Fragment,
   LegacyRef,
   forwardRef,
-  useCallback,
   useEffect,
   useRef,
 } from "react";
-import { Plugin } from "prosemirror-state";
+import { Plugin, PluginKey } from "prosemirror-state";
 
 import styles from "./Message.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import suggestion from "./partials/Mentions";
+import suggestion, {
+  CustomMention,
+  ExtendedMention,
+} from "./partials/Mentions";
 import getBtnClass from "./utils/getBtnClass";
 import LinkTool from "./partials/Link";
 import { useLazyQuery, useQuery } from "@apollo/client";
@@ -53,12 +54,14 @@ import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { usePathname, useSearchParams } from "next/navigation";
 import { GET_CONTENT_BY_ID } from "@graphql/contents.graphql";
 import useMessageDraft from "./hooks/useMessageDraft";
+import parsePrivateMessages from "./utils/parsePrivateMessages";
 
 export interface MessageContent {
   content: string;
   files: ContentFragment[];
   linkUrls: string[];
   mentions: string[];
+  privateMessageReceivers: string[];
   plainContent: string;
 }
 interface DocumentEditorProps {
@@ -69,10 +72,11 @@ interface DocumentEditorProps {
 
 const initialHeight = 60;
 
+const PrivateMention = Mention.extend({ name: "PrivateMessage" });
+
 const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
   (props, ref) => {
     const { draftKey, onClick, placeholder = "Write message..." } = props;
-
     const searchParams = useSearchParams();
     const contentId =
       searchParams.get(SearchParams.MESSAGE_SHARE_POINTER) ?? "";
@@ -122,16 +126,47 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         Link.configure({
           openOnClick: false,
         }),
-        Mention.configure({
+        Mention.extend({ name: ExtendedMention.Mention }).configure({
           HTMLAttributes: {
             class: styles.mention,
           },
-          suggestion: suggestion(getSuggestion, space),
+          suggestion: {
+            char: "@",
+            pluginKey: new PluginKey(ExtendedMention.Mention),
+            ...suggestion(getSuggestion, space, "@"),
+          },
         }),
+        Mention.extend({ name: ExtendedMention.PrivateMention }).configure({
+          HTMLAttributes: {
+            class: styles.mention,
+          },
+          suggestion: {
+            char: "!",
+            pluginKey: new PluginKey(ExtendedMention.PrivateMention),
+            ...suggestion(getSuggestion, space, "!"),
+          },
+        }),
+
+        // UserMention.configure({
+        //   suggestion: suggestion(getSuggestion, space, "!"),
+        // }),
+        // PrivateMention.configure({
+        //   HTMLAttributes: {
+        //     class: styles.mention,
+        //   },
+        //   suggestion: suggestion(getSuggestion, space, "@"),
+        // }),
         Placeholder.configure({
           emptyEditorClass: "is-editor-empty",
           placeholder,
         }),
+        // CustomMention.configure({
+        //   HTMLAttributes: {
+        //     class: styles.mention,
+        //   },
+        //   suggestion: suggestion(getSuggestion, space, "@"),
+        // }),
+
         Image.extend({
           addProseMirrorPlugins() {
             return [
@@ -227,6 +262,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
           files: contents,
           linkUrls: parseLink(editor),
           mentions: parseMentions(content),
+          privateMessageReceivers: parsePrivateMessages(content),
           plainContent,
         },
         editId,

@@ -177,6 +177,7 @@ gql(`
     blogId
     senderId
     chatId
+    isPrivate
     senderInfo {
       _id
       displayName

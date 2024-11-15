@@ -15,6 +15,7 @@ import { SPACE_ICON } from "data/spaces";
 import { TLink, TSpaceType } from "data/menu";
 
 import Link from "./Link";
+import LinkHref from "next/link";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { useParams, useSearchParams } from "next/navigation";
@@ -231,6 +232,7 @@ const LibraryMenu = (props: LibraryMenuProps) => {
   const { space, room, archiveId, meetup, profile } = useParams<
     Params & { archiveId: string; profile: string }
   >();
+  const router = useRouter();
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const chatId = profile || queryParams.get("chatId");
@@ -245,7 +247,21 @@ const LibraryMenu = (props: LibraryMenuProps) => {
           <button
             key={archive._id}
             className={styles.link}
-            // onClick={() => setRequestingSpace(space)}
+            onClick={() =>
+              router.push(
+                navigate.toSpace(
+                  {
+                    page: "archive",
+                    extension: [archive._id],
+                    queryParams: {
+                      ...queryParamsObject,
+                    },
+                  },
+                  isRoom,
+                  isMeetup,
+                ),
+              )
+            }
           >
             <a>
               <Icon className={styles.link__icon} icon={faFolders} size={20} />
@@ -261,17 +277,6 @@ const LibraryMenu = (props: LibraryMenuProps) => {
           // <Link
           //   key={archive._id}
           //   title={archive.archiveName}
-          //   link={navigate.toSpace(
-          //     {
-          //       page: "archive",
-          //       extension: [archive._id],
-          //       queryParams: {
-          //         ...queryParamsObject,
-          //       },
-          //     },
-          //     isRoom,
-          //     isMeetup,
-          //   )}
           //   rightPanel
           //   icon={faFolders}
           //   active={archiveId === archive._id}
