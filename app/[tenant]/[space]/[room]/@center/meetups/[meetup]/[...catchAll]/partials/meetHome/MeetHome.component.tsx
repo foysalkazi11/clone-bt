@@ -54,6 +54,7 @@ const Layout = () => {
   const [layoutMode, setLayoutMode] =
     React.useState<TParticipantLayout>("normal");
   console.log("presenters", state.presenters);
+  const [activePresenter, setActivePresenter] = React.useState(0);
   //   const activeLayout = React.useMemo<TParticipantLayout>(() => {
   //     let layout: TParticipantLayout = "normal";
 
@@ -93,14 +94,45 @@ const Layout = () => {
         ref={gridRef}
       >
         {/* Show screen shares first */}
-        {state.presenters.map((screenShare) => (
-          <MeetupParticipantProvider
-            key={screenShare?.identity}
-            participant={screenShare}
+        {/* Show the active presenter */}
+        <MeetupParticipantProvider
+          key={
+            state.presenters[activePresenter]?.identity ||
+            state.presenters[0]?.identity
+          }
+          participant={
+            state.presenters[activePresenter]
+              ? state.presenters[activePresenter]
+              : state.presenters[0]
+          }
+        >
+          <ParticipantScreenShareContainer layoutMode={layoutMode} />
+        </MeetupParticipantProvider>
+
+        {state.presenters.length > 1 ? (
+          <div
+            className={`${styles.meetupGridContainer} ${styles[`meetupGridContainer__presentersBottomView`]}`}
           >
-            <ParticipantScreenShareContainer layoutMode={layoutMode} />
-          </MeetupParticipantProvider>
-        ))}
+            {state.presenters.map(
+              (screenShare, index) =>
+                index !== activePresenter && (
+                  <div
+                    key={screenShare?.identity}
+                    className={`${styles.meetupGridContainer} ${styles[`meetupGridContainer__presentersBottomView__presenter`]}`}
+                    //onMouseEnter={() => setActivePresenter(index)} // Set active presenter on hover
+                    onClick={() => setActivePresenter(index)} // Set active presenter on click
+                  >
+                    <MeetupParticipantProvider participant={screenShare}>
+                      <ParticipantScreenShareContainer
+                        layoutMode={layoutMode}
+                      />
+                    </MeetupParticipantProvider>
+                  </div>
+                ),
+            )}
+          </div>
+        ) : null}
+
         <div
           className={`${styles["meetupGridContainer__participantContainer--inColumn"]}`}
         >
@@ -169,7 +201,7 @@ const ParticipantViewContainer = ({
         className={styles.meetupGridContainer__participant}
         noVideoOverlay={
           <div className={styles.meetupGridContainer__userPlaceholder}>
-            <Avatar src={userInfo?.image} size={150} />
+            <Avatar src={userInfo?.image} size={120} />
           </div>
         }
       >
