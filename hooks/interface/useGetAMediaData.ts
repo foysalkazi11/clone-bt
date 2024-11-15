@@ -6,15 +6,15 @@ import getUserName from "utils/string/userName";
 
 const useGetAMediaData = (
   mediaId: string,
-  setAccessType: Dispatch<SpaceAccessEnum>,
-  setGroups: Dispatch<any>,
+  setAccessType?: Dispatch<SpaceAccessEnum>,
+  setGroups?: Dispatch<any>,
 ) => {
   const { data, loading } = useQuery(GET_A_MEDIA_DATA, {
     variables: { mediaId },
     skip: !mediaId,
     onCompleted(data) {
       if (data && data.getAMediaData) {
-        if (data.getAMediaData.access) {
+        if (data.getAMediaData.access && setAccessType && setGroups) {
           setAccessType(data.getAMediaData.access);
           setGroups(data.getAMediaData.groupIds);
         }
