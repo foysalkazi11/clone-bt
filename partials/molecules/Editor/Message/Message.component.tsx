@@ -26,11 +26,14 @@ import React, {
   useEffect,
   useRef,
 } from "react";
-import { Plugin } from "prosemirror-state";
+import { Plugin, PluginKey } from "prosemirror-state";
 
 import styles from "./Message.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import suggestion, { CustomMention } from "./partials/Mentions";
+import suggestion, {
+  CustomMention,
+  ExtendedMention,
+} from "./partials/Mentions";
 import getBtnClass from "./utils/getBtnClass";
 import LinkTool from "./partials/Link";
 import { useLazyQuery, useQuery } from "@apollo/client";
@@ -68,6 +71,8 @@ interface DocumentEditorProps {
 }
 
 const initialHeight = 60;
+
+const PrivateMention = Mention.extend({ name: "PrivateMessage" });
 
 const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
   (props, ref) => {
@@ -121,17 +126,35 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         Link.configure({
           openOnClick: false,
         }),
-        Mention.extend({ name: "Mention" }).configure({
+        Mention.extend({ name: ExtendedMention.Mention }).configure({
           HTMLAttributes: {
             class: styles.mention,
           },
-          suggestion: suggestion(getSuggestion, space, "!"),
+          suggestion: {
+            char: "@",
+            pluginKey: new PluginKey(ExtendedMention.Mention),
+            ...suggestion(getSuggestion, space, "@"),
+          },
         }),
-        // Mention.extend({ name: "PrivateMessage" }).configure({
+        Mention.extend({ name: ExtendedMention.PrivateMention }).configure({
+          HTMLAttributes: {
+            class: styles.mention,
+          },
+          suggestion: {
+            char: "!",
+            pluginKey: new PluginKey(ExtendedMention.PrivateMention),
+            ...suggestion(getSuggestion, space, "!"),
+          },
+        }),
+
+        // UserMention.configure({
+        //   suggestion: suggestion(getSuggestion, space, "!"),
+        // }),
+        // PrivateMention.configure({
         //   HTMLAttributes: {
         //     class: styles.mention,
         //   },
-        //   suggestion: suggestion(getSuggestion, space, "!"),
+        //   suggestion: suggestion(getSuggestion, space, "@"),
         // }),
         Placeholder.configure({
           emptyEditorClass: "is-editor-empty",

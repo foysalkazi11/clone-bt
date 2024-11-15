@@ -23,6 +23,12 @@ import { useTenant } from "context/Tenant.context";
 import Status from "@atomic/atoms/Status/Status.component";
 import { userStatus } from "hooks/api/useActivitiyStatus";
 import Mention from "@tiptap/extension-mention";
+import { PluginKey } from "@tiptap/pm/state";
+
+export enum ExtendedMention {
+  Mention = "MENTION",
+  PrivateMention = "PRIVATE_MENTION",
+}
 
 type TGetSuggestion = LazyQueryExecFunction<
   GetUserMentionListQuery,
@@ -35,8 +41,6 @@ const suggestion = (
   space: string,
   char: string = "@",
 ): Omit<SuggestionOptions<any>, "editor"> => ({
-  char: char,
-
   items: async ({ query }: { query: string }) => {
     const suggestion = await getSuggestion({
       variables: {
@@ -132,7 +136,7 @@ interface MentionListProps {
   onMention: any;
 }
 
-const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
+export const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
   const { id: tenant } = useTenant();
   const status = useReactiveVar(userStatus);
   const [selectedIndex, setSelectedIndex] = useState(0);
