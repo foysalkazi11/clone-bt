@@ -150,6 +150,10 @@ const AddParticipant = (props: ModalProps) => {
       variables: {
         userIds: users.map((user) => user._id),
       },
+    }).then((res) => {
+      if (!res.data?.checkExistenceOfAChat) {
+        setName(users.map((user) => user.displayName).join(", "));
+      }
     });
   };
   return (

@@ -22,6 +22,7 @@ import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
 import Status from "@atomic/atoms/Status/Status.component";
 import { userStatus } from "hooks/api/useActivitiyStatus";
+import Mention from "@tiptap/extension-mention";
 
 type TGetSuggestion = LazyQueryExecFunction<
   GetUserMentionListQuery,
@@ -35,6 +36,7 @@ const suggestion = (
   char: string = "@",
 ): Omit<SuggestionOptions<any>, "editor"> => ({
   char: char,
+
   items: async ({ query }: { query: string }) => {
     const suggestion = await getSuggestion({
       variables: {
@@ -238,3 +240,12 @@ const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
 });
 
 MentionList.displayName = "MentionList";
+
+export const CustomMention = Mention.extend({
+  name: "customMention",
+  addKeyboardShortcuts() {
+    return {
+      "Mod-l": () => this.editor.commands.toggleBulletList(),
+    };
+  },
+});

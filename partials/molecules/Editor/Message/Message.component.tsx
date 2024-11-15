@@ -30,7 +30,7 @@ import { Plugin } from "prosemirror-state";
 
 import styles from "./Message.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import suggestion from "./partials/Mentions";
+import suggestion, { CustomMention } from "./partials/Mentions";
 import getBtnClass from "./utils/getBtnClass";
 import LinkTool from "./partials/Link";
 import { useLazyQuery, useQuery } from "@apollo/client";
@@ -121,23 +121,27 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         Link.configure({
           openOnClick: false,
         }),
-        Mention.configure({
+        Mention.extend({ name: "Mention" }).configure({
           HTMLAttributes: {
             class: styles.mention,
           },
           suggestion: suggestion(getSuggestion, space, "!"),
         }),
+        // Mention.extend({ name: "PrivateMessage" }).configure({
+        //   HTMLAttributes: {
+        //     class: styles.mention,
+        //   },
+        //   suggestion: suggestion(getSuggestion, space, "!"),
+        // }),
         Placeholder.configure({
           emptyEditorClass: "is-editor-empty",
           placeholder,
         }),
-        // Mention.extend({
-        //   defaultOptions: {},
-        // }).configure({
+        // CustomMention.configure({
         //   HTMLAttributes: {
         //     class: styles.mention,
         //   },
-        //   suggestion: suggestion(getSuggestion, space),
+        //   suggestion: suggestion(getSuggestion, space, "@"),
         // }),
 
         Image.extend({

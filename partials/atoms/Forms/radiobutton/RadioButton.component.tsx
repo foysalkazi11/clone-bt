@@ -62,6 +62,7 @@ const RadioButton = (props: RadioButtonProps) => {
                     id={id}
                     name={name}
                     value={value}
+                    checked={selected === value}
                     {...InputProps}
                   />
                   <div className={styles.custom_radio_content}>
