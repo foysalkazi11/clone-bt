@@ -148,7 +148,7 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
         ) as AVMeetupDaysEnum[],
       };
     }
-    console.log({ schedule: value, dataToSend });
+    console.log({ value, dataToSend });
     try {
       setCreateMeetupLoading(true);
       const response = await handleCreateNewMeetup(dataToSend);
