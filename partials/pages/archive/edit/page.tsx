@@ -2,7 +2,7 @@
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import useNavigation from "hooks/useNavigation";
-import React from "react";
+import React, { useState } from "react";
 import styles from "./page.module.scss";
 import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
 import Button from "@atomic/atoms/Button/Button.component";
@@ -58,9 +58,19 @@ const mediaEditDefault: TMediaEdit = {
 const ContentEdit = ({ params, searchParams }: PageProps) => {
   const { archiveId, mediaId } = params;
   const { toSpace } = useNavigation();
-  const { media, thumbnail, icon, userName, userImage } =
-    useGetAMediaData(mediaId);
-  const [toggleTab, setToggleTab] = React.useState(true);
+
+  const [toggleTab, setToggleTab] = useState(true);
+  const [accessType, setAccessType] = useState<SpaceAccessEnum>(
+    SpaceAccessEnum.Public,
+  );
+  const [participants, setParticipants] = useState<any[]>([]);
+  const [groups, setGroups] = useState<any[]>([]);
+
+  const { media, thumbnail, icon, userName, userImage } = useGetAMediaData(
+    mediaId,
+    setAccessType,
+    setGroups,
+  );
   const [updateAMediaData, { loading: mediaDateEditLoading }] =
     useMutation(EDIT_A_MEDIA_DATA);
   const router = useRouter();
@@ -84,8 +94,9 @@ const ContentEdit = ({ params, searchParams }: PageProps) => {
             editableObject: {
               ...rest,
               name,
-              access: rest?.access || SpaceAccessEnum.Public,
-              groupIds: rest?.groupIds || [],
+              access: accessType,
+              users: participants.map((participant) => participant._id),
+              groupIds: groups.map((group) => group._id),
               pricing: {
                 currency: rest?.pricing?.currency || "USD",
                 cost: rest?.pricing?.cost || 0,
@@ -174,7 +185,16 @@ const ContentEdit = ({ params, searchParams }: PageProps) => {
         />
         <FormProvider {...methods}>
           {/* <form onSubmit={methods.handleSubmit(onSubmit)}> </form> */}
-          {toggleTab ? <MediaDetails /> : <MediaOptionsForEdit />}
+          {toggleTab ? (
+            <MediaDetails />
+          ) : (
+            <MediaOptionsForEdit
+              mediaId={mediaId}
+              accessTypeState={[accessType, setAccessType]}
+              participantsState={[participants, setParticipants]}
+              groupsState={[groups, setGroups]}
+            />
+          )}
         </FormProvider>
 
         <div className={styles.submitBtn}>

@@ -8,8 +8,19 @@ gql(`
     files
     isPrivate
     hasAccess
+    groupIds {
+      _id
+      groupName
+      slug
+    }
+    # archiveSettingInfo {
+    #   settings {
+    #     archiveAccess
+    #   }
+    # }
   }
 `);
+
 gql(`
   fragment MediaContent on MediaDataType {
     _id
@@ -306,4 +317,16 @@ export const GET_ALL_MEDIA_TAGS_FOR_A_ARCHIVE = gql(`
 query GetAllMediaTagsForAArchive($spaceArchiveId: ID!) {
   getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)
 }
+`);
+
+export const GET_ALL_ADDED_MEMBER_OF_SHELF_CONTENT = gql(`
+  query GetAllMembersOfAContent($input: GetAllMembersOfAContent!) {
+    getAllMembersOfAContent(input: $input) {
+      _id
+      displayName
+      firstName
+      lastName
+      email
+    }
+  }
 `);

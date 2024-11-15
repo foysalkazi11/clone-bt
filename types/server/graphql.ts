@@ -948,6 +948,12 @@ export type GetAllMeetupsForASpaceInput = {
   space: Scalars["String"]["input"];
 };
 
+export type GetAllMembersOfAContent = {
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  mediaId?: InputMaybe<Scalars["String"]["input"]>;
+  page?: InputMaybe<Scalars["Int"]["input"]>;
+};
+
 export type GetAllMembersOfASpaceInput = {
   chatId?: InputMaybe<Scalars["String"]["input"]>;
   filter?: InputMaybe<FileBundleFilter>;
@@ -5526,6 +5532,12 @@ export type ShelfFragment = {
   files?: Array<string> | null;
   isPrivate?: boolean | null;
   hasAccess?: boolean | null;
+  groupIds?: Array<{
+    __typename?: "BasicGroup";
+    _id?: string | null;
+    groupName?: string | null;
+    slug?: string | null;
+  }> | null;
 };
 
 export type MediaContentFragment = {
@@ -5615,6 +5627,12 @@ export type CreateArchiveMutation = {
     files?: Array<string> | null;
     isPrivate?: boolean | null;
     hasAccess?: boolean | null;
+    groupIds?: Array<{
+      __typename?: "BasicGroup";
+      _id?: string | null;
+      groupName?: string | null;
+      slug?: string | null;
+    }> | null;
   };
 };
 
@@ -5632,6 +5650,12 @@ export type EditShelfMutation = {
     files?: Array<string> | null;
     isPrivate?: boolean | null;
     hasAccess?: boolean | null;
+    groupIds?: Array<{
+      __typename?: "BasicGroup";
+      _id?: string | null;
+      groupName?: string | null;
+      slug?: string | null;
+    }> | null;
   };
 };
 
@@ -5659,6 +5683,12 @@ export type GetArchivesQuery = {
     files?: Array<string> | null;
     isPrivate?: boolean | null;
     hasAccess?: boolean | null;
+    groupIds?: Array<{
+      __typename?: "BasicGroup";
+      _id?: string | null;
+      groupName?: string | null;
+      slug?: string | null;
+    }> | null;
   }>;
 };
 
@@ -5676,6 +5706,12 @@ export type GetArchiveQuery = {
     files?: Array<string> | null;
     isPrivate?: boolean | null;
     hasAccess?: boolean | null;
+    groupIds?: Array<{
+      __typename?: "BasicGroup";
+      _id?: string | null;
+      groupName?: string | null;
+      slug?: string | null;
+    }> | null;
   };
 };
 
@@ -6088,6 +6124,22 @@ export type GetAllMediaTagsForAArchiveQueryVariables = Exact<{
 export type GetAllMediaTagsForAArchiveQuery = {
   __typename?: "Query";
   getAllMediaTagsForAArchive: Array<string>;
+};
+
+export type GetAllMembersOfAContentQueryVariables = Exact<{
+  input: GetAllMembersOfAContent;
+}>;
+
+export type GetAllMembersOfAContentQuery = {
+  __typename?: "Query";
+  getAllMembersOfAContent: Array<{
+    __typename?: "UserProfile";
+    _id: string;
+    displayName: string;
+    firstName?: string | null;
+    lastName?: string | null;
+    email?: string | null;
+  }>;
 };
 
 export type SpaceFragment = {
@@ -10483,6 +10535,18 @@ export const ShelfFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "files" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
           { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "groupIds" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "groupName" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -19582,6 +19646,18 @@ export const CreateArchiveDocument = {
           { kind: "Field", name: { kind: "Name", value: "files" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
           { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "groupIds" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "groupName" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -19658,6 +19734,18 @@ export const EditShelfDocument = {
           { kind: "Field", name: { kind: "Name", value: "files" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
           { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "groupIds" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "groupName" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -19801,6 +19889,18 @@ export const GetArchivesDocument = {
           { kind: "Field", name: { kind: "Name", value: "files" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
           { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "groupIds" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "groupName" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -19871,6 +19971,18 @@ export const GetArchiveDocument = {
           { kind: "Field", name: { kind: "Name", value: "files" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
           { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "groupIds" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "groupName" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -21241,6 +21353,64 @@ export const GetAllMediaTagsForAArchiveDocument = {
 } as unknown as DocumentNode<
   GetAllMediaTagsForAArchiveQuery,
   GetAllMediaTagsForAArchiveQueryVariables
+>;
+export const GetAllMembersOfAContentDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAllMembersOfAContent" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetAllMembersOfAContent" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllMembersOfAContent" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetAllMembersOfAContentQuery,
+  GetAllMembersOfAContentQueryVariables
 >;
 export const SpaceDocument = {
   kind: "Document",

@@ -88,7 +88,7 @@ const GroupInput: React.FC<GroupInputProps> = ({ groups, setGroups }) => {
   };
 
   return (
-    <div className={styles["mention-input"]}>
+    <div className={`mt-20 ${styles["mention-input"]}`}>
       <div className={styles["selected-users"]}>
         {groups.map((user, index) => (
           <Tag
@@ -114,20 +114,9 @@ const GroupInput: React.FC<GroupInputProps> = ({ groups, setGroups }) => {
                   className={styles["user-item"]}
                   onClick={() => handleUserSelect(user)}
                 >
-                  <Avatar
-                    size="2.5rem"
-                    src={imagePaths.profile(
-                      tenant as string,
-                      user?._id,
-                      "avatar",
-                      true,
-                    )}
-                  />{" "}
                   <span className={styles["user-list__displayName"]}>
-                    @{user.groupName}
+                    {user.groupName}
                   </span>
-                  <span>-</span>
-                  <span>{getUserName(user)}</span>
                 </li>
               ))
             ) : (

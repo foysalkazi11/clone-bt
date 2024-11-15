@@ -12,31 +12,36 @@ import { useParams } from "next/navigation";
 import GroupInput from "@atomic/organism/Mention/Group.component";
 import MentionInput from "@atomic/organism/Mention/Mention.component";
 import { SpaceAccessEnum } from "@type/graphql";
+import { watch } from "fs";
+import { useQuery } from "@apollo/client";
+import { GET_ALL_GROUPS_FOR_A_TENANT } from "@graphql/collection.graphql";
+import { GET_ALL_ADDED_MEMBER_OF_SHELF_CONTENT } from "@graphql/shelf.graphql";
 
-const MediaOptionsForEdit = () => {
-  const [selectedCollections, setSelectedCollections] = useState<
-    TSelectedCollection[]
-  >([]);
-  const [shelfType, setShelfType] = useState<SpaceAccessEnum>(
-    SpaceAccessEnum.Public,
-  );
-  const [participants, setParticipants] = useState<any[]>([]);
-  const [groups, setGroups] = useState<any[]>([]);
+interface IMediaOptionsForEditProps {
+  mediaId: string;
+  accessTypeState: [SpaceAccessEnum, Dispatch<SpaceAccessEnum>];
+  participantsState: [any[], Dispatch<any[]>];
+  groupsState: [any[], Dispatch<any[]>];
+}
+const MediaOptionsForEdit = (props: IMediaOptionsForEditProps) => {
+  const { mediaId, accessTypeState, participantsState, groupsState } = props;
+  const [accessType, setAccessType] = accessTypeState;
+  const [participants, setParticipants] = participantsState;
+  const [groups, setGroups] = groupsState;
 
-  const params = useParams();
-  const { media } = useGetAMediaData(params?.mediaId as string);
-  const formContext = useFormContext();
-
-  useEffect(() => {
-    if (media?.groupIds) {
-      setSelectedCollections(media?.groupIds as TSelectedCollection[]);
-    }
-  }, [media?.groupIds]);
-
-  useEffect(() => {
-    const groupIds = selectedCollections?.map((group) => group?._id);
-    formContext.setValue("groupIds", groupIds);
-  }, [selectedCollections, formContext]);
+  const { data } = useQuery(GET_ALL_ADDED_MEMBER_OF_SHELF_CONTENT, {
+    variables: {
+      input: {
+        mediaId: mediaId,
+      },
+    },
+    skip: participants.length > 0,
+    onCompleted: (data) => {
+      if (data && data.getAllMembersOfAContent.length > 0) {
+        setParticipants(data.getAllMembersOfAContent);
+      }
+    },
+  });
 
   return (
     <div className={styles.mediaOptionsEditContainer}>
@@ -46,16 +51,19 @@ const MediaOptionsForEdit = () => {
         </h4>
         <fieldset className={styles.mediaOptionsEditContainer__access}>
           <RadioButton
+            className="mb-30"
             options={[
               SpaceAccessEnum.Public,
               SpaceAccessEnum.Private,
               SpaceAccessEnum.Secret,
             ]}
-            name="access"
-            selected={shelfType}
-            onChange={(e) => setShelfType(e.target.value as SpaceAccessEnum)}
+            selected={accessType}
+            onChange={(e) => {
+              console.log(e.target.value);
+              setAccessType(e.target.value as SpaceAccessEnum);
+            }}
           />
-          {shelfType !== SpaceAccessEnum.Public && (
+          {accessType !== SpaceAccessEnum.Public && (
             <Fragment>
               <MentionInput
                 selectedUsers={participants}
@@ -66,7 +74,7 @@ const MediaOptionsForEdit = () => {
           )}
         </fieldset>
       </div>
-      {shelfType === SpaceAccessEnum.Private && (
+      {accessType === SpaceAccessEnum.Private && (
         <div>
           <h4 className={styles.mediaOptionsEditContainer__title}>Pricing</h4>
           <div className={styles.mediaOptionsEditContainer__pricingContainer}>

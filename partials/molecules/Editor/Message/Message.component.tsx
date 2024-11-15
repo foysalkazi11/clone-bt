@@ -146,27 +146,10 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
             ...suggestion(getSuggestion, space, "!"),
           },
         }),
-
-        // UserMention.configure({
-        //   suggestion: suggestion(getSuggestion, space, "!"),
-        // }),
-        // PrivateMention.configure({
-        //   HTMLAttributes: {
-        //     class: styles.mention,
-        //   },
-        //   suggestion: suggestion(getSuggestion, space, "@"),
-        // }),
         Placeholder.configure({
           emptyEditorClass: "is-editor-empty",
           placeholder,
         }),
-        // CustomMention.configure({
-        //   HTMLAttributes: {
-        //     class: styles.mention,
-        //   },
-        //   suggestion: suggestion(getSuggestion, space, "@"),
-        // }),
-
         Image.extend({
           addProseMirrorPlugins() {
             return [

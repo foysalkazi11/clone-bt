@@ -38,14 +38,15 @@ const archiveDefault: TArchive = {
 type ArchiveFormProps = {
   spaceId: string;
   isEdit?: boolean;
-  shelf?: (TArchive & { id: string }) | null;
+  shelf?:
+    | (TArchive & { id: string; groupIds: any[]; access: SpaceAccessEnum })
+    | null;
   hideModal?: ModalProps["hideModal"];
   onSuccess?: () => void;
 };
 
 const ShelfForm = (props: ArchiveFormProps) => {
-  const { spaceId, shelf, hideModal, onSuccess } = props;
-  const isEdit = true;
+  const { isEdit, spaceId, shelf, hideModal, onSuccess } = props;
   const { slug: roomSlug } = useRoom();
   const [shelfType, setShelfType] = useState<SpaceAccessEnum>(
     SpaceAccessEnum.Public,
@@ -86,6 +87,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
 
   useEffect(() => {
     if (isEdit && shelf) {
+      console.log(shelf);
       methods.reset(shelf);
     }
   }, [isEdit, shelf, methods]);
@@ -162,7 +164,6 @@ const ShelfForm = (props: ArchiveFormProps) => {
               SpaceAccessEnum.Private,
               SpaceAccessEnum.Secret,
             ]}
-            name="access"
             selected={shelfType}
             onChange={(e) => setShelfType(e.target.value as SpaceAccessEnum)}
           />

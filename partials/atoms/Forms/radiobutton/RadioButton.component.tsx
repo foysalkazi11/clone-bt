@@ -32,8 +32,6 @@ const RadioButton = (props: RadioButtonProps) => {
   if (formContext && name) {
     register = formContext.register;
   }
-  // console.log({ register: typeof register === "function" });
-  const isRegistered = typeof register === "function";
 
   const isObj = options.length > 0 && typeof options[0] === "object";
 
@@ -50,14 +48,6 @@ const RadioButton = (props: RadioButtonProps) => {
               const value = isObj
                 ? (option as Option).value
                 : (option as string);
-              let extraProps: React.ComponentPropsWithRef<"input"> = // don't change it .It's need for select by default one. if Registered input then it work for by "name". if not then work by "checked" property
-                isRegistered
-                  ? {
-                      ...register(name),
-                    }
-                  : {
-                      checked: value === selected,
-                    };
 
               return (
                 <label
@@ -70,9 +60,9 @@ const RadioButton = (props: RadioButtonProps) => {
                     id={id}
                     name={name}
                     value={value}
-                    checked={selected === value}
+                    checked={value === selected}
                     {...InputProps}
-                    {...extraProps}
+                    {...register(name)}
                   />
                   <div className={styles.custom_radio_content}>
                     <h5>{id}</h5>

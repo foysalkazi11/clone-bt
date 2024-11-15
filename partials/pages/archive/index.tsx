@@ -29,6 +29,7 @@ import useDebounce from "hooks/useDebounce";
 import useFilterContent from "hooks/api/useFilterContent";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import FilterByTags from "./partials/filterByTags/FilterByTags.component";
+import { SpaceAccessEnum } from "@type/graphql";
 
 const ArchiveList = (
   props: PageProps & { contentFrom?: "archive" | "pageContent" },
@@ -193,6 +194,10 @@ const ArchiveList = (
               name: shelf?.archiveName ?? "",
               description: shelf?.description ?? "",
               isPrivate: false,
+              groupIds: shelf?.groupIds || [],
+              access:
+                shelf?.archiveSettingInfo?.settings?.archiveAccess ||
+                SpaceAccessEnum.Public,
             }}
             onSuccess={() => setIsEdit(false)}
           />
