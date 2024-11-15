@@ -119,6 +119,67 @@ const InstalledApps = () => {
     });
   };
 
+  const onDeleteApp = (appId: string) => {
+    modifyApp({
+      variables: {
+        input: {
+          appSettingId: appId,
+          spaceId: id,
+          data: {
+            isTurnedOn: false,
+            isInstalled: false,
+          },
+        },
+      },
+      update: (cache) => {
+        cache.modify({
+          id: `ApplicationSetting:${appId}`,
+          fields: {
+            isTurnedOn: () => false,
+            isInstalled: () => false,
+          },
+        });
+        cache.updateQuery(
+          {
+            query: GET_ALL_INSTALLED_APPS,
+            variables: {
+              input: {
+                spaceId: id,
+                filterOnlyActiveOnes: true,
+              },
+            },
+          },
+          (data) => {
+            return {
+              ...data,
+              getAllInstalledApps:
+                data?.getAllInstalledApps.filter((app) => app._id !== appId) ||
+                [],
+            };
+          },
+        );
+        cache.updateQuery(
+          {
+            query: GET_ALL_INSTALLED_APPS,
+            variables: {
+              input: {
+                spaceId: id,
+              },
+            },
+          },
+          (data) => {
+            return {
+              ...data,
+              getAllInstalledApps:
+                data?.getAllInstalledApps.filter((app) => app._id !== appId) ||
+                [],
+            };
+          },
+        );
+      },
+    });
+  };
+
   return (
     <Fragment>
       <h4>{data?.getAllInstalledApps.length} Apps Installed</h4>
@@ -137,7 +198,10 @@ const InstalledApps = () => {
                 <p>{app.description}</p>
                 <div className={styles.installed__actions}>
                   <span>
-                    <IconButton icon={faTrash} />
+                    <IconButton
+                      icon={faTrash}
+                      onClick={() => onDeleteApp(_id)}
+                    />
                     <IconButton icon={faTools} />
                   </span>
                   <Togglebutton
