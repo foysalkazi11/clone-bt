@@ -104,20 +104,11 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
     console.log({ reminderMeetup: meetup });
   };
 
-  const subScriptionVariablesScheduledMeeting: MeetupSubscriptionInput =
-    useMemo(
-      () => ({
-        spaceId: space as string,
-        roomId: isRoom ? (room as string) : "",
-        type: AVMeetupType.ScheduledMeeting,
-      }),
-      [isRoom, room, space],
-    );
-  const subScriptionVariablesMeeting: MeetupSubscriptionInput = useMemo(
+  const subScriptionVariable: MeetupSubscriptionInput = useMemo(
     () => ({
       spaceId: space as string,
       roomId: isRoom ? (room as string) : "",
-      type: AVMeetupType.Meeting,
+      type: [AVMeetupType.Meeting, AVMeetupType.ScheduledMeeting],
     }),
     [isRoom, room, space],
   );
@@ -125,29 +116,20 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
   React.useEffect(() => {
     handleGetMeetups();
   }, [handleGetMeetups]);
+
   React.useEffect(() => {
     if (service) {
       service?.onMeetupCreated(createMeetup, {
-        data: subScriptionVariablesMeeting,
-      });
-      service?.onMeetupCreated(createMeetup, {
-        data: subScriptionVariablesScheduledMeeting,
+        data: subScriptionVariable,
       });
       service?.onMeetupUpdated(updateMeetup, {
-        data: subScriptionVariablesMeeting,
-      });
-      service?.onMeetupUpdated(updateMeetup, {
-        data: subScriptionVariablesScheduledMeeting,
+        data: subScriptionVariable,
       });
       service?.onMeetupReminder(reminderMeetup, {
-        data: subScriptionVariablesScheduledMeeting,
+        data: subScriptionVariable,
       });
     }
-  }, [
-    service,
-    subScriptionVariablesScheduledMeeting,
-    subScriptionVariablesMeeting,
-  ]);
+  }, [service, subScriptionVariable]);
 
   return (
     <div className={styles.meetups}>
@@ -210,8 +192,8 @@ const meetIcon = (meetupType: AVMeetupType) => {
     case AVMeetupType.DMMeet:
       icon = faCameraWeb;
       break;
-    case "Scheduled Meeting" as AVMeetupType:
-      icon = faCalendarDay;
+    case AVMeetupType.ScheduledMeeting:
+      icon = faCalendarDays;
       break;
 
     default:
@@ -309,7 +291,7 @@ const SingleMeetup = ({ meetup }: SingleMeetupProps) => {
       <span>
         {" "}
         <Icon icon={meetIcon(meetup.type)} color="primary" />{" "}
-        {meetup?.type === ("Scheduled Meeting" as AVMeetupType) &&
+        {meetup?.type === AVMeetupType.ScheduledMeeting &&
         meetup?.status === AVMeetupModeStatus.Created
           ? formatDateRange(
               meetup.startTime?.toString() as string,
@@ -318,7 +300,7 @@ const SingleMeetup = ({ meetup }: SingleMeetupProps) => {
             )
           : "Now, Today"}{" "}
       </span>
-      {meetup?.type === ("Scheduled Meeting" as AVMeetupType) &&
+      {meetup?.type === AVMeetupType.ScheduledMeeting &&
       meetup?.status === AVMeetupModeStatus.Created ? null : (
         <MeetupButton
           className="mt-10"

@@ -50,6 +50,14 @@ const RadioButton = (props: RadioButtonProps) => {
               const value = isObj
                 ? (option as Option).value
                 : (option as string);
+              let extraProps: React.ComponentPropsWithRef<"input"> = // don't change it .It's need for select by default one. if Registered input then it work for by "name". if not then work by "checked" property
+                isRegistered
+                  ? {
+                      ...register(name),
+                    }
+                  : {
+                      checked: value === selected,
+                    };
 
               return (
                 <label
@@ -63,6 +71,7 @@ const RadioButton = (props: RadioButtonProps) => {
                     name={name}
                     value={value}
                     {...InputProps}
+                    {...extraProps}
                   />
                   <div className={styles.custom_radio_content}>
                     <h5>{id}</h5>
