@@ -61,6 +61,7 @@ export interface MessageContent {
   files: ContentFragment[];
   linkUrls: string[];
   mentions: string[];
+  isPrivate: boolean;
   privateMessageReceivers: string[];
   plainContent: string;
 }
@@ -238,14 +239,15 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       if (!editor) return;
       const content = editor.getJSON();
       const plainContent = editor.getText().trim();
-
+      const privateMentions = parsePrivateMessages(content);
       onClick(
         {
           content: JSON.stringify(content),
           files: contents,
           linkUrls: parseLink(editor),
           mentions: parseMentions(content),
-          privateMessageReceivers: parsePrivateMessages(content),
+          isPrivate: privateMentions.length > 0,
+          privateMessageReceivers: privateMentions,
           plainContent,
         },
         editId,

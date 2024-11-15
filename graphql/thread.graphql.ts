@@ -178,6 +178,9 @@ gql(`
     senderId
     chatId
     isPrivate
+    privateMessageReceivers{
+      _id
+    }
     senderInfo {
       _id
       displayName

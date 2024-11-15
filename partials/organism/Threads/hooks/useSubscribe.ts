@@ -32,7 +32,6 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
   const isHome = space === "home";
   const onSubscribe = useCallback(() => {
     if (isHome) {
-      console.log({ tenantId: tenant, receiverId: id });
       subscribeToMore({
         document: SUBSCRIBE_HUB_MESSAGE,
         variables: { tenantId: tenant, receiverId: id },
@@ -48,6 +47,13 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
           const isHomeMessage = !message.chatId && message.space === "home";
           const isMyMessage = isHomeMessage && message.senderId === id;
           if (isMyMessage) return prev;
+
+          const isMyPrivateMessage =
+            message.isPrivate &&
+            message.privateMessageReceivers?.some(
+              (receiver) => receiver._id === id,
+            );
+          if (!isMyPrivateMessage) return prev;
 
           handleToUpdateCacheMessage(cache, message);
         },
@@ -68,6 +74,14 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
             ?.onCreateMessageBySpaceId;
           const isMyMessage = message.senderId === id;
           if (isMyMessage) return prev;
+
+          const isMyPrivateMessage =
+            message.isPrivate &&
+            message.privateMessageReceivers?.some(
+              (receiver) => receiver._id === id,
+            );
+          if (!isMyPrivateMessage) return prev;
+
           //addMessageToThread(cache, data?.createMessage);
           handleToUpdateCacheMessage(cache, message);
         },

@@ -5047,6 +5047,10 @@ export type UserMessagesQuery = {
         isPinned?: boolean | null;
         totalReplies?: number | null;
         tenantId?: string | null;
+        privateMessageReceivers?: Array<{
+          __typename?: "UserProfile";
+          _id: string;
+        }> | null;
         senderInfo?: {
           __typename?: "UserProfile";
           _id: string;
@@ -5186,6 +5190,10 @@ export type UserMessagesQuery = {
           link: string;
           breadcrumb: string;
         } | null;
+      }> | null;
+      privateMessageReceivers?: Array<{
+        __typename?: "UserProfile";
+        _id: string;
       }> | null;
       senderInfo?: {
         __typename?: "UserProfile";
@@ -6846,6 +6854,10 @@ export type SpaceMessageQuery = {
         isPinned?: boolean | null;
         totalReplies?: number | null;
         tenantId?: string | null;
+        privateMessageReceivers?: Array<{
+          __typename?: "UserProfile";
+          _id: string;
+        }> | null;
         senderInfo?: {
           __typename?: "UserProfile";
           _id: string;
@@ -6985,6 +6997,10 @@ export type SpaceMessageQuery = {
           link: string;
           breadcrumb: string;
         } | null;
+      }> | null;
+      privateMessageReceivers?: Array<{
+        __typename?: "UserProfile";
+        _id: string;
       }> | null;
       senderInfo?: {
         __typename?: "UserProfile";
@@ -7168,6 +7184,10 @@ export type OnSpaceMessageSubscription = {
       isPinned?: boolean | null;
       totalReplies?: number | null;
       tenantId?: string | null;
+      privateMessageReceivers?: Array<{
+        __typename?: "UserProfile";
+        _id: string;
+      }> | null;
       senderInfo?: {
         __typename?: "UserProfile";
         _id: string;
@@ -7307,6 +7327,10 @@ export type OnSpaceMessageSubscription = {
         link: string;
         breadcrumb: string;
       } | null;
+    }> | null;
+    privateMessageReceivers?: Array<{
+      __typename?: "UserProfile";
+      _id: string;
     }> | null;
     senderInfo?: {
       __typename?: "UserProfile";
@@ -7485,6 +7509,10 @@ export type OnHubMessageSubscription = {
       isPinned?: boolean | null;
       totalReplies?: number | null;
       tenantId?: string | null;
+      privateMessageReceivers?: Array<{
+        __typename?: "UserProfile";
+        _id: string;
+      }> | null;
       senderInfo?: {
         __typename?: "UserProfile";
         _id: string;
@@ -7624,6 +7652,10 @@ export type OnHubMessageSubscription = {
         link: string;
         breadcrumb: string;
       } | null;
+    }> | null;
+    privateMessageReceivers?: Array<{
+      __typename?: "UserProfile";
+      _id: string;
     }> | null;
     senderInfo?: {
       __typename?: "UserProfile";
@@ -7801,6 +7833,10 @@ export type CreatePostMutation = {
       isPinned?: boolean | null;
       totalReplies?: number | null;
       tenantId?: string | null;
+      privateMessageReceivers?: Array<{
+        __typename?: "UserProfile";
+        _id: string;
+      }> | null;
       senderInfo?: {
         __typename?: "UserProfile";
         _id: string;
@@ -7940,6 +7976,10 @@ export type CreatePostMutation = {
         link: string;
         breadcrumb: string;
       } | null;
+    }> | null;
+    privateMessageReceivers?: Array<{
+      __typename?: "UserProfile";
+      _id: string;
     }> | null;
     senderInfo?: {
       __typename?: "UserProfile";
@@ -8117,6 +8157,10 @@ export type EditPostMutation = {
       isPinned?: boolean | null;
       totalReplies?: number | null;
       tenantId?: string | null;
+      privateMessageReceivers?: Array<{
+        __typename?: "UserProfile";
+        _id: string;
+      }> | null;
       senderInfo?: {
         __typename?: "UserProfile";
         _id: string;
@@ -8256,6 +8300,10 @@ export type EditPostMutation = {
         link: string;
         breadcrumb: string;
       } | null;
+    }> | null;
+    privateMessageReceivers?: Array<{
+      __typename?: "UserProfile";
+      _id: string;
     }> | null;
     senderInfo?: {
       __typename?: "UserProfile";
@@ -8465,6 +8513,10 @@ export type MessageFragmentFragment = {
   isPinned?: boolean | null;
   totalReplies?: number | null;
   tenantId?: string | null;
+  privateMessageReceivers?: Array<{
+    __typename?: "UserProfile";
+    _id: string;
+  }> | null;
   senderInfo?: {
     __typename?: "UserProfile";
     _id: string;
@@ -8634,6 +8686,10 @@ export type MessageFragment = {
     isPinned?: boolean | null;
     totalReplies?: number | null;
     tenantId?: string | null;
+    privateMessageReceivers?: Array<{
+      __typename?: "UserProfile";
+      _id: string;
+    }> | null;
     senderInfo?: {
       __typename?: "UserProfile";
       _id: string;
@@ -8769,6 +8825,10 @@ export type MessageFragment = {
       link: string;
       breadcrumb: string;
     } | null;
+  }> | null;
+  privateMessageReceivers?: Array<{
+    __typename?: "UserProfile";
+    _id: string;
   }> | null;
   senderInfo?: {
     __typename?: "UserProfile";
@@ -10847,6 +10907,16 @@ export const MessageFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
           {
             kind: "Field",
+            name: { kind: "Name", value: "privateMessageReceivers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
             selectionSet: {
               kind: "SelectionSet",
@@ -11362,6 +11432,16 @@ export const MessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "privateMessageReceivers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -18739,6 +18819,16 @@ export const UserMessagesDocument = {
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
           {
             kind: "Field",
+            name: { kind: "Name", value: "privateMessageReceivers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
             selectionSet: {
               kind: "SelectionSet",
@@ -24328,6 +24418,16 @@ export const SpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
           {
             kind: "Field",
+            name: { kind: "Name", value: "privateMessageReceivers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
             selectionSet: {
               kind: "SelectionSet",
@@ -24777,6 +24877,16 @@ export const OnSpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "privateMessageReceivers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
@@ -25239,6 +25349,16 @@ export const OnHubMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
           {
             kind: "Field",
+            name: { kind: "Name", value: "privateMessageReceivers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
             selectionSet: {
               kind: "SelectionSet",
@@ -25674,6 +25794,16 @@ export const CreatePostDocument = {
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
           {
             kind: "Field",
+            name: { kind: "Name", value: "privateMessageReceivers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
             name: { kind: "Name", value: "senderInfo" },
             selectionSet: {
               kind: "SelectionSet",
@@ -26107,6 +26237,16 @@ export const EditPostDocument = {
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "privateMessageReceivers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
           {
             kind: "Field",
             name: { kind: "Name", value: "senderInfo" },

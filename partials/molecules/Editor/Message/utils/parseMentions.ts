@@ -1,8 +1,9 @@
 import { JSONContent } from "@tiptap/react";
+import { ExtendedMention } from "../partials/Mentions";
 
 export function parseMentions(data: JSONContent) {
   const mentions = (data.content || []).flatMap(parseMentions);
-  if (data.type === "mention" && data.attrs?.id?.char === "@") {
+  if (data.type === ExtendedMention.Mention && data.attrs?.id?.char === "@") {
     mentions.push(data?.attrs?.id?._id);
   }
 
