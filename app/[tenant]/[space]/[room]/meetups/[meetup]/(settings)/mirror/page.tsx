@@ -59,21 +59,27 @@ const MeetupMirrorPage = () => {
       <Actionbar title="Meetup Mirror" />
 
       <div className={styles.meetupMirrorContainer}>
-        <TabMenu
+        {isMeetup && (
+          <PreviewProvider>
+            <Mirror joinNow={handleJoinMeet} />
+          </PreviewProvider>
+        )}
+
+        {/* <TabMenu
           menus={preJoinMenu}
           value={tabValue}
           setTabValue={setTabValue}
           variant="outlined"
-        >
-          <TabContent id="Mirror" value={tabValue}>
+        > */}
+        {/* <TabContent id="Mirror" value={tabValue}>
             <PreviewProvider>
             <Mirror joinNow={handleJoinMeet} />
             </PreviewProvider>
-          </TabContent>
-          <TabContent id="Peek" value={tabValue}>
+          </TabContent> */}
+        {/* <TabContent id="Peek" value={tabValue}>
             <Mirror />
           </TabContent>
-        </TabMenu>
+        </TabMenu> */}
       </div>
     </React.Fragment>
   );

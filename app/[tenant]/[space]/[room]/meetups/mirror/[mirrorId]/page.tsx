@@ -106,26 +106,28 @@ const MeetupMirror = ({ params }: PageProps) => {
       /> */}
       <Actionbar onBack={() => backRoute} title="Mirror" />
       <div className={styles.meetupMirrorContainer}>
-        {/* <TabMenu
+        <TabMenu
           menus={menu}
           value={tabValue}
           setTabValue={setTabValue}
           variant="outlined"
-        ></TabMenu>
-        <TabContent id="Mirror" value={tabValue}></TabContent> */}
-        {!!mirrorId && (
-          <PreviewProvider>
-            <Mirror joinNow={handleJoinMeet} />
-          </PreviewProvider>
-        )}
+        >
+          <TabContent id="Mirror" value={tabValue}>
+            {!!mirrorId && (
+              <PreviewProvider>
+                <Mirror joinNow={handleJoinMeet} />
+              </PreviewProvider>
+            )}
+          </TabContent>
 
-        {/* <TabContent id="Peek" value={tabValue}>
-          {idTokenString && mirrorId ? (
-            <PeekProvider token={idTokenString} tenantId={tenantId}>
-              <Picked meetupId={mirrorId} />
-            </PeekProvider>
-          ) : null}
-        </TabContent> */}
+          <TabContent id="Peek" value={tabValue}>
+            {idTokenString && mirrorId ? (
+              <PeekProvider token={idTokenString} tenantId={tenantId}>
+                <Picked meetupId={mirrorId} />
+              </PeekProvider>
+            ) : null}
+          </TabContent>
+        </TabMenu>
       </div>
     </React.Fragment>
   );
