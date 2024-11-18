@@ -12,6 +12,7 @@ export const IconButtonVariants = [
   "primary",
   "secondary",
   "secondaryLight",
+  "gray",
 ] as const;
 
 export interface IconButtonProps {
@@ -70,6 +71,9 @@ const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         break;
       case "fade":
         variantClass = styles["btn-icon-fade"];
+        break;
+      case "gray":
+        variantClass = styles["btn-icon-gray"];
         break;
       case "white":
         variantClass = styles["btn-icon-white"];
