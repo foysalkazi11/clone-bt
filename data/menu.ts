@@ -27,6 +27,7 @@ import { SpaceType } from "@type/graphql";
 import routes from "routes";
 import {
   faIconSpaceSqu,
+  faMirror,
   faSpacesOpen,
 } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
@@ -223,7 +224,7 @@ export const LIBRARY_MENU_FOR_MEET: TLink[] = [
 ];
 
 export const SETTINGS_MENU_FOR_MEETUP: TLink[] = [
-  { link: routes.settings_meetup.mirror, title: "Mirror", icon: faSquarePen },
+  { link: routes.settings_meetup.mirror, title: "Mirror", icon: faMirror },
   // {
   //   link: routes.settings.community.access,
   //   title: "Access",

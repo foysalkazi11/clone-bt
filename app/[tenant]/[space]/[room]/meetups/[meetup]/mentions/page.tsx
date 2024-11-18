@@ -4,33 +4,50 @@ import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import SpaceThread from "@atomic/organism/Threads/Space/SpaceThread.component";
 import Mentions from "@atomic/pages/mentions/page";
 import { faSearch } from "@fortawesome/pro-light-svg-icons";
+import useNavigation from "hooks/useNavigation";
 import { useRouter } from "next/navigation";
+import { useCallback } from "react";
+import routes from "routes";
+import styles from "./page.module.scss";
 const MentionsPage = ({ params, searchParams }: PageProps) => {
   const pointer = searchParams["pointer"];
   const router = useRouter();
+  const navigation = useNavigation();
+  // Convert URLSearchParams to a plain object
+
+  const queryParamsObject = Object.fromEntries(
+    new URLSearchParams(searchParams).entries(),
+  );
+
+  const mirrorRoute = useCallback(() => {
+    router.push(
+      navigation.toSpace(
+        {
+          page: routes.library.meetups,
+          extension: [params?.meetup as string, "mentions"],
+          // queryParams: {
+          //   ...queryParamsObject,
+          // },
+        },
+        // isRoom,
+        // isMeetup,
+      ),
+    );
+  }, [router, navigation, params?.meetup]);
 
   return (
-    <div style={{ position: "relative" }}>
-      <Actionbar
-        title="Mentions"
-        onCustomBack={pointer ? () => router.back() : null}
-        style={{
-          position: "sticky",
-          top: 0,
-          left: 0,
-          zIndex: 101,
-          background: "var(--background-light)",
-          // paddingBottom: "var(--header)",
-        }}
-      >
+    <>
+      <Actionbar title="Mentions" onCustomBack={pointer ? mirrorRoute : null}>
         <IconButton variant="outline" icon={faSearch} />
       </Actionbar>
-      {pointer ? (
-        <SpaceThread showThreadHeader={false} />
-      ) : (
-        <Mentions showTopBar={false} />
-      )}
-    </div>
+      <div className={styles.messagePanelContainer}>
+        {pointer ? (
+          <SpaceThread showBanner={false} showThreadHeader={false} />
+        ) : (
+          <Mentions showTopBar={false} />
+        )}
+      </div>
+    </>
   );
 };
 

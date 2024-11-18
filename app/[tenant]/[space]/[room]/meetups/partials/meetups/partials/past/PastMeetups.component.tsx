@@ -126,7 +126,12 @@ const PastMeetups = () => {
                   icon={meetIcon(meetInfo?.meetupType as MeetupTypeEnum)}
                   color="primary"
                 />
-                <h3 className={styles.meetup__title}>{meetInfo?.name}</h3>{" "}
+                <h3
+                  onClick={() => navigateToStream(meet)}
+                  className={styles.meetup__title}
+                >
+                  {meetInfo?.name}
+                </h3>{" "}
               </div>
 
               <p>{meetInfo?.description}</p>
@@ -149,12 +154,12 @@ const PastMeetups = () => {
                 {/* @ts-ignore */}
                 <ParticipantsView participants={meetInfo?.participants} />
               </div>
-              <StreamButton
+              {/* <StreamButton
                 butText="Stream"
                 icon={faCommentLines}
                 className="mt-10"
                 onClick={() => navigateToStream(meet)}
-              />
+              /> */}
             </div>
           );
         })}

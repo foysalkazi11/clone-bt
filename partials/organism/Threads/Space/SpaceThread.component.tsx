@@ -37,9 +37,13 @@ import Picture from "@atomic/atoms/Picture.component";
 
 type TSpaceThread = {
   showThreadHeader?: boolean;
+  showBanner?: boolean;
 };
 
-const SpaceThread = ({ showThreadHeader = true }: TSpaceThread) => {
+const SpaceThread = ({
+  showThreadHeader = true,
+  showBanner = true,
+}: TSpaceThread) => {
   const { profile = "", tenant } = useParams<MessageParams>();
 
   const searchParams = useSearchParams();
@@ -243,7 +247,7 @@ const SpaceThread = ({ showThreadHeader = true }: TSpaceThread) => {
       <Viewer {...modal} />
       {showThreadHeader && <ThreadHeader memberName={memberName} />}
 
-      {!profile && hero && banner && (
+      {showBanner && !profile && hero && banner && (
         <div className={styles.feed__imageBox}>
           <div
             className={styles.feed__imageBlurBox}
