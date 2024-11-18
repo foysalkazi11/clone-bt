@@ -1,31 +1,6 @@
 @import "mixins";
 
 .meetups {
-  background-color: var(--background-light);
-  // min-height: 100vh;
-  &__header {
-    @include flex(between);
-    padding: 1.5rem 2rem;
-    border-bottom: 1px solid var(--border);
-    > h2 {
-      color: #656565;
-      font-size: 2.1rem;
-    }
-  }
-  &__actions {
-    > button {
-      border: 1px solid
-        light-dark(var(--light-border-theme), var(--dark-border-theme));
-      border-radius: 50%;
-      padding: 8px;
-      &:not(:last-child) {
-        margin-right: 1rem;
-      }
-      > svg {
-        color: var(--foreground);
-      }
-    }
-  }
   &__content {
     padding: 0 2rem;
     @include respond(400px) {
@@ -34,8 +9,26 @@
   }
   &__items {
     @include sidePanelPaddingWrapper;
+    // display: flex;
+    // flex-direction: column-reverse;
+    height: calc(100vh - (var(--header) * 3));
     display: flex;
-    flex-direction: column-reverse;
+    flex-direction: column;
+    @include respond(md) {
+      height: 100%;
+    }
+
+    &__messagesContainer {
+      flex-grow: 1;
+      overflow: auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      // gap: 3.5rem;
+      // @include sidePanelPaddingWrapper;
+      @include autoScrollbar(5px);
+      padding-right: 1rem;
+    }
   }
 }
 

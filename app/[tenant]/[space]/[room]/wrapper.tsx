@@ -8,6 +8,7 @@ import {
   TLink,
   LIBRARY_MENU_FOR_MEET,
   LIBRARY_MENU_FOR_MEET_NOW,
+  SETTINGS_MENU_FOR_MEETUP,
 } from "data/menu";
 
 import Panel from "@atomic/molecules/Panel/Panel.component";
@@ -72,7 +73,7 @@ function getIcon(pathname: string, params: Params, spaceType: SpaceType) {
   // Meetup Panel
   else if (params.meetup) {
     return findMenu({
-      menus: LIBRARY_MENU_FOR_MEET_NOW,
+      menus: [...LIBRARY_MENU_FOR_MEET_NOW, ...SETTINGS_MENU_FOR_MEETUP],
       pathname,
       splitter: params.meetup,
     });
