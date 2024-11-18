@@ -202,14 +202,13 @@ const PostForMeet = (props: PostProps) => {
         {/* <Link href={participantURL}></Link> */}
         <IconButton
           size={36}
-          variant="primary"
+          variant="gray"
           icon={
             meetInfo?.meetupType === MeetupTypeEnum.Meet ? faCameraWeb : faPlay
           }
           className="mr-20"
           style={{
             cursor: "default",
-            border: "4px solid var(--background-dark)",
           }}
           iconSize={14}
         />

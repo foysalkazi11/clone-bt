@@ -180,16 +180,18 @@ const Toolbar = () => {
         {toolbarMenus?.map((menu) => (
           <TippyTooltip
             key={menu.name}
-            placement="top"
-            content={<p>menu?.name</p>}
+            // placement="top"
+            content={menu?.name}
           >
-            <Icon
-              color={menu?.active ? "var(--primary)" : "var(--foreground)"}
-              icon={menu.icon}
-              size={24}
-              onClick={() => (menu?.handler ? menu.handler() : null)}
-              className="pointer"
-            />
+            <i>
+              <Icon
+                color={menu?.active ? "var(--primary)" : "var(--foreground)"}
+                icon={menu.icon}
+                size={24}
+                onClick={() => (menu?.handler ? menu.handler() : null)}
+                className="pointer"
+              />
+            </i>
           </TippyTooltip>
         ))}
         <TippyPopover
@@ -201,13 +203,17 @@ const Toolbar = () => {
             />
           }
         >
-          <Icon
-            color={"var(--primary)"}
-            icon={faRectangleXmark}
-            size={24}
-            className="pointer"
-            // onClick={() => (menu?.handler ? menu.handler() : null)}
-          />
+          <TippyTooltip content="Close">
+            <i>
+              <Icon
+                color={"var(--primary)"}
+                icon={faRectangleXmark}
+                size={24}
+                className="pointer"
+                // onClick={() => (menu?.handler ? menu.handler() : null)}
+              />
+            </i>
+          </TippyTooltip>
         </TippyPopover>
         {/* <TippyPopover content={<ToolBox />}>
         <Icon
@@ -220,6 +226,10 @@ const Toolbar = () => {
       </div>
     </div>
   );
+};
+
+const ToolBarToolTip = ({ content }: { content: string }) => {
+  return <p style={{ zIndex: 10000000000000000 }}>{content}</p>;
 };
 
 type LeaveMeetingPopoverProps = {
