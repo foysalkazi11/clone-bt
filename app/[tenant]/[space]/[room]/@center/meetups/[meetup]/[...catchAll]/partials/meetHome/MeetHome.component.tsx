@@ -7,13 +7,12 @@ import {
   useMeetupParticipant,
 } from "@av-meetup-react/contexts";
 import { ParticipantView, ScreenShareView } from "@av-meetup-react/components";
-import Icon from "@atomic/atoms/Icon/Icon.component";
-import { faMicrophoneSlash } from "@fortawesome/pro-solid-svg-icons";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useMeetupContext } from "context/Meetup.context";
 import useJoinMeetup from "../hooks/useJoinMeetup";
 import MeetupUserInfoBar from "@atomic/molecules/meetupUserInfoBar/MeetupUserInfoBar.component";
-import { useRoomDisconnect } from "@av-meetup-react/hooks";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { faHorizontalRule } from "@fortawesome/pro-solid-svg-icons";
 
 type TParticipantLayout = "normal" | "screenShare" | "presenter" | "focus";
 
@@ -106,7 +105,10 @@ const Layout = () => {
               : state.presenters[0]
           }
         >
-          <ParticipantScreenShareContainer layoutMode={layoutMode} />
+          <ParticipantScreenShareContainer
+            activeScreen={true}
+            layoutMode={layoutMode}
+          />
         </MeetupParticipantProvider>
 
         {state.presenters.length > 1 ? (
@@ -118,18 +120,24 @@ const Layout = () => {
                 index !== activePresenter && (
                   <div
                     key={screenShare?.identity}
-                    className={`${styles.meetupGridContainer} ${styles[`meetupGridContainer__presentersBottomView__presenter`]}`}
+                    className={`${styles[`meetupGridContainer__presentersBottomView__presenter`]}`}
                     //onMouseEnter={() => setActivePresenter(index)} // Set active presenter on hover
                     onClick={() => setActivePresenter(index)} // Set active presenter on click
                   >
                     <MeetupParticipantProvider participant={screenShare}>
                       <ParticipantScreenShareContainer
                         layoutMode={layoutMode}
+                        activeScreen={false}
                       />
                     </MeetupParticipantProvider>
                   </div>
                 ),
             )}
+            <Icon
+              className={styles.meetupGridContainer__horizontalLine}
+              icon={faHorizontalRule}
+              color="gray"
+            />
           </div>
         ) : null}
 
@@ -199,6 +207,7 @@ const ParticipantViewContainer = ({
         containerClassName={`${styles.meetupGridContainer__participantContainer} ${state?.isSpeaking && styles["meetupGridContainer__participantContainer--isSpeaking"]} `}
         containerStyle={containerStyle}
         className={styles.meetupGridContainer__participant}
+        style={{ objectFit: "cover" }}
         noVideoOverlay={
           <div className={styles.meetupGridContainer__userPlaceholder}>
             <Avatar src={userInfo?.image} size={120} />
@@ -222,8 +231,28 @@ const ParticipantViewContainer = ({
 const ParticipantScreenShareContainer = ({
   containerStyle = {},
   layoutMode = "normal",
-}: ParticipantViewContainerProps) => {
+  activeScreen = false,
+}: ParticipantViewContainerProps & { activeScreen: boolean }) => {
   const { state } = useMeetupParticipant();
+
+  const userInfo: ScreenShareUserInfoProps = React.useMemo(
+    () =>
+      activeScreen
+        ? {
+            parentClassName: styles.meetupGridContainer__screenShareUserInfoTop,
+            childClassName:
+              styles.meetupGridContainer__screenShareUserInfoTop__userName,
+            info: `Shared by : ${state?.title}`,
+          }
+        : {
+            parentClassName:
+              styles.meetupGridContainer__screenShareUserInfoBottom,
+            childClassName:
+              styles.meetupGridContainer__screenShareUserInfoBottom__userName,
+            info: `${state?.title}`,
+          },
+    [activeScreen, state?.title],
+  );
 
   return (
     <>
@@ -231,9 +260,29 @@ const ParticipantScreenShareContainer = ({
         <ScreenShareView
           containerClassName={`${styles.meetupGridContainer__participantContainer} ${styles["meetupGridContainer__participantContainer--screenSharing"]}`}
           className={styles.meetupGridContainer__participant}
-        />
+        >
+          <ScreenShareUserInfo {...userInfo} />
+        </ScreenShareView>
       )}
     </>
+  );
+};
+
+type ScreenShareUserInfoProps = {
+  parentClassName?: string;
+  childClassName?: string;
+  info?: string;
+};
+
+const ScreenShareUserInfo = ({
+  childClassName = "",
+  parentClassName = "",
+  info = "",
+}: ScreenShareUserInfoProps) => {
+  return (
+    <div className={parentClassName}>
+      <span className={childClassName}>{info}</span>
+    </div>
   );
 };
 

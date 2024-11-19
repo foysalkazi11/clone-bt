@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  faCalendarDays,
   faCircleChevronRight,
   faPlus,
   faSearch,
@@ -17,6 +16,7 @@ import {
   faCalendarDays as faCalendarDaysLight,
   faCameraWeb,
   faCalendarDay,
+  faCalendarDays,
 } from "@fortawesome/pro-light-svg-icons";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { MeetupPanel } from "../../page";
@@ -293,7 +293,7 @@ const SingleMeetup = ({ meetup }: SingleMeetupProps) => {
       <p>{meetup?.description || ""}</p>
       <span>
         {" "}
-        <Icon icon={meetIcon(meetup.type)} color="primary" />{" "}
+        <Icon size={16} icon={meetIcon(meetup.type)} color="primary" />{" "}
         {meetup?.type === AVMeetupType.ScheduledMeeting &&
         meetup?.status === AVMeetupModeStatus.Created
           ? formatDateRange(

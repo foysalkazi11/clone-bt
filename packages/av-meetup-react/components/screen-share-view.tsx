@@ -1,28 +1,28 @@
-'use client';
+"use client";
 
 import {
   type CSSProperties,
   type HTMLProps,
   PropsWithChildren,
   type ReactNode,
-} from 'react';
+} from "react";
 
-import { VideoTrackView } from './video-track-view';
-import { useMeetupParticipant } from '../contexts';
+import { VideoTrackView } from "./video-track-view";
+import { useMeetupParticipant } from "../contexts";
 
 type ScreenShareProps = HTMLProps<HTMLVideoElement>;
 
 interface Props
   extends Pick<
     ScreenShareProps,
-    | 'id'
-    | 'className'
-    | 'style'
-    | 'autoPlay'
-    | 'playsInline'
-    | 'muted'
-    | 'width'
-    | 'height'
+    | "id"
+    | "className"
+    | "style"
+    | "autoPlay"
+    | "playsInline"
+    | "muted"
+    | "width"
+    | "height"
   > {
   containerStyle?: CSSProperties;
   containerClassName?: string;
@@ -36,13 +36,13 @@ export function ScreenShareView(props: PropsWithChildren<Props>) {
     <div
       className={props.containerClassName}
       style={{
-        background: 'rgb(19 18 29)',
+        // background: "rgb(19 18 29)",
         ...(props.containerStyle ? props.containerStyle : {}),
       }}
     >
       {state.isScreenShared && (
         <>
-          {!!state.title && (
+          {/* {!!state.title && (
             <div>
               <span
                 style={{
@@ -57,7 +57,7 @@ export function ScreenShareView(props: PropsWithChildren<Props>) {
                 Screen shared by: {state.title}
               </span>
             </div>
-          )}
+          )} */}
 
           <VideoTrackView
             videoTrack={state.screenShareTrack}

@@ -121,7 +121,7 @@ const PastMeetups = () => {
           const { meetInfo } = meet;
           return (
             <div key={meet?._id} className={styles.meetup}>
-              <div className="d-flex ai-center gap-10 pb-10">
+              <div className="d-flex ai-center gap-5 pb-10">
                 <Icon
                   icon={meetIcon(meetInfo?.meetupType as MeetupTypeEnum)}
                   color="primary"

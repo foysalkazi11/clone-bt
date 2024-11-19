@@ -1,12 +1,12 @@
 .toolbarContainer {
   z-index: 1;
-  background-color: var(--background-light);
+  background-color: var(--background-dark);
   position: absolute;
   max-width: 90.5rem;
   // top: 3rem;
-  top: 9rem;
+  top: 0rem;
   left: 50%;
-  transform: translate(-50%, -130%);
+  transform: translate(-50%, 10%);
   //transform: translate(-50%, -50%);
   padding: 2rem;
   //padding-bottom: 3.5rem;
@@ -17,11 +17,22 @@
   border-radius: 0px 0px 12px 12px;
   transition: all 0.3s;
   &:hover {
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, 92%);
+    background-color: var(--background-light);
     // top: 1rem;
     // padding-bottom: 2rem;
     // padding-top: 4rem;
     // opacity: 1;
+  }
+  // &__horizontalLineContainer {
+  //   width: 100%;
+  //   position: relative;
+  // }
+  &__horizontalLine {
+    position: absolute;
+    left: 50%;
+    bottom: -2px;
+    transform: translate(-50%);
   }
 }
 
