@@ -6,11 +6,9 @@ import { faSearch } from "@fortawesome/pro-light-svg-icons";
 import { GET_CONVERSATION } from "@graphql/direct-message.graphql";
 import { useRouter, useParams, usePathname } from "next/navigation";
 import React, { Fragment, useState } from "react";
-import createNumArray from "utils/arrar/createNumArray";
-import Message from "@atomic/pages/direct-message/partials/Message.component";
 import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
-import TippyTooltip, { TippyPopover } from "library/tippy";
-import Tippy from "@tippyjs/react";
+import TippyTooltip from "library/tippy";
+import Messages from "./partials/Messages";
 
 const ConversationPage = () => {
   const params = useParams<Params & { profile?: string }>();
@@ -53,20 +51,12 @@ const ConversationPage = () => {
         )}
         <IconButton variant="outline" icon={faSearch} />
       </Actionbar>
-      <section className="mt-10">
-        {loading ? (
-          <MessagesLayoutSkeleton />
-        ) : (
-          data?.listChatData.participants.map((conversation, i) => (
-            <Message key={i} {...conversation} />
-          ))
-        )}
-      </section>
+      <Messages
+        loading={loading}
+        conversations={data?.listChatData.participants || []}
+      />
     </Fragment>
   );
 };
 
 export default ConversationPage;
-
-const MessagesLayoutSkeleton = () =>
-  createNumArray(5).map((num) => <Message.Skeleton key={num} />);

@@ -13,11 +13,11 @@ gql(`
       groupName
       slug
     }
-    # archiveSettingInfo {
-    #   settings {
-    #     archiveAccess
-    #   }
-    # }
+    archiveSettingInfo {
+      settings {
+        archiveAccess
+      }
+    }
   }
 `);
 

@@ -22,6 +22,7 @@ import Link from "next/link";
 import Tippy from "library/tippy";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import getSpaceImage from "utils/image/getSpaceImage";
+import { useTenant } from "context/Tenant.context";
 
 interface CommunityProps {
   space: SpaceFragment & {
@@ -35,6 +36,7 @@ const CommunityCard = (props: CommunityProps) => {
   const { space, spaceCardType = "user" } = props;
   const { _id, slug, name, spaceType, image, members } = space;
 
+  const { slug: tenant } = useTenant();
   const { id: userId } = useUser();
   const router = useRouter();
   const navigation = useNavigation();
@@ -91,9 +93,7 @@ const CommunityCard = (props: CommunityProps) => {
           spaceId: slug,
         },
       });
-      router.push(
-        `/${navigation.tenant}/${slug}/${routes.library.participants}`,
-      );
+      router.push(`/${tenant}/${slug}/${routes.library.participants}`);
     } catch (error: any) {
       setJoining(false);
       toastError(error.message || "Error joining space: ", error.message);
@@ -103,7 +103,7 @@ const CommunityCard = (props: CommunityProps) => {
   if (spaceCardType === "recent") {
     return (
       <Link
-        href={`/${navigation.tenant}/${slug}/${routes.library.participants}`}
+        href={`/${tenant}/${slug}/${routes.library.participants}`}
         className={styles.community}
       >
         <Tippy content={name}>

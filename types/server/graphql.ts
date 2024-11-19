@@ -3942,7 +3942,7 @@ export type CheckConversationStatusQueryVariables = Exact<{
 
 export type CheckConversationStatusQuery = {
   __typename?: "Query";
-  checkExistenceOfAChat: boolean;
+  checkExistenceOfAChat: string;
 };
 
 export type GetTenantInviteInfoQueryVariables = Exact<{
@@ -5546,6 +5546,13 @@ export type ShelfFragment = {
     groupName?: string | null;
     slug?: string | null;
   }> | null;
+  archiveSettingInfo?: {
+    __typename?: "ArchiveSetting";
+    settings: {
+      __typename?: "ArchiveSettingData";
+      archiveAccess?: SpaceAccessEnum | null;
+    };
+  } | null;
 };
 
 export type MediaContentFragment = {
@@ -5641,6 +5648,13 @@ export type CreateArchiveMutation = {
       groupName?: string | null;
       slug?: string | null;
     }> | null;
+    archiveSettingInfo?: {
+      __typename?: "ArchiveSetting";
+      settings: {
+        __typename?: "ArchiveSettingData";
+        archiveAccess?: SpaceAccessEnum | null;
+      };
+    } | null;
   };
 };
 
@@ -5664,6 +5678,13 @@ export type EditShelfMutation = {
       groupName?: string | null;
       slug?: string | null;
     }> | null;
+    archiveSettingInfo?: {
+      __typename?: "ArchiveSetting";
+      settings: {
+        __typename?: "ArchiveSettingData";
+        archiveAccess?: SpaceAccessEnum | null;
+      };
+    } | null;
   };
 };
 
@@ -5697,6 +5718,13 @@ export type GetArchivesQuery = {
       groupName?: string | null;
       slug?: string | null;
     }> | null;
+    archiveSettingInfo?: {
+      __typename?: "ArchiveSetting";
+      settings: {
+        __typename?: "ArchiveSettingData";
+        archiveAccess?: SpaceAccessEnum | null;
+      };
+    } | null;
   }>;
 };
 
@@ -5720,6 +5748,13 @@ export type GetArchiveQuery = {
       groupName?: string | null;
       slug?: string | null;
     }> | null;
+    archiveSettingInfo?: {
+      __typename?: "ArchiveSetting";
+      settings: {
+        __typename?: "ArchiveSettingData";
+        archiveAccess?: SpaceAccessEnum | null;
+      };
+    } | null;
   };
 };
 
@@ -10604,6 +10639,28 @@ export const ShelfFragmentDoc = {
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "groupName" } },
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "archiveSettingInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "settings" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "archiveAccess" },
+                      },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -19748,6 +19805,28 @@ export const CreateArchiveDocument = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "archiveSettingInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "settings" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "archiveAccess" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -19833,6 +19912,28 @@ export const EditShelfDocument = {
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "groupName" } },
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "archiveSettingInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "settings" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "archiveAccess" },
+                      },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -19991,6 +20092,28 @@ export const GetArchivesDocument = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "archiveSettingInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "settings" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "archiveAccess" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -20070,6 +20193,28 @@ export const GetArchiveDocument = {
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "groupName" } },
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "archiveSettingInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "settings" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "archiveAccess" },
+                      },
+                    ],
+                  },
+                },
               ],
             },
           },

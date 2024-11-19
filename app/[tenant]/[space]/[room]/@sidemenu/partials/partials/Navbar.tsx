@@ -247,7 +247,8 @@ const LibraryMenu = (props: LibraryMenuProps) => {
           <button
             key={archive._id}
             className={styles.link}
-            onClick={() =>
+            onClick={() => {
+              if (!archive.hasAccess) return;
               router.push(
                 navigate.toSpace(
                   {
@@ -260,14 +261,14 @@ const LibraryMenu = (props: LibraryMenuProps) => {
                   isRoom,
                   isMeetup,
                 ),
-              )
-            }
+              );
+            }}
           >
             <a>
               <Icon className={styles.link__icon} icon={faFolders} size={20} />
               <h4>
                 {archive.archiveName}
-                {archive.isPrivate && !archive.hasAccess && (
+                {!archive.hasAccess && (
                   <Icon icon={faLock} size={12} className="ml-5" />
                 )}
               </h4>

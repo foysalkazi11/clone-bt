@@ -1,6 +1,6 @@
 import { IconDefinition } from "@fortawesome/pro-light-svg-icons";
 import { faGrid2 } from "@fortawesome/pro-regular-svg-icons";
-import React, { useMemo } from "react";
+import React from "react";
 
 import styles from "./Panel.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -43,7 +43,6 @@ const Panel: React.FC<PanelProps> = (props) => {
         open ? styles.open : styles.close
       } ${hover && styles[`tray__${direction}`]} ${float && styles.float}`}
       {...swiperHandlers}
-      // style={{ width: props.width ?? "initial" }}
     >
       <div className={styles.image} onClick={onToggle}>
         {!open && !always ? null : (

@@ -237,6 +237,8 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
 
     const onSubmit = async () => {
       if (!editor) return;
+      localStorage.removeItem("tiptap:" + draftKey);
+
       const content = editor.getJSON();
       const plainContent = editor.getText().trim();
       const privateMentions = parsePrivateMessages(content);
@@ -252,7 +254,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         },
         editId,
       );
-
+      localStorage.removeItem("tiptap:" + draftKey);
       setHeight(initialHeight);
     };
 
