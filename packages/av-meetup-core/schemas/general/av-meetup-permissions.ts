@@ -1,6 +1,7 @@
 export const AV_MEETUP_PERMISSIONS_GQL_SCHEMA = `
     canAddParticipants
     canRemoveParticipants
+    canCloseMeetForAll
     canEnableCamera
     canDisableCamera
     canEnableMicrophone

@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  faCalendarDays,
   faCircleChevronRight,
   faPlus,
   faSearch,
@@ -17,6 +16,7 @@ import {
   faCalendarDays as faCalendarDaysLight,
   faCameraWeb,
   faCalendarDay,
+  faCalendarDays,
 } from "@fortawesome/pro-light-svg-icons";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { MeetupPanel } from "../../page";
@@ -132,7 +132,7 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
   }, [service, subScriptionVariable]);
 
   return (
-    <div className={styles.meetups}>
+    <>
       <Actionbar title="Meetups">
         <div className={styles.meetupActionButtons}>
           {!toggler && <IconButton variant="outline" icon={faSearch} />}
@@ -143,6 +143,7 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
           {/* <IconButton variant="outline" icon={faCalendarDays} /> */}
         </div>
       </Actionbar>
+
       <div className={styles.meetups__content}>
         <ToggleCard
           noRoute
@@ -154,7 +155,9 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
             padding: "15px 5px",
           }}
         />
-        <div className={styles.meetups__items}>
+      </div>
+      <div className={styles.meetups__items}>
+        <div className={styles.meetups__items__messagesContainer}>
           {toggler ? (
             meetups?.map((meetup) => {
               return (
@@ -170,7 +173,7 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
           )}
         </div>
       </div>
-    </div>
+    </>
   );
 };
 
@@ -290,7 +293,7 @@ const SingleMeetup = ({ meetup }: SingleMeetupProps) => {
       <p>{meetup?.description || ""}</p>
       <span>
         {" "}
-        <Icon icon={meetIcon(meetup.type)} color="primary" />{" "}
+        <Icon size={16} icon={meetIcon(meetup.type)} color="primary" />{" "}
         {meetup?.type === AVMeetupType.ScheduledMeeting &&
         meetup?.status === AVMeetupModeStatus.Created
           ? formatDateRange(

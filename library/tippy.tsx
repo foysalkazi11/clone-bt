@@ -10,6 +10,17 @@ const TippyTooltip = (props: TippyProps) => {
       delay={500}
       placement={placement}
       // role="popover"
+      // Set a higher z-index for the tooltip
+      popperOptions={{
+        modifiers: [
+          {
+            name: "zIndex",
+            options: {
+              zIndex: 1000, // Adjust this value as needed
+            },
+          },
+        ],
+      }}
       {...rest}
       render={(attrs) => (
         <div

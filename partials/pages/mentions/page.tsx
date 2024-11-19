@@ -30,7 +30,7 @@ const Mentions = ({ showTopBar = true }: TMentions) => {
   });
 
   return (
-    <SpaceWrapper>
+    <>
       {showTopBar && (
         <Actionbar title="Mentions">
           <IconButton variant="outline" icon={faSearch} />
@@ -44,11 +44,11 @@ const Mentions = ({ showTopBar = true }: TMentions) => {
           <Mention key={i} {...mention} />
         ))
       )}
-    </SpaceWrapper>
+    </>
   );
 };
 
-const SavedPageSkeleton = () =>
+export const SavedPageSkeleton = () =>
   numberArray.map((num) => <Mention.Skeleton key={num} />);
 
 export default Mentions;

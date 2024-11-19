@@ -18,24 +18,26 @@ const Stream = (props: PageProps) => {
   return (
     <>
       <Actionbar title="Stream">
-        <div className="flex ai-center mr-20">
-          <TippyTooltip content="Show Stream">
-            <span>
-              <Togglebutton
-                onChange={(e) => {
-                  setShowStream(e.target.checked);
-                }}
-              />
-            </span>
-          </TippyTooltip>
-        </div>
+        {chatId ? null : (
+          <div className="flex ai-center mr-20">
+            <TippyTooltip content="Show Stream">
+              <span>
+                <Togglebutton
+                  onChange={(e) => {
+                    setShowStream(e.target.checked);
+                  }}
+                />
+              </span>
+            </TippyTooltip>
+          </div>
+        )}
       </Actionbar>
 
       <div className={styles.messagePanelContainer}>
         {chatId ? (
           <MessageThread />
         ) : showStream ? (
-          <SpaceThread showThreadHeader={false} />
+          <SpaceThread showBanner={false} showThreadHeader={false} />
         ) : (
           <GroupStream />
         )}

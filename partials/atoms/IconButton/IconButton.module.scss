@@ -95,6 +95,20 @@
     }
   }
 }
+.btn-icon-gray {
+  @extend .btn-icon;
+  background-color: var(--background-dark);
+
+  svg {
+    color: var(--primary);
+  }
+  &:hover {
+    background-color: var(--background-dark);
+    svg {
+      color: var(--primary);
+    }
+  }
+}
 
 .btn-icon-white {
   @extend .btn-icon;

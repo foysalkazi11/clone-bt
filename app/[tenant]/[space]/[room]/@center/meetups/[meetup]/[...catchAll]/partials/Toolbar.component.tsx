@@ -3,6 +3,7 @@ import styles from "./Toolbar.module.scss";
 import {
   faChalkboard,
   faDesktop,
+  faHorizontalRule,
   faMicrophone,
   faVideo,
 } from "@fortawesome/pro-solid-svg-icons";
@@ -21,7 +22,11 @@ import Menu from "@atomic/atoms/Menu/Menu.component";
 import useNavigation from "hooks/useNavigation";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import routes from "routes";
-import { useMeetup } from "@av-meetup-react/contexts";
+import {
+  MeetupParticipantProvider,
+  useMeetup,
+  useMeetupParticipant,
+} from "@av-meetup-react/contexts";
 import {
   faArrowRightFromBracket,
   faDisplaySlash,
@@ -60,6 +65,21 @@ const toolBoxMenus: {
     icon: faMirror,
   },
 ];
+const withMeetupParticipantProvider = (
+  WrappedComponent: React.ComponentType,
+) => {
+  const WrappedComponentWithDisplayName = (props: any) => {
+    const { state } = useMeetup();
+    if (!state.localParticipant) return <WrappedComponent {...props} />;
+    return (
+      <MeetupParticipantProvider participant={state.localParticipant}>
+        <WrappedComponent {...props} />
+      </MeetupParticipantProvider>
+    );
+  };
+  WrappedComponentWithDisplayName.displayName = `WithMeetupParticipantProvider(${WrappedComponent.displayName || WrappedComponent.name || "Component"})`;
+  return WrappedComponentWithDisplayName;
+};
 
 const Toolbar = () => {
   const { handleRedirect } = useJoinMeetup();
@@ -73,6 +93,10 @@ const Toolbar = () => {
   const queryParams = useSearchParams();
   // Convert URLSearchParams to a plain object
   const queryParamsObject = Object.fromEntries(queryParams.entries());
+  const { state: participantState, actions: participantStateActions } =
+    useMeetupParticipant();
+  //console.log({ userInfo: participantState. });
+  //console.log({ stateMeetup: state });
 
   // console.log({
   //   isMicrophoneEnabled: state.isMicrophoneEnabled,
@@ -175,14 +199,14 @@ const Toolbar = () => {
   );
 
   return (
-    <div>
-      <div className={styles.toolbarContainer}>
-        {toolbarMenus?.map((menu) => (
-          <TippyTooltip
-            key={menu.name}
-            placement="top"
-            content={<p>menu?.name</p>}
-          >
+    <div className={styles.toolbarContainer}>
+      {toolbarMenus?.map((menu) => (
+        <TippyTooltip
+          key={menu.name}
+          // placement="top"
+          content={menu?.name}
+        >
+          <i>
             <Icon
               color={menu?.active ? "var(--primary)" : "var(--foreground)"}
               icon={menu.icon}
@@ -190,26 +214,39 @@ const Toolbar = () => {
               onClick={() => (menu?.handler ? menu.handler() : null)}
               className="pointer"
             />
-          </TippyTooltip>
-        ))}
-        <TippyPopover
-          placement="bottom"
-          content={
+          </i>
+        </TippyTooltip>
+      ))}
+      <TippyPopover
+        placement="bottom"
+        content={
+          participantState.userInfo?.permissions?.canCloseMeetForAll ? (
             <LeaveMeetingPopover
               leaveMeetup={leaveMeetup}
               leaveMeetupForAll={leaveMeetupForAll}
             />
-          }
-        >
-          <Icon
-            color={"var(--primary)"}
-            icon={faRectangleXmark}
-            size={24}
-            className="pointer"
-            // onClick={() => (menu?.handler ? menu.handler() : null)}
-          />
-        </TippyPopover>
-        {/* <TippyPopover content={<ToolBox />}>
+          ) : (
+            ""
+          )
+        }
+      >
+        <TippyTooltip content="Close">
+          <i>
+            <Icon
+              color={"var(--primary)"}
+              icon={faRectangleXmark}
+              size={24}
+              className="pointer"
+              onClick={
+                participantState.userInfo?.permissions?.canCloseMeetForAll
+                  ? () => {}
+                  : leaveMeetup
+              }
+            />
+          </i>
+        </TippyTooltip>
+      </TippyPopover>
+      {/* <TippyPopover content={<ToolBox />}>
         <Icon
           color={isActive("More") ? "var(--primary)" : "var(--foreground)"}
           icon={faEllipsisVertical}
@@ -217,7 +254,12 @@ const Toolbar = () => {
           style={{ cursor: "pointer" }}
         />
       </TippyPopover> */}
-      </div>
+
+      <Icon
+        className={styles.toolbarContainer__horizontalLine}
+        icon={faHorizontalRule}
+        color="gray"
+      />
     </div>
   );
 };
@@ -277,4 +319,6 @@ const ToolBox = () => {
   );
 };
 
-export default Toolbar;
+const EnhanceToolbar = withMeetupParticipantProvider(Toolbar);
+
+export default EnhanceToolbar;
