@@ -419,6 +419,7 @@ export class MeetupService {
       })
       .subscribe({
         next(response) {
+          console.log("Subscription received data:", response);
           if (response.data) {
             callback(response.data.meetupCreated);
           }
@@ -440,6 +441,7 @@ export class MeetupService {
       })
       .subscribe({
         next(response) {
+          console.log("Subscription received data:", response);
           if (response.data) {
             callback(response.data.meetupUpdated);
           }
@@ -448,7 +450,7 @@ export class MeetupService {
           console.error("Subscription error:", err);
         },
       });
-  }
+  } 
 
   async onMeetupReminder(
     callback: (meetup: AVMeetup) => void,
@@ -461,6 +463,7 @@ export class MeetupService {
       })
       .subscribe({
         next(response) {
+          console.log("Subscription received data:", response);
           if (response.data) {
             callback(response.data.meetupReminder);
           }

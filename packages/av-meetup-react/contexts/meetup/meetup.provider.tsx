@@ -2,7 +2,6 @@
 
 import { Component, PropsWithChildren } from "react";
 
-import type { AudioCaptureOptions } from "livekit-client";
 import {
   createLocalAudioTrack,
   CreateLocalTracksOptions,
@@ -192,77 +191,30 @@ export class MeetupProvider extends Component<
     id: string,
     spaceId: string,
   ): Promise<JoinMeetupResponse["joinMeetup"]> {
-    return navigator.locks.request(this.lockKey, async () => {
+    {
       try {
         const participantSession = this.localStorage.getItem("session-state");
-        if (participantSession?.isCameraEnabled) {
-          this.setState((prevState) => ({
-            externalState: {
-              ...prevState.externalState,
-              isCameraEnabled: participantSession?.isCameraEnabled,
+        this.setState((prevState) => ({
+          externalState: {
+            ...prevState.externalState,
+            isCameraEnabled: participantSession?.isCameraEnabled ?? false,
+            isMicrophoneEnabled: participantSession?.isMicrophoneEnabled ?? false,
+            activeDeviceMap: {
+              ...prevState.externalState.activeDeviceMap,
+              camera: participantSession?.defaultCamera ?? "",
+              microphone: participantSession?.defaultMicrophone ?? "",
+              speaker: participantSession?.defaultSpeaker ?? "",
             },
-          }));
-          this.updateSessionState({
-            isCameraEnabled: participantSession?.isCameraEnabled,
-          });
-        }
+          },
+        }));
 
-        if (participantSession?.isMicrophoneEnabled) {
-          this.setState((prevState) => ({
-            externalState: {
-              ...prevState.externalState,
-              isMicrophoneEnabled: participantSession?.isMicrophoneEnabled,
-            },
-          }));
-          this.updateSessionState({
-            isMicrophoneEnabled: participantSession?.isMicrophoneEnabled,
-          });
-        }
-
-        if (participantSession?.defaultCamera) {
-          this.setState((prevState) => ({
-            externalState: {
-              ...prevState.externalState,
-              activeDeviceMap: {
-                ...prevState.externalState.activeDeviceMap,
-                camera: participantSession.defaultCamera,
-              },
-            },
-          }));
-          this.updateSessionState({
-            defaultCamera: participantSession?.defaultCamera,
-          });
-        }
-
-        if (participantSession?.defaultMicrophone) {
-          this.setState((prevState) => ({
-            externalState: {
-              ...prevState.externalState,
-              activeDeviceMap: {
-                ...prevState.externalState.activeDeviceMap,
-                microphone: participantSession.defaultMicrophone,
-              },
-            },
-          }));
-          this.updateSessionState({
-            defaultMicrophone: participantSession?.defaultMicrophone,
-          });
-        }
-
-        if (participantSession?.defaultSpeaker) {
-          this.setState((prevState) => ({
-            externalState: {
-              ...prevState.externalState,
-              activeDeviceMap: {
-                ...prevState.externalState.activeDeviceMap,
-                speaker: participantSession.defaultSpeaker,
-              },
-            },
-          }));
-          this.updateSessionState({
-            defaultSpeaker: participantSession?.defaultSpeaker,
-          });
-        }
+        this.updateSessionState({
+          isCameraEnabled: participantSession?.isCameraEnabled ?? false,
+          isMicrophoneEnabled: participantSession?.isMicrophoneEnabled ?? false,
+          defaultCamera: participantSession?.defaultCamera ?? "",
+          defaultMicrophone: participantSession?.defaultMicrophone ?? "",
+          defaultSpeaker: participantSession?.defaultSpeaker ?? "",
+        });
 
         const response = await this.meetupService.joinMeetup(id, spaceId);
         console.log("checking response", response);
@@ -279,17 +231,11 @@ export class MeetupProvider extends Component<
             externalState: {
               ...prevState.externalState,
               isConnected: true,
+              isActive: true,
             },
             permissions: {
               ...prevState.permissions,
               ...permissions,
-            },
-          }));
-
-          this.setState((prevState) => ({
-            externalState: {
-              ...prevState.externalState,
-              isActive: true,
             },
           }));
 
@@ -301,7 +247,7 @@ export class MeetupProvider extends Component<
         console.error("Failed to join meetup:", error);
         throw error;
       }
-    });
+    }
   }
 
   private async leaveMeetup(): Promise<LeaveMeetupResponse> {

@@ -7,5 +7,5 @@ export interface MeetupSubscriptionVariables {
 export interface MeetupSubscriptionInput {
   spaceId?: string;
   roomId?: string;
-  type?: AVMeetupType[];
+  type?: AVMeetupType;
 }
