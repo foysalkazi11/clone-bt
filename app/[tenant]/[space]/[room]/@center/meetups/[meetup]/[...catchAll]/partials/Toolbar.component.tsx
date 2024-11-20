@@ -2,6 +2,7 @@ import React, { useCallback } from "react";
 import styles from "./Toolbar.module.scss";
 import {
   faChalkboard,
+  faCirclePause,
   faDesktop,
   faHorizontalRule,
   faMicrophone,
@@ -18,7 +19,7 @@ import {
 } from "@fortawesome/pro-regular-svg-icons";
 import Tippy, { TippyPopover } from "library/tippy";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import useNavigation from "hooks/useNavigation";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import routes from "routes";
@@ -28,8 +29,14 @@ import {
   useMeetupParticipant,
 } from "@av-meetup-react/contexts";
 import {
+  faAngleRight,
+  faArrowDownFromLine,
   faArrowRightFromBracket,
+  faArrowUpToLine,
   faDisplaySlash,
+  faEllipsisV,
+  faEye,
+  faToolbox,
 } from "@fortawesome/pro-light-svg-icons";
 import TippyTooltip from "library/tippy";
 import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
@@ -37,6 +44,9 @@ import { MeetStatusEnum } from "@type/graphql";
 import Button from "@atomic/atoms/Button/Button.component";
 import { faMirror } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import useJoinMeetup from "./hooks/useJoinMeetup";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+
+import { ToolbarPositionType, useMeetupLayout } from "../layout";
 
 const toolBoxMenus: {
   name: string;
@@ -65,10 +75,12 @@ const toolBoxMenus: {
     icon: faMirror,
   },
 ];
+
 const withMeetupParticipantProvider = (
-  WrappedComponent: React.ComponentType,
+  WrappedComponent: React.ComponentType, // Specify the props type here
 ) => {
   const WrappedComponentWithDisplayName = (props: any) => {
+    // Use ToolbarProps for props
     const { state } = useMeetup();
     if (!state.localParticipant) return <WrappedComponent {...props} />;
     return (
@@ -86,7 +98,7 @@ const Toolbar = () => {
   const navigation = useNavigation();
   const router = useRouter();
   const { meetup } = useParams();
-  const { state, actions } = useMeetup();
+  const { state, actions, service } = useMeetup();
   // const isRoom = room !== "room";
   // const isMeetup = meetup ? meetup !== "meetup" : false;
   const handleUpdateMeetStatus = useUpdateMeetStatus();
@@ -95,6 +107,7 @@ const Toolbar = () => {
   const queryParamsObject = Object.fromEntries(queryParams.entries());
   const { state: participantState, actions: participantStateActions } =
     useMeetupParticipant();
+  const { toolbarPosition, setToolbarPosition } = useMeetupLayout();
   //console.log({ userInfo: participantState. });
   //console.log({ stateMeetup: state });
 
@@ -109,8 +122,8 @@ const Toolbar = () => {
   const leaveMeetup = React.useCallback(async () => {
     try {
       await actions.leaveMeetup();
-      actions.disableCamera();
-      actions.disableMicrophone();
+      await actions.disableCamera();
+      await actions.disableMicrophone();
       handleRedirect();
     } catch (error) {
       handleRedirect();
@@ -120,14 +133,15 @@ const Toolbar = () => {
   const leaveMeetupForAll = React.useCallback(async () => {
     try {
       await actions.exitForAll((meetup as string) || "");
-      actions.disableCamera();
-      actions.disableMicrophone();
-      await handleUpdateMeetStatus({ meetStatus: MeetStatusEnum.Closed });
+      await actions.disableCamera();
+      await actions.disableMicrophone();
+      handleUpdateMeetStatus({ meetStatus: MeetStatusEnum.Closed });
+      service?.updateMeetup({ endTime: new Date() });
       handleRedirect();
     } catch (error) {
       handleRedirect();
     }
-  }, [actions, meetup, handleUpdateMeetStatus, handleRedirect]);
+  }, [actions, meetup, handleUpdateMeetStatus, service, handleRedirect]);
 
   const mirrorRoute = useCallback(() => {
     router.push(
@@ -179,14 +193,19 @@ const Toolbar = () => {
         name: "Board",
         icon: faChalkboard,
       },
-      {
-        name: "Cast",
-        icon: faScreencast,
-      },
+      // {
+      //   name: "Cast",
+      //   icon: faScreencast,
+      // },
       {
         name: "Mirror",
         icon: faMirror,
         handler: mirrorRoute,
+      },
+      {
+        name: "Pause",
+        icon: faCirclePause,
+        // handler: mirrorRoute,
       },
     ],
     [
@@ -198,8 +217,59 @@ const Toolbar = () => {
     ],
   );
 
+  const toolbarDotMenus: TMenu[] = React.useMemo(
+    () => [
+      {
+        title: "Toolbar",
+        icon: faAngleRight,
+        submenu: [
+          {
+            title: "Show - Hide" as ToolbarPositionType,
+            icon: faEye,
+            isSelected: "Show - Hide" === toolbarPosition,
+            handler: (value) =>
+              setToolbarPosition(value?.title as ToolbarPositionType),
+          },
+          {
+            title: "Dock Top" as ToolbarPositionType,
+            icon: faArrowUpToLine,
+            isSelected: "Dock Top" === toolbarPosition,
+            handler: (value) =>
+              setToolbarPosition(value?.title as ToolbarPositionType),
+          },
+          {
+            title: "Dock Bottom" as ToolbarPositionType,
+            icon: faArrowDownFromLine,
+            isSelected: "Dock Bottom" === toolbarPosition,
+            handler: (value) =>
+              setToolbarPosition(value?.title as ToolbarPositionType),
+          },
+        ],
+      },
+      {
+        title: "More Tools",
+        icon: faToolbox,
+      },
+    ],
+    [setToolbarPosition, toolbarPosition],
+  );
+
+  const toolbarClassName: string = React.useMemo(() => {
+    let className = "";
+    if (toolbarPosition === "Show - Hide") {
+      className = `toolbarContainer`;
+    }
+    if (toolbarPosition === "Dock Top") {
+      className = `toolbarTopContainer`;
+    }
+    if (toolbarPosition === "Dock Bottom") {
+      className = `toolbarBottomContainer`;
+    }
+    return className;
+  }, [toolbarPosition]);
+
   return (
-    <div className={styles.toolbarContainer}>
+    <div className={styles[`${toolbarClassName}`]}>
       {toolbarMenus?.map((menu) => (
         <TippyTooltip
           key={menu.name}
@@ -246,6 +316,10 @@ const Toolbar = () => {
           </i>
         </TippyTooltip>
       </TippyPopover>
+      <Menu items={toolbarDotMenus}>
+        <IconButton size={32} icon={faEllipsisV} />
+      </Menu>
+
       {/* <TippyPopover content={<ToolBox />}>
         <Icon
           color={isActive("More") ? "var(--primary)" : "var(--foreground)"}
@@ -256,7 +330,7 @@ const Toolbar = () => {
       </TippyPopover> */}
 
       <Icon
-        className={styles.toolbarContainer__horizontalLine}
+        className={styles[`${toolbarClassName}__horizontalLine`]}
         icon={faHorizontalRule}
         color="gray"
       />

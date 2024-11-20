@@ -13,6 +13,7 @@ import useJoinMeetup from "../hooks/useJoinMeetup";
 import MeetupUserInfoBar from "@atomic/molecules/meetupUserInfoBar/MeetupUserInfoBar.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faHorizontalRule } from "@fortawesome/pro-solid-svg-icons";
+import { useMeetupLayout } from "../../layout";
 
 type TParticipantLayout = "normal" | "screenShare" | "presenter" | "focus";
 
@@ -54,42 +55,12 @@ const Layout = () => {
     React.useState<TParticipantLayout>("normal");
   console.log("presenters", state.presenters);
   const [activePresenter, setActivePresenter] = React.useState(0);
-  //   const activeLayout = React.useMemo<TParticipantLayout>(() => {
-  //     let layout: TParticipantLayout = "normal";
-
-  //     return layout;
-  //   },[]);
-
-  // const totalParticipants = React.useMemo(
-  //   () =>
-  //     state?.remoteParticipant?.length
-  //       ? state?.remoteParticipant?.length + 1
-  //       : 1,
-  //   [state?.remoteParticipant?.length],
-  // );
-  // console.log({ totalParticipants });
-
-  // React.useEffect(() => {
-  //   if (gridRef.current && totalParticipants) {
-  //     gridRef.current.style.setProperty(
-  //       "--participant-count",
-  //       totalParticipants.toString(),
-  //     );
-  //   }
-  // }, [gridRef, totalParticipants]);
-
-  // useEffect(() => {
-  //   if (state?.isScreenShared) {
-  //     setLayoutMode("screenShare");
-  //   } else {
-  //     setLayoutMode("normal");
-  //   }
-  // }, [state?.isScreenShared]);
+  const { toolbarPosition, setToolbarPosition } = useMeetupLayout();
 
   if (state.presenters.length) {
     return (
       <div
-        className={`${styles.meetupGridContainer} ${styles[`meetupGridContainer--screenShare`]}`}
+        className={`${styles.meetupGridContainer} ${(toolbarPosition === "Dock Top" || toolbarPosition === "Dock Bottom") && styles[`meetupGridContainer--hightAdjustWithToolbar`]} ${styles[`meetupGridContainer--screenShare`]}`}
         ref={gridRef}
       >
         {/* Show screen shares first */}
@@ -165,7 +136,7 @@ const Layout = () => {
 
   return (
     <div
-      className={`${styles.meetupGridContainer} ${styles[`meetupGridContainer--${"normal"}`]}`}
+      className={`${styles.meetupGridContainer} ${(toolbarPosition === "Dock Top" || toolbarPosition === "Dock Bottom") && styles[`meetupGridContainer--hightAdjustWithToolbar`]} ${styles[`meetupGridContainer--${"normal"}`]}`}
       ref={gridRef}
     >
       {/* Show normal layout when no screen sharing */}
@@ -197,9 +168,17 @@ const ParticipantViewContainer = ({
   layoutMode = "normal",
 }: ParticipantViewContainerProps) => {
   const { state } = useMeetupParticipant();
+  const { service } = useMeetup();
   const userInfo = state.participant?.metadata
     ? JSON.parse((state.participant?.metadata as string) || "")
     : {};
+
+  // React.useEffect(()=>{
+  //   if (state.userInfo.permissions.canCloseMeetForAll) {
+  //     service?.updateMeetup({startTime:new Date()})
+  //   }
+  // // eslint-disable-next-line react-hooks/exhaustive-deps
+  // },[])
 
   return (
     <>

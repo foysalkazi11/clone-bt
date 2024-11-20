@@ -5,7 +5,7 @@ import { Observable, Subject } from "rxjs";
 import {
   CanvasAction,
   MeetupActions,
-  MeetupLiveObserver,
+  //MeetupLiveObserver,
   MeetupLiveSubject,
   MeetupState,
 } from "../../types";

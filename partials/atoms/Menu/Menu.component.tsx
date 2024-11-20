@@ -114,6 +114,8 @@ const MenuItem = ({
           e.preventDefault();
           menu.handler(menu);
         }
+        // console.log(tippyInstanceRef?.current?.);
+
         closeMenu && tippyInstanceRef?.current?.hide();
       }}
     >

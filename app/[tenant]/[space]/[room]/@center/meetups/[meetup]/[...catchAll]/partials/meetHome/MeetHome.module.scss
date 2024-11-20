@@ -177,6 +177,11 @@
   // grid-auto-flow: dense;
   padding-top: 1.6rem;
   padding-bottom: 1.6rem;
+  transition: all 0.3s;
+
+  &--hightAdjustWithToolbar {
+    height: calc(100% - 72px);
+  }
 
   &__presentersBottomView {
     z-index: 1;
