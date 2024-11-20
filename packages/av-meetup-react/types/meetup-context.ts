@@ -85,7 +85,6 @@ export interface MeetupActions {
   switchCameraDevice(deviceId: string): void;
   switchMicrophoneDevice(deviceId: string): void;
   switchSpeakerDevice(deviceId: string): void;
-  updateCanvasSubject(newCanvasData: CanvasAction): void;
 }
 
 export type Identifier = {
@@ -119,10 +118,6 @@ export interface Meetup {
   spaceId: string;
   tenantId: string;
   metadata?: Record<string, string>;
-}
-
-export interface MeetupLiveObserver {
-  canvas: Observable<CanvasAction | undefined>;
 }
 
 export interface MeetupLiveSubject {

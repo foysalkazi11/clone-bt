@@ -108,7 +108,7 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
     () => ({
       spaceId: space as string,
       roomId: isRoom ? (room as string) : "",
-      type: [AVMeetupType.Meeting, AVMeetupType.ScheduledMeeting],
+      type: AVMeetupType.ScheduledMeeting,
     }),
     [isRoom, room, space],
   );

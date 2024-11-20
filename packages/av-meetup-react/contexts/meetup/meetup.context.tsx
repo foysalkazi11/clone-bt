@@ -43,7 +43,6 @@ export interface MeetupContextType {
   state: MeetupState;
   actions: MeetupActions;
   permissions: AVPermissions;
-  observers: MeetupLiveObserver;
   subjects: MeetupLiveSubject;
   service?: Omit<MeetupService, "joinMeetup" | "exitForAll" | "changeLayout">;
 }
@@ -101,9 +100,6 @@ const defaultActions: MeetupActions = {
   switchSpeakerDevice(deviceId: string) {
     console.log(deviceId);
   },
-  updateCanvasSubject(newCanvasData: CanvasAction) {
-    console.log(newCanvasData);
-  },
 };
 
 const defaultPermissions = {
@@ -131,9 +127,6 @@ export const MeetupContext = createContext<MeetupContextType>({
   state: defaultState,
   actions: defaultActions,
   permissions: defaultPermissions,
-  observers: {
-    canvas: new Observable<CanvasAction>(),
-  },
   subjects: {
     roomDisconnect: new Subject<string>(),
   },
