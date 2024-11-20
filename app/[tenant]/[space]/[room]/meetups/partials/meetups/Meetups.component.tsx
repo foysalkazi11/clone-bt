@@ -17,6 +17,9 @@ import {
   faCameraWeb,
   faCalendarDay,
   faCalendarDays,
+  faEllipsisV,
+  faPenToSquare,
+  faTrash,
 } from "@fortawesome/pro-light-svg-icons";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { MeetupPanel } from "../../page";
@@ -108,7 +111,7 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
     () => ({
       spaceId: space as string,
       roomId: isRoom ? (room as string) : "",
-      type: [AVMeetupType.Meeting, AVMeetupType.ScheduledMeeting],
+      type: AVMeetupType.ScheduledMeeting,
     }),
     [isRoom, room, space],
   );
@@ -272,6 +275,22 @@ const SingleMeetup = ({ meetup }: SingleMeetupProps) => {
   const router = useRouter();
   const isRoom = room !== "room";
 
+  const menu: TMenu[] = useMemo(
+    () => [
+      {
+        title: "Edit",
+        icon: faPenToSquare,
+        // handler: () => changePanel("createMeetupNow"),
+      },
+      {
+        title: "Delete",
+        icon: faTrash,
+        // handler: () => changePanel("scheduleMeetup"),
+      },
+    ],
+    [],
+  );
+
   const handleRedirectMirrorPage = React.useCallback(
     (mirrorId: string, spaceId: string) => {
       const mirrorRoute = toSpace(
@@ -289,7 +308,13 @@ const SingleMeetup = ({ meetup }: SingleMeetupProps) => {
 
   return (
     <div className={styles.meetup}>
-      <h3>{meetup?.title}</h3>
+      <div className="flex ai-center jc-between">
+        <h3>{meetup?.title}</h3>
+        <Menu items={menu}>
+          <IconButton size={32} icon={faEllipsisV} />
+        </Menu>
+      </div>
+
       <p>{meetup?.description || ""}</p>
       <span>
         {" "}
