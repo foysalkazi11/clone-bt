@@ -39,7 +39,12 @@ type ArchiveFormProps = {
   spaceId: string;
   isEdit?: boolean;
   shelf?:
-    | (TArchive & { id: string; groupIds: any[]; access: SpaceAccessEnum })
+    | (TArchive & {
+        id: string;
+        groupIds: any[];
+        users: any[];
+        access: SpaceAccessEnum;
+      })
     | null;
   hideModal?: ModalProps["hideModal"];
   onSuccess?: () => void;
@@ -87,7 +92,9 @@ const ShelfForm = (props: ArchiveFormProps) => {
 
   useEffect(() => {
     if (isEdit && shelf) {
-      console.log(shelf);
+      setShelfType(shelf.access);
+      setGroups(shelf.groupIds);
+      setParticipants([]);
       methods.reset(shelf);
     }
   }, [isEdit, shelf, methods]);
@@ -111,6 +118,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
                 description: data.description,
                 access: shelfType,
                 users: participants.map((user) => user._id),
+                groupIds: groups.map((group) => group?._id),
               },
             },
           },

@@ -194,8 +194,11 @@ const ArchiveList = (
               name: shelf?.archiveName ?? "",
               description: shelf?.description ?? "",
               isPrivate: false,
+              users: [],
               groupIds: shelf?.groupIds || [],
-              access: SpaceAccessEnum.Public,
+              access:
+                shelf?.archiveSettingInfo?.settings.archiveAccess ||
+                SpaceAccessEnum.Public,
             }}
             onSuccess={() => setIsEdit(false)}
           />

@@ -221,9 +221,10 @@ type TMenuKey = keyof NotificationsQuery["listNotification"];
 interface LibraryMenuProps {
   libraries: TLink[];
   activeMenu: string;
+  basePath?: string;
 }
 const LibraryMenu = (props: LibraryMenuProps) => {
-  const { libraries, activeMenu } = props;
+  const { libraries, activeMenu, basePath } = props;
   const queryParams = useSearchParams();
   // Convert URLSearchParams to a plain object
   const queryParamsObject = Object.fromEntries(queryParams.entries());
@@ -235,55 +236,43 @@ const LibraryMenu = (props: LibraryMenuProps) => {
   const router = useRouter();
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
-  const chatId = profile || queryParams.get("chatId");
-  const showShelf = !chatId;
   const archives = useShelves();
   const { notification, onResetNotification } = useNotification();
 
   return (
     <div className={styles.menuScroll}>
-      {showShelf &&
-        archives?.map((archive) => (
-          <button
-            key={archive._id}
-            className={styles.link}
-            onClick={() => {
-              if (!archive.hasAccess) return;
-              router.push(
-                navigate.toSpace(
-                  {
-                    page: "archive",
-                    extension: [archive._id],
-                    queryParams: {
-                      ...queryParamsObject,
-                    },
+      {archives?.map((archive) => (
+        <button
+          key={archive._id}
+          className={`${styles.link} ${activeMenu.includes(archive._id) ? styles["link--active"] : ""} `}
+          onClick={() => {
+            if (!archive.hasAccess) return;
+            router.push(
+              navigate.toSpace(
+                {
+                  page: basePath + "archive",
+                  extension: [archive._id],
+                  queryParams: {
+                    ...queryParamsObject,
                   },
-                  isRoom,
-                  isMeetup,
-                ),
-              );
-            }}
-          >
-            <a>
-              <Icon className={styles.link__icon} icon={faFolders} size={20} />
-              <h4>
-                {archive.archiveName}
-                {!archive.hasAccess && (
-                  <Icon icon={faLock} size={12} className="ml-5" />
-                )}
-              </h4>
-            </a>
-          </button>
-
-          // <Link
-          //   key={archive._id}
-          //   title={archive.archiveName}
-          //   rightPanel
-          //   icon={faFolders}
-          //   active={archiveId === archive._id}
-          //   isShelf
-          // />
-        ))}
+                },
+                isRoom,
+                isMeetup,
+              ),
+            );
+          }}
+        >
+          <a>
+            <Icon className={styles.link__icon} icon={faFolders} size={20} />
+            <h4>
+              {archive.archiveName}
+              {!archive.hasAccess && (
+                <Icon icon={faLock} size={12} className="ml-5" />
+              )}
+            </h4>
+          </a>
+        </button>
+      ))}
       {libraries.map((menu) => (
         <Link
           key={menu.link}

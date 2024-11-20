@@ -30,6 +30,7 @@ import useStartConversation from "hooks/api/direct-message/useStartConversation"
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
 import { set } from "lodash";
 import { ChatHistoryEnum } from "@type/graphql";
+import useNavigation from "hooks/useNavigation";
 
 type Panels = "ParticipantList" | "InviteParticipant";
 
@@ -141,6 +142,7 @@ const AddParticipant = (props: ModalProps) => {
       setUsers(data.getAChatInfo.userList || []);
     },
   });
+  const navigation = useNavigation();
   const { startConversation } = useStartConversation();
 
   const [checkExistence, { data }] = useLazyQuery(CHECK_CONVERSATION_EXISTENCE);
@@ -183,7 +185,14 @@ const AddParticipant = (props: ModalProps) => {
           </p>
           <Link
             className={styles.form__button}
-            href={`/space/${data.checkExistenceOfAChat}`}
+            href={navigation.toSpace({
+              page: routes.library.messages,
+              extension: [
+                data?.checkExistenceOfAChat,
+                "conversation",
+                routes.library.participants,
+              ],
+            })}
           >
             Enter
           </Link>

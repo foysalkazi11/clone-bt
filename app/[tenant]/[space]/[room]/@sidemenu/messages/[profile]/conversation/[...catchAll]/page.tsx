@@ -33,6 +33,7 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
       float={false}
       isHome={false}
       params={params}
+      basePath={getRoute(profile, "")}
       libraries={[
         {
           link: getRoute(profile, routes.library.participants),
@@ -62,6 +63,6 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
 
 export default SpaceSidemenu;
 
-function getRoute(chatId: string, url: string) {
+function getRoute(chatId: string, url?: string) {
   return `${routes.library.messages}/${chatId}/conversation/${url}`;
 }
