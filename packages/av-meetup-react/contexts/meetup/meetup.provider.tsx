@@ -102,8 +102,6 @@ export class MeetupProvider extends Component<
   private readonly storage = new BrowserStorage<AVStorageMap>(sessionStorage);
   private readonly lockKey = "meetup-operations-lock";
   private readonly meetupService: MeetupService;
-  canvasSubject: BehaviorSubject<CanvasAction | undefined>;
-  canvasObserver: Observable<CanvasAction | undefined>;
   subjects: MeetupLiveSubject = {
     roomDisconnect: new Subject<string>(),
   };
@@ -128,11 +126,6 @@ export class MeetupProvider extends Component<
 
     this.meetupService = new MeetupService(props.token, props.tenantId);
 
-    this.canvasSubject = new BehaviorSubject<CanvasAction | undefined>(
-      undefined,
-    );
-    this.canvasObserver = this.canvasSubject.asObservable();
-
     this.actions = {
       changeLayout: this.changeLayout.bind(this),
       getLocalTracks: this.getLocalTracks.bind(this),
@@ -150,7 +143,6 @@ export class MeetupProvider extends Component<
       switchCameraDevice: this.switchCameraDevice.bind(this),
       switchMicrophoneDevice: this.switchMicrophoneDevice.bind(this),
       switchSpeakerDevice: this.switchSpeakerDevice.bind(this),
-      updateCanvasSubject: this.updateCanvasSubject.bind(this),
     };
   }
 
@@ -183,9 +175,17 @@ export class MeetupProvider extends Component<
     }
   }
 
-  updateCanvasSubject = (newCanvasData: CanvasAction) => {
-    this.canvasSubject.next(newCanvasData);
-  };
+  private async getDevices() {
+    const audioInput = await Room.getLocalDevices("audioinput", true);
+    const audioOutput = await Room.getLocalDevices("audiooutput", true);
+    const videoInput = await Room.getLocalDevices("videoinput", true);
+
+    return {
+      audioInput,
+      audioOutput,
+      videoInput,
+    };
+  }
 
   private async joinMeetup(
     id: string,
@@ -194,26 +194,37 @@ export class MeetupProvider extends Component<
     {
       try {
         const participantSession = this.localStorage.getItem("session-state");
+        const audioInputDevices = await Room.getLocalDevices("audioinput", false);
+        const videoInputDevices = await Room.getLocalDevices("videoinput", false);
+
+        console.log(audioInputDevices)
+        console.log(videoInputDevices)
+// Check if audio and video devices are available
+        const isMicrophoneAvailable = audioInputDevices && audioInputDevices[0].deviceId !== '';
+        const isCameraAvailable = videoInputDevices && videoInputDevices[0].deviceId !== '';
+
+// Update state with the correct values based on available devices
         this.setState((prevState) => ({
           externalState: {
             ...prevState.externalState,
-            isCameraEnabled: participantSession?.isCameraEnabled ?? false,
-            isMicrophoneEnabled: participantSession?.isMicrophoneEnabled ?? false,
+            isCameraEnabled: isCameraAvailable && (participantSession?.isCameraEnabled ?? false),
+            isMicrophoneEnabled: isMicrophoneAvailable && (participantSession?.isMicrophoneEnabled ?? false),
             activeDeviceMap: {
               ...prevState.externalState.activeDeviceMap,
-              camera: participantSession?.defaultCamera ?? "",
-              microphone: participantSession?.defaultMicrophone ?? "",
-              speaker: participantSession?.defaultSpeaker ?? "",
+              camera: participantSession?.defaultCamera,
+              microphone: participantSession?.defaultMicrophone,
+              speaker: participantSession?.defaultSpeaker,
             },
           },
         }));
 
+// Update session state with camera and microphone availability
         this.updateSessionState({
-          isCameraEnabled: participantSession?.isCameraEnabled ?? false,
-          isMicrophoneEnabled: participantSession?.isMicrophoneEnabled ?? false,
-          defaultCamera: participantSession?.defaultCamera ?? "",
-          defaultMicrophone: participantSession?.defaultMicrophone ?? "",
-          defaultSpeaker: participantSession?.defaultSpeaker ?? "",
+          isCameraEnabled: isCameraAvailable && (participantSession?.isCameraEnabled ?? false),
+          isMicrophoneEnabled: isMicrophoneAvailable && (participantSession?.isMicrophoneEnabled ?? false),
+          defaultCamera: participantSession?.defaultCamera,
+          defaultMicrophone: participantSession?.defaultMicrophone,
+          defaultSpeaker: participantSession?.defaultSpeaker,
         });
 
         const response = await this.meetupService.joinMeetup(id, spaceId);
@@ -244,6 +255,8 @@ export class MeetupProvider extends Component<
 
         return response;
       } catch (error) {
+        console.log("Failed to join meetup:", error);
+
         console.error("Failed to join meetup:", error);
         throw error;
       }
@@ -494,85 +507,92 @@ export class MeetupProvider extends Component<
       room = room || new Room({ stopLocalTrackOnUnpublish: true });
       const participantSession = this.storage.getItem("session-state");
 
-      const audioInputDevices = await Room.getLocalDevices("audioinput", true);
-      const videoInputDevices = await Room.getLocalDevices("videoinput", true);
-      const audioDevice = audioInputDevices[0];
-      const videoDevice = videoInputDevices[0];
-
-      // Check if at least one track type is enabled
       const audioEnabled = this.state.externalState.isMicrophoneEnabled;
       const videoEnabled = this.state.externalState.isCameraEnabled;
 
       // Resolve early if neither camera nor microphone is enabled
       if (!audioEnabled && !videoEnabled) {
-        resolve({ room, localTracks });
+        console.log("User joining without camera or microphone.");
+        this.setState(
+          (state) => ({
+            externalState: {
+              ...state.externalState,
+              room,
+              localTracks: [],
+            },
+          }),
+          () => resolve({ room, localTracks: [] }),
+        );
         return;
       }
 
-      // Options for local track creation based on enabled devices
+      try {
+        // Request permission to access devices
+        await navigator.mediaDevices.getUserMedia({
+          audio: audioEnabled,
+          video: videoEnabled,
+        });
+      } catch (error) {
+        console.error("Permission denied or no devices available.", error);
+        // Resolve with no tracks if permission is denied
+        this.setState(
+          (state) => ({
+            externalState: {
+              ...state.externalState,
+              room,
+              localTracks: [],
+              isCameraEnabled: false,
+              isMicrophoneEnabled: false,
+            },
+          }),
+          () => resolve({ room, localTracks: [] }),
+        );
+        return;
+      }
+
+      // Device detection and track creation logic
+      const audioInputDevices = await Room.getLocalDevices("audioinput", false);
+      const videoInputDevices = await Room.getLocalDevices("videoinput", false);
+      const audioDevice = audioInputDevices[0];
+      const videoDevice = videoInputDevices[0];
+
       const options: CreateLocalTracksOptions = {
-        audio: audioEnabled
+        audio: audioEnabled && audioDevice.deviceId !== ''
           ? {
-              deviceId: {
-                exact:
-                  participantSession?.defaultMicrophone ??
-                  audioDevice?.deviceId,
-              },
-            }
+            deviceId: {
+              exact:
+                participantSession?.defaultMicrophone ??
+                audioDevice?.deviceId,
+            },
+          }
           : false,
-        video: videoEnabled
+        video: videoEnabled && videoDevice.deviceId !== ''
           ? {
-              deviceId: {
-                exact:
-                  participantSession?.defaultCamera ?? videoDevice?.deviceId,
-              },
-            }
+            deviceId: {
+              exact:
+                participantSession?.defaultCamera ?? videoDevice?.deviceId,
+            },
+          }
           : false,
       };
 
-      // Create tracks if needed
       const newTracks = await room.localParticipant.createTracks(options);
 
-      // Update camera and microphone states
-      const videoTrack = newTracks.find(
-        (item) => item.kind === Track.Kind.Video,
-      );
-      const isCameraEnabled = videoTrack ? !videoTrack.isMuted : false;
-      const audioTrack = newTracks.find(
-        (item) => item.kind === Track.Kind.Audio,
-      );
-      const isMicrophoneEnabled = audioTrack ? !audioTrack.isMuted : false;
-
-      this.updateSessionState({
-        isCameraEnabled,
-        isMicrophoneEnabled,
-        defaultCamera:
-          participantSession?.defaultCamera ?? videoDevice?.deviceId,
-        defaultMicrophone:
-          participantSession?.defaultMicrophone ?? audioDevice?.deviceId,
-      });
-
-      // Set state and resolve
       this.setState(
         (state) => ({
           externalState: {
             ...state.externalState,
-            isCameraEnabled: isCameraEnabled,
-            isMicrophoneEnabled: isMicrophoneEnabled,
             room,
             localTracks: newTracks,
-            activeDeviceMap: {
-              camera:
-                participantSession?.defaultCamera ?? videoDevice?.deviceId,
-              microphone:
-                participantSession?.defaultMicrophone ?? audioDevice?.deviceId,
-            },
           },
         }),
         () => resolve({ room, localTracks: newTracks }),
       );
     });
   }
+
+
+
   async connectRoom(serverUri: string, token: string) {
     try {
       const { room, localTracks } = await this.setupRoomAndTracks();
@@ -636,7 +656,6 @@ export class MeetupProvider extends Component<
       .on(RoomEvent.LocalAudioSilenceDetected, this.onParticipantsChanged)
       .on(RoomEvent.LocalTrackSubscribed, this.onParticipantsChanged)
       .on(RoomEvent.AudioPlaybackStatusChanged, this.onParticipantsChanged)
-      .on(RoomEvent.DataReceived, this.handleDataReceived)
       .on(RoomEvent.ParticipantMetadataChanged, this.onParticipantsChanged)
       .on(RoomEvent.ActiveDeviceChanged, this.onParticipantsChanged)
       .on(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged);
@@ -659,7 +678,6 @@ export class MeetupProvider extends Component<
       .off(RoomEvent.LocalTrackSubscribed, this.onParticipantsChanged)
       .off(RoomEvent.LocalAudioSilenceDetected, this.onParticipantsChanged)
       .off(RoomEvent.AudioPlaybackStatusChanged, this.onParticipantsChanged)
-      .off(RoomEvent.DataReceived, this.handleDataReceived)
       .off(RoomEvent.ParticipantMetadataChanged, this.onParticipantsChanged)
       .off(RoomEvent.ActiveDeviceChanged, this.onParticipantsChanged)
       .off(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged);
@@ -676,23 +694,6 @@ export class MeetupProvider extends Component<
     }));
   }
 
-  handleDataReceived = (
-    payload?: Uint8Array,
-    _?: Participant,
-    __?: DataPacket_Kind,
-    topic?: string,
-  ) => {
-    if (topic === "whiteboardState") {
-      const strData = decoder.decode(payload);
-      const { isCanvasStarted } = JSON.parse(strData);
-      this.setState((prevState) => ({
-        externalState: {
-          ...prevState.externalState,
-          isCanvasStarted,
-        },
-      }));
-    }
-  };
 
   updatePresenters = (
     localParticipant: LocalParticipant,
@@ -909,6 +910,7 @@ export class MeetupProvider extends Component<
     const videoDevice = videoInputDevices[0];
 
     const { room, localTracks } = this.state.externalState;
+    console.log('checing if room exists', room)
     if (!room) return;
 
     const videoTrack = await createLocalVideoTrack({
@@ -1173,9 +1175,6 @@ export class MeetupProvider extends Component<
           state: this.state.externalState,
           actions: this.actions,
           permissions: this.state.permissions,
-          observers: {
-            canvas: this.canvasObserver,
-          },
           subjects: this.subjects,
           service: this.meetupService,
         }}

@@ -21,10 +21,6 @@ export const SettingPageWrapper = ({
         {...headerProps}
         middleIcon={menu?.icon}
         middleText={menu?.title}
-
-        // onClose={() => router.push(participants)}
-        // middleText="Profile Settings"
-        // middleIcon={faBuilding}
       />
       <div className={styles.settingsPageWrapper}>{children}</div>
     </Fragment>

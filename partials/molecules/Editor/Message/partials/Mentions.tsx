@@ -222,7 +222,8 @@ export const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
               alt="Logo"
             />
             <b className={styles.mention__suggestion__displayname}>
-              @{item?.displayName}
+              {props.char}
+              {item?.displayName}
             </b>
             <Status
               online={status[item._id]}

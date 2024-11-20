@@ -30,6 +30,8 @@ import useStartConversation from "hooks/api/direct-message/useStartConversation"
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
 import { set } from "lodash";
 import { ChatHistoryEnum } from "@type/graphql";
+import useNavigation from "hooks/useNavigation";
+import AddGroup from "@atomic/organism/AddGroup/AddGroup.component";
 
 type Panels = "ParticipantList" | "InviteParticipant";
 
@@ -79,7 +81,7 @@ const ParticipantsPage = ({
   const isPrivateRoom = roomId && isPrivate;
   return (
     <Fragment>
-      <AddParticipant
+      <AddGroup
         show={showAddParticipant}
         hideModal={() => setShowAddParticipant(false)}
       />
@@ -95,14 +97,6 @@ const ParticipantsPage = ({
             icon={faTimes}
           />
         )}
-        {}
-        {/* {panel !== "InviteParticipant" && (
-          <Searchbox
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            onReset={() => setSearchTerm("")}
-          />
-        )} */}
         {profile && (
           <IconButton
             icon={faUserPlus}
@@ -124,108 +118,3 @@ const ParticipantsPage = ({
 };
 
 export default ParticipantsPage;
-
-const AddParticipant = (props: ModalProps) => {
-  const { profile } = useParams<{ profile: string }>();
-
-  const [users, setUsers] = useState<any[]>([]);
-  const [name, setName] = useState("");
-  const [keepHistory, setKeepHistory] = useState<ChatHistoryEnum>(
-    ChatHistoryEnum.None,
-  );
-  useQuery(GET_CHAT_USERS, {
-    variables: {
-      chatId: profile,
-    },
-    onCompleted(data) {
-      setUsers(data.getAChatInfo.userList || []);
-    },
-  });
-  const { startConversation } = useStartConversation();
-
-  const [checkExistence, { data }] = useLazyQuery(CHECK_CONVERSATION_EXISTENCE);
-
-  const checkExistingGroup = () => {
-    checkExistence({
-      variables: {
-        userIds: users.map((user) => user._id),
-      },
-    }).then((res) => {
-      if (!res.data?.checkExistenceOfAChat) {
-        setName(users.map((user) => user.displayName).join(", "));
-      }
-    });
-  };
-  return (
-    <Modal width={500} {...props}>
-      <header className={styles.form__header}>
-        <h3>Add Participant</h3>
-        <IconButton
-          icon={faTimes}
-          variant="secondary"
-          onClick={props.hideModal}
-        />
-      </header>
-      {!data && (
-        <section className={styles.form}>
-          <MentionInput selectedUsers={users} setSelectedUsers={setUsers} />
-          {/* <Textfield label="Group Name" /> */}
-          <button className={styles.form__button} onClick={checkExistingGroup}>
-            Next
-          </button>
-        </section>
-      )}
-      {data && data?.checkExistenceOfAChat && (
-        <section className={styles.form__error}>
-          <p>
-            Sorry, You already have an existing conversation with these
-            participants.
-          </p>
-          <Link
-            className={styles.form__button}
-            href={`/space/${data.checkExistenceOfAChat}`}
-          >
-            Enter
-          </Link>
-        </section>
-      )}
-      {data && !data?.checkExistenceOfAChat && (
-        <section className={styles.form}>
-          <Textfield
-            label="Group Name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-          <fieldset className={styles.form__fieldset}>
-            <p>Include message history?</p>
-            <RadioButton
-              options={[
-                ChatHistoryEnum.None,
-                ChatHistoryEnum.Today,
-                ChatHistoryEnum.All,
-              ]}
-              name="access"
-              selected={keepHistory}
-              onChange={(e) =>
-                setKeepHistory(e.target.value as ChatHistoryEnum)
-              }
-            />
-          </fieldset>
-          <button
-            className={styles.form__button}
-            onClick={() =>
-              startConversation(
-                users.map((user) => user._id),
-                keepHistory,
-                profile,
-                name,
-              )
-            }
-          >
-            Create
-          </button>
-        </section>
-      )}
-    </Modal>
-  );
-};

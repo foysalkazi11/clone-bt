@@ -13,7 +13,7 @@ interface TableProps {
 }
 
 const Table = (props: TableProps) => {
-  const { table, pagination, totalCount = 1 } = props;
+  const { table, pagination, totalCount = 0 } = props;
   return (
     <div className={styles.tableWrapper}>
       <table className={styles.table}>

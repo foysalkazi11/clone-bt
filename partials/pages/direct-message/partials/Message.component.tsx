@@ -15,7 +15,7 @@ import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
 import { useParams } from "next/navigation";
 
-type Conversation =
+export type Conversation =
   DirectConversationsQuery["listChatData"]["participants"][number];
 const Message = (message: Conversation) => {
   const { chatId, chatInfo, createdAt, senderId, plainContent } = message;

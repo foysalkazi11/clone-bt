@@ -146,25 +146,16 @@
 
 @mixin adminWrapperMiddlePortion {
   width: 100%;
-  max-width: 115rem;
   height: auto;
   min-height: calc(100vh - (var(--header) * 2));
   background-color: var(--background-light);
   border: 1px solid var(--border);
   border-top: none;
   overflow: auto;
-  // margin: 0 auto;
   padding: 2rem 2rem;
   @include respond(md) {
-    // padding: 2rem 4rem;
     padding: 2rem;
   }
-  // @include respond(sm) {
-  //   padding: 2rem 3.5rem;
-  // }
-  // @include respond(xsm) {
-  //   padding: 1rem;
-  // }
 }
 @mixin sidePanelPaddingWrapper {
   padding: 1.5rem 3rem;

@@ -75,12 +75,15 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
           const isMyMessage = message.senderId === id;
           if (isMyMessage) return prev;
 
-          const isMyPrivateMessage =
+          const isNotMyPrivateMessage =
             message.isPrivate &&
-            message.privateMessageReceivers?.some(
+            message.privateMessageReceivers &&
+            message.privateMessageReceivers.length > 0 &&
+            !message.privateMessageReceivers.some(
               (receiver) => receiver._id === id,
             );
-          if (!isMyPrivateMessage) return prev;
+          console.log(isNotMyPrivateMessage, message);
+          if (isNotMyPrivateMessage) return prev;
 
           //addMessageToThread(cache, data?.createMessage);
           handleToUpdateCacheMessage(cache, message);

@@ -330,22 +330,7 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
   const isMd = useMediaQuery("md");
   return (
     <SettingPageWrapper>
-      {/* <AdminHeader
-        onClose={() => router.back()}
-        middleIcon={faUserGear}
-        middleText="View Invites"
-      /> */}
       <div className={styles.inviteContainer}>
-        {/* <InviteModal spaceSlug={spaceSlug} show={inviteModal} onHide={() => setInviteModal(false)} /> */}
-        {/* <div className={styles.close}>
-            <Headline
-              title="Send Invites"
-              icon={faUserGear}
-              rightSide={
-                <IconButton onClick={() => router.back()} icon={faTimes} size={30} iconSize={20} variant="secondary" />
-              }
-            />
-          </div> */}
         <div className={styles.settings}>
           <div className={styles.settings__header}>
             <div className={styles.settings__headerLeft}>
@@ -369,10 +354,7 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
               criteria: allTags,
               removeHandler: removeTag,
             }}
-            // handleOpenCollectionForm={toggleCollectionPanel}
-            // isSelectedEntry={selectedEntry?.length ? true : false}
           />
-
           <Table
             table={table}
             pagination={true}

@@ -33,7 +33,6 @@ const useStartConversation = () => {
     }
     router.push(
       navigation.toSpace({
-        space: "home",
         page: routes.library.messages,
         extension: [
           data?.createNewChat,

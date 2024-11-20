@@ -16,13 +16,10 @@ interface NavigationParams {
 
 const useNavigation = () => {
   const params = useParams<Params>();
-  const tenant = params?.tenant;
-  const space = params?.space;
-  const room = params?.room;
+  const router = useRouter();
   const meetup = params?.meetup;
   return {
-    /** URL params */
-    ...params,
+    ...router,
     /** To navigate to tenant level pages */
     toTenant: (page?: string) => `/${params.tenant}/${page ?? ""}`,
     /** To navigate to space level pages */

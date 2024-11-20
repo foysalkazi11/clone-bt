@@ -66,7 +66,7 @@ const useJoinMeetup = () => {
         "error",
         error?.response?.data?.message || "Not able to join meeting",
       );
-      handleRedirect();
+      // handleRedirect();
     }
   }, [
     previewActions,

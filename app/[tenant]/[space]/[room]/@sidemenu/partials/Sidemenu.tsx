@@ -45,13 +45,22 @@ interface SidemenuProps {
   float?: boolean;
   open?: boolean;
   isHome: boolean;
+  /** To add some extra layer of route for nested routes */
+  basePath?: string;
   params: Params;
   libraries: TLink[];
   settings: TLink[];
 }
 
 const Sidemenu: React.FC<SidemenuProps> = (props) => {
-  const { isHome, float = false, params, libraries, settings } = props;
+  const {
+    isHome,
+    float = false,
+    params,
+    libraries,
+    settings,
+    ...linkProps
+  } = props;
   const { space } = params;
 
   const { image } = useUser();
@@ -115,7 +124,11 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
         <nav className={styles.menu__list}>
           {active === "Spaces" ? <SpaceMenu /> : null}
           {active === "Library" && libraries.length ? (
-            <LibraryMenu libraries={libraries} activeMenu={activeMenu} />
+            <LibraryMenu
+              libraries={libraries}
+              activeMenu={activeMenu}
+              {...linkProps}
+            />
           ) : null}
           {active === "Settings" && settings.length ? (
             <SettingsMenu activeMenu={activeMenu} menus={settings} />
