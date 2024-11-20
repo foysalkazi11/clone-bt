@@ -9,7 +9,7 @@ gql(`
       displayName
       email
     }
-  }
+  }graphql/direct-message.graphql.ts
   fragment Conversation on ChatData {
     _id
     chatId

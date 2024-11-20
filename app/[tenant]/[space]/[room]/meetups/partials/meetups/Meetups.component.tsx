@@ -104,7 +104,7 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
     console.log({ reminderMeetup: meetup });
   };
 
-  const subScriptionVariable: MeetupSubscriptionInput = useMemo(
+  const subScriptionVariable: any = useMemo(
     () => ({
       spaceId: space as string,
       roomId: isRoom ? (room as string) : "",
