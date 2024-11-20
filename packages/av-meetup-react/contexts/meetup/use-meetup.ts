@@ -22,7 +22,7 @@ export const useMeetupService = () => {
   return service;
 };
 
-export const useMeetupObservers = () => {
-  const { observers } = useMeetup();
-  return observers;
-};
+// export const useMeetupObservers = () => {   //build error "Property 'observers' does not exist on type 'MeetupContextType'"
+//   const { observers } = useMeetup();
+//   return observers;
+// };
