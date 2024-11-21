@@ -501,7 +501,7 @@ export class MeetupProvider extends Component<
       console.log('checking audio', audio);
       console.log('checking audio video', video);
       // Resolve early if neither camera nor microphone is enabled
-      if (audioDevice.deviceId === '' && videoDevice.deviceId === '') {
+      if ((audioDevice.deviceId === '' && videoDevice.deviceId === '') || (!audioEnabled && !videoEnabled)) {
         console.log("User joining without camera or microphone.");
         this.setState(
           (state) => ({
