@@ -21,6 +21,14 @@ import { useFormContext } from "react-hook-form";
 import MentionInput from "@atomic/organism/Mention/Mention.component";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 
+export enum Day {
+  First = "First",
+  Second = "Second",
+  Third = "Third",
+  Fourth = "Fourth",
+  Last = "Last",
+}
+
 type ScheduleMeetupProps = {
   changePanel?: (panel: MeetupPanel) => void;
   createMeetupLoading?: boolean;
@@ -161,7 +169,15 @@ const Schedule = ({
               >
                 <RadioButton options={[""]} />
                 <Dropdown
-                  className={styles.meetups__dateTimeContainer__item}
+                  label="Day"
+                  name="Day"
+                  options={Object.values(Day).map((value) => ({
+                    id: capitalizeFirstLetter(value),
+                    value: value,
+                  }))}
+                  showPlaceholderLabel={false}
+                />
+                <Dropdown
                   label="Week Days"
                   name="weekDays"
                   options={Object.values(AVMeetupDaysEnum).map((value) => ({
