@@ -193,7 +193,7 @@
     // top: 3rem;
     bottom: 0rem;
     left: 50%;
-    transform: translate(-50%, 94%);
+    transform: translate(-50%, 92%);
     //transform: translate(-50%, -50%);
     padding: 2rem;
     //padding-bottom: 3.5rem;
@@ -213,6 +213,19 @@
       // padding-bottom: 2rem;
       // padding-top: 4rem;
       // opacity: 1;
+    }
+
+    &--whenToolbarBottom {
+      transform: translate(-50%, 143%);
+      background-color: var(--background-light);
+      &:hover {
+        background-color: var(--background-light);
+        transform: translate(-50%, 52%);
+        // top: 1rem;
+        // padding-bottom: 2rem;
+        // padding-top: 4rem;
+        // opacity: 1;
+      }
     }
 
     &__presenter {

@@ -58,7 +58,8 @@
   &__dateTimeContainer {
     width: 100%;
     display: flex; // Use flexbox
-    flex-wrap: wrap; // Allow wrapping
+    align-items: center;
+    //flex-wrap: wrap; // Allow wrapping
     gap: 2rem;
 
     &__item {
@@ -67,7 +68,7 @@
     }
 
     @include respond(xl) {
-      //flex-wrap: wrap;
+      flex-wrap: wrap;
       &__item {
         flex: 1 1 calc(50% - 2rem); // Two columns for xl
         //width: calc(50% - 1rem);
@@ -75,7 +76,7 @@
     }
 
     @include respond(lg) {
-      //flex-wrap: wrap;
+      flex-wrap: wrap;
       &__item {
         flex: 1 1 100%; // One column for lg
         // width: 100%;
