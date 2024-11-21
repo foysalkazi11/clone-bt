@@ -14,24 +14,17 @@ import { v4 as uuidV4 } from "uuid";
 
 export class PreviewManager {
   readonly id = uuidV4();
-  private readonly room: Room;
-  private readonly storage: BrowserStorage<AVStorageMap>;
-  private state: "none" | "started" | "stopped" = "none";
-  private readonly lockKey = "preview-operations-lock";
-  tracks: BehaviorSubject<LocalTrack<Track.Kind>[]>;
-  cameraEnabled: BehaviorSubject<boolean>;
-  microphoneEnabled: BehaviorSubject<boolean>;
-  activeDeviceMap: BehaviorSubject<ActiveDeviceMap>;
-  microphoneLevel: BehaviorSubject<number>;
+  private readonly room = new Room({ stopLocalTrackOnUnpublish: true });
+  private readonly storage = new BrowserStorage<AVStorageMap>(localStorage);
+  private readonly lockKey = "preview-operations-lock"
+
+  tracks = new BehaviorSubject<LocalTrack<Track.Kind>[]>([]);
+  cameraEnabled = new BehaviorSubject<boolean>(true);
+  microphoneEnabled = new BehaviorSubject<boolean>(true);
+  activeDeviceMap = new BehaviorSubject<ActiveDeviceMap>({});
+  microphoneLevel = new BehaviorSubject<number>(0);
 
   constructor() {
-    this.storage = new BrowserStorage<AVStorageMap>(localStorage);
-    this.room = new Room({ stopLocalTrackOnUnpublish: true });
-    this.tracks = new BehaviorSubject<LocalTrack<Track.Kind>[]>([]);
-    this.cameraEnabled = new BehaviorSubject<boolean>(true);
-    this.microphoneEnabled = new BehaviorSubject<boolean>(true);
-    this.activeDeviceMap = new BehaviorSubject<ActiveDeviceMap>({});
-    this.microphoneLevel = new BehaviorSubject(0);
     this.updateStateFromStorage();
   }
 
@@ -65,117 +58,155 @@ export class PreviewManager {
   }
 
   private async getDevices() {
-    const audioInput = await Room.getLocalDevices("audioinput", false);
-    const audioOutput = await Room.getLocalDevices("audiooutput", false);
-    const videoInput = await Room.getLocalDevices("videoinput", false);
-
-    return {
-      audioInput,
-      audioOutput,
-      videoInput,
-    };
+    const audioInput = await Room.getLocalDevices("audioinput");
+    const videoInput = await Room.getLocalDevices("videoinput");
+    const audioOutput = await Room.getLocalDevices("audiooutput");
+    return { audioInput, videoInput, audioOutput };
   }
 
-  private async getDefaultTracksOptions(): Promise<CreateLocalTracksOptions> {
-    const options: CreateLocalTracksOptions = {};
-    const sessionState = this.storage.getItem("session-state");
-    const devices = await this.getDevices();
+  private async createTracks(): Promise<CreateLocalTracksOptions> {
+    // const devices = await this.getDevices();
     const activeDeviceMap = this.activeDeviceMap.value;
-    let defaultCamera = sessionState?.defaultCamera;
-    let defaultMicrophone = sessionState?.defaultMicrophone;
-    let cameraEnabled = sessionState?.isCameraEnabled ?? true;
-    let microphoneEnabled = sessionState?.isMicrophoneEnabled ?? true;
-    if (sessionState) {
-      const defaultCameraInput = devices.videoInput.find(
-        (item) => item.deviceId === sessionState.defaultCamera,
-      );
 
-      const defaultMicrophoneInput = devices.videoInput.find(
-        (item) => item.deviceId === sessionState.defaultMicrophone,
-      );
+    const mediaDevices = await navigator.mediaDevices.enumerateDevices();
+    const audio = mediaDevices.filter(device => device.kind === 'audioinput');
+    const video = mediaDevices.filter(device => device.kind === 'videoinput');
+    const videoDevice = video[0];
+    const audioDevice = audio[0];
 
-      if (cameraEnabled) {
-        if (defaultCameraInput) {
-          defaultCamera = defaultCameraInput.deviceId;
-        } else {
-          defaultCamera = devices.videoInput.length
-            ? devices.videoInput[0].deviceId
-            : undefined;
-          if (!defaultCamera) {
-            cameraEnabled = false;
-          }
-        }
-      }
 
-      if (microphoneEnabled) {
-        if (defaultMicrophoneInput) {
-          defaultMicrophone = defaultMicrophoneInput.deviceId;
-        } else {
-          defaultMicrophone = devices.audioInput.length
-            ? devices.audioInput[0].deviceId
-            : undefined;
-          if (!defaultMicrophone) {
-            microphoneEnabled = false;
-          }
-        }
-      }
-    } else {
-      defaultCamera = devices.videoInput.length
-        ? devices.videoInput[0].deviceId
-        : undefined;
-      if (!defaultCamera) {
-        cameraEnabled = true;
-      }
-      defaultMicrophone = devices.audioInput.length
-        ? devices.audioInput[0].deviceId
-        : undefined;
-      if (!defaultMicrophone) {
-        microphoneEnabled = true;
+
+    this.activeDeviceMap.next({ ...activeDeviceMap, camera: videoDevice.deviceId, microphone: audioDevice.deviceId });
+
+    if(videoDevice.deviceId === '' && audioDevice.deviceId === ''){
+      console.log('returnin as both are off')
+      return {
+        video: undefined,
+        audio: undefined
       }
     }
 
-    if (cameraEnabled && defaultCamera) {
-      activeDeviceMap.camera = defaultCamera;
-      this.cameraEnabled.next(cameraEnabled);
-      options.video = { deviceId: { exact: defaultCamera } };
+    if(videoDevice.deviceId !== '' && audioDevice.deviceId === ''){
+      const defaultCamera = activeDeviceMap.camera || video[0]?.deviceId;
+      console.log('only video device available')
+
+      return {
+        video: defaultCamera ? { deviceId: { exact: defaultCamera } } : undefined,
+      };
     }
 
-    if (microphoneEnabled && defaultMicrophone) {
-      activeDeviceMap.microphone = defaultMicrophone;
-      this.microphoneEnabled.next(microphoneEnabled);
-      options.audio = { deviceId: { exact: defaultMicrophone } };
+    if(videoDevice.deviceId === '' && audioDevice.deviceId !== ''){
+      const defaultMicrophone = activeDeviceMap.microphone || audio[0]?.deviceId;
+      console.log('only audio device available')
+
+      return {
+        audio: defaultMicrophone ? { deviceId: { exact: defaultMicrophone } } : undefined,
+      };
     }
 
-    this.activeDeviceMap.next(activeDeviceMap);
-    return options;
+    console.log('both are available')
+
+    const defaultCamera = activeDeviceMap.camera || video[0]?.deviceId;
+    const defaultMicrophone = activeDeviceMap.microphone || audio[0]?.deviceId;
+
+    return {
+      video: videoDevice.deviceId ? { deviceId: { exact: defaultCamera } } : undefined,
+      audio: defaultMicrophone ? { deviceId: { exact: defaultMicrophone } } : undefined,
+    };
   }
 
   async startPreview() {
     return navigator.locks.request(this.lockKey, async () => {
-      if (this.state === "started") {
-        return;
-      }
-      this.state = "started";
-      this.updateStateFromStorage();
-      const tracksOptions = await this.getDefaultTracksOptions();
+      const tracksOptions = await this.createTracks();
+      console.log('checking track options', tracksOptions);
 
-      if (
-        (tracksOptions.audio && this.microphoneEnabled.value) ||
-        (tracksOptions.video && this.cameraEnabled.value)
-      ) {
-        const tracks =
-          await this.room.localParticipant.createTracks(tracksOptions);
+      if(tracksOptions){
+        const tracks = await this.room.localParticipant.createTracks(tracksOptions);
+        console.log('checking tracks', tracksOptions);
+
         this.tracks.next(tracks);
+        this.updateStateToStorage();
       }
 
-      this.updateStateToStorage();
-    });
+    })
   }
 
-  monitorAudioTrack(track: LocalTrack<Track.Kind>) {
-    if (!(track && track.mediaStream)) {
-      return () => {};
+  setCameraEnabled(enabled: boolean) {
+    return navigator.locks.request(this.lockKey, async () => {
+
+    this.cameraEnabled.next(enabled);
+    this.updateStateToStorage();
+    })
+  }
+
+  setMicrophoneEnabled(enabled: boolean) {
+    return navigator.locks.request(this.lockKey, async () => {
+
+    this.microphoneEnabled.next(enabled);
+    this.updateStateToStorage();
+    })
+
+  }
+
+  // Switches the camera to the provided device ID
+  async switchCamera(deviceId: string) {
+    return navigator.locks.request(this.lockKey, async () => {
+
+    if (!deviceId) return;
+    const videoTrack = this.tracks.value.find((track) => track.kind === Track.Kind.Video);
+    if (videoTrack) {
+      await this.stopTrack(videoTrack);
+
+      this.tracks.next(this.tracks.value.filter((track) => track !== videoTrack));
     }
+    const newTrack = await this.room.localParticipant.createTracks({
+      video: { deviceId: { exact: deviceId } },
+    });
+    this.tracks.next([...this.tracks.value, ...newTrack]);
+    this.activeDeviceMap.next({ ...this.activeDeviceMap.value, camera: deviceId });
+    this.updateStateToStorage();
+    })
+
+  }
+
+  // Switches the microphone to the provided device ID
+  async switchMicrophone(deviceId: string) {
+    return navigator.locks.request(this.lockKey, async () => {
+
+      if (!deviceId) return;
+      const audioTrack = this.tracks.value.find((track) => track.kind === Track.Kind.Audio);
+      if (audioTrack) {
+        await this.stopTrack(audioTrack);
+        this.tracks.next(this.tracks.value.filter((track) => track !== audioTrack));
+      }
+      const newTrack = await this.room.localParticipant.createTracks({
+        audio: { deviceId: { exact: deviceId } },
+      });
+      this.tracks.next([...this.tracks.value, ...newTrack]);
+      this.activeDeviceMap.next({ ...this.activeDeviceMap.value, microphone: deviceId });
+      this.updateStateToStorage();
+    })
+  }
+
+  // Switches the speaker to the provided device ID
+  async switchSpeaker(deviceId: string) {
+    return navigator.locks.request(this.lockKey, async () => {
+
+      if (!deviceId) return;
+      const devices = await this.getDevices();
+      const currentDevice = devices.audioOutput.find(
+        (item) => item.deviceId === deviceId
+      );
+      if (currentDevice) {
+        this.activeDeviceMap.next({ ...this.activeDeviceMap.value, speaker: deviceId });
+      }
+      this.updateStateToStorage();
+    })
+  }
+
+  // Monitors the microphone level and updates the UI
+  monitorAudioTrack(track: LocalTrack<Track.Kind>) {
+    if (!(track && track.mediaStream)) return () => {};
 
     const audioContext = new window.AudioContext();
     const analyser = audioContext.createAnalyser();
@@ -189,8 +220,7 @@ export class PreviewManager {
 
     const updateLevel = () => {
       analyser.getByteFrequencyData(dataArray);
-      const average =
-        dataArray.reduce((acc, value) => acc + value, 0) / bufferLength;
+      const average = dataArray.reduce((acc, value) => acc + value, 0) / bufferLength;
       const gainAdjustedLevel = Math.min(average * 2, 255); // Apply a gain of 2 for louder readings
       const level = gainAdjustedLevel / 256; // Normalize between 0 and 1
       this.microphoneLevel.next(level);
@@ -206,150 +236,35 @@ export class PreviewManager {
     };
   }
 
-  async stopPreview() {
-    return navigator.locks.request(this.lockKey, async () => {
-      if (this.state === "stopped") {
-        return;
-      }
-      this.state = "stopped";
-      this.tracks.value.forEach((track) => {
-        this.stopTrack(track);
-      });
-      this.tracks.next([]);
-    });
-  }
-
   private async stopTrack(track: LocalTrack<Track.Kind>) {
+    if(this.room){
+      await this.room.localParticipant.setCameraEnabled(false)
+      await this.room.localParticipant.setMicrophoneEnabled(false)
+      const tracks = this.room.localParticipant.getTrackPublications();
+      for (const track of tracks) {
+        track.videoTrack?.stop();
+        track.videoTrack?.mediaStreamTrack.stop();
+        track.audioTrack?.stop();
+        track.audioTrack?.mediaStreamTrack.stop();
+      }
+
+    }
     if (track) {
       track.stop();
+      track.mediaStreamTrack.stop();
     }
+    await this.room.disconnect(true);
   }
 
-  async setMicrophoneEnabled(enabled: boolean) {
+  async stopPreview() {
+    console.log('checking tracks in stop preview',this.tracks.value)
     return navigator.locks.request(this.lockKey, async () => {
-      this.microphoneEnabled.next(enabled);
-      let tracks = this.tracks.value;
-      if (enabled) {
-        const options: CreateLocalTracksOptions = { audio: true }; // Use default microphone if enabled
-        const newTracks =
-          await this.room.localParticipant.createTracks(options);
-        tracks = [...tracks, ...newTracks];
-      } else {
-        // Find and stop all audio tracks to release the device
-        tracks.forEach((track) => {
-          if (track.kind === Track.Kind.Audio) {
-            track.stop();
-          }
-        });
-        tracks = tracks.filter((track) => track.kind !== Track.Kind.Audio);
-      }
-      this.tracks.next(tracks);
-      this.updateStateToStorage();
-    });
+
+      this.tracks.value.forEach((track) => this.stopTrack(track));
+      this.cameraEnabled.next(false)
+      this.microphoneEnabled.next(false)
+      this.tracks.next([]);
+    })
   }
 
-  async setCameraEnabled(enabled: boolean) {
-    return navigator.locks.request(this.lockKey, async () => {
-      this.cameraEnabled.next(enabled);
-      let tracks = this.tracks.value;
-      if (enabled) {
-        const options: CreateLocalTracksOptions = { video: true }; // Use default camera if enabled
-        const newTracks =
-          await this.room.localParticipant.createTracks(options);
-        tracks = [...tracks, ...newTracks];
-      } else {
-        // Find and stop all video tracks to release the device
-        tracks.forEach((track) => {
-          if (track.kind === Track.Kind.Video) {
-            track.stop();
-          }
-        });
-        tracks = tracks.filter((track) => track.kind !== Track.Kind.Video);
-      }
-      this.tracks.next(tracks);
-      this.updateStateToStorage();
-    });
-  }
-
-  async switchCamera(deviceId: string) {
-    return navigator.locks.request(this.lockKey, async () => {
-      if (!deviceId) return;
-      let tracks = this.tracks.value;
-      let activeDeviceMap = this.activeDeviceMap.value;
-      const devices = await this.getDevices();
-      const currentDevice = devices.videoInput.find(
-        (item) => item.deviceId === deviceId,
-      );
-      if (currentDevice) {
-        activeDeviceMap.camera = currentDevice.deviceId;
-        const videoTrack = tracks.find(
-          (item) => item.kind === Track.Kind.Video,
-        );
-        if (videoTrack) {
-          tracks = tracks.filter((track) => track !== videoTrack);
-          await this.stopTrack(videoTrack);
-        }
-        const newTracks = await this.room.localParticipant.createTracks({
-          video: { deviceId: { exact: currentDevice.deviceId } },
-        });
-        tracks = [...tracks, ...newTracks];
-      }
-
-      this.activeDeviceMap.next(activeDeviceMap);
-      this.tracks.next(tracks);
-      this.updateStateToStorage();
-    });
-  }
-
-  async switchMicrophone(deviceId: string) {
-    return navigator.locks.request(this.lockKey, async () => {
-      if (!deviceId) return;
-      let tracks = this.tracks.value;
-      let activeDeviceMap = this.activeDeviceMap.value;
-      const devices = await this.getDevices();
-      const currentDevice = devices.audioInput.find(
-        (item) => item.deviceId === deviceId,
-      );
-      if (currentDevice) {
-        activeDeviceMap.microphone = currentDevice.deviceId;
-        const audioTrack = tracks.find(
-          (item) => item.kind === Track.Kind.Audio,
-        );
-        if (audioTrack) {
-          tracks = tracks.filter((track) => track !== audioTrack);
-          await this.stopTrack(audioTrack);
-        }
-        const newTracks = await this.room.localParticipant.createTracks({
-          audio: { deviceId: { exact: currentDevice.deviceId } },
-        });
-        tracks = [...tracks, ...newTracks];
-      }
-
-      this.activeDeviceMap.next(activeDeviceMap);
-      this.tracks.next(tracks);
-      this.updateStateToStorage();
-    });
-  }
-
-  async switchSpeaker(deviceId: string) {
-    return navigator.locks.request(this.lockKey, async () => {
-      if (!deviceId) return;
-      let tracks = this.tracks.value;
-      let activeDeviceMap = this.activeDeviceMap.value;
-
-      const devices = await this.getDevices();
-
-      const currentDevice = devices.audioOutput.find(
-        (item) => item.deviceId === deviceId,
-      );
-
-      if (currentDevice) {
-        activeDeviceMap.speaker = currentDevice.deviceId;
-      }
-
-      this.activeDeviceMap.next(activeDeviceMap);
-      this.tracks.next(tracks);
-      this.updateStateToStorage();
-    });
-  }
 }

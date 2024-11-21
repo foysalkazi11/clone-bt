@@ -37,6 +37,7 @@ function PreviewProvider({ children }: PropsWithChildren) {
   }, [localTracks]);
 
   useEffect(() => {
+    console.log('start preview triggered');
     previewManager.current.startPreview();
     return () => {
       previewManager.current.stopPreview();
