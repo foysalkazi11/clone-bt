@@ -87,11 +87,11 @@ const defaultMeetupDetails: TMeetupDetails = {
   duration: "",
   recurring: ReoccurringIntervalEnum.None,
   weeklyDays: [
-    AVMeetupDaysEnum.Monday,
-    AVMeetupDaysEnum.Tuesday,
-    AVMeetupDaysEnum.Wednesday,
-    AVMeetupDaysEnum.Thursday,
-    AVMeetupDaysEnum.Friday,
+    // AVMeetupDaysEnum.Monday,
+    // AVMeetupDaysEnum.Tuesday,
+    // AVMeetupDaysEnum.Wednesday,
+    // AVMeetupDaysEnum.Thursday,
+    // AVMeetupDaysEnum.Friday,
   ], // Default to an array of selected days
 };
 
