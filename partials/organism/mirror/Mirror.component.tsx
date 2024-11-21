@@ -34,7 +34,7 @@ const Mirror = ({ joinNow = () => {}, showJoinButton = true }: MirrorProps) => {
       )}
 
       <div className={styles.mirrorContainer__imageContainer}>
-        {state.isCameraEnabled ? (
+        {state.localTracks.length > 0 ? (
           <CameraPreview
             // width={"100%"}
             // height={"32rem"}
