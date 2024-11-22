@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { Fragment, useMemo, useState } from "react";
 import styles from "./Header.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -494,7 +494,12 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
               />
             )}
             {users ? (
-              <AvatarGrid className="mr-10" participants={[...users]} />
+              <span className="flex ai-center mr-10">
+                <AvatarGrid participants={users} />
+                {users.length > 4 && (
+                  <i className={styles.participantCount}>+{users.length - 4}</i>
+                )}
+              </span>
             ) : (
               <Icon icon={icon} size={20} color="var(--primary)" />
             )}

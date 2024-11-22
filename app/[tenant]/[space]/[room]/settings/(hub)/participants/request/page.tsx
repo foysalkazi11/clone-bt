@@ -16,7 +16,7 @@ import {
 } from "@tanstack/react-table";
 import { useQuery } from "@apollo/client";
 import { GET_SPACE_INVITE_INFO } from "@graphql/invited.graphql";
-import { GetSpaceInviteInfoQuery } from "@type/graphql";
+import { GetSpaceInviteInfoQuery, RequestsQuery } from "@type/graphql";
 import { useRouter } from "next/navigation";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 import RowSelect from "@atomic/molecules/Table/partials/RowSelect/RowSelect.component";
@@ -31,9 +31,9 @@ import MessageThread from "@atomic/templates/messages/thread/Thread.template";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import ConversationPage from "@atomic/pages/direct-message";
 import Messages from "@atomic/pages/direct-message/partials/Messages";
+import { GET_REQUESTING_PARTICIPANTS } from "@graphql/participant.graphql";
 
-type TRequestList =
-  GetSpaceInviteInfoQuery["getSpaceInviteInfo"]["spaceInvites"][number];
+type TRequestList = RequestsQuery["getInviteInfo"]["invites"][number];
 
 const InvitedList = ({ params }: PageProps) => {
   const { space } = params;
@@ -50,18 +50,17 @@ const InvitedList = ({ params }: PageProps) => {
 
   const spaceId = params?.space !== "home" ? params?.space : "";
 
-  const { data } = useQuery(GET_SPACE_INVITE_INFO, {
+  const { data } = useQuery(GET_REQUESTING_PARTICIPANTS, {
     variables: {
       input: {
         limit: pageSize,
         page: pageIndex,
-        spaceId: spaceId,
+        spaceId: params?.space,
       },
     },
-    skip: space === "home",
   });
-  const requests =
-    (data?.getSpaceInviteInfo?.spaceInvites as TRequestList[]) || [];
+  const requests: TRequestList[] = data?.getInviteInfo.invites || [];
+  const total = 20;
 
   const router = useRouter();
 
@@ -88,7 +87,11 @@ const InvitedList = ({ params }: PageProps) => {
   });
 
   return (
-    <SettingPageWrapper>
+    <SettingPageWrapper
+      headerProps={{
+        middleText: "Participants",
+      }}
+    >
       <div className={styles.settings}>
         <div className={styles.settings__header}>
           <div className={styles.settings__headerLeft}>
@@ -108,8 +111,8 @@ const InvitedList = ({ params }: PageProps) => {
         </div>
         <Table
           table={table}
-          pagination={data?.getSpaceInviteInfo.total! > pageSize}
-          totalCount={data?.getSpaceInviteInfo.total}
+          pagination={total! > pageSize}
+          totalCount={total}
         />
       </div>
       <Panel
@@ -162,32 +165,32 @@ const REQUESTS_COLUMN = [
     ),
     size: 70,
   }),
-  columnHelper.accessor("role", {
+  columnHelper.accessor("userId", {
     enableSorting: false,
     cell: (info) => "Wahid",
     header: () => "Full Name",
   }),
-  columnHelper.accessor("role", {
+  columnHelper.accessor("joinDate", {
     enableSorting: false,
     cell: (info) => "Wahid",
     header: () => "Date",
   }),
-  columnHelper.accessor("role", {
+  columnHelper.accessor("inviteType", {
     enableSorting: false,
     cell: (info) => "Wahid",
-    header: () => "Type",
+    header: () => "Location",
   }),
-  columnHelper.accessor("role", {
+  columnHelper.accessor("inviteType", {
     enableSorting: false,
     cell: (info) => "Wahid",
-    header: () => "Description",
+    header: () => "Name",
   }),
-  columnHelper.accessor("role", {
+  columnHelper.accessor("status", {
     enableSorting: false,
     cell: (info) => "Wahid",
     header: () => "Status",
   }),
-  columnHelper.accessor("role", {
+  columnHelper.accessor("userId._id", {
     enableSorting: false,
     cell: (info) => {
       return <IconButton icon={faCommentLines} />;
@@ -195,7 +198,7 @@ const REQUESTS_COLUMN = [
     header: () => "",
     size: 50,
   }),
-  columnHelper.accessor("role", {
+  columnHelper.accessor("_id", {
     enableSorting: false,
     cell: (info) => {
       return <IconButton icon={faEllipsisV} />;

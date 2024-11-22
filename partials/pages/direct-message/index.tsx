@@ -35,6 +35,7 @@ const ConversationPage = () => {
         space: showAll ? "home" : (params.space ?? ""),
         room: showAll ? "" : params.room !== "room" ? params.room : "",
         limit: 10,
+        notSeenOnly: showUnread,
         nextToken: "",
       },
     },

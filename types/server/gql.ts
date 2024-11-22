@@ -88,8 +88,8 @@ const documents = {
     types.ChatDetailsDocument,
   "\n  query ChatUsers($chatId: String!) {\n    getAChatInfo(chatId: $chatId) {\n      userList {\n        _id\n        firstName\n        lastName\n        email\n        displayName\n      }\n    }\n  }\n":
     types.ChatUsersDocument,
-  "\n  mutation StartConversation($input: CreateNewChatInput!) {\n    createNewChat(input: $input)\n  }\n":
-    types.StartConversationDocument,
+  "\n  mutation StartChat($input: CreateNewChatInput!) {\n    createNewChat(input: $input)\n  }\n":
+    types.StartChatDocument,
   "\n  query CheckConversationStatus($userIds: [String!]!) {\n    checkExistenceOfAChat(userIds: $userIds)\n  }\n":
     types.CheckConversationStatusDocument,
   "\n  query GetTenantInviteInfo($input: GetTenantInviteInfoInput!) {\n  getTenantInviteInfo(input: $input) {\n    tenantInvites {\n\t\t\t_id\n\t\t\temail\n\t\t\tfirstName\n\t\t\tlastName\n\t\t\tstatus\n\t\t\tdisplayName\n\t\t\tmessage\n\t\t\trole\n\t\t\tcreatedBy {\n\t\t\t\t_id\n\t\t\t\temail\n\t\t\t\tfirstName\n\t\t\t\tlastName\n\t\t\t\tdisplayName\n\t\t\t\timage\n\t\t\t}\n\t\t\tcreatedAt\n\t\t}\n    total\n  }\n}\n":
@@ -156,6 +156,8 @@ const documents = {
     types.MembersDocument,
   "\n  query UserMessages(\n    $space: String!\n    $room: String\n    $user: String\n    $nextToken: String\n  ) {\n    listSingleUserMessages(\n      input: {\n        limit: 50\n        space: $space\n        room: $room\n        userId: $user\n        nextToken: $nextToken\n      }\n    ) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n":
     types.UserMessagesDocument,
+  "\n  query Requests($input: GetInviteInfoInput!) {\n    getInviteInfo(input: $input) {\n      invites {\n        _id\n        userId {\n          firstName\n          lastName\n          displayName\n          _id\n        }\n        joinDate\n        inviteType\n        status\n        shelfId {\n          _id\n          archiveName\n        }\n        spaceId {\n          _id\n          name\n          slug\n          spaceType\n        }\n        roomId {\n          _id\n          name\n          slug\n        }\n        mediaId {\n          _id\n          name\n        }\n      }\n      total\n    }\n  }\n":
+    types.RequestsDocument,
   "\n  fragment Room on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    spaceId {\n      slug\n      spaceType\n    }\n    accessStatus\n    participantCount\n  }\n":
     types.RoomFragmentDoc,
   "\n  fragment RoomDetails on SpaceRoomPopulated {\n     _id\n      slug\n      name\n      description\n      isPrivate\n    roomImage {\n      hash\n      url\n    }\n    discoveryImage\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n":
@@ -554,8 +556,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation StartConversation($input: CreateNewChatInput!) {\n    createNewChat(input: $input)\n  }\n",
-): (typeof documents)["\n  mutation StartConversation($input: CreateNewChatInput!) {\n    createNewChat(input: $input)\n  }\n"];
+  source: "\n  mutation StartChat($input: CreateNewChatInput!) {\n    createNewChat(input: $input)\n  }\n",
+): (typeof documents)["\n  mutation StartChat($input: CreateNewChatInput!) {\n    createNewChat(input: $input)\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -754,6 +756,12 @@ export function gql(
 export function gql(
   source: "\n  query UserMessages(\n    $space: String!\n    $room: String\n    $user: String\n    $nextToken: String\n  ) {\n    listSingleUserMessages(\n      input: {\n        limit: 50\n        space: $space\n        room: $room\n        userId: $user\n        nextToken: $nextToken\n      }\n    ) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n",
 ): (typeof documents)["\n  query UserMessages(\n    $space: String!\n    $room: String\n    $user: String\n    $nextToken: String\n  ) {\n    listSingleUserMessages(\n      input: {\n        limit: 50\n        space: $space\n        room: $room\n        userId: $user\n        nextToken: $nextToken\n      }\n    ) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query Requests($input: GetInviteInfoInput!) {\n    getInviteInfo(input: $input) {\n      invites {\n        _id\n        userId {\n          firstName\n          lastName\n          displayName\n          _id\n        }\n        joinDate\n        inviteType\n        status\n        shelfId {\n          _id\n          archiveName\n        }\n        spaceId {\n          _id\n          name\n          slug\n          spaceType\n        }\n        roomId {\n          _id\n          name\n          slug\n        }\n        mediaId {\n          _id\n          name\n        }\n      }\n      total\n    }\n  }\n",
+): (typeof documents)["\n  query Requests($input: GetInviteInfoInput!) {\n    getInviteInfo(input: $input) {\n      invites {\n        _id\n        userId {\n          firstName\n          lastName\n          displayName\n          _id\n        }\n        joinDate\n        inviteType\n        status\n        shelfId {\n          _id\n          archiveName\n        }\n        spaceId {\n          _id\n          name\n          slug\n          spaceType\n        }\n        roomId {\n          _id\n          name\n          slug\n        }\n        mediaId {\n          _id\n          name\n        }\n      }\n      total\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

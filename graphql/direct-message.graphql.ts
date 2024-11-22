@@ -9,7 +9,7 @@ gql(`
       displayName
       email
     }
-  }graphql/direct-message.graphql.ts
+  }
   fragment Conversation on ChatData {
     _id
     chatId
@@ -171,8 +171,14 @@ export const GET_CHAT_USERS = gql(`
   }
 `);
 
+export const CONVERSATION_START = gql(`
+  mutation StartChat($input: CreateNewChatInput!) {
+    createNewChat(input: $input)
+  }
+`);
+
 export const START_CONVERSATION = gql(`
-  mutation StartConversation($input: CreateNewChatInput!) {
+  mutation StartChat($input: CreateNewChatInput!) {
     createNewChat(input: $input)
   }
 `);

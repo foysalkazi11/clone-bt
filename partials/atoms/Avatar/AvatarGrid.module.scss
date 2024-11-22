@@ -1,4 +1,3 @@
-// components/AvatarGrid/AvatarGrid.module.scss
 $avatar-size: 3rem; // 48px
 $avatar-gap: 1px; // 2px
 $border-radius: 50%;
@@ -8,55 +7,42 @@ $indicator-size: 2rem; // 20px
 $indicator-color: #3b82f6;
 $indicator-text: #ffffff;
 
-.wrapper {
+.figure {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
+  gap: 1px;
+  &__avatar {
+    background-color: $background-default;
+    border-radius: $border-radius;
+    overflow: hidden;
+  }
+}
+// components/AvatarGrid/AvatarGrid.module.scss
+
+.wrapper {
+  // display: flex;
+  // align-items: center;
 }
 .block {
   position: relative;
-  width: $avatar-size;
-  height: $avatar-size;
   display: flex;
   align-items: center;
 }
 
 .container {
-  width: 100%;
-  height: 100%;
-
-  &__single {
-    display: block;
-  }
-
-  &__dual {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: $avatar-gap;
-  }
-
-  &__triple {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(2, 1fr);
-    gap: $avatar-gap;
-  }
-
-  &__quad {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(2, 1fr);
-    gap: $avatar-gap;
-  }
+  display: flex;
+  gap: 1px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
 }
 
 .avatar {
   background-color: $background-default;
   border-radius: $border-radius;
   overflow: hidden;
-  height: 100%;
-  width: 100%;
-  // min-width: 2rem;
-  // min-height: 2rem;
   &__empty {
     display: flex;
     align-items: center;
@@ -96,14 +82,16 @@ $indicator-text: #ffffff;
 
 .users {
   background-color: white;
+  border: 1px solid var(--border);
   padding: 1rem;
   &__item {
     display: flex;
     align-items: center;
-    line-height: 3rem;
+    line-height: 2rem;
     padding: 5px;
     p {
       margin-left: 5px;
+      font-size: 1.4rem;
     }
   }
 }

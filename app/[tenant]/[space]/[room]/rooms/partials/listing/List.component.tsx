@@ -15,6 +15,7 @@ import {
   AccessStatus,
   FileBundleSortEnum,
   GetAllRoomsQuery,
+  InviteType,
   MediaTypeEnum,
 } from "@type/graphql";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
@@ -68,6 +69,7 @@ const RoomList = ({ showForm }: RoomListProps) => {
     onRequestPrivate({
       variables: {
         input: {
+          inviteType: InviteType.Room,
           spaceId: requestingRoom?.spaceId?.slug!,
           note: notes,
           roomId: requestingRoom?.slug,
@@ -96,6 +98,7 @@ const RoomList = ({ showForm }: RoomListProps) => {
     onCancelRequest({
       variables: {
         input: {
+          inviteType: InviteType.Room,
           spaceId,
           roomId,
         },
