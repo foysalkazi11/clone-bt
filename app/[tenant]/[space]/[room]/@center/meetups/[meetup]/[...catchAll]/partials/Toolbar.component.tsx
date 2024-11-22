@@ -36,6 +36,7 @@ import {
   faDisplaySlash,
   faEllipsisV,
   faEye,
+  faTimes,
   faToolbox,
 } from "@fortawesome/pro-light-svg-icons";
 import TippyTooltip from "library/tippy";
@@ -55,14 +56,6 @@ const toolBoxMenus: {
   handler?: () => void;
 }[] = [
   {
-    name: "Microphone",
-    icon: faMicrophone,
-  },
-  {
-    name: "Video",
-    icon: faVideo,
-  },
-  {
     name: "Monitor",
     icon: faDesktop,
   },
@@ -70,10 +63,22 @@ const toolBoxMenus: {
     name: "Board",
     icon: faChalkboard,
   },
+  {
+    name: "Cast",
+    icon: faScreencast,
+  },
 
   {
-    name: "Mirror",
-    icon: faMirror,
+    name: "Question",
+    icon: faMessageQuestion,
+  },
+  {
+    name: "Smile",
+    icon: faFaceSmile,
+  },
+  {
+    name: "Hand",
+    icon: faHand,
   },
 ];
 
@@ -254,6 +259,7 @@ const Toolbar = () => {
       {
         title: "More Tools",
         icon: faToolbox,
+        component: <ToolBox />,
       },
     ],
     [setToolbarPosition, toolbarPosition],
@@ -385,9 +391,9 @@ const ToolBox = () => {
   return (
     <div className={styles.toolboxContainer}>
       <div className={styles.toolboxContainer__header}>
-        <h3 className={styles.toolboxContainer__headerTitle}>Tools</h3>
+        <h3 className={styles.toolboxContainer__headerTitle}>Toolbox</h3>
         {/* <IconButton icon={faEllipsisVertical} variant="fade"  iconSize={18} /> */}
-        <Icon icon={faEllipsisVertical} size={18} />
+        {/* <IconButton icon={faTimes} variant="fade" /> */}
       </div>
       <div className={styles.toolboxContainer__toolbox}>
         {toolBoxMenus?.map((menu) => (
