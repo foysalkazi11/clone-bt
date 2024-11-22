@@ -1707,6 +1707,7 @@ export type RequestAccessInput = {
 };
 
 export type RequestShelfAccessInput = {
+  inviteType?: InputMaybe<InviteType>;
   mediaId?: InputMaybe<Scalars["String"]["input"]>;
   shelfId: Scalars["String"]["input"];
 };
@@ -5386,7 +5387,7 @@ export type RequestsQuery = {
     invites: Array<{
       __typename?: "Invite";
       _id?: string | null;
-      joinDate?: any | null;
+      createdAt?: any | null;
       inviteType: InviteType;
       status: string;
       userId: {
@@ -19250,6 +19251,10 @@ export const RequestsDocument = {
                       { kind: "Field", name: { kind: "Name", value: "_id" } },
                       {
                         kind: "Field",
+                        name: { kind: "Name", value: "createdAt" },
+                      },
+                      {
+                        kind: "Field",
                         name: { kind: "Name", value: "userId" },
                         selectionSet: {
                           kind: "SelectionSet",
@@ -19272,10 +19277,6 @@ export const RequestsDocument = {
                             },
                           ],
                         },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "joinDate" },
                       },
                       {
                         kind: "Field",
