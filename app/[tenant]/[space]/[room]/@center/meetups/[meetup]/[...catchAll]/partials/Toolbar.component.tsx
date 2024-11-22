@@ -47,6 +47,7 @@ import useJoinMeetup from "./hooks/useJoinMeetup";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 
 import { ToolbarPositionType, useMeetupLayout } from "../layout";
+import { AVMeetupModeStatus } from "@av-meetup-core/enums";
 
 const toolBoxMenus: {
   name: string;
@@ -136,12 +137,16 @@ const Toolbar = () => {
       await actions.disableCamera();
       await actions.disableMicrophone();
       handleUpdateMeetStatus({ meetStatus: MeetStatusEnum.Closed });
-      service?.updateMeetup({ endTime: new Date() });
+      // service?.updateMeetup({
+      //   endTime: new Date(),
+      //   id: (meetup as string) || "",
+      //   status: AVMeetupModeStatus.Closed,
+      // });
       handleRedirect();
     } catch (error) {
       handleRedirect();
     }
-  }, [actions, meetup, handleUpdateMeetStatus, service, handleRedirect]);
+  }, [actions, meetup, handleUpdateMeetStatus, handleRedirect]);
 
   const mirrorRoute = useCallback(() => {
     router.push(
