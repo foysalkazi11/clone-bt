@@ -17,8 +17,8 @@ interface HeaderProps {
 const MeetupHeader = ({ params }: HeaderProps) => {
   const { tenant } = params;
   const { id: user } = useUser();
-  const { meetupId, currentMeetups } = useMeetupContext();
-  console.log({ meetupId, currentMeetups: currentMeetups.meetups });
+  //const { meetupId, currentMeetups } = useMeetupContext();
+  //console.log({ meetupId, currentMeetups: currentMeetups.meetups });
 
   return (
     <header className={`${styles.header} ${styles["header--space"]}`}>
