@@ -9,6 +9,7 @@ import Breadcrumb from "@atomic/molecules/Breadcrumb/Breadcrumb.component";
 import TenantName from "app/[tenant]/@header/partials/TenantName";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useUser } from "context/Auth.context";
+import { useMeetupContext } from "context/Meetup.context";
 
 interface HeaderProps {
   params: Params;
@@ -16,6 +17,9 @@ interface HeaderProps {
 const MeetupHeader = ({ params }: HeaderProps) => {
   const { tenant } = params;
   const { id: user } = useUser();
+  const { meetupId, currentMeetups } = useMeetupContext();
+  console.log({ meetupId, currentMeetups: currentMeetups.meetups });
+
   return (
     <header className={`${styles.header} ${styles["header--space"]}`}>
       <div className={styles.header__wrapper}>
