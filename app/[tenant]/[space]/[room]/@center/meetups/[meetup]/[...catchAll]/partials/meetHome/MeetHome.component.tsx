@@ -84,7 +84,10 @@ const Layout = () => {
 
         {state.presenters.length > 1 ? (
           <div
-            className={`${styles.meetupGridContainer} ${styles[`meetupGridContainer__presentersBottomView`]}`}
+            className={`${styles.meetupGridContainer}
+             ${styles[`meetupGridContainer__presentersBottomView`]}
+              ${toolbarPosition === "Dock Bottom" && styles[`meetupGridContainer__presentersBottomView--whenToolbarBottom`]}
+             `}
           >
             {state.presenters.map(
               (screenShare, index) =>

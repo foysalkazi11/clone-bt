@@ -1,0 +1,172 @@
+@import "mixins";
+
+.meetups {
+  background-color: var(--background-light);
+  // min-height: 100vh;
+
+  // &__items {
+  //   // @include sidePanelPaddingWrapper;
+  // }
+  &__formContainer {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  &__meetingType {
+    display: flex;
+    // align-items: center;
+    row-gap: 2rem;
+    flex-direction: column;
+    // margin: 4rem 0 4rem;
+    label {
+      // margin-right: 2rem;
+      font-weight: 600;
+      color: var(--foreground);
+    }
+  }
+
+  &__dateTimeContainer {
+    width: 100%;
+    display: flex; // Use flexbox
+    align-items: center;
+    //flex-wrap: wrap; // Allow wrapping
+    gap: 2rem;
+
+    &__item {
+      flex: 1 1 calc(33.33% - 2rem); // Default to three columns
+      //width: calc(33.33% - 1rem);
+    }
+
+    @include respond(xl) {
+      flex-wrap: wrap;
+      &__item {
+        flex: 1 1 calc(50% - 2rem); // Two columns for xl
+        //width: calc(50% - 1rem);
+      }
+    }
+
+    @include respond(lg) {
+      flex-wrap: wrap;
+      &__item {
+        flex: 1 1 100%; // One column for lg
+        // width: 100%;
+      }
+    }
+  }
+  &__reoccurringContainer {
+    width: 100%;
+    display: flex; // Use flexbox
+    align-items: center;
+    //flex-wrap: wrap; // Allow wrapping
+    gap: 2rem;
+
+    &__item {
+      flex: 1 1 calc(50% - 2rem); // Default to two columns
+      //width: calc(33.33% - 1rem);
+    }
+
+    @include respond(lg) {
+      flex-wrap: wrap;
+      &__item {
+        flex: 1 1 100%; // One column for lg
+        // width: 100%;
+      }
+    }
+  }
+
+  &__weekDaysContainer {
+    width: 100%;
+    display: flex; // Use flexbox
+    flex-direction: column;
+    gap: 2rem;
+
+    span {
+      font-size: 1.4rem;
+      color: gray;
+    }
+
+    &__weekDaysBox {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    &__weekDaysSingleBox {
+      width: 4rem;
+      height: 4rem;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      color: var(--foreground-dark);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    &--activeBox {
+      border: 1px solid var(--primary);
+      background-color: var(--primary);
+      color: var(--color-white);
+      cursor: pointer;
+    }
+  }
+  &__endContainer {
+    width: 100%;
+    display: flex; // Use flexbox
+    flex-direction: column;
+    gap: 2rem;
+
+    span {
+      font-size: 1.4rem;
+      color: gray;
+    }
+
+    &__endBox {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      label {
+        margin-bottom: 2.5rem;
+      }
+      //   flex-wrap: wrap;
+    }
+  }
+  &__monthlyOccursOnContainer {
+    width: 100%;
+    display: flex; // Use flexbox
+    flex-direction: column;
+    gap: 2rem;
+
+    span {
+      font-size: 1.4rem;
+      color: gray;
+    }
+
+    &__monthlyOccursOnBox {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+
+      //   flex-wrap: wrap;
+    }
+
+    &__leftSide {
+      flex: 1 1 calc(33.33% - 2rem);
+      label {
+        margin-bottom: 2.5rem;
+      }
+    }
+    &__rightSide {
+      // flex: 1 1 calc(66.66% - 2rem);
+      label {
+        margin-bottom: 2.5rem;
+      }
+    }
+  }
+}
