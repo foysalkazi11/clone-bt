@@ -4,6 +4,8 @@ import "aws-amplify/auth/enable-oauth-listener";
 import { fetchAuthSession } from "aws-amplify/auth";
 import { CREATE_USER } from "@graphql/user.graphql";
 import { useMutation } from "@apollo/client";
+import AvatarGrid from "@atomic/atoms/Avatar/AvatarGrid.component";
+import { ChatFragment } from "@type/graphql";
 
 const LandingPage = () => {
   const [createUser] = useMutation(CREATE_USER);
@@ -43,7 +45,8 @@ const LandingPage = () => {
   useEffect(() => {
     sessionHandler();
   }, [sessionHandler]);
-  return <div>Landing Page for Bigtopa</div>;
+
+  return <div></div>;
 };
 
 export default LandingPage;

@@ -107,37 +107,37 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
     },
   });
 
-  useSubscription(SUBSCRIBE_CONVERSATION, {
-    variables: {
-      tenantId,
-      receiverId: id,
-    },
-    onData({ client: { cache }, data }) {
-      const conversation = data.data?.onCreateDirectMessages;
-      if (!conversation) return;
+  // useSubscription(SUBSCRIBE_CONVERSATION, {
+  //   variables: {
+  //     tenantId,
+  //     receiverId: id,
+  //   },
+  //   onData({ client: { cache }, data }) {
+  //     const conversation = data.data?.onCreateDirectMessages;
+  //     if (!conversation) return;
 
-      addConversation(cache, conversation, {
-        space,
-        room: room !== "room" ? room : "",
-      });
+  //     addConversation(cache, conversation, {
+  //       space,
+  //       room: room !== "room" ? room : "",
+  //     });
 
-      // Sidemenu count update
-      setNotification((prev) => ({
-        ...prev,
-        messages: (prev.messages || 0) + 1,
-      }));
+  //     // Sidemenu count update
+  //     setNotification((prev) => ({
+  //       ...prev,
+  //       messages: (prev.messages || 0) + 1,
+  //     }));
 
-      // Pushing Notification
-      pushNotification({
-        title: `${conversation.chatInfo?.chatUserName}`,
-        body: conversation.plainContent!,
-        icon: getTenantImage("logo", tenantId),
-        tag: "message",
-        data: `/${tenantId}/${space}/${routes.library.messages}/${conversation?.chatId}`,
-        onClick: (link) => router.push(link),
-      });
-    },
-  });
+  //     // Pushing Notification
+  //     pushNotification({
+  //       title: `${conversation.chatInfo?.chatUserName}`,
+  //       body: conversation.plainContent!,
+  //       icon: getTenantImage("logo", tenantId),
+  //       tag: "message",
+  //       data: `/${tenantId}/${space}/${routes.library.messages}/${conversation?.chatId}`,
+  //       onClick: (link) => router.push(link),
+  //     });
+  //   },
+  // });
 
   const onResetNotification = (key: keyof Notification) => {
     setNotification((prev) => ({

@@ -1,99 +1,82 @@
-import { Fragment, useCallback } from "react";
+import { Fragment, useCallback, useMemo } from "react";
 import styles from "./AvatarGrid.module.scss";
 import { ChatFragment } from "@type/graphql";
 import imagePaths from "configs/images";
 import { useParams } from "next/navigation";
-import Tippy from "@tippyjs/react";
+import Tippy, { tippy, TippyProps } from "@tippyjs/react";
 import Avatar from "./Avatar.component";
 import { useUser } from "context/Auth.context";
+import { forEach } from "lodash";
 
-interface AvatarGridProps {
-  participants: ChatFragment["userList"];
+type TUser = ChatFragment["userList"];
+interface AvatarGridProps extends TippyProps {
+  size?: number;
   className?: string;
+  participants: TUser;
 }
 
-const AvatarGrid = ({ participants, className }: AvatarGridProps) => {
-  const { tenant } = useParams<Params>();
+const AvatarGrid = (props: AvatarGridProps) => {
+  const { participants, className, size = 50, ...tippyProps } = props;
   const { id } = useUser();
-  const displayParticipants = participants?.slice(0, 4) || [];
-  const remainingParticipants = participants?.slice(4) || [];
+  const { tenant } = useParams<Params>();
 
-  const getContainerModifier = useCallback((count: number) => {
-    switch (count) {
-      case 0:
-      case 1:
-        return styles["container__single"];
-      case 2:
-        return styles["container__single"];
-      case 3:
-        return styles["container__triple"];
-      default:
-        return styles["container__quad"];
-    }
-  }, []);
+  const displayParticipants = useMemo(() => {
+    if (!participants) return [];
+    const grids: TUser = [];
+    participants.forEach((participant) => {
+      if (grids.length < 4 && id !== participant._id) {
+        grids.push(participant);
+      }
+    });
+    return grids;
+  }, [id, participants]);
 
-  const getAvatarClass = useCallback((index: number, total: number) => {
-    const baseClass = styles.avatar;
-    if (total === 3 && index === 2) {
-      return `${baseClass} ${styles["avatar__spanBottom"]}`;
-    }
-    return baseClass;
-  }, []);
+  const calculatedSize = useMemo(() => {
+    const length = displayParticipants.length;
+    if (length === 1) return size;
 
-  // Empty state
-  if (displayParticipants.length === 2) {
-    const otherUser = displayParticipants.find((user) => user._id !== id);
-    return (
-      <Avatar
-        src={imagePaths.profile(tenant, otherUser!._id, "avatar", true)}
-        size={40}
-        className="mr-10"
-      />
-    );
-  }
+    const average = (size - 1) / 2;
+    return average;
+  }, [displayParticipants.length, size]);
 
   return (
-    <div className={[styles.wrapper, className].join(" ")}>
-      <div className={styles.block}>
-        <div
-          className={`${styles.container} ${getContainerModifier(displayParticipants.length)}`}
-        >
-          {displayParticipants.map((participant, index) => (
-            <div
-              key={participant._id + index}
-              className={getAvatarClass(index, displayParticipants.length)}
-            >
-              {participant._id ? (
-                <img
-                  src={imagePaths.profile(
-                    tenant,
-                    participant._id,
-                    "avatar",
-                    true,
-                  )}
-                  alt={participant.displayName}
-                  className={styles.image}
-                />
-              ) : (
-                <div
-                  className={`${styles.avatar} ${styles["avatar__empty"]}`}
-                />
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-      {remainingParticipants.length > 0 && (
-        <Tippy
-          arrow
-          allowHTML
-          placement="bottom-start"
-          content={<UsersPanel users={remainingParticipants} />}
-        >
-          <div className={styles.counter}>+{remainingParticipants.length}</div>
-        </Tippy>
-      )}
-    </div>
+    <Tippy
+      arrow
+      allowHTML
+      content={<UsersPanel users={participants} />}
+      {...tippyProps}
+    >
+      <figure
+        className={[styles.figure, className].join(" ")}
+        style={{ width: size, height: size }}
+      >
+        {displayParticipants.map((participant, index) => (
+          <figure
+            key={participant._id + index}
+            className={styles.figure__avatar}
+            style={{ width: calculatedSize, height: calculatedSize }}
+          >
+            {participant._id ? (
+              <img
+                src={imagePaths.profile(
+                  tenant,
+                  participant._id,
+                  "avatar",
+                  true,
+                )}
+                alt={participant.displayName}
+                className={styles.image}
+              />
+            ) : (
+              <div className={`${styles.avatar} ${styles["avatar__empty"]}`} />
+            )}
+          </figure>
+        ))}
+      </figure>
+      {/* {remainingParticipants.length > 0 && (
+        <div className={styles.counter}>+{remainingParticipants.length}</div>
+      )} */}
+    </Tippy>
   );
 };
 
@@ -112,7 +95,7 @@ const UsersPanel = (props: UsersProps) => {
         <li key={participant._id} className={styles.users__item}>
           <Avatar
             src={imagePaths.profile(tenant, participant._id, "avatar", true)}
-            size={25}
+            size={20}
           />
           <p>{participant.displayName}</p>
         </li>

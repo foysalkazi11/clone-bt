@@ -6,6 +6,7 @@ import { useMutation, useQuery } from "@apollo/client";
 import { faInfoCircle, faLock } from "@fortawesome/pro-solid-svg-icons";
 import { faFolders } from "@fortawesome/pro-light-svg-icons";
 import {
+  InviteType,
   NotificationsQuery,
   RecommendedSpaceListQuery,
   RecommendedSpaceListQueryVariables,
@@ -119,6 +120,7 @@ export const SpaceMenu = () => {
     onRequestPrivate({
       variables: {
         input: {
+          inviteType: InviteType.Space,
           spaceId: requestingSpace.slug,
           note: notes,
         },
@@ -224,7 +226,7 @@ interface LibraryMenuProps {
   basePath?: string;
 }
 const LibraryMenu = (props: LibraryMenuProps) => {
-  const { libraries, activeMenu, basePath } = props;
+  const { libraries, activeMenu, basePath = "" } = props;
   const queryParams = useSearchParams();
   // Convert URLSearchParams to a plain object
   const queryParamsObject = Object.fromEntries(queryParams.entries());
