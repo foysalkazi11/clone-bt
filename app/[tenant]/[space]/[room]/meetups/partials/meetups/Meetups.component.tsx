@@ -36,6 +36,8 @@ import CurrentMeetups from "./partials/current/CurrentMeetups.component";
 import { MeetupSubscriptionInput } from "@av-meetup-core/schemas";
 import { MeetStatusEnum } from "@type/graphql";
 import { calculateTimeDuration } from "utils/date/calculateTimeDuration";
+import { useMeetupContext } from "context/Meetup.context";
+import { addMinutes, format } from "date-fns";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -43,7 +45,7 @@ type MeetupProps = {
 const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
   const [toggler, setToggler] = useState(true);
   const { actions, service } = useMeetup();
-  const [meetups, setMeetups] = useState<MeetupType[]>([]);
+  const { currentMeetups } = useMeetupContext();
   const { space, room } = useParams();
   const isRoom = room !== "room";
 
@@ -63,76 +65,92 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
     [changePanel],
   );
 
-  const handleGetMeetups = React.useCallback(async () => {
-    if (service) {
-      try {
-        const response = await service.getMeetups({
-          spaceId: space as string,
-          type: [AVMeetupType.Meeting, AVMeetupType.ScheduledMeeting],
-          roomId: isRoom ? (room as string) : "",
-        });
-        //AVMeetupType.DMMeet
-        setMeetups(response);
-      } catch (error: any) {
-        notification(
-          "error",
-          error?.response?.data?.message || "Error getting  meetups",
-        );
-      }
-    }
-  }, [space, service, isRoom, room]);
+  // const handleGetMeetups = React.useCallback(async () => {
+  //   if (service) {
+  //     try {
+  //       const response = await service.getMeetups({
+  //         spaceId: space as string,
+  //         type: [AVMeetupType.Meeting, AVMeetupType.ScheduledMeeting],
+  //         roomId: isRoom ? (room as string) : "",
+  //       });
+  //       //AVMeetupType.DMMeet
+  //       setMeetups(response);
+  //     } catch (error: any) {
+  //       notification(
+  //         "error",
+  //         error?.response?.data?.message || "Error getting  meetups",
+  //       );
+  //     }
+  //   }
+  // }, [space, service, isRoom, room]);
 
-  useEffect(() => {
-    console.log({ meetups });
-  }, [meetups]);
+  // useEffect(() => {
+  //   console.log({ meetups });
+  // }, [meetups]);
 
-  const createMeetup = (meetup: AVMeetup) => {
-    setMeetups((preMeetups) => [meetup, ...preMeetups]);
-    console.log({ createMeetup: meetup });
-  };
-  const updateMeetup = (meetup: AVMeetup) => {
-    setMeetups((preMeetups) =>
-      preMeetups?.map((meet) =>
-        meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
-      ),
-    );
-    console.log({ updateMeetup: meetup });
-  };
-  const reminderMeetup = (meetup: AVMeetup) => {
-    setMeetups((preMeetups) =>
-      preMeetups?.map((meet) =>
-        meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
-      ),
-    );
-    console.log({ reminderMeetup: meetup });
-  };
+  // const createMeetup = (meetup: AVMeetup) => {
+  //   setMeetups((preMeetups) => [meetup, ...preMeetups]);
+  //   console.log({ createMeetup: meetup });
+  // };
+  // const updateMeetup = (meetup: AVMeetup) => {
+  //   setMeetups((preMeetups) =>
+  //     preMeetups?.map((meet) =>
+  //       meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
+  //     ),
+  //   );
+  //   console.log({ updateMeetup: meetup });
+  // };
+  // const reminderMeetup = (meetup: AVMeetup) => {
+  //   setMeetups((preMeetups) =>
+  //     preMeetups?.map((meet) =>
+  //       meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
+  //     ),
+  //   );
+  //   console.log({ reminderMeetup: meetup });
+  // };
 
-  const subScriptionVariable: any = useMemo(
-    () => ({
-      spaceId: space as string,
-      roomId: isRoom ? (room as string) : "",
-      type: AVMeetupType.ScheduledMeeting,
-    }),
-    [isRoom, room, space],
-  );
+  // const subScriptionVariableMeetNow: MeetupSubscriptionInput = useMemo(
+  //   () => ({
+  //     spaceId: space as string,
+  //     roomId: isRoom ? (room as string) : "",
+  //     type: AVMeetupType.Meeting,
+  //   }),
+  //   [isRoom, room, space],
+  // );
+  // const subScriptionVariable: MeetupSubscriptionInput = useMemo(
+  //   () => ({
+  //     spaceId: space as string,
+  //     roomId: isRoom ? (room as string) : "",
+  //     type: AVMeetupType.ScheduledMeeting,
+  //   }),
+  //   [isRoom, room, space],
+  // );
 
-  React.useEffect(() => {
-    handleGetMeetups();
-  }, [handleGetMeetups]);
+  // React.useEffect(() => {
+  //   handleGetMeetups();
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, []);
 
-  React.useEffect(() => {
-    if (service) {
-      service?.onMeetupCreated(createMeetup, {
-        data: subScriptionVariable,
-      });
-      service?.onMeetupUpdated(updateMeetup, {
-        data: subScriptionVariable,
-      });
-      service?.onMeetupReminder(reminderMeetup, {
-        data: subScriptionVariable,
-      });
-    }
-  }, [service, subScriptionVariable]);
+  // React.useEffect(() => {
+  //   if (service) {
+  //     service?.onMeetupCreated(createMeetup, {
+  //       data: subScriptionVariableMeetNow,
+  //     });
+  //     service?.onMeetupUpdated(updateMeetup, {
+  //       data: subScriptionVariableMeetNow,
+  //     });
+  //     service?.onMeetupCreated(createMeetup, {
+  //       data: subScriptionVariable,
+  //     });
+  //     service?.onMeetupUpdated(updateMeetup, {
+  //       data: subScriptionVariable,
+  //     });
+  //     service?.onMeetupReminder(reminderMeetup, {
+  //       data: subScriptionVariable,
+  //     });
+  //   }
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, []);
 
   return (
     <>
@@ -162,7 +180,7 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
       <div className={styles.meetups__items}>
         <div className={styles.meetups__items__messagesContainer}>
           {toggler ? (
-            meetups?.map((meetup) => {
+            currentMeetups?.meetups?.map((meetup) => {
               return (
                 <SingleMeetup
                   key={meetup.id}
@@ -309,7 +327,7 @@ const SingleMeetup = ({ meetup }: SingleMeetupProps) => {
   return (
     <div className={styles.meetup}>
       <div className="flex ai-center jc-between">
-        <h3>{meetup?.title}</h3>
+        <h3 className={styles.meetup__title}>{meetup?.title}</h3>
         <Menu items={menu}>
           <IconButton size={32} icon={faEllipsisV} />
         </Menu>
@@ -321,7 +339,7 @@ const SingleMeetup = ({ meetup }: SingleMeetupProps) => {
         <Icon size={16} icon={meetIcon(meetup.type)} color="primary" />{" "}
         {meetup?.type === AVMeetupType.ScheduledMeeting &&
         meetup?.status === AVMeetupModeStatus.Created
-          ? formatDateRange(
+          ? formatEventTime(
               meetup.startTime?.toString() as string,
               meetup.endTime?.toString() as string,
               meetup.duration as number,
@@ -344,7 +362,10 @@ const SingleMeetup = ({ meetup }: SingleMeetupProps) => {
 type MeetupButtonProps = React.ComponentPropsWithoutRef<"button"> & {
   butText?: string;
 };
-
+//startTime: "1731628800000"
+//endTime: "1731630600000";
+//duration: 30
+//Outputs: "Nov 14, 2024, Thursday 4:44 PM-6:44 PM";
 function formatDateRange(
   startTime: string,
   endTime?: string,
@@ -376,6 +397,26 @@ function formatDateRange(
   const endTimeFormatted = end.toLocaleTimeString("en-US", timeOptions);
 
   return `${startDate} ${startTimeFormatted}-${endTimeFormatted}`;
+}
+
+function formatEventTime(
+  startTime: string,
+  endTime: string = "",
+  durationMinutes = 0,
+) {
+  // Convert startTime to a Date object
+  const startDate = new Date(parseInt(startTime, 10));
+
+  // Calculate endTime: use provided endTime or calculate from duration
+  const endDate = endTime
+    ? new Date(parseInt(endTime, 10))
+    : addMinutes(startDate, durationMinutes);
+
+  // Format start and end times
+  const formattedStart = format(startDate, "MMM d, yyyy, EEEE h:mm a");
+  const formattedEnd = format(endDate, "h:mm a");
+
+  return `${formattedStart}-${formattedEnd}`;
 }
 
 // Example usage:

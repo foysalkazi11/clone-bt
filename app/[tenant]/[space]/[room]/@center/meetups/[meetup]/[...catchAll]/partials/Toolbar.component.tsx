@@ -36,6 +36,7 @@ import {
   faDisplaySlash,
   faEllipsisV,
   faEye,
+  faTimes,
   faToolbox,
 } from "@fortawesome/pro-light-svg-icons";
 import TippyTooltip from "library/tippy";
@@ -47,20 +48,13 @@ import useJoinMeetup from "./hooks/useJoinMeetup";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 
 import { ToolbarPositionType, useMeetupLayout } from "../layout";
+import { AVMeetupModeStatus } from "@av-meetup-core/enums";
 
 const toolBoxMenus: {
   name: string;
   icon: IconDefinition;
   handler?: () => void;
 }[] = [
-  {
-    name: "Microphone",
-    icon: faMicrophone,
-  },
-  {
-    name: "Video",
-    icon: faVideo,
-  },
   {
     name: "Monitor",
     icon: faDesktop,
@@ -69,10 +63,22 @@ const toolBoxMenus: {
     name: "Board",
     icon: faChalkboard,
   },
+  {
+    name: "Cast",
+    icon: faScreencast,
+  },
 
   {
-    name: "Mirror",
-    icon: faMirror,
+    name: "Question",
+    icon: faMessageQuestion,
+  },
+  {
+    name: "Smile",
+    icon: faFaceSmile,
+  },
+  {
+    name: "Hand",
+    icon: faHand,
   },
 ];
 
@@ -136,12 +142,16 @@ const Toolbar = () => {
       await actions.disableCamera();
       await actions.disableMicrophone();
       handleUpdateMeetStatus({ meetStatus: MeetStatusEnum.Closed });
-      service?.updateMeetup({ endTime: new Date() });
+      // service?.updateMeetup({
+      //   endTime: new Date(),
+      //   id: (meetup as string) || "",
+      //   status: AVMeetupModeStatus.Closed,
+      // });
       handleRedirect();
     } catch (error) {
       handleRedirect();
     }
-  }, [actions, meetup, handleUpdateMeetStatus, service, handleRedirect]);
+  }, [actions, meetup, handleUpdateMeetStatus, handleRedirect]);
 
   const mirrorRoute = useCallback(() => {
     router.push(
@@ -249,6 +259,7 @@ const Toolbar = () => {
       {
         title: "More Tools",
         icon: faToolbox,
+        component: <ToolBox />,
       },
     ],
     [setToolbarPosition, toolbarPosition],
@@ -380,9 +391,9 @@ const ToolBox = () => {
   return (
     <div className={styles.toolboxContainer}>
       <div className={styles.toolboxContainer__header}>
-        <h3 className={styles.toolboxContainer__headerTitle}>Tools</h3>
+        <h3 className={styles.toolboxContainer__headerTitle}>Toolbox</h3>
         {/* <IconButton icon={faEllipsisVertical} variant="fade"  iconSize={18} /> */}
-        <Icon icon={faEllipsisVertical} size={18} />
+        {/* <IconButton icon={faTimes} variant="fade" /> */}
       </div>
       <div className={styles.toolboxContainer__toolbox}>
         {toolBoxMenus?.map((menu) => (

@@ -39,11 +39,11 @@ import {
   DeleteMeetupVariables,
   EXIT_FOR_ALL,
   ExitForAllResponse,
-  ExitForAllVariables,
+  ExitForAllVariables, GET_MEETUP,
   GET_MEETUPS,
-  GET_PARTICIPANT,
+  GET_PARTICIPANT, GetMeetupResponse,
   GetMeetupsResponse,
-  GetMeetupsVariables,
+  GetMeetupsVariables, GetMeetupVariables,
   GetParticipantResponse,
   GetParticipantVariables,
   JOIN_MEETUP,
@@ -305,6 +305,21 @@ export class MeetupService {
         variables: { filter },
       });
       return response.data.getMeetups;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async getMeetup(id: string): Promise<AVMeetup> {
+    try {
+      const response = await this.client.query<
+        GetMeetupResponse,
+        GetMeetupVariables
+      >({
+        query: GET_MEETUP,
+        variables: { id },
+      });
+      return response.data.getMeetup;
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }
