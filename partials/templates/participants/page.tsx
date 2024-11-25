@@ -57,6 +57,8 @@ import useRemoveUser from "./partials/useReomveUser";
 import { faThinTagCirclePlus } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import useFilter from "./partials/useFilter";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
+import Link from "next/link";
+import ToggleMenu from "app/[tenant]/[space]/[room]/settings/(hub)/participants/partials/ToggleMenu";
 
 type TCollectionData = {
   items?: string[];
@@ -368,6 +370,7 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
             />
           </div> */}
         <div className={styles.settings}>
+          <ToggleMenu />
           <div className={styles.settings__header}>
             <div className={styles.settings__headerLeft}>
               <FilterWithInput

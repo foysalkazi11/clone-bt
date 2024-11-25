@@ -5,16 +5,18 @@ import createNumArray from "utils/arrar/createNumArray";
 interface MessagesProps {
   loading: boolean;
   conversations: Conversation[];
+  /** Only for Admin */
+  isAdmin?: boolean;
 }
 const Messages = (props: MessagesProps) => {
-  const { loading, conversations } = props;
+  const { loading, conversations, isAdmin } = props;
   return (
     <section className="mt-10">
       {loading ? (
         <MessagesLayoutSkeleton />
       ) : (
         conversations.map((conversation, i) => (
-          <Message key={i} {...conversation} />
+          <Message key={i} {...conversation} isAdmin={isAdmin} />
         ))
       )}
     </section>

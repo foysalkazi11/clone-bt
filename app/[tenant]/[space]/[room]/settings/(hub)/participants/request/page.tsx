@@ -3,12 +3,7 @@
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import FilterWithInput from "@atomic/molecules/Filter/FilterWithInput/FilterWithInput.component";
 import Table from "@atomic/molecules/Table/Table.component";
-import {
-  faArrowLeftLong,
-  faFolders,
-  faMessagePen,
-  faSack,
-} from "@fortawesome/pro-light-svg-icons";
+import { faArrowLeftLong, faSack } from "@fortawesome/pro-light-svg-icons";
 import React, { useMemo, useState } from "react";
 
 import styles from "./page.module.scss";
@@ -20,39 +15,52 @@ import {
   SortingState,
   createColumnHelper,
 } from "@tanstack/react-table";
-import { useQuery } from "@apollo/client";
-import { GET_SPACE_INVITE_INFO } from "@graphql/invited.graphql";
+import { useMutation, useQuery } from "@apollo/client";
+import { InviteType, RequestsQuery } from "@type/graphql";
 import {
-  GetSpaceInviteInfoQuery,
-  InviteType,
-  RequestsQuery,
-} from "@type/graphql";
-import { useParams, useRouter } from "next/navigation";
+  useParams,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 import RowSelect from "@atomic/molecules/Table/partials/RowSelect/RowSelect.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import {
   faCommentLines,
   faEllipsisV,
+  faThumbsDown,
+  faThumbsUp,
 } from "@fortawesome/pro-regular-svg-icons";
 import Panel from "@atomic/molecules/Panel/Panel.component";
-import { Streams } from "@atomic/organism/Streams/Streams.component";
 import MessageThread from "@atomic/templates/messages/thread/Thread.template";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import ConversationPage from "@atomic/pages/direct-message";
 import Messages from "@atomic/pages/direct-message/partials/Messages";
 import { GET_REQUESTING_PARTICIPANTS } from "@graphql/participant.graphql";
 import { format } from "date-fns";
 import { SPACE_ICON } from "data/spaces";
 import TippyTooltip from "library/tippy";
 import Link from "next/link";
-import { link } from "fs";
 import getLocation from "./utils/getLocation";
+import Menu from "@atomic/atoms/Menu/Menu.component";
+import {
+  GET_ADMIN_ID,
+  ACCEPT_JOIN_REQUEST,
+  CANCEL_JOIN_REQUEST,
+} from "@graphql/component/Authorization.graphql";
+import { GET_CONVERSATION } from "@graphql/direct-message.graphql";
+import ToggleMenu from "../partials/ToggleMenu";
+import useStartConversation from "hooks/api/direct-message/useStartConversation";
 
 export type TRequestList = RequestsQuery["getInviteInfo"]["invites"][number];
 
 const InvitedList = ({ params }: PageProps) => {
   const { space } = params;
+
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const chatId = searchParams.get("chatId");
 
   const [showMessages, setShowMessages] = useState(false);
   const [searchInput, setSearchInput] = useState("");
@@ -66,6 +74,26 @@ const InvitedList = ({ params }: PageProps) => {
 
   const spaceId = params?.space !== "home" ? params?.space : "";
 
+  const { data: admin } = useQuery(GET_ADMIN_ID, {
+    variables: {
+      input: {
+        spaceId: params.space,
+      },
+    },
+  });
+
+  const { data: conversations } = useQuery(GET_CONVERSATION, {
+    variables: {
+      input: {
+        space: space,
+        room: params.room,
+        adminContextId: admin?.getAdminChatReference,
+        limit: 10,
+        nextToken: "",
+      },
+    },
+  });
+
   const { data } = useQuery(GET_REQUESTING_PARTICIPANTS, {
     variables: {
       input: {
@@ -77,8 +105,6 @@ const InvitedList = ({ params }: PageProps) => {
   });
   const requests: TRequestList[] = data?.getInviteInfo.invites || [];
   const total = 20;
-
-  const router = useRouter();
 
   const toggleFilterPanel = () => {
     setIsOpenFilterPanel(!isOpenFilterPanel);
@@ -109,6 +135,7 @@ const InvitedList = ({ params }: PageProps) => {
       }}
     >
       <div className={styles.settings}>
+        <ToggleMenu />
         <div className={styles.settings__header}>
           <div className={styles.settings__headerLeft}>
             <FilterWithInput
@@ -117,13 +144,6 @@ const InvitedList = ({ params }: PageProps) => {
               handleFilterButtonClick={toggleFilterPanel}
             />
           </div>
-          <button
-            className={styles.settings__button}
-            onClick={() => router.back()}
-          >
-            <Icon icon={faArrowLeftLong} />
-            <p className={styles.settings__button__text}>Participants</p>
-          </button>
         </div>
         <Table
           table={table}
@@ -138,15 +158,30 @@ const InvitedList = ({ params }: PageProps) => {
         icon={faCommentLines}
         direction="right"
         open={showMessages}
-        onToggle={() => setShowMessages((prev) => !prev)}
+        onToggle={() => {
+          setShowMessages((prev) => !prev);
+          if (showMessages) {
+            router.push(pathname);
+          }
+        }}
       >
-        <Actionbar title="Admin Stream" />
-        <Messages loading={false} conversations={[]} />
-        {/* <div className={styles.thread}>
-          <div className={styles.thread__container}>
-            <MessageThread />
+        <Actionbar
+          title="Admin Stream"
+          {...(chatId ? { onBack: () => pathname } : {})}
+        />
+        {searchParams.get("chatId") ? (
+          <div className={styles.thread}>
+            <div className={styles.thread__container}>
+              <MessageThread />
+            </div>
           </div>
-        </div> */}
+        ) : (
+          <Messages
+            isAdmin
+            loading={false}
+            conversations={conversations?.listChatData.participants || []}
+          />
+        )}
       </Panel>
     </SettingPageWrapper>
   );
@@ -240,19 +275,69 @@ const REQUESTS_COLUMN = [
     header: () => "Status",
   }),
   columnHelper.accessor("userId._id", {
-    enableSorting: false,
     cell: (info) => {
-      return <IconButton icon={faCommentLines} />;
+      const { startConversation } = useStartConversation();
+      return (
+        <IconButton
+          icon={faCommentLines}
+          onClick={() => startConversation([])}
+        />
+      );
     },
     header: () => "",
     size: 50,
   }),
   columnHelper.accessor("_id", {
-    enableSorting: false,
-    cell: (info) => {
-      return <IconButton icon={faEllipsisV} />;
-    },
     header: () => "",
     size: 50,
+    cell: (info) => {
+      const [approve] = useMutation(ACCEPT_JOIN_REQUEST);
+      const [decline] = useMutation(CANCEL_JOIN_REQUEST);
+      return (
+        <Menu
+          items={[
+            {
+              title: "Approve",
+              icon: faThumbsUp,
+              handler(value) {
+                approve({
+                  variables: {
+                    input: {
+                      spaceId: info.row.original.spaceId?.slug || "",
+                      userId: info.row.original.userId._id,
+                      mediaId: info.row.original.mediaId?._id,
+                      roomId: info.row.original.roomId?.slug,
+                      shelfId: info.row.original.shelfId?._id,
+                    },
+                  },
+                });
+              },
+            },
+            {
+              title: "Decline",
+              icon: faThumbsDown,
+              handler(value) {
+                decline({
+                  variables: {
+                    input: {
+                      inviteType: info.row.original.inviteType,
+                      spaceId: info.row.original.spaceId?.slug || "",
+                      mediaId: info.row.original.mediaId?._id,
+                      roomId: info.row.original.roomId?.slug,
+                      shelfId: info.row.original.shelfId?._id,
+                    },
+                  },
+                });
+              },
+            },
+          ]}
+        >
+          <IconButton icon={faEllipsisV} />
+        </Menu>
+      );
+    },
   }),
 ];
+
+// acceptRequestAccess
+// cancelRequestSpaceAccess
