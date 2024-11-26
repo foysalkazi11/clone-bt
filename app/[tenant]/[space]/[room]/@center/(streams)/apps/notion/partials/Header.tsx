@@ -59,7 +59,7 @@ const Header = ({ pageId, workspace }: HeaderProps) => {
                       headers: {
                         Authorization: token,
                         Tenant: tenant,
-                        "x-service-app-id": workspace,
+                        "x-service-account-id": workspace,
                       },
                     },
                   )
@@ -90,7 +90,7 @@ const Header = ({ pageId, workspace }: HeaderProps) => {
                     headers: {
                       Authorization: token,
                       Tenant: tenant,
-                      "x-service-app-id": workspace,
+                      "x-service-account-id": workspace,
                     },
                   },
                 )

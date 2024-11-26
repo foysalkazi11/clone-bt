@@ -3,7 +3,7 @@ import axios from "library/axios";
 import React, { useCallback, useEffect, useState } from "react";
 
 export interface Account {
-  appId: string;
+  accountId: string;
   appName: string;
 }
 interface IUseAccount {

@@ -17,6 +17,7 @@ const NotionIntegration = () => {
           "/notion/auth/session",
           {
             code,
+            appId: sessionStorage.getItem("appSettingId"),
           },
           {
             headers: {
