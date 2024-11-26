@@ -49,3 +49,9 @@ export const MODIFY_INSTALLED_APP = gql(`
     }
   }
 `);
+
+export const UNINSTALL_APPS = gql(`
+  mutation DeleteAnApplicationForUser($appId: String!) {
+    deleteAnApplicationForUser(appId: $appId)
+  }
+`);

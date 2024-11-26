@@ -26,6 +26,8 @@ const documents = {
     types.AppDetailsDocument,
   "\n  mutation UpdateAnApplicationSettingForUser($input: EditApplicationSetting!) {\n    updateAnApplicationSettingForUser(input: $input) {\n      ...ApplicationSetting\n    }\n  }\n":
     types.UpdateAnApplicationSettingForUserDocument,
+  "\n  mutation DeleteAnApplicationForUser($appId: String!) {\n    deleteAnApplicationForUser(appId: $appId)\n  }\n":
+    types.DeleteAnApplicationForUserDocument,
   "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n     coverImage\n      images\n      averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    author {\n      displayName\n      image\n    }\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n":
     types.BlogFragmentDoc,
   "\n  mutation CreateBlog(\n    $space: String!\n    $archive: ID!\n    $title: String!\n    $body: String\n    $description: String\n  ) {\n    createNewSpaceBlog(\n      input: {\n        spaceSlug: $space\n        title: $title\n        body: $body\n        description: $description\n        archiveId: $archive\n      }\n    ) {\n      ...Blog\n    }\n  }\n":
@@ -58,9 +60,9 @@ const documents = {
     types.GetAdminIdDocument,
   "\n  mutation JoinSpaceRequest($input: RequestAccessInput!) {\n    requestSpaceAccess(input: $input)\n  }\n":
     types.JoinSpaceRequestDocument,
-  "\n  mutation AcceptRequestAccess($input: AcceptRequestAccessInput!) {\n    acceptRequestAccess(input: $input)\n  }\n":
+  "\n  mutation AcceptRequestAccess($inviteId: String!) {\n    acceptRequestAccess(inviteId: $inviteId)\n  }\n":
     types.AcceptRequestAccessDocument,
-  "\n  mutation CancelRequestSpaceAccess($input: RequestAccessInput!) {\n    cancelRequestSpaceAccess(input: $input)\n  }\n":
+  "\n  mutation CancelRequestSpaceAccess($inviteId: String!) {\n    cancelRequestSpaceAccess(inviteId: $inviteId)\n  }\n":
     types.CancelRequestSpaceAccessDocument,
   "\n  query GetAllFavoriteEntities($input: GetSpaceInput!) {\n    getAllFavoriteEntities(input: $input) {\n      entities {\n        _id\n        name\n        slug\n        entityType\n        spaceType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n          slug\n          name\n          _id\n        }\n        space {\n          _id\n          slug\n          name\n        }\n      }\n      total\n    }\n  }\n":
     types.GetAllFavoriteEntitiesDocument,
@@ -374,6 +376,12 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
+  source: "\n  mutation DeleteAnApplicationForUser($appId: String!) {\n    deleteAnApplicationForUser(appId: $appId)\n  }\n",
+): (typeof documents)["\n  mutation DeleteAnApplicationForUser($appId: String!) {\n    deleteAnApplicationForUser(appId: $appId)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
   source: "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n     coverImage\n      images\n      averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    author {\n      displayName\n      image\n    }\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n",
 ): (typeof documents)["\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n     coverImage\n      images\n      averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    author {\n      displayName\n      image\n    }\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n"];
 /**
@@ -470,14 +478,14 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation AcceptRequestAccess($input: AcceptRequestAccessInput!) {\n    acceptRequestAccess(input: $input)\n  }\n",
-): (typeof documents)["\n  mutation AcceptRequestAccess($input: AcceptRequestAccessInput!) {\n    acceptRequestAccess(input: $input)\n  }\n"];
+  source: "\n  mutation AcceptRequestAccess($inviteId: String!) {\n    acceptRequestAccess(inviteId: $inviteId)\n  }\n",
+): (typeof documents)["\n  mutation AcceptRequestAccess($inviteId: String!) {\n    acceptRequestAccess(inviteId: $inviteId)\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation CancelRequestSpaceAccess($input: RequestAccessInput!) {\n    cancelRequestSpaceAccess(input: $input)\n  }\n",
-): (typeof documents)["\n  mutation CancelRequestSpaceAccess($input: RequestAccessInput!) {\n    cancelRequestSpaceAccess(input: $input)\n  }\n"];
+  source: "\n  mutation CancelRequestSpaceAccess($inviteId: String!) {\n    cancelRequestSpaceAccess(inviteId: $inviteId)\n  }\n",
+): (typeof documents)["\n  mutation CancelRequestSpaceAccess($inviteId: String!) {\n    cancelRequestSpaceAccess(inviteId: $inviteId)\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

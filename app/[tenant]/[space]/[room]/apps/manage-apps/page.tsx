@@ -18,11 +18,13 @@ import {
   GET_ALL_INSTALLED_APPS,
   GET_RECOMMENDED_APPS,
   MODIFY_INSTALLED_APP,
+  UNINSTALL_APPS,
 } from "@graphql/apps.graphql";
 
 import { useSpace } from "context/Space.context";
 import useInstallApps from "../[app]/hooks/useInstallApps";
 import { InstalledAppsQuery } from "@type/graphql";
+import Link from "next/link";
 
 const ManageApps = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -67,7 +69,12 @@ const InstalledApps = () => {
       },
     },
   });
+
+  const navigate = useNavigation();
   const [modifyApp] = useMutation(MODIFY_INSTALLED_APP);
+  const [uninstallApp] = useMutation(UNINSTALL_APPS, {
+    refetchQueries: [GET_RECOMMENDED_APPS],
+  });
 
   if (data?.getAllInstalledApps.length === 0) return null;
 
@@ -120,16 +127,9 @@ const InstalledApps = () => {
   };
 
   const onDeleteApp = (appId: string) => {
-    modifyApp({
+    uninstallApp({
       variables: {
-        input: {
-          appSettingId: appId,
-          spaceId: id,
-          data: {
-            isTurnedOn: false,
-            isInstalled: false,
-          },
-        },
+        appId,
       },
       update: (cache) => {
         cache.modify({
@@ -146,24 +146,6 @@ const InstalledApps = () => {
               input: {
                 spaceId: id,
                 filterOnlyActiveOnes: true,
-              },
-            },
-          },
-          (data) => {
-            return {
-              ...data,
-              getAllInstalledApps:
-                data?.getAllInstalledApps.filter((app) => app._id !== appId) ||
-                [],
-            };
-          },
-        );
-        cache.updateQuery(
-          {
-            query: GET_ALL_INSTALLED_APPS,
-            variables: {
-              input: {
-                spaceId: id,
               },
             },
           },
@@ -202,7 +184,14 @@ const InstalledApps = () => {
                       icon={faTrash}
                       onClick={() => onDeleteApp(_id)}
                     />
-                    <IconButton icon={faTools} />
+                    <Link
+                      href={navigate.toSpace({
+                        page: routes.library.apps,
+                        extension: [app.slug, "configure"],
+                      })}
+                    >
+                      <IconButton icon={faTools} />
+                    </Link>
                   </span>
                   <Togglebutton
                     size={40}

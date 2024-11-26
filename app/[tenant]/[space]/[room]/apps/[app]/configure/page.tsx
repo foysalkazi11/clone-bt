@@ -8,7 +8,7 @@ import React, { Fragment } from "react";
 import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faEllipsisV, faPlus } from "@fortawesome/pro-regular-svg-icons";
-import { faEnvelope } from "@fortawesome/pro-light-svg-icons";
+import { faEnvelope, faTrash } from "@fortawesome/pro-light-svg-icons";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -17,6 +17,9 @@ import { useQuery } from "@apollo/client";
 import { GET_APP_INFO } from "@graphql/apps.graphql";
 import { ApplicationFragment } from "@type/graphql";
 import useAccounts from "../hooks/useAccounts";
+import Menu from "@atomic/atoms/Menu/Menu.component";
+import axios from "library/axios";
+import { useUser } from "context/Auth.context";
 
 const ConfigureApp = ({ params }: { params: { app: string } }) => {
   const { app } = params;
@@ -107,9 +110,25 @@ const Settings = (
   },
 ) => {
   const { users, setUsers, _id, name, slug } = props;
+
+  const { id, token } = useUser();
   const onInstallApp = useInstallApps((account) => {
     setUsers((prev) => [...prev, account]);
   });
+
+  const deleteAccount = async (accountId: string) => {
+    await axios.delete("app/account", {
+      headers: {
+        Authorization: token,
+      },
+      data: {
+        userId: id,
+        accountId,
+      },
+    });
+    setUsers((prev) => prev.filter((user) => user.accountId !== accountId));
+  };
+
   return (
     <section className={styles.settings}>
       <button
@@ -125,7 +144,17 @@ const Settings = (
               <Icon icon={faEnvelope} color="secondary" size={20} />
               {user.appName}
             </h3>
-            <IconButton icon={faEllipsisV} />
+            <Menu
+              items={[
+                {
+                  title: "Remove",
+                  icon: faTrash,
+                  handler: () => deleteAccount(user.accountId),
+                },
+              ]}
+            >
+              <IconButton icon={faEllipsisV} />
+            </Menu>
           </li>
         ))}
       </ul>
