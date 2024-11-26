@@ -5,6 +5,7 @@ import ThemeProvider from "context/Theme.context";
 import { getClient } from "library/apollo/server";
 import { Metadata, ResolvingMetadata } from "next";
 import React, { Fragment } from "react";
+import MeetupContextProvider from "context/Meetup.context";
 interface TenantLayoutProps {
   params: {
     tenant: string;
@@ -36,8 +37,10 @@ const TenantLayout = async ({
       <TenantProvider slug={tenant} tenant={result}>
         <ThemeProvider>
           <NotificationProvider>
-            {header}
-            {children}
+            <MeetupContextProvider>
+              {header}
+              {children}
+            </MeetupContextProvider>
           </NotificationProvider>
         </ThemeProvider>
       </TenantProvider>
