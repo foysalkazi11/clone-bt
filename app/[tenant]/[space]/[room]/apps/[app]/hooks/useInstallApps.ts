@@ -78,7 +78,9 @@ const useInstallApps = (onInstall?: (app: Account) => void) => {
       if (event.origin === expectedOrigin) {
         const { type, success, data, error } = event.data as FrameMessage;
         if (!success) return console.log(error.message);
-
+        if (onInstall && data) {
+          return onInstall(data);
+        }
         const appId = sessionStorage.getItem("appSettingId");
         if (!appId) return;
         await installApp({
@@ -103,9 +105,6 @@ const useInstallApps = (onInstall?: (app: Account) => void) => {
                 extension: [slug, "configure"],
               }),
             );
-            if (onInstall && data) {
-              onInstall(data);
-            }
           })
           .finally(() => {
             sessionStorage.removeItem("appSettingId");
