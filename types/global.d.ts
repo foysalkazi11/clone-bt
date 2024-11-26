@@ -4,6 +4,7 @@ import {
   JoinDateFilterObject,
 } from "@type/graphql";
 import { TSpaceType } from "data/menu";
+import { Account } from "";
 
 declare global {
   type Dispatch<T> = SetState<SetStateAction<T>>;
@@ -61,10 +62,14 @@ declare global {
     onBlur?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   };
 
+  interface Account {
+    accountId: string;
+    appName: string;
+  }
   type FrameMessage = {
     type: "Notion" | "Google_Drive";
     error: any | null;
-    data: any | null;
+    data: Account | null;
     success: boolean;
   };
 }

@@ -16,13 +16,13 @@ import useInstallApps from "../hooks/useInstallApps";
 import { useQuery } from "@apollo/client";
 import { GET_APP_INFO } from "@graphql/apps.graphql";
 import { ApplicationFragment } from "@type/graphql";
-import useAccounts, { Account } from "../hooks/useAccounts";
+import useAccounts from "../hooks/useAccounts";
 
 const ConfigureApp = ({ params }: { params: { app: string } }) => {
   const { app } = params;
   const navigation = useNavigation();
 
-  const users = useAccounts({
+  const [users, setUsers] = useAccounts({
     slug: app,
   });
   const { data, loading } = useQuery(GET_APP_INFO, {
@@ -60,7 +60,9 @@ const ConfigureApp = ({ params }: { params: { app: string } }) => {
           { label: "About", content: <About {...appData} /> },
           {
             label: "Settings",
-            content: <Settings users={users} {...appData} />,
+            content: (
+              <Settings users={users} setUsers={setUsers} {...appData} />
+            ),
           },
           { label: "Access & Security", content: <Security /> },
         ]}
@@ -98,20 +100,27 @@ const About = (props: ApplicationFragment) => {
   );
 };
 
-const Settings = (props: ApplicationFragment & { users: Account[] }) => {
-  const { users, name, slug } = props;
-  const onInstallApp = useInstallApps();
+const Settings = (
+  props: ApplicationFragment & {
+    users: Account[];
+    setUsers: Dispatch<Account[]>;
+  },
+) => {
+  const { users, setUsers, _id, name, slug } = props;
+  const onInstallApp = useInstallApps((account) => {
+    setUsers((prev) => [...prev, account]);
+  });
   return (
     <section className={styles.settings}>
       <button
         className={styles.settings__add}
-        onClick={() => onInstallApp({ name, slug })}
+        onClick={() => onInstallApp({ id: _id, name, slug })}
       >
         <Icon icon={faPlus} color="secondary" /> Add a {name}
       </button>
       <ul className={styles.settings__users}>
         {users.map((user) => (
-          <li key={user.appId}>
+          <li key={user.accountId}>
             <h3>
               <Icon icon={faEnvelope} color="secondary" size={20} />
               {user.appName}

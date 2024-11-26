@@ -38,7 +38,7 @@ const NotionDefault = () => {
   const [pages, setPages] = useState<IPages[]>([]);
   const searchParams = useSearchParams();
 
-  const accounts = useAccounts({
+  const [accounts] = useAccounts({
     slug: NOTION.id,
     onCompleted(accounts) {
       onChangeAccount(accounts[0].accountId);

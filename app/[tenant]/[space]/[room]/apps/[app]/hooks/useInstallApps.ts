@@ -14,7 +14,7 @@ import { useParams, useRouter } from "next/navigation";
 import React, { useCallback, useEffect } from "react";
 import routes from "routes";
 
-const useInstallApps = () => {
+const useInstallApps = (onInstall?: (app: Account) => void) => {
   const { id } = useSpace();
   const { token } = useUser();
   const { tenant } = useParams<Params>();
@@ -26,7 +26,7 @@ const useInstallApps = () => {
   });
 
   const onInstallApp = async (app: {
-    id?: string;
+    id: string;
     name: string;
     slug: string;
   }) => {
@@ -55,7 +55,6 @@ const useInstallApps = () => {
       const popupWindow = window.open(url, title, features);
 
       if (popupWindow) {
-        window.addEventListener("message", handlePopupMessage);
         popupWindow.onload = function () {
           // Access the document of the new window
           let body = popupWindow.document.body;
@@ -67,6 +66,8 @@ const useInstallApps = () => {
           // Resize the window based on content size
           popupWindow.resizeTo(contentWidth, contentHeight);
         };
+
+        window.addEventListener("message", handlePopupMessage);
       }
     }
   };
@@ -77,6 +78,7 @@ const useInstallApps = () => {
       if (event.origin === expectedOrigin) {
         const { type, success, data, error } = event.data as FrameMessage;
         if (!success) return console.log(error.message);
+
         const appId = sessionStorage.getItem("appSettingId");
         if (!appId) return;
         await installApp({
@@ -101,6 +103,9 @@ const useInstallApps = () => {
                 extension: [slug, "configure"],
               }),
             );
+            if (onInstall && data) {
+              onInstall(data);
+            }
           })
           .finally(() => {
             sessionStorage.removeItem("appSettingId");
@@ -109,7 +114,7 @@ const useInstallApps = () => {
         console.error("Origin mismatch: Ignoring message");
       }
     },
-    [id, installApp, navigation, router],
+    [id, installApp, navigation, onInstall, router],
   );
 
   useEffect(() => {
