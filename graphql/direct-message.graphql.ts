@@ -171,12 +171,6 @@ export const GET_CHAT_USERS = gql(`
   }
 `);
 
-export const CONVERSATION_START = gql(`
-  mutation StartChat($input: CreateNewChatInput!) {
-    createNewChat(input: $input)
-  }
-`);
-
 export const START_CONVERSATION = gql(`
   mutation StartChat($input: CreateNewChatInput!) {
     createNewChat(input: $input)

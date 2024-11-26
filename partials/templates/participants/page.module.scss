@@ -1,6 +1,7 @@
 @import "mixins";
-.participantContainer {
-  // @include adminWrapperMiddlePortion;
+
+.tabs {
+  @include flex(center);
 }
 
 .close {

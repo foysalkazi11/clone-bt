@@ -13,17 +13,19 @@ import routes from "routes";
 import Link from "next/link";
 import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import AvatarGrid from "@atomic/atoms/Avatar/AvatarGrid.component";
 
 export type Conversation =
   DirectConversationsQuery["listChatData"]["participants"][number];
-const Message = (message: Conversation) => {
-  const { chatId, chatInfo, createdAt, senderId, plainContent } = message;
+const Message = (message: Conversation & { isAdmin?: boolean }) => {
+  const { chatId, chatInfo, createdAt, senderId, plainContent, isAdmin } =
+    message;
   const { userList, chatUserName } = chatInfo!;
 
   const { id } = useUser();
   const navigation = useNavigation();
+  const pathname = usePathname();
   const { profile } = useParams<{ profile: string }>();
 
   const date = getDateDistance(createdAt);
@@ -31,10 +33,14 @@ const Message = (message: Conversation) => {
   const conversationStatus = true;
   return (
     <Link
-      href={navigation.toSpace({
-        page: routes.library.messages,
-        extension: [chatId!],
-      })}
+      href={
+        isAdmin
+          ? `${pathname}/?chatId=${chatId}`
+          : navigation.toSpace({
+              page: routes.library.messages,
+              extension: [chatId!],
+            })
+      }
     >
       <article
         className={`${styles.message} ${profile === chatId ? styles["message--active"] : ""}`}

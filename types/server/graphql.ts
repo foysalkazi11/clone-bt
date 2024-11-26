@@ -46,6 +46,7 @@ export type AcceptTenantInviteInput = {
 };
 
 export enum AccessStatus {
+  Decline = "DECLINE",
   Enter = "ENTER",
   Join = "JOIN",
   Joined = "JOINED",
@@ -114,6 +115,12 @@ export type AddToFavoriteListInput = {
   page?: InputMaybe<Scalars["Int"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
+};
+
+export type AdminChatReferenceContext = {
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type ApplicationEditData = {
@@ -298,6 +305,7 @@ export type ChatUserProfileInput = {
 };
 
 export type ChatUsersQueryInput = {
+  adminContextId?: InputMaybe<Scalars["String"]["input"]>;
   limit: Scalars["Int"]["input"];
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   notSeenOnly?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -1707,6 +1715,7 @@ export type RequestAccessInput = {
 };
 
 export type RequestShelfAccessInput = {
+  inviteType?: InputMaybe<InviteType>;
   mediaId?: InputMaybe<Scalars["String"]["input"]>;
   shelfId: Scalars["String"]["input"];
 };
@@ -2522,6 +2531,33 @@ export type ViewItemsInAUserGroupQuery = {
       role?: RoleType | null;
     }>;
   };
+};
+
+export type GetAdminIdQueryVariables = Exact<{
+  input: AdminChatReferenceContext;
+}>;
+
+export type GetAdminIdQuery = {
+  __typename?: "Query";
+  getAdminChatReference: string;
+};
+
+export type JoinSpaceRequestMutationVariables = Exact<{
+  input: RequestAccessInput;
+}>;
+
+export type JoinSpaceRequestMutation = {
+  __typename?: "Mutation";
+  requestSpaceAccess: string;
+};
+
+export type AcceptRequestAccessMutationVariables = Exact<{
+  input: AcceptRequestAccessInput;
+}>;
+
+export type AcceptRequestAccessMutation = {
+  __typename?: "Mutation";
+  acceptRequestAccess: string;
 };
 
 export type CancelRequestSpaceAccessMutationVariables = Exact<{
@@ -5386,7 +5422,7 @@ export type RequestsQuery = {
     invites: Array<{
       __typename?: "Invite";
       _id?: string | null;
-      joinDate?: any | null;
+      createdAt?: any | null;
       inviteType: InviteType;
       status: string;
       userId: {
@@ -6681,6 +6717,7 @@ export type RecommendedSpaceListQuery = {
     __typename?: "SpacesWithPagination";
     spaces: Array<{
       __typename?: "Space";
+      accessStatus?: AccessStatus | null;
       description?: string | null;
       _id: string;
       name: string;
@@ -6692,15 +6729,6 @@ export type RecommendedSpaceListQuery = {
       } | null;
     }>;
   };
-};
-
-export type JoinSpaceRequestMutationVariables = Exact<{
-  input: RequestAccessInput;
-}>;
-
-export type JoinSpaceRequestMutation = {
-  __typename?: "Mutation";
-  requestSpaceAccess: string;
 };
 
 export type CreateTenantMutationVariables = Exact<{
@@ -13424,6 +13452,147 @@ export const ViewItemsInAUserGroupDocument = {
   ViewItemsInAUserGroupQuery,
   ViewItemsInAUserGroupQueryVariables
 >;
+export const GetAdminIdDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAdminId" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "AdminChatReferenceContext" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAdminChatReference" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetAdminIdQuery, GetAdminIdQueryVariables>;
+export const JoinSpaceRequestDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "JoinSpaceRequest" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "RequestAccessInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "requestSpaceAccess" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  JoinSpaceRequestMutation,
+  JoinSpaceRequestMutationVariables
+>;
+export const AcceptRequestAccessDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "AcceptRequestAccess" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "AcceptRequestAccessInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "acceptRequestAccess" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  AcceptRequestAccessMutation,
+  AcceptRequestAccessMutationVariables
+>;
 export const CancelRequestSpaceAccessDocument = {
   kind: "Document",
   definitions: [
@@ -19250,6 +19419,10 @@ export const RequestsDocument = {
                       { kind: "Field", name: { kind: "Name", value: "_id" } },
                       {
                         kind: "Field",
+                        name: { kind: "Name", value: "createdAt" },
+                      },
+                      {
+                        kind: "Field",
                         name: { kind: "Name", value: "userId" },
                         selectionSet: {
                           kind: "SelectionSet",
@@ -19272,10 +19445,6 @@ export const RequestsDocument = {
                             },
                           ],
                         },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "joinDate" },
                       },
                       {
                         kind: "Field",
@@ -23422,6 +23591,10 @@ export const RecommendedSpaceListDocument = {
                       },
                       {
                         kind: "Field",
+                        name: { kind: "Name", value: "accessStatus" },
+                      },
+                      {
+                        kind: "Field",
                         name: { kind: "Name", value: "description" },
                       },
                       {
@@ -23479,54 +23652,6 @@ export const RecommendedSpaceListDocument = {
 } as unknown as DocumentNode<
   RecommendedSpaceListQuery,
   RecommendedSpaceListQueryVariables
->;
-export const JoinSpaceRequestDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "JoinSpaceRequest" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "input" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "RequestAccessInput" },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "requestSpaceAccess" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "input" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "input" },
-                },
-              },
-            ],
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  JoinSpaceRequestMutation,
-  JoinSpaceRequestMutationVariables
 >;
 export const CreateTenantDocument = {
   kind: "Document",

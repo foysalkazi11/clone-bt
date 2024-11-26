@@ -35,8 +35,6 @@ export const SPACE_DISCOVERY_FRAGMENT = gql(`
   }
 `);
 
-// getAHubSetting
-
 export const GET_SPACE_BY_ID = gql(`
   query Space($spaceId: String!) {
     getSpaceById(spaceId: $spaceId) {
@@ -301,6 +299,7 @@ export const GET_GLOBAL_SPACE_LIST = gql(`
     getAllSpaces(input: $input) {
       spaces {
         ...SpaceList
+        accessStatus
         description
         hubSettingInfo {
           settings {
@@ -309,11 +308,5 @@ export const GET_GLOBAL_SPACE_LIST = gql(`
         }
       }
     }
-  }
-`);
-
-export const JOIN_PRIVATE_SPACE_REQUEST = gql(`
-  mutation JoinSpaceRequest($input: RequestAccessInput!) {
-    requestSpaceAccess(input: $input)
   }
 `);

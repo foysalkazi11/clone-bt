@@ -98,13 +98,14 @@ export const GET_REQUESTING_PARTICIPANTS = gql(`
     getInviteInfo(input: $input) {
       invites {
         _id
+        createdAt
         userId {
           firstName
           lastName
           displayName
           _id
         }
-        joinDate
+        
         inviteType
         status
         shelfId {

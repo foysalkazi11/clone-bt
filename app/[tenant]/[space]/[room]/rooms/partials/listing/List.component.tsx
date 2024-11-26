@@ -33,9 +33,8 @@ import useDebounce from "hooks/useDebounce";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import { faEllipsisV, faUsers } from "@fortawesome/pro-regular-svg-icons";
 import RequestAccess from "@atomic/organism/Alert/RequestAccess.component";
-import { JOIN_PRIVATE_SPACE_REQUEST } from "@graphql/space.graphql";
 import { useRouter } from "next/navigation";
-import { CANCEL_JOIN_REQUEST } from "@graphql/component/Authorization.graphql";
+import { CANCEL_JOIN_REQUEST, SEND_JOIN_REQUEST } from "@graphql/component/Authorization.graphql";
 import TippyTooltip from "library/tippy";
 import { faInfoCircle, faLock } from "@fortawesome/pro-solid-svg-icons";
 
@@ -61,7 +60,7 @@ const RoomList = ({ showForm }: RoomListProps) => {
       input: { spaceId, filter: { searchTerm: query }, sortBy },
     },
   });
-  const [onRequestPrivate] = useMutation(JOIN_PRIVATE_SPACE_REQUEST);
+  const [onRequestPrivate] = useMutation(SEND_JOIN_REQUEST);
   const [onCancelRequest] = useMutation(CANCEL_JOIN_REQUEST);
 
   const showJoinRoomModal = (room: TRoom) => setRequestingRoom(room);
