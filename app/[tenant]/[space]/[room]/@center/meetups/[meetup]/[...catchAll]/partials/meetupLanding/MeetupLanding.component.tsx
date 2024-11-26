@@ -24,7 +24,12 @@ import { useAuthSession } from "hooks/api/useAuthSession";
 const MeetupLanding = () => {
   const today = new Date();
   const formattedDate = format(today, "MMM d, yyyy");
-  const { meetupId } = useMeetupContext();
+  const { meetupId, currentMeetups } = useMeetupContext();
+  // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
+  const currentMeetup = React.useMemo(
+    () => currentMeetups?.findMeetup(meetupId),
+    [currentMeetups, meetupId],
+  );
   const { handleJoinMeet, loading } = useJoinMeetup();
   const { idTokenString } = useAuthSession();
   const { slug: tenantId } = useTenant();
@@ -36,10 +41,10 @@ const MeetupLanding = () => {
         {formattedDate}
       </span>
       <h1 className={styles.meetupLandingContainer__title}>
-        Welcome to the Meetup!
+        {currentMeetup?.title}
       </h1>
       <p className={styles.meetupLandingContainer__description}>
-        This is a sample meetup landing page of current meetup.
+        {currentMeetup?.description}
       </p>
       <div className={styles.meetupLandingContainer__joinBtn}>
         <Button disabled={loading} onClick={handleJoinMeet} butSize="lg">

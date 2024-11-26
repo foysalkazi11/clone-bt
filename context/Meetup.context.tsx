@@ -21,6 +21,7 @@ interface IMeetupContext {
   currentMeetups: {
     meetups: AVMeetup[];
     setMeetups: React.Dispatch<React.SetStateAction<AVMeetup[]>>;
+    findMeetup: (meetupId: string) => AVMeetup | undefined | null;
   };
 }
 const MeetupContext = createContext<IMeetupContext>({
@@ -31,6 +32,7 @@ const MeetupContext = createContext<IMeetupContext>({
   currentMeetups: {
     meetups: [],
     setMeetups: () => {},
+    findMeetup: () => null,
   },
 });
 
@@ -58,13 +60,14 @@ const MeetupContextProvider: React.FC<{
     isPreviewed: false,
     isJoined: false,
   });
+  const [currentMeetups, setCurrentMeetups] = React.useState<AVMeetup[]>([]);
 
   const { tenant, meetup, space, room } = useParams();
   const isMeetup = meetup ? meetup !== "meetup" : false;
   //   if (!idTokenString) return children;
   const { service } = useMeetup();
   const isRoom = room !== "room";
-  const [currentMeetups, setCurrentMeetups] = React.useState<AVMeetup[]>([]);
+
   const pathName = usePathname();
   const isMeetupPath = pathName.includes(`/meetups`);
 
@@ -201,6 +204,7 @@ const MeetupContextProvider: React.FC<{
         currentMeetups: {
           meetups: currentMeetups,
           setMeetups: setCurrentMeetups,
+          findMeetup,
         },
       }}
     >
