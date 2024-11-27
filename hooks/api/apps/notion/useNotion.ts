@@ -36,7 +36,9 @@ const useNotion = () => {
         if (!success) return console.log(error.message);
         if (type === "Notion") {
           // localStorage.setItem("notion_token", data.token);
-          cookie.set("notion_token", data.token, { sameSite: "strict" });
+          cookie.set("notion_token", data?.accountId || "", {
+            sameSite: "strict",
+          });
 
           router.push(
             navigation.toSpace({

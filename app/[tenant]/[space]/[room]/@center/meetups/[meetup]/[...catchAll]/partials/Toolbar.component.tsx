@@ -1,11 +1,14 @@
 import React, { useCallback } from "react";
 import styles from "./Toolbar.module.scss";
 import {
+  faCameraWeb,
+  faCameraWebSlash,
   faChalkboard,
   faCirclePause,
   faDesktop,
   faHorizontalRule,
   faMicrophone,
+  faMicrophoneSlash,
   faVideo,
 } from "@fortawesome/pro-solid-svg-icons";
 import {
@@ -21,7 +24,12 @@ import Tippy, { TippyPopover } from "library/tippy";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import useNavigation from "hooks/useNavigation";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import {
+  useParams,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation";
 import routes from "routes";
 import {
   MeetupParticipantProvider,
@@ -49,6 +57,7 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 
 import { ToolbarPositionType, useMeetupLayout } from "../layout";
 import { AVMeetupModeStatus } from "@av-meetup-core/enums";
+import { useMeetupContext } from "context/Meetup.context";
 
 const toolBoxMenus: {
   name: string;
@@ -105,6 +114,8 @@ const Toolbar = () => {
   const router = useRouter();
   const { meetup } = useParams();
   const { state, actions, service } = useMeetup();
+  const pathname = usePathname();
+
   // const isRoom = room !== "room";
   // const isMeetup = meetup ? meetup !== "meetup" : false;
   const handleUpdateMeetStatus = useUpdateMeetStatus();
@@ -114,6 +125,12 @@ const Toolbar = () => {
   const { state: participantState, actions: participantStateActions } =
     useMeetupParticipant();
   const { toolbarPosition, setToolbarPosition } = useMeetupLayout();
+  const { meetupId, currentMeetups } = useMeetupContext();
+  // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
+  const currentMeetup = React.useMemo(
+    () => currentMeetups?.findMeetup(meetupId),
+    [currentMeetups, meetupId],
+  );
   //console.log({ userInfo: participantState. });
   //console.log({ stateMeetup: state });
 
@@ -141,7 +158,10 @@ const Toolbar = () => {
       await actions.exitForAll((meetup as string) || "");
       await actions.disableCamera();
       await actions.disableMicrophone();
-      handleUpdateMeetStatus({ meetStatus: MeetStatusEnum.Closed });
+      handleUpdateMeetStatus({
+        createEditMeetStream: { meetStatus: MeetStatusEnum.Closed },
+        editId: (meetup as string) || "",
+      });
       // service?.updateMeetup({
       //   endTime: new Date(),
       //   id: (meetup as string) || "",
@@ -174,7 +194,7 @@ const Toolbar = () => {
     () => [
       {
         name: "Microphone",
-        icon: faMicrophone,
+        icon: state.isMicrophoneEnabled ? faMicrophone : faMicrophoneSlash,
         active: state.isMicrophoneEnabled,
         handler: () =>
           state.isMicrophoneEnabled
@@ -183,7 +203,7 @@ const Toolbar = () => {
       },
       {
         name: "Video",
-        icon: faVideo,
+        icon: state.isCameraEnabled ? faCameraWeb : faCameraWebSlash,
         active: state.isCameraEnabled,
         handler: () =>
           state.isCameraEnabled
@@ -211,6 +231,7 @@ const Toolbar = () => {
         name: "Mirror",
         icon: faMirror,
         handler: mirrorRoute,
+        active: pathname.includes("/mirror"),
       },
       {
         name: "Pause",
@@ -223,6 +244,7 @@ const Toolbar = () => {
       state.isCameraEnabled,
       state.isScreenShared,
       mirrorRoute,
+      pathname,
       actions,
     ],
   );
@@ -278,6 +300,14 @@ const Toolbar = () => {
     }
     return className;
   }, [toolbarPosition]);
+
+  React.useEffect(() => {
+    if (currentMeetup?.status === AVMeetupModeStatus.Closed) {
+      console.log("Meeting closed");
+
+      leaveMeetup();
+    }
+  }, [currentMeetup?.status, leaveMeetup]);
 
   return (
     <div className={styles[`${toolbarClassName}`]}>

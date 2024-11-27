@@ -38,16 +38,19 @@ import { MeetStatusEnum } from "@type/graphql";
 import { calculateTimeDuration } from "utils/date/calculateTimeDuration";
 import { useMeetupContext } from "context/Meetup.context";
 import { addMinutes, format } from "date-fns";
+import { useToRemoveMeetupAndStream } from "hooks/api/meetup/useToCreateNewMeetup";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
+  updateEditMeetupId: (meetupId: string) => void;
 };
-const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
+const Meetups = ({
+  changePanel = () => {},
+  updateEditMeetupId = () => {},
+}: MeetupProps) => {
   const [toggler, setToggler] = useState(true);
-  const { actions, service } = useMeetup();
+
   const { currentMeetups } = useMeetupContext();
-  const { space, room } = useParams();
-  const isRoom = room !== "room";
 
   const menu: TMenu[] = useMemo(
     () => [
@@ -182,11 +185,14 @@ const Meetups = ({ changePanel = () => {} }: MeetupProps) => {
           {toggler ? (
             currentMeetups?.meetups?.map((meetup) => {
               return (
-                <SingleMeetup
-                  key={meetup.id}
-                  meetup={meetup}
-                  changePanel={changePanel}
-                />
+                meetup?.status !== AVMeetupModeStatus.Closed && (
+                  <SingleMeetup
+                    key={meetup.id}
+                    meetup={meetup}
+                    changePanel={changePanel}
+                    updateEditMeetupId={updateEditMeetupId}
+                  />
+                )
               );
             })
           ) : (
@@ -287,26 +293,44 @@ export const MeetUpStatus = ({
 
 type SingleMeetupProps = MeetupProps & { meetup: MeetupType };
 
-const SingleMeetup = ({ meetup }: SingleMeetupProps) => {
+const SingleMeetup = ({
+  meetup,
+  updateEditMeetupId = () => {},
+  changePanel = () => {},
+}: SingleMeetupProps) => {
   const { room, space } = useParams();
   const { toSpace } = useNavigation();
   const router = useRouter();
   const isRoom = room !== "room";
+  const handleRemoveMeetup = useToRemoveMeetupAndStream();
 
   const menu: TMenu[] = useMemo(
     () => [
       {
         title: "Edit",
         icon: faPenToSquare,
-        // handler: () => changePanel("createMeetupNow"),
+        handler: () => {
+          if (meetup.type === AVMeetupType.Meeting) {
+            updateEditMeetupId(meetup?.id || "");
+            changePanel("createMeetupNow");
+          }
+        },
       },
       {
         title: "Delete",
         icon: faTrash,
-        // handler: () => changePanel("scheduleMeetup"),
+        handler: () => {
+          handleRemoveMeetup((meetup?.id as string) || "");
+        },
       },
     ],
-    [],
+    [
+      changePanel,
+      handleRemoveMeetup,
+      meetup?.id,
+      meetup.type,
+      updateEditMeetupId,
+    ],
   );
 
   const handleRedirectMirrorPage = React.useCallback(

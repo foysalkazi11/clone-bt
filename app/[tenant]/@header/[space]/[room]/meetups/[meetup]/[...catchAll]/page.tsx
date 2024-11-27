@@ -1,11 +1,8 @@
 "use client";
-import Link from "next/link";
 import React, { useEffect, useState } from "react";
 
 import styles from "./page.module.scss";
 import imagePaths from "configs/images";
-import UserMenu from "@atomic/organism/UserMenu/User.component";
-import Breadcrumb from "@atomic/molecules/Breadcrumb/Breadcrumb.component";
 import TenantName from "app/[tenant]/@header/partials/TenantName";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useUser } from "context/Auth.context";
@@ -16,33 +13,39 @@ import {
   faRecordVinyl,
 } from "@fortawesome/pro-regular-svg-icons";
 import { AVMeetup } from "@av-meetup-core/types";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faCircle,
   faClock,
   faHourglassEnd,
   faStopwatch,
 } from "@fortawesome/pro-light-svg-icons";
-import { faCirclePause, faCircleStop } from "@fortawesome/pro-solid-svg-icons";
+import {
+  faCirclePause,
+  faCircleStop,
+  faCirclePlay,
+} from "@fortawesome/pro-solid-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
-import { TippyPopover } from "library/tippy";
 
 interface HeaderProps {
   params: Params;
 }
+
 type TMeetupTimer = "TIMER" | "CLOCK" | "DURATION";
 const MeetupHeader = ({ params }: HeaderProps) => {
   const { tenant } = params;
   const { id: user } = useUser();
-  const [meetupTimer, setMeetupTimer] = React.useState<TMeetupTimer>("TIMER");
+  const [meetupTimer, setMeetupTimer] = useLocalStorage<TMeetupTimer>(
+    "meetupTimer",
+    "DURATION",
+  );
   const { meetupId, currentMeetups, userMeetupStatus } = useMeetupContext();
   // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
   const currentMeetup = React.useMemo(
     () => currentMeetups?.findMeetup(meetupId),
     [currentMeetups, meetupId],
   );
-  console.log("running Meetups", currentMeetup);
+  // console.log("running Meetups", currentMeetup);
   const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
     useTimeTracker(currentMeetup?.startTime || new Date());
 
@@ -68,7 +71,7 @@ const MeetupHeader = ({ params }: HeaderProps) => {
       },
     ];
     return menu;
-  }, [meetupTimer]);
+  }, [meetupTimer, setMeetupTimer]);
 
   const showTimer = React.useMemo(() => {
     switch (meetupTimer) {
@@ -184,11 +187,20 @@ const Timer = ({
   return (
     <div className={`${styles.headerMiddleInfo__timerBox}`}>
       <span>{timer}</span>
+
+      <IconButton
+        size={24}
+        iconSize={24}
+        icon={faCircleStop}
+        variant="primary"
+        onClick={resetTimer}
+      />
+
       {timerRunning ? (
         <IconButton
           size={24}
           iconSize={24}
-          icon={faCircleStop}
+          icon={faCirclePause}
           variant="primary"
           onClick={toggleTimer}
         />
@@ -197,7 +209,7 @@ const Timer = ({
           size={24}
           iconSize={24}
           variant="primary"
-          icon={faCirclePause}
+          icon={faCirclePlay}
           onClick={toggleTimer}
         />
       )}
@@ -246,6 +258,7 @@ const Duration = ({
 };
 
 import { format, differenceInSeconds, addSeconds } from "date-fns";
+import useLocalStorage from "hooks/utils/useLocalStorage";
 
 const useTimeTracker = (startTime: Date) => {
   // const [timeData, setTimeData] = useState({
