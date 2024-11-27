@@ -33,7 +33,7 @@ export function CameraPreview(props: Props) {
 
   return (
     <>
-      {cameraTrack && (
+      {state.isCameraEnabled && (
         <VideoTrackView {...props} videoTrack={cameraTrack} />
       )}
     </>

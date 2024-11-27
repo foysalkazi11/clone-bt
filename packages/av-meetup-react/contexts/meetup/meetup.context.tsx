@@ -37,6 +37,7 @@ const defaultState: MeetupState = {
   layout: "",
   pinnedSpeakers: [],
   presenters: [],
+  inactivityDetected: false,
 };
 
 export interface MeetupContextType {
@@ -99,6 +100,12 @@ const defaultActions: MeetupActions = {
   },
   switchSpeakerDevice(deviceId: string) {
     console.log(deviceId);
+  },
+  stay() {
+    console.log("Stay");
+  },
+  leave() {
+    console.log("Leave");
   },
 };
 

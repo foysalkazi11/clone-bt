@@ -48,7 +48,7 @@ const Mirror = ({
       )}
 
       <div className={styles.mirrorContainer__imageContainer}>
-        {state.localTracks.length > 0 ? (
+        {state.isCameraEnabled ? (
           <CameraPreview
             // width={"100%"}
             // height={"32rem"}
