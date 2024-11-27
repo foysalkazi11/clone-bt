@@ -33,7 +33,7 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
     const data = await axios.get("notion/token", {
       headers: {
         Authorization: token,
-        "x-service-app-id": workspace,
+        "x-service-account-id": workspace,
       },
     });
     const notionToken = data.data.data.token;

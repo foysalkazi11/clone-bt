@@ -38,10 +38,10 @@ const NotionDefault = () => {
   const [pages, setPages] = useState<IPages[]>([]);
   const searchParams = useSearchParams();
 
-  const accounts = useAccounts({
+  const [accounts] = useAccounts({
     slug: NOTION.id,
     onCompleted(accounts) {
-      onChangeAccount(accounts[0].appId);
+      onChangeAccount(accounts[0].accountId);
     },
   });
 
@@ -55,7 +55,7 @@ const NotionDefault = () => {
       headers: {
         Authorization: token,
         Tenant: tenant,
-        "x-service-app-id": workspace,
+        "x-service-account-id": workspace,
       },
     });
     const pages: IPages[] = data.data;
@@ -93,7 +93,7 @@ const NotionDefault = () => {
           onChange={(e) => onChangeAccount(e.target.value)}
           options={accounts.map((user) => ({
             id: user.appName,
-            value: user.appId,
+            value: user.accountId,
           }))}
         />
         <hr />

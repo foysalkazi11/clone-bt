@@ -2,10 +2,6 @@ import { useUser } from "context/Auth.context";
 import axios from "library/axios";
 import React, { useCallback, useEffect, useState } from "react";
 
-export interface Account {
-  appId: string;
-  appName: string;
-}
 interface IUseAccount {
   slug: string;
   onCompleted?: (accounts: Account[]) => void;
@@ -30,7 +26,7 @@ const useAccounts = (props?: IUseAccount) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
-  return users;
+  return [users, setUsers] as const;
 };
 
 export default useAccounts;
