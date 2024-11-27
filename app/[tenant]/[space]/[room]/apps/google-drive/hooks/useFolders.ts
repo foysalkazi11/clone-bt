@@ -20,7 +20,7 @@ const useFolders = (email: string) => {
         headers: {
           Authorization: token,
           Tenant: tenant,
-          "x-service-app-id": email,
+          "x-service-account-id": email,
         },
       })
       .then((res) => {

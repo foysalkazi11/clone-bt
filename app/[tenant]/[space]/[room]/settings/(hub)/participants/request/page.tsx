@@ -155,6 +155,7 @@ const InvitedList = ({ params }: PageProps) => {
         float
         always
         width="200px"
+        className={styles.panel}
         icon={faCommentLines}
         direction="right"
         open={showMessages}
@@ -299,16 +300,10 @@ const REQUESTS_COLUMN = [
             {
               title: "Approve",
               icon: faThumbsUp,
-              handler(value) {
+              handler() {
                 approve({
                   variables: {
-                    input: {
-                      spaceId: info.row.original.spaceId?.slug || "",
-                      userId: info.row.original.userId._id,
-                      mediaId: info.row.original.mediaId?._id,
-                      roomId: info.row.original.roomId?.slug,
-                      shelfId: info.row.original.shelfId?._id,
-                    },
+                    inviteId: info.row.original._id ?? "",
                   },
                 });
               },
@@ -316,16 +311,10 @@ const REQUESTS_COLUMN = [
             {
               title: "Decline",
               icon: faThumbsDown,
-              handler(value) {
+              handler() {
                 decline({
                   variables: {
-                    input: {
-                      inviteType: info.row.original.inviteType,
-                      spaceId: info.row.original.spaceId?.slug || "",
-                      mediaId: info.row.original.mediaId?._id,
-                      roomId: info.row.original.roomId?.slug,
-                      shelfId: info.row.original.shelfId?._id,
-                    },
+                    inviteId: info.row.original._id ?? "",
                   },
                 });
               },

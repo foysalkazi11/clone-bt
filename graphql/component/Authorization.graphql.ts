@@ -13,13 +13,13 @@ export const SEND_JOIN_REQUEST = gql(`
 `);
 
 export const ACCEPT_JOIN_REQUEST = gql(`
-  mutation AcceptRequestAccess($input: AcceptRequestAccessInput!) {
-    acceptRequestAccess(input: $input)
+  mutation AcceptRequestAccess($inviteId: String!) {
+    acceptRequestAccess(inviteId: $inviteId)
   }
 `);
 
 export const CANCEL_JOIN_REQUEST = gql(`
-  mutation CancelRequestSpaceAccess($input: RequestAccessInput!) {
-    cancelRequestSpaceAccess(input: $input)
+  mutation CancelRequestSpaceAccess($inviteId: String!) {
+    cancelRequestSpaceAccess(inviteId: $inviteId)
   }
 `);

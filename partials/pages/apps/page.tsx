@@ -35,12 +35,6 @@ const AppsPage = ({ params }: { params: Params }) => {
   return (
     <Fragment>
       <Actionbar title="Apps">
-        <IconButton
-          icon={faPlus}
-          variant="outline"
-          className="mr-10"
-          onClick={() => navigation.back()}
-        />
         <Menu
           items={[
             {

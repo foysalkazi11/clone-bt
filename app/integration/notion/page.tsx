@@ -17,6 +17,7 @@ const NotionIntegration = () => {
           "/notion/auth/session",
           {
             code,
+            appId: sessionStorage.getItem("appSettingId"),
           },
           {
             headers: {
@@ -27,7 +28,7 @@ const NotionIntegration = () => {
         const message: FrameMessage = {
           type: "Notion",
           success: true,
-          data: { token: response.data.data.appName },
+          data: response.data.data,
           error: null,
         };
         window.opener.postMessage(message, window.location.origin);

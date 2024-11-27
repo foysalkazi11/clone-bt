@@ -123,6 +123,13 @@ export type AdminChatReferenceContext = {
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type ApplicationContextSettingInput = {
+  chatId?: InputMaybe<Scalars["String"]["input"]>;
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
+};
+
 export type ApplicationEditData = {
   authentication_url?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
@@ -992,6 +999,11 @@ export type GetAllSpaceRoomInput = {
   spaceId: Scalars["String"]["input"];
 };
 
+export type GetApplicationSettingIdInput = {
+  appId: Scalars["String"]["input"];
+  context: ApplicationContextSettingInput;
+};
+
 export type GetBreadCrumbInput = {
   bRoom?: InputMaybe<Scalars["ID"]["input"]>;
   chatId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1428,6 +1440,7 @@ export type MessageInput = {
   chatId?: InputMaybe<Scalars["ID"]["input"]>;
   content: Scalars["String"]["input"];
   files?: InputMaybe<Array<MediaFileInput>>;
+  inviteId?: InputMaybe<Scalars["ID"]["input"]>;
   isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
   linkUrls?: InputMaybe<Array<Scalars["String"]["input"]>>;
   mediaId?: InputMaybe<Scalars["String"]["input"]>;
@@ -2193,6 +2206,15 @@ export type AppDetailsQuery = {
   };
 };
 
+export type AppSettingIdQueryVariables = Exact<{
+  input: GetApplicationSettingIdInput;
+}>;
+
+export type AppSettingIdQuery = {
+  __typename?: "Query";
+  getApplicationSettingId: string;
+};
+
 export type UpdateAnApplicationSettingForUserMutationVariables = Exact<{
   input: EditApplicationSetting;
 }>;
@@ -2213,6 +2235,15 @@ export type UpdateAnApplicationSettingForUserMutation = {
       logo?: string | null;
     };
   };
+};
+
+export type DeleteAnApplicationForUserMutationVariables = Exact<{
+  appSettingId: Scalars["String"]["input"];
+}>;
+
+export type DeleteAnApplicationForUserMutation = {
+  __typename?: "Mutation";
+  deleteAnApplicationForUser: string;
 };
 
 export type BlogFragment = {
@@ -2552,7 +2583,7 @@ export type JoinSpaceRequestMutation = {
 };
 
 export type AcceptRequestAccessMutationVariables = Exact<{
-  input: AcceptRequestAccessInput;
+  inviteId: Scalars["String"]["input"];
 }>;
 
 export type AcceptRequestAccessMutation = {
@@ -2561,7 +2592,7 @@ export type AcceptRequestAccessMutation = {
 };
 
 export type CancelRequestSpaceAccessMutationVariables = Exact<{
-  input: RequestAccessInput;
+  inviteId: Scalars["String"]["input"];
 }>;
 
 export type CancelRequestSpaceAccessMutation = {
@@ -12261,6 +12292,51 @@ export const AppDetailsDocument = {
     },
   ],
 } as unknown as DocumentNode<AppDetailsQuery, AppDetailsQueryVariables>;
+export const AppSettingIdDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "AppSettingId" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetApplicationSettingIdInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getApplicationSettingId" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<AppSettingIdQuery, AppSettingIdQueryVariables>;
 export const UpdateAnApplicationSettingForUserDocument = {
   kind: "Document",
   definitions: [
@@ -12364,6 +12440,54 @@ export const UpdateAnApplicationSettingForUserDocument = {
 } as unknown as DocumentNode<
   UpdateAnApplicationSettingForUserMutation,
   UpdateAnApplicationSettingForUserMutationVariables
+>;
+export const DeleteAnApplicationForUserDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "DeleteAnApplicationForUser" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "appSettingId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "deleteAnApplicationForUser" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "appSettingId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "appSettingId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  DeleteAnApplicationForUserMutation,
+  DeleteAnApplicationForUserMutationVariables
 >;
 export const CreateBlogDocument = {
   kind: "Document",
@@ -13557,13 +13681,13 @@ export const AcceptRequestAccessDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "input" },
+            name: { kind: "Name", value: "inviteId" },
           },
           type: {
             kind: "NonNullType",
             type: {
               kind: "NamedType",
-              name: { kind: "Name", value: "AcceptRequestAccessInput" },
+              name: { kind: "Name", value: "String" },
             },
           },
         },
@@ -13577,10 +13701,10 @@ export const AcceptRequestAccessDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "input" },
+                name: { kind: "Name", value: "inviteId" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "input" },
+                  name: { kind: "Name", value: "inviteId" },
                 },
               },
             ],
@@ -13605,13 +13729,13 @@ export const CancelRequestSpaceAccessDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "input" },
+            name: { kind: "Name", value: "inviteId" },
           },
           type: {
             kind: "NonNullType",
             type: {
               kind: "NamedType",
-              name: { kind: "Name", value: "RequestAccessInput" },
+              name: { kind: "Name", value: "String" },
             },
           },
         },
@@ -13625,10 +13749,10 @@ export const CancelRequestSpaceAccessDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "input" },
+                name: { kind: "Name", value: "inviteId" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "input" },
+                  name: { kind: "Name", value: "inviteId" },
                 },
               },
             ],

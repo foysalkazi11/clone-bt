@@ -32,10 +32,10 @@ const GoogleDrivePanel = () => {
     );
   };
 
-  const users = useAccounts({
+  const [users] = useAccounts({
     slug: GOOGLE_DRIVE.id,
     onCompleted: (accounts) => {
-      onChangeAccount(accounts[0].appId);
+      onChangeAccount(accounts[0].accountId);
     },
   });
 
@@ -57,7 +57,10 @@ const GoogleDrivePanel = () => {
           label="Select Drive"
           value={email}
           onChange={(e) => onChangeAccount(e.target.value)}
-          options={users.map((user) => ({ id: user.appId, value: user.appId }))}
+          options={users.map((user) => ({
+            id: user.accountId,
+            value: user.accountId,
+          }))}
         />
         <hr />
         <DynamicTreeView email={email} />
