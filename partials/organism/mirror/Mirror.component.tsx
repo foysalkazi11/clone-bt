@@ -3,6 +3,7 @@ import React from "react";
 import styles from "./Mirror.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import {
+  faCircleArrowUp,
   faMicrophone,
   faMicrophoneSlash,
   faVideo,
@@ -17,11 +18,16 @@ const menu = ["Settings", "Background", "Appearance"] as const;
 type MirrorProps = {
   joinNow?: () => void;
   showJoinButton?: boolean;
+  showApplyChangeButton?: boolean;
 };
-const Mirror = ({ joinNow = () => {}, showJoinButton = true }: MirrorProps) => {
+const Mirror = ({
+  joinNow = () => {},
+  showJoinButton = true,
+  showApplyChangeButton = false,
+}: MirrorProps) => {
   const [tabValue, setTabValue] =
     React.useState<(typeof menu)[number]>("Settings");
-  const { state, actions} = usePreview();
+  const { state, actions } = usePreview();
 
   return (
     <div className={styles.mirrorContainer}>
@@ -30,6 +36,14 @@ const Mirror = ({ joinNow = () => {}, showJoinButton = true }: MirrorProps) => {
           butText="Enter Meetup"
           onClick={joinNow}
           className="mb-20"
+        />
+      )}
+      {showApplyChangeButton && (
+        <MeetupButton
+          butText="Apply Changes"
+          // onClick={joinNow}
+          className="mb-20"
+          icon={faCircleArrowUp}
         />
       )}
 
