@@ -29,7 +29,10 @@ const GoogleDriveIntegration = () => {
         const message: FrameMessage = {
           type: "Google_Drive",
           success: true,
-          data: { token: response.data.data.appName },
+          data: {
+            appName: response.data.data.appName,
+            accountId: response.data.data.accountId,
+          },
           error: null,
         };
 
