@@ -53,7 +53,6 @@ export interface MeetupState {
   layout: string;
   pinnedSpeakers: string[];
   presenters: Participant[];
-  inactivityDetected: boolean;
 }
 
 export interface CreateTokenResponse {
@@ -86,8 +85,6 @@ export interface MeetupActions {
   switchCameraDevice(deviceId: string): void;
   switchMicrophoneDevice(deviceId: string): void;
   switchSpeakerDevice(deviceId: string): void;
-  stay(): void;
-  leave(): void;
 }
 
 export type Identifier = {
@@ -125,6 +122,10 @@ export interface Meetup {
 
 export interface MeetupLiveSubject {
   roomDisconnect: Subject<string>;
+}
+
+export interface MeetupLiveObservable {
+  activityObserver: Observable<boolean>;
 }
 
 export enum AudioQuality {

@@ -23,7 +23,7 @@ import {
   AVSessionUpdateState,
   AVStorageMap,
   LeaveMeetupResponse,
-  MeetupActions,
+  MeetupActions, MeetupLiveObservable,
   MeetupLiveSubject,
   MeetupParticipantMetadata,
   MeetupState,
@@ -74,7 +74,6 @@ export class MeetupProvider extends Component<
       layout: "grid",
       pinnedSpeakers: [],
       presenters: [],
-      inactivityDetected: false,
     },
     permissions: {
       canAddParticipants: false,
@@ -106,6 +105,11 @@ export class MeetupProvider extends Component<
   subjects: MeetupLiveSubject = {
     roomDisconnect: new Subject<string>(),
   };
+
+  observer: MeetupLiveObservable = {
+    activityObserver: this.inactivityTimer$.asObservable().pipe(debounceTime(this.debounceTimeMs), distinctUntilChanged())
+  };
+
   get room() {
     return this.state.externalState.room;
   }
@@ -144,24 +148,8 @@ export class MeetupProvider extends Component<
       switchCameraDevice: this.switchCameraDevice.bind(this),
       switchMicrophoneDevice: this.switchMicrophoneDevice.bind(this),
       switchSpeakerDevice: this.switchSpeakerDevice.bind(this),
-      stay: this.stayHandler.bind(this),
-      leave: this.leaveHandler.bind(this),
     };
 
-    this.inactivityTimer$
-      .pipe(debounceTime(this.debounceTimeMs), distinctUntilChanged())
-      .subscribe(async (inactivityDetected) => {
-        console.log(
-          inactivityDetected ? "Inactivity detected" : "Activity detected.",
-        );
-        this.setState((prevState) => ({
-          externalState: {
-            ...prevState.externalState,
-            inactivityDetected,
-          },
-        }));
-        // await this.leaveHandler()
-      });
   }
 
   async componentDidUpdate(prevProps: PropsWithChildren<MeetupProviderProps>) {
@@ -760,35 +748,6 @@ export class MeetupProvider extends Component<
     }));
   };
 
-  stayHandler() {
-    console.log("Stay action triggered. Resetting inactivity timer.");
-    this.inactivityTimer$.next(false);
-  }
-  async leaveHandler(){
-    const { localTracks} = this.state.externalState;
-    localTracks.forEach((track) => {
-      track.stop();
-    });
-    this.storage.setItem("session-state", {
-      isCameraEnabled: false,
-      isMicrophoneEnabled: false,
-    });
-
-    this.setState((prevState) => ({
-      externalState: {
-        ...prevState.externalState,
-        isConnected: false,
-        isCameraEnabled: false,
-        isMicrophoneEnabled: false,
-        isCanvasStarted: false,
-        isScreenShared: false,
-      },
-    }));
-
-    await this.disconnectRoom();
-    await this.handleDisconnect();
-  }
-
   switchCameraDevice = async (deviceId: string) => {
     return navigator.locks.request(this.lockKey, async () => {
       const videoTrack = await this.getVideoTrackById(deviceId);
@@ -1201,6 +1160,7 @@ export class MeetupProvider extends Component<
           actions: this.actions,
           permissions: this.state.permissions,
           subjects: this.subjects,
+          observers: this.observer,
           service: this.meetupService,
         }}
       >
