@@ -73,7 +73,7 @@ const InstalledApps = () => {
   const navigate = useNavigation();
   const [modifyApp] = useMutation(MODIFY_INSTALLED_APP);
   const [uninstallApp] = useMutation(UNINSTALL_APPS, {
-    refetchQueries: [GET_RECOMMENDED_APPS],
+    refetchQueries: [GET_ALL_INSTALLED_APPS, GET_RECOMMENDED_APPS],
   });
 
   if (data?.getAllInstalledApps.length === 0) return null;
@@ -126,14 +126,14 @@ const InstalledApps = () => {
     });
   };
 
-  const onDeleteApp = (appId: string) => {
+  const onDeleteApp = (appSettingId: string) => {
     uninstallApp({
       variables: {
-        appId,
+        appSettingId: appSettingId,
       },
       update: (cache) => {
         cache.modify({
-          id: `ApplicationSetting:${appId}`,
+          id: `ApplicationSetting:${appSettingId}`,
           fields: {
             isTurnedOn: () => false,
             isInstalled: () => false,
@@ -153,8 +153,9 @@ const InstalledApps = () => {
             return {
               ...data,
               getAllInstalledApps:
-                data?.getAllInstalledApps.filter((app) => app._id !== appId) ||
-                [],
+                data?.getAllInstalledApps.filter(
+                  (app) => app._id !== appSettingId,
+                ) || [],
             };
           },
         );

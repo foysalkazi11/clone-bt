@@ -123,6 +123,13 @@ export type AdminChatReferenceContext = {
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type ApplicationContextSettingInput = {
+  chatId?: InputMaybe<Scalars["String"]["input"]>;
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
+};
+
 export type ApplicationEditData = {
   authentication_url?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
@@ -990,6 +997,11 @@ export type GetAllSpaceRoomInput = {
   filter?: InputMaybe<FileBundleFilter>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
   spaceId: Scalars["String"]["input"];
+};
+
+export type GetApplicationSettingIdInput = {
+  appId: Scalars["String"]["input"];
+  context: ApplicationContextSettingInput;
 };
 
 export type GetBreadCrumbInput = {
@@ -2194,6 +2206,15 @@ export type AppDetailsQuery = {
   };
 };
 
+export type AppSettingIdQueryVariables = Exact<{
+  input: GetApplicationSettingIdInput;
+}>;
+
+export type AppSettingIdQuery = {
+  __typename?: "Query";
+  getApplicationSettingId: string;
+};
+
 export type UpdateAnApplicationSettingForUserMutationVariables = Exact<{
   input: EditApplicationSetting;
 }>;
@@ -2217,7 +2238,7 @@ export type UpdateAnApplicationSettingForUserMutation = {
 };
 
 export type DeleteAnApplicationForUserMutationVariables = Exact<{
-  appId: Scalars["String"]["input"];
+  appSettingId: Scalars["String"]["input"];
 }>;
 
 export type DeleteAnApplicationForUserMutation = {
@@ -12271,6 +12292,51 @@ export const AppDetailsDocument = {
     },
   ],
 } as unknown as DocumentNode<AppDetailsQuery, AppDetailsQueryVariables>;
+export const AppSettingIdDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "AppSettingId" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetApplicationSettingIdInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getApplicationSettingId" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<AppSettingIdQuery, AppSettingIdQueryVariables>;
 export const UpdateAnApplicationSettingForUserDocument = {
   kind: "Document",
   definitions: [
@@ -12387,7 +12453,7 @@ export const DeleteAnApplicationForUserDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "appId" },
+            name: { kind: "Name", value: "appSettingId" },
           },
           type: {
             kind: "NonNullType",
@@ -12407,10 +12473,10 @@ export const DeleteAnApplicationForUserDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "appId" },
+                name: { kind: "Name", value: "appSettingId" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "appId" },
+                  name: { kind: "Name", value: "appSettingId" },
                 },
               },
             ],

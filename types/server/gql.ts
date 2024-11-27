@@ -24,9 +24,11 @@ const documents = {
     types.RecommendedAppsDocument,
   "\n  query AppDetails($slug: String!) {\n    getApplicationBySlugForAdmin(slug: $slug) {\n      ...Application\n    }\n  }\n":
     types.AppDetailsDocument,
+  "\n  query AppSettingId($input: GetApplicationSettingIdInput!) {\n    getApplicationSettingId(input: $input)\n  }\n":
+    types.AppSettingIdDocument,
   "\n  mutation UpdateAnApplicationSettingForUser($input: EditApplicationSetting!) {\n    updateAnApplicationSettingForUser(input: $input) {\n      ...ApplicationSetting\n    }\n  }\n":
     types.UpdateAnApplicationSettingForUserDocument,
-  "\n  mutation DeleteAnApplicationForUser($appId: String!) {\n    deleteAnApplicationForUser(appId: $appId)\n  }\n":
+  "\n  mutation DeleteAnApplicationForUser($appSettingId: String!) {\n    deleteAnApplicationForUser(appSettingId: $appSettingId)\n  }\n":
     types.DeleteAnApplicationForUserDocument,
   "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n     coverImage\n      images\n      averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    author {\n      displayName\n      image\n    }\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n":
     types.BlogFragmentDoc,
@@ -370,14 +372,20 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
+  source: "\n  query AppSettingId($input: GetApplicationSettingIdInput!) {\n    getApplicationSettingId(input: $input)\n  }\n",
+): (typeof documents)["\n  query AppSettingId($input: GetApplicationSettingIdInput!) {\n    getApplicationSettingId(input: $input)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
   source: "\n  mutation UpdateAnApplicationSettingForUser($input: EditApplicationSetting!) {\n    updateAnApplicationSettingForUser(input: $input) {\n      ...ApplicationSetting\n    }\n  }\n",
 ): (typeof documents)["\n  mutation UpdateAnApplicationSettingForUser($input: EditApplicationSetting!) {\n    updateAnApplicationSettingForUser(input: $input) {\n      ...ApplicationSetting\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation DeleteAnApplicationForUser($appId: String!) {\n    deleteAnApplicationForUser(appId: $appId)\n  }\n",
-): (typeof documents)["\n  mutation DeleteAnApplicationForUser($appId: String!) {\n    deleteAnApplicationForUser(appId: $appId)\n  }\n"];
+  source: "\n  mutation DeleteAnApplicationForUser($appSettingId: String!) {\n    deleteAnApplicationForUser(appSettingId: $appSettingId)\n  }\n",
+): (typeof documents)["\n  mutation DeleteAnApplicationForUser($appSettingId: String!) {\n    deleteAnApplicationForUser(appSettingId: $appSettingId)\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
