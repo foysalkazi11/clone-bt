@@ -23,4 +23,7 @@ export interface PreviewActions {
   switchMicrophoneDevice(deviceId: string): void;
   switchSpeakerDevice(deviceId: string): void;
   exitPreview(): void;
+  applyPreviewChanges(): void;
+  cancelPreviewChanges(): void;
 }
+
