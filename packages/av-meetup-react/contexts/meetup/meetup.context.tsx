@@ -101,6 +101,15 @@ const defaultActions: MeetupActions = {
   switchSpeakerDevice(deviceId: string) {
     console.log(deviceId);
   },
+  pauseMediaStream() {
+    console.log("media stream paused");
+  },
+  resumeMediaStream() {
+    console.log("media stream resumed");
+  },
+  applyPreviewChanges() {
+    console.log("preview changes applied");
+  },
 };
 
 const defaultPermissions = {
