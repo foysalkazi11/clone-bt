@@ -6,10 +6,14 @@ import { AVMeetupType } from "@av-meetup-core/enums";
 import {
   CreateMeetupInput,
   CreateMeetupParticipantInput,
+  MeetupUpdateInput,
 } from "@av-meetup-core/types";
 import { useMeetup } from "@av-meetup-react/contexts";
 import { addDirectMessageToThread } from "@graphql/cache/_message";
-import { CREATE_NEW_MEET_FOR_STREAM } from "@graphql/meetup.graphql";
+import {
+  CREATE_NEW_MEET_FOR_STREAM,
+  REMOVE_A_MEET_FOR_STREAM,
+} from "@graphql/meetup.graphql";
 import {
   MeetForStreamInput,
   MeetStatusEnum,
@@ -24,7 +28,7 @@ import routes from "routes";
 import { useCreateChatId } from "../direct-message/useStartConversation";
 
 export const useToCreateNewMeetup = () => {
-  const { actions, service } = useMeetup();
+  const { service } = useMeetup();
   const handleCreateMeetup = async (value: CreateMeetupInput) => {
     if (!service) throw new Error("Not able to create new meetup ");
     try {
@@ -36,6 +40,38 @@ export const useToCreateNewMeetup = () => {
     }
   };
   return handleCreateMeetup;
+};
+export const useToUpdateMeetup = () => {
+  const { service } = useMeetup();
+  const handleUpdateMeetup = async (value: MeetupUpdateInput) => {
+    if (!service) throw new Error("Not able to create new meetup ");
+    try {
+      const response = await service.updateMeetup(value);
+
+      return response;
+    } catch (error: any) {
+      throw new Error(error);
+    }
+  };
+  return handleUpdateMeetup;
+};
+
+export const useToRemoveMeetupAndStream = () => {
+  const [removeAMeetForStream] = useMutation(REMOVE_A_MEET_FOR_STREAM);
+  const { service } = useMeetup();
+
+  const handleRemoveMeetup = async (meetupId: string) => {
+    if (!service) throw new Error("Unable to remove meetup ");
+    try {
+      await service.deleteMeetup(meetupId);
+      await removeAMeetForStream({ variables: { meetId: meetupId } });
+      notification("success", "Meetup remove successfully");
+    } catch (error: any) {
+      notification("error", "Failed to remove meetup");
+    }
+  };
+
+  return handleRemoveMeetup;
 };
 
 export const useToCreateNewMeetupForStream = () => {

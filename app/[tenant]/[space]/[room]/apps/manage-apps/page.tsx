@@ -11,8 +11,6 @@ import React, { Fragment, useCallback, useState } from "react";
 import styles from "./page.module.scss";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
-import useGoogleDrive from "hooks/api/apps/google-drive/useGoogleDrive";
-import useNotion from "hooks/api/apps/notion/useNotion";
 import { useMutation, useQuery } from "@apollo/client";
 import {
   GET_ALL_INSTALLED_APPS,
@@ -253,54 +251,6 @@ const RecommendedApps = () => {
         ))}
       </div>
     </Fragment>
-  );
-};
-
-const GoogleDrive = () => {
-  const onOpenDrive = useGoogleDrive();
-  return (
-    <Fragment>
-      <article className={styles.recommended}>
-        <img
-          src={GOOGLE_DRIVE.image}
-          alt=""
-          className={styles.recommended__image}
-        />
-        <div className={styles.recommended__content}>
-          <h3>{GOOGLE_DRIVE.name}</h3>
-          <p>{GOOGLE_DRIVE.description}</p>
-          <div className={styles.recommended__actions}>
-            <IconButton
-              icon={faPlus}
-              variant="secondary"
-              size={30}
-              onClick={onOpenDrive}
-            />
-          </div>
-        </div>
-      </article>
-    </Fragment>
-  );
-};
-
-const Notion = () => {
-  const onAddNotionAccount = useNotion();
-  return (
-    <article className={styles.recommended}>
-      <img src={NOTION.image} alt="" className={styles.recommended__image} />
-      <div className={styles.recommended__content}>
-        <h3>{NOTION.name}</h3>
-        <p>{NOTION.description}</p>
-        <div className={styles.recommended__actions}>
-          <IconButton
-            icon={faPlus}
-            variant="secondary"
-            size={30}
-            onClick={onAddNotionAccount}
-          />
-        </div>
-      </div>
-    </article>
   );
 };
 

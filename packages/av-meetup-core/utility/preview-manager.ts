@@ -15,7 +15,7 @@ import { v4 as uuidV4 } from "uuid";
 export class PreviewManager {
   readonly id = uuidV4();
   private readonly room = new Room({ stopLocalTrackOnUnpublish: true });
-  private readonly storage = new BrowserStorage<AVStorageMap>(localStorage);
+  private readonly storage = new BrowserStorage<AVStorageMap>(sessionStorage);
   private readonly lockKey = "preview-operations-lock"
 
   tracks = new BehaviorSubject<LocalTrack<Track.Kind>[]>([]);
@@ -31,8 +31,8 @@ export class PreviewManager {
   private updateStateFromStorage() {
     const sessionState = this.storage.getItem("session-state");
     if (sessionState) {
-      this.cameraEnabled.next(sessionState.isCameraEnabled ?? true);
-      this.microphoneEnabled.next(sessionState.isMicrophoneEnabled ?? true);
+      this.cameraEnabled.next(true);
+      this.microphoneEnabled.next(true);
       this.activeDeviceMap.next({
         camera: sessionState.defaultCamera,
         microphone: sessionState.defaultMicrophone,
@@ -79,7 +79,7 @@ export class PreviewManager {
     this.activeDeviceMap.next({ ...activeDeviceMap, camera: videoDevice.deviceId, microphone: audioDevice.deviceId });
 
     if(videoDevice.deviceId === '' && audioDevice.deviceId === ''){
-      console.log('returnin as both are off')
+      console.log('returning as both are off')
       return {
         video: undefined,
         audio: undefined
@@ -131,22 +131,52 @@ export class PreviewManager {
     })
   }
 
-  setCameraEnabled(enabled: boolean) {
+  async setMicrophoneEnabled(enabled: boolean) {
     return navigator.locks.request(this.lockKey, async () => {
-
-    this.cameraEnabled.next(enabled);
-    this.updateStateToStorage();
-    })
+      this.microphoneEnabled.next(enabled);
+      let tracks = this.tracks.value;
+      if (enabled) {
+        const options: CreateLocalTracksOptions = { audio: true }; // Use default microphone if enabled
+        const newTracks =
+          await this.room.localParticipant.createTracks(options);
+        tracks = [...tracks, ...newTracks];
+      } else {
+        // Find and stop all audio tracks to release the device
+        tracks.forEach((track) => {
+          if (track.kind === Track.Kind.Audio) {
+            this.stopTrack(track)
+          }
+        });
+        tracks = tracks.filter((track) => track.kind !== Track.Kind.Audio);
+      }
+      this.tracks.next(tracks);
+      this.updateStateToStorage();
+    });
   }
 
-  setMicrophoneEnabled(enabled: boolean) {
+  async setCameraEnabled(enabled: boolean) {
     return navigator.locks.request(this.lockKey, async () => {
-
-    this.microphoneEnabled.next(enabled);
-    this.updateStateToStorage();
-    })
-
+      this.cameraEnabled.next(enabled);
+      let tracks = this.tracks.value;
+      if (enabled) {
+        const options: CreateLocalTracksOptions = { video: true }; // Use default camera if enabled
+        const newTracks =
+          await this.room.localParticipant.createTracks(options);
+        tracks = [...tracks, ...newTracks];
+      } else {
+        // Find and stop all video tracks to release the device
+        tracks.forEach((track) => {
+          if (track.kind === Track.Kind.Video) {
+            this.stopTrack(track)
+          }
+        });
+        tracks = tracks.filter((track) => track.kind !== Track.Kind.Video);
+      }
+      this.tracks.next(tracks);
+      this.updateStateToStorage();
+    });
   }
+
 
   // Switches the camera to the provided device ID
   async switchCamera(deviceId: string) {

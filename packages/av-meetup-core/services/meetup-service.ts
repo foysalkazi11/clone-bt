@@ -58,10 +58,10 @@ import {
   LIST_PARTICIPANTS,
   ListParticipantResponse,
   ListParticipantVariables,
-  MEETUP_CREATED_SUBSCRIPTION,
+  MEETUP_CREATED_SUBSCRIPTION, MEETUP_DELETED_SUBSCRIPTION,
   MEETUP_REMINDER_SUBSCRIPTION,
   MEETUP_UPDATED_SUBSCRIPTION,
-  MeetupCreatedResponse,
+  MeetupCreatedResponse, MeetupDeletedResponse,
   MeetupReminderResponse,
   MeetupSubscriptionVariables,
   MeetupUpdatedResponse,
@@ -344,16 +344,16 @@ export class MeetupService {
 
   async exitForAll(
     meetupId: string,
-  ): Promise<ExitForAllResponse["exitForAll"]> {
+  ): Promise<AVMeetup> {
     try {
       const response = await this.client.mutate<
         ExitForAllResponse,
         ExitForAllVariables
       >({
         mutation: EXIT_FOR_ALL,
-        variables: { meetupId }, // Ensure you are passing meetupId
+        variables: { meetupId },
       });
-      console.log(response.data!.exitForAll); // Corrected case to exitForAll
+      console.log(response.data!.exitForAll);
       return response.data!.exitForAll;
     } catch (error) {
       throw new ApolloError(error as ApolloError);
@@ -465,7 +465,29 @@ export class MeetupService {
           console.error("Subscription error:", err);
         },
       });
-  } 
+  }
+
+  async onMeetupDeleted(
+    callback: (meetup: AVMeetup) => void,
+    variables?: MeetupSubscriptionVariables,
+  ): Promise<void> {
+    this.client
+      .subscribe<MeetupDeletedResponse>({
+        query: MEETUP_DELETED_SUBSCRIPTION,
+        variables: variables || {},
+      })
+      .subscribe({
+        next(response) {
+          console.log("Subscription received data:", response);
+          if (response.data) {
+            callback(response.data.meetupDeleted);
+          }
+        },
+        error(err) {
+          console.error("Subscription error:", err);
+        },
+      });
+  }
 
   async onMeetupReminder(
     callback: (meetup: AVMeetup) => void,

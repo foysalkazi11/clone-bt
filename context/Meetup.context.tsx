@@ -107,30 +107,35 @@ const MeetupContextProvider: React.FC<{
         ? preMeetups
         : [meetup, ...preMeetups],
     );
+    console.log({ createMeetup: meetup });
   };
 
   const removeMeetup = React.useCallback((meetup: AVMeetup) => {
     setCurrentMeetups((preMeetups) =>
       preMeetups?.filter((meet) => meet?.id !== meetup?.id),
     );
-    console.log({ remove: meetup });
+    console.log({ removeMeetup: meetup });
   }, []);
 
-  const updateMeetup = React.useCallback(
-    (meetup: AVMeetup) => {
-      if (meetup?.status === AVMeetupModeStatus.Closed) {
-        removeMeetup(meetup);
-      } else {
-        setCurrentMeetups((preMeetups) =>
-          preMeetups?.map((meet) =>
-            meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
-          ),
-        );
-        console.log({ updateMeetup: meetup });
-      }
-    },
-    [removeMeetup],
-  );
+  const updateMeetup = React.useCallback((meetup: AVMeetup) => {
+    setCurrentMeetups((preMeetups) =>
+      preMeetups?.map((meet) =>
+        meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
+      ),
+    );
+    console.log({ updateMeetup: meetup });
+
+    // if (meetup?.status === AVMeetupModeStatus.Closed) {
+    //   removeMeetup(meetup);
+    // } else {
+    //   setCurrentMeetups((preMeetups) =>
+    //     preMeetups?.map((meet) =>
+    //       meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
+    //     ),
+    //   );
+    //   console.log({ updateMeetup: meetup });
+    // }
+  }, []);
   const reminderMeetup = (meetup: AVMeetup) => {
     setCurrentMeetups((preMeetups) =>
       preMeetups?.map((meet) =>

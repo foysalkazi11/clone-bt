@@ -55,8 +55,11 @@ const useJoinMeetup = () => {
       // setJoin(true);
       updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
       handleUpdateMeetStatus({
-        meetStatus: MeetStatusEnum.Started,
-        participants: [id],
+        createEditMeetStream: {
+          meetStatus: MeetStatusEnum.Started,
+          participants: [id],
+        },
+        editId: meetup as string,
       });
       // service?.updateMeetup({ startTime: new Date() });
       setLoading(false);

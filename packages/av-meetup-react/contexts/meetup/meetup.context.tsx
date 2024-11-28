@@ -4,7 +4,7 @@ import { createContext } from "react";
 import { Observable, Subject } from "rxjs";
 import {
   CanvasAction,
-  MeetupActions,
+  MeetupActions, MeetupLiveObservable,
   //MeetupLiveObserver,
   MeetupLiveSubject,
   MeetupState,
@@ -44,6 +44,7 @@ export interface MeetupContextType {
   actions: MeetupActions;
   permissions: AVPermissions;
   subjects: MeetupLiveSubject;
+  observers: MeetupLiveObservable;
   service?: Omit<MeetupService, "joinMeetup" | "exitForAll" | "changeLayout">;
 }
 
@@ -130,4 +131,7 @@ export const MeetupContext = createContext<MeetupContextType>({
   subjects: {
     roomDisconnect: new Subject<string>(),
   },
+  observers: {
+    activityObserver: new Observable<boolean>
+  }
 });

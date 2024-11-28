@@ -61,7 +61,11 @@ const MeetupMirrorPage = () => {
       <div className={styles.meetupMirrorContainer}>
         {isMeetup && (
           <PreviewProvider>
-            <Mirror showJoinButton={false} joinNow={handleJoinMeet} />
+            <Mirror
+              showApplyChangeButton
+              showJoinButton={false}
+              joinNow={handleJoinMeet}
+            />
           </PreviewProvider>
         )}
 
