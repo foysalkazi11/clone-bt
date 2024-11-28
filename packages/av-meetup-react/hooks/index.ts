@@ -3,3 +3,4 @@ export * from "./useParticipantState";
 export * from "./useBehaviorSubject";
 export * from "./useSubject";
 export * from "./useRoomDisconnect";
+export * from "./useOnActivityStatusChange";
