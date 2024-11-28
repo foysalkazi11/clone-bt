@@ -135,8 +135,6 @@ const Post = (props: PostProps) => {
     extension: [senderInfo!._id],
   });
 
-  console.log(props.isPrivate);
-
   const date = parseISO(createdAt);
   return (
     <article

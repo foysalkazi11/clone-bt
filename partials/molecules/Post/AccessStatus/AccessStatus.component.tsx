@@ -1,0 +1,96 @@
+import { DirectMessageFragment } from "@type/graphql";
+import React from "react";
+
+import styles from "./AccessStatus.module.scss";
+import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import Menu from "@atomic/atoms/Menu/Menu.component";
+import {
+  faThumbTack,
+  faReply,
+  faEdit,
+  faTrash,
+  faEllipsis,
+  IconDefinition,
+} from "@fortawesome/pro-light-svg-icons";
+import emojis from "emoji-picker-react/dist/data/emojis";
+import TippyTooltip from "library/tippy";
+import getDateAgo from "utils/date/getDateAgo";
+import getUserName from "utils/string/userName";
+import { Content } from "vaul";
+import { date } from "zod";
+import EmojiKeyboard, { Emojis } from "../partials/Emoji";
+import { format, parseISO } from "date-fns";
+import {
+  faCircleExclamation,
+  faExclamation,
+} from "@fortawesome/pro-solid-svg-icons";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+
+interface AccessStatusProps {
+  message: DirectMessageFragment;
+}
+const AccessStatus = (props: DirectMessageFragment) => {
+  const { createdAt, inviteInfo } = props;
+  const { inviteType, status } = inviteInfo!;
+  const date = parseISO(createdAt);
+  const inviteStatus = STATUS[status];
+  return (
+    <article className={styles.post}>
+      <Avatar
+        size="4rem"
+        src={
+          "https://development-bigtopa-bucket.s3.amazonaws.com/blending/logo"
+        }
+        className="mr-20"
+      />
+      <div className={styles.post__content}>
+        <div className={styles.post__content_main}>
+          <header className={styles.post__header}>
+            <div className={styles.post__info}>
+              <h4>Admin</h4>
+              {createdAt ? (
+                <TippyTooltip content={getDateAgo(date)}>
+                  <span className="ml-10 mr-10">{format(date, "h:mm a")}</span>
+                </TippyTooltip>
+              ) : (
+                ""
+              )}
+            </div>
+          </header>
+          <span className={styles.post__status}>
+            <Icon
+              className="mr-5"
+              size={16}
+              icon={inviteStatus.icon}
+              color={inviteStatus.color}
+            />
+            {inviteStatus.title}
+          </span>
+          <p className={styles.post__message}>
+            Your access to the BigTopa workspace is {inviteStatus.status}. You
+            can message space admin concerning this action.
+          </p>
+        </div>
+      </div>
+    </article>
+  );
+};
+
+export default AccessStatus;
+
+const STATUS: {
+  [key: string]: {
+    title: string;
+    status: string;
+    icon: IconDefinition;
+    color: string;
+  };
+} = {
+  REJECTED: {
+    title: "Access Denied",
+    status: "denied",
+    icon: faCircleExclamation,
+    color: "red",
+  },
+};

@@ -2933,6 +2933,11 @@ export type DirectMessageFragmentFragment = {
     lastName?: string | null;
     firstName?: string | null;
   } | null;
+  inviteInfo?: {
+    __typename?: "Invite";
+    status: string;
+    inviteType: InviteType;
+  } | null;
   chatInfo?: {
     __typename?: "ChatInfo";
     chatUserName?: string | null;
@@ -3063,6 +3068,11 @@ export type DirectMessageFragment = {
       lastName?: string | null;
       firstName?: string | null;
     } | null;
+    inviteInfo?: {
+      __typename?: "Invite";
+      status: string;
+      inviteType: InviteType;
+    } | null;
     chatInfo?: {
       __typename?: "ChatInfo";
       chatUserName?: string | null;
@@ -3169,6 +3179,11 @@ export type DirectMessageFragment = {
     displayName: string;
     lastName?: string | null;
     firstName?: string | null;
+  } | null;
+  inviteInfo?: {
+    __typename?: "Invite";
+    status: string;
+    inviteType: InviteType;
   } | null;
   chatInfo?: {
     __typename?: "ChatInfo";
@@ -3381,6 +3396,11 @@ export type DirectMessageQuery = {
           lastName?: string | null;
           firstName?: string | null;
         } | null;
+        inviteInfo?: {
+          __typename?: "Invite";
+          status: string;
+          inviteType: InviteType;
+        } | null;
         chatInfo?: {
           __typename?: "ChatInfo";
           chatUserName?: string | null;
@@ -3487,6 +3507,11 @@ export type DirectMessageQuery = {
         displayName: string;
         lastName?: string | null;
         firstName?: string | null;
+      } | null;
+      inviteInfo?: {
+        __typename?: "Invite";
+        status: string;
+        inviteType: InviteType;
       } | null;
       chatInfo?: {
         __typename?: "ChatInfo";
@@ -3626,6 +3651,11 @@ export type PostDirectMessageMutation = {
         lastName?: string | null;
         firstName?: string | null;
       } | null;
+      inviteInfo?: {
+        __typename?: "Invite";
+        status: string;
+        inviteType: InviteType;
+      } | null;
       chatInfo?: {
         __typename?: "ChatInfo";
         chatUserName?: string | null;
@@ -3732,6 +3762,11 @@ export type PostDirectMessageMutation = {
       displayName: string;
       lastName?: string | null;
       firstName?: string | null;
+    } | null;
+    inviteInfo?: {
+      __typename?: "Invite";
+      status: string;
+      inviteType: InviteType;
     } | null;
     chatInfo?: {
       __typename?: "ChatInfo";
@@ -3871,6 +3906,11 @@ export type OnDirectMessageSubscription = {
         lastName?: string | null;
         firstName?: string | null;
       } | null;
+      inviteInfo?: {
+        __typename?: "Invite";
+        status: string;
+        inviteType: InviteType;
+      } | null;
       chatInfo?: {
         __typename?: "ChatInfo";
         chatUserName?: string | null;
@@ -3977,6 +4017,11 @@ export type OnDirectMessageSubscription = {
       displayName: string;
       lastName?: string | null;
       firstName?: string | null;
+    } | null;
+    inviteInfo?: {
+      __typename?: "Invite";
+      status: string;
+      inviteType: InviteType;
     } | null;
     chatInfo?: {
       __typename?: "ChatInfo";
@@ -9761,6 +9806,17 @@ export const DirectMessageFragmentFragmentDoc = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "inviteInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "status" } },
+                { kind: "Field", name: { kind: "Name", value: "inviteType" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           { kind: "Field", name: { kind: "Name", value: "parentId" } },
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
@@ -10239,6 +10295,17 @@ export const DirectMessageFragmentDoc = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "inviteInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "status" } },
+                { kind: "Field", name: { kind: "Name", value: "inviteType" } },
               ],
             },
           },
@@ -15307,6 +15374,17 @@ export const DirectMessageDocument = {
               ],
             },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "inviteInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "status" } },
+                { kind: "Field", name: { kind: "Name", value: "inviteType" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           { kind: "Field", name: { kind: "Name", value: "parentId" } },
           { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
@@ -15673,6 +15751,17 @@ export const PostDirectMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "inviteInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "status" } },
+                { kind: "Field", name: { kind: "Name", value: "inviteType" } },
               ],
             },
           },
@@ -16070,6 +16159,17 @@ export const OnDirectMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "inviteInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "status" } },
+                { kind: "Field", name: { kind: "Name", value: "inviteType" } },
               ],
             },
           },

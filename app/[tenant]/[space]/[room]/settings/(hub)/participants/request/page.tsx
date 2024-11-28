@@ -3,7 +3,11 @@
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import FilterWithInput from "@atomic/molecules/Filter/FilterWithInput/FilterWithInput.component";
 import Table from "@atomic/molecules/Table/Table.component";
-import { faArrowLeftLong, faSack } from "@fortawesome/pro-light-svg-icons";
+import {
+  faArrowLeftLong,
+  faDoorOpen,
+  faSack,
+} from "@fortawesome/pro-light-svg-icons";
 import React, { useMemo, useState } from "react";
 
 import styles from "./page.module.scss";
@@ -15,8 +19,8 @@ import {
   SortingState,
   createColumnHelper,
 } from "@tanstack/react-table";
-import { useMutation, useQuery } from "@apollo/client";
-import { InviteType, RequestsQuery } from "@type/graphql";
+import { useApolloClient, useMutation, useQuery } from "@apollo/client";
+import { ChatHistoryEnum, InviteType, RequestsQuery } from "@type/graphql";
 import {
   useParams,
   usePathname,
@@ -31,6 +35,7 @@ import {
   faEllipsisV,
   faThumbsDown,
   faThumbsUp,
+  faUsers,
 } from "@fortawesome/pro-regular-svg-icons";
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import MessageThread from "@atomic/templates/messages/thread/Thread.template";
@@ -48,7 +53,10 @@ import {
   ACCEPT_JOIN_REQUEST,
   CANCEL_JOIN_REQUEST,
 } from "@graphql/component/Authorization.graphql";
-import { GET_CONVERSATION } from "@graphql/direct-message.graphql";
+import {
+  GET_CONVERSATION,
+  START_CONVERSATION,
+} from "@graphql/direct-message.graphql";
 import ToggleMenu from "../partials/ToggleMenu";
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
 
@@ -62,6 +70,7 @@ const InvitedList = ({ params }: PageProps) => {
   const searchParams = useSearchParams();
   const chatId = searchParams.get("chatId");
 
+  const [conversation, setConversation] = useState("");
   const [showMessages, setShowMessages] = useState(false);
   const [searchInput, setSearchInput] = useState("");
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -86,7 +95,7 @@ const InvitedList = ({ params }: PageProps) => {
     variables: {
       input: {
         space: space,
-        room: params.room,
+        room: params.room !== "room" ? params.room : "",
         adminContextId: admin?.getAdminChatReference,
         limit: 10,
         nextToken: "",
@@ -112,7 +121,7 @@ const InvitedList = ({ params }: PageProps) => {
 
   const table = useReactTable({
     data: requests,
-    columns: REQUESTS_COLUMN,
+    columns: getColumns(setShowMessages, setConversation),
     manualPagination: true,
     pageCount: -1,
     onPaginationChange: setPagination,
@@ -131,6 +140,7 @@ const InvitedList = ({ params }: PageProps) => {
   return (
     <SettingPageWrapper
       headerProps={{
+        middleIcon: faUsers,
         middleText: "Participants",
       }}
     >
@@ -161,19 +171,17 @@ const InvitedList = ({ params }: PageProps) => {
         open={showMessages}
         onToggle={() => {
           setShowMessages((prev) => !prev);
-          if (showMessages) {
-            router.push(pathname);
-          }
+          setConversation("");
         }}
       >
         <Actionbar
           title="Admin Stream"
           {...(chatId ? { onBack: () => pathname } : {})}
         />
-        {searchParams.get("chatId") ? (
+        {conversation !== "" ? (
           <div className={styles.thread}>
             <div className={styles.thread__container}>
-              <MessageThread />
+              <MessageThread conversation={conversation} />
             </div>
           </div>
         ) : (
@@ -191,7 +199,10 @@ const InvitedList = ({ params }: PageProps) => {
 export default InvitedList;
 
 const columnHelper = createColumnHelper<TRequestList>();
-const REQUESTS_COLUMN = [
+const getColumns = (
+  setShowMessages: Dispatch<boolean>,
+  setShowChat: Dispatch<string>,
+) => [
   columnHelper.accessor("_id", {
     enableSorting: false,
     header: ({ table }) => (
@@ -262,6 +273,9 @@ const REQUESTS_COLUMN = [
         if (row.inviteType === InviteType.Space) {
           return [SPACE_ICON[row.spaceId?.spaceType || ""], row.spaceId?.name];
         }
+        if (row.inviteType === InviteType.Room) {
+          return [faDoorOpen, row.roomId?.name];
+        }
         return [faSack, "Hello"];
       }, [row]);
       return (
@@ -277,11 +291,25 @@ const REQUESTS_COLUMN = [
   }),
   columnHelper.accessor("userId._id", {
     cell: (info) => {
-      const { startConversation } = useStartConversation();
+      const router = useRouter();
+      const pathname = usePathname();
+      const [createChat, { loading }] = useMutation(START_CONVERSATION);
       return (
         <IconButton
           icon={faCommentLines}
-          onClick={() => startConversation([])}
+          onClick={async () => {
+            const response = await createChat({
+              variables: {
+                input: {
+                  chatHistory: ChatHistoryEnum.None,
+                  userIds: ["6745aa0f334eb559be0d3b3b", info.getValue()],
+                },
+              },
+            });
+            if (!response.data || response.data?.createNewChat === "") return;
+            setShowMessages(true);
+            setShowChat(response.data.createNewChat);
+          }}
         />
       );
     },
@@ -292,8 +320,30 @@ const REQUESTS_COLUMN = [
     header: () => "",
     size: 50,
     cell: (info) => {
-      const [approve] = useMutation(ACCEPT_JOIN_REQUEST);
-      const [decline] = useMutation(CANCEL_JOIN_REQUEST);
+      const [approve] = useMutation(ACCEPT_JOIN_REQUEST, {
+        update: (cache) => {
+          cache.modify({
+            id: `Invite:${info.row.original._id}`,
+            fields: {
+              status() {
+                return "ACCEPTED";
+              },
+            },
+          });
+        },
+      });
+      const [decline] = useMutation(CANCEL_JOIN_REQUEST, {
+        update: (cache) => {
+          cache.modify({
+            id: `Invite:${info.row.original._id}`,
+            fields: {
+              status() {
+                return "REJECTED";
+              },
+            },
+          });
+        },
+      });
       return (
         <Menu
           items={[

@@ -2,7 +2,7 @@
 
 import { useSpace } from "context/Space.context";
 import React, { Fragment, useState } from "react";
-import { useMutation, useQuery } from "@apollo/client";
+import { useApolloClient, useMutation, useQuery } from "@apollo/client";
 import { faInfoCircle, faLock } from "@fortawesome/pro-solid-svg-icons";
 import { faFolders } from "@fortawesome/pro-light-svg-icons";
 import {
@@ -36,6 +36,7 @@ import PublicJoin from "@atomic/organism/Alert/PublicJoin.component";
 import { useRouter } from "next/navigation";
 import TippyTooltip from "library/tippy";
 import { SEND_JOIN_REQUEST } from "@graphql/component/Authorization.graphql";
+import { access } from "fs";
 
 type GlobalSpace = RecommendedSpaceListQuery["getAllSpaces"]["spaces"][number];
 const globalVariables: RecommendedSpaceListQueryVariables = {
@@ -59,10 +60,11 @@ export const SpaceMenu = () => {
     { variables: globalVariables },
   );
 
+  const client = useApolloClient();
   const [onJoinPublic] = useMutation(JOIN_SPACE, {
     refetchQueries: [GET_GLOBAL_SPACE_LIST],
   });
-  const [onRequestPrivate] = useMutation(SEND_JOIN_REQUEST);
+  const [onRequestPrivate] = useMutation(SEND_JOIN_REQUEST, {});
 
   const onJoinPublicSpace = async () => {
     if (
@@ -101,6 +103,12 @@ export const SpaceMenu = () => {
     )
       return;
 
+    client.cache.modify({
+      id: `Space:${requestingSpace._id}`,
+      fields: {
+        accessStatus: () => AccessStatus.Pending,
+      },
+    });
     onRequestPrivate({
       variables: {
         input: {
@@ -108,6 +116,14 @@ export const SpaceMenu = () => {
           spaceId: requestingSpace.slug,
           note: notes,
         },
+      },
+      update: (cache) => {
+        cache.modify({
+          id: `Space:${requestingSpace._id}`,
+          fields: {
+            accessStatus: () => AccessStatus.Pending,
+          },
+        });
       },
     });
   };
@@ -174,10 +190,10 @@ export const SpaceMenu = () => {
         const isPrivate = access === "PRIVATE";
         let statusColor: string;
         switch (space.accessStatus) {
-          case AccessStatus.Request:
+          case AccessStatus.Pending || AccessStatus.Request:
             statusColor = "#FFCA1D";
             break;
-          case AccessStatus.Joined:
+          case AccessStatus.Decline:
             statusColor = "#EC5E5E";
             break;
           default:

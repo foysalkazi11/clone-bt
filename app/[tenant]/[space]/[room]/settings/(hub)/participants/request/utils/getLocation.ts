@@ -5,7 +5,7 @@ export default function getInheritance(
   data: RequestsQuery["getInviteInfo"]["invites"][number],
   params: Params,
 ): { source: string; link: string; breadcrumb: string } {
-  const { tenant, space, room } = params;
+  const { tenant } = params;
 
   switch (data.inviteType) {
     case InviteType.Space:
@@ -17,7 +17,7 @@ export default function getInheritance(
     case InviteType.Room:
       return {
         source: data.roomId?.name ?? "",
-        link: `/${tenant}/${data.spaceId?.slug}/rooms/${data.roomId?.slug}`,
+        link: `/${tenant}/${data.spaceId?.slug}/rooms/${data.roomId?.slug}/${routes.library.participants}`,
         breadcrumb: data.spaceId?.name ?? "",
       };
     case InviteType.Tenant:

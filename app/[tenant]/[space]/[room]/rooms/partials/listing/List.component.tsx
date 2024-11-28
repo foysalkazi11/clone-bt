@@ -34,7 +34,10 @@ import Menu from "@atomic/atoms/Menu/Menu.component";
 import { faEllipsisV, faUsers } from "@fortawesome/pro-regular-svg-icons";
 import RequestAccess from "@atomic/organism/Alert/RequestAccess.component";
 import { useRouter } from "next/navigation";
-import { CANCEL_JOIN_REQUEST, SEND_JOIN_REQUEST } from "@graphql/component/Authorization.graphql";
+import {
+  CANCEL_JOIN_REQUEST,
+  SEND_JOIN_REQUEST,
+} from "@graphql/component/Authorization.graphql";
 import TippyTooltip from "library/tippy";
 import { faInfoCircle, faLock } from "@fortawesome/pro-solid-svg-icons";
 
@@ -94,29 +97,28 @@ const RoomList = ({ showForm }: RoomListProps) => {
     spaceId: string,
     roomId: string,
   ) => {
-    onCancelRequest({
-      variables: {
-        input: {
-          inviteType: InviteType.Room,
-          spaceId,
-          roomId,
-        },
-      },
-      update: (cache) => {
-        console.log(cacheId);
-        cache.modify({
-          id: cacheId,
-          fields: {
-            accessStatus() {
-              return AccessStatus.Request;
-            },
-          },
-        });
-      },
-    });
+    // onCancelRequest({
+    //   variables: {
+    //     inviteId: cacheId,
+    //     input: {
+    //       inviteType: InviteType.Room,
+    //       spaceId,
+    //       roomId,
+    //     },
+    //   },
+    //   update: (cache) => {
+    //     console.log(cacheId);
+    //     cache.modify({
+    //       id: cacheId,
+    //       fields: {
+    //         accessStatus() {
+    //           return AccessStatus.Request;
+    //         },
+    //       },
+    //     });
+    //   },
+    // });
   };
-
-  console.log(requestingRoom);
 
   return (
     <Fragment>

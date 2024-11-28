@@ -54,6 +54,10 @@ gql(`
       lastName
       firstName
     }
+    inviteInfo {
+      status
+      inviteType
+    }
     tenantId
     parentId
     totalReplies

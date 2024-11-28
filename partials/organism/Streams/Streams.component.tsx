@@ -1,4 +1,4 @@
-import { MessageFragment } from "@type/graphql";
+import { DirectMessageFragment, MessageFragment } from "@type/graphql";
 import { Fragment, useEffect } from "react";
 import Post, {
   PostProps,
@@ -8,12 +8,13 @@ import Post, {
 import styles from "./Streams.module.scss";
 import { parseISO, isSameDay, format, isToday, isYesterday } from "date-fns";
 import PostForMeet from "@atomic/molecules/Post/postForMeet/PostForMeet.component";
+import AccessStatus from "@atomic/molecules/Post/AccessStatus/AccessStatus.component";
 
 export interface StreamsProps extends PostProps {
   /** Selected message */
   selected?: TSelectedMessage;
   /** List of messages */
-  streams: MessageFragment[];
+  streams: (MessageFragment & DirectMessageFragment)[];
   /** HTML List for all the rendered posts */
   streamsElements?: { [key: string]: HTMLDivElement };
   /** Handler for subscribing to a stream */
@@ -68,7 +69,9 @@ export const Streams = (props: StreamsProps) => {
                 : "var(--background-light)",
           }}
         >
-          {stream.meetInfo && !stream?.parentId ? (
+          {stream.inviteInfo ? (
+            <AccessStatus {...stream} />
+          ) : stream.meetInfo && !stream?.parentId ? (
             <PostForMeet
               {...stream}
               {...methods}
