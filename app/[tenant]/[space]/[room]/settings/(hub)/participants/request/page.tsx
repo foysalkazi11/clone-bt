@@ -8,7 +8,7 @@ import {
   faDoorOpen,
   faSack,
 } from "@fortawesome/pro-light-svg-icons";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import styles from "./page.module.scss";
 import {
@@ -19,8 +19,21 @@ import {
   SortingState,
   createColumnHelper,
 } from "@tanstack/react-table";
-import { useApolloClient, useMutation, useQuery } from "@apollo/client";
-import { ChatHistoryEnum, InviteType, RequestsQuery } from "@type/graphql";
+import {
+  useApolloClient,
+  useLazyQuery,
+  useMutation,
+  useQuery,
+} from "@apollo/client";
+import {
+  ChatHistoryEnum,
+  FilterInviteInput,
+  InviteStatusType,
+  InviteType,
+  JoinDateFilterObject,
+  RequestsQuery,
+  RoleType,
+} from "@type/graphql";
 import {
   useParams,
   usePathname,
@@ -59,6 +72,13 @@ import {
 } from "@graphql/direct-message.graphql";
 import ToggleMenu from "../partials/ToggleMenu";
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
+import FilteringOptions from "@atomic/molecules/Filter/FilteringOptions/FilteringOptions";
+import useFilterCriteria from "./hooks/useFilterCriteria";
+import useFilter from "./hooks/useFilter";
+import { faFilter } from "@fortawesome/pro-solid-svg-icons";
+import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/FilterResultWithMenu.component";
+import arrangeUserInput from "./utils/arrangeUserInput";
+import useDebounce from "hooks/useDebounce";
 
 export type TRequestList = RequestsQuery["getInviteInfo"]["invites"][number];
 
@@ -72,16 +92,20 @@ const InvitedList = ({ params }: PageProps) => {
 
   const [conversation, setConversation] = useState("");
   const [showMessages, setShowMessages] = useState(false);
+
   const [searchInput, setSearchInput] = useState("");
+  const debounceValue = useDebounce(searchInput, 1000);
+
   const [sorting, setSorting] = useState<SortingState>([]);
   const [rowSelection, setRowSelection] = useState({});
-  const [isOpenFilterPanel, setIsOpenFilterPanel] = useState<boolean>(false);
+  const [isOpenFilterPanel, setIsOpenFilterPanel] = useState(false);
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 1,
     pageSize: 8,
   });
 
-  const spaceId = params?.space !== "home" ? params?.space : "";
+  const { addTag, removeTag, isTagExist, allTags } = useFilter();
+  const criterias = useFilterCriteria();
 
   const { data: admin } = useQuery(GET_ADMIN_ID, {
     variables: {
@@ -103,15 +127,30 @@ const InvitedList = ({ params }: PageProps) => {
     },
   });
 
-  const { data } = useQuery(GET_REQUESTING_PARTICIPANTS, {
-    variables: {
-      input: {
-        limit: pageSize,
-        page: pageIndex,
-        spaceId: params?.space,
+  console.log(debounceValue);
+
+  const [getRequests, { data }] = useLazyQuery(GET_REQUESTING_PARTICIPANTS);
+
+  useEffect(() => {
+    const filters = arrangeUserInput(allTags);
+    console.log(filters);
+    getRequests({
+      variables: {
+        input: {
+          limit: pageSize,
+          page: pageIndex,
+          spaceId: params?.space,
+          filterInvite: filters,
+        },
       },
-    },
-  });
+    });
+  }, [allTags, getRequests, pageIndex, pageSize, params?.space]);
+
+  useEffect(() => {
+    addTag({ filterCriteria: "Search Text", value: debounceValue });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debounceValue]);
+
   const requests: TRequestList[] = data?.getInviteInfo.invites || [];
   const total = 20;
 
@@ -155,6 +194,13 @@ const InvitedList = ({ params }: PageProps) => {
             />
           </div>
         </div>
+        <FilterResultWithMenu
+          filterResults={data?.getInviteInfo.total!}
+          tags={{
+            criteria: allTags,
+            removeHandler: removeTag,
+          }}
+        />
         <Table
           table={table}
           pagination={total! > pageSize}
@@ -191,6 +237,24 @@ const InvitedList = ({ params }: PageProps) => {
             conversations={conversations?.listChatData.participants || []}
           />
         )}
+      </Panel>
+      <Panel
+        float
+        always={false}
+        width="100px"
+        icon={faFilter}
+        direction="right"
+        open={isOpenFilterPanel}
+        onToggle={toggleFilterPanel}
+        className={styles.panel}
+      >
+        <FilteringOptions
+          onClose={() => setIsOpenFilterPanel(false)}
+          isTagExist={isTagExist}
+          addTag={addTag}
+          spaceSlug={space}
+          filterCriteriaOption={criterias}
+        />
       </Panel>
     </SettingPageWrapper>
   );
@@ -377,6 +441,3 @@ const getColumns = (
     },
   }),
 ];
-
-// acceptRequestAccess
-// cancelRequestSpaceAccess

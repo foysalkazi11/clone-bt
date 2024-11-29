@@ -268,6 +268,7 @@ export type ChatDataInput = {
   emojis?: InputMaybe<Array<EmojiInput>>;
   mentions?: InputMaybe<Array<Scalars["String"]["input"]>>;
   plainContent?: InputMaybe<Scalars["String"]["input"]>;
+  /**   adminSenderInfo: UserProfileInput */
   receiverId?: InputMaybe<Scalars["String"]["input"]>;
   receiverInfo?: InputMaybe<UserProfileInput>;
   senderId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1013,6 +1014,7 @@ export type GetBreadCrumbInput = {
 };
 
 export type GetInviteInfoInput = {
+  filterInvite?: InputMaybe<FilterInviteInput>;
   limit?: InputMaybe<Scalars["Int"]["input"]>;
   page?: InputMaybe<Scalars["Int"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1549,10 +1551,12 @@ export type NewInviteInput = {
   email?: InputMaybe<Scalars["String"]["input"]>;
   inviteType: InviteType;
   mediaId?: InputMaybe<Scalars["String"]["input"]>;
+  mediaVersionId?: InputMaybe<Scalars["String"]["input"]>;
   message?: InputMaybe<Scalars["String"]["input"]>;
   role?: InputMaybe<RoleType>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
   shelfId?: InputMaybe<Scalars["String"]["input"]>;
+  shelfVersionId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
   tenantId?: InputMaybe<Scalars["ID"]["input"]>;
   userId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1797,6 +1801,7 @@ export type SpaceHubSettingInput = {
 };
 
 export type SpaceMessageInput = {
+  adminChatIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   blogId?: InputMaybe<Scalars["String"]["input"]>;
   chatId?: InputMaybe<Scalars["String"]["input"]>;
   directMessageId?: InputMaybe<Scalars["String"]["input"]>;
@@ -2083,9 +2088,10 @@ export enum WeekDayEnum {
 }
 
 export type WithdrawInviteInput = {
-  inviteId: Scalars["String"]["input"];
-  isRoomInvite?: InputMaybe<Scalars["Boolean"]["input"]>;
-  isSpaceInvite: Scalars["Boolean"]["input"];
+  mediaVersionId?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["Boolean"]["input"]>;
+  shelfVersionId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
 };
 
 export type InviteInputData = {
