@@ -170,11 +170,17 @@ const MeetupContextProvider: React.FC<{
 
   React.useEffect(() => {
     if (service) {
+      service?.onMeetupDeleted(removeMeetup, {
+        data: subScriptionVariableMeetNow,
+      });
       service?.onMeetupCreated(createMeetup, {
         data: subScriptionVariableMeetNow,
       });
       service?.onMeetupUpdated(updateMeetup, {
         data: subScriptionVariableMeetNow,
+      });
+      service?.onMeetupDeleted(removeMeetup, {
+        data: subScriptionVariableSchedule,
       });
       service?.onMeetupCreated(createMeetup, {
         data: subScriptionVariableSchedule,
@@ -191,6 +197,7 @@ const MeetupContextProvider: React.FC<{
     subScriptionVariableSchedule,
     subScriptionVariableMeetNow,
     updateMeetup,
+    removeMeetup,
   ]);
 
   const updateUserMeetupStatus = (

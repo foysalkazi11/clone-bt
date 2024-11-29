@@ -54,23 +54,34 @@
         // width: 100%;
       }
     }
+    &__span {
+      font-size: 1.2rem;
+      color: gray;
+    }
   }
   &__reoccurringContainer {
     width: 100%;
-    display: flex; // Use flexbox
-    align-items: center;
+    //display: flex; // Use flexbox
+    //align-items: center;
     //flex-wrap: wrap; // Allow wrapping
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 2rem;
 
     &__item {
-      flex: 1 1 calc(50% - 2rem); // Default to two columns
+      //flex: 1 1 calc(50% - 2rem); // Default to two columns
       //width: calc(33.33% - 1rem);
+    }
+    &__span {
+      font-size: 1.2rem;
+      color: gray;
     }
 
     @include respond(lg) {
-      flex-wrap: wrap;
+      grid-template-columns: 1fr;
+      //flex-wrap: wrap;
       &__item {
-        flex: 1 1 100%; // One column for lg
+        //flex: 1 1 100%; // One column for lg
         // width: 100%;
       }
     }
