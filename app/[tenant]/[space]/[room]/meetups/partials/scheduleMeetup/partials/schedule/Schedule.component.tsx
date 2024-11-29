@@ -64,6 +64,28 @@ const Schedule = ({
   //   // eslint-disable-next-line react-hooks/exhaustive-deps
   // }, []);
 
+  const reoccurringLabel = React.useMemo(() => {
+    let tag = "";
+    switch (recurringWatch) {
+      case "daily":
+        tag = "Day(s)";
+        break;
+      case "weekly":
+        tag = "Week(s)";
+        break;
+      case "monthly":
+        tag = "Month(s)";
+        break;
+      case "yearly":
+        tag = "Year(s)";
+        break;
+
+      default:
+        break;
+    }
+    return tag;
+  }, [recurringWatch]);
+
   return (
     <div className={styles.meetups__items}>
       <div className={styles.meetups__formContainer}>
@@ -109,12 +131,17 @@ const Schedule = ({
             name="time"
             // placeholder="hh:mm AM/PM"
           />
-          <Textfield
-            className={styles.meetups__dateTimeContainer__item}
-            type="number"
-            label="Minutes"
-            name="duration"
-          />
+          <div className={`d-flex ai-center gap-10`}>
+            <Textfield
+              className={styles.meetups__dateTimeContainer__item}
+              type="number"
+              label="Duration"
+              name="duration"
+            />
+            <span className={styles.meetups__dateTimeContainer__span}>
+              Mins
+            </span>
+          </div>
         </div>
         <div className={styles.meetups__reoccurringContainer}>
           <Dropdown
@@ -137,7 +164,10 @@ const Schedule = ({
                 name="interval"
                 min={1}
               />
-              <span>{capitalizeFirstLetter(recurringWatch)}</span>
+              <span className={`${styles.meetups__reoccurringContainer__span}`}>
+                {/* {capitalizeFirstLetter(recurringWatch)} */}
+                {reoccurringLabel}
+              </span>
             </div>
           )}
         </div>
@@ -160,7 +190,7 @@ const Schedule = ({
                 <Textfield
                   // className={styles.meetups__dateTimeContainer__item}
                   type="number"
-                  label="Interval"
+                  label="Day"
                   name="monthlyInterval"
                 />
               </div>
