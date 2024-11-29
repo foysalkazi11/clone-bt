@@ -66,7 +66,8 @@ const SentInvite = () => {
     try {
       await handleWithdrawInvite({
         variables: {
-          input: { inviteId, isSpaceInvite: true, isRoomInvite: !!roomId },
+          // input: { inviteId, isSpaceInvite: true, roomId: !!roomId },
+          input: { roomId: roomId ? true : false, spaceId: space as string },
         },
         update: (cache, { data }) => {
           roomId

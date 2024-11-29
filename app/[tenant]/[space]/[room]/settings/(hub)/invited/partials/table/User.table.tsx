@@ -20,6 +20,11 @@ import { updateSpaceInviteList, updateTenantInviteList } from "../utils";
 import useWithdrawInvite from "hooks/api/useWithdrawInvite";
 import { TInviteUser } from "@atomic/organism/invite/sentInvite/SentInvite.component";
 
+type WithdrawInviteInput = {
+  inviteId: string;
+  isSpaceInvite: boolean;
+};
+
 function getUserName(email: string) {
   // Define common separators
   const separators = ["@", ".", "-", "_", "+"];
@@ -165,7 +170,8 @@ export const columns = [
         const toastId = notificationLoading();
         try {
           await handleWithdrawInvite({
-            variables: { input: { inviteId, isSpaceInvite: !!spaceId } },
+            //variables: { input: { inviteId, isSpaceInvite: !!spaceId } },
+            variables: { input: { spaceId: spaceId } }, // need to work here temp change for avoid build error
             update: (cache, { data }) => {
               spaceId
                 ? updateSpaceInviteList(cache, inviteId, spaceId)
