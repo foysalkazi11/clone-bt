@@ -19,6 +19,7 @@ import {
   KickParticipantInput,
   MeetupUpdateInput,
   ParticipantInput,
+  PauseMeetupParticipantInput,
   PinSpeakerInput,
   UnpinSpeakerInput,
   UpdateParticipantRoleInput,
@@ -39,11 +40,14 @@ import {
   DeleteMeetupVariables,
   EXIT_FOR_ALL,
   ExitForAllResponse,
-  ExitForAllVariables, GET_MEETUP,
+  ExitForAllVariables,
+  GET_MEETUP,
   GET_MEETUPS,
-  GET_PARTICIPANT, GetMeetupResponse,
+  GET_PARTICIPANT,
+  GetMeetupResponse,
   GetMeetupsResponse,
-  GetMeetupsVariables, GetMeetupVariables,
+  GetMeetupsVariables,
+  GetMeetupVariables,
   GetParticipantResponse,
   GetParticipantVariables,
   JOIN_MEETUP,
@@ -58,13 +62,18 @@ import {
   LIST_PARTICIPANTS,
   ListParticipantResponse,
   ListParticipantVariables,
-  MEETUP_CREATED_SUBSCRIPTION, MEETUP_DELETED_SUBSCRIPTION,
+  MEETUP_CREATED_SUBSCRIPTION,
+  MEETUP_DELETED_SUBSCRIPTION,
   MEETUP_REMINDER_SUBSCRIPTION,
   MEETUP_UPDATED_SUBSCRIPTION,
-  MeetupCreatedResponse, MeetupDeletedResponse,
+  MeetupCreatedResponse,
+  MeetupDeletedResponse,
   MeetupReminderResponse,
   MeetupSubscriptionVariables,
   MeetupUpdatedResponse,
+  PAUSE_MEETUP_PARTICIPANT,
+  PauseMeetupParticipantResponse,
+  PauseMeetupParticipantVariables,
   PIN_SPEAKER,
   PinSpeakerResponse,
   PinSpeakerVariables,
@@ -342,9 +351,7 @@ export class MeetupService {
     }
   }
 
-  async exitForAll(
-    meetupId: string,
-  ): Promise<AVMeetup> {
+  async exitForAll(meetupId: string): Promise<AVMeetup> {
     try {
       const response = await this.client.mutate<
         ExitForAllResponse,
@@ -388,6 +395,23 @@ export class MeetupService {
         variables: { data },
       });
       return response.data!.changeLayout;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async pauseMeetupParticipant(
+    data: PauseMeetupParticipantInput,
+  ): Promise<AVMeetup> {
+    try {
+      const response = await this.client.mutate<
+        PauseMeetupParticipantResponse,
+        PauseMeetupParticipantVariables
+      >({
+        mutation: PAUSE_MEETUP_PARTICIPANT,
+        variables: { data },
+      });
+      return response.data!.pauseMeetupParticipant;
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }
