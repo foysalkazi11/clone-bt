@@ -78,6 +78,7 @@ export class MeetupProvider extends Component<
       layout: "grid",
       pinnedSpeakers: [],
       presenters: [],
+      isPreviewActive: false,
     },
     permissions: {
       canAddParticipants: false,
@@ -210,31 +211,33 @@ export class MeetupProvider extends Component<
 
   pauseMediaStream = () => {
     console.log("pause triggered");
-    const { localTracks } = this.state.externalState;
-    if (localTracks) {
-      localTracks.forEach( async (track) => {
-        await this.muteTrack(track);
-      });
+    const { room, localTracks } = this.state.externalState;
+    if(room){
+      if (localTracks) {
+        localTracks.forEach( async (track) => {
+          await this.muteTrack(track);
+        });
+      }
+      this.setState((prevState) => ({
+        externalState: {
+          ...prevState.externalState,
+          isCameraEnabled: false,
+          isMicrophoneEnabled: false,
+          isPreviewActive: true,
+        },
+      }));
     }
-    this.setState((prevState) => ({
-      externalState: {
-        ...prevState.externalState,
-        isCameraEnabled: false,
-        isMicrophoneEnabled: false,
-        // localTracks: [],
-      },
-    }));
   };
 
   resumeMediaStream = () => {
-    console.log("resume triggered");
+    console.log("resume triggered, cancel preview changes");
     const { localTracks, room } = this.state.externalState;
     if (localTracks) {
       localTracks.forEach( async (track) => {
         if(track.isMuted)
         await this.unmuteTrack(track);
       });
-    } 
+    }
     // const participantSession = this.storage.getItem("session-state");
 
     if(room){
@@ -243,6 +246,7 @@ export class MeetupProvider extends Component<
           ...prevState.externalState,
           isCameraEnabled: room.localParticipant?.isCameraEnabled ?? false,
           isMicrophoneEnabled: room.localParticipant?.isMicrophoneEnabled ?? false,
+          isPreviewActive: false,
         },
       }));
     }
@@ -321,6 +325,7 @@ export class MeetupProvider extends Component<
           localParticipant: room.localParticipant,
           isCameraEnabled: room.localParticipant.isCameraEnabled,
           isMicrophoneEnabled: room.localParticipant.isMicrophoneEnabled,
+          isPreviewActive: false,
         },
       }));
     }
