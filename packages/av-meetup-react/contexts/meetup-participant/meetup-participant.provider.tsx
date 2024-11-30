@@ -13,6 +13,7 @@ interface Props {
 export function MeetupParticipantProvider(props: PropsWithChildren<Props>) {
   const {
     isPinned,
+    isPaused,
     isLocal,
     isAudioEnabled,
     isVideoEnabled,
@@ -71,6 +72,7 @@ export function MeetupParticipantProvider(props: PropsWithChildren<Props>) {
           title,
           identity,
           isLocal,
+          isPaused,
           isPinned,
           isSpeaking,
           isVideoMuted,

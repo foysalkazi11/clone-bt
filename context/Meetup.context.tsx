@@ -1,12 +1,12 @@
 "use client";
 import notification from "@atomic/atoms/Notification.component";
-import { AVMeetupModeStatus, AVMeetupType } from "@av-meetup-core/enums";
+import { AVMeetupType } from "@av-meetup-core/enums";
 import { MeetupSubscriptionInput } from "@av-meetup-core/schemas";
 import { AVMeetup } from "@av-meetup-core/types";
 import { MeetupProvider, useMeetup } from "@av-meetup-react/contexts";
 import { useAuthSession } from "hooks/api/useAuthSession";
 import { useParams, usePathname } from "next/navigation";
-import React, { useEffect, useMemo } from "react";
+import React, { useMemo } from "react";
 import { createContext, useContext } from "react";
 import { useTenant } from "./Tenant.context";
 
@@ -149,7 +149,7 @@ const MeetupContextProvider: React.FC<{
     () => ({
       spaceId: space as string,
       roomId: isRoom ? (room as string) : "",
-      type: AVMeetupType.Meeting,
+      type: [AVMeetupType.Meeting],
     }),
     [isRoom, room, space],
   );
@@ -157,7 +157,7 @@ const MeetupContextProvider: React.FC<{
     () => ({
       spaceId: space as string,
       roomId: isRoom ? (room as string) : "",
-      type: AVMeetupType.ScheduledMeeting,
+      type: [AVMeetupType.ScheduledMeeting],
     }),
     [isRoom, room, space],
   );
