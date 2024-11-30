@@ -37,6 +37,7 @@ const defaultState: MeetupState = {
   layout: "",
   pinnedSpeakers: [],
   presenters: [],
+  isPreviewActive: false,
 };
 
 export interface MeetupContextType {

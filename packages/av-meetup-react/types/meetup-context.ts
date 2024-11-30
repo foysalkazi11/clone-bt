@@ -53,6 +53,7 @@ export interface MeetupState {
   layout: string;
   pinnedSpeakers: string[];
   presenters: Participant[];
+  isPreviewActive: boolean;
 }
 
 export interface CreateTokenResponse {
