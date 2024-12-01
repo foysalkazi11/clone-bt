@@ -247,7 +247,7 @@ const ProfileFeed = ({ params }: PageProps) => {
                     />
                   </TippyTooltip>
                 ))}
-              {latestPostAndContent && (
+              {/* {latestPostAndContent && (
                 <Link
                   className={styles.summary__menu_badge}
                   href={navigation.toSpace({
@@ -257,7 +257,7 @@ const ProfileFeed = ({ params }: PageProps) => {
                 >
                   {member?.postCount}
                 </Link>
-              )}
+              )} */}
             </menu>
             <div className="d-flex ai-center gap-10">
               {member?.phoneNumber && (
