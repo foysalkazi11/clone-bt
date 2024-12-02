@@ -24,7 +24,7 @@ import { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import { useRoom } from "context/Room.context";
 import { useQuery } from "@apollo/client";
 import { Streams } from "@atomic/organism/Streams/Streams.component";
-import { MessageParams } from "@atomic/organism/Threads/types";
+
 import OptionDrawer from "@atomic/organism/Threads/partials/Options.component";
 import { GET_MESSAGE_STREAM } from "@graphql/direct-message.graphql";
 import useReaction from "./hooks/useReaction";
@@ -32,7 +32,6 @@ import useCopyMessage from "./hooks/useCopyMessage";
 import useDelete from "./hooks/useDelete";
 import usePinMessage from "./hooks/usePin";
 import usePost from "./hooks/usePost";
-import usePagination from "./hooks/usePagination";
 import useSubscribe from "./hooks/useSubscribe";
 
 interface MessageThreadProps {
@@ -42,9 +41,11 @@ interface MessageThreadProps {
   parentConversation?: string;
   /** Default selected message for handling message as parent */
   defaultSelected?: TSelectedMessage;
+  /** */
+  adminHub?: boolean;
 }
 const MessageThread = (props: MessageThreadProps) => {
-  const { conversation, defaultSelected } = props;
+  const { adminHub, conversation, defaultSelected } = props;
   const searchParams = useSearchParams();
   const { meetup = "", profile = "" } = useParams();
 
@@ -81,15 +82,23 @@ const MessageThread = (props: MessageThreadProps) => {
       messageId: messagePointer,
       chatId: conversationId,
       parentId: defaultSelected?.parent?._id || "",
+      isAdminList: adminHub,
     }),
-    [conversationId, defaultSelected, memberId, messagePointer, roomSlug],
+    [
+      adminHub,
+      conversationId,
+      defaultSelected?.parent?._id,
+      memberId,
+      messagePointer,
+      roomSlug,
+    ],
   );
 
   const { data, loading, fetchMore, subscribeToMore, client } = useQuery(
     GET_MESSAGE_STREAM,
     {
       variables,
-      skip: variables.chatId === "" && variables.parentId === "",
+      // skip: variables.chatId === "" && variables.parentId === "",
       notifyOnNetworkStatusChange: true,
       onCompleted(data) {
         if (defaultSelected) {
@@ -124,7 +133,6 @@ const MessageThread = (props: MessageThreadProps) => {
     },
   );
 
-  console.log({ selected, defaultSelected });
   const [showDrawer, setShowDrawer] = useState(false);
   const [showEditor, setShowEditor] = useState(false);
 
@@ -199,8 +207,6 @@ const MessageThread = (props: MessageThreadProps) => {
     setShowDrawer(false);
     setSelected(DEFAULT_SELECTED);
   };
-
-  console.log({ posts });
 
   return (
     <Drawer.Root

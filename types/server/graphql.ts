@@ -3534,6 +3534,7 @@ export type DirectMessageQueryVariables = Exact<{
   mediaId?: InputMaybe<Scalars["String"]["input"]>;
   parentId?: InputMaybe<Scalars["String"]["input"]>;
   blogId?: InputMaybe<Scalars["String"]["input"]>;
+  isAdminList?: InputMaybe<Scalars["Boolean"]["input"]>;
 }>;
 
 export type DirectMessageQuery = {
@@ -15625,6 +15626,14 @@ export const DirectMessageDocument = {
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "isAdminList" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "Boolean" } },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -15722,6 +15731,14 @@ export const DirectMessageDocument = {
                       value: {
                         kind: "Variable",
                         name: { kind: "Name", value: "blogId" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "isAdminList" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "isAdminList" },
                       },
                     },
                   ],

@@ -118,6 +118,7 @@ export const GET_MESSAGE_STREAM = gql(`
     $mediaId: String
     $parentId: String
     $blogId: String
+    $isAdminList: Boolean
   ) {
     listDirectMessagesForAUser(
       input: {
@@ -132,6 +133,7 @@ export const GET_MESSAGE_STREAM = gql(`
         mediaId: $mediaId
         parentId: $parentId
         blogId: $blogId
+        isAdminList: $isAdminList
       }
     ) {
       isFirstPage

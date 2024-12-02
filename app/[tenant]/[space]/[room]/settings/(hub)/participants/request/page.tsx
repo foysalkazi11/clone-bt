@@ -19,29 +19,9 @@ import {
   getCoreRowModel,
   PaginationState,
   SortingState,
-  createColumnHelper,
 } from "@tanstack/react-table";
-import {
-  useApolloClient,
-  useLazyQuery,
-  useMutation,
-  useQuery,
-} from "@apollo/client";
-import {
-  ChatHistoryEnum,
-  FilterInviteInput,
-  InviteStatusType,
-  InviteType,
-  JoinDateFilterObject,
-  RequestsQuery,
-  RoleType,
-} from "@type/graphql";
-import {
-  useParams,
-  usePathname,
-  useRouter,
-  useSearchParams,
-} from "next/navigation";
+import { useLazyQuery, useQuery } from "@apollo/client";
+import { RequestsQuery } from "@type/graphql";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 import RowSelect from "@atomic/molecules/Table/partials/RowSelect/RowSelect.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -59,7 +39,6 @@ import { format } from "date-fns";
 import { SPACE_ICON } from "data/spaces";
 import TippyTooltip from "library/tippy";
 import Link from "next/link";
-import getLocation from "./utils/getLocation";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import {
   GET_ADMIN_ID,
@@ -87,19 +66,17 @@ import getUserName from "utils/string/userName";
 import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
 import { useSpace } from "context/Space.context";
+import getColumns from "./partials/Columns";
+import { set } from "lodash";
 
 export type TRequestList = RequestsQuery["getInviteInfo"]["invites"][number];
 
 const InvitedList = ({ params }: PageProps) => {
   const { space } = params;
 
-  const router = useRouter();
-  const pathname = usePathname();
-
   const [selected, setSelected] = useState<TSelectedMessage | null>(null);
-  const [conversation, setConversation] = useState("");
   const [showMessages, setShowMessages] = useState(false);
-
+  const [showHubMessages, setShowHubMessages] = useState(false);
   const [searchInput, setSearchInput] = useState("");
   const debounceValue = useDebounce(searchInput, 1000);
 
@@ -167,12 +144,7 @@ const InvitedList = ({ params }: PageProps) => {
 
   const table = useReactTable({
     data: requests,
-    columns: getColumns(
-      admin?.getAdminChatReference!,
-      setShowMessages,
-      setConversation,
-      setSelected,
-    ),
+    columns: getColumns(setSelected, setShowMessages, setShowHubMessages),
     manualPagination: true,
     pageCount: -1,
     onPaginationChange: setPagination,
@@ -188,7 +160,7 @@ const InvitedList = ({ params }: PageProps) => {
     },
   });
 
-  console.log(selected);
+  console.log(setShowHubMessages);
 
   return (
     <SettingPageWrapper
@@ -231,7 +203,8 @@ const InvitedList = ({ params }: PageProps) => {
         open={showMessages}
         onToggle={() => {
           setShowMessages((prev) => !prev);
-          setConversation("");
+          setShowHubMessages(false);
+          setSelected(null);
         }}
       >
         <Actionbar
@@ -241,9 +214,9 @@ const InvitedList = ({ params }: PageProps) => {
         <div className={styles.thread}>
           <div className={styles.thread__container}>
             <MessageThread
+              adminHub={showHubMessages}
               conversation={selected?.parent?.chatId!}
               defaultSelected={selected || undefined}
-              // parentConversation="67485539d18470c026bb8f86"
             />
           </div>
         </div>
@@ -289,217 +262,3 @@ const InvitedList = ({ params }: PageProps) => {
 };
 
 export default InvitedList;
-
-const columnHelper = createColumnHelper<TRequestList>();
-const getColumns = (
-  adminId: string,
-  setShowMessages: Dispatch<boolean>,
-  setShowChat: Dispatch<string>,
-  setSelected: Dispatch<TSelectedMessage | null>,
-) => [
-  columnHelper.accessor("_id", {
-    enableSorting: false,
-    header: ({ table }) => (
-      <RowSelect
-        {...{
-          checked: table.getIsAllRowsSelected(),
-          indeterminate: table.getIsSomeRowsSelected(),
-          onChange: table.getToggleAllRowsSelectedHandler(),
-        }}
-      />
-    ),
-    cell: ({ row }) => (
-      <div className="px-1">
-        <RowSelect
-          {...{
-            checked: row.getIsSelected(),
-            disabled: !row.getCanSelect(),
-            indeterminate: row.getIsSomeSelected(),
-            onChange: row.getToggleSelectedHandler(),
-          }}
-        />
-      </div>
-    ),
-    size: 70,
-  }),
-  columnHelper.accessor("userId", {
-    header: () => "Full Name",
-    size: 220,
-    cell: (info) => {
-      const member = info.getValue();
-      const { slug } = useTenant();
-      return (
-        <div className={styles.nameContainer}>
-          <Avatar
-            src={imagePaths.profile(slug, member._id, "avatar", true)}
-            size={30}
-          />
-          <p>
-            <span className={styles.nameContainer__name}>
-              {getUserName(member)}
-            </span>
-            <span className={styles.nameContainer__email}>
-              {info.row.original.role?.toLocaleLowerCase()}
-            </span>
-          </p>
-        </div>
-      );
-    },
-  }),
-  columnHelper.accessor("inviteType", {
-    header: () => "Type",
-    size: 80,
-    cell: (info) => (
-      <Icon style={{ textAlign: "center" }} icon={faPaperPlane} size={16} />
-    ),
-  }),
-  columnHelper.accessor("createdAt", {
-    header: () => "Date",
-    cell: (info) => {
-      const formattedDate = format(
-        new Date(info.getValue()),
-        "MM.dd.yy 'at' h:mm a",
-      );
-      return formattedDate;
-    },
-  }),
-  columnHelper.accessor("inviteType", {
-    header: () => "Location",
-    cell: (info) => {
-      const params = useParams<Params>();
-      const row = info.row.original;
-      const inheritance = useMemo(() => {
-        return getLocation(row, params);
-      }, [params, row]);
-
-      return (
-        <TippyTooltip content={inheritance.breadcrumb}>
-          <Link href={inheritance?.link} className={styles.post__space}>
-            {inheritance?.source}
-          </Link>
-        </TippyTooltip>
-      );
-    },
-  }),
-  columnHelper.accessor("inviteType", {
-    header: () => "Name",
-    size: 200,
-    cell: (info) => {
-      const row = info.row.original;
-      const [icon, name] = useMemo(() => {
-        if (row.inviteType === InviteType.Space) {
-          return [SPACE_ICON[row.spaceId?.spaceType || ""], row.spaceId?.name];
-        }
-        if (row.inviteType === InviteType.Room) {
-          return [faDoorOpen, row.roomId?.name];
-        }
-        return [faSack, "Hello"];
-      }, [row]);
-      return (
-        <span>
-          <Icon icon={icon} size={16} className="mr-5" />
-          {name}
-        </span>
-      );
-    },
-  }),
-  columnHelper.accessor("status", {
-    header: () => "Status",
-  }),
-  columnHelper.accessor("_id", {
-    header: () => {
-      return <IconButton icon={faCommentLines} />;
-    },
-    cell: (info) => {
-      const { id } = useSpace();
-      const [createChat] = useMutation(START_CONVERSATION);
-      const [getContextMessage] = useLazyQuery(GET_ADMIN_STREAM);
-      return (
-        <IconButton
-          icon={faCommentLines}
-          onClick={async () => {
-            const messages = await getContextMessage({
-              variables: {
-                input: {
-                  limit: 1,
-                  space: id,
-                  inviteId: info.getValue(),
-                },
-              },
-            });
-            const inviteChat = messages.data?.listAdminMessages.items[0];
-            if (!inviteChat) return;
-            setSelected({
-              // @ts-ignore
-              parent: inviteChat,
-              sibling: null,
-            });
-            setShowMessages(true);
-            setShowChat(inviteChat.chatId!);
-          }}
-        />
-      );
-    },
-    size: 50,
-  }),
-  columnHelper.accessor("_id", {
-    header: () => "",
-    size: 50,
-    cell: (info) => {
-      const [approve] = useMutation(ACCEPT_JOIN_REQUEST, {
-        update: (cache) => {
-          cache.modify({
-            id: `Invite:${info.row.original._id}`,
-            fields: {
-              status() {
-                return "ACCEPTED";
-              },
-            },
-          });
-        },
-      });
-      const [decline] = useMutation(CANCEL_JOIN_REQUEST, {
-        update: (cache) => {
-          cache.modify({
-            id: `Invite:${info.row.original._id}`,
-            fields: {
-              status() {
-                return "REJECTED";
-              },
-            },
-          });
-        },
-      });
-      return (
-        <Menu
-          items={[
-            {
-              title: "Approve",
-              icon: faThumbsUp,
-              handler() {
-                approve({
-                  variables: {
-                    inviteId: info.row.original._id ?? "",
-                  },
-                });
-              },
-            },
-            {
-              title: "Decline",
-              icon: faThumbsDown,
-              handler() {
-                decline({
-                  variables: {
-                    inviteId: info.row.original._id ?? "",
-                  },
-                });
-              },
-            },
-          ]}
-        >
-          <IconButton icon={faEllipsis} />
-        </Menu>
-      );
-    },
-  }),
-];
