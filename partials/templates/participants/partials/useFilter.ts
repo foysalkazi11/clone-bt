@@ -65,7 +65,7 @@ const useFilter = (filterCriteriaOption?: TFilterCriteriaOption[]) => {
           break;
       }
     },
-    [allTags],
+    [allTags, isTagExist],
   );
 
   // remove tag

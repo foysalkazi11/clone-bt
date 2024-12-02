@@ -28,6 +28,7 @@ export const defaultPermissions = {
 
 const defaultState: ParticipantState = {
   isPinned: false,
+  isPaused: false,
   isAudioEnabled: false,
   isAudioMuted: false,
   isVideoEnabled: false,
@@ -45,6 +46,7 @@ const defaultState: ParticipantState = {
     lastName: "",
     email: "",
     isPinned: false,
+    isPaused: false,
     permissions: { ...defaultPermissions },
   },
 };

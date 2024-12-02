@@ -92,6 +92,12 @@ export interface ChangeLayoutInput {
   layout: string;
 }
 
+export interface PauseMeetupParticipantInput {
+  room: string;
+  participant: string;
+  paused: boolean;
+}
+
 export interface PinSpeakerInput {
   room: string;
   speaker: string;

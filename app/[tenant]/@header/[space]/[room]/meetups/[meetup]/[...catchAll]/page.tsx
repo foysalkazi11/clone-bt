@@ -45,7 +45,7 @@ const MeetupHeader = ({ params }: HeaderProps) => {
     () => currentMeetups?.findMeetup(meetupId),
     [currentMeetups, meetupId],
   );
-  // console.log("running Meetups", currentMeetup);
+  console.log("running Meetups", currentMeetup);
   const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
     useTimeTracker(currentMeetup?.startTime || new Date());
 
@@ -247,8 +247,14 @@ const Duration = ({
   duration: string;
 }) => {
   return (
-    <div className={`${styles.headerMiddleInfo__timerBox}`}>
-      <span>{duration}</span>
+    <div
+      className={`${styles.headerMiddleInfo__timerBox} ${styles["headerMiddleInfo__timerBox--durationContainerWidth"]}`}
+    >
+      <span
+        className={` ${styles["headerMiddleInfo__timerBox--durationTimerWidth"]}`}
+      >
+        {duration}
+      </span>
 
       <Menu items={timerMenu} placement="bottom-end">
         <IconButton size={24} variant="primary" icon={faEllipsisVertical} />
@@ -261,37 +267,6 @@ import { format, differenceInSeconds, addSeconds } from "date-fns";
 import useLocalStorage from "hooks/utils/useLocalStorage";
 
 const useTimeTracker = (startTime: Date) => {
-  // const [timeData, setTimeData] = useState({
-  //   clock: "",
-  //   timer: "",
-  //   duration: "",
-  // });
-
-  // useEffect(() => {
-  //   const calculateTime = () => {
-  //     const now = Date.now(); // Current time in milliseconds
-  //     const elapsedSeconds = differenceInSeconds(now, Number(startTime)); // Elapsed seconds since startTime
-
-  //     // Clock: Current time
-  //     const clock = format(now, "HH:mm:ss");
-
-  //     // Timer: Elapsed time since startTime
-  //     const timer = format(addSeconds(new Date(0), elapsedSeconds), "HH:mm:ss");
-
-  //     // Duration: Human-readable format
-  //     const duration = `${Math.floor(elapsedSeconds / 3600)} : ${Math.floor((elapsedSeconds % 3600) / 60)} : ${elapsedSeconds % 60}`;
-
-  //     // Update the state
-  //     setTimeData({ clock, timer, duration });
-  //   };
-
-  //   // Call the function every second
-  //   calculateTime();
-  //   const intervalId = setInterval(calculateTime, 1000);
-
-  //   return () => clearInterval(intervalId); // Cleanup on component unmount
-  // }, [startTime]);
-
   const [timerRunning, setTimerRunning] = useState(false); // Controls if the timer is running
   const [timerSeconds, setTimerSeconds] = useState(0); // Timer value in seconds
   const [now, setNow] = useState(Date.now()); // Tracks current time for clock and duration
@@ -320,7 +295,10 @@ const useTimeTracker = (startTime: Date) => {
   const clock = format(now, "hh:mm a"); // Example: 01:45 PM
 
   // Format the duration (from start time to now)
-  const elapsedSeconds = differenceInSeconds(now, Number(startTime));
+  const elapsedSeconds = differenceInSeconds(
+    new Date(now),
+    new Date(startTime),
+  );
   const duration = `${Math.floor(elapsedSeconds / 3600)} : ${Math.floor((elapsedSeconds % 3600) / 60)} : ${elapsedSeconds % 60}`;
 
   // Format the timer (counting up)

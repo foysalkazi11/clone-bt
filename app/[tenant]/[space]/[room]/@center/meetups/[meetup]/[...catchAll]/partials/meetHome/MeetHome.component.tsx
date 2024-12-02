@@ -12,8 +12,12 @@ import { useMeetupContext } from "context/Meetup.context";
 import useJoinMeetup from "../hooks/useJoinMeetup";
 import MeetupUserInfoBar from "@atomic/molecules/meetupUserInfoBar/MeetupUserInfoBar.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { faHorizontalRule } from "@fortawesome/pro-solid-svg-icons";
+import {
+  faCirclePause,
+  faHorizontalRule,
+} from "@fortawesome/pro-solid-svg-icons";
 import { useMeetupLayout } from "../../layout";
+import { usePathname } from "next/navigation";
 
 type TParticipantLayout = "normal" | "screenShare" | "presenter" | "focus";
 
@@ -175,6 +179,7 @@ const ParticipantViewContainer = ({
   const userInfo = state.participant?.metadata
     ? JSON.parse((state.participant?.metadata as string) || "")
     : {};
+  const pathname = usePathname();
 
   // React.useEffect(()=>{
   //   if (state.userInfo.permissions.canCloseMeetForAll) {
@@ -196,6 +201,15 @@ const ParticipantViewContainer = ({
           </div>
         }
       >
+        {pathname.includes("/mirror") && (
+          <Icon
+            icon={faCirclePause}
+            className={styles.meetupGridContainer__userPushIcon}
+            size={24}
+            // color="#E7942D"
+          />
+        )}
+
         <MeetupUserInfoBar
           className={styles.meetupGridContainer__userInfoBar}
         />

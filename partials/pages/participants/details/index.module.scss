@@ -8,7 +8,8 @@
     @include flex(between);
     width: 100%;
     margin: 2rem;
-    padding: 1.5rem 8rem;
+    //padding: 1.5rem 8rem;
+    padding: 1.5rem 3rem;
     background-color: var(--background);
     > h3 {
       @include flex(center);
@@ -20,6 +21,9 @@
     }
   }
   &__details {
+    width: 100%;
+    padding: 0.75rem 3rem;
+    margin-top: 1rem;
     @include flex(between);
     gap: 2rem;
     &__text {
@@ -31,8 +35,8 @@
     display: flex;
     justify-content: space-around;
     background-color: var(--background-light);
-    padding: 0.75rem 2rem;
-    margin-top: 1rem;
+    // padding: 0.75rem 2rem;
+    // margin-top: 1rem;
     & > *:not(:last-child) {
       margin-right: 3rem;
     }

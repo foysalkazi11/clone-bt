@@ -17,11 +17,13 @@ const menu = ["Settings", "Background", "Appearance"] as const;
 
 type MirrorProps = {
   joinNow?: () => void;
+  applyChanges?: () => void;
   showJoinButton?: boolean;
   showApplyChangeButton?: boolean;
 };
 const Mirror = ({
   joinNow = () => {},
+  applyChanges = () => {},
   showJoinButton = true,
   showApplyChangeButton = false,
 }: MirrorProps) => {
@@ -41,7 +43,7 @@ const Mirror = ({
       {showApplyChangeButton && (
         <MeetupButton
           butText="Apply Changes"
-          // onClick={joinNow}
+          onClick={applyChanges}
           className="mb-20"
           icon={faCircleArrowUp}
         />
