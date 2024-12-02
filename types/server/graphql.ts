@@ -5765,11 +5765,11 @@ export type RequestsQuery = {
       __typename?: "Invite";
       _id?: string | null;
       createdAt?: any | null;
+      role?: string | null;
       inviteType: InviteType;
       status: string;
       userId: {
         __typename?: "UserProfile";
-        role?: RoleType | null;
         firstName?: string | null;
         lastName?: string | null;
         displayName: string;
@@ -20315,10 +20315,6 @@ export const RequestsDocument = {
                           selections: [
                             {
                               kind: "Field",
-                              name: { kind: "Name", value: "role" },
-                            },
-                            {
-                              kind: "Field",
                               name: { kind: "Name", value: "firstName" },
                             },
                             {
@@ -20336,6 +20332,7 @@ export const RequestsDocument = {
                           ],
                         },
                       },
+                      { kind: "Field", name: { kind: "Name", value: "role" } },
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "inviteType" },

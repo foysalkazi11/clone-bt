@@ -239,6 +239,16 @@ const InvitedList = ({ params }: PageProps) => {
           title="Admin Stream"
           {...(chatId ? { onBack: () => pathname } : {})}
         />
+        <div className={styles.thread}>
+          <div className={styles.thread__container}>
+            <MessageThread
+              conversation={conversation}
+              defaultSelected={selected || undefined}
+              // parentConversation="67485539d18470c026bb8f86"
+            />
+          </div>
+        </div>
+        {/* 
         {conversation !== "" ? (
           <div className={styles.thread}>
             <div className={styles.thread__container}>
@@ -255,7 +265,7 @@ const InvitedList = ({ params }: PageProps) => {
             loading={false}
             conversations={conversations?.listChatData.participants || []}
           />
-        )}
+        )} */}
       </Panel>
       <Panel
         float
@@ -315,7 +325,7 @@ const getColumns = (
   }),
   columnHelper.accessor("userId", {
     header: () => "Full Name",
-    size: 200,
+    size: 220,
     cell: (info) => {
       const member = info.getValue();
       const { slug } = useTenant();
@@ -330,7 +340,7 @@ const getColumns = (
               {getUserName(member)}
             </span>
             <span className={styles.nameContainer__email}>
-              {member.role?.toLowerCase()}
+              {info.row.original.role?.toLocaleLowerCase()}
             </span>
           </p>
         </div>
@@ -398,6 +408,9 @@ const getColumns = (
     header: () => "Status",
   }),
   columnHelper.accessor("_id", {
+    header: () => {
+      return <IconButton icon={faCommentLines} />;
+    },
     cell: (info) => {
       const [createChat] = useMutation(START_CONVERSATION);
       const [getContextMessage] = useLazyQuery(GET_ADMIN_STREAM);
@@ -405,15 +418,6 @@ const getColumns = (
         <IconButton
           icon={faCommentLines}
           onClick={async () => {
-            // const response = await createChat({
-            //   variables: {
-            //     input: {
-            //       chatHistory: ChatHistoryEnum.None,
-            //       userIds: [adminId, info.getValue()],
-            //     },
-            //   },
-            // });
-            // if (!response.data || response.data?.createNewChat === "") return;
             const messages = await getContextMessage({
               variables: {
                 input: {
@@ -423,18 +427,20 @@ const getColumns = (
                 },
               },
             });
+            const inviteChat = messages.data?.listAdminMessages.items[0];
+            if (!inviteChat) return;
+
             setSelected({
-              //@ts-ignore
-              parent: messages.data?.listAdminMessages.items[0] || null,
+              // @ts-ignore
+              parent: inviteChat,
               sibling: null,
             });
             setShowMessages(true);
-            setShowChat("response.data.createNewChat");
+            setShowChat(inviteChat.chatId!);
           }}
         />
       );
     },
-    header: () => "",
     size: 50,
   }),
   columnHelper.accessor("_id", {
