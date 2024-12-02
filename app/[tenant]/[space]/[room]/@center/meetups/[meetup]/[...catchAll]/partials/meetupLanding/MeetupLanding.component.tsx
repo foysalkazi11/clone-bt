@@ -28,8 +28,9 @@ const MeetupLanding = () => {
   // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
   const currentMeetup = React.useMemo(
     () => currentMeetups?.findMeetup(meetupId),
-    [currentMeetups, meetupId],
+    [meetupId, currentMeetups],
   );
+
   const { handleJoinMeet, loading } = useJoinMeetup();
   const { idTokenString } = useAuthSession();
   const { slug: tenantId } = useTenant();

@@ -22,6 +22,10 @@ interface IMeetupContext {
     meetups: AVMeetup[];
     setMeetups: React.Dispatch<React.SetStateAction<AVMeetup[]>>;
     findMeetup: (meetupId: string) => AVMeetup | undefined | null;
+    handleGetMeetups: () => void;
+    updateMeetup: (meetup: AVMeetup) => void;
+    createMeetup: (meetup: AVMeetup) => void;
+    getMeetupById: (id: string) => void;
   };
 }
 const MeetupContext = createContext<IMeetupContext>({
@@ -33,6 +37,10 @@ const MeetupContext = createContext<IMeetupContext>({
     meetups: [],
     setMeetups: () => {},
     findMeetup: () => null,
+    handleGetMeetups: () => {},
+    updateMeetup: () => {},
+    createMeetup: () => {},
+    getMeetupById: () => {},
   },
 });
 
@@ -89,6 +97,21 @@ const MeetupContextProvider: React.FC<{
       }
     }
   }, [space, service, isRoom, room]);
+
+  const getMeetupById = React.useCallback(
+    async (id: string) => {
+      try {
+        const data = await service?.getMeetup(id);
+        if (data) {
+          createMeetup(data);
+        }
+      } catch (error) {
+        // Handle error
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [service],
+  );
 
   // useEffect(() => {
   //   console.log({ currentMeetups });
@@ -217,6 +240,10 @@ const MeetupContextProvider: React.FC<{
           meetups: currentMeetups,
           setMeetups: setCurrentMeetups,
           findMeetup,
+          handleGetMeetups,
+          updateMeetup,
+          createMeetup,
+          getMeetupById,
         },
       }}
     >

@@ -39,7 +39,8 @@ const MeetupHeader = ({ params }: HeaderProps) => {
     "meetupTimer",
     "DURATION",
   );
-  const { meetupId, currentMeetups, userMeetupStatus } = useMeetupContext();
+  const { meetupId, currentMeetups, userMeetupStatus, isMeetup } =
+    useMeetupContext();
   // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
   const currentMeetup = React.useMemo(
     () => currentMeetups?.findMeetup(meetupId),
@@ -124,6 +125,13 @@ const MeetupHeader = ({ params }: HeaderProps) => {
     timerRunning,
     toggleTimer,
   ]);
+
+  React.useEffect(() => {
+    if (!currentMeetup && isMeetup && meetupId) {
+      currentMeetups?.getMeetupById(meetupId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMeetup, meetupId]);
 
   return (
     <header className={`${styles.header} ${styles["header--space"]}`}>
@@ -265,6 +273,7 @@ const Duration = ({
 
 import { format, differenceInSeconds, addSeconds } from "date-fns";
 import useLocalStorage from "hooks/utils/useLocalStorage";
+import { useMeetup } from "@av-meetup-react/contexts";
 
 const useTimeTracker = (startTime: Date) => {
   const [timerRunning, setTimerRunning] = useState(false); // Controls if the timer is running

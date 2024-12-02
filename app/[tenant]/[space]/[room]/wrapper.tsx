@@ -12,7 +12,7 @@ import {
 } from "data/menu";
 
 import Panel from "@atomic/molecules/Panel/Panel.component";
-import { useParams, usePathname } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import { usePanel } from "context/Panel.context";
 import useSwipe from "library/swipeable";
 import { useSpace } from "context/Space.context";
@@ -21,9 +21,11 @@ import styles from "./wrapper.module.scss";
 import { useRoom } from "context/Room.context";
 import { useMeetupContext } from "context/Meetup.context";
 import { SpaceType } from "@type/graphql";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 const StreamLayout = ({ children }: any) => {
-  const { right, toggle } = usePanel();
+  const { right, toggle, closePanel } = usePanel();
   const params = useParams<Params>();
   const rightPanel = useSwipe({
     onSwipedRight: () => toggle("right"),
@@ -33,9 +35,29 @@ const StreamLayout = ({ children }: any) => {
   } = useSpace();
   const { userMeetupStatus, isMeetup } = useMeetupContext();
 
+  const navigate = useNavigation();
+  const isRoom = params?.room !== "room";
+  const router = useRouter();
   const pathname = usePathname();
   const Wrapper = pathname.includes("/settings") ? Fragment : Panel;
+
   if (isMeetup && !userMeetupStatus?.isJoined) return null;
+
+  const togglePanel = () => {
+    if (isMeetup && pathname.includes("/mirror") && right) {
+      toggle("right");
+      const streamRoute = navigate.toSpace(
+        {
+          page: routes.library_meetup.stream,
+        },
+        isRoom,
+        isMeetup,
+      );
+      router.push(streamRoute);
+    } else {
+      toggle("right");
+    }
+  };
 
   return (
     <Wrapper
@@ -44,7 +66,7 @@ const StreamLayout = ({ children }: any) => {
       always
       direction="right"
       open={right}
-      onToggle={() => toggle("right")}
+      onToggle={togglePanel}
     >
       <div className={styles.rightPanel} {...rightPanel}>
         {children}
