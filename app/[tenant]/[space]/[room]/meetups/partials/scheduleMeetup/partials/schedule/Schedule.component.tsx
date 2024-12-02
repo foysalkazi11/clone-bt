@@ -16,6 +16,7 @@ import { MEETUP_NOW_INVITES } from "data/spaces";
 import {
   ScheduleMeetupType,
   ReoccurringIntervalEnum,
+  MeetupEndPreferenceEnum,
 } from "../../ScheduleMeetup.component";
 import { useFormContext } from "react-hook-form";
 import MentionInput from "@atomic/organism/Mention/Mention.component";
@@ -43,6 +44,11 @@ const Schedule = ({
   setSelectedUsers = () => {},
 }: ScheduleMeetupProps) => {
   const methods = useFormContext();
+
+  let register: any = () => {};
+  if (methods) {
+    register = methods.register;
+  }
   // const scheduleMeetingTypeWatch = methods.watch("scheduleMeetingType");
   const recurringWatch = methods.watch("recurring");
   //const timeWatch = methods.watch("time");
@@ -158,12 +164,44 @@ const Schedule = ({
             <div
               className={`${styles.meetups__reoccurringContainer__item} d-flex ai-center jc-center gap-10`}
             >
-              <Textfield
+              {recurringWatch === ReoccurringIntervalEnum.Daily && (
+                <Textfield
+                  type="number"
+                  label="Interval"
+                  name="daysInterval"
+                  min={1}
+                />
+              )}
+              {recurringWatch === ReoccurringIntervalEnum.Weekly && (
+                <Textfield
+                  type="number"
+                  label="Interval"
+                  name="weeksInterval"
+                  min={1}
+                />
+              )}
+              {recurringWatch === ReoccurringIntervalEnum.Monthly && (
+                <Textfield
+                  type="number"
+                  label="Interval"
+                  name="monthsInterval"
+                  min={1}
+                />
+              )}
+              {recurringWatch === ReoccurringIntervalEnum.Yearly && (
+                <Textfield
+                  type="number"
+                  label="Interval"
+                  name="yearsInterval"
+                  min={1}
+                />
+              )}
+              {/* <Textfield
                 type="number"
                 label="Interval"
-                name="interval"
+                name="daysInterval"
                 min={1}
-              />
+              /> */}
               <span className={`${styles.meetups__reoccurringContainer__span}`}>
                 {/* {capitalizeFirstLetter(recurringWatch)} */}
                 {reoccurringLabel}
@@ -172,7 +210,10 @@ const Schedule = ({
           )}
         </div>
         {recurringWatch === ReoccurringIntervalEnum.Daily && (
-          <Checkbox label="WorkDays" name="workdays" />
+          <div className={styles.meetups__monthlyOccursOnContainer}>
+            <label htmlFor="ends">Occurs on</label>
+            <Checkbox label="WorkDays" name="daysOccursOn" value={"workDays"} />
+          </div>
         )}
         {recurringWatch === ReoccurringIntervalEnum.Weekly && <WeekDays />}
         {recurringWatch === ReoccurringIntervalEnum.Monthly && (
@@ -226,21 +267,48 @@ const Schedule = ({
             <label htmlFor="ends">Ends</label>
             <div className={styles.meetups__endContainer__endBox}>
               <div className="d-flex ai-center gap-10">
-                <RadioButton options={[""]} />
+                <label
+                  htmlFor={MeetupEndPreferenceEnum.ByDate}
+                  className={`${styles.custom_radio}`}
+                >
+                  <input
+                    className={`${styles.custom_radio__radioInput}`}
+                    type="radio"
+                    id={MeetupEndPreferenceEnum.ByDate}
+                    // name={MeetupEndPreferenceEnum.ByDate}
+                    value={MeetupEndPreferenceEnum.ByDate}
+                    {...register("meetupEndPreference")}
+                  />
+                  <div className={styles.custom_radio_content}></div>
+                </label>
                 <Textfield
                   // className={styles.meetups__dateTimeContainer__item}
                   type="date"
                   label="By"
-                  name="byDate"
+                  name="endByDate"
                 />
               </div>
               <div className="d-flex ai-center gap-10">
-                <RadioButton options={[""]} />
+                {/* <RadioButton options={[""]} /> */}
+                <label
+                  htmlFor={MeetupEndPreferenceEnum.ByOccurrence}
+                  className={`${styles.custom_radio}`}
+                >
+                  <input
+                    className={`${styles.custom_radio__radioInput}`}
+                    type="radio"
+                    id={MeetupEndPreferenceEnum.ByOccurrence}
+                    // name={MeetupEndPreferenceEnum.ByOccurrence}
+                    value={MeetupEndPreferenceEnum.ByOccurrence}
+                    {...register("meetupEndPreference")}
+                  />
+                  <div className={styles.custom_radio_content}></div>
+                </label>
                 <Textfield
                   // className={styles.meetups__dateTimeContainer__item}
                   type="number"
                   label="Occurrences"
-                  name="occurrencesNumber"
+                  name="endByOccurrence"
                 />
               </div>
             </div>
