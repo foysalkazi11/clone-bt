@@ -108,14 +108,13 @@ export const GET_ADMIN_STREAM = gql(`
 
 export const GET_MESSAGE_STREAM = gql(`
   query DirectMessage(
-    $space: String!
-    $user: String
     $nextToken: String
     $prevToken: String
     $order: MessageOrderType
-    $messageId: String
+    $space: String!
     $room: String
     $chatId: String
+    $messageId: String
     $mediaId: String
     $parentId: String
     $blogId: String
@@ -125,7 +124,6 @@ export const GET_MESSAGE_STREAM = gql(`
         limit: 20
         order: $order
         space: $space
-        userId: $user
         nextToken: $nextToken
         prevToken: $prevToken
         messageId: $messageId

@@ -44,11 +44,7 @@ interface MessageThreadProps {
   defaultSelected?: TSelectedMessage;
 }
 const MessageThread = (props: MessageThreadProps) => {
-  const {
-    conversation,
-    parentConversation,
-    defaultSelected = DEFAULT_SELECTED,
-  } = props;
+  const { conversation, defaultSelected } = props;
   const searchParams = useSearchParams();
   const { meetup = "", profile = "" } = useParams();
 
@@ -69,6 +65,8 @@ const MessageThread = (props: MessageThreadProps) => {
   // Id of the last message of previously fetched list
   const prevPosition = useRef("");
 
+  const [selected, setSelected] = useState(DEFAULT_SELECTED);
+
   const conversationId =
     conversation || searchParams.get("chatId") || (profile as string) || "";
 
@@ -82,7 +80,7 @@ const MessageThread = (props: MessageThreadProps) => {
       user: memberId,
       messageId: messagePointer,
       chatId: conversationId,
-      parentId: defaultSelected.parent?._id || "",
+      parentId: defaultSelected?.parent?._id || "",
     }),
     [conversationId, defaultSelected, memberId, messagePointer, roomSlug],
   );
@@ -94,6 +92,9 @@ const MessageThread = (props: MessageThreadProps) => {
       skip: variables.chatId === "" && variables.parentId === "",
       notifyOnNetworkStatusChange: true,
       onCompleted(data) {
+        if (defaultSelected) {
+          setSelected(defaultSelected);
+        }
         /**
          * To navigate to the pointed message at the first page render
          * After displaying the message by scrollIntoView from the first page the pagination should work as it is
@@ -123,7 +124,7 @@ const MessageThread = (props: MessageThreadProps) => {
     },
   );
 
-  const [selected, setSelected] = useState(defaultSelected);
+  console.log({ selected, defaultSelected });
   const [showDrawer, setShowDrawer] = useState(false);
   const [showEditor, setShowEditor] = useState(false);
 
@@ -239,11 +240,9 @@ const MessageThread = (props: MessageThreadProps) => {
           <PostSkeleton />
         )}
       </div>
-      {conversationId !== "" && (
-        <div className={`${styles.feed__editor}`}>
-          <MessageForm ref={editorRef} onClick={onPostMessage} />
-        </div>
-      )}
+      <div className={`${styles.feed__editor}`}>
+        <MessageForm ref={editorRef} onClick={onPostMessage} />
+      </div>
       <OptionDrawer
         selected={selected}
         onHide={onHideDrawer}

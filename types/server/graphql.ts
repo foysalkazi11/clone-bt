@@ -3524,14 +3524,13 @@ export type ListAdminMessagesQuery = {
 };
 
 export type DirectMessageQueryVariables = Exact<{
-  space: Scalars["String"]["input"];
-  user?: InputMaybe<Scalars["String"]["input"]>;
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   prevToken?: InputMaybe<Scalars["String"]["input"]>;
   order?: InputMaybe<MessageOrderType>;
-  messageId?: InputMaybe<Scalars["String"]["input"]>;
+  space: Scalars["String"]["input"];
   room?: InputMaybe<Scalars["String"]["input"]>;
   chatId?: InputMaybe<Scalars["String"]["input"]>;
+  messageId?: InputMaybe<Scalars["String"]["input"]>;
   mediaId?: InputMaybe<Scalars["String"]["input"]>;
   parentId?: InputMaybe<Scalars["String"]["input"]>;
   blogId?: InputMaybe<Scalars["String"]["input"]>;
@@ -15544,25 +15543,6 @@ export const DirectMessageDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "space" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "String" },
-            },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "user" } },
-          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
             name: { kind: "Name", value: "nextToken" },
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
@@ -15590,9 +15570,15 @@ export const DirectMessageDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "messageId" },
+            name: { kind: "Name", value: "space" },
           },
-          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
         },
         {
           kind: "VariableDefinition",
@@ -15604,6 +15590,14 @@ export const DirectMessageDocument = {
           variable: {
             kind: "Variable",
             name: { kind: "Name", value: "chatId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "messageId" },
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
@@ -15664,14 +15658,6 @@ export const DirectMessageDocument = {
                       value: {
                         kind: "Variable",
                         name: { kind: "Name", value: "space" },
-                      },
-                    },
-                    {
-                      kind: "ObjectField",
-                      name: { kind: "Name", value: "userId" },
-                      value: {
-                        kind: "Variable",
-                        name: { kind: "Name", value: "user" },
                       },
                     },
                     {

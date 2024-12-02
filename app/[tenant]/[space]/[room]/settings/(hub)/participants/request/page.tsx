@@ -86,6 +86,7 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import getUserName from "utils/string/userName";
 import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
+import { useSpace } from "context/Space.context";
 
 export type TRequestList = RequestsQuery["getInviteInfo"]["invites"][number];
 
@@ -94,8 +95,6 @@ const InvitedList = ({ params }: PageProps) => {
 
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const chatId = searchParams.get("chatId");
 
   const [selected, setSelected] = useState<TSelectedMessage | null>(null);
   const [conversation, setConversation] = useState("");
@@ -123,19 +122,19 @@ const InvitedList = ({ params }: PageProps) => {
     },
   });
 
-  const { data: conversations } = useQuery(GET_CONVERSATION, {
-    variables: {
-      input: {
-        space: space,
-        room: params.room !== "room" ? params.room : "",
-        adminContextId: admin?.getAdminChatReference,
-        limit: 10,
-        nextToken: "",
-      },
-    },
-  });
+  // const { data: conversations } = useQuery(GET_CONVERSATION, {
+  //   variables: {
+  //     input: {
+  //       space: space,
+  //       room: params.room !== "room" ? params.room : "",
+  //       adminContextId: admin?.getAdminChatReference,
+  //       limit: 10,
+  //       nextToken: "",
+  //     },
+  //   },
+  // });
 
-  console.log(debounceValue);
+  // console.log(debounceValue);
 
   const [getRequests, { data }] = useLazyQuery(GET_REQUESTING_PARTICIPANTS);
 
@@ -237,12 +236,12 @@ const InvitedList = ({ params }: PageProps) => {
       >
         <Actionbar
           title="Admin Stream"
-          {...(chatId ? { onBack: () => pathname } : {})}
+          // {...(chatId ? { onBack: () => pathname } : {})}
         />
         <div className={styles.thread}>
           <div className={styles.thread__container}>
             <MessageThread
-              conversation={conversation}
+              conversation={selected?.parent?.chatId!}
               defaultSelected={selected || undefined}
               // parentConversation="67485539d18470c026bb8f86"
             />
@@ -412,6 +411,7 @@ const getColumns = (
       return <IconButton icon={faCommentLines} />;
     },
     cell: (info) => {
+      const { id } = useSpace();
       const [createChat] = useMutation(START_CONVERSATION);
       const [getContextMessage] = useLazyQuery(GET_ADMIN_STREAM);
       return (
@@ -422,14 +422,13 @@ const getColumns = (
               variables: {
                 input: {
                   limit: 1,
-                  space: "home",
-                  inviteId: "674052db0af31c7c832bc9d6",
+                  space: id,
+                  inviteId: info.getValue(),
                 },
               },
             });
             const inviteChat = messages.data?.listAdminMessages.items[0];
             if (!inviteChat) return;
-
             setSelected({
               // @ts-ignore
               parent: inviteChat,
