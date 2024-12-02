@@ -105,7 +105,7 @@ export const GET_REQUESTING_PARTICIPANTS = gql(`
           displayName
           _id
         }
-        
+        role
         inviteType
         status
         shelfId {

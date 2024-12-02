@@ -9,24 +9,13 @@ export const QUERY_POLICIES = {
   listDirectMessagesForAUser: {
     keyArgs: [
       "$space",
-      "$user",
       "$room",
-      "$messageId",
       "$chatId",
       "$messageId",
-      "$order",
-      "$searchTerm",
-      "$fileType",
-      "$userId",
-      "$mediaType",
       "$mediaId",
       "$parentId",
-      "$blogId",
     ],
     merge(existing: any, incoming: any, { args }: any) {
-      if (args.input.parentId) {
-        return [];
-      }
       const items = existing?.items || [];
       const newItems = {
         ...incoming,

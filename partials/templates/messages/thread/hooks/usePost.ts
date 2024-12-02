@@ -132,20 +132,19 @@ const usePostMessage = (onReset: () => void, data: IUsePost) => {
       onReset();
     },
     [
-      selected.sibling,
-      selected.parent?._id,
+      selected,
       id,
       name,
-      receiver,
-      spaceId,
-      roomSlug,
+      chatId,
       onReset,
       editMessage,
       postMessage,
+      receiver,
       mediaId,
       blogId,
       meetup,
-      chatId,
+      spaceId,
+      roomSlug,
     ],
   );
   return handlePost;

@@ -96,26 +96,35 @@ export const SUBSCRIBE_CONVERSATION = gql(`
   }
 `);
 
+export const GET_ADMIN_STREAM = gql(`
+  query ListAdminMessages($input: SpaceMessageInput!) {
+    listAdminMessages(input: $input) {
+      items {
+        ...DirectMessage
+      }
+    }
+  }
+`);
+
 export const GET_MESSAGE_STREAM = gql(`
   query DirectMessage(
-    $space: String!
-    $user: String
     $nextToken: String
     $prevToken: String
     $order: MessageOrderType
-    $messageId: String
+    $space: String!
     $room: String
     $chatId: String
+    $messageId: String
     $mediaId: String
     $parentId: String
     $blogId: String
+    $isAdminList: Boolean
   ) {
     listDirectMessagesForAUser(
       input: {
         limit: 20
         order: $order
         space: $space
-        userId: $user
         nextToken: $nextToken
         prevToken: $prevToken
         messageId: $messageId
@@ -124,6 +133,7 @@ export const GET_MESSAGE_STREAM = gql(`
         mediaId: $mediaId
         parentId: $parentId
         blogId: $blogId
+        isAdminList: $isAdminList
       }
     ) {
       isFirstPage
