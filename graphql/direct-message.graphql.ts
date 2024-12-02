@@ -96,6 +96,16 @@ export const SUBSCRIBE_CONVERSATION = gql(`
   }
 `);
 
+export const GET_ADMIN_STREAM = gql(`
+  query ListAdminMessages($input: SpaceMessageInput!) {
+    listAdminMessages(input: $input) {
+      items {
+        ...DirectMessage
+      }
+    }
+  }
+`);
+
 export const GET_MESSAGE_STREAM = gql(`
   query DirectMessage(
     $space: String!

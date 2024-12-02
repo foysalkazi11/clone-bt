@@ -4,9 +4,11 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import FilterWithInput from "@atomic/molecules/Filter/FilterWithInput/FilterWithInput.component";
 import Table from "@atomic/molecules/Table/Table.component";
 import {
-  faArrowLeftLong,
+  faPaperPlane,
   faDoorOpen,
   faSack,
+  faCommentLines,
+  faEllipsis,
 } from "@fortawesome/pro-light-svg-icons";
 import React, { useEffect, useMemo, useState } from "react";
 
@@ -44,8 +46,6 @@ import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.comp
 import RowSelect from "@atomic/molecules/Table/partials/RowSelect/RowSelect.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import {
-  faCommentLines,
-  faEllipsisV,
   faThumbsDown,
   faThumbsUp,
   faUsers,
@@ -67,7 +67,9 @@ import {
   CANCEL_JOIN_REQUEST,
 } from "@graphql/component/Authorization.graphql";
 import {
+  GET_ADMIN_STREAM,
   GET_CONVERSATION,
+  GET_MESSAGE_STREAM,
   START_CONVERSATION,
 } from "@graphql/direct-message.graphql";
 import ToggleMenu from "../partials/ToggleMenu";
@@ -79,6 +81,11 @@ import { faFilter } from "@fortawesome/pro-solid-svg-icons";
 import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/FilterResultWithMenu.component";
 import arrangeUserInput from "./utils/arrangeUserInput";
 import useDebounce from "hooks/useDebounce";
+import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
+import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import getUserName from "utils/string/userName";
+import imagePaths from "configs/images";
+import { useTenant } from "context/Tenant.context";
 
 export type TRequestList = RequestsQuery["getInviteInfo"]["invites"][number];
 
@@ -90,6 +97,7 @@ const InvitedList = ({ params }: PageProps) => {
   const searchParams = useSearchParams();
   const chatId = searchParams.get("chatId");
 
+  const [selected, setSelected] = useState<TSelectedMessage | null>(null);
   const [conversation, setConversation] = useState("");
   const [showMessages, setShowMessages] = useState(false);
 
@@ -160,7 +168,12 @@ const InvitedList = ({ params }: PageProps) => {
 
   const table = useReactTable({
     data: requests,
-    columns: getColumns(setShowMessages, setConversation),
+    columns: getColumns(
+      admin?.getAdminChatReference!,
+      setShowMessages,
+      setConversation,
+      setSelected,
+    ),
     manualPagination: true,
     pageCount: -1,
     onPaginationChange: setPagination,
@@ -175,6 +188,8 @@ const InvitedList = ({ params }: PageProps) => {
       rowSelection,
     },
   });
+
+  console.log(selected);
 
   return (
     <SettingPageWrapper
@@ -227,7 +242,11 @@ const InvitedList = ({ params }: PageProps) => {
         {conversation !== "" ? (
           <div className={styles.thread}>
             <div className={styles.thread__container}>
-              <MessageThread conversation={conversation} />
+              <MessageThread
+                // conversation={conversation}
+                defaultSelected={selected || undefined}
+                // parentConversation="67485539d18470c026bb8f86"
+              />
             </div>
           </div>
         ) : (
@@ -264,8 +283,10 @@ export default InvitedList;
 
 const columnHelper = createColumnHelper<TRequestList>();
 const getColumns = (
+  adminId: string,
   setShowMessages: Dispatch<boolean>,
   setShowChat: Dispatch<string>,
+  setSelected: Dispatch<TSelectedMessage | null>,
 ) => [
   columnHelper.accessor("_id", {
     enableSorting: false,
@@ -294,12 +315,34 @@ const getColumns = (
   }),
   columnHelper.accessor("userId", {
     header: () => "Full Name",
+    size: 200,
     cell: (info) => {
       const member = info.getValue();
-      if (member.firstName || member.lastName)
-        return `${member.firstName} ${member.lastName}`;
-      return member?.displayName || "Unknown";
+      const { slug } = useTenant();
+      return (
+        <div className={styles.nameContainer}>
+          <Avatar
+            src={imagePaths.profile(slug, member._id, "avatar", true)}
+            size={30}
+          />
+          <p>
+            <span className={styles.nameContainer__name}>
+              {getUserName(member)}
+            </span>
+            <span className={styles.nameContainer__email}>
+              {member.role?.toLowerCase()}
+            </span>
+          </p>
+        </div>
+      );
     },
+  }),
+  columnHelper.accessor("inviteType", {
+    header: () => "Type",
+    size: 80,
+    cell: (info) => (
+      <Icon style={{ textAlign: "center" }} icon={faPaperPlane} size={16} />
+    ),
   }),
   columnHelper.accessor("createdAt", {
     header: () => "Date",
@@ -331,6 +374,7 @@ const getColumns = (
   }),
   columnHelper.accessor("inviteType", {
     header: () => "Name",
+    size: 200,
     cell: (info) => {
       const row = info.row.original;
       const [icon, name] = useMemo(() => {
@@ -353,26 +397,39 @@ const getColumns = (
   columnHelper.accessor("status", {
     header: () => "Status",
   }),
-  columnHelper.accessor("userId._id", {
+  columnHelper.accessor("_id", {
     cell: (info) => {
-      const router = useRouter();
-      const pathname = usePathname();
-      const [createChat, { loading }] = useMutation(START_CONVERSATION);
+      const [createChat] = useMutation(START_CONVERSATION);
+      const [getContextMessage] = useLazyQuery(GET_ADMIN_STREAM);
       return (
         <IconButton
           icon={faCommentLines}
           onClick={async () => {
-            const response = await createChat({
+            // const response = await createChat({
+            //   variables: {
+            //     input: {
+            //       chatHistory: ChatHistoryEnum.None,
+            //       userIds: [adminId, info.getValue()],
+            //     },
+            //   },
+            // });
+            // if (!response.data || response.data?.createNewChat === "") return;
+            const messages = await getContextMessage({
               variables: {
                 input: {
-                  chatHistory: ChatHistoryEnum.None,
-                  userIds: ["6745aa0f334eb559be0d3b3b", info.getValue()],
+                  limit: 1,
+                  space: "home",
+                  inviteId: "674052db0af31c7c832bc9d6",
                 },
               },
             });
-            if (!response.data || response.data?.createNewChat === "") return;
+            setSelected({
+              //@ts-ignore
+              parent: messages.data?.listAdminMessages.items[0] || null,
+              sibling: null,
+            });
             setShowMessages(true);
-            setShowChat(response.data.createNewChat);
+            setShowChat("response.data.createNewChat");
           }}
         />
       );
@@ -435,7 +492,7 @@ const getColumns = (
             },
           ]}
         >
-          <IconButton icon={faEllipsisV} />
+          <IconButton icon={faEllipsis} />
         </Menu>
       );
     },

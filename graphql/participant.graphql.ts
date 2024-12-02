@@ -100,6 +100,7 @@ export const GET_REQUESTING_PARTICIPANTS = gql(`
         _id
         createdAt
         userId {
+          role
           firstName
           lastName
           displayName

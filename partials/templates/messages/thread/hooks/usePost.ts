@@ -109,6 +109,7 @@ const usePostMessage = (onReset: () => void, data: IUsePost) => {
           // },
         });
       } else {
+        console.log("INput from hook", { selected });
         postMessage({
           variables: {
             input: {
