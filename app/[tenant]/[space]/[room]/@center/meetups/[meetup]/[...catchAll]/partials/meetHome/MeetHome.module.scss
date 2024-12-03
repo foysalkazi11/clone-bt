@@ -253,15 +253,15 @@
 
   // Default normal layout: grid with multiple participants in rows and columns
   &--normal {
-    grid-template-columns: repeat(auto-fit, minmax(50%, 1fr)); // Max 2 per row
+    grid-template-columns: repeat(auto-fit, minmax(25%, 1fr));
     grid-auto-rows: minmax(25rem, 1fr);
     grid-auto-flow: dense;
 
     @include respond(xl) {
       grid-template-columns: repeat(
         auto-fit,
-        minmax(50%, 1fr)
-      ); // Max 2 per row on large screens
+        minmax(33.33%, 1fr)
+      ); // Max 3 per row on large screens
     }
 
     @include respond(lg) {
