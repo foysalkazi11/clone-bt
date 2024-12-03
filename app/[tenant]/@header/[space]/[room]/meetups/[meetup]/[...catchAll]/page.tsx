@@ -194,7 +194,11 @@ const Timer = ({
 }) => {
   return (
     <div className={`${styles.headerMiddleInfo__timerBox}`}>
-      <span>{timer}</span>
+      <span
+        className={` ${styles["headerMiddleInfo__timerBox--durationWatchWidth"]}`}
+      >
+        {timer}
+      </span>
 
       <IconButton
         size={24}
@@ -238,7 +242,11 @@ const Clock = ({
 }) => {
   return (
     <div className={`${styles.headerMiddleInfo__timerBox}`}>
-      <span>{clock}</span>
+      <span
+        className={` ${styles["headerMiddleInfo__timerBox--durationClockWidth"]}`}
+      >
+        {clock}
+      </span>
 
       <Menu items={timerMenu} placement="bottom-end">
         <IconButton size={24} variant="primary" icon={faEllipsisVertical} />
