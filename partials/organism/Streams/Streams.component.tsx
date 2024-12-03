@@ -70,7 +70,12 @@ export const Streams = (props: StreamsProps) => {
           }}
         >
           {stream.inviteInfo ? (
-            <AccessStatus {...stream} />
+            <AccessStatus
+              message={stream}
+              onReply={() => onReplies({ parent: stream, sibling: null })}
+              // onEdit={methods.onEdit}
+              // onDelete={methods.onDelete}
+            />
           ) : stream.meetInfo && !stream?.parentId ? (
             <PostForMeet
               {...stream}

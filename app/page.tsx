@@ -6,6 +6,7 @@ import { CREATE_USER } from "@graphql/user.graphql";
 import { useMutation } from "@apollo/client";
 import AvatarGrid from "@atomic/atoms/Avatar/AvatarGrid.component";
 import { ChatFragment } from "@type/graphql";
+import pushNotification from "utils/ui/pushNotification";
 
 const LandingPage = () => {
   const [createUser] = useMutation(CREATE_USER);
@@ -46,7 +47,41 @@ const LandingPage = () => {
     sessionHandler();
   }, [sessionHandler]);
 
-  return <div></div>;
+  return (
+    <div>
+      <button
+        onClick={() => {
+          alert("Clicked");
+          console.log("Clicked");
+          const instance = pushNotification({
+            title: "Notification Title",
+            body: "Notification Body",
+            icon: "/favicon.ico",
+            onClick: (data) => {
+              console.log("Notification Clicked", data);
+            },
+          });
+
+          // // We need to ask the user for permission
+          // Notification.requestPermission().then((permission) => {
+          //   // If the user accepts, let's create a notification
+          //   if (permission === "granted") {
+          //   }
+          // });
+        }}
+        style={{
+          margin: "200px auto",
+          display: "block",
+          width: "200px",
+          background: "salmon",
+          padding: 10,
+          color: "white",
+        }}
+      >
+        Click Me
+      </button>
+    </div>
+  );
 };
 
 export default LandingPage;

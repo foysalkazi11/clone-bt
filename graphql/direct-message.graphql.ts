@@ -97,8 +97,35 @@ export const SUBSCRIBE_CONVERSATION = gql(`
 `);
 
 export const GET_ADMIN_STREAM = gql(`
-  query ListAdminMessages($input: SpaceMessageInput!) {
-    listAdminMessages(input: $input) {
+  query AdminMessage(
+    $nextToken: String
+    $prevToken: String
+    $order: MessageOrderType
+    $space: String!
+    $room: String
+    $chatId: String
+    $parentId: String
+    $filter: AdminMessageFilter
+  ) {
+    listAdminMessages(
+      input: {
+        adminMessageFilter: $filter
+        spaceMessageInput: {
+          limit: 20
+          order: $order
+          space: $space
+          room: $room
+          nextToken: $nextToken
+          prevToken: $prevToken
+          chatId: $chatId
+          parentId: $parentId
+        }
+      }
+    ) {
+      isFirstPage
+      chatId
+      nextToken
+      prevToken
       items {
         ...DirectMessage
       }
