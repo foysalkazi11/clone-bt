@@ -104,15 +104,16 @@ const meetupDetailsSchema = z
   // )
   .refine(
     (data) =>
-      data.recurring !== ReoccurringIntervalEnum.None &&
-      data.meetupEndPreference === MeetupEndPreferenceEnum.ByDate
-        ? data.endByDate && data.endByDate.trim().length > 0
-        : true,
+      data.recurring !== ReoccurringIntervalEnum.None && // Recurring is set to something other than 'None'
+      data.meetupEndPreference === MeetupEndPreferenceEnum.ByDate // Meetup should end by date
+        ? data.endByDate && data.endByDate.trim().length > 0 // Ensure `endByDate` is non-empty
+        : true, // Otherwise, no additional validation
     {
-      message: "End Date Required",
-      path: ["endByDate"],
+      message: "End Date Required", // Error message if the rule fails
+      path: ["endByDate"], // Path where the error will be reported
     },
   )
+
   .refine(
     (data) =>
       data.recurring !== ReoccurringIntervalEnum.None &&
@@ -252,41 +253,39 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
     }
     console.log({ value, dataToSend });
     try {
-      // setCreateMeetupLoading(true);
-      // const response = await handleCreateNewMeetup(dataToSend);
-      // const input: MeetForStreamInput = {
-      //   meetId: response.id || "",
-      //   name: response.title,
-      //   description: response.description || "",
-      //   // tenant: tenant as string,
-      //   space: space as string,
-      //   room: isRoom ? (room as string) : null,
-      //   // createdBy: userId,
-      //   meetUsersType: participants?.length
-      //     ? MeetUsersTypeEnum.SelectFromEntity
-      //     : MeetUsersTypeEnum.EntityType,
-      //   meetupType: MeetupTypeEnum.Meeting,
-      //   users: participants?.map((user) => user?.id),
-      //   meetStatus: MeetStatusEnum.Scheduled,
-      //   isScheduleMeetup: true,
-      //   scheduleMessageSetting:
-      //     value.recurring === ReoccurringIntervalEnum.None
-      //       ? {}
-      //       : {
-      //           date: new Date(
-      //             `${value.date} ${value?.time}` || new Date(),
-      //           ).toISOString(),
-      //           duration: value.duration,
-      //           recurring: capitalizeFirstLetter(value.recurring),
-      //           weekdays: value.weeklyDays?.map((day) =>
-      //             capitalizeFirstLetter(day),
-      //           ),
-      //         },
-      // };
-      // await handleCreateMeetupForStream(input, handleToUpdateCacheMessage);
-      // notification("success", "Meetup created successfully");
-      // setCreateMeetupLoading(false);
-      // changePanel("meetup");
+      setCreateMeetupLoading(true);
+      const response = await handleCreateNewMeetup(dataToSend);
+      const input: MeetForStreamInput = {
+        meetId: response.id || "",
+        name: response.title,
+        description: response.description || "",
+        // tenant: tenant as string,
+        space: space as string,
+        room: isRoom ? (room as string) : null,
+        // createdBy: userId,
+        meetUsersType: participants?.length
+          ? MeetUsersTypeEnum.SelectFromEntity
+          : MeetUsersTypeEnum.EntityType,
+        meetupType: MeetupTypeEnum.Meeting,
+        users: participants?.map((user) => user?.id),
+        meetStatus: MeetStatusEnum.Scheduled,
+        isScheduleMeetup: true,
+        scheduleMessageSetting:
+          value.recurring === ReoccurringIntervalEnum.None
+            ? {}
+            : {
+                date: new Date(
+                  `${value.date} ${value?.time}` || new Date(),
+                ).toISOString(),
+                duration: value.duration,
+                recurring: capitalizeFirstLetter(value.recurring),
+                weekdays: dataToSend.recurrence?.weeklyDays,
+              },
+      };
+      await handleCreateMeetupForStream(input, handleToUpdateCacheMessage);
+      notification("success", "Meetup created successfully");
+      setCreateMeetupLoading(false);
+      changePanel("meetup");
     } catch (error: any) {
       notification(
         "error",
