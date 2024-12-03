@@ -134,7 +134,7 @@ export const useShelves = () => {
       spaceId: space,
       roomId: room !== "room" ? room : "",
     },
-    skip: profile !== "",
+    skip: !!profile,
   });
   return data?.getAllSpaceArchives || [];
 };
