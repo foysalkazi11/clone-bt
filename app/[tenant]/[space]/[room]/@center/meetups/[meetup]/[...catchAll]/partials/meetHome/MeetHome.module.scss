@@ -253,23 +253,23 @@
 
   // Default normal layout: grid with multiple participants in rows and columns
   &--normal {
-    grid-template-columns: repeat(auto-fit, minmax(25%, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(49%, 1fr));
     grid-auto-rows: minmax(25rem, 1fr);
     grid-auto-flow: dense;
 
-    @include respond(xl) {
-      grid-template-columns: repeat(
-        auto-fit,
-        minmax(33.33%, 1fr)
-      ); // Max 3 per row on large screens
-    }
+    // @include respond(xl) {
+    //   grid-template-columns: repeat(
+    //     auto-fit,
+    //     minmax(33.33%, 1fr)
+    //   ); // Max 3 per row on large screens
+    // }
 
-    @include respond(lg) {
-      grid-template-columns: repeat(
-        auto-fit,
-        minmax(50%, 1fr)
-      ); // Max 2 per row on medium screens
-    }
+    // @include respond(lg) {
+    //   grid-template-columns: repeat(
+    //     auto-fit,
+    //     minmax(50%, 1fr)
+    //   ); // Max 2 per row on medium screens
+    // }
 
     @include respond(md) {
       grid-template-columns: repeat(
@@ -283,12 +283,9 @@
   &--screenShare {
     grid-template-columns: 6fr 1fr;
     grid-auto-rows: 100%; // Ensure full height
+    overflow: auto;
 
     @include respond(md) {
-      grid-template-columns: 4fr 1fr;
-    }
-
-    @include respond(sm) {
       grid-template-columns: 1fr;
     }
   }
@@ -343,6 +340,11 @@
       gap: 1rem;
       padding: 0.5rem;
       object-fit: contain;
+
+      @include respond(md) {
+        grid-column: 1;
+        grid-row: 2;
+      }
     }
 
     &--focus {
