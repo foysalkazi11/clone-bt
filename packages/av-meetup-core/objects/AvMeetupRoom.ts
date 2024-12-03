@@ -65,7 +65,7 @@ export class AvMeetupRoom extends Room {
 
   constructor(options: RoomOptions) {
     super(options);
-    this.storage = new BrowserStorage(localStorage);
+    this.storage = new BrowserStorage(sessionStorage);
     this.uid = uuidV4();
     this.attachRoomListeners();
   }
@@ -225,7 +225,19 @@ export class AvMeetupRoom extends Room {
     });
   };
 
-  private onParticipantsChanged() {}
+  private onParticipantsChanged() {
+    const remoteParticipants = Array.from(this.remoteParticipants.values());
+    this.remoteParticipantsSubject.next(remoteParticipants);
+    this.localParticipantSubject.next(this.localParticipant);
+    this.presentersSubject.next(this.getActivePresenters());
+    this.isCameraEnabledSubject.next(this.localParticipant.isCameraEnabled);
+    this.isMicrophoneEnabledSubject.next(
+      this.localParticipant.isMicrophoneEnabled,
+    );
+    this.isScreenShareEnabledSubject.next(
+      this.localParticipant.isScreenShareEnabled,
+    );
+  }
 
   private onDisconnected() {
     this.detachRoomListeners();
@@ -289,6 +301,10 @@ export class AvMeetupRoom extends Room {
   }
 
   private onRoomMetadataChanged = (metadata: string) => {
+    this.metadataSubject.next(this.metadataJSON(metadata));
+  };
+
+  private metadataJSON(metadata?: string): AvRoomMetadata {
     let defaultMetadata: AvRoomMetadata = {
       layout: "grid",
       pinnedSpeakers: [],
@@ -299,9 +315,15 @@ export class AvMeetupRoom extends Room {
       } catch (e) {
         console.log(e);
       }
+    } else if (this.metadata) {
+      try {
+        defaultMetadata = JSON.parse(this.metadata);
+      } catch (e) {
+        console.log(e);
+      }
     }
-    this.metadataSubject.next(defaultMetadata);
-  };
+    return defaultMetadata;
+  }
 
   private setSessionState(
     callback: (state?: AVSessionRoomState) => AVSessionRoomState,
@@ -471,5 +493,14 @@ export class AvMeetupRoom extends Room {
       this.localTracks = this.localTracks.filter((item) => item !== track);
       track.stop();
     }
+  };
+
+  private getActivePresenters = () => {
+    const presenters: Participant[] = [];
+    if (this.localParticipant.isScreenShareEnabled) {
+      presenters.push(this.localParticipant);
+    }
+    presenters.push(...Array.from(this.remoteParticipants.values()));
+    return presenters;
   };
 }

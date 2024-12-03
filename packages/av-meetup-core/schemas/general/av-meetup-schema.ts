@@ -8,6 +8,18 @@ export const AV_MEETUP_PARTICIPANT_GQL_SCHEMA = `
     displayName
 `.trim();
 
+export const AV_MEETUP_SESSION_GQL_SCHEMA = `
+  id 
+  sid 
+  occurrence
+  state
+  startTime
+  endTime
+  participants {
+    ${AV_MEETUP_PARTICIPANT_GQL_SCHEMA}
+  }
+`.trim();
+
 export const AV_MEETUP_GQL_SCHEMA = `
   id
   uid
@@ -36,22 +48,8 @@ export const AV_MEETUP_GQL_SCHEMA = `
     yearlyMonth
     yearlyDate
   }
-`.trim();
-
-export const AV_SESSION_GQL_SCHEMA = `
-  id 
-  sid 
-  occurrence
-  state
-  startTime
-  endTime
-`.trim();
-
-export const AV_MEETUP_SESSION_GQL_SCHEMA = `
-  meetup {
-    ${AV_MEETUP_GQL_SCHEMA} 
-  }
   session {
-    ${AV_SESSION_GQL_SCHEMA} 
+  ${AV_MEETUP_SESSION_GQL_SCHEMA}
   }
 `.trim();
+
