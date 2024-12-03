@@ -6,8 +6,11 @@ import {
   createLocalAudioTrack,
   CreateLocalTracksOptions,
   createLocalVideoTrack,
+  LocalParticipant,
   LocalTrack,
+  LocalTrackPublication,
   Participant,
+  RemoteParticipant,
   Room,
   RoomEvent,
   Track,
@@ -106,7 +109,7 @@ export class MeetupProvider extends Component<
   private readonly lockKey = "meetup-operations-lock";
   private readonly meetupService: MeetupService;
   private inactivityTimer$ = new BehaviorSubject<boolean>(false);
-  private debounceTimeMs = 60000;
+  private debounceTimeMs = 60000 * 5;
   subjects: MeetupLiveSubject = {
     roomDisconnect: new Subject<string>(),
   };
@@ -840,17 +843,32 @@ export class MeetupProvider extends Component<
     }));
   }
 
-  updatePresenters = (participants: Participant[]) => {
-    const presenters = participants.filter(
-      (participant) => participant?.isScreenShareEnabled,
-    );
+  onStopTrackPublication(local: LocalTrackPublication) {
+    const localTrack = local.track;
+    if (localTrack) {
+      localTrack.on("ended", () => {
+        this.onParticipantsChanged();
+      });
+    }
+  }
 
-    this.setState((prevState) => ({
-      externalState: {
-        ...prevState.externalState,
-        presenters: presenters,
-      },
-    }));
+  getActivePresenters = (
+    local: LocalParticipant,
+    remote: RemoteParticipant[],
+  ) => {
+    const presenters: Participant[] = [];
+    if (local.isScreenShareEnabled) {
+      const screenShareTrackPublication = local.getTrackPublication(
+        Track.Source.ScreenShare,
+      );
+      if (screenShareTrackPublication) {
+        this.onStopTrackPublication(screenShareTrackPublication);
+      }
+      presenters.push(local);
+    }
+    presenters.push(...remote);
+
+    return presenters;
   };
 
   checkInactivity(participants: Participant[]): boolean {
@@ -898,7 +916,10 @@ export class MeetupProvider extends Component<
     this.inactivityTimer$.next(inactivityDetected);
 
     // if (localParticipant)
-    this.updatePresenters(participants);
+    const presenters = this.getActivePresenters(
+      room.localParticipant,
+      Array.from(room.remoteParticipants.values()),
+    );
 
     console.log(
       "Participants changed:",
@@ -921,6 +942,7 @@ export class MeetupProvider extends Component<
         remoteParticipant: remotes,
         layout: updatedMetadata.layout ?? "grid",
         pinnedSpeakers: updatedMetadata.pinnedSpeakers ?? [],
+        presenters: presenters,
       },
     }));
   };

@@ -19,6 +19,7 @@ import {
   faPersonCircleCheck,
   faEllipsisV,
   faCommentSlash,
+  faIdBadge,
 } from "@fortawesome/pro-light-svg-icons";
 import Link from "next/link";
 import Post from "@atomic/molecules/Post/Post.component";
@@ -268,10 +269,7 @@ const ProfileFeed = ({ params }: PageProps) => {
               )}
               {member?.title && (
                 <p className={styles.summary__details__text}>
-                  <FontAwesomeIcon
-                    icon={faPersonCircleCheck}
-                    className="mr-5"
-                  />
+                  <FontAwesomeIcon icon={faIdBadge} className="mr-5" />
                   {`${capitalizeFirstLetter(member?.title?.toLowerCase() || "")}`}
                 </p>
               )}

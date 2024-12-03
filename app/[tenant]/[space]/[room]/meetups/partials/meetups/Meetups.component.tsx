@@ -155,6 +155,11 @@ const Meetups = ({
   //   // eslint-disable-next-line react-hooks/exhaustive-deps
   // }, []);
 
+  // React.useEffect(() => {
+  //   currentMeetups.handleGetMeetups();
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, []);
+
   return (
     <>
       <Actionbar title="Meetups">

@@ -14,6 +14,7 @@ import MeetupUserInfoBar from "@atomic/molecules/meetupUserInfoBar/MeetupUserInf
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import {
   faCirclePause,
+  faDesktop,
   faHorizontalRule,
 } from "@fortawesome/pro-solid-svg-icons";
 import { useMeetupLayout } from "../../layout";
@@ -238,7 +239,7 @@ const ParticipantScreenShareContainer = ({
             parentClassName: styles.meetupGridContainer__screenShareUserInfoTop,
             childClassName:
               styles.meetupGridContainer__screenShareUserInfoTop__userName,
-            info: `Shared by : ${state?.title}`,
+            info: `${state?.title}`,
           }
         : {
             parentClassName:
@@ -257,7 +258,7 @@ const ParticipantScreenShareContainer = ({
           containerClassName={`${styles.meetupGridContainer__participantContainer} ${styles["meetupGridContainer__participantContainer--screenSharing"]}`}
           className={styles.meetupGridContainer__participant}
         >
-          <ScreenShareUserInfo {...userInfo} />
+          <ScreenShareUserInfo {...userInfo} activeScreen={activeScreen} />
         </ScreenShareView>
       )}
     </>
@@ -265,18 +266,22 @@ const ParticipantScreenShareContainer = ({
 };
 
 type ScreenShareUserInfoProps = {
+  activeScreen?: boolean;
   parentClassName?: string;
   childClassName?: string;
   info?: string;
 };
 
 const ScreenShareUserInfo = ({
+  activeScreen = false,
   childClassName = "",
   parentClassName = "",
   info = "",
 }: ScreenShareUserInfoProps) => {
   return (
-    <div className={parentClassName}>
+    <div className={`${parentClassName} d-flex ai-center gap-10`}>
+      {activeScreen && <Icon icon={faDesktop} />}
+
       <span className={childClassName}>{info}</span>
     </div>
   );

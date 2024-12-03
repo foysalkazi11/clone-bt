@@ -12,6 +12,7 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider";
 import { usePreview } from "@av-meetup-react/contexts";
+import { usePanel } from "context/Panel.context";
 
 type MeetupPanel = "meetup" | "schedule" | "mirror";
 
@@ -43,6 +44,7 @@ const MeetupMirrorPage = () => {
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const router = useRouter();
   const { actions } = usePreview();
+  const { toggle } = usePanel();
 
   const handleJoinMeet = async () => {
     // await actions.joinMeeting((space as string) || "");
@@ -68,6 +70,7 @@ const MeetupMirrorPage = () => {
   const handleApplyPreviewChange = () => {
     try {
       actions.applyPreviewChanges();
+      toggle("right");
       handleJoinMeet();
     } catch (error) {
       console.log(error);
@@ -76,18 +79,19 @@ const MeetupMirrorPage = () => {
 
   return (
     <React.Fragment>
-      <Actionbar title="Meetup Mirror" onCustomBack={handleCancelChanges} />
+      <Actionbar
+        title="Meetup Mirror"
+        //onCustomBack={handleCancelChanges}
+      />
 
       <div className={styles.meetupMirrorContainer}>
         {isMeetup && (
-          <PreviewProvider>
-            <Mirror
-              showApplyChangeButton
-              showJoinButton={false}
-              applyChanges={handleApplyPreviewChange}
-              // joinNow={handleJoinMeet}
-            />
-          </PreviewProvider>
+          <Mirror
+            showApplyChangeButton
+            showJoinButton={false}
+            applyChanges={handleApplyPreviewChange}
+            // joinNow={handleJoinMeet}
+          />
         )}
 
         {/* <TabMenu
@@ -110,4 +114,16 @@ const MeetupMirrorPage = () => {
   );
 };
 
-export default MeetupMirrorPage;
+const withPreviewProvider = (Component: React.ComponentType<any>) => {
+  const WrappedComponent = (props: any) => (
+    <PreviewProvider>
+      <Component {...props} />
+    </PreviewProvider>
+  );
+
+  WrappedComponent.displayName = `withPreviewProvider(${Component.displayName || Component.name || "Component"})`;
+
+  return WrappedComponent;
+};
+
+export default withPreviewProvider(MeetupMirrorPage);

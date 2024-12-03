@@ -39,7 +39,8 @@ const MeetupHeader = ({ params }: HeaderProps) => {
     "meetupTimer",
     "DURATION",
   );
-  const { meetupId, currentMeetups, userMeetupStatus } = useMeetupContext();
+  const { meetupId, currentMeetups, userMeetupStatus, isMeetup } =
+    useMeetupContext();
   // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
   const currentMeetup = React.useMemo(
     () => currentMeetups?.findMeetup(meetupId),
@@ -125,6 +126,13 @@ const MeetupHeader = ({ params }: HeaderProps) => {
     toggleTimer,
   ]);
 
+  React.useEffect(() => {
+    if (!currentMeetup && isMeetup && meetupId) {
+      currentMeetups?.getMeetupById(meetupId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMeetup, meetupId]);
+
   return (
     <header className={`${styles.header} ${styles["header--space"]}`}>
       <div className={styles.header__wrapper}>
@@ -186,7 +194,11 @@ const Timer = ({
 }) => {
   return (
     <div className={`${styles.headerMiddleInfo__timerBox}`}>
-      <span>{timer}</span>
+      <span
+        className={` ${styles["headerMiddleInfo__timerBox--durationWatchWidth"]}`}
+      >
+        {timer}
+      </span>
 
       <IconButton
         size={24}
@@ -230,7 +242,11 @@ const Clock = ({
 }) => {
   return (
     <div className={`${styles.headerMiddleInfo__timerBox}`}>
-      <span>{clock}</span>
+      <span
+        className={` ${styles["headerMiddleInfo__timerBox--durationClockWidth"]}`}
+      >
+        {clock}
+      </span>
 
       <Menu items={timerMenu} placement="bottom-end">
         <IconButton size={24} variant="primary" icon={faEllipsisVertical} />
@@ -265,6 +281,7 @@ const Duration = ({
 
 import { format, differenceInSeconds, addSeconds } from "date-fns";
 import useLocalStorage from "hooks/utils/useLocalStorage";
+import { useMeetup } from "@av-meetup-react/contexts";
 
 const useTimeTracker = (startTime: Date) => {
   const [timerRunning, setTimerRunning] = useState(false); // Controls if the timer is running

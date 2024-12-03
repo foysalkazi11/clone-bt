@@ -1,4 +1,5 @@
 @import "mixins";
+$radioButtonSize: 2.5rem;
 
 .meetups {
   background-color: var(--background-light);
@@ -178,6 +179,55 @@
       label {
         margin-bottom: 2.5rem;
       }
+    }
+  }
+}
+
+.custom_radio {
+  display: flex;
+  align-items: flex-start;
+  cursor: pointer;
+  &__radioInput {
+    display: none;
+
+    &:checked ~ .custom_radio_content:after {
+      transform: scale(0.5);
+    }
+  }
+
+  &_content {
+    padding-left: 3rem;
+    position: relative;
+    line-height: $radioButtonSize;
+    //margin-bottom: $radioButtonSize;
+    h5 {
+      text-transform: capitalize;
+      font-size: 16px;
+      margin: 0;
+      font-weight: 200;
+    }
+    p {
+      font-size: 16px;
+      color: #666666;
+    }
+
+    &::before,
+    &:after {
+      content: "";
+      position: absolute;
+      width: $radioButtonSize;
+      height: $radioButtonSize;
+      border: 2px solid var(--secondary);
+      background-color: white;
+      border-radius: 50%;
+      left: 0;
+      top: 0;
+    }
+
+    &:after {
+      background-color: var(--secondary);
+      transform: scale(0);
+      transition: 0.3s;
     }
   }
 }
