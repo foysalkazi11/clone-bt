@@ -17,6 +17,7 @@ import {
   ScheduleMeetupType,
   ReoccurringIntervalEnum,
   MeetupEndPreferenceEnum,
+  MonthlyOccurOnPreferenceEnum,
 } from "../../ScheduleMeetup.component";
 import { useFormContext } from "react-hook-form";
 import MentionInput from "@atomic/organism/Mention/Mention.component";
@@ -45,7 +46,7 @@ const Schedule = ({
 }: ScheduleMeetupProps) => {
   const methods = useFormContext();
 
-  let register: any = () => {};
+  let register: any = {};
   if (methods) {
     register = methods.register;
   }
@@ -117,12 +118,10 @@ const Schedule = ({
         {/* {recurringWatch !== ReoccurringIntervalEnum.None && (
          
         )} */}
-
         <MentionInput
           selectedUsers={selectedUsers}
           setSelectedUsers={setSelectedUsers}
         />
-
         <div className={styles.meetups__dateTimeContainer}>
           <Textfield
             className={styles.meetups__dateTimeContainer__item}
@@ -170,6 +169,7 @@ const Schedule = ({
                   label="Interval"
                   name="daysInterval"
                   min={1}
+                  max={7}
                 />
               )}
               {recurringWatch === ReoccurringIntervalEnum.Weekly && (
@@ -178,6 +178,7 @@ const Schedule = ({
                   label="Interval"
                   name="weeksInterval"
                   min={1}
+                  max={7}
                 />
               )}
               {recurringWatch === ReoccurringIntervalEnum.Monthly && (
@@ -186,6 +187,7 @@ const Schedule = ({
                   label="Interval"
                   name="monthsInterval"
                   min={1}
+                  max={31}
                 />
               )}
               {recurringWatch === ReoccurringIntervalEnum.Yearly && (
@@ -194,6 +196,7 @@ const Schedule = ({
                   label="Interval"
                   name="yearsInterval"
                   min={1}
+                  max={31}
                 />
               )}
               {/* <Textfield
@@ -216,6 +219,7 @@ const Schedule = ({
           </div>
         )}
         {recurringWatch === ReoccurringIntervalEnum.Weekly && <WeekDays />}
+        {/* //monthlyOccurOnPreference */}
         {recurringWatch === ReoccurringIntervalEnum.Monthly && (
           <div className={styles.meetups__monthlyOccursOnContainer}>
             <label htmlFor="ends">Occurs on</label>
@@ -227,7 +231,20 @@ const Schedule = ({
               <div
                 className={`${styles.meetups__monthlyOccursOnContainer__leftSide} d-flex ai-center jc-center gap-10`}
               >
-                <RadioButton options={[""]} />
+                <label
+                  htmlFor={MonthlyOccurOnPreferenceEnum.ByDay}
+                  className={`${styles.custom_radio}`}
+                >
+                  <input
+                    className={`${styles.custom_radio__radioInput}`}
+                    type="radio"
+                    id={MonthlyOccurOnPreferenceEnum.ByDay}
+                    // name={MonthlyOccurOnPreferenceEnum.ByDay}
+                    value={MonthlyOccurOnPreferenceEnum.ByDay}
+                    {...register("monthlyOccurOnPreference")}
+                  />
+                  <div className={styles.custom_radio_content}></div>
+                </label>
                 <Textfield
                   // className={styles.meetups__dateTimeContainer__item}
                   type="number"
@@ -238,7 +255,20 @@ const Schedule = ({
               <div
                 className={`${styles.meetups__monthlyOccursOnContainer__rightSide} d-flex ai-center jc-center gap-10`}
               >
-                <RadioButton options={[""]} />
+                <label
+                  htmlFor={MonthlyOccurOnPreferenceEnum.ByWeek}
+                  className={`${styles.custom_radio}`}
+                >
+                  <input
+                    className={`${styles.custom_radio__radioInput}`}
+                    type="radio"
+                    id={MonthlyOccurOnPreferenceEnum.ByWeek}
+                    // name={MonthlyOccurOnPreferenceEnum.ByWeek}
+                    value={MonthlyOccurOnPreferenceEnum.ByWeek}
+                    {...register("monthlyOccurOnPreference")}
+                  />
+                  <div className={styles.custom_radio_content}></div>
+                </label>
                 <Dropdown
                   label="Day"
                   name="Day"
@@ -261,7 +291,6 @@ const Schedule = ({
             </div>
           </div>
         )}
-
         {recurringWatch !== ReoccurringIntervalEnum.None && (
           <div className={styles.meetups__endContainer}>
             <label htmlFor="ends">Ends</label>
@@ -314,7 +343,6 @@ const Schedule = ({
             </div>
           </div>
         )}
-
         {/* {recurringWatch === ReoccurringIntervalEnum.Weekly && (
           <Dropdown
             className={styles.meetups__dateTimeContainer__item}
@@ -349,14 +377,24 @@ const Schedule = ({
 const WorkDays = () => {};
 
 const WeekDays = () => {
-  const [activeWeekDays, setActiveWeekDays] = React.useState<
-    AVMeetupDaysEnum[]
-  >([]);
+  // const [activeWeekDays, setActiveWeekDays] = React.useState<
+  //   AVMeetupDaysEnum[]
+  // >([]);
+  const methods = useFormContext();
+  const weeksOccursOnWatch: AVMeetupDaysEnum[] = methods.watch("weeksOccursOn");
 
   const toggleWeekDay = (day: AVMeetupDaysEnum) => {
-    setActiveWeekDays((prev) =>
-      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day],
-    );
+    let copyWeeksOccursOnWatch = [...weeksOccursOnWatch];
+    if (copyWeeksOccursOnWatch.includes(day)) {
+      copyWeeksOccursOnWatch = copyWeeksOccursOnWatch.filter((d) => d !== day);
+    } else {
+      copyWeeksOccursOnWatch = [...copyWeeksOccursOnWatch, day];
+    }
+
+    methods.setValue("weeksOccursOn", copyWeeksOccursOnWatch);
+    // setActiveWeekDays((prev) =>
+    //   prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day],
+    // );
   };
 
   return (
@@ -366,7 +404,7 @@ const WeekDays = () => {
         {Object.values(AVMeetupDaysEnum).map((day) => (
           <div
             key={day}
-            className={`${styles.meetups__weekDaysContainer__weekDaysSingleBox} ${activeWeekDays.includes(day) ? styles["meetups__weekDaysContainer--activeBox"] : ""}`}
+            className={`${styles.meetups__weekDaysContainer__weekDaysSingleBox} ${weeksOccursOnWatch.includes(day) ? styles["meetups__weekDaysContainer--activeBox"] : ""}`}
             onClick={() => toggleWeekDay(day)}
           >
             {capitalizeFirstLetter(day.charAt(0))}

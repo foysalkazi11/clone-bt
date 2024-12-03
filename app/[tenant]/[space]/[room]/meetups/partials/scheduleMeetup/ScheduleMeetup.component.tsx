@@ -36,6 +36,10 @@ import {
 } from "@type/graphql";
 import { useUser } from "context/Auth.context";
 
+export enum MonthlyOccurOnPreferenceEnum {
+  ByDay = "BY_DAY",
+  ByWeek = "BY_WEEK",
+}
 export enum MeetupEndPreferenceEnum {
   ByDate = "BY_DATA",
   ByOccurrence = "BY_OCCURRENCE",
@@ -72,7 +76,7 @@ const meetupDetailsSchema = z
     time: z.string().trim().min(1, { message: "Time Required" }), // Required time field
     duration: z.string().trim().min(1, { message: "Duration Required" }),
     recurring: z.nativeEnum(ReoccurringIntervalEnum),
-    weeklyDays: z.array(z.nativeEnum(AVMeetupDaysEnum)).optional(), // Conditionally required
+    //weeklyDays: z.array(z.nativeEnum(AVMeetupDaysEnum)).optional(), // Conditionally required
 
     daysInterval: z.string().optional(),
     daysOccursOn: z.array(z.string()).optional(),
@@ -80,7 +84,8 @@ const meetupDetailsSchema = z
     weeksInterval: z.string().optional(),
     weeksOccursOn: z.array(z.nativeEnum(AVMeetupDaysEnum)).optional(),
 
-    monthsInterval: z.number().optional(),
+    monthsInterval: z.string().optional(),
+    monthlyOccurOnPreference: z.nativeEnum(MonthlyOccurOnPreferenceEnum),
 
     yearsInterval: z.number().optional(),
 
@@ -131,18 +136,27 @@ const defaultMeetupDetails: TMeetupDetails = {
   time: "",
   duration: "",
   recurring: ReoccurringIntervalEnum.None,
-  weeklyDays: [
+  // weeklyDays: [
+  //   AVMeetupDaysEnum.Monday,
+  //   AVMeetupDaysEnum.Tuesday,
+  //   AVMeetupDaysEnum.Wednesday,
+  //   AVMeetupDaysEnum.Thursday,
+  //   AVMeetupDaysEnum.Friday,
+  //   AVMeetupDaysEnum.Saturday,
+  //   AVMeetupDaysEnum.Sunday,
+  // ], // Default to an array of selected days
+  daysOccursOn: ["workDays"],
+  daysInterval: "",
+  weeksInterval: "",
+  weeksOccursOn: [
     AVMeetupDaysEnum.Monday,
     AVMeetupDaysEnum.Tuesday,
     AVMeetupDaysEnum.Wednesday,
     AVMeetupDaysEnum.Thursday,
     AVMeetupDaysEnum.Friday,
-    AVMeetupDaysEnum.Saturday,
-    AVMeetupDaysEnum.Sunday,
-  ], // Default to an array of selected days
-  daysOccursOn: [],
-  daysInterval: "1",
-  weeksInterval: "1",
+  ],
+  monthsInterval: "",
+  monthlyOccurOnPreference: MonthlyOccurOnPreferenceEnum.ByDay,
   meetupEndPreference: MeetupEndPreferenceEnum.ByDate,
 };
 
@@ -197,58 +211,82 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
         interval: capitalizeFirstLetter(value.recurring),
         intervalCount: 1,
         endAfterOccurrence: -1,
-        weeklyDays: value.weeklyDays?.map((day) =>
-          capitalizeFirstLetter(day),
-        ) as AVMeetupDaysEnum[],
+        weeklyDays: [] as AVMeetupDaysEnum[],
       };
       if (value.recurring === ReoccurringIntervalEnum.Daily) {
+        recurrence.intervalCount = parseInt(value.daysInterval as string) || -1;
+        recurrence.weeklyDays = value.daysOccursOn?.length
+          ? [
+              "Monday" as AVMeetupDaysEnum,
+              "Tuesday" as AVMeetupDaysEnum,
+              "Wednesday" as AVMeetupDaysEnum,
+              "Thursday" as AVMeetupDaysEnum,
+              "Friday" as AVMeetupDaysEnum,
+            ]
+          : [
+              "Monday" as AVMeetupDaysEnum,
+              "Tuesday" as AVMeetupDaysEnum,
+              "Wednesday" as AVMeetupDaysEnum,
+              "Thursday" as AVMeetupDaysEnum,
+              "Friday" as AVMeetupDaysEnum,
+              "Saturday" as AVMeetupDaysEnum,
+              "Sunday" as AVMeetupDaysEnum,
+            ];
+      }
+      if (value.recurring === ReoccurringIntervalEnum.Weekly) {
+        recurrence.intervalCount =
+          parseInt(value.weeksInterval as string) || -1;
+        recurrence.weeklyDays = value.weeksOccursOn?.map((day) =>
+          capitalizeFirstLetter(day),
+        ) as AVMeetupDaysEnum[];
       }
       if (value.meetupEndPreference === MeetupEndPreferenceEnum.ByDate) {
         //@ts-ignore
         recurrence.endDate = new Date(`${value.endByDate}`).toISOString();
       }
       if (value.meetupEndPreference === MeetupEndPreferenceEnum.ByOccurrence) {
-        recurrence.endAfterOccurrence = parseInt(value.endByOccurrence || "0");
+        recurrence.endAfterOccurrence =
+          parseInt(value.endByOccurrence as string) || -1;
       }
       dataToSend.recurrence = recurrence;
     }
     console.log({ value, dataToSend });
     try {
-      setCreateMeetupLoading(true);
-      const response = await handleCreateNewMeetup(dataToSend);
-      const input: MeetForStreamInput = {
-        meetId: response.id || "",
-        name: response.title,
-        description: response.description || "",
-        // tenant: tenant as string,
-        space: space as string,
-        room: isRoom ? (room as string) : null,
-        // createdBy: userId,
-        meetUsersType: participants?.length
-          ? MeetUsersTypeEnum.SelectFromEntity
-          : MeetUsersTypeEnum.EntityType,
-        meetupType: MeetupTypeEnum.Meeting,
-        users: participants?.map((user) => user?.id),
-        meetStatus: MeetStatusEnum.Scheduled,
-        isScheduleMeetup: true,
-        scheduleMessageSetting:
-          value.recurring === ReoccurringIntervalEnum.None
-            ? {}
-            : {
-                date: new Date(
-                  `${value.date} ${value?.time}` || new Date(),
-                ).toISOString(),
-                duration: value.duration,
-                recurring: capitalizeFirstLetter(value.recurring),
-                weekdays: value.weeklyDays?.map((day) =>
-                  capitalizeFirstLetter(day),
-                ),
-              },
-      };
-      await handleCreateMeetupForStream(input, handleToUpdateCacheMessage);
-      notification("success", "Meetup created successfully");
-      setCreateMeetupLoading(false);
-      changePanel("meetup");
+      // setCreateMeetupLoading(true);
+      // const response = await handleCreateNewMeetup(dataToSend);
+      // const input: MeetForStreamInput = {
+      //   meetId: response.id || "",
+      //   name: response.title,
+      //   description: response.description || "",
+      //   // tenant: tenant as string,
+      //   space: space as string,
+      //   room: isRoom ? (room as string) : null,
+      //   // createdBy: userId,
+      //   meetUsersType: participants?.length
+      //     ? MeetUsersTypeEnum.SelectFromEntity
+      //     : MeetUsersTypeEnum.EntityType,
+      //   meetupType: MeetupTypeEnum.Meeting,
+      //   users: participants?.map((user) => user?.id),
+      //   meetStatus: MeetStatusEnum.Scheduled,
+      //   isScheduleMeetup: true,
+      //   scheduleMessageSetting:
+      //     value.recurring === ReoccurringIntervalEnum.None
+      //       ? {}
+      //       : {
+      //           date: new Date(
+      //             `${value.date} ${value?.time}` || new Date(),
+      //           ).toISOString(),
+      //           duration: value.duration,
+      //           recurring: capitalizeFirstLetter(value.recurring),
+      //           weekdays: value.weeklyDays?.map((day) =>
+      //             capitalizeFirstLetter(day),
+      //           ),
+      //         },
+      // };
+      // await handleCreateMeetupForStream(input, handleToUpdateCacheMessage);
+      // notification("success", "Meetup created successfully");
+      // setCreateMeetupLoading(false);
+      // changePanel("meetup");
     } catch (error: any) {
       notification(
         "error",
