@@ -116,6 +116,7 @@ const usePostMessage = (onReset: () => void, data: IUsePost) => {
       }
       onReset();
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [editMessage, id, name, onReset, postMessage, roomSlug, selected, spaceId],
   );
   return handlePost;
