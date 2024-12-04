@@ -126,6 +126,7 @@ export interface Meetup {
 
 export interface MeetupLiveSubject {
   roomDisconnect: Subject<string>;
+  updateParticipants: Subject<boolean>;
 }
 
 export interface MeetupLiveObservable {

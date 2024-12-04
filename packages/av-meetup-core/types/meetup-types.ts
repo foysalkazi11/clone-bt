@@ -34,17 +34,19 @@ export interface AVMeetup {
   recurring: boolean;
   recurrence?: MeetupRecurrence;
   metadata?: Record<string, string>;
-  session?: AVMeetupSession
+  session?: AVMeetupSession;
 }
 
 export interface AVMeetupSession {
-  id?: string;
+  _id?: string;
   sid: string;
   meetup?: AVMeetup;
   occurrence?: string;
   state: MeetupSessionStateEnum;
   startTime?: Date;
   endTime?: Date;
+  participants?: AVParticipant[];
+  activeParticipants?: AVParticipant[];
 }
 
 export interface AVMeetupWithSession {

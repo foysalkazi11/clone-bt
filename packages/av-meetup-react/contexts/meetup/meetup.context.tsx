@@ -4,7 +4,8 @@ import { createContext } from "react";
 import { Observable, Subject } from "rxjs";
 import {
   CanvasAction,
-  MeetupActions, MeetupLiveObservable,
+  MeetupActions,
+  MeetupLiveObservable,
   //MeetupLiveObserver,
   MeetupLiveSubject,
   MeetupState,
@@ -140,8 +141,9 @@ export const MeetupContext = createContext<MeetupContextType>({
   permissions: defaultPermissions,
   subjects: {
     roomDisconnect: new Subject<string>(),
+    updateParticipants: new Subject<boolean>(),
   },
   observers: {
-    activityObserver: new Observable<boolean>
-  }
+    activityObserver: new Observable<boolean>(),
+  },
 });
