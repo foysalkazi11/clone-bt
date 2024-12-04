@@ -19,6 +19,7 @@ import {
 
 import {
   BehaviorSubject,
+  debounceTime,
   distinctUntilChanged,
   map,
   startWith,
@@ -199,7 +200,7 @@ export class MeetupProvider extends Component<
         },
       }));
     }
-    this.subjects.updateParticipants.subscribe({
+    this.subjects.updateParticipants.pipe(debounceTime(100)).subscribe({
       next: () => {
         this.onParticipantsChanged();
       },
