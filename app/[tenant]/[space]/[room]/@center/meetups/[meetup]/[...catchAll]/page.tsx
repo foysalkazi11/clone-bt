@@ -7,6 +7,7 @@ import { usePanel } from "context/Panel.context";
 import { useMeetupContext } from "context/Meetup.context";
 import MeetupLanding from "./partials/meetupLanding/MeetupLanding.component";
 import { useMeetupLayout } from "./layout";
+import IdleReminder from "./partials/idleReminder/IdleReminder.component";
 
 const MeetupLayout = (props: PageProps) => {
   const { userMeetupStatus } = useMeetupContext();
@@ -21,6 +22,7 @@ const MeetupLayout = (props: PageProps) => {
 
       <MeetHome />
       {toolbarPosition === "Dock Bottom" && <Toolbar />}
+      <IdleReminder />
     </main>
   );
 };
