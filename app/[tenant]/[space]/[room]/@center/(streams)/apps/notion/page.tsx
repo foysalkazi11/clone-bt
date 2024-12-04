@@ -37,6 +37,7 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
       },
     });
     const notionToken = data.data.data.token;
+    console.log({ notionToken, page, workspace });
     const notion = new NotionCompatAPI(new Client({ auth: notionToken }));
     recordMap = await notion.getPage(page);
   } catch (error) {

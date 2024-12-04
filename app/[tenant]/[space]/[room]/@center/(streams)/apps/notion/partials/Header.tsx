@@ -99,29 +99,6 @@ const Header = ({ pageId, workspace }: HeaderProps) => {
                     },
                   },
                 });
-                // axios
-                //   .post(
-                //     "notion/add-shelf",
-                //     {
-                //       page: pageId,
-                //       archiveId: folder._id,
-                //     },
-                //     {
-                //       headers: {
-                //         Authorization: token,
-                //         Tenant: tenant,
-                //         "x-service-account-id": workspace,
-                //       },
-                //     },
-                //   )
-                //   .then(() => {
-                //     toastSuccess("Notion page added to the shelf");
-                //   })
-                //   .catch(() => {
-                //     toastError(
-                //       "Notion page could not be added to the shelf. Please try again.",
-                //     );
-                //   });
               },
             })),
           },

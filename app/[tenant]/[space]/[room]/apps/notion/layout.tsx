@@ -110,7 +110,7 @@ const NotionDefault = () => {
             )
           }
         >
-          {renderTreeNodes(pages)}
+          {renderTreeNodes(pages, workspace)}
         </ReactTree>
       </section>
     </Fragment>
@@ -120,17 +120,24 @@ const NotionDefault = () => {
 export default NotionDefault;
 
 // Recursive function to render TreeNodes at all levels
-const renderTreeNodes = (data: any) =>
+const renderTreeNodes = (data: any, workspace: string) =>
   data &&
   data?.map((item: any) => (
     <TreeNode
       key={item.id}
       className={styles.node}
-      title={<Title id={item.id} icon={item.icon} name={item.title} />}
+      title={
+        <Title
+          id={item.id}
+          icon={item.icon}
+          name={item.title}
+          workspace={workspace}
+        />
+      }
     >
       {item.children &&
         item.children.length > 0 &&
-        renderTreeNodes(item.children)}
+        renderTreeNodes(item.children, workspace)}
     </TreeNode>
   ));
 
@@ -138,14 +145,15 @@ const Title = ({
   id,
   name,
   icon,
+  workspace,
 }: {
   id: string;
   name: string;
   icon: string;
+  workspace: string;
 }) => {
   const navigation = useNavigation();
   const searchParams = useSearchParams();
-  const workspace = searchParams.get("workspace")!;
   const isActive = searchParams.get("page") === id;
   return (
     <Link
