@@ -1453,6 +1453,7 @@ export type MentionsQueryInput = {
 };
 
 export type MessageInput = {
+  adminMessageFilter?: InputMaybe<AdminMessageFilter>;
   /**   linkData: LinkData */
   archiveId?: InputMaybe<Scalars["ID"]["input"]>;
   blogId?: InputMaybe<Scalars["String"]["input"]>;

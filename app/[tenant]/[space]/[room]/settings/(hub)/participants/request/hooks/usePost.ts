@@ -8,7 +8,11 @@ import { useSpace } from "context/Space.context";
 import { cache, useCallback } from "react";
 import getTimestamp from "utils/date/getTimestamp";
 import { useRoom } from "context/Room.context";
-import { DirectMessageFragment, MessageInput } from "@type/graphql";
+import {
+  AdminMessageFilter,
+  DirectMessageFragment,
+  MessageInput,
+} from "@type/graphql";
 import { CREATE_DIRECT_MESSAGE } from "@graphql/direct-message.graphql";
 import {
   addConversation,
@@ -21,9 +25,10 @@ import isEmpty from "@atomic/templates/messages/thread/utils/isEmpty";
 interface IUsePost {
   selected: TSelectedMessage;
   invites: string[];
+  filter: AdminMessageFilter;
 }
 const usePostMessage = (onReset: () => void, data: IUsePost) => {
-  const { selected, invites } = data;
+  const { selected, invites, filter } = data;
 
   const { id, name } = useUser();
   const { roomSlug } = useRoom();
@@ -107,6 +112,10 @@ const usePostMessage = (onReset: () => void, data: IUsePost) => {
               replySiblingParentId: selected.sibling?._id,
               inviteId: invites[0],
               ...content,
+              adminMessageFilter: {
+                ...filter,
+                inviteIds: invites,
+              },
             },
           },
           optimisticResponse: {
@@ -116,7 +125,20 @@ const usePostMessage = (onReset: () => void, data: IUsePost) => {
       }
       onReset();
     },
-    [editMessage, id, name, onReset, postMessage, roomSlug, selected, spaceId],
+    [
+      editMessage,
+      filter,
+      id,
+      invites,
+      name,
+      onReset,
+      postMessage,
+      roomSlug,
+      selected.parent?._id,
+      selected.parent?.chatId,
+      selected.sibling,
+      spaceId,
+    ],
   );
   return handlePost;
 };

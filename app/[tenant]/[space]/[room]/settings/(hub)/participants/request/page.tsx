@@ -15,7 +15,7 @@ import {
   SortingState,
 } from "@tanstack/react-table";
 import { useLazyQuery, useQuery } from "@apollo/client";
-import { RequestsQuery } from "@type/graphql";
+import { AdminMessageFilter, RequestsQuery } from "@type/graphql";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 import { faUsers } from "@fortawesome/pro-regular-svg-icons";
 import Panel from "@atomic/molecules/Panel/Panel.component";
@@ -45,7 +45,12 @@ const InvitedList = ({ params }: PageProps) => {
   const [searchInput, setSearchInput] = useState("");
   const debounceValue = useDebounce(searchInput, 1000);
 
-  const [sorting, setSorting] = useState<SortingState>([]);
+  const [sorting, setSorting] = useState<SortingState>([
+    {
+      id: "createdAt",
+      desc: true,
+    },
+  ]);
   const [rowSelection, setRowSelection] = useState({});
   const [isOpenFilterPanel, setIsOpenFilterPanel] = useState(false);
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
@@ -53,6 +58,8 @@ const InvitedList = ({ params }: PageProps) => {
     pageSize: 8,
   });
 
+  console.log(sorting);
+  const [filter, setFilter] = useState<AdminMessageFilter>({});
   const [invites, setInvites] = useState<string[]>([]);
   const { addTag, removeTag, isTagExist, allTags } = useFilter();
   const criterias = useFilterCriteria();
@@ -105,6 +112,9 @@ const InvitedList = ({ params }: PageProps) => {
   const total = 20;
 
   const toggleFilterPanel = () => {
+    if (!isOpenFilterPanel) {
+      onHubStream();
+    }
     setIsOpenFilterPanel(!isOpenFilterPanel);
   };
 
@@ -185,10 +195,11 @@ const InvitedList = ({ params }: PageProps) => {
           setShowMessages((prev) => !prev);
           setShowHubMessages(false);
           setSelected(null);
+          if (!showMessages) onHubStream();
         }}
       >
         <Actionbar title="Admin Stream" />
-        <Conversation invites={invites} />
+        <Conversation invites={invites} filter={filter} />
       </Panel>
       <Panel
         float

@@ -495,7 +495,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
             )}
             {users ? (
               <span className="flex ai-center mr-10">
-                <AvatarGrid participants={users} />
+                <AvatarGrid participants={users} size={45} />
                 {users.length > 4 && (
                   <i className={styles.participantCount}>+{users.length - 4}</i>
                 )}

@@ -39,6 +39,8 @@ import getUserName from "utils/string/userName";
 import { TRequestList } from "../page";
 import styles from "../page.module.scss";
 import { format } from "date-fns";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 const columnHelper = createColumnHelper<TRequestList>();
 const getColumns = (
@@ -125,7 +127,7 @@ const getColumns = (
 
       return (
         <TippyTooltip content={inheritance.breadcrumb}>
-          <Link href={inheritance?.link} className={styles.post__space}>
+          <Link href={inheritance?.link} className={styles.table__link}>
             {inheritance?.source}
           </Link>
         </TippyTooltip>
@@ -137,20 +139,39 @@ const getColumns = (
     size: 200,
     cell: (info) => {
       const row = info.row.original;
-      const [icon, name] = useMemo(() => {
+      const navigate = useNavigation();
+      const { name, icon, url } = useMemo(() => {
         if (row.inviteType === InviteType.Space) {
-          return [SPACE_ICON[row.spaceId?.spaceType || ""], row.spaceId?.name];
+          return {
+            name: row.spaceId?.name,
+            icon: SPACE_ICON[row.spaceId?.spaceType || ""],
+            url: navigate.toSpace({
+              space: row.spaceId?.slug,
+            }),
+          };
         }
         if (row.inviteType === InviteType.Room) {
-          return [faDoorOpen, row.roomId?.name];
+          return {
+            name: row.roomId?.name,
+            icon: faDoorOpen,
+            url: navigate.toSpace({
+              space: row.spaceId?.slug,
+              page: routes.library.rooms,
+              extension: [row.roomId?.slug!, routes.library.participants],
+            }),
+          };
         }
-        return [faSack, "Hello"];
-      }, [row]);
+        return {
+          name: row.shelfId?.archiveName,
+          icon: faSack,
+          url: "#",
+        };
+      }, [row, navigate]);
       return (
-        <span>
+        <Link href={url} className={styles.table__link}>
           <Icon icon={icon} size={16} className="mr-5" />
           {name}
-        </span>
+        </Link>
       );
     },
   }),
@@ -171,9 +192,6 @@ const getColumns = (
       );
     },
     cell: (info) => {
-      const { id } = useSpace();
-      const [createChat] = useMutation(START_CONVERSATION);
-      const [getContextMessage] = useLazyQuery(GET_ADMIN_STREAM);
       return (
         <IconButton
           icon={faCommentLines}

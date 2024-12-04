@@ -13,6 +13,7 @@ import { useTenant } from "context/Tenant.context";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import { useParams, useSearchParams } from "next/navigation";
 import {
+  AdminMessageFilter,
   AdminMessageQuery,
   AdminMessageQueryVariables,
   DirectMessageQueryVariables,
@@ -48,9 +49,10 @@ interface MessageThreadProps {
   defaultSelected?: TSelectedMessage;
   /** Filter by Invite Ids */
   invites: string[];
+  filter: AdminMessageFilter;
 }
 const MessageThread = (props: MessageThreadProps) => {
-  const { invites, conversation, defaultSelected } = props;
+  const { invites, conversation, defaultSelected, filter } = props;
   const searchParams = useSearchParams();
   const { meetup = "", profile = "" } = useParams();
 
@@ -190,6 +192,7 @@ const MessageThread = (props: MessageThreadProps) => {
   const onPostMessage = usePost(handleReset, {
     selected,
     invites,
+    filter,
   });
 
   const modal = useModal();
@@ -232,9 +235,12 @@ const MessageThread = (props: MessageThreadProps) => {
             <div id="top" ref={topRef} />
             {loading && data?.listAdminMessages.nextToken && <PostSkeleton />}
           </div>
-          <div className={`${styles.feed__editor}`}>
-            <MessageForm ref={editorRef} onClick={onPostMessage} />
-          </div>
+          {invites.length > 0 && (
+            <div className={`${styles.feed__editor}`}>
+              <MessageForm ref={editorRef} onClick={onPostMessage} />
+            </div>
+          )}
+
           <OptionDrawer
             selected={selected}
             onHide={onHideDrawer}

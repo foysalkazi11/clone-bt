@@ -48,6 +48,14 @@
   }
 }
 
+.table {
+  &__link {
+    &:hover {
+      color: var(--primary);
+    }
+  }
+}
+
 .panel {
   height: 100%;
   top: 0;

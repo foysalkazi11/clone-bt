@@ -15,8 +15,13 @@
       margin-right: 1rem;
     }
   }
-  &:hover li,
+  &:hover li > a {
+    color: var(--primary);
+  }
   &--active {
+    & > a {
+      color: initial !important;
+    }
     border-bottom: 3px solid var(--primary) !important;
   }
 }

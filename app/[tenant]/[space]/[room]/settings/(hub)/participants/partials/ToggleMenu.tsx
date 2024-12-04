@@ -27,7 +27,7 @@ const ToggleMenu = () => {
             extension: ["request"],
           })}
         >
-          Request
+          Access
         </Link>
       </li>
     </ul>
