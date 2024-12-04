@@ -11,6 +11,7 @@ import {
   LocalTrackPublication,
   Participant,
   RemoteParticipant,
+  RemoteTrackPublication,
   Room,
   RoomEvent,
   Track,
@@ -18,6 +19,7 @@ import {
 
 import {
   BehaviorSubject,
+  debounceTime,
   distinctUntilChanged,
   map,
   startWith,
@@ -112,6 +114,7 @@ export class MeetupProvider extends Component<
   private debounceTimeMs = 60000 * 5;
   subjects: MeetupLiveSubject = {
     roomDisconnect: new Subject<string>(),
+    updateParticipants: new Subject<boolean>(),
   };
 
   observer: MeetupLiveObservable = {
@@ -197,6 +200,11 @@ export class MeetupProvider extends Component<
         },
       }));
     }
+    this.subjects.updateParticipants.pipe(debounceTime(100)).subscribe({
+      next: () => {
+        this.onParticipantsChanged();
+      },
+    });
   }
 
   private async muteTrack(track: LocalTrack<Track.Kind>) {
@@ -805,8 +813,12 @@ export class MeetupProvider extends Component<
       .on(RoomEvent.LocalAudioSilenceDetected, this.onParticipantsChanged)
       .on(RoomEvent.LocalTrackSubscribed, this.onParticipantsChanged)
       .on(RoomEvent.AudioPlaybackStatusChanged, this.onParticipantsChanged)
+      .on(RoomEvent.VideoPlaybackStatusChanged, this.onParticipantsChanged)
       .on(RoomEvent.ParticipantMetadataChanged, this.onParticipantsChanged)
       .on(RoomEvent.ActiveDeviceChanged, this.onParticipantsChanged)
+      .on(RoomEvent.TrackSubscriptionFailed, this.onParticipantsChanged)
+      .on(RoomEvent.TrackStreamStateChanged, this.onParticipantsChanged)
+      .on(RoomEvent.MetricsReceived, this.onParticipantsChanged)
       .on(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged);
   }
 
@@ -827,8 +839,12 @@ export class MeetupProvider extends Component<
       .off(RoomEvent.LocalTrackSubscribed, this.onParticipantsChanged)
       .off(RoomEvent.LocalAudioSilenceDetected, this.onParticipantsChanged)
       .off(RoomEvent.AudioPlaybackStatusChanged, this.onParticipantsChanged)
+      .off(RoomEvent.VideoPlaybackStatusChanged, this.onParticipantsChanged)
       .off(RoomEvent.ParticipantMetadataChanged, this.onParticipantsChanged)
       .off(RoomEvent.ActiveDeviceChanged, this.onParticipantsChanged)
+      .off(RoomEvent.TrackSubscriptionFailed, this.onParticipantsChanged)
+      .off(RoomEvent.TrackStreamStateChanged, this.onParticipantsChanged)
+      .off(RoomEvent.MetricsReceived, this.onParticipantsChanged)
       .off(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged);
 
     this.state.externalState.localTracks.forEach((item) => item.stop());
@@ -843,30 +859,17 @@ export class MeetupProvider extends Component<
     }));
   }
 
-  onStopTrackPublication(local: LocalTrackPublication) {
-    const localTrack = local.track;
-    if (localTrack) {
-      localTrack.on("ended", () => {
-        this.onParticipantsChanged();
-      });
-    }
-  }
-
   getActivePresenters = (
     local: LocalParticipant,
     remote: RemoteParticipant[],
   ) => {
     const presenters: Participant[] = [];
-    if (local.isScreenShareEnabled) {
-      const screenShareTrackPublication = local.getTrackPublication(
-        Track.Source.ScreenShare,
-      );
-      if (screenShareTrackPublication) {
-        this.onStopTrackPublication(screenShareTrackPublication);
-      }
-      presenters.push(local);
-    }
-    presenters.push(...remote);
+    const participants: Participant[] = [local, ...remote];
+    presenters.push(
+      ...participants.filter((item) => {
+        return item.isScreenShareEnabled;
+      }),
+    );
 
     return presenters;
   };
@@ -946,35 +949,6 @@ export class MeetupProvider extends Component<
       },
     }));
   };
-
-  stayHandler() {
-    console.log("Stay action triggered. Resetting inactivity timer.");
-    this.inactivityTimer$.next(false);
-  }
-  async leaveHandler() {
-    const { localTracks } = this.state.externalState;
-    localTracks.forEach((track) => {
-      track.stop();
-    });
-    this.storage.setItem("session-state", {
-      isCameraEnabled: false,
-      isMicrophoneEnabled: false,
-    });
-
-    this.setState((prevState) => ({
-      externalState: {
-        ...prevState.externalState,
-        isConnected: false,
-        isCameraEnabled: false,
-        isMicrophoneEnabled: false,
-        isCanvasStarted: false,
-        isScreenShared: false,
-      },
-    }));
-
-    await this.disconnectRoom();
-    await this.handleDisconnect();
-  }
 
   switchCameraDevice = async (deviceId: string) => {
     return navigator.locks.request(this.lockKey, async () => {

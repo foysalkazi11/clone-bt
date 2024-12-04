@@ -9,7 +9,7 @@ export const AV_MEETUP_PARTICIPANT_GQL_SCHEMA = `
 `.trim();
 
 export const AV_MEETUP_SESSION_GQL_SCHEMA = `
-  id 
+  _id 
   sid 
   occurrence
   state
@@ -52,4 +52,3 @@ export const AV_MEETUP_GQL_SCHEMA = `
   ${AV_MEETUP_SESSION_GQL_SCHEMA}
   }
 `.trim();
-

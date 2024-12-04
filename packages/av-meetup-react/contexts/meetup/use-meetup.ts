@@ -22,6 +22,11 @@ export const useMeetupService = () => {
   return service;
 };
 
+export const useMeetupSubjects = () => {
+  const { subjects } = useMeetup();
+  return subjects;
+};
+
 // export const useMeetupObservers = () => {   //build error "Property 'observers' does not exist on type 'MeetupContextType'"
 //   const { observers } = useMeetup();
 //   return observers;
