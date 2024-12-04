@@ -366,17 +366,26 @@ const SingleMeetup = ({
       <span>
         {" "}
         <Icon size={16} icon={meetIcon(meetup.type)} color="primary" />{" "}
-        {meetup?.type === AVMeetupType.ScheduledMeeting &&
-        meetup?.status === AVMeetupModeStatus.Created
-          ? formatEventTime(
-              meetup.startTime?.toString() as string,
-              meetup.endTime?.toString() as string,
-              meetup.duration as number,
-            )
+        {meetup?.type === AVMeetupType.ScheduledMeeting
+          ? meetup?.session
+            ? "Now Today"
+            : formatEventTime(
+                meetup.startTime?.toString() as string,
+                meetup.endTime?.toString() as string,
+                meetup.duration as number,
+              )
           : "Now, Today"}{" "}
       </span>
-      {meetup?.type === AVMeetupType.ScheduledMeeting &&
-      meetup?.status === AVMeetupModeStatus.Created ? null : (
+      {meetup?.type === AVMeetupType.ScheduledMeeting ? (
+        meetup?.session ? (
+          <MeetupButton
+            className="mt-10"
+            onClick={() =>
+              handleRedirectMirrorPage(meetup?.id || "", meetup?.spaceId)
+            }
+          />
+        ) : null
+      ) : (
         <MeetupButton
           className="mt-10"
           onClick={() =>
