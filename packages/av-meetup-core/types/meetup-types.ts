@@ -45,6 +45,8 @@ export interface AVMeetupSession {
   state: MeetupSessionStateEnum;
   startTime?: Date;
   endTime?: Date;
+  participants?: AVParticipant[];
+  activeParticipants?: AVParticipant[];
 }
 
 export interface AVMeetupWithSession {

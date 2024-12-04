@@ -18,6 +18,9 @@ export const AV_MEETUP_SESSION_GQL_SCHEMA = `
   participants {
     ${AV_MEETUP_PARTICIPANT_GQL_SCHEMA}
   }
+  activeParticipants {
+    ${AV_MEETUP_PARTICIPANT_GQL_SCHEMA}
+  }
 `.trim();
 
 export const AV_MEETUP_GQL_SCHEMA = `
