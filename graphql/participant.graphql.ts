@@ -97,7 +97,7 @@ export const GET_REQUESTING_PARTICIPANTS = gql(`
   query Requests($input: GetInviteInfoInput!) {
     getInviteInfo(input: $input) {
       invites {
-        _id
+        id: _id
         createdAt
         userId {
           firstName

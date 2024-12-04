@@ -3,14 +3,8 @@
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import FilterWithInput from "@atomic/molecules/Filter/FilterWithInput/FilterWithInput.component";
 import Table from "@atomic/molecules/Table/Table.component";
-import {
-  faPaperPlane,
-  faDoorOpen,
-  faSack,
-  faCommentLines,
-  faEllipsis,
-} from "@fortawesome/pro-light-svg-icons";
-import React, { useEffect, useMemo, useState } from "react";
+import { faCommentLines } from "@fortawesome/pro-light-svg-icons";
+import React, { useEffect, useState } from "react";
 
 import styles from "./page.module.scss";
 import {
@@ -23,36 +17,12 @@ import {
 import { useLazyQuery, useQuery } from "@apollo/client";
 import { RequestsQuery } from "@type/graphql";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
-import RowSelect from "@atomic/molecules/Table/partials/RowSelect/RowSelect.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import {
-  faThumbsDown,
-  faThumbsUp,
-  faUsers,
-} from "@fortawesome/pro-regular-svg-icons";
+import { faUsers } from "@fortawesome/pro-regular-svg-icons";
 import Panel from "@atomic/molecules/Panel/Panel.component";
-import MessageThread from "@atomic/templates/messages/thread/Thread.template";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import Messages from "@atomic/pages/direct-message/partials/Messages";
 import { GET_REQUESTING_PARTICIPANTS } from "@graphql/participant.graphql";
-import { format } from "date-fns";
-import { SPACE_ICON } from "data/spaces";
-import TippyTooltip from "library/tippy";
-import Link from "next/link";
-import Menu from "@atomic/atoms/Menu/Menu.component";
-import {
-  GET_ADMIN_ID,
-  ACCEPT_JOIN_REQUEST,
-  CANCEL_JOIN_REQUEST,
-} from "@graphql/component/Authorization.graphql";
-import {
-  GET_ADMIN_STREAM,
-  GET_CONVERSATION,
-  GET_MESSAGE_STREAM,
-  START_CONVERSATION,
-} from "@graphql/direct-message.graphql";
+import { GET_ADMIN_ID } from "@graphql/component/Authorization.graphql";
 import ToggleMenu from "../partials/ToggleMenu";
-import useStartConversation from "hooks/api/direct-message/useStartConversation";
 import FilteringOptions from "@atomic/molecules/Filter/FilteringOptions/FilteringOptions";
 import useFilterCriteria from "./hooks/useFilterCriteria";
 import useFilter from "./hooks/useFilter";
@@ -61,13 +31,8 @@ import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/
 import arrangeUserInput from "./utils/arrangeUserInput";
 import useDebounce from "hooks/useDebounce";
 import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
-import Avatar from "@atomic/atoms/Avatar/Avatar.component";
-import getUserName from "utils/string/userName";
-import imagePaths from "configs/images";
-import { useTenant } from "context/Tenant.context";
-import { useSpace } from "context/Space.context";
 import getColumns from "./partials/Columns";
-import { set } from "lodash";
+import Conversation from "./partials/Conversation";
 
 export type TRequestList = RequestsQuery["getInviteInfo"]["invites"][number];
 
@@ -88,6 +53,7 @@ const InvitedList = ({ params }: PageProps) => {
     pageSize: 8,
   });
 
+  const [invites, setInvites] = useState<string[]>([]);
   const { addTag, removeTag, isTagExist, allTags } = useFilter();
   const criterias = useFilterCriteria();
 
@@ -142,9 +108,25 @@ const InvitedList = ({ params }: PageProps) => {
     setIsOpenFilterPanel(!isOpenFilterPanel);
   };
 
+  const onHubStream = () => {
+    const selected = Object.keys(rowSelection);
+    if (selected.length > 0) {
+      setInvites(selected);
+    } else {
+      setInvites([]);
+    }
+  };
+
   const table = useReactTable({
     data: requests,
-    columns: getColumns(setSelected, setShowMessages, setShowHubMessages),
+    columns: getColumns(
+      setSelected,
+      setShowMessages,
+      setShowHubMessages,
+      setInvites,
+      onHubStream,
+    ),
+    getRowId: (row) => row.id!,
     manualPagination: true,
     pageCount: -1,
     onPaginationChange: setPagination,
@@ -159,8 +141,6 @@ const InvitedList = ({ params }: PageProps) => {
       rowSelection,
     },
   });
-
-  console.log(setShowHubMessages);
 
   return (
     <SettingPageWrapper
@@ -207,37 +187,8 @@ const InvitedList = ({ params }: PageProps) => {
           setSelected(null);
         }}
       >
-        <Actionbar
-          title="Admin Stream"
-          // {...(chatId ? { onBack: () => pathname } : {})}
-        />
-        <div className={styles.thread}>
-          <div className={styles.thread__container}>
-            <MessageThread
-              adminHub={showHubMessages}
-              conversation={selected?.parent?.chatId!}
-              defaultSelected={selected || undefined}
-            />
-          </div>
-        </div>
-        {/* 
-        {conversation !== "" ? (
-          <div className={styles.thread}>
-            <div className={styles.thread__container}>
-              <MessageThread
-                // conversation={conversation}
-                defaultSelected={selected || undefined}
-                // parentConversation="67485539d18470c026bb8f86"
-              />
-            </div>
-          </div>
-        ) : (
-          <Messages
-            isAdmin
-            loading={false}
-            conversations={conversations?.listChatData.participants || []}
-          />
-        )} */}
+        <Actionbar title="Admin Stream" />
+        <Conversation invites={invites} />
       </Panel>
       <Panel
         float

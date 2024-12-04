@@ -123,6 +123,17 @@ export type AdminChatReferenceContext = {
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type AdminMessageFilter = {
+  context?: InputMaybe<AdminChatReferenceContext>;
+  inviteCategory?: InputMaybe<InviteCategoryEnum>;
+  inviteIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  inviteRole?: InputMaybe<Array<RoleType>>;
+  inviteSentDate?: InputMaybe<JoinDateFilterObject>;
+  searchText?: InputMaybe<Scalars["String"]["input"]>;
+  status?: InputMaybe<Array<InviteStatusType>>;
+  statusUpdateDate?: InputMaybe<JoinDateFilterObject>;
+};
+
 export type ApplicationContextSettingInput = {
   chatId?: InputMaybe<Scalars["String"]["input"]>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1228,6 +1239,11 @@ export enum LinkTypeEnum {
   Link = "LINK",
 }
 
+export type ListAdminMessageInput = {
+  adminMessageFilter?: InputMaybe<AdminMessageFilter>;
+  spaceMessageInput: SpaceMessageInput;
+};
+
 export type MediaDataInputSubscription = {
   _id: Scalars["ID"]["input"];
   access?: InputMaybe<SpaceAccessEnum>;
@@ -2096,6 +2112,11 @@ export type WithdrawInviteInput = {
   shelfVersionId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
 };
+
+export enum InviteCategoryEnum {
+  AdminRequest = "ADMIN_REQUEST",
+  UserRequest = "USER_REQUEST",
+}
 
 export type InviteInputData = {
   invites?: InputMaybe<Array<InviteInput>>;
@@ -3266,14 +3287,25 @@ export type OnCreateDirectMessagesSubscription = {
   };
 };
 
-export type ListAdminMessagesQueryVariables = Exact<{
-  input: SpaceMessageInput;
+export type AdminMessageQueryVariables = Exact<{
+  nextToken?: InputMaybe<Scalars["String"]["input"]>;
+  prevToken?: InputMaybe<Scalars["String"]["input"]>;
+  order?: InputMaybe<MessageOrderType>;
+  space: Scalars["String"]["input"];
+  room?: InputMaybe<Scalars["String"]["input"]>;
+  chatId?: InputMaybe<Scalars["String"]["input"]>;
+  parentId?: InputMaybe<Scalars["String"]["input"]>;
+  filter?: InputMaybe<AdminMessageFilter>;
 }>;
 
-export type ListAdminMessagesQuery = {
+export type AdminMessageQuery = {
   __typename?: "Query";
   listAdminMessages: {
     __typename?: "MessageConnection";
+    isFirstPage?: boolean | null;
+    chatId?: string | null;
+    nextToken?: string | null;
+    prevToken?: string | null;
     items: Array<{
       __typename?: "Message";
       createdAt?: any | null;
@@ -5763,11 +5795,11 @@ export type RequestsQuery = {
     total?: number | null;
     invites: Array<{
       __typename?: "Invite";
-      _id?: string | null;
       createdAt?: any | null;
       role?: string | null;
       inviteType: InviteType;
       status: string;
+      id?: string | null;
       userId: {
         __typename?: "UserProfile";
         firstName?: string | null;
@@ -15137,26 +15169,85 @@ export const OnCreateDirectMessagesDocument = {
   OnCreateDirectMessagesSubscription,
   OnCreateDirectMessagesSubscriptionVariables
 >;
-export const ListAdminMessagesDocument = {
+export const AdminMessageDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "query",
-      name: { kind: "Name", value: "ListAdminMessages" },
+      name: { kind: "Name", value: "AdminMessage" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "input" },
+            name: { kind: "Name", value: "nextToken" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "prevToken" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "order" },
+          },
+          type: {
+            kind: "NamedType",
+            name: { kind: "Name", value: "MessageOrderType" },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "space" },
           },
           type: {
             kind: "NonNullType",
             type: {
               kind: "NamedType",
-              name: { kind: "Name", value: "SpaceMessageInput" },
+              name: { kind: "Name", value: "String" },
             },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "room" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "chatId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "parentId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "filter" },
+          },
+          type: {
+            kind: "NamedType",
+            name: { kind: "Name", value: "AdminMessageFilter" },
           },
         },
       ],
@@ -15171,14 +15262,97 @@ export const ListAdminMessagesDocument = {
                 kind: "Argument",
                 name: { kind: "Name", value: "input" },
                 value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "input" },
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "adminMessageFilter" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "filter" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "spaceMessageInput" },
+                      value: {
+                        kind: "ObjectValue",
+                        fields: [
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "limit" },
+                            value: { kind: "IntValue", value: "20" },
+                          },
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "order" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "order" },
+                            },
+                          },
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "space" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "space" },
+                            },
+                          },
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "room" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "room" },
+                            },
+                          },
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "nextToken" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "nextToken" },
+                            },
+                          },
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "prevToken" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "prevToken" },
+                            },
+                          },
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "chatId" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "chatId" },
+                            },
+                          },
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "parentId" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "parentId" },
+                            },
+                          },
+                        ],
+                      },
+                    },
+                  ],
                 },
               },
             ],
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "isFirstPage" } },
+                { kind: "Field", name: { kind: "Name", value: "chatId" } },
+                { kind: "Field", name: { kind: "Name", value: "nextToken" } },
+                { kind: "Field", name: { kind: "Name", value: "prevToken" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "items" },
@@ -15528,10 +15702,7 @@ export const ListAdminMessagesDocument = {
       },
     },
   ],
-} as unknown as DocumentNode<
-  ListAdminMessagesQuery,
-  ListAdminMessagesQueryVariables
->;
+} as unknown as DocumentNode<AdminMessageQuery, AdminMessageQueryVariables>;
 export const DirectMessageDocument = {
   kind: "Document",
   definitions: [
@@ -20305,7 +20476,11 @@ export const RequestsDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        alias: { kind: "Name", value: "id" },
+                        name: { kind: "Name", value: "_id" },
+                      },
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "createdAt" },

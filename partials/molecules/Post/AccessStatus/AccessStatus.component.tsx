@@ -12,6 +12,7 @@ import {
   faTrash,
   faEllipsis,
   IconDefinition,
+  faCircleAmpersand,
 } from "@fortawesome/pro-light-svg-icons";
 import emojis from "emoji-picker-react/dist/data/emojis";
 import TippyTooltip from "library/tippy";
@@ -29,9 +30,13 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 
 interface AccessStatusProps {
   message: DirectMessageFragment;
+  onReply: () => void;
+  onEdit?: () => void;
+  onDelete?: () => void;
 }
-const AccessStatus = (props: DirectMessageFragment) => {
-  const { createdAt, inviteInfo } = props;
+const AccessStatus = (props: AccessStatusProps) => {
+  const { message, onReply, onEdit, onDelete } = props;
+  const { createdAt, inviteInfo, senderInfo } = message;
   const { inviteType, status } = inviteInfo!;
   const date = parseISO(createdAt);
   const inviteStatus = STATUS[status];
@@ -57,7 +62,38 @@ const AccessStatus = (props: DirectMessageFragment) => {
                 ""
               )}
             </div>
+            <div id="post" className={styles.post__action}>
+              <IconButton
+                icon={faReply}
+                size={25}
+                iconSize={15}
+                onClick={onReply}
+              />
+              {/* {senderInfo?._id === userId && (
+                <Menu
+                  items={[
+                    ...(senderInfo?._id === userId
+                      ? [
+                          {
+                            title: "Edit",
+                            icon: faEdit,
+                            handler: () => onEdit(message),
+                          },
+                          {
+                            title: "Delete",
+                            icon: faTrash,
+                            handler: () => onDelete(_id!, spaceInfo?.slug!),
+                          },
+                        ]
+                      : []),
+                  ]}
+                >
+                  <IconButton icon={faEllipsis} size={25} iconSize={15} />
+                </Menu>
+              )} */}
+            </div>
           </header>
+
           <span className={styles.post__status}>
             <Icon
               className="mr-5"
@@ -92,5 +128,17 @@ const STATUS: {
     status: "denied",
     icon: faCircleExclamation,
     color: "red",
+  },
+  REQUESTED: {
+    title: "Access Requested",
+    status: "requested",
+    icon: faCircleExclamation,
+    color: "#d7d40a",
+  },
+  ACCEPTED: {
+    title: "Access Granted",
+    status: "granted",
+    icon: faThumbTack,
+    color: "green",
   },
 };

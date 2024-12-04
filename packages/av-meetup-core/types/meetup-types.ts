@@ -34,6 +34,7 @@ export interface AVMeetup {
   recurring: boolean;
   recurrence?: MeetupRecurrence;
   metadata?: Record<string, string>;
+  session?: AVMeetupSession
 }
 
 export interface AVMeetupSession {

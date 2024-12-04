@@ -45,8 +45,10 @@ const getColumns = (
   setSelected: Dispatch<TSelectedMessage | null>,
   setShowMessages: Dispatch<boolean>,
   setShowHubMessages: Dispatch<boolean>,
+  setInvites: Dispatch<string[]>,
+  onHubStream: () => void,
 ) => [
-  columnHelper.accessor("_id", {
+  columnHelper.accessor("id", {
     enableSorting: false,
     header: ({ table }) => (
       <RowSelect
@@ -155,7 +157,7 @@ const getColumns = (
   columnHelper.accessor("status", {
     header: () => "Status",
   }),
-  columnHelper.accessor("_id", {
+  columnHelper.accessor("id", {
     enableSorting: false,
     header: () => {
       return (
@@ -163,7 +165,7 @@ const getColumns = (
           icon={faCommentLines}
           onClick={() => {
             setShowMessages(true);
-            setShowHubMessages(true);
+            onHubStream();
           }}
         />
       );
@@ -176,37 +178,23 @@ const getColumns = (
         <IconButton
           icon={faCommentLines}
           onClick={async () => {
-            const messages = await getContextMessage({
-              variables: {
-                input: {
-                  limit: 1,
-                  space: id,
-                  inviteId: info.getValue(),
-                },
-              },
-            });
-            const inviteChat = messages.data?.listAdminMessages.items[0];
-            if (!inviteChat) return;
-            setSelected({
-              // @ts-ignore
-              parent: inviteChat,
-              sibling: null,
-            });
+            if (!info || !info.getValue()) return;
             setShowMessages(true);
+            setInvites([info.getValue()!]);
           }}
         />
       );
     },
     size: 50,
   }),
-  columnHelper.accessor("_id", {
+  columnHelper.accessor("id", {
     header: () => "",
     size: 50,
     cell: (info) => {
       const [approve] = useMutation(ACCEPT_JOIN_REQUEST, {
         update: (cache) => {
           cache.modify({
-            id: `Invite:${info.row.original._id}`,
+            id: `Invite:${info.row.original.id}`,
             fields: {
               status() {
                 return "ACCEPTED";
@@ -218,7 +206,7 @@ const getColumns = (
       const [decline] = useMutation(CANCEL_JOIN_REQUEST, {
         update: (cache) => {
           cache.modify({
-            id: `Invite:${info.row.original._id}`,
+            id: `Invite:${info.row.original.id}`,
             fields: {
               status() {
                 return "REJECTED";
@@ -236,7 +224,7 @@ const getColumns = (
               handler() {
                 approve({
                   variables: {
-                    inviteId: info.row.original._id ?? "",
+                    inviteId: info.row.original.id ?? "",
                   },
                 });
               },
@@ -247,7 +235,7 @@ const getColumns = (
               handler() {
                 decline({
                   variables: {
-                    inviteId: info.row.original._id ?? "",
+                    inviteId: info.row.original.id ?? "",
                   },
                 });
               },
