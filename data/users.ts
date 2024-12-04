@@ -3,7 +3,7 @@ import { ITenantUser } from "utils/server/getUser";
 
 export const DEFAULT_USER: ITenantUser = {
   id: "",
-  token: "global",
+  token: process.env.NEXT_PUBLIC_TOKEN,
   name: "",
   email: "",
   image: "",

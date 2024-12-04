@@ -3,21 +3,28 @@ import {
   InviteStatusType,
   RoleType,
   JoinDateFilterObject,
+  AdminMessageFilter,
 } from "@type/graphql";
 
-const arrangeUserInput = (allTags: TUserFilterCriteria[] = []) => {
-  let userFilterInput: FilterInviteInput = {};
+const arrangeUserInput = (
+  allTags: TUserFilterCriteria[] = [],
+): AdminMessageFilter => {
+  let userFilterInput: AdminMessageFilter = {};
   allTags.forEach((tag) => {
     if (tag.filterCriteria === "Status") {
-      if (userFilterInput?.status?.length) {
-        userFilterInput.status.push(
-          InviteStatusType[tag.value as keyof typeof InviteStatusType],
-        );
-      } else {
-        userFilterInput.status = [
-          InviteStatusType[tag.value as keyof typeof InviteStatusType],
-        ];
-      }
+      // userFilterInput.status = [...userFilterInput.status,];
+      // userFilterInput.status = []
+      // if(tag.value.)
+      // userFilterInput.status = tag.value as InviteStatusType[];
+      // if (userFilterInput?.status?.length) {
+      //   userFilterInput.status.push(
+      //     InviteStatusType[tag.value as keyof typeof InviteStatusType],
+      //   );
+      // } else {
+      //   userFilterInput.status = [
+      //     InviteStatusType[tag.value as keyof typeof InviteStatusType],
+      //   ];
+      // }
     }
 
     if (tag.filterCriteria === "Role") {

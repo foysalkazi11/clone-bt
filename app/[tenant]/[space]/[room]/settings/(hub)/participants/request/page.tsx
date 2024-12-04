@@ -23,8 +23,9 @@ import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { GET_REQUESTING_PARTICIPANTS } from "@graphql/participant.graphql";
 import { GET_ADMIN_ID } from "@graphql/component/Authorization.graphql";
 import ToggleMenu from "../partials/ToggleMenu";
-import FilteringOptions from "@atomic/molecules/Filter/FilteringOptions/FilteringOptions";
-import useFilterCriteria from "./hooks/useFilterCriteria";
+import FilteringOptions, {
+  TFilterCriteriaOption,
+} from "@atomic/molecules/Filter/FilteringOptions/FilteringOptions";
 import useFilter from "./hooks/useFilter";
 import { faFilter } from "@fortawesome/pro-solid-svg-icons";
 import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/FilterResultWithMenu.component";
@@ -62,29 +63,6 @@ const InvitedList = ({ params }: PageProps) => {
   const [filter, setFilter] = useState<AdminMessageFilter>({});
   const [invites, setInvites] = useState<string[]>([]);
   const { addTag, removeTag, isTagExist, allTags } = useFilter();
-  const criterias = useFilterCriteria();
-
-  const { data: admin } = useQuery(GET_ADMIN_ID, {
-    variables: {
-      input: {
-        spaceId: params.space,
-      },
-    },
-  });
-
-  // const { data: conversations } = useQuery(GET_CONVERSATION, {
-  //   variables: {
-  //     input: {
-  //       space: space,
-  //       room: params.room !== "room" ? params.room : "",
-  //       adminContextId: admin?.getAdminChatReference,
-  //       limit: 10,
-  //       nextToken: "",
-  //     },
-  //   },
-  // });
-
-  // console.log(debounceValue);
 
   const [getRequests, { data }] = useLazyQuery(GET_REQUESTING_PARTICIPANTS);
 
@@ -224,3 +202,24 @@ const InvitedList = ({ params }: PageProps) => {
 };
 
 export default InvitedList;
+
+const criterias: TFilterCriteriaOption[] = [
+  {
+    filterCriteria: "Type",
+    options: ["Request", "Invite"],
+  },
+  {
+    filterCriteria: "Creation Date",
+    options: ["After", "At", "Before", "Between"],
+    type: "Date",
+  },
+  {
+    filterCriteria: "Last Activity Date",
+    options: ["After", "At", "Before", "Between"],
+    type: "Date",
+  },
+  {
+    filterCriteria: "Status",
+    options: ["Pending", "Accepted", "Declined"],
+  },
+];

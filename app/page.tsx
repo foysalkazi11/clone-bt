@@ -51,23 +51,13 @@ const LandingPage = () => {
     <div>
       <button
         onClick={() => {
-          alert("Clicked");
-          console.log("Clicked");
-          const instance = pushNotification({
-            title: "Notification Title",
-            body: "Notification Body",
-            icon: "/favicon.ico",
-            onClick: (data) => {
-              console.log("Notification Clicked", data);
-            },
-          });
-
-          // // We need to ask the user for permission
-          // Notification.requestPermission().then((permission) => {
-          //   // If the user accepts, let's create a notification
-          //   if (permission === "granted") {
-          //   }
-          // });
+          alert("Hello World");
+          if (Notification.permission === "granted") {
+            new Notification("Hello!", {
+              body: "This is a notification.",
+              icon: "/icon.png",
+            });
+          }
         }}
         style={{
           margin: "200px auto",

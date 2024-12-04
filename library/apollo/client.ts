@@ -11,6 +11,17 @@ import { createSubscriptionHandshakeLink } from "aws-appsync-subscription-link";
 
 import { format } from "date-fns";
 
+const headerLink = setContext((_, { headers }) => {
+  // Return the headers to the context with the Authorization token
+  return {
+    headers: {
+      ...headers,
+      Authorization:
+        "eyJraWQiOiJyb3BMbEh4U0RLRENocjJzU0ZOZ2FOZ1JzNUg4M0g1a0xrSThNQ2Nya1hVPSIsImFsZyI6IlJTMjU2In0.eyJzdWIiOiIwNGY4NzQ1OC01MGExLTcwMWEtZTQyZS1kYWVkMDE4OGJjOTQiLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwiaXNzIjoiaHR0cHM6XC9cL2NvZ25pdG8taWRwLnVzLWVhc3QtMS5hbWF6b25hd3MuY29tXC91cy1lYXN0LTFfR1duMndROEtLIiwiY29nbml0bzp1c2VybmFtZSI6IjA0Zjg3NDU4LTUwYTEtNzAxYS1lNDJlLWRhZWQwMTg4YmM5NCIsIm9yaWdpbl9qdGkiOiJkODNhNTRlOS1hNWIxLTQ1ZTUtYjMyZS0zM2U4OTMwOGZmMDAiLCJhdWQiOiI2OGoxOXNxYWNjbGs4czdnbnEwaXMzN2VibyIsImV2ZW50X2lkIjoiZTQ2NWU0NDctOTM1Zi00NzM5LThkYzEtYWRkMTU4ODFhNGNlIiwidG9rZW5fdXNlIjoiaWQiLCJhdXRoX3RpbWUiOjE3MzI3OTY4MDcsImN1c3RvbTp1c2VySW5mbyI6IntcImJsZW5kaW5nXCI6e1widUlkXCI6XCI2NmVhM2YwZjA0NjFjMDQ4MmI5NTdlYTFcIixcInJsXCI6XCJNRU1CRVJcIixcImROXCI6XCJicmF1bi5nYWJyaWVsXCIsXCJ0SWRcIjpcIjY2ZTkxYzA0Y2U3ZjEwNzJlOTg4NGM4OVwifSxcInBvaWx5X2hlYWx0aFwiOntcInVJZFwiOlwiNjZlZjUyMDE4NDdmNDIxYmIzOGMyYWIxXCIsXCJybFwiOlwiQURNSU5cIixcImROXCI6XCJHYWJyaWVsIEJyYXVuXCIsXCJ0SWRcIjpcIjY2ZWYxNTkzZTJkYzUzNmY3M2QxMGJjMFwifX0iLCJleHAiOjE3MzMzNzM5NTUsImlhdCI6MTczMzI4NzU1NiwianRpIjoiMTA3MzI3ZDAtZDQ5NS00NmNmLWI5YjQtNmExNmE4NTlmZjE0IiwiZW1haWwiOiJicmF1bi5nYWJyaWVsQGdtYWlsLmNvbSJ9.t18CBbNwcS04Jvp6ullvL7y2XNPQY8q3cQ0UAyb5rLEJkt3RWd6-L3GInYulVVezKWEed_XedmlSzE8ijW5Kj6tCpnnc8DP2WFiIKaNkcrAN0aY2huknfEb5_4HfxtWjyrZfkkEgcbdALhUrphpwrzUr61sZZlvFdFoJ6XInNAUIv31IfIebJj4-maCGTq2-1VcWkSn0j3m2OqWl95bVHKlcHoksnzsmm0o4f3DqdGJdsgI_dZSlaEPkf9_D9_ojf42QRxT944QSFUBiay9x-IsRcSbYZ-gI7Ib74ZOro006RZsZvV6qGn5FkerzV4otEl0Gv5EAzjl7ujV3xQPSHw",
+    },
+  };
+});
+
 export function createApolloClient(token: string, tenant: string = "tenant") {
   const authLink = setContext((_, { headers }) => {
     return {
@@ -48,6 +59,7 @@ export function createApolloClient(token: string, tenant: string = "tenant") {
         config,
         new HttpLink({ uri: config.url }),
       ),
+      headerLink,
     ]),
   });
 }
