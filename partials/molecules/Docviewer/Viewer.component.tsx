@@ -44,6 +44,7 @@ export type ContentFragment =
 
 type ViewerProps = ReturnType<typeof useModal> & {
   contentFrom?: "archive" | "pageContent";
+  onAddToShelf?: (folderId: string, fileId: string) => void;
 };
 
 const Viewer = (props: React.PropsWithChildren<ViewerProps>) => {
@@ -56,7 +57,7 @@ const Viewer = (props: React.PropsWithChildren<ViewerProps>) => {
 };
 
 export const EmbedViewer = (props: ViewerProps) => {
-  const { content, show, onHide } = props;
+  const { content, show, onHide, onAddToShelf } = props;
   const params = useParams();
   const { toSpace } = useNavigation();
   const shelves = useShelves();
@@ -143,28 +144,30 @@ export const EmbedViewer = (props: ViewerProps) => {
                         icon: faFolders,
                         isSelected: folder.files?.includes(content?._id || ""),
                         handler: () =>
-                          toggleShelf(
-                            {
-                              files: [
+                          onAddToShelf
+                            ? onAddToShelf(folder._id, content?._id || "")
+                            : toggleShelf(
                                 {
-                                  _id: content?._id!,
-                                  mediaType: content?.mediaType,
-                                  spaceId: content?.spaceInfo?._id || "",
-                                  createdAt: content?.createdAt,
-                                  // roomId: roomInfo?._id,
-                                  url: content?.url,
-                                  name: content?.name,
-                                  // title: content?.name || "",
-                                  image: content?.image || "",
+                                  files: [
+                                    {
+                                      _id: content?._id!,
+                                      mediaType: content?.mediaType,
+                                      spaceId: content?.spaceInfo?._id || "",
+                                      createdAt: content?.createdAt,
+                                      // roomId: roomInfo?._id,
+                                      url: content?.url,
+                                      name: content?.name,
+                                      // title: content?.name || "",
+                                      image: content?.image || "",
+                                    },
+                                  ],
+                                  archiveId: folder._id,
+                                  spaceId: (params.space as string) || "",
                                 },
-                              ],
-                              archiveId: folder._id,
-                              spaceId: (params.space as string) || "",
-                            },
-                            "ADD",
-                            //@ts-ignore
-                            [media],
-                          ),
+                                "ADD",
+                                //@ts-ignore
+                                [media],
+                              ),
                       })),
                     },
                   ]

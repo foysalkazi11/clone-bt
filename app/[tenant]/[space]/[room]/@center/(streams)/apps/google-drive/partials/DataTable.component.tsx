@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 "use client";
-import React, { Fragment } from "react";
+import React, { Fragment, useCallback } from "react";
 import {
   createColumnHelper,
   useReactTable,
@@ -25,6 +25,13 @@ import axios from "library/axios";
 import { useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
 import { toastError, toastSuccess } from "library/toast";
+import getFile from "../utils/getFile";
+import { useMutation } from "@apollo/client";
+import { CREATE_NEW_MEDIA_DATA } from "@graphql/shelf.graphql";
+import shareFile from "../utils/shareFile";
+import generateMessageOfLink from "@atomic/molecules/Editor/Message/utils/generateLink";
+import { CREATE_POST } from "@graphql/thread.graphql";
+import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
 
 type DataTableProps = {
   files: FileData[];
@@ -45,15 +52,125 @@ interface FileData {
 
 const DataTable = ({ files }: DataTableProps) => {
   const modal = useModal();
+
+  const { token } = useUser();
+  const params = useParams<Params>();
+  const { slug: tenant } = useTenant();
+  const searchParams = useSearchParams();
+
+  const shelves = useShelves();
+  const handleToUpdateCacheMessage = useUpdateCacheMessage();
+  const [addToStream] = useMutation(CREATE_POST, {
+    update(cache, { data }) {
+      if (!data || !data?.createMessage) return;
+      handleToUpdateCacheMessage(cache, data?.createMessage);
+    },
+  });
+  const [addToShelf] = useMutation(CREATE_NEW_MEDIA_DATA);
+
+  const space = params.space;
+  const room = params.room === "room" ? "" : params.room;
+
+  const addFileToShelf = useCallback(
+    async (folderId: string, fileId: string) => {
+      const account = searchParams.get("email");
+      if (!account) return;
+      try {
+        const file = await getFile(fileId, { token, account });
+
+        await addToShelf({
+          variables: {
+            input: {
+              archiveId: folderId,
+              files: [file],
+            },
+          },
+        });
+
+        await shareFile({
+          fileId,
+          context: {
+            space: space,
+            room: room,
+          },
+          headers: {
+            token,
+            account,
+            tenant,
+          },
+        });
+
+        toastSuccess("File added to the shelf");
+      } catch (error) {
+        toastError("File could not be added to the shelf. Please try again.");
+      }
+    },
+    [addToShelf, room, searchParams, space, tenant, token],
+  );
+
+  const addFileToStream = useCallback(
+    async (fileId: string) => {
+      const account = searchParams.get("email");
+      if (!account) return;
+
+      try {
+        const file = await getFile(fileId, { token, account });
+        const content = generateMessageOfLink(file.url);
+
+        await addToStream({
+          variables: {
+            input: {
+              space: space,
+              room: room,
+              content: content,
+              plainContent: file.url,
+              files: [
+                {
+                  image: file.image,
+                  downloadUrl: file.image,
+                  mediaType: MediaTypeEnum.Link,
+                  name: file.name,
+                  url: file.url,
+                  size: file.size,
+                  linkMetaData: {
+                    title: file.name,
+                  },
+                },
+              ],
+            },
+          },
+        });
+
+        await shareFile({
+          fileId,
+          context: {
+            space: space,
+            room: room,
+          },
+          headers: {
+            token,
+            account,
+            tenant,
+          },
+        });
+
+        toastSuccess("File added to the stream");
+      } catch (error) {
+        toastError("File could not be added to the stream. Please try again.");
+      }
+    },
+    [addToStream, room, searchParams, space, tenant, token],
+  );
+
   const table = useReactTable({
     data: files || [],
-    columns,
+    columns: getColumns(shelves, addFileToShelf, addFileToStream),
     getCoreRowModel: getCoreRowModel(),
   });
 
   return (
     <Fragment>
-      <Viewer {...modal} />
+      <Viewer {...modal} onAddToShelf={addFileToShelf} />
       <table className={styles.table}>
         <thead>
           {table.getHeaderGroups().map((headerGroup) => (
@@ -112,7 +229,11 @@ const DataTable = ({ files }: DataTableProps) => {
 export default DataTable;
 
 const columnHelper = createColumnHelper<FileData>();
-const columns = [
+const getColumns = (
+  shelves: any[],
+  addFileToShelf: (folderId: string, fileId: string) => void,
+  addFileToStream: (fileId: string) => void,
+) => [
   columnHelper.accessor("name", {
     header: "Name",
     size: 50,
@@ -140,12 +261,6 @@ const columns = [
   columnHelper.accessor("webContentLink", {
     header: "",
     cell: (info) => {
-      const params = useParams<Params>();
-      const searchParams = useSearchParams();
-      const shelves = useShelves();
-      const { token } = useUser();
-      const { slug: tenant } = useTenant();
-
       return (
         <Menu
           items={[
@@ -156,62 +271,13 @@ const columns = [
                 title: folder.archiveName,
                 icon: faFolders,
                 isSelected: false,
-                handler: () => {
-                  axios
-                    .post(
-                      "google-drive/add-shelf",
-                      {
-                        fileId: info.row.original.id,
-                        shelfId: folder._id,
-                        space: params.space,
-                      },
-                      {
-                        headers: {
-                          Authorization: token,
-                          Tenant: tenant,
-                          "x-service-account-id": searchParams.get("email"),
-                        },
-                      },
-                    )
-                    .then(() => {
-                      toastSuccess("File added to the shelf");
-                    })
-                    .catch(() => {
-                      toastError(
-                        "File could not be added to the shelf. Please try again.",
-                      );
-                    });
-                },
+                handler: () => addFileToShelf(folder._id, info.row.original.id),
               })),
             },
             {
               title: "Add to Stream",
               icon: faBarsStaggered,
-              handler: () => {
-                axios
-                  .post(
-                    "google-drive/add-stream",
-                    {
-                      fileId: info.row.original.id,
-                      space: params.space,
-                    },
-                    {
-                      headers: {
-                        Authorization: token,
-                        Tenant: tenant,
-                        "x-service-account-id": searchParams.get("email"),
-                      },
-                    },
-                  )
-                  .then(() => {
-                    toastSuccess("File added to the stream");
-                  })
-                  .catch(() => {
-                    toastError(
-                      "File could not be added to the stream. Please try again.",
-                    );
-                  });
-              },
+              handler: () => addFileToStream(info.row.original.id),
             },
             {
               title: "Download",
@@ -242,6 +308,15 @@ function formatBytes(bytes: number) {
 function getType(mimeType: string) {
   if (mimeType.includes("application/vnd.google-apps.")) {
     return mimeType.replace("application/vnd.google-apps.", "");
+  } else if (
+    mimeType.includes(
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.",
+    )
+  ) {
+    return mimeType.replace(
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.",
+      "",
+    );
   } else {
     return mimeType;
   }
