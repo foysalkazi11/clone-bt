@@ -20,6 +20,7 @@ import {
   faEllipsisV,
   faPenToSquare,
   faTrash,
+  faCalendarClock,
 } from "@fortawesome/pro-light-svg-icons";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { MeetupPanel } from "../../page";
@@ -67,98 +68,6 @@ const Meetups = ({
     ],
     [changePanel],
   );
-
-  // const handleGetMeetups = React.useCallback(async () => {
-  //   if (service) {
-  //     try {
-  //       const response = await service.getMeetups({
-  //         spaceId: space as string,
-  //         type: [AVMeetupType.Meeting, AVMeetupType.ScheduledMeeting],
-  //         roomId: isRoom ? (room as string) : "",
-  //       });
-  //       //AVMeetupType.DMMeet
-  //       setMeetups(response);
-  //     } catch (error: any) {
-  //       notification(
-  //         "error",
-  //         error?.response?.data?.message || "Error getting  meetups",
-  //       );
-  //     }
-  //   }
-  // }, [space, service, isRoom, room]);
-
-  // useEffect(() => {
-  //   console.log({ meetups });
-  // }, [meetups]);
-
-  // const createMeetup = (meetup: AVMeetup) => {
-  //   setMeetups((preMeetups) => [meetup, ...preMeetups]);
-  //   console.log({ createMeetup: meetup });
-  // };
-  // const updateMeetup = (meetup: AVMeetup) => {
-  //   setMeetups((preMeetups) =>
-  //     preMeetups?.map((meet) =>
-  //       meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
-  //     ),
-  //   );
-  //   console.log({ updateMeetup: meetup });
-  // };
-  // const reminderMeetup = (meetup: AVMeetup) => {
-  //   setMeetups((preMeetups) =>
-  //     preMeetups?.map((meet) =>
-  //       meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
-  //     ),
-  //   );
-  //   console.log({ reminderMeetup: meetup });
-  // };
-
-  // const subScriptionVariableMeetNow: MeetupSubscriptionInput = useMemo(
-  //   () => ({
-  //     spaceId: space as string,
-  //     roomId: isRoom ? (room as string) : "",
-  //     type: AVMeetupType.Meeting,
-  //   }),
-  //   [isRoom, room, space],
-  // );
-  // const subScriptionVariable: MeetupSubscriptionInput = useMemo(
-  //   () => ({
-  //     spaceId: space as string,
-  //     roomId: isRoom ? (room as string) : "",
-  //     type: AVMeetupType.ScheduledMeeting,
-  //   }),
-  //   [isRoom, room, space],
-  // );
-
-  // React.useEffect(() => {
-  //   handleGetMeetups();
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, []);
-
-  // React.useEffect(() => {
-  //   if (service) {
-  //     service?.onMeetupCreated(createMeetup, {
-  //       data: subScriptionVariableMeetNow,
-  //     });
-  //     service?.onMeetupUpdated(updateMeetup, {
-  //       data: subScriptionVariableMeetNow,
-  //     });
-  //     service?.onMeetupCreated(createMeetup, {
-  //       data: subScriptionVariable,
-  //     });
-  //     service?.onMeetupUpdated(updateMeetup, {
-  //       data: subScriptionVariable,
-  //     });
-  //     service?.onMeetupReminder(reminderMeetup, {
-  //       data: subScriptionVariable,
-  //     });
-  //   }
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, []);
-
-  // React.useEffect(() => {
-  //   currentMeetups.handleGetMeetups();
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, []);
 
   return (
     <>
@@ -228,7 +137,7 @@ const meetIcon = (meetupType: AVMeetupType) => {
       icon = faCameraWeb;
       break;
     case AVMeetupType.ScheduledMeeting:
-      icon = faCalendarDays;
+      icon = faCalendarClock;
       break;
 
     default:
@@ -315,9 +224,12 @@ const SingleMeetup = ({
         title: "Edit",
         icon: faPenToSquare,
         handler: () => {
+          updateEditMeetupId(meetup?.id || "");
           if (meetup.type === AVMeetupType.Meeting) {
-            updateEditMeetupId(meetup?.id || "");
             changePanel("createMeetupNow");
+          }
+          if (meetup.type === AVMeetupType.ScheduledMeeting) {
+            changePanel("scheduleMeetup");
           }
         },
       },

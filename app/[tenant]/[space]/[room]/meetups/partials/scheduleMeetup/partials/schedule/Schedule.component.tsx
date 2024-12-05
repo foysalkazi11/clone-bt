@@ -404,7 +404,7 @@ const WeekDays = () => {
         {Object.values(AVMeetupDaysEnum).map((day) => (
           <div
             key={day}
-            className={`${styles.meetups__weekDaysContainer__weekDaysSingleBox} ${weeksOccursOnWatch.includes(day) ? styles["meetups__weekDaysContainer--activeBox"] : ""}`}
+            className={`${styles.meetups__weekDaysContainer__weekDaysSingleBox} ${weeksOccursOnWatch?.includes(day) ? styles["meetups__weekDaysContainer--activeBox"] : ""}`}
             onClick={() => toggleWeekDay(day)}
           >
             {capitalizeFirstLetter(day.charAt(0))}
