@@ -86,9 +86,9 @@ const meetupDetailsSchema = z
 
     monthsInterval: z.string().optional(),
     monthlyOccurOnPreference: z.nativeEnum(MonthlyOccurOnPreferenceEnum),
+    monthlyOccurOnDayInterval: z.string().optional(),
 
-    yearsInterval: z.number().optional(),
-
+    yearsInterval: z.string().optional(),
     endByDate: z.string().optional(), // Initially optional
     endByOccurrence: z.string().optional(),
     meetupEndPreference: z.nativeEnum(MeetupEndPreferenceEnum),
@@ -113,7 +113,6 @@ const meetupDetailsSchema = z
       path: ["endByDate"], // Path where the error will be reported
     },
   )
-
   .refine(
     (data) =>
       data.recurring !== ReoccurringIntervalEnum.None &&
@@ -157,8 +156,11 @@ const defaultMeetupDetails: TMeetupDetails = {
     AVMeetupDaysEnum.Friday,
   ],
   monthsInterval: "",
+  monthlyOccurOnDayInterval: "",
   monthlyOccurOnPreference: MonthlyOccurOnPreferenceEnum.ByDay,
   meetupEndPreference: MeetupEndPreferenceEnum.ByDate,
+
+  yearsInterval: "",
 };
 
 const menu = ["Details", "Sent"] as const;

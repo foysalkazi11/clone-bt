@@ -17,7 +17,7 @@ const IdleReminder = () => {
     });
   //   console.log(count);
 
-  const [showModal, setShowModal] = React.useState(true);
+  const [showModal, setShowModal] = React.useState(false);
   const hideModal = () => {
     resetCountdown();
     setShowModal(false);
