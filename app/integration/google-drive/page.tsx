@@ -18,6 +18,7 @@ const GoogleDriveIntegration = () => {
           "/google-drive/auth/session",
           {
             code,
+            appId: sessionStorage.getItem("appSettingId"),
           },
           {
             headers: {
@@ -27,12 +28,9 @@ const GoogleDriveIntegration = () => {
         );
 
         const message: FrameMessage = {
-          type: "Google_Drive",
+          type: "Notion",
           success: true,
-          data: {
-            appName: response.data.data.appName,
-            accountId: response.data.data.accountId,
-          },
+          data: response.data.data,
           error: null,
         };
 
