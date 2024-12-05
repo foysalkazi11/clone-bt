@@ -1,7 +1,7 @@
 "use client";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
 import Meetups from "./partials/meetups/Meetups.component";
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import MeetupMirror from "./partials/meetupMirror/MeetupMirror.component";
 import ScheduleMeetup from "./partials/scheduleMeetup/ScheduleMeetup.component";
 import CreateMeetupNow from "./partials/createMeetupNow/CreateMeetupNow.component";
@@ -34,7 +34,13 @@ const MeetupsPage = () => {
           />
         );
       case "scheduleMeetup":
-        return <ScheduleMeetup changePanel={changePanel} />;
+        return (
+          <ScheduleMeetup
+            changePanel={changePanel}
+            editMeetupId={editMeetupId}
+            updateEditMeetupId={updateEditMeetupId}
+          />
+        );
       // case "mirror":
       //   return (
       //     <MeetupMirror meetupId={currentMeetupId} changePanel={changePanel} />
@@ -44,6 +50,7 @@ const MeetupsPage = () => {
           <CreateMeetupNow
             editMeetupId={editMeetupId}
             changePanel={changePanel}
+            updateEditMeetupId={updateEditMeetupId}
           />
         );
       default:

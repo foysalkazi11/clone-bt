@@ -47,7 +47,8 @@ type TMeetupInfo = {
 
 type ScheduleMeetupProps = {
   changePanel?: (panel: MeetupPanel) => void;
-  editMeetupId: string;
+  editMeetupId?: string;
+  updateEditMeetupId?: (meetupId: string) => void;
 };
 const meetupDetailsSchema = z.object({
   meetupName: z.string().trim().min(1, { message: "Meetup name required" }),
@@ -65,7 +66,8 @@ const defaultMeetupDetails: TMeetupDetails = {
 
 const CreateMeetupNow = ({
   changePanel = () => {},
-  editMeetupId,
+  editMeetupId = "",
+  updateEditMeetupId = () => {},
 }: ScheduleMeetupProps) => {
   const { space, room, tenant } = useParams();
   const { id: userId } = useUser();
@@ -82,6 +84,11 @@ const CreateMeetupNow = ({
     () => currentMeetups?.findMeetup(editMeetupId),
     [currentMeetups, editMeetupId],
   );
+
+  const handleChangePanel = () => {
+    updateEditMeetupId("");
+    changePanel("meetup");
+  };
 
   const methods = useForm({
     defaultValues: defaultMeetupDetails,
@@ -184,7 +191,7 @@ const CreateMeetupNow = ({
         `Meetup ${editMeetupId ? "updated" : "created"} successfully`,
       );
       setCreateMeetupLoading(false);
-      changePanel("meetup");
+      handleChangePanel();
     } catch (error: any) {
       notification(
         "error",
@@ -198,7 +205,7 @@ const CreateMeetupNow = ({
 
   return (
     <div className={styles.meetups}>
-      <MeetupHeader title="Meet Now" onBack={() => changePanel("meetup")} />
+      <MeetupHeader title="Meet Now" onBack={handleChangePanel} />
       <div className={styles.meetups__content}>
         <FormProvider {...methods}>
           <form
