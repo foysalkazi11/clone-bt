@@ -6,7 +6,6 @@ export function useOnMeetupEndReminder(
   callback: (value: MeetupEndReminder) => void,
 ) {
   const { observers } = useMeetup();
-  // const [lastStatus, setLastStatus] = useState<AVMeetupEndStatus | null>(null);
 
   useObservable(observers.meetupEndObserver, (value) => {
     callback(value);

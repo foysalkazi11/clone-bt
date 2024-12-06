@@ -115,9 +115,7 @@ export class MeetupProvider extends Component<
   private readonly lockKey = "meetup-operations-lock";
   private readonly meetupService: MeetupService;
   private inactivityTimer$ = new BehaviorSubject<boolean>(false);
-  private meetupEndStatus$ = new BehaviorSubject<MeetupEndReminder | undefined>(
-    undefined,
-  );
+  private meetupEndStatus$ = new Subject<MeetupEndReminder>();
   private debounceTimeMs = 60000 * 5;
   subjects: MeetupLiveSubject = {
     roomDisconnect: new Subject<string>(),
@@ -134,14 +132,7 @@ export class MeetupProvider extends Component<
       startWith(false),
       distinctUntilChanged(),
     ),
-    meetupEndObserver: this.meetupEndStatus$.asObservable().pipe(
-      switchMap((meetEnd) =>
-        meetEnd
-          ? [meetEnd]
-          : [{ type: AVMeetupEndStatus.OnGoing, remainingTime: 0 }],
-      ),
-      distinctUntilChanged((prev, curr) => prev?.type === curr?.type),
-    ),
+    meetupEndObserver: this.meetupEndStatus$.asObservable(),
   };
 
   get room() {
