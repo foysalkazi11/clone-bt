@@ -41,7 +41,6 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
   const debounceValue = useDebounce(inputValue, 300);
   const [getSuggestion, { data }] = useLazyQuery(GET_MENTION_SUGGESTION, {});
   const allUsers = data?.getUserMentionList || [];
-  console.log({ allUsers, selectedUsers });
 
   const handleGetUserSuggestions = React.useCallback(
     async (query: string) => {
@@ -65,7 +64,6 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
     e: React.ChangeEvent<HTMLInputElement>,
     user: UserProfile,
   ) => {
-    console.log(e?.target?.checked);
     e.stopPropagation();
     e?.target?.checked
       ? handleUserSelect(user)
