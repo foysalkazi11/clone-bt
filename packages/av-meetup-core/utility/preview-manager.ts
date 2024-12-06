@@ -16,7 +16,7 @@ export class PreviewManager {
   readonly id = uuidV4();
   private readonly room = new Room({ stopLocalTrackOnUnpublish: true });
   private readonly storage = new BrowserStorage<AVStorageMap>(sessionStorage);
-  private readonly lockKey = "preview-operations-lock"
+  private readonly lockKey = "preview-operations-lock";
 
   tracks = new BehaviorSubject<LocalTrack<Track.Kind>[]>([]);
   cameraEnabled = new BehaviorSubject<boolean>(true);
@@ -69,66 +69,77 @@ export class PreviewManager {
     const activeDeviceMap = this.activeDeviceMap.value;
 
     const mediaDevices = await navigator.mediaDevices.enumerateDevices();
-    const audio = mediaDevices.filter(device => device.kind === 'audioinput');
-    const video = mediaDevices.filter(device => device.kind === 'videoinput');
+    const audio = mediaDevices.filter((device) => device.kind === "audioinput");
+    const video = mediaDevices.filter((device) => device.kind === "videoinput");
     const videoDevice = video[0];
     const audioDevice = audio[0];
 
+    this.activeDeviceMap.next({
+      ...activeDeviceMap,
+      camera: videoDevice.deviceId,
+      microphone: audioDevice.deviceId,
+    });
 
-
-    this.activeDeviceMap.next({ ...activeDeviceMap, camera: videoDevice.deviceId, microphone: audioDevice.deviceId });
-
-    if(videoDevice.deviceId === '' && audioDevice.deviceId === ''){
-      console.log('returning as both are off')
+    if (videoDevice.deviceId === "" && audioDevice.deviceId === "") {
+      console.log("returning as both are off");
       return {
         video: undefined,
-        audio: undefined
-      }
+        audio: undefined,
+      };
     }
 
-    if(videoDevice.deviceId !== '' && audioDevice.deviceId === ''){
+    if (videoDevice.deviceId !== "" && audioDevice.deviceId === "") {
       const defaultCamera = activeDeviceMap.camera || video[0]?.deviceId;
-      console.log('only video device available')
+      console.log("only video device available");
 
       return {
-        video: defaultCamera ? { deviceId: { exact: defaultCamera } } : undefined,
+        video: defaultCamera
+          ? { deviceId: { exact: defaultCamera } }
+          : undefined,
       };
     }
 
-    if(videoDevice.deviceId === '' && audioDevice.deviceId !== ''){
-      const defaultMicrophone = activeDeviceMap.microphone || audio[0]?.deviceId;
-      console.log('only audio device available')
+    if (videoDevice.deviceId === "" && audioDevice.deviceId !== "") {
+      const defaultMicrophone =
+        activeDeviceMap.microphone || audio[0]?.deviceId;
+      console.log("only audio device available");
 
       return {
-        audio: defaultMicrophone ? { deviceId: { exact: defaultMicrophone } } : undefined,
+        audio: defaultMicrophone
+          ? { deviceId: { exact: defaultMicrophone } }
+          : undefined,
       };
     }
 
-    console.log('both are available')
+    console.log("both are available");
 
     const defaultCamera = activeDeviceMap.camera || video[0]?.deviceId;
     const defaultMicrophone = activeDeviceMap.microphone || audio[0]?.deviceId;
 
     return {
-      video: videoDevice.deviceId ? { deviceId: { exact: defaultCamera } } : undefined,
-      audio: defaultMicrophone ? { deviceId: { exact: defaultMicrophone } } : undefined,
+      video: videoDevice.deviceId
+        ? { deviceId: { exact: defaultCamera } }
+        : undefined,
+      audio: defaultMicrophone
+        ? { deviceId: { exact: defaultMicrophone } }
+        : undefined,
     };
   }
 
   async startPreview() {
     return navigator.locks.request(this.lockKey, async () => {
       const tracksOptions = await this.createTracks();
-      console.log('checking track options', tracksOptions);
+      console.log("checking track options", tracksOptions);
 
-      if(tracksOptions){
-        const tracks = await this.room.localParticipant.createTracks(tracksOptions);
-        console.log('checking tracks', tracksOptions);
+      if (tracksOptions) {
+        const tracks =
+          await this.room.localParticipant.createTracks(tracksOptions);
+        console.log("checking tracks", tracksOptions);
 
         this.tracks.next(tracks);
         this.updateStateToStorage();
       }
-
-    })
+    });
   }
 
   async setMicrophoneEnabled(enabled: boolean) {
@@ -144,7 +155,7 @@ export class PreviewManager {
         // Find and stop all audio tracks to release the device
         tracks.forEach((track) => {
           if (track.kind === Track.Kind.Audio) {
-            this.stopTrack(track)
+            this.stopTrack(track);
           }
         });
         tracks = tracks.filter((track) => track.kind !== Track.Kind.Audio);
@@ -167,7 +178,7 @@ export class PreviewManager {
         // Find and stop all video tracks to release the device
         tracks.forEach((track) => {
           if (track.kind === Track.Kind.Video) {
-            this.stopTrack(track)
+            this.stopTrack(track);
           }
         });
         tracks = tracks.filter((track) => track.kind !== Track.Kind.Video);
@@ -177,61 +188,73 @@ export class PreviewManager {
     });
   }
 
-
   // Switches the camera to the provided device ID
   async switchCamera(deviceId: string) {
     return navigator.locks.request(this.lockKey, async () => {
+      if (!deviceId) return;
+      const videoTrack = this.tracks.value.find(
+        (track) => track.kind === Track.Kind.Video,
+      );
+      if (videoTrack) {
+        await this.stopTrack(videoTrack);
 
-    if (!deviceId) return;
-    const videoTrack = this.tracks.value.find((track) => track.kind === Track.Kind.Video);
-    if (videoTrack) {
-      await this.stopTrack(videoTrack);
-
-      this.tracks.next(this.tracks.value.filter((track) => track !== videoTrack));
-    }
-    const newTrack = await this.room.localParticipant.createTracks({
-      video: { deviceId: { exact: deviceId } },
+        this.tracks.next(
+          this.tracks.value.filter((track) => track !== videoTrack),
+        );
+      }
+      const newTrack = await this.room.localParticipant.createTracks({
+        video: { deviceId: { exact: deviceId } },
+      });
+      this.tracks.next([...this.tracks.value, ...newTrack]);
+      this.activeDeviceMap.next({
+        ...this.activeDeviceMap.value,
+        camera: deviceId,
+      });
+      this.updateStateToStorage();
     });
-    this.tracks.next([...this.tracks.value, ...newTrack]);
-    this.activeDeviceMap.next({ ...this.activeDeviceMap.value, camera: deviceId });
-    this.updateStateToStorage();
-    })
-
   }
 
   // Switches the microphone to the provided device ID
   async switchMicrophone(deviceId: string) {
     return navigator.locks.request(this.lockKey, async () => {
-
       if (!deviceId) return;
-      const audioTrack = this.tracks.value.find((track) => track.kind === Track.Kind.Audio);
+      const audioTrack = this.tracks.value.find(
+        (track) => track.kind === Track.Kind.Audio,
+      );
       if (audioTrack) {
         await this.stopTrack(audioTrack);
-        this.tracks.next(this.tracks.value.filter((track) => track !== audioTrack));
+        this.tracks.next(
+          this.tracks.value.filter((track) => track !== audioTrack),
+        );
       }
       const newTrack = await this.room.localParticipant.createTracks({
         audio: { deviceId: { exact: deviceId } },
       });
       this.tracks.next([...this.tracks.value, ...newTrack]);
-      this.activeDeviceMap.next({ ...this.activeDeviceMap.value, microphone: deviceId });
+      this.activeDeviceMap.next({
+        ...this.activeDeviceMap.value,
+        microphone: deviceId,
+      });
       this.updateStateToStorage();
-    })
+    });
   }
 
   // Switches the speaker to the provided device ID
   async switchSpeaker(deviceId: string) {
     return navigator.locks.request(this.lockKey, async () => {
-
       if (!deviceId) return;
       const devices = await this.getDevices();
       const currentDevice = devices.audioOutput.find(
-        (item) => item.deviceId === deviceId
+        (item) => item.deviceId === deviceId,
       );
       if (currentDevice) {
-        this.activeDeviceMap.next({ ...this.activeDeviceMap.value, speaker: deviceId });
+        this.activeDeviceMap.next({
+          ...this.activeDeviceMap.value,
+          speaker: deviceId,
+        });
       }
       this.updateStateToStorage();
-    })
+    });
   }
 
   // Monitors the microphone level and updates the UI
@@ -250,7 +273,8 @@ export class PreviewManager {
 
     const updateLevel = () => {
       analyser.getByteFrequencyData(dataArray);
-      const average = dataArray.reduce((acc, value) => acc + value, 0) / bufferLength;
+      const average =
+        dataArray.reduce((acc, value) => acc + value, 0) / bufferLength;
       const gainAdjustedLevel = Math.min(average * 2, 255); // Apply a gain of 2 for louder readings
       const level = gainAdjustedLevel / 256; // Normalize between 0 and 1
       this.microphoneLevel.next(level);
@@ -267,9 +291,9 @@ export class PreviewManager {
   }
 
   private async stopTrack(track: LocalTrack<Track.Kind>) {
-    if(this.room){
-      await this.room.localParticipant.setCameraEnabled(false)
-      await this.room.localParticipant.setMicrophoneEnabled(false)
+    if (this.room) {
+      await this.room.localParticipant.setCameraEnabled(false);
+      await this.room.localParticipant.setMicrophoneEnabled(false);
       const tracks = this.room.localParticipant.getTrackPublications();
       for (const track of tracks) {
         track.videoTrack?.stop();
@@ -277,7 +301,6 @@ export class PreviewManager {
         track.audioTrack?.stop();
         track.audioTrack?.mediaStreamTrack.stop();
       }
-
     }
     if (track) {
       track.stop();
@@ -287,14 +310,12 @@ export class PreviewManager {
   }
 
   async stopPreview() {
-    console.log('checking tracks in stop preview',this.tracks.value)
+    console.log("checking tracks in stop preview", this.tracks.value);
     return navigator.locks.request(this.lockKey, async () => {
-
       this.tracks.value.forEach((track) => this.stopTrack(track));
-      this.cameraEnabled.next(false)
-      this.microphoneEnabled.next(false)
+      this.cameraEnabled.next(false);
+      this.microphoneEnabled.next(false);
       this.tracks.next([]);
-    })
+    });
   }
-
 }

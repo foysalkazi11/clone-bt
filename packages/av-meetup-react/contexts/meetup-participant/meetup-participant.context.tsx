@@ -39,6 +39,7 @@ const defaultState: ParticipantState = {
     role: AVMeetupParticipantRoleType.Guest,
     id: "",
     uid: "",
+    userId: "",
     image: "",
     displayName: "",
     title: "",

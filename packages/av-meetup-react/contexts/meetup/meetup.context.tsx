@@ -3,10 +3,8 @@
 import { createContext } from "react";
 import { Observable, Subject } from "rxjs";
 import {
-  CanvasAction,
   MeetupActions,
   MeetupLiveObservable,
-  //MeetupLiveObserver,
   MeetupLiveSubject,
   MeetupState,
 } from "../../types";
@@ -17,7 +15,9 @@ import {
   AVMeetup,
   AVPermissions,
   ChangeLayoutInput,
+  MeetupEndReminder,
 } from "@av-meetup-core/types";
+import { AVMeetupEndStatus } from "@av-meetup-core/enums";
 
 const defaultState: MeetupState = {
   isAuthenticated: false,
@@ -145,5 +145,6 @@ export const MeetupContext = createContext<MeetupContextType>({
   },
   observers: {
     activityObserver: new Observable<boolean>(),
+    meetupEndObserver: new Observable<MeetupEndReminder>(),
   },
 });

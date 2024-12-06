@@ -9,6 +9,10 @@ export const JOIN_MEETUP = gql(`
         token
         serverUri
       }
+      time {
+        startTime
+        endTime
+      }
        permissions {
         ${AV_MEETUP_PERMISSIONS_GQL_SCHEMA}
       }
@@ -23,6 +27,10 @@ export interface JoinMeetupResponse {
       token: string;
     };
     permissions: AVPermissions;
+    time?: {
+      startTime?: Date;
+      endTime?: Date;
+    };
   };
 }
 

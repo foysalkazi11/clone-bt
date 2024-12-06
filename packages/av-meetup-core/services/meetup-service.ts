@@ -168,7 +168,6 @@ export class MeetupService {
         mutation: JOIN_MEETUP,
         variables: { id, spaceId },
       });
-
       if (response.data) {
         return response.data.joinMeetup;
       }
