@@ -46,7 +46,7 @@ const MeetupHeader = ({ params }: HeaderProps) => {
     () => currentMeetups?.findMeetup(meetupId),
     [currentMeetups, meetupId],
   );
-  //console.log("running Meetups", currentMeetup);
+  console.log("running Meetups", currentMeetup);
   const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
     useTimeTracker(currentMeetup?.startTime || new Date());
 

@@ -5,7 +5,7 @@ import styles from "./Tag.module.scss";
 type TagProps = {
   onDelete?: (arg: any) => void;
   item?: any;
-  tagName: string;
+  tagName: string | React.ReactNode;
   showRemoveIcon?: boolean;
 };
 

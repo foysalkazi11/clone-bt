@@ -22,11 +22,15 @@ interface MentionInputProps {
   //   allUsers: TUser[];
   selectedUsers: UserProfile[];
   setSelectedUsers: React.Dispatch<React.SetStateAction<UserProfile[]>>;
+  showIncludeMe?: boolean;
+  spaceId?: string;
 }
 
 const MentionInput: React.FC<MentionInputProps> = ({
   selectedUsers,
   setSelectedUsers,
+  showIncludeMe = false,
+  spaceId = "",
 }) => {
   const [inputValue, setInputValue] = useState<string>(""); // Input value
   //const [selectedUsers, setSelectedUsers] = useState<TUser[]>([]); // Selected users
@@ -44,19 +48,23 @@ const MentionInput: React.FC<MentionInputProps> = ({
   });
   const allUsers = data?.getUserMentionList || [];
 
-  const handleGetUserSuggestions = async (query: string) => {
-    try {
-      await getSuggestion({
-        variables: {
-          input: {
-            searchTerm: query,
-            spaceId: space as string,
+  const handleGetUserSuggestions = React.useCallback(
+    async (query: string) => {
+      try {
+        await getSuggestion({
+          variables: {
+            input: {
+              searchTerm: query,
+              spaceId: spaceId || (space as string),
+              includeMe: showIncludeMe,
+            },
           },
-        },
-        // pollInterval: 5000,
-      });
-    } catch (error) {}
-  };
+          // pollInterval: 5000,
+        });
+      } catch (error) {}
+    },
+    [getSuggestion, showIncludeMe, space, spaceId],
+  );
 
   // Detect "@" and trigger GraphQL query to get user suggestions
   useEffect(() => {
@@ -74,7 +82,7 @@ const MentionInput: React.FC<MentionInputProps> = ({
     } else {
       setShowUserList(false); // Hide the list if "@" is not present or not followed by a string
     }
-  }, [debounceValue, getSuggestion]);
+  }, [debounceValue, getSuggestion, handleGetUserSuggestions]);
 
   //   // Detect "@" and update user list
   //   useEffect(() => {

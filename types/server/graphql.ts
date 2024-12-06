@@ -393,6 +393,7 @@ export type CreateEditMeetStreamInput = {
   meetupType?: InputMaybe<MeetupTypeEnum>;
   name?: InputMaybe<Scalars["String"]["input"]>;
   participants?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  scheduleMeetMembers?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   scheduleMessageSetting?: InputMaybe<ScheduleMessageSettingInput>;
   users?: InputMaybe<Array<Scalars["String"]["input"]>>;
 };
@@ -1376,6 +1377,7 @@ export type MeetForStreamInput = {
   receiverId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["ID"]["input"]>;
+  scheduleMeetMembers?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   scheduleMessageSetting?: InputMaybe<ScheduleMessageSettingInput>;
   space: Scalars["String"]["input"];
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
@@ -1439,6 +1441,7 @@ export type MemberInputSubscription = {
 };
 
 export type MentionListFilter = {
+  includeMe?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
   searchTerm?: InputMaybe<Scalars["String"]["input"]>;
@@ -5162,6 +5165,7 @@ export type GetUserMentionListQuery = {
     firstName?: string | null;
     lastName?: string | null;
     email?: string | null;
+    image?: string | null;
   }>;
 };
 
@@ -18607,6 +18611,7 @@ export const GetUserMentionListDocument = {
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "email" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
