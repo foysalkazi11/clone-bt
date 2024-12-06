@@ -81,7 +81,7 @@ export interface AddParticipantInput {
 
 export interface AVParticipantInput {
   email: string;
-  bigTopaId?: string;
+  userId?: string;
   role?: AVMeetupParticipantRoleType;
   image?: string;
   displayName?: string;
