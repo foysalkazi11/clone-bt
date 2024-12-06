@@ -16,29 +16,39 @@ import createNumArray from "utils/arrar/createNumArray";
 import { useMeetup } from "@av-meetup-react/contexts";
 import { RemoteParticipant } from "livekit-client";
 import ParticipantList from "@atomic/pages/participants/partials/ParticipantList.component";
+import Participants from "./partials/participants/Participants.component";
+import AddParticipant from "./partials/addParticipants/AddParticipant.component";
 
 const numberArr = createNumArray(10);
+export type ParticipantPanel = "participants" | "addParticipants";
 
-const Participants = ({ params, searchParams }: PageProps) => {
+const ParticipantsPage = ({ params, searchParams }: PageProps) => {
   const chatId = searchParams?.["chatId"];
   const { state } = useMeetup();
-  return (
-    <React.Fragment>
-      <Actionbar title="Participants">
-        <IconButton className="mr-10" variant="outline" icon={faPlus} />
-        <IconButton variant="outline" icon={faMagnifyingGlass} />
-      </Actionbar>
-      <div className={styles.participantContainer}>
-        {chatId ? (
-          <ParticipantList searchTerm={""} />
-        ) : (
-          state?.remoteParticipant?.map((participant, i) => (
-            <Participant key={i} participant={participant} />
-          ))
-        )}
-      </div>
-    </React.Fragment>
-  );
+  const [activeParticipantPanel, setActiveParticipantPanel] =
+    React.useState<ParticipantPanel>("participants");
+
+  const changePanel = React.useCallback((panel: ParticipantPanel) => {
+    setActiveParticipantPanel(panel);
+    // setCurrentMeetupId(meetupId);
+  }, []);
+
+  const handleShowPanel = () => {
+    switch (activeParticipantPanel) {
+      case "participants":
+        return <Participants chatId={chatId} changePanel={changePanel} />;
+        break;
+      case "participants":
+        return <AddParticipant chatId={chatId} changePanel={changePanel} />;
+        break;
+
+      default:
+        return <Participants chatId={chatId} changePanel={changePanel} />;
+        break;
+    }
+  };
+
+  return <React.Fragment>{handleShowPanel()}</React.Fragment>;
 };
 
 type ParticipantProps = {
@@ -70,4 +80,4 @@ const Participant = ({ participant }: ParticipantProps) => {
   );
 };
 
-export default Participants;
+export default ParticipantsPage;

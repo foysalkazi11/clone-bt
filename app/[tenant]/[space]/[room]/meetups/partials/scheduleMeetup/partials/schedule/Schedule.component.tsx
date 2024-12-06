@@ -22,6 +22,7 @@ import {
 import { useFormContext } from "react-hook-form";
 import MentionInput from "@atomic/organism/Mention/Mention.component";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
+import SearchParticipantWithCheckbox from "@atomic/organism/Mention/SearchParticipantWithCheckbox.component";
 
 export enum Day {
   First = "First",
@@ -121,6 +122,8 @@ const Schedule = ({
         <MentionInput
           selectedUsers={selectedUsers}
           setSelectedUsers={setSelectedUsers}
+          showIncludeMe
+          spaceId="home"
         />
         <div className={styles.meetups__dateTimeContainer}>
           <Textfield

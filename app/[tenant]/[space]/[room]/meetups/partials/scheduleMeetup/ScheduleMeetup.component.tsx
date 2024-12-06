@@ -193,7 +193,7 @@ const ScheduleMeetup = ({
     () => currentMeetups?.findMeetup(editMeetupId),
     [currentMeetups, editMeetupId],
   );
-  //console.log({ currentMeetup });
+  console.log({ currentMeetupEdit: currentMeetup });
 
   const handleChangePanel = () => {
     updateEditMeetupId("");
@@ -366,7 +366,7 @@ const ScheduleMeetup = ({
           ? MeetUsersTypeEnum.SelectFromEntity
           : MeetUsersTypeEnum.EntityType,
         meetupType: MeetupTypeEnum.Meeting,
-        users: participants?.map((user) => user?.id),
+        scheduleMeetMembers: participants?.map((user) => user?.id),
         meetStatus: MeetStatusEnum.Scheduled,
         isScheduleMeetup: true,
         scheduleMessageSetting:
