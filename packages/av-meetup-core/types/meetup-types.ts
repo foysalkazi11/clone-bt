@@ -1,5 +1,6 @@
 import {
   AVMeetupDaysEnum,
+  AVMeetupEndStatus,
   AVMeetupIntervalEnum,
   AVMeetupModeStatus,
   AVMeetupType,
@@ -58,11 +59,16 @@ export interface AVParticipant {
   id?: string;
   uid?: string;
   email?: string;
-  bigTopaId?: string; // The bigTopaId field
+  userId?: string;
   role?: string;
   image?: string;
   displayName?: string;
-  permissions: AVPermissions; // Permissions type (ensure to import it)
+  permissions: AVPermissions;
+}
+
+export interface MeetupEndReminder {
+  type: AVMeetupEndStatus;
+  remainingTime: number;
 }
 
 export type AVPermissions = {
