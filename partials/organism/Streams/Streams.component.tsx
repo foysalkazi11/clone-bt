@@ -20,7 +20,7 @@ export interface StreamsProps extends PostProps {
   /** Handler for subscribing to a stream */
   onSubscribe?: () => void;
   /** Handler for replying to a post */
-  onReplies: (id: TSelectedMessage) => void;
+  onReplies: (id: TSelectedMessage, type?: "STATUS" | "MEET") => void;
   /** Handler for viewing all the replies */
   onViewReply?: (id: string) => void;
 }
@@ -80,7 +80,9 @@ export const Streams = (props: StreamsProps) => {
             <PostForMeet
               {...stream}
               {...methods}
-              onReply={() => onReplies({ parent: stream, sibling: null })}
+              onReply={() =>
+                onReplies({ parent: stream, sibling: null }, "MEET")
+              }
             />
           ) : (
             <Post

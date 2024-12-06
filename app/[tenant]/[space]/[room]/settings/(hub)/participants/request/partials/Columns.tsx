@@ -99,13 +99,6 @@ const getColumns = (
       );
     },
   }),
-  columnHelper.accessor("inviteType", {
-    header: () => "Type",
-    size: 80,
-    cell: (info) => (
-      <Icon style={{ textAlign: "center" }} icon={faPaperPlane} size={16} />
-    ),
-  }),
   columnHelper.accessor("createdAt", {
     header: () => "Date",
     cell: (info) => {

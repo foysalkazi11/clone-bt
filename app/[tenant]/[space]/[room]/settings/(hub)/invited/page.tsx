@@ -174,6 +174,7 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
 
   useEffect(() => {
     const userFilterInput = arrangeUserInput(allTags);
+    console.log(userFilterInput);
     if (spaceId) {
       let variables = {
         input: {

@@ -132,15 +132,26 @@ const SpaceThread = ({
 
   const posts = data?.listMessagesForSpace.items || [];
 
-  const onReply = (post: TSelectedMessage) => {
+  const onReply = (post: TSelectedMessage, type?: "STATUS" | "MEET") => {
     if (isHome) {
       setShowEditor(true);
     }
     setSelected(post);
-    editorRef.current?.setPlaceholder(
-      `Reply ${post.parent?.senderInfo?.displayName}`,
-    );
     editorRef.current?.focus();
+
+    const message = post.sibling || post.parent;
+    switch (type) {
+      case "MEET":
+        editorRef.current?.setPlaceholder(
+          `Message on "${message?.meetInfo?.name}"`,
+        );
+        break;
+      default:
+        editorRef.current?.setPlaceholder(
+          `Reply ${message?.senderInfo?.displayName}`,
+        );
+        break;
+    }
   };
   const onViewReplies = (parentId: string) => {
     fetchMore({
@@ -304,6 +315,7 @@ const SpaceThread = ({
         <MessageForm
           ref={editorRef}
           draftKey={tenant + id + roomSlug}
+          placeholder={selected.parent?.senderInfo?._id}
           onClick={onPostMessage}
         />
       </div>

@@ -11,7 +11,7 @@ export default function getInheritance(
     case InviteType.Space:
       return {
         source: "Space Hub",
-        link: `/${tenant}/home`,
+        link: `/${tenant}/home/${routes.library.participants}`,
         breadcrumb: "",
       };
     case InviteType.Room:

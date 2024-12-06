@@ -292,11 +292,6 @@ const LibraryMenu = (props: LibraryMenuProps) => {
       <RequestAccess
         name={requestingShelf?.archiveName}
         type="Shelf"
-        // show={
-        //   requestingShelf !== null &&
-        //   requestingShelf.hubSettingInfo?.settings.spaceAccess ===
-        //     SpaceAccessEnum.Private
-        // }
         show={requestingShelf !== null}
         onSubmit={onJoinPrivateSpace}
         hideModal={() => setRequestingShelf(null)}
@@ -307,7 +302,10 @@ const LibraryMenu = (props: LibraryMenuProps) => {
             key={archive._id}
             className={`${styles.link} ${activeMenu.includes(archive._id) ? styles["link--active"] : ""} `}
             onClick={() => {
-              if (!archive.hasAccess) return setRequestingShelf(archive);
+              if (!archive.hasAccess) {
+                return;
+                //! setRequestingShelf(archive);
+              }
               router.push(
                 navigate.toSpace(
                   {
