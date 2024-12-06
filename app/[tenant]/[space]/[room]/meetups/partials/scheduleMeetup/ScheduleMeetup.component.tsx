@@ -451,9 +451,11 @@ const ScheduleMeetup = ({
               </form>
             </FormProvider>
           </TabContent>
-          <TabContent id="Sent" value={tabValue}>
+          <TabContent id="Invites" value={tabValue}>
             <Invite
               handleInviteSubmit={handleInviteUser}
+              selectedUsers={selectedUsers}
+              setSelectedUsers={setSelectedUsers}
               // role={SPACE_USER_TYPE}
             />
           </TabContent>

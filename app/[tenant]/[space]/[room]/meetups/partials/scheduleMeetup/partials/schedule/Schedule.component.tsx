@@ -119,12 +119,12 @@ const Schedule = ({
         {/* {recurringWatch !== ReoccurringIntervalEnum.None && (
          
         )} */}
-        <MentionInput
+        {/* <SearchParticipantWithCheckbox
           selectedUsers={selectedUsers}
           setSelectedUsers={setSelectedUsers}
           showIncludeMe
           spaceId="home"
-        />
+        /> */}
         <div className={styles.meetups__dateTimeContainer}>
           <Textfield
             className={styles.meetups__dateTimeContainer__item}
