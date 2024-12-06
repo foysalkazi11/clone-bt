@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import styles from "./ScheduleMeetup.module.scss";
 import MeetupHeader from "../meetupHeader/MeetupHeader.component";
 import { MeetupPanel } from "../../page";
@@ -19,11 +19,13 @@ import {
   CreateMeetupInput,
   CreateMeetupParticipantInput,
   MeetupRecurrenceDto,
+  MeetupUpdateInput,
 } from "@av-meetup-core/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   useToCreateNewMeetup,
   useToCreateNewMeetupForStream,
+  useToUpdateMeetup,
 } from "hooks/api/meetup/useToCreateNewMeetup";
 import { useParams } from "next/navigation";
 import { FormProvider, useForm } from "react-hook-form";
@@ -33,8 +35,11 @@ import {
   MeetUsersTypeEnum,
   MeetupTypeEnum,
   MeetStatusEnum,
+  CreateEditMeetStreamInput,
 } from "@type/graphql";
 import { useUser } from "context/Auth.context";
+import { useMeetupContext } from "context/Meetup.context";
+import useUpdateMeetStream from "hooks/api/useUpdateMeetStatus";
 
 export enum MonthlyOccurOnPreferenceEnum {
   ByDay = "BY_DAY",
@@ -85,13 +90,15 @@ const meetupDetailsSchema = z
     weeksOccursOn: z.array(z.nativeEnum(AVMeetupDaysEnum)).optional(),
 
     monthsInterval: z.string().optional(),
-    monthlyOccurOnPreference: z.nativeEnum(MonthlyOccurOnPreferenceEnum),
+    monthlyOccurOnPreference: z
+      .nativeEnum(MonthlyOccurOnPreferenceEnum)
+      .optional(),
     monthlyOccurOnDayInterval: z.string().optional(),
 
     yearsInterval: z.string().optional(),
     endByDate: z.string().optional(), // Initially optional
     endByOccurrence: z.string().optional(),
-    meetupEndPreference: z.nativeEnum(MeetupEndPreferenceEnum),
+    meetupEndPreference: z.nativeEnum(MeetupEndPreferenceEnum).optional(),
   })
   // .refine(
   //   (data) =>
@@ -136,15 +143,6 @@ const defaultMeetupDetails: TMeetupDetails = {
   time: "",
   duration: "",
   recurring: ReoccurringIntervalEnum.None,
-  // weeklyDays: [
-  //   AVMeetupDaysEnum.Monday,
-  //   AVMeetupDaysEnum.Tuesday,
-  //   AVMeetupDaysEnum.Wednesday,
-  //   AVMeetupDaysEnum.Thursday,
-  //   AVMeetupDaysEnum.Friday,
-  //   AVMeetupDaysEnum.Saturday,
-  //   AVMeetupDaysEnum.Sunday,
-  // ], // Default to an array of selected days
   daysOccursOn: ["workDays"],
   daysInterval: "",
   weeksInterval: "",
@@ -159,16 +157,21 @@ const defaultMeetupDetails: TMeetupDetails = {
   monthlyOccurOnDayInterval: "",
   monthlyOccurOnPreference: MonthlyOccurOnPreferenceEnum.ByDay,
   meetupEndPreference: MeetupEndPreferenceEnum.ByDate,
-
   yearsInterval: "",
 };
 
 const menu = ["Details", "Sent"] as const;
 type ScheduleMeetupProps = {
   changePanel?: (panel: MeetupPanel) => void;
+  editMeetupId?: string;
+  updateEditMeetupId?: (meetupId: string) => void;
 };
 
-const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
+const ScheduleMeetup = ({
+  changePanel = () => {},
+  editMeetupId = "",
+  updateEditMeetupId = () => {},
+}: ScheduleMeetupProps) => {
   const [toggler, setToggler] = React.useState(true);
   const [tabValue, setTabValue] =
     React.useState<(typeof menu)[number]>("Details");
@@ -181,8 +184,85 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
   });
   const [createMeetupLoading, setCreateMeetupLoading] = React.useState(false);
   const handleCreateNewMeetup = useToCreateNewMeetup();
+  const handleUpdateMeetup = useToUpdateMeetup();
   const handleCreateMeetupForStream = useToCreateNewMeetupForStream();
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
+  const handleUpdateMeetupStream = useUpdateMeetStream();
+  const { currentMeetups } = useMeetupContext();
+  const currentMeetup = React.useMemo(
+    () => currentMeetups?.findMeetup(editMeetupId),
+    [currentMeetups, editMeetupId],
+  );
+  console.log({ currentMeetupEdit: currentMeetup });
+
+  const handleChangePanel = () => {
+    updateEditMeetupId("");
+    changePanel("meetup");
+  };
+
+  useEffect(() => {
+    if (currentMeetup) {
+      const { recurring, title, description, duration, endTime, recurrence } =
+        currentMeetup;
+      const { date: startDate, time: startTime } = separateDateAndTime(
+        currentMeetup?.startTime || new Date(),
+      );
+      const reoccurringInterval = recurring
+        ? ReoccurringIntervalEnum[
+            //@ts-ignore
+            recurrence?.interval as ReoccurringIntervalEnum
+          ]
+        : ReoccurringIntervalEnum.None;
+      let resetDate: TMeetupDetails = {
+        ...defaultMeetupDetails,
+        meetupName: title,
+        description,
+        date: startDate,
+        time: startTime,
+        duration: `${duration}`,
+        recurring: reoccurringInterval,
+        daysInterval: `${recurrence?.intervalCount}`
+          ? `${recurrence?.intervalCount}`
+          : "",
+      };
+      if (recurring) {
+        const { date: endTime } = separateDateAndTime(
+          recurrence?.endDate || new Date(),
+        );
+        resetDate.meetupEndPreference = MeetupEndPreferenceEnum.ByDate;
+        resetDate.endByDate = endTime;
+        resetDate.endByOccurrence =
+          recurrence?.endAfterOccurrence === -1
+            ? ""
+            : `${recurrence?.endAfterOccurrence}`;
+        const intervalCount =
+          recurrence?.intervalCount === -1
+            ? ""
+            : `${recurrence?.intervalCount}`;
+        if (reoccurringInterval === ReoccurringIntervalEnum.Daily) {
+          resetDate.daysInterval = intervalCount;
+          resetDate.daysOccursOn = recurrence?.weeklyDays?.map((day) =>
+            day.toLowerCase(),
+          ) as AVMeetupDaysEnum[];
+        }
+        if (reoccurringInterval === ReoccurringIntervalEnum.Weekly) {
+          resetDate.weeksInterval = intervalCount;
+          resetDate.weeksOccursOn = recurrence?.weeklyDays?.map((day) =>
+            day.toLowerCase(),
+          ) as AVMeetupDaysEnum[];
+        }
+        if (reoccurringInterval === ReoccurringIntervalEnum.Monthly) {
+          resetDate.monthsInterval = intervalCount;
+          resetDate.monthlyOccurOnDayInterval = `${recurrence?.monthlyDate}`;
+        }
+        if (reoccurringInterval === ReoccurringIntervalEnum.Yearly) {
+          resetDate.yearsInterval = intervalCount;
+        }
+      }
+
+      methods.reset(resetDate);
+    }
+  }, [currentMeetup, methods]);
 
   const handleCreateMeetup = async (value: TMeetupDetails) => {
     const isRoom = room !== "room";
@@ -195,12 +275,12 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
           .concat([{ email, id }])
       : [];
     let dataToSend: CreateMeetupInput = {
-      spaceId: (space as string) || "",
-      roomId: isRoom ? (room as string) : "",
+      //spaceId: (space as string) || "",
+      // roomId: isRoom ? (room as string) : "",
       title: value.meetupName,
       description: value.description || "",
       type: AVMeetupType.ScheduledMeeting,
-      everyone: participants?.length ? false : true,
+      //everyone: participants?.length ? false : true,
       participants,
       duration: parseInt(value.duration || "0"),
       //@ts-ignore
@@ -253,23 +333,40 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
       }
       dataToSend.recurrence = recurrence;
     }
+
+    const dataToSendForEdit: MeetupUpdateInput = {
+      ...dataToSend,
+      participants: selectedUsers?.map((user) => ({
+        // email: user?.email || "",
+        _id: user?._id,
+        displayName: user?.displayName || [],
+        image: user?.image || "",
+      })),
+      id: editMeetupId,
+    };
+
     console.log({ value, dataToSend });
     try {
       setCreateMeetupLoading(true);
-      const response = await handleCreateNewMeetup(dataToSend);
-      const input: MeetForStreamInput = {
-        meetId: response.id || "",
+      const response = editMeetupId
+        ? await handleUpdateMeetup(dataToSendForEdit)
+        : await handleCreateNewMeetup({
+            ...dataToSend,
+            roomId: isRoom ? (room as string) : "",
+            spaceId: (space as string) || "",
+            everyone: participants?.length ? false : true,
+          });
+      const input = {
+        //meetId: response.id || "",
         name: response.title,
         description: response.description || "",
-        // tenant: tenant as string,
-        space: space as string,
-        room: isRoom ? (room as string) : null,
-        // createdBy: userId,
+        //space: space as string,
+        //room: isRoom ? (room as string) : null,
         meetUsersType: participants?.length
           ? MeetUsersTypeEnum.SelectFromEntity
           : MeetUsersTypeEnum.EntityType,
         meetupType: MeetupTypeEnum.Meeting,
-        users: participants?.map((user) => user?.id),
+        scheduleMeetMembers: participants?.map((user) => user?.id),
         meetStatus: MeetStatusEnum.Scheduled,
         isScheduleMeetup: true,
         scheduleMessageSetting:
@@ -284,10 +381,39 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
                 weekdays: dataToSend.recurrence?.weeklyDays,
               },
       };
-      await handleCreateMeetupForStream(input, handleToUpdateCacheMessage);
-      notification("success", "Meetup created successfully");
+
+      const inputForCreateNewStream: MeetForStreamInput = {
+        ...input,
+        space: space as string,
+        room: isRoom ? (room as string) : null,
+        meetId: response.id || "",
+      };
+
+      const inputEditStream: CreateEditMeetStreamInput = {
+        ...input,
+
+        users: selectedUsers?.map((user) => user?._id),
+        // meetStatus: MeetStatusEnum.Created,
+      };
+
+      editMeetupId
+        ? await handleUpdateMeetupStream(
+            {
+              createEditMeetStream: inputEditStream,
+              editId: editMeetupId,
+            },
+            handleToUpdateCacheMessage,
+          )
+        : await handleCreateMeetupForStream(
+            inputForCreateNewStream,
+            handleToUpdateCacheMessage,
+          );
+      notification(
+        "success",
+        `Meetup ${editMeetupId ? "updated" : "created"} successfully`,
+      );
       setCreateMeetupLoading(false);
-      changePanel("meetup");
+      handleChangePanel();
     } catch (error: any) {
       notification(
         "error",
@@ -303,10 +429,7 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
 
   return (
     <div className={styles.meetups}>
-      <MeetupHeader
-        title="Schedule Meetup"
-        onBack={() => changePanel("meetup")}
-      />
+      <MeetupHeader title="Schedule Meetup" onBack={handleChangePanel} />
       <div className={styles.meetups__content}>
         <TabMenu
           menus={menu}
@@ -320,7 +443,7 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
             <FormProvider {...methods}>
               <form onSubmit={methods.handleSubmit(handleCreateMeetup)}>
                 <Schedule
-                  changePanel={changePanel}
+                  changePanel={handleChangePanel}
                   selectedUsers={selectedUsers}
                   setSelectedUsers={setSelectedUsers}
                   createMeetupLoading={createMeetupLoading}
@@ -352,3 +475,15 @@ const ScheduleMeetup = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
 };
 
 export default ScheduleMeetup;
+
+function separateDateAndTime(startTime: Date) {
+  const dateObject = new Date(startTime);
+
+  // Extract date in YYYY-MM-DD format
+  const date = dateObject.toISOString().split("T")[0];
+
+  // Extract time in HH:mm format
+  const time = dateObject.toTimeString().split(" ")[0].slice(0, 5);
+
+  return { date, time };
+}
