@@ -13,6 +13,12 @@ export enum AVMeetupModeStatus {
   Closed = "Closed",
 }
 
+export enum AVMeetupEndStatus {
+  TenMinutesBefore = "TenMinutesBefore",
+  OneMinuteBefore = "OneMinute",
+  OnGoing = "OnGoing",
+}
+
 export enum AVMeetupIntervalEnum {
   Daily = "daily",
   Weekly = "weekly",

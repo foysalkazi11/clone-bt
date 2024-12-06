@@ -157,7 +157,7 @@ const InvitedList = ({ params }: PageProps) => {
         />
         <Table
           table={table}
-          pagination={total! > pageSize}
+          pagination={total! < pageSize}
           totalCount={total}
         />
       </div>
