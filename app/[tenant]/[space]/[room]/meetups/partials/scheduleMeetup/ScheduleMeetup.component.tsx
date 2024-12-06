@@ -160,7 +160,7 @@ const defaultMeetupDetails: TMeetupDetails = {
   yearsInterval: "",
 };
 
-const menu = ["Details", "Sent"] as const;
+const menu = ["Details", "Invites"] as const;
 type ScheduleMeetupProps = {
   changePanel?: (panel: MeetupPanel) => void;
   editMeetupId?: string;
@@ -172,7 +172,7 @@ const ScheduleMeetup = ({
   editMeetupId = "",
   updateEditMeetupId = () => {},
 }: ScheduleMeetupProps) => {
-  const [toggler, setToggler] = React.useState(true);
+  // const [toggler, setToggler] = React.useState(true);
   const [tabValue, setTabValue] =
     React.useState<(typeof menu)[number]>("Details");
   const { space, room } = useParams();
@@ -267,13 +267,12 @@ const ScheduleMeetup = ({
   const handleCreateMeetup = async (value: TMeetupDetails) => {
     const isRoom = room !== "room";
     const participants: CreateMeetupParticipantInput[] = selectedUsers?.length
-      ? selectedUsers
-          ?.map((user) => ({
-            email: user?.email || "",
-            id: user?._id,
-          }))
-          .concat([{ email, id }])
-      : [];
+      ? selectedUsers?.map((user) => ({
+          email: user?.email || "",
+          id: user?._id,
+        }))
+      : // .concat([{ email, id }])
+        [];
     let dataToSend: CreateMeetupInput = {
       //spaceId: (space as string) || "",
       // roomId: isRoom ? (room as string) : "",
@@ -392,7 +391,7 @@ const ScheduleMeetup = ({
       const inputEditStream: CreateEditMeetStreamInput = {
         ...input,
 
-        users: selectedUsers?.map((user) => user?._id),
+        //users: selectedUsers?.map((user) => user?._id),
         // meetStatus: MeetStatusEnum.Created,
       };
 
@@ -444,16 +443,18 @@ const ScheduleMeetup = ({
               <form onSubmit={methods.handleSubmit(handleCreateMeetup)}>
                 <Schedule
                   changePanel={handleChangePanel}
-                  selectedUsers={selectedUsers}
-                  setSelectedUsers={setSelectedUsers}
+                  // selectedUsers={selectedUsers}
+                  // setSelectedUsers={setSelectedUsers}
                   createMeetupLoading={createMeetupLoading}
                 />
               </form>
             </FormProvider>
           </TabContent>
-          <TabContent id="Sent" value={tabValue}>
+          <TabContent id="Invites" value={tabValue}>
             <Invite
               handleInviteSubmit={handleInviteUser}
+              selectedUsers={selectedUsers}
+              setSelectedUsers={setSelectedUsers}
               // role={SPACE_USER_TYPE}
             />
           </TabContent>

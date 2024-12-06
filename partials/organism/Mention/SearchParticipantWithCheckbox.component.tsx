@@ -24,12 +24,14 @@ interface MentionInputProps {
   selectedUsers: UserProfile[];
   setSelectedUsers: React.Dispatch<React.SetStateAction<UserProfile[]>>;
   showIncludeMe?: boolean;
+  spaceId?: string;
 }
 
 const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
   selectedUsers,
   setSelectedUsers,
   showIncludeMe = false,
+  spaceId = "",
 }) => {
   const [inputValue, setInputValue] = useState<string>(""); // Input value
   //const [selectedUsers, setSelectedUsers] = useState<TUser[]>([]); // Selected users
@@ -47,7 +49,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
           variables: {
             input: {
               searchTerm: query,
-              spaceId: "home",
+              spaceId: spaceId || (space as string),
               includeMe: showIncludeMe,
             },
           },
@@ -55,18 +57,17 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
         });
       } catch (error) {}
     },
-    [getSuggestion, showIncludeMe],
+    [getSuggestion, showIncludeMe, spaceId, space],
   );
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement>,
     user: UserProfile,
   ) => {
-    console.log(e?.target?.checked);
-
+    e.stopPropagation();
     e?.target?.checked
-      ? handleRemoveSelectedUsers(user)
-      : handleUserSelect(user);
+      ? handleUserSelect(user)
+      : handleRemoveSelectedUsers(user);
   };
 
   // Detect "@" and trigger GraphQL query to get user suggestions
@@ -127,6 +128,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
         {selectedUsers.map((user, index) => (
           <Tag
             key={user?._id}
+            style={{ padding: "1.6rem .6rem" }}
             tagName={
               <div className="d-flex ai-center gap-10">
                 <Avatar
@@ -163,9 +165,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                   // onClick={() => handleUserSelect(user)}
                 >
                   <Checkbox
-                    checked={selectedUsers
-                      ?.map((user) => user._id)
-                      .includes(user?._id)}
+                    checked={isUserExist(user)}
                     value={user?._id}
                     onChange={(e) => handleChange(e, user)}
                   />
