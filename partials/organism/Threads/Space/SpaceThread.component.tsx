@@ -55,7 +55,7 @@ const SpaceThread = ({
   const {
     roomSlug,
     isRoom,
-    roomImage,
+    name: roomName,
     discoveryImage: discoveryImageRoom,
   } = useRoom();
 
@@ -314,8 +314,8 @@ const SpaceThread = ({
       <div className={`${styles.feed__editor}`}>
         <MessageForm
           ref={editorRef}
-          draftKey={tenant + id + roomSlug}
-          placeholder={selected.parent?.senderInfo?._id}
+          draftKeys={[tenant, space.slug, roomSlug]}
+          placeholder={`Message ${roomName || space.name} `}
           onClick={onPostMessage}
         />
       </div>

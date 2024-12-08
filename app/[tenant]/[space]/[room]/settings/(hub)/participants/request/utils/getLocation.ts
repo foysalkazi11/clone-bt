@@ -16,9 +16,9 @@ export default function getInheritance(
       };
     case InviteType.Room:
       return {
-        source: data.roomId?.name ?? "",
+        source: data.spaceId?.name!,
         link: `/${tenant}/${data.spaceId?.slug}/rooms/${data.roomId?.slug}/${routes.library.participants}`,
-        breadcrumb: data.spaceId?.name ?? "",
+        breadcrumb: "Space Hub",
       };
     case InviteType.Tenant:
       return {

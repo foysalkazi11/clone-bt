@@ -9,26 +9,28 @@ const useMessageDraft = (
   editor: Editor | null,
 ) => {
   const { slug } = useTenant();
-  const [draft, setDraft] = useState<string>("");
   useEffect(() => {
     if (!editor || !draftKey) return;
-    // editor.on("update", ({ editor }) => {
-    //   debouncedSaveToLocalStorage(editor.getJSON());
-    // });
 
-    const storedText = localStorage.getItem("tiptap:" + slug + draftKey);
-    console.log(storedText);
+    const storedText = localStorage.getItem("tiptap:" + draftKey);
+    console.log({ storedText, slug, draftKey });
     if (storedText && editor) {
-      setDraft(storedText);
       editor?.commands.setContent(JSON.parse(storedText));
     }
   }, [draftKey]);
 
   const debouncedSaveToLocalStorage = useCallback(
-    debounce((json: JSONContent) => {
-      localStorage.setItem("tiptap:" + draftKey, JSON.stringify(json));
+    debounce((editor: Editor) => {
+      if (editor.isEmpty) {
+        localStorage.removeItem("tiptap:" + draftKey);
+      } else {
+        localStorage.setItem(
+          "tiptap:" + draftKey,
+          JSON.stringify(editor.getJSON()),
+        );
+      }
     }, 2000),
-    [],
+    [draftKey],
   );
 
   return debouncedSaveToLocalStorage;

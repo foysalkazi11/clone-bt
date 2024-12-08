@@ -66,7 +66,7 @@ export interface MessageContent {
   plainContent: string;
 }
 interface DocumentEditorProps {
-  draftKey?: string;
+  draftKeys?: string[];
   placeholder?: string;
   onClick: (content: MessageContent, editId: string) => void;
 }
@@ -77,7 +77,7 @@ const PrivateMention = Mention.extend({ name: "PrivateMessage" });
 
 const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
   (props, ref) => {
-    const { draftKey, onClick, placeholder = "Write message..." } = props;
+    const { draftKeys, onClick, placeholder } = props;
     const searchParams = useSearchParams();
     const contentId =
       searchParams.get(SearchParams.MESSAGE_SHARE_POINTER) ?? "";
@@ -114,7 +114,9 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       },
     });
 
-    const storedText = draftKey
+    const draftKey = draftKeys?.join(":");
+    console.log(draftKey);
+    const storedText = draftKeys?.length
       ? localStorage.getItem("tiptap:" + draftKey)
       : "";
     const editor = useEditor({
@@ -149,7 +151,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         }),
         Placeholder.configure({
           emptyEditorClass: "is-editor-empty",
-          placeholder,
+          placeholder: placeholder,
         }),
         Image.extend({
           addProseMirrorPlugins() {
@@ -195,7 +197,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       },
       autofocus: false,
       onUpdate: ({ editor }) => {
-        onSaveText(editor.getJSON());
+        onSaveText(editor);
       },
     });
     const onSaveText = useMessageDraft(draftKey, editor);
@@ -213,6 +215,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       ref: ref,
       editor: editor,
       setContents,
+      placeholder,
     });
 
     const submitBtnRef = useRef<HTMLButtonElement>(null);
@@ -237,7 +240,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
 
     const onSubmit = async () => {
       if (!editor) return;
-      localStorage.removeItem("tiptap:" + draftKey);
+      localStorage.removeItem("tiptap:" + draftKeys?.join(":"));
 
       const content = editor.getJSON();
       const plainContent = editor.getText().trim();
