@@ -2,7 +2,7 @@ import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import IconButton from "../IconButton/IconButton.component";
 import styles from "./Tag.module.scss";
 
-type TagProps = {
+type TagProps = React.ComponentPropsWithRef<"div"> & {
   onDelete?: (arg: any) => void;
   item?: any;
   tagName: string | React.ReactNode;
@@ -14,9 +14,10 @@ const Tag = ({
   onDelete = () => {},
   tagName = "Tag",
   showRemoveIcon = true,
+  ...rest
 }: TagProps) => {
   return (
-    <div className={styles.tag} key={item._id}>
+    <div key={item._id} {...rest} className={`${styles.tag} ${rest.className}`}>
       <p className={styles.tag__name}>{tagName}</p>
       {showRemoveIcon && (
         <div className={styles.tag__removeIcon}>

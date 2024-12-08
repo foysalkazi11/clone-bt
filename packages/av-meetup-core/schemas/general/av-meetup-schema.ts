@@ -2,7 +2,7 @@ export const AV_MEETUP_PARTICIPANT_GQL_SCHEMA = `
     id
     uid
     email
-    bigTopaId
+    userId
     role
     image
     displayName

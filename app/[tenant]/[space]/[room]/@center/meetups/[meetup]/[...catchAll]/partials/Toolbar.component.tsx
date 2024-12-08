@@ -9,18 +9,16 @@ import {
   faHorizontalRule,
   faMicrophone,
   faMicrophoneSlash,
-  faVideo,
 } from "@fortawesome/pro-solid-svg-icons";
 import {
-  IconDefinition,
-  faEllipsisVertical,
   faFaceSmile,
   faHand,
   faMessageQuestion,
   faRectangleXmark,
   faScreencast,
+  IconDefinition,
 } from "@fortawesome/pro-regular-svg-icons";
-import Tippy, { TippyPopover } from "library/tippy";
+import TippyTooltip, { TippyPopover } from "library/tippy";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import useNavigation from "hooks/useNavigation";
@@ -39,15 +37,11 @@ import {
 import {
   faAngleRight,
   faArrowDownFromLine,
-  faArrowRightFromBracket,
   faArrowUpToLine,
-  faDisplaySlash,
   faEllipsisV,
   faEye,
-  faTimes,
   faToolbox,
 } from "@fortawesome/pro-light-svg-icons";
-import TippyTooltip from "library/tippy";
 import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
 import { MeetStatusEnum } from "@type/graphql";
 import Button from "@atomic/atoms/Button/Button.component";
@@ -115,7 +109,6 @@ const Toolbar = () => {
   const { meetup } = useParams();
   const { state, actions, service } = useMeetup();
   const pathname = usePathname();
-
   // const isRoom = room !== "room";
   // const isMeetup = meetup ? meetup !== "meetup" : false;
   const handleUpdateMeetStatus = useUpdateMeetStatus();

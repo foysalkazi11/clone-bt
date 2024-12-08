@@ -54,6 +54,7 @@ export function useParticipantState(participant: Participant) {
     role: AVMeetupParticipantRoleType.Guest,
     id: "",
     uid: "",
+    userId: "",
     image: "",
     displayName: "",
     title: "",

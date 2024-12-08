@@ -7,15 +7,16 @@ import {
   Track,
 } from "livekit-client";
 import { Observable, Subject } from "rxjs";
-import { CanvasAction } from "./canvas-meetup-types";
 
 import { JoinMeetupResponse } from "@av-meetup-core/schemas";
 import {
   AVMeetup,
   AVParticipant,
   ChangeLayoutInput,
+  MeetupEndReminder,
 } from "@av-meetup-core/types";
 import {
+  AVMeetupEndStatus,
   AVMeetupModeStatus,
   AVMeetupParticipantRoleType,
   AVMeetupType,
@@ -94,13 +95,13 @@ export interface MeetupActions {
 export type Identifier = {
   email?: string;
   _id?: string;
-  bigTopaId?: string;
+  userId?: string;
 };
 
 export type MeetupParticipant = {
   email: string;
   role: AVMeetupParticipantRoleType;
-  bigTopaId: string;
+  userId: string;
   metadata?: Metadata;
 };
 
@@ -131,6 +132,7 @@ export interface MeetupLiveSubject {
 
 export interface MeetupLiveObservable {
   activityObserver: Observable<boolean>;
+  meetupEndObserver: Observable<MeetupEndReminder>;
 }
 
 export enum AudioQuality {

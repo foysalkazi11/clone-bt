@@ -8,10 +8,8 @@ import {
   createLocalVideoTrack,
   LocalParticipant,
   LocalTrack,
-  LocalTrackPublication,
   Participant,
   RemoteParticipant,
-  RemoteTrackPublication,
   Room,
   RoomEvent,
   Track,
@@ -46,7 +44,13 @@ import {
   AVMeetup,
   AVPermissions,
   ChangeLayoutInput,
+  MeetupEndReminder,
 } from "@av-meetup-core/types";
+import {
+  calculateOneMinuteBeforeEnd,
+  calculateTenMinutesBeforeEnd,
+} from "@av-meetup-react/utility";
+import { AVMeetupEndStatus } from "@av-meetup-core/enums";
 
 interface MeetupProviderProps {
   token: string;
@@ -111,6 +115,7 @@ export class MeetupProvider extends Component<
   private readonly lockKey = "meetup-operations-lock";
   private readonly meetupService: MeetupService;
   private inactivityTimer$ = new BehaviorSubject<boolean>(false);
+  private meetupEndStatus$ = new Subject<MeetupEndReminder>();
   private debounceTimeMs = 60000 * 5;
   subjects: MeetupLiveSubject = {
     roomDisconnect: new Subject<string>(),
@@ -127,6 +132,7 @@ export class MeetupProvider extends Component<
       startWith(false),
       distinctUntilChanged(),
     ),
+    meetupEndObserver: this.meetupEndStatus$.asObservable(),
   };
 
   get room() {
@@ -403,6 +409,43 @@ export class MeetupProvider extends Component<
             permissions,
             tokenResponse: { token, serverUri },
           } = response;
+
+          const { time } = response;
+
+          console.log("checking time", time);
+          if (time?.endTime) {
+            const currentTime = Date.now();
+            const endTime = new Date(time?.endTime).getTime();
+
+            const tenMinutesBefore = calculateTenMinutesBeforeEnd(
+              time?.endTime,
+            );
+            const oneMinuteBefore = calculateOneMinuteBeforeEnd(time?.endTime);
+
+            if (tenMinutesBefore > currentTime) {
+              setTimeout(() => {
+                const newCurrentTime = Date.now();
+                const remainingTime = endTime - newCurrentTime;
+                console.log("10 minutes before meetup ends");
+                this.meetupEndStatus$.next({
+                  type: AVMeetupEndStatus.TenMinutesBefore,
+                  remainingTime: remainingTime,
+                });
+              }, tenMinutesBefore - currentTime);
+            }
+
+            if (oneMinuteBefore > currentTime) {
+              setTimeout(() => {
+                const newCurrentTime = Date.now();
+                const remainingTime = endTime - newCurrentTime;
+                console.log("1 minute before meetup ends");
+                this.meetupEndStatus$.next({
+                  type: AVMeetupEndStatus.OneMinuteBefore,
+                  remainingTime: remainingTime,
+                });
+              }, oneMinuteBefore - currentTime);
+            }
+          }
 
           await this.connectRoom(serverUri, token);
 
