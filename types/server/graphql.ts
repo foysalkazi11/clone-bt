@@ -5804,6 +5804,7 @@ export type RequestsQuery = {
       role?: string | null;
       inviteType: InviteType;
       status: string;
+      seen?: boolean | null;
       id?: string | null;
       userId: {
         __typename?: "UserProfile";
@@ -20525,6 +20526,7 @@ export const RequestsDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "status" },
                       },
+                      { kind: "Field", name: { kind: "Name", value: "seen" } },
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "shelfId" },
