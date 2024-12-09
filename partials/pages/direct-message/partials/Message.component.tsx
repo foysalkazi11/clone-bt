@@ -15,6 +15,7 @@ import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
 import { useParams, usePathname } from "next/navigation";
 import AvatarGrid from "@atomic/atoms/Avatar/AvatarGrid.component";
+import { useReactiveVar } from "@apollo/client";
 
 export type Conversation =
   DirectConversationsQuery["listChatData"]["participants"][number];
@@ -27,8 +28,11 @@ const Message = (message: Conversation & { isAdmin?: boolean }) => {
   const navigation = useNavigation();
   const pathname = usePathname();
   const { profile } = useParams<{ profile: string }>();
+  const status = useReactiveVar(userStatus);
 
+  if (!userList) return <Message.Skeleton />;
   const date = getDateDistance(createdAt);
+  const count = (userList && userList?.length) || 2;
   // const conversationStatus = status[userInfo?._id!];
   const conversationStatus = true;
   return (
@@ -48,7 +52,11 @@ const Message = (message: Conversation & { isAdmin?: boolean }) => {
         <AvatarGrid size={45} participants={userList} placement="left" />
         <div className={styles.message__content}>
           <header className={styles.message__title}>
-            <Status online={conversationStatus} />
+            {count > 2 ? (
+              <i className={styles.message__count}>{count}</i>
+            ) : (
+              <Status online={status[userList[0]._id]} />
+            )}
             <h3>{chatUserName}</h3>
             <span>{date}</span>
           </header>

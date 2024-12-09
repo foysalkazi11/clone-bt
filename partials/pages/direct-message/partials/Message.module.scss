@@ -33,6 +33,17 @@
     font-weight: 300;
     line-height: 2rem;
   }
+  &__count {
+    height: 1.6rem;
+    width: 1.6rem;
+    border: 1px solid var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    color: var(--primary);
+  }
   &--active {
     background: var(--background-dark);
   }
