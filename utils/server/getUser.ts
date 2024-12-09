@@ -17,7 +17,6 @@ export interface ITenantUser {
 function getUser(): ITenantUser {
   const headersList = headers();
   const id = headersList.get("id");
-  //const tenant = "blending";
   const tenant = headersList.get("Tenant");
   return {
     id: id ?? DEFAULT_USER.id,
