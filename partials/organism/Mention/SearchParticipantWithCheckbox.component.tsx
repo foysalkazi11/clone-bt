@@ -25,6 +25,7 @@ interface MentionInputProps {
   setSelectedUsers: React.Dispatch<React.SetStateAction<UserProfile[]>>;
   showIncludeMe?: boolean;
   spaceId?: string;
+  inputLabel?: string;
 }
 
 const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
@@ -32,6 +33,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
   setSelectedUsers,
   showIncludeMe = false,
   spaceId = "",
+  inputLabel = "",
 }) => {
   const [inputValue, setInputValue] = useState<string>(""); // Input value
   //const [selectedUsers, setSelectedUsers] = useState<TUser[]>([]); // Selected users
@@ -103,7 +105,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
 
   // Handle user selection from dropdown
   const handleUserSelect = (user: TUser) => {
-    console.log({ handleUserSelect: user });
+    //console.log({ handleUserSelect: user });
 
     if (isUserExist(user)) {
       notification("info", "User already selected");
@@ -199,7 +201,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
           value={inputValue}
           onChange={handleInputChange}
           placeholder="Enter name and email"
-          label="Select User"
+          label={inputLabel || "Select User"}
         />
       </TippyPopover>
     </div>
