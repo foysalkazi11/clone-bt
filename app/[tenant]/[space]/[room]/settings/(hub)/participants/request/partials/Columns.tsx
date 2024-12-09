@@ -187,6 +187,7 @@ const getColumns = (
     cell: (info) => {
       return (
         <IconButton
+          variant={info.row.original.seen ? "fade" : "primary"}
           icon={faCommentLines}
           onClick={async () => {
             if (!info || !info.getValue()) return;

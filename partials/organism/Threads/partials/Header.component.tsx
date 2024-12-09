@@ -37,6 +37,7 @@ import {
   ChatFragment,
   FileBundleSortEnum,
   SearchMessageQuery,
+  SpaceAccessEnum,
 } from "@type/graphql";
 import { JSONContent, generateHTML } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -71,6 +72,7 @@ import { useUser } from "context/Auth.context";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useToCreateOneToOneMeetup } from "hooks/api/meetup/useToCreateNewMeetup";
 import { CreateMeetupParticipantInput } from "@av-meetup-core/types";
+import { faLock } from "@fortawesome/pro-solid-svg-icons";
 
 type TList = SearchMessageQuery["listMessagesForSpace"]["items"][number];
 interface ThreadHeaderProps {
@@ -88,7 +90,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   const { id: userId } = useUser();
   const pathName = usePathname();
   const { isHome, space, id: spaceId } = useSpace();
-  const { name, roomSlug, isRoom, exitRoom } = useRoom();
+  const { name, roomSlug, isRoom, isPrivate: isRoomPrivate } = useRoom();
   const [searchTerm, setSearchTerm] = useState("");
   const [showSuggestionBox, setShowSuggestionBox] = useState(false);
   const debounceValue = useDebounce(searchTerm, 300);
@@ -268,13 +270,13 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     }
   }, [debounceValue, handleSearchMessage, isMount]);
 
-  const { headline, icon, onGoBack } = useMemo(() => {
+  const { headline, icon, isPrivate, onGoBack } = useMemo(() => {
     // Direct Message
     if (profile && memberName) {
       return {
         headline: memberName,
         icon: faUser,
-        // onGoBack: () => router.push(pathName.replace(profile, "")),
+        isPrivate: false,
         onGoBack: () =>
           router.push(
             navigation.toSpace(
@@ -291,6 +293,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
       return {
         headline: name,
         icon: faDoorOpen,
+        isPrivate: isRoomPrivate,
         onGoBack: () =>
           router.push(
             navigation.toSpace(
@@ -306,6 +309,9 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     else if (!isHome && !isRoom) {
       return {
         headline: space.name,
+        isPrivate:
+          space.hubSettingInfo?.settings.spaceAccess ===
+          SpaceAccessEnum.Private,
         icon: SPACE_ICON[space.spaceType.toLocaleUpperCase()],
         onGoBack: null,
       };
@@ -314,6 +320,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     else if (isHome) {
       return {
         icon: faBtHub,
+        isPrivate: false,
         headline: "Space Hub",
         onGoBack: null,
       };
@@ -504,6 +511,9 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
               <Icon icon={icon} size={20} color="var(--primary)" />
             )}
             {headline || <Skeleton width={300} />}
+            {isPrivate && (
+              <Icon icon={faLock} size={12} className="ml-10" color="gray" />
+            )}
           </h3>
 
           {isSearchEnabled && (

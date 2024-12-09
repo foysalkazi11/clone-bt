@@ -66,13 +66,14 @@ export async function middleware(request: NextRequest) {
       else return tenantRedirect;
     }
   } else {
-    // // If the user is accessing non-tenant specific public pages
-    // if (isPublicPath(pathname, tenant)) return response;
-    // // If the user is accessing non-tenant specific restricted pages
-    // else if (GLOBAL_PROTECTED_PAGES.includes(pathname))
-    //   return NextResponse.redirect(new URL(`/account/join`, request.url));
-    // // If the user is accessing tenant specific restricted pages
-    // else return tenantRedirect;
+    if (process.env.NODE_ENV === "development") return;
+    // If the user is accessing non-tenant specific public pages
+    if (isPublicPath(pathname, tenant)) return response;
+    // If the user is accessing non-tenant specific restricted pages
+    else if (GLOBAL_PROTECTED_PAGES.includes(pathname))
+      return NextResponse.redirect(new URL(`/account/join`, request.url));
+    // If the user is accessing tenant specific restricted pages
+    else return tenantRedirect;
   }
 }
 

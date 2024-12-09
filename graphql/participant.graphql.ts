@@ -108,6 +108,7 @@ export const GET_REQUESTING_PARTICIPANTS = gql(`
         role
         inviteType
         status
+        seen
         shelfId {
           _id
           archiveName

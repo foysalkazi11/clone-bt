@@ -52,8 +52,9 @@ const MessageThread = (props: MessageThreadProps) => {
   const memberId = searchParams.get(SearchParams.MEMBER_ID) ?? "";
   const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
 
-  const { id, isHome } = useSpace();
-  const { roomSlug } = useRoom();
+  const { isHome } = useSpace();
+  const { name: roomName, roomSlug } = useRoom();
+  const { slug } = useTenant();
 
   // Exposing imperative editor relevant methods
   const editorRef = useRef<EditorRef>(null);
@@ -247,7 +248,12 @@ const MessageThread = (props: MessageThreadProps) => {
         )}
       </div>
       <div className={`${styles.feed__editor}`}>
-        <MessageForm ref={editorRef} onClick={onPostMessage} />
+        <MessageForm
+          ref={editorRef}
+          placeholder={`Message`}
+          draftKeys={[slug, conversationId]}
+          onClick={onPostMessage}
+        />
       </div>
       <OptionDrawer
         selected={selected}

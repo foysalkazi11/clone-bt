@@ -205,9 +205,8 @@ const Room = (props: RoomProps & TRoom) => {
   } = props;
 
   const onRoomEnter = () => {
-    if (accessStatus === AccessStatus.Request) {
-      onShowJoinRequest(props);
-    } else if (accessStatus === AccessStatus.Enter) {
+    if (!accessStatus) return onShowJoinRequest(props);
+    if (accessStatus === AccessStatus.Enter) {
       isMobile && toggle("right");
       router.push(
         navigation.toSpace({
@@ -242,6 +241,10 @@ const Room = (props: RoomProps & TRoom) => {
           <Menu
             items={[
               {
+                title: "Edit",
+                handler(value) {},
+              },
+              {
                 title: "Copy Room Link",
                 handler(value) {},
               },
@@ -271,7 +274,7 @@ const Room = (props: RoomProps & TRoom) => {
           <i>{participantCount}</i>
         </span>
         <button onClick={onRoomEnter}>
-          {accessStatus?.toLowerCase()}
+          {accessStatus?.toLowerCase() || "Request"}
           <Icon icon={faChevronRight} size={15} />
         </button>
       </div>
