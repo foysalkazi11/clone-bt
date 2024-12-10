@@ -8,6 +8,7 @@ export interface EditorRef {
   reset: () => void;
   getText: (message: string) => string;
   setPlaceholder: (message: string) => void;
+  setContent: (message: string) => void;
 }
 
 interface EditorProps {
@@ -86,6 +87,13 @@ const useEditorHandler = (props: EditorProps) => {
       if (placeholderExtension) {
         placeholderExtension.options.placeholder = placeholder;
       }
+    },
+    setContent(content: string) {
+      const parseContent = JSON.parse(content || "");
+      console.log("parseContent", parseContent);
+
+      editor?.commands.focus();
+      editor?.commands.setContent(parseContent);
     },
   }));
   return editId;

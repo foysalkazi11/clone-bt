@@ -49,18 +49,18 @@ const AddParticipant = ({ changePanel, chatId }: AddParticipantProps) => {
         handleToUpdateCacheMessage,
       );
       setLoading(false);
-      notification("success", "Added participant successfully");
+      notification("success", "Invitation sent");
       changePanel("participants");
     } catch (error) {
       setLoading(false);
-      notification("error", "Failed to Added participant");
+      notification("error", "Failed to Invitation sent");
     }
   };
   return (
     <React.Fragment>
       <Actionbar
         onCustomBack={() => changePanel("participants")}
-        title="Participants"
+        title="Invite Participants"
       >
         {/* <IconButton
                 onClick={() => changePanel("addParticipants")}
@@ -75,6 +75,7 @@ const AddParticipant = ({ changePanel, chatId }: AddParticipantProps) => {
           selectedUsers={selectedUsers}
           setSelectedUsers={setSelectedUsers}
           showIncludeMe
+          inputLabel="Add User"
         />
 
         <fieldset className=" flex jc-center mt-20">
@@ -87,7 +88,7 @@ const AddParticipant = ({ changePanel, chatId }: AddParticipantProps) => {
             disabled={loading}
             onClick={addNewParticipant}
           >
-            {loading ? <Spinner variant="white" /> : "Add Participant"}
+            {loading ? <Spinner variant="white" /> : "Send"}
           </Button>
         </fieldset>
       </div>

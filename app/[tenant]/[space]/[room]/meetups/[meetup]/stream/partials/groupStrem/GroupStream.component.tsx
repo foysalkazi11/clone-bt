@@ -20,7 +20,8 @@ import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import { MessageOrderType, SpaceMessageInput } from "@type/graphql";
 import usePagination from "@atomic/organism/Threads/hooks/usePagination";
 import useSubscribe from "@atomic/organism/Threads/hooks/useSubscribe";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
+import generatePrivateMessage from "@atomic/molecules/Editor/Message/utils/generatePrivateMessage";
 const GroupStream = () => {
   const {
     tenant = "",
@@ -33,6 +34,7 @@ const GroupStream = () => {
     meetup: string;
     room: string;
   }>();
+  const searchParams = useSearchParams();
   const isRoom = room !== "room";
 
   // Exposing imperative editor relevant methods
@@ -130,6 +132,23 @@ const GroupStream = () => {
   useEffect(() => {
     if (space !== "home") onSubscribe();
   }, [space, onSubscribe]);
+
+  useEffect(() => {
+    const PMUserId = searchParams.get("PMUserId") || "";
+    const PMUserName = searchParams.get("PMUserName") || "";
+    //console.log({ PMUserId, PMUserName });
+
+    if (PMUserId && PMUserName) {
+      const content = generatePrivateMessage(PMUserId, PMUserName);
+
+      if (!content) return;
+      if (!editorRef.current) return;
+      // console.log("private Message", content);
+      // console.log("editorRef", editorRef?.current);
+
+      editorRef.current?.setContent(JSON.stringify(content));
+    }
+  }, [searchParams]);
 
   return (
     <React.Fragment>
