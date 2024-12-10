@@ -1,6 +1,6 @@
 import Modal from "@atomic/molecules/Modal/Modal.component";
-import React from "react";
-import styles from "./IdleReminder.module.scss";
+import React, { useCallback, useRef } from "react";
+import styles from "./EndReminder.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faClockRotateLeft, faTimes } from "@fortawesome/pro-regular-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -11,64 +11,91 @@ import {
 } from "@av-meetup-react/hooks";
 import useCountdown from "hooks/interface/useCountdown";
 import useJoinMeetup from "../hooks/useJoinMeetup";
-import playSound from "utils/playSound";
+//import playSound from "utils/playSound";
 import { AVMeetupEndStatus } from "@av-meetup-core/enums/meetup-type";
+import AudioPlay from "@atomic/atoms/Audio/AudioPlay.component";
 
 const EdnReminder = () => {
   const { handleRedirect } = useJoinMeetup();
-  // const [count, { startCountdown, stopCountdown, resetCountdown }] =
-  //   useCountdown({
-  //     countStart: 120,
-  //   });
+  const [count, { startCountdown, stopCountdown, resetCountdown }] =
+    useCountdown({
+      countStart: 60,
+    });
   //   console.log(count);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const checkSpeakerStart = useCallback(() => {
+    if (audioRef.current && audioRef.current.paused) {
+      audioRef.current.play();
+    }
+  }, []);
+
+  const checkSpeakerStop = useCallback(() => {
+    if (audioRef.current && !audioRef.current.paused) {
+      audioRef.current.pause();
+    }
+  }, []);
 
   const [showModal, setShowModal] = React.useState(false);
   const [remainingTime, setRemainingTime] = React.useState(0);
   const hideModal = () => {
-    // resetCountdown();
+    checkSpeakerStop();
     setShowModal(false);
     setRemainingTime(0);
   };
   const openModal = (remainingTime: number) => {
     setRemainingTime(remainingTime);
     setShowModal(true);
-    // startCountdown();
-    playSound();
+    checkSpeakerStart();
+    if (remainingTime === 1) {
+      startCountdown();
+    }
   };
   useOnMeetupEndReminder((value) => {
     if (value) {
-      console.log("End time reminder", value.remainingTime);
+      console.log("End time reminder", value);
+      if (value.type === AVMeetupEndStatus.TenMinutesBefore) {
+        openModal(10);
+      }
+      if (value.type === AVMeetupEndStatus.OneMinuteBefore) {
+        openModal(1);
+      }
       openModal(value.remainingTime);
       setTimeout(() => {
         hideModal(); // Call hideModal after 30 seconds
-      }, 30000); // 30000 milliseconds = 30 seconds
+      }, 10000); // 10000 milliseconds = 30 seconds
     }
   });
 
-  // React.useEffect(() => {
-  //   if (count === 0) {
-  //     handleRedirect();
-  //   }
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, [count]);
+  React.useEffect(() => {
+    if (count === 0) {
+      handleRedirect();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [count]);
   return (
-    <Modal show={showModal}>
-      <div className={styles.idleReminderContainer}>
-        <header className="d-flex ai-center jc-between">
-          <div className="d-flex ai-center gap-20">
-            <Icon icon={faClockRotateLeft} />
-            <h4 className={styles.idleReminderContainer__title}>
-              End time reminder
-            </h4>
-          </div>
-          <IconButton icon={faTimes} variant="primary" onClick={hideModal} />
-        </header>
+    <>
+      <AudioPlay
+        audioRef={audioRef}
+        src="/assets/audio/notification-beep.mp3"
+      />
+      <Modal show={showModal}>
+        <div className={styles.idleReminderContainer}>
+          <header className="d-flex ai-center jc-between">
+            <div className="d-flex ai-center gap-20">
+              <Icon icon={faClockRotateLeft} color="primary" />
+              <h4 className={styles.idleReminderContainer__title}>
+                End time reminder
+              </h4>
+            </div>
+            <IconButton icon={faTimes} variant="primary" onClick={hideModal} />
+          </header>
 
-        <p className={styles.idleReminderContainer__description}>
-          {`Meetup will be end within ${remainingTime} minutes`}
-        </p>
+          <p className={styles.idleReminderContainer__description}>
+            {`Meetup will be end within ${remainingTime} minutes`}
+          </p>
 
-        {/* <div
+          {/* <div
           className={styles.idleReminderContainer__countDownContentContainer}
         >
           <span
@@ -93,7 +120,7 @@ const EdnReminder = () => {
           </div>
         </div> */}
 
-        {/* <div className="d-flex ai-center jc-center gap-40">
+          {/* <div className="d-flex ai-center jc-center gap-40">
           <Button variant="outlined" butSize="sm" onClick={handleRedirect}>
             Leave
           </Button>
@@ -101,8 +128,9 @@ const EdnReminder = () => {
             Stay
           </Button>
         </div> */}
-      </div>
-    </Modal>
+        </div>
+      </Modal>
+    </>
   );
 };
 
