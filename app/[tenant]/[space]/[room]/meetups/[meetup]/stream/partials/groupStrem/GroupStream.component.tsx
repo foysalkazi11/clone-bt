@@ -1,5 +1,7 @@
 "use client";
-import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
+import MessageForm, {
+  MessageContent,
+} from "@atomic/molecules/Editor/Message/Message.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./GroupStream.module.scss";
@@ -20,7 +22,12 @@ import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import { MessageOrderType, SpaceMessageInput } from "@type/graphql";
 import usePagination from "@atomic/organism/Threads/hooks/usePagination";
 import useSubscribe from "@atomic/organism/Threads/hooks/useSubscribe";
-import { useParams, useSearchParams } from "next/navigation";
+import {
+  useParams,
+  usePathname,
+  useSearchParams,
+  useRouter,
+} from "next/navigation";
 import generatePrivateMessage from "@atomic/molecules/Editor/Message/utils/generatePrivateMessage";
 const GroupStream = () => {
   const {
@@ -36,6 +43,10 @@ const GroupStream = () => {
   }>();
   const searchParams = useSearchParams();
   const isRoom = room !== "room";
+  const pathName = usePathname();
+  const router = useRouter();
+  const PMUserId = searchParams.get("PMUserId");
+  const PMUserName = searchParams.get("PMUserName");
 
   // Exposing imperative editor relevant methods
   const editorRef = useRef<EditorRef>(null);
@@ -129,26 +140,34 @@ const GroupStream = () => {
     variables,
   );
 
+  const messagePostHandler = (content: MessageContent, editId: string) => {
+    handlePost(content, editId);
+
+    if (PMUserId && PMUserName) {
+      router.push(pathName);
+    }
+  };
+
   useEffect(() => {
     if (space !== "home") onSubscribe();
   }, [space, onSubscribe]);
 
-  useEffect(() => {
-    const PMUserId = searchParams.get("PMUserId") || "";
-    const PMUserName = searchParams.get("PMUserName") || "";
-    //console.log({ PMUserId, PMUserName });
-
+  const showPrivateMessage = React.useCallback(() => {
     if (PMUserId && PMUserName) {
       const content = generatePrivateMessage(PMUserId, PMUserName);
-
       if (!content) return;
       if (!editorRef.current) return;
-      // console.log("private Message", content);
-      // console.log("editorRef", editorRef?.current);
-
-      editorRef.current?.setContent(JSON.stringify(content));
+      editorRef.current?.setContent(content);
+      // router.push(pathName);
     }
-  }, [searchParams]);
+  }, [PMUserId, PMUserName]);
+
+  useEffect(() => {
+    if (editorRef.current && PMUserId && PMUserName) {
+      showPrivateMessage();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editorRef.current, PMUserId, PMUserName]);
 
   return (
     <React.Fragment>
@@ -183,7 +202,7 @@ const GroupStream = () => {
         {loading && data?.listMessagesForSpace.nextToken && <PostSkeleton />}
       </div>
       <div className={styles.messagePanelContainer__editor}>
-        <MessageForm ref={editorRef} onClick={handlePost} />
+        <MessageForm ref={editorRef} onClick={messagePostHandler} />
       </div>
     </React.Fragment>
   );
