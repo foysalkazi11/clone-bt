@@ -10,8 +10,21 @@ const nextConfig = {
     config.resolve.alias.canvas = false;
     return config;
   },
+  async redirects() {
+    return [
+      {
+        source: "/",
+        destination: "/account/dashboard",
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     return [
+      {
+        source: "/",
+        destination: "/account/dashboard",
+      },
       {
         source: "/:tenant/login/:path*",
         destination: "/:tenant/login/:path*",

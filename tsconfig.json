@@ -36,7 +36,7 @@
     "types/next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",
-    "environment.d.ts",
+    "types/environment.d.ts",
     ".next/types/**/*.ts",
     "app/[tenant]/[spaceType]/[space]/meetups/[meetup]/partials/meetupMenu",
     "partials/atoms/Picture/Picture.comptsx"

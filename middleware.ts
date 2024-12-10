@@ -66,7 +66,7 @@ export async function middleware(request: NextRequest) {
       else return tenantRedirect;
     }
   } else {
-    if (process.env.NODE_ENV === "development") return;
+    // if (process.env.NODE_ENV === "development") return;
     // If the user is accessing non-tenant specific public pages
     if (isPublicPath(pathname, tenant)) return response;
     // If the user is accessing non-tenant specific restricted pages
