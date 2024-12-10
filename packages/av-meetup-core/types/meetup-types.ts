@@ -3,6 +3,7 @@ import {
   AVMeetupEndStatus,
   AVMeetupIntervalEnum,
   AVMeetupModeStatus,
+  AVMeetupParticipantRoleType,
   AVMeetupType,
   MeetupSessionStateEnum,
 } from "../enums";
@@ -16,6 +17,8 @@ export interface MeetupRecurrence {
   monthlyDate?: number;
   yearlyMonth?: number;
   yearlyDate?: number;
+  monthlyWeek?: number;
+  monthlyDay?: AVMeetupDaysEnum[];
 }
 export interface AVMeetup {
   id?: string;
@@ -44,8 +47,8 @@ export interface AVMeetupSession {
   meetup?: AVMeetup;
   occurrence?: string;
   state: MeetupSessionStateEnum;
-  startTime?: Date;
-  endTime?: Date;
+  startAt?: Date;
+  closedAt?: Date;
   participants?: AVParticipant[];
   activeParticipants?: AVParticipant[];
 }
@@ -60,7 +63,8 @@ export interface AVParticipant {
   uid?: string;
   email?: string;
   userId?: string;
-  role?: string;
+  role?: AVMeetupParticipantRoleType;
+  userType?: string;
   image?: string;
   displayName?: string;
   permissions: AVPermissions;
