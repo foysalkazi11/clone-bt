@@ -13,8 +13,8 @@ export const AV_MEETUP_SESSION_GQL_SCHEMA = `
   sid 
   occurrence
   state
-  startTime
-  endTime
+  startedAt
+  closedAt
   participants {
     ${AV_MEETUP_PARTICIPANT_GQL_SCHEMA}
   }
@@ -50,6 +50,8 @@ export const AV_MEETUP_GQL_SCHEMA = `
     monthlyDate
     yearlyMonth
     yearlyDate
+    monthlyWeek
+    monthlyDay
   }
   session {
   ${AV_MEETUP_SESSION_GQL_SCHEMA}
