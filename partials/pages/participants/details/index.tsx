@@ -260,7 +260,7 @@ const ProfileFeed = ({ params }: PageProps) => {
                 </Link>
               )} */}
             </menu>
-            <div className="d-flex ai-center gap-10">
+            <div className="d-flex ai-center gap-20">
               {member?.phoneNumber && (
                 <p className={styles.summary__details__text}>
                   <FontAwesomeIcon icon={faPhone} className="mr-5" />
