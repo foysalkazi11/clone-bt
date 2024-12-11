@@ -26,6 +26,7 @@ interface MentionInputProps {
   showIncludeMe?: boolean;
   spaceId?: string;
   inputLabel?: string;
+  tagAndInputInSameRow?: boolean;
 }
 
 const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
@@ -34,6 +35,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
   showIncludeMe = false,
   spaceId = "",
   inputLabel = "",
+  tagAndInputInSameRow = false,
 }) => {
   const [inputValue, setInputValue] = useState<string>(""); // Input value
   //const [selectedUsers, setSelectedUsers] = useState<TUser[]>([]); // Selected users
@@ -115,6 +117,103 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
       setShowUserList(false); // Hide popover after user selection
     }
   };
+
+  if (tagAndInputInSameRow) {
+    return (
+      <div className={styles["mention-input"]}>
+        {/* Display selected users */}
+        {/* <div className={styles["selected-users"]}>
+        {selectedUsers.map((user, index) => (
+          <span key={index} className={styles["selected-user"]}>
+            @{user.displayName}
+          </span>
+        ))}
+      </div> */}
+
+        {/* Tippy Popover with input field */}
+        <TippyPopover
+          maxWidth={"100%"}
+          visible={showUserList && allUsers.length > 0} // Show when user list is available
+          interactive={true}
+          placement="bottom-start"
+          content={
+            <ul className={styles["user-list"]}>
+              {allUsers.length > 0 ? (
+                allUsers.map((user, index) => (
+                  <li
+                    key={index}
+                    className={styles["user-item"]}
+                    // onClick={() => handleUserSelect(user)}
+                  >
+                    <Checkbox
+                      checked={isUserExist(user)}
+                      value={user?._id}
+                      onChange={(e) => handleChange(e, user)}
+                    />
+                    <Avatar
+                      size="2.5rem"
+                      src={imagePaths.profile(
+                        tenant as string,
+                        user?._id,
+                        "avatar",
+                        true,
+                      )}
+                    />{" "}
+                    <span className={styles["user-list__displayName"]}>
+                      {user.displayName}
+                    </span>
+                    <span>-</span>
+                    <span>{getUserName(user)}</span>
+                  </li>
+                ))
+              ) : (
+                <li className={styles["no-user"]}>No users found</li>
+              )}
+            </ul>
+          }
+          onClickOutside={() => setShowUserList(false)} // Close popover on outside click
+        >
+          {/* Input field */}
+          <div className={styles.tagsAndInputContainer}>
+            <div className={styles["tagsAndInputContainer__selected-users"]}>
+              {selectedUsers.map((user, index) => (
+                <Tag
+                  key={user?._id}
+                  style={{ padding: "1.6rem .6rem" }}
+                  tagName={
+                    <div className="d-flex ai-center gap-10">
+                      <Avatar
+                        size="2.5rem"
+                        src={imagePaths.profile(
+                          tenant as string,
+                          user?._id,
+                          "avatar",
+                          true,
+                        )}
+                      />{" "}
+                      <span>{user?.displayName}</span>
+                    </div>
+                  }
+                  item={user}
+                  onDelete={handleRemoveSelectedUsers}
+                />
+              ))}
+              <Textfield
+                type="text"
+                //   className={styles["input-field"]}
+                value={inputValue}
+                onChange={handleInputChange}
+                placeholder="Enter name and email"
+                // label={inputLabel || "Select User"}
+                className={styles["tagsAndInputContainer__inputField"]}
+                style={{ width: "18rem", border: "none", padding: 0 }}
+              />
+            </div>
+          </div>
+        </TippyPopover>
+      </div>
+    );
+  }
 
   return (
     <div className={styles["mention-input"]}>
@@ -202,6 +301,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
           onChange={handleInputChange}
           placeholder="Enter name and email"
           label={inputLabel || "Select User"}
+          style={{ width: "100%" }}
         />
       </TippyPopover>
     </div>

@@ -47,7 +47,7 @@ const VerificationPage = ({
     try {
       await confirmUserAttribute({
         userAttributeKey: "email",
-        confirmationCode: data.token,
+        confirmationCode: data.token.trim(),
       });
       await createUser({
         variables: {

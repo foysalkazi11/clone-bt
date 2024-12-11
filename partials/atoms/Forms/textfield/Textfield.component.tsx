@@ -13,7 +13,7 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 const Textfield: React.FC<TextFieldProps> = (props) => {
   const {
     name = "",
-    label = "Label",
+    label = "",
     className,
     variant = "primary",
     validationObj = {},
@@ -41,7 +41,8 @@ const Textfield: React.FC<TextFieldProps> = (props) => {
         {...register(name || label)}
         className={`${styles.field__input} ${styles[`field__input__${variant}`]}`}
       />
-      <label>{label}</label>
+      {label && <label>{label}</label>}
+
       {error && (
         <p className={`${styles.field__errorMessage}`}>{error?.message}</p>
       )}

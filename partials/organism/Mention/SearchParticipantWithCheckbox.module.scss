@@ -1,6 +1,7 @@
 @import "mixins";
 .mention-input {
   position: relative;
+  width: 100%;
 
   .selected-users {
     margin-bottom: 2rem;
@@ -57,5 +58,28 @@
       padding: 10px;
       color: #999;
     }
+  }
+}
+
+.tagsAndInputContainer {
+  width: 100%;
+  padding: 10px;
+  // font-size: 16px;
+  border: 1px solid #d6d6d6;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+
+  &__selected-users {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    // flex-shrink: 0;
+  }
+  &__inputField {
+    max-width: 18rem;
   }
 }
