@@ -80,7 +80,7 @@ const Header = ({ pageId, workspace }: HeaderProps) => {
             title: "Add to Shelf",
             icon: faFolders,
             submenu: shelves.map((folder) => ({
-              title: folder.archiveName,
+              title: folder.archiveInfo.archiveName,
               icon: faFolders,
               handler: async () => {
                 const page = await getPage();

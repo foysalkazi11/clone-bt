@@ -1,22 +1,26 @@
 import { gql } from "@type";
 
 gql(`
-  fragment Shelf on SimpleSpaceArchive {
+  fragment ShelfDetail on SimpleSpaceArchive {
     _id
     archiveName
     description
     files
-    isPrivate
-    hasAccess
     groupIds {
       _id
       groupName
       slug
     }
-    archiveSettingInfo {
-      settings {
-        archiveAccess
-      }
+  }
+  fragment Shelf on ShelfVersion{
+    _id
+    accessStatus
+    hasAccess
+    settings {
+      archiveAccess
+    }
+    archiveInfo {
+      ...ShelfDetail
     }
   }
 `);
@@ -84,6 +88,14 @@ gql(`
     createdAt
     modifiedAt
   }
+  fragment MediaWithVersion on MediaVersion {
+    _id
+    access
+    accessStatus
+    mediaInfo {
+      ...MediaContent
+    }
+  }
 `);
 
 export const CREATE_ARCHIVE = gql(`
@@ -140,14 +152,19 @@ export const GET_SHELF_CONTENT = gql(`
       input: {
         archiveId: $archiveId
         limit: $limit
-        filter: { mediaType: $mediaType, searchTerm: $searchTerm,fileType: $fileType, userId: $userId,tags:$tags}
+        filter: {
+          mediaType: $mediaType
+          searchTerm: $searchTerm
+          fileType: $fileType
+          userId: $userId
+          tags: $tags
+        }
         sortBy: $sortBy
         nextToken: $nextToken
-        
       }
     ) {
       mediaData {
-        ...MediaContent
+        ...MediaWithVersion
       }
       nextToken
       total
@@ -166,9 +183,7 @@ export const UPDATE_SHELF = gql(`
 export const CREATE_NEW_MEDIA_DATA = gql(`
  mutation CreateNewMediaData($input: NewMediaDataInput!) {
   createNewMediaData(input: $input) {
-     mediaData {
-        ...MediaContent
-      }
+    ...MediaWithVersion
   }
 }
 `);
@@ -239,51 +254,11 @@ export const GET_A_MEDIA_DATA = gql(`
   }
 `);
 export const EDIT_A_MEDIA_DATA = gql(`
-mutation EditAMediaData($input: EditMediaFileInput!) {
-  editAMediaData(input: $input) {
-  ...MediaContent
-     _id
-    createdAt
-    modifiedAt
-     averageRatings
-    myRating
-    ratingsCount
-    totalRatings
-    senderInfo {
-      _id
-      displayName
-        firstName
-        lastName
-        image
+  mutation EditAMediaData($input: EditMediaFileInput!) {
+    editAMediaData(input: $input) {
+      ...MediaContent
     }
-    
-      access
-      description
-        name
-        url
-        type
-        image
-        mediaType
-        hash
-
-        thumbnail
-      location
-      size
-      customThumbnail
-      tags
-      groupIds {
-        _id
-        groupName
-        slug
-      }
-      pricing {
-        cost
-        currency
-        discount
-      }
-    
   }
-}
 `);
 
 export const ADD_MEDIA_RATING = gql(`
@@ -314,9 +289,9 @@ export const ADD_MEDIA_RATING = gql(`
 // `);
 
 export const GET_ALL_MEDIA_TAGS_FOR_A_ARCHIVE = gql(`
-query GetAllMediaTagsForAArchive($spaceArchiveId: ID!) {
-  getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)
-}
+  query GetAllMediaTagsForAArchive($spaceArchiveId: ID!) {
+    getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)
+  }
 `);
 
 export const GET_ALL_ADDED_MEMBER_OF_SHELF_CONTENT = gql(`

@@ -91,7 +91,7 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
               data: {
                 //@ts-ignore
                 getAllSpaceArchives:
-                  shelves?.map((archive) =>
+                  shelves?.map(({ archiveInfo: archive }) =>
                     archive._id === archiveId
                       ? {
                           ...archive,

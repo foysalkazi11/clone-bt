@@ -290,7 +290,7 @@ const LibraryMenu = (props: LibraryMenuProps) => {
   return (
     <Fragment>
       <RequestAccess
-        name={requestingShelf?.archiveName}
+        name={requestingShelf?.archiveInfo.archiveName}
         type="Shelf"
         show={requestingShelf !== null}
         onSubmit={onJoinPrivateSpace}
@@ -324,7 +324,7 @@ const LibraryMenu = (props: LibraryMenuProps) => {
             <a>
               <Icon className={styles.link__icon} icon={faFolders} size={20} />
               <h4>
-                {archive.archiveName}
+                {archive.archiveInfo.archiveName}
                 {!archive.hasAccess && (
                   <Icon icon={faLock} size={12} className="ml-5" />
                 )}

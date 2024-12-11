@@ -68,7 +68,7 @@ const ArchiveList = (
     variables,
   });
 
-  const shelf = shelfdata?.getASpaceArchiveById || null;
+  const shelf = shelfdata?.getASpaceArchiveById.archiveInfo || null;
 
   const [deleteShelf] = useMutation(DELETE_SHELF, {
     update: (cache) => {

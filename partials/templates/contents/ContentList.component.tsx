@@ -298,19 +298,23 @@ const ContentList = (props: ContentListProps) => {
                               {
                                 title: "Add to Shelf",
                                 icon: faFolders,
-                                submenu: shelves.map((folder) => ({
-                                  title: folder.archiveName,
-                                  icon: faFolders,
-                                  isSelected: folder.files?.includes(_id || ""),
-                                  handler: () =>
-                                    addMediaToShelf(
-                                      media,
-                                      folder?._id,
-                                      folder.files?.includes(
-                                        _id || "",
-                                      ) as boolean,
+                                submenu: shelves.map(
+                                  ({ archiveInfo: folder }) => ({
+                                    title: folder.archiveName,
+                                    icon: faFolders,
+                                    isSelected: folder.files?.includes(
+                                      _id || "",
                                     ),
-                                })),
+                                    handler: () =>
+                                      addMediaToShelf(
+                                        media,
+                                        folder?._id,
+                                        folder.files?.includes(
+                                          _id || "",
+                                        ) as boolean,
+                                      ),
+                                  }),
+                                ),
                               },
                             ]
                           : []),

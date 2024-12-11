@@ -6034,27 +6034,42 @@ export type SavedMessagesQuery = {
   };
 };
 
-export type ShelfFragment = {
+export type ShelfDetailFragment = {
   __typename?: "SimpleSpaceArchive";
   _id: string;
   archiveName: string;
   description: string;
   files?: Array<string> | null;
-  isPrivate?: boolean | null;
-  hasAccess?: boolean | null;
   groupIds?: Array<{
     __typename?: "BasicGroup";
     _id?: string | null;
     groupName?: string | null;
     slug?: string | null;
   }> | null;
-  archiveSettingInfo?: {
-    __typename?: "ArchiveSetting";
-    settings: {
-      __typename?: "ArchiveSettingData";
-      archiveAccess?: SpaceAccessEnum | null;
-    };
-  } | null;
+};
+
+export type ShelfFragment = {
+  __typename?: "ShelfVersion";
+  _id: string;
+  accessStatus?: boolean | null;
+  hasAccess?: boolean | null;
+  settings: {
+    __typename?: "ArchiveSettingData";
+    archiveAccess?: SpaceAccessEnum | null;
+  };
+  archiveInfo: {
+    __typename?: "SimpleSpaceArchive";
+    _id: string;
+    archiveName: string;
+    description: string;
+    files?: Array<string> | null;
+    groupIds?: Array<{
+      __typename?: "BasicGroup";
+      _id?: string | null;
+      groupName?: string | null;
+      slug?: string | null;
+    }> | null;
+  };
 };
 
 export type MediaContentFragment = {
@@ -6137,26 +6152,27 @@ export type CreateArchiveMutationVariables = Exact<{
 export type CreateArchiveMutation = {
   __typename?: "Mutation";
   createNewSpaceArchive: {
-    __typename?: "SimpleSpaceArchive";
+    __typename?: "ShelfVersion";
     _id: string;
-    archiveName: string;
-    description: string;
-    files?: Array<string> | null;
-    isPrivate?: boolean | null;
+    accessStatus?: boolean | null;
     hasAccess?: boolean | null;
-    groupIds?: Array<{
-      __typename?: "BasicGroup";
-      _id?: string | null;
-      groupName?: string | null;
-      slug?: string | null;
-    }> | null;
-    archiveSettingInfo?: {
-      __typename?: "ArchiveSetting";
-      settings: {
-        __typename?: "ArchiveSettingData";
-        archiveAccess?: SpaceAccessEnum | null;
-      };
-    } | null;
+    settings: {
+      __typename?: "ArchiveSettingData";
+      archiveAccess?: SpaceAccessEnum | null;
+    };
+    archiveInfo: {
+      __typename?: "SimpleSpaceArchive";
+      _id: string;
+      archiveName: string;
+      description: string;
+      files?: Array<string> | null;
+      groupIds?: Array<{
+        __typename?: "BasicGroup";
+        _id?: string | null;
+        groupName?: string | null;
+        slug?: string | null;
+      }> | null;
+    };
   };
 };
 
@@ -6167,26 +6183,27 @@ export type EditShelfMutationVariables = Exact<{
 export type EditShelfMutation = {
   __typename?: "Mutation";
   editSpaceArchive: {
-    __typename?: "SimpleSpaceArchive";
+    __typename?: "ShelfVersion";
     _id: string;
-    archiveName: string;
-    description: string;
-    files?: Array<string> | null;
-    isPrivate?: boolean | null;
+    accessStatus?: boolean | null;
     hasAccess?: boolean | null;
-    groupIds?: Array<{
-      __typename?: "BasicGroup";
-      _id?: string | null;
-      groupName?: string | null;
-      slug?: string | null;
-    }> | null;
-    archiveSettingInfo?: {
-      __typename?: "ArchiveSetting";
-      settings: {
-        __typename?: "ArchiveSettingData";
-        archiveAccess?: SpaceAccessEnum | null;
-      };
-    } | null;
+    settings: {
+      __typename?: "ArchiveSettingData";
+      archiveAccess?: SpaceAccessEnum | null;
+    };
+    archiveInfo: {
+      __typename?: "SimpleSpaceArchive";
+      _id: string;
+      archiveName: string;
+      description: string;
+      files?: Array<string> | null;
+      groupIds?: Array<{
+        __typename?: "BasicGroup";
+        _id?: string | null;
+        groupName?: string | null;
+        slug?: string | null;
+      }> | null;
+    };
   };
 };
 
@@ -6207,26 +6224,27 @@ export type GetArchivesQueryVariables = Exact<{
 export type GetArchivesQuery = {
   __typename?: "Query";
   getAllSpaceArchives: Array<{
-    __typename?: "SimpleSpaceArchive";
+    __typename?: "ShelfVersion";
     _id: string;
-    archiveName: string;
-    description: string;
-    files?: Array<string> | null;
-    isPrivate?: boolean | null;
+    accessStatus?: boolean | null;
     hasAccess?: boolean | null;
-    groupIds?: Array<{
-      __typename?: "BasicGroup";
-      _id?: string | null;
-      groupName?: string | null;
-      slug?: string | null;
-    }> | null;
-    archiveSettingInfo?: {
-      __typename?: "ArchiveSetting";
-      settings: {
-        __typename?: "ArchiveSettingData";
-        archiveAccess?: SpaceAccessEnum | null;
-      };
-    } | null;
+    settings: {
+      __typename?: "ArchiveSettingData";
+      archiveAccess?: SpaceAccessEnum | null;
+    };
+    archiveInfo: {
+      __typename?: "SimpleSpaceArchive";
+      _id: string;
+      archiveName: string;
+      description: string;
+      files?: Array<string> | null;
+      groupIds?: Array<{
+        __typename?: "BasicGroup";
+        _id?: string | null;
+        groupName?: string | null;
+        slug?: string | null;
+      }> | null;
+    };
   }>;
 };
 
@@ -6237,26 +6255,27 @@ export type GetArchiveQueryVariables = Exact<{
 export type GetArchiveQuery = {
   __typename?: "Query";
   getASpaceArchiveById: {
-    __typename?: "SimpleSpaceArchive";
+    __typename?: "ShelfVersion";
     _id: string;
-    archiveName: string;
-    description: string;
-    files?: Array<string> | null;
-    isPrivate?: boolean | null;
+    accessStatus?: boolean | null;
     hasAccess?: boolean | null;
-    groupIds?: Array<{
-      __typename?: "BasicGroup";
-      _id?: string | null;
-      groupName?: string | null;
-      slug?: string | null;
-    }> | null;
-    archiveSettingInfo?: {
-      __typename?: "ArchiveSetting";
-      settings: {
-        __typename?: "ArchiveSettingData";
-        archiveAccess?: SpaceAccessEnum | null;
-      };
-    } | null;
+    settings: {
+      __typename?: "ArchiveSettingData";
+      archiveAccess?: SpaceAccessEnum | null;
+    };
+    archiveInfo: {
+      __typename?: "SimpleSpaceArchive";
+      _id: string;
+      archiveName: string;
+      description: string;
+      files?: Array<string> | null;
+      groupIds?: Array<{
+        __typename?: "BasicGroup";
+        _id?: string | null;
+        groupName?: string | null;
+        slug?: string | null;
+      }> | null;
+    };
   };
 };
 
@@ -6277,79 +6296,83 @@ export type ShelfContentQueryVariables = Exact<{
 export type ShelfContentQuery = {
   __typename?: "Query";
   getAllMediaDataByArchiveId: {
-    __typename?: "MediaTypesWithNextToken";
+    __typename?: "MediaVersionTypesWithNextToken";
     nextToken?: string | null;
     total?: number | null;
     mediaData: Array<{
-      __typename?: "MediaDataType";
+      __typename?: "MediaVersion";
       _id: string;
-      name: string;
-      url: string;
-      type?: string | null;
-      image: string;
-      mediaType: MediaTypeEnum;
-      hash?: string | null;
-      thumbnail?: string | null;
-      downloadUrl?: string | null;
-      location?: string | null;
-      size?: string | null;
-      customThumbnail?: string | null;
-      linkType?: LinkTypeEnum | null;
-      blogId?: string | null;
-      averageRatings?: number | null;
-      myRating?: number | null;
-      ratingsCount?: number | null;
-      totalRatings?: number | null;
-      tags?: Array<string> | null;
-      createdAt?: string | null;
-      modifiedAt?: string | null;
-      audioMetaData?: {
-        __typename?: "AudioMetaData";
-        duration?: string | null;
-      } | null;
-      videoMetaData?: {
-        __typename?: "VideoMetaData";
-        duration?: string | null;
-      } | null;
-      linkMetaData?: {
-        __typename?: "LinkMetaData";
-        canEmbed?: boolean | null;
+      mediaInfo?: {
+        __typename?: "MediaDataType";
+        _id: string;
+        name: string;
+        url: string;
+        type?: string | null;
+        image: string;
+        mediaType: MediaTypeEnum;
+        hash?: string | null;
+        thumbnail?: string | null;
+        downloadUrl?: string | null;
+        location?: string | null;
+        size?: string | null;
+        customThumbnail?: string | null;
+        linkType?: LinkTypeEnum | null;
+        blogId?: string | null;
+        averageRatings?: number | null;
+        myRating?: number | null;
+        ratingsCount?: number | null;
+        totalRatings?: number | null;
+        tags?: Array<string> | null;
+        createdAt?: string | null;
+        modifiedAt?: string | null;
+        audioMetaData?: {
+          __typename?: "AudioMetaData";
+          duration?: string | null;
+        } | null;
+        videoMetaData?: {
+          __typename?: "VideoMetaData";
+          duration?: string | null;
+        } | null;
+        linkMetaData?: {
+          __typename?: "LinkMetaData";
+          canEmbed?: boolean | null;
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
         platform?: {
           __typename?: "Platform";
-          name?: string | null;
           favicon?: string | null;
+          name?: string | null;
         } | null;
-      } | null;
-      platform?: {
-        __typename?: "Platform";
-        favicon?: string | null;
-        name?: string | null;
-      } | null;
-      pricing?: {
-        __typename?: "PricingType";
-        cost: number;
-        currency: string;
-        discount: string;
-      } | null;
-      spaceInfo?: {
-        __typename?: "BasicSpace";
-        name: string;
-        slug: string;
-        spaceType: string;
-        _id: string;
-      } | null;
-      roomInfo?: {
-        __typename?: "BasicRoom";
-        slug: string;
-        _id?: string | null;
-      } | null;
-      senderInfo?: {
-        __typename?: "Member";
-        image?: string | null;
-        displayName?: string | null;
-        firstName?: string | null;
-        lastName?: string | null;
-        _id: string;
+        pricing?: {
+          __typename?: "PricingType";
+          cost: number;
+          currency: string;
+          discount: string;
+        } | null;
+        spaceInfo?: {
+          __typename?: "BasicSpace";
+          name: string;
+          slug: string;
+          spaceType: string;
+          _id: string;
+        } | null;
+        roomInfo?: {
+          __typename?: "BasicRoom";
+          slug: string;
+          _id?: string | null;
+        } | null;
+        senderInfo?: {
+          __typename?: "Member";
+          image?: string | null;
+          displayName?: string | null;
+          firstName?: string | null;
+          lastName?: string | null;
+          _id: string;
+        } | null;
       } | null;
     }>;
   };
@@ -11127,12 +11150,12 @@ export const RoomDetailsFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<RoomDetailsFragment, unknown>;
-export const ShelfFragmentDoc = {
+export const ShelfDetailFragmentDoc = {
   kind: "Document",
   definitions: [
     {
       kind: "FragmentDefinition",
-      name: { kind: "Name", value: "Shelf" },
+      name: { kind: "Name", value: "ShelfDetail" },
       typeCondition: {
         kind: "NamedType",
         name: { kind: "Name", value: "SimpleSpaceArchive" },
@@ -11144,8 +11167,6 @@ export const ShelfFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "archiveName" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
-          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
-          { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "groupIds" },
@@ -11158,25 +11179,79 @@ export const ShelfFragmentDoc = {
               ],
             },
           },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<ShelfDetailFragment, unknown>;
+export const ShelfFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Shelf" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "ShelfVersion" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "archiveSettingInfo" },
+            name: { kind: "Name", value: "settings" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "settings" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "archiveAccess" },
-                      },
-                    ],
-                  },
+                  name: { kind: "Name", value: "archiveAccess" },
                 },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "archiveInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "ShelfDetail" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "ShelfDetail" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SimpleSpaceArchive" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveName" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "files" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "groupIds" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "groupName" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
               ],
             },
           },
@@ -21281,7 +21356,7 @@ export const CreateArchiveDocument = {
     },
     {
       kind: "FragmentDefinition",
-      name: { kind: "Name", value: "Shelf" },
+      name: { kind: "Name", value: "ShelfDetail" },
       typeCondition: {
         kind: "NamedType",
         name: { kind: "Name", value: "SimpleSpaceArchive" },
@@ -21293,8 +21368,6 @@ export const CreateArchiveDocument = {
           { kind: "Field", name: { kind: "Name", value: "archiveName" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
-          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
-          { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "groupIds" },
@@ -21307,24 +21380,44 @@ export const CreateArchiveDocument = {
               ],
             },
           },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Shelf" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "ShelfVersion" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "archiveSettingInfo" },
+            name: { kind: "Name", value: "settings" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "settings" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "archiveAccess" },
-                      },
-                    ],
-                  },
+                  name: { kind: "Name", value: "archiveAccess" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "archiveInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "ShelfDetail" },
                 },
               ],
             },
@@ -21391,7 +21484,7 @@ export const EditShelfDocument = {
     },
     {
       kind: "FragmentDefinition",
-      name: { kind: "Name", value: "Shelf" },
+      name: { kind: "Name", value: "ShelfDetail" },
       typeCondition: {
         kind: "NamedType",
         name: { kind: "Name", value: "SimpleSpaceArchive" },
@@ -21403,8 +21496,6 @@ export const EditShelfDocument = {
           { kind: "Field", name: { kind: "Name", value: "archiveName" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
-          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
-          { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "groupIds" },
@@ -21417,24 +21508,44 @@ export const EditShelfDocument = {
               ],
             },
           },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Shelf" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "ShelfVersion" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "archiveSettingInfo" },
+            name: { kind: "Name", value: "settings" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "settings" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "archiveAccess" },
-                      },
-                    ],
-                  },
+                  name: { kind: "Name", value: "archiveAccess" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "archiveInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "ShelfDetail" },
                 },
               ],
             },
@@ -21568,7 +21679,7 @@ export const GetArchivesDocument = {
     },
     {
       kind: "FragmentDefinition",
-      name: { kind: "Name", value: "Shelf" },
+      name: { kind: "Name", value: "ShelfDetail" },
       typeCondition: {
         kind: "NamedType",
         name: { kind: "Name", value: "SimpleSpaceArchive" },
@@ -21580,8 +21691,6 @@ export const GetArchivesDocument = {
           { kind: "Field", name: { kind: "Name", value: "archiveName" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
-          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
-          { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "groupIds" },
@@ -21594,24 +21703,44 @@ export const GetArchivesDocument = {
               ],
             },
           },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Shelf" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "ShelfVersion" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "archiveSettingInfo" },
+            name: { kind: "Name", value: "settings" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "settings" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "archiveAccess" },
-                      },
-                    ],
-                  },
+                  name: { kind: "Name", value: "archiveAccess" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "archiveInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "ShelfDetail" },
                 },
               ],
             },
@@ -21672,7 +21801,7 @@ export const GetArchiveDocument = {
     },
     {
       kind: "FragmentDefinition",
-      name: { kind: "Name", value: "Shelf" },
+      name: { kind: "Name", value: "ShelfDetail" },
       typeCondition: {
         kind: "NamedType",
         name: { kind: "Name", value: "SimpleSpaceArchive" },
@@ -21684,8 +21813,6 @@ export const GetArchiveDocument = {
           { kind: "Field", name: { kind: "Name", value: "archiveName" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
-          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
-          { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "groupIds" },
@@ -21698,24 +21825,44 @@ export const GetArchiveDocument = {
               ],
             },
           },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Shelf" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "ShelfVersion" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
           {
             kind: "Field",
-            name: { kind: "Name", value: "archiveSettingInfo" },
+            name: { kind: "Name", value: "settings" },
             selectionSet: {
               kind: "SelectionSet",
               selections: [
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "settings" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "archiveAccess" },
-                      },
-                    ],
-                  },
+                  name: { kind: "Name", value: "archiveAccess" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "archiveInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "ShelfDetail" },
                 },
               ],
             },
@@ -21934,9 +22081,19 @@ export const ShelfContentDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
                       {
-                        kind: "FragmentSpread",
-                        name: { kind: "Name", value: "MediaContent" },
+                        kind: "Field",
+                        name: { kind: "Name", value: "mediaInfo" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "FragmentSpread",
+                              name: { kind: "Name", value: "MediaContent" },
+                            },
+                          ],
+                        },
                       },
                     ],
                   },
