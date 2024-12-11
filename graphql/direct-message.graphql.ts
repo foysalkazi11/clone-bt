@@ -7,6 +7,7 @@ gql(`
     userList {
       _id
       displayName
+      email
     }
   }
   fragment Conversation on ChatData {
@@ -53,6 +54,10 @@ gql(`
       lastName
       firstName
     }
+    inviteInfo {
+      status
+      inviteType
+    }
     tenantId
     parentId
     totalReplies
@@ -91,26 +96,62 @@ export const SUBSCRIBE_CONVERSATION = gql(`
   }
 `);
 
-export const GET_MESSAGE_STREAM = gql(`
-  query DirectMessage(
-    $space: String!
-    $user: String
+export const GET_ADMIN_STREAM = gql(`
+  query AdminMessage(
     $nextToken: String
     $prevToken: String
     $order: MessageOrderType
-    $messageId: String
+    $space: String!
     $room: String
     $chatId: String
+    $parentId: String
+    $filter: AdminMessageFilter
+  ) {
+    listAdminMessages(
+      input: {
+        adminMessageFilter: $filter
+        spaceMessageInput: {
+          limit: 20
+          order: $order
+          space: $space
+          room: $room
+          nextToken: $nextToken
+          prevToken: $prevToken
+          chatId: $chatId
+          parentId: $parentId
+        }
+      }
+    ) {
+      isFirstPage
+      chatId
+      nextToken
+      prevToken
+      items {
+        ...DirectMessage
+      }
+    }
+  }
+`);
+
+export const GET_MESSAGE_STREAM = gql(`
+  query DirectMessage(
+    $nextToken: String
+    $prevToken: String
+    $order: MessageOrderType
+    $space: String!
+    $room: String
+    $chatId: String
+    $messageId: String
     $mediaId: String
     $parentId: String
     $blogId: String
+    $isAdminList: Boolean
   ) {
     listDirectMessagesForAUser(
       input: {
         limit: 20
         order: $order
         space: $space
-        userId: $user
         nextToken: $nextToken
         prevToken: $prevToken
         messageId: $messageId
@@ -119,9 +160,11 @@ export const GET_MESSAGE_STREAM = gql(`
         mediaId: $mediaId
         parentId: $parentId
         blogId: $blogId
+        isAdminList: $isAdminList
       }
     ) {
       isFirstPage
+      chatId
       nextToken
       prevToken
       items {
@@ -170,7 +213,13 @@ export const GET_CHAT_USERS = gql(`
 `);
 
 export const START_CONVERSATION = gql(`
-  mutation StartConversation($userIds: [String!]!) {
-    createNewChat(userIds: $userIds)
+  mutation StartChat($input: CreateNewChatInput!) {
+    createNewChat(input: $input)
+  }
+`);
+
+export const CHECK_CONVERSATION_EXISTENCE = gql(`
+  query CheckConversationStatus($userIds: [String!]!) {
+    checkExistenceOfAChat(userIds: $userIds)
   }
 `);

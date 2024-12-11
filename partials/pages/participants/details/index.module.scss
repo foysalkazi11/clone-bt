@@ -8,8 +8,20 @@
     @include flex(between);
     width: 100%;
     margin: 2rem;
-    padding: 1.5rem 8rem;
+    //padding: 1.5rem 8rem;
+    padding: 1.5rem 3rem;
+    @include respond(xl) {
+      padding: 1.5rem 1.5rem;
+    }
+    @include respond(md) {
+      padding: 1.5rem 3rem;
+    }
+    @include respond(sm) {
+      padding: 1.5rem 1.5rem;
+    }
+    gap: 1rem;
     background-color: var(--background);
+    flex-wrap: wrap;
     > h3 {
       @include flex(center);
     }
@@ -20,8 +32,21 @@
     }
   }
   &__details {
+    width: 100%;
+    padding: 1.5rem 3rem;
+    @include respond(xl) {
+      padding: 1.5rem 1.5rem;
+    }
+    @include respond(md) {
+      padding: 1.5rem 3rem;
+    }
+    @include respond(sm) {
+      padding: 1.5rem 1.5rem;
+    }
+    // margin-top: 1rem;
     @include flex(between);
-    gap: 2rem;
+    gap: 1rem;
+    flex-wrap: wrap;
     &__text {
       font-size: 1.4rem;
       color: var(--foreground-light);
@@ -31,8 +56,8 @@
     display: flex;
     justify-content: space-around;
     background-color: var(--background-light);
-    padding: 0.75rem 2rem;
-    margin-top: 1rem;
+    // padding: 0.75rem 2rem;
+    // margin-top: 1rem;
     & > *:not(:last-child) {
       margin-right: 3rem;
     }

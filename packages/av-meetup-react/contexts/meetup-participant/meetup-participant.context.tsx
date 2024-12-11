@@ -23,10 +23,12 @@ export const defaultPermissions = {
   canAddOffers: false,
   canCreateBlog: false,
   canCreateCanvasPages: false,
+  canCloseMeetForAll: false,
 };
 
 const defaultState: ParticipantState = {
   isPinned: false,
+  isPaused: false,
   isAudioEnabled: false,
   isAudioMuted: false,
   isVideoEnabled: false,
@@ -37,6 +39,7 @@ const defaultState: ParticipantState = {
     role: AVMeetupParticipantRoleType.Guest,
     id: "",
     uid: "",
+    userId: "",
     image: "",
     displayName: "",
     title: "",
@@ -44,7 +47,8 @@ const defaultState: ParticipantState = {
     lastName: "",
     email: "",
     isPinned: false,
-    permissions: defaultPermissions,
+    isPaused: false,
+    permissions: { ...defaultPermissions },
   },
 };
 

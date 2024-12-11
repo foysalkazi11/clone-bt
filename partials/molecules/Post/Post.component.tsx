@@ -12,7 +12,10 @@ import {
   faFolders,
   faMessagePen,
 } from "@fortawesome/pro-regular-svg-icons";
-import { faThumbTack as faThumbTackSolid } from "@fortawesome/pro-solid-svg-icons";
+import {
+  faLock,
+  faThumbTack as faThumbTackSolid,
+} from "@fortawesome/pro-solid-svg-icons";
 import useEditorContent from "hooks/utils/useEditorContent";
 import LinkPreview from "./partials/Link";
 import Link from "next/link";
@@ -22,18 +25,11 @@ import EmojiKeyboard, { Emojis } from "./partials/Emoji";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import { useUser } from "context/Auth.context";
 import { EmojiClickData } from "emoji-picker-react";
-import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
-import { EModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
 import { MessageParams } from "@atomic/organism/Threads/types";
-import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import TippyTooltip from "library/tippy";
-import { formatDateDetails } from "utils/date/formateDate";
-
-import { useSpace } from "context/Space.context";
 import { usePanel } from "context/Panel.context";
 import { useParams } from "next/navigation";
 import { ContentFragment } from "@type/graphql";
-import ContentPreview from "../Editor/Message/partials/ContentPreview";
 import Content from "../Content/Content.component";
 import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
@@ -178,7 +174,17 @@ const Post = (props: PostProps) => {
           )}
           <header className={styles.post__header}>
             <div className={styles.post__info}>
-              <h4>{getUserName(senderInfo)}</h4>
+              <h4>
+                {getUserName(senderInfo)}
+                {props.isPrivate && (
+                  <Icon
+                    icon={faLock}
+                    size={12}
+                    className="ml-5"
+                    color="primary"
+                  />
+                )}
+              </h4>
               <a></a>
               {createdAt ? (
                 <TippyTooltip content={getDateAgo(date)}>

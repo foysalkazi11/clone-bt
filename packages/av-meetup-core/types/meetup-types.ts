@@ -1,8 +1,11 @@
 import {
   AVMeetupDaysEnum,
+  AVMeetupEndStatus,
   AVMeetupIntervalEnum,
   AVMeetupModeStatus,
+  AVMeetupParticipantRoleType,
   AVMeetupType,
+  MeetupSessionStateEnum,
 } from "../enums";
 
 export interface MeetupRecurrence {
@@ -14,6 +17,8 @@ export interface MeetupRecurrence {
   monthlyDate?: number;
   yearlyMonth?: number;
   yearlyDate?: number;
+  monthlyWeek?: number;
+  monthlyDay?: AVMeetupDaysEnum[];
 }
 export interface AVMeetup {
   id?: string;
@@ -33,17 +38,41 @@ export interface AVMeetup {
   recurring: boolean;
   recurrence?: MeetupRecurrence;
   metadata?: Record<string, string>;
+  session?: AVMeetupSession;
+}
+
+export interface AVMeetupSession {
+  _id?: string;
+  sid: string;
+  meetup?: AVMeetup;
+  occurrence?: string;
+  state: MeetupSessionStateEnum;
+  startAt?: Date;
+  closedAt?: Date;
+  participants?: AVParticipant[];
+  activeParticipants?: AVParticipant[];
+}
+
+export interface AVMeetupWithSession {
+  meetup: AVMeetup;
+  session: AVMeetupSession;
 }
 
 export interface AVParticipant {
   id?: string;
   uid?: string;
   email?: string;
-  bigTopaId?: string; // The bigTopaId field
-  role?: string;
+  userId?: string;
+  role?: AVMeetupParticipantRoleType;
+  userType?: string;
   image?: string;
   displayName?: string;
-  permissions: AVPermissions; // Permissions type (ensure to import it)
+  permissions: AVPermissions;
+}
+
+export interface MeetupEndReminder {
+  type: AVMeetupEndStatus;
+  remainingTime: number;
 }
 
 export type AVPermissions = {

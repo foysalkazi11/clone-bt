@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useMutation } from "@apollo/client";
+import { useQuery, useMutation, useLazyQuery } from "@apollo/client";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Modal, { ModalProps } from "@atomic/molecules/Modal/Modal.component";
@@ -17,6 +17,11 @@ import { toastSuccess } from "library/toast";
 
 import styles from "./ShelfForm.module.scss";
 import { useRoom } from "context/Room.context";
+import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
+import { ChatHistoryEnum, SpaceAccessEnum } from "@type/graphql";
+import MentionInput from "../Mention/Mention.component";
+import GroupInput from "../Mention/Group.component";
+import { VIEW_ITEMS_IN_A_USER_GROUP } from "@graphql/collection.graphql";
 
 const archiveSchema = z.object({
   name: z.string(),
@@ -30,14 +35,17 @@ const archiveDefault: TArchive = {
   isPrivate: false,
 };
 
-interface AddShelfForm {}
-
-interface EditShelfForm {}
-
 type ArchiveFormProps = {
   spaceId: string;
   isEdit?: boolean;
-  shelf?: (TArchive & { id: string }) | null;
+  shelf?:
+    | (TArchive & {
+        id: string;
+        groupIds: any[];
+        users: any[];
+        access: SpaceAccessEnum;
+      })
+    | null;
   hideModal?: ModalProps["hideModal"];
   onSuccess?: () => void;
 };
@@ -45,6 +53,11 @@ type ArchiveFormProps = {
 const ShelfForm = (props: ArchiveFormProps) => {
   const { isEdit, spaceId, shelf, hideModal, onSuccess } = props;
   const { slug: roomSlug } = useRoom();
+  const [shelfType, setShelfType] = useState<SpaceAccessEnum>(
+    SpaceAccessEnum.Public,
+  );
+  const [participants, setParticipants] = useState<any[]>([]);
+  const [groups, setGroups] = useState<any[]>([]);
 
   const methods = useForm<TArchive>({
     resolver: zodResolver(archiveSchema),
@@ -79,12 +92,22 @@ const ShelfForm = (props: ArchiveFormProps) => {
 
   useEffect(() => {
     if (isEdit && shelf) {
+      setShelfType(shelf.access);
+      setGroups(shelf.groupIds);
+      setParticipants([]);
       methods.reset(shelf);
     }
   }, [isEdit, shelf, methods]);
 
   const onCreate: SubmitHandler<TArchive> = async (data) => {
     try {
+      // const userIds = await getGroupUsers({
+      //   variables: {
+      //     input: {
+      //       slug:
+      //     }
+      //   }
+      // })
       if (isEdit && shelf?.id) {
         await editShelf({
           variables: {
@@ -93,7 +116,9 @@ const ShelfForm = (props: ArchiveFormProps) => {
               editableObject: {
                 archiveName: data.name,
                 description: data.description,
-                isPrivate: data.isPrivate,
+                access: shelfType,
+                users: participants.map((user) => user._id),
+                groupIds: groups.map((group) => group?._id),
               },
             },
           },
@@ -106,7 +131,9 @@ const ShelfForm = (props: ArchiveFormProps) => {
               roomSlug,
               archiveName: data.name,
               description: data.description,
-              isPrivate: data.isPrivate,
+              access: shelfType,
+              users: participants.map((user) => user._id),
+              groupIds: groups.map((group) => group?._id),
             },
           },
         });
@@ -137,10 +164,28 @@ const ShelfForm = (props: ArchiveFormProps) => {
       <FormProvider {...methods}>
         <Textfield label="Name" name="name" className="mb-20" />
         <Textarea label="Description" name="description" />
-        <fieldset className={styles.shelf__checkbox}>
-          <Checkbox name="isPrivate" />
-          Private Shelf
+        <fieldset className={styles.shelf__access}>
+          <p>Content Access</p>
+          <RadioButton
+            options={[
+              SpaceAccessEnum.Public,
+              SpaceAccessEnum.Private,
+              SpaceAccessEnum.Secret,
+            ]}
+            selected={shelfType}
+            onChange={(e) => setShelfType(e.target.value as SpaceAccessEnum)}
+          />
+          {shelfType !== SpaceAccessEnum.Public && (
+            <Fragment>
+              <MentionInput
+                selectedUsers={participants}
+                setSelectedUsers={setParticipants}
+              />
+              <GroupInput groups={groups} setGroups={setGroups} />
+            </Fragment>
+          )}
         </fieldset>
+
         <button
           className={styles.shelf__btn}
           onClick={methods.handleSubmit(onCreate)}

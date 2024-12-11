@@ -19,6 +19,7 @@ import {
   faPersonCircleCheck,
   faEllipsisV,
   faCommentSlash,
+  faIdBadge,
 } from "@fortawesome/pro-light-svg-icons";
 import Link from "next/link";
 import Post from "@atomic/molecules/Post/Post.component";
@@ -41,6 +42,7 @@ import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useUser } from "context/Auth.context";
 import { LocationAndTime } from "@atomic/pages/participants/partials/Timezone.component";
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
+import TippyTooltip from "library/tippy";
 
 export interface PageProps {
   params: { profile: string; space: string; room: string };
@@ -113,11 +115,11 @@ const ProfileFeed = ({ params }: PageProps) => {
           "success",
           ` ${userMuteStatus?.getUserMuteStatus ? "UnMute" : "Mute"} successfully`,
         );
-      } catch (error) {
+      } catch (error: any) {
         console.log(error);
         notification(
           "error",
-          `${userMuteStatus?.getUserMuteStatus ? "UnMute" : "Mute"} failed`,
+          `${userMuteStatus?.getUserMuteStatus ? "UnMute" : "Mute"} failed. ${error?.message}`,
         );
       }
     },
@@ -208,62 +210,71 @@ const ProfileFeed = ({ params }: PageProps) => {
             </div>
           </div>
           <div className={styles.summary__details}>
-            {member?.phoneNumber && (
-              <p className={styles.summary__details__text}>
-                <FontAwesomeIcon icon={faPhone} className="mr-5" />
-                {`${member?.phoneNumber}`}
-              </p>
-            )}
-            {member?.title && (
-              <p className={styles.summary__details__text}>
-                <FontAwesomeIcon icon={faPersonCircleCheck} className="mr-5" />
-                {`${capitalizeFirstLetter(member?.title?.toLowerCase() || "")}`}
-              </p>
-            )}
+            <menu className={styles.summary__menu}>
+              {directMessage &&
+                (startConversationLoading ? (
+                  <Spinner size={15} variant="primary" />
+                ) : (
+                  <TippyTooltip content="DM Message">
+                    <IconButton
+                      size={20}
+                      onClick={() => {
+                        params?.profile !== userId &&
+                          startConversation([member?._id!]);
+                      }}
+                      icon={faCommentLines}
+                    />
+                  </TippyTooltip>
+                ))}
+              {directMeet &&
+                params?.profile !== userId &&
+                // <Link
+                //   href={navigation.toSpace({
+                //     page: routes.library.participants,
+                //     extension: [member?._id!, "meet"],
+                //     queryParams: {
+                //       [SearchParams.MEMBER_NAME]: member?.displayName!,
+                //     },
+                //   })}
+                // >  </Link>
+                (crateMeetupLoading ? (
+                  <Spinner size={20} variant="primary" />
+                ) : (
+                  <TippyTooltip content="DM Meet">
+                    <IconButton
+                      onClick={() => handleCreateOneToOneMeetup(member)}
+                      size={20}
+                      icon={faCameraWeb}
+                    />
+                  </TippyTooltip>
+                ))}
+              {/* {latestPostAndContent && (
+                <Link
+                  className={styles.summary__menu_badge}
+                  href={navigation.toSpace({
+                    page: routes.library.participants,
+                    queryParams: { user: member?._id! },
+                  })}
+                >
+                  {member?.postCount}
+                </Link>
+              )} */}
+            </menu>
+            <div className="d-flex ai-center gap-20">
+              {member?.phoneNumber && (
+                <p className={styles.summary__details__text}>
+                  <FontAwesomeIcon icon={faPhone} className="mr-5" />
+                  {`${member?.phoneNumber}`}
+                </p>
+              )}
+              {member?.title && (
+                <p className={styles.summary__details__text}>
+                  <FontAwesomeIcon icon={faIdBadge} className="mr-5" />
+                  {`${capitalizeFirstLetter(member?.title?.toLowerCase() || "")}`}
+                </p>
+              )}
+            </div>
           </div>
-          <menu className={styles.summary__menu}>
-            {directMessage &&
-              (startConversationLoading ? (
-                <Spinner size={15} variant="primary" />
-              ) : (
-                <IconButton
-                  size={20}
-                  onClick={() => startConversation([member?._id!])}
-                  icon={faCommentLines}
-                />
-              ))}
-            {directMeet &&
-              params?.profile !== userId &&
-              // <Link
-              //   href={navigation.toSpace({
-              //     page: routes.library.participants,
-              //     extension: [member?._id!, "meet"],
-              //     queryParams: {
-              //       [SearchParams.MEMBER_NAME]: member?.displayName!,
-              //     },
-              //   })}
-              // >  </Link>
-              (crateMeetupLoading ? (
-                <Spinner size={20} variant="primary" />
-              ) : (
-                <IconButton
-                  onClick={() => handleCreateOneToOneMeetup(member)}
-                  size={20}
-                  icon={faCameraWeb}
-                />
-              ))}
-            {latestPostAndContent && (
-              <Link
-                className={styles.summary__menu_badge}
-                href={navigation.toSpace({
-                  page: routes.library.participants,
-                  queryParams: { user: member?._id! },
-                })}
-              >
-                {member?.postCount}
-              </Link>
-            )}
-          </menu>
         </div>
         <h4 className={styles.divider}>
           <Tabs

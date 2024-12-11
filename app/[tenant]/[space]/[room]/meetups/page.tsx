@@ -1,7 +1,7 @@
 "use client";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
 import Meetups from "./partials/meetups/Meetups.component";
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import MeetupMirror from "./partials/meetupMirror/MeetupMirror.component";
 import ScheduleMeetup from "./partials/scheduleMeetup/ScheduleMeetup.component";
 import CreateMeetupNow from "./partials/createMeetupNow/CreateMeetupNow.component";
@@ -11,7 +11,7 @@ export type MeetupPanel = "meetup" | "scheduleMeetup" | "createMeetupNow";
 const MeetupsPage = () => {
   const [activeMeetupPanel, setActiveSchedulePanel] =
     React.useState<MeetupPanel>("meetup");
-  // const [currentMeetupId, setCurrentMeetupId] = React.useState("");
+  const [editMeetupId, setEditMeetupId] = React.useState("");
 
   const changePanel = React.useCallback(
     (panel: MeetupPanel, meetupId: string = "") => {
@@ -20,23 +20,48 @@ const MeetupsPage = () => {
     },
     [],
   );
+  const updateEditMeetupId = (meetupId: string) => {
+    setEditMeetupId(meetupId);
+  };
 
   const activePanel = useMemo(() => {
     switch (activeMeetupPanel) {
       case "meetup":
-        return <Meetups changePanel={changePanel} />;
+        return (
+          <Meetups
+            updateEditMeetupId={updateEditMeetupId}
+            changePanel={changePanel}
+          />
+        );
       case "scheduleMeetup":
-        return <ScheduleMeetup changePanel={changePanel} />;
+        return (
+          <ScheduleMeetup
+            changePanel={changePanel}
+            editMeetupId={editMeetupId}
+            updateEditMeetupId={updateEditMeetupId}
+          />
+        );
       // case "mirror":
       //   return (
       //     <MeetupMirror meetupId={currentMeetupId} changePanel={changePanel} />
       //   );
       case "createMeetupNow":
-        return <CreateMeetupNow changePanel={changePanel} />;
+        return (
+          <CreateMeetupNow
+            editMeetupId={editMeetupId}
+            changePanel={changePanel}
+            updateEditMeetupId={updateEditMeetupId}
+          />
+        );
       default:
-        return <Meetups changePanel={changePanel} />;
+        return (
+          <Meetups
+            updateEditMeetupId={updateEditMeetupId}
+            changePanel={changePanel}
+          />
+        );
     }
-  }, [activeMeetupPanel, changePanel]);
+  }, [activeMeetupPanel, changePanel, editMeetupId]);
 
   return <SpaceWrapper>{activePanel}</SpaceWrapper>;
 };

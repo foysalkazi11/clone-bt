@@ -9,6 +9,7 @@ import { AVPermissions } from "@av-meetup-core/types";
 
 export interface ParticipantState {
   isPinned: boolean;
+  isPaused: boolean;
   isAudioEnabled: boolean;
   isAudioMuted: boolean;
   isVideoEnabled: boolean;
@@ -37,6 +38,7 @@ export interface MeetupParticipantMetadata {
   role: AVMeetupParticipantRoleType;
   id: string;
   uid: string;
+  userId: string;
   image: string;
   displayName: string;
   title: string;
@@ -45,5 +47,6 @@ export interface MeetupParticipantMetadata {
   email: string;
   permissions: AVPermissions;
   isPinned: boolean;
+  isPaused: boolean;
   [key: string]: string | boolean | number | AVPermissions;
 }

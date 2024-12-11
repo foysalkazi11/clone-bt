@@ -6,7 +6,6 @@ import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
-import { faBuilding } from "@fortawesome/pro-solid-svg-icons";
 import ColorPicker from "@atomic/atoms/Forms/colorpicker/ColorPicker.component";
 import getImage from "utils/image/getImage";
 import { useMutation, useQuery } from "@apollo/client";
@@ -16,8 +15,6 @@ import imagePaths from "configs/images";
 import { toastSuccess } from "library/toast";
 import SaveButton from "@atomic/atoms/Button/Save.component";
 import { HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
-import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
-import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { useRouter } from "next/navigation";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -26,6 +23,7 @@ import Upload from "@atomic/organism/Upload/Upload.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
+import useNavigation from "hooks/useNavigation";
 
 const tenantSchema = z.object({
   tenantName: z.string(),

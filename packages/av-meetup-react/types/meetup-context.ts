@@ -1,20 +1,22 @@
 import {
   LocalParticipant,
   LocalTrack,
+  Participant,
   RemoteParticipant,
   Room,
   Track,
 } from "livekit-client";
 import { Observable, Subject } from "rxjs";
-import { CanvasAction } from "./canvas-meetup-types";
 
 import { JoinMeetupResponse } from "@av-meetup-core/schemas";
 import {
   AVMeetup,
   AVParticipant,
   ChangeLayoutInput,
+  MeetupEndReminder,
 } from "@av-meetup-core/types";
 import {
+  AVMeetupEndStatus,
   AVMeetupModeStatus,
   AVMeetupParticipantRoleType,
   AVMeetupType,
@@ -51,6 +53,8 @@ export interface MeetupState {
   localTracks: LocalTrack<Track.Kind>[];
   layout: string;
   pinnedSpeakers: string[];
+  presenters: Participant[];
+  isPreviewActive: boolean;
 }
 
 export interface CreateTokenResponse {
@@ -83,24 +87,26 @@ export interface MeetupActions {
   switchCameraDevice(deviceId: string): void;
   switchMicrophoneDevice(deviceId: string): void;
   switchSpeakerDevice(deviceId: string): void;
-  updateCanvasSubject(newCanvasData: CanvasAction): void;
+  pauseMediaStream(): void;
+  resumeMediaStream(): void;
+  applyPreviewChanges(): void;
 }
 
 export type Identifier = {
   email?: string;
   _id?: string;
-  bigTopaId?: string;
+  userId?: string;
 };
 
 export type MeetupParticipant = {
   email: string;
   role: AVMeetupParticipantRoleType;
-  bigTopaId: string;
+  userId: string;
   metadata?: Metadata;
 };
 
 export type Metadata = {
-  [key: string]: string | number | boolean | Date | Metadata | Metadata[]; // Recursively allows nested objects and arrays
+  [key: string]: string | number | boolean | Date | Metadata | Metadata[];
 };
 
 export interface Meetup {
@@ -119,10 +125,18 @@ export interface Meetup {
   metadata?: Record<string, string>;
 }
 
-export interface MeetupLiveObserver {
-  canvas: Observable<CanvasAction | undefined>;
-}
-
 export interface MeetupLiveSubject {
   roomDisconnect: Subject<string>;
+  updateParticipants: Subject<boolean>;
+}
+
+export interface MeetupLiveObservable {
+  activityObserver: Observable<boolean>;
+  meetupEndObserver: Observable<MeetupEndReminder>;
+}
+
+export enum AudioQuality {
+  Normal = "normal",
+  HD = "hd",
+  Studio = "studio",
 }

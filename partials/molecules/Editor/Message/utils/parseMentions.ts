@@ -1,9 +1,10 @@
 import { JSONContent } from "@tiptap/react";
+import { ExtendedMention } from "../partials/Mentions";
 
-function parseMentions(data: JSONContent) {
+export function parseMentions(data: JSONContent) {
   const mentions = (data.content || []).flatMap(parseMentions);
-  if (data.type === "mention") {
-    mentions.push(data?.attrs?.id);
+  if (data.type === ExtendedMention.Mention && data.attrs?.id?.char === "@") {
+    mentions.push(data?.attrs?.id?._id);
   }
 
   const uniqueMentions = [...new Set(mentions)] as string[];

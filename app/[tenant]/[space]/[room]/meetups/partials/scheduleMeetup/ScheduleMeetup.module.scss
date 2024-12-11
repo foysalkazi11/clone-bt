@@ -32,36 +32,55 @@
       padding: 1rem;
     }
   }
-  &__items {
-    // @include sidePanelPaddingWrapper;
-  }
+  // &__items {
+  //   // @include sidePanelPaddingWrapper;
+  // }
   &__formContainer {
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 3rem;
+    gap: 2rem;
+  }
+
+  &__meetingType {
+    display: flex;
+    // align-items: center;
+    row-gap: 2rem;
+    flex-direction: column;
+    // margin: 4rem 0 4rem;
+    label {
+      // margin-right: 2rem;
+      font-weight: 600;
+      color: var(--foreground);
+    }
   }
 
   &__dateTimeContainer {
     width: 100%;
-    // display: flex;
-    // align-items: center;
-    display: grid;
-    grid-template-columns: 2fr 2fr 1fr;
+    display: flex; // Use flexbox
+    align-items: center;
+    //flex-wrap: wrap; // Allow wrapping
     gap: 2rem;
-    @include respond(xl) {
-      grid-template-columns: 1fr 1fr;
-      // gap: 1rem;
-    }
-    @include respond(lg) {
-      grid-template-columns: 1fr;
-      // gap: 1rem;
-    }
-    // flex-wrap: wrap;
 
     &__item {
-      width: 100%;
-      // flex-shrink: 0;
+      flex: 1 1 calc(33.33% - 2rem); // Default to three columns
+      //width: calc(33.33% - 1rem);
+    }
+
+    @include respond(xl) {
+      flex-wrap: wrap;
+      &__item {
+        flex: 1 1 calc(50% - 2rem); // Two columns for xl
+        //width: calc(50% - 1rem);
+      }
+    }
+
+    @include respond(lg) {
+      flex-wrap: wrap;
+      &__item {
+        flex: 1 1 100%; // One column for lg
+        // width: 100%;
+      }
     }
   }
 }

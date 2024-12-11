@@ -27,13 +27,24 @@ import Viewer from "@atomic/molecules/Docviewer/Viewer.component";
 import { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import { useRoom } from "context/Room.context";
 import { useQuery } from "@apollo/client";
-import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
+import {
+  GET_SPACE_MESSAGES,
+  SUBSCRIBE_HUB_MESSAGE,
+} from "@graphql/thread.graphql";
 import { Streams } from "@atomic/organism/Streams/Streams.component";
 import { getTenantImage } from "configs/images";
 import Picture from "@atomic/atoms/Picture.component";
 
-const SpaceThread = () => {
-  const { profile = "" } = useParams<MessageParams>();
+type TSpaceThread = {
+  showThreadHeader?: boolean;
+  showBanner?: boolean;
+};
+
+const SpaceThread = ({
+  showThreadHeader = true,
+  showBanner = true,
+}: TSpaceThread) => {
+  const { profile = "", tenant } = useParams<MessageParams>();
 
   const searchParams = useSearchParams();
   const memberId = searchParams.get(SearchParams.MEMBER_ID) ?? "";
@@ -44,7 +55,7 @@ const SpaceThread = () => {
   const {
     roomSlug,
     isRoom,
-    roomImage,
+    name: roomName,
     discoveryImage: discoveryImageRoom,
   } = useRoom();
 
@@ -121,15 +132,26 @@ const SpaceThread = () => {
 
   const posts = data?.listMessagesForSpace.items || [];
 
-  const onReply = (post: TSelectedMessage) => {
+  const onReply = (post: TSelectedMessage, type?: "STATUS" | "MEET") => {
     if (isHome) {
       setShowEditor(true);
     }
     setSelected(post);
-    editorRef.current?.setPlaceholder(
-      `Reply ${post.parent?.senderInfo?.displayName}`,
-    );
     editorRef.current?.focus();
+
+    const message = post.sibling || post.parent;
+    switch (type) {
+      case "MEET":
+        editorRef.current?.setPlaceholder(
+          `Message on "${message?.meetInfo?.name}"`,
+        );
+        break;
+      default:
+        editorRef.current?.setPlaceholder(
+          `Reply ${message?.senderInfo?.displayName}`,
+        );
+        break;
+    }
   };
   const onViewReplies = (parentId: string) => {
     fetchMore({
@@ -217,7 +239,7 @@ const SpaceThread = () => {
   const banner = React.useMemo(() => {
     let url = "";
     if (isHome) {
-      url = getTenantImage("hub", id);
+      url = getTenantImage("hub", tenant);
     } else if (!isHome && id && !isRoom) {
       url = space.banner || "";
     } else if (isRoom) {
@@ -225,7 +247,7 @@ const SpaceThread = () => {
     }
 
     return url;
-  }, [isHome, isRoom, id, space.banner, discoveryImageRoom]);
+  }, [isHome, isRoom, id, space.banner, discoveryImageRoom, tenant]);
 
   return (
     <Drawer.Root
@@ -234,8 +256,9 @@ const SpaceThread = () => {
       onRelease={onHideDrawer}
     >
       <Viewer {...modal} />
-      <ThreadHeader memberName={memberName} />
-      {!profile && hero && banner && (
+      {showThreadHeader && <ThreadHeader memberName={memberName} />}
+
+      {showBanner && !profile && hero && banner && (
         <div className={styles.feed__imageBox}>
           <div
             className={styles.feed__imageBlurBox}
@@ -289,7 +312,12 @@ const SpaceThread = () => {
         </div> */}
 
       <div className={`${styles.feed__editor}`}>
-        <MessageForm ref={editorRef} onClick={onPostMessage} />
+        <MessageForm
+          ref={editorRef}
+          draftKeys={[tenant, space.slug, roomSlug]}
+          placeholder={`Message ${roomName || space.name} `}
+          onClick={onPostMessage}
+        />
       </div>
       <OptionDrawer
         selected={selected}

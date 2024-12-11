@@ -2,14 +2,19 @@ import React, { SetStateAction, useEffect, useMemo, useState } from "react";
 import styles from "./FilteringOptions.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faFilter } from "@fortawesome/pro-solid-svg-icons";
-import { faChevronLeft, faChevronRight, faClose } from "@fortawesome/pro-light-svg-icons";
+import {
+  faChevronLeft,
+  faChevronRight,
+  faClose,
+} from "@fortawesome/pro-light-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import DateSelect from "./partials/DateSelect/DateSelect.component";
 
 type TJoinDateOption = "After" | "At" | "Before" | "Between" | "";
 
-type TFilterCriteriaOption = {
+export type TFilterCriteriaOption = {
   filterCriteria: string;
+  type?: "Date";
   options: string[];
 };
 
@@ -19,7 +24,10 @@ type Value = ValuePiece | [ValuePiece, ValuePiece];
 
 type FilteringOptionsProps = {
   onClose?: () => void;
-  isTagExist?: (filterCriteria: string, value: TUserFilterCriteria["value"]) => boolean;
+  isTagExist?: (
+    filterCriteria: string,
+    value: TUserFilterCriteria["value"],
+  ) => boolean;
   addTag?: (newTag: TUserFilterCriteria) => void;
   spaceSlug?: string;
   filterCriteriaOption?: TFilterCriteriaOption[];
@@ -32,7 +40,9 @@ const FilteringOptions = ({
   spaceSlug = "",
   filterCriteriaOption = [],
 }: FilteringOptionsProps) => {
-  const [activeFilterOption, setActiveFilterOption] = useState<null | number>(null);
+  const [activeFilterOption, setActiveFilterOption] = useState<null | number>(
+    null,
+  );
 
   return (
     <div className={styles.participantFilterCriteria}>
@@ -69,7 +79,10 @@ type SingleFilterCriteriaProps = TFilterCriteriaOption & {
   setActiveFilterOption: React.Dispatch<SetStateAction<number | null>>;
   index: number;
   isExpandedByDefault?: boolean;
-  isTagExist?: (filterCriteria: string, value: TUserFilterCriteria["value"]) => boolean;
+  isTagExist?: (
+    filterCriteria: string,
+    value: TUserFilterCriteria["value"],
+  ) => boolean;
   addTag?: (newTag: TUserFilterCriteria) => void;
 };
 
@@ -77,6 +90,7 @@ const SingleFilterCriteria = (props: SingleFilterCriteriaProps) => {
   const {
     filterCriteria,
     options,
+    type,
     setActiveFilterOption,
     index,
     isExpandedByDefault = false,
@@ -99,14 +113,30 @@ const SingleFilterCriteria = (props: SingleFilterCriteriaProps) => {
     <div>
       <div className={styles.filterCriteriaSingleContainer}>
         {isExpand ? (
-          <div className={styles.filterCriteriaSingleContainer__contentIsExpanded} onClick={() => toggleExpand(null)}>
-            <FontAwesomeIcon icon={faChevronLeft} className={styles.filterCriteriaSingleContainer__arrowIcon} />
-            <p className={styles.filterCriteriaSingleContainer__title}>{filterCriteria}</p>
+          <div
+            className={styles.filterCriteriaSingleContainer__contentIsExpanded}
+            onClick={() => toggleExpand(null)}
+          >
+            <FontAwesomeIcon
+              icon={faChevronLeft}
+              className={styles.filterCriteriaSingleContainer__arrowIcon}
+            />
+            <p className={styles.filterCriteriaSingleContainer__title}>
+              {filterCriteria}
+            </p>
           </div>
         ) : (
-          <div className={styles.filterCriteriaSingleContainer__content} onClick={() => toggleExpand(index)}>
-            <p className={styles.filterCriteriaSingleContainer__title}>{filterCriteria}</p>
-            <FontAwesomeIcon icon={faChevronRight} className={styles.filterCriteriaSingleContainer__arrowIcon} />
+          <div
+            className={styles.filterCriteriaSingleContainer__content}
+            onClick={() => toggleExpand(index)}
+          >
+            <p className={styles.filterCriteriaSingleContainer__title}>
+              {filterCriteria}
+            </p>
+            <FontAwesomeIcon
+              icon={faChevronRight}
+              className={styles.filterCriteriaSingleContainer__arrowIcon}
+            />
           </div>
         )}
       </div>
@@ -114,6 +144,7 @@ const SingleFilterCriteria = (props: SingleFilterCriteriaProps) => {
         <FilterCriteriaOptions
           options={options}
           filterCriteria={filterCriteria}
+          type={type}
           isTagExist={isTagExist}
           addTag={addTag}
         />
@@ -123,19 +154,23 @@ const SingleFilterCriteria = (props: SingleFilterCriteriaProps) => {
 };
 
 type FilterCriteriaOptionsProps = TFilterCriteriaOption & {
-  isTagExist?: (filterCriteria: string, value: TUserFilterCriteria["value"]) => boolean;
+  isTagExist?: (
+    filterCriteria: string,
+    value: TUserFilterCriteria["value"],
+  ) => boolean;
   addTag?: (newTag: TUserFilterCriteria) => void;
 };
 
 const FilterCriteriaOptions = ({
   filterCriteria,
+  type,
   options,
   isTagExist = () => false,
   addTag = () => {},
 }: FilterCriteriaOptionsProps) => {
   const memoizedIsTagExist = useMemo(() => isTagExist, [isTagExist]);
 
-  if (filterCriteria === "Join Date") {
+  if (filterCriteria === "Join Date" || type === "Date") {
     return (
       <div className={styles.filterCriteriaOptionsContainer}>
         <DateSelect addTag={addTag} />
@@ -151,7 +186,9 @@ const FilterCriteriaOptions = ({
               onClick={() => addTag({ filterCriteria, value: option })}
               key={option}
               className={`${styles.filterCriteriaOptionsContainer__option} ${
-                memoizedIsTagExist(filterCriteria, option) ? styles.filterCriteriaOptionsContainer__option__active : ""
+                memoizedIsTagExist(filterCriteria, option)
+                  ? styles.filterCriteriaOptionsContainer__option__active
+                  : ""
               }`}
             >
               {option}
@@ -172,7 +209,13 @@ const FilterHeader = ({ onClose }: FilterHeaderProps) => {
     <div className={styles.participantFilterCriteria__headerContainer}>
       <div className={styles.participantFilterCriteria__header}>
         <div className={styles.participantFilterCriteria__header__leftSide}>
-          <IconButton icon={faFilter} variant="fade" size={36} iconSize={24} iconColor="#fe5d1f" />
+          <IconButton
+            icon={faFilter}
+            variant="fade"
+            size={36}
+            iconSize={24}
+            iconColor="#fe5d1f"
+          />
           <p className={styles.participantFilterCriteria__title}>Filters</p>
         </div>
         <IconButton

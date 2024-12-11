@@ -1,8 +1,11 @@
 .meetup {
   position: relative;
-  video {
-    height: 100%;
-    width: 100%;
-    object-fit: cover;
-  }
+  height: 100vh;
+  width: 100%;
+  // padding: 1rem 0;
+  // video {
+  //   height: 100%;
+  //   width: 100%;
+  //   object-fit: contain;
+  // }
 }

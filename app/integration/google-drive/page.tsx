@@ -18,6 +18,7 @@ const GoogleDriveIntegration = () => {
           "/google-drive/auth/session",
           {
             code,
+            appId: sessionStorage.getItem("appSettingId"),
           },
           {
             headers: {
@@ -27,9 +28,9 @@ const GoogleDriveIntegration = () => {
         );
 
         const message: FrameMessage = {
-          type: "Google_Drive",
+          type: "Notion",
           success: true,
-          data: { token: response.data.data.appName },
+          data: response.data.data,
           error: null,
         };
 
@@ -43,7 +44,7 @@ const GoogleDriveIntegration = () => {
         };
         window.opener.postMessage(message, window.location.origin);
       }
-      // window.close();
+      window.close();
     };
     if (code) {
       exchangeCodeForToken(code);

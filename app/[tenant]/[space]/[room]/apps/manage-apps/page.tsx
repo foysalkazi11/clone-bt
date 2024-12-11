@@ -11,18 +11,18 @@ import React, { Fragment, useCallback, useState } from "react";
 import styles from "./page.module.scss";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
-import useGoogleDrive from "hooks/api/apps/google-drive/useGoogleDrive";
-import useNotion from "hooks/api/apps/notion/useNotion";
 import { useMutation, useQuery } from "@apollo/client";
 import {
   GET_ALL_INSTALLED_APPS,
   GET_RECOMMENDED_APPS,
   MODIFY_INSTALLED_APP,
+  UNINSTALL_APPS,
 } from "@graphql/apps.graphql";
 
 import { useSpace } from "context/Space.context";
 import useInstallApps from "../[app]/hooks/useInstallApps";
 import { InstalledAppsQuery } from "@type/graphql";
+import Link from "next/link";
 
 const ManageApps = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -37,12 +37,17 @@ const ManageApps = () => {
             page: routes.library.apps,
           })
         }
+        searchboxProps={{
+          value: searchTerm,
+          onChange: (e) => setSearchTerm(e.target.value.trim()),
+          onReset: () => setSearchTerm(""),
+        }}
       >
-        <Searchbox
+        {/* <Searchbox
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value.trim())}
           onReset={() => setSearchTerm("")}
-        />
+        /> */}
       </Actionbar>
       <section className={styles.wrapper}>
         <InstalledApps />
@@ -62,11 +67,16 @@ const InstalledApps = () => {
       },
     },
   });
+
+  const navigate = useNavigation();
   const [modifyApp] = useMutation(MODIFY_INSTALLED_APP);
+  const [uninstallApp] = useMutation(UNINSTALL_APPS, {
+    refetchQueries: [GET_ALL_INSTALLED_APPS, GET_RECOMMENDED_APPS],
+  });
 
   if (data?.getAllInstalledApps.length === 0) return null;
 
-  const onToggleActive = (isOn: boolean, appId: string) => {
+  const onToggleActive = (isOn: boolean, appId: string, installedApp: App) => {
     modifyApp({
       variables: {
         input: {
@@ -84,6 +94,69 @@ const InstalledApps = () => {
             isTurnedOn: () => isOn,
           },
         });
+        cache.updateQuery(
+          {
+            query: GET_ALL_INSTALLED_APPS,
+            variables: {
+              input: {
+                spaceId: id,
+                filterOnlyActiveOnes: true,
+              },
+            },
+          },
+          (data) => {
+            if (!data) return;
+            let newApps: App[] = [];
+            if (isOn) {
+              newApps = [...data?.getAllInstalledApps, installedApp];
+            } else {
+              newApps = data?.getAllInstalledApps.filter(
+                (app) => app._id !== appId,
+              );
+            }
+            return {
+              ...data,
+              getAllInstalledApps: newApps,
+            };
+          },
+        );
+      },
+    });
+  };
+
+  const onDeleteApp = (appSettingId: string) => {
+    uninstallApp({
+      variables: {
+        appSettingId: appSettingId,
+      },
+      update: (cache) => {
+        cache.modify({
+          id: `ApplicationSetting:${appSettingId}`,
+          fields: {
+            isTurnedOn: () => false,
+            isInstalled: () => false,
+          },
+        });
+        cache.updateQuery(
+          {
+            query: GET_ALL_INSTALLED_APPS,
+            variables: {
+              input: {
+                spaceId: id,
+                filterOnlyActiveOnes: true,
+              },
+            },
+          },
+          (data) => {
+            return {
+              ...data,
+              getAllInstalledApps:
+                data?.getAllInstalledApps.filter(
+                  (app) => app._id !== appSettingId,
+                ) || [],
+            };
+          },
+        );
       },
     });
   };
@@ -92,26 +165,45 @@ const InstalledApps = () => {
     <Fragment>
       <h4>{data?.getAllInstalledApps.length} Apps Installed</h4>
       <div className={styles.wrapper__apps}>
-        {data?.getAllInstalledApps.map(({ _id, appId: app, isTurnedOn }) => (
-          <article key={app._id} className={styles.installed}>
-            <img src={app?.logo!} alt="" className={styles.installed__image} />
-            <div className={styles.installed__content}>
-              <h3>{app.name}</h3>
-              <p>{app.description}</p>
-              <div className={styles.installed__actions}>
-                <span>
-                  <IconButton icon={faTrash} />
-                  <IconButton icon={faTools} />
-                </span>
-                <Togglebutton
-                  size={40}
-                  checked={isTurnedOn || false}
-                  onChange={(e) => onToggleActive(e.target.checked, _id)}
-                />
+        {data?.getAllInstalledApps.map((installedApp) => {
+          const { _id, appId: app, isTurnedOn } = installedApp;
+          return (
+            <article key={app._id} className={styles.installed}>
+              <img
+                src={app?.logo!}
+                alt=""
+                className={styles.installed__image}
+              />
+              <div className={styles.installed__content}>
+                <h3>{app.name}</h3>
+                <p>{app.description}</p>
+                <div className={styles.installed__actions}>
+                  <span>
+                    <IconButton
+                      icon={faTrash}
+                      onClick={() => onDeleteApp(_id)}
+                    />
+                    <Link
+                      href={navigate.toSpace({
+                        page: routes.library.apps,
+                        extension: [app.slug, "configure"],
+                      })}
+                    >
+                      <IconButton icon={faTools} />
+                    </Link>
+                  </span>
+                  <Togglebutton
+                    size={40}
+                    checked={isTurnedOn || false}
+                    onChange={(e) =>
+                      onToggleActive(e.target.checked, _id, installedApp)
+                    }
+                  />
+                </div>
               </div>
-            </div>
-          </article>
-        ))}
+            </article>
+          );
+        })}
       </div>
     </Fragment>
   );
@@ -159,54 +251,6 @@ const RecommendedApps = () => {
         ))}
       </div>
     </Fragment>
-  );
-};
-
-const GoogleDrive = () => {
-  const onOpenDrive = useGoogleDrive();
-  return (
-    <Fragment>
-      <article className={styles.recommended}>
-        <img
-          src={GOOGLE_DRIVE.image}
-          alt=""
-          className={styles.recommended__image}
-        />
-        <div className={styles.recommended__content}>
-          <h3>{GOOGLE_DRIVE.name}</h3>
-          <p>{GOOGLE_DRIVE.description}</p>
-          <div className={styles.recommended__actions}>
-            <IconButton
-              icon={faPlus}
-              variant="secondary"
-              size={30}
-              onClick={onOpenDrive}
-            />
-          </div>
-        </div>
-      </article>
-    </Fragment>
-  );
-};
-
-const Notion = () => {
-  const onAddNotionAccount = useNotion();
-  return (
-    <article className={styles.recommended}>
-      <img src={NOTION.image} alt="" className={styles.recommended__image} />
-      <div className={styles.recommended__content}>
-        <h3>{NOTION.name}</h3>
-        <p>{NOTION.description}</p>
-        <div className={styles.recommended__actions}>
-          <IconButton
-            icon={faPlus}
-            variant="secondary"
-            size={30}
-            onClick={onAddNotionAccount}
-          />
-        </div>
-      </div>
-    </article>
   );
 };
 

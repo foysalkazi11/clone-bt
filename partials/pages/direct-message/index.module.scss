@@ -1,0 +1,14 @@
+@import "mixins";
+
+.actions {
+  @include flex(between);
+  color: var(--foreground);
+  padding: 1rem 3rem;
+  & > button {
+    color: var(--foreground);
+    > svg {
+      color: var(--foreground);
+      margin-right: 5px;
+    }
+  }
+}

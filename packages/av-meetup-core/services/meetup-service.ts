@@ -4,22 +4,25 @@ import {
   ApolloLink,
   createHttpLink,
   InMemoryCache,
+  split,
 } from "@apollo/client";
 import { setContext } from "@apollo/client/link/context";
 
 import {
   AddParticipantInput,
   AVMeetup,
+  AVMeetupWithSession,
   AVParticipant,
-  FilterOptionsInput,
+  ChangeLayoutInput,
   CreateMeetupInput,
+  FilterOptionsInput,
+  KickParticipantInput,
   MeetupUpdateInput,
   ParticipantInput,
-  UpdateParticipantRoleInput,
-  KickParticipantInput,
-  ChangeLayoutInput,
+  PauseMeetupParticipantInput,
   PinSpeakerInput,
   UnpinSpeakerInput,
+  UpdateParticipantRoleInput,
 } from "../types";
 
 import {
@@ -38,24 +41,49 @@ import {
   EXIT_FOR_ALL,
   ExitForAllResponse,
   ExitForAllVariables,
+  GET_MEETUP,
   GET_MEETUPS,
   GET_PARTICIPANT,
+  GetMeetupResponse,
   GetMeetupsResponse,
   GetMeetupsVariables,
+  GetMeetupVariables,
   GetParticipantResponse,
   GetParticipantVariables,
   JOIN_MEETUP,
+  JOIN_PEEK,
   JoinMeetupResponse,
   JoinMeetupVariables,
+  JoinPeekResponse,
+  JoinPeekVariables,
+  KICK_PARTICIPANT,
+  KickParticipantResponse,
+  KickParticipantVariables,
   LIST_PARTICIPANTS,
   ListParticipantResponse,
   ListParticipantVariables,
+  MEETUP_CREATED_SUBSCRIPTION,
+  MEETUP_DELETED_SUBSCRIPTION,
+  MEETUP_REMINDER_SUBSCRIPTION,
+  MEETUP_UPDATED_SUBSCRIPTION,
+  MeetupCreatedResponse,
+  MeetupDeletedResponse,
+  MeetupReminderResponse,
+  MeetupSubscriptionVariables,
+  MeetupUpdatedResponse,
+  PAUSE_MEETUP_PARTICIPANT,
+  PauseMeetupParticipantResponse,
+  PauseMeetupParticipantVariables,
   PIN_SPEAKER,
   PinSpeakerResponse,
   PinSpeakerVariables,
   REMOVE_PARTICIPANT,
   RemoveParticipantResponse,
   RemoveParticipantVariables,
+  SESSION_ENDED_SUBSCRIPTION,
+  SESSION_STARTED_SUBSCRIPTION,
+  SessionEndedResponse,
+  SessionStartedResponse,
   UNPIN_SPEAKER,
   UnpinSpeakerResponse,
   UnpinSpeakerVariables,
@@ -66,18 +94,17 @@ import {
   UpdateParticipantRoleResponse,
   UpdateParticipantRoleVariables,
 } from "../schemas";
-import {
-  KICK_PARTICIPANT,
-  KickParticipantResponse,
-  KickParticipantVariables,
-} from "@av-meetup-core/schemas/kick-participant.graphql";
-import {
-  JOIN_PEEK,
-  JoinPeekResponse,
-  JoinPeekVariables,
-} from "@av-meetup-core/schemas/join-peek.graphql";
+import { WebSocketLink } from "@apollo/client/link/ws";
+import { getMainDefinition } from "@apollo/client/utilities";
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
+
+const wsServiceURL = new URL(
+  serviceURL.href.replace(
+    /^https?/,
+    serviceURL.protocol === "https:" ? "wss" : "ws",
+  ),
+);
 
 export class MeetupService {
   private readonly httpLink = createHttpLink({ uri: serviceURL.href });
@@ -90,9 +117,31 @@ export class MeetupService {
       },
     };
   });
+  private readonly wsLink = new WebSocketLink({
+    uri: wsServiceURL.href,
+    options: {
+      reconnect: true,
+      connectionParams: {
+        cognito: this.token,
+        tenant_id: this.tenantId,
+      },
+    },
+  });
+
+  private readonly link = split(
+    ({ query }) => {
+      const definition = getMainDefinition(query);
+      return (
+        definition.kind === "OperationDefinition" &&
+        definition.operation === "subscription"
+      );
+    },
+    this.wsLink, // Use wsLink for subscriptions
+    ApolloLink.from([this.authLink, this.httpLink]), // Use HTTP link for queries/mutations
+  );
 
   readonly client = new ApolloClient({
-    link: ApolloLink.from([this.authLink, this.httpLink]),
+    link: this.link,
     cache: new InMemoryCache(),
     credentials: "include",
   });
@@ -119,7 +168,6 @@ export class MeetupService {
         mutation: JOIN_MEETUP,
         variables: { id, spaceId },
       });
-
       if (response.data) {
         return response.data.joinMeetup;
       }
@@ -270,6 +318,21 @@ export class MeetupService {
     }
   }
 
+  async getMeetup(id: string): Promise<AVMeetup> {
+    try {
+      const response = await this.client.query<
+        GetMeetupResponse,
+        GetMeetupVariables
+      >({
+        query: GET_MEETUP,
+        variables: { id },
+      });
+      return response.data.getMeetup;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
   async updateParticipantRole(
     data: UpdateParticipantRoleInput,
   ): Promise<AVMeetup> {
@@ -287,18 +350,16 @@ export class MeetupService {
     }
   }
 
-  async exitForAll(
-    meetupId: string,
-  ): Promise<ExitForAllResponse["exitForAll"]> {
+  async exitForAll(meetupId: string): Promise<AVMeetup> {
     try {
       const response = await this.client.mutate<
         ExitForAllResponse,
         ExitForAllVariables
       >({
         mutation: EXIT_FOR_ALL,
-        variables: { meetupId }, // Ensure you are passing meetupId
+        variables: { meetupId },
       });
-      console.log(response.data!.exitForAll); // Corrected case to exitForAll
+      console.log(response.data!.exitForAll);
       return response.data!.exitForAll;
     } catch (error) {
       throw new ApolloError(error as ApolloError);
@@ -338,6 +399,23 @@ export class MeetupService {
     }
   }
 
+  async pauseMeetupParticipant(
+    data: PauseMeetupParticipantInput,
+  ): Promise<AVMeetup> {
+    try {
+      const response = await this.client.mutate<
+        PauseMeetupParticipantResponse,
+        PauseMeetupParticipantVariables
+      >({
+        mutation: PAUSE_MEETUP_PARTICIPANT,
+        variables: { data },
+      });
+      return response.data!.pauseMeetupParticipant;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
   async pinSpeaker(data: PinSpeakerInput): Promise<AVMeetup> {
     try {
       const response = await this.client.mutate<
@@ -366,5 +444,135 @@ export class MeetupService {
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }
+  }
+
+  async onMeetupCreated(
+    callback: (meetup: AVMeetup) => void,
+    variables?: MeetupSubscriptionVariables,
+  ): Promise<void> {
+    this.client
+      .subscribe<MeetupCreatedResponse, MeetupSubscriptionVariables>({
+        query: MEETUP_CREATED_SUBSCRIPTION,
+        variables: variables || {},
+      })
+      .subscribe({
+        next(response) {
+          console.log("Subscription received data:", response);
+          if (response.data) {
+            callback(response.data.meetupCreated);
+          }
+        },
+        error(err) {
+          console.error("Subscription error:", err);
+        },
+      });
+  }
+
+  async onMeetupUpdated(
+    callback: (meetup: AVMeetup) => void,
+    variables?: MeetupSubscriptionVariables,
+  ): Promise<void> {
+    this.client
+      .subscribe<MeetupUpdatedResponse>({
+        query: MEETUP_UPDATED_SUBSCRIPTION,
+        variables: variables || {},
+      })
+      .subscribe({
+        next(response) {
+          console.log("Subscription received data:", response);
+          if (response.data) {
+            callback(response.data.meetupUpdated);
+          }
+        },
+        error(err) {
+          console.error("Subscription error:", err);
+        },
+      });
+  }
+
+  async onMeetupDeleted(
+    callback: (meetup: AVMeetup) => void,
+    variables?: MeetupSubscriptionVariables,
+  ): Promise<void> {
+    this.client
+      .subscribe<MeetupDeletedResponse>({
+        query: MEETUP_DELETED_SUBSCRIPTION,
+        variables: variables || {},
+      })
+      .subscribe({
+        next(response) {
+          console.log("Subscription received data:", response);
+          if (response.data) {
+            callback(response.data.meetupDeleted);
+          }
+        },
+        error(err) {
+          console.error("Subscription error:", err);
+        },
+      });
+  }
+
+  async onMeetupReminder(
+    callback: (meetup: AVMeetup) => void,
+    variables?: MeetupSubscriptionVariables,
+  ): Promise<void> {
+    this.client
+      .subscribe<MeetupReminderResponse>({
+        query: MEETUP_REMINDER_SUBSCRIPTION,
+        variables: variables || {},
+      })
+      .subscribe({
+        next(response) {
+          console.log("Subscription received data:", response);
+          if (response.data) {
+            callback(response.data.meetupReminder);
+          }
+        },
+        error(err) {
+          console.error("Subscription error:", err);
+        },
+      });
+  }
+
+  async onSessionStart(
+    callback: (data: AVMeetupWithSession) => void,
+    variables?: MeetupSubscriptionVariables,
+  ): Promise<void> {
+    this.client
+      .subscribe<SessionStartedResponse>({
+        query: SESSION_STARTED_SUBSCRIPTION,
+        variables: variables || {},
+      })
+      .subscribe({
+        next(response) {
+          if (response.data) {
+            callback(response.data.sessionStarted);
+          }
+        },
+        error(err) {
+          console.error("Subscription error:", err);
+        },
+      });
+  }
+
+  async onSessionEnd(
+    callback: (data: AVMeetupWithSession) => void,
+    variables?: MeetupSubscriptionVariables,
+  ): Promise<void> {
+    this.client
+      .subscribe<SessionEndedResponse>({
+        query: SESSION_ENDED_SUBSCRIPTION,
+        variables: variables || {},
+      })
+      .subscribe({
+        next(response) {
+          if (response.data) {
+            callback(response.data.sessionEnded);
+          }
+        },
+        error(err) {
+          console.error("Subscription error:", err);
+        },
+      });
   }
 }

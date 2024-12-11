@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Fragment } from "react";
 import { Client } from "@notionhq/client";
 import { NotionCompatAPI } from "notion-compat";
 import { headers } from "next/headers";
@@ -14,6 +14,7 @@ import "prismjs/themes/prism-tomorrow.css";
 import "katex/dist/katex.min.css";
 import axios from "library/axios";
 import { useUser } from "context/Auth.context";
+import Header from "./partials/Header";
 
 interface NotionEmbedProps {
   searchParams: {
@@ -26,21 +27,27 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
   const headersList = headers();
   const token = headersList.get("token");
 
-  if (!workspace || !page) return null;
-
-  const data = await axios.get("notion/token", {
-    headers: {
-      Authorization: token,
-      "x-service-app-id": workspace,
-    },
-  });
-  const notionToken = data.data.data.token;
-  const notion = new NotionCompatAPI(new Client({ auth: notionToken }));
-  const recordMap = await notion.getPage(page);
+  let recordMap = null;
+  try {
+    if (!workspace || !page) throw new Error("Missing workspace or page");
+    const data = await axios.get("notion/token", {
+      headers: {
+        Authorization: token,
+        "x-service-account-id": workspace,
+      },
+    });
+    const notionToken = data.data.data.token;
+    console.log({ notionToken, page, workspace });
+    const notion = new NotionCompatAPI(new Client({ auth: notionToken }));
+    recordMap = await notion.getPage(page);
+  } catch (error) {
+    console.log(error);
+  }
   return (
-    <section style={{ overflow: "auto" }}>
-      <Preview pageId={page} notionToken={notionToken} recordMap={recordMap} />
-    </section>
+    <Fragment>
+      <Header pageId={page} workspace={workspace} />
+      <Preview recordMap={recordMap} />
+    </Fragment>
   );
 };
 

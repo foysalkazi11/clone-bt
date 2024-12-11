@@ -15,6 +15,8 @@ import {
   addDirectMessageToThread,
 } from "@graphql/cache/_message";
 import { useParams } from "next/navigation";
+import { uniqueId } from "lodash";
+import isEmpty from "../utils/isEmpty";
 
 interface IUsePost {
   selected: TSelectedMessage;
@@ -66,11 +68,12 @@ const usePostMessage = (onReset: () => void, data: IUsePost) => {
 
   const handlePost = useCallback(
     async (content: MessageContent, editId: string) => {
+      if (isEmpty(content)) return;
       const createdAt = getTimestamp();
       const optimisticPost: DirectMessageFragment = {
         __typename: "Message",
         createdAt,
-        _id: "UNKNOWN" + createdAt,
+        _id: uniqueId(),
         content: content.content,
         files: [],
         links: [],
@@ -129,20 +132,19 @@ const usePostMessage = (onReset: () => void, data: IUsePost) => {
       onReset();
     },
     [
-      selected.sibling,
-      selected.parent?._id,
+      selected,
       id,
       name,
-      receiver,
-      spaceId,
-      roomSlug,
+      chatId,
       onReset,
       editMessage,
       postMessage,
+      receiver,
       mediaId,
       blogId,
       meetup,
-      chatId,
+      spaceId,
+      roomSlug,
     ],
   );
   return handlePost;

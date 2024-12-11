@@ -292,7 +292,11 @@ const Comments = ({
           {loading && data?.listMessagesForSpace.nextToken && <PostSkeleton />}
         </div>
         <div className={styles.messagePanelContainer__editor}>
-          <MessageForm ref={editorRef} onClick={handlePost} />
+          <MessageForm
+            ref={editorRef}
+            placeholder={`Comment on ${info.mediaInfoProps.name}`}
+            onClick={handlePost}
+          />
         </div>
       </div>
     </div>

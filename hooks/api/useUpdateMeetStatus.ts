@@ -1,22 +1,28 @@
-import { useMutation } from "@apollo/client";
+import { ApolloCache, useMutation } from "@apollo/client";
 import { EDIT_A_MEET_FOR_STREAM } from "@graphql/meetup.graphql";
-import { CreateEditMeetStreamInput, MeetStatusEnum } from "@type/graphql";
+import {
+  CreateEditMeetStreamInput,
+  EditMeetStreamInput,
+  MeetStatusEnum,
+} from "@type/graphql";
 import { useParams } from "next/navigation";
 
-const useUpdateMeetStatus = () => {
-  const { meetup } = useParams();
+const useUpdateMeetStream = () => {
   const [editAMeetForStream] = useMutation(EDIT_A_MEET_FOR_STREAM);
 
-  const handleUpdateMeetStatus = async (data: CreateEditMeetStreamInput) => {
+  const handleUpdateMeetStream = async (
+    input: EditMeetStreamInput,
+    onUpdateCache?: (cache: ApolloCache<object>, message: Message) => void,
+  ) => {
     try {
       await editAMeetForStream({
         variables: {
-          input: {
-            editId: meetup as string,
-            createEditMeetStream: {
-              ...data,
-            },
-          },
+          input,
+        },
+        update(cache, { data }) {
+          if (!data || !data?.editAMeetForStream) return;
+          //addMessageToThread(cache, data?.createMessage);
+          onUpdateCache && onUpdateCache(cache, data?.editAMeetForStream);
         },
       });
     } catch (error: any) {
@@ -24,7 +30,7 @@ const useUpdateMeetStatus = () => {
     }
   };
 
-  return handleUpdateMeetStatus;
+  return handleUpdateMeetStream;
 };
 
-export default useUpdateMeetStatus;
+export default useUpdateMeetStream;

@@ -11,7 +11,7 @@ import React from "react";
 import routes from "routes";
 
 const useJoinMeetup = () => {
-  const { actions } = useMeetup();
+  const { actions, service } = useMeetup();
   const { actions: previewActions } = usePreview();
   const { space, room, meetup } = useParams();
   const { updateUserMeetupStatus } = useMeetupContext();
@@ -47,7 +47,7 @@ const useJoinMeetup = () => {
   const handleJoinMeet = React.useCallback(async () => {
     setLoading(true);
     try {
-      previewActions.exitPreview();
+      await previewActions.exitPreview();
       await actions.joinMeetup(
         (meetup as string) || "",
         (space as string) || "",
@@ -55,9 +55,13 @@ const useJoinMeetup = () => {
       // setJoin(true);
       updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
       handleUpdateMeetStatus({
-        meetStatus: MeetStatusEnum.Started,
-        participants: [id],
+        createEditMeetStream: {
+          meetStatus: MeetStatusEnum.Started,
+          participants: [id],
+        },
+        editId: meetup as string,
       });
+      // service?.updateMeetup({ startTime: new Date() });
       setLoading(false);
     } catch (error: any) {
       setLoading(false);
@@ -75,6 +79,7 @@ const useJoinMeetup = () => {
     updateUserMeetupStatus,
     handleUpdateMeetStatus,
     id,
+    // service,
     handleRedirect,
   ]);
 

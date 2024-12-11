@@ -42,10 +42,22 @@ export const GET_APP_INFO = gql(`
   }
 `);
 
+export const GET_APP_SETTINGS_ID = gql(`
+  query AppSettingId($input: GetApplicationSettingIdInput!) {
+    getApplicationSettingId(input: $input)
+  }
+`);
+
 export const MODIFY_INSTALLED_APP = gql(`
   mutation UpdateAnApplicationSettingForUser($input: EditApplicationSetting!) {
     updateAnApplicationSettingForUser(input: $input) {
       ...ApplicationSetting
     }
+  }
+`);
+
+export const UNINSTALL_APPS = gql(`
+  mutation DeleteAnApplicationForUser($appSettingId: String!) {
+    deleteAnApplicationForUser(appSettingId: $appSettingId)
   }
 `);

@@ -10,6 +10,8 @@ import getTimestamp from "utils/date/getTimestamp";
 import { useRoom } from "context/Room.context";
 import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 import useUpdateCacheMessage from "./useUpdateCacheMessage";
+import { uniqueId } from "lodash";
+import isEmpty from "@atomic/templates/messages/thread/utils/isEmpty";
 
 interface IUsePost {
   selected: TSelectedMessage;
@@ -50,10 +52,11 @@ const usePostMessage = (
 
   const handlePost = useCallback(
     async (content: MessageContent, editId: string) => {
+      if (isEmpty(content)) return;
       const createdAt = getTimestamp();
       const optimisticPost: Message = {
         __typename: "Message",
-        _id: "UNKNOWN" + createdAt,
+        _id: uniqueId(),
         space: spaceId,
         content: content.content,
         senderId: id,

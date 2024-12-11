@@ -298,7 +298,12 @@ export const InviteForm = ({
 
             {role?.length ? (
               <div className={styles.suggestionInputContainer__userRole}>
-                <Dropdown name="role" options={role} label="Role" />
+                <Dropdown
+                  name="role"
+                  options={role}
+                  label="Role"
+                  showPlaceholderLabel={false}
+                />
               </div>
             ) : null}
             <Button

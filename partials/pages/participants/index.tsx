@@ -18,19 +18,38 @@ import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import useDebounce from "hooks/useDebounce";
 import Link from "next/link";
 import Icon from "@atomic/atoms/Icon/Icon.component";
+import Modal, { ModalProps } from "@atomic/molecules/Modal/Modal.component";
+import MentionInput from "@atomic/organism/Mention/Mention.component";
+import { useLazyQuery, useQuery } from "@apollo/client";
+import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
+import {
+  CHECK_CONVERSATION_EXISTENCE,
+  GET_CHAT_USERS,
+} from "@graphql/direct-message.graphql";
+import useStartConversation from "hooks/api/direct-message/useStartConversation";
+import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
+import { set } from "lodash";
+import { ChatHistoryEnum } from "@type/graphql";
+import useNavigation from "hooks/useNavigation";
+import AddGroup from "@atomic/organism/AddGroup/AddGroup.component";
 
 type Panels = "ParticipantList" | "InviteParticipant";
 
-const ParticipantsPage = ({ params, searchParams }: PageProps) => {
+const ParticipantsPage = ({
+  params,
+  searchParams,
+  children,
+}: PageProps & { children?: React.ReactNode }) => {
   const [panel, setPanel] = useState<Panels>("ParticipantList");
   const [searchTerm, setSearchTerm] = useState("");
+  const [showAddParticipant, setShowAddParticipant] = useState(false);
 
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
 
   const router = useRouter();
   const pathname = usePathname();
   const { slug: roomId = "", isRoom, isPrivate } = useRoom();
-  const profile = params?.profile || searchParams?.["chatId"];
+  const profile = params?.profile ?? searchParams?.profile;
 
   const updatePanel = (panel: Panels) => {
     setPanel(panel);
@@ -60,9 +79,12 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
   );
 
   const isPrivateRoom = roomId && isPrivate;
-
   return (
     <Fragment>
+      <AddGroup
+        show={showAddParticipant}
+        hideModal={() => setShowAddParticipant(false)}
+      />
       <Actionbar title="Participants">
         {/* {panel === "ParticipantList" && inviteUserBtn} */}
         {!profile &&
@@ -75,18 +97,14 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
             icon={faTimes}
           />
         )}
-        {}
-        {/* {panel !== "InviteParticipant" && (
-          <Searchbox
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            onReset={() => setSearchTerm("")}
-          />
-        )} */}
         {profile && (
-          <Link href={`${pathname}/invite`} className="mr-10">
-            <IconButton icon={faUserPlus} variant="outline" />
-          </Link>
+          <IconButton
+            icon={faUserPlus}
+            variant="outline"
+            onClick={() => {
+              setShowAddParticipant(true);
+            }}
+          />
         )}
       </Actionbar>
       <div className={styles.wrapper}>

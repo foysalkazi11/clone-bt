@@ -34,14 +34,14 @@ const ContentPreview = (props: ContentPreviewProps) => {
         {
           FILE_TYPE_ICONS[
             content.mediaType === MediaTypeEnum.File
-              ? content.type ?? "unknown"
+              ? (content.type ?? "unknown")
               : content.mediaType
           ]
         }
       </Icon>
       <div>
-        <h4>{content.name} </h4>
-        <p>{content.type?.toUpperCase()}</p>
+        {/* <h4>{getContentName(content.name, content.url)}</h4> */}
+        <h4>{content.name}</h4>?<p>{content.type?.toUpperCase()}</p>
       </div>
       {content.loading ? (
         <Spinner size={16} variant="primary" className={styles.loader} />

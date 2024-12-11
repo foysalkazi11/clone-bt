@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { Drawer } from "vaul";
 
 import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
@@ -24,7 +24,7 @@ import { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import { useRoom } from "context/Room.context";
 import { useQuery } from "@apollo/client";
 import { Streams } from "@atomic/organism/Streams/Streams.component";
-import { MessageParams } from "@atomic/organism/Threads/types";
+
 import OptionDrawer from "@atomic/organism/Threads/partials/Options.component";
 import { GET_MESSAGE_STREAM } from "@graphql/direct-message.graphql";
 import useReaction from "./hooks/useReaction";
@@ -32,25 +32,29 @@ import useCopyMessage from "./hooks/useCopyMessage";
 import useDelete from "./hooks/useDelete";
 import usePinMessage from "./hooks/usePin";
 import usePost from "./hooks/usePost";
-import usePagination from "./hooks/usePagination";
 import useSubscribe from "./hooks/useSubscribe";
 
 interface MessageThreadProps {
   editor?: boolean;
+  conversation?: string;
+  /** If we want to show only the reply conversation as parent */
+  parentConversation?: string;
+  /** Default selected message for handling message as parent */
+  defaultSelected?: TSelectedMessage;
+  /** */
+  adminHub?: boolean;
 }
 const MessageThread = (props: MessageThreadProps) => {
+  const { adminHub, conversation, defaultSelected } = props;
   const searchParams = useSearchParams();
-  const params = useParams();
-  const { meetup = "" } = params;
-  const chatId = searchParams.get("chatId");
-  const profile = params?.profile;
-  // console.log(params);
+  const { meetup = "", profile = "" } = useParams();
 
   const memberId = searchParams.get(SearchParams.MEMBER_ID) ?? "";
   const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
 
-  const { id, isHome } = useSpace();
-  const { roomSlug } = useRoom();
+  const { isHome } = useSpace();
+  const { name: roomName, roomSlug } = useRoom();
+  const { slug } = useTenant();
 
   // Exposing imperative editor relevant methods
   const editorRef = useRef<EditorRef>(null);
@@ -63,24 +67,44 @@ const MessageThread = (props: MessageThreadProps) => {
   // Id of the last message of previously fetched list
   const prevPosition = useRef("");
 
-  const variables: DirectMessageQueryVariables = {
-    order: MessageOrderType.Ascending,
-    nextToken: "",
-    prevToken: "",
-    space: "home",
-    room: roomSlug,
-    user: memberId,
-    messageId: messagePointer,
-    chatId: chatId || (profile as string),
-  };
+  const [selected, setSelected] = useState(DEFAULT_SELECTED);
+
+  const conversationId =
+    conversation || searchParams.get("chatId") || (profile as string) || "";
+
+  const variables: DirectMessageQueryVariables = useMemo(
+    () => ({
+      order: MessageOrderType.Ascending,
+      nextToken: "",
+      prevToken: "",
+      space: "home",
+      room: roomSlug,
+      user: memberId,
+      messageId: messagePointer,
+      chatId: conversationId,
+      parentId: defaultSelected?.parent?._id || "",
+      isAdminList: adminHub,
+    }),
+    [
+      adminHub,
+      conversationId,
+      defaultSelected?.parent?._id,
+      memberId,
+      messagePointer,
+      roomSlug,
+    ],
+  );
 
   const { data, loading, fetchMore, subscribeToMore, client } = useQuery(
     GET_MESSAGE_STREAM,
     {
       variables,
-      skip: (profile as string) === "" || chatId === "",
+      // skip: variables.chatId === "" && variables.parentId === "",
       notifyOnNetworkStatusChange: true,
       onCompleted(data) {
+        if (defaultSelected) {
+          setSelected(defaultSelected);
+        }
         /**
          * To navigate to the pointed message at the first page render
          * After displaying the message by scrollIntoView from the first page the pagination should work as it is
@@ -110,18 +134,19 @@ const MessageThread = (props: MessageThreadProps) => {
     },
   );
 
-  const [hero, setHero] = useState(true);
-  const [selected, setSelected] = useState(DEFAULT_SELECTED);
   const [showDrawer, setShowDrawer] = useState(false);
   const [showEditor, setShowEditor] = useState(false);
 
   const onSubscribe = useSubscribe(subscribeToMore);
-  const { topRef, bottomRef } = usePagination(
-    data!,
-    loading,
-    fetchMore,
-    prevPosition,
-  );
+  // const { topRef, bottomRef } = usePagination(
+  //   data!,
+  //   loading,
+  //   fetchMore,
+  //   prevPosition,
+  // );
+
+  const bottomRef = useRef<HTMLDivElement | null>(null);
+  const topRef = useRef<HTMLDivElement | null>(null);
 
   const posts = data?.listDirectMessagesForAUser.items || [];
 
@@ -169,37 +194,20 @@ const MessageThread = (props: MessageThreadProps) => {
   const onDeleteMessage = useDelete();
   const onReactMessage = useReaction();
   const onPinMessage = usePinMessage();
-  const onPostMessage = usePost(
-    handleReset,
-    {
-      selected,
-      receiver: (profile as string) || (chatId as string),
-      memberId,
-      messagePointer,
-      meetup: meetup as string,
-      chatId: chatId || (profile as string),
-    },
-    // variables,
-  );
+  const onPostMessage = usePost(handleReset, {
+    selected,
+    receiver: conversationId,
+    memberId,
+    messagePointer,
+    meetup: meetup as string,
+    chatId: conversationId,
+  });
 
   const modal = useModal();
   const onHideDrawer = () => {
     setShowDrawer(false);
     setSelected(DEFAULT_SELECTED);
   };
-
-  // const userInfo =
-  //   receiverId === id
-  //     ? {
-  //         _id: senderId,
-  //         displayName: senderInfo?.displayName,
-  //         image: "",
-  //       }
-  //     : {
-  //         _id: receiverId,
-  //         displayName: receiverInfo?.displayName,
-  //         image: "",
-  //       };
 
   return (
     <Drawer.Root
@@ -208,11 +216,7 @@ const MessageThread = (props: MessageThreadProps) => {
       onRelease={onHideDrawer}
     >
       <Viewer {...modal} />
-      <div
-        ref={wrapperRef}
-        className={styles.feed__content}
-        onScroll={() => setHero(false)}
-      >
+      <div ref={wrapperRef} className={styles.feed__content}>
         {loading && data?.listDirectMessagesForAUser.prevToken && (
           <PostSkeleton />
         )}
@@ -243,11 +247,14 @@ const MessageThread = (props: MessageThreadProps) => {
           <PostSkeleton />
         )}
       </div>
-      {(profile !== "" || chatId !== "") && (
-        <div className={`${styles.feed__editor}`}>
-          <MessageForm ref={editorRef} onClick={onPostMessage} />
-        </div>
-      )}
+      <div className={`${styles.feed__editor}`}>
+        <MessageForm
+          ref={editorRef}
+          placeholder={`Message`}
+          draftKeys={[slug, conversationId]}
+          onClick={onPostMessage}
+        />
+      </div>
       <OptionDrawer
         selected={selected}
         onHide={onHideDrawer}

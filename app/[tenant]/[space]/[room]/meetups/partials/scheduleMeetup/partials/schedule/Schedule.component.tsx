@@ -1,210 +1,419 @@
-import React from "react";
-import styles from "../../ScheduleMeetup.module.scss";
-import { z } from "zod";
-import { FormProvider, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import React, { useEffect } from "react";
+import styles from "./Schedule.module.scss";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import Button from "@atomic/atoms/Button/Button.component";
 import {
   AVMeetupDaysEnum,
   AVMeetupIntervalEnum,
-  AVMeetupType,
 } from "@av-meetup-core/enums/meetup-type";
 import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
-import notification from "@atomic/atoms/Notification.component";
-import { CreateMeetupInput } from "@av-meetup-core/types";
-import {
-  MeetForStreamInput,
-  MeetUsersTypeEnum,
-  MeetupTypeEnum,
-  MeetStatusEnum,
-} from "@type/graphql";
-import { MeetupNowInvitesType } from "data/spaces";
-import { useParams } from "next/navigation";
-import {
-  useToCreateNewMeetup,
-  useToCreateNewMeetupForStream,
-} from "hooks/api/meetup/useToCreateNewMeetup";
-import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
 import { MeetupPanel } from "../../../../page";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
+import { MEETUP_NOW_INVITES } from "data/spaces";
+import {
+  ScheduleMeetupType,
+  ReoccurringIntervalEnum,
+  MeetupEndPreferenceEnum,
+  MonthlyOccurOnPreferenceEnum,
+} from "../../ScheduleMeetup.component";
+import { useFormContext } from "react-hook-form";
+import MentionInput from "@atomic/organism/Mention/Mention.component";
+import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
+import SearchParticipantWithCheckbox from "@atomic/organism/Mention/SearchParticipantWithCheckbox.component";
 
-const meetupDetailsSchema = z.object({
-  meetupName: z.string().trim().min(1, { message: "Meetup Name Required" }),
-  description: z.string().optional().nullable(),
-  date: z.string().trim().min(1, { message: "Date Required" }),
-  time: z.string().trim().min(1, { message: "Time Required" }),
-  duration: z.string().trim().min(1, { message: "Duration Required" }),
-  recurring: z.nativeEnum(AVMeetupIntervalEnum),
-});
-type TMeetupDetails = z.infer<typeof meetupDetailsSchema>;
-const defaultMeetupDetails: TMeetupDetails = {
-  meetupName: "",
-  description: "",
-  date: "",
-  time: "",
-  duration: "",
-  recurring: AVMeetupIntervalEnum.Daily,
-};
+export enum Day {
+  First = "First",
+  Second = "Second",
+  Third = "Third",
+  Fourth = "Fourth",
+  Last = "Last",
+}
 
 type ScheduleMeetupProps = {
   changePanel?: (panel: MeetupPanel) => void;
+  createMeetupLoading?: boolean;
+  selectedUsers?: any[];
+  setSelectedUsers?: React.Dispatch<React.SetStateAction<any[]>>;
 };
 
-const Schedule = ({ changePanel = () => {} }: ScheduleMeetupProps) => {
-  const { space, room } = useParams();
-  const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
-  const methods = useForm({
-    defaultValues: defaultMeetupDetails,
-    resolver: zodResolver(meetupDetailsSchema),
-  });
-  const [createMeetupLoading, setCreateMeetupLoading] = React.useState(false);
-  const handleCreateNewMeetup = useToCreateNewMeetup();
-  const handleCreateMeetupForStream = useToCreateNewMeetupForStream();
-  const handleToUpdateCacheMessage = useUpdateCacheMessage();
+const Schedule = ({
+  changePanel = () => {},
+  createMeetupLoading = false,
+  selectedUsers = [],
+  setSelectedUsers = () => {},
+}: ScheduleMeetupProps) => {
+  const methods = useFormContext();
 
-  const handleCreateMeetup = async (value: TMeetupDetails) => {
-    const dataToSend: CreateMeetupInput = {
-      spaceId: (space as string) || "",
-      title: value.meetupName,
-      description: value.description || "",
-      type: AVMeetupType.Meeting,
-      everyone: true,
-      participants: [],
-      duration: parseInt(value.duration || "0") || 0,
-      startTime: new Date(value.date || new Date()),
-      recurrence: {
-        interval: capitalizeFirstLetter(
-          value.recurring,
-        ) as AVMeetupIntervalEnum,
-        intervalCount: 1,
-        endAfterOccurrence: 0,
-      },
-    };
-    try {
-      setCreateMeetupLoading(true);
-      const response = await handleCreateNewMeetup(dataToSend);
-      const isRoom = room !== "room";
-      const input: MeetForStreamInput = {
-        meetId: response.id || "",
-        name: response.title,
-        description: response.description || "",
-        // tenant: tenant as string,
-        space: space as string,
-        room: isRoom ? (room as string) : null,
-        // createdBy: userId,
-        meetUsersType: selectedUsers?.length
-          ? MeetUsersTypeEnum.SelectFromEntity
-          : MeetUsersTypeEnum.EntityType,
-        meetupType: MeetupTypeEnum.Meeting,
-        users: selectedUsers?.map((user) => user?._id),
-        meetStatus: MeetStatusEnum.Scheduled,
-      };
+  let register: any = {};
+  if (methods) {
+    register = methods.register;
+  }
+  // const scheduleMeetingTypeWatch = methods.watch("scheduleMeetingType");
+  const recurringWatch = methods.watch("recurring");
+  //const timeWatch = methods.watch("time");
+  //console.log({ recurringWatch });
 
-      await handleCreateMeetupForStream(input, handleToUpdateCacheMessage);
-      notification("success", "Meetup created successfully");
-      setCreateMeetupLoading(false);
-      changePanel("meetup");
-    } catch (error: any) {
-      notification(
-        "error",
-        error?.response?.data?.message || error?.message || "creating meetup",
-      );
-      setCreateMeetupLoading(false);
-    }
+  const handleTimeChange = (timeValue: string) => {
+    //const timeValue = event.target.value;
+    const [hours, minutes] = timeValue.split(":");
+    const hour = parseInt(hours);
+    const isAM = hour < 12;
+
+    const formattedTime = `${hour % 12 || 12}:${minutes} ${isAM ? "AM" : "PM"}`;
+    methods.setValue("time", formattedTime);
   };
+  // useEffect(() => {
+  //   if (timeWatch) {
+  //     handleTimeChange(timeWatch);
+  //   }
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, []);
+
+  const reoccurringLabel = React.useMemo(() => {
+    let tag = "";
+    switch (recurringWatch) {
+      case "daily":
+        tag = "Day(s)";
+        break;
+      case "weekly":
+        tag = "Week(s)";
+        break;
+      case "monthly":
+        tag = "Month(s)";
+        break;
+      case "yearly":
+        tag = "Year(s)";
+        break;
+
+      default:
+        break;
+    }
+    return tag;
+  }, [recurringWatch]);
 
   return (
     <div className={styles.meetups__items}>
-      <FormProvider {...methods}>
-        <form
-          className={styles.meetups__formContainer}
-          onSubmit={methods.handleSubmit(handleCreateMeetup)}
-        >
-          <Textfield label="Meetup Name" name="meetupName" />
-          <Textarea label="Description" name="description" />
-          <div className={styles.meetups__dateTimeContainer}>
+      <div className={styles.meetups__formContainer}>
+        {/* <fieldset className={styles.meetups__meetingType}>
+          <label>Meeting Type </label>
+          <RadioButton
+            // selected={scheduleMeetingTypeWatch}
+            options={[
+              {
+                id: "Once",
+                value: ScheduleMeetupType.Once,
+              },
+              {
+                id: "Reoccurring",
+                value: ScheduleMeetupType.Reoccurring,
+              },
+            ]}
+            name="scheduleMeetingType"
+          />
+        </fieldset> */}
+        <Textfield label="Meetup Name" name="meetupName" />
+        <Textarea label="Description" name="description" />
+        {/* {recurringWatch !== ReoccurringIntervalEnum.None && (
+         
+        )} */}
+        {/* <SearchParticipantWithCheckbox
+          selectedUsers={selectedUsers}
+          setSelectedUsers={setSelectedUsers}
+          showIncludeMe
+          spaceId="home"
+        /> */}
+        <div className={styles.meetups__dateTimeContainer}>
+          <Textfield
+            className={styles.meetups__dateTimeContainer__item}
+            type="date"
+            label="Date"
+            name="date"
+          />
+          <Textfield
+            className={styles.meetups__dateTimeContainer__item}
+            type="time"
+            label="Time"
+            name="time"
+            // placeholder="hh:mm AM/PM"
+          />
+          <div className={`d-flex ai-center gap-10`}>
             <Textfield
               className={styles.meetups__dateTimeContainer__item}
-              // style={{
-              //   // maxWidth: "15rem"
-              //   flex: 2,
-              // }}
-              type="date"
-              label="Date"
-              name="date"
-            />
-            <Textfield
-              className={styles.meetups__dateTimeContainer__item}
-              // style={{
-              //   // maxWidth: "14rem",
-              //   flex: 2,
-              // }}
-              type="time"
-              label="Time"
-              name="time"
-            />
-            <Textfield
-              className={styles.meetups__dateTimeContainer__item}
-              // style={{
-              //   // maxWidth: "10rem"
-              //   flex: 1,
-              // }}
               type="number"
               label="Duration"
               name="duration"
             />
-            <Dropdown
-              label="Recurring"
-              name="recurring"
-              options={Object.values(AVMeetupIntervalEnum).map((value) => ({
-                id: capitalizeFirstLetter(value),
-                value: value,
-              }))}
-              showPlaceholderLabel={false}
-            />
+            <span className={styles.meetups__dateTimeContainer__span}>
+              Mins
+            </span>
           </div>
-          <div className={styles.meetups__dateTimeContainer}>
-            {/* <Dropdown
-              label="Recurring"
-              name="recurring"
-              options={Object.values(AVMeetupIntervalEnum).map((value) => ({
-                id: capitalizeFirstLetter(value),
-                value: value,
-              }))}
-              showPlaceholderLabel={false}
-            /> */}
-            {/* <Dropdown
-              label="Repeat"
-              // name="repeat"
-              options={Object.values(AVMeetupDaysEnum).map((value) => ({
-                id: capitalizeFirstLetter(value),
-                value: value,
-              }))}
-              showPlaceholderLabel={false}
-              multiple={true}
-            /> */}
-          </div>
-          <fieldset className=" flex jc-center">
-            <Button
-              type="submit"
-              align="center"
-              variant="contained"
-              color="primary"
-              width={220}
-              disabled={createMeetupLoading}
+        </div>
+        <div className={styles.meetups__reoccurringContainer}>
+          <Dropdown
+            className={styles.meetups__reoccurringContainer__item}
+            label="Recurring"
+            name="recurring"
+            options={Object.values(ReoccurringIntervalEnum).map((value) => ({
+              id: capitalizeFirstLetter(value),
+              value: value,
+            }))}
+            showPlaceholderLabel={false}
+          />
+          {recurringWatch !== ReoccurringIntervalEnum.None && (
+            <div
+              className={`${styles.meetups__reoccurringContainer__item} d-flex ai-center jc-center gap-10`}
             >
-              {createMeetupLoading ? (
-                <Spinner variant="white" />
-              ) : (
-                "Save Meetup"
+              {recurringWatch === ReoccurringIntervalEnum.Daily && (
+                <Textfield
+                  type="number"
+                  label="Interval"
+                  name="daysInterval"
+                  min={1}
+                  max={7}
+                />
               )}
-            </Button>
-          </fieldset>
-        </form>
-      </FormProvider>
+              {recurringWatch === ReoccurringIntervalEnum.Weekly && (
+                <Textfield
+                  type="number"
+                  label="Interval"
+                  name="weeksInterval"
+                  min={1}
+                  max={7}
+                />
+              )}
+              {recurringWatch === ReoccurringIntervalEnum.Monthly && (
+                <Textfield
+                  type="number"
+                  label="Interval"
+                  name="monthsInterval"
+                  min={1}
+                  max={31}
+                />
+              )}
+              {recurringWatch === ReoccurringIntervalEnum.Yearly && (
+                <Textfield
+                  type="number"
+                  label="Interval"
+                  name="yearsInterval"
+                  min={1}
+                  max={31}
+                />
+              )}
+              {/* <Textfield
+                type="number"
+                label="Interval"
+                name="daysInterval"
+                min={1}
+              /> */}
+              <span className={`${styles.meetups__reoccurringContainer__span}`}>
+                {/* {capitalizeFirstLetter(recurringWatch)} */}
+                {reoccurringLabel}
+              </span>
+            </div>
+          )}
+        </div>
+        {recurringWatch === ReoccurringIntervalEnum.Daily && (
+          <div className={styles.meetups__monthlyOccursOnContainer}>
+            <label htmlFor="ends">Occurs on</label>
+            <Checkbox label="WorkDays" name="daysOccursOn" value={"workDays"} />
+          </div>
+        )}
+        {recurringWatch === ReoccurringIntervalEnum.Weekly && <WeekDays />}
+        {/* //monthlyOccurOnPreference */}
+        {recurringWatch === ReoccurringIntervalEnum.Monthly && (
+          <div className={styles.meetups__monthlyOccursOnContainer}>
+            <label htmlFor="ends">Occurs on</label>
+            <div
+              className={
+                styles.meetups__monthlyOccursOnContainer__monthlyOccursOnBox
+              }
+            >
+              <div
+                className={`${styles.meetups__monthlyOccursOnContainer__leftSide} d-flex ai-center jc-center gap-10`}
+              >
+                <label
+                  htmlFor={MonthlyOccurOnPreferenceEnum.ByDay}
+                  className={`${styles.custom_radio}`}
+                >
+                  <input
+                    className={`${styles.custom_radio__radioInput}`}
+                    type="radio"
+                    id={MonthlyOccurOnPreferenceEnum.ByDay}
+                    // name={MonthlyOccurOnPreferenceEnum.ByDay}
+                    value={MonthlyOccurOnPreferenceEnum.ByDay}
+                    {...register("monthlyOccurOnPreference")}
+                  />
+                  <div className={styles.custom_radio_content}></div>
+                </label>
+                <Textfield
+                  // className={styles.meetups__dateTimeContainer__item}
+                  type="number"
+                  label="Day"
+                  name="monthlyInterval"
+                />
+              </div>
+              <div
+                className={`${styles.meetups__monthlyOccursOnContainer__rightSide} d-flex ai-center jc-center gap-10`}
+              >
+                <label
+                  htmlFor={MonthlyOccurOnPreferenceEnum.ByWeek}
+                  className={`${styles.custom_radio}`}
+                >
+                  <input
+                    className={`${styles.custom_radio__radioInput}`}
+                    type="radio"
+                    id={MonthlyOccurOnPreferenceEnum.ByWeek}
+                    // name={MonthlyOccurOnPreferenceEnum.ByWeek}
+                    value={MonthlyOccurOnPreferenceEnum.ByWeek}
+                    {...register("monthlyOccurOnPreference")}
+                  />
+                  <div className={styles.custom_radio_content}></div>
+                </label>
+                <Dropdown
+                  label="Day"
+                  name="Day"
+                  options={Object.values(Day).map((value) => ({
+                    id: capitalizeFirstLetter(value),
+                    value: value,
+                  }))}
+                  showPlaceholderLabel={false}
+                />
+                <Dropdown
+                  label="Week Days"
+                  name="weekDays"
+                  options={Object.values(AVMeetupDaysEnum).map((value) => ({
+                    id: capitalizeFirstLetter(value),
+                    value: value,
+                  }))}
+                  showPlaceholderLabel={false}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+        {recurringWatch !== ReoccurringIntervalEnum.None && (
+          <div className={styles.meetups__endContainer}>
+            <label htmlFor="ends">Ends</label>
+            <div className={styles.meetups__endContainer__endBox}>
+              <div className="d-flex ai-center gap-10">
+                <label
+                  htmlFor={MeetupEndPreferenceEnum.ByDate}
+                  className={`${styles.custom_radio}`}
+                >
+                  <input
+                    className={`${styles.custom_radio__radioInput}`}
+                    type="radio"
+                    id={MeetupEndPreferenceEnum.ByDate}
+                    // name={MeetupEndPreferenceEnum.ByDate}
+                    value={MeetupEndPreferenceEnum.ByDate}
+                    {...register("meetupEndPreference")}
+                  />
+                  <div className={styles.custom_radio_content}></div>
+                </label>
+                <Textfield
+                  // className={styles.meetups__dateTimeContainer__item}
+                  type="date"
+                  label="By"
+                  name="endByDate"
+                />
+              </div>
+              <div className="d-flex ai-center gap-10">
+                {/* <RadioButton options={[""]} /> */}
+                <label
+                  htmlFor={MeetupEndPreferenceEnum.ByOccurrence}
+                  className={`${styles.custom_radio}`}
+                >
+                  <input
+                    className={`${styles.custom_radio__radioInput}`}
+                    type="radio"
+                    id={MeetupEndPreferenceEnum.ByOccurrence}
+                    // name={MeetupEndPreferenceEnum.ByOccurrence}
+                    value={MeetupEndPreferenceEnum.ByOccurrence}
+                    {...register("meetupEndPreference")}
+                  />
+                  <div className={styles.custom_radio_content}></div>
+                </label>
+                <Textfield
+                  // className={styles.meetups__dateTimeContainer__item}
+                  type="number"
+                  label="Occurrences"
+                  name="endByOccurrence"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+        {/* {recurringWatch === ReoccurringIntervalEnum.Weekly && (
+          <Dropdown
+            className={styles.meetups__dateTimeContainer__item}
+            label="Week Days"
+            name="weeklyDays"
+            options={Object.values(AVMeetupDaysEnum).map((value) => ({
+              id: capitalizeFirstLetter(value),
+              value: value,
+            }))}
+            showPlaceholderLabel={false}
+            multiple={true}
+          />
+        )} */}
+        <div className={styles.meetups__dateTimeContainer}></div>
+        <fieldset className=" flex jc-center">
+          <Button
+            type="submit"
+            align="center"
+            variant="contained"
+            color="primary"
+            width={220}
+            disabled={createMeetupLoading}
+          >
+            {createMeetupLoading ? <Spinner variant="white" /> : "Save Meetup"}
+          </Button>
+        </fieldset>
+      </div>
+    </div>
+  );
+};
+
+const WorkDays = () => {};
+
+const WeekDays = () => {
+  // const [activeWeekDays, setActiveWeekDays] = React.useState<
+  //   AVMeetupDaysEnum[]
+  // >([]);
+  const methods = useFormContext();
+  const weeksOccursOnWatch: AVMeetupDaysEnum[] = methods.watch("weeksOccursOn");
+
+  const toggleWeekDay = (day: AVMeetupDaysEnum) => {
+    let copyWeeksOccursOnWatch = [...weeksOccursOnWatch];
+    if (copyWeeksOccursOnWatch.includes(day)) {
+      copyWeeksOccursOnWatch = copyWeeksOccursOnWatch.filter((d) => d !== day);
+    } else {
+      copyWeeksOccursOnWatch = [...copyWeeksOccursOnWatch, day];
+    }
+
+    methods.setValue("weeksOccursOn", copyWeeksOccursOnWatch);
+    // setActiveWeekDays((prev) =>
+    //   prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day],
+    // );
+  };
+
+  return (
+    <div className={styles.meetups__weekDaysContainer}>
+      <label htmlFor="weekdays">Occurs on </label>
+      <div className={styles.meetups__weekDaysContainer__weekDaysBox}>
+        {Object.values(AVMeetupDaysEnum).map((day) => (
+          <div
+            key={day}
+            className={`${styles.meetups__weekDaysContainer__weekDaysSingleBox} ${weeksOccursOnWatch?.includes(day) ? styles["meetups__weekDaysContainer--activeBox"] : ""}`}
+            onClick={() => toggleWeekDay(day)}
+          >
+            {capitalizeFirstLetter(day.charAt(0))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 };

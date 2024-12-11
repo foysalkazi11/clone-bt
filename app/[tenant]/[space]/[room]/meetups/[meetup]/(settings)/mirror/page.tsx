@@ -11,6 +11,8 @@ import { useParams, useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider";
+import { usePreview } from "@av-meetup-react/contexts";
+import { usePanel } from "context/Panel.context";
 
 type MeetupPanel = "meetup" | "schedule" | "mirror";
 
@@ -41,6 +43,8 @@ const MeetupMirrorPage = () => {
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const router = useRouter();
+  const { actions } = usePreview();
+  const { toggle } = usePanel();
 
   const handleJoinMeet = async () => {
     // await actions.joinMeeting((space as string) || "");
@@ -54,29 +58,72 @@ const MeetupMirrorPage = () => {
     router.push(streamRoute);
   };
 
+  const handleCancelChanges = () => {
+    try {
+      actions.cancelPreviewChanges();
+      handleJoinMeet();
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const handleApplyPreviewChange = () => {
+    try {
+      actions.applyPreviewChanges();
+      toggle("right");
+      handleJoinMeet();
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   return (
     <React.Fragment>
-      <Actionbar title="Meetup Mirror" />
+      <Actionbar
+        title="Meetup Mirror"
+        //onCustomBack={handleCancelChanges}
+      />
 
       <div className={styles.meetupMirrorContainer}>
-        <TabMenu
+        {isMeetup && (
+          <Mirror
+            showApplyChangeButton
+            showJoinButton={false}
+            applyChanges={handleApplyPreviewChange}
+            // joinNow={handleJoinMeet}
+          />
+        )}
+
+        {/* <TabMenu
           menus={preJoinMenu}
           value={tabValue}
           setTabValue={setTabValue}
           variant="outlined"
-        >
-          <TabContent id="Mirror" value={tabValue}>
+        > */}
+        {/* <TabContent id="Mirror" value={tabValue}>
             <PreviewProvider>
             <Mirror joinNow={handleJoinMeet} />
             </PreviewProvider>
-          </TabContent>
-          <TabContent id="Peek" value={tabValue}>
+          </TabContent> */}
+        {/* <TabContent id="Peek" value={tabValue}>
             <Mirror />
           </TabContent>
-        </TabMenu>
+        </TabMenu> */}
       </div>
     </React.Fragment>
   );
 };
 
-export default MeetupMirrorPage;
+const withPreviewProvider = (Component: React.ComponentType<any>) => {
+  const WrappedComponent = (props: any) => (
+    <PreviewProvider>
+      <Component {...props} />
+    </PreviewProvider>
+  );
+
+  WrappedComponent.displayName = `withPreviewProvider(${Component.displayName || Component.name || "Component"})`;
+
+  return WrappedComponent;
+};
+
+export default withPreviewProvider(MeetupMirrorPage);

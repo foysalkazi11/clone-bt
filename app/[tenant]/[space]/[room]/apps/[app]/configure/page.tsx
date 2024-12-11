@@ -8,21 +8,25 @@ import React, { Fragment } from "react";
 import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faEllipsisV, faPlus } from "@fortawesome/pro-regular-svg-icons";
-import { faEnvelope } from "@fortawesome/pro-light-svg-icons";
+import { faEnvelope, faTrash } from "@fortawesome/pro-light-svg-icons";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import useInstallApps from "../hooks/useInstallApps";
-import { useQuery } from "@apollo/client";
-import { GET_APP_INFO } from "@graphql/apps.graphql";
+import { useLazyQuery, useQuery } from "@apollo/client";
+import { GET_APP_INFO, GET_APP_SETTINGS_ID } from "@graphql/apps.graphql";
 import { ApplicationFragment } from "@type/graphql";
-import useAccounts, { Account } from "../hooks/useAccounts";
+import useAccounts from "../hooks/useAccounts";
+import Menu from "@atomic/atoms/Menu/Menu.component";
+import axios from "library/axios";
+import { useUser } from "context/Auth.context";
+import { useParams } from "next/navigation";
 
 const ConfigureApp = ({ params }: { params: { app: string } }) => {
   const { app } = params;
   const navigation = useNavigation();
 
-  const users = useAccounts({
+  const [users, setUsers] = useAccounts({
     slug: app,
   });
   const { data, loading } = useQuery(GET_APP_INFO, {
@@ -60,7 +64,9 @@ const ConfigureApp = ({ params }: { params: { app: string } }) => {
           { label: "About", content: <About {...appData} /> },
           {
             label: "Settings",
-            content: <Settings users={users} {...appData} />,
+            content: (
+              <Settings users={users} setUsers={setUsers} {...appData} />
+            ),
           },
           { label: "Access & Security", content: <Security /> },
         ]}
@@ -98,25 +104,79 @@ const About = (props: ApplicationFragment) => {
   );
 };
 
-const Settings = (props: ApplicationFragment & { users: Account[] }) => {
-  const { users, name, slug } = props;
-  const onInstallApp = useInstallApps();
+const Settings = (
+  props: ApplicationFragment & {
+    users: Account[];
+    setUsers: Dispatch<Account[]>;
+  },
+) => {
+  const { users, setUsers, _id, name, slug } = props;
+
+  const { space, room, profile } = useParams<Params>();
+  const { id, token } = useUser();
+  const onInstallApp = useInstallApps((account) => {
+    setUsers((prev) => [...prev, account]);
+  });
+
+  const [getAppSettingsId] = useLazyQuery(GET_APP_SETTINGS_ID);
+
+  const deleteAccount = async (accountId: string) => {
+    await axios.delete("app/account", {
+      headers: {
+        Authorization: token,
+      },
+      data: {
+        userId: id,
+        accountId,
+      },
+    });
+    setUsers((prev) => prev.filter((user) => user.accountId !== accountId));
+  };
+
   return (
     <section className={styles.settings}>
       <button
         className={styles.settings__add}
-        onClick={() => onInstallApp({ name, slug })}
+        onClick={async () => {
+          const response = await getAppSettingsId({
+            variables: {
+              input: {
+                appId: _id,
+                context: {
+                  spaceId: space,
+                  roomId: room,
+                  chatId: profile,
+                },
+              },
+            },
+          });
+          onInstallApp({
+            id: response.data?.getApplicationSettingId!,
+            name,
+            slug,
+          });
+        }}
       >
         <Icon icon={faPlus} color="secondary" /> Add a {name}
       </button>
       <ul className={styles.settings__users}>
         {users.map((user) => (
-          <li key={user.appId}>
+          <li key={user.accountId}>
             <h3>
               <Icon icon={faEnvelope} color="secondary" size={20} />
               {user.appName}
             </h3>
-            <IconButton icon={faEllipsisV} />
+            <Menu
+              items={[
+                {
+                  title: "Remove",
+                  icon: faTrash,
+                  handler: () => deleteAccount(user.accountId),
+                },
+              ]}
+            >
+              <IconButton icon={faEllipsisV} />
+            </Menu>
           </li>
         ))}
       </ul>

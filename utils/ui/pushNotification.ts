@@ -5,7 +5,7 @@ interface Notification {
   data?: NotificationOptions["data"];
   /** To maintain id of the notification so that if a new notification comes with this same tag the previous one would be replaced instead of appearing on top */
   tag?: string;
-  onClick?: (data: NotificationOptions["data"]) => void;
+  onClick?: (data: NotificationOptions["data"] & { sound?: string }) => void;
 }
 
 function pushNotification(
@@ -39,13 +39,20 @@ function pushNotification(
     Notification.requestPermission().then((permission) => {
       // If the user accepts, let's create a notification
       if (permission === "granted") {
-        const instance = new Notification(title, {
-          body,
-          icon,
-          tag,
-          data,
-          ...options,
-        });
+        const instance = new Notification(
+          title,
+          //    {
+          //   body,
+          //   icon,
+          //   tag,
+          //   data,
+          //   // //@ts-ignore
+          //   // sound:
+          //   //   "https://bigtopa-bucket.s3.us-east-1.amazonaws.com/static/apple.mp3",
+          //   // vibrate: [200, 100, 200],
+          //   ...options,
+          // }
+        );
       }
     });
   }

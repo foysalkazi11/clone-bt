@@ -15,6 +15,7 @@ import {
   AccessStatus,
   FileBundleSortEnum,
   GetAllRoomsQuery,
+  InviteType,
   MediaTypeEnum,
 } from "@type/graphql";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
@@ -32,9 +33,11 @@ import useDebounce from "hooks/useDebounce";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import { faEllipsisV, faUsers } from "@fortawesome/pro-regular-svg-icons";
 import RequestAccess from "@atomic/organism/Alert/RequestAccess.component";
-import { JOIN_PRIVATE_SPACE_REQUEST } from "@graphql/space.graphql";
 import { useRouter } from "next/navigation";
-import { CANCEL_JOIN_REQUEST } from "@graphql/component/Authorization.graphql";
+import {
+  CANCEL_JOIN_REQUEST,
+  SEND_JOIN_REQUEST,
+} from "@graphql/component/Authorization.graphql";
 import TippyTooltip from "library/tippy";
 import { faInfoCircle, faLock } from "@fortawesome/pro-solid-svg-icons";
 
@@ -60,7 +63,7 @@ const RoomList = ({ showForm }: RoomListProps) => {
       input: { spaceId, filter: { searchTerm: query }, sortBy },
     },
   });
-  const [onRequestPrivate] = useMutation(JOIN_PRIVATE_SPACE_REQUEST);
+  const [onRequestPrivate] = useMutation(SEND_JOIN_REQUEST);
   const [onCancelRequest] = useMutation(CANCEL_JOIN_REQUEST);
 
   const showJoinRoomModal = (room: TRoom) => setRequestingRoom(room);
@@ -68,6 +71,7 @@ const RoomList = ({ showForm }: RoomListProps) => {
     onRequestPrivate({
       variables: {
         input: {
+          inviteType: InviteType.Room,
           spaceId: requestingRoom?.spaceId?.slug!,
           note: notes,
           roomId: requestingRoom?.slug,
@@ -93,43 +97,51 @@ const RoomList = ({ showForm }: RoomListProps) => {
     spaceId: string,
     roomId: string,
   ) => {
-    onCancelRequest({
-      variables: {
-        input: {
-          spaceId,
-          roomId,
-        },
-      },
-      update: (cache) => {
-        console.log(cacheId);
-        cache.modify({
-          id: cacheId,
-          fields: {
-            accessStatus() {
-              return AccessStatus.Request;
-            },
-          },
-        });
-      },
-    });
+    // onCancelRequest({
+    //   variables: {
+    //     inviteId: cacheId,
+    //     input: {
+    //       inviteType: InviteType.Room,
+    //       spaceId,
+    //       roomId,
+    //     },
+    //   },
+    //   update: (cache) => {
+    //     console.log(cacheId);
+    //     cache.modify({
+    //       id: cacheId,
+    //       fields: {
+    //         accessStatus() {
+    //           return AccessStatus.Request;
+    //         },
+    //       },
+    //     });
+    //   },
+    // });
   };
-
-  console.log(requestingRoom);
 
   return (
     <Fragment>
-      <Actionbar hasSearch title="Rooms">
+      <Actionbar
+        hasSearch
+        title="Rooms"
+        searchboxProps={{
+          value: searchTerm,
+          onChange: (e) => setSearchTerm(e.target.value.trim()),
+          onReset: () => setSearchTerm(""),
+        }}
+      >
         <IconButton
           className="mr-10"
           icon={faPlus}
           variant="outline"
           onClick={showForm}
         />
-        <Searchbox
+        {/* <Searchbox
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value.trim())}
           onReset={() => setSearchTerm("")}
-        />
+        /> */}
       </Actionbar>
       <RequestAccess
         name={requestingRoom?.name}
@@ -193,9 +205,8 @@ const Room = (props: RoomProps & TRoom) => {
   } = props;
 
   const onRoomEnter = () => {
-    if (accessStatus === AccessStatus.Request) {
-      onShowJoinRequest(props);
-    } else if (accessStatus === AccessStatus.Enter) {
+    if (!accessStatus) return onShowJoinRequest(props);
+    if (accessStatus === AccessStatus.Enter) {
       isMobile && toggle("right");
       router.push(
         navigation.toSpace({
@@ -230,6 +241,10 @@ const Room = (props: RoomProps & TRoom) => {
           <Menu
             items={[
               {
+                title: "Edit",
+                handler(value) {},
+              },
+              {
                 title: "Copy Room Link",
                 handler(value) {},
               },
@@ -259,7 +274,7 @@ const Room = (props: RoomProps & TRoom) => {
           <i>{participantCount}</i>
         </span>
         <button onClick={onRoomEnter}>
-          {accessStatus?.toLowerCase()}
+          {accessStatus?.toLowerCase() || "Request"}
           <Icon icon={faChevronRight} size={15} />
         </button>
       </div>

@@ -15,6 +15,8 @@ export interface MeetupRecurrenceDto {
   monthlyDate?: number;
   yearlyMonth?: number;
   yearlyDate?: number;
+  monthlyWeek?: number;
+  monthlyDay?: AVMeetupDaysEnum[];
 }
 
 export interface FilterOptionsInput {
@@ -81,7 +83,7 @@ export interface AddParticipantInput {
 
 export interface AVParticipantInput {
   email: string;
-  bigTopaId?: string;
+  userId?: string;
   role?: AVMeetupParticipantRoleType;
   image?: string;
   displayName?: string;
@@ -90,6 +92,12 @@ export interface AVParticipantInput {
 export interface ChangeLayoutInput {
   meetupId: string;
   layout: string;
+}
+
+export interface PauseMeetupParticipantInput {
+  room: string;
+  participant: string;
+  paused: boolean;
 }
 
 export interface PinSpeakerInput {

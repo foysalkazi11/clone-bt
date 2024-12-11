@@ -1,4 +1,4 @@
-import { LocalTrack, Room, Track } from "livekit-client";
+import { LocalTrack, Track } from "livekit-client";
 
 interface ActiveDeviceMap {
   microphone: string;
@@ -11,6 +11,7 @@ export interface PreviewState {
   isMicrophoneEnabled: boolean;
   activeDeviceMap: Partial<ActiveDeviceMap>;
   localTracks: LocalTrack<Track.Kind>[];
+  microphoneLevel: number;
 }
 
 export interface PreviewActions {
@@ -20,5 +21,9 @@ export interface PreviewActions {
   disableMicrophone(): void;
   switchCameraDevice(deviceId: string): void;
   switchMicrophoneDevice(deviceId: string): void;
+  switchSpeakerDevice(deviceId: string): void;
   exitPreview(): void;
+  applyPreviewChanges(): void;
+  cancelPreviewChanges(): void;
 }
+

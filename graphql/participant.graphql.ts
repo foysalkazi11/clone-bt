@@ -92,3 +92,44 @@ export const GET_USER_SPECIFIC_POST = gql(`
     }
   }
 `);
+
+export const GET_REQUESTING_PARTICIPANTS = gql(`
+  query Requests($input: GetInviteInfoInput!) {
+    getInviteInfo(input: $input) {
+      invites {
+        id: _id
+        createdAt
+        userId {
+          firstName
+          lastName
+          displayName
+          _id
+        }
+        role
+        inviteType
+        status
+        seen
+        shelfId {
+          _id
+          archiveName
+        }
+        spaceId {
+          _id
+          name
+          slug
+          spaceType
+        }
+        roomId {
+          _id
+          name
+          slug
+        }
+        mediaId {
+          _id
+          name
+        }
+      }
+      total
+    }
+  }
+`);

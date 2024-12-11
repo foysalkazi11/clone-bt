@@ -1,10 +1,9 @@
-import { useQuery } from "@apollo/client";
-import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
 import { useParams, usePathname } from "next/navigation";
 import React from "react";
 import styles from "./PastMeetups.module.scss";
 import {
   faCalendarDay,
+  faCalendarDays,
   faCameraWeb,
   faCirclePlay,
   faCommentLines,
@@ -37,13 +36,6 @@ const PastMeetups = () => {
   const pathName = usePathname();
   const navigation = useNavigation();
   const isRoom = room !== "room";
-
-  // const { data, loading } = useQuery(GET_SPACE_MESSAGES, {
-  //   variables: { getPastMeetUp: true, space: space as string },
-  // });
-  // console.log({ data });
-
-  // if (loading) return <Spinner />;
 
   const { data, loading, fetchMore, subscribeToMore } = useSpaceMessage(
     {
@@ -87,7 +79,7 @@ const PastMeetups = () => {
         icon = faCameraWeb;
         break;
       case MeetupTypeEnum.Meeting:
-        icon = faCalendarDay;
+        icon = faCalendarDays;
         break;
 
       default:
@@ -129,21 +121,31 @@ const PastMeetups = () => {
           const { meetInfo } = meet;
           return (
             <div key={meet?._id} className={styles.meetup}>
-              <div className="d-flex ai-center gap-10 pb-10">
-                <h3 className={styles.meetup__title}>{meetInfo?.name}</h3>{" "}
+              <div className="d-flex ai-center gap-5 pb-10">
+                <Icon
+                  icon={meetIcon(meetInfo?.meetupType as MeetupTypeEnum)}
+                  color="primary"
+                />
+                <h3
+                  onClick={() => navigateToStream(meet)}
+                  className={styles.meetup__title}
+                >
+                  {meetInfo?.name}
+                </h3>{" "}
               </div>
 
               <p>{meetInfo?.description}</p>
               <div className="d-flex ai-center gap-10">
                 {" "}
-                <Icon
-                  icon={meetIcon(meetInfo?.meetupType as MeetupTypeEnum)}
-                  color="primary"
-                />
                 {/* @ts-ignore */}
-                <span className={styles.meetup__timeAndDate}>
-                  {dateInfo(meetInfo?.createdAt)}
-                </span>
+                <div className="d-flex ai-center gap-5">
+                  <span className={styles.meetup__timeAndDate}>
+                    {dateInfo(meetInfo?.createdAt).slice(0, 12)}
+                  </span>{" "}
+                  <span className={styles.meetup__time}>
+                    {dateInfo(meetInfo?.createdAt).slice(12)}
+                  </span>
+                </div>
                 <MeetUpStatus
                   style={{ color: "var(--foreground-light)" }}
                   meetInfo={meetInfo}
@@ -152,12 +154,12 @@ const PastMeetups = () => {
                 {/* @ts-ignore */}
                 <ParticipantsView participants={meetInfo?.participants} />
               </div>
-              <StreamButton
+              {/* <StreamButton
                 butText="Stream"
                 icon={faCommentLines}
                 className="mt-10"
                 onClick={() => navigateToStream(meet)}
-              />
+              /> */}
             </div>
           );
         })}

@@ -1,96 +1,61 @@
 "use client";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Menu from "@atomic/atoms/Menu/Menu.component";
-import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import {
-  faBarsStaggered,
-  faEllipsisV,
-  faFolders,
-} from "@fortawesome/pro-regular-svg-icons";
-import { useUser } from "context/Auth.context";
-import { useRoom } from "context/Room.context";
-import { useSpace } from "context/Space.context";
-import { useTenant } from "context/Tenant.context";
-import { NOTION } from "data/apps";
-import { useShelves } from "hooks/api/useShelf";
-import axios from "library/axios";
-import React, { Fragment } from "react";
+import React from "react";
 import { NotionRenderer } from "react-notion-x";
-
+import styles from "../page.module.scss";
+import useNavigation from "hooks/useNavigation";
+import { useSearchParams } from "next/navigation";
+import routes from "routes";
+import Link from "next/link";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 interface PreviewProps {
-  pageId: string;
-  notionToken: string;
   recordMap: any;
 }
 const Preview = (props: PreviewProps) => {
-  const { pageId, recordMap, notionToken } = props;
-  const { id: space } = useSpace();
-  const { slug: room } = useRoom();
+  const { recordMap } = props;
+  const navigation = useNavigation();
+  const searchParams = useSearchParams();
+  const workspace = searchParams.get("workspace")!;
 
-  const { token } = useUser();
-  const { slug: tenant } = useTenant();
-
-  const shelves = useShelves();
-  if (!recordMap) return <h2>Fetching...</h2>;
-
+  if (!recordMap) return <PreviewSkeleton />;
   return (
-    <Fragment>
-      <Actionbar title={NOTION.name} image={NOTION.image} onBack={() => ""}>
-        <Menu
-          items={[
-            {
-              title: "Add to Shelf",
-              icon: faFolders,
-              submenu: shelves.map((folder) => ({
-                title: folder.archiveName,
-                icon: faFolders,
-                handler: () => {
-                  axios.post(
-                    "notion/add-shelf",
-                    {
-                      page: pageId,
-                      archiveId: folder._id,
-                    },
-                    {
-                      headers: {
-                        Authorization: token,
-                        Tenant: tenant,
-                        "x-notion-access-token": notionToken,
-                      },
-                    },
-                  );
-                },
-              })),
-            },
-            {
-              title: "Add to Stream",
-              icon: faBarsStaggered,
-              handler: () => {
-                axios.post(
-                  "notion/add-stream",
-                  {
-                    page: pageId,
-                    space,
-                    room,
-                  },
-                  {
-                    headers: {
-                      Authorization: token,
-                      Tenant: tenant,
-                      "x-notion-access-token": notionToken,
-                    },
-                  },
-                );
-              },
-            },
-          ]}
-        >
-          <IconButton icon={faEllipsisV} size={24} />
-        </Menu>
-      </Actionbar>
-      <NotionRenderer recordMap={recordMap} fullPage={true} darkMode={false} />
-    </Fragment>
+    <section className={styles.page}>
+      <NotionRenderer
+        recordMap={recordMap}
+        fullPage={true}
+        darkMode={false}
+        mapPageUrl={(pageId: string) =>
+          navigation.toSpace({
+            page: routes.library.apps,
+            extension: ["notion"],
+            queryParams: { workspace, page: pageId },
+          })
+        }
+        components={{
+          nextLink: Link,
+        }}
+      />
+    </section>
   );
 };
 
 export default Preview;
+
+const PreviewSkeleton = () => {
+  return (
+    <section className={styles.pageSkeleton}>
+      <Skeleton height={24} width={250} className="mb-10" />
+      <div className={styles.pageSkeleton__hero}>
+        <Skeleton height={200} className="mb-10" />
+        <Skeleton
+          height={100}
+          width={100}
+          containerClassName={styles.pageSkeleton__logo}
+        />
+      </div>
+      <Skeleton height={32} width={400} className="mt-20 mb-30" />
+      <Skeleton line={7} height={16} className="mb-10" />
+      <Skeleton height={28} width={400} className="mt-20 mb-30" />
+      <Skeleton line={7} height={16} className="mb-10" />
+    </section>
+  );
+};

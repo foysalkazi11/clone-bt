@@ -2,10 +2,13 @@
 
 import { useSpace } from "context/Space.context";
 import React, { Fragment, useState } from "react";
-import { useMutation, useQuery } from "@apollo/client";
+import { useApolloClient, useMutation, useQuery } from "@apollo/client";
 import { faInfoCircle, faLock } from "@fortawesome/pro-solid-svg-icons";
 import { faFolders } from "@fortawesome/pro-light-svg-icons";
 import {
+  AccessStatus,
+  GetArchivesQuery,
+  InviteType,
   NotificationsQuery,
   RecommendedSpaceListQuery,
   RecommendedSpaceListQueryVariables,
@@ -15,6 +18,7 @@ import { SPACE_ICON } from "data/spaces";
 import { TLink, TSpaceType } from "data/menu";
 
 import Link from "./Link";
+import LinkHref from "next/link";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { useParams, useSearchParams } from "next/navigation";
@@ -24,7 +28,6 @@ import styles from "../Sidemenu.module.scss";
 import {
   GET_GLOBAL_SPACE_LIST,
   GET_MY_SPACE_LIST,
-  JOIN_PRIVATE_SPACE_REQUEST,
   JOIN_SPACE,
 } from "@graphql/space.graphql";
 import RequestAccess from "@atomic/organism/Alert/RequestAccess.component";
@@ -32,6 +35,8 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import PublicJoin from "@atomic/organism/Alert/PublicJoin.component";
 import { useRouter } from "next/navigation";
 import TippyTooltip from "library/tippy";
+import { SEND_JOIN_REQUEST } from "@graphql/component/Authorization.graphql";
+import { access } from "fs";
 
 type GlobalSpace = RecommendedSpaceListQuery["getAllSpaces"]["spaces"][number];
 const globalVariables: RecommendedSpaceListQueryVariables = {
@@ -55,10 +60,11 @@ export const SpaceMenu = () => {
     { variables: globalVariables },
   );
 
+  const client = useApolloClient();
   const [onJoinPublic] = useMutation(JOIN_SPACE, {
     refetchQueries: [GET_GLOBAL_SPACE_LIST],
   });
-  const [onRequestPrivate] = useMutation(JOIN_PRIVATE_SPACE_REQUEST);
+  const [onRequestPrivate] = useMutation(SEND_JOIN_REQUEST, {});
 
   const onJoinPublicSpace = async () => {
     if (
@@ -78,24 +84,6 @@ export const SpaceMenu = () => {
             getMySpaces: [...myspaces?.getMySpaces!, requestingSpace],
           },
         });
-        // console.log({
-        //   ...globalSpaces?.getAllSpaces,
-        //   spaces: globalSpaces!.getAllSpaces.spaces.filter(
-        //     (space) => space.slug !== requestingSpace.slug,
-        //   ),
-        // });
-        // cache.writeQuery({
-        //   query: GET_GLOBAL_SPACE_LIST,
-        //   variables: globalVariables,
-        //   data: {
-        //     getAllSpaces: {
-        //       ...globalSpaces?.getAllSpaces,
-        //       spaces: globalSpaces!.getAllSpaces.spaces.filter(
-        //         (space) => space.slug !== requestingSpace.slug,
-        //       ),
-        //     },
-        //   },
-        // });
       },
       onCompleted: () => {
         router.push(
@@ -115,12 +103,27 @@ export const SpaceMenu = () => {
     )
       return;
 
+    client.cache.modify({
+      id: `Space:${requestingSpace._id}`,
+      fields: {
+        accessStatus: () => AccessStatus.Pending,
+      },
+    });
     onRequestPrivate({
       variables: {
         input: {
+          inviteType: InviteType.Space,
           spaceId: requestingSpace.slug,
           note: notes,
         },
+      },
+      update: (cache) => {
+        cache.modify({
+          id: `Space:${requestingSpace._id}`,
+          fields: {
+            accessStatus: () => AccessStatus.Pending,
+          },
+        });
       },
     });
   };
@@ -185,6 +188,18 @@ export const SpaceMenu = () => {
       {globalSpaces?.getAllSpaces?.spaces?.map((space) => {
         const access = space.hubSettingInfo?.settings.spaceAccess;
         const isPrivate = access === "PRIVATE";
+        let statusColor: string;
+        switch (space.accessStatus) {
+          case AccessStatus.Pending || AccessStatus.Request:
+            statusColor = "#FFCA1D";
+            break;
+          case AccessStatus.Decline:
+            statusColor = "#EC5E5E";
+            break;
+          default:
+            statusColor = "#707070";
+            break;
+        }
         return (
           <button
             key={space.slug}
@@ -199,7 +214,18 @@ export const SpaceMenu = () => {
               />
               <h4>
                 {space.name}
-                {isPrivate && <Icon icon={faLock} size={12} className="ml-5" />}
+                {isPrivate && (
+                  <TippyTooltip content={space.accessStatus}>
+                    <i>
+                      <Icon
+                        icon={faLock}
+                        size={12}
+                        className="ml-5"
+                        color={statusColor}
+                      />
+                    </i>
+                  </TippyTooltip>
+                )}
               </h4>
               {space.description && (
                 <TippyTooltip content={space.description}>
@@ -217,37 +243,102 @@ export const SpaceMenu = () => {
 };
 
 type TMenuKey = keyof NotificationsQuery["listNotification"];
+type TShelf = GetArchivesQuery["getAllSpaceArchives"][number];
 interface LibraryMenuProps {
   libraries: TLink[];
   activeMenu: string;
+  basePath?: string;
 }
 const LibraryMenu = (props: LibraryMenuProps) => {
-  const { libraries, activeMenu } = props;
+  const { libraries, activeMenu, basePath = "" } = props;
   const queryParams = useSearchParams();
   // Convert URLSearchParams to a plain object
   const queryParamsObject = Object.fromEntries(queryParams.entries());
 
+  const [requestingShelf, setRequestingShelf] = useState<TShelf | null>(null);
+  const [onRequestPrivate] = useMutation(SEND_JOIN_REQUEST);
+
   const navigate = useNavigation();
-  const { space, room, archiveId, meetup, profile } = useParams<
+  const { space, room, meetup } = useParams<
     Params & { archiveId: string; profile: string }
   >();
+  const router = useRouter();
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
-  const showShelf = !meetup && !profile;
   const archives = useShelves();
   const { notification, onResetNotification } = useNotification();
 
+  const onJoinPrivateSpace = (notes: string) => {
+    // if (
+    //   requestingShelf?.hubSettingInfo?.settings.spaceAccess !==
+    //   SpaceAccessEnum.Private
+    // )
+    //   return;
+
+    onRequestPrivate({
+      variables: {
+        input: {
+          inviteType: InviteType.Shelf,
+          spaceId: space,
+          shelfId: requestingShelf?._id,
+          note: notes,
+        },
+      },
+    });
+  };
+
   return (
-    <div className={styles.menuScroll}>
-      {showShelf &&
-        archives?.map((archive) => (
-          <Link
+    <Fragment>
+      <RequestAccess
+        name={requestingShelf?.archiveName}
+        type="Shelf"
+        show={requestingShelf !== null}
+        onSubmit={onJoinPrivateSpace}
+        hideModal={() => setRequestingShelf(null)}
+      />
+      <div className={styles.menuScroll}>
+        {archives?.map((archive) => (
+          <button
             key={archive._id}
-            title={archive.archiveName}
+            className={`${styles.link} ${activeMenu.includes(archive._id) ? styles["link--active"] : ""} `}
+            onClick={() => {
+              if (!archive.hasAccess) {
+                return;
+                //! setRequestingShelf(archive);
+              }
+              router.push(
+                navigate.toSpace(
+                  {
+                    page: basePath + "archive",
+                    extension: [archive._id],
+                    queryParams: {
+                      ...queryParamsObject,
+                    },
+                  },
+                  isRoom,
+                  isMeetup,
+                ),
+              );
+            }}
+          >
+            <a>
+              <Icon className={styles.link__icon} icon={faFolders} size={20} />
+              <h4>
+                {archive.archiveName}
+                {!archive.hasAccess && (
+                  <Icon icon={faLock} size={12} className="ml-5" />
+                )}
+              </h4>
+            </a>
+          </button>
+        ))}
+        {libraries.map((menu) => (
+          <Link
+            key={menu.link}
+            title={menu.title}
             link={navigate.toSpace(
               {
-                page: "archive",
-                extension: [archive._id],
+                page: menu.link,
                 queryParams: {
                   ...queryParamsObject,
                 },
@@ -255,34 +346,15 @@ const LibraryMenu = (props: LibraryMenuProps) => {
               isRoom,
               isMeetup,
             )}
+            icon={menu.icon}
             rightPanel
-            icon={faFolders}
-            active={archiveId === archive._id}
-            isShelf
+            active={activeMenu.includes(menu.link)}
+            notification={notification[menu.link as TMenuKey]!}
+            onClick={() => onResetNotification(menu.link as TMenuKey)}
           />
         ))}
-      {libraries.map((menu) => (
-        <Link
-          key={menu.link}
-          title={menu.title}
-          link={navigate.toSpace(
-            {
-              page: menu.link,
-              queryParams: {
-                ...queryParamsObject,
-              },
-            },
-            isRoom,
-            isMeetup,
-          )}
-          icon={menu.icon}
-          rightPanel
-          active={activeMenu.includes(menu.link)}
-          notification={notification[menu.link as TMenuKey]!}
-          onClick={() => onResetNotification(menu.link as TMenuKey)}
-        />
-      ))}
-    </div>
+      </div>
+    </Fragment>
   );
 };
 

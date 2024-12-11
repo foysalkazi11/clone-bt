@@ -9,7 +9,8 @@ $headerHeight: 6.5rem;
   border-bottom: 1px solid var(--border);
   height: var(--center-panel-header);
   flex-shrink: 0;
-  > h2 {
+  > h3,
+  &__headline {
     line-height: 3rem;
     font-size: 2.1rem;
     display: flex;
@@ -19,9 +20,14 @@ $headerHeight: 6.5rem;
       color: var(--primary);
     }
   }
-  > div {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
+  &__leftSide {
+    flex-grow: 1;
+    width: 100%;
+    position: relative;
   }
+  // > div {
+  //   display: flex;
+  //   align-items: center;
+  //   justify-content: flex-end;
+  // }
 }

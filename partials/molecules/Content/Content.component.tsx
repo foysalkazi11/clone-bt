@@ -37,12 +37,14 @@ const Content = (props: ContentProps) => {
               }
             </Icon>
           )}
-          {isLink ? content.linkMetaData?.platform?.name : type}
+          {isLink
+            ? getContentName(content.url, content.linkMetaData?.platform?.name)
+            : type}
         </span>
         {!isLink && <span>220kb</span>}
       </p>
       <figure key={_id} onClick={() => onViewContent(content)}>
-        <img src={image} alt={name} />
+        {image && <img src={image} alt={name} />}
         <figcaption>
           <Clamp as={"h6"} showReadMoreButton={false} noOfLines={2}>
             {name}
@@ -54,3 +56,11 @@ const Content = (props: ContentProps) => {
 };
 
 export default Content;
+
+function getContentName(url: string, name?: string | null): string {
+  if (name) return name;
+
+  const regex = /https?:\/\/(?:[a-zA-Z0-9-]+\.)?([a-zA-Z0-9-]+\.[a-zA-Z]{2,})/;
+
+  return url.match(regex)?.[1]!;
+}

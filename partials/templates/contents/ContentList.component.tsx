@@ -40,6 +40,7 @@ import getUserName from "utils/string/userName";
 import Viewer, { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import { getPlaceholderImage } from "utils/image/getImage";
 import notification from "@atomic/atoms/Notification.component";
+import getLocaleDateString from "utils/date/getLocaleDateString";
 
 export type Content = ContentsQuery["listUserFileBundle"]["mediaData"][number];
 //type Content = MediaDataType;
@@ -137,7 +138,8 @@ const ContentList = (props: ContentListProps) => {
           } = media;
           const { thumbnail, icon } = getImage(media);
           const timestamp = createdAt && getDateDistance(createdAt);
-          const dateDetails = createdAt && dateInfo(createdAt);
+          const dateDetails =
+            createdAt && getLocaleDateString(new Date(createdAt || ""));
           const isLastItem = index + 1 === contents.length;
           const userName = getUserName(senderInfo);
 

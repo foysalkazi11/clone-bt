@@ -1,51 +1,63 @@
 import React, { useCallback } from "react";
 import styles from "./Toolbar.module.scss";
 import {
+  faCameraWeb,
+  faCameraWebSlash,
   faChalkboard,
+  faCirclePause,
   faDesktop,
+  faHorizontalRule,
   faMicrophone,
-  faVideo,
+  faMicrophoneSlash,
 } from "@fortawesome/pro-solid-svg-icons";
 import {
-  IconDefinition,
-  faEllipsisVertical,
   faFaceSmile,
   faHand,
   faMessageQuestion,
   faRectangleXmark,
   faScreencast,
+  IconDefinition,
 } from "@fortawesome/pro-regular-svg-icons";
-import Tippy, { TippyPopover } from "library/tippy";
+import TippyTooltip, { TippyPopover } from "library/tippy";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import useNavigation from "hooks/useNavigation";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
-import routes from "routes";
-import { useMeetup } from "@av-meetup-react/contexts";
 import {
-  faArrowRightFromBracket,
-  faDisplaySlash,
+  useParams,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation";
+import routes from "routes";
+import {
+  MeetupParticipantProvider,
+  useMeetup,
+  useMeetupParticipant,
+} from "@av-meetup-react/contexts";
+import {
+  faAngleRight,
+  faArrowDownFromLine,
+  faArrowUpToLine,
+  faEllipsisV,
+  faEye,
+  faToolbox,
 } from "@fortawesome/pro-light-svg-icons";
-import TippyTooltip from "library/tippy";
 import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
 import { MeetStatusEnum } from "@type/graphql";
 import Button from "@atomic/atoms/Button/Button.component";
 import { faMirror } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import useJoinMeetup from "./hooks/useJoinMeetup";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+
+import { ToolbarPositionType, useMeetupLayout } from "../layout";
+import { AVMeetupModeStatus } from "@av-meetup-core/enums";
+import { useMeetupContext } from "context/Meetup.context";
 
 const toolBoxMenus: {
   name: string;
   icon: IconDefinition;
   handler?: () => void;
 }[] = [
-  {
-    name: "Microphone",
-    icon: faMicrophone,
-  },
-  {
-    name: "Video",
-    icon: faVideo,
-  },
   {
     name: "Monitor",
     icon: faDesktop,
@@ -54,25 +66,66 @@ const toolBoxMenus: {
     name: "Board",
     icon: faChalkboard,
   },
+  {
+    name: "Cast",
+    icon: faScreencast,
+  },
 
   {
-    name: "Mirror",
-    icon: faMirror,
+    name: "Question",
+    icon: faMessageQuestion,
+  },
+  {
+    name: "Smile",
+    icon: faFaceSmile,
+  },
+  {
+    name: "Hand",
+    icon: faHand,
   },
 ];
+
+const withMeetupParticipantProvider = (
+  WrappedComponent: React.ComponentType, // Specify the props type here
+) => {
+  const WrappedComponentWithDisplayName = (props: any) => {
+    // Use ToolbarProps for props
+    const { state } = useMeetup();
+    if (!state.localParticipant) return <WrappedComponent {...props} />;
+    return (
+      <MeetupParticipantProvider participant={state.localParticipant}>
+        <WrappedComponent {...props} />
+      </MeetupParticipantProvider>
+    );
+  };
+  WrappedComponentWithDisplayName.displayName = `WithMeetupParticipantProvider(${WrappedComponent.displayName || WrappedComponent.name || "Component"})`;
+  return WrappedComponentWithDisplayName;
+};
 
 const Toolbar = () => {
   const { handleRedirect } = useJoinMeetup();
   const navigation = useNavigation();
   const router = useRouter();
   const { meetup } = useParams();
-  const { state, actions } = useMeetup();
+  const { state, actions, service } = useMeetup();
+  const pathname = usePathname();
   // const isRoom = room !== "room";
   // const isMeetup = meetup ? meetup !== "meetup" : false;
   const handleUpdateMeetStatus = useUpdateMeetStatus();
   const queryParams = useSearchParams();
   // Convert URLSearchParams to a plain object
   const queryParamsObject = Object.fromEntries(queryParams.entries());
+  const { state: participantState, actions: participantStateActions } =
+    useMeetupParticipant();
+  const { toolbarPosition, setToolbarPosition } = useMeetupLayout();
+  const { meetupId, currentMeetups } = useMeetupContext();
+  // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
+  const currentMeetup = React.useMemo(
+    () => currentMeetups?.findMeetup(meetupId),
+    [currentMeetups, meetupId],
+  );
+  //console.log({ userInfo: participantState. });
+  //console.log({ stateMeetup: state });
 
   // console.log({
   //   isMicrophoneEnabled: state.isMicrophoneEnabled,
@@ -85,8 +138,8 @@ const Toolbar = () => {
   const leaveMeetup = React.useCallback(async () => {
     try {
       await actions.leaveMeetup();
-      // actions.disableCamera();
-      // actions.disableMicrophone();
+      await actions.disableCamera();
+      await actions.disableMicrophone();
       handleRedirect();
     } catch (error) {
       handleRedirect();
@@ -96,9 +149,17 @@ const Toolbar = () => {
   const leaveMeetupForAll = React.useCallback(async () => {
     try {
       await actions.exitForAll((meetup as string) || "");
-      // actions.disableCamera();
-      // actions.disableMicrophone();
-      await handleUpdateMeetStatus({ meetStatus: MeetStatusEnum.Closed });
+      await actions.disableCamera();
+      await actions.disableMicrophone();
+      handleUpdateMeetStatus({
+        createEditMeetStream: { meetStatus: MeetStatusEnum.Closed },
+        editId: (meetup as string) || "",
+      });
+      // service?.updateMeetup({
+      //   endTime: new Date(),
+      //   id: (meetup as string) || "",
+      //   status: AVMeetupModeStatus.Closed,
+      // });
       handleRedirect();
     } catch (error) {
       handleRedirect();
@@ -126,7 +187,7 @@ const Toolbar = () => {
     () => [
       {
         name: "Microphone",
-        icon: faMicrophone,
+        icon: state.isMicrophoneEnabled ? faMicrophone : faMicrophoneSlash,
         active: state.isMicrophoneEnabled,
         handler: () =>
           state.isMicrophoneEnabled
@@ -135,7 +196,7 @@ const Toolbar = () => {
       },
       {
         name: "Video",
-        icon: faVideo,
+        icon: state.isCameraEnabled ? faCameraWeb : faCameraWebSlash,
         active: state.isCameraEnabled,
         handler: () =>
           state.isCameraEnabled
@@ -155,14 +216,20 @@ const Toolbar = () => {
         name: "Board",
         icon: faChalkboard,
       },
-      {
-        name: "Cast",
-        icon: faScreencast,
-      },
+      // {
+      //   name: "Cast",
+      //   icon: faScreencast,
+      // },
       {
         name: "Mirror",
         icon: faMirror,
         handler: mirrorRoute,
+        active: pathname.includes("/mirror"),
+      },
+      {
+        name: "Pause",
+        icon: faCirclePause,
+        // handler: mirrorRoute,
       },
     ],
     [
@@ -170,19 +237,80 @@ const Toolbar = () => {
       state.isCameraEnabled,
       state.isScreenShared,
       mirrorRoute,
+      pathname,
       actions,
     ],
   );
 
+  const toolbarDotMenus: TMenu[] = React.useMemo(
+    () => [
+      {
+        title: "Toolbar",
+        icon: faAngleRight,
+        submenu: [
+          {
+            title: "Show - Hide" as ToolbarPositionType,
+            icon: faEye,
+            isSelected: "Show - Hide" === toolbarPosition,
+            handler: (value) =>
+              setToolbarPosition(value?.title as ToolbarPositionType),
+          },
+          {
+            title: "Dock Top" as ToolbarPositionType,
+            icon: faArrowUpToLine,
+            isSelected: "Dock Top" === toolbarPosition,
+            handler: (value) =>
+              setToolbarPosition(value?.title as ToolbarPositionType),
+          },
+          {
+            title: "Dock Bottom" as ToolbarPositionType,
+            icon: faArrowDownFromLine,
+            isSelected: "Dock Bottom" === toolbarPosition,
+            handler: (value) =>
+              setToolbarPosition(value?.title as ToolbarPositionType),
+          },
+        ],
+      },
+      {
+        title: "More Tools",
+        icon: faToolbox,
+        component: <ToolBox />,
+      },
+    ],
+    [setToolbarPosition, toolbarPosition],
+  );
+
+  const toolbarClassName: string = React.useMemo(() => {
+    let className = "";
+    if (toolbarPosition === "Show - Hide") {
+      className = `toolbarContainer`;
+    }
+    if (toolbarPosition === "Dock Top") {
+      className = `toolbarTopContainer`;
+    }
+    if (toolbarPosition === "Dock Bottom") {
+      className = `toolbarBottomContainer`;
+    }
+    return className;
+  }, [toolbarPosition]);
+
+  React.useEffect(() => {
+    if (currentMeetup?.status === AVMeetupModeStatus.Closed) {
+      console.log("Meeting closed");
+
+      leaveMeetup();
+    }
+  }, [currentMeetup?.status, leaveMeetup]);
+
   return (
-    <div>
-      <div className={styles.toolbarContainer}>
-        {toolbarMenus?.map((menu) => (
-          <TippyTooltip
-            key={menu.name}
-            placement="top"
-            content={<p>menu?.name</p>}
-          >
+    <div className={styles[`${toolbarClassName}`]}>
+      {toolbarMenus?.map((menu) => (
+        <TippyTooltip
+          key={menu.name}
+          // placement="top"
+          content={menu?.name}
+        >
+          <i>
             <Icon
               color={menu?.active ? "var(--primary)" : "var(--foreground)"}
               icon={menu.icon}
@@ -190,25 +318,43 @@ const Toolbar = () => {
               onClick={() => (menu?.handler ? menu.handler() : null)}
               className="pointer"
             />
-          </TippyTooltip>
-        ))}
-        <TippyPopover
-          placement="bottom"
-          content={
+          </i>
+        </TippyTooltip>
+      ))}
+      <TippyPopover
+        placement="bottom"
+        content={
+          participantState.userInfo?.permissions?.canCloseMeetForAll ? (
             <LeaveMeetingPopover
               leaveMeetup={leaveMeetup}
               leaveMeetupForAll={leaveMeetupForAll}
             />
-          }
-        >
-          <Icon
-            color={"var(--primary)"}
-            icon={faRectangleXmark}
-            size={24}
-            // onClick={() => (menu?.handler ? menu.handler() : null)}
-          />
-        </TippyPopover>
-        {/* <TippyPopover content={<ToolBox />}>
+          ) : (
+            ""
+          )
+        }
+      >
+        <TippyTooltip content="Close">
+          <i>
+            <Icon
+              color={"var(--primary)"}
+              icon={faRectangleXmark}
+              size={24}
+              className="pointer"
+              onClick={
+                participantState.userInfo?.permissions?.canCloseMeetForAll
+                  ? () => {}
+                  : leaveMeetup
+              }
+            />
+          </i>
+        </TippyTooltip>
+      </TippyPopover>
+      <Menu items={toolbarDotMenus}>
+        <IconButton size={32} icon={faEllipsisV} />
+      </Menu>
+
+      {/* <TippyPopover content={<ToolBox />}>
         <Icon
           color={isActive("More") ? "var(--primary)" : "var(--foreground)"}
           icon={faEllipsisVertical}
@@ -216,7 +362,12 @@ const Toolbar = () => {
           style={{ cursor: "pointer" }}
         />
       </TippyPopover> */}
-      </div>
+
+      <Icon
+        className={styles[`${toolbarClassName}__horizontalLine`]}
+        icon={faHorizontalRule}
+        color="gray"
+      />
     </div>
   );
 };
@@ -263,9 +414,9 @@ const ToolBox = () => {
   return (
     <div className={styles.toolboxContainer}>
       <div className={styles.toolboxContainer__header}>
-        <h3 className={styles.toolboxContainer__headerTitle}>Tools</h3>
+        <h3 className={styles.toolboxContainer__headerTitle}>Toolbox</h3>
         {/* <IconButton icon={faEllipsisVertical} variant="fade"  iconSize={18} /> */}
-        <Icon icon={faEllipsisVertical} size={18} />
+        {/* <IconButton icon={faTimes} variant="fade" /> */}
       </div>
       <div className={styles.toolboxContainer__toolbox}>
         {toolBoxMenus?.map((menu) => (
@@ -276,4 +427,6 @@ const ToolBox = () => {
   );
 };
 
-export default Toolbar;
+const EnhanceToolbar = withMeetupParticipantProvider(Toolbar);
+
+export default EnhanceToolbar;

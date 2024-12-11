@@ -16,6 +16,7 @@ import {
 import { useRoom } from "context/Room.context";
 import { useSpace } from "context/Space.context";
 import { TNewMediaData, useUpdateShelfDate } from "./useCreateNewMediaData";
+import { useParams } from "next/navigation";
 
 interface AddToShelf {
   files: string[];
@@ -127,23 +128,13 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
 export default useShelf;
 
 export const useShelves = () => {
-  const { id: spaceId } = useSpace();
-  const { slug: roomId } = useRoom();
-
-  // const client = useApolloClient();
-
-  let variables: {
-    spaceId: string;
-    roomId?: string;
-  } = { spaceId };
-  if (roomId) {
-    variables.roomId = roomId;
-  }
-  const { data } = useQuery(GET_ARCHIVES, { variables });
-
-  // const shelves = client.readQuery({
-  //   query: GET_ARCHIVES,
-  //   variables,
-  // });
+  const { space, room, profile } = useParams<Params>();
+  const { data } = useQuery(GET_ARCHIVES, {
+    variables: {
+      spaceId: space,
+      roomId: room !== "room" ? room : "",
+    },
+    skip: !!profile,
+  });
   return data?.getAllSpaceArchives || [];
 };

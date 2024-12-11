@@ -81,6 +81,14 @@ export const SUBSCRIBE_SPACE_MESSAGE = gql(`
   }
 `);
 
+export const SUBSCRIBE_HUB_MESSAGE = gql(`
+  subscription OnHubMessage($receiverId: String!, $tenantId: String!) {
+    onCreateHomeMessage(receiverId: $receiverId, tenantId: $tenantId) {
+      ...Message
+    }
+  }
+`);
+
 export const CREATE_POST = gql(`
   mutation CreatePost($input: MessageInput) {
     createMessage(input: $input) {
@@ -169,6 +177,10 @@ gql(`
     blogId
     senderId
     chatId
+    isPrivate
+    privateMessageReceivers{
+      _id
+    }
     senderInfo {
       _id
       displayName

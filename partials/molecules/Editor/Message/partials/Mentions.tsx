@@ -22,6 +22,13 @@ import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
 import Status from "@atomic/atoms/Status/Status.component";
 import { userStatus } from "hooks/api/useActivitiyStatus";
+import Mention from "@tiptap/extension-mention";
+import { PluginKey } from "@tiptap/pm/state";
+
+export enum ExtendedMention {
+  Mention = "MENTION",
+  PrivateMention = "PRIVATE_MENTION",
+}
 
 type TGetSuggestion = LazyQueryExecFunction<
   GetUserMentionListQuery,
@@ -32,6 +39,7 @@ type TGetSuggestion = LazyQueryExecFunction<
 const suggestion = (
   getSuggestion: TGetSuggestion,
   space: string,
+  char: string = "@",
 ): Omit<SuggestionOptions<any>, "editor"> => ({
   items: async ({ query }: { query: string }) => {
     const suggestion = await getSuggestion({
@@ -72,6 +80,7 @@ const suggestion = (
         reactRenderer = new ReactRenderer(MentionList, {
           props: {
             ...props,
+            char,
           },
           editor: props.editor,
         });
@@ -122,11 +131,12 @@ export default suggestion;
 
 interface MentionListProps {
   items: GetUserMentionListQuery["getUserMentionList"];
+  char: string;
   command: (props: any) => void;
   onMention: any;
 }
 
-const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
+export const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
   const { id: tenant } = useTenant();
   const status = useReactiveVar(userStatus);
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -134,7 +144,10 @@ const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
   const selectItem = (index: number) => {
     const item = props.items[index];
     if (item) {
-      const mention = { id: item._id, label: item.displayName };
+      const mention = {
+        id: { _id: item._id, char: props.char },
+        label: item.displayName,
+      };
       props.command(mention);
     }
   };
@@ -209,7 +222,8 @@ const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
               alt="Logo"
             />
             <b className={styles.mention__suggestion__displayname}>
-              @{item?.displayName}
+              {props.char}
+              {item?.displayName}
             </b>
             <Status
               online={status[item._id]}
@@ -231,3 +245,12 @@ const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
 });
 
 MentionList.displayName = "MentionList";
+
+export const CustomMention = Mention.extend({
+  name: "customMention",
+  addKeyboardShortcuts() {
+    return {
+      "Mod-l": () => this.editor.commands.toggleBulletList(),
+    };
+  },
+});

@@ -52,19 +52,19 @@
   }
   &__users {
     margin-top: 2rem;
-    li {
+    > li {
       display: flex;
       justify-content: space-between;
       align-items: center;
-    }
-    h3 {
-      font-weight: 500;
-      color: var(--foreground-dark);
-      display: flex;
-      align-items: center;
-    }
-    svg {
-      margin-right: 5px;
+      > h3 {
+        font-weight: 500;
+        color: var(--foreground-dark);
+        display: flex;
+        align-items: center;
+        > svg {
+          margin-right: 5px;
+        }
+      }
     }
   }
 }

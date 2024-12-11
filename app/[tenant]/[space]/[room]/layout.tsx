@@ -42,15 +42,15 @@ async function SpaceLayout(props: SpaceLayoutProps) {
     <SpaceProvider params={params} data={data!?.getSpaceById}>
       <RoomProvider space={space}>
         <PanelProvider>
-          <MeetupContextProvider>
-            <MuteStatusProvider>
-              <div className={styles.container}>
-                {sidemenu}
-                {center}
-                <StreamLayout>{children}</StreamLayout>
-              </div>
-            </MuteStatusProvider>
-          </MeetupContextProvider>
+          {/* <MeetupContextProvider> */}
+          <MuteStatusProvider>
+            <div className={styles.container}>
+              {sidemenu}
+              {center}
+              <StreamLayout>{children}</StreamLayout>
+            </div>
+          </MuteStatusProvider>
+          {/* </MeetupContextProvider> */}
         </PanelProvider>
       </RoomProvider>
     </SpaceProvider>

@@ -1,5 +1,3 @@
-import { useQuery } from "@apollo/client";
-import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
 import { useParams, usePathname } from "next/navigation";
 import React from "react";
 import styles from "./CurrentMeetups.module.scss";

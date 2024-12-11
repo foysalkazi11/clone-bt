@@ -9,10 +9,12 @@ import { useParams, usePathname, useRouter } from "next/navigation";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { usePanel } from "context/Panel.context";
-import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
+import Searchbox, {
+  SearchboxProps,
+} from "@atomic/molecules/Searchbox/Searchbox.component";
 import { useSpace } from "context/Space.context";
 
-interface ActionbarProps {
+type ActionbarProps = React.ComponentPropsWithRef<"header"> & {
   /** To control the header for formview */
   isForm?: boolean;
   title?: string;
@@ -26,10 +28,21 @@ interface ActionbarProps {
   onBack?: () => string;
   onCustomBack?: (() => void) | null;
   children?: React.ReactNode;
-}
+  searchboxProps?: SearchboxProps;
+};
 
 const Actionbar = (props: ActionbarProps) => {
-  const { children, title, image, onBack, onCustomBack, hasSearch } = props;
+  const {
+    children,
+    title,
+    image,
+    onBack,
+    onCustomBack,
+    hasSearch,
+    isForm,
+    className,
+    ...rest
+  } = props;
 
   const ref = useRef<any>(null);
   const isMobile = useMediaQuery("md");
@@ -52,36 +65,45 @@ const Actionbar = (props: ActionbarProps) => {
   }, [pathname, slug, spaceType]);
 
   return (
-    <header className={styles.header}>
-      <h2 ref={ref}>
-        {(isMobile || onBack || onCustomBack) && (
-          <IconButton
-            variant="fade"
-            icon={faArrowLeft}
-            // size={30}
-            className="mr-10"
-            iconColor={isMobile ? undefined : "primary"}
-            onClick={() => {
-              //Custom back button
-              if (onBack) router.push(onBack());
-              else if (onCustomBack) onCustomBack();
-              else toggle("right");
-            }}
-          />
-        )}
-        {isMobile &&
-          icon &&
-          (typeof icon === "string" ? (
-            <Icon className="mr-10" color="primary" size={24}>
-              {icon}
-            </Icon>
-          ) : (
-            <Icon icon={icon} className="mr-10" color="primary" size={24} />
-          ))}
-        {image && <img src={image} alt="logo" width={32} className="mr-10" />}
-        {title}
-      </h2>
-      <div style={{ paddingRight: hasSearch ? 37 : "0" }}>{children}</div>
+    <header className={`${styles.header} ${className}`} {...rest}>
+      <div className={styles.header__leftSide}>
+        <h2 ref={ref} className={styles.header__headline}>
+          {(isMobile || onBack || onCustomBack) && (
+            <IconButton
+              variant="fade"
+              icon={faArrowLeft}
+              // size={30}
+              className="mr-10"
+              iconColor={isMobile ? undefined : "primary"}
+              onClick={() => {
+                //Custom back button
+                if (onBack) router.push(onBack());
+                else if (onCustomBack) onCustomBack();
+                else toggle("right");
+              }}
+            />
+          )}
+          {isMobile &&
+            icon &&
+            (typeof icon === "string" ? (
+              <Icon className="mr-10" color="primary" size={24}>
+                {icon}
+              </Icon>
+            ) : (
+              <Icon icon={icon} className="mr-10" color="primary" size={24} />
+            ))}
+          {image && <img src={image} alt="logo" width={32} className="mr-10" />}
+          {title}
+        </h2>
+        {hasSearch && <Searchbox {...props?.searchboxProps} />}
+      </div>
+
+      <div
+        className="flex items-center"
+        // style={{ paddingRight: hasSearch ? 37 : "0" }}
+      >
+        {children}
+      </div>
     </header>
   );
 };

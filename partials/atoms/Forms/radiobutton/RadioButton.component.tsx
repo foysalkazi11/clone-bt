@@ -32,8 +32,6 @@ const RadioButton = (props: RadioButtonProps) => {
   if (formContext && name) {
     register = formContext.register;
   }
-  // console.log({ register: typeof register === "function" });
-  const isRegistered = typeof register === "function";
 
   const isObj = options.length > 0 && typeof options[0] === "object";
 
@@ -50,14 +48,6 @@ const RadioButton = (props: RadioButtonProps) => {
               const value = isObj
                 ? (option as Option).value
                 : (option as string);
-              let inputProps: React.ComponentPropsWithRef<"input"> =
-                isRegistered
-                  ? {
-                      ...register(name),
-                    }
-                  : {
-                      checked: value === selected,
-                    };
 
               return (
                 <label
@@ -70,8 +60,9 @@ const RadioButton = (props: RadioButtonProps) => {
                     id={id}
                     name={name}
                     value={value}
+                    checked={value === selected}
                     {...InputProps}
-                    {...inputProps}
+                    {...register(name)}
                   />
                   <div className={styles.custom_radio_content}>
                     <h5>{id}</h5>

@@ -1,4 +1,4 @@
-import { MessageFragment } from "@type/graphql";
+import { DirectMessageFragment, MessageFragment } from "@type/graphql";
 import { Fragment, useEffect } from "react";
 import Post, {
   PostProps,
@@ -8,18 +8,19 @@ import Post, {
 import styles from "./Streams.module.scss";
 import { parseISO, isSameDay, format, isToday, isYesterday } from "date-fns";
 import PostForMeet from "@atomic/molecules/Post/postForMeet/PostForMeet.component";
+import AccessStatus from "@atomic/molecules/Post/AccessStatus/AccessStatus.component";
 
 export interface StreamsProps extends PostProps {
   /** Selected message */
   selected?: TSelectedMessage;
   /** List of messages */
-  streams: MessageFragment[];
+  streams: (MessageFragment & DirectMessageFragment)[];
   /** HTML List for all the rendered posts */
   streamsElements?: { [key: string]: HTMLDivElement };
   /** Handler for subscribing to a stream */
   onSubscribe?: () => void;
   /** Handler for replying to a post */
-  onReplies: (id: TSelectedMessage) => void;
+  onReplies: (id: TSelectedMessage, type?: "STATUS" | "MEET") => void;
   /** Handler for viewing all the replies */
   onViewReply?: (id: string) => void;
 }
@@ -68,11 +69,20 @@ export const Streams = (props: StreamsProps) => {
                 : "var(--background-light)",
           }}
         >
-          {stream.meetInfo && !stream?.parentId ? (
+          {stream.inviteInfo ? (
+            <AccessStatus
+              message={stream}
+              onReply={() => onReplies({ parent: stream, sibling: null })}
+              // onEdit={methods.onEdit}
+              // onDelete={methods.onDelete}
+            />
+          ) : stream.meetInfo && !stream?.parentId ? (
             <PostForMeet
               {...stream}
               {...methods}
-              onReply={() => onReplies({ parent: stream, sibling: null })}
+              onReply={() =>
+                onReplies({ parent: stream, sibling: null }, "MEET")
+              }
             />
           ) : (
             <Post

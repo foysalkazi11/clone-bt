@@ -1,6 +1,6 @@
 import { IconDefinition } from "@fortawesome/pro-light-svg-icons";
 import { faGrid2 } from "@fortawesome/pro-regular-svg-icons";
-import React, { useMemo } from "react";
+import React from "react";
 
 import styles from "./Panel.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -19,6 +19,8 @@ interface PanelProps {
   /** Floating panel */
   float?: boolean;
   width?: string;
+  /** Custom classname */
+  className?: string;
   children?: React.ReactNode;
 }
 
@@ -32,6 +34,7 @@ const Panel: React.FC<PanelProps> = (props) => {
     direction = "left",
     icon = faGrid2,
     float = false,
+    className,
     ...swiperHandlers
   } = props;
 
@@ -41,9 +44,8 @@ const Panel: React.FC<PanelProps> = (props) => {
     <div
       className={`${styles.tray}  ${styles[direction!]} ${
         open ? styles.open : styles.close
-      } ${hover && styles[`tray__${direction}`]} ${float && styles.float}`}
+      } ${hover && styles[`tray__${direction}`]} ${float && styles.float} ${className || ""}`}
       {...swiperHandlers}
-      // style={{ width: props.width ?? "initial" }}
     >
       <div className={styles.image} onClick={onToggle}>
         {!open && !always ? null : (

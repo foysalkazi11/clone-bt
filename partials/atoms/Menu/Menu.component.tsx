@@ -22,6 +22,7 @@ export type TMenu = {
   handler?: (value?: TMenu) => void;
   submenu?: TMenu[];
   downloadable?: boolean;
+  component?: React.JSX.Element;
 };
 
 interface MenuProps {
@@ -105,6 +106,27 @@ const MenuItem = ({
       </Link>
     );
   }
+  if (menu?.component) {
+    return (
+      <TippyPopover content={menu?.component}>
+        <div
+          className={`${styles.menu__list__item} ${menu?.isSelected && styles["menu__list__item--active"]}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (menu && menu?.handler) {
+              e.preventDefault();
+              menu.handler(menu);
+            }
+            // console.log(tippyInstanceRef?.current?.);
+
+            // closeMenu && tippyInstanceRef?.current?.hide();
+          }}
+        >
+          <IconAndText menu={menu} subMenu={!closeMenu} />
+        </div>
+      </TippyPopover>
+    );
+  }
   return (
     <div
       className={`${styles.menu__list__item} ${menu?.isSelected && styles["menu__list__item--active"]}`}
@@ -114,6 +136,8 @@ const MenuItem = ({
           e.preventDefault();
           menu.handler(menu);
         }
+        // console.log(tippyInstanceRef?.current?.);
+
         closeMenu && tippyInstanceRef?.current?.hide();
       }}
     >

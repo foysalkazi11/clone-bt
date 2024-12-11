@@ -6,6 +6,7 @@ import {
   faFolders,
   faPen,
   faPlus,
+  faTimes,
   faTrash,
 } from "@fortawesome/pro-light-svg-icons";
 import Link from "next/link";
@@ -38,22 +39,41 @@ import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import useDebounce from "hooks/useDebounce";
 import ToggleGridAndList from "@atomic/atoms/ToggleGridAndList/ToggleGridAndList.component";
 import { ImageSkeleton } from "../contents/ContentList.component";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import { useMeetupContext } from "context/Meetup.context";
+import BlogDetails from "@atomic/pages/blog/details/page";
+import Modal from "@atomic/molecules/Modal/Modal.component";
 const numberArray = createNumArray(6);
+type TBlogView = "pageView" | "modalView";
 
-type TSingleBlog = BlogsQuery["getAllSpaceBlogs"]["blogs"][number];
+type TSingleBlog = BlogsQuery["getAllSpaceBlogs"]["blogs"][number] & {
+  view?: TBlogView;
+};
 
-const BlogList = () => {
+const BlogList = ({ view = "pageView" }: { view?: TBlogView }) => {
   const { id } = useSpace();
-  const { slug: roomId } = useRoom();
+  const { slug: roomId, isRoom } = useRoom();
   const navigation = useNavigation();
   const navigate = usePanelNavigation("center");
   const [searchTerm, setSearchTerm] = useState("");
+  const { isMeetup, meetupId } = useMeetupContext();
   // const [mediaType, setMediaType] = useState<MediaTypeEnum>(MediaTypeEnum.All);
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
     FileBundleSortEnum.NewFirst,
   );
   const [showGridView, setShowGridView] = useState(true);
+  const [modal, setModal] = useState(false);
+  const [modalContent, setModalContent] = useState<TSingleBlog | null>(null);
+
+  const handleShowModal = (content: TSingleBlog) => {
+    setModal(true);
+    setModalContent(content);
+  };
+
+  const handleHideModal = () => {
+    setModal(false);
+    setModalContent(null);
+  };
 
   const query = useDebounce(searchTerm, 500);
   const { data, loading } = useQuery(GET_SPACE_BLOGS, {
@@ -70,32 +90,29 @@ const BlogList = () => {
   const blogs = data?.getAllSpaceBlogs.blogs ?? [];
   return (
     <Fragment>
-      <Actionbar hasSearch title="Blogs">
-        <Link
-          className="mr-10"
-          href={navigation.toSpace({
-            page: routes.library.blogs,
-            extension: ["blog/create"],
-          })}
-        >
-          <IconButton
-            variant="outline"
-            icon={faPlus}
-            onClick={() =>
-              navigate(
-                navigation.toSpace({
-                  page: routes.library.blogs,
-                  extension: ["blog/create"],
-                }),
-              )
-            }
+      <BlogModalView
+        show={modal}
+        handleHideModal={handleHideModal}
+        content={modalContent}
+      />
+      <Actionbar
+        hasSearch
+        title="Blogs"
+        searchboxProps={{
+          value: searchTerm,
+          onChange: (e) => setSearchTerm(e.target.value.trim()),
+          onReset: () => setSearchTerm(""),
+        }}
+      >
+        {view === "pageView" && (
+          <Link
+            className="mr-10"
+            href={navigation.toSpace({
+              page: routes.library.blogs,
+              extension: ["blog/create"],
+            })}
           />
-        </Link>
-        <Searchbox
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value.trim())}
-          onReset={() => setSearchTerm("")}
-        />
+        )}
       </Actionbar>
 
       <div className={styles.wrapper}>
@@ -122,6 +139,8 @@ const BlogList = () => {
               <BlogView
                 key={blog?._id}
                 {...blog}
+                view={view}
+                handleShowModal={handleShowModal}
                 blogView={
                   showGridView
                     ? "blogGridViewContainer"
@@ -142,21 +161,30 @@ const BlogListSkeleton = () =>
 const useBlogFunctionality = (props: TSingleBlog) => {
   const { __typename, _id, slug, spaceId } = props;
   const { isHome, space } = useSpace();
-  const { slug: roomId } = useRoom();
+  const { slug: roomId, isRoom } = useRoom();
+  const { isMeetup, meetupId } = useMeetupContext();
   const shelves = useShelves();
   const addToShelf = useShelf(shelves);
   const { addToStream } = useStream();
   const { toSpace } = useNavigation();
-  const blogRoute = toSpace({
-    spaceType: spaceId.spaceType,
-    space: spaceId.slug,
-    page: routes.library.blogs,
-    extension: [slug],
-  });
-  const blogCommentsRoute = toSpace({
-    page: routes.library.blogs,
-    extension: [`comments/${_id}`],
-  });
+  const blogRoute = toSpace(
+    {
+      spaceType: spaceId.spaceType,
+      space: spaceId.slug,
+      page: routes.library.blogs,
+      extension: [slug],
+    },
+    isRoom,
+    isMeetup,
+  );
+  const blogCommentsRoute = toSpace(
+    {
+      page: routes.library.blogs,
+      extension: [`comments/${_id}`],
+    },
+    isRoom,
+    isMeetup,
+  );
 
   const [deleteBlog] = useMutation(DELETE_SPACE_BLOG, {
     update(cache) {
@@ -181,19 +209,19 @@ const useBlogFunctionality = (props: TSingleBlog) => {
     },
   });
 
-  const onDeleteBlog = () => {
-    deleteBlog({
-      variables: {
-        input: {
-          spaceId: spaceId.slug,
-          spaceBlogId: slug,
+  const menuItems: TMenu[] = useMemo(() => {
+    const onDeleteBlog = () => {
+      deleteBlog({
+        variables: {
+          input: {
+            spaceId: spaceId.slug,
+            spaceBlogId: slug,
+          },
         },
-      },
-    });
-  };
+      });
+    };
 
-  const menuItems: TMenu[] = useMemo(
-    () => [
+    return [
       ...(shelves?.length
         ? [
             {
@@ -252,9 +280,18 @@ const useBlogFunctionality = (props: TSingleBlog) => {
         title: "Delete",
         handler: onDeleteBlog,
       },
-    ],
-    [],
-  );
+    ];
+  }, [
+    _id,
+    addToShelf,
+    addToStream,
+    blogRoute,
+    isHome,
+    shelves,
+    spaceId.slug,
+    deleteBlog,
+    slug,
+  ]);
 
   return {
     menuItems,
@@ -266,6 +303,7 @@ const useBlogFunctionality = (props: TSingleBlog) => {
 const BlogView = (
   props: TSingleBlog & {
     blogView: "blogGridViewContainer" | "blogListViewContainer";
+    handleShowModal?: (content: TSingleBlog) => void;
   },
 ) => {
   const {
@@ -279,11 +317,22 @@ const BlogView = (
     createdAt,
     coverImage,
     blogView = "blogGridViewContainer",
+    handleShowModal,
   } = props;
   const { navigate } = usePanel();
   const { menuItems, blogRoute, blogCommentsRoute } =
     useBlogFunctionality(props);
   const router = useRouter();
+
+  const handleNavigateBlogDetails = (props: TSingleBlog) => {
+    if (props.view === "modalView") {
+      console.log({ buttonClick: props });
+      handleShowModal?.(props);
+    } else {
+      navigate("center", blogRoute);
+      router.push(blogRoute);
+    }
+  };
 
   return (
     <article className={`${styles[`${blogView}__contentContainer`]}`}>
@@ -296,14 +345,14 @@ const BlogView = (
       <div className={`${styles[`${blogView}__content`]}`}>
         <button
           className={`${styles[`${blogView}__title`]}`}
-          onClick={() => navigate("center", blogRoute)}
+          onClick={() => handleNavigateBlogDetails(props)}
         >
-          <Link
-            href={blogRoute}
+          <h2
+            // href={blogRoute}
             className={`truncate ${blogView === "blogGridViewContainer" ? "line-clamp-two" : "line-clamp-one"}`}
           >
             {title}
-          </Link>
+          </h2>
         </button>
         {/* <p>{description}</p> */}
         <div className={`${styles[`${blogView}__footer`]}`}>
@@ -325,6 +374,69 @@ const BlogView = (
         </div>
       </div>
     </article>
+  );
+};
+
+const BlogModalView = ({
+  handleHideModal,
+  show,
+  content,
+}: {
+  show: boolean;
+  handleHideModal?: () => void;
+  content: TSingleBlog | null;
+}) => {
+  const params = useParams() as {
+    tenant: string;
+    spaceType: string;
+    space: string;
+    room?: string;
+    meetup?: string;
+  };
+
+  return (
+    <>
+      <Modal className={styles.viewer} show={show} hideModal={handleHideModal}>
+        <header className={styles.viewer__header}>
+          <IconButton
+            icon={faTimes}
+            variant="outline"
+            onClick={handleHideModal}
+            className="mr-10"
+          />
+          {/* {mediaType === MediaTypeEnum.Link ? (
+            <img
+              src={linkMetaData?.platform?.favicon!}
+              alt={linkMetaData?.platform?.name!}
+              height={32}
+              width={32}
+              className="mr-10"
+            />
+          ) : (
+            <Icon size={32} className="mr-10">
+              {icon}
+            </Icon>
+          )}
+          <h3 className={`truncate line-clamp-two`}>{name}</h3>
+          <div className="flex ai-center">
+            <IconButton
+              style={{ marginRight: "0.5rem" }}
+              iconSize={20}
+              icon={faShareNodes}
+              onClick={() => {
+                navigator.share({
+                  text: url || "",
+                });
+              }}
+            /> */}
+        </header>
+        {/* <div className={styles.viewer__body}></div> */}
+        <BlogDetails
+          /* @ts-ignore */
+          params={{ ...params, blogId: (content?.slug as string) || "" }}
+        />
+      </Modal>
+    </>
   );
 };
 

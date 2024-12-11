@@ -9,11 +9,13 @@
     font-size: 1.6rem;
     font-weight: 500;
     color: var(--primary, #fe5d1f);
+    cursor: pointer;
     // margin-bottom: 1rem;
   }
   > p {
     font-size: 1.4rem;
     margin-bottom: 0.5rem;
+    font-weight: 500;
     color: var(--foreground-dark);
   }
   > span {
@@ -23,6 +25,11 @@
     font-size: 1.2rem;
     font-weight: 500;
     color: #666;
+  }
+  &__time {
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--foreground-light);
   }
   // > button {
   //   @include flex(C);

@@ -3,9 +3,8 @@
 import { createContext } from "react";
 import { Observable, Subject } from "rxjs";
 import {
-  CanvasAction,
   MeetupActions,
-  MeetupLiveObserver,
+  MeetupLiveObservable,
   MeetupLiveSubject,
   MeetupState,
 } from "../../types";
@@ -16,7 +15,9 @@ import {
   AVMeetup,
   AVPermissions,
   ChangeLayoutInput,
+  MeetupEndReminder,
 } from "@av-meetup-core/types";
+import { AVMeetupEndStatus } from "@av-meetup-core/enums";
 
 const defaultState: MeetupState = {
   isAuthenticated: false,
@@ -36,14 +37,16 @@ const defaultState: MeetupState = {
   localTracks: [],
   layout: "",
   pinnedSpeakers: [],
+  presenters: [],
+  isPreviewActive: false,
 };
 
 export interface MeetupContextType {
   state: MeetupState;
   actions: MeetupActions;
   permissions: AVPermissions;
-  observers: MeetupLiveObserver;
   subjects: MeetupLiveSubject;
+  observers: MeetupLiveObservable;
   service?: Omit<MeetupService, "joinMeetup" | "exitForAll" | "changeLayout">;
 }
 
@@ -100,8 +103,14 @@ const defaultActions: MeetupActions = {
   switchSpeakerDevice(deviceId: string) {
     console.log(deviceId);
   },
-  updateCanvasSubject(newCanvasData: CanvasAction) {
-    console.log(newCanvasData);
+  pauseMediaStream() {
+    console.log("media stream paused");
+  },
+  resumeMediaStream() {
+    console.log("media stream resumed");
+  },
+  applyPreviewChanges() {
+    console.log("preview changes applied");
   },
 };
 
@@ -130,10 +139,12 @@ export const MeetupContext = createContext<MeetupContextType>({
   state: defaultState,
   actions: defaultActions,
   permissions: defaultPermissions,
-  observers: {
-    canvas: new Observable<CanvasAction>(),
-  },
   subjects: {
     roomDisconnect: new Subject<string>(),
+    updateParticipants: new Subject<boolean>(),
+  },
+  observers: {
+    activityObserver: new Observable<boolean>(),
+    meetupEndObserver: new Observable<MeetupEndReminder>(),
   },
 });

@@ -1,60 +1,93 @@
 "use client";
 
-import { PropsWithChildren, useCallback, useEffect, useMemo } from "react";
+import { PropsWithChildren, useCallback, useEffect, useRef } from "react";
 import { PreviewManager } from "@av-meetup-core/utility";
-import { PreviewActions } from "@av-meetup-react/types";
+import { PreviewActions, PreviewState } from "@av-meetup-react/types";
 import PreviewContext from "@av-meetup-react/contexts/preview/preview.context";
 import { useBehaviorSubject } from "@av-meetup-react/hooks";
+import { Track } from "livekit-client";
+import { useMeetup } from "@av-meetup-react/contexts";
 
 function PreviewProvider({ children }: PropsWithChildren) {
-  const previewManager = useMemo(() => new PreviewManager(), []);
-  const localTracks = useBehaviorSubject(previewManager.tracks);
-  const isCameraEnabled = useBehaviorSubject(previewManager.cameraEnabled);
-  const isMicrophoneEnabled = useBehaviorSubject(
-    previewManager.microphoneEnabled,
+  const { actions: meetupActions } = useMeetup()
+  const previewManager = useRef(new PreviewManager());
+  const localTracks = useBehaviorSubject(previewManager.current.tracks);
+  const isCameraEnabled = useBehaviorSubject(
+    previewManager.current.cameraEnabled,
   );
-  const activeDeviceMap = useBehaviorSubject(previewManager.activeDeviceMap);
+  const isMicrophoneEnabled = useBehaviorSubject(
+    previewManager.current.microphoneEnabled,
+  );
+  const activeDeviceMap = useBehaviorSubject(
+    previewManager.current.activeDeviceMap,
+  );
+  const microphoneLevel = useBehaviorSubject(
+    previewManager.current.microphoneLevel,
+  );
 
   useEffect(() => {
-    previewManager.startPreview();
+    const audioTrack = localTracks.find(
+      (item) => item.kind === Track.Kind.Audio,
+    );
+    if (audioTrack) {
+      const stopMonitor = previewManager.current.monitorAudioTrack(audioTrack);
+      return () => {
+        stopMonitor();
+      };
+    }
+    return () => {};
+  }, [localTracks]);
+
+  useEffect(() => {
+    console.log('start preview triggered');
+    meetupActions.pauseMediaStream();
+    previewManager.current.startPreview();
     return () => {
-      previewManager.stopPreview();
+      previewManager.current.stopPreview();
     };
-  }, [previewManager]);
+  }, []);
 
   const enableCamera = useCallback(async () => {
-    await previewManager.setCameraEnabled(true);
-  }, [previewManager]);
+    await previewManager.current.setCameraEnabled(true);
+  }, []);
 
   const disableCamera = useCallback(async () => {
-    await previewManager.setCameraEnabled(false);
-  }, [previewManager]);
+    await previewManager.current.setCameraEnabled(false);
+  }, []);
 
   const enableMicrophone = useCallback(async () => {
-    await previewManager.setMicrophoneEnabled(true);
-  }, [previewManager]);
+    await previewManager.current.setMicrophoneEnabled(true);
+  }, []);
 
   const disableMicrophone = useCallback(async () => {
-    await previewManager.setMicrophoneEnabled(false);
-  }, [previewManager]);
+    await previewManager.current.setMicrophoneEnabled(false);
+  }, []);
 
-  const switchCameraDevice = useCallback(
-    async (deviceId: string) => {
-      await previewManager.switchCamera(deviceId);
-    },
-    [previewManager],
-  );
+  const switchCameraDevice = useCallback(async (deviceId: string) => {
+    await previewManager.current.switchCamera(deviceId);
+  }, []);
 
-  const switchMicrophoneDevice = useCallback(
-    async (deviceId: string) => {
-      await previewManager.switchMicrophone(deviceId);
-    },
-    [previewManager],
-  );
+  const switchMicrophoneDevice = useCallback(async (deviceId: string) => {
+    await previewManager.current.switchMicrophone(deviceId);
+  }, []);
 
-  const exitPreview = useCallback(() => {
-    previewManager.stopPreview();
-  }, [previewManager]);
+  const switchSpeakerDevice = useCallback(async (deviceId: string) => {
+    await previewManager.current.switchSpeaker(deviceId);
+  }, []);
+
+  const exitPreview = useCallback(async () => {
+    console.log("exit invoked");
+    await previewManager.current.stopPreview();
+  }, []);
+
+  const cancelPreviewChanges = useCallback(() => {
+    meetupActions.resumeMediaStream();
+  }, [meetupActions]);
+
+  const applyPreviewChanges = useCallback(() => {
+    meetupActions.applyPreviewChanges();
+  }, [meetupActions])
+
 
   const actions: PreviewActions = {
     enableCamera,
@@ -63,14 +96,18 @@ function PreviewProvider({ children }: PropsWithChildren) {
     disableMicrophone,
     switchCameraDevice,
     switchMicrophoneDevice,
+    switchSpeakerDevice,
     exitPreview,
+    applyPreviewChanges,
+    cancelPreviewChanges
   };
 
-  const state = {
+  const state: PreviewState = {
     isCameraEnabled,
     isMicrophoneEnabled,
     localTracks,
     activeDeviceMap,
+    microphoneLevel,
   };
 
   return (
@@ -81,14 +118,3 @@ function PreviewProvider({ children }: PropsWithChildren) {
 }
 
 export default PreviewProvider;
-
-// Helper function for device selection
-function getDefaultDevice(
-  devices: MediaDeviceInfo[],
-  preferredDeviceId?: string,
-): string | undefined {
-  const preferredDevice = devices.find(
-    (device) => device.deviceId === preferredDeviceId,
-  );
-  return preferredDevice?.deviceId || devices[0]?.deviceId;
-}

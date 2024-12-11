@@ -13,44 +13,50 @@ import routes from "routes";
 import Link from "next/link";
 import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
+import AvatarGrid from "@atomic/atoms/Avatar/AvatarGrid.component";
+import { useReactiveVar } from "@apollo/client";
 
-type Conversation =
+export type Conversation =
   DirectConversationsQuery["listChatData"]["participants"][number];
-const Message = (message: Conversation) => {
-  const { chatId, chatInfo, createdAt, senderId, plainContent } = message;
-  const { chatLogo, userList, chatUserName } = chatInfo!;
+const Message = (message: Conversation & { isAdmin?: boolean }) => {
+  const { chatId, chatInfo, createdAt, senderId, plainContent, isAdmin } =
+    message;
+  const { userList, chatUserName } = chatInfo!;
 
   const { id } = useUser();
-  const { id: tenant } = useTenant();
   const navigation = useNavigation();
+  const pathname = usePathname();
   const { profile } = useParams<{ profile: string }>();
+  const status = useReactiveVar(userStatus);
 
+  if (!userList) return <Message.Skeleton />;
   const date = getDateDistance(createdAt);
-  const logo =
-    chatLogo ||
-    imagePaths.profile(
-      tenant,
-      userList?.[userList.length - 1]._id || "",
-      "avatar",
-      true,
-    );
-  // const status = status[userInfo?._id!];
+  const count = (userList && userList?.length) || 2;
+  // const conversationStatus = status[userInfo?._id!];
   const conversationStatus = true;
   return (
     <Link
-      href={navigation.toSpace({
-        page: routes.library.messages,
-        extension: [chatId!],
-      })}
+      href={
+        isAdmin
+          ? `${pathname}/?chatId=${chatId}`
+          : navigation.toSpace({
+              page: routes.library.messages,
+              extension: [chatId!],
+            })
+      }
     >
       <article
         className={`${styles.message} ${profile === chatId ? styles["message--active"] : ""}`}
       >
-        <Avatar size="4.5rem" src={logo} />
+        <AvatarGrid size={45} participants={userList} placement="left" />
         <div className={styles.message__content}>
           <header className={styles.message__title}>
-            <Status online={conversationStatus} />
+            {count > 2 ? (
+              <i className={styles.message__count}>{count}</i>
+            ) : (
+              <Status online={status[userList[0]._id]} />
+            )}
             <h3>{chatUserName}</h3>
             <span>{date}</span>
           </header>

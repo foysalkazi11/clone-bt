@@ -1,10 +1,14 @@
 "use client";
 
-import { PropsWithChildren, useCallback } from "react";
+import { PropsWithChildren, useCallback, useEffect } from "react";
 import { Participant } from "livekit-client";
 import { MeetupParticipantContext } from "./meetup-participant.context";
 import { useParticipantState } from "@av-meetup-react/hooks";
-import { useMeetupService, useMeetupState } from "@av-meetup-react/contexts";
+import {
+  useMeetupService,
+  useMeetupState,
+  useMeetupSubjects,
+} from "@av-meetup-react/contexts";
 
 interface Props {
   participant: Participant;
@@ -13,6 +17,7 @@ interface Props {
 export function MeetupParticipantProvider(props: PropsWithChildren<Props>) {
   const {
     isPinned,
+    isPaused,
     isLocal,
     isAudioEnabled,
     isVideoEnabled,
@@ -30,8 +35,14 @@ export function MeetupParticipantProvider(props: PropsWithChildren<Props>) {
     title,
     identity,
   } = useParticipantState(props.participant);
+
   const state = useMeetupState();
   const service = useMeetupService();
+  const subjects = useMeetupSubjects();
+
+  useEffect(() => {
+    subjects.updateParticipants.next(isScreenShareEnabled);
+  }, [isScreenShareEnabled, subjects]);
 
   const pinParticipant = useCallback(async () => {
     console.log("checking user Info", userInfo);
@@ -71,6 +82,7 @@ export function MeetupParticipantProvider(props: PropsWithChildren<Props>) {
           title,
           identity,
           isLocal,
+          isPaused,
           isPinned,
           isSpeaking,
           isVideoMuted,

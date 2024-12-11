@@ -10,7 +10,6 @@ import {
   faQuoteRight,
   faSend,
   faStrikethrough,
-  faImage,
 } from "@fortawesome/pro-regular-svg-icons";
 import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
@@ -18,7 +17,7 @@ import Mention from "@tiptap/extension-mention";
 import TextAlign from "@tiptap/extension-text-align";
 import Placeholder from "@tiptap/extension-placeholder";
 import CodeBlock from "@tiptap/extension-code-block";
-import { EditorContent, useEditor } from "@tiptap/react";
+import { EditorContent, JSONContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import React, {
   Fragment,
@@ -27,11 +26,14 @@ import React, {
   useEffect,
   useRef,
 } from "react";
-import { Plugin } from "prosemirror-state";
+import { Plugin, PluginKey } from "prosemirror-state";
 
 import styles from "./Message.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import suggestion from "./partials/Mentions";
+import suggestion, {
+  CustomMention,
+  ExtendedMention,
+} from "./partials/Mentions";
 import getBtnClass from "./utils/getBtnClass";
 import LinkTool from "./partials/Link";
 import { useLazyQuery, useQuery } from "@apollo/client";
@@ -49,27 +51,33 @@ import useImageUpload from "./hooks/useImageUpload";
 import ContentPreview from "./partials/ContentPreview";
 import { ContentFragment } from "@type/graphql";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { GET_CONTENT_BY_ID } from "@graphql/contents.graphql";
+import useMessageDraft from "./hooks/useMessageDraft";
+import parsePrivateMessages from "./utils/parsePrivateMessages";
 
 export interface MessageContent {
   content: string;
   files: ContentFragment[];
   linkUrls: string[];
   mentions: string[];
+  isPrivate: boolean;
+  privateMessageReceivers: string[];
   plainContent: string;
 }
 interface DocumentEditorProps {
-  onClick: (content: MessageContent, editId: string) => void;
+  draftKeys?: string[];
   placeholder?: string;
+  onClick: (content: MessageContent, editId: string) => void;
 }
 
 const initialHeight = 60;
 
+const PrivateMention = Mention.extend({ name: "PrivateMessage" });
+
 const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
   (props, ref) => {
-    const { onClick, placeholder = "Write message..." } = props;
-
+    const { draftKeys, onClick, placeholder } = props;
     const searchParams = useSearchParams();
     const contentId =
       searchParams.get(SearchParams.MESSAGE_SHARE_POINTER) ?? "";
@@ -106,7 +114,12 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       },
     });
 
+    const draftKey = draftKeys?.join(":");
+    const storedText = draftKeys?.length
+      ? localStorage.getItem("tiptap:" + draftKey)
+      : "";
     const editor = useEditor({
+      content: storedText ? JSON.parse(storedText) : "",
       extensions: [
         StarterKit.configure({}),
         TextAlign.configure({
@@ -115,16 +128,29 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         Link.configure({
           openOnClick: false,
         }),
-        Mention.configure({
+        Mention.extend({ name: ExtendedMention.Mention }).configure({
           HTMLAttributes: {
             class: styles.mention,
           },
-          suggestion: suggestion(getSuggestion, space),
+          suggestion: {
+            char: "@",
+            pluginKey: new PluginKey(ExtendedMention.Mention),
+            ...suggestion(getSuggestion, space, "@"),
+          },
+        }),
+        Mention.extend({ name: ExtendedMention.PrivateMention }).configure({
+          HTMLAttributes: {
+            class: styles.mention,
+          },
+          suggestion: {
+            char: "!",
+            pluginKey: new PluginKey(ExtendedMention.PrivateMention),
+            ...suggestion(getSuggestion, space, "!"),
+          },
         }),
         Placeholder.configure({
           emptyEditorClass: "is-editor-empty",
-          // Use a placeholder:
-          placeholder,
+          placeholder: placeholder,
         }),
         Image.extend({
           addProseMirrorPlugins() {
@@ -169,8 +195,11 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         },
       },
       autofocus: false,
-      content: ``,
+      onUpdate: ({ editor }) => {
+        onSaveText(editor);
+      },
     });
+    const onSaveText = useMessageDraft(draftKey, editor);
 
     const {
       handleTouchEnd,
@@ -185,6 +214,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       ref: ref,
       editor: editor,
       setContents,
+      placeholder,
     });
 
     const submitBtnRef = useRef<HTMLButtonElement>(null);
@@ -209,20 +239,24 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
 
     const onSubmit = async () => {
       if (!editor) return;
-      const content = editor.getJSON();
-      const plainContent = editor.getText();
+      localStorage.removeItem("tiptap:" + draftKeys?.join(":"));
 
+      const content = editor.getJSON();
+      const plainContent = editor.getText().trim();
+      const privateMentions = parsePrivateMessages(content);
       onClick(
         {
           content: JSON.stringify(content),
           files: contents,
           linkUrls: parseLink(editor),
           mentions: parseMentions(content),
+          isPrivate: privateMentions.length > 0,
+          privateMessageReceivers: privateMentions,
           plainContent,
         },
         editId,
       );
-
+      localStorage.removeItem("tiptap:" + draftKey);
       setHeight(initialHeight);
     };
 

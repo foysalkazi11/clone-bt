@@ -13,7 +13,9 @@ import {
   faMessagePen,
 } from "@fortawesome/pro-regular-svg-icons";
 import {
+  faCalendarClock,
   faCameraWeb,
+  faCirclePlay,
   faPlay,
   faThumbTack as faThumbTackSolid,
 } from "@fortawesome/pro-solid-svg-icons";
@@ -202,16 +204,13 @@ const PostForMeet = (props: PostProps) => {
         {/* <Link href={participantURL}></Link> */}
         <IconButton
           size={36}
-          variant="primary"
-          icon={
-            meetInfo?.meetupType === MeetupTypeEnum.Meet ? faCameraWeb : faPlay
-          }
+          variant="gray"
+          icon={meetIcon(meetInfo?.meetupType as MeetupTypeEnum)}
           className="mr-20"
           style={{
             cursor: "default",
-            border: "4px solid var(--background-dark)",
           }}
-          iconSize={14}
+          iconSize={16}
         />
         {/* <Avatar
             size="4rem"
@@ -338,6 +337,23 @@ const PostForMeet = (props: PostProps) => {
 };
 
 export default PostForMeet;
+
+const meetIcon = (meetupType: MeetupTypeEnum) => {
+  let icon = faCirclePlay;
+  switch (meetupType) {
+    case MeetupTypeEnum.Meet:
+      icon = faCameraWeb;
+      break;
+    case MeetupTypeEnum.Meeting:
+      icon = faCalendarClock;
+      break;
+
+    default:
+      break;
+  }
+
+  return icon;
+};
 
 type MeetUpStatusProps = React.ComponentPropsWithoutRef<"span"> & {
   meetInfo: BasicMeetup;
