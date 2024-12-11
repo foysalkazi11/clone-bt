@@ -4,6 +4,7 @@ import SentInvite from "./sentInvite/SentInvite.component";
 import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
 import InviteUser from "./InviteUser/InviteUser.component";
 import SearchParticipantWithCheckbox from "../Mention/SearchParticipantWithCheckbox.component";
+import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 
 type InviteProps = {
   handleInviteSubmit: (value: any) => void;
@@ -23,13 +24,15 @@ const Invite = ({
   const [toggler, setToggler] = React.useState(true);
 
   return (
-    <div className={styles.radioButtonContainer}>
+    <div className={styles.inviteTabContainer}>
       <SearchParticipantWithCheckbox
         selectedUsers={selectedUsers}
         setSelectedUsers={setSelectedUsers}
         showIncludeMe
         spaceId="home"
       />
+      <Textarea label="Message" name="message" />
+
       <SentInvite />
       {/* <ToggleCard
           noRoute

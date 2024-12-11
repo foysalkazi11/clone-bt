@@ -202,6 +202,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
           onChange={handleInputChange}
           placeholder="Enter name and email"
           label={inputLabel || "Select User"}
+          style={{ width: "100%" }}
         />
       </TippyPopover>
     </div>
