@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import styles from "./SentInvite.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -7,6 +7,7 @@ import {
   faEllipsisVertical,
   faPaperPlane,
   faTrash,
+  IconDefinition,
 } from "@fortawesome/pro-light-svg-icons";
 import { useQuery } from "@apollo/client";
 import { GET_SPACE_INVITE_INFO } from "@graphql/invited.graphql";
@@ -21,6 +22,7 @@ import {
   GetSpaceInviteInfoQuery,
   InviteInput,
   InviteType,
+  RequestsQuery,
   RoleType,
 } from "@type/graphql";
 import {
@@ -31,6 +33,7 @@ import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import useWithdrawInvite from "hooks/api/useWithdrawInvite";
 import { updateSpaceInviteList } from "app/[tenant]/[space]/[room]/settings/(hub)/invited/partials/utils";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+
 const numArray = createNumArray(7);
 
 export type TInviteUser = {
@@ -53,6 +56,8 @@ const convertDate = (info: string) => {
   const date = format(inputDate, "MM.dd.yy");
   return date;
 };
+export type TRequestList =
+  GetSpaceInviteInfoQuery["getSpaceInviteInfo"]["spaceInvites"][number];
 
 const SentInvite = () => {
   const params = useParams();

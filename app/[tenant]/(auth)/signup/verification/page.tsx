@@ -45,7 +45,7 @@ const VerificationPage = ({ params }: { params: { tenant: string } }) => {
     try {
       const { isSignUpComplete } = await confirmSignUp({
         username: email,
-        confirmationCode: data.token,
+        confirmationCode: data.token.trim(),
       });
       if (!isSignUpComplete) {
         throw new Error("Could not confirm sign up");

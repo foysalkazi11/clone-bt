@@ -1,5 +1,5 @@
 import { ForwardedRef, useEffect, useImperativeHandle, useState } from "react";
-import { Editor } from "@tiptap/react";
+import { Content, Editor } from "@tiptap/react";
 import { ContentFragment } from "@type/graphql";
 
 export interface EditorRef {
@@ -8,7 +8,7 @@ export interface EditorRef {
   reset: () => void;
   getText: (message: string) => string;
   setPlaceholder: (message: string) => void;
-  setContent: (message: string) => void;
+  setContent: (message: Content) => void;
 }
 
 interface EditorProps {
@@ -88,12 +88,9 @@ const useEditorHandler = (props: EditorProps) => {
         placeholderExtension.options.placeholder = placeholder;
       }
     },
-    setContent(content: string) {
-      const parseContent = JSON.parse(content || "");
-      console.log("parseContent", parseContent);
-
+    setContent(content: Content) {
       editor?.commands.focus();
-      editor?.commands.setContent(parseContent);
+      editor?.commands.setContent(content);
     },
   }));
   return editId;

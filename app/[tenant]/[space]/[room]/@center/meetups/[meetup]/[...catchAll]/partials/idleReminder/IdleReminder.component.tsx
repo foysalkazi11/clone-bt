@@ -1,5 +1,5 @@
 import Modal from "@atomic/molecules/Modal/Modal.component";
-import React from "react";
+import React, { useCallback, useRef } from "react";
 import styles from "./IdleReminder.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faClockRotateLeft, faTimes } from "@fortawesome/pro-regular-svg-icons";
@@ -8,23 +8,39 @@ import Button from "@atomic/atoms/Button/Button.component";
 import { useOnActivityStatusChange } from "@av-meetup-react/hooks";
 import useCountdown from "hooks/interface/useCountdown";
 import useJoinMeetup from "../hooks/useJoinMeetup";
+import playSound from "utils/playSound";
+import AudioPlay from "@atomic/atoms/Audio/AudioPlay.component";
 
 const IdleReminder = () => {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const { handleRedirect } = useJoinMeetup();
   const [count, { startCountdown, stopCountdown, resetCountdown }] =
     useCountdown({
       countStart: 120,
     });
   //   console.log(count);
-
   const [showModal, setShowModal] = React.useState(false);
+  const checkSpeakerStart = useCallback(() => {
+    if (audioRef.current && audioRef.current.paused) {
+      audioRef.current.play();
+    }
+  }, []);
+
+  const checkSpeakerStop = useCallback(() => {
+    if (audioRef.current && !audioRef.current.paused) {
+      audioRef.current.pause();
+    }
+  }, []);
+
   const hideModal = () => {
+    checkSpeakerStop();
     resetCountdown();
     setShowModal(false);
   };
   const openModal = () => {
     setShowModal(true);
     startCountdown();
+    checkSpeakerStart();
   };
   useOnActivityStatusChange((value) => {
     if (value) {
@@ -40,58 +56,64 @@ const IdleReminder = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [count]);
   return (
-    <Modal show={showModal}>
-      <div className={styles.idleReminderContainer}>
-        <header className="d-flex ai-center jc-between">
-          <div className="d-flex ai-center gap-20">
-            <Icon icon={faClockRotateLeft} />
-            <h4 className={styles.idleReminderContainer__title}>
-              Are you still online ?
-            </h4>
-          </div>
-          <IconButton icon={faTimes} variant="primary" onClick={hideModal} />
-        </header>
+    <>
+      <Modal show={showModal}>
+        <div className={styles.idleReminderContainer}>
+          <header className="d-flex ai-center jc-between">
+            <div className="d-flex ai-center gap-20">
+              <Icon icon={faClockRotateLeft} color="primary" />
+              <h4 className={styles.idleReminderContainer__title}>
+                Are you still online ?
+              </h4>
+            </div>
+            <IconButton icon={faTimes} variant="primary" onClick={hideModal} />
+          </header>
 
-        <p className={styles.idleReminderContainer__description}>
-          There has not been any activity in the Meetup, so this session will be
-          ended soon. Do you want to stay in the Meetup?
-        </p>
+          <p className={styles.idleReminderContainer__description}>
+            There has not been any activity in the Meetup, so this session will
+            be ended soon. Do you want to stay in the Meetup?
+          </p>
 
-        <div
-          className={styles.idleReminderContainer__countDownContentContainer}
-        >
-          <span
-            className={
-              styles.idleReminderContainer__countDownContentContainer__text
-            }
-          >
-            Count down
-          </span>
           <div
-            className={
-              styles.idleReminderContainer__countDownContentContainer__countDownContainer
-            }
+            className={styles.idleReminderContainer__countDownContentContainer}
           >
             <span
               className={
-                styles.idleReminderContainer__countDownContentContainer__count
+                styles.idleReminderContainer__countDownContentContainer__text
               }
             >
-              {formatTime(count)}
+              Count down
             </span>
+            <div
+              className={
+                styles.idleReminderContainer__countDownContentContainer__countDownContainer
+              }
+            >
+              <span
+                className={
+                  styles.idleReminderContainer__countDownContentContainer__count
+                }
+              >
+                {formatTime(count)}
+              </span>
+            </div>
+          </div>
+
+          <div className="d-flex ai-center jc-center gap-40">
+            <Button variant="outlined" butSize="sm" onClick={handleRedirect}>
+              Leave
+            </Button>
+            <Button variant="contained" butSize="sm" onClick={hideModal}>
+              Stay
+            </Button>
           </div>
         </div>
-
-        <div className="d-flex ai-center jc-center gap-40">
-          <Button variant="outlined" butSize="sm" onClick={handleRedirect}>
-            Leave
-          </Button>
-          <Button variant="contained" butSize="sm" onClick={hideModal}>
-            Stay
-          </Button>
-        </div>
-      </div>
-    </Modal>
+      </Modal>
+      <AudioPlay
+        audioRef={audioRef}
+        src="/assets/audio/notification-beep.mp3"
+      />
+    </>
   );
 };
 
@@ -115,5 +137,5 @@ function formatTime(seconds: number) {
 }
 
 // Example Usage:
-console.log(formatTime(83)); // "01:23"
-console.log(formatTime(34)); // "00:34"
+//console.log(formatTime(83)); // "01:23"
+//console.log(formatTime(34)); // "00:34"

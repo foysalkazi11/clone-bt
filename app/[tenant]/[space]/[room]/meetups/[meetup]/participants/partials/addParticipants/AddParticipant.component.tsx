@@ -12,6 +12,7 @@ import useUpdateMeetStream from "hooks/api/useUpdateMeetStatus";
 import { CreateEditMeetStreamInput } from "@type/graphql";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
 import notification from "@atomic/atoms/Notification.component";
+import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 
 type AddParticipantProps = {
   chatId: string;
@@ -75,8 +76,10 @@ const AddParticipant = ({ changePanel, chatId }: AddParticipantProps) => {
           selectedUsers={selectedUsers}
           setSelectedUsers={setSelectedUsers}
           showIncludeMe
-          inputLabel="Add User"
+          inputLabel="Add Participants"
+          tagAndInputInSameRow
         />
+        <Textarea label="Message" name="message" />
 
         <fieldset className=" flex jc-center mt-20">
           <Button

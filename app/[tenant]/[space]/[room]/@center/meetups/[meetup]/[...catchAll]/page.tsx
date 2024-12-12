@@ -8,6 +8,7 @@ import { useMeetupContext } from "context/Meetup.context";
 import MeetupLanding from "./partials/meetupLanding/MeetupLanding.component";
 import { useMeetupLayout } from "./layout";
 import IdleReminder from "./partials/idleReminder/IdleReminder.component";
+import EdnReminder from "./partials/endReminder/EndReminder.component";
 
 const MeetupLayout = (props: PageProps) => {
   const { userMeetupStatus } = useMeetupContext();
@@ -23,6 +24,7 @@ const MeetupLayout = (props: PageProps) => {
       <MeetHome />
       {toolbarPosition === "Dock Bottom" && <Toolbar />}
       <IdleReminder />
+      <EdnReminder />
     </main>
   );
 };

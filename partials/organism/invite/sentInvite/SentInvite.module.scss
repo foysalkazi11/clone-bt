@@ -1,3 +1,29 @@
+.inviteInfoBar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0 1rem;
+}
+.singleInfoBox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 0;
+  &__text {
+    color: var(--foreground-dark);
+    font-size: 1.4rem;
+    font-weight: 400;
+  }
+  &__amount {
+    color: var(--foreground-dark);
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+}
+
 .sentInviteUserContainer {
   width: 100%;
   //align-items: center;
@@ -8,7 +34,7 @@
   border-radius: 0.5rem;
   //   flex-wrap: wrap;
   gap: 1rem;
-  margin-top: 2rem;
+  // margin-top: 2rem;
 
   &__singleInviteeLayout {
     width: 100%;
