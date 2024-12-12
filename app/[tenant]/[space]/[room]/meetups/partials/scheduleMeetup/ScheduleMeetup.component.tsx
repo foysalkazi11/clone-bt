@@ -41,6 +41,29 @@ import { useUser } from "context/Auth.context";
 import { useMeetupContext } from "context/Meetup.context";
 import useUpdateMeetStream from "hooks/api/useUpdateMeetStatus";
 
+export enum MonthlyWeekEnum {
+  First = "First",
+  Second = "Second",
+  Third = "Third",
+  Fourth = "Fourth",
+  Last = "Last",
+}
+// ... existing code ...
+export const MonthlyWeekMapping = {
+  [MonthlyWeekEnum.First]: 1,
+  [MonthlyWeekEnum.Second]: 2,
+  [MonthlyWeekEnum.Third]: 3,
+  [MonthlyWeekEnum.Fourth]: 4,
+  [MonthlyWeekEnum.Last]: -1,
+};
+export const MonthlyWeekMappingReverse = {
+  "1": MonthlyWeekEnum.First,
+  "2": MonthlyWeekEnum.Second,
+  "3": MonthlyWeekEnum.Third,
+  "4": MonthlyWeekEnum.Fourth,
+  "-1": MonthlyWeekEnum.Last,
+};
+
 export enum MonthlyOccurOnPreferenceEnum {
   ByDay = "BY_DAY",
   ByWeek = "BY_WEEK",
@@ -85,16 +108,16 @@ const meetupDetailsSchema = z
 
     daysInterval: z.string().optional(),
     daysOccursOn: z.array(z.string()).optional(),
-
     weeksInterval: z.string().optional(),
     weeksOccursOn: z.array(z.nativeEnum(AVMeetupDaysEnum)).optional(),
-
     monthsInterval: z.string().optional(),
     monthlyOccurOnPreference: z
       .nativeEnum(MonthlyOccurOnPreferenceEnum)
       .optional(),
     monthlyOccurOnDayInterval: z.string().optional(),
-
+    monthlyDate: z.string().optional(),
+    monthlyWeek: z.nativeEnum(MonthlyWeekEnum).optional(),
+    monthlyDay: z.nativeEnum(AVMeetupDaysEnum).optional(),
     yearsInterval: z.string().optional(),
     endByDate: z.string().optional(), // Initially optional
     endByOccurrence: z.string().optional(),
@@ -156,6 +179,9 @@ const defaultMeetupDetails: TMeetupDetails = {
   monthsInterval: "",
   monthlyOccurOnDayInterval: "",
   monthlyOccurOnPreference: MonthlyOccurOnPreferenceEnum.ByDay,
+  monthlyDate: "",
+  monthlyWeek: MonthlyWeekEnum.First,
+  monthlyDay: AVMeetupDaysEnum.Monday,
   meetupEndPreference: MeetupEndPreferenceEnum.ByDate,
   yearsInterval: "",
 };
@@ -232,13 +258,14 @@ const ScheduleMeetup = ({
         resetDate.meetupEndPreference = MeetupEndPreferenceEnum.ByDate;
         resetDate.endByDate = endTime;
         resetDate.endByOccurrence =
-          recurrence?.endAfterOccurrence === -1
+          recurrence?.endAfterOccurrence === -1 || null
             ? ""
             : `${recurrence?.endAfterOccurrence}`;
         const intervalCount =
-          recurrence?.intervalCount === -1
+          recurrence?.intervalCount === -1 || null
             ? ""
             : `${recurrence?.intervalCount}`;
+
         if (reoccurringInterval === ReoccurringIntervalEnum.Daily) {
           resetDate.daysInterval = intervalCount;
           resetDate.daysOccursOn = recurrence?.weeklyDays?.map((day) =>
@@ -253,7 +280,20 @@ const ScheduleMeetup = ({
         }
         if (reoccurringInterval === ReoccurringIntervalEnum.Monthly) {
           resetDate.monthsInterval = intervalCount;
-          resetDate.monthlyOccurOnDayInterval = `${recurrence?.monthlyDate}`;
+          resetDate.monthlyDate =
+            recurrence?.monthlyDate === -1 || null
+              ? ``
+              : `${recurrence?.monthlyDate}`;
+          if (recurrence?.monthlyWeek) {
+            resetDate.monthlyWeek =
+              MonthlyWeekMappingReverse[
+                recurrence.monthlyWeek.toString() as keyof typeof MonthlyWeekMappingReverse
+              ];
+          }
+          if (recurrence?.monthlyDay) {
+            resetDate.monthlyDay =
+              recurrence.monthlyDay[0].toLowerCase() as AVMeetupDaysEnum;
+          }
         }
         if (reoccurringInterval === ReoccurringIntervalEnum.Yearly) {
           resetDate.yearsInterval = intervalCount;
@@ -322,6 +362,29 @@ const ScheduleMeetup = ({
           capitalizeFirstLetter(day),
         ) as AVMeetupDaysEnum[];
       }
+      if (value.recurring === ReoccurringIntervalEnum.Monthly) {
+        recurrence.intervalCount =
+          parseInt(value.monthsInterval as string) || -1;
+        if (
+          value.monthlyOccurOnPreference === MonthlyOccurOnPreferenceEnum.ByDay
+        ) {
+          recurrence.monthlyDate = parseInt(value.monthlyDate || `-1`);
+        }
+        if (
+          value.monthlyOccurOnPreference === MonthlyOccurOnPreferenceEnum.ByWeek
+        ) {
+          recurrence.monthlyWeek = parseInt(
+            `${MonthlyWeekMapping[value.monthlyWeek || MonthlyWeekEnum.First]}` ||
+              `-1`,
+          );
+          recurrence.monthlyDay = [
+            (capitalizeFirstLetter(
+              value.monthlyDay || "",
+            ) as AVMeetupDaysEnum) || AVMeetupDaysEnum.Monday,
+          ];
+        }
+      }
+
       if (value.meetupEndPreference === MeetupEndPreferenceEnum.ByDate) {
         //@ts-ignore
         recurrence.endDate = new Date(`${value.endByDate}`).toISOString();
@@ -380,21 +443,17 @@ const ScheduleMeetup = ({
                 weekdays: dataToSend.recurrence?.weeklyDays,
               },
       };
-
       const inputForCreateNewStream: MeetForStreamInput = {
         ...input,
         space: space as string,
         room: isRoom ? (room as string) : null,
         meetId: response.id || "",
       };
-
       const inputEditStream: CreateEditMeetStreamInput = {
         ...input,
-
         //users: selectedUsers?.map((user) => user?._id),
         // meetStatus: MeetStatusEnum.Created,
       };
-
       editMeetupId
         ? await handleUpdateMeetupStream(
             {
