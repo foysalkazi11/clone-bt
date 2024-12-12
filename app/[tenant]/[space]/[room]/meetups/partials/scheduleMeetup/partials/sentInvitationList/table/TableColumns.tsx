@@ -1,22 +1,15 @@
 import { createColumnHelper } from "@tanstack/react-table";
 
-import styles from "./User.module.scss";
+import styles from "./TableColumns.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
-import {
-  Fragment,
-  HTMLProps,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { Fragment, HTMLProps, useEffect, useRef, useState } from "react";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faEllipsisH, faEllipsisV } from "@fortawesome/pro-regular-svg-icons";
 //import UserProfile from "../profile/Profile.component";
 import { format, parseISO } from "date-fns";
 import { UserFilterInput } from "@type/graphql";
 import getUserName from "utils/string/userName";
-import { TRequestList } from "../../SentInvite.component";
+import { TRequestList } from "../SentInvite.component";
 import { faCommentLines } from "@fortawesome/pro-light-svg-icons";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import {
@@ -81,8 +74,7 @@ export const columns = () => [
   columnHelper.accessor("status", {
     cell: (info) => {
       const status = info.getValue() || "";
-      // @ts-ignore
-      const { icon, color } = useMemo(() => {
+      const { icon, color } = (() => {
         let data = { icon: faCircleCheck, color: "#22C55E" };
         switch (status) {
           case "ACCEPTED":
@@ -90,12 +82,11 @@ export const columns = () => [
           case "PENDING":
             data = { icon: faHourglassStart, color: "#707070" };
             break;
-
           default:
             break;
         }
         return data;
-      }, [status]);
+      })();
       return <Icon icon={icon} size={18} color={color} />;
     },
     header: () => "STATUS",
