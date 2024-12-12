@@ -174,7 +174,8 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
           onClickOutside={() => setShowUserList(false)} // Close popover on outside click
         >
           {/* Input field */}
-          <div className={styles.tagsAndInputContainer}>
+          <fieldset className={styles.tagsAndInputContainer}>
+            <legend>Add participants</legend>
             <div className={styles["tagsAndInputContainer__selected-users"]}>
               {selectedUsers.map((user, index) => (
                 <Tag
@@ -191,7 +192,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                           true,
                         )}
                       />{" "}
-                      <span>{user?.displayName}</span>
+                      <span>{user?.displayName || user?.email}</span>
                     </div>
                   }
                   item={user}
@@ -209,7 +210,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                 style={{ width: "18rem", border: "none", padding: 0 }}
               />
             </div>
-          </div>
+          </fieldset>
         </TippyPopover>
       </div>
     );

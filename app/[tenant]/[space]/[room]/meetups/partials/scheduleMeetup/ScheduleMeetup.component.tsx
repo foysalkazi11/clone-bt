@@ -5,7 +5,7 @@ import MeetupHeader from "../meetupHeader/MeetupHeader.component";
 import { MeetupPanel } from "../../page";
 import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
 import Schedule from "./partials/schedule/Schedule.component";
-import Invite from "@atomic/organism/invite/Invite.component";
+import Invite from "./partials/invitation/Invite.component";
 import { SPACE_USER_TYPE } from "data/users";
 import {
   AVMeetupDaysEnum,

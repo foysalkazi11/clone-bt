@@ -33,21 +33,7 @@ import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import useWithdrawInvite from "hooks/api/useWithdrawInvite";
 import { updateSpaceInviteList } from "app/[tenant]/[space]/[room]/settings/(hub)/invited/partials/utils";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import {
-  faCircleCheck,
-  faCircleMinus,
-  faCircleQuestion,
-  faHourglassStart,
-} from "@fortawesome/pro-solid-svg-icons";
-import {
-  useReactTable,
-  getSortedRowModel,
-  getCoreRowModel,
-  PaginationState,
-  SortingState,
-} from "@tanstack/react-table";
-import { columns } from "./partials/table/User.table";
-import Table from "@atomic/molecules/Table/Table.component";
+
 const numArray = createNumArray(7);
 
 export type TInviteUser = {
@@ -79,12 +65,6 @@ const SentInvite = () => {
   const { slug: roomId = "", isRoom } = useRoom();
   const { handleInviteUser } = useInviteUser();
   const { handleWithdrawInvite } = useWithdrawInvite();
-  const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
-    pageIndex: 1,
-    pageSize: 8,
-  });
-  const [rowSelection, setRowSelection] = React.useState({});
-  const [sorting, setSorting] = useState<SortingState>([]);
 
   const funWithdrawInvite = async (inviteId: string) => {
     const toastId = notificationLoading();
@@ -149,85 +129,32 @@ const SentInvite = () => {
     };
   }, [data?.getSpaceInviteInfo?.spaceInvites, data?.getSpaceInviteInfo.total]);
 
-  const table = useReactTable({
-    data: invitees.spaceInvites || [],
-    columns: columns(),
-    manualPagination: true,
-    pageCount: -1,
-    onPaginationChange: setPagination,
-    enableMultiSort: true,
-    onSortingChange: setSorting,
-    getSortedRowModel: getSortedRowModel(),
-    getCoreRowModel: getCoreRowModel(),
-    onRowSelectionChange: setRowSelection,
-    // autoResetPageIndex: true,
-
-    state: {
-      pagination: { pageIndex, pageSize },
-      sorting,
-      rowSelection,
-    },
-  });
-
   return (
-    <div>
-      <div className={styles.inviteInfoBar}>
-        <SmallInfoBox text="Invited" amount={10} />
-        <div className="d-flex ai-center gap-20">
-          <SmallInfoBox
-            icon={faCircleCheck}
-            text="Yes"
-            amount={7}
-            color="#22C55E"
-          />
-          <SmallInfoBox
-            icon={faCircleQuestion}
-            text="Maybe"
-            amount={0}
-            color="#EBB611"
-          />
-          <SmallInfoBox
-            icon={faCircleMinus}
-            text="No"
-            amount={1}
-            color="#EF4444"
-          />
-          <SmallInfoBox
-            icon={faHourglassStart}
-            text="Waiting"
-            amount={2}
-            color="#707070"
-          />
-        </div>
+    <div className={styles.sentInviteUserContainer}>
+      <header
+        className={`${styles.sentInviteUserContainer__singleInviteeLayout} ${styles.sentInviteUserContainer__header}`}
+      >
+        <p>Name</p>
+        <p>Role</p>
+        <p>Status</p>
+        <p></p>
+      </header>
+      <div className={`${styles.sentInviteUserContainer__infoContainer} `}>
+        {loading ? (
+          <InviteLoading />
+        ) : (
+          invitees?.spaceInvites?.map((invitee) => {
+            return (
+              <SingleInvitee
+                key={invitee._id}
+                invitee={invitee}
+                handleResendInvite={handleResendInvite}
+                handleWithdrawInvite={funWithdrawInvite}
+              />
+            );
+          })
+        )}
       </div>
-      <Table table={table} pagination={true} totalCount={invitees?.total} />
-
-      {/* <div className={styles.sentInviteUserContainer}>
-        <header
-          className={`${styles.sentInviteUserContainer__singleInviteeLayout} ${styles.sentInviteUserContainer__header}`}
-        >
-          <p>Name</p>
-          <p>Role</p>
-          <p>Status</p>
-          <p></p>
-        </header>
-        <div className={`${styles.sentInviteUserContainer__infoContainer} `}>
-          {loading ? (
-            <InviteLoading />
-          ) : (
-            invitees?.spaceInvites?.map((invitee) => {
-              return (
-                <SingleInvitee
-                  key={invitee._id}
-                  invitee={invitee}
-                  handleResendInvite={handleResendInvite}
-                  handleWithdrawInvite={funWithdrawInvite}
-                />
-              );
-            })
-          )}
-        </div>
-      </div> */}
     </div>
   );
 };
@@ -312,27 +239,5 @@ const SingleInviteeSkeleton = () => {
 };
 
 SingleInvitee.Skeleton = SingleInviteeSkeleton;
-type SmallInfoBoxType = {
-  icon?: IconDefinition;
-  color?: string;
-  iconSize?: number;
-  text: string;
-  amount: number;
-};
-const SmallInfoBox = ({
-  icon,
-  color,
-  iconSize = 18,
-  text,
-  amount,
-}: SmallInfoBoxType) => {
-  return (
-    <div className={styles.singleInfoBox}>
-      {icon && <Icon icon={icon} color={color} size={iconSize} />}
-      <span className={styles.singleInfoBox__test}>{text}</span>
-      <span className={styles.singleInfoBox__amount}>{amount}</span>
-    </div>
-  );
-};
 
 export default SentInvite;
