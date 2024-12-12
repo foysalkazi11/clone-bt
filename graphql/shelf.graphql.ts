@@ -6,18 +6,19 @@ gql(`
     archiveName
     description
     files
-    groupIds {
-      _id
-      groupName
-      slug
-    }
   }
-  fragment Shelf on ShelfVersion{
+
+  fragment Shelf on ShelfVersion {
     _id
     accessStatus
     hasAccess
     settings {
       archiveAccess
+    }
+    groupIds {
+      _id
+      groupName
+      slug
     }
     archiveInfo {
       ...ShelfDetail
@@ -29,6 +30,7 @@ gql(`
   fragment MediaContent on MediaDataType {
     _id
     name
+    description
     url
     type
     image
@@ -92,6 +94,11 @@ gql(`
     _id
     access
     accessStatus
+    groupIds {
+      _id
+      groupName
+      slug
+    }
     mediaInfo {
       ...MediaContent
     }
@@ -181,12 +188,29 @@ export const UPDATE_SHELF = gql(`
 `);
 
 export const CREATE_NEW_MEDIA_DATA = gql(`
- mutation CreateNewMediaData($input: NewMediaDataInput!) {
-  createNewMediaData(input: $input) {
-    ...MediaWithVersion
+  mutation CreateNewMediaData($input: NewMediaDataInput!) {
+    createNewMediaData(input: $input) {
+      mediaData {
+        ...MediaWithVersion
+      }
+    }
   }
-}
 `);
+
+export const EDIT_A_MEDIA_DATA = gql(`
+  mutation EditAMediaData($input: EditMediaFileInput!) {
+    editAMediaData(input: $input) {
+      ...MediaWithVersion
+    }
+  }
+`);
+
+export const DELETE_MEDIA = gql(`
+  mutation DeleteMedia($input: RemoveAVersionFromShelfInput!) {
+    removeAVersionFromShelf(input: $input)
+  }
+`);
+
 export const LINK_PREVIEW = gql(`
  query LinkPreview($link: String) {
   linkPreview(link: $link) {
@@ -204,6 +228,14 @@ export const LINK_PREVIEW = gql(`
     linkType
   }
 }
+`);
+
+export const GET_A_VERSION_MEDIA = gql(`
+  query MediaVersion($mediaVersionId: String) {
+    getAMediaVersionData(mediaVersionId: $mediaVersionId) {
+      ...MediaWithVersion
+    }
+  }
 `);
 
 export const GET_A_MEDIA_DATA = gql(`
@@ -250,13 +282,6 @@ export const GET_A_MEDIA_DATA = gql(`
         currency
         discount
       }
-    }
-  }
-`);
-export const EDIT_A_MEDIA_DATA = gql(`
-  mutation EditAMediaData($input: EditMediaFileInput!) {
-    editAMediaData(input: $input) {
-      ...MediaContent
     }
   }
 `);

@@ -15,14 +15,14 @@ const MediaOptionsForEdit = () => {
     TSelectedCollection[]
   >([]);
   const params = useParams();
-  const { media } = useGetAMediaData(params?.mediaId as string);
+  const { media, mediaVersion } = useGetAMediaData(params?.mediaId as string);
   const formContext = useFormContext();
 
   React.useEffect(() => {
-    if (media?.groupIds) {
-      setSelectedCollections(media?.groupIds as TSelectedCollection[]);
+    if (mediaVersion?.groupIds) {
+      setSelectedCollections(mediaVersion?.groupIds as TSelectedCollection[]);
     }
-  }, [media?.groupIds]);
+  }, [mediaVersion?.groupIds]);
 
   React.useEffect(() => {
     const groupIds = selectedCollections?.map((group) => group?._id);

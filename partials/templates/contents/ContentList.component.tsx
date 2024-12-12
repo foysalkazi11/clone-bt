@@ -15,7 +15,12 @@ import {
   faArrowDownToLine,
   faPencil,
 } from "@fortawesome/pro-light-svg-icons";
-import { ContentsQuery, LinkTypeEnum, MediaTypeEnum } from "@type/graphql";
+import {
+  ContentsQuery,
+  LinkTypeEnum,
+  MediaContentFragment,
+  MediaTypeEnum,
+} from "@type/graphql";
 import { FILE_TYPE_ICONS } from "data/icons";
 import Link from "next/link";
 import routes from "routes";
@@ -42,7 +47,7 @@ import { getPlaceholderImage } from "utils/image/getImage";
 import notification from "@atomic/atoms/Notification.component";
 import getLocaleDateString from "utils/date/getLocaleDateString";
 
-export type Content = ContentsQuery["listUserFileBundle"]["mediaData"][number];
+export type Content = MediaContentFragment;
 //type Content = MediaDataType;
 
 interface ContentListProps {
@@ -52,10 +57,11 @@ interface ContentListProps {
   contentFrom?: "archive" | "pageContent";
   onAvatarClick?: (value: string) => void;
   onFileIconClick?: (value: string, mediaType: MediaTypeEnum) => void;
+  toggleShelf?: any;
 }
 const ContentList = (props: ContentListProps) => {
   const {
-    contents,
+    contents = [],
     loading,
     contentFrom,
     onAvatarClick = () => {},
@@ -113,7 +119,7 @@ const ContentList = (props: ContentListProps) => {
         );
       }
     },
-    [spaceId],
+    [spaceId, toggleShelf],
   );
 
   return (
@@ -245,39 +251,18 @@ const ContentList = (props: ContentListProps) => {
 
                   <span>
                     <Link
-                      href={
-                        contentFrom === "archive"
-                          ? navigation.toSpace(
-                              {
-                                page: "archive",
-                                extension: [
-                                  params?.archiveId,
-                                  "comments",
-                                  `${linkType === LinkTypeEnum.Blog ? `blogId_${blogId}` : `mediaId_${_id}`}`,
-                                ],
-                                queryParams: paramsMediaId
-                                  ? {
-                                      [SearchParams.MEDIA_ID]: paramsMediaId,
-                                    }
-                                  : {},
-                              },
-                              isRoom,
-                              isMeetup,
-                            )
-                          : navigation.toSpace(
-                              {
-                                page: routes.library.contents,
-                                space: spaceInfo?.slug,
-                                spaceType: spaceInfo?.spaceType,
-                                queryParams: {
-                                  [SearchParams.MESSAGE_POINTER]: _id,
-                                },
-                              },
-                              isRoom,
-                              isMeetup,
-                            )
-                      }
-                      // className="mr-5"
+                      href={navigation.toSpace(
+                        {
+                          page: routes.library.contents,
+                          space: spaceInfo?.slug,
+                          spaceType: spaceInfo?.spaceType,
+                          queryParams: {
+                            [SearchParams.MESSAGE_POINTER]: _id,
+                          },
+                        },
+                        isRoom,
+                        isMeetup,
+                      )}
                     >
                       <IconButton
                         variant="fade"
@@ -299,7 +284,10 @@ const ContentList = (props: ContentListProps) => {
                                 title: "Add to Shelf",
                                 icon: faFolders,
                                 submenu: shelves.map(
-                                  ({ archiveInfo: folder }) => ({
+                                  ({
+                                    _id: versionId,
+                                    archiveInfo: folder,
+                                  }) => ({
                                     title: folder.archiveName,
                                     icon: faFolders,
                                     isSelected: folder.files?.includes(
@@ -308,7 +296,7 @@ const ContentList = (props: ContentListProps) => {
                                     handler: () =>
                                       addMediaToShelf(
                                         media,
-                                        folder?._id,
+                                        versionId,
                                         folder.files?.includes(
                                           _id || "",
                                         ) as boolean,

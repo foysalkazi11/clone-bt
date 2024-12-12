@@ -7,6 +7,7 @@ import {
   InputMaybe,
   RoleType,
   InviteType,
+  NewInviteInput,
 } from "@type/graphql";
 import { useRoom } from "context/Room.context";
 import { SPACE_USER_TYPE } from "data/users";
@@ -21,14 +22,11 @@ const InviteUser = () => {
   const { handleInviteUser, loading } = useInviteUser();
 
   const funcInviteUser = async ({ users }: { users: UseData[] }) => {
-    let input: InviteInputData = {
-      notRegisteredEmails: [],
-      invites: [],
-    } as InviteInputData;
+    let input: NewInviteInput[] = [];
     if (!users.length) return;
     users.forEach((user) => {
       const { email, role, message, _id } = user;
-      if (Array.isArray(input.invites)) {
+      if (Array.isArray(input)) {
         const arrangedUsers: InviteInput = {
           email,
           role: role as RoleType,
@@ -40,7 +38,7 @@ const InviteUser = () => {
           roomId,
         };
 
-        input.invites.push(arrangedUsers);
+        input.push(arrangedUsers);
       }
     });
 

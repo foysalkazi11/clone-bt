@@ -1,9 +1,4 @@
-import {
-  Reference,
-  useApolloClient,
-  useMutation,
-  useQuery,
-} from "@apollo/client";
+import { Reference, useMutation, useQuery } from "@apollo/client";
 import {
   notificationLoading,
   notificationUpdate,
@@ -12,10 +7,9 @@ import { GET_ARCHIVES, UPDATE_SHELF } from "@graphql/shelf.graphql";
 import {
   AddOrRemoveBlogsToASpaceArchiveInput,
   GetArchivesQuery,
+  MediaContentFragment,
 } from "@type/graphql";
-import { useRoom } from "context/Room.context";
-import { useSpace } from "context/Space.context";
-import { TNewMediaData, useUpdateShelfDate } from "./useCreateNewMediaData";
+import { TNewMediaData } from "./useCreateNewMediaData";
 import { useParams } from "next/navigation";
 
 interface AddToShelf {
@@ -32,7 +26,7 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
   const toggleShelf = async (
     input: AddOrRemoveBlogsToASpaceArchiveInput,
     action: "ADD" | "REMOVE" = "ADD",
-    media: TNewMediaData = [],
+    media: MediaContentFragment[] = [],
   ) => {
     const { files, archiveId, spaceId = "" } = input;
     const tostId = notificationLoading();

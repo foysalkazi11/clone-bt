@@ -12,7 +12,7 @@ import {
 import { useLazyQuery, useQuery } from "@apollo/client";
 import { LIST_USER_TENANT_INFO } from "@graphql/tenant.graphql";
 import { useUser } from "context/Auth.context";
-import { ListUserTenantInfoQuery, RoleType } from "@type/graphql";
+import { RoleType } from "@type/graphql";
 import { useRouter } from "next/navigation";
 import routes from "routes";
 import TenantCard from "./partials/TenantCard.component";

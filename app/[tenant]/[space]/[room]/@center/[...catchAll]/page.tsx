@@ -50,7 +50,10 @@ const ThreadView = ({
         <div className={styles.thread__container}>
           {mediaId ? (
             <EmbedViewer
-              content={{ ...data?.getAMediaData!, contentFrom: "archive" }}
+              content={{
+                ...data?.getAMediaVersionData.mediaInfo!,
+                contentFrom: "archive",
+              }}
               contentFrom="archive"
               show={false}
               onShow={() => {}}
