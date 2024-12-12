@@ -87,6 +87,8 @@ export interface MeetupActions {
   switchCameraDevice(deviceId: string): void;
   switchMicrophoneDevice(deviceId: string): void;
   switchSpeakerDevice(deviceId: string): void;
+  stay(time: number): void;
+  leave(meetupId: string): void;
   pauseMediaStream(): void;
   resumeMediaStream(): void;
   applyPreviewChanges(): void;
