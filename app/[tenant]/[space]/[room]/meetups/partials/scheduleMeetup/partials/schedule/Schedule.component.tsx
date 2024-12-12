@@ -18,19 +18,12 @@ import {
   ReoccurringIntervalEnum,
   MeetupEndPreferenceEnum,
   MonthlyOccurOnPreferenceEnum,
+  MonthlyWeekEnum,
 } from "../../ScheduleMeetup.component";
 import { useFormContext } from "react-hook-form";
 import MentionInput from "@atomic/organism/Mention/Mention.component";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import SearchParticipantWithCheckbox from "@atomic/organism/Mention/SearchParticipantWithCheckbox.component";
-
-export enum Day {
-  First = "First",
-  Second = "Second",
-  Third = "Third",
-  Fourth = "Fourth",
-  Last = "Last",
-}
 
 type ScheduleMeetupProps = {
   changePanel?: (panel: MeetupPanel) => void;
@@ -199,7 +192,7 @@ const Schedule = ({
                   label="Interval"
                   name="yearsInterval"
                   min={1}
-                  max={31}
+                  max={12}
                 />
               )}
               {/* <Textfield
@@ -252,7 +245,9 @@ const Schedule = ({
                   // className={styles.meetups__dateTimeContainer__item}
                   type="number"
                   label="Day"
-                  name="monthlyInterval"
+                  name="monthlyDate"
+                  min={1}
+                  max={31}
                 />
               </div>
               <div
@@ -274,8 +269,8 @@ const Schedule = ({
                 </label>
                 <Dropdown
                   label="Day"
-                  name="Day"
-                  options={Object.values(Day).map((value) => ({
+                  name="monthlyWeek"
+                  options={Object.values(MonthlyWeekEnum).map((value) => ({
                     id: capitalizeFirstLetter(value),
                     value: value,
                   }))}
@@ -283,7 +278,7 @@ const Schedule = ({
                 />
                 <Dropdown
                   label="Week Days"
-                  name="weekDays"
+                  name="monthlyDay"
                   options={Object.values(AVMeetupDaysEnum).map((value) => ({
                     id: capitalizeFirstLetter(value),
                     value: value,
