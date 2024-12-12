@@ -114,8 +114,8 @@ export class MeetupProvider extends Component<
   private readonly storage = new BrowserStorage<AVStorageMap>(sessionStorage);
   private readonly lockKey = "meetup-operations-lock";
   private readonly meetupService: MeetupService;
-  private inactivityTimer$ = new BehaviorSubject<boolean>(false);
   private meetupEndStatus$ = new Subject<MeetupEndReminder>();
+  private inactivityTimer$ = new BehaviorSubject<boolean>(false);
   private debounceTimeMs = 60000 * 5;
   subjects: MeetupLiveSubject = {
     roomDisconnect: new Subject<string>(),
@@ -176,6 +176,8 @@ export class MeetupProvider extends Component<
       pauseMediaStream: this.pauseMediaStream.bind(this),
       resumeMediaStream: this.resumeMediaStream.bind(this),
       applyPreviewChanges: this.applyPreviewChanges.bind(this),
+      stay: this.stay.bind(this),
+      leave: this.leave.bind(this),
     };
   }
 
@@ -211,6 +213,17 @@ export class MeetupProvider extends Component<
         this.onParticipantsChanged();
       },
     });
+  }
+
+  async stay(time: number) {
+    console.log("stay for", time, "milliseconds");
+    this.debounceTimeMs = time;
+    this.inactivityTimer$.next(false);
+  }
+
+  async leave(meetupId: string) {
+    console.log("leaving meetup");
+    await this.meetupService.exitForAll(meetupId);
   }
 
   private async muteTrack(track: LocalTrack<Track.Kind>) {
