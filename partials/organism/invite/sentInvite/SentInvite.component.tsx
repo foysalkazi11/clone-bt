@@ -102,7 +102,7 @@ const SentInvite = () => {
     };
     const toastId = notificationLoading();
     try {
-      await handleInviteUser({ invites: [input], notRegisteredEmails: [] });
+      await handleInviteUser(input);
       notificationUpdate(toastId, "Invite resend successfully");
     } catch (error) {
       console.log(error);

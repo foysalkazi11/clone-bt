@@ -158,7 +158,7 @@ export const columns = [
             };
           }
 
-          await handleInviteUser({ invites: [input], notRegisteredEmails: [] });
+          await handleInviteUser(input);
           notificationUpdate(toastId, "Invite sent successfully");
         } catch (error) {
           console.log(error);

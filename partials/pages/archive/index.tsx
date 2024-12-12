@@ -3,7 +3,6 @@ import { useMutation, useQuery } from "@apollo/client";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Options from "@atomic/molecules/Options.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import ContentList from "@atomic/templates/contents/ContentList.component";
 import {
   faChevronDown,
   faEllipsisV,
@@ -30,6 +29,8 @@ import useFilterContent from "hooks/api/useFilterContent";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import FilterByTags from "./partials/filterByTags/FilterByTags.component";
 import { SpaceAccessEnum } from "@type/graphql";
+import useShelf from "./hooks/useShelf";
+import ContentList from "./partials/contents/ContentList.component";
 
 const ArchiveList = (
   props: PageProps & { contentFrom?: "archive" | "pageContent" },
@@ -39,8 +40,8 @@ const ArchiveList = (
   const { toSpace } = useNavigation();
 
   const [isEdit, setIsEdit] = useState(false);
-
   const [searchTerm, setSearchTerm] = useState("");
+
   const { menuItems, mediaFilterCriteria, updateFilterCriteria } =
     useFilterContent();
   const query = useDebounce(searchTerm, 500);
@@ -67,8 +68,8 @@ const ArchiveList = (
   const { data, loading, fetchMore } = useQuery(GET_SHELF_CONTENT, {
     variables,
   });
-
-  const shelf = shelfdata?.getASpaceArchiveById || null;
+  const shelf = shelfdata?.getASpaceArchiveById.archiveInfo || null;
+  const toggleShelf = useShelf({});
 
   const [deleteShelf] = useMutation(DELETE_SHELF, {
     update: (cache) => {
@@ -182,6 +183,7 @@ const ArchiveList = (
               updateFilterCriteria("fileType", value);
             }
           }}
+          toggleShelf={toggleShelf}
         />
       </div>
       {isEdit && (
@@ -195,9 +197,9 @@ const ArchiveList = (
               description: shelf?.description ?? "",
               isPrivate: false,
               users: [],
-              groupIds: shelf?.groupIds || [],
+              groupIds: shelfdata?.getASpaceArchiveById.groupIds || [],
               access:
-                shelf?.archiveSettingInfo?.settings.archiveAccess ||
+                shelfdata?.getASpaceArchiveById.settings.archiveAccess ||
                 SpaceAccessEnum.Public,
             }}
             onSuccess={() => setIsEdit(false)}

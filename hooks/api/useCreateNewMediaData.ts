@@ -5,13 +5,15 @@ import {
 } from "@graphql/shelf.graphql";
 import {
   FileBundleSortEnum,
+  MediaContentFragment,
   MediaTypeEnum,
+  MediaWithVersionFragment,
   NewMediaDataInput,
   ShelfContentQuery,
 } from "@type/graphql";
 
 const useCreateNewMediaData = () => {
-  const [updateShelf, { loading }] = useMutation(CREATE_NEW_MEDIA_DATA);
+  const [updateShelf] = useMutation(CREATE_NEW_MEDIA_DATA);
   const updateShelfData = useUpdateShelfDate();
   const addToNewMediaData = async (input: NewMediaDataInput) => {
     await updateShelf({
@@ -23,20 +25,20 @@ const useCreateNewMediaData = () => {
         updateShelfData(
           input.archiveId,
           cache,
-          mediaData?.data?.createNewMediaData?.mediaData || [],
+          mediaData.data?.createNewMediaData.mediaData || [],
+          // mediaData?.data?.createNewMediaData?.mediaData || [],
         );
       },
     });
   };
   return addToNewMediaData;
 };
-export type TNewMediaData =
-  ShelfContentQuery["getAllMediaDataByArchiveId"]["mediaData"];
+export type TNewMediaData = MediaWithVersionFragment;
 export const useUpdateShelfDate = () => {
   const updateShelfData = (
     archiveId: string,
     cache: ApolloCache<any>,
-    newData: TNewMediaData,
+    newData: TNewMediaData[],
   ) => {
     cache.updateQuery(
       {

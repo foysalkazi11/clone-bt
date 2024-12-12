@@ -103,6 +103,12 @@ const defaultActions: MeetupActions = {
   switchSpeakerDevice(deviceId: string) {
     console.log(deviceId);
   },
+  stay(time: number) {
+    console.log(time);
+  },
+  leave(meetupId: string) {
+    console.log("leaving meetup", meetupId);
+  },
   pauseMediaStream() {
     console.log("media stream paused");
   },

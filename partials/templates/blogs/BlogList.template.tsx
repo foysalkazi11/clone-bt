@@ -227,7 +227,7 @@ const useBlogFunctionality = (props: TSingleBlog) => {
             {
               title: "Add to Shelf",
               icon: faFolders,
-              submenu: shelves.map((folder) => ({
+              submenu: shelves.map(({ archiveInfo: folder }) => ({
                 title: folder.archiveName,
                 icon: faFolders,
                 isSelected: folder.files?.includes(_id || ""),

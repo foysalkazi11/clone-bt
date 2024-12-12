@@ -42,6 +42,15 @@ const suggestion = (
   char: string = "@",
 ): Omit<SuggestionOptions<any>, "editor"> => ({
   items: async ({ query }: { query: string }) => {
+    if (query === "")
+      return [
+        {
+          _id: "space",
+          displayName: "Space",
+          firstName: "Everyone",
+          lastName: "in space",
+        },
+      ];
     const suggestion = await getSuggestion({
       variables: {
         input: {
@@ -53,7 +62,7 @@ const suggestion = (
     });
 
     return [
-      ...(query === "" || query.startsWith("s")
+      ...(query.startsWith("s")
         ? [
             {
               _id: "space",

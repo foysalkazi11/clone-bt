@@ -188,9 +188,9 @@ const documents = {
     types.TogglePinMessageDocument,
   "\n  query SavedMessages($input: PinQueryInput!) {\n    listPinMessages(input: $input) {\n      items {\n        _id\n        content\n        senderInfo {\n          _id\n          displayName\n          image\n        }\n      }\n      nextToken\n    }\n  }\n":
     types.SavedMessagesDocument,
-  "\n  fragment Shelf on SimpleSpaceArchive {\n    _id\n    archiveName\n    description\n    files\n    isPrivate\n    hasAccess\n    groupIds {\n      _id\n      groupName\n      slug\n    }\n    archiveSettingInfo {\n      settings {\n        archiveAccess\n      }\n    }\n  }\n":
-    types.ShelfFragmentDoc,
-  "\n  fragment MediaContent on MediaDataType {\n    _id\n    name\n    url\n    type\n    image\n    mediaType\n    hash\n    thumbnail\n    downloadUrl\n    location\n    size\n    customThumbnail\n    linkType\n    blogId\n    averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    tags\n    audioMetaData {\n      duration\n    }\n    videoMetaData {\n      duration\n    }\n    linkMetaData {\n      canEmbed\n      platform {\n        name\n        favicon\n      }\n    }\n    platform {\n      favicon\n      name\n    }\n    pricing {\n      cost\n      currency\n      discount\n    }\n    spaceInfo {\n      name\n      slug\n      spaceType\n      _id\n    }\n    roomInfo {\n      slug\n      _id\n    }\n    senderInfo {\n      image\n      displayName\n      firstName\n      lastName\n      _id\n    }\n    createdAt\n    modifiedAt\n  }\n":
+  "\n  fragment ShelfDetail on SimpleSpaceArchive {\n    _id\n    archiveName\n    description\n    files\n  }\n\n  fragment Shelf on ShelfVersion {\n    _id\n    accessStatus\n    hasAccess\n    settings {\n      archiveAccess\n    }\n    groupIds {\n      _id\n      groupName\n      slug\n    }\n    archiveInfo {\n      ...ShelfDetail\n    }\n  }\n":
+    types.ShelfDetailFragmentDoc,
+  "\n  fragment MediaContent on MediaDataType {\n    _id\n    name\n    description\n    url\n    type\n    image\n    mediaType\n    hash\n    thumbnail\n    downloadUrl\n    location\n    size\n    customThumbnail\n    linkType\n    blogId\n    averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    tags\n    audioMetaData {\n      duration\n    }\n    videoMetaData {\n      duration\n    }\n    linkMetaData {\n      canEmbed\n      platform {\n        name\n        favicon\n      }\n    }\n    platform {\n      favicon\n      name\n    }\n    pricing {\n      cost\n      currency\n      discount\n    }\n    spaceInfo {\n      name\n      slug\n      spaceType\n      _id\n    }\n    roomInfo {\n      slug\n      _id\n    }\n    senderInfo {\n      image\n      displayName\n      firstName\n      lastName\n      _id\n    }\n    createdAt\n    modifiedAt\n  }\n  fragment MediaWithVersion on MediaVersion {\n    _id\n    access\n    accessStatus\n    groupIds {\n      _id\n      groupName\n      slug\n    }\n    mediaInfo {\n      ...MediaContent\n    }\n  }\n":
     types.MediaContentFragmentDoc,
   "\n  mutation CreateArchive($data: CreateNewSpaceArchive!) {\n    createNewSpaceArchive(input: $data) {\n      ...Shelf\n    }\n  }\n":
     types.CreateArchiveDocument,
@@ -202,21 +202,25 @@ const documents = {
     types.GetArchivesDocument,
   "\n  query GetArchive($archiveId: ID!) {\n    getASpaceArchiveById(spaceArchiveId: $archiveId) {\n      ...Shelf\n    }\n  }\n":
     types.GetArchiveDocument,
-  "\n  query ShelfContent(\n    $limit: Float!\n    $archiveId: String!\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n    $tags: [String!]\n  ) {\n    getAllMediaDataByArchiveId(\n      input: {\n        archiveId: $archiveId\n        limit: $limit\n        filter: { mediaType: $mediaType, searchTerm: $searchTerm,fileType: $fileType, userId: $userId,tags:$tags}\n        sortBy: $sortBy\n        nextToken: $nextToken\n        \n      }\n    ) {\n      mediaData {\n        ...MediaContent\n      }\n      nextToken\n      total\n    }\n  }\n":
+  "\n  query ShelfContent(\n    $limit: Float!\n    $archiveId: String!\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n    $tags: [String!]\n  ) {\n    getAllMediaDataByArchiveId(\n      input: {\n        archiveId: $archiveId\n        limit: $limit\n        filter: {\n          mediaType: $mediaType\n          searchTerm: $searchTerm\n          fileType: $fileType\n          userId: $userId\n          tags: $tags\n        }\n        sortBy: $sortBy\n        nextToken: $nextToken\n      }\n    ) {\n      mediaData {\n        ...MediaWithVersion\n      }\n      nextToken\n      total\n    }\n  }\n":
     types.ShelfContentDocument,
   "\n  mutation AddOrRemoveContentsToASpaceArchive(\n    $input: AddOrRemoveBlogsToASpaceArchiveInput!\n  ) {\n    addOrRemoveContentsToASpaceArchive(input: $input)\n  }\n":
     types.AddOrRemoveContentsToASpaceArchiveDocument,
-  "\n mutation CreateNewMediaData($input: NewMediaDataInput!) {\n  createNewMediaData(input: $input) {\n     mediaData {\n        ...MediaContent\n      }\n  }\n}\n":
+  "\n  mutation CreateNewMediaData($input: NewMediaDataInput!) {\n    createNewMediaData(input: $input) {\n      mediaData {\n        ...MediaWithVersion\n      }\n    }\n  }\n":
     types.CreateNewMediaDataDocument,
+  "\n  mutation EditAMediaData($input: EditMediaFileInput!) {\n    editAMediaData(input: $input) {\n      ...MediaWithVersion\n    }\n  }\n":
+    types.EditAMediaDataDocument,
+  "\n  mutation DeleteMedia($input: RemoveAVersionFromShelfInput!) {\n    removeAVersionFromShelf(input: $input)\n  }\n":
+    types.DeleteMediaDocument,
   "\n query LinkPreview($link: String) {\n  linkPreview(link: $link) {\n    _id\n\t\tlink\n\t\ttitle: name\n\t\tdescription\n\t\timage\n\t\tplatform{\n\t\t\tname\n\t\t\tfavicon\n\t\t}\n    url\n    canEmbed\n    linkType\n  }\n}\n":
     types.LinkPreviewDocument,
+  "\n  query MediaVersion($mediaVersionId: String) {\n    getAMediaVersionData(mediaVersionId: $mediaVersionId) {\n      ...MediaWithVersion\n    }\n  }\n":
+    types.MediaVersionDocument,
   "\n  query GetAMediaData($mediaId: String!) {\n    getAMediaData(mediaId: $mediaId) {\n      ...MediaContent\n      _id\n      createdAt\n      modifiedAt\n      averageRatings\n      myRating\n      ratingsCount\n      totalRatings\n      senderInfo {\n        _id\n        displayName\n        firstName\n        lastName\n        image\n      }\n\n      access\n      description\n      name\n      url\n      type\n      image\n      mediaType\n      linkType\n      blogId\n      hash\n      thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    }\n  }\n":
     types.GetAMediaDataDocument,
-  "\nmutation EditAMediaData($input: EditMediaFileInput!) {\n  editAMediaData(input: $input) {\n  ...MediaContent\n     _id\n    createdAt\n    modifiedAt\n     averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    senderInfo {\n      _id\n      displayName\n        firstName\n        lastName\n        image\n    }\n    \n      access\n      description\n        name\n        url\n        type\n        image\n        mediaType\n        hash\n\n        thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    \n  }\n}\n":
-    types.EditAMediaDataDocument,
   "\n mutation AddMediaRating($input: AddMediaRatingInput!) {\n  addMediaRating(input: $input) {\n    totalRatings\n    ratingsCount\n    myRating\n    averageRatings\n  }\n}\n":
     types.AddMediaRatingDocument,
-  "\nquery GetAllMediaTagsForAArchive($spaceArchiveId: ID!) {\n  getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)\n}\n":
+  "\n  query GetAllMediaTagsForAArchive($spaceArchiveId: ID!) {\n    getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)\n  }\n":
     types.GetAllMediaTagsForAArchiveDocument,
   "\n  query GetAllMembersOfAContent($input: GetAllMembersOfAContent!) {\n    getAllMembersOfAContent(input: $input) {\n      _id\n      displayName\n      firstName\n      lastName\n      email\n    }\n  }\n":
     types.GetAllMembersOfAContentDocument,
@@ -314,7 +318,7 @@ const documents = {
     types.IdentifyUserDocument,
   "\n  mutation UpdateUser($input: EditUser!) {\n    updateUser(input: $input)\n  }\n":
     types.UpdateUserDocument,
-  "\n  mutation CreateInvite($input: inviteInputData!) {\n  createInvite(input: $input)\n}\n":
+  "\n  mutation CreateInvite($input: [NewInviteInput!]!) {\n    createNewInvite(input: $input)\n  }\n":
     types.CreateInviteDocument,
   "\n  mutation CreateTenantUser($input: CreateUserInput!) {\n    createNewUser(input: $input)\n  }\n":
     types.CreateTenantUserDocument,
@@ -866,14 +870,14 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Shelf on SimpleSpaceArchive {\n    _id\n    archiveName\n    description\n    files\n    isPrivate\n    hasAccess\n    groupIds {\n      _id\n      groupName\n      slug\n    }\n    archiveSettingInfo {\n      settings {\n        archiveAccess\n      }\n    }\n  }\n",
-): (typeof documents)["\n  fragment Shelf on SimpleSpaceArchive {\n    _id\n    archiveName\n    description\n    files\n    isPrivate\n    hasAccess\n    groupIds {\n      _id\n      groupName\n      slug\n    }\n    archiveSettingInfo {\n      settings {\n        archiveAccess\n      }\n    }\n  }\n"];
+  source: "\n  fragment ShelfDetail on SimpleSpaceArchive {\n    _id\n    archiveName\n    description\n    files\n  }\n\n  fragment Shelf on ShelfVersion {\n    _id\n    accessStatus\n    hasAccess\n    settings {\n      archiveAccess\n    }\n    groupIds {\n      _id\n      groupName\n      slug\n    }\n    archiveInfo {\n      ...ShelfDetail\n    }\n  }\n",
+): (typeof documents)["\n  fragment ShelfDetail on SimpleSpaceArchive {\n    _id\n    archiveName\n    description\n    files\n  }\n\n  fragment Shelf on ShelfVersion {\n    _id\n    accessStatus\n    hasAccess\n    settings {\n      archiveAccess\n    }\n    groupIds {\n      _id\n      groupName\n      slug\n    }\n    archiveInfo {\n      ...ShelfDetail\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment MediaContent on MediaDataType {\n    _id\n    name\n    url\n    type\n    image\n    mediaType\n    hash\n    thumbnail\n    downloadUrl\n    location\n    size\n    customThumbnail\n    linkType\n    blogId\n    averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    tags\n    audioMetaData {\n      duration\n    }\n    videoMetaData {\n      duration\n    }\n    linkMetaData {\n      canEmbed\n      platform {\n        name\n        favicon\n      }\n    }\n    platform {\n      favicon\n      name\n    }\n    pricing {\n      cost\n      currency\n      discount\n    }\n    spaceInfo {\n      name\n      slug\n      spaceType\n      _id\n    }\n    roomInfo {\n      slug\n      _id\n    }\n    senderInfo {\n      image\n      displayName\n      firstName\n      lastName\n      _id\n    }\n    createdAt\n    modifiedAt\n  }\n",
-): (typeof documents)["\n  fragment MediaContent on MediaDataType {\n    _id\n    name\n    url\n    type\n    image\n    mediaType\n    hash\n    thumbnail\n    downloadUrl\n    location\n    size\n    customThumbnail\n    linkType\n    blogId\n    averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    tags\n    audioMetaData {\n      duration\n    }\n    videoMetaData {\n      duration\n    }\n    linkMetaData {\n      canEmbed\n      platform {\n        name\n        favicon\n      }\n    }\n    platform {\n      favicon\n      name\n    }\n    pricing {\n      cost\n      currency\n      discount\n    }\n    spaceInfo {\n      name\n      slug\n      spaceType\n      _id\n    }\n    roomInfo {\n      slug\n      _id\n    }\n    senderInfo {\n      image\n      displayName\n      firstName\n      lastName\n      _id\n    }\n    createdAt\n    modifiedAt\n  }\n"];
+  source: "\n  fragment MediaContent on MediaDataType {\n    _id\n    name\n    description\n    url\n    type\n    image\n    mediaType\n    hash\n    thumbnail\n    downloadUrl\n    location\n    size\n    customThumbnail\n    linkType\n    blogId\n    averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    tags\n    audioMetaData {\n      duration\n    }\n    videoMetaData {\n      duration\n    }\n    linkMetaData {\n      canEmbed\n      platform {\n        name\n        favicon\n      }\n    }\n    platform {\n      favicon\n      name\n    }\n    pricing {\n      cost\n      currency\n      discount\n    }\n    spaceInfo {\n      name\n      slug\n      spaceType\n      _id\n    }\n    roomInfo {\n      slug\n      _id\n    }\n    senderInfo {\n      image\n      displayName\n      firstName\n      lastName\n      _id\n    }\n    createdAt\n    modifiedAt\n  }\n  fragment MediaWithVersion on MediaVersion {\n    _id\n    access\n    accessStatus\n    groupIds {\n      _id\n      groupName\n      slug\n    }\n    mediaInfo {\n      ...MediaContent\n    }\n  }\n",
+): (typeof documents)["\n  fragment MediaContent on MediaDataType {\n    _id\n    name\n    description\n    url\n    type\n    image\n    mediaType\n    hash\n    thumbnail\n    downloadUrl\n    location\n    size\n    customThumbnail\n    linkType\n    blogId\n    averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    tags\n    audioMetaData {\n      duration\n    }\n    videoMetaData {\n      duration\n    }\n    linkMetaData {\n      canEmbed\n      platform {\n        name\n        favicon\n      }\n    }\n    platform {\n      favicon\n      name\n    }\n    pricing {\n      cost\n      currency\n      discount\n    }\n    spaceInfo {\n      name\n      slug\n      spaceType\n      _id\n    }\n    roomInfo {\n      slug\n      _id\n    }\n    senderInfo {\n      image\n      displayName\n      firstName\n      lastName\n      _id\n    }\n    createdAt\n    modifiedAt\n  }\n  fragment MediaWithVersion on MediaVersion {\n    _id\n    access\n    accessStatus\n    groupIds {\n      _id\n      groupName\n      slug\n    }\n    mediaInfo {\n      ...MediaContent\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -908,8 +912,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query ShelfContent(\n    $limit: Float!\n    $archiveId: String!\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n    $tags: [String!]\n  ) {\n    getAllMediaDataByArchiveId(\n      input: {\n        archiveId: $archiveId\n        limit: $limit\n        filter: { mediaType: $mediaType, searchTerm: $searchTerm,fileType: $fileType, userId: $userId,tags:$tags}\n        sortBy: $sortBy\n        nextToken: $nextToken\n        \n      }\n    ) {\n      mediaData {\n        ...MediaContent\n      }\n      nextToken\n      total\n    }\n  }\n",
-): (typeof documents)["\n  query ShelfContent(\n    $limit: Float!\n    $archiveId: String!\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n    $tags: [String!]\n  ) {\n    getAllMediaDataByArchiveId(\n      input: {\n        archiveId: $archiveId\n        limit: $limit\n        filter: { mediaType: $mediaType, searchTerm: $searchTerm,fileType: $fileType, userId: $userId,tags:$tags}\n        sortBy: $sortBy\n        nextToken: $nextToken\n        \n      }\n    ) {\n      mediaData {\n        ...MediaContent\n      }\n      nextToken\n      total\n    }\n  }\n"];
+  source: "\n  query ShelfContent(\n    $limit: Float!\n    $archiveId: String!\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n    $tags: [String!]\n  ) {\n    getAllMediaDataByArchiveId(\n      input: {\n        archiveId: $archiveId\n        limit: $limit\n        filter: {\n          mediaType: $mediaType\n          searchTerm: $searchTerm\n          fileType: $fileType\n          userId: $userId\n          tags: $tags\n        }\n        sortBy: $sortBy\n        nextToken: $nextToken\n      }\n    ) {\n      mediaData {\n        ...MediaWithVersion\n      }\n      nextToken\n      total\n    }\n  }\n",
+): (typeof documents)["\n  query ShelfContent(\n    $limit: Float!\n    $archiveId: String!\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n    $tags: [String!]\n  ) {\n    getAllMediaDataByArchiveId(\n      input: {\n        archiveId: $archiveId\n        limit: $limit\n        filter: {\n          mediaType: $mediaType\n          searchTerm: $searchTerm\n          fileType: $fileType\n          userId: $userId\n          tags: $tags\n        }\n        sortBy: $sortBy\n        nextToken: $nextToken\n      }\n    ) {\n      mediaData {\n        ...MediaWithVersion\n      }\n      nextToken\n      total\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -920,8 +924,20 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n mutation CreateNewMediaData($input: NewMediaDataInput!) {\n  createNewMediaData(input: $input) {\n     mediaData {\n        ...MediaContent\n      }\n  }\n}\n",
-): (typeof documents)["\n mutation CreateNewMediaData($input: NewMediaDataInput!) {\n  createNewMediaData(input: $input) {\n     mediaData {\n        ...MediaContent\n      }\n  }\n}\n"];
+  source: "\n  mutation CreateNewMediaData($input: NewMediaDataInput!) {\n    createNewMediaData(input: $input) {\n      mediaData {\n        ...MediaWithVersion\n      }\n    }\n  }\n",
+): (typeof documents)["\n  mutation CreateNewMediaData($input: NewMediaDataInput!) {\n    createNewMediaData(input: $input) {\n      mediaData {\n        ...MediaWithVersion\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation EditAMediaData($input: EditMediaFileInput!) {\n    editAMediaData(input: $input) {\n      ...MediaWithVersion\n    }\n  }\n",
+): (typeof documents)["\n  mutation EditAMediaData($input: EditMediaFileInput!) {\n    editAMediaData(input: $input) {\n      ...MediaWithVersion\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation DeleteMedia($input: RemoveAVersionFromShelfInput!) {\n    removeAVersionFromShelf(input: $input)\n  }\n",
+): (typeof documents)["\n  mutation DeleteMedia($input: RemoveAVersionFromShelfInput!) {\n    removeAVersionFromShelf(input: $input)\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -932,14 +948,14 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetAMediaData($mediaId: String!) {\n    getAMediaData(mediaId: $mediaId) {\n      ...MediaContent\n      _id\n      createdAt\n      modifiedAt\n      averageRatings\n      myRating\n      ratingsCount\n      totalRatings\n      senderInfo {\n        _id\n        displayName\n        firstName\n        lastName\n        image\n      }\n\n      access\n      description\n      name\n      url\n      type\n      image\n      mediaType\n      linkType\n      blogId\n      hash\n      thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query GetAMediaData($mediaId: String!) {\n    getAMediaData(mediaId: $mediaId) {\n      ...MediaContent\n      _id\n      createdAt\n      modifiedAt\n      averageRatings\n      myRating\n      ratingsCount\n      totalRatings\n      senderInfo {\n        _id\n        displayName\n        firstName\n        lastName\n        image\n      }\n\n      access\n      description\n      name\n      url\n      type\n      image\n      mediaType\n      linkType\n      blogId\n      hash\n      thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    }\n  }\n"];
+  source: "\n  query MediaVersion($mediaVersionId: String) {\n    getAMediaVersionData(mediaVersionId: $mediaVersionId) {\n      ...MediaWithVersion\n    }\n  }\n",
+): (typeof documents)["\n  query MediaVersion($mediaVersionId: String) {\n    getAMediaVersionData(mediaVersionId: $mediaVersionId) {\n      ...MediaWithVersion\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\nmutation EditAMediaData($input: EditMediaFileInput!) {\n  editAMediaData(input: $input) {\n  ...MediaContent\n     _id\n    createdAt\n    modifiedAt\n     averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    senderInfo {\n      _id\n      displayName\n        firstName\n        lastName\n        image\n    }\n    \n      access\n      description\n        name\n        url\n        type\n        image\n        mediaType\n        hash\n\n        thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    \n  }\n}\n",
-): (typeof documents)["\nmutation EditAMediaData($input: EditMediaFileInput!) {\n  editAMediaData(input: $input) {\n  ...MediaContent\n     _id\n    createdAt\n    modifiedAt\n     averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    senderInfo {\n      _id\n      displayName\n        firstName\n        lastName\n        image\n    }\n    \n      access\n      description\n        name\n        url\n        type\n        image\n        mediaType\n        hash\n\n        thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    \n  }\n}\n"];
+  source: "\n  query GetAMediaData($mediaId: String!) {\n    getAMediaData(mediaId: $mediaId) {\n      ...MediaContent\n      _id\n      createdAt\n      modifiedAt\n      averageRatings\n      myRating\n      ratingsCount\n      totalRatings\n      senderInfo {\n        _id\n        displayName\n        firstName\n        lastName\n        image\n      }\n\n      access\n      description\n      name\n      url\n      type\n      image\n      mediaType\n      linkType\n      blogId\n      hash\n      thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query GetAMediaData($mediaId: String!) {\n    getAMediaData(mediaId: $mediaId) {\n      ...MediaContent\n      _id\n      createdAt\n      modifiedAt\n      averageRatings\n      myRating\n      ratingsCount\n      totalRatings\n      senderInfo {\n        _id\n        displayName\n        firstName\n        lastName\n        image\n      }\n\n      access\n      description\n      name\n      url\n      type\n      image\n      mediaType\n      linkType\n      blogId\n      hash\n      thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -950,8 +966,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\nquery GetAllMediaTagsForAArchive($spaceArchiveId: ID!) {\n  getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)\n}\n",
-): (typeof documents)["\nquery GetAllMediaTagsForAArchive($spaceArchiveId: ID!) {\n  getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)\n}\n"];
+  source: "\n  query GetAllMediaTagsForAArchive($spaceArchiveId: ID!) {\n    getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)\n  }\n",
+): (typeof documents)["\n  query GetAllMediaTagsForAArchive($spaceArchiveId: ID!) {\n    getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1244,8 +1260,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation CreateInvite($input: inviteInputData!) {\n  createInvite(input: $input)\n}\n",
-): (typeof documents)["\n  mutation CreateInvite($input: inviteInputData!) {\n  createInvite(input: $input)\n}\n"];
+  source: "\n  mutation CreateInvite($input: [NewInviteInput!]!) {\n    createNewInvite(input: $input)\n  }\n",
+): (typeof documents)["\n  mutation CreateInvite($input: [NewInviteInput!]!) {\n    createNewInvite(input: $input)\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

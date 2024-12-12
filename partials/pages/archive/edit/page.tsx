@@ -66,14 +66,11 @@ const ContentEdit = ({ params, searchParams }: PageProps) => {
   const [participants, setParticipants] = useState<any[]>([]);
   const [groups, setGroups] = useState<any[]>([]);
 
-  const { media, thumbnail, icon, userName, userImage } = useGetAMediaData(
-    mediaId,
-    setAccessType,
-    setGroups,
-  );
+  const { media, mediaVersion, thumbnail, icon, userName, userImage } =
+    useGetAMediaData(mediaId, setAccessType, setGroups);
+
   const [updateAMediaData, { loading: mediaDateEditLoading }] =
     useMutation(EDIT_A_MEDIA_DATA);
-  const router = useRouter();
 
   const methods = useForm({
     resolver: zodResolver(mediaEditSchema),
@@ -141,16 +138,14 @@ const ContentEdit = ({ params, searchParams }: PageProps) => {
             : media?.name || "",
         description: media?.description || "",
         customThumbnail: media?.customThumbnail || "",
-        access: media?.access as SpaceAccessEnum,
+        access: mediaVersion?.access as SpaceAccessEnum,
         tags: media?.tags || [],
-        // groupIds: (media?.groupIds as string[] | undefined) || [],
-
         //@ts-ignore
         pricing: media?.pricing || {},
         tag: "",
       });
     }
-  }, [media, methods]);
+  }, [media, mediaVersion?.access, methods]);
 
   return (
     <div>

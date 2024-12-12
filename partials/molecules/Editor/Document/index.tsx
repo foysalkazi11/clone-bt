@@ -105,7 +105,7 @@ const DocumentEditor = (props: DocumentEditorProps) => {
           {data?.getAllSpaceArchives.map((archive) => (
             <option key={archive._id} value={archive._id}>
               <Icon icon={faImage} size={15} />
-              {archive.archiveName}
+              {archive.archiveInfo.archiveName}
             </option>
           ))}
         </select>
