@@ -108,6 +108,7 @@ const Toolbar = () => {
   const router = useRouter();
   const { meetup } = useParams();
   const { state, actions, service } = useMeetup();
+
   const pathname = usePathname();
   // const isRoom = room !== "room";
   // const isMeetup = meetup ? meetup !== "meetup" : false;
@@ -124,6 +125,8 @@ const Toolbar = () => {
     () => currentMeetups?.findMeetup(meetupId),
     [currentMeetups, meetupId],
   );
+  console.log({ toolBarUserInfo: participantState.userInfo });
+
   //console.log({ userInfo: participantState. });
   //console.log({ stateMeetup: state });
 
@@ -324,7 +327,8 @@ const Toolbar = () => {
       <TippyPopover
         placement="bottom"
         content={
-          participantState.userInfo?.permissions?.canCloseMeetForAll ? (
+          participantState.userInfo?.permissions?.canCloseMeetForAll &&
+          state.remoteParticipant.length ? (
             <LeaveMeetingPopover
               leaveMeetup={leaveMeetup}
               leaveMeetupForAll={leaveMeetupForAll}
@@ -342,9 +346,13 @@ const Toolbar = () => {
               size={24}
               className="pointer"
               onClick={
-                participantState.userInfo?.permissions?.canCloseMeetForAll
+                participantState.userInfo?.permissions?.canCloseMeetForAll &&
+                state.remoteParticipant.length
                   ? () => {}
-                  : leaveMeetup
+                  : participantState.userInfo?.permissions
+                        ?.canCloseMeetForAll && !state.remoteParticipant.length
+                    ? leaveMeetupForAll
+                    : leaveMeetup
               }
             />
           </i>
@@ -381,6 +389,10 @@ const LeaveMeetingPopover = ({
   leaveMeetup,
   leaveMeetupForAll,
 }: LeaveMeetingPopoverProps) => {
+  // const { state, actions, service } = useMeetup();
+  // const { state: participantState, actions: participantStateActions } =
+  //   useMeetupParticipant();
+
   return (
     <div className={styles.leaveMeetingPopover}>
       <p className={styles.leaveMeetingPopover__title}>

@@ -136,8 +136,7 @@ const MeetupHeader = ({ params }: HeaderProps) => {
   return (
     <header className={`${styles.header} ${styles["header--space"]}`}>
       <div className={styles.header__wrapper}>
-        {/* <Link href={`/${tenant}`} className={styles.header__logo}></Link> */}
-        <div className={styles.header__logo}>
+        <Link href={`/${tenant}`} className={styles.header__logo}>
           <img
             src={imagePaths.tenant.logo(tenant, true)}
             alt={`${tenant}`}
@@ -145,7 +144,7 @@ const MeetupHeader = ({ params }: HeaderProps) => {
             height={48}
           />
           <TenantName />
-        </div>
+        </Link>
       </div>
       {/* <UserMenu /> */}
       {userMeetupStatus.isPreviewed && (
@@ -282,6 +281,7 @@ const Duration = ({
 import { format, differenceInSeconds, addSeconds } from "date-fns";
 import useLocalStorage from "hooks/utils/useLocalStorage";
 import { useMeetup } from "@av-meetup-react/contexts";
+import Link from "next/link";
 
 const useTimeTracker = (startTime: Date) => {
   const [timerRunning, setTimerRunning] = useState(false); // Controls if the timer is running
