@@ -58,7 +58,7 @@ const Layout = () => {
   const gridRef = React.useRef<HTMLDivElement>(null);
   const [layoutMode, setLayoutMode] =
     React.useState<TParticipantLayout>("normal");
-  console.log("presenters", state.presenters);
+  // console.log("presenters", state.presenters);
   const [activePresenter, setActivePresenter] = React.useState(0);
   const { toolbarPosition, setToolbarPosition } = useMeetupLayout();
 
@@ -181,6 +181,7 @@ const ParticipantViewContainer = ({
     ? JSON.parse((state.participant?.metadata as string) || "")
     : {};
   const pathname = usePathname();
+  // console.log("meetHomeUserInfo", state.userInfo);
 
   // React.useEffect(()=>{
   //   if (state.userInfo.permissions.canCloseMeetForAll) {

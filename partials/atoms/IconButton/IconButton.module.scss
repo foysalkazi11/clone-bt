@@ -152,8 +152,8 @@
 
 .btn-icon-secondary {
   @extend .btn-icon;
-  border-color: var(--secondary);
-  background-color: var(--secondary);
+  border-color: var(--secondary, #80c627);
+  background-color: var(--secondary, #80c627);
   color: white;
   &:hover {
     // background-color: lighten($color: var(--secondary), $amount: 5);
