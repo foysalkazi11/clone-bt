@@ -403,6 +403,7 @@ export class MeetupProvider extends Component<
               microphone: participantSession?.defaultMicrophone,
               speaker: participantSession?.defaultSpeaker,
             },
+            session: response.session,
           },
         }));
 
