@@ -108,6 +108,8 @@ const Toolbar = () => {
   const router = useRouter();
   const { meetup } = useParams();
   const { state, actions, service } = useMeetup();
+  const { state: participantState } = useMeetupParticipant();
+  console.log({ isPushedToolbar: participantState.isPaused });
 
   const pathname = usePathname();
   // const isRoom = room !== "room";
@@ -116,8 +118,7 @@ const Toolbar = () => {
   const queryParams = useSearchParams();
   // Convert URLSearchParams to a plain object
   const queryParamsObject = Object.fromEntries(queryParams.entries());
-  const { state: participantState, actions: participantStateActions } =
-    useMeetupParticipant();
+
   const { toolbarPosition, setToolbarPosition } = useMeetupLayout();
   const { meetupId, currentMeetups } = useMeetupContext();
   // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
@@ -125,9 +126,9 @@ const Toolbar = () => {
     () => currentMeetups?.findMeetup(meetupId),
     [currentMeetups, meetupId],
   );
-  console.log({ toolBarUserInfo: participantState.userInfo });
-
-  //console.log({ userInfo: participantState. });
+  //console.log({ toolBarUserInfo: participantState.userInfo });
+  //console.log({  });
+  // console.log({ currentMeetup });
   //console.log({ stateMeetup: state });
 
   // console.log({
@@ -186,6 +187,7 @@ const Toolbar = () => {
     icon: IconDefinition;
     active?: boolean;
     handler?: () => void;
+    activeColor?: string;
   }[] = React.useMemo(
     () => [
       {
@@ -233,6 +235,8 @@ const Toolbar = () => {
         name: "Pause",
         icon: faCirclePause,
         // handler: mirrorRoute,
+        active: participantState.isPaused,
+        activeColor: "#E7942D",
       },
     ],
     [
@@ -241,6 +245,7 @@ const Toolbar = () => {
       state.isScreenShared,
       mirrorRoute,
       pathname,
+      participantState.isPaused,
       actions,
     ],
   );
@@ -315,7 +320,11 @@ const Toolbar = () => {
         >
           <i>
             <Icon
-              color={menu?.active ? "var(--primary)" : "var(--foreground)"}
+              color={
+                menu?.active
+                  ? menu.activeColor || "var(--primary)"
+                  : "var(--foreground)"
+              }
               icon={menu.icon}
               size={24}
               onClick={() => (menu?.handler ? menu.handler() : null)}

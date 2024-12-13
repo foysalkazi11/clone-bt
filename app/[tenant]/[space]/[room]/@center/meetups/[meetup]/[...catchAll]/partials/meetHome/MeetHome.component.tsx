@@ -189,6 +189,7 @@ const ParticipantViewContainer = ({
   //   }
   // // eslint-disable-next-line react-hooks/exhaustive-deps
   // },[])
+  //console.log({ isPushedActive: state.isPaused });
 
   return (
     <>
@@ -203,12 +204,12 @@ const ParticipantViewContainer = ({
           </div>
         }
       >
-        {pathname.includes("/mirror") && (
+        {state.isPaused && (
           <Icon
             icon={faCirclePause}
             className={styles.meetupGridContainer__userPushIcon}
             size={24}
-            // color="#E7942D"
+            color="#E7942D"
           />
         )}
 
