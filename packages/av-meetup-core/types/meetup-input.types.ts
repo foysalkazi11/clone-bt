@@ -16,7 +16,7 @@ export interface MeetupRecurrenceDto {
   yearlyMonth?: number;
   yearlyDate?: number;
   monthlyWeek?: number;
-  monthlyDay?: AVMeetupDaysEnum[];
+  monthlyDay?: AVMeetupDaysEnum;
 }
 
 export interface FilterOptionsInput {

@@ -377,11 +377,10 @@ const ScheduleMeetup = ({
             `${MonthlyWeekMapping[value.monthlyWeek || MonthlyWeekEnum.First]}` ||
               `-1`,
           );
-          recurrence.monthlyDay = [
+          recurrence.monthlyDay =
             (capitalizeFirstLetter(
               value.monthlyDay || "",
-            ) as AVMeetupDaysEnum) || AVMeetupDaysEnum.Monday,
-          ];
+            ) as AVMeetupDaysEnum) || AVMeetupDaysEnum.Monday;
         }
       }
 
@@ -518,7 +517,7 @@ const ScheduleMeetup = ({
             />
           </TabContent>
         </TabMenu>
-        {/*         
+        {/*
         <ToggleCard
           noRoute
           toggler={toggler}
