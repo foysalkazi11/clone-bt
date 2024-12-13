@@ -1,0 +1,143 @@
+.page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  width: 100%;
+  &__main {
+    height: 46.5rem;
+    width: 70rem;
+    display: flex;
+    > div {
+      width: 50%;
+    }
+  }
+  // For verification and complete profile page
+  &__wrapper {
+    background-color: white;
+    width: 35rem;
+    height: 46.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    > h2 {
+      margin-bottom: 4rem;
+    }
+    p {
+      color: #9a9a9a;
+      font-size: 1.4rem;
+      text-align: center;
+      margin-bottom: 5px;
+    }
+    strong {
+      color: #040404;
+      font-weight: 500;
+      margin-bottom: 5rem;
+    }
+  }
+}
+
+.cover {
+  background-color: var(--color-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  &__title {
+    font-weight: 700;
+    font-size: 3.2rem;
+    color: white;
+    margin: 2rem 0;
+  }
+  p {
+    color: white;
+    font-size: 1.6rem;
+  }
+  a {
+    border: 1px solid white;
+    color: white;
+    text-transform: uppercase;
+    font-size: 1.4rem;
+    padding: 1rem 5rem;
+    border-radius: 3rem;
+    margin-top: 5rem;
+  }
+}
+
+.form {
+  background-color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  &__title {
+    font-weight: 700;
+    font-size: 3.2rem;
+    color: #231d1b;
+    margin-bottom: 2rem;
+  }
+  &__social {
+    margin-bottom: 5rem;
+    > button {
+      box-shadow: 0px 3px 6px 0px #00000029;
+      img {
+        filter: brightness(0);
+      }
+      &:not(:last-child) {
+        margin-right: 2rem;
+      }
+    }
+  }
+  &__main {
+    width: 80%;
+    > label {
+      display: block;
+      position: relative;
+      margin-bottom: 2rem;
+      svg {
+        cursor: pointer;
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+      }
+    }
+  }
+  &__checkbox {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9b9a9a;
+    input {
+      margin-right: 1rem;
+      accent-color: var(--color-primary);
+    }
+  }
+  &__button {
+    display: block;
+    margin: auto;
+    color: white;
+    text-transform: uppercase;
+    font-size: 1.4rem;
+    height: 4.5rem;
+    width: 16rem;
+    border-radius: 3rem;
+    margin-top: 5rem;
+    background-color: var(--color-primary);
+  }
+}
+
+.field {
+  display: block;
+  width: 100%;
+  border: none;
+  background-color: #eee;
+  padding: 1rem 2rem;
+  font-size: 1.6rem;
+  color: #231d1b;
+  border-radius: 5px;
+  &:focus {
+    outline: none;
+  }
+}

@@ -1,0 +1,94 @@
+@import "mixins";
+
+.collectionHeaderContainer {
+  padding: 0 2.2rem;
+  padding-top: 3.3rem;
+
+  &__header {
+    width: 100%;
+    padding-bottom: 1.7rem;
+    padding-right: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    border-bottom: 1px solid var(--background-dark);
+
+    &__leftSide {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    &__title {
+      font-size: 2.1rem;
+      font-weight: 400;
+      color: var(--foreground-light);
+    }
+    &__rightSide {
+      position: absolute;
+      top: 1rem;
+      right: -1.5rem;
+      cursor: pointer;
+    }
+  }
+}
+
+.singleCollectionContainer {
+  padding: 1.5rem;
+  padding-left: 2.2rem;
+  padding-right: 3.6rem;
+  border-bottom: 1px solid var(--background-dark);
+
+  &__content {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+  }
+  &__contentIsExpanded {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    cursor: pointer;
+  }
+  &__leftSide {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  &__title {
+    font-family: Inter;
+    font-size: 1.6rem;
+    font-weight: 400;
+    line-height: 1.9rem;
+    color: var(--color-grey-1);
+  }
+  &__items {
+    font-family: Segoe UI;
+    font-size: 1.6rem;
+    font-weight: 400;
+    line-height: 2.1rem;
+    color: var(--color-grey-1);
+    margin-right: 1rem;
+  }
+  &__arrowIcon {
+    transition: transform 0.3s;
+    color: var(--color-grey-1);
+  }
+
+  &__blotIcon {
+    font-size: 1.2rem;
+    color: var(--secondary);
+    width: 1.2rem;
+  }
+}
+
+.createCollectionFormContainer {
+  padding: 1.1rem 2.2rem;
+  &__checkbox {
+    padding-top: 2.5rem;
+  }
+}

@@ -1,0 +1,160 @@
+"use client";
+
+import { faBooks, faGear } from "@fortawesome/pro-light-svg-icons";
+import {
+  faCircleArrowDown,
+  faCircleArrowUp,
+  faGridRound,
+  faHome,
+} from "@fortawesome/pro-solid-svg-icons";
+import React, { useState } from "react";
+import { faSpacesSolid } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+
+import styles from "./Sidemenu.module.scss";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { usePathname } from "next/navigation";
+import Panel from "@atomic/molecules/Panel/Panel.component";
+import Link from "next/link";
+import routes from "routes";
+import { useRouter } from "next/navigation";
+import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import { useUser } from "context/Auth.context";
+import useNavigation from "hooks/useNavigation";
+import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+import useSwipe from "library/swipeable";
+import { MySpacesQuery } from "@type/graphql";
+import { usePanel } from "context/Panel.context";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import AddToArchive from "app/[tenant]/[space]/[room]/@sidemenu/partials/partials/Archive";
+import LibraryMenu, {
+  SpaceMenu,
+  SettingsMenu,
+} from "app/[tenant]/[space]/[room]/@sidemenu/partials/partials/Navbar";
+import { TLink } from "data/menu";
+
+const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
+type TMenuType = (typeof PARENT_MENU)[number];
+
+const PARENT_MENU_ICONS = {
+  Spaces: faSpacesSolid,
+  Library: faBooks,
+  Settings: faGear,
+};
+
+interface SidemenuProps {
+  float?: boolean;
+  open?: boolean;
+  isHome: boolean;
+  /** To add some extra layer of route for nested routes */
+  basePath?: string;
+  params: Params;
+  libraries: TLink[];
+  settings: TLink[];
+}
+
+const Sidemenu: React.FC<SidemenuProps> = (props) => {
+  const {
+    isHome,
+    float = false,
+    params,
+    libraries,
+    settings,
+    ...linkProps
+  } = props;
+  const { space } = params;
+
+  const { image } = useUser();
+  const { left, toggle } = usePanel();
+
+  const navigation = useNavigation();
+
+  const pathname = usePathname();
+  const activeMenu = pathname?.split(`${space}/`)[1] || "";
+
+  const [active, setActive] = useState<TMenuType>(
+    isHome ? "Spaces" : "Library",
+  );
+  const isLibrary = active === "Library";
+
+  const handlers = useSwipe({
+    onSwipedLeft: () => toggle("left"),
+  });
+
+  const isMobile = useMediaQuery("md");
+
+  const router = useRouter();
+  return (
+    <Panel
+      always
+      float={float}
+      width="17%"
+      icon={PARENT_MENU_ICONS[active]}
+      open={float ? !left : left}
+      onToggle={() => toggle("left")}
+    >
+      <div className={styles.menu} {...handlers}>
+        <header className={styles.menu__header}>
+          <h3>
+            <Icon icon={faCircleArrowDown} size={24} />
+            {active}
+          </h3>
+          <span>
+            {isLibrary ? <AddToArchive /> : null}
+            {isMobile && (
+              <Link
+                href={
+                  isHome
+                    ? navigation.toTenant()
+                    : navigation.toSpace({ space: "home", spaceType: "space" })
+                }
+              >
+                {active === "Spaces" && params.space !== "home" ? (
+                  ""
+                ) : (
+                  <Icon
+                    className="ml-20"
+                    icon={isHome ? faHome : faBtHub}
+                    size={24}
+                  />
+                )}
+              </Link>
+            )}
+          </span>
+        </header>
+        <nav className={styles.menu__list}>
+          {active === "Spaces" ? <SpaceMenu /> : null}
+          {active === "Library" && libraries.length ? (
+            <LibraryMenu
+              libraries={libraries}
+              activeMenu={activeMenu}
+              {...linkProps}
+            />
+          ) : null}
+          {active === "Settings" && settings.length ? (
+            <SettingsMenu activeMenu={activeMenu} menus={settings} />
+          ) : null}
+        </nav>
+        <footer className={styles.menu__footer}>
+          {PARENT_MENU.filter((menu) => menu !== active).map((menu) => (
+            <button key={menu} onClick={() => setActive(menu)}>
+              <Icon icon={faCircleArrowUp} size={24} color="#707070" />
+              {menu}
+            </button>
+          ))}
+          {isMobile && (
+            <button
+              onClick={() =>
+                router.push(navigation.toTenant(routes.userProfile))
+              }
+            >
+              <Avatar size={24} src={image} />
+              Profile
+            </button>
+          )}
+        </footer>
+      </div>
+    </Panel>
+  );
+};
+
+export default Sidemenu;

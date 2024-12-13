@@ -1,0 +1,132 @@
+import { DirectMessageFragment, MessageFragment } from "@type/graphql";
+import { Fragment, useEffect } from "react";
+import Post, {
+  PostProps,
+  TSelectedMessage,
+} from "@atomic/molecules/Post/Post.component";
+
+import styles from "./Streams.module.scss";
+import { parseISO, isSameDay, format, isToday, isYesterday } from "date-fns";
+import PostForMeet from "@atomic/molecules/Post/postForMeet/PostForMeet.component";
+import AccessStatus from "@atomic/molecules/Post/AccessStatus/AccessStatus.component";
+
+export interface StreamsProps extends PostProps {
+  /** Selected message */
+  selected?: TSelectedMessage;
+  /** List of messages */
+  streams: (MessageFragment & DirectMessageFragment)[];
+  /** HTML List for all the rendered posts */
+  streamsElements?: { [key: string]: HTMLDivElement };
+  /** Handler for subscribing to a stream */
+  onSubscribe?: () => void;
+  /** Handler for replying to a post */
+  onReplies: (id: TSelectedMessage, type?: "STATUS" | "MEET") => void;
+  /** Handler for viewing all the replies */
+  onViewReply?: (id: string) => void;
+}
+
+export const Streams = (props: StreamsProps) => {
+  const {
+    streams,
+    streamsElements = {},
+    onSubscribe,
+    selected,
+    onReplies,
+    onViewReply,
+    ...methods
+  } = props;
+
+  useEffect(() => {
+    if (onSubscribe) onSubscribe();
+  });
+
+  return streams.map((stream, index) => {
+    const { _id, replies, totalReplies } = stream;
+
+    let date: string | null = null;
+    const createdAt = parseISO(stream.createdAt);
+    const prevStream = streams[index + 1];
+    if (prevStream) {
+      const prevStreamDate = parseISO(prevStream?.createdAt);
+      if (!isSameDay(prevStreamDate, createdAt)) {
+        if (isToday(createdAt)) date = "Today";
+        else if (isYesterday(createdAt)) date = "Yesterday";
+        else date = format(createdAt, "EEE, MMM d");
+      }
+    } else {
+      date = format(createdAt, "EEE, MMM d");
+    }
+
+    return (
+      <Fragment key={_id}>
+        <div
+          //@ts-ignore
+          ref={(element) => (streamsElements[_id!] = element!)}
+          style={{
+            background:
+              selected?.sibling === null && stream._id === selected?.parent?._id
+                ? "#fff8f6"
+                : "var(--background-light)",
+          }}
+        >
+          {stream.inviteInfo ? (
+            <AccessStatus
+              message={stream}
+              onReply={() => onReplies({ parent: stream, sibling: null })}
+              // onEdit={methods.onEdit}
+              // onDelete={methods.onDelete}
+            />
+          ) : stream.meetInfo && !stream?.parentId ? (
+            <PostForMeet
+              {...stream}
+              {...methods}
+              onReply={() =>
+                onReplies({ parent: stream, sibling: null }, "MEET")
+              }
+            />
+          ) : (
+            <Post
+              {...stream}
+              {...methods}
+              onReply={() => onReplies({ parent: stream, sibling: null })}
+            />
+          )}
+
+          {/* To view all reply */}
+          {totalReplies! > 0 && (
+            <button
+              className={styles.streams__view_replies}
+              onClick={() => {
+                if (replies && replies?.length < totalReplies!)
+                  onViewReply!(_id!);
+              }}
+            >
+              <span>{totalReplies}</span>
+            </button>
+          )}
+          {/* To render replies */}
+          {replies &&
+            replies.length > 0 &&
+            replies.map((reply) => (
+              <div
+                key={reply._id}
+                style={{
+                  background:
+                    reply._id === selected?.sibling?._id ? "#fff8f6" : "none",
+                }}
+              >
+                <Post
+                  key={reply._id}
+                  isReply
+                  {...reply}
+                  {...methods}
+                  onReply={() => onReplies({ parent: stream, sibling: reply })}
+                />
+              </div>
+            ))}
+        </div>
+        {date && <span className={styles.streams__date}>{date}</span>}
+      </Fragment>
+    );
+  });
+};

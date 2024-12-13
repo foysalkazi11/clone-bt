@@ -1,0 +1,12 @@
+.sort {
+  color: var(--foreground);
+  background-color: var(--background);
+  display: flex;
+  padding: 8px;
+  display: flex;
+  border-radius: 6px;
+  > svg {
+    color: var(--foreground);
+    margin-right: 5px;
+  }
+}

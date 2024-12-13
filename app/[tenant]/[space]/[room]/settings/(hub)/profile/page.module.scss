@@ -1,0 +1,161 @@
+@import "mixins";
+.spaceform {
+  background-color: var(--background-light);
+  margin-top: 5rem;
+  width: 100%;
+  &__heading {
+    color: var(--secondary);
+    font-size: 2.4rem;
+    // margin-bottom: 3rem;
+    // @include respond(md) {
+    //   display: none;
+    // }
+  }
+  &__title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--foreground-dark);
+    margin-bottom: 2rem;
+  }
+  &__subtitle {
+    font-size: 1.4rem;
+    color: var(--foreground-light);
+  }
+  &__organizers {
+    padding: 1rem;
+    border: 1px solid #ddd;
+    border-radius: 1rem;
+    min-height: 15rem;
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+  }
+  &__type {
+    display: flex;
+    align-items: center;
+    margin: 4rem 0 4rem;
+    label {
+      margin-right: 2rem;
+      font-weight: 600;
+      color: var(--foreground-light);
+    }
+  }
+  &__meetups {
+    margin-top: 2rem;
+    li {
+      display: flex;
+      align-items: center;
+    }
+    & > li {
+      margin-bottom: 25px;
+      & > div {
+        margin-left: 10px;
+      }
+      h6 {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: var(--foreground-dark);
+      }
+      p {
+        font-size: 14px;
+        font-weight: 200;
+        color: var(--foreground-light);
+      }
+    }
+  }
+}
+
+.upload {
+  h5 {
+    font-size: 1.4rem;
+    color: var(--foreground-dark);
+    margin-top: 1.5rem;
+  }
+  p {
+    font-size: 1.2rem;
+    color: var(--foreground);
+    margin: 5px 0;
+  }
+  label {
+    border: 1px dashed var(--secondary);
+    background-color: var(--background);
+    height: 11.2rem;
+    width: 100%;
+    display: block;
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    p {
+      text-align: center;
+      font-size: 1.4rem;
+      line-height: 2rem;
+      i {
+        color: var(--secondary);
+      }
+    }
+  }
+  &__preview {
+    height: 11.2rem;
+    width: 100%;
+    margin-top: 1rem;
+    position: relative;
+    border: 1px solid #ccc;
+    border-radius: 0.5rem;
+    &:hover button {
+      visibility: visible;
+    }
+
+    button {
+      visibility: hidden;
+      position: absolute;
+      right: 5px;
+      top: 5px;
+    }
+    img {
+      height: 100%;
+      width: 100%;
+      object-fit: contain;
+    }
+  }
+  &__dragging {
+    background-color: var(--background);
+  }
+}
+
+.profileContainer {
+  // @include adminWrapperMiddlePortion;
+}
+
+.gridLayout {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  &__responsiveLg {
+    @include respond(lg) {
+      grid-template-columns: 1fr;
+    }
+  }
+  &__responsiveMd {
+    @include respond(md) {
+      grid-template-columns: 1fr;
+    }
+  }
+  &__responsiveSm {
+    @include respond(sm) {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+.bottomSaveBtn {
+  margin-top: 3rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  // @include respond(md) {
+  //   display: flex;
+  // }
+}

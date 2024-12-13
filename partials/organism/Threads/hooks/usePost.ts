@@ -1,0 +1,151 @@
+import { useMutation } from "@apollo/client";
+import { MessageContent } from "@atomic/molecules/Editor/Message/Message.component";
+import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
+//import { handleToUpdateCacheMessage } from "@graphql/cache/_thread";
+import { CREATE_POST, EDIT_POST } from "@graphql/thread.graphql";
+import { useUser } from "context/Auth.context";
+import { useSpace } from "context/Space.context";
+import { useCallback } from "react";
+import getTimestamp from "utils/date/getTimestamp";
+import { useRoom } from "context/Room.context";
+import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
+import useUpdateCacheMessage from "./useUpdateCacheMessage";
+import { uniqueId } from "lodash";
+import isEmpty from "@atomic/templates/messages/thread/utils/isEmpty";
+
+interface IUsePost {
+  selected: TSelectedMessage;
+  receiver?: string | undefined;
+  memberId?: string | undefined;
+  messagePointer?: string | undefined;
+  mediaId?: string;
+  blogId?: string;
+  archiveId?: string;
+  meetId?: string;
+  room?: string;
+}
+const usePostMessage = (
+  onReset: () => void,
+  data: IUsePost,
+  variables?: TSpaceMessageQuery,
+) => {
+  const {
+    selected,
+    mediaId = "",
+    blogId = "",
+    archiveId = "",
+    meetId = "",
+    room = "",
+  } = data;
+  const { id, name } = useUser();
+  const { space, id: spaceId } = useSpace();
+  const { roomSlug } = useRoom();
+  const handleToUpdateCacheMessage = useUpdateCacheMessage();
+  const [postMessage] = useMutation(CREATE_POST, {
+    update(cache, { data }) {
+      if (!data || !data?.createMessage) return;
+      //addMessageToThread(cache, data?.createMessage);
+      handleToUpdateCacheMessage(cache, data?.createMessage);
+    },
+  });
+  const [editMessage] = useMutation(EDIT_POST);
+
+  const handlePost = useCallback(
+    async (content: MessageContent, editId: string) => {
+      if (isEmpty(content)) return;
+      const createdAt = getTimestamp();
+      const optimisticPost: Message = {
+        __typename: "Message",
+        _id: uniqueId(),
+        space: spaceId,
+        content: content.content,
+        senderId: id,
+        senderInfo: {
+          displayName: name,
+          _id: id,
+          __typename: "UserProfile",
+        },
+        files: [],
+        parentId: selected.parent?._id ?? "",
+        isPinned: false,
+        totalReplies: 0,
+        links: [],
+        mediaId: mediaId ?? null,
+        blogId: blogId ?? null,
+        spaceInfo: {
+          slug: spaceId,
+          name: space.name,
+          spaceType: space.spaceType,
+          __typename: "BasicSpace",
+        },
+        replySiblingParentId:
+          selected.sibling !== null
+            ? {
+                __typename: selected.sibling.__typename,
+                senderInfo: selected.sibling.senderInfo,
+              }
+            : null,
+        replies: [],
+        emojis: [],
+        createdAt,
+        inheritance: {
+          breadcrumb: "",
+          link: "",
+          source: "",
+          __typename: "MessageInheritance",
+        },
+      };
+
+      if (editId !== "") {
+        editMessage({
+          variables: {
+            input: { _id: editId, ...content },
+          },
+          optimisticResponse: {
+            editAMessage: optimisticPost,
+          },
+        });
+      } else {
+        postMessage({
+          variables: {
+            input: {
+              space: spaceId,
+              room: roomSlug,
+              parentId: selected.parent?._id,
+              replySiblingParentId: selected.sibling?._id,
+              archiveId: archiveId || "",
+              mediaId: mediaId || "",
+              blogId: blogId || "",
+              meetId: meetId || "",
+              ...content,
+            },
+          },
+          optimisticResponse: {
+            createMessage: optimisticPost,
+          },
+        });
+      }
+      onReset();
+    },
+    [
+      spaceId,
+      id,
+      name,
+      selected.parent?._id,
+      selected.sibling,
+      mediaId,
+      blogId,
+      space.name,
+      space.spaceType,
+      onReset,
+      editMessage,
+      postMessage,
+      roomSlug,
+      archiveId,
+      meetId,
+    ],
+  );
+  return handlePost;
+};
+
+export default usePostMessage;

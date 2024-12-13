@@ -1,0 +1,273 @@
+import { format, parseISO } from "date-fns";
+import React, { Fragment } from "react";
+import styles from "./Post.module.scss";
+import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import {
+  faThumbTack,
+  faReply,
+  faEdit,
+  faTrash,
+  faEllipsis,
+  faFolders,
+  faMessagePen,
+} from "@fortawesome/pro-regular-svg-icons";
+import {
+  faLock,
+  faThumbTack as faThumbTackSolid,
+} from "@fortawesome/pro-solid-svg-icons";
+import useEditorContent from "hooks/utils/useEditorContent";
+import LinkPreview from "./partials/Link";
+import Link from "next/link";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
+import EmojiKeyboard, { Emojis } from "./partials/Emoji";
+import Menu from "@atomic/atoms/Menu/Menu.component";
+import { useUser } from "context/Auth.context";
+import { EmojiClickData } from "emoji-picker-react";
+import { MessageParams } from "@atomic/organism/Threads/types";
+import TippyTooltip from "library/tippy";
+import { usePanel } from "context/Panel.context";
+import { useParams } from "next/navigation";
+import { ContentFragment } from "@type/graphql";
+import Content from "../Content/Content.component";
+import imagePaths from "configs/images";
+import { useTenant } from "context/Tenant.context";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import getDateAgo from "utils/date/getDateAgo";
+import getUserName from "utils/string/userName";
+import { UserPopupMenu } from "@atomic/organism/UserMenu/User.component";
+
+export type TSelectedMessage = {
+  parent: Message | null;
+  sibling: Message | null;
+};
+
+export const DEFAULT_SELECTED: TSelectedMessage = {
+  /** Main message / Parent message */
+  parent: null,
+  /** Reply message */
+  sibling: null,
+};
+
+export interface PostProps extends Message {
+  /** If the post is a comment */
+  isComment?: boolean;
+  /** If the post is a reply */
+  isReply?: boolean;
+  /** To track the last post */
+  postRef?: any;
+  /** To show action menu */
+  hasActions?: boolean;
+  /** To show the date of the post */
+  sameDay?: boolean;
+  /** Handler for opening file or image in modal */
+  onModal?: (context: ContentFragment) => void;
+  /** Handler for replying to a post */
+  onReply?: () => void;
+  /** Handler for displaying menu on mobile version */
+  onShowOptions?: (message: Message) => void;
+  /** Handler to pin message */
+  onPinMessage?: (message: Message) => void;
+  /** Handler to edit message */
+  onEdit?: (message: Message) => void;
+  /** Handler to delete message */
+  onDelete?: (id: string, space: string) => void;
+  /** Handler to react to message */
+  onReact?: (id: string, emoji: Partial<EmojiClickData>) => void;
+}
+
+const Post = (props: PostProps) => {
+  const {
+    isReply,
+    isComment,
+    sameDay,
+    postRef,
+    hasActions = true,
+    onModal = () => {},
+    onReply,
+    onShowOptions,
+    onPinMessage = () => {},
+    onEdit = () => {},
+    onDelete = () => {},
+    onReact = () => {},
+    ...message
+  } = props;
+
+  const {
+    _id,
+    senderInfo,
+    adminSenderInfo,
+    replySiblingParentId,
+    spaceInfo,
+    createdAt,
+    content,
+    isPinned,
+    links,
+    emojis,
+    inheritance,
+    mediaId,
+    blogInfo,
+    files,
+  } = message;
+
+  const userInfo = adminSenderInfo || senderInfo;
+
+  const { profile } = useParams<MessageParams>();
+  const { id: userId } = useUser();
+  const { id: tenant } = useTenant();
+
+  const { navigate } = usePanel();
+  const navigation = useNavigation();
+
+  const output = useEditorContent(content!);
+
+  let touchTimer: any;
+  const onTouchStart = () => {
+    touchTimer = setTimeout(() => {
+      onShowOptions!(message);
+      touchTimer = null;
+    }, 1000);
+  };
+  const onTouchEnd = () => {
+    clearTimeout(touchTimer);
+  };
+
+  const participantURL = navigation.toSpace({
+    page: routes.library.participants,
+    extension: [userInfo!._id],
+  });
+
+  const date = parseISO(createdAt);
+  return (
+    <article
+      ref={postRef}
+      className={styles.post}
+      style={isReply ? { padding: "1rem 2rem 1rem 8rem" } : {}}
+      {...(onShowOptions ? { onTouchStart, onTouchEnd } : {})}
+    >
+      <button onClick={() => navigate("right", participantURL)}>
+        <TippyTooltip
+          content={<UserPopupMenu userInfo={userInfo} />}
+          interactive={true}
+        >
+          <Link href={participantURL}>
+            <Avatar
+              size="4rem"
+              src={
+                adminSenderInfo
+                  ? imagePaths.tenant.logo(tenant, true)
+                  : imagePaths.profile(tenant, userInfo!._id, "avatar", true)
+              }
+              className="mr-20"
+            />
+          </Link>
+        </TippyTooltip>
+      </button>
+      <div className={styles.post__content}>
+        <div className={styles.post__content_main}>
+          {inheritance?.link && !isReply && !isComment && !profile && (
+            <TippyTooltip content={inheritance.breadcrumb}>
+              <Link href={inheritance?.link} className={styles.post__space}>
+                {mediaId && (
+                  <Icon icon={faFolders} size={16} className="mr-5" />
+                )}
+                {blogInfo && (
+                  <Icon icon={faMessagePen} size={16} className="mr-5" />
+                )}
+                {inheritance?.source}
+              </Link>
+            </TippyTooltip>
+          )}
+          <header className={styles.post__header}>
+            <div className={styles.post__info}>
+              <h4>
+                {getUserName(userInfo)}
+                {props.isPrivate && (
+                  <Icon
+                    icon={faLock}
+                    size={12}
+                    className="ml-5"
+                    color="primary"
+                  />
+                )}
+              </h4>
+              <a></a>
+              {createdAt ? (
+                <TippyTooltip content={getDateAgo(date)}>
+                  <span className="ml-10 mr-10">{format(date, "h:mm a")}</span>
+                </TippyTooltip>
+              ) : (
+                ""
+              )}
+              {replySiblingParentId?.senderInfo?.displayName && (
+                <span>(@{getUserName(replySiblingParentId?.senderInfo)})</span>
+              )}
+            </div>
+            {hasActions && (
+              <div id="post" className={styles.post__action}>
+                <IconButton
+                  icon={isPinned ? faThumbTackSolid : faThumbTack}
+                  size={25}
+                  iconSize={15}
+                  style={isPinned ? { visibility: "visible", opacity: 1 } : {}}
+                  onClick={() => onPinMessage(message)}
+                />
+                <EmojiKeyboard id={_id!} onReact={onReact} />
+                <IconButton
+                  icon={faReply}
+                  size={25}
+                  iconSize={15}
+                  onClick={onReply}
+                />
+                {userInfo?._id === userId && (
+                  <Menu
+                    items={[
+                      ...(userInfo?._id === userId
+                        ? [
+                            {
+                              title: "Edit",
+                              icon: faEdit,
+                              handler: () => onEdit(message),
+                            },
+                            {
+                              title: "Delete",
+                              icon: faTrash,
+                              handler: () => onDelete(_id!, spaceInfo?.slug!),
+                            },
+                          ]
+                        : []),
+                    ]}
+                  >
+                    <IconButton icon={faEllipsis} size={25} iconSize={15} />
+                  </Menu>
+                )}
+              </div>
+            )}
+          </header>
+          <p
+            className={styles.post__message}
+            dangerouslySetInnerHTML={{ __html: output }}
+          />
+        </div>
+        <section className={styles.files}>
+          {files &&
+            files.length > 0 &&
+            files.map((file) => (
+              <Content key={file._id} content={file} onViewContent={onModal} />
+            ))}
+          {links &&
+            links.length > 0 &&
+            links.map((link) => (
+              <Content key={link._id} content={link} onViewContent={onModal} />
+            ))}
+        </section>
+        {emojis && emojis.length > 0 ? (
+          <Emojis id={_id!} emojis={emojis} onReact={onReact} />
+        ) : null}
+      </div>
+    </article>
+  );
+};
+
+export default Post;

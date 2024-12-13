@@ -1,0 +1,59 @@
+import AuthProvider from "context/Auth.context";
+import ApolloProvider from "context/Apollo.context";
+import { Inter, Roboto } from "next/font/google";
+
+import "react-toastify/dist/ReactToastify.css";
+import "@fortawesome/fontawesome-svg-core/styles.css";
+import "intl-tel-input/styles";
+import "styles/main.scss";
+
+import type { Metadata } from "next";
+import { ToastContainer } from "react-toastify";
+import getUser from "utils/server/getUser";
+import { config } from "@fortawesome/fontawesome-svg-core";
+config.autoAddCss = false;
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const roboto = Roboto({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-roboto",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: "Home - Space",
+  description: "Blending101 Spaces",
+};
+
+async function RootLayout({ children }: { children: React.ReactNode }) {
+  const user = await getUser();
+  const params = user.tenant;
+  return (
+    <html lang="en" className={[inter.variable, roboto.variable].join(" ")}>
+      <head>
+        <link
+          rel="stylesheet"
+          href={`${process.env.NEXT_PUBLIC_IMAGE_DOMAIN}/${params}/variable.css`}
+        />
+      </head>
+      <body>
+        <ApolloProvider token={user.token}>
+          <AuthProvider user={user}>{children}</AuthProvider>
+        </ApolloProvider>
+        <ToastContainer />
+        <div id="modal-portal" />
+        <div id="tooltip-portal" />
+        <div id="bottom-menu-portal" />
+        <div id="emoji-drawer" />
+      </body>
+    </html>
+  );
+}
+
+export default RootLayout;

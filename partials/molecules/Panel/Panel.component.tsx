@@ -1,0 +1,68 @@
+import { IconDefinition } from "@fortawesome/pro-light-svg-icons";
+import { faGrid2 } from "@fortawesome/pro-regular-svg-icons";
+import React from "react";
+
+import styles from "./Panel.module.scss";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import useHover from "hooks/interface/useHover";
+
+interface PanelProps {
+  open?: boolean;
+  onOpen?: () => void;
+  onToggle?: () => void;
+  /** Direction from which the drawer should open */
+  direction?: "left" | "right";
+  /** To make the drawer button visible always */
+  always?: boolean;
+  /** Font-Awesome icon or image */
+  icon?: string | IconDefinition;
+  /** Floating panel */
+  float?: boolean;
+  width?: string;
+  /** Custom classname */
+  className?: string;
+  children?: React.ReactNode;
+}
+
+const Panel: React.FC<PanelProps> = (props) => {
+  const {
+    children,
+    open = false,
+    onOpen,
+    onToggle,
+    always = true,
+    direction = "left",
+    icon = faGrid2,
+    float = false,
+    className,
+    ...swiperHandlers
+  } = props;
+
+  const [hoverRef, hover] = useHover();
+
+  return (
+    <div
+      className={`${styles.tray}  ${styles[direction!]} ${
+        open ? styles.open : styles.close
+      } ${hover && styles[`tray__${direction}`]} ${float && styles.float} ${className || ""}`}
+      {...swiperHandlers}
+    >
+      <div className={styles.image} onClick={onToggle}>
+        {!open && !always ? null : (
+          <div className={styles.button} onClick={onOpen}>
+            {typeof icon === "string" ? (
+              <img src={icon} alt="icon" />
+            ) : (
+              <Icon icon={icon} size={20} />
+            )}
+          </div>
+        )}
+      </div>
+      <div className={styles.overlay} ref={hoverRef}>
+        {children}
+      </div>
+    </div>
+  );
+};
+
+export default Panel;

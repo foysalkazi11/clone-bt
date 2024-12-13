@@ -1,0 +1,39 @@
+$selectBoxWidth: 15rem;
+.participantAccessTitle {
+  font-size: 1.8rem;
+  font-weight: 500;
+  color: var(--foreground-dark);
+  margin-bottom: 2rem;
+}
+
+.menuNameContainer {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 2rem;
+  &__menu {
+    width: $selectBoxWidth;
+  }
+}
+
+.participantAccessContainer {
+  width: 100%;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 2rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+
+  &__singleParticipant {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    &__selectBox {
+      width: $selectBoxWidth;
+    }
+  }
+}

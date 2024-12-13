@@ -1,0 +1,93 @@
+@import "mixins";
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: -1rem;
+  .chip {
+    margin-bottom: 1rem;
+    margin-right: 1rem;
+  }
+  .options {
+    margin-bottom: 2rem !important;
+  }
+}
+
+.chip {
+  background-color: white;
+  padding: 1rem;
+  border-radius: 2.5rem;
+  text-align: center;
+  display: inline-flex;
+  position: relative;
+  border: 1px solid #d6d6d6;
+  justify-content: center;
+  cursor: pointer;
+  &:hover {
+    color: white;
+    // background-color: lighten($color: var(--primary, #fe5d1f), $amount: 0.5);
+    .chip__remove {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+}
+// .options {
+//   cursor: pointer;
+//   transition: border 0.5s;
+//   margin-left: 0 !important;
+//   margin-right: 1rem !important;
+//   &--selected {
+//     border: 1px solid var(--primary, #fe5d1f) !important;
+//     & button {
+//       background-color: var(--primary, #fe5d1f) !important;
+//       color: white !important;
+//     }
+//   }
+//   &:hover {
+//     color: red;
+//     // background-color: lighten(var(--primary, #fe5d1f), 50%);
+//     border: 1px solid var(--background-dark-dark);
+//     & button {
+//       background-color: var(--background-dark-dark);
+//       color: var(--primary, #fe5d1f);
+//     }
+//   }
+// }
+
+.chip__title {
+  font-size: 1.4rem;
+}
+
+.chip__selected {
+  @include buttonReset();
+  width: 1.6rem;
+  height: 1.6rem;
+  font-size: 1rem;
+  border-radius: 50%;
+  position: absolute;
+  top: -0.8rem;
+  right: 0;
+  color: white;
+  transition: 0.5s;
+}
+
+.chip__remove {
+  @include buttonReset();
+  background-color: var(--background-dark-dark);
+  width: 1.6rem;
+  height: 1.6rem;
+  font-size: 1rem;
+  border-radius: 50%;
+  position: absolute;
+  top: -0.8rem;
+  right: 0;
+  transition: 0.3s;
+  opacity: 0;
+  visibility: hidden;
+
+  &:hover {
+    background-color: var(--primary, #fe5d1f);
+    color: white;
+  }
+}

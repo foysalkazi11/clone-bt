@@ -1,0 +1,147 @@
+import { gql } from "@type/gql";
+
+export const CREATE_TENANT = gql(`
+  mutation CreateTenant($input: CreateNewTenantInput!) {
+    createNewTenant(input: $input) {
+      ownerInfo {
+        _id
+        displayName
+        email
+        image
+        role
+      }
+    }
+  }
+`);
+
+export const CREATE_TENANT_USER = gql(`
+  mutation CreateNewTenantUser($input: CreateNewTenantUserInput!) {
+  createNewTenantUser(input: $input)
+}
+`);
+
+export const GET_TENANT_INFO = gql(`
+  query TenantGlobalInfo($tenantId: String!) {
+    getATenantByTenantIdGlobal(tenantId: $tenantId) {
+      _id
+      tenantId
+      tenantName
+      description
+    }
+  }
+`);
+
+export const GET_TENANT_META_INFO = gql(`
+  query TenantMetaInfo($tenantId: String!) {
+  getATenantByTenantIdGlobal(tenantId: $tenantId) {
+    tenantName
+    description
+    logo
+  }
+}
+`);
+
+export const GET_TENANT = gql(`
+  query GetATenantByTenantId($tenantId: String!) {
+    getATenantByTenantId(tenantId: $tenantId) {
+      tenantName
+      tenantId
+      description
+      logo
+      primaryColor
+      secondaryColor
+      replyToEmail
+      banner
+      hubCover
+    }
+  }
+`);
+
+export const GET_TENANT_SUMMARY = gql(`
+  query TenantSummary($tenantId: String!) {
+    getATenantByTenantId(tenantId: $tenantId) {
+      tenantName
+    }
+  }
+`);
+
+export const EDIT_TENANT = gql(`
+  mutation EditATenant($input: EditTenant!) {
+    editATenant(input: $input) {
+      _id
+    }
+  }
+`);
+
+export const LIST_USER_TENANT_INFO = gql(`
+  query ListUserTenantInfo($email: String!) {
+  listUserTenantInfo(email: $email) {
+    _id
+    banner
+    description
+    lastVisit
+    logo
+    tenantId
+    tenantName
+    tenantPackage
+    totalMembers
+    userRole
+  }
+}
+`);
+
+export const FILTER_USER = gql(`
+query FilterUser($input: UserFilterInput!) {
+  filterUser(input: $input) {
+    users {
+      _id
+      createdAt
+      displayName
+      email
+      firstName
+      image
+      lastName
+      location
+      phoneNumber
+      role
+    }
+    total
+    dynamicFilterServer
+    dynamicFilterClient
+  }
+}
+`);
+
+export const ACCEPT_TENANT_INVITE = gql(`
+mutation AcceptTenantInvite($token: String!) {
+  acceptTenantInvite(token: $token)
+}
+`);
+
+export const ACCEPT_SPACE_INVITE = gql(`
+mutation AcceptSpaceInvite($token: String!) {
+  acceptSpaceInvite(token: $token)
+}
+`);
+
+export const GET_USERS_FOR_SPACE_INVITE_LIST = gql(`
+query getUsersForSpaceInviteList($input: UsersForSpaceInviteListInput!) {
+  getUsersForSpaceInviteList(input: $input) {
+    _id
+    displayName
+    email
+    firstName
+    image
+    lastName
+    role
+  }
+}
+`);
+
+export const EDIT_TENANT_THEME = gql(`
+  query TenantEditTheme($tenantId: String!) {
+    getATenantByTenantIdGlobal(tenantId: $tenantId) {
+      _id
+    }
+  }
+`);

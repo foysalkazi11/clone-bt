@@ -1,0 +1,45 @@
+.form {
+  padding: 2rem 3rem;
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    padding: 2rem;
+    margin-top: 2rem;
+    height: auto;
+  }
+  &__button {
+    background: var(--secondary);
+    padding: 1.5rem 3rem;
+    width: 30rem;
+    text-align: center;
+    color: white;
+    border-radius: 5px;
+    display: block;
+    margin: 2rem auto;
+    font-size: 1.6rem;
+  }
+}
+
+.settings {
+  display: flex;
+  &__label {
+    margin-left: 1rem;
+    transform: translateY(-2px);
+    h5 {
+      font-weight: 500;
+      margin-bottom: 5px;
+    }
+    p {
+      font-size: 1.4rem;
+      line-height: 2rem;
+    }
+  }
+}
+
+.inputContainer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+}

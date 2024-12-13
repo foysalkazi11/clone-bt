@@ -1,0 +1,19 @@
+@import "mixins";
+
+.container {
+  display: flex;
+  position: relative;
+  overflow: hidden;
+  > main {
+    flex-grow: 1;
+    margin: 0 5rem;
+  }
+  & > div,
+  main {
+    max-height: 100vh;
+    padding-top: 6rem;
+    @include respond(md) {
+      padding-top: 0;
+    }
+  }
+}

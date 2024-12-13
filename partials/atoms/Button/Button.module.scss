@@ -1,0 +1,193 @@
+@import "mixins";
+
+%btn {
+  outline: 0;
+  border: 0;
+  background: none;
+  appearance: none;
+  font-family: var(--font-inter);
+  padding: 0 25px;
+  height: 4.5rem;
+  border-radius: 5px;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  i {
+    margin-right: 1rem;
+    &::before {
+      font-weight: 400 !important;
+    }
+  }
+}
+
+.disabled {
+  //  background-color: #aaa !important;
+  cursor: no-drop;
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.btn-group {
+  display: flex;
+  margin-left: 20px;
+  > * + * {
+    margin-left: 1rem;
+  }
+}
+
+.btn-tabs {
+  box-shadow: 1px 2px 4px var(--background-dark);
+  border: 1px solid var(--background-dark-light);
+  background-color: white;
+  border-radius: 0.8rem;
+  display: flex;
+  > * {
+    border-radius: 0;
+    flex: 1;
+
+    &.active {
+      background-color: var(--primary, #fe5d1f);
+      color: white;
+      pointer-events: none;
+    }
+    &:first-child {
+      border-radius: 0.8rem 0 0 0.8rem;
+    }
+    &:last-child {
+      border-radius: 0 0.8rem 0.8rem 0;
+    }
+  }
+}
+
+.btn-big {
+  @extend %btn;
+  height: 70px;
+  padding: 0 65px;
+  font-size: 20px;
+  font-weight: 500;
+  // @include maxBreakpoint($mobilexLarge) {
+  //   font-size: 18px;
+  //   height: 50px;
+  //   padding: 0 30px;
+  // }
+}
+
+// Solid Buttons
+.btn-primary {
+  @extend %btn;
+  background: var(--primary, #fe5d1f);
+  color: white;
+  &:hover {
+    // background-color: rgba(var(--primary, #fe5d1f), 5);
+  }
+}
+
+.btn-secondary {
+  @extend %btn;
+  background: var(--secondary);
+  color: white;
+  &:hover {
+    // background-color: lighten($color: var(--secondary), $amount: 5);
+  }
+}
+
+.btn-tertiary {
+  @extend %btn;
+  background: var(--secondary);
+  color: white;
+  &:hover {
+    // background-color: lighten($color:  var(--secondary), $amount: 5);
+  }
+}
+
+.btn-white {
+  @extend %btn;
+  background-color: white;
+  color: var(--primary, #fe5d1f);
+  border: 1px solid transparent;
+  &:hover {
+    background-color: darken($color: white, $amount: 5);
+  }
+}
+
+.btn-grey {
+  @extend %btn;
+  background-color: var(--background-dark-light);
+  color: var(--foreground-dark);
+  border: 1px solid var(--background-dark-dark);
+  &:hover {
+    // background-color: darken($color: var(--background-dark-light), $amount: 5);
+  }
+}
+
+// Outline Buttons
+%btn-outline {
+  @extend %btn;
+  background-color: var(--background);
+  border: 1px solid transparent;
+}
+
+.btn-outline-primary {
+  @extend %btn-outline;
+  border-color: var(--primary, #fe5d1f);
+  color: var(--primary, #fe5d1f);
+  transition: 0.3s;
+  &:hover {
+    background-color: var(--primary, #fe5d1f);
+    color: white !important;
+    border: 1px solid transparent;
+    & a {
+      color: white !important;
+    }
+  }
+}
+
+.btn-outline-secondary {
+  @extend %btn-outline;
+  border-color: var(--secondary);
+  color: var(--secondary);
+  transition: 0.3s;
+  &:hover {
+    background-color: var(--secondary);
+    color: white;
+    border: 1px solid transparent;
+  }
+}
+
+.btn-outline-tertiary {
+  @extend %btn-outline;
+  border-color: var(--color-orange);
+  color: var(--color-orange);
+  transition: 0.3s;
+  &:hover {
+    background-color: var(--color-orange);
+    color: white;
+    border: 1px solid transparent;
+  }
+}
+
+.btn-outline-weight {
+  @extend %btn-outline;
+  border-color: var(--background-dark-dark);
+  color: var(--primary, #fe5d1f);
+  transition: 0.3s;
+  &:hover {
+    background-color: var(--primary, #fe5d1f);
+    color: white;
+    border: 1px solid transparent;
+  }
+}
+.lg {
+  width: var(--large-button);
+}
+.md {
+  width: var(--medium-button);
+}
+.sm {
+  width: var(--small-button);
+}

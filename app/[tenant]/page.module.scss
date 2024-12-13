@@ -1,0 +1,295 @@
+// @import "./components/button";
+
+@import "mixins";
+
+$offsetX: 30rem;
+@mixin button {
+  border: none;
+  background-color: transparent;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 400;
+  cursor: pointer;
+  border: 1px solid #d6d6d6;
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-family: inherit;
+  @include flex(c);
+  > svg {
+    margin-right: 5px;
+    color: var(--primary, #fe5d1f);
+  }
+  &:hover {
+    border: 1px solid var(--primary, #fe5d1f);
+  }
+}
+@mixin search {
+  border: 1px solid #dddddd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 3.5rem;
+  width: 3.5rem;
+  border-radius: 50%;
+  background-color: transparent;
+  cursor: pointer;
+  > svg {
+    color: var(--primary, #fe5d1f);
+  }
+  &:hover {
+    border: 1px solid var(--primary, #fe5d1f);
+  }
+}
+
+.headlineBottomBorder {
+  width: 60%;
+  border-bottom: 1px solid #ddd;
+  position: relative;
+  margin-bottom: 2rem;
+  &::before {
+    content: "";
+    position: absolute;
+    bottom: -2.5px;
+    left: 0;
+    height: 4px;
+    width: 20rem;
+    border-radius: 5px;
+    background-color: var(--secondary);
+  }
+}
+
+.headline {
+  color: var(--foreground-dark);
+  font-size: 1.8rem;
+  font-weight: 500;
+  padding: 1.5rem 0.5rem;
+  width: 100%;
+  // margin-bottom: 3rem;
+  text-wrap: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 2rem;
+  &__link {
+    font-family: var(--font-inter);
+    font-size: 1.6rem;
+    font-weight: 400;
+    line-height: 1.9rem;
+    color: var(--primary);
+    align-items: end;
+  }
+}
+
+.wrapper {
+  width: 100%;
+  max-width: 138rem;
+  height: auto;
+  margin: 0 auto;
+  overflow: auto;
+  // display: flex;
+  &__data {
+    width: 100%;
+    margin: 2rem 0rem;
+
+    @include respond(md) {
+      margin: 3rem 0rem;
+    }
+  }
+  &__meetings {
+    margin-left: 8rem;
+    width: 35%;
+    max-height: 80rem;
+    background-color: white;
+  }
+}
+
+.menu {
+  margin-bottom: 3rem;
+  padding: 0 2rem;
+  @include flex(between);
+  &__filter {
+    width: 100%;
+
+    @include flex(start);
+    @include respond(md) {
+      @include flex(between);
+    }
+  }
+  &__Theme {
+    margin-left: 2rem;
+  }
+
+  &__button {
+    @include button;
+    // width: 7.8rem;
+    // height: 3.1rem;
+  }
+  &__search {
+    @include search;
+    margin-left: 2rem;
+  }
+  &__mybutton {
+    @include button;
+    color: var(--primary, #fe5d1f);
+    width: 16.4rem;
+    height: 4.2rem;
+    position: relative;
+    text-wrap: nowrap;
+    font-size: 1.6rem;
+    @include respond(sm) {
+      font-size: 1.4rem;
+    }
+    &__mobile {
+      background-color: #fff4f0;
+    }
+    & span {
+      position: absolute;
+      right: -1rem;
+      top: -1rem;
+      background-color: var(--primary, #fe5d1f);
+      color: white;
+      height: 2rem;
+      width: 2rem;
+      @include flex(center);
+      border-radius: 50%;
+    }
+  }
+}
+
+.mobileActionButtonContainer {
+  width: 100%;
+  // padding: 3.5rem 2rem;
+  padding-bottom: 0;
+  @include flex(start);
+  gap: 1.8rem;
+  // @include respond(sm) {
+  //   gap: 1.5rem;
+  // }
+
+  // overflow-x: scroll; /* Enable horizontal scrolling */
+  // scrollbar-width: none; /* Hide scrollbar (works in most browsers) */
+  // -ms-overflow-style: none; /* Hide for Internet Explorer and Edge */
+
+  // /* Optional: Hide scrollbar track (visual cue) on hover */
+  // &::-webkit-scrollbar-track {
+  //   background-color: transparent;
+  // }
+}
+
+.discovery {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+  padding-left: 2rem;
+  // @include respond(xxl) {
+  //   padding-left: 1.7rem;
+  // }
+
+  &__viewAllPageContainer {
+    // margin-right: 2rem;
+    margin-bottom: 5rem;
+  }
+
+  &__titleContainer {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-right: 2.4rem;
+
+    &__viewAll {
+      font-family: Inter;
+      font-size: 1.6rem;
+      font-weight: 400;
+      line-height: 1.9rem;
+      color: var(--primary);
+    }
+  }
+
+  &__viewAllCardContainer {
+    width: 100%;
+    @include flex(start);
+    gap: 1.6rem;
+    @include respond(md) {
+      gap: 1.6rem;
+    }
+    @include respond(sm) {
+      justify-content: center;
+    }
+    flex-wrap: wrap;
+  }
+  &__cardContainer {
+    width: 100%;
+    @include flex(start);
+    gap: 2.1rem;
+    @include respond(md) {
+      gap: 1.6rem;
+    }
+    overflow-x: scroll; /* Enable horizontal scrolling */
+    scrollbar-width: none; /* Hide scrollbar (works in most browsers) */
+    -ms-overflow-style: none; /* Hide for Internet Explorer and Edge */
+
+    /* Optional: Hide scrollbar track (visual cue) on hover */
+    &::-webkit-scrollbar-track {
+      background-color: transparent;
+    }
+  }
+
+  &__card {
+    flex-shrink: 0;
+    padding-right: 2rem;
+    @include respond(md) {
+      padding-right: 1.6rem;
+    }
+  }
+}
+
+//  add here custom styles
+/* CustomToggleButton.module.css */ /* CustomToggleButton.module.css */
+/* CustomToggleButton.module.css */
+.customCheckbox {
+  opacity: 0;
+  position: absolute;
+  margin-left: 2rem;
+}
+
+.customLabel {
+  background-color: #111;
+  border: 1px solid var(--border);
+  width: 60px; /* Set width to 60px */
+  height: 30px; /* Adjust height for proportional scaling */
+  border-radius: 50px;
+  position: relative;
+  padding: 6px; /* Adjust padding to match new size */
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background-color 0.3s;
+}
+
+.customIconMoon,
+.customIconSun {
+  font-size: 2rem; /* Slightly increase icon size for new width */
+  color: #fff;
+}
+
+.customBall {
+  background-color: #fff;
+  width: 24px; /* Adjusted width */
+  height: 24px; /* Adjusted height */
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  border-radius: 50%;
+  transition: transform 0.2s linear;
+}
+
+.customCheckbox:checked + .customLabel .customBall {
+  transform: translateX(28px); /* Adjust for new width */
+}
+
+.customCheckbox:checked + .customLabel {
+  background-color: var(--primary);
+}

@@ -1,0 +1,81 @@
+@import "mixins";
+
+.wrapper {
+  @include sidePanelPaddingWrapper;
+}
+
+.actions {
+  @include flex(between);
+  color: var(--foreground);
+  margin-bottom: 2rem;
+  & > button {
+    color: var(--foreground);
+    > svg {
+      color: var(--foreground);
+      margin-right: 5px;
+    }
+  }
+}
+
+.room {
+  border: 1px solid #e2e8f0;
+  padding: 1.5rem;
+  border-radius: 9px;
+  &:not(:last-child) {
+    margin-bottom: 1rem;
+  }
+  &__header {
+    @include flex(between);
+    margin-bottom: 1rem;
+    > h3 {
+      color: var(--primary, #fe5d1f);
+      font-size: 1.8rem;
+      font-weight: 500;
+    }
+  }
+  > p {
+    margin-bottom: 1rem;
+  }
+  &__action {
+    @include flex(between);
+    > span {
+      @include flex(c);
+      > svg {
+        margin-right: 5px;
+      }
+    }
+    button {
+      @include flex(between);
+      border: 1px solid #e2e8f0;
+      font-size: 16px;
+      text-transform: capitalize;
+      padding: 0 0px 0 20px;
+      border-radius: 15px;
+      > svg {
+        background-color: var(--primary, #fe5d1f);
+        padding: 5px;
+        color: white;
+        border-radius: 50%;
+        margin-left: 1rem;
+      }
+    }
+  }
+}
+
+.roomSkeleton {
+  width: 100%;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  &:not(:last-child) {
+    margin-bottom: 1rem;
+  }
+  &__footer {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}

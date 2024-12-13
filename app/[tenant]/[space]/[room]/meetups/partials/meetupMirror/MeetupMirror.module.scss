@@ -1,0 +1,19 @@
+@import "mixins";
+
+.meetupMirrorContainer {
+  width: 100%;
+  @include sidePanelPaddingWrapper;
+
+  background-color: var(--background-light);
+
+  &__tabContainer {
+    width: 100%;
+    padding-top: 2.5rem;
+    // padding-left: 4rem;
+    // padding-right: 4rem;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

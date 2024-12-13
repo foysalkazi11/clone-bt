@@ -1,0 +1,97 @@
+$avatar-size: 3rem; // 48px
+$avatar-gap: 1px; // 2px
+$border-radius: 50%;
+$background-default: #f3f4f6;
+$background-fallback: #e5e7eb;
+$indicator-size: 2rem; // 20px
+$indicator-color: #3b82f6;
+$indicator-text: #ffffff;
+
+.figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  &__avatar {
+    background-color: $background-default;
+    border-radius: $border-radius;
+    overflow: hidden;
+  }
+}
+// components/AvatarGrid/AvatarGrid.module.scss
+
+.wrapper {
+  // display: flex;
+  // align-items: center;
+}
+.block {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.container {
+  display: flex;
+  gap: 1px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar {
+  background-color: $background-default;
+  border-radius: $border-radius;
+  overflow: hidden;
+  &__empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: $background-fallback;
+
+    &::after {
+      content: "";
+      width: 50%;
+      height: 50%;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'%3E%3C/path%3E%3Ccircle cx='12' cy='7' r='4'%3E%3C/circle%3E%3C/svg%3E")
+        no-repeat center center;
+    }
+  }
+
+  &__spanBottom {
+    grid-column: span 2;
+  }
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.counter {
+  color: var(--primary);
+  font-size: 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  margin-left: 5px;
+  cursor: pointer;
+}
+
+.users {
+  background-color: white;
+  border: 1px solid var(--border);
+  padding: 1rem;
+  &__item {
+    display: flex;
+    align-items: center;
+    line-height: 2rem;
+    padding: 5px;
+    p {
+      margin-left: 5px;
+      font-size: 1.4rem;
+    }
+  }
+}

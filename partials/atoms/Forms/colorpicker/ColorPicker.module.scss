@@ -1,0 +1,49 @@
+.color {
+  position: relative;
+  border: 1px solid #d6d6d6;
+  border-radius: 5px;
+  padding: 7px 1.5rem;
+  display: flex;
+  align-items: center;
+  span {
+    position: absolute;
+    display: block;
+    font-size: 1.4rem;
+    left: 0;
+    top: 0%;
+    transform: translateY(-50%);
+    background-color: var(--background);
+    color: gray;
+    padding: 0 0.3rem;
+    margin: 0 1.5rem;
+    transition: 0.1s ease-out;
+    transform-origin: left top;
+    pointer-events: none;
+  }
+  &__picker {
+    font: inherit;
+    font-size: 1.6rem;
+    outline: none;
+    color: gray;
+    transition: 0.1s ease-out;
+    border: none;
+    background: none;
+    display: block;
+    width: 30px;
+    &::-webkit-color-swatch {
+      height: 25px;
+      border: none;
+      border-radius: 5px;
+    }
+  }
+  &__input {
+    margin-left: 1rem;
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    transform: translateY(3px);
+    border: 0;
+    &:focus {
+      outline: none;
+    }
+  }
+}

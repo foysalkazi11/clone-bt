@@ -1,0 +1,22 @@
+.name {
+  text-transform: capitalize;
+  color: var(--foreground);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  font-size: 1.4rem;
+}
+
+.menu {
+  border: 1px solid
+    light-dark(var(--light-border-theme), var(--dark-border-theme));
+  border-radius: 50%;
+  height: 2.8rem;
+  width: 2.8rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  svg {
+    color: #707070;
+  }
+}

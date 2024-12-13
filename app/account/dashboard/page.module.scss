@@ -1,0 +1,337 @@
+@import "mixins";
+
+.dashboardContainer {
+  width: 100%;
+  margin: 0 auto;
+  max-width: 144rem;
+  min-height: 102.4rem;
+  background: #ffffff;
+  padding-bottom: 21rem;
+}
+.contentContainer {
+  display: 100%;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.header {
+  width: 100%;
+  padding: 1.2rem 3.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  @include respond(md) {
+    padding: 1.2rem 2.5rem;
+  }
+
+  &__logoContainer {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  &__logo {
+    width: 6rem;
+    height: 3.6rem;
+  }
+  &__brandName {
+    font-size: 2.1rem;
+    color: #a2a2a2;
+    line-height: 2.6rem;
+    font-weight: 400;
+    letter-spacing: 0.3rem;
+  }
+
+  &__linkContainer {
+    display: flex;
+    align-items: center;
+    gap: 4.5rem;
+    @include respond("lg") {
+      // gap: 2rem;
+      display: none;
+    }
+    @include respond("md") {
+      display: none;
+    }
+  }
+  &__buttonContainer {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    @include respond("lg") {
+      display: none;
+    }
+  }
+
+  &__menuBars {
+    display: none;
+    @include respond("lg") {
+      display: block;
+    }
+  }
+  &__link {
+    font-size: 1.6rem;
+    color: #000000a6;
+    text-decoration: none;
+    font-weight: 400;
+    display: inline-block;
+    position: relative;
+    // letter-spacing: 0.1rem;
+    &__active {
+      color: var(--foreground-dark);
+      &::after {
+        background: var(--primary, #fe5d1f);
+        bottom: -0.5rem;
+        content: "";
+        display: block;
+        height: 3px;
+        left: 50%;
+        position: absolute;
+        transform: translateX(-50%);
+        width: 2rem;
+      }
+    }
+  }
+
+  &__signOutBtn {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--color-white);
+
+    &__text {
+      text-wrap: nowrap;
+      font-weight: 400;
+    }
+  }
+}
+
+.welcomeText {
+  padding-top: 10.6rem;
+  padding-left: 18.6rem;
+  font-size: 3.6rem;
+  color: var(--foreground-dark);
+  font-weight: 400;
+  font: inter;
+  span {
+    font-weight: 700;
+  }
+  @include respond(lg) {
+    padding-left: 0;
+    width: 100%;
+    margin: auto;
+    font-size: 3.2rem;
+  }
+  @include respond(md) {
+    font-size: 2.8rem;
+  }
+  @include respond(sm) {
+    font-size: 2.4rem;
+  }
+  @include respond(xsm) {
+    font-size: 2rem;
+  }
+}
+
+.spaceCardContainer {
+  width: 100%;
+  padding-top: 6.5rem;
+  margin: 0 auto;
+
+  &__spaceEmail {
+    font-size: 1.8rem;
+    font-weight: 400;
+    line-height: 2.3rem;
+    text-align: center;
+    padding-bottom: 3.1rem;
+    color: var(--foreground-dark);
+    letter-spacing: 0.5px;
+  }
+
+  &__cardContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3.1rem;
+  }
+}
+
+.spaceCard {
+  width: 100%;
+  max-width: 68rem;
+  border-radius: 1.2rem;
+  border: 1px solid #dddddd;
+  padding: 2.6rem 2rem 1.7rem 2.5rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 1.7rem;
+  row-gap: 2rem;
+  flex-wrap: wrap;
+
+  &__contentContainer {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.7rem;
+  }
+
+  &__logo {
+    width: 7.5rem;
+    height: 7.5rem;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  &__contentBox {
+    width: 100%;
+    max-width: 37rem;
+    min-width: 25rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__contentHeading {
+    width: 100%;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 2rem;
+    // letter-spacing: 0.1rem;
+    color: var(--primary, #fe5d1f);
+    padding-bottom: 0.3rem;
+  }
+
+  &__contentDescription {
+    width: 100%;
+    font-size: 1.4rem;
+    font-weight: 400;
+    line-height: 1.8rem;
+    color: #1c1c1c;
+    padding-bottom: 0.5rem;
+    // letter-spacing: 0.2px;
+  }
+
+  &__contentBottomBox {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  &__visitNowBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 12.5rem;
+    height: 3.3rem;
+    border: 1px solid var(--primary, #fe5d1f);
+    border-radius: 0.6rem;
+    outline: none;
+    gap: 2.1rem;
+
+    &:hover &__arrowIcon {
+      transition: all 0.3s linear;
+      transform: translate(0.2rem);
+    }
+
+    &__text {
+      font-family: Segoe UI;
+      font-size: 1.3rem;
+      font-weight: 400;
+      line-height: 1.7rem;
+      color: var(--primary, #fe5d1f);
+    }
+
+    &__arrowIcon {
+      width: 1.8rem;
+      height: 1.8rem;
+      border-radius: 50%;
+      background-color: var(--primary, #fe5d1f);
+      color: var(--color-white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+}
+
+.bottomTextContainer {
+  width: 100%;
+  padding-top: 3.1rem;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+
+  &__text {
+    font-family: Segoe UI;
+    font-size: 1.8rem;
+    font-weight: 400;
+    line-height: 2.4rem;
+
+    &--back {
+      color: var(--foreground-dark);
+    }
+    &--primary {
+      color: var(--primary, #fe5d1f);
+      cursor: pointer;
+    }
+  }
+
+  &__icon {
+    color: var(--primary, #fe5d1f);
+    cursor: pointer;
+  }
+}
+
+.tenantCardSkeleton {
+  width: 100%;
+  max-width: 68rem;
+  border-radius: 1.2rem;
+  border: 1px solid #dddddd;
+  padding: 2.6rem 2rem 1.7rem 2.5rem;
+  display: grid;
+  grid-template-columns: 75px 1fr;
+  grid-template-rows: auto;
+  gap: 1.7rem;
+
+  &__content {
+    display: grid;
+    &:not(:last-child) {
+      margin-bottom: 0.5rem;
+    }
+  }
+}
+
+.mobileNavContainer {
+  display: none;
+  @include respond("lg") {
+    display: block;
+  }
+  &__content {
+    width: 100%;
+    max-height: 0;
+    padding: 0;
+    position: absolute;
+    top: 60px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-direction: column;
+    gap: 5rem;
+    background-color: #fff;
+    transition:
+      max-height 0.3s ease,
+      padding 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Add box shadow here */
+  }
+  &__content__show {
+    max-height: 50rem; /* Set a reasonable max height */
+    padding: 3rem 0;
+  }
+}

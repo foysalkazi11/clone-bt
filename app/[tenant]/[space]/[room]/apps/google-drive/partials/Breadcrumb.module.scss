@@ -1,0 +1,31 @@
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  line-height: 2.8rem;
+  font-size: 1.4rem;
+  margin: 0.5rem 0rem 3rem 1rem;
+  & a {
+    display: flex;
+    align-items: center;
+    transition: 0.2s ease-out;
+    color: var(--foreground-dark);
+    font-weight: 400;
+    &:hover {
+      color: var(--primary);
+    }
+    &:not(:last-child) {
+      margin-right: 1rem;
+    }
+    > svg {
+      margin-right: 5px;
+    }
+    &:first-child {
+      margin-right: 0;
+    }
+  }
+}
+
+.active {
+  color: var(--primary) !important;
+}

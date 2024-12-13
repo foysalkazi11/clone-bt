@@ -1,0 +1,41 @@
+@import "mixins";
+.headerContainer {
+  position: sticky;
+  background-color: var(--background-light);
+  z-index: 100;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--center-panel-header);
+  // box-shadow:
+  //   0 1px 3px 0 rgba(0, 0, 0, 0.1),
+  //   0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+
+  padding: 0 2rem;
+  // padding: 0 1rem;
+  //   padding-top: 2.2rem;
+  //   padding-bottom: 3rem;
+  // display: none;
+  @include respond(md) {
+    padding: 0 3rem;
+  }
+
+  &__middleContainer {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    position: relative;
+    &__text {
+      margin-top: -2px;
+      font-size: 2.4rem;
+      font-weight: 300;
+      color: var(--foreground);
+    }
+    // svg {
+    //   color: var(--primary, #fe5d1f);
+    // }
+  }
+}

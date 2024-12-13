@@ -1,0 +1,21 @@
+export const AV_MEETUP_PERMISSIONS_GQL_SCHEMA = `
+    canAddParticipants
+    canRemoveParticipants
+    canCloseMeetForAll
+    canEnableCamera
+    canDisableCamera
+    canEnableMicrophone
+    canDisableMicrophone
+    canMuteParticipantAudio
+    canMuteParticipantVideo 
+    canPassMic
+    canPassVideo
+    canShareScreen
+    canManageBreakoutRooms
+    canCreateShelf
+    canAddToShelf
+    canManageLayouts
+    canAddOffers
+    canCreateBlog
+    canCreateCanvasPages
+`.trim();

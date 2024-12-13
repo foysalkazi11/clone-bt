@@ -1,0 +1,179 @@
+"use client";
+import React, { useMemo } from "react";
+import styles from "./page.module.scss";
+import { useApolloClient, useMutation } from "@apollo/client";
+import notification from "@atomic/atoms/Notification.component";
+import { useRouter } from "next/navigation";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import { useAuthMethod, useUser } from "context/Auth.context";
+import { signOut } from "aws-amplify/auth";
+import Loader from "@atomic/atoms/Loader/Loader.component";
+import { ACCEPT_ROOM_INVITE } from "@graphql/invited.graphql";
+
+interface PageProps {
+  params?: any;
+  searchParams?: any;
+}
+
+const RoomInvite = ({ searchParams, params }: PageProps) => {
+  const [acceptRoomInvite, { loading: loadingRoomInvite }] =
+    useMutation(ACCEPT_ROOM_INVITE);
+
+  const {
+    itk: token,
+    email = "",
+    spaceType = "",
+    space = "",
+    roomId = "",
+  } = searchParams;
+  const tenant = params?.tenant;
+  const user = useUser();
+  const authMethods = useAuthMethod();
+  const isUser = useMemo(() => user?.id, [user?.id]);
+  const isCurrentUser = useMemo(
+    () => user?.email === email,
+    [email, user?.email],
+  );
+  const router = useRouter();
+  const client = useApolloClient();
+
+  // for accept space invite first need to login tenant (if not already)
+  const tenantLoginWithRedirectLink = () => {
+    notification(
+      "warning",
+      `You first need to login in ${tenant} tenant to accept the invite.`,
+    );
+    const redirectUrl = `/${tenant}/user/invite/room?itk=${token}&space=${space}&roomId=${roomId}&email=${email}`;
+    const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
+    router.push(
+      `/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
+    );
+  };
+
+  // accept room invite
+  const handleRoomInviteAccept = async () => {
+    if (!token || !tenant)
+      return notification("error", "Invalid token or tenant");
+    try {
+      if (isUser) {
+        await acceptRoomInvite({ variables: { token: token } });
+        router.push(`/${tenant}/${space}/rooms/${roomId}/participants`);
+      } else {
+        tenantLoginWithRedirectLink();
+      }
+    } catch (error: any) {
+      notification("error", error?.message || "Failed to accept invite");
+    }
+  };
+
+  const handleSingOut = async () => {
+    try {
+      await authMethods.signOut();
+      await client.clearStore();
+      await signOut();
+      if (space) {
+        tenantLoginWithRedirectLink();
+      }
+      // else {
+      //   router.push(`/${tenant}/signup?signupEmail=${email}`);
+      // }
+    } catch (error) {
+      notification("error", "Failed to sign out");
+    }
+  };
+
+  const handleDecline = () => {
+    router.push(`/${tenant}`);
+  };
+
+  const message = (text: string) => <strong>{text}</strong>;
+
+  const acceptBtn = (
+    handleAccept = () => {},
+    loading = false,
+    btnText = "Accept",
+  ) => (
+    <button
+      onClick={handleAccept}
+      className={styles.tenantInviteContainer__button}
+    >
+      {loading ? <Spinner /> : btnText}
+    </button>
+  );
+
+  const declineBtn = () => (
+    <button
+      onClick={handleDecline}
+      className={`${styles.tenantInviteContainer__button} ${styles["tenantInviteContainer__button--outline"]}`}
+    >
+      Decline
+    </button>
+  );
+
+  const btnContainer = (
+    handleAccept = () => {},
+    loading = false,
+    messageText = "",
+    btnText = "Accept",
+  ) => (
+    <>
+      {message(messageText)}
+      <div className={styles.tenantInviteContainer__buttonContainer}>
+        {acceptBtn(handleAccept, loading, btnText)}
+        {declineBtn()}
+      </div>
+    </>
+  );
+
+  const renderLoggedInDifferentEmail = () => (
+    <InviteContainer>
+      {btnContainer(
+        handleSingOut,
+        false,
+        `You are logged in with a different email. Do you want to log out?`,
+        "Logout",
+      )}
+    </InviteContainer>
+  );
+
+  const loading = () => <Loader />;
+
+  if (!isUser) {
+    loading();
+  }
+
+  if (user?.email && !isCurrentUser) {
+    return renderLoggedInDifferentEmail();
+  }
+
+  return (
+    <InviteContainer>
+      {btnContainer(
+        handleRoomInviteAccept,
+        loadingRoomInvite,
+        `You are invited to join this room "${roomId}" under the "${space}" space`,
+      )}
+    </InviteContainer>
+  );
+};
+
+type InviteContainerProps = {
+  children: React.ReactNode;
+};
+
+const InviteContainer = ({ children }: InviteContainerProps) => {
+  return (
+    <div className={styles.tenantInviteContainer}>
+      <div className={styles.tenantInviteContainer__content}>
+        <img
+          className={styles.tenantInviteContainer__logo}
+          src="/BigTopa_logo_with_name.svg"
+          alt="logo"
+        />
+        {children}
+      </div>
+    </div>
+  );
+};
+
+export default RoomInvite;

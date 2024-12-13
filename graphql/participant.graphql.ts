@@ -1,0 +1,141 @@
+import { gql } from "@type";
+
+gql(`
+
+`);
+
+export const GET_SPACE_MEMBERS = gql(`
+  query GetAllMembers(
+    $spaceId: String!
+    $page: Float!
+    $roomId: String
+    $searchTerm: String
+    $sortBy: FileBundleSortEnum
+    $chatId: String
+  ) {
+    getAllMembersOfASpace(
+      input: {
+        spaceId: $spaceId
+        page: $page
+        roomId: $roomId
+        limit: 10
+        filter: { searchTerm: $searchTerm }
+        sortBy: $sortBy
+        chatId: $chatId
+      }
+    ) {
+      users {
+        member: userId {
+          _id
+          image
+          firstName
+          lastName
+          email
+          displayName
+          phoneNumber
+          location
+          timeZone
+          createdAt
+        }
+        roleType
+        postCount
+      }
+      total
+    }
+  }
+`);
+
+export const GET_ALL_MEMBERS = gql(`
+  query Members($input: GetAllMembersOfASpaceInput!) {
+    getAllUsers:getAllMembersOfASpace(input: $input) {
+      users {
+        member: userId {
+          _id
+          image
+          firstName
+          lastName
+          email
+          displayName
+           location
+        timeZone
+          phoneNumber
+          createdAt
+          role
+        }
+      }
+      total
+    }
+  }
+`);
+
+export const GET_USER_SPECIFIC_POST = gql(`
+  query UserMessages(
+    $space: String!
+    $room: String
+    $user: String
+    $nextToken: String
+  ) {
+    listSingleUserMessages(
+      input: {
+        limit: 50
+        space: $space
+        room: $room
+        userId: $user
+        nextToken: $nextToken
+      }
+    ) {
+      nextToken
+      prevToken
+      items {
+        ...Message
+      }
+    }
+  }
+`);
+
+export const GET_REQUESTING_PARTICIPANTS = gql(`
+  query Requests($input: GetInviteInfoInput!) {
+    getInviteInfo(input: $input) {
+      invites {
+        id: _id
+        createdAt
+        userId {
+          firstName
+          lastName
+          displayName
+          _id
+        }
+        role
+        inviteType
+        status
+        seen
+        spaceId {
+          _id
+          name
+          slug
+          spaceType
+        }
+        roomId {
+          _id
+          name
+          slug
+        }
+        mediaVersion {
+          _id
+          mediaInfo {
+            _id
+            name
+          }
+        }
+        shelfVersion {
+          _id
+          archiveInfo {
+            archiveName
+            _id
+          }
+        }
+      }
+      total
+    }
+  }
+`);

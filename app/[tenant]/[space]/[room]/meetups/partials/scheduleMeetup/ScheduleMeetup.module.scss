@@ -1,0 +1,122 @@
+@import "mixins";
+
+.meetups {
+  background-color: var(--background-light);
+  // min-height: 100vh;
+  &__header {
+    @include flex(between);
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid #dfdfdf;
+    > h2 {
+      color: #656565;
+      font-size: 2.1rem;
+    }
+  }
+  &__actions {
+    > button {
+      border: 1px solid
+        light-dark(var(--light-border-theme), var(--dark-border-theme));
+      border-radius: 50%;
+      padding: 8px;
+      &:not(:last-child) {
+        margin-right: 1rem;
+      }
+      > svg {
+        color: #707070;
+      }
+    }
+  }
+  &__content {
+    padding: 2rem;
+    @include respond(400px) {
+      padding: 1rem;
+    }
+  }
+  // &__items {
+  //   // @include sidePanelPaddingWrapper;
+  // }
+  &__formContainer {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  &__meetingType {
+    display: flex;
+    // align-items: center;
+    row-gap: 2rem;
+    flex-direction: column;
+    // margin: 4rem 0 4rem;
+    label {
+      // margin-right: 2rem;
+      font-weight: 600;
+      color: var(--foreground);
+    }
+  }
+
+  &__dateTimeContainer {
+    width: 100%;
+    display: flex; // Use flexbox
+    align-items: center;
+    //flex-wrap: wrap; // Allow wrapping
+    gap: 2rem;
+
+    &__item {
+      flex: 1 1 calc(33.33% - 2rem); // Default to three columns
+      //width: calc(33.33% - 1rem);
+    }
+
+    @include respond(xl) {
+      flex-wrap: wrap;
+      &__item {
+        flex: 1 1 calc(50% - 2rem); // Two columns for xl
+        //width: calc(50% - 1rem);
+      }
+    }
+
+    @include respond(lg) {
+      flex-wrap: wrap;
+      &__item {
+        flex: 1 1 100%; // One column for lg
+        // width: 100%;
+      }
+    }
+  }
+}
+
+.meetup {
+  padding: 2rem 0;
+  border-bottom: 1px solid #d1cece;
+  > h3 {
+    font-size: 1.6rem;
+    font-weight: 500;
+    color: var(--primary, #fe5d1f);
+    margin-bottom: 1rem;
+  }
+  > p {
+    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+  }
+  > span {
+    font-size: 1.4rem;
+  }
+  > button {
+    @include flex(C);
+    margin-top: 1rem;
+    font-size: 1.4rem;
+    border: 1px solid var(--primary, #fe5d1f);
+    padding: 7px 15px;
+    color: var(--primary, #fe5d1f);
+    border-radius: 5px;
+    > svg {
+      margin-left: 10px;
+    }
+  }
+}
+
+.meetupActionButtons {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}

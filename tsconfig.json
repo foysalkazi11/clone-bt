@@ -1,0 +1,45 @@
+{
+  "compilerOptions": {
+    "target": "es2015",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "strictNullChecks": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["modules/*"],
+      "@atomic/*": ["partials/*"],
+      "@pages/*": ["styles/pages/*"],
+      "@graphql/*": ["graphql/*"],
+      "@type": ["types/server/"],
+      "@type/*": ["types/server/*"],
+      "@av-meetup-react/*": ["packages/av-meetup-react/*"],
+      "@av-meetup-core/*": ["packages/av-meetup-core/*"],
+      "@av-meetup-layouts/*": ["packages/av-meetup-layouts/*"]
+    }
+  },
+  "include": [
+    "types/next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    "types/environment.d.ts",
+    ".next/types/**/*.ts",
+    "app/[tenant]/[spaceType]/[space]/meetups/[meetup]/partials/meetupMenu",
+    "partials/atoms/Picture/Picture.comptsx"
+  ],
+  "exclude": ["node_modules", "app/[tenant]/[space]/events"]
+}

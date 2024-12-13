@@ -1,0 +1,122 @@
+import {
+  AVMeetupDaysEnum,
+  AVMeetupIntervalEnum,
+  AVMeetupModeStatus,
+  AVMeetupParticipantRoleType,
+  AVMeetupType,
+} from "../enums";
+
+export interface MeetupRecurrenceDto {
+  interval: AVMeetupIntervalEnum;
+  intervalCount: number;
+  endAfterOccurrence: number;
+  endDate?: Date;
+  weeklyDays?: AVMeetupDaysEnum[];
+  monthlyDate?: number;
+  yearlyMonth?: number;
+  yearlyDate?: number;
+  monthlyWeek?: number;
+  monthlyDay?: AVMeetupDaysEnum[];
+}
+
+export interface FilterOptionsInput {
+  spaceId?: string;
+  roomId?: string;
+  status?: AVMeetupModeStatus[];
+  startTime?: Date;
+  endTime?: Date;
+  title?: string;
+  description?: string;
+  type?: AVMeetupType[];
+  duration?: number;
+  tenantId?: string;
+  metadata?: Record<string, string>;
+}
+
+export interface CreateMeetupParticipantInput {
+  email: string;
+  id: string;
+}
+// Updated interface using enums
+export interface CreateMeetupInput {
+  spaceId: string | undefined;
+  roomId?: string;
+  title?: string;
+  description?: string;
+  everyone?: boolean;
+  type: AVMeetupType;
+  participants?: CreateMeetupParticipantInput[];
+  recurrence?: MeetupRecurrenceDto;
+  startTime?: Date;
+  duration?: number;
+}
+
+export interface MeetupUpdateInput {
+  id?: string;
+  title?: string;
+  description?: string;
+  type?: AVMeetupType;
+  participants?: ParticipantType[];
+  startTime?: Date;
+  endTime?: Date;
+  duration?: number;
+  spaceId?: string;
+  recurrence?: MeetupRecurrenceDto;
+  metadata?: Record<string, string>;
+}
+
+export interface ParticipantType {
+  _id?: string;
+  displayName?: string;
+  image?: string;
+}
+
+export interface ParticipantInput {
+  meetupId: string;
+  email: string;
+}
+
+export interface AddParticipantInput {
+  meetupId: string;
+  participants: AVParticipantInput[];
+}
+
+export interface AVParticipantInput {
+  email: string;
+  userId?: string;
+  role?: AVMeetupParticipantRoleType;
+  image?: string;
+  displayName?: string;
+}
+
+export interface ChangeLayoutInput {
+  meetupId: string;
+  layout: string;
+}
+
+export interface PauseMeetupParticipantInput {
+  room: string;
+  participant: string;
+  paused: boolean;
+}
+
+export interface PinSpeakerInput {
+  room: string;
+  speaker: string;
+}
+
+export interface UnpinSpeakerInput {
+  room: string;
+  speaker: string;
+}
+
+export interface UpdateParticipantRoleInput {
+  meetupId: string;
+  email: string;
+  newRole: AVMeetupParticipantRoleType;
+}
+
+export interface KickParticipantInput {
+  roomName: string;
+  identity: string;
+}

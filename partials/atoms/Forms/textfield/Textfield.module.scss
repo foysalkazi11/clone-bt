@@ -1,0 +1,75 @@
+.field {
+  position: relative;
+  width: 100%;
+
+  label {
+    position: absolute;
+    font-size: 1.4rem;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: transparent;
+    color: gray;
+    padding: 0 0.3rem;
+    margin: 0 1.5rem;
+    transition: 0.1s ease-out;
+    transform-origin: left top;
+    pointer-events: none;
+  }
+
+  &__input {
+    font: inherit;
+    font-size: 1.6rem;
+    outline: none;
+    border: 1px solid #d6d6d6;
+    border-radius: 5px;
+    padding: 1rem 1.5rem;
+    color: gray;
+    width: 100%;
+    transition: 0.1s ease-out;
+  }
+
+  // When placeholder exists, keep label at the top
+  &__input[placeholder] + label {
+    top: 0;
+    transform: translateY(-50%) scale(0.9);
+    background-color: var(--background);
+    color: gray; // Customize the label color if needed
+  }
+
+  &__input__primary:focus {
+    border-color: var(--primary, #fe5d1f);
+  }
+
+  &__input__primary:focus + label {
+    color: var(--primary, #fe5d1f);
+    top: 0;
+    transform: translateY(-50%) scale(0.9);
+    background-color: var(--background);
+  }
+
+  &__input__secondary:focus {
+    border-color: var(--secondary);
+  }
+
+  &__input__secondary:focus + label {
+    color: var(--secondary);
+    top: 0;
+    transform: translateY(-50%) scale(0.9);
+    background-color: var(--background);
+  }
+
+  // When the input is filled (not using placeholder), move the label to the top
+  &__input:not(:placeholder-shown) + label {
+    top: 0;
+    transform: translateY(-50%) scale(0.9);
+    background-color: var(--background);
+  }
+
+  &__errorMessage {
+    font-size: 1.2rem;
+    color: var(--color-red);
+    margin-top: 0.5rem;
+    position: relative;
+  }
+}

@@ -1,0 +1,36 @@
+@import "mixins";
+$background: #e5f8f3;
+$backgroundRgba: rgba(40, 195, 151, 0.3);
+
+.pagination {
+  display: inline-flex;
+  align-items: center;
+  background: $background;
+  padding: 5px;
+  border-radius: 50px;
+  li {
+    &:not(:last-child) {
+      margin-right: 5px;
+    }
+  }
+  button {
+    height: 3.5rem;
+    width: 3.5rem;
+    border-radius: 50%;
+    @include flex(center);
+    padding: 1rem;
+    color: #70778b;
+    font-weight: 600;
+    &:hover {
+      background-color: $backgroundRgba;
+      color: white;
+    }
+  }
+  &__active,
+  &__active:hover {
+    button {
+      background: var(--secondary);
+      color: white;
+    }
+  }
+}

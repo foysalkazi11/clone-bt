@@ -1,0 +1,193 @@
+@import "mixins";
+
+%btn {
+  outline: 0;
+  border: 0;
+  background: none;
+  appearance: none;
+  font-family: inherit;
+  padding: 0 25px;
+  height: 32px;
+  width: 32px;
+  border-radius: 5px;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  i {
+    margin-right: 1rem;
+    &::before {
+      font-weight: 400 !important;
+    }
+  }
+}
+
+.btn-icon {
+  @extend %btn;
+  border-radius: 50%;
+  padding: 0;
+  transition: 0.3s;
+  i {
+    margin-right: 0;
+    &::before {
+      font-weight: 300 !important;
+    }
+  }
+}
+
+.btn-icon-outline {
+  @extend .btn-icon;
+  height: 32px;
+  width: 32px;
+  color: var(--foreground);
+  background-color: var(--background-light);
+  transition: border-color 0.3s ease-out;
+  border: 1px solid var(--border-light);
+  @include respond(md) {
+    height: 24px;
+    width: 24px;
+    border: none;
+  }
+  > svg {
+    height: 16px;
+    width: 16px;
+    transition: color 0.3s ease-out;
+  }
+  &:hover {
+    border-color: var(--primary);
+    svg {
+      color: var(--primary);
+    }
+  }
+  &:active {
+    border: 1px solid var(--primary);
+  }
+}
+
+.btn-icon-small {
+  @extend .btn-icon;
+  min-width: 3rem;
+  width: 3rem;
+  height: 3rem;
+  font-size: 1.4rem;
+}
+
+.btn-icon-medium {
+  @extend .btn-icon;
+  // min-width: 3rem;
+  width: 4rem;
+  height: 4rem;
+  font-size: 1.6rem;
+}
+
+.btn-icon-fade {
+  @extend .btn-icon;
+
+  svg {
+    color: var(--foreground);
+  }
+  &:hover {
+    background-color: var(--background-dark);
+    svg {
+      color: var(--primary);
+    }
+  }
+}
+.btn-icon-gray {
+  @extend .btn-icon;
+  background-color: var(--background-dark);
+
+  svg {
+    color: var(--primary);
+  }
+  &:hover {
+    background-color: var(--background-dark);
+    svg {
+      color: var(--primary);
+    }
+  }
+}
+
+.btn-icon-white {
+  @extend .btn-icon;
+  color: var(--foreground-dark);
+  background-color: var(--background-light);
+  box-shadow: 1px 2px 4px var(--background-dark);
+  &:hover {
+    background-color: var(--background-dark);
+  }
+}
+
+.btn-icon-active {
+  @extend .btn-icon;
+  color: var(--primary, #fe5d1f);
+  background-color: white;
+  box-shadow: 1px 1px 6px #d8d8d8;
+  &:hover {
+    background-color: darken($color: white, $amount: 10);
+  }
+}
+
+.btn-icon-filled {
+  @extend .btn-icon;
+  border-color: var(--primary, #fe5d1f);
+  background-color: var(--primary, #fe5d1f);
+  color: white;
+  &:hover {
+    background-color: rgba($color: var(--primary, #fe5d1f), $alpha: 0.5);
+  }
+}
+
+.btn-icon-primary {
+  @extend .btn-icon;
+  border-color: var(--primary, #fe5d1f);
+  background-color: var(--primary, #fe5d1f);
+  color: white;
+  &:hover {
+    // background-color: lighten($color: var(--primary, #fe5d1f), $amount: 5);
+  }
+}
+
+.btn-icon-secondary {
+  @extend .btn-icon;
+  border-color: var(--secondary);
+  background-color: var(--secondary);
+  color: white;
+  &:hover {
+    // background-color: lighten($color: var(--secondary), $amount: 5);
+  }
+}
+.btn-icon-secondary-light {
+  @extend .btn-icon;
+  border-color: light-dark(
+    var(--secondary-light-10),
+    var(--secondary-dark-10)
+  ) !important;
+  background: light-dark(
+    var(--secondary-light-10),
+    var(--secondary-dark-10)
+  ) !important;
+  color: var(--secondary);
+  &:hover {
+    // background-color: lighten($color: var(--secondary), $amount: 5);
+  }
+}
+
+.btn-icon-disabled {
+  @extend .btn-icon;
+  // box-shadow: 1px 2px 4px #aaa;
+  background-color: #eee;
+  color: var(--foreground-dark);
+  cursor: not-allowed;
+}
+
+.btn-icon-hover {
+  @extend .btn-icon;
+  &--primary {
+    &:hover svg {
+      color: var(--primary, #fe5d1f);
+    }
+  }
+}

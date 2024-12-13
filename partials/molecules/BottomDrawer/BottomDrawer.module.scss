@@ -1,0 +1,18 @@
+.bottomDrawerContainer {
+  position: fixed;
+  z-index: 100;
+  right: 0px;
+  left: 0px;
+  bottom: 0px;
+  //   background-color: #fff9f6;
+  //   border-radius: 40px 40px 0px 0px;
+  //   font-size: 16px;
+  //   font-weight: 300;
+  //   color: #000000;
+  &__handle {
+    // margin-top: 1rem;
+    // height: 4px;
+    // width: 32px;
+    // background-color: #79747e;
+  }
+}

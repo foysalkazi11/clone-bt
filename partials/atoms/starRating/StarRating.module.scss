@@ -1,0 +1,21 @@
+.starRatingContainer {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.button {
+  background-color: transparent;
+  border: none;
+  outline: none;
+  cursor: pointer;
+}
+.on {
+  color: var(--primary);
+}
+.off {
+  color: #ccc;
+}
+
+.star {
+  font-size: 16px;
+}

@@ -1,0 +1,98 @@
+import {
+  AVMeetupDaysEnum,
+  AVMeetupEndStatus,
+  AVMeetupIntervalEnum,
+  AVMeetupModeStatus,
+  AVMeetupParticipantRoleType,
+  AVMeetupType,
+  MeetupSessionStateEnum,
+} from "../enums";
+
+export interface MeetupRecurrence {
+  interval: AVMeetupIntervalEnum;
+  intervalCount: number;
+  endAfterOccurrence: number;
+  endDate?: Date;
+  weeklyDays?: AVMeetupDaysEnum[];
+  monthlyDate?: number;
+  yearlyMonth?: number;
+  yearlyDate?: number;
+  monthlyWeek?: number;
+  monthlyDay?: AVMeetupDaysEnum[];
+}
+export interface AVMeetup {
+  id?: string;
+  uid?: string;
+  title: string;
+  description?: string;
+  type: AVMeetupType;
+  participants: AVParticipant[];
+  creatorId: string;
+  status: AVMeetupModeStatus;
+  startTime?: Date;
+  endTime?: Date;
+  duration?: number;
+  spaceId: string;
+  tenantId: string;
+  roomId: string;
+  recurring: boolean;
+  recurrence?: MeetupRecurrence;
+  metadata?: Record<string, string>;
+  session?: AVMeetupSession;
+}
+
+export interface AVMeetupSession {
+  _id?: string;
+  sid: string;
+  meetup?: AVMeetup;
+  occurrence?: string;
+  state: MeetupSessionStateEnum;
+  startAt?: Date;
+  closedAt?: Date;
+  participants?: AVParticipant[];
+  activeParticipants?: AVParticipant[];
+}
+
+export interface AVMeetupWithSession {
+  meetup: AVMeetup;
+  session: AVMeetupSession;
+}
+
+export interface AVParticipant {
+  id?: string;
+  uid?: string;
+  email?: string;
+  userId?: string;
+  role?: AVMeetupParticipantRoleType;
+  userType?: string;
+  image?: string;
+  displayName?: string;
+  permissions: AVPermissions;
+}
+
+export interface MeetupEndReminder {
+  type: AVMeetupEndStatus;
+  remainingTime: number;
+}
+
+export type AVPermissions = {
+  canAddParticipants: boolean;
+  canRemoveParticipants: boolean;
+  canCloseMeetForAll: boolean;
+  canEnableCamera: boolean;
+  canDisableCamera: boolean;
+  canEnableMicrophone: boolean;
+  canDisableMicrophone: boolean;
+  canMuteParticipantAudio: boolean;
+  canMuteParticipantVideo: boolean;
+  canPassMic: boolean;
+  canPassVideo: boolean;
+  canShareScreen: boolean;
+  canManageBreakoutRooms: boolean;
+  canCreateShelf: boolean;
+  canAddToShelf: boolean;
+  canManageLayouts: boolean;
+  canAddOffers: boolean;
+  canCreateBlog: boolean;
+  canCreateCanvasPages: boolean;
+};

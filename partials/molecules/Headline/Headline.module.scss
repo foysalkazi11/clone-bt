@@ -1,0 +1,24 @@
+@import "mixins";
+
+.headlineContainer {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.headline {
+  display: flex;
+  align-items: center;
+  h1 {
+    color: var(--primary);
+    font-size: 2.4rem;
+    font-weight: 400;
+    margin-left: 2.2rem;
+    text-wrap: nowrap;
+
+    @include respond(md) {
+      font-size: 1.8rem;
+    }
+  }
+}

@@ -1,0 +1,197 @@
+/*
+    Breakpoint argument choices
+    - Extra Small (xsm): =< 360px = =<22.5em
+    - Small (sm): =<576px = =<36em
+    - Medium (md): =<768px = =<48em
+    - Large (lg): =<992px = =<62em
+    - Extra Large (xl): =<1200px = =<75em
+    - Extra Extra Large (xxl): =< 1400px = =<87.5em
+    - Full Large: > 1400
+*/
+
+@mixin respond($breakpoint) {
+  @if $breakpoint == xsm {
+    @media (max-width: 22.5em) {
+      @content;
+    }
+  }
+  @if $breakpoint == sm {
+    @media (max-width: 36em) {
+      @content;
+    }
+  }
+  @if $breakpoint == md {
+    @media (max-width: 48em) {
+      @content;
+    }
+  }
+  @if $breakpoint == lg {
+    @media (max-width: 62em) {
+      @content;
+    }
+  }
+  @if $breakpoint == xl {
+    @media (max-width: 75em) {
+      @content;
+    }
+  }
+  @if $breakpoint == xxl {
+    @media (max-width: 87.5em) {
+      @content;
+    }
+  } @else {
+    @media (max-width: $breakpoint) {
+      @content;
+    }
+  }
+}
+
+/* FLEX UTILS */
+@mixin flex($type) {
+  display: flex;
+  align-items: center;
+  @if $type == between {
+    justify-content: space-between;
+  } @else if $type == end {
+    justify-content: flex-end;
+  } @else if $type == start {
+    justify-content: flex-start;
+  } @else {
+    justify-content: center;
+  }
+}
+
+/* SCROLLBAR - ALWAYS SHOW SCROLLBAR */
+@mixin scrollbar($width) {
+  &::-webkit-scrollbar-track {
+    box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.1);
+    -webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.1);
+    background-color: var(--background-dark);
+    border-radius: 8px;
+    -webkit-border-radius: 8px;
+    -moz-border-radius: 8px;
+    -ms-border-radius: 8px;
+    -o-border-radius: 8px;
+  }
+  &::-webkit-scrollbar {
+    width: $width;
+    background-color: var(--background-dark);
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background-color: var(--background);
+    background-image: -webkit-linear-gradient(
+      top,
+      var(--primary-dark-6, #fe5e1f2a) 0%,
+      var(--primary-dark-4, #fe5e1fdc) 50%,
+      var(--primary-dark-2, #fe5e1fe5) 51%,
+      var(--primary, #fe5d1f) 100%
+    );
+  }
+}
+
+/* SCROLLBAR - SHOW SCROLLBAR ON HOVER */
+@mixin autoScrollbar($width) {
+  &::-webkit-scrollbar {
+    width: $width;
+    background-color: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: transparent;
+  }
+  &:hover::-webkit-scrollbar-track {
+    box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.1);
+    -webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.1);
+    background-color: var(--background-dark);
+    border-radius: 8px;
+    -webkit-border-radius: 8px;
+    -moz-border-radius: 8px;
+    -ms-border-radius: 8px;
+    -o-border-radius: 8px;
+  }
+  &:hover::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background-color: var(--background-dark);
+    background-image: -webkit-linear-gradient(
+      top,
+      var(--primary-dark-6, #fe5e1f2a) 0%,
+      var(--primary-dark-4, #fe5e1fdc) 50%,
+      var(--primary-dark-2, #fe5e1fe5) 51%,
+      var(--primary, #fe5d1f) 100%
+    );
+  }
+}
+
+// Needs to remove later
+@mixin minBreakpoint($size) {
+  @media screen and (min-width: $size) {
+    @content;
+  }
+}
+
+@mixin maxBreakpoint($size) {
+  @media screen and (max-width: $size) {
+    @content;
+  }
+}
+
+@mixin buttonReset() {
+  outline: 0;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  appearance: none;
+}
+
+@mixin adminWrapperMiddlePortion {
+  width: 100%;
+  height: auto;
+  min-height: calc(100vh - (var(--header) * 2));
+  background-color: var(--background-light);
+  border: 1px solid var(--border);
+  border-top: none;
+  overflow: auto;
+  padding: 2rem 2rem;
+  @include respond(md) {
+    padding: 2rem;
+  }
+}
+@mixin sidePanelPaddingWrapper {
+  padding: 1.5rem 3rem;
+  @include respond(lg) {
+    padding: 1.5rem;
+  }
+  @include respond(md) {
+    padding: 1.5rem 2rem;
+    height: 100%;
+  }
+  @include respond(400px) {
+    padding: 1.5rem;
+  }
+}
+
+@mixin contentGridLayout {
+  width: 100%;
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: auto;
+  margin: auto;
+
+  @include respond(1750px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  // @include respond(xl) {
+  //   grid-template-columns: repeat(2, 1fr);
+  // }
+  @include respond(lg) {
+    grid-template-columns: repeat(1, 1fr);
+  }
+  @include respond(md) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  @include respond(sm) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

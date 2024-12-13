@@ -1,0 +1,121 @@
+@import "mixins";
+
+.summary {
+  @include flex(center);
+  flex-direction: column;
+  margin-top: 2rem;
+  &__info {
+    @include flex(between);
+    width: 100%;
+    margin: 2rem;
+    //padding: 1.5rem 8rem;
+    padding: 1.5rem 3rem;
+    @include respond(xl) {
+      padding: 1.5rem 1.5rem;
+    }
+    @include respond(md) {
+      padding: 1.5rem 3rem;
+    }
+    @include respond(sm) {
+      padding: 1.5rem 1.5rem;
+    }
+    gap: 1rem;
+    background-color: var(--background);
+    flex-wrap: wrap;
+    > h3 {
+      @include flex(center);
+    }
+    > div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+  &__details {
+    width: 100%;
+    padding: 1.5rem 3rem;
+    @include respond(xl) {
+      padding: 1.5rem 1.5rem;
+    }
+    @include respond(md) {
+      padding: 1.5rem 3rem;
+    }
+    @include respond(sm) {
+      padding: 1.5rem 1.5rem;
+    }
+    // margin-top: 1rem;
+    @include flex(between);
+    gap: 1rem;
+    flex-wrap: wrap;
+    &__text {
+      font-size: 1.4rem;
+      color: var(--foreground-light);
+    }
+  }
+  &__menu {
+    display: flex;
+    justify-content: space-around;
+    background-color: var(--background-light);
+    // padding: 0.75rem 2rem;
+    // margin-top: 1rem;
+    & > *:not(:last-child) {
+      margin-right: 3rem;
+    }
+    &_badge {
+      @include flex(center);
+      height: 2.3rem;
+      width: 2.3rem;
+      border: 1px solid
+        light-dark(var(--light-border-theme), var(--dark-border-theme));
+      font-size: 1.2rem;
+      border-radius: 50%;
+    }
+  }
+}
+
+.divider {
+  text-align: center;
+  position: relative;
+  width: 90%;
+  margin: 1rem auto 2rem;
+
+  font-size: 1.4rem;
+  color: var(--foreground-light);
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20rem;
+    height: 2px;
+    background-color: var(--background-dark-dark);
+    @include respond(1600px) {
+      width: 16rem;
+    }
+    @include respond(xxl) {
+      width: 14rem;
+    }
+    @include respond(xl) {
+      width: 12rem;
+    }
+    @include respond(1000px) {
+      width: 8rem;
+    }
+    @include respond(md) {
+      width: 16rem;
+    }
+    @include respond(sm) {
+      width: 10rem;
+    }
+    @include respond(xsm) {
+      width: 8rem;
+    }
+  }
+  &::before {
+    left: 0;
+  }
+  &::after {
+    right: 0;
+  }
+}

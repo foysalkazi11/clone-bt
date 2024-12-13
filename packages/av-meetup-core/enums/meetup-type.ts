@@ -1,0 +1,43 @@
+export enum AVMeetupType {
+  Webinar = "Webinar",
+  Broadcast = "Broadcast",
+  Meeting = "Meeting",
+  ScheduledMeeting = "ScheduledMeeting",
+  ProviderMeet = "ProviderMeet",
+  DMMeet = "DMMeet",
+}
+
+export enum AVMeetupModeStatus {
+  Created = "Created",
+  Started = "Started",
+  Closed = "Closed",
+}
+
+export enum AVMeetupEndStatus {
+  TenMinutesBefore = "TenMinutesBefore",
+  OneMinuteBefore = "OneMinute",
+  OnGoing = "OnGoing",
+}
+
+export enum AVMeetupIntervalEnum {
+  Daily = "daily",
+  Weekly = "weekly",
+  Monthly = "monthly",
+  Yearly = "yearly",
+}
+
+export enum MeetupSessionStateEnum {
+  Created = "CREATED",
+  Active = "ACTIVE",
+  Closed = "CLOSED",
+}
+
+export enum AVMeetupDaysEnum {
+  Sunday = "sunday",
+  Monday = "monday",
+  Tuesday = "tuesday",
+  Wednesday = "wednesday",
+  Thursday = "thursday",
+  Friday = "friday",
+  Saturday = "saturday",
+}

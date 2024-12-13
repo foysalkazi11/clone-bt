@@ -1,0 +1,32 @@
+.inputDateContainer {
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2rem;
+  text-align: center;
+  gap: 2rem;
+  &__input {
+    font-size: 1.4rem;
+    outline: none;
+    border: 1px solid #d6d6d6;
+    border-radius: 5px;
+    padding: 1rem 1.5rem;
+    color: gray;
+    width: 50%;
+    transition: 0.1s ease-out;
+    &:focus {
+      border-color: var(--secondary);
+    }
+    &--hide {
+      display: none;
+    }
+  }
+}
+
+.submitButton {
+  text-align: center;
+  width: 100%;
+  margin-top: 4rem;
+}

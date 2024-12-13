@@ -1,0 +1,47 @@
+.switch {
+  position: relative;
+  display: inline-block;
+  width: var(--switch-width, 60px);
+  height: var(--switch-height, 34px);
+  /* Hide default HTML checkbox */
+  input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  input:checked + .slider {
+    background-color: var(--secondary);
+  }
+
+  input:focus + .slider {
+    box-shadow: 0 0 1px var(--secondary);
+  }
+
+  input:checked + .slider:before {
+    transform: translateX(calc(var(--switch-width) / 2 - var(--slider-margin)));
+  }
+}
+
+/* The slider */
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: 0.4s;
+  border-radius: var(--switch-height);
+  &::before {
+    position: absolute;
+    content: "";
+    height: var(--slider-size);
+    width: var(--slider-size);
+    left: var(--slider-margin);
+    bottom: var(--slider-margin);
+    background-color: white;
+    transition: 0.4s;
+    border-radius: 50%;
+  }
+}

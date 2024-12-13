@@ -1,0 +1,99 @@
+.phoneNumberContainer {
+  position: relative;
+  width: 100%;
+  height: 42px;
+  border: 1px solid #d6d6d6;
+  font: inherit;
+  font-size: 1.6rem;
+  border-radius: 5px;
+  display: flex;
+  //   gap: 1rem;
+
+  label {
+    position: absolute;
+    font-size: 1.4rem;
+    left: 0;
+    top: 0;
+    transform: translateY(-50%) scale(0.9);
+    // top: 50%;
+    // transform: translateY(-50%);
+    background-color: white;
+    color: gray;
+    padding: 0 0.3rem;
+    margin: 0 1.5rem;
+    transition: 0.1s ease-out;
+    transform-origin: left top;
+    pointer-events: none;
+  }
+
+  &__primary:focus {
+    border-color: var(--primary, #fe5d1f);
+  }
+  &__primary:focus + label {
+    color: var(--primary, #fe5d1f);
+    top: 0;
+    transform: translateY(-50%) scale(0.9);
+  }
+  &__secondary:focus {
+    border-color: var(--secondary);
+  }
+  &__secondary:focus + label {
+    color: var(--secondary);
+    top: 0;
+    transform: translateY(-50%) scale(0.9);
+  }
+
+  &__countryFlag {
+    height: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 0 1rem;
+    cursor: pointer;
+  }
+  &__countryCode {
+    height: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    color: #d6d6d6;
+  }
+
+  &__counterCodeInput {
+    font: inherit;
+    font-size: 1.6rem;
+    outline: none;
+    border: none;
+    border-radius: 5px;
+    // padding: 0 1.5rem;
+    color: #d6d6d6;
+    width: 100%;
+    // height: inherit;
+    width: 100%;
+    max-width: 5rem;
+    transition: 0.1s ease-out;
+  }
+  &__input {
+    font: inherit;
+    font-size: 1.6rem;
+    outline: none;
+    border: none;
+    border-radius: 5px;
+    padding: 0 1.5rem;
+    color: gray;
+    width: 100%;
+    // height: inherit;
+    transition: 0.1s ease-out;
+  }
+  &__errorMessage {
+    position: absolute;
+    font-size: 1.2rem;
+    bottom: -1.5rem;
+    left: 0;
+    color: var(--color-red);
+    // top: 50%;
+    // transform: translateY(-50%);
+  }
+}

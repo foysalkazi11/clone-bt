@@ -1,0 +1,55 @@
+.shelf {
+  padding: 2.5rem 2rem 2rem;
+  &__posts {
+    margin-top: 2rem;
+    > label {
+      display: block;
+      margin-bottom: 2rem;
+    }
+  }
+  &__close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background-color: #707070 !important;
+    color: white !important;
+  }
+  &__title {
+    font-size: 2.4rem;
+    margin-bottom: 3rem;
+  }
+  &__post {
+    display: flex;
+    align-items: center;
+    &:not(:last-child) {
+      margin-bottom: 1rem;
+    }
+    > span {
+      font-size: 1.4rem;
+      transform: translateY(-2px);
+      color: #707070;
+    }
+  }
+  &__access {
+    > * {
+      margin: 2rem 0;
+    }
+    p {
+      font-weight: 600;
+    }
+  }
+  &__checkbox {
+    display: flex;
+    align-items: center;
+    margin: 2rem 0 4rem;
+  }
+  &__btn {
+    display: block;
+    margin: 2rem auto 0;
+    background-color: var(--secondary, #fe5d1f);
+    color: white;
+    padding: 1.5rem;
+    width: 50%;
+    border-radius: 9px;
+  }
+}

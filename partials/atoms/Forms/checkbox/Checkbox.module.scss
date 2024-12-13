@@ -1,0 +1,76 @@
+.custom-checkbox {
+  display: flex;
+  align-items: flex-start;
+  user-select: none;
+  height: 2rem;
+  // width: 2rem;
+  // margin-bottom: 1.5rem;
+  cursor: pointer;
+  input {
+    display: none;
+
+    &:checked ~ .content:after {
+      opacity: 1;
+    }
+    &:disabled ~ .content {
+      opacity: 0.5; // Adjust opacity for disabled state
+      // Disable pointer events for disabled checkbox
+      cursor: not-allowed;
+    }
+  }
+
+  .content {
+    padding-left: 3rem;
+    position: relative;
+    line-height: 2.2rem;
+
+    a {
+      color: var(--primary, #fe5d1f);
+    }
+
+    h5 {
+      font-size: 20px;
+      margin: 0;
+    }
+    p {
+      font-size: 16px;
+      color: #666666;
+    }
+
+    &::before,
+    &:after {
+      content: "";
+      position: absolute;
+      width: 2rem;
+      height: 2rem;
+      border: 1px solid var(--secondary);
+      background-color: white;
+      left: 0;
+      top: 0;
+    }
+
+    &:after {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      opacity: 0;
+      transition: 0.3s;
+      transform: scale(0.6);
+    }
+    &.content-header {
+      &::after {
+        background: var(--primary, #fe5d1f) url(/images/minus.svg) no-repeat
+          center !important;
+        opacity: 1 !important;
+      }
+    }
+  }
+
+  &.empty {
+    margin: 0;
+    .content {
+      display: flex;
+      font-size: 0;
+      padding-left: 2rem;
+    }
+  }
+}

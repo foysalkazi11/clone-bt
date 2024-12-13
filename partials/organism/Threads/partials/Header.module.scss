@@ -1,0 +1,109 @@
+@import "mixins";
+
+.header {
+  position: relative;
+  z-index: 101;
+  width: 100%;
+  background-color: var(--background-light);
+  min-height: var(--center-panel-header);
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+  @include respond(md) {
+    // justify-content: center;
+    padding: 0 3rem;
+  }
+  > h3,
+  &__headline {
+    font-size: 2.4rem;
+    font-weight: 300;
+    display: flex;
+    align-items: center;
+    // justify-content: center;
+    color: var(--color-text);
+    margin-right: 1rem;
+    @include respond(md) {
+      font-size: 2rem;
+    }
+    > svg {
+      margin-right: 1rem;
+    }
+  }
+
+  &__leftSide {
+    flex-grow: 1;
+    width: 100%;
+    position: relative;
+  }
+}
+
+.searchInput {
+  top: 1rem;
+  // right: 1rem !important;
+
+  width: 100%;
+
+  // max-width: calc(100% - 11rem) !important;
+  @include respond(sm) {
+    // max-width: calc(100% - 6rem) !important;
+    // right: 2rem !important;
+  }
+  &--isSpaceMute {
+    // right: 9rem !important;
+    // max-width: calc(100% - 14rem) !important;
+  }
+}
+
+.searchContainer {
+  position: relative;
+  // top: 3rem;
+  // right: 6rem;
+  width: 100%;
+  margin: 0 auto;
+  // max-width: calc(100% - 11rem);
+  @include respond(sm) {
+    // max-width: calc(100% - 6rem);
+    // right: 3rem;
+  }
+}
+
+.userInfo {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  &__description {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 18.62px;
+    color: var(--foreground-dark);
+    img {
+      display: none;
+    }
+  }
+
+  &__timestamp {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--foreground);
+    text-wrap: nowrap;
+    // line-height: 14.63px;
+    // padding: 0.5rem 1rem;
+    // background-color: var(--background-dark);
+    // border-radius: 2rem;
+    //background-color: #e8e5e5;
+    // opacity: 0.5;
+  }
+}
+
+.participantCount {
+  font-size: 1.4rem;
+  font-weight: 500;
+  margin-left: 5px;
+  color: var(--primary);
+}

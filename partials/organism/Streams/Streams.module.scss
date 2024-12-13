@@ -1,0 +1,36 @@
+@import "mixins";
+
+.streams {
+  &__date {
+    display: inline-block;
+    margin: 1rem auto;
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--foreground-dark);
+    background-color: var(--background-dark);
+    border-radius: 1rem;
+    line-height: 2.8rem;
+    width: 10rem;
+    text-align: center;
+  }
+  &__view_replies {
+    border-top: 1px dashed #ddd;
+    position: relative;
+    width: 20rem;
+    margin: 5px auto 1rem;
+    display: block;
+    span {
+      display: block;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: -1rem;
+      color: var(--primary, #fe5d1f);
+      background-color: #eee;
+      border-radius: 50%;
+      height: 2rem;
+      width: 2rem;
+      @include flex(center);
+    }
+  }
+}

@@ -1,0 +1,65 @@
+@import "mixins";
+
+.auth {
+  font-size: 1.8rem;
+  @include flex(center);
+  @include respond(sm) {
+    display: none;
+  }
+  & > a {
+    @include flex(center);
+    height: 3.6rem;
+    width: 11rem;
+    border-radius: 5px;
+  }
+  &__login {
+    color: var(--primary, #fe5d1f);
+    margin-right: 2rem;
+    border: 1px solid transparent;
+    transition: border 0.2s ease-in-out;
+    &:hover {
+      border: 1px solid var(--primary, #fe5d1f);
+    }
+  }
+  &__signup {
+    background-color: var(--primary, #fe5d1f);
+    color: white;
+    &:hover {
+      // background-color: lighten($color: var(--primary, #fe5d1f), $amount: 5);
+    }
+  }
+}
+
+.counterContainer {
+  position: relative;
+  margin-right: 1.6rem;
+  &__counter {
+    position: absolute;
+    right: -0.8rem;
+    top: -2px;
+    background-color: var(--primary, #fe5d1f);
+    color: white;
+    height: 1.8rem;
+    width: 1.8rem;
+    @include flex(center);
+    border-radius: 50%;
+    font-size: 1rem;
+    border: 1px solid white;
+  }
+}
+
+.userPopupMenu {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  // background-color: var(--background);
+  border-radius: 0.8rem;
+  // border: 1px solid var(--border);
+  // padding: 0.5rem 1rem;
+  transition: all 0.3s;
+
+  // &:hover {
+  //   background-color: var(--background-dark);
+  // }
+  // min-width: 15rem;
+}

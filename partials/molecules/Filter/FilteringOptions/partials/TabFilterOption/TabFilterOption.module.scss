@@ -1,0 +1,47 @@
+.tabContainer {
+  background-color: var(--background);
+  // box-shadow: 1px 2px 4px #ececec;
+  border: 1px solid var(--foreground-light);
+  padding: 8px;
+  border-radius: 35rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 400;
+  letter-spacing: 1px;
+  width: 100%;
+
+  &__tab {
+    width: 100%;
+    padding: 8px;
+    font-size: 12px;
+    text-align: center;
+    cursor: pointer;
+    border-radius: 5px;
+    &:first-child {
+      border-top-left-radius: 3.5rem;
+      border-bottom-left-radius: 3.5rem;
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    &:last-child {
+      border-top-right-radius: 3.5rem;
+      border-bottom-right-radius: 3.5rem;
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+    &:hover {
+      background-color: rgba(17, 36, 51, 0.1);
+    }
+
+    &--active,
+    &--active:hover {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+  }
+
+  &--activeTabTabContainer {
+    border-color: #7dbd3b;
+  }
+}

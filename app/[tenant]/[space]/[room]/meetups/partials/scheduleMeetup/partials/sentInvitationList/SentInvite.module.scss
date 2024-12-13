@@ -1,0 +1,82 @@
+.inviteInfoBar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0 1rem;
+}
+.singleInfoBox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 0;
+  &__text {
+    color: var(--foreground-dark);
+    font-size: 1.4rem;
+    font-weight: 400;
+  }
+  &__amount {
+    color: var(--foreground-dark);
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+}
+
+.sentInviteUserContainer {
+  width: 100%;
+  //align-items: center;
+  height: auto;
+  //min-height: 13rem;
+  border: 1px solid #d6d6d6;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  //   flex-wrap: wrap;
+  gap: 1rem;
+  // margin-top: 2rem;
+
+  &__singleInviteeLayout {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 4fr 2fr 2fr 0.5fr;
+    align-items: center;
+  }
+
+  &__header {
+    color: var(--foreground-dark);
+    font-size: 1.3rem;
+    font-weight: 700;
+    padding-top: 2rem;
+    padding-bottom: 2.5rem;
+  }
+
+  &__infoContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    overflow: auto;
+  }
+
+  &__name {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: var(--foreground-dark);
+  }
+  &__info {
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: var(--foreground);
+  }
+}
+
+.sentInviteSkeleton {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  align-items: center;
+  gap: 1rem;
+}

@@ -1,0 +1,135 @@
+.pickedContainer {
+  width: 100%;
+  max-width: 50rem;
+  height: auto;
+  display: flex;
+  //   align-items: center;
+  //   justify-content: center;
+  flex-direction: column;
+
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 2rem;
+
+  &__pickedTitle {
+    font-size: 2.1rem;
+    color: var(--foreground-dark);
+    // padding-bottom: 2rem;
+    text-align: center;
+    font-weight: 600;
+  }
+  &__participantsGridContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+
+    &__row {
+      display: grid;
+      gap: 1.6rem;
+      // Add negative margin starting from the second item
+      &:nth-child(n + 2) {
+        margin-top: -3rem;
+      }
+    }
+
+    &__row--odd {
+      grid-template-columns: 1fr 1fr; /* Two columns for odd rows */
+    }
+
+    &__row--even {
+      grid-template-columns: 1fr; /* One column for even rows */
+      justify-content: center;
+    }
+
+    &__item {
+      height: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-direction: column;
+    }
+
+    &__videoPreview {
+      width: 12rem;
+      height: 12rem;
+      object-fit: cover;
+      border-radius: 50%;
+      background-color: var(--background-light);
+      border: 2px solid transparent;
+
+      &--isSpeaking {
+        border-color: var(--primary);
+        box-shadow: 0 0 10px var(--primary); // Optional glowing effect
+      }
+    }
+    &__userInfoBar {
+      margin-top: -2rem;
+      width: 100%;
+      text-align: center;
+      justify-content: center;
+    }
+  }
+  &__participantsContainer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap; // to allow items to wrap to the next row
+    gap: 1.6rem; // adjust spacing between items
+
+    &__item {
+      height: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-direction: column;
+
+      // Add negative margin starting from the second item
+      &:nth-child(n + 2) {
+        margin-top: -2rem;
+      }
+
+      // Odd rows (1,3,5...) - two columns
+      &:nth-child(6n + 1),
+      &:nth-child(6n + 2) {
+        flex: 0 1 calc(50% - 0.8rem);
+      }
+
+      // Even rows (2,4,6...) - one column
+      &:nth-child(6n + 3),
+      &:nth-child(6n + 4),
+      &:nth-child(6n + 5),
+      &:nth-child(6n + 6) {
+        flex: 0 1 100%;
+      }
+    }
+    &__videoPreview {
+      width: 12rem;
+      height: 12rem;
+      object-fit: cover;
+      border-radius: 50%;
+      background-color: var(--background-light);
+    }
+    &__userInfoBar {
+      margin-top: -2rem;
+      width: 100%;
+      text-align: center;
+      justify-content: center;
+    }
+
+    // General rule for rows alternating between 2 and 1 items:
+    // @for $i from 1 through 100 {
+    //   // Two items in a row (odd rows)
+    //   &__item:nth-child(#{(2 * $i - 1)}),
+    //   &__item:nth-child(#{(2 * $i)}) {
+    //     flex: 0 1 calc(50% - 8px);
+    //   }
+
+    //   // One item in a row (even rows)
+    //   &__item:nth-child(#{(2 * $i + 1)}) {
+    //     flex: 0 1 100%;
+    //   }
+    // }
+  }
+}

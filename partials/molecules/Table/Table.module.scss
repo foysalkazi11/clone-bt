@@ -1,0 +1,120 @@
+@import "mixins";
+.tableWrapper {
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  background-color: var(--background-light);
+  table-layout: fixed;
+  border-collapse: separate;
+  font: inherit;
+
+  @include respond(md) {
+    th:not(:first-child):not(:nth-child(2)):not(:last-child),
+    td:not(:first-child):not(:nth-child(2)):not(:last-child) {
+      display: none;
+    }
+  }
+
+  @include respond(md) {
+    th {
+      &:nth-child(1) {
+        position: sticky;
+        top: 0;
+        left: 0;
+        z-index: 1;
+        background-color: var(--background-dark);
+      }
+      &:nth-child(2) {
+        position: sticky;
+        top: 0;
+        left: 40px;
+        z-index: 1;
+        background-color: var(--background-dark);
+      }
+    }
+  }
+
+  @include respond(md) {
+    td {
+      &:nth-child(1) {
+        position: sticky;
+        top: 0;
+        left: 0;
+        z-index: 1;
+        background-color: var(--background-light);
+        // &:hover {
+        //   background-color: #f2f2f2;
+        // }
+      }
+      &:nth-child(2) {
+        position: sticky;
+        top: 0;
+        left: 40px;
+        z-index: 1;
+        background-color: var(--background-light);
+        // &:hover {
+        //   background-color: #f2f2f2;
+        // }
+      }
+    }
+  }
+
+  th,
+  td {
+    padding: 2rem 0;
+    text-align: left;
+    &:first-child {
+      padding-left: 2rem;
+      @include respond(md) {
+        padding-left: 1rem;
+      }
+    }
+    &:last-child {
+      padding-right: 2rem;
+      @include respond(md) {
+        padding-left: 1rem;
+      }
+    }
+  }
+  thead {
+    background-color: var(--background-dark);
+    color: var(--foreground-dark);
+    th {
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 1.4rem;
+    }
+  }
+  tbody {
+    tr {
+      font-size: 1.4rem;
+      color: var(--foreground);
+      &:hover {
+        background-color: var(--background-dark);
+        @include respond(md) {
+          background-color: transparent;
+        }
+      }
+    }
+    td {
+      border-bottom: 1px solid var(--border);
+    }
+  }
+  &__pagination {
+    display: flex;
+    justify-content: center;
+    padding: 3rem;
+  }
+}
+
+.sort {
+  &__enable {
+    cursor: pointer;
+  }
+  &__disable {
+  }
+}

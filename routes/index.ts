@@ -1,0 +1,76 @@
+const routes = Object.freeze({
+  discovery: "/",
+  account: {
+    dashboard: "/account/dashboard",
+    register: "/account/register",
+    join: "/account/join",
+    verification: "/account/verification",
+    completeProfile: "/account/complete-profile",
+  },
+  hub: `home/meetups`,
+  auth: {
+    login: "/login",
+    signup: "/signup",
+    verification: "/signup/verification",
+  },
+  library: {
+    meetups: "meetups",
+    rooms: "rooms",
+    participants: "participants",
+    saved: "saved",
+    mentions: "mentions",
+    messages: "messages",
+    apps: "apps",
+    contents: "contents",
+    blogs: "blogs",
+  },
+  library_meetup: {
+    agenda: "agenda",
+    stream: "stream",
+    participants: "participants",
+    saved: "saved",
+    layout: "layout",
+    rooms: "breakout-rooms",
+    apps: "apps",
+    files: "files",
+    contents: "contents",
+  },
+  settings_meetup: {
+    mirror: "mirror",
+  },
+  settings: {
+    space: {
+      dashboard: "settings/dashboard",
+      profile: "settings/profile",
+      spaces: "settings/spaces",
+      createSpace: "settings/spaces/create-space",
+      participants: "settings/participants",
+      monetize: "settings/monetize",
+      market: "settings/market",
+      users: "settings/users",
+      invited: "settings/invited",
+    },
+    community: {
+      profile: "settings/space-profile",
+      access: "settings/access",
+      participant: "settings/space-participant",
+      streams: "settings/streams",
+      meetups: "settings/meetups",
+    },
+    room: {
+      profile: "settings/room-profile",
+      access: "settings/room-access",
+      participant: "settings/room-participant",
+      streams: "settings/room-streams",
+    },
+  },
+  userProfile: "user/profile",
+});
+
+export default routes;
+
+export const PUBLIC_ROUTES = Object.freeze([
+  routes.auth.login,
+  routes.auth.signup,
+  routes.auth.verification,
+]);

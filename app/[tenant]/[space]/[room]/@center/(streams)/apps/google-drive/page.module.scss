@@ -1,0 +1,15 @@
+@import "mixins";
+
+.table {
+  &__details {
+    height: calc(100vh - (var(--center-panel-header) + var(--header)));
+    background-color: #fff;
+    padding: 2rem;
+
+    overflow: auto;
+    @include autoScrollbar(5px);
+    @include respond(md) {
+      padding: 2rem;
+    }
+  }
+}

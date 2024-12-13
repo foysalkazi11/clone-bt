@@ -1,0 +1,55 @@
+$gutter-gap: 0rem;
+
+.search-container {
+  display: none;
+  align-items: center;
+  position: absolute;
+  right: $gutter-gap;
+  top: 50%;
+  transform: translateY(-50%);
+  // z-index: 1;
+  overflow: hidden;
+  border-radius: 2rem;
+  transition: all 0.3s ease-out;
+  margin-right: 1rem;
+  &.show {
+    // box-shadow: 0 0 5px #dddddd;
+    border: 1px solid var(--foreground);
+    width: calc(100% - 2 * $gutter-gap);
+    z-index: 1;
+    display: flex;
+    transition: all 0.3s ease-out;
+
+    .inputBox {
+      flex-grow: 1;
+      width: 100%;
+      padding: 13px;
+      width: 100%;
+      transform: scaleX(1);
+    }
+  }
+
+  .inputBox {
+    transition: all 0.3s ease-out;
+    flex-grow: 1;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: right center;
+    background: var(--background-light);
+    color: var(--foreground-dark);
+    border: 0;
+    transition:
+      transform 0.5s ease-out,
+      width 0.5s ease-out;
+    &:focus {
+      outline: none;
+    }
+  }
+}
+
+.searchIcon {
+  position: absolute;
+  right: $gutter-gap;
+  top: 50%;
+  transform: translateY(-50%);
+}
