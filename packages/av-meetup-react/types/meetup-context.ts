@@ -11,6 +11,7 @@ import { Observable, Subject } from "rxjs";
 import { JoinMeetupResponse } from "@av-meetup-core/schemas";
 import {
   AVMeetup,
+  AVMeetupSession,
   AVParticipant,
   ChangeLayoutInput,
   MeetupEndReminder,
@@ -55,6 +56,7 @@ export interface MeetupState {
   pinnedSpeakers: string[];
   presenters: Participant[];
   isPreviewActive: boolean;
+  session?: AVMeetupSession;
 }
 
 export interface CreateTokenResponse {

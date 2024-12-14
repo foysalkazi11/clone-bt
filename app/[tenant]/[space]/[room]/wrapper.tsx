@@ -23,6 +23,7 @@ import { useMeetupContext } from "context/Meetup.context";
 import { SpaceType } from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import { usePreview } from "@av-meetup-react/contexts/preview";
 
 const StreamLayout = ({ children }: any) => {
   const { right, toggle, closePanel } = usePanel();
@@ -40,6 +41,7 @@ const StreamLayout = ({ children }: any) => {
   const router = useRouter();
   const pathname = usePathname();
   const Wrapper = pathname.includes("/settings") ? Fragment : Panel;
+  const { actions } = usePreview();
 
   if (isMeetup && !userMeetupStatus?.isJoined) return null;
 
@@ -53,6 +55,8 @@ const StreamLayout = ({ children }: any) => {
         isRoom,
         isMeetup,
       );
+      //actions.applyPreviewChanges();
+      actions.cancelPreviewChanges();
       router.push(streamRoute);
     } else {
       toggle("right");

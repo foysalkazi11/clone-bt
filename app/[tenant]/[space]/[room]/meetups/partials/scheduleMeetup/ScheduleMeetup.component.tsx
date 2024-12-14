@@ -377,11 +377,10 @@ const ScheduleMeetup = ({
             `${MonthlyWeekMapping[value.monthlyWeek || MonthlyWeekEnum.First]}` ||
               `-1`,
           );
-          recurrence.monthlyDay = [
+          recurrence.monthlyDay =
             (capitalizeFirstLetter(
               value.monthlyDay || "",
-            ) as AVMeetupDaysEnum) || AVMeetupDaysEnum.Monday,
-          ];
+            ) as AVMeetupDaysEnum) || AVMeetupDaysEnum.Monday;
         }
       }
 
@@ -443,12 +442,14 @@ const ScheduleMeetup = ({
                 weekdays: dataToSend.recurrence?.weeklyDays,
               },
       };
+      //@ts-ignore
       const inputForCreateNewStream: MeetForStreamInput = {
         ...input,
         space: space as string,
         room: isRoom ? (room as string) : null,
         meetId: response.id || "",
       };
+      //@ts-ignore
       const inputEditStream: CreateEditMeetStreamInput = {
         ...input,
         //users: selectedUsers?.map((user) => user?._id),
@@ -518,7 +519,7 @@ const ScheduleMeetup = ({
             />
           </TabContent>
         </TabMenu>
-        {/*         
+        {/*
         <ToggleCard
           noRoute
           toggler={toggler}

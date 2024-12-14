@@ -18,7 +18,7 @@ export interface MeetupRecurrence {
   yearlyMonth?: number;
   yearlyDate?: number;
   monthlyWeek?: number;
-  monthlyDay?: AVMeetupDaysEnum[];
+  monthlyDay?: AVMeetupDaysEnum;
 }
 export interface AVMeetup {
   id?: string;
@@ -47,7 +47,7 @@ export interface AVMeetupSession {
   meetup?: AVMeetup;
   occurrence?: string;
   state: MeetupSessionStateEnum;
-  startAt?: Date;
+  startedAt?: Date;
   closedAt?: Date;
   participants?: AVParticipant[];
   activeParticipants?: AVParticipant[];
