@@ -427,7 +427,11 @@ const ScheduleMeetup = ({
           ? MeetUsersTypeEnum.SelectFromEntity
           : MeetUsersTypeEnum.EntityType,
         meetupType: MeetupTypeEnum.Meeting,
-        scheduleMeetMembers: participants?.map((user) => user?.id),
+        scheduleMeetMembers: participants?.map((user) => ({
+          userId: user?.id,
+          email: user?.email,
+          message: "",
+        })),
         meetStatus: MeetStatusEnum.Scheduled,
         isScheduleMeetup: true,
         scheduleMessageSetting:
@@ -442,14 +446,12 @@ const ScheduleMeetup = ({
                 weekdays: dataToSend.recurrence?.weeklyDays,
               },
       };
-      //@ts-ignore
       const inputForCreateNewStream: MeetForStreamInput = {
         ...input,
         space: space as string,
         room: isRoom ? (room as string) : null,
         meetId: response.id || "",
       };
-      //@ts-ignore
       const inputEditStream: CreateEditMeetStreamInput = {
         ...input,
         //users: selectedUsers?.map((user) => user?._id),
