@@ -109,10 +109,6 @@ export const GET_REQUESTING_PARTICIPANTS = gql(`
         inviteType
         status
         seen
-        shelfId {
-          _id
-          archiveName
-        }
         spaceId {
           _id
           name
@@ -124,9 +120,19 @@ export const GET_REQUESTING_PARTICIPANTS = gql(`
           name
           slug
         }
-        mediaId {
+        mediaVersion {
           _id
-          name
+          mediaInfo {
+            _id
+            name
+          }
+        }
+        shelfVersion {
+          _id
+          archiveInfo {
+            archiveName
+            _id
+          }
         }
       }
       total

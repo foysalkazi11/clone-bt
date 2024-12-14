@@ -1,4 +1,8 @@
-import { DirectMessageFragment } from "@type/graphql";
+import {
+  DirectMessageFragment,
+  InviteCategoryEnum,
+  InviteStatusType,
+} from "@type/graphql";
 import React from "react";
 
 import styles from "./AccessStatus.module.scss";
@@ -123,19 +127,19 @@ const STATUS: {
     color: string;
   };
 } = {
-  REJECTED: {
+  [InviteStatusType.Rejected]: {
     title: "Access Denied",
     status: "denied",
     icon: faCircleExclamation,
     color: "red",
   },
-  REQUESTED: {
+  [InviteStatusType.Pending]: {
     title: "Access Requested",
     status: "requested",
     icon: faCircleExclamation,
     color: "#d7d40a",
   },
-  ACCEPTED: {
+  [InviteStatusType.Accepted]: {
     title: "Access Granted",
     status: "granted",
     icon: faThumbTack,

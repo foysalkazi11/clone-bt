@@ -73,16 +73,19 @@ import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useToCreateOneToOneMeetup } from "hooks/api/meetup/useToCreateNewMeetup";
 import { CreateMeetupParticipantInput } from "@av-meetup-core/types";
 import { faLock } from "@fortawesome/pro-solid-svg-icons";
+import imagePaths from "configs/images";
+import { useTenant } from "context/Tenant.context";
 
 type TList = SearchMessageQuery["listMessagesForSpace"]["items"][number];
 interface ThreadHeaderProps {
+  isAdmin?: boolean;
   users?: ChatFragment["userList"];
   memberName: string;
   isSearchEnabled?: boolean;
 }
 
 const ThreadHeader = (props: ThreadHeaderProps) => {
-  const { users, memberName, isSearchEnabled = true } = props;
+  const { isAdmin, users, memberName, isSearchEnabled = true } = props;
   // console.log({ users, memberName });
 
   const router = useRouter();
@@ -124,6 +127,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     refetchQueries: [GET_FAVOURITE_STATUS],
   });
   const navigation = useNavigation();
+  const tenant = useTenant();
   const { updateMuteStatus } = useMuteStatus();
 
   const isMobile = useMediaQuery("md");

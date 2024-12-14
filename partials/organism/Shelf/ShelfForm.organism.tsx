@@ -22,7 +22,6 @@ import { ChatHistoryEnum, SpaceAccessEnum } from "@type/graphql";
 import MentionInput from "../Mention/Mention.component";
 import GroupInput from "../Mention/Group.component";
 import { VIEW_ITEMS_IN_A_USER_GROUP } from "@graphql/collection.graphql";
-import Button from "@atomic/atoms/Button/Button.component";
 
 const archiveSchema = z.object({
   name: z.string(),
@@ -149,22 +148,19 @@ const ShelfForm = (props: ArchiveFormProps) => {
 
   return (
     <div className={styles.shelf}>
-      <div className="d-flex ai-center jc-between mb-30">
-        <h3 className={styles.shelf__title}>
-          {isEdit ? "Edit" : "Create"} Shelf
-        </h3>
-        {hideModal && (
-          <IconButton
-            size={24}
-            iconSize={16}
-            variant="primary"
-            // className={styles.shelf__close}
-            icon={faTimes}
-            onClick={hideModal}
-          />
-        )}
-      </div>
-
+      {hideModal && (
+        <IconButton
+          size={24}
+          iconSize={16}
+          variant="fade"
+          className={styles.shelf__close}
+          icon={faTimes}
+          onClick={hideModal}
+        />
+      )}
+      <h3 className={styles.shelf__title}>
+        {isEdit ? "Edit" : "Create"} Shelf
+      </h3>
       <FormProvider {...methods}>
         <Textfield label="Name" name="name" className="mb-20" />
         <Textarea label="Description" name="description" />
@@ -189,16 +185,13 @@ const ShelfForm = (props: ArchiveFormProps) => {
             </Fragment>
           )}
         </fieldset>
-        <div className={styles.shelf__btn}>
-          <Button
-            variant="contained"
-            color="secondary"
-            butSize="lg"
-            onClick={methods.handleSubmit(onCreate)}
-          >
-            Save
-          </Button>
-        </div>
+
+        <button
+          className={styles.shelf__btn}
+          onClick={methods.handleSubmit(onCreate)}
+        >
+          Save Shelf
+        </button>
       </FormProvider>
     </div>
   );

@@ -15,6 +15,7 @@ import {
   faThumbsUp,
   faThumbsDown,
   faEllipsis,
+  faFolders,
 } from "@fortawesome/pro-light-svg-icons";
 import {
   ACCEPT_JOIN_REQUEST,
@@ -154,8 +155,18 @@ const getColumns = (
             }),
           };
         }
+        if (row.inviteType === InviteType.Shelf) {
+          return {
+            name: row.shelfVersion?.archiveInfo?.archiveName,
+            icon: faFolders,
+            url: navigate.toSpace({
+              page: "archive",
+              extension: [row.shelfVersion?._id!],
+            }),
+          };
+        }
         return {
-          name: row.shelfId?.archiveName,
+          name: "Unhandled",
           icon: faSack,
           url: "#",
         };

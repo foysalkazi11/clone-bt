@@ -3,11 +3,13 @@ import {
   MembersQuery,
   SpaceMessageQuery,
   FilterUserQuery,
+  DirectMessageFragment,
+  MessageFragment,
 } from "@type/graphql";
 
 declare global {
   type User = MembersQuery["getAllUsers"]["users"][number];
-  type Message = SpaceMessageQuery["listMessagesForSpace"]["items"][number];
+  type Message = DirectMessageFragment & MessageFragment;
   type Profile = {
     userId: string;
     role: string;

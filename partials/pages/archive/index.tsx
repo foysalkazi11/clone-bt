@@ -75,6 +75,13 @@ const ArchiveList = (
     update: (cache) => {
       cache.evict({ id: `${shelf?.__typename}:${archiveId}` });
     },
+    onCompleted: () => {
+      router.push(
+        toSpace({
+          page: routes.library.participants,
+        }),
+      );
+    },
   });
 
   const onFetchMore = () => {

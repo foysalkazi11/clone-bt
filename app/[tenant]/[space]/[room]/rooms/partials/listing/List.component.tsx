@@ -15,8 +15,10 @@ import {
   AccessStatus,
   FileBundleSortEnum,
   GetAllRoomsQuery,
+  InviteStatusType,
   InviteType,
   MediaTypeEnum,
+  SpaceAccessEnum,
 } from "@type/graphql";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import createNumArray from "utils/arrar/createNumArray";
@@ -93,31 +95,30 @@ const RoomList = ({ showForm }: RoomListProps) => {
     });
   };
   const onCancelPrivateRequest = (
-    cacheId: string,
+    inviteId: string,
     spaceId: string,
     roomId: string,
   ) => {
-    // onCancelRequest({
-    //   variables: {
-    //     inviteId: cacheId,
-    //     input: {
-    //       inviteType: InviteType.Room,
-    //       spaceId,
-    //       roomId,
-    //     },
-    //   },
-    //   update: (cache) => {
-    //     console.log(cacheId);
-    //     cache.modify({
-    //       id: cacheId,
-    //       fields: {
-    //         accessStatus() {
-    //           return AccessStatus.Request;
-    //         },
-    //       },
-    //     });
-    //   },
-    // });
+    onCancelRequest({
+      variables: {
+        inviteId,
+        // input: {
+        //   inviteType: InviteType.Room,
+        //   spaceId,
+        //   roomId,
+        // },
+      },
+      update: (cache) => {
+        cache.modify({
+          id: inviteId,
+          fields: {
+            accessStatus() {
+              return null;
+            },
+          },
+        });
+      },
+    });
   };
 
   return (
@@ -197,6 +198,7 @@ const Room = (props: RoomProps & TRoom) => {
     slug,
     name,
     description,
+    hubSettingInfo,
     spaceId,
     accessStatus,
     participantCount,
@@ -206,7 +208,7 @@ const Room = (props: RoomProps & TRoom) => {
 
   const onRoomEnter = () => {
     if (!accessStatus) return onShowJoinRequest(props);
-    if (accessStatus === AccessStatus.Enter) {
+    if (accessStatus === InviteStatusType.Accepted) {
       isMobile && toggle("right");
       router.push(
         navigation.toSpace({
@@ -222,7 +224,7 @@ const Room = (props: RoomProps & TRoom) => {
       <header className={styles.room__header}>
         <h3>
           {name}
-          {accessStatus === AccessStatus.Request && (
+          {hubSettingInfo?.settings.spaceAccess === SpaceAccessEnum.Private && (
             <Icon
               icon={faLock}
               size={12}
@@ -248,7 +250,7 @@ const Room = (props: RoomProps & TRoom) => {
                 title: "Copy Room Link",
                 handler(value) {},
               },
-              ...(accessStatus === AccessStatus.Pending
+              ...(accessStatus === InviteStatusType.Pending
                 ? [
                     {
                       title: "Cancel Request",

@@ -24,9 +24,9 @@ gql(`
 
 gql(`
   fragment DirectMessageFragment on Message {
-    createdAt
     _id
     content
+    createdAt
     plainContent
     files {
       ...Content
@@ -64,6 +64,12 @@ gql(`
     chatId
     chatInfo {
       ...Chat
+    }
+    adminSenderInfo {
+      _id
+      displayName
+      lastName
+      firstName
     }
   }
   fragment DirectMessage on Message {

@@ -12,6 +12,11 @@ export const ROOM_FRAGMENT = gql(`
     }
     accessStatus
     participantCount
+    hubSettingInfo {
+      settings {
+        spaceAccess
+      }
+    }
   }
 `);
 

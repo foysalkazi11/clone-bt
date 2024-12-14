@@ -108,7 +108,6 @@ const Toolbar = () => {
   const router = useRouter();
   const { meetup } = useParams();
   const { state, actions, service } = useMeetup();
-
   const pathname = usePathname();
   // const isRoom = room !== "room";
   // const isMeetup = meetup ? meetup !== "meetup" : false;

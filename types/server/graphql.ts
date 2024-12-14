@@ -46,12 +46,11 @@ export type AcceptTenantInviteInput = {
 };
 
 export enum AccessStatus {
-  Decline = "DECLINE",
-  Enter = "ENTER",
-  Join = "JOIN",
+  /**  JOIN */
+  Accepted = "ACCEPTED",
   Joined = "JOINED",
   Pending = "PENDING",
-  Request = "REQUEST",
+  Rejected = "REJECTED",
 }
 
 export enum AccessToType {
@@ -393,7 +392,7 @@ export type CreateEditMeetStreamInput = {
   meetupType?: InputMaybe<MeetupTypeEnum>;
   name?: InputMaybe<Scalars["String"]["input"]>;
   participants?: InputMaybe<Array<Scalars["String"]["input"]>>;
-  scheduleMeetMembers?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  scheduleMeetMembers?: InputMaybe<Array<ScheduleMessageMemberInput>>;
   scheduleMessageSetting?: InputMaybe<ScheduleMessageSettingInput>;
   users?: InputMaybe<Array<Scalars["String"]["input"]>>;
 };
@@ -1166,10 +1165,8 @@ export type InviteInput = {
 
 export enum InviteStatusType {
   Accepted = "ACCEPTED",
-  Expired = "EXPIRED",
   Pending = "PENDING",
   Rejected = "REJECTED",
-  Requested = "REQUESTED",
 }
 
 export enum InviteType {
@@ -1377,7 +1374,7 @@ export type MeetForStreamInput = {
   receiverId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["ID"]["input"]>;
-  scheduleMeetMembers?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  scheduleMeetMembers?: InputMaybe<Array<ScheduleMessageMemberInput>>;
   scheduleMessageSetting?: InputMaybe<ScheduleMessageSettingInput>;
   space: Scalars["String"]["input"];
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
@@ -1400,6 +1397,13 @@ export enum MeetUsersTypeEnum {
   Group = "GROUP",
   OneToOne = "ONE_TO_ONE",
   SelectFromEntity = "SELECT_FROM_ENTITY",
+}
+
+export enum MeetingJoinStatusEnum {
+  Maybe = "MAYBE",
+  No = "NO",
+  Waiting = "WAITING",
+  Yes = "YES",
 }
 
 export type MeetupSolutionsInput = {
@@ -1464,6 +1468,7 @@ export type MessageInput = {
   content: Scalars["String"]["input"];
   files?: InputMaybe<Array<MediaFileInput>>;
   inviteId?: InputMaybe<Scalars["ID"]["input"]>;
+  isAdminMessage?: InputMaybe<Scalars["Boolean"]["input"]>;
   isPrivate?: InputMaybe<Scalars["Boolean"]["input"]>;
   linkUrls?: InputMaybe<Array<Scalars["String"]["input"]>>;
   mediaId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1571,12 +1576,10 @@ export type NewInviteInput = {
   createdBy?: InputMaybe<Scalars["String"]["input"]>;
   email?: InputMaybe<Scalars["String"]["input"]>;
   inviteType: InviteType;
-  mediaId?: InputMaybe<Scalars["String"]["input"]>;
   mediaVersionId?: InputMaybe<Scalars["String"]["input"]>;
   message?: InputMaybe<Scalars["String"]["input"]>;
   role?: InputMaybe<RoleType>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
-  shelfId?: InputMaybe<Scalars["String"]["input"]>;
   shelfVersionId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
   tenantId?: InputMaybe<Scalars["ID"]["input"]>;
@@ -1750,17 +1753,20 @@ export type ReplyMessageInput = {
 
 export type RequestAccessInput = {
   inviteType: InviteType;
-  mediaId?: InputMaybe<Scalars["String"]["input"]>;
+  mediaVersionId?: InputMaybe<Scalars["String"]["input"]>;
   note?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
-  shelfId?: InputMaybe<Scalars["String"]["input"]>;
+  shelfVersionId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
 };
 
 export type RequestShelfAccessInput = {
   inviteType?: InputMaybe<InviteType>;
-  mediaId?: InputMaybe<Scalars["String"]["input"]>;
-  shelfId: Scalars["String"]["input"];
+  mediaVersionId?: InputMaybe<Scalars["String"]["input"]>;
+  note?: InputMaybe<Scalars["String"]["input"]>;
+  roomDbId?: InputMaybe<Scalars["String"]["input"]>;
+  shelfVersionId: Scalars["String"]["input"];
+  spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export enum RoleType {
@@ -1783,6 +1789,12 @@ export type RoomMessageInput = {
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   room: Scalars["String"]["input"];
   space: Scalars["String"]["input"];
+};
+
+export type ScheduleMessageMemberInput = {
+  email?: InputMaybe<Scalars["String"]["input"]>;
+  message?: InputMaybe<Scalars["String"]["input"]>;
+  userId?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
 export type ScheduleMessageSettingInput = {
@@ -2868,9 +2880,9 @@ export type ConversationFragment = {
 
 export type DirectMessageFragmentFragment = {
   __typename?: "Message";
-  createdAt?: any | null;
   _id?: string | null;
   content?: string | null;
+  createdAt?: any | null;
   plainContent?: string | null;
   senderId?: string | null;
   tenantId?: string | null;
@@ -2988,13 +3000,20 @@ export type DirectMessageFragmentFragment = {
       email?: string | null;
     }> | null;
   } | null;
+  adminSenderInfo?: {
+    __typename?: "UserProfile";
+    _id: string;
+    displayName: string;
+    lastName?: string | null;
+    firstName?: string | null;
+  } | null;
 };
 
 export type DirectMessageFragment = {
   __typename?: "Message";
-  createdAt?: any | null;
   _id?: string | null;
   content?: string | null;
+  createdAt?: any | null;
   plainContent?: string | null;
   senderId?: string | null;
   tenantId?: string | null;
@@ -3003,9 +3022,9 @@ export type DirectMessageFragment = {
   chatId?: string | null;
   replies?: Array<{
     __typename?: "Message";
-    createdAt?: any | null;
     _id?: string | null;
     content?: string | null;
+    createdAt?: any | null;
     plainContent?: string | null;
     senderId?: string | null;
     tenantId?: string | null;
@@ -3123,6 +3142,13 @@ export type DirectMessageFragment = {
         email?: string | null;
       }> | null;
     } | null;
+    adminSenderInfo?: {
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+      lastName?: string | null;
+      firstName?: string | null;
+    } | null;
   }> | null;
   files?: Array<{
     __typename?: "MediaDataType";
@@ -3234,6 +3260,13 @@ export type DirectMessageFragment = {
       displayName: string;
       email?: string | null;
     }> | null;
+  } | null;
+  adminSenderInfo?: {
+    __typename?: "UserProfile";
+    _id: string;
+    displayName: string;
+    lastName?: string | null;
+    firstName?: string | null;
   } | null;
 };
 
@@ -3317,9 +3350,9 @@ export type AdminMessageQuery = {
     prevToken?: string | null;
     items: Array<{
       __typename?: "Message";
-      createdAt?: any | null;
       _id?: string | null;
       content?: string | null;
+      createdAt?: any | null;
       plainContent?: string | null;
       senderId?: string | null;
       tenantId?: string | null;
@@ -3328,9 +3361,9 @@ export type AdminMessageQuery = {
       chatId?: string | null;
       replies?: Array<{
         __typename?: "Message";
-        createdAt?: any | null;
         _id?: string | null;
         content?: string | null;
+        createdAt?: any | null;
         plainContent?: string | null;
         senderId?: string | null;
         tenantId?: string | null;
@@ -3448,6 +3481,13 @@ export type AdminMessageQuery = {
             email?: string | null;
           }> | null;
         } | null;
+        adminSenderInfo?: {
+          __typename?: "UserProfile";
+          _id: string;
+          displayName: string;
+          lastName?: string | null;
+          firstName?: string | null;
+        } | null;
       }> | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -3559,6 +3599,13 @@ export type AdminMessageQuery = {
           displayName: string;
           email?: string | null;
         }> | null;
+      } | null;
+      adminSenderInfo?: {
+        __typename?: "UserProfile";
+        _id: string;
+        displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
       } | null;
     }>;
   };
@@ -3588,9 +3635,9 @@ export type DirectMessageQuery = {
     prevToken?: string | null;
     items: Array<{
       __typename?: "Message";
-      createdAt?: any | null;
       _id?: string | null;
       content?: string | null;
+      createdAt?: any | null;
       plainContent?: string | null;
       senderId?: string | null;
       tenantId?: string | null;
@@ -3599,9 +3646,9 @@ export type DirectMessageQuery = {
       chatId?: string | null;
       replies?: Array<{
         __typename?: "Message";
-        createdAt?: any | null;
         _id?: string | null;
         content?: string | null;
+        createdAt?: any | null;
         plainContent?: string | null;
         senderId?: string | null;
         tenantId?: string | null;
@@ -3719,6 +3766,13 @@ export type DirectMessageQuery = {
             email?: string | null;
           }> | null;
         } | null;
+        adminSenderInfo?: {
+          __typename?: "UserProfile";
+          _id: string;
+          displayName: string;
+          lastName?: string | null;
+          firstName?: string | null;
+        } | null;
       }> | null;
       files?: Array<{
         __typename?: "MediaDataType";
@@ -3830,6 +3884,13 @@ export type DirectMessageQuery = {
           displayName: string;
           email?: string | null;
         }> | null;
+      } | null;
+      adminSenderInfo?: {
+        __typename?: "UserProfile";
+        _id: string;
+        displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
       } | null;
     }>;
   };
@@ -3843,9 +3904,9 @@ export type PostDirectMessageMutation = {
   __typename?: "Mutation";
   createDirectMessage?: {
     __typename?: "Message";
-    createdAt?: any | null;
     _id?: string | null;
     content?: string | null;
+    createdAt?: any | null;
     plainContent?: string | null;
     senderId?: string | null;
     tenantId?: string | null;
@@ -3854,9 +3915,9 @@ export type PostDirectMessageMutation = {
     chatId?: string | null;
     replies?: Array<{
       __typename?: "Message";
-      createdAt?: any | null;
       _id?: string | null;
       content?: string | null;
+      createdAt?: any | null;
       plainContent?: string | null;
       senderId?: string | null;
       tenantId?: string | null;
@@ -3974,6 +4035,13 @@ export type PostDirectMessageMutation = {
           email?: string | null;
         }> | null;
       } | null;
+      adminSenderInfo?: {
+        __typename?: "UserProfile";
+        _id: string;
+        displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
+      } | null;
     }> | null;
     files?: Array<{
       __typename?: "MediaDataType";
@@ -4085,6 +4153,13 @@ export type PostDirectMessageMutation = {
         displayName: string;
         email?: string | null;
       }> | null;
+    } | null;
+    adminSenderInfo?: {
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+      lastName?: string | null;
+      firstName?: string | null;
     } | null;
   } | null;
 };
@@ -4098,9 +4173,9 @@ export type OnDirectMessageSubscription = {
   __typename?: "Subscription";
   onUserMessageCreatedByParticipant: {
     __typename?: "Message";
-    createdAt?: any | null;
     _id?: string | null;
     content?: string | null;
+    createdAt?: any | null;
     plainContent?: string | null;
     senderId?: string | null;
     tenantId?: string | null;
@@ -4109,9 +4184,9 @@ export type OnDirectMessageSubscription = {
     chatId?: string | null;
     replies?: Array<{
       __typename?: "Message";
-      createdAt?: any | null;
       _id?: string | null;
       content?: string | null;
+      createdAt?: any | null;
       plainContent?: string | null;
       senderId?: string | null;
       tenantId?: string | null;
@@ -4229,6 +4304,13 @@ export type OnDirectMessageSubscription = {
           email?: string | null;
         }> | null;
       } | null;
+      adminSenderInfo?: {
+        __typename?: "UserProfile";
+        _id: string;
+        displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
+      } | null;
     }> | null;
     files?: Array<{
       __typename?: "MediaDataType";
@@ -4340,6 +4422,13 @@ export type OnDirectMessageSubscription = {
         displayName: string;
         email?: string | null;
       }> | null;
+    } | null;
+    adminSenderInfo?: {
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+      lastName?: string | null;
+      firstName?: string | null;
     } | null;
   };
 };
@@ -5818,11 +5907,6 @@ export type RequestsQuery = {
         displayName: string;
         _id: string;
       };
-      shelfId?: {
-        __typename?: "BasicSpaceArchive";
-        _id: string;
-        archiveName: string;
-      } | null;
       spaceId?: {
         __typename?: "BasicSpace";
         _id: string;
@@ -5836,10 +5920,23 @@ export type RequestsQuery = {
         name: string;
         slug: string;
       } | null;
-      mediaId?: {
-        __typename?: "BasicMediaDataType";
+      mediaVersion?: {
+        __typename?: "MediaVersion";
         _id: string;
-        name: string;
+        mediaInfo?: {
+          __typename?: "MediaDataType";
+          _id: string;
+          name: string;
+        } | null;
+      } | null;
+      shelfVersion?: {
+        __typename?: "ShelfVersion";
+        _id: string;
+        archiveInfo: {
+          __typename?: "SimpleSpaceArchive";
+          archiveName: string;
+          _id: string;
+        };
       } | null;
     }>;
   };
@@ -5851,12 +5948,16 @@ export type RoomFragment = {
   slug: string;
   name: string;
   description?: string | null;
-  accessStatus?: AccessStatus | null;
+  accessStatus?: InviteStatusType | null;
   participantCount?: number | null;
   spaceId?: {
     __typename?: "BasicSpace";
     slug: string;
     spaceType: string;
+  } | null;
+  hubSettingInfo?: {
+    __typename?: "HubSettingPopulated";
+    settings: { __typename?: "HubSetting"; spaceAccess: SpaceAccessEnum };
   } | null;
 };
 
@@ -5892,12 +5993,16 @@ export type GetAllRoomsQuery = {
     slug: string;
     name: string;
     description?: string | null;
-    accessStatus?: AccessStatus | null;
+    accessStatus?: InviteStatusType | null;
     participantCount?: number | null;
     spaceId?: {
       __typename?: "BasicSpace";
       slug: string;
       spaceType: string;
+    } | null;
+    hubSettingInfo?: {
+      __typename?: "HubSettingPopulated";
+      settings: { __typename?: "HubSetting"; spaceAccess: SpaceAccessEnum };
     } | null;
   }>;
 };
@@ -5997,12 +6102,16 @@ export type CreateRoomMutation = {
     slug: string;
     name: string;
     description?: string | null;
-    accessStatus?: AccessStatus | null;
+    accessStatus?: InviteStatusType | null;
     participantCount?: number | null;
     spaceId?: {
       __typename?: "BasicSpace";
       slug: string;
       spaceType: string;
+    } | null;
+    hubSettingInfo?: {
+      __typename?: "HubSettingPopulated";
+      settings: { __typename?: "HubSetting"; spaceAccess: SpaceAccessEnum };
     } | null;
   };
 };
@@ -6050,7 +6159,7 @@ export type ShelfDetailFragment = {
 export type ShelfFragment = {
   __typename?: "ShelfVersion";
   _id: string;
-  accessStatus?: AccessStatus | null;
+  accessStatus?: InviteStatusType | null;
   hasAccess?: boolean | null;
   settings: {
     __typename?: "ArchiveSettingData";
@@ -6149,7 +6258,7 @@ export type MediaWithVersionFragment = {
   __typename?: "MediaVersion";
   _id: string;
   access?: SpaceAccessEnum | null;
-  accessStatus?: AccessStatus | null;
+  accessStatus?: InviteStatusType | null;
   groupIds?: Array<{
     __typename?: "BasicGroup";
     _id?: string | null;
@@ -6240,7 +6349,7 @@ export type CreateArchiveMutation = {
   createNewSpaceArchive: {
     __typename?: "ShelfVersion";
     _id: string;
-    accessStatus?: AccessStatus | null;
+    accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
     settings: {
       __typename?: "ArchiveSettingData";
@@ -6271,7 +6380,7 @@ export type EditShelfMutation = {
   editSpaceArchive: {
     __typename?: "ShelfVersion";
     _id: string;
-    accessStatus?: AccessStatus | null;
+    accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
     settings: {
       __typename?: "ArchiveSettingData";
@@ -6312,7 +6421,7 @@ export type GetArchivesQuery = {
   getAllSpaceArchives: Array<{
     __typename?: "ShelfVersion";
     _id: string;
-    accessStatus?: AccessStatus | null;
+    accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
     settings: {
       __typename?: "ArchiveSettingData";
@@ -6343,7 +6452,7 @@ export type GetArchiveQuery = {
   getASpaceArchiveById: {
     __typename?: "ShelfVersion";
     _id: string;
-    accessStatus?: AccessStatus | null;
+    accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
     settings: {
       __typename?: "ArchiveSettingData";
@@ -6389,7 +6498,7 @@ export type ShelfContentQuery = {
       __typename?: "MediaVersion";
       _id: string;
       access?: SpaceAccessEnum | null;
-      accessStatus?: AccessStatus | null;
+      accessStatus?: InviteStatusType | null;
       groupIds?: Array<{
         __typename?: "BasicGroup";
         _id?: string | null;
@@ -6494,7 +6603,7 @@ export type CreateNewMediaDataMutation = {
       __typename?: "MediaVersion";
       _id: string;
       access?: SpaceAccessEnum | null;
-      accessStatus?: AccessStatus | null;
+      accessStatus?: InviteStatusType | null;
       groupIds?: Array<{
         __typename?: "BasicGroup";
         _id?: string | null;
@@ -6588,7 +6697,7 @@ export type EditAMediaDataMutation = {
     __typename?: "MediaVersion";
     _id: string;
     access?: SpaceAccessEnum | null;
-    accessStatus?: AccessStatus | null;
+    accessStatus?: InviteStatusType | null;
     groupIds?: Array<{
       __typename?: "BasicGroup";
       _id?: string | null;
@@ -6714,7 +6823,7 @@ export type MediaVersionQuery = {
     __typename?: "MediaVersion";
     _id: string;
     access?: SpaceAccessEnum | null;
-    accessStatus?: AccessStatus | null;
+    accessStatus?: InviteStatusType | null;
     groupIds?: Array<{
       __typename?: "BasicGroup";
       _id?: string | null;
@@ -7336,7 +7445,7 @@ export type RecommendedSpaceListQuery = {
     __typename?: "SpacesWithPagination";
     spaces: Array<{
       __typename?: "Space";
-      accessStatus?: AccessStatus | null;
+      accessStatus?: InviteStatusType | null;
       description?: string | null;
       _id: string;
       name: string;
@@ -10249,9 +10358,9 @@ export const DirectMessageFragmentFragmentDoc = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "content" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "plainContent" } },
           {
             kind: "Field",
@@ -10374,6 +10483,19 @@ export const DirectMessageFragmentFragmentDoc = {
                   kind: "FragmentSpread",
                   name: { kind: "Name", value: "Chat" },
                 },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "adminSenderInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
               ],
             },
           },
@@ -10741,9 +10863,9 @@ export const DirectMessageFragmentDoc = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "content" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "plainContent" } },
           {
             kind: "Field",
@@ -10866,6 +10988,19 @@ export const DirectMessageFragmentDoc = {
                   kind: "FragmentSpread",
                   name: { kind: "Name", value: "Chat" },
                 },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "adminSenderInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
               ],
             },
           },
@@ -11314,6 +11449,28 @@ export const RoomFragmentDoc = {
           },
           { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
           { kind: "Field", name: { kind: "Name", value: "participantCount" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "hubSettingInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "settings" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaceAccess" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -16011,9 +16168,9 @@ export const AdminMessageDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "content" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "plainContent" } },
           {
             kind: "Field",
@@ -16136,6 +16293,19 @@ export const AdminMessageDocument = {
                   kind: "FragmentSpread",
                   name: { kind: "Name", value: "Chat" },
                 },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "adminSenderInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
               ],
             },
           },
@@ -16581,9 +16751,9 @@ export const DirectMessageDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "content" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "plainContent" } },
           {
             kind: "Field",
@@ -16706,6 +16876,19 @@ export const DirectMessageDocument = {
                   kind: "FragmentSpread",
                   name: { kind: "Name", value: "Chat" },
                 },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "adminSenderInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
               ],
             },
           },
@@ -16961,9 +17144,9 @@ export const PostDirectMessageDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "content" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "plainContent" } },
           {
             kind: "Field",
@@ -17086,6 +17269,19 @@ export const PostDirectMessageDocument = {
                   kind: "FragmentSpread",
                   name: { kind: "Name", value: "Chat" },
                 },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "adminSenderInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
               ],
             },
           },
@@ -17369,9 +17565,9 @@ export const OnDirectMessageDocument = {
       selectionSet: {
         kind: "SelectionSet",
         selections: [
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "content" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "plainContent" } },
           {
             kind: "Field",
@@ -17494,6 +17690,19 @@ export const OnDirectMessageDocument = {
                   kind: "FragmentSpread",
                   name: { kind: "Name", value: "Chat" },
                 },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "adminSenderInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
               ],
             },
           },
@@ -20994,23 +21203,6 @@ export const RequestsDocument = {
                       { kind: "Field", name: { kind: "Name", value: "seen" } },
                       {
                         kind: "Field",
-                        name: { kind: "Name", value: "shelfId" },
-                        selectionSet: {
-                          kind: "SelectionSet",
-                          selections: [
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "_id" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "archiveName" },
-                            },
-                          ],
-                        },
-                      },
-                      {
-                        kind: "Field",
                         name: { kind: "Name", value: "spaceId" },
                         selectionSet: {
                           kind: "SelectionSet",
@@ -21057,7 +21249,7 @@ export const RequestsDocument = {
                       },
                       {
                         kind: "Field",
-                        name: { kind: "Name", value: "mediaId" },
+                        name: { kind: "Name", value: "mediaVersion" },
                         selectionSet: {
                           kind: "SelectionSet",
                           selections: [
@@ -21067,7 +21259,53 @@ export const RequestsDocument = {
                             },
                             {
                               kind: "Field",
-                              name: { kind: "Name", value: "name" },
+                              name: { kind: "Name", value: "mediaInfo" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "_id" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "name" },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "shelfVersion" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "archiveInfo" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "archiveName",
+                                    },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "_id" },
+                                  },
+                                ],
+                              },
                             },
                           ],
                         },
@@ -21163,6 +21401,28 @@ export const GetAllRoomsDocument = {
           },
           { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
           { kind: "Field", name: { kind: "Name", value: "participantCount" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "hubSettingInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "settings" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaceAccess" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -21556,6 +21816,28 @@ export const CreateRoomDocument = {
           },
           { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
           { kind: "Field", name: { kind: "Name", value: "participantCount" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "hubSettingInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "settings" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaceAccess" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },

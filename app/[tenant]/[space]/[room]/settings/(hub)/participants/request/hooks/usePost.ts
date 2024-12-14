@@ -106,6 +106,7 @@ const usePostMessage = (onReset: () => void, data: IUsePost) => {
           variables: {
             input: {
               chatId: selected.parent?.chatId,
+              isAdminMessage: true,
               space: spaceId,
               room: roomSlug,
               parentId: selected.parent?._id,

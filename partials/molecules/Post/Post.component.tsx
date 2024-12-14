@@ -97,6 +97,7 @@ const Post = (props: PostProps) => {
   const {
     _id,
     senderInfo,
+    adminSenderInfo,
     replySiblingParentId,
     spaceInfo,
     createdAt,
@@ -109,6 +110,8 @@ const Post = (props: PostProps) => {
     blogInfo,
     files,
   } = message;
+
+  const userInfo = adminSenderInfo || senderInfo;
 
   const { profile } = useParams<MessageParams>();
   const { id: userId } = useUser();
@@ -132,7 +135,7 @@ const Post = (props: PostProps) => {
 
   const participantURL = navigation.toSpace({
     page: routes.library.participants,
-    extension: [senderInfo!._id],
+    extension: [userInfo!._id],
   });
 
   const date = parseISO(createdAt);
@@ -145,13 +148,17 @@ const Post = (props: PostProps) => {
     >
       <button onClick={() => navigate("right", participantURL)}>
         <TippyTooltip
-          content={<UserPopupMenu userInfo={senderInfo} />}
+          content={<UserPopupMenu userInfo={userInfo} />}
           interactive={true}
         >
           <Link href={participantURL}>
             <Avatar
               size="4rem"
-              src={imagePaths.profile(tenant, senderInfo!._id, "avatar", true)}
+              src={
+                adminSenderInfo
+                  ? imagePaths.tenant.logo(tenant, true)
+                  : imagePaths.profile(tenant, userInfo!._id, "avatar", true)
+              }
               className="mr-20"
             />
           </Link>
@@ -175,7 +182,7 @@ const Post = (props: PostProps) => {
           <header className={styles.post__header}>
             <div className={styles.post__info}>
               <h4>
-                {getUserName(senderInfo)}
+                {getUserName(userInfo)}
                 {props.isPrivate && (
                   <Icon
                     icon={faLock}
@@ -213,10 +220,10 @@ const Post = (props: PostProps) => {
                   iconSize={15}
                   onClick={onReply}
                 />
-                {senderInfo?._id === userId && (
+                {userInfo?._id === userId && (
                   <Menu
                     items={[
-                      ...(senderInfo?._id === userId
+                      ...(userInfo?._id === userId
                         ? [
                             {
                               title: "Edit",

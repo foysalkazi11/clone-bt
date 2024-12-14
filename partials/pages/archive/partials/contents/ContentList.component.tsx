@@ -208,7 +208,9 @@ const ContentList = (props: ContentListProps) => {
               <img
                 onClick={() =>
                   contentFrom === "archive"
-                    ? router.push(`${pathname}?${SearchParams.MEDIA_ID}=${_id}`)
+                    ? router.push(
+                        `${pathname}?${SearchParams.MEDIA_ID}=${entity._id}`,
+                      )
                     : getDetails(media, modal.onShow)
                 }
                 src={thumbnail || getPlaceholderImage()}

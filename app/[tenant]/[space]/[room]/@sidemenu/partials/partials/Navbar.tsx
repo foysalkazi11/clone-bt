@@ -8,6 +8,7 @@ import { faFolders } from "@fortawesome/pro-light-svg-icons";
 import {
   AccessStatus,
   GetArchivesQuery,
+  InviteStatusType,
   InviteType,
   NotificationsQuery,
   RecommendedSpaceListQuery,
@@ -37,6 +38,7 @@ import { useRouter } from "next/navigation";
 import TippyTooltip from "library/tippy";
 import { SEND_JOIN_REQUEST } from "@graphql/component/Authorization.graphql";
 import { access } from "fs";
+import RequestStatus from "@atomic/organism/Alert/RequestStatus.component";
 
 type GlobalSpace = RecommendedSpaceListQuery["getAllSpaces"]["spaces"][number];
 const globalVariables: RecommendedSpaceListQueryVariables = {
@@ -145,9 +147,24 @@ export const SpaceMenu = () => {
         show={
           requestingSpace !== null &&
           requestingSpace.hubSettingInfo?.settings.spaceAccess ===
-            SpaceAccessEnum.Private
+            SpaceAccessEnum.Private &&
+          requestingSpace.accessStatus === null
         }
         onSubmit={onJoinPrivateSpace}
+        hideModal={() => setRequestingSpace(null)}
+      />
+      <RequestStatus
+        name={requestingSpace?.name}
+        accessStatus={requestingSpace?.accessStatus}
+        type={requestingSpace?.spaceType}
+        show={
+          requestingSpace !== null &&
+          requestingSpace.hubSettingInfo?.settings.spaceAccess ===
+            SpaceAccessEnum.Private &&
+          (requestingSpace.accessStatus === InviteStatusType.Pending ||
+            requestingSpace.accessStatus === InviteStatusType.Rejected)
+        }
+        onSubmit={onJoinPublicSpace}
         hideModal={() => setRequestingSpace(null)}
       />
       <PublicJoin
@@ -190,10 +207,10 @@ export const SpaceMenu = () => {
         const isPrivate = access === "PRIVATE";
         let statusColor: string;
         switch (space.accessStatus) {
-          case AccessStatus.Pending || AccessStatus.Request:
+          case InviteStatusType.Pending:
             statusColor = "#FFCA1D";
             break;
-          case AccessStatus.Decline:
+          case InviteStatusType.Rejected:
             statusColor = "#EC5E5E";
             break;
           default:
@@ -204,7 +221,14 @@ export const SpaceMenu = () => {
           <button
             key={space.slug}
             className={styles.link}
-            onClick={() => setRequestingSpace(space)}
+            onClick={() => {
+              if (
+                space.hubSettingInfo?.settings.spaceAccess ===
+                SpaceAccessEnum.Private
+              ) {
+                setRequestingSpace(space);
+              }
+            }}
           >
             <a>
               <Icon
@@ -269,18 +293,12 @@ const LibraryMenu = (props: LibraryMenuProps) => {
   const { notification, onResetNotification } = useNotification();
 
   const onJoinPrivateSpace = (notes: string) => {
-    // if (
-    //   requestingShelf?.hubSettingInfo?.settings.spaceAccess !==
-    //   SpaceAccessEnum.Private
-    // )
-    //   return;
-
     onRequestPrivate({
       variables: {
         input: {
           inviteType: InviteType.Shelf,
           spaceId: space,
-          shelfId: requestingShelf?._id,
+          shelfVersionId: requestingShelf?._id,
           note: notes,
         },
       },
@@ -302,9 +320,11 @@ const LibraryMenu = (props: LibraryMenuProps) => {
             key={archive._id}
             className={`${styles.link} ${activeMenu.includes(archive._id) ? styles["link--active"] : ""} `}
             onClick={() => {
-              if (!archive.hasAccess) {
-                return;
-                //! setRequestingShelf(archive);
+              if (
+                archive.settings.archiveAccess === SpaceAccessEnum.Private &&
+                archive.accessStatus === null
+              ) {
+                return setRequestingShelf(archive);
               }
               router.push(
                 navigate.toSpace(
