@@ -34,6 +34,11 @@ export interface ParticipantActions {
   unpinParticipant(): Promise<void>;
 }
 
+export interface MeetupRoomMetadata {
+  layout: string;
+  pinnedSpeakers: string[];
+}
+
 export interface MeetupParticipantMetadata {
   role: AVMeetupParticipantRoleType;
   id: string;
