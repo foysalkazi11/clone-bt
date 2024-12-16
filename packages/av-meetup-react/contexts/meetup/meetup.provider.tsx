@@ -33,6 +33,7 @@ import {
   MeetupLiveObservable,
   MeetupLiveSubject,
   MeetupParticipantMetadata,
+  MeetupRoomMetadata,
   MeetupState,
 } from "../../types";
 import { encoder } from "../../utility/helpers";
@@ -50,7 +51,11 @@ import {
   calculateOneMinuteBeforeEnd,
   calculateTenMinutesBeforeEnd,
 } from "@av-meetup-react/utility";
-import { AVMeetupEndStatus } from "@av-meetup-core/enums";
+import {
+  AVMeetupEndStatus,
+  AVMeetupParticipantRoleType,
+} from "@av-meetup-core/enums";
+import { defaultPermissions } from "@av-meetup-react/contexts/meetup-participant/meetup-participant.context";
 
 interface MeetupProviderProps {
   token: string;
@@ -88,6 +93,7 @@ export class MeetupProvider extends Component<
       pinnedSpeakers: [],
       presenters: [],
       isPreviewActive: false,
+      participantsInfo: [],
     },
     permissions: {
       canAddParticipants: false,
@@ -488,6 +494,53 @@ export class MeetupProvider extends Component<
       }
     }
   }
+
+  private participantMetadataToJSON = (
+    metadata?: string,
+  ): MeetupParticipantMetadata => {
+    if (metadata) {
+      try {
+        return JSON.parse(metadata);
+      } catch (error) {
+        console.error("Error parsing localParticipant metadata:", error);
+      }
+    }
+
+    return {
+      role: AVMeetupParticipantRoleType.Guest,
+      id: "",
+      uid: "",
+      userId: "",
+      image: "",
+      displayName: "",
+      title: "",
+      firstName: "",
+      lastName: "",
+      email: "",
+      permissions: defaultPermissions,
+      isPinned: false,
+      isPaused: false,
+    };
+  };
+
+  private roomMetadataToJSON = (metadata?: string): MeetupRoomMetadata => {
+    if (metadata) {
+      try {
+        const roomMetadata: MeetupRoomMetadata = JSON.parse(metadata);
+        if (!roomMetadata.layout) {
+          roomMetadata.layout = "grid";
+        }
+        return roomMetadata;
+      } catch (error) {
+        console.error("Error parsing localParticipant metadata:", error);
+      }
+    }
+
+    return {
+      layout: "grid",
+      pinnedSpeakers: [],
+    };
+  };
 
   private async leaveMeetup(): Promise<LeaveMeetupResponse> {
     return navigator.locks.request(this.lockKey, async () => {
@@ -1003,6 +1056,9 @@ export class MeetupProvider extends Component<
         layout: updatedMetadata.layout ?? "grid",
         pinnedSpeakers: updatedMetadata.pinnedSpeakers ?? [],
         presenters: presenters,
+        participantsInfo: participants.map((item) =>
+          this.participantMetadataToJSON(item.metadata),
+        ),
       },
     }));
   };

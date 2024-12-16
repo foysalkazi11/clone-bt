@@ -22,6 +22,7 @@ import {
   AVMeetupParticipantRoleType,
   AVMeetupType,
 } from "@av-meetup-core/enums";
+import { MeetupParticipantMetadata } from "@av-meetup-react/types/meetup-participant-context";
 
 export interface RoomInput {
   name: string;
@@ -55,6 +56,7 @@ export interface MeetupState {
   layout: string;
   pinnedSpeakers: string[];
   presenters: Participant[];
+  participantsInfo: MeetupParticipantMetadata[];
   isPreviewActive: boolean;
   session?: AVMeetupSession;
 }
