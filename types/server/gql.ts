@@ -122,6 +122,8 @@ const documents = {
     types.EditAMeetForStreamDocument,
   "\n  mutation RemoveAMeetForStream($meetId: String!) {\n  removeAMeetForStream(meetId: $meetId)\n}\n":
     types.RemoveAMeetForStreamDocument,
+  "\n query GetAScheduleMeetupInviteList($meetId: String!) {\n  getAMeetInfo(meetId: $meetId) {\n    _id\n\t\tmeetId\n\t\tmeetupType\n\t\tscheduleMeetMembers{\n\t\t\tuserId{\n\t\t\t\t_id\n\t\t\t\temail\n\t\t\t\tdescription\n\t\t\t\tfirstName\n\t\t\t\tlastName\n\t\t\t\timage\n\t\t\t\tdisplayName\n\t\t\t\trole\n\t\t\t}\n\t\t\temail\n\t\t\tmeetingJoinStatus\n\t\t\tmessageSeen\n\t\t\tcreatedAt\n\t\t}\n  }\n}\n":
+    types.GetAScheduleMeetupInviteListDocument,
   "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n    createdAt\n  }\n":
     types.MentionFragmentDoc,
   "\n  query Mentions($input: MentionsQueryInput!) {\n    listMentions(input: $input) {\n      items {\n        ...Mention\n      }\n    }\n  }\n":
@@ -668,6 +670,12 @@ export function gql(
 export function gql(
   source: "\n  mutation RemoveAMeetForStream($meetId: String!) {\n  removeAMeetForStream(meetId: $meetId)\n}\n",
 ): (typeof documents)["\n  mutation RemoveAMeetForStream($meetId: String!) {\n  removeAMeetForStream(meetId: $meetId)\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n query GetAScheduleMeetupInviteList($meetId: String!) {\n  getAMeetInfo(meetId: $meetId) {\n    _id\n\t\tmeetId\n\t\tmeetupType\n\t\tscheduleMeetMembers{\n\t\t\tuserId{\n\t\t\t\t_id\n\t\t\t\temail\n\t\t\t\tdescription\n\t\t\t\tfirstName\n\t\t\t\tlastName\n\t\t\t\timage\n\t\t\t\tdisplayName\n\t\t\t\trole\n\t\t\t}\n\t\t\temail\n\t\t\tmeetingJoinStatus\n\t\t\tmessageSeen\n\t\t\tcreatedAt\n\t\t}\n  }\n}\n",
+): (typeof documents)["\n query GetAScheduleMeetupInviteList($meetId: String!) {\n  getAMeetInfo(meetId: $meetId) {\n    _id\n\t\tmeetId\n\t\tmeetupType\n\t\tscheduleMeetMembers{\n\t\t\tuserId{\n\t\t\t\t_id\n\t\t\t\temail\n\t\t\t\tdescription\n\t\t\t\tfirstName\n\t\t\t\tlastName\n\t\t\t\timage\n\t\t\t\tdisplayName\n\t\t\t\trole\n\t\t\t}\n\t\t\temail\n\t\t\tmeetingJoinStatus\n\t\t\tmessageSeen\n\t\t\tcreatedAt\n\t\t}\n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

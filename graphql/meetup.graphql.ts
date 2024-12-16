@@ -101,3 +101,28 @@ export const REMOVE_A_MEET_FOR_STREAM = gql(`
   removeAMeetForStream(meetId: $meetId)
 }
 `);
+export const GET_A_SCHEDULE_MEETUP_INVITE_LIST = gql(`
+ query GetAScheduleMeetupInviteList($meetId: String!) {
+  getAMeetInfo(meetId: $meetId) {
+    _id
+		meetId
+		meetupType
+		scheduleMeetMembers{
+			userId{
+				_id
+				email
+				description
+				firstName
+				lastName
+				image
+				displayName
+				role
+			}
+			email
+			meetingJoinStatus
+			messageSeen
+			createdAt
+		}
+  }
+}
+`);
