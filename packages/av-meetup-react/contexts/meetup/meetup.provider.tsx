@@ -403,7 +403,6 @@ export class MeetupProvider extends Component<
               microphone: participantSession?.defaultMicrophone,
               speaker: participantSession?.defaultSpeaker,
             },
-            session: response.session,
           },
         }));
 
@@ -469,6 +468,7 @@ export class MeetupProvider extends Component<
               ...prevState.externalState,
               isConnected: true,
               isActive: true,
+              session: response.session,
             },
             permissions: {
               ...prevState.permissions,
