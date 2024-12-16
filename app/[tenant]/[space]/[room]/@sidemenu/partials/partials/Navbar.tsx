@@ -39,6 +39,7 @@ import TippyTooltip from "library/tippy";
 import { SEND_JOIN_REQUEST } from "@graphql/component/Authorization.graphql";
 import { access } from "fs";
 import RequestStatus from "@atomic/organism/Alert/RequestStatus.component";
+import { theme } from "configs/themes";
 
 type GlobalSpace = RecommendedSpaceListQuery["getAllSpaces"]["spaces"][number];
 const globalVariables: RecommendedSpaceListQueryVariables = {
@@ -174,7 +175,8 @@ export const SpaceMenu = () => {
         show={
           requestingSpace !== null &&
           requestingSpace.hubSettingInfo?.settings.spaceAccess ===
-            SpaceAccessEnum.Public
+            SpaceAccessEnum.Public &&
+          requestingSpace.accessStatus === null
         }
         onSubmit={onJoinPublicSpace}
         hideModal={() => setRequestingSpace(null)}
@@ -222,12 +224,7 @@ export const SpaceMenu = () => {
             key={space.slug}
             className={styles.link}
             onClick={() => {
-              if (
-                space.hubSettingInfo?.settings.spaceAccess ===
-                SpaceAccessEnum.Private
-              ) {
-                setRequestingSpace(space);
-              }
+              setRequestingSpace(space);
             }}
           >
             <a>
@@ -302,6 +299,14 @@ const LibraryMenu = (props: LibraryMenuProps) => {
           note: notes,
         },
       },
+      update: (cache) => {
+        cache.modify({
+          id: `ShelfVersion:${requestingShelf?._id}`,
+          fields: {
+            accessStatus: () => AccessStatus.Pending,
+          },
+        });
+      },
     });
   };
 
@@ -314,6 +319,18 @@ const LibraryMenu = (props: LibraryMenuProps) => {
         onSubmit={onJoinPrivateSpace}
         hideModal={() => setRequestingShelf(null)}
       />
+      <RequestAccess
+        name={requestingShelf?.archiveInfo.archiveName}
+        type="Shelf"
+        show={
+          requestingShelf !== null &&
+          requestingShelf?.settings.archiveAccess === SpaceAccessEnum.Private &&
+          requestingShelf.accessStatus === null
+        }
+        onSubmit={onJoinPrivateSpace}
+        hideModal={() => setRequestingShelf(null)}
+      />
+
       <div className={styles.menuScroll}>
         {archives?.map((archive) => (
           <button
@@ -345,8 +362,13 @@ const LibraryMenu = (props: LibraryMenuProps) => {
               <Icon className={styles.link__icon} icon={faFolders} size={20} />
               <h4>
                 {archive.archiveInfo.archiveName}
-                {!archive.hasAccess && (
-                  <Icon icon={faLock} size={12} className="ml-5" />
+                {archive.settings.archiveAccess === SpaceAccessEnum.Private && (
+                  <Icon
+                    icon={faLock}
+                    size={12}
+                    className="ml-5"
+                    color={theme.status[archive.accessStatus || "default"]}
+                  />
                 )}
               </h4>
             </a>

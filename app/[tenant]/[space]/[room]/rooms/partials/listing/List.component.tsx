@@ -30,7 +30,6 @@ import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import { useSpace } from "context/Space.context";
 import { useMutation, useQuery } from "@apollo/client";
 import { GET_ALL_ROOMS } from "@graphql/room.graphql";
-import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import useDebounce from "hooks/useDebounce";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import { faEllipsisV, faUsers } from "@fortawesome/pro-regular-svg-icons";
@@ -42,6 +41,7 @@ import {
 } from "@graphql/component/Authorization.graphql";
 import TippyTooltip from "library/tippy";
 import { faInfoCircle, faLock } from "@fortawesome/pro-solid-svg-icons";
+import { theme } from "configs/themes";
 
 type TRoom = GetAllRoomsQuery["getAllSpaceRooms"][number];
 const numberArray = createNumArray(5);
@@ -132,12 +132,14 @@ const RoomList = ({ showForm }: RoomListProps) => {
           onReset: () => setSearchTerm(""),
         }}
       >
-        <IconButton
-          className="mr-10"
-          icon={faPlus}
-          variant="outline"
-          onClick={showForm}
-        />
+        {spaceId !== "home" && (
+          <IconButton
+            className="mr-10"
+            icon={faPlus}
+            variant="outline"
+            onClick={showForm}
+          />
+        )}
         {/* <Searchbox
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value.trim())}
@@ -228,7 +230,7 @@ const Room = (props: RoomProps & TRoom) => {
             <Icon
               icon={faLock}
               size={12}
-              color="gray"
+              color={theme.status[accessStatus || "default"]}
               className="ml-5"
               style={{ transform: "translateY(-2px)" }}
             />

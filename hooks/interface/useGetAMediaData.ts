@@ -1,7 +1,7 @@
 import { useQuery } from "@apollo/client";
 import { getImage } from "@atomic/templates/contents/ContentList.component";
 import { GET_A_VERSION_MEDIA } from "@graphql/shelf.graphql";
-import { SpaceAccessEnum } from "@type/graphql";
+import { MediaContentFragment, SpaceAccessEnum } from "@type/graphql";
 import getUserName from "utils/string/userName";
 
 const useGetAMediaData = (
@@ -24,7 +24,9 @@ const useGetAMediaData = (
 
   const media = data?.getAMediaVersionData;
   const mediaContent = data?.getAMediaVersionData?.mediaInfo;
-  const { thumbnail = "", icon = "" } = getImage(media as MediaDataType);
+  const { thumbnail = "", icon = "" } = getImage(
+    media?.mediaInfo as MediaContentFragment,
+  );
   const userName = getUserName(mediaContent?.senderInfo);
   const userImage = mediaContent?.senderInfo?.image;
 
