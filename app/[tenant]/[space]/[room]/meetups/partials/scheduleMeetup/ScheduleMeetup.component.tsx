@@ -285,14 +285,16 @@ const ScheduleMeetup = ({
               ? ``
               : `${recurrence?.monthlyDate}`;
           if (recurrence?.monthlyWeek) {
-            resetDate.monthlyWeek =
-              MonthlyWeekMappingReverse[
-                recurrence.monthlyWeek.toString() as keyof typeof MonthlyWeekMappingReverse
-              ];
+            (resetDate.monthlyOccurOnPreference =
+              MonthlyOccurOnPreferenceEnum.ByWeek),
+              (resetDate.monthlyWeek =
+                MonthlyWeekMappingReverse[
+                  recurrence.monthlyWeek.toString() as keyof typeof MonthlyWeekMappingReverse
+                ]);
           }
           if (recurrence?.monthlyDay) {
             resetDate.monthlyDay =
-              recurrence.monthlyDay[0].toLowerCase() as AVMeetupDaysEnum;
+              recurrence.monthlyDay.toLowerCase() as AVMeetupDaysEnum;
           }
         }
         if (reoccurringInterval === ReoccurringIntervalEnum.Yearly) {
@@ -398,8 +400,8 @@ const ScheduleMeetup = ({
     const dataToSendForEdit: MeetupUpdateInput = {
       ...dataToSend,
       participants: selectedUsers?.map((user) => ({
-        // email: user?.email || "",
-        _id: user?._id,
+        email: user?.email || "",
+        // _id: user?._id,
         displayName: user?.displayName || [],
         image: user?.image || "",
       })),
@@ -517,6 +519,7 @@ const ScheduleMeetup = ({
               handleInviteSubmit={handleInviteUser}
               selectedUsers={selectedUsers}
               setSelectedUsers={setSelectedUsers}
+              editMeetupId={editMeetupId}
               // role={SPACE_USER_TYPE}
             />
           </TabContent>
