@@ -55,6 +55,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { GET_CONTENT_BY_ID } from "@graphql/contents.graphql";
 import useMessageDraft from "./hooks/useMessageDraft";
 import parsePrivateMessages from "./utils/parsePrivateMessages";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 export interface MessageContent {
   content: string;
@@ -69,6 +70,7 @@ interface DocumentEditorProps {
   draftKeys?: string[];
   placeholder?: string;
   onClick: (content: MessageContent, editId: string) => void;
+  loading?: boolean;
 }
 
 const initialHeight = 60;
@@ -77,7 +79,7 @@ const PrivateMention = Mention.extend({ name: "PrivateMessage" });
 
 const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
   (props, ref) => {
-    const { draftKeys, onClick, placeholder } = props;
+    const { draftKeys, onClick, placeholder, loading = false } = props;
     const searchParams = useSearchParams();
     const contentId =
       searchParams.get(SearchParams.MESSAGE_SHARE_POINTER) ?? "";
@@ -403,6 +405,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
                 className={`${styles.toolbar__send}`}
                 onClick={onSubmit}
                 ref={null}
+                loading={loading}
               />
             )}
           </div>
@@ -411,6 +414,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
               className={`${styles.fakeSentBut}`}
               onClick={onSubmit}
               ref={submitBtnRef}
+              loading={loading}
             />
           )}
         </div>
@@ -428,7 +432,9 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
 
 MessageForm.displayName = "MessageForm";
 
-type SubmitButtonProps = React.ComponentPropsWithRef<"button">;
+type SubmitButtonProps = React.ComponentPropsWithRef<"button"> & {
+  loading?: boolean;
+};
 
 const SubmitButton = forwardRef<HTMLButtonElement, SubmitButtonProps>(
   (props, ref) => {
@@ -438,7 +444,11 @@ const SubmitButton = forwardRef<HTMLButtonElement, SubmitButtonProps>(
         {...props}
         ref={ref as LegacyRef<HTMLButtonElement> | undefined}
       >
-        <Icon size={13} icon={faSend} />
+        {props?.loading ? (
+          <Spinner size={13} variant="white" />
+        ) : (
+          <Icon size={13} icon={faSend} />
+        )}
       </button>
     );
   },

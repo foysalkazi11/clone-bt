@@ -7,19 +7,21 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faEllipsisH, faEllipsisV } from "@fortawesome/pro-regular-svg-icons";
 //import UserProfile from "../profile/Profile.component";
 import { format, parseISO } from "date-fns";
-import { UserFilterInput } from "@type/graphql";
+import { MeetingJoinStatusEnum, UserFilterInput } from "@type/graphql";
 import getUserName from "utils/string/userName";
 import { TRequestList } from "../SentInvite.component";
 import { faCommentLines } from "@fortawesome/pro-light-svg-icons";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import {
   faCircleCheck,
+  faCircleMinus,
+  faCircleQuestion,
   faHourglassStart,
 } from "@fortawesome/pro-solid-svg-icons";
 
 const columnHelper = createColumnHelper<TRequestList>();
 export const columns = () => [
-  columnHelper.accessor("_id", {
+  columnHelper.accessor("userId", {
     enableSorting: false,
     header: ({ table }) => (
       <IndeterminateCheckbox
@@ -65,22 +67,28 @@ export const columns = () => [
     header: () => "NAME",
     size: 220,
   }),
-  columnHelper.accessor("role", {
+  columnHelper.accessor("userId.role", {
     cell: (info) =>
       capitalizeFirstLetter(info.getValue()?.toLocaleLowerCase() || ""),
     header: () => "ROLE",
     size: 100,
   }),
-  columnHelper.accessor("status", {
+  columnHelper.accessor("meetingJoinStatus", {
     cell: (info) => {
       const status = info.getValue() || "";
       const { icon, color } = (() => {
         let data = { icon: faCircleCheck, color: "#22C55E" };
         switch (status) {
-          case "ACCEPTED":
+          case MeetingJoinStatusEnum.Yes:
             break;
-          case "PENDING":
+          case MeetingJoinStatusEnum.Waiting:
             data = { icon: faHourglassStart, color: "#707070" };
+            break;
+          case MeetingJoinStatusEnum.No:
+            data = { icon: faCircleMinus, color: "#EF4444" };
+            break;
+          case MeetingJoinStatusEnum.Maybe:
+            data = { icon: faCircleQuestion, color: "#EBB611" };
             break;
           default:
             break;
@@ -115,11 +123,11 @@ export const columns = () => [
   //   header: () => "Phone",
   //   size: 100,
   // }),
-  columnHelper.accessor("_id", {
+  columnHelper.accessor("messageSeen", {
     enableSorting: false,
     cell: (info) => {
-      // eslint-disable-next-line react-hooks/rules-of-hooks
-      const [show, setShow] = useState(false);
+      const isMessageSeen = info.getValue() || false;
+      // const [show, setShow] = useState(false);
       return (
         <Fragment>
           <Icon
@@ -127,6 +135,7 @@ export const columns = () => [
             // onClick={() => setShow(true)}
             icon={faCommentLines}
             size={18}
+            color={isMessageSeen ? "primary" : "gray"}
           />
 
           {/* <UserProfile
@@ -148,7 +157,7 @@ export const columns = () => [
     ),
     size: 50,
   }),
-  columnHelper.accessor("_id", {
+  columnHelper.accessor("userId", {
     enableSorting: false,
     cell: (info) => {
       // eslint-disable-next-line react-hooks/rules-of-hooks

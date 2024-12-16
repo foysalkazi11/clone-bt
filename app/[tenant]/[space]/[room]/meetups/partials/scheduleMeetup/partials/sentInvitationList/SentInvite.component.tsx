@@ -19,6 +19,7 @@ import { format, parseISO } from "date-fns";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import useInviteUser from "hooks/api/useInviteUser";
 import {
+  GetAScheduleMeetupInviteListQuery,
   GetSpaceInviteInfoQuery,
   InviteInput,
   InviteType,
@@ -48,6 +49,7 @@ import {
 } from "@tanstack/react-table";
 import { columns } from "./table/TableColumns";
 import Table from "@atomic/molecules/Table/Table.component";
+import { GET_A_SCHEDULE_MEETUP_INVITE_LIST } from "@graphql/meetup.graphql";
 const numArray = createNumArray(7);
 
 export type TInviteUser = {
@@ -70,10 +72,13 @@ const convertDate = (info: string) => {
   const date = format(inputDate, "MM.dd.yy");
   return date;
 };
-export type TRequestList =
-  GetSpaceInviteInfoQuery["getSpaceInviteInfo"]["spaceInvites"][number];
-
-const SentInvite = () => {
+// export type TRequestList =
+//   GetSpaceInviteInfoQuery["getSpaceInviteInfo"]["spaceInvites"][number];
+export type TRequestList = NonNullable<
+  GetAScheduleMeetupInviteListQuery["getAMeetInfo"]["scheduleMeetMembers"]
+>[number];
+//GetAScheduleMeetupInviteListQuery
+const SentInvite = ({ editMeetupId = "" }: { editMeetupId?: string }) => {
   const params = useParams();
   const { tenant = "", spaceType = "", space = "" } = params;
   const { slug: roomId = "", isRoom } = useRoom();
@@ -129,25 +134,32 @@ const SentInvite = () => {
       notificationUpdate(toastId, "Invite resend Error", "error");
     }
   };
-
-  const { data, loading } = useQuery(GET_SPACE_INVITE_INFO, {
-    variables: {
-      input: {
-        limit: 12,
-        page: 1,
-        spaceId: space as string,
-        roomId,
-        filterInvite: {},
-      },
-    },
+  const { data } = useQuery(GET_A_SCHEDULE_MEETUP_INVITE_LIST, {
+    variables: { meetId: editMeetupId },
+    skip: !editMeetupId,
+    fetchPolicy: "cache-and-network",
   });
+
+  console.log({ scheduleMeetupInviteList: data?.getAMeetInfo });
+
+  // const { data, loading } = useQuery(GET_SPACE_INVITE_INFO, {
+  //   variables: {
+  //     input: {
+  //       limit: 12,
+  //       page: 1,
+  //       spaceId: space as string,
+  //       roomId,
+  //       filterInvite: {},
+  //     },
+  //   },
+  // });
 
   const invitees = useMemo(() => {
     return {
-      spaceInvites: data?.getSpaceInviteInfo?.spaceInvites,
-      total: data?.getSpaceInviteInfo.total,
+      spaceInvites: data?.getAMeetInfo.scheduleMeetMembers,
+      total: data?.getAMeetInfo.scheduleMeetMembers?.length,
     };
-  }, [data?.getSpaceInviteInfo?.spaceInvites, data?.getSpaceInviteInfo.total]);
+  }, [data?.getAMeetInfo.scheduleMeetMembers]);
 
   const table = useReactTable({
     data: invitees.spaceInvites || [],
