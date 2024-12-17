@@ -1,5 +1,6 @@
 import {
   faArrowDownArrowUp,
+  faCopy,
   faFilter,
   faPlus,
 } from "@fortawesome/pro-light-svg-icons";
@@ -32,7 +33,12 @@ import { useMutation, useQuery } from "@apollo/client";
 import { GET_ALL_ROOMS } from "@graphql/room.graphql";
 import useDebounce from "hooks/useDebounce";
 import Menu from "@atomic/atoms/Menu/Menu.component";
-import { faEllipsisV, faUsers } from "@fortawesome/pro-regular-svg-icons";
+import {
+  faEllipsisV,
+  faPen,
+  faTrash,
+  faUsers,
+} from "@fortawesome/pro-regular-svg-icons";
 import RequestAccess from "@atomic/organism/Alert/RequestAccess.component";
 import { useRouter } from "next/navigation";
 import {
@@ -222,57 +228,69 @@ const Room = (props: RoomProps & TRoom) => {
     }
   };
   return (
-    <article className={styles.room}>
-      <header className={styles.room__header}>
-        <h3>
-          {name}
-          {hubSettingInfo?.settings.spaceAccess === SpaceAccessEnum.Private && (
-            <Icon
-              icon={faLock}
-              size={12}
-              color={theme.status[accessStatus || "default"]}
-              className="ml-5"
-              style={{ transform: "translateY(-2px)" }}
-            />
-          )}
-        </h3>
-        <span className="flex ai-center">
-          <TippyTooltip content={description}>
-            <i>
-              <Icon icon={faInfoCircle} size={18} />
-            </i>
-          </TippyTooltip>
-          <Menu
-            items={[
-              {
-                title: "Edit",
-                handler(value) {},
-              },
-              {
-                title: "Copy Room Link",
-                handler(value) {},
-              },
-              ...(accessStatus === InviteStatusType.Pending
-                ? [
-                    {
-                      title: "Cancel Request",
-                      handler: () =>
-                        onCancelRequest(
-                          `${__typename}:${_id}`,
-                          spaceId?.slug!,
-                          slug,
-                        ),
-                    },
-                  ]
-                : []),
-            ]}
-          >
-            <IconButton icon={faEllipsisV} />
-          </Menu>
-        </span>
-      </header>
-      <p>{description}</p>
-      <div className={styles.room__action}>
+    <article className={styles.room} onClick={onRoomEnter}>
+      <aside className={styles.room__image}>
+        <img src="/placeholder/blog.png" alt="" />
+      </aside>
+      <div className={styles.room__content}>
+        <header className={styles.room__header}>
+          <h3>
+            {name}
+            {hubSettingInfo?.settings.spaceAccess ===
+              SpaceAccessEnum.Private && (
+              <Icon
+                icon={faLock}
+                size={12}
+                color={theme.status[accessStatus || "default"]}
+                className="ml-5"
+                style={{ transform: "translateY(-2px)" }}
+              />
+            )}
+          </h3>
+          <span className={styles.room__count}>{participantCount}</span>
+          <span className={styles.room__action}>
+            <Menu
+              items={[
+                {
+                  title: "Edit",
+                  icon: faPen,
+                  handler(value) {},
+                },
+                {
+                  title: "Delete",
+                  icon: faTrash,
+                  handler(value) {},
+                },
+                ...(accessStatus === InviteStatusType.Pending
+                  ? [
+                      {
+                        title: "Cancel Request",
+                        handler: () =>
+                          onCancelRequest(
+                            `${__typename}:${_id}`,
+                            spaceId?.slug!,
+                            slug,
+                          ),
+                      },
+                    ]
+                  : []),
+                {
+                  title: "Copy Link",
+                  icon: faCopy,
+                  handler(value) {},
+                },
+              ]}
+            >
+              <button onClick={(e) => e.stopPropagation()}>
+                <Icon icon={faEllipsisV} />
+              </button>
+              {/* <IconButton icon={faEllipsisV} /> */}
+            </Menu>
+          </span>
+        </header>
+        <p>{description}</p>
+      </div>
+      {/* <div className={styles.room__action}>
         <span>
           <Icon icon={faUsers} size={15} />
           <i>{participantCount}</i>
@@ -281,7 +299,7 @@ const Room = (props: RoomProps & TRoom) => {
           {accessStatus?.toLowerCase() || "Request"}
           <Icon icon={faChevronRight} size={15} />
         </button>
-      </div>
+      </div> */}
     </article>
   );
 };
