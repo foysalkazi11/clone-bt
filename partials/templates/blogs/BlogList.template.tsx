@@ -111,7 +111,9 @@ const BlogList = ({ view = "pageView" }: { view?: TBlogView }) => {
               page: routes.library.blogs,
               extension: ["blog/create"],
             })}
-          />
+          >
+            <IconButton icon={faPlus} variant="outline" />
+          </Link>
         )}
       </Actionbar>
 
