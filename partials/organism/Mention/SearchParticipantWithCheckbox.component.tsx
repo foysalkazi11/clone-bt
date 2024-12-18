@@ -207,7 +207,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                 placeholder="Enter name and email"
                 // label={inputLabel || "Select User"}
                 className={styles["tagsAndInputContainer__inputField"]}
-                style={{ width: "18rem", border: "none", padding: 0 }}
+                style={{ width: "20rem", border: "none", padding: 0 }}
               />
             </div>
           </fieldset>

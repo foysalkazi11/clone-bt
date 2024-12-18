@@ -36,14 +36,28 @@ export const SPACE_USER_TYPE = [
     id: "Participant",
     value: RoleType.Participant,
   },
-  // {
-  //   id: "Guest",
-  //   value: RoleType.Guest,
-  // },
+  {
+    id: "Guest",
+    value: RoleType.Guest,
+  },
 
   {
     id: "Moderator",
     value: RoleType.Moderator,
+  },
+  {
+    id: "Facilitator",
+    value: RoleType.Facilitator,
+  },
+];
+export const ROOM_USER_TYPE = [
+  {
+    id: "Participant",
+    value: RoleType.Participant,
+  },
+  {
+    id: "Guest",
+    value: RoleType.Guest,
   },
   {
     id: "Facilitator",
