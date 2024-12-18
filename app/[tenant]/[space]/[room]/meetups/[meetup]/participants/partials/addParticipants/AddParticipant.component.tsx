@@ -1,5 +1,5 @@
 import MentionInput from "@atomic/organism/Mention/Mention.component";
-import React from "react";
+import React, { useState } from "react";
 import { ParticipantPanel } from "../participants/Participants.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import styles from "./AddParticipant.module.scss";
@@ -13,6 +13,8 @@ import { CreateEditMeetStreamInput } from "@type/graphql";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
 import notification from "@atomic/atoms/Notification.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
+import useDebounce from "hooks/useDebounce";
+import useToGetMentionList from "hooks/api/useToGetMentionList";
 
 type AddParticipantProps = {
   chatId: string;
@@ -26,6 +28,9 @@ const AddParticipant = ({ changePanel, chatId }: AddParticipantProps) => {
   const handleUpdateMeetupStream = useUpdateMeetStream();
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
   const [loading, setLoading] = React.useState(false);
+  const [inputValue, setInputValue] = useState<string>(""); // Input value
+  const debounceValue = useDebounce(inputValue, 300);
+  const { data } = useToGetMentionList(debounceValue, true);
 
   const addNewParticipant = async () => {
     try {
@@ -75,9 +80,12 @@ const AddParticipant = ({ changePanel, chatId }: AddParticipantProps) => {
         <SearchParticipantWithCheckbox
           selectedUsers={selectedUsers}
           setSelectedUsers={setSelectedUsers}
-          showIncludeMe
+          //showIncludeMe
           inputLabel="Add Participants"
           tagAndInputInSameRow
+          users={data?.getUserMentionList}
+          inputValue={inputValue}
+          setInputValue={setInputValue}
         />
         <Textarea label="Message" name="message" />
 

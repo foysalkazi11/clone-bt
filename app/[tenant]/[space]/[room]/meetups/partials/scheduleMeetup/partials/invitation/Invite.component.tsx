@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import styles from "./Invite.module.scss";
 import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
@@ -14,6 +14,11 @@ import useUpdateMeetStream from "hooks/api/useUpdateMeetStatus";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
 import { MeetupUpdateInput } from "@av-meetup-core/types/meetup-input.types";
 import { useToUpdateMeetup } from "hooks/api/meetup/useToCreateNewMeetup";
+import { useLazyQuery } from "@apollo/client";
+import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
+import { useParams } from "next/navigation";
+import useDebounce from "hooks/useDebounce";
+import useToGetMentionList from "hooks/api/useToGetMentionList";
 
 type InviteProps = {
   handleInviteSubmit: (value: any) => void;
@@ -38,6 +43,9 @@ const Invite = ({
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
   const handleUpdateMeetup = useToUpdateMeetup();
   const [loading, setLoading] = React.useState(false);
+  const [inputValue, setInputValue] = useState<string>(""); // Input value
+  const debounceValue = useDebounce(inputValue, 300);
+  const { data } = useToGetMentionList(debounceValue, true, "home");
 
   useEffect(() => {
     if (editorRef.current) {
@@ -105,9 +113,12 @@ const Invite = ({
       <SearchParticipantWithCheckbox
         selectedUsers={selectedUsers}
         setSelectedUsers={setSelectedUsers}
-        showIncludeMe
-        spaceId="home"
+        // showIncludeMe
+        // spaceId="home"
         tagAndInputInSameRow
+        users={data?.getUserMentionList}
+        inputValue={inputValue}
+        setInputValue={setInputValue}
       />
       {/* <Textarea label="Message" name="message" /> */}
       <MessageForm

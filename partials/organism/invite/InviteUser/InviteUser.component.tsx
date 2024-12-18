@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import styles from "./InviteUser.module.scss";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
@@ -25,6 +25,8 @@ import { useRoom } from "context/Room.context";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import notification from "@atomic/atoms/Notification.component";
 import getUserName from "utils/string/userName";
+import SearchParticipantWithCheckbox from "@atomic/organism/Mention/SearchParticipantWithCheckbox.component";
+import useToGetMentionList from "hooks/api/useToGetMentionList";
 
 const inviteSchema = z.object({
   email: z.string().email(),
@@ -67,23 +69,52 @@ const InviteUser = ({
   const handleRemoveSelectUser = (value: UseData) => {
     setSelectedUser((pre) => pre.filter((item) => item.email !== value.email));
   };
+  const [inputValue, setInputValue] = useState<string>(""); // Input value
+  const debounceValue = useDebounce(inputValue, 300);
+  // const { data } = useToGetMentionList(debounceValue, true);
+  const params = useParams();
+  const { slug: roomId = "", isRoom } = useRoom();
+  const meetupId = "";
+  let space = spaceId || params?.space;
+  const [getUsersList, { data, loading }] = useLazyQuery(
+    GET_USERS_FOR_SPACE_INVITE_LIST,
+  );
+  const [message, setMessage] = useState("");
+
+  // get user list pai call
+  React.useEffect(() => {
+    if (space && inviteLabel !== "tenant") {
+      getUsersList({
+        variables: {
+          input: {
+            spaceId: space as string,
+            searchTerm: debounceValue,
+            roomId,
+            meetupId,
+          },
+        },
+      });
+    }
+  }, [debounceValue, getUsersList, inviteLabel, meetupId, roomId, space]);
 
   // handle invite
   const handleInvite = () => {
     // e.preventDefault();
     const data = {
-      users: selectedUser,
+      users: selectedUser.map((user) => ({ ...user, message })),
     };
     if (!selectedUser.length)
       return notification("warning", "No users selected");
 
     handleInviteSubmit(data);
     setSelectedUser([]);
+    setInputValue("");
+    setMessage("");
   };
 
   return (
     <div>
-      <InviteForm
+      {/* <InviteForm
         handleInviteSubmit={handleInviteSubmit}
         role={role}
         inviteSubmittedLoading={inviteSubmittedLoading}
@@ -93,7 +124,24 @@ const InviteUser = ({
         selectedUser={selectedUser}
         setSelectedUser={setSelectedUser}
         handleRemoveSelectUser={handleRemoveSelectUser}
-      />
+      /> */}
+      <div className="d-flex direction-col gap-20">
+        <SearchParticipantWithCheckbox
+          selectedUsers={selectedUser}
+          setSelectedUsers={setSelectedUser}
+          tagAndInputInSameRow
+          users={data?.getUsersForSpaceInviteList}
+          inputValue={inputValue}
+          setInputValue={setInputValue}
+          canEnterUserWithoutLists
+        />
+        <Textarea
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          name="message"
+          label="Message"
+        />
+      </div>
 
       <SentInviteBut
         handleInvite={handleInvite}

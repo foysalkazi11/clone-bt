@@ -1,7 +1,7 @@
 @import "mixins";
 
 .wrapper {
-  overflow: auto;
+  // overflow: auto;
   @include sidePanelPaddingWrapper;
 }
 
