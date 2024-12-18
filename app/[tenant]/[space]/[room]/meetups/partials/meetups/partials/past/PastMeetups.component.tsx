@@ -33,6 +33,7 @@ import routes from "routes";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { useToRemoveMeetupAndStream } from "hooks/api/meetup/useToCreateNewMeetup";
+import getLocaleDateString from "utils/date/getLocaleDateString";
 
 const PastMeetups = () => {
   const { space, room } = useParams();
@@ -215,10 +216,15 @@ const PastMeetups = () => {
                 {/* @ts-ignore */}
                 <div className="d-flex ai-center gap-5">
                   <span className={styles.meetup__timeAndDate}>
-                    {dateInfo(meetInfo?.createdAt).slice(0, 12)}
+                    {getLocaleDateString(new Date(meetInfo?.createdAt)).slice(
+                      0,
+                      12,
+                    )}
                   </span>{" "}
                   <span className={styles.meetup__time}>
-                    {dateInfo(meetInfo?.createdAt).slice(12)}
+                    {getLocaleDateString(new Date(meetInfo?.createdAt)).slice(
+                      12,
+                    )}
                   </span>
                 </div>
                 <MeetUpStatus

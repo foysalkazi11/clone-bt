@@ -27,6 +27,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
   const { itk: token, email = "", space = "" } = searchParams;
   const tenant = params?.tenant;
   const user = useUser();
+
   const authMethods = useAuthMethod();
   const isUser = useMemo(() => user?.id, [user?.id]);
   const isCurrentUser = useMemo(
@@ -37,6 +38,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
   const client = useApolloClient();
   const spaceRedirectUrl = `/${tenant}/${space}/participants`;
   const tenantRedirectUrl = `/${tenant}`;
+  console.log({ email: user?.email, isCurrentUser, user });
 
   // for accept space invite first need to login tenant (if not already)
   const tenantLoginWithRedirectLink = () => {
@@ -88,9 +90,12 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
     try {
       await authMethods.signOut();
       await client.clearStore();
-      await signOut();
+      // await signOut();
+
       if (space) {
         tenantLoginWithRedirectLink();
+      } else {
+        window.location.reload();
       }
 
       // else {

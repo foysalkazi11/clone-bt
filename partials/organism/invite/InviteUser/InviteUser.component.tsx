@@ -260,7 +260,7 @@ export const InviteForm = ({
       // onSubmit={methods.handleSubmit(onSubmit)}
       >
         <div className={styles.inputContainer}>
-          {/* {messageBoxPlacement === "top" && (
+          {/* {messageBoxPlacement === "top" &&( 
             <Textarea
               // value={message}
               // onChange={(e) => setMessage(e.target.value)}

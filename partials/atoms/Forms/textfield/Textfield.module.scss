@@ -27,6 +27,9 @@
     color: gray;
     width: 100%;
     transition: 0.1s ease-out;
+    &::placeholder {
+      color: #aaaaaa; // Customize the label color if needed
+    }
   }
 
   // When placeholder exists, keep label at the top
