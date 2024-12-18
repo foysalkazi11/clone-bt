@@ -9,6 +9,7 @@ import { SubmitHandler, useForm } from "react-hook-form";
 import { autoSignIn, confirmSignUp } from "aws-amplify/auth";
 import { toastError } from "library/toast";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import OTPInput from "./partials/Otp";
 
 const tokenSchema = z.object({
   token: z.string(),
@@ -30,13 +31,13 @@ const Verification = () => {
 
   const [loading, setLoading] = useState(false);
 
-  const onSubmit: SubmitHandler<TToken> = async (data) => {
+  const onSubmit = async (token: string) => {
     if (!email) return;
     setLoading(true);
     try {
       await confirmSignUp({
         username: email,
-        confirmationCode: data.token,
+        confirmationCode: token,
       });
       const { isSignedIn, nextStep } = await autoSignIn();
       if (isSignedIn && nextStep.signInStep === "DONE") {
@@ -54,20 +55,12 @@ const Verification = () => {
         <h2 className={styles.form__title}>Verify Code</h2>
         <p>Please enter the code we just send to email</p>
         <strong>{email}</strong>
-        <form className={styles.form__main} onSubmit={handleSubmit(onSubmit)}>
-          <input
-            type="tel"
-            placeholder="Code"
-            className={styles.field}
-            {...register("token")}
-          />
-          <div>
+        <form className={styles.form__main}>
+          <OTPInput key={6} onComplete={onSubmit} />
+          <div className="mt-40">
             <p>Didn&apos;t receive code?</p>
             <button className={styles.resendbtn}>Resend Code</button>
           </div>
-          <button type="submit" className={styles.form__button}>
-            {loading ? <Spinner size={14} /> : "Verify"}
-          </button>
         </form>
       </main>
     </div>

@@ -89,6 +89,7 @@ const RegisterBigtopa = () => {
   };
   return (
     <div className={styles.page}>
+      <h2 className={styles.page__headline}>Create a Bigtopa Account</h2>
       <main className={styles.page__main}>
         <div className={styles.cover}>
           <img src="/logo_white.svg" alt="logo" />
