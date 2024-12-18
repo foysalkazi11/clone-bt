@@ -57,8 +57,6 @@ function Icon(props: IconProps): JSX.Element {
     children,
     ...others
   } = props;
-
-  console.log({ color });
   // If there is any custom icon url or icon stored in filestorage then we will be using this icon as a fallback icon
   if (icon && !url && !children) {
     return (

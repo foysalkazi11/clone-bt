@@ -70,9 +70,11 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
     try {
       await authMethods.signOut();
       await client.clearStore();
-      await signOut();
+      // await signOut();
       if (space) {
         tenantLoginWithRedirectLink();
+      } else {
+        window.location.reload();
       }
       // else {
       //   router.push(`/${tenant}/signup?signupEmail=${email}`);
