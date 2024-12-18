@@ -255,7 +255,7 @@ $offsetX: 30rem;
 }
 
 .customLabel {
-  background-color: #111;
+  background-color: var(--primary);
   border: 1px solid var(--border);
   width: 60px; /* Set width to 60px */
   height: 30px; /* Adjust height for proportional scaling */

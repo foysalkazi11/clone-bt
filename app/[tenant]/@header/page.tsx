@@ -1,10 +1,12 @@
 import Link from "next/link";
 import React from "react";
+import Image from "next/image";
 
 import styles from "./page.module.scss";
 import imagePaths from "configs/images";
 import UserMenu from "@atomic/organism/UserMenu/User.component";
 import TenantName from "./partials/TenantName";
+import Picture from "@atomic/atoms/Picture.component";
 
 interface HeaderProps {
   params: Params;

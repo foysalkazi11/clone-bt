@@ -30,7 +30,7 @@ import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import { useSpace } from "context/Space.context";
 import { useMutation, useQuery } from "@apollo/client";
-import { GET_ALL_ROOMS } from "@graphql/room.graphql";
+import { DELETE_ROOM, GET_ALL_ROOMS } from "@graphql/room.graphql";
 import useDebounce from "hooks/useDebounce";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import {
@@ -73,8 +73,23 @@ const RoomList = ({ showForm }: RoomListProps) => {
   });
   const [onRequestPrivate] = useMutation(SEND_JOIN_REQUEST);
   const [onCancelRequest] = useMutation(CANCEL_JOIN_REQUEST);
+  const [deleteRoom] = useMutation(DELETE_ROOM);
 
   const showJoinRoomModal = (room: TRoom) => setRequestingRoom(room);
+
+  const onDeleteRoom = (room: string) => {
+    deleteRoom({
+      variables: {
+        input: {
+          spaceId,
+          spaceRoomId: room,
+        },
+      },
+      update: (cache) => {
+        cache.evict({ id: `Room:${room}` });
+      },
+    });
+  };
   const onJoinPrivateRoom = (notes: string) => {
     onRequestPrivate({
       variables: {
@@ -177,6 +192,7 @@ const RoomList = ({ showForm }: RoomListProps) => {
             <Room
               key={room?._id}
               {...room}
+              onDeleteRoom={onDeleteRoom}
               onShowJoinRequest={showJoinRoomModal}
               onCancelRequest={onCancelPrivateRequest}
             />
@@ -191,6 +207,7 @@ const RoomListSkeleton = () =>
   numberArray.map((num) => <Room.Skeleton key={num} />);
 
 interface RoomProps {
+  onDeleteRoom: (room: string) => void;
   onShowJoinRequest: (room: TRoom) => void;
   onCancelRequest: (cacheId: string, spaceId: string, roomId: string) => void;
 }
@@ -210,6 +227,7 @@ const Room = (props: RoomProps & TRoom) => {
     spaceId,
     accessStatus,
     participantCount,
+    onDeleteRoom,
     onShowJoinRequest,
     onCancelRequest,
   } = props;
@@ -230,7 +248,7 @@ const Room = (props: RoomProps & TRoom) => {
   return (
     <article className={styles.room} onClick={onRoomEnter}>
       <aside className={styles.room__image}>
-        <img src="/placeholder/blog.png" alt="" />
+        <img src={spaceId?.discoveryImage || "/placeholder/blog.png"} alt="" />
       </aside>
       <div className={styles.room__content}>
         <header className={styles.room__header}>
@@ -259,7 +277,9 @@ const Room = (props: RoomProps & TRoom) => {
                 {
                   title: "Delete",
                   icon: faTrash,
-                  handler(value) {},
+                  handler(value) {
+                    onDeleteRoom(_id);
+                  },
                 },
                 ...(accessStatus === InviteStatusType.Pending
                   ? [

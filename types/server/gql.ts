@@ -172,7 +172,7 @@ const documents = {
     types.UserMessagesDocument,
   "\n  query Requests($input: GetInviteInfoInput!) {\n    getInviteInfo(input: $input) {\n      invites {\n        id: _id\n        createdAt\n        userId {\n          firstName\n          lastName\n          displayName\n          _id\n        }\n        role\n        inviteType\n        status\n        seen\n        spaceId {\n          _id\n          name\n          slug\n          spaceType\n        }\n        roomId {\n          _id\n          name\n          slug\n        }\n        mediaVersion {\n          _id\n          mediaInfo {\n            _id\n            name\n          }\n        }\n        shelfVersion {\n          _id\n          archiveInfo {\n            archiveName\n            _id\n          }\n        }\n      }\n      total\n    }\n  }\n":
     types.RequestsDocument,
-  "\n  fragment Room on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    spaceId {\n      slug\n      spaceType\n    }\n    accessStatus\n    participantCount\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n  }\n":
+  "\n  fragment Room on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    spaceId {\n      slug\n      spaceType\n      discoveryImage\n    }\n    accessStatus\n    participantCount\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n  }\n":
     types.RoomFragmentDoc,
   "\n  fragment RoomDetails on SpaceRoomPopulated {\n     _id\n      slug\n      name\n      description\n      isPrivate\n    roomImage {\n      hash\n      url\n    }\n    discoveryImage\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n":
     types.RoomDetailsFragmentDoc,
@@ -186,6 +186,8 @@ const documents = {
     types.GetARoomParticipantsDocument,
   "\n  mutation CreateRoom($data: CreateNewSpaceRoom!) {\n    createNewSpaceRoom(input: $data) {\n      ...Room\n    }\n  }\n":
     types.CreateRoomDocument,
+  "\n  mutation DeleteSpaceRoom($input: GetSpaceRoomByIdInput!) {\n    deleteSpaceRoom(input: $input)\n  }\n":
+    types.DeleteSpaceRoomDocument,
   "\n  mutation TogglePinMessage($messageId: String!) {\n  togglePinMessage(messageId: $messageId)\n}\n":
     types.TogglePinMessageDocument,
   "\n  query SavedMessages($input: PinQueryInput!) {\n    listPinMessages(input: $input) {\n      items {\n        _id\n        content\n        senderInfo {\n          _id\n          displayName\n          image\n        }\n      }\n      nextToken\n    }\n  }\n":
@@ -824,8 +826,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Room on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    spaceId {\n      slug\n      spaceType\n    }\n    accessStatus\n    participantCount\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n  }\n",
-): (typeof documents)["\n  fragment Room on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    spaceId {\n      slug\n      spaceType\n    }\n    accessStatus\n    participantCount\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n  }\n"];
+  source: "\n  fragment Room on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    spaceId {\n      slug\n      spaceType\n      discoveryImage\n    }\n    accessStatus\n    participantCount\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n  }\n",
+): (typeof documents)["\n  fragment Room on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    spaceId {\n      slug\n      spaceType\n      discoveryImage\n    }\n    accessStatus\n    participantCount\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -862,6 +864,12 @@ export function gql(
 export function gql(
   source: "\n  mutation CreateRoom($data: CreateNewSpaceRoom!) {\n    createNewSpaceRoom(input: $data) {\n      ...Room\n    }\n  }\n",
 ): (typeof documents)["\n  mutation CreateRoom($data: CreateNewSpaceRoom!) {\n    createNewSpaceRoom(input: $data) {\n      ...Room\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation DeleteSpaceRoom($input: GetSpaceRoomByIdInput!) {\n    deleteSpaceRoom(input: $input)\n  }\n",
+): (typeof documents)["\n  mutation DeleteSpaceRoom($input: GetSpaceRoomByIdInput!) {\n    deleteSpaceRoom(input: $input)\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

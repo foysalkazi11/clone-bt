@@ -271,6 +271,17 @@ const SpaceThread = ({
             src={banner}
             alt="Hero Image"
             className={styles.feed__hero}
+            onLoads={(img) => {
+              if (img) {
+                img.src = banner;
+                img.style.display = "block";
+              }
+            }}
+            onErrors={(img) => {
+              if (img) {
+                img.style.display = "none";
+              }
+            }}
           />
         </div>
       )}

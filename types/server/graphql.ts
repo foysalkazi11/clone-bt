@@ -1577,6 +1577,7 @@ export type NewInviteInput = {
   email?: InputMaybe<Scalars["String"]["input"]>;
   inviteType: InviteType;
   mediaVersionId?: InputMaybe<Scalars["String"]["input"]>;
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
   message?: InputMaybe<Scalars["String"]["input"]>;
   role?: InputMaybe<RoleType>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
@@ -5986,6 +5987,7 @@ export type RoomFragment = {
     __typename?: "BasicSpace";
     slug: string;
     spaceType: string;
+    discoveryImage?: string | null;
   } | null;
   hubSettingInfo?: {
     __typename?: "HubSettingPopulated";
@@ -6031,6 +6033,7 @@ export type GetAllRoomsQuery = {
       __typename?: "BasicSpace";
       slug: string;
       spaceType: string;
+      discoveryImage?: string | null;
     } | null;
     hubSettingInfo?: {
       __typename?: "HubSettingPopulated";
@@ -6140,12 +6143,22 @@ export type CreateRoomMutation = {
       __typename?: "BasicSpace";
       slug: string;
       spaceType: string;
+      discoveryImage?: string | null;
     } | null;
     hubSettingInfo?: {
       __typename?: "HubSettingPopulated";
       settings: { __typename?: "HubSetting"; spaceAccess: SpaceAccessEnum };
     } | null;
   };
+};
+
+export type DeleteSpaceRoomMutationVariables = Exact<{
+  input: GetSpaceRoomByIdInput;
+}>;
+
+export type DeleteSpaceRoomMutation = {
+  __typename?: "Mutation";
+  deleteSpaceRoom: string;
 };
 
 export type TogglePinMessageMutationVariables = Exact<{
@@ -11476,6 +11489,10 @@ export const RoomFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
                 { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "discoveryImage" },
+                },
               ],
             },
           },
@@ -21547,6 +21564,10 @@ export const GetAllRoomsDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
                 { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "discoveryImage" },
+                },
               ],
             },
           },
@@ -21962,6 +21983,10 @@ export const CreateRoomDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
                 { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "discoveryImage" },
+                },
               ],
             },
           },
@@ -21994,6 +22019,54 @@ export const CreateRoomDocument = {
     },
   ],
 } as unknown as DocumentNode<CreateRoomMutation, CreateRoomMutationVariables>;
+export const DeleteSpaceRoomDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "DeleteSpaceRoom" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetSpaceRoomByIdInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "deleteSpaceRoom" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  DeleteSpaceRoomMutation,
+  DeleteSpaceRoomMutationVariables
+>;
 export const TogglePinMessageDocument = {
   kind: "Document",
   definitions: [
