@@ -21,6 +21,10 @@ import {
   faPenToSquare,
   faTrash,
   faCalendarClock,
+  faCopy,
+  faCalendarLinesPen,
+  faPenRuler,
+  faCalendarCircleMinus,
 } from "@fortawesome/pro-light-svg-icons";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { MeetupPanel } from "../../page";
@@ -40,6 +44,7 @@ import { calculateTimeDuration } from "utils/date/calculateTimeDuration";
 import { useMeetupContext } from "context/Meetup.context";
 import { addMinutes, format } from "date-fns";
 import { useToRemoveMeetupAndStream } from "hooks/api/meetup/useToCreateNewMeetup";
+import { fa } from "intl-tel-input/i18n";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -218,11 +223,12 @@ const SingleMeetup = ({
   const isRoom = room !== "room";
   const handleRemoveMeetup = useToRemoveMeetupAndStream();
 
-  const menu: TMenu[] = useMemo(
-    () => [
+  const menu: TMenu[] = useMemo(() => {
+    let menuArray: TMenu[] = [];
+    menuArray = [
       {
         title: "Edit",
-        icon: faPenToSquare,
+        icon: faCalendarLinesPen,
         handler: () => {
           updateEditMeetupId(meetup?.id || "");
           if (meetup.type === AVMeetupType.Meeting) {
@@ -233,22 +239,48 @@ const SingleMeetup = ({
           }
         },
       },
+
       {
         title: "Delete",
-        icon: faTrash,
+        icon: faCalendarCircleMinus,
         handler: () => {
           handleRemoveMeetup((meetup?.id as string) || "");
         },
       },
-    ],
-    [
-      changePanel,
-      handleRemoveMeetup,
-      meetup?.id,
-      meetup.type,
-      updateEditMeetupId,
-    ],
-  );
+      {
+        title: "Copy Link",
+        icon: faCopy,
+        handler: () => {
+          const meetupLink =
+            window.location.origin +
+            window.location.pathname +
+            `/${meetup.id}/stream`;
+          navigator.clipboard
+            .writeText(meetupLink)
+            .then(() => {})
+            .catch(() => {});
+        },
+      },
+    ];
+    //http://localhost:3000/blending/kazi's-space/meetups/67604c64e81dd966d2b397d5/stream
+    if (meetup.type === AVMeetupType.ScheduledMeeting) {
+      menuArray.push({
+        title: "Setup",
+        icon: faPenRuler,
+        // handler: () => {
+        //   handleRemoveMeetup((meetup?.id as string) || "");
+        // },
+      });
+    }
+
+    return menuArray;
+  }, [
+    changePanel,
+    handleRemoveMeetup,
+    meetup?.id,
+    meetup.type,
+    updateEditMeetupId,
+  ]);
 
   const handleRedirectMirrorPage = React.useCallback(
     (mirrorId: string, spaceId: string) => {
@@ -269,7 +301,7 @@ const SingleMeetup = ({
     <div className={styles.meetup}>
       <div className="flex ai-center jc-between">
         <h3 className={styles.meetup__title}>{meetup?.title}</h3>
-        <Menu items={menu}>
+        <Menu items={menu} placement="bottom-start">
           <IconButton size={32} icon={faEllipsisV} />
         </Menu>
       </div>

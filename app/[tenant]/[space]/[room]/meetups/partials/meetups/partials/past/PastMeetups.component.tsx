@@ -1,12 +1,16 @@
 import { useParams, usePathname } from "next/navigation";
-import React from "react";
+import React, { useMemo } from "react";
 import styles from "./PastMeetups.module.scss";
 import {
+  faCalendarCircleMinus,
+  faCalendarClock,
   faCalendarDay,
   faCalendarDays,
   faCameraWeb,
   faCirclePlay,
   faCommentLines,
+  faEllipsisV,
+  faEye,
 } from "@fortawesome/pro-light-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import {
@@ -26,6 +30,9 @@ import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { useToRemoveMeetupAndStream } from "hooks/api/meetup/useToCreateNewMeetup";
 
 const PastMeetups = () => {
   const { space, room } = useParams();
@@ -36,6 +43,7 @@ const PastMeetups = () => {
   const pathName = usePathname();
   const navigation = useNavigation();
   const isRoom = room !== "room";
+  const handleRemoveMeetup = useToRemoveMeetupAndStream();
 
   const { data, loading, fetchMore, subscribeToMore } = useSpaceMessage(
     {
@@ -110,6 +118,70 @@ const PastMeetups = () => {
     }
   };
 
+  const renderMenu = (message: Message) => {
+    const { meetInfo, senderInfo } = message;
+
+    let menuArray: TMenu[] = [];
+    menuArray = [
+      {
+        title: "View",
+        icon: faEye,
+        handler: () => navigateToStream(message),
+      },
+      {
+        title: "Reschedule",
+        icon: faCalendarClock,
+      },
+      {
+        title: "Delete",
+        icon: faCalendarCircleMinus,
+        handler: () => {
+          handleRemoveMeetup((meetInfo?.meetId as string) || "");
+        },
+      },
+    ];
+    // if (meetInfo?.meetupType === MeetupTypeEnum.Meeting) {
+    //   menuArray.push({
+    //     title: "Reschedule",
+    //     icon: faCalendarClock,
+    //   });
+    // }
+
+    return (
+      <Menu items={menuArray} placement="bottom-start">
+        <IconButton size={32} icon={faEllipsisV} />
+      </Menu>
+    );
+  };
+
+  const menu: TMenu[] = useMemo(() => {
+    let menuArray: TMenu[] = [];
+    menuArray = [
+      {
+        title: "View",
+        icon: faEye,
+        handler: () => {},
+      },
+
+      {
+        title: "Reschedule",
+        icon: faCalendarClock,
+        // handler: () => {
+        //   handleRemoveMeetup((meetup?.id as string) || "");
+        // },
+      },
+      {
+        title: "Delete",
+        icon: faCalendarCircleMinus,
+        // handler: () => {
+        //   handleRemoveMeetup((meetup?.id as string) || "");
+        // },
+      },
+    ];
+
+    return menuArray;
+  }, []);
+
   return (
     <>
       <div id="bottom" ref={bottomRef} />
@@ -121,17 +193,20 @@ const PastMeetups = () => {
           const { meetInfo } = meet;
           return (
             <div key={meet?._id} className={styles.meetup}>
-              <div className="d-flex ai-center gap-5 pb-10">
-                <Icon
-                  icon={meetIcon(meetInfo?.meetupType as MeetupTypeEnum)}
-                  color="primary"
-                />
-                <h3
-                  onClick={() => navigateToStream(meet)}
-                  className={styles.meetup__title}
-                >
-                  {meetInfo?.name}
-                </h3>{" "}
+              <div className="d-flex ai-center jc-between">
+                <div className="d-flex ai-center gap-5 pb-10">
+                  <Icon
+                    icon={meetIcon(meetInfo?.meetupType as MeetupTypeEnum)}
+                    color="primary"
+                  />
+                  <h3
+                    onClick={() => navigateToStream(meet)}
+                    className={styles.meetup__title}
+                  >
+                    {meetInfo?.name}
+                  </h3>{" "}
+                </div>
+                {renderMenu(meet)}
               </div>
 
               <p>{meetInfo?.description}</p>

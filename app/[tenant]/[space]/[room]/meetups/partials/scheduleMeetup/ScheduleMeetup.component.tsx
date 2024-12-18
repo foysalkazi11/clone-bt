@@ -247,9 +247,10 @@ const ScheduleMeetup = ({
         time: startTime,
         duration: `${duration}`,
         recurring: reoccurringInterval,
-        daysInterval: `${recurrence?.intervalCount}`
-          ? `${recurrence?.intervalCount}`
-          : "",
+        daysInterval:
+          recurrence?.intervalCount === -1 || null
+            ? ""
+            : `${recurrence?.intervalCount}`,
       };
       if (recurring) {
         const { date: endTime } = separateDateAndTime(
