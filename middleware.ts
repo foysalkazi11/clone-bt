@@ -98,12 +98,14 @@ const GLOBAL_AUTH_PAGES = [
   `/account/register`,
   `/account/verification`,
 ];
+
 // To handle only global protected pages here we would only have email and token not tenant specific info
 const GLOBAL_PROTECTED_PAGES = [
   "/account/dashboard",
   "/account/complete-profile",
   `/integration/notion`,
   `/integration/google-drive`,
+  `/integration/auth`,
 ];
 
 // To handle only tenant specific auth pages
