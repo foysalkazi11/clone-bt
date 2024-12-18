@@ -191,7 +191,7 @@ const ContentList = (props: ContentListProps) => {
                       navigate.toSpace(
                         {
                           page: "archive",
-                          extension: [params?.archiveId, "details", _id],
+                          extension: [params?.archiveId, "details", entity._id],
                           queryParams: paramsMediaId
                             ? {
                                 [SearchParams.MEDIA_ID]: paramsMediaId,

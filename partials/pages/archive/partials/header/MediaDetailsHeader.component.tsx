@@ -2,6 +2,7 @@ import React from "react";
 import styles from "./MediaDetailsHeader.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import { faLock } from "@fortawesome/pro-solid-svg-icons";
 
 type MediaDetailsHeaderProps = {
   icon: string;
@@ -9,6 +10,7 @@ type MediaDetailsHeaderProps = {
   thumbnail: string;
   userName: string;
   userImage: string;
+  isPrivate?: boolean;
 };
 const MediaDetailsHeader = ({
   icon,
@@ -16,6 +18,7 @@ const MediaDetailsHeader = ({
   thumbnail,
   userImage,
   userName,
+  isPrivate,
 }: MediaDetailsHeaderProps) => {
   return (
     <div className={styles.headerContainer}>
@@ -26,6 +29,9 @@ const MediaDetailsHeader = ({
             className={`${styles.headerContainer__mediaHeaderTitle} truncate line-clamp-two`}
           >
             {name || "The Title of media"}
+            {isPrivate && (
+              <Icon icon={faLock} size={12} className="ml-10" color="gray" />
+            )}
           </h6>
         </div>
         <div className={styles.headerContainer__mediaHeader}>

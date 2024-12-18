@@ -78,14 +78,13 @@ import { useTenant } from "context/Tenant.context";
 
 type TList = SearchMessageQuery["listMessagesForSpace"]["items"][number];
 interface ThreadHeaderProps {
-  isAdmin?: boolean;
   users?: ChatFragment["userList"];
   memberName: string;
   isSearchEnabled?: boolean;
 }
 
 const ThreadHeader = (props: ThreadHeaderProps) => {
-  const { isAdmin, users, memberName, isSearchEnabled = true } = props;
+  const { users, memberName, isSearchEnabled = true } = props;
   // console.log({ users, memberName });
 
   const router = useRouter();
@@ -93,7 +92,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   const { id: userId } = useUser();
   const pathName = usePathname();
   const { isHome, space, id: spaceId } = useSpace();
-  const { name, roomSlug, isRoom, isPrivate: isRoomPrivate } = useRoom();
+  const { name, roomSlug, isRoom, hubSettingInfo } = useRoom();
   const [searchTerm, setSearchTerm] = useState("");
   const [showSuggestionBox, setShowSuggestionBox] = useState(false);
   const debounceValue = useDebounce(searchTerm, 300);
@@ -297,7 +296,8 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
       return {
         headline: name,
         icon: faDoorOpen,
-        isPrivate: isRoomPrivate,
+        isPrivate:
+          hubSettingInfo?.settings.spaceAccess === SpaceAccessEnum.Private,
         onGoBack: () =>
           router.push(
             navigation.toSpace(
