@@ -174,7 +174,7 @@ const documents = {
     types.RequestsDocument,
   "\n  fragment Room on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    spaceId {\n      slug\n      spaceType\n      discoveryImage\n    }\n    accessStatus\n    participantCount\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n  }\n":
     types.RoomFragmentDoc,
-  "\n  fragment RoomDetails on SpaceRoomPopulated {\n     _id\n      slug\n      name\n      description\n      isPrivate\n    roomImage {\n      hash\n      url\n    }\n    discoveryImage\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n":
+  "\n  fragment RoomDetails on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    isPrivate\n    roomImage {\n      hash\n      url\n    }\n    discoveryImage\n    spaceId {\n      slug\n      spaceType\n    }\n    roomAccess\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n  }\n":
     types.RoomDetailsFragmentDoc,
   "\n  query GetAllRooms($input: GetAllSpaceRoomInput!) {\n    getAllSpaceRooms(input: $input) {\n      ...Room\n    }\n  }\n":
     types.GetAllRoomsDocument,
@@ -832,8 +832,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment RoomDetails on SpaceRoomPopulated {\n     _id\n      slug\n      name\n      description\n      isPrivate\n    roomImage {\n      hash\n      url\n    }\n    discoveryImage\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n",
-): (typeof documents)["\n  fragment RoomDetails on SpaceRoomPopulated {\n     _id\n      slug\n      name\n      description\n      isPrivate\n    roomImage {\n      hash\n      url\n    }\n    discoveryImage\n    spaceId {\n      slug\n      spaceType\n    }\n  }\n"];
+  source: "\n  fragment RoomDetails on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    isPrivate\n    roomImage {\n      hash\n      url\n    }\n    discoveryImage\n    spaceId {\n      slug\n      spaceType\n    }\n    roomAccess\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n  }\n",
+): (typeof documents)["\n  fragment RoomDetails on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    isPrivate\n    roomImage {\n      hash\n      url\n    }\n    discoveryImage\n    spaceId {\n      slug\n      spaceType\n    }\n    roomAccess\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

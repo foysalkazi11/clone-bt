@@ -15,12 +15,13 @@ import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import MediaDetailsHeader from "../partials/header/MediaDetailsHeader.component";
 import Tag from "../partials/tag/Tag.component";
+import { SpaceAccessEnum } from "@type/graphql";
 
 const ContentDetails = ({ params, searchParams }: PageProps) => {
   const { archiveId, mediaId } = params;
   const router = useRouter();
   const { toSpace } = useNavigation();
-  const { media, thumbnail, icon, userName, userImage, data, loading } =
+  const { media, mediaVersion, thumbnail, icon, userName, userImage } =
     useGetAMediaData(mediaId);
   const isRoom = params?.room !== "room";
   const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
@@ -86,6 +87,7 @@ const ContentDetails = ({ params, searchParams }: PageProps) => {
           name={media?.name || ""}
           userImage={userImage || ""}
           userName={userName || ""}
+          isPrivate={mediaVersion?.access === SpaceAccessEnum.Private}
         />
         <div className={styles.mediaDetailsContainer}>
           <div>

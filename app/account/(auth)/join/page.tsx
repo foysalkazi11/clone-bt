@@ -57,7 +57,8 @@ const JoinBigtopa = () => {
   };
   return (
     <div className={styles.page}>
-      <main className={styles.page__main}>
+      <h2 className={styles.page__headline}>Sign In to your BigTopa Account</h2>
+      <div className={styles.page__main}>
         <div className={styles.form}>
           <h2 className={styles.form__title}>Sign In</h2>
           <div className={styles.form__social}>
@@ -128,7 +129,7 @@ const JoinBigtopa = () => {
           <p>Start your journey under the Big Top!</p>
           <Link href="/account/register">Sign Up</Link>
         </div>
-      </main>
+      </div>
     </div>
   );
 };

@@ -104,6 +104,10 @@ const ArchiveList = (
         title={shelf?.archiveName}
         onCustomBack={isEdit ? () => setIsEdit(false) : null}
         hasSearch={true}
+        isPrivate={
+          shelfdata?.getASpaceArchiveById.settings.archiveAccess ===
+          SpaceAccessEnum.Private
+        }
         searchboxProps={{
           value: searchTerm,
           onChange: (e) => setSearchTerm(e.target.value.trim()),

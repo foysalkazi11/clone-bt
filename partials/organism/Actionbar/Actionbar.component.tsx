@@ -1,11 +1,10 @@
-import { faArrowLeft, faSearch } from "@fortawesome/pro-regular-svg-icons";
+import { faArrowLeft } from "@fortawesome/pro-regular-svg-icons";
 import React, { useMemo, useRef } from "react";
 
 import styles from "./Actionbar.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Link from "next/link";
-import { TSpaceType, SPACE_SETTINGS_MENU, LIBRARY_MENU } from "data/menu";
-import { useParams, usePathname, useRouter } from "next/navigation";
+import { SPACE_SETTINGS_MENU, LIBRARY_MENU } from "data/menu";
+import { usePathname, useRouter } from "next/navigation";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { usePanel } from "context/Panel.context";
@@ -13,10 +12,13 @@ import Searchbox, {
   SearchboxProps,
 } from "@atomic/molecules/Searchbox/Searchbox.component";
 import { useSpace } from "context/Space.context";
+import { faLock } from "@fortawesome/pro-solid-svg-icons";
 
 type ActionbarProps = React.ComponentPropsWithRef<"header"> & {
   /** To control the header for formview */
   isForm?: boolean;
+  /** To show the private indicator */
+  isPrivate?: boolean;
   title?: string;
   image?: string;
   hasSearch?: boolean;
@@ -40,6 +42,7 @@ const Actionbar = (props: ActionbarProps) => {
     onCustomBack,
     hasSearch,
     isForm,
+    isPrivate,
     className,
     ...rest
   } = props;
@@ -94,6 +97,9 @@ const Actionbar = (props: ActionbarProps) => {
             ))}
           {image && <img src={image} alt="logo" width={32} className="mr-10" />}
           {title}
+          {isPrivate && (
+            <Icon icon={faLock} size={12} className="ml-10" color="gray" />
+          )}
         </h2>
         {hasSearch && <Searchbox {...props?.searchboxProps} />}
       </div>

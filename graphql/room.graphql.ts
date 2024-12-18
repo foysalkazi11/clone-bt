@@ -23,11 +23,11 @@ export const ROOM_FRAGMENT = gql(`
 
 export const ROOM_FRAGMENT_DETAILS = gql(`
   fragment RoomDetails on SpaceRoomPopulated {
-     _id
-      slug
-      name
-      description
-      isPrivate
+    _id
+    slug
+    name
+    description
+    isPrivate
     roomImage {
       hash
       url
@@ -36,6 +36,12 @@ export const ROOM_FRAGMENT_DETAILS = gql(`
     spaceId {
       slug
       spaceType
+    }
+    roomAccess
+    hubSettingInfo {
+      settings {
+        spaceAccess
+      }
     }
   }
 `);

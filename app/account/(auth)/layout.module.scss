@@ -1,0 +1,32 @@
+.wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background-color: var(--background-light);
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 120rem;
+    width: 100%;
+    // background-color: red;
+  }
+  &__logo {
+    height: 12rem;
+    width: 12rem;
+  }
+  header,
+  footer {
+    height: 15rem;
+  }
+  header {
+    margin-bottom: 2rem;
+  }
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 60rem;
+  }
+}

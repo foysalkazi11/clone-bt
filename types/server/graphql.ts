@@ -6003,6 +6003,7 @@ export type RoomDetailsFragment = {
   description?: string | null;
   isPrivate?: boolean | null;
   discoveryImage?: string | null;
+  roomAccess?: SpaceAccessEnum | null;
   roomImage?: {
     __typename?: "ImageWithHash";
     hash?: string | null;
@@ -6012,6 +6013,10 @@ export type RoomDetailsFragment = {
     __typename?: "BasicSpace";
     slug: string;
     spaceType: string;
+  } | null;
+  hubSettingInfo?: {
+    __typename?: "HubSettingPopulated";
+    settings: { __typename?: "HubSetting"; spaceAccess: SpaceAccessEnum };
   } | null;
 };
 
@@ -6056,6 +6061,7 @@ export type GetSpaceRoomByIdQuery = {
     description?: string | null;
     isPrivate?: boolean | null;
     discoveryImage?: string | null;
+    roomAccess?: SpaceAccessEnum | null;
     roomImage?: {
       __typename?: "ImageWithHash";
       hash?: string | null;
@@ -6065,6 +6071,10 @@ export type GetSpaceRoomByIdQuery = {
       __typename?: "BasicSpace";
       slug: string;
       spaceType: string;
+    } | null;
+    hubSettingInfo?: {
+      __typename?: "HubSettingPopulated";
+      settings: { __typename?: "HubSetting"; spaceAccess: SpaceAccessEnum };
     } | null;
   };
 };
@@ -6083,6 +6093,7 @@ export type EditASpaceRoomMutation = {
     description?: string | null;
     isPrivate?: boolean | null;
     discoveryImage?: string | null;
+    roomAccess?: SpaceAccessEnum | null;
     roomImage?: {
       __typename?: "ImageWithHash";
       hash?: string | null;
@@ -6092,6 +6103,10 @@ export type EditASpaceRoomMutation = {
       __typename?: "BasicSpace";
       slug: string;
       spaceType: string;
+    } | null;
+    hubSettingInfo?: {
+      __typename?: "HubSettingPopulated";
+      settings: { __typename?: "HubSetting"; spaceAccess: SpaceAccessEnum };
     } | null;
   };
 };
@@ -11563,6 +11578,29 @@ export const RoomDetailsFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
                 { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "roomAccess" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "hubSettingInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "settings" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaceAccess" },
+                      },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -21690,6 +21728,29 @@ export const GetSpaceRoomByIdDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "roomAccess" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "hubSettingInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "settings" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaceAccess" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
         ],
       },
     },
@@ -21785,6 +21846,29 @@ export const EditASpaceRoomDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
                 { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "roomAccess" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "hubSettingInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "settings" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaceAccess" },
+                      },
+                    ],
+                  },
+                },
               ],
             },
           },
