@@ -13,8 +13,7 @@ import routes from "routes";
 import Link from "next/link";
 import { useQuery } from "@apollo/client";
 import { GET_ALL_INSTALLED_APPS } from "@graphql/apps.graphql";
-import Menu from "@atomic/atoms/Menu/Menu.component";
-import { faEllipsisV } from "@fortawesome/pro-light-svg-icons";
+import { faAdd } from "@fortawesome/pro-solid-svg-icons";
 
 const AppsPage = ({ params }: { params: Params }) => {
   const navigation = useNavigation();
@@ -35,7 +34,15 @@ const AppsPage = ({ params }: { params: Params }) => {
   return (
     <Fragment>
       <Actionbar title="Apps">
-        <Menu
+        <Link
+          href={navigation.toSpace({
+            page: routes.library.apps,
+            extension: ["manage-apps"],
+          })}
+        >
+          <IconButton icon={faAdd} variant="outline" className="mr-5" />
+        </Link>
+        {/* <Menu
           items={[
             {
               title: "Manage Apps",
@@ -48,7 +55,7 @@ const AppsPage = ({ params }: { params: Params }) => {
           ]}
         >
           <IconButton icon={faEllipsisV} variant="outline" className="mr-5" />
-        </Menu>
+        </Menu> */}
       </Actionbar>
       <section className={styles.container}>
         <header className={styles.actions}>

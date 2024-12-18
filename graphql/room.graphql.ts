@@ -9,6 +9,7 @@ export const ROOM_FRAGMENT = gql(`
     spaceId {
       slug
       spaceType
+      discoveryImage
     }
     accessStatus
     participantCount
@@ -89,5 +90,11 @@ export const CREATE_ROOM = gql(`
     createNewSpaceRoom(input: $data) {
       ...Room
     }
+  }
+`);
+
+export const DELETE_ROOM = gql(`
+  mutation DeleteSpaceRoom($input: GetSpaceRoomByIdInput!) {
+    deleteSpaceRoom(input: $input)
   }
 `);

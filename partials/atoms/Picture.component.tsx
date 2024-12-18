@@ -1,7 +1,11 @@
 import React, { useRef, useEffect, InputHTMLAttributes } from "react";
 
-const Picture: React.FC<InputHTMLAttributes<HTMLImageElement>> = (props) => {
-  const { src, alt, ...imgProps } = props;
+interface PictureProps extends InputHTMLAttributes<HTMLImageElement> {
+  onLoads?: (el: HTMLImageElement | null) => void;
+  onErrors?: (el: HTMLImageElement | null) => void;
+}
+const Picture = (props: PictureProps) => {
+  const { src, alt, onLoads, onErrors, ...imgProps } = props;
   const imgRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
@@ -11,23 +15,18 @@ const Picture: React.FC<InputHTMLAttributes<HTMLImageElement>> = (props) => {
     img.src = src;
 
     img.onload = () => {
-      if (imgRef.current) {
-        imgRef.current.src = src;
-        imgRef.current.style.display = "block";
-      }
+      onLoads && onLoads(imgRef.current);
     };
 
     img.onerror = () => {
-      if (imgRef.current) {
-        imgRef.current.style.display = "none";
-      }
+      onErrors && onErrors(imgRef.current);
     };
 
     return () => {
       img.onload = null;
       img.onerror = null;
     };
-  }, [src]);
+  }, [onErrors, onLoads, src]);
 
   if (!src) return null;
 

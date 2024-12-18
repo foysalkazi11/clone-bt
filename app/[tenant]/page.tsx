@@ -94,7 +94,7 @@ const Space = ({ params }: PageProps) => {
                   type="checkbox"
                   className={styles.customCheckbox}
                   id="customCheckbox"
-                  checked={theme == "light"}
+                  checked={theme == "dark"}
                   onChange={toggleTheme}
                 />
                 <label htmlFor="customCheckbox" className={styles.customLabel}>
@@ -151,8 +151,8 @@ const Space = ({ params }: PageProps) => {
                   loading={userSpacesLoading || globalSpacesLoading}
                   spaces={
                     existInTenant
-                      ? userSpaces?.getAllSpaces.spaces ?? []
-                      : globalSpaces?.getAllSpacesGlobal.spaces ?? []
+                      ? (userSpaces?.getAllSpaces.spaces ?? [])
+                      : (globalSpaces?.getAllSpacesGlobal.spaces ?? [])
                   }
                 />
               </CarouselContainer>
