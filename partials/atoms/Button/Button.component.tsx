@@ -14,7 +14,7 @@ interface ButtonProps extends InputHTMLAttributes<HTMLButtonElement> {
 const Button: React.FC<ButtonProps> = (props) => {
   let {
     variant,
-    color,
+    color = "",
     width,
     fullWidth,
     className,

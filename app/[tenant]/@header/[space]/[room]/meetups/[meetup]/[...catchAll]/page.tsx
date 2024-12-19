@@ -316,6 +316,7 @@ const useTimeTracker = (startTime: Date) => {
     new Date(now),
     new Date(startTime),
   );
+  //const duration = `${Math.floor(elapsedSeconds / 3600)} : ${Math.floor((elapsedSeconds % 3600) / 60)} : ${elapsedSeconds % 60}`;
   // Format the duration with leading zeros
   const hours = Math.floor(elapsedSeconds / 3600)
     .toString()
