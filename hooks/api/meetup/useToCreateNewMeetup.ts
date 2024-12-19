@@ -60,11 +60,19 @@ export const useToRemoveMeetupAndStream = () => {
   const [removeAMeetForStream] = useMutation(REMOVE_A_MEET_FOR_STREAM);
   const { service } = useMeetup();
 
-  const handleRemoveMeetup = async (meetupId: string) => {
+  const handleRemoveMeetup = async (
+    meetupId: string,
+    messageId: string = "",
+  ) => {
     if (!service) throw new Error("Unable to remove meetup ");
     try {
       await service.deleteMeetup(meetupId);
-      await removeAMeetForStream({ variables: { meetId: meetupId } });
+      await removeAMeetForStream({
+        variables: { meetId: meetupId },
+        update(cache, { data }) {
+          cache.evict({ id: `Message:${messageId}` });
+        },
+      });
       notification("success", "Meetup remove successfully");
     } catch (error: any) {
       notification("error", "Failed to remove meetup");

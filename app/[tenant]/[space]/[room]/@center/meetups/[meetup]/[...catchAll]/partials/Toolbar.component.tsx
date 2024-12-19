@@ -126,18 +126,13 @@ const Toolbar = () => {
     () => currentMeetups?.findMeetup(meetupId),
     [currentMeetups, meetupId],
   );
-  //console.log({ toolBarUserInfo: participantState.userInfo });
+  console.log({
+    toolBarPush: participantState.isPaused,
+    toolBarIsPreview: state.isPreviewActive,
+  });
   //console.log({  });
   console.log({ currentMeetup });
   //console.log({ stateMeetup: state });
-
-  // console.log({
-  //   isMicrophoneEnabled: state.isMicrophoneEnabled,
-  //   isCameraEnabled: state.isCameraEnabled,
-  //   isScreenShareEnabled: state.isScreenShared,
-  //   localParticipant: state.localParticipant,
-  //   remoteParticipant: state.remoteParticipant,
-  // });
 
   const leaveMeetup = React.useCallback(async () => {
     try {

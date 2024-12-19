@@ -89,8 +89,8 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
 
   // remove form selected user
   const handleRemoveSelectedUsers = (userInfo: UserProfile) => {
-    const updatedUsers = selectedUsers.filter(
-      (user) => user._id !== userInfo?._id,
+    const updatedUsers = selectedUsers.filter((user) =>
+      user._id ? user._id !== userInfo?._id : user.email !== userInfo?.email,
     );
     setSelectedUsers(updatedUsers);
   };
@@ -216,7 +216,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                           size={25}
                           iconSize={14}
                           icon={faPaperPlane}
-                          variant="gray"
+                          variant="secondaryLight"
                         />
                       )}
 
