@@ -2,22 +2,11 @@
 import { format } from "date-fns";
 import React from "react";
 import styles from "./page.module.scss";
-import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
-import Mirror from "@atomic/organism/mirror/Mirror.component";
 import { useMeetupContext } from "context/Meetup.context";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import {
-  faCalendar,
-  faCalendarDays,
-  faMagnifyingGlass,
-} from "@fortawesome/pro-regular-svg-icons";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { faCalendarDays } from "@fortawesome/pro-regular-svg-icons";
 import Button from "@atomic/atoms/Button/Button.component";
-import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import { faCircleChevronRight } from "@fortawesome/pro-regular-svg-icons";
-import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider";
-import Picked from "@atomic/organism/peek/Peek.component";
-import PeekProvider from "@av-meetup-react/contexts/peek/peek.provider";
+
 import { useTenant } from "context/Tenant.context";
 import { useAuthSession } from "hooks/api/useAuthSession";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
@@ -25,7 +14,6 @@ import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 const MeetupLanding = () => {
   const today = new Date();
   const formattedDate = format(today, "MMM d, yyyy");
-  const { meetupId, currentMeetups } = useMeetupContext();
   // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
   //   const currentMeetup = React.useMemo(
   //     () => currentMeetups?.findMeetup(meetupId),
@@ -38,8 +26,6 @@ const MeetupLanding = () => {
     //
   };
   const loading = false;
-  const { idTokenString } = useAuthSession();
-  const { slug: tenantId } = useTenant();
 
   return (
     <div className={styles.meetupLandingContainer}>
@@ -73,7 +59,7 @@ const MeetupLanding = () => {
           <Textarea label="Add Note" />
 
           <div className="d-flex ai-center jc-center gap-20 mt-20">
-            <Button variant="outlined" butSize="sm">
+            <Button variant="text" butSize="sm" color="default">
               Cancel
             </Button>
             <Button variant="contained" butSize="sm">

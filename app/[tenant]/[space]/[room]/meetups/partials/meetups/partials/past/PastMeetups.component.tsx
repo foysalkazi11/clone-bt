@@ -155,34 +155,6 @@ const PastMeetups = () => {
     );
   };
 
-  const menu: TMenu[] = useMemo(() => {
-    let menuArray: TMenu[] = [];
-    menuArray = [
-      {
-        title: "View",
-        icon: faEye,
-        handler: () => {},
-      },
-
-      {
-        title: "Reschedule",
-        icon: faCalendarClock,
-        // handler: () => {
-        //   handleRemoveMeetup((meetup?.id as string) || "");
-        // },
-      },
-      {
-        title: "Delete",
-        icon: faCalendarCircleMinus,
-        // handler: () => {
-        //   handleRemoveMeetup((meetup?.id as string) || "");
-        // },
-      },
-    ];
-
-    return menuArray;
-  }, []);
-
   return (
     <>
       <div id="bottom" ref={bottomRef} />

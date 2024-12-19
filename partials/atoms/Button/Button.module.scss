@@ -182,6 +182,28 @@
     border: 1px solid transparent;
   }
 }
+
+// Outline Buttons
+%btn-text {
+  @extend %btn;
+  // background-color: var(--background);
+  color: var(--foreground-dark);
+  border: 1px solid transparent;
+  // &:hover {
+  //   background-color: var(--background);
+  // }
+}
+.btn-text-primary {
+  @extend %btn-text;
+  color: var(--primary);
+}
+.btn-text-secondary {
+  @extend %btn-text;
+  color: var(--secondary);
+}
+.btn-text-default {
+  @extend %btn-text;
+}
 .lg {
   width: var(--large-button);
 }

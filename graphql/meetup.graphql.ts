@@ -123,6 +123,44 @@ export const GET_A_SCHEDULE_MEETUP_INVITE_LIST = gql(`
 			messageSeen
 			createdAt
 		}
+    scheduleMemberAcceptanceChart {
+      MAYBE
+      NO
+      WAITING
+      YES
+      invited
+    }
   }
+}
+`);
+export const CREATE_MEET_INVITE = gql(`
+ mutation CreateMeetInvite($input: CreateMeetInviteInput!) {
+  createMeetInvite(input: $input) {
+		_id
+		slug
+		meetId
+		scheduleMeetMembers {
+			userId{
+				_id
+				email
+				description
+				firstName
+				lastName
+				image
+				displayName
+				role
+			}
+			email
+			meetingJoinStatus
+			messageSeen
+			createdAt
+  }
+		scheduleMemberAcceptanceChart {
+			invited
+			YES
+			NO
+			MAYBE
+		}
+	}
 }
 `);
