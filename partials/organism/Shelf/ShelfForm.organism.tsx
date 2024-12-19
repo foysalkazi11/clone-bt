@@ -148,19 +148,23 @@ const ShelfForm = (props: ArchiveFormProps) => {
 
   return (
     <div className={styles.shelf}>
-      {hideModal && (
-        <IconButton
-          size={24}
-          iconSize={16}
-          variant="fade"
-          className={styles.shelf__close}
-          icon={faTimes}
-          onClick={hideModal}
-        />
-      )}
-      <h3 className={styles.shelf__title}>
-        {isEdit ? "Edit" : "Create"} Shelf
-      </h3>
+      <div className="d-flex ai-center jc-between mb-30">
+        <h3 className={styles.shelf__title}>
+          {isEdit ? "Edit" : "Create"} Shelf
+        </h3>
+
+        {hideModal && (
+          <IconButton
+            size={24}
+            iconSize={16}
+            variant="secondaryLight"
+            //className={styles.shelf__close}
+            icon={faTimes}
+            onClick={hideModal}
+          />
+        )}
+      </div>
+
       <FormProvider {...methods}>
         <Textfield label="Name" name="name" className="mb-20" />
         <Textarea label="Description" name="description" />
@@ -190,7 +194,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
           className={styles.shelf__btn}
           onClick={methods.handleSubmit(onCreate)}
         >
-          Save Shelf
+          Save
         </button>
       </FormProvider>
     </div>

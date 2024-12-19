@@ -137,7 +137,7 @@ const PastMeetups = () => {
         title: "Delete",
         icon: faCalendarCircleMinus,
         handler: () => {
-          handleRemoveMeetup((meetInfo?.meetId as string) || "");
+          handleRemoveMeetup(meetInfo?.meetId || "", message?._id || "");
         },
       },
     ];

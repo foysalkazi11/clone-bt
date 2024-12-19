@@ -48,7 +48,7 @@ const MeetupHeader = ({ params }: HeaderProps) => {
   );
   //console.log("running Meetups", currentMeetup);
   const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
-    useTimeTracker(currentMeetup?.startTime || new Date());
+    useTimeTracker(currentMeetup?.session?.startedAt || new Date());
 
   const timerMenu: TMenu[] = React.useMemo(() => {
     const menu = [
@@ -316,7 +316,15 @@ const useTimeTracker = (startTime: Date) => {
     new Date(now),
     new Date(startTime),
   );
-  const duration = `${Math.floor(elapsedSeconds / 3600)} : ${Math.floor((elapsedSeconds % 3600) / 60)} : ${elapsedSeconds % 60}`;
+  // Format the duration with leading zeros
+  const hours = Math.floor(elapsedSeconds / 3600)
+    .toString()
+    .padStart(2, "0");
+  const minutes = Math.floor((elapsedSeconds % 3600) / 60)
+    .toString()
+    .padStart(2, "0");
+  const seconds = (elapsedSeconds % 60).toString().padStart(2, "0");
+  const duration = `${hours}:${minutes}:${seconds}`;
 
   // Format the timer (counting up)
   const timer = format(addSeconds(new Date(0), timerSeconds), "mm:ss");

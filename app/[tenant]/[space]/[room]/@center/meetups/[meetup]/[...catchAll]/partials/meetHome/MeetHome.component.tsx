@@ -176,11 +176,16 @@ const ParticipantViewContainer = ({
   layoutMode = "normal",
 }: ParticipantViewContainerProps) => {
   const { state } = useMeetupParticipant();
-  const { service } = useMeetup();
+  const { service, state: meetupState } = useMeetup();
   const userInfo = state.participant?.metadata
     ? JSON.parse((state.participant?.metadata as string) || "")
     : {};
   const pathname = usePathname();
+  // console.log({
+  //   meetHomePush: state.isPaused,
+  //   meetHomePreview: meetupState.isPreviewActive,
+  // });
+
   // console.log("meetHomeUserInfo", state.userInfo);
 
   // React.useEffect(()=>{

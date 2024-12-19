@@ -10,6 +10,7 @@ import React from "react";
 import styles from "./MediaDetails.module.scss";
 import { useFormContext } from "react-hook-form";
 import Tag from "@atomic/atoms/Tag/Tag.component";
+import notification from "@atomic/atoms/Notification.component";
 
 const MediaDetailsForEdit = () => {
   const formContext = useFormContext();
@@ -17,7 +18,9 @@ const MediaDetailsForEdit = () => {
   const [uploadedFiles, setUploadedFiles] = React.useState<TFileInfo[]>([]);
 
   const addTag = () => {
-    const newTags = [...tagsWatch, formContext.getValues().tag];
+    const newTag = formContext.getValues().tag;
+    if (!newTag) return notification("warning", "No tag specified");
+    const newTags = [...tagsWatch, newTag];
     formContext.setValue("tags", newTags);
     formContext.setValue("tag", "");
   };
