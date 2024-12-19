@@ -430,11 +430,11 @@ const ScheduleMeetup = ({
           ? MeetUsersTypeEnum.SelectFromEntity
           : MeetUsersTypeEnum.EntityType,
         meetupType: MeetupTypeEnum.Meeting,
-        scheduleMeetMembers: participants?.map((user) => ({
-          userId: user?.id,
-          email: user?.email,
-          message: "",
-        })),
+        // scheduleMeetMembers: participants?.map((user) => ({
+        //   userId: user?.id,
+        //   email: user?.email,
+        //   message: "",
+        // })),
         meetStatus: MeetStatusEnum.Scheduled,
         isScheduleMeetup: true,
         scheduleMessageSetting:

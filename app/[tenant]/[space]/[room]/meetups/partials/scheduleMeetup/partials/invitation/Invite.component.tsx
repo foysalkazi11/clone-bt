@@ -14,11 +14,12 @@ import useUpdateMeetStream from "hooks/api/useUpdateMeetStatus";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
 import { MeetupUpdateInput } from "@av-meetup-core/types/meetup-input.types";
 import { useToUpdateMeetup } from "hooks/api/meetup/useToCreateNewMeetup";
-import { useLazyQuery } from "@apollo/client";
+import { useMutation } from "@apollo/client";
 import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
 import { useParams } from "next/navigation";
 import useDebounce from "hooks/useDebounce";
 import useToGetMentionList from "hooks/api/useToGetMentionList";
+import { CREATE_MEET_INVITE } from "@graphql/meetup.graphql";
 
 type InviteProps = {
   handleInviteSubmit: (value: any) => void;
@@ -46,6 +47,7 @@ const Invite = ({
   const [inputValue, setInputValue] = useState<string>(""); // Input value
   const debounceValue = useDebounce(inputValue, 300);
   const { data } = useToGetMentionList(debounceValue, true, "home");
+  const [handleMeetupInvite] = useMutation(CREATE_MEET_INVITE);
 
   useEffect(() => {
     if (editorRef.current) {
@@ -65,6 +67,8 @@ const Invite = ({
   ) => {
     //  handlePost(content, editId);
     //console.log(content, editId);
+    if (!selectedUsers.length)
+      return notification("error", "No users selected");
     if (!editMeetupId)
       return notification("error", "No meetup found for send invite");
 
@@ -88,13 +92,25 @@ const Invite = ({
           message: content.plainContent || "",
         })),
       };
-      await handleUpdateMeetupStream(
-        {
-          createEditMeetStream: inputEditStream,
-          editId: editMeetupId,
+      // await handleUpdateMeetupStream(
+      //   {
+      //     createEditMeetStream: inputEditStream,
+      //     editId: editMeetupId,
+      //   },
+      //   handleToUpdateCacheMessage,
+      // );
+      await handleMeetupInvite({
+        variables: {
+          input: {
+            meetId: editMeetupId,
+            scheduleMeetMembers: selectedUsers?.map((user) => ({
+              email: user?.email || "",
+              userId: user?._id,
+              message: content.plainContent || "",
+            })),
+          },
         },
-        handleToUpdateCacheMessage,
-      );
+      });
       setLoading(false);
       handleReset();
       setSelectedUsers([]);

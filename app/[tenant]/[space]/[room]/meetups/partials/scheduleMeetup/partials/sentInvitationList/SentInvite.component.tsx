@@ -158,8 +158,13 @@ const SentInvite = ({ editMeetupId = "" }: { editMeetupId?: string }) => {
     return {
       spaceInvites: data?.getAMeetInfo.scheduleMeetMembers,
       total: data?.getAMeetInfo.scheduleMeetMembers?.length,
+      scheduleMemberAcceptanceChart:
+        data?.getAMeetInfo.scheduleMemberAcceptanceChart,
     };
-  }, [data?.getAMeetInfo.scheduleMeetMembers]);
+  }, [
+    data?.getAMeetInfo.scheduleMeetMembers,
+    data?.getAMeetInfo.scheduleMemberAcceptanceChart,
+  ]);
 
   const table = useReactTable({
     data: invitees.spaceInvites || [],
@@ -184,30 +189,33 @@ const SentInvite = ({ editMeetupId = "" }: { editMeetupId?: string }) => {
   return (
     <div>
       <div className={styles.inviteInfoBar}>
-        <SmallInfoBox text="Invited" amount={10} />
+        <SmallInfoBox
+          text="Invited"
+          amount={invitees.scheduleMemberAcceptanceChart?.invited || 0}
+        />
         <div className="d-flex ai-center gap-20">
           <SmallInfoBox
             icon={faCircleCheck}
             text="Yes"
-            amount={7}
+            amount={invitees.scheduleMemberAcceptanceChart?.YES || 0}
             color="#22C55E"
           />
           <SmallInfoBox
             icon={faCircleQuestion}
             text="Maybe"
-            amount={0}
+            amount={invitees.scheduleMemberAcceptanceChart?.MAYBE || 0}
             color="#EBB611"
           />
           <SmallInfoBox
             icon={faCircleMinus}
             text="No"
-            amount={1}
+            amount={invitees.scheduleMemberAcceptanceChart?.NO || 0}
             color="#EF4444"
           />
           <SmallInfoBox
             icon={faHourglassStart}
             text="Waiting"
-            amount={2}
+            amount={invitees.scheduleMemberAcceptanceChart?.WAITING || 0}
             color="#707070"
           />
         </div>

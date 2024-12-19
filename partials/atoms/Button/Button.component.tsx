@@ -3,7 +3,7 @@ import styles from "./Button.module.scss";
 
 interface ButtonProps extends InputHTMLAttributes<HTMLButtonElement> {
   variant?: "text" | "contained" | "outlined";
-  color?: "primary" | "secondary" | "tertiary";
+  color?: "primary" | "secondary" | "tertiary" | "default";
   fullWidth?: boolean;
   width?: Size;
   align?: "center" | "left" | "right";
@@ -33,6 +33,9 @@ const Button: React.FC<ButtonProps> = (props) => {
       break;
     case "outlined":
       variantClass = "-outline";
+      break;
+    case "text":
+      variantClass = "-text";
       break;
     default:
       variantClass = "";
