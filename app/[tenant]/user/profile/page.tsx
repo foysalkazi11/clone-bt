@@ -241,7 +241,7 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
       <AdminHeader
         onClose={() => router.back()}
         middleIcon={faUserGear}
-        middleText="Pofile"
+        middleText="Profile"
       />
       <Hero />
       <div className="container">
