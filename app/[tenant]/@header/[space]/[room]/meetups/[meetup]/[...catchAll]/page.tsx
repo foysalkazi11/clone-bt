@@ -48,7 +48,11 @@ const MeetupHeader = ({ params }: HeaderProps) => {
   );
   //console.log("running Meetups", currentMeetup);
   const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
-    useTimeTracker(currentMeetup?.session?.startedAt || new Date());
+    useTimeTracker(
+      currentMeetup?.session?.startedAt ||
+        currentMeetup?.startTime ||
+        new Date(),
+    );
 
   const timerMenu: TMenu[] = React.useMemo(() => {
     const menu = [
