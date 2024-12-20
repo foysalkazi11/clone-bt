@@ -108,3 +108,23 @@ export const VIEW_ITEMS_IN_A_USER_GROUP = gql(`
   }
 }
 `);
+
+export const VIEW_USERS_WITHIN_GROUP = gql(`
+  query GroupMembers($input: ViewGroupItemsInput!) {
+    viewItemsInAUserGroup(input: $input) {
+      users {
+        _id
+        createdAt
+        displayName
+        email
+        firstName
+        image
+        lastName
+        location
+        phoneNumber
+        role
+      }
+      total
+    }
+  }
+`);

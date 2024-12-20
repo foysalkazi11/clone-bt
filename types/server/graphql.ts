@@ -529,6 +529,11 @@ export type CreateEditUser = {
   title?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type CreateMeetInviteInput = {
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
+  scheduleMeetMembers: Array<ScheduleMessageMemberInput>;
+};
+
 export type CreateNewChatInput = {
   chatHistory: ChatHistoryEnum;
   chatUserName?: InputMaybe<Scalars["String"]["input"]>;
@@ -1171,6 +1176,7 @@ export enum InviteStatusType {
 
 export enum InviteType {
   Media = "MEDIA",
+  Meet = "MEET",
   Room = "ROOM",
   Shelf = "SHELF",
   Space = "SPACE",
@@ -1374,13 +1380,19 @@ export type MeetForStreamInput = {
   receiverId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["ID"]["input"]>;
-  scheduleMeetMembers?: InputMaybe<Array<ScheduleMessageMemberInput>>;
   scheduleMessageSetting?: InputMaybe<ScheduleMessageSettingInput>;
   space: Scalars["String"]["input"];
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   tenant?: InputMaybe<Scalars["String"]["input"]>;
   tenantId?: InputMaybe<Scalars["ID"]["input"]>;
   users?: InputMaybe<Array<Scalars["String"]["input"]>>;
+};
+
+export type MeetInfoGlobalInput = {
+  email?: InputMaybe<Scalars["String"]["input"]>;
+  joinStatus?: InputMaybe<MeetingJoinStatusEnum>;
+  meetId: Scalars["String"]["input"];
+  userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export enum MeetStatusEnum {
@@ -2616,6 +2628,31 @@ export type ViewItemsInAUserGroupQuery = {
   };
 };
 
+export type GroupMembersQueryVariables = Exact<{
+  input: ViewGroupItemsInput;
+}>;
+
+export type GroupMembersQuery = {
+  __typename?: "Query";
+  viewItemsInAUserGroup: {
+    __typename?: "UserProfileWithPagination";
+    total: number;
+    users: Array<{
+      __typename?: "UserProfile";
+      _id: string;
+      createdAt?: any | null;
+      displayName: string;
+      email?: string | null;
+      firstName?: string | null;
+      image?: string | null;
+      lastName?: string | null;
+      location?: string | null;
+      phoneNumber?: string | null;
+      role?: RoleType | null;
+    }>;
+  };
+};
+
 export type GetAdminIdQueryVariables = Exact<{
   input: AdminChatReferenceContext;
 }>;
@@ -2709,6 +2746,16 @@ export type GetFavouriteStatusQueryVariables = Exact<{
 export type GetFavouriteStatusQuery = {
   __typename?: "Query";
   checkIfItemAddedToFavoriteList: boolean;
+};
+
+export type UserBasicFragment = {
+  __typename?: "UserProfile";
+  _id: string;
+  displayName: string;
+  firstName?: string | null;
+  email?: string | null;
+  lastName?: string | null;
+  role?: RoleType | null;
 };
 
 export type ContentFragment = {
@@ -10164,6 +10211,30 @@ export const BlogFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<BlogFragment, unknown>;
+export const UserBasicFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "UserBasic" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "UserProfile" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "displayName" } },
+          { kind: "Field", name: { kind: "Name", value: "firstName" } },
+          { kind: "Field", name: { kind: "Name", value: "email" } },
+          { kind: "Field", name: { kind: "Name", value: "lastName" } },
+          { kind: "Field", name: { kind: "Name", value: "role" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<UserBasicFragment, unknown>;
 export const ChatFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -14657,6 +14728,94 @@ export const ViewItemsInAUserGroupDocument = {
   ViewItemsInAUserGroupQuery,
   ViewItemsInAUserGroupQueryVariables
 >;
+export const GroupMembersDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GroupMembers" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "ViewGroupItemsInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "viewItemsInAUserGroup" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "users" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "createdAt" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "email" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "location" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "phoneNumber" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "role" } },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "total" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GroupMembersQuery, GroupMembersQueryVariables>;
 export const GetAdminIdDocument = {
   kind: "Document",
   definitions: [
