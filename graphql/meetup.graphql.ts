@@ -164,3 +164,18 @@ export const CREATE_MEET_INVITE = gql(`
 	}
 }
 `);
+export const GET_A_MEETUP_INFO_GLOBAL = gql(`
+query GetAMeetInfoGlobal($input: MeetInfoGlobalInput!) {
+  getAMeetInfoGlobal(input: $input) {
+    description
+    name
+    scheduleMeetMembers {
+      meetingJoinStatus
+      userId {
+        _id
+        email
+      }
+    }
+  }
+}
+`);

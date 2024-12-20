@@ -1,16 +1,8 @@
 import React, { useMemo, useState } from "react";
 import styles from "./SentInvite.module.scss";
-import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import {
-  faCircleUser,
-  faEllipsisVertical,
-  faPaperPlane,
-  faTrash,
-  IconDefinition,
-} from "@fortawesome/pro-light-svg-icons";
+import { IconDefinition } from "@fortawesome/pro-light-svg-icons";
 import { useQuery } from "@apollo/client";
-import { GET_SPACE_INVITE_INFO } from "@graphql/invited.graphql";
 import { useParams } from "next/navigation";
 import { useRoom } from "context/Room.context";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";

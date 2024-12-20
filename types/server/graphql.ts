@@ -1388,6 +1388,13 @@ export type MeetForStreamInput = {
   users?: InputMaybe<Array<Scalars["String"]["input"]>>;
 };
 
+export type MeetInfoGlobalInput = {
+  email?: InputMaybe<Scalars["String"]["input"]>;
+  joinStatus?: InputMaybe<MeetingJoinStatusEnum>;
+  meetId: Scalars["String"]["input"];
+  userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
 export enum MeetStatusEnum {
   Closed = "CLOSED",
   Created = "CREATED",
@@ -5286,6 +5293,28 @@ export type CreateMeetInviteMutation = {
       NO: number;
       MAYBE: number;
     } | null;
+  };
+};
+
+export type GetAMeetInfoGlobalQueryVariables = Exact<{
+  input: MeetInfoGlobalInput;
+}>;
+
+export type GetAMeetInfoGlobalQuery = {
+  __typename?: "Query";
+  getAMeetInfoGlobal: {
+    __typename?: "BasicMeetup";
+    description?: string | null;
+    name?: string | null;
+    scheduleMeetMembers?: Array<{
+      __typename?: "ScheduleMessageMemberType";
+      meetingJoinStatus?: MeetingJoinStatusEnum | null;
+      userId?: {
+        __typename?: "UserProfile";
+        _id: string;
+        email?: string | null;
+      } | null;
+    }> | null;
   };
 };
 
@@ -19554,6 +19583,91 @@ export const CreateMeetInviteDocument = {
 } as unknown as DocumentNode<
   CreateMeetInviteMutation,
   CreateMeetInviteMutationVariables
+>;
+export const GetAMeetInfoGlobalDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAMeetInfoGlobal" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "MeetInfoGlobalInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAMeetInfoGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "scheduleMeetMembers" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "meetingJoinStatus" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "userId" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "email" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetAMeetInfoGlobalQuery,
+  GetAMeetInfoGlobalQueryVariables
 >;
 export const MentionsDocument = {
   kind: "Document",
