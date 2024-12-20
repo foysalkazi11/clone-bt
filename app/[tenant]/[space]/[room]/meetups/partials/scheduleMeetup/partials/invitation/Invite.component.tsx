@@ -74,24 +74,24 @@ const Invite = ({
 
     try {
       setLoading(true);
-      const dataToSendForEdit: MeetupUpdateInput = {
-        participants: selectedUsers?.map((user) => ({
-          email: user?.email || "",
-          // _id: user?._id,
-          displayName: user?.displayName || [],
-          image: user?.image || "",
-        })),
-        id: editMeetupId,
-      };
-      await handleUpdateMeetup(dataToSendForEdit);
+      // const dataToSendForEdit: MeetupUpdateInput = {
+      //   participants: selectedUsers?.map((user) => ({
+      //     email: user?.email || "",
+      //     // _id: user?._id,
+      //     displayName: user?.displayName || [],
+      //     image: user?.image || "",
+      //   })),
+      //   id: editMeetupId,
+      // };
+      // await handleUpdateMeetup(dataToSendForEdit);
 
-      const inputEditStream: CreateEditMeetStreamInput = {
-        scheduleMeetMembers: selectedUsers?.map((user) => ({
-          email: user?.email || "",
-          userId: user?._id,
-          message: content.plainContent || "",
-        })),
-      };
+      // const inputEditStream: CreateEditMeetStreamInput = {
+      //   scheduleMeetMembers: selectedUsers?.map((user) => ({
+      //     email: user?.email || "",
+      //     userId: user?._id,
+      //     message: content.plainContent || "",
+      //   })),
+      // };
       // await handleUpdateMeetupStream(
       //   {
       //     createEditMeetStream: inputEditStream,

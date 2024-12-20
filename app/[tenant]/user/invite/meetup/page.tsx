@@ -1,6 +1,6 @@
 "use client";
 import { format } from "date-fns";
-import React from "react";
+import React, { useMemo } from "react";
 import styles from "./page.module.scss";
 import { useMeetupContext } from "context/Meetup.context";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -10,22 +10,72 @@ import Button from "@atomic/atoms/Button/Button.component";
 import { useTenant } from "context/Tenant.context";
 import { useAuthSession } from "hooks/api/useAuthSession";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
+import { useLazyQuery } from "@apollo/client";
+import { GET_A_MEETUP_INFO_GLOBAL } from "@graphql/meetup.graphql";
+import { useUser } from "context/Auth.context";
+import { useAuthMethod } from "context/Auth.context";
 
-const MeetupLanding = () => {
+const MeetupLanding = ({ searchParams, params }: PageProps) => {
   const today = new Date();
   const formattedDate = format(today, "MMM d, yyyy");
+  const { itk: token, email = "", meetupId = "", space = "" } = searchParams;
+
+  const [getAMeetupInfoGlobal] = useLazyQuery(GET_A_MEETUP_INFO_GLOBAL);
   // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
   //   const currentMeetup = React.useMemo(
   //     () => currentMeetups?.findMeetup(meetupId),
   //     [meetupId, currentMeetups],
   //   );
 
-  const handleJoinMeet = () => {
-    // TODO: Implement the join meetup logic
-    // handleJoinMeet();
-    //
-  };
-  const loading = false;
+  // const user = useUser();
+
+  // const authMethods = useAuthMethod();
+  // const isUser = useMemo(() => user?.id, [user?.id]);
+  // const isCurrentUser = useMemo(
+  //   () => user?.email === email,
+  //   [email, user?.email],
+  // );
+
+  // const renderLoggedInDifferentEmail = () => (
+  //   <InviteContainer>
+  //     {btnContainer(
+  //       handleSingOut,
+  //       false,
+  //       `You are logged in with a different email. Do you want to log out?`,
+  //       "Logout",
+  //     )}
+  //   </InviteContainer>
+  // );
+
+  // const loading = () => <Loader />;
+
+  // if (space) {
+  //   if (!isUser) {
+  //     loading();
+  //   }
+
+  //   if (user?.email && !isCurrentUser) {
+  //     return renderLoggedInDifferentEmail();
+  //   }
+
+  //   return (
+  //     <InviteContainer>
+  //       {btnContainer(
+  //         handleSpaceAccept,
+  //         loadingSpaceInvite,
+  //         `You are invited to join this "${space}" space under the "${tenant}" tenant.`,
+  //       )}
+  //     </InviteContainer>
+  //   );
+  // }
+
+  // if (!isUser) {
+  //   loading();
+  // }
+
+  // if (user?.email && !isCurrentUser) {
+  //   return renderLoggedInDifferentEmail();
+  // }
 
   return (
     <div className={styles.meetupLandingContainer}>
@@ -73,3 +123,22 @@ const MeetupLanding = () => {
 };
 
 export default MeetupLanding;
+
+type InviteContainerProps = {
+  children: React.ReactNode;
+};
+
+const InviteContainer = ({ children }: InviteContainerProps) => {
+  return (
+    <div className={styles.tenantInviteContainer}>
+      <div className={styles.tenantInviteContainer__content}>
+        <img
+          className={styles.tenantInviteContainer__logo}
+          src="/BigTopa_logo_with_name.svg"
+          alt="logo"
+        />
+        {children}
+      </div>
+    </div>
+  );
+};

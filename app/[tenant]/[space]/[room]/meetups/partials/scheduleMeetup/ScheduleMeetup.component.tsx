@@ -323,7 +323,7 @@ const ScheduleMeetup = ({
       description: value.description || "",
       type: AVMeetupType.ScheduledMeeting,
       //everyone: participants?.length ? false : true,
-      participants,
+      participants: [],
       duration: parseInt(value.duration || "0"),
       //@ts-ignore
       startTime: new Date(
@@ -400,12 +400,13 @@ const ScheduleMeetup = ({
 
     const dataToSendForEdit: MeetupUpdateInput = {
       ...dataToSend,
-      participants: selectedUsers?.map((user) => ({
-        email: user?.email || "",
-        // _id: user?._id,
-        displayName: user?.displayName || [],
-        image: user?.image || "",
-      })),
+      // participants: selectedUsers?.map((user) => ({
+      //   email: user?.email || "",
+      //   // _id: user?._id,
+      //   displayName: user?.displayName || [],
+      //   image: user?.image || "",
+      // })),
+      participants: [],
       id: editMeetupId,
     };
 
@@ -418,7 +419,8 @@ const ScheduleMeetup = ({
             ...dataToSend,
             roomId: isRoom ? (room as string) : "",
             spaceId: (space as string) || "",
-            everyone: participants?.length ? false : true,
+            // everyone: participants?.length ? false : true,
+            everyone: false,
           });
       const input = {
         //meetId: response.id || "",
