@@ -177,10 +177,10 @@ const ShelfForm = (props: ArchiveFormProps) => {
           />
           {shelfType !== SpaceAccessEnum.Public && (
             <Fragment>
-              <MentionInput
+              {/* <MentionInput
                 selectedUsers={participants}
                 setSelectedUsers={setParticipants}
-              />
+              /> */}
               <GroupInput groups={groups} setGroups={setGroups} />
             </Fragment>
           )}

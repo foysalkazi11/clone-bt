@@ -76,6 +76,8 @@ const documents = {
     types.GetFavouriteStatusDocument,
   "\n  fragment UserBasic on UserProfile {\n    _id\n    displayName\n    firstName\n    email\n    lastName\n    role\n  }\n":
     types.UserBasicFragmentDoc,
+  "\n  query GetUserAndGroupData($input: MentionListFilter!) {\n    getUserAndGroupData(input: $input) {\n      _id\n      isGroup\n      name\n    }\n  }\n":
+    types.GetUserAndGroupDataDocument,
   "\n  fragment Content on MediaDataType {\n    _id\n    name\n    url\n    image\n    downloadUrl\n    loading\n    type\n    mediaType\n    linkMetaData {\n      canEmbed\n      platform {\n        name\n        favicon\n      }\n    }\n  }\n":
     types.ContentFragmentDoc,
   "\n  query Contents(\n    $limit: Int!\n    $space: String!\n    $room: String\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n    $chatId: String\n  ) {\n    listUserFileBundle(\n      input: {\n        limit: $limit\n        space: $space\n        room: $room\n        chatId: $chatId\n        filter: {\n          mediaType: $mediaType\n          searchTerm: $searchTerm\n          fileType: $fileType\n          userId: $userId\n        }\n        sortBy: $sortBy\n        nextToken: $nextToken\n      }\n    ) {\n      mediaData {\n        ...Content\n        type\n        location\n        size\n        customThumbnail\n        linkType\n          blogId\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          slug\n          _id\n        }\n        senderInfo {\n          image\n          displayName\n          firstName\n          lastName\n          _id\n        }\n        createdAt\n        modifiedAt\n      }\n      nextToken\n    }\n  }\n":
@@ -538,6 +540,12 @@ export function gql(
 export function gql(
   source: "\n  fragment UserBasic on UserProfile {\n    _id\n    displayName\n    firstName\n    email\n    lastName\n    role\n  }\n",
 ): (typeof documents)["\n  fragment UserBasic on UserProfile {\n    _id\n    displayName\n    firstName\n    email\n    lastName\n    role\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetUserAndGroupData($input: MentionListFilter!) {\n    getUserAndGroupData(input: $input) {\n      _id\n      isGroup\n      name\n    }\n  }\n",
+): (typeof documents)["\n  query GetUserAndGroupData($input: MentionListFilter!) {\n    getUserAndGroupData(input: $input) {\n      _id\n      isGroup\n      name\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

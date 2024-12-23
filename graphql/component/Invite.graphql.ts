@@ -11,6 +11,16 @@ gql(`
   }
 `);
 
+export const GET_INVITE_SUGGESTIONS = gql(`
+  query GetUserAndGroupData($input: MentionListFilter!) {
+    getUserAndGroupData(input: $input) {
+      _id
+      isGroup
+      name
+    }
+  }
+`);
+
 // export const GET_MEMBERS = gql(`
 //   query UserSuggestion($input: UsersForSpaceInviteListInput!) {
 //     getUsersForSpaceInviteList(input: $input) {

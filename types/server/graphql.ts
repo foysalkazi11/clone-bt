@@ -2758,6 +2758,20 @@ export type UserBasicFragment = {
   role?: RoleType | null;
 };
 
+export type GetUserAndGroupDataQueryVariables = Exact<{
+  input: MentionListFilter;
+}>;
+
+export type GetUserAndGroupDataQuery = {
+  __typename?: "Query";
+  getUserAndGroupData: Array<{
+    __typename?: "GroupAndUser";
+    _id: string;
+    isGroup?: boolean | null;
+    name: string;
+  }>;
+};
+
 export type ContentFragment = {
   __typename?: "MediaDataType";
   _id: string;
@@ -15252,6 +15266,62 @@ export const GetFavouriteStatusDocument = {
 } as unknown as DocumentNode<
   GetFavouriteStatusQuery,
   GetFavouriteStatusQueryVariables
+>;
+export const GetUserAndGroupDataDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetUserAndGroupData" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "MentionListFilter" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getUserAndGroupData" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "isGroup" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetUserAndGroupDataQuery,
+  GetUserAndGroupDataQueryVariables
 >;
 export const ContentsDocument = {
   kind: "Document",

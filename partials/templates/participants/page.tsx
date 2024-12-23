@@ -36,6 +36,7 @@ import Collections from "@atomic/molecules/Collections/Collections.component";
 import { VIEW_ITEMS_IN_A_USER_GROUP } from "@graphql/collection.graphql";
 import {
   Exact,
+  InviteType,
   JoinDateFilterObject,
   RoleType,
   SpaceType,
@@ -59,6 +60,8 @@ import useFilter from "./partials/useFilter";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 import Link from "next/link";
 import ToggleMenu from "app/[tenant]/[space]/[room]/settings/(hub)/participants/partials/ToggleMenu";
+import InvitePanel from "app/[tenant]/[space]/[room]/settings/(space)/space-profile/partials/InvitePanel";
+import { TENANT_USER_TYPE } from "data/users";
 
 type TCollectionData = {
   items?: string[];

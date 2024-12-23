@@ -29,12 +29,15 @@ import {
 } from "@graphql/collection.graphql";
 
 interface InvitePanelProps {
-  users: any[];
+  // Users will not be searched
+  emailOnly?: boolean;
+  // Groups will be hidden
+  usersOnly?: boolean;
   inviteType: InviteType;
   roles: UserType[];
 }
 const InvitePanel = (props: InvitePanelProps) => {
-  const { users = [], inviteType, roles } = props;
+  const { emailOnly = false, usersOnly = false, inviteType, roles } = props;
   const { tenant, space } = useParams<Params>();
 
   const [type, setType] = useState<"People" | "Groups">("People");
@@ -152,10 +155,9 @@ const InvitePanel = (props: InvitePanelProps) => {
     });
   };
 
-  const onInviteSubmit = () => {
-    for (let i = 0; i < selectedUsers.length; i++) {
-      const user = selectedUsers[i];
-      inviteUsers({
+  const onInviteSubmit = async () => {
+    const inviteUserPromises = selectedUsers.map((user) => {
+      return inviteUsers({
         variables: {
           input: {
             inviteType,
@@ -167,7 +169,11 @@ const InvitePanel = (props: InvitePanelProps) => {
           },
         },
       });
-    }
+    });
+    await Promise.all(inviteUserPromises);
+    setSelectedGroups([]);
+    setSelectedUsers([]);
+    setMessage("");
   };
 
   return (
@@ -185,12 +191,14 @@ const InvitePanel = (props: InvitePanelProps) => {
     >
       <section className={styles.invite__wrapper}>
         <h2 className={styles.invite__title}>Invite Participants</h2>
-        <RadioButton
-          options={["People", "Groups"]}
-          selected={type}
-          onChange={(e) => setType(e.target.value as "People" | "Groups")}
-          className={styles.invite__options}
-        />
+        {usersOnly ? null : (
+          <RadioButton
+            options={["People", "Groups"]}
+            selected={type}
+            onChange={(e) => setType(e.target.value as "People" | "Groups")}
+            className={styles.invite__options}
+          />
+        )}
         {type === "People" && (
           <div className={styles.invite__form}>
             <form className={styles.form} onSubmit={onSelectUser}>
@@ -198,6 +206,7 @@ const InvitePanel = (props: InvitePanelProps) => {
                 maxWidth={600}
                 className={styles.suggestions}
                 visible={
+                  !emailOnly &&
                   showSuggestion &&
                   userlist &&
                   userlist?.getUsersForSpaceInviteList.length > 0
@@ -249,8 +258,6 @@ const InvitePanel = (props: InvitePanelProps) => {
                     )}
                   </fieldset>
                 }
-
-                // onClickOutside={() => setShowUserList(false)} // Close popover on outside click
               >
                 <fieldset className={styles.form__input}>
                   <label htmlFor="search">Enter name or Email</label>
@@ -263,7 +270,7 @@ const InvitePanel = (props: InvitePanelProps) => {
                     onChange={(e) => {
                       const query = e.target.value;
                       setUserForm({ ...userForm, query });
-                      if (query === "") return;
+                      if (query === "" || emailOnly) return;
                       getUsers({
                         variables: {
                           input: {
@@ -319,7 +326,7 @@ const InvitePanel = (props: InvitePanelProps) => {
             </fieldset>
           </div>
         )}
-        {type === "Groups" && (
+        {!usersOnly && type === "Groups" && (
           <div className={styles.invite__form}>
             <form className={styles.form} onSubmit={onSelectGroup}>
               <TippyPopover
