@@ -44,6 +44,7 @@ export interface MeetupState {
   isAuthenticated: boolean;
   isConnected: boolean;
   isCameraEnabled: boolean;
+  isSpeakerEnabled: boolean;
   isActive: boolean;
   isMicrophoneEnabled: boolean;
   isScreenShared: boolean;
@@ -93,8 +94,8 @@ export interface MeetupActions {
   switchSpeakerDevice(deviceId: string): void;
   stay(time: number): void;
   leave(meetupId: string): void;
-  pauseMediaStream(): void;
-  resumeMediaStream(): void;
+  pause(disableSpeaker?: boolean): void;
+  resume(): void;
   applyPreviewChanges(): void;
 }
 

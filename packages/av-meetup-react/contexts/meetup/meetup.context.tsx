@@ -25,6 +25,7 @@ const defaultState: MeetupState = {
   isActive: false,
   isMicrophoneEnabled: false,
   isCameraEnabled: false,
+  isSpeakerEnabled: true,
   isScreenShared: false,
   isCanvasStarted: false,
   remoteParticipant: [],
@@ -110,10 +111,10 @@ const defaultActions: MeetupActions = {
   leave(meetupId: string) {
     console.log("leaving meetup", meetupId);
   },
-  pauseMediaStream() {
-    console.log("media stream paused");
+  pause(disableSpeaker: boolean) {
+    console.log("media stream paused", disableSpeaker);
   },
-  resumeMediaStream() {
+  resume() {
     console.log("media stream resumed");
   },
   applyPreviewChanges() {
