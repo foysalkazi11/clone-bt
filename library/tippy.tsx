@@ -66,9 +66,9 @@ export const TippyPopover = ({
       content={content}
       {...props}
     >
-      <div aria-haspopup={true} aria-expanded={ariaExpanded}>
-        {children}
-      </div>
+      {/* <div aria-haspopup={true} aria-expanded={ariaExpanded}> */}
+      {children}
+      {/* </div> */}
     </Tippy>
   );
 };
