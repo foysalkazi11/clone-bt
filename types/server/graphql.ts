@@ -5318,6 +5318,21 @@ export type GetAMeetInfoGlobalQuery = {
   };
 };
 
+export type UpdateUserMeetingJoinStatusMutationVariables = Exact<{
+  input: MeetInfoGlobalInput;
+}>;
+
+export type UpdateUserMeetingJoinStatusMutation = {
+  __typename?: "Mutation";
+  updateUserMeetingJoinStatus: {
+    __typename?: "BasicMeetup";
+    scheduleMeetMembers?: Array<{
+      __typename?: "ScheduleMessageMemberType";
+      meetingJoinStatus?: MeetingJoinStatusEnum | null;
+    }> | null;
+  };
+};
+
 export type MentionFragment = {
   __typename?: "MentionedMessages";
   _id?: string | null;
@@ -19668,6 +19683,72 @@ export const GetAMeetInfoGlobalDocument = {
 } as unknown as DocumentNode<
   GetAMeetInfoGlobalQuery,
   GetAMeetInfoGlobalQueryVariables
+>;
+export const UpdateUserMeetingJoinStatusDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "UpdateUserMeetingJoinStatus" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "MeetInfoGlobalInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "updateUserMeetingJoinStatus" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "scheduleMeetMembers" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "meetingJoinStatus" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  UpdateUserMeetingJoinStatusMutation,
+  UpdateUserMeetingJoinStatusMutationVariables
 >;
 export const MentionsDocument = {
   kind: "Document",

@@ -128,6 +128,8 @@ const documents = {
     types.CreateMeetInviteDocument,
   "\nquery GetAMeetInfoGlobal($input: MeetInfoGlobalInput!) {\n  getAMeetInfoGlobal(input: $input) {\n    description\n    name\n    scheduleMeetMembers {\n      meetingJoinStatus\n      userId {\n        _id\n        email\n      }\n    }\n  }\n}\n":
     types.GetAMeetInfoGlobalDocument,
+  "\nmutation UpdateUserMeetingJoinStatus($input: MeetInfoGlobalInput!) {\n  updateUserMeetingJoinStatus(input: $input) {\n    scheduleMeetMembers {\n      meetingJoinStatus\n    }\n  }\n}\n":
+    types.UpdateUserMeetingJoinStatusDocument,
   "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n    createdAt\n  }\n":
     types.MentionFragmentDoc,
   "\n  query Mentions($input: MentionsQueryInput!) {\n    listMentions(input: $input) {\n      items {\n        ...Mention\n      }\n    }\n  }\n":
@@ -694,6 +696,12 @@ export function gql(
 export function gql(
   source: "\nquery GetAMeetInfoGlobal($input: MeetInfoGlobalInput!) {\n  getAMeetInfoGlobal(input: $input) {\n    description\n    name\n    scheduleMeetMembers {\n      meetingJoinStatus\n      userId {\n        _id\n        email\n      }\n    }\n  }\n}\n",
 ): (typeof documents)["\nquery GetAMeetInfoGlobal($input: MeetInfoGlobalInput!) {\n  getAMeetInfoGlobal(input: $input) {\n    description\n    name\n    scheduleMeetMembers {\n      meetingJoinStatus\n      userId {\n        _id\n        email\n      }\n    }\n  }\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\nmutation UpdateUserMeetingJoinStatus($input: MeetInfoGlobalInput!) {\n  updateUserMeetingJoinStatus(input: $input) {\n    scheduleMeetMembers {\n      meetingJoinStatus\n    }\n  }\n}\n",
+): (typeof documents)["\nmutation UpdateUserMeetingJoinStatus($input: MeetInfoGlobalInput!) {\n  updateUserMeetingJoinStatus(input: $input) {\n    scheduleMeetMembers {\n      meetingJoinStatus\n    }\n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

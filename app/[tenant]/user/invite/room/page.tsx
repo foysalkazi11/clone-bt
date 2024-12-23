@@ -9,6 +9,7 @@ import { useAuthMethod, useUser } from "context/Auth.context";
 import { signOut } from "aws-amplify/auth";
 import Loader from "@atomic/atoms/Loader/Loader.component";
 import { ACCEPT_ROOM_INVITE } from "@graphql/invited.graphql";
+import InviteContainer from "../../partials/InviteContainer.component";
 
 interface PageProps {
   params?: any;
@@ -39,10 +40,10 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
 
   // for accept space invite first need to login tenant (if not already)
   const tenantLoginWithRedirectLink = () => {
-    notification(
-      "warning",
-      `You first need to login in ${tenant} tenant to accept the invite.`,
-    );
+    // notification(
+    //   "warning",
+    //   `You first need to login in ${tenant} tenant to accept the invite.`,
+    // );
     const redirectUrl = `/${tenant}/user/invite/room?itk=${token}&space=${space}&roomId=${roomId}&email=${email}`;
     const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
     router.push(
@@ -71,11 +72,12 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
       await authMethods.signOut();
       await client.clearStore();
       // await signOut();
-      if (space) {
-        tenantLoginWithRedirectLink();
-      } else {
-        window.location.reload();
-      }
+      window.location.reload();
+      // if (space) {
+      //   tenantLoginWithRedirectLink();
+      // } else {
+      //   window.location.reload();
+      // }
       // else {
       //   router.push(`/${tenant}/signup?signupEmail=${email}`);
       // }
@@ -141,7 +143,14 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
   const loading = () => <Loader />;
 
   if (!isUser) {
-    loading();
+    <InviteContainer>
+      {btnContainer(
+        tenantLoginWithRedirectLink,
+        false,
+        `You are not logged in. Do you want to log in?`,
+        "Login",
+      )}
+    </InviteContainer>;
   }
 
   if (user?.email && !isCurrentUser) {
@@ -156,25 +165,6 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
         `You are invited to join this room "${roomId}" under the "${space}" space`,
       )}
     </InviteContainer>
-  );
-};
-
-type InviteContainerProps = {
-  children: React.ReactNode;
-};
-
-const InviteContainer = ({ children }: InviteContainerProps) => {
-  return (
-    <div className={styles.tenantInviteContainer}>
-      <div className={styles.tenantInviteContainer__content}>
-        <img
-          className={styles.tenantInviteContainer__logo}
-          src="/BigTopa_logo_with_name.svg"
-          alt="logo"
-        />
-        {children}
-      </div>
-    </div>
   );
 };
 
