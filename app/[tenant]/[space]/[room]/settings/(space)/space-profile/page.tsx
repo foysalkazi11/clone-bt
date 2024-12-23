@@ -60,11 +60,7 @@ const SpaceProfile = ({ params }: PageProps) => {
         middleText: updateProfileProps.headerTitle,
       }}
     >
-      <InvitePanel
-        users={[]}
-        inviteType={InviteType.Space}
-        roles={SPACE_USER_TYPE}
-      />
+      <InvitePanel inviteType={InviteType.Space} roles={SPACE_USER_TYPE} />
       <ProfileSettings {...updateProfileProps} />
     </SettingPageWrapper>
   );

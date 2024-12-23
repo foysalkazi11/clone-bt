@@ -1,3 +1,4 @@
+"use client";
 import { faPaperPlane, faPlus } from "@fortawesome/pro-regular-svg-icons";
 import React, { useState } from "react";
 import styles from "./InvitePanel.module.scss";
