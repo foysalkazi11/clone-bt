@@ -198,6 +198,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       },
       autofocus: false,
       onUpdate: ({ editor }) => {
+        console.log(editor.getJSON());
         onSaveText(editor);
       },
     });

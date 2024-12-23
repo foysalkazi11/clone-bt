@@ -158,14 +158,11 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
             <ul className={styles["user-list"]}>
               {users.length > 0 ? (
                 users.map((user, index) => (
-                  <li
-                    key={index}
-                    className={styles["user-item"]}
-                    // onClick={() => handleUserSelect(user)}
-                  >
+                  <li key={index} className={styles["user-item"]}>
                     <Checkbox
                       checked={isUserExist(user)}
                       value={user?._id}
+                      className={styles.checkbox}
                       onChange={(e) => handleChange(e, user)}
                     />
                     <Avatar
@@ -176,7 +173,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                         "avatar",
                         true,
                       )}
-                    />{" "}
+                    />
                     <span className={styles["user-list__displayName"]}>
                       {user.displayName}
                     </span>

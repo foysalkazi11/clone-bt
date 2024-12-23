@@ -114,7 +114,7 @@ const InviteUser = ({
 
   return (
     <div>
-      {/* <InviteForm
+      <InviteForm
         handleInviteSubmit={handleInviteSubmit}
         role={role}
         inviteSubmittedLoading={inviteSubmittedLoading}
@@ -124,7 +124,7 @@ const InviteUser = ({
         selectedUser={selectedUser}
         setSelectedUser={setSelectedUser}
         handleRemoveSelectUser={handleRemoveSelectUser}
-      /> */}
+      />
       <div className="d-flex direction-col gap-20">
         <SearchParticipantWithCheckbox
           selectedUsers={selectedUser}

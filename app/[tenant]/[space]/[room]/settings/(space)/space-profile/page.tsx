@@ -8,6 +8,10 @@ import ProfileSettings, {
 } from "@atomic/templates/profileSettings/ProfileSettings.component";
 import { faCircleUser } from "@fortawesome/pro-light-svg-icons";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
+import InvitePanel from "./partials/InvitePanel";
+import { InviteType, SpaceRoleType } from "@type/graphql";
+import Invite from "@atomic/organism/invite/Invite.component";
+import { SPACE_USER_TYPE } from "data/users";
 
 const SpaceProfile = ({ params }: PageProps) => {
   const { space } = useSpace();
@@ -56,6 +60,7 @@ const SpaceProfile = ({ params }: PageProps) => {
         middleText: updateProfileProps.headerTitle,
       }}
     >
+      <InvitePanel inviteType={InviteType.Space} roles={SPACE_USER_TYPE} />
       <ProfileSettings {...updateProfileProps} />
     </SettingPageWrapper>
   );

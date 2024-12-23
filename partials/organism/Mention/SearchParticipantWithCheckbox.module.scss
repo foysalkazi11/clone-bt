@@ -87,3 +87,15 @@
     max-width: 18rem;
   }
 }
+
+.checkbox {
+  > div {
+    &::before,
+    &:after {
+      border: 1px solid var(--foreground-light) !important;
+    }
+    &:after {
+      background: var(--foreground-light) !important;
+    }
+  }
+}

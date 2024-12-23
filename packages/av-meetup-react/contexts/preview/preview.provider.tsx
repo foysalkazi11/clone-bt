@@ -9,7 +9,7 @@ import { Track } from "livekit-client";
 import { useMeetup } from "@av-meetup-react/contexts";
 
 function PreviewProvider({ children }: PropsWithChildren) {
-  const { actions: meetupActions } = useMeetup()
+  const { actions: meetupActions } = useMeetup();
   const previewManager = useRef(new PreviewManager());
   const localTracks = useBehaviorSubject(previewManager.current.tracks);
   const isCameraEnabled = useBehaviorSubject(
@@ -39,8 +39,8 @@ function PreviewProvider({ children }: PropsWithChildren) {
   }, [localTracks]);
 
   useEffect(() => {
-    console.log('start preview triggered');
-    meetupActions.pauseMediaStream();
+    console.log("start preview triggered");
+    meetupActions.pause();
     previewManager.current.startPreview();
     return () => {
       previewManager.current.stopPreview();
@@ -80,15 +80,6 @@ function PreviewProvider({ children }: PropsWithChildren) {
     await previewManager.current.stopPreview();
   }, []);
 
-  const cancelPreviewChanges = useCallback(() => {
-    meetupActions.resumeMediaStream();
-  }, [meetupActions]);
-
-  const applyPreviewChanges = useCallback(() => {
-    meetupActions.applyPreviewChanges();
-  }, [meetupActions])
-
-
   const actions: PreviewActions = {
     enableCamera,
     disableCamera,
@@ -98,8 +89,6 @@ function PreviewProvider({ children }: PropsWithChildren) {
     switchMicrophoneDevice,
     switchSpeakerDevice,
     exitPreview,
-    applyPreviewChanges,
-    cancelPreviewChanges
   };
 
   const state: PreviewState = {

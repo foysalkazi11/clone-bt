@@ -11,7 +11,7 @@ import { useParams, useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider";
-import { usePreview } from "@av-meetup-react/contexts";
+import { useMeetupActions, usePreview } from "@av-meetup-react/contexts";
 import { usePanel } from "context/Panel.context";
 
 type MeetupPanel = "meetup" | "schedule" | "mirror";
@@ -44,6 +44,7 @@ const MeetupMirrorPage = () => {
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const router = useRouter();
   const { actions } = usePreview();
+  const meetupActions = useMeetupActions();
   const { toggle } = usePanel();
 
   const handleJoinMeet = async () => {
@@ -60,7 +61,7 @@ const MeetupMirrorPage = () => {
 
   const handleCancelChanges = () => {
     try {
-      actions.cancelPreviewChanges();
+      meetupActions.resume();
       handleJoinMeet();
     } catch (error) {
       console.log(error);
@@ -69,7 +70,7 @@ const MeetupMirrorPage = () => {
 
   const handleApplyPreviewChange = () => {
     try {
-      actions.applyPreviewChanges();
+      meetupActions.applyPreviewChanges();
       toggle("right");
       handleJoinMeet();
     } catch (error) {

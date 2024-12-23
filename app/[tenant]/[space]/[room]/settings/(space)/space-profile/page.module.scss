@@ -1,3 +1,12 @@
+.panel {
+  height: 100%;
+  top: 0;
+  right: 0;
+  > div:nth-child(2) {
+    margin-top: 6rem;
+  }
+}
+
 // @import "mixins";
 // .form {
 //   @include sidePanelPaddingWrapper;

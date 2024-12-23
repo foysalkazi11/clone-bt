@@ -1,29 +1,29 @@
-'use client';
+"use client";
 
 import {
   type CSSProperties,
   type HTMLProps,
   PropsWithChildren,
   type ReactNode,
-} from 'react';
+} from "react";
 
-import { AudioTrackView } from './audio-media-stream';
-import { VideoTrackView } from './video-track-view';
-import { useMeetupParticipant } from '../contexts';
+import { AudioTrackView } from "./audio-media-stream";
+import { VideoTrackView } from "./video-track-view";
+import { useMeetupParticipant, useMeetupState } from "../contexts";
 
 type VideoProps = HTMLProps<HTMLVideoElement>;
 
 interface Props
   extends Pick<
     VideoProps,
-    | 'id'
-    | 'className'
-    | 'style'
-    | 'autoPlay'
-    | 'playsInline'
-    | 'muted'
-    | 'width'
-    | 'height'
+    | "id"
+    | "className"
+    | "style"
+    | "autoPlay"
+    | "playsInline"
+    | "muted"
+    | "width"
+    | "height"
   > {
   containerStyle?: CSSProperties;
   containerClassName?: string;
@@ -32,6 +32,7 @@ interface Props
 
 export function ParticipantView(props: PropsWithChildren<Props>) {
   const { state } = useMeetupParticipant();
+  const meetupState = useMeetupState();
 
   return (
     <div
@@ -40,16 +41,18 @@ export function ParticipantView(props: PropsWithChildren<Props>) {
         ...(props.containerStyle ? props.containerStyle : {}),
       }}
     >
-      {!state.isLocal && state.isAudioEnabled && (
-        <AudioTrackView
-          audioTrack={state.audioTrack}
-          id={props.id}
-          style={{ display: 'none' }}
-          muted={props.muted}
-          autoPlay={props.autoPlay}
-          playsInline={props.playsInline}
-        />
-      )}
+      {!state.isLocal &&
+        state.isAudioEnabled &&
+        meetupState.isSpeakerEnabled && (
+          <AudioTrackView
+            audioTrack={state.audioTrack}
+            id={props.id}
+            style={{ display: "none" }}
+            muted={props.muted}
+            autoPlay={props.autoPlay}
+            playsInline={props.playsInline}
+          />
+        )}
       {state.isVideoEnabled && !state.isVideoMuted && !!state.videoTrack && (
         <VideoTrackView
           videoTrack={state.videoTrack}
@@ -57,7 +60,7 @@ export function ParticipantView(props: PropsWithChildren<Props>) {
           className={props.className}
           style={{
             ...(props.style ?? {}),
-            ...(state.isLocal ? { transform: 'rotateY(180deg)' } : {}),
+            ...(state.isLocal ? { transform: "rotateY(180deg)" } : {}),
           }}
           autoPlay={props.autoPlay}
           playsInline={props.playsInline}
