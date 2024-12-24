@@ -41,9 +41,13 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
   const client = useApolloClient();
   const spaceRedirectUrl = `/${tenant}/${space}/participants`;
   const tenantRedirectUrl = `/${tenant}`;
-  console.log({ email: user?.email, isCurrentUser, user });
-  //  const { renderLoggedInDifferentEmail, handleDecline, btnContainer,acceptBtn } =
-  //    useInviteUserUtilityFunction(email, token);
+  //console.log({ email: user?.email, isCurrentUser, user });
+  const {
+    renderLoggedInDifferentEmail,
+    handleDecline,
+    btnContainer,
+    acceptBtn,
+  } = useInviteUserUtilityFunction(email, token);
 
   // for accept space invite first need to login tenant (if not already)
   const tenantLoginWithRedirectLink = () => {
@@ -112,24 +116,24 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
     }
   };
 
-  const handleDecline = () => {
-    router.push(`/${tenant}`);
-  };
+  // const handleDecline = () => {
+  //   router.push(`/${tenant}`);
+  // };
 
   const message = (text: string) => <strong>{text}</strong>;
 
-  const acceptBtn = (
-    handleAccept = () => {},
-    loading = false,
-    btnText = "Accept",
-  ) => (
-    <button
-      onClick={handleAccept}
-      className={styles.tenantInviteContainer__button}
-    >
-      {loading ? <Spinner /> : btnText}
-    </button>
-  );
+  // const acceptBtn = (
+  //   handleAccept = () => {},
+  //   loading = false,
+  //   btnText = "Accept",
+  // ) => (
+  //   <button
+  //     onClick={handleAccept}
+  //     className={styles.tenantInviteContainer__button}
+  //   >
+  //     {loading ? <Spinner /> : btnText}
+  //   </button>
+  // );
 
   const declineBtn = () => (
     <button
@@ -140,31 +144,31 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
     </button>
   );
 
-  const btnContainer = (
-    handleAccept = () => {},
-    loading = false,
-    messageText = "",
-    btnText = "Accept",
-  ) => (
-    <>
-      {message(messageText)}
-      <div className={styles.tenantInviteContainer__buttonContainer}>
-        {acceptBtn(handleAccept, loading, btnText)}
-        {declineBtn()}
-      </div>
-    </>
-  );
+  // const btnContainer = (
+  //   handleAccept = () => {},
+  //   loading = false,
+  //   messageText = "",
+  //   btnText = "Accept",
+  // ) => (
+  //   <>
+  //     {message(messageText)}
+  //     <div className={styles.tenantInviteContainer__buttonContainer}>
+  //       {acceptBtn(handleAccept, loading, btnText)}
+  //       {declineBtn()}
+  //     </div>
+  //   </>
+  // );
 
-  const renderLoggedInDifferentEmail = () => (
-    <InviteContainer>
-      {btnContainer(
-        handleSingOut,
-        false,
-        `You are logged in with a different email. Do you want to log out?`,
-        "Logout",
-      )}
-    </InviteContainer>
-  );
+  // const renderLoggedInDifferentEmail = () => (
+  //   <InviteContainer>
+  //     {btnContainer(
+  //       handleSingOut,
+  //       false,
+  //       `You are logged in with a different email. Do you want to log out?`,
+  //       "Logout",
+  //     )}
+  //   </InviteContainer>
+  // );
 
   const loading = () => <Loader />;
 
@@ -183,7 +187,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
     }
 
     if (user?.email && !isCurrentUser) {
-      return renderLoggedInDifferentEmail();
+      return renderLoggedInDifferentEmail(() => window.location.reload());
     }
 
     return (
@@ -211,7 +215,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
   }
 
   if (user?.email && !isCurrentUser) {
-    return renderLoggedInDifferentEmail();
+    return renderLoggedInDifferentEmail(() => window.location.reload());
   }
 
   return (
