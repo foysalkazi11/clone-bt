@@ -186,7 +186,6 @@ const defaultMeetupDetails: TMeetupDetails = {
   yearsInterval: "",
 };
 
-const menu = ["Details", "Invites"] as const;
 type ScheduleMeetupProps = {
   changePanel?: (panel: MeetupPanel) => void;
   editMeetupId?: string;
@@ -199,8 +198,7 @@ const ScheduleMeetup = ({
   updateEditMeetupId = () => {},
 }: ScheduleMeetupProps) => {
   // const [toggler, setToggler] = React.useState(true);
-  const [tabValue, setTabValue] =
-    React.useState<(typeof menu)[number]>("Details");
+  const [tabValue, setTabValue] = React.useState("Details");
   const { space, room } = useParams();
   const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
   const { email, id } = useUser();
@@ -220,7 +218,13 @@ const ScheduleMeetup = ({
     [currentMeetups, editMeetupId],
   );
   console.log({ currentMeetupEdit: currentMeetup });
-
+  const menu = React.useMemo(
+    () => [
+      { menu: "Details", disable: false },
+      { menu: "Invites", disable: editMeetupId ? false : true },
+    ],
+    [editMeetupId],
+  );
   const handleChangePanel = () => {
     updateEditMeetupId("");
     changePanel("meetup");
@@ -479,7 +483,8 @@ const ScheduleMeetup = ({
         `Meetup ${editMeetupId ? "updated" : "created"} successfully`,
       );
       setCreateMeetupLoading(false);
-      handleChangePanel();
+      //handleChangePanel();
+      updateEditMeetupId(response.id || "");
     } catch (error: any) {
       notification(
         "error",

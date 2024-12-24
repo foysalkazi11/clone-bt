@@ -100,16 +100,20 @@ const MeetupContextProvider: React.FC<{
 
   const getMeetupById = React.useCallback(
     async (id: string) => {
-      try {
-        const data = await service?.getMeetup(id);
-        if (data) {
-          createMeetup(data);
+      if (service && id) {
+        try {
+          const data = await service?.getMeetup(id);
+          console.log("getMeetupById", data);
+
+          if (data?.id) {
+            createMeetup(data);
+          }
+        } catch (error) {
+          // Handle error
         }
-      } catch (error) {
-        // Handle error
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
     [service],
   );
 

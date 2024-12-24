@@ -66,9 +66,10 @@ export const TippyPopover = ({
       content={content}
       {...props}
     >
-      {/* <div aria-haspopup={true} aria-expanded={ariaExpanded}> */}
-      {children}
-      {/* </div> */}
+      {/* Do not remove div , then children doesn't show as popover, many place's implemented for that */}
+      <div aria-haspopup={true} aria-expanded={ariaExpanded}>
+        {children}
+      </div>
     </Tippy>
   );
 };

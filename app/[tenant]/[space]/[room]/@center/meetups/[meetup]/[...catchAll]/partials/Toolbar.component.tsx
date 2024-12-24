@@ -126,12 +126,14 @@ const Toolbar = () => {
     () => currentMeetups?.findMeetup(meetupId),
     [currentMeetups, meetupId],
   );
+  //console.log({ userInfo: participantState.userInfo });
+
   // console.log({
   //   toolBarPush: participantState.isPaused,
   //   toolBarIsPreview: state.isPreviewActive,
   // });
   //console.log({  });
-  //console.log({ currentMeetup });
+  console.log({ currentMeetup });
   //console.log({ stateMeetup: state });
 
   const leaveMeetup = React.useCallback(async () => {
