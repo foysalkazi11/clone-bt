@@ -9,7 +9,9 @@ import { useAuthMethod, useUser } from "context/Auth.context";
 import { signOut } from "aws-amplify/auth";
 import Loader from "@atomic/atoms/Loader/Loader.component";
 import { ACCEPT_ROOM_INVITE } from "@graphql/invited.graphql";
-import InviteContainer from "../../partials/InviteContainer.component";
+import InviteContainer, {
+  useInviteUserUtilityFunction,
+} from "../../partials/InviteContainer.component";
 
 interface PageProps {
   params?: any;
@@ -37,6 +39,12 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
   );
   const router = useRouter();
   const client = useApolloClient();
+  const {
+    renderLoggedInDifferentEmail,
+    handleDecline,
+    btnContainer,
+    acceptBtn,
+  } = useInviteUserUtilityFunction(email, token);
 
   // for accept space invite first need to login tenant (if not already)
   const tenantLoginWithRedirectLink = () => {
@@ -86,24 +94,24 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
     }
   };
 
-  const handleDecline = () => {
-    router.push(`/${tenant}`);
-  };
+  // const handleDecline = () => {
+  //   router.push(`/${tenant}`);
+  // };
 
   const message = (text: string) => <strong>{text}</strong>;
 
-  const acceptBtn = (
-    handleAccept = () => {},
-    loading = false,
-    btnText = "Accept",
-  ) => (
-    <button
-      onClick={handleAccept}
-      className={styles.tenantInviteContainer__button}
-    >
-      {loading ? <Spinner /> : btnText}
-    </button>
-  );
+  // const acceptBtn = (
+  //   handleAccept = () => {},
+  //   loading = false,
+  //   btnText = "Accept",
+  // ) => (
+  //   <button
+  //     onClick={handleAccept}
+  //     className={styles.tenantInviteContainer__button}
+  //   >
+  //     {loading ? <Spinner /> : btnText}
+  //   </button>
+  // );
 
   const declineBtn = () => (
     <button
@@ -114,31 +122,31 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
     </button>
   );
 
-  const btnContainer = (
-    handleAccept = () => {},
-    loading = false,
-    messageText = "",
-    btnText = "Accept",
-  ) => (
-    <>
-      {message(messageText)}
-      <div className={styles.tenantInviteContainer__buttonContainer}>
-        {acceptBtn(handleAccept, loading, btnText)}
-        {declineBtn()}
-      </div>
-    </>
-  );
+  // const btnContainer = (
+  //   handleAccept = () => {},
+  //   loading = false,
+  //   messageText = "",
+  //   btnText = "Accept",
+  // ) => (
+  //   <>
+  //     {message(messageText)}
+  //     <div className={styles.tenantInviteContainer__buttonContainer}>
+  //       {acceptBtn(handleAccept, loading, btnText)}
+  //       {declineBtn()}
+  //     </div>
+  //   </>
+  // );
 
-  const renderLoggedInDifferentEmail = () => (
-    <InviteContainer>
-      {btnContainer(
-        handleSingOut,
-        false,
-        `You are logged in with a different email. Do you want to log out?`,
-        "Logout",
-      )}
-    </InviteContainer>
-  );
+  // const renderLoggedInDifferentEmail = () => (
+  //   <InviteContainer>
+  //     {btnContainer(
+  //       handleSingOut,
+  //       false,
+  //       `You are logged in with a different email. Do you want to log out?`,
+  //       "Logout",
+  //     )}
+  //   </InviteContainer>
+  // );
 
   const loading = () => <Loader />;
 
@@ -154,7 +162,7 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
   }
 
   if (user?.email && !isCurrentUser) {
-    return renderLoggedInDifferentEmail();
+    return renderLoggedInDifferentEmail(() => window.location.reload());
   }
 
   return (
