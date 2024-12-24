@@ -31,9 +31,13 @@
       pointer-events: none;
     }
 
-    &:hover {
+    &:not(.disabled):hover {
       opacity: 1;
       background-color: rgba($color: var(--foreground), $alpha: 0.1);
+    }
+
+    &.disabled {
+      cursor: not-allowed;
     }
   }
   &.custom-tabs__links--border {

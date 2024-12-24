@@ -134,8 +134,9 @@ const MeetupHeader = ({ params }: HeaderProps) => {
     if (!currentMeetup && isMeetup && meetupId) {
       currentMeetups?.getMeetupById(meetupId);
     }
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMeetup, meetupId]);
+  }, [currentMeetup, isMeetup, meetupId]);
 
   return (
     <header className={`${styles.header} ${styles["header--space"]}`}>

@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  faCircleChevronRight,
-  faPlus,
-  faSearch,
-} from "@fortawesome/pro-regular-svg-icons";
+import { faPlus, faSearch } from "@fortawesome/pro-regular-svg-icons";
 import React, { useEffect, useMemo, useState } from "react";
 import styles from "./Meetups.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -15,11 +11,7 @@ import {
   faCirclePlay,
   faCalendarDays as faCalendarDaysLight,
   faCameraWeb,
-  faCalendarDay,
-  faCalendarDays,
   faEllipsisV,
-  faPenToSquare,
-  faTrash,
   faCalendarClock,
   faCopy,
   faCalendarLinesPen,
@@ -29,22 +21,14 @@ import {
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { MeetupPanel } from "../../page";
 import { useParams, useRouter } from "next/navigation";
-import notification from "@atomic/atoms/Notification.component";
-import { useMeetup } from "@av-meetup-react/contexts";
-import { AVMeetup, AVMeetup as MeetupType } from "@av-meetup-core/types";
+import { AVMeetup as MeetupType } from "@av-meetup-core/types";
 import useNavigation from "hooks/useNavigation";
-import routes from "routes";
 import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
 import PastMeetups from "./partials/past/PastMeetups.component";
 import { AVMeetupModeStatus, AVMeetupType } from "@av-meetup-core/enums";
-import CurrentMeetups from "./partials/current/CurrentMeetups.component";
-import { MeetupSubscriptionInput } from "@av-meetup-core/schemas";
-import { MeetStatusEnum } from "@type/graphql";
-import { calculateTimeDuration } from "utils/date/calculateTimeDuration";
 import { useMeetupContext } from "context/Meetup.context";
 import { addMinutes, format } from "date-fns";
 import { useToRemoveMeetupAndStream } from "hooks/api/meetup/useToCreateNewMeetup";
-import { fa } from "intl-tel-input/i18n";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -55,9 +39,7 @@ const Meetups = ({
   updateEditMeetupId = () => {},
 }: MeetupProps) => {
   const [toggler, setToggler] = useState(true);
-
   const { currentMeetups } = useMeetupContext();
-
   const menu: TMenu[] = useMemo(
     () => [
       {
@@ -104,7 +86,8 @@ const Meetups = ({
           {toggler ? (
             currentMeetups?.meetups?.map((meetup) => {
               return (
-                meetup?.status !== AVMeetupModeStatus.Closed && (
+                meetup?.status !== AVMeetupModeStatus.Closed &&
+                meetup.type !== AVMeetupType.DMMeet && (
                   <SingleMeetup
                     key={meetup.id}
                     meetup={meetup}
@@ -122,18 +105,6 @@ const Meetups = ({
     </>
   );
 };
-
-// <CurrentMeetups />
-
-//  meetups?.map((meetup) => {
-//               return (
-//                 <SingleMeetup
-//                   key={meetup.id}
-//                   meetup={meetup}
-//                   changePanel={changePanel}
-//                 />
-//               );
-//             })
 
 const meetIcon = (meetupType: AVMeetupType) => {
   let icon = faCirclePlay;
@@ -361,20 +332,5 @@ function formatEventTime(
   // Combine into the desired output format
   return `${formattedStartTime} - ${formattedEndTime}, ${formattedDate}`;
 }
-
-// Example usage:
-//console.log(formatDateRange()); // Outputs: "Nov 14, 2024, Thursday 4:44 PM-6:44 PM"
-
-// export const MeetupButton = ({
-//   butText = "Join Now",
-//   ...props
-// }: MeetupButtonProps) => {
-//   return (
-//     <button {...props} className={styles.meetupButton}>
-//       {butText}
-//       <Icon icon={faCircleChevronRight} size={20} />
-//     </button>
-//   );
-// };
 
 export default Meetups;
