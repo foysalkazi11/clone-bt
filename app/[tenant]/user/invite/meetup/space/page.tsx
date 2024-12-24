@@ -87,7 +87,7 @@ const MeetupLanding = ({ searchParams, params }: PageProps) => {
   };
 
   useEffect(() => {
-    if (data?.getAMeetInfoGlobal.scheduleMeetMembers?.[0].meetingJoinStatus) {
+    if (data?.getAMeetInfoGlobal.scheduleMeetMembers?.[0]?.meetingJoinStatus) {
       handleUpdateMeetupJoinStatus(
         data?.getAMeetInfoGlobal.scheduleMeetMembers[0].meetingJoinStatus,
       ); //
