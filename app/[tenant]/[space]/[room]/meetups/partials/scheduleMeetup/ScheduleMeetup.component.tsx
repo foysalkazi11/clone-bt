@@ -13,7 +13,7 @@ import {
   AVMeetupType,
 } from "@av-meetup-core/enums";
 import { z } from "zod";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
 import {
   CreateMeetupInput,

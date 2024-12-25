@@ -40,7 +40,7 @@ import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import notification, {
   notificationLoading,
   notificationUpdate,
-} from "@atomic/atoms/Notification.component";
+} from "library/notification";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import {
   useReadSpaceCollection,

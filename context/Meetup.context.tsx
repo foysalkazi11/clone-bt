@@ -1,5 +1,5 @@
 "use client";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { AVMeetupType } from "@av-meetup-core/enums";
 import { MeetupSubscriptionInput } from "@av-meetup-core/schemas";
 import { AVMeetup } from "@av-meetup-core/types";

@@ -249,7 +249,7 @@ const useBlogFunctionality = (props: TSingleBlog) => {
                     //     url: "",
                     //     name: props.title || "",
                     //     title: props.title || "",
-                    //     image: props.coverImage || `/placeholder/blog.png`,
+                    //     image: props.coverImage || `/assets/images/placeholder/blog.png`,
                     //   },
                     // ],
                   }),
@@ -340,7 +340,7 @@ const BlogView = (
     <article className={`${styles[`${blogView}__contentContainer`]}`}>
       <img
         className={`${styles[`${blogView}__coverImage`]}`}
-        src={coverImage || `/placeholder/blog.png`}
+        src={coverImage || `/assets/images/placeholder/blog.png`}
         alt={title}
       />
 

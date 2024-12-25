@@ -26,7 +26,7 @@ import { faFilter, faGrid2 } from "@fortawesome/pro-light-svg-icons";
 import useDebounce from "hooks/useDebounce";
 import { useIsMounted } from "hooks/interface/useIsMounted";
 import { GetSpaceInput } from "@type/graphql";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import FilteringOptions from "@atomic/molecules/Filter/FilteringOptions/FilteringOptions";
 import AbsolutePanelPanel from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePanel.component";
 import useFilter from "@atomic/templates/participants/partials/useFilter";

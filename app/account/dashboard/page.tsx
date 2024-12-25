@@ -165,7 +165,7 @@ const Header = () => {
         <div className={styles.header__logoContainer}>
           <img
             className={styles.header__logo}
-            src="/logo_primary.svg"
+            src="/logo_light.svg"
             alt="logo"
           />
           <p className={styles.header__brandName}>BigTopa</p>

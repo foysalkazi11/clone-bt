@@ -6,7 +6,7 @@ import { useUser } from "context/Auth.context";
 import router, { useRouter } from "next/router";
 import { useParams, useSearchParams } from "next/navigation";
 import Loader from "@atomic/atoms/Loader/Loader.component";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { useApolloClient } from "@apollo/client";
 type InviteContainerProps = {
   children: React.ReactNode;
@@ -17,7 +17,7 @@ const InviteContainer = ({ children }: InviteContainerProps) => {
       <div className={styles.tenantInviteContainer__content}>
         <img
           className={styles.tenantInviteContainer__logo}
-          src="/BigTopa_logo_with_name.svg"
+          src="/logo.png"
           alt="logo"
         />
         {children}

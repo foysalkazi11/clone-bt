@@ -2,7 +2,7 @@
 import React, { useMemo } from "react";
 import styles from "./page.module.scss";
 import { useApolloClient, useMutation } from "@apollo/client";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { useRouter } from "next/navigation";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useAuthMethod, useUser } from "context/Auth.context";
@@ -169,7 +169,7 @@ const InviteContainer = ({ children }: InviteContainerProps) => {
       <div className={styles.tenantInviteContainer__content}>
         <img
           className={styles.tenantInviteContainer__logo}
-          src="/BigTopa_logo_with_name.svg"
+          src="/logo.png"
           alt="logo"
         />
         {children}

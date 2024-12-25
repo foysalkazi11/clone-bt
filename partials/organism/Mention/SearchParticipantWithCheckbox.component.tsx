@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import styles from "./SearchParticipantWithCheckbox.module.scss";
 
 import getUserName from "utils/string/userName";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { useParams } from "next/navigation";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";

@@ -8,7 +8,7 @@ const EventCard = (props: Event) => {
   return (
     <div className={styles.event}>
       <div className={styles.event__hero}>
-        <img src="/background/juices.png" alt="Card" />
+        <img src="/assets/images/background/juices.png" alt="Card" />
         <button className={styles.action__join}>$99.00</button>
       </div>
       <div className={styles.event__content}>

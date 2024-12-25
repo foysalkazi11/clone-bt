@@ -63,16 +63,32 @@ const JoinBigtopa = () => {
           <h2 className={styles.form__title}>Sign In</h2>
           <div className={styles.form__social}>
             <IconButton variant="white">
-              <img src="/social/google.svg" alt="Icons" height="25px" />
+              <img
+                src="/assets/images/social/google.svg"
+                alt="Icons"
+                height="25px"
+              />
             </IconButton>
             <IconButton variant="white">
-              <img src="/social/facebook.svg" alt="Icons" height="25px" />
+              <img
+                src="/assets/images/social/facebook.svg"
+                alt="Icons"
+                height="25px"
+              />
             </IconButton>
             <IconButton variant="white">
-              <img src="/social/twitter.svg" alt="Icons" height="25px" />
+              <img
+                src="/assets/images/social/twitter.svg"
+                alt="Icons"
+                height="25px"
+              />
             </IconButton>
             <IconButton variant="white">
-              <img src="/social/apple.svg" alt="Icons" height="25px" />
+              <img
+                src="/assets/images/social/apple.svg"
+                alt="Icons"
+                height="25px"
+              />
             </IconButton>
           </div>
           <form
@@ -124,7 +140,7 @@ const JoinBigtopa = () => {
           </form>
         </div>
         <div className={styles.cover}>
-          <img src="/logo_white.svg" alt="logo" />
+          <img src="/logo_dark.svg" alt="logo" />
           <h2 className={styles.cover__title}>Sign Up</h2>
           <p>Start your journey under the Big Top!</p>
           <Link href="/account/register">Sign Up</Link>

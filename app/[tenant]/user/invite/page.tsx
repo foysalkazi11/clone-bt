@@ -6,7 +6,7 @@ import {
   ACCEPT_SPACE_INVITE,
   ACCEPT_TENANT_INVITE,
 } from "@graphql/tenant.graphql";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { useRouter } from "next/navigation";
 import routes from "routes";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
@@ -211,7 +211,7 @@ const InviteContainer = ({ children }: InviteContainerProps) => {
       <div className={styles.tenantInviteContainer__content}>
         <img
           className={styles.tenantInviteContainer__logo}
-          src="/BigTopa_logo_with_name.svg"
+          src="/logo.png"
           alt="logo"
         />
         {children}

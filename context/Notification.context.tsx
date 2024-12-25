@@ -38,12 +38,16 @@ const NotificationContext = createContext<INotificationContext>({
 });
 
 const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
+  const router = useRouter();
+
   const { id } = useUser();
   const { id: tenantId } = useTenant();
   const { space, room } = useParams<Params>();
 
-  const router = useRouter();
   const [notification, setNotification] = useState(DEFAULT_NOTIFICATION);
+  const [subscription, setSubscription] = useState<PushSubscription | null>(
+    null,
+  );
 
   useQuery(NOTIFICATIONS, {
     variables: {
@@ -56,17 +60,6 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
       setNotification(data.listNotification!);
     },
   });
-
-  // Requesting for push notification permission
-  useEffect(() => {
-    if (
-      typeof window !== "undefined" &&
-      "Notification" in window &&
-      Notification.permission === "denied"
-    ) {
-      Notification.requestPermission();
-    }
-  }, []);
 
   useSubscription(SUBSCRIBE_MENTION, {
     variables: {
@@ -107,37 +100,40 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
     },
   });
 
-  // useSubscription(SUBSCRIBE_CONVERSATION, {
-  //   variables: {
-  //     tenantId,
-  //     receiverId: id,
-  //   },
-  //   onData({ client: { cache }, data }) {
-  //     const conversation = data.data?.onCreateDirectMessages;
-  //     if (!conversation) return;
+  // Requesting for push notification permission
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      "Notification" in window &&
+      Notification.permission === "denied"
+    ) {
+      Notification.requestPermission();
+    }
+  }, []);
 
-  //     addConversation(cache, conversation, {
-  //       space,
-  //       room: room !== "room" ? room : "",
-  //     });
-
-  //     // Sidemenu count update
-  //     setNotification((prev) => ({
-  //       ...prev,
-  //       messages: (prev.messages || 0) + 1,
-  //     }));
-
-  //     // Pushing Notification
-  //     pushNotification({
-  //       title: `${conversation.chatInfo?.chatUserName}`,
-  //       body: conversation.plainContent!,
-  //       icon: getTenantImage("logo", tenantId),
-  //       tag: "message",
-  //       data: `/${tenantId}/${space}/${routes.library.messages}/${conversation?.chatId}`,
-  //       onClick: (link) => router.push(link),
-  //     });
-  //   },
-  // });
+  useEffect(() => {
+    async function registerServiceWorker() {
+      const registration = await navigator.serviceWorker.register("/sw.js", {
+        scope: "/",
+        updateViaCache: "none",
+      });
+      // const subscription = await registration.pushManager.subscribe({
+      //   userVisibleOnly: true,
+      //   applicationServerKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
+      // });
+      // registration.showNotification("Hello World", {
+      //   // vibrate: [100, 50, 100],
+      //   data: {
+      //     dateOfArrival: Date.now(),
+      //     primaryKey: "2",
+      //   },
+      // });
+      setSubscription(subscription);
+    }
+    if ("serviceWorker" in navigator && "PushManager" in window) {
+      registerServiceWorker();
+    }
+  }, []);
 
   const onResetNotification = (key: keyof Notification) => {
     setNotification((prev) => ({

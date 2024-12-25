@@ -41,9 +41,10 @@ import {
   useToCreateOneToOneMeetup,
 } from "hooks/api/meetup/useToCreateNewMeetup";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import QuickNavigation from "./QuickNavigation/QuickNavigation.component";
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
+import NotificationMenu from "../NotificationMenu/NotificationMenu.component";
 
 const UserMenu = () => {
   const { id: tenant } = useTenant();
@@ -107,12 +108,13 @@ const UserMenu = () => {
   return (
     <div className="d-flex ai-center">
       <QuickNavigation />
-      <IconButton
+      <NotificationMenu />
+      {/* <IconButton
         size={"3.5rem"}
         icon={faBell}
         variant="outline"
         className="mr-20"
-      />
+      /> */}
       <Menu items={menus}>
         <Avatar
           size="3.5rem"

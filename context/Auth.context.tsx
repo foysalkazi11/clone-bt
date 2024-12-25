@@ -3,14 +3,20 @@ import { Amplify } from "aws-amplify";
 import { signIn } from "aws-amplify/auth";
 import { signOut as awsSignOut } from "aws-amplify/auth";
 
-import React, { createContext, useContext, useState, useEffect, useRef } from "react";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useRef,
+} from "react";
 import AmplifyConfig from "configs/aws";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { ITenantUser } from "utils/server/getUser";
 import { DEFAULT_USER } from "data/users";
 import { useParams } from "next/navigation";
 import useActivitiyStatus from "hooks/api/useActivitiyStatus";
-import { v4 as uuidv4 } from 'uuid'; 
+import { v4 as uuidv4 } from "uuid";
 
 type TProvider = "Amazon" | "Google" | "Facebook" | "Apple" | "Cognito";
 Amplify.configure(AmplifyConfig, { ssr: true });
@@ -48,16 +54,16 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   const [profile, setProfile] = useState(user);
 
   const { tenant } = useParams<Params>();
-  
+
   const [deviceId, setDeviceId] = useState<string>("");
-  const broadcastChannel = useRef<BroadcastChannel | null>(null); 
+  const broadcastChannel = useRef<BroadcastChannel | null>(null);
 
   useEffect(() => {
     const getDeviceId = (): string => {
       let deviceId = localStorage.getItem("appDeviceId");
       if (!deviceId) {
         deviceId = uuidv4();
-        localStorage.setItem("appDeviceId", deviceId); 
+        localStorage.setItem("appDeviceId", deviceId);
       }
       return deviceId;
     };
@@ -65,11 +71,11 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
     setDeviceId(getDeviceId());
 
     // BroadcastChannel for communication between tabs
-    broadcastChannel.current = new BroadcastChannel('auth-channel');
+    broadcastChannel.current = new BroadcastChannel("auth-channel");
 
     // Listen for messages from other tabs
     broadcastChannel.current.onmessage = (event) => {
-      if (event.data === 'logout') {
+      if (event.data === "logout") {
         handleLogout();
       }
     };
@@ -78,12 +84,10 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
       // Clean up the BroadcastChannel on component unmount
       broadcastChannel.current?.close();
     };
-
   }, []);
 
-
   const socket = useActivitiyStatus(tenant, deviceId, profile);
-  
+
   const handleLogout = async () => {
     socket?.close();
     setProfile(DEFAULT_USER);
@@ -105,7 +109,7 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   };
 
   const signOut = async (redirect?: string) => {
-    broadcastChannel.current?.postMessage('logout');
+    broadcastChannel.current?.postMessage("logout");
     await awsSignOut();
     if (redirect) window.location.replace(redirect);
   };

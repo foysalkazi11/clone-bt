@@ -31,7 +31,7 @@ import {
 import { SPACE_TYPE, SPACE_ACCESS } from "data/spaces";
 import SaveButton from "@atomic/atoms/Button/Save.component";
 import { useRouter } from "next/navigation";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import { HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
 import useNavigation from "hooks/useNavigation";

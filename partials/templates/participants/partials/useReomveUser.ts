@@ -1,5 +1,5 @@
 import { useMutation } from "@apollo/client";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { REMOVE_USERS } from "@graphql/user.graphql";
 import { RemoveUsersInput } from "@type/graphql";
 

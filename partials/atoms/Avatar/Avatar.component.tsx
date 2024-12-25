@@ -26,8 +26,8 @@ const Avatar = (props: AvatarProps) => {
   const userImg = user?.id
     ? src
       ? src
-      : "/default-user.jpg"
-    : "/default-user.jpg";
+      : "/assets/images/placeholder/default-user.jpg"
+    : "/assets/images/placeholder/default-user.jpg";
 
   return (
     <AvatarUnderToolTip userName={userName}>

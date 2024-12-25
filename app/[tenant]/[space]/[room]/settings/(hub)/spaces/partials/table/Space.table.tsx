@@ -9,10 +9,7 @@ import Options from "@atomic/molecules/Options.component";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@apollo/client";
 import { DELETE_SPACE, GET_ALL_SPACES_FOR_ADMIN } from "@graphql/space.graphql";
-import {
-  notificationLoading,
-  notificationUpdate,
-} from "@atomic/atoms/Notification.component";
+import { notificationLoading, notificationUpdate } from "library/notification";
 
 const columnHelper =
   createColumnHelper<

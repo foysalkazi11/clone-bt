@@ -1,7 +1,8 @@
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 
 const API = "https://api.geotimezone.com/public/timezone";
-const API2 = "https://api.timezonedb.com/v2.1/get-time-zone?key=3OP0WWL0G6LJ&format=json&by=position";
+const API2 =
+  "https://api.timezonedb.com/v2.1/get-time-zone?key=3OP0WWL0G6LJ&format=json&by=position";
 const ex1 =
   "https://api.timezonedb.com/v2.1/get-time-zone?key=3OP0WWL0G6LJ&format=json&by=position&lng=-81.65565&lat=30.33218";
 const ex2 =

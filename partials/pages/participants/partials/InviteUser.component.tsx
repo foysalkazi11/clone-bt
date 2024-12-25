@@ -1,4 +1,4 @@
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import InviteUser, {
   UseData,

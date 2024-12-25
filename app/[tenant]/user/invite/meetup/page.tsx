@@ -134,7 +134,7 @@ const InviteContainer = ({ children }: InviteContainerProps) => {
       <div className={styles.tenantInviteContainer__content}>
         <img
           className={styles.tenantInviteContainer__logo}
-          src="/BigTopa_logo_with_name.svg"
+          src="/logo.png"
           alt="logo"
         />
         {children}

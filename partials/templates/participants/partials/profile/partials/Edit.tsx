@@ -13,7 +13,7 @@ import { useRoom } from "context/Room.context";
 import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
 import { SPACE_USER_TYPE, TENANT_USER_TYPE } from "data/users";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { FILTER_USER } from "@graphql/tenant.graphql";
 
 const userSchema = z.object({

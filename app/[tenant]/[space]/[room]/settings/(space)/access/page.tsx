@@ -25,7 +25,7 @@ import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { z } from "zod";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import useAccessLink from "hooks/interface/useAccessLink";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 

@@ -19,7 +19,7 @@ import { useForm, SubmitHandler, FormProvider } from "react-hook-form";
 import { z } from "zod";
 
 import styles from "./Invite.module.scss";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useUser } from "context/Auth.context";
 import useDebounce from "hooks/useDebounce";

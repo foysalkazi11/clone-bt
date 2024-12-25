@@ -25,7 +25,7 @@ function getUser(): ITenantUser {
     image:
       id && tenant
         ? imagePaths.profile(tenant, id, "avatar", true)
-        : "/default-user.jpg",
+        : "/assets/images/placeholder/default-user.jpg",
     role: (headersList.get("role") as RoleType) ?? DEFAULT_USER.role,
     existInTenant: headersList.get("existing") === "yes" ? true : false,
     token: headersList.get("token") ?? DEFAULT_USER.token,
