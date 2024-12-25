@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Meeting Invitation</title>
+  </head>
+  <body
+    style="
+      font-family: Arial, Helvetica, sans-serif;
+      max-width: 565px;
+      margin: auto;
+      border: 1px solid #f0f0f0;
+      padding: 20px;
+    "
+  >
+    <div
+      style="
+        text-align: left;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+      "
+    >
+      <img
+        src="https://development-bigtopa-bucket.s3.amazonaws.com/blending/logo"
+        alt="Blending 101 logo"
+        style="height: 40px; width: 40px"
+      />
+      <span
+        style="
+          font-size: 24px;
+          font-weight: bold;
+          color: #fd5109;
+          margin-left: 10px;
+        "
+        >Blending 101 Meeting Invitation</span
+      >
+    </div>
+    <p style="font-size: 16px; color: #333; opacity: 0.9">Hello,</p>
+    <p style="font-size: 16px; color: #333; opacity: 0.9">
+      You are invited to a Meeting:
+    </p>
+    <h2
+      style="
+        font-size: 18px;
+        font-weight: bold;
+        color: #0c152e;
+        margin-top: 10px;
+      "
+    >
+      [Meeting Title]
+    </h2>
+    <p style="font-size: 14px; color: #333; opacity: 0.9">
+      [Meeting Description]
+    </p>
+    <div style="margin-top: 20px">
+      <p style="font-size: 14px; color: #000000; margin-bottom: 5px">When</p>
+      <div style="display: flex; align-items: center; gap: 20px">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 448 512"
+            style="
+              width: 20px;
+              height: 20px;
+              fill: #fd5109;
+              stroke: #333;
+              stroke-width: 1;
+            "
+          >
+            <path
+              d="M112 0c8.8 0 16 7.2 16 16l0 48 192 0 0-48c0-8.8 7.2-16 16-16s16 7.2 16 16l0 48 32 0c35.3 0 64 28.7 64 64l0 32 0 32 0 256c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 192l0-32 0-32C0 92.7 28.7 64 64 64l32 0 0-48c0-8.8 7.2-16 16-16zM416 192l-104 0 0 72 104 0 0-72zm0 104l-104 0 0 80 104 0 0-80zm0 112l-104 0 0 72 72 0c17.7 0 32-14.3 32-32l0-40zM280 376l0-80-112 0 0 80 112 0zM168 408l0 72 112 0 0-72-112 0zm-32-32l0-80L32 296l0 80 104 0zM32 408l0 40c0 17.7 14.3 32 32 32l72 0 0-72L32 408zm0-144l104 0 0-72L32 192l0 72zm136 0l112 0 0-72-112 0 0 72zM384 96L64 96c-17.7 0-32 14.3-32 32l0 32 384 0 0-32c0-17.7-14.3-32-32-32z"
+            />
+          </svg>
+          <p style="color: #0c152e; font-size: 15px">[Meeting Date]</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 512 512"
+            style="
+              width: 20px;
+              height: 20px;
+              fill: #fd5109;
+              stroke: #333;
+              stroke-width: 1;
+            "
+          >
+            <path
+              d="M480 256A224 224 0 1 1 32 256a224 224 0 1 1 448 0zM0 256a256 256 0 1 0 512 0A256 256 0 1 0 0 256zM240 112l0 144 0 8.6 7.1 4.8 96 64 13.3 8.9 17.8-26.6-13.3-8.9L272 247.4 272 112l0-16-32 0 0 16z"
+            />
+          </svg>
+          <p style="color: #0c152e; font-size: 15px">[Meeting Duration]</p>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top: 10px">
+      <div
+        style="margin-left: 20px; display: flex; align-items: center; gap: 10px"
+      >
+        <a
+          href="${INVITE_HOST_URL}/${userInfo.tenantId}/user/invite/meetup?meetupId=""&space=${space}&spaceType=${spaceType}&itk=${token}&email=${email}"
+          target="_blank"
+          style="
+            color: #fd5109;
+            font-size: 15px;
+            padding: 5px 10px;
+            border: 1px solid #fd5109;
+            border-radius: 5px;
+            text-decoration: none;
+          "
+        >
+          Yes
+        </a>
+        <a
+          href="${INVITE_HOST_URL}/${userInfo.tenantId}/user/invite/meetup?meetupId=""&space=${space}&spaceType=${spaceType}&itk=${token}&email=${email}"
+          target="_blank"
+          style="
+            color: #fd5109;
+            font-size: 15px;
+            padding: 5px 10px;
+            border: 1px solid #fd5109;
+            border-radius: 5px;
+            text-decoration: none;
+          "
+        >
+          Maybe
+        </a>
+        <a
+          href="${INVITE_HOST_URL}/${userInfo.tenantId}/user/invite/meetup?meetupId=""&space=${space}&spaceType=${spaceType}&itk=${token}&email=${email}"
+          target="_blank"
+          style="
+            color: #fd5109;
+            font-size: 15px;
+            padding: 5px 10px;
+            border: 1px solid #fd5109;
+            border-radius: 5px;
+            text-decoration: none;
+          "
+        >
+          No
+        </a>
+      </div>
+    </div>
+    <div style="margin-top: 20px">
+      <p style="font-size: 14px; color: #000000; margin-bottom: 5px">Where</p>
+
+      <p style="font-size: 14px; color: #333">
+        Blending 101, [Meeting Space ID]
+      </p>
+    </div>
+    <div style="margin-top: 20px">
+      <p style="font-size: 14px; color: #000000; margin-bottom: 5px">
+        Meeting Link
+      </p>
+      <div
+        style="margin-top: 10px; display: flex; align-items: center; gap: 10px"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 448 512"
+          style="
+            width: 20px;
+            height: 20px;
+            fill: #fd5109;
+            stroke: #333;
+            stroke-width: 1;
+          "
+        >
+          <path
+            d="M384 352l-160 0c-17.7 0-32-14.3-32-32l0-256c0-17.7 14.3-32 32-32l108.1 0c4.2 0 8.3 1.7 11.3 4.7l67.9 67.9c3 3 4.7 7.1 4.7 11.3L416 320c0 17.7-14.3 32-32 32zM433.9 81.9L366.1 14.1c-9-9-21.2-14.1-33.9-14.1L224 0c-35.3 0-64 28.7-64 64l0 256c0 35.3 28.7 64 64 64l160 0c35.3 0 64-28.7 64-64l0-204.1c0-12.7-5.1-24.9-14.1-33.9zM64 128c-35.3 0-64 28.7-64 64L0 448c0 35.3 28.7 64 64 64l160 0c35.3 0 64-28.7 64-64l0-32-32 0 0 32c0 17.7-14.3 32-32 32L64 480c-17.7 0-32-14.3-32-32l0-256c0-17.7 14.3-32 32-32l64 0 0-32-64 0z"
+          />
+        </svg>
+        <a
+          href="[Meeting URL]"
+          style="color: #70778b; text-decoration: underline; font-size: 12px"
+        >
+         ${INVITE_HOST_URL}/${userInfo.tenantId}/user/invite/meetup?meetupId=""&space=${space}&spaceType=${spaceType}&itk=${token}&email=${email}
+        </a>
+      </div>
+    </div>
+    <div
+      style="
+        display: flex;
+        text-align: center;
+        justify-content: center;
+        margin: 30px auto;
+        gap: 20px;
+      "
+    >
+      <a
+        href="${INVITE_HOST_URL}/${userInfo.tenantId}/user/invite/meetup/guest?meetupId=""&space=${space}&spaceType=${spaceType}&itk=${token}&email=${email}"
+        target="_blank"
+        style="
+          border: 1px solid #fd5109;
+          background-color: white;
+          color: #fd5109;
+          padding: 7px 20px;
+          font-size: 14px;
+          border-radius: 4px;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          gap: 20px;
+          text-decoration: none;
+        "
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 512 512"
+          style="
+            width: 20px;
+            height: 20px;
+            fill: #fd5109;
+            stroke: #333;
+            stroke-width: 1;
+          "
+        >
+          <path
+            d="M319.2 257.8c.5-.5 .8-1.1 .8-1.8s-.3-1.4-.8-1.8L187.3 129.8c-1.2-1.2-2.9-1.8-4.6-1.8c-3.7 0-6.7 3-6.7 6.7l0 57.3c0 8.8-7.2 16-16 16L40 208c-4.4 0-8 3.6-8 8l0 80c0 4.4 3.6 8 8 8l120 0c8.8 0 16 7.2 16 16l0 57.3c0 3.7 3 6.7 6.7 6.7c1.7 0 3.3-.6 4.6-1.8L319.2 257.8zM352 256c0 9.5-3.9 18.6-10.8 25.1L209.2 405.5c-7.2 6.8-16.7 10.5-26.5 10.5c-21.4 0-38.7-17.3-38.7-38.7l0-41.3L40 336c-22.1 0-40-17.9-40-40l0-80c0-22.1 17.9-40 40-40l104 0 0-41.3c0-21.4 17.3-38.7 38.7-38.7c9.9 0 19.3 3.8 26.5 10.5L341.2 230.9c6.9 6.5 10.8 15.6 10.8 25.1zM336 448l96 0c26.5 0 48-21.5 48-48l0-288c0-26.5-21.5-48-48-48l-96 0c-8.8 0-16-7.2-16-16s7.2-16 16-16l96 0c44.2 0 80 35.8 80 80l0 288c0 44.2-35.8 80-80 80l-96 0c-8.8 0-16-7.2-16-16s7.2-16 16-16z"
+          />
+        </svg>
+        <span>Join Now</span>
+      </a>
+      <button
+        style="
+          border: 1px solid #fd5109;
+          background-color: white;
+          color: #fd5109;
+          padding: 7px 20px;
+          font-size: 14px;
+          border-radius: 4px;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          gap: 20px;
+        "
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 576 512"
+          style="
+            width: 20px;
+            height: 20px;
+            fill: #fd5109;
+            stroke: #333;
+            stroke-width: 1;
+          "
+        >
+          <path
+            d="M128 16c0-8.8-7.2-16-16-16s-16 7.2-16 16l0 48L64 64C28.7 64 0 92.7 0 128l0 32 0 32L0 448c0 35.3 28.7 64 64 64l266.8 0c-12.9-9.1-24.5-19.9-34.6-32L64 480c-17.7 0-32-14.3-32-32l0-256 320 0 64 0 16 0 16 0 0-32 0-32c0-35.3-28.7-64-64-64l-32 0 0-48c0-8.8-7.2-16-16-16s-16 7.2-16 16l0 48L128 64l0-48zM64 96l320 0c17.7 0 32 14.3 32 32l0 32L32 160l0-32c0-17.7 14.3-32 32-32zM320 368a112 112 0 1 1 224 0 112 112 0 1 1 -224 0zm256 0a144 144 0 1 0 -288 0 144 144 0 1 0 288 0zM448 304c0-8.8-7.2-16-16-16s-16 7.2-16 16l0 48-48 0c-8.8 0-16 7.2-16 16s7.2 16 16 16l48 0 0 48c0 8.8 7.2 16 16 16s16-7.2 16-16l0-48 48 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-48 0 0-48z"
+          />
+        </svg>
+        <span>Add to Calender</span>
+      </button>
+    </div>
+  </body>
+</html>
