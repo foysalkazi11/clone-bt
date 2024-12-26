@@ -9,9 +9,7 @@ import { useAuthMethod, useUser } from "context/Auth.context";
 import { signOut } from "aws-amplify/auth";
 import Loader from "@atomic/atoms/Loader/Loader.component";
 import { ACCEPT_ROOM_INVITE } from "@graphql/invited.graphql";
-import InviteContainer, {
-  useInviteUserUtilityFunction,
-} from "../../partials/InviteContainer.component";
+import { useInviteUserUtilityFunction } from "../../partials/InviteContainer.component";
 
 interface PageProps {
   params?: any;
