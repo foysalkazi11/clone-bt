@@ -48,7 +48,9 @@ const MeetupLanding = ({ searchParams, params }: PageProps) => {
   const router = useRouter();
   const meetupRedirectUrl = useMemo(() => `/${tenant}/home/meetups`, [tenant]);
   const { data } = useQuery(GET_A_MEETUP_INFO_GLOBAL, {
-    variables: { input: { meetId: meetupId, email } },
+    variables: {
+      input: { meetId: meetupId, email, joinStatus: MeetingJoinStatusEnum.Yes },
+    },
     skip: !isCurrentUser || !meetupId || !email,
     fetchPolicy: "cache-and-network",
   });
@@ -69,7 +71,7 @@ const MeetupLanding = ({ searchParams, params }: PageProps) => {
       return notification("error", "Not Found Meetup for update status");
     try {
       await updateScheduleMeetingStatus({
-        variables: { input: { meetId, joinStatus } },
+        variables: { input: { meetId, joinStatus, tenantId: tenant } },
       });
       setIsMeetupStatusUpdated(true);
     } catch (error) {
