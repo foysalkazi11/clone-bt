@@ -248,7 +248,10 @@ const Room = (props: RoomProps & TRoom) => {
   return (
     <article className={styles.room} onClick={onRoomEnter}>
       <aside className={styles.room__image}>
-        <img src={spaceId?.discoveryImage || "/placeholder/blog.png"} alt="" />
+        <img
+          src={spaceId?.discoveryImage || "/assets/images/placeholder/blog.png"}
+          alt=""
+        />
       </aside>
       <div className={styles.room__content}>
         <header className={styles.room__header}>

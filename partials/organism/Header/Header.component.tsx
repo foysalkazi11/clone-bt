@@ -25,19 +25,19 @@ const Header = (props: HeaderProps) => {
         {/* <HideOnMobile>
           <div className={styles.header__social}>
             <IconButton variant="white" size={30}>
-              <img src="/social/facebook.svg" alt="Icons" height="20px" />
+              <img src="/assets/images/social/facebook.svg" alt="Icons" height="20px" />
             </IconButton>
             <IconButton variant="white" size={30}>
-              <img src="/social/instagram.svg" alt="Icons" height="20px" />
+              <img src="/assets/images/social/instagram.svg" alt="Icons" height="20px" />
             </IconButton>
             <IconButton variant="white" size={30}>
-              <img src="/social/pinterest.svg" alt="Icons" height="20px" />
+              <img src="/assets/images/social/pinterest.svg" alt="Icons" height="20px" />
             </IconButton>
             <IconButton variant="white" size={30}>
-              <img src="/social/youtube.svg" alt="Icons" height="15px" />
+              <img src="/assets/images/social/youtube.svg" alt="Icons" height="15px" />
             </IconButton>
             <IconButton variant="white" size={30}>
-              <img src="/social/twitter.svg" alt="Icons" height="20px" />
+              <img src="/assets/images/social/twitter.svg" alt="Icons" height="20px" />
             </IconButton>
           </div>
         </HideOnMobile> */}

@@ -15,11 +15,11 @@ import { useUser } from "context/Auth.context";
 import InviteContainer, {
   useInviteUserUtilityFunction,
 } from "../../../partials/InviteContainer.component";
-import notification from "@atomic/atoms/Notification.component";
 import { useRouter } from "next/navigation";
 import { MeetingJoinStatusEnum } from "@type/graphql";
 import { faBadgeCheck } from "@fortawesome/pro-solid-svg-icons";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import notification from "library/notification";
 
 const MeetupLanding = ({ searchParams, params }: PageProps) => {
   const [isMeetupJoinStatusUpdated, setIsMeetupStatusUpdated] = useState(false);

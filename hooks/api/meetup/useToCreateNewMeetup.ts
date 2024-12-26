@@ -1,5 +1,5 @@
 import { ApolloCache, useMutation } from "@apollo/client";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { AVMeetupType } from "@av-meetup-core/enums";

@@ -67,7 +67,11 @@ const Audio = (content: ContentFragment) => {
 
   return (
     <section className={styles.audio}>
-      <img className={styles.audio__art} src="/background/music.png" alt="" />
+      <img
+        className={styles.audio__art}
+        src="/assets/images/background/music.png"
+        alt=""
+      />
       <aside className={styles.audio__main}>
         <header className={styles.audio__header}>
           <h2>{name}</h2>

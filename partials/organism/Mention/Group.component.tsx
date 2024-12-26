@@ -6,7 +6,7 @@ import { useLazyQuery } from "@apollo/client";
 import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
 // import { UserProfile } from "@type/graphql";
 import getUserName from "utils/string/userName";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { useParams } from "next/navigation";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";

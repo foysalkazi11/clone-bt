@@ -18,7 +18,7 @@ import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import MediaOptionsForEdit from "./partials/options/MediaOptions.component";
 import { useMutation } from "@apollo/client";
 import { EDIT_A_MEDIA_DATA } from "@graphql/shelf.graphql";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import { useRouter } from "next/navigation";

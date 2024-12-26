@@ -12,14 +12,12 @@ import {
   UPDATE_USER_MEETING_JOIN_STATUS,
 } from "@graphql/meetup.graphql";
 import { useUser } from "context/Auth.context";
-import InviteContainer, {
-  useInviteUserUtilityFunction,
-} from "../../partials/InviteContainer.component";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { useRouter } from "next/navigation";
 import { MeetingJoinStatusEnum } from "@type/graphql";
 import { faBadgeCheck } from "@fortawesome/pro-solid-svg-icons";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import { useInviteUserUtilityFunction } from "../../partials/InviteContainer.component";
 
 const MeetupLanding = ({ searchParams, params }: PageProps) => {
   const [isMeetupJoinStatusUpdated, setIsMeetupStatusUpdated] = useState(false);
@@ -200,3 +198,22 @@ const MeetupLanding = ({ searchParams, params }: PageProps) => {
 };
 
 export default MeetupLanding;
+
+type InviteContainerProps = {
+  children: React.ReactNode;
+};
+
+const InviteContainer = ({ children }: InviteContainerProps) => {
+  return (
+    <div className={styles.tenantInviteContainer}>
+      <div className={styles.tenantInviteContainer__content}>
+        <img
+          className={styles.tenantInviteContainer__logo}
+          src="/logo.png"
+          alt="logo"
+        />
+        {children}
+      </div>
+    </div>
+  );
+};

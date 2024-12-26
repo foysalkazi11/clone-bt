@@ -149,16 +149,32 @@ const LoginPage = ({ params }: PageProps) => {
         <p className={styles.auth__divider}>or</p>
         <div className={styles.auth__social}>
           <IconButton variant="white" onClick={() => oAuthLogin("Google")}>
-            <img src="/social/google.svg" alt="Icons" height="25px" />
+            <img
+              src="/assets/images/social/google.svg"
+              alt="Icons"
+              height="25px"
+            />
           </IconButton>
           <IconButton variant="white" onClick={() => oAuthLogin("Facebook")}>
-            <img src="/social/facebook.svg" alt="Icons" height="25px" />
+            <img
+              src="/assets/images/social/facebook.svg"
+              alt="Icons"
+              height="25px"
+            />
           </IconButton>
           <IconButton variant="white">
-            <img src="/social/twitter.svg" alt="Icons" height="25px" />
+            <img
+              src="/assets/images/social/twitter.svg"
+              alt="Icons"
+              height="25px"
+            />
           </IconButton>
           <IconButton variant="white" onClick={() => oAuthLogin("Apple")}>
-            <img src="/social/apple.svg" alt="Icons" height="25px" />
+            <img
+              src="/assets/images/social/apple.svg"
+              alt="Icons"
+              height="25px"
+            />
           </IconButton>
         </div>
         <p className={styles.auth__suggestion}>

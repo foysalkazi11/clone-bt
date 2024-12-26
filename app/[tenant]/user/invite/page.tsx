@@ -1,205 +1,98 @@
 "use client";
-import React, { useMemo } from "react";
+import { format } from "date-fns";
+import React, { useEffect, useMemo, useState } from "react";
 import styles from "./page.module.scss";
-import { useApolloClient, useMutation } from "@apollo/client";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { faCalendarDays } from "@fortawesome/pro-regular-svg-icons";
+import Button from "@atomic/atoms/Button/Button.component";
+import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
+import { useMutation, useQuery } from "@apollo/client";
 import {
-  ACCEPT_SPACE_INVITE,
-  ACCEPT_TENANT_INVITE,
-} from "@graphql/tenant.graphql";
-import notification from "@atomic/atoms/Notification.component";
+  GET_A_MEETUP_INFO_GLOBAL,
+  UPDATE_USER_MEETING_JOIN_STATUS,
+} from "@graphql/meetup.graphql";
+import { useUser } from "context/Auth.context";
 import { useRouter } from "next/navigation";
-import routes from "routes";
+import { MeetingJoinStatusEnum } from "@type/graphql";
+import { faBadgeCheck } from "@fortawesome/pro-solid-svg-icons";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import { useAuthMethod, useUser } from "context/Auth.context";
-import { signOut } from "aws-amplify/auth";
-import Loader from "@atomic/atoms/Loader/Loader.component";
 import InviteContainer, {
   useInviteUserUtilityFunction,
 } from "../partials/InviteContainer.component";
+import notification from "library/notification";
 
-interface PageProps {
-  params?: any;
-  searchParams?: any;
-}
+const MeetupLanding = ({ searchParams, params }: PageProps) => {
+  const [isMeetupJoinStatusUpdated, setIsMeetupStatusUpdated] = useState(false);
+  const [meetupJoinStatus, setMeetupJoinStatus] =
+    useState<MeetingJoinStatusEnum>(MeetingJoinStatusEnum.Waiting);
 
-const TenantInvite = ({ searchParams, params }: PageProps) => {
-  const [acceptTenantInvite, { loading: loadingTenantInvite }] =
-    useMutation(ACCEPT_TENANT_INVITE);
-  const [acceptSpaceInvite, { loading: loadingSpaceInvite }] =
-    useMutation(ACCEPT_SPACE_INVITE);
-  const { itk: token, email = "", space = "" } = searchParams;
+  const today = new Date();
+  const formattedDate = format(today, "MMM d, yyyy");
+  const { itk: token, email = "", meetupId = "", space = "" } = searchParams;
   const tenant = params?.tenant;
+  const { renderLoggedInDifferentEmail, handleDecline, btnContainer } =
+    useInviteUserUtilityFunction(email, token);
   const user = useUser();
-
-  const authMethods = useAuthMethod();
   const isUser = useMemo(() => user?.id, [user?.id]);
+
   const isCurrentUser = useMemo(
     () => user?.email === email,
     [email, user?.email],
   );
   const router = useRouter();
-  const client = useApolloClient();
-  const spaceRedirectUrl = `/${tenant}/${space}/participants`;
-  const tenantRedirectUrl = `/${tenant}`;
-  //console.log({ email: user?.email, isCurrentUser, user });
-  const {
-    renderLoggedInDifferentEmail,
-    handleDecline,
-    btnContainer,
-    acceptBtn,
-  } = useInviteUserUtilityFunction(email, token);
+  const meetupRedirectUrl = useMemo(() => `/${tenant}/home/meetups`, [tenant]);
+  const { data } = useQuery(GET_A_MEETUP_INFO_GLOBAL, {
+    variables: { input: { meetId: meetupId, email } },
+    skip: !isCurrentUser || !meetupId || !email,
+    fetchPolicy: "cache-and-network",
+  });
+  const [updateScheduleMeetingStatus, { loading: updateStatusLoading }] =
+    useMutation(UPDATE_USER_MEETING_JOIN_STATUS);
+
+  const handleUpdateMeetupJoinStatus = async (
+    joinStatus: MeetingJoinStatusEnum,
+  ) => {
+    setMeetupJoinStatus(joinStatus);
+  };
+
+  const handleUpdateScheduleMeetingStatus = async (
+    meetId: string,
+    joinStatus: MeetingJoinStatusEnum,
+  ) => {
+    if (!meetId || !joinStatus)
+      return notification("error", "Not Found Meetup for update status");
+    try {
+      await updateScheduleMeetingStatus({
+        variables: { input: { meetId, joinStatus } },
+      });
+      setIsMeetupStatusUpdated(true);
+    } catch (error) {
+      notification("error", "Failed to update meeting status");
+    }
+  };
 
   // for accept space invite first need to login tenant (if not already)
-  const tenantLoginWithRedirectLink = () => {
+  const tenantLoginWithRedirectLink = (showNotification: boolean = false) => {
+    // if (showNotification)
+    // if showNotification is false, this function will not show notification.
     // notification(
     //   "warning",
     //   `You first need to login in ${tenant} tenant to accept the invite.`,
     // );
-    const redirectUrl = `/${tenant}/user/invite?itk=${token}&space=${space}&email=${email}`;
+    const redirectUrl = `/${tenant}/user/invite/meetup?meetupId=${meetupId}&itk=${token}&space=${space}&email=${email}`;
     const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
     router.push(
       `/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
     );
   };
 
-  // accept space invite
-  const handleSpaceAccept = async () => {
-    if (!token || !tenant)
-      return notification("error", "Invalid token or tenant");
-    try {
-      if (isUser) {
-        const data = await acceptSpaceInvite({ variables: { token: token } });
-        router.push(spaceRedirectUrl);
-      } else {
-        tenantLoginWithRedirectLink();
-      }
-    } catch (error: any) {
-      notification("error", error?.message || "Failed to accept invite");
+  useEffect(() => {
+    if (data?.getAMeetInfoGlobal.scheduleMeetMembers?.[0].meetingJoinStatus) {
+      handleUpdateMeetupJoinStatus(
+        data?.getAMeetInfoGlobal.scheduleMeetMembers[0].meetingJoinStatus,
+      ); //
     }
-  };
-
-  // accept tenant invite
-  const handleTenantAccept = async () => {
-    if (!token || !tenant)
-      return notification("error", "Invalid token or tenant");
-    try {
-      await acceptTenantInvite({ variables: { token: token } });
-      if (isUser) {
-        router.push(tenantRedirectUrl);
-      } else {
-        router.push(`/${tenant}/signup?signupEmail=${email}`);
-      }
-    } catch (error: any) {
-      notification("error", error?.message || "Failed to accept invite");
-    }
-  };
-
-  // sigh out if logged in with different email address
-  const handleSingOut = async () => {
-    try {
-      await authMethods.signOut();
-      await client.clearStore();
-      // await signOut();
-      window.location.reload();
-
-      // if (space) {
-      //   tenantLoginWithRedirectLink();
-      // } else {
-      //   window.location.reload();
-      // }
-
-      // else {
-      //   router.push(`/${tenant}/signup?signupEmail=${email}`);
-      // }
-    } catch (error) {
-      notification("error", "Failed to sign out");
-    }
-  };
-
-  // const handleDecline = () => {
-  //   router.push(`/${tenant}`);
-  // };
-
-  const message = (text: string) => <strong>{text}</strong>;
-
-  // const acceptBtn = (
-  //   handleAccept = () => {},
-  //   loading = false,
-  //   btnText = "Accept",
-  // ) => (
-  //   <button
-  //     onClick={handleAccept}
-  //     className={styles.tenantInviteContainer__button}
-  //   >
-  //     {loading ? <Spinner /> : btnText}
-  //   </button>
-  // );
-
-  const declineBtn = () => (
-    <button
-      onClick={handleDecline}
-      className={`${styles.tenantInviteContainer__button} ${styles["tenantInviteContainer__button--outline"]}`}
-    >
-      Decline
-    </button>
-  );
-
-  // const btnContainer = (
-  //   handleAccept = () => {},
-  //   loading = false,
-  //   messageText = "",
-  //   btnText = "Accept",
-  // ) => (
-  //   <>
-  //     {message(messageText)}
-  //     <div className={styles.tenantInviteContainer__buttonContainer}>
-  //       {acceptBtn(handleAccept, loading, btnText)}
-  //       {declineBtn()}
-  //     </div>
-  //   </>
-  // );
-
-  // const renderLoggedInDifferentEmail = () => (
-  //   <InviteContainer>
-  //     {btnContainer(
-  //       handleSingOut,
-  //       false,
-  //       `You are logged in with a different email. Do you want to log out?`,
-  //       "Logout",
-  //     )}
-  //   </InviteContainer>
-  // );
-
-  const loading = () => <Loader />;
-
-  if (space) {
-    if (!isUser) {
-      return (
-        <InviteContainer>
-          {btnContainer(
-            tenantLoginWithRedirectLink,
-            false,
-            `You are not logged in. Do you want to log in?`,
-            "Login",
-          )}
-        </InviteContainer>
-      );
-    }
-
-    if (user?.email && !isCurrentUser) {
-      return renderLoggedInDifferentEmail(() => window.location.reload());
-    }
-
-    return (
-      <InviteContainer>
-        {btnContainer(
-          handleSpaceAccept,
-          loadingSpaceInvite,
-          `You are invited to join this "${space}" space under the "${tenant}" tenant.`,
-        )}
-      </InviteContainer>
-    );
-  }
+  }, [data?.getAMeetInfoGlobal.scheduleMeetMembers]);
 
   if (!isUser) {
     return (
@@ -218,15 +111,92 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
     return renderLoggedInDifferentEmail(() => window.location.reload());
   }
 
+  if (isMeetupJoinStatusUpdated) {
+    return (
+      <InviteContainer>
+        <div className="d-flex ai-center jc-center direction-col gap-20 mt-20">
+          <Icon color="primary" icon={faBadgeCheck} size={48} />
+          <strong>
+            You have successfully updated the invite to join the meeting. You
+            can close the tab.
+          </strong>
+        </div>
+      </InviteContainer>
+    );
+  }
+
+  const meetupInviteInfo = data?.getAMeetInfoGlobal;
+  const meetupInviteMemberInfo =
+    data?.getAMeetInfoGlobal.scheduleMeetMembers?.[0];
+
   return (
-    <InviteContainer>
-      {btnContainer(
-        handleTenantAccept,
-        loadingTenantInvite,
-        `You are invited to join this "${tenant}" tenant.`,
-      )}
-    </InviteContainer>
+    <div className={styles.meetupLandingContainer}>
+      <span className={styles.meetupLandingContainer__todayDate}>
+        <Icon color="primary" icon={faCalendarDays} className="mr-10" />
+        {formattedDate}
+      </span>
+      <h1 className={styles.meetupLandingContainer__title}>
+        {meetupInviteInfo?.name || "Meeting Name"}
+      </h1>
+      <p className={styles.meetupLandingContainer__description}>
+        {meetupInviteInfo?.description || "Meeting Description"}
+      </p>
+      <div className={styles.meetupLandingContainer__responseBox}>
+        <span className={styles.meetupLandingContainer__responseBox__title}>
+          Attending?
+        </span>
+        <button
+          className={`${styles.meetupLandingContainer__responseBox__button} ${meetupJoinStatus === MeetingJoinStatusEnum.Yes ? styles["meetupLandingContainer__responseBox--buttonActive"] : ""}`}
+          onClick={() =>
+            handleUpdateMeetupJoinStatus(MeetingJoinStatusEnum.Yes)
+          }
+        >
+          Yes
+        </button>
+        <button
+          className={`${styles.meetupLandingContainer__responseBox__button} ${meetupJoinStatus === MeetingJoinStatusEnum.Maybe ? styles["meetupLandingContainer__responseBox--buttonActive"] : ""}`}
+          onClick={() =>
+            handleUpdateMeetupJoinStatus(MeetingJoinStatusEnum.Maybe)
+          }
+        >
+          Maybe
+        </button>
+        <button
+          className={`${styles.meetupLandingContainer__responseBox__button} ${meetupJoinStatus === MeetingJoinStatusEnum.No ? styles["meetupLandingContainer__responseBox--buttonActive"] : ""}`}
+          onClick={() => handleUpdateMeetupJoinStatus(MeetingJoinStatusEnum.No)}
+        >
+          No
+        </button>
+      </div>
+
+      <div className={styles.meetupLandingContainer__contentContainer}>
+        <div className={styles.meetupLandingContainer__previewContainer}>
+          <Textarea label="Add Note" />
+
+          <div className="d-flex ai-center jc-center gap-20 mt-20">
+            <Button
+              variant="text"
+              butSize="sm"
+              color="default"
+              onClick={handleDecline}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="contained"
+              butSize="sm"
+              onClick={() =>
+                handleUpdateScheduleMeetingStatus(meetupId, meetupJoinStatus)
+              }
+              disabled={updateStatusLoading}
+            >
+              {updateStatusLoading ? <Spinner /> : "Send"}
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };
 
-export default TenantInvite;
+export default MeetupLanding;

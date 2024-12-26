@@ -1,8 +1,5 @@
 import { Reference, useMutation, useQuery } from "@apollo/client";
-import {
-  notificationLoading,
-  notificationUpdate,
-} from "@atomic/atoms/Notification.component";
+import { notificationLoading, notificationUpdate } from "library/notification";
 import { GET_ARCHIVES, UPDATE_SHELF } from "@graphql/shelf.graphql";
 import {
   AddOrRemoveBlogsToASpaceArchiveInput,

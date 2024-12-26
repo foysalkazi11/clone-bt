@@ -2,16 +2,14 @@
 import React, { useMemo } from "react";
 import styles from "./page.module.scss";
 import { useApolloClient, useMutation } from "@apollo/client";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { useRouter } from "next/navigation";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useAuthMethod, useUser } from "context/Auth.context";
 import { signOut } from "aws-amplify/auth";
 import Loader from "@atomic/atoms/Loader/Loader.component";
 import { ACCEPT_ROOM_INVITE } from "@graphql/invited.graphql";
-import InviteContainer, {
-  useInviteUserUtilityFunction,
-} from "../../partials/InviteContainer.component";
+import { useInviteUserUtilityFunction } from "../../partials/InviteContainer.component";
 
 interface PageProps {
   params?: any;
@@ -173,6 +171,25 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
         `You are invited to join this room "${roomId}" under the "${space}" space`,
       )}
     </InviteContainer>
+  );
+};
+
+type InviteContainerProps = {
+  children: React.ReactNode;
+};
+
+const InviteContainer = ({ children }: InviteContainerProps) => {
+  return (
+    <div className={styles.tenantInviteContainer}>
+      <div className={styles.tenantInviteContainer__content}>
+        <img
+          className={styles.tenantInviteContainer__logo}
+          src="/logo.png"
+          alt="logo"
+        />
+        {children}
+      </div>
+    </div>
   );
 };
 

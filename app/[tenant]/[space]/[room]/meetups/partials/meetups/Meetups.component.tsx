@@ -21,7 +21,9 @@ import {
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { MeetupPanel } from "../../page";
 import { useParams, useRouter } from "next/navigation";
-import { AVMeetup as MeetupType } from "@av-meetup-core/types";
+import notification from "library/notification";
+import { useMeetup } from "@av-meetup-react/contexts";
+import { AVMeetup, AVMeetup as MeetupType } from "@av-meetup-core/types";
 import useNavigation from "hooks/useNavigation";
 import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
 import PastMeetups from "./partials/past/PastMeetups.component";

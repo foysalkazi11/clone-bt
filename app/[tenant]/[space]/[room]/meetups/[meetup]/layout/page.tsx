@@ -7,36 +7,36 @@ import styles from "./page.module.scss";
 const layouts = [
   {
     title: "Active Speaker",
-    img: "/layout/ActiveSpeaker.svg",
+    img: "/assets/images/layout/ActiveSpeaker.svg",
   },
   {
     title: "Presenter Focus",
-    img: "/layout/PresenterFocus.svg",
+    img: "/assets/images/layout/PresenterFocus.svg",
   },
   {
     title: "Participant Gallery",
-    img: "/layout/Gallery.svg",
+    img: "/assets/images/layout/Gallery.svg",
   },
   {
     title: "Participant Gallery",
-    img: "/layout/PinnedFocus.svg",
+    img: "/assets/images/layout/PinnedFocus.svg",
   },
   {
     title: "Library View",
-    img: "/layout/LibraryView.svg",
+    img: "/assets/images/layout/LibraryView.svg",
   },
 
   {
     title: "Picture'n Picture",
-    img: "/layout/PNP.svg",
+    img: "/assets/images/layout/PNP.svg",
   },
   {
     title: "Split Screen",
-    img: "/layout/Split.svg",
+    img: "/assets/images/layout/Split.svg",
   },
   {
     title: "Presenter Group",
-    img: "/layout/Presenter.svg",
+    img: "/assets/images/layout/Presenter.svg",
   },
 ];
 

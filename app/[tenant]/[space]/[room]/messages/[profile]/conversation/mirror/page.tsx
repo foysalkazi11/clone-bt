@@ -11,7 +11,7 @@ import Mirror from "@atomic/organism/mirror/Mirror.component";
 import useNavigation from "hooks/useNavigation";
 import { useParams, useRouter } from "next/navigation";
 import routes from "routes";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { useMeetupContext } from "context/Meetup.context";
 import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider";
