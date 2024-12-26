@@ -1,13 +1,7 @@
-self.addEventListener("activate", async function (event) {
-  const subscription = await self.registration.pushManager.subscribe({
-    userVisibleOnly: true,
-    applicationServerKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
-  });
-});
-
 self.addEventListener("push", function (event) {
   if (event.data) {
     const data = event.data.json();
+    console.log(data);
     const options = {
       body: data.body,
       icon: data.icon || "/icon.png",
@@ -23,21 +17,7 @@ self.addEventListener("push", function (event) {
 });
 
 self.addEventListener("notificationclick", function (event) {
-  console.log("Notification click received.");
+  console.log("Notification click received.", event);
   event.notification.close();
-  event.waitUntil(clients.openWindow("<https://your-website.com>"));
+  event.waitUntil(clients.openWindow("/blending"));
 });
-
-async function saveSubscription(subscription) {
-  //Fetch auth token
-  const token = "Bearer " + localStorage.getItem("token");
-  const res = await fetch("http://localhost:8080/api/v1/subscribe", {
-    method: "POST",
-    body: JSON.stringify(subscription),
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `${token}`, // Adding Authorization header
-      "x-service-tenant": tenant, // Adding Tenant header
-    },
-  });
-}
