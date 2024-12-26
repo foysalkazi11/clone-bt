@@ -1,10 +1,7 @@
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import styles from "./InviteContainer.module.scss";
 import { useAuthMethod } from "context/Auth.context";
-import { useMemo } from "react";
-import { useUser } from "context/Auth.context";
-import router, { useRouter } from "next/router";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Loader from "@atomic/atoms/Loader/Loader.component";
 import notification from "library/notification";
 import { useApolloClient } from "@apollo/client";
@@ -26,49 +23,47 @@ const InviteContainer = ({ children }: InviteContainerProps) => {
   );
 };
 
-export const useInviteUserUtilityFunction = (
-  meetupId: string = "",
-  itk: string = "",
-  email: string = "",
-  space: string = "",
-) => {
+export const useInviteUserUtilityFunction = (email: string, token: string) => {
   //   const { itk: token, email = "", space = "" } = useSearchParams();
   const { tenant } = useParams();
-  const user = useUser();
+
   const router = useRouter();
   const authMethods = useAuthMethod();
-  //   const isUser = useMemo(() => user?.id, [user?.id]);
-  //   const isCurrentUser = useMemo(
-  //     () => user?.email === email,
-  //     [email, user?.email],
-  //   );
+  // const user = useUser();
+  // const isUser = useMemo(() => user?.id, [user?.id]);
+  // const isCurrentUser = useMemo(
+  //   () => user?.email === email,
+  //   [email, user?.email],
+  // );
   const client = useApolloClient();
 
   // for accept space invite first need to login tenant (if not already)
-  const tenantLoginWithRedirectLink = () => {
-    notification(
-      "warning",
-      `You first need to login in ${tenant} tenant to accept the invite.`,
-    );
-    const redirectUrl = `/${tenant}/user/invite?itk=${itk}&space=${space}&email=${email}`;
-    const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
-    router.push(
-      `/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
-    );
-  };
+  // const tenantLoginWithRedirectLink = () => {
+  //   notification(
+  //     "warning",
+  //     `You first need to login in ${tenant} tenant to accept the invite.`,
+  //   );
+  //   const redirectUrl = `/${tenant}/user/invite?itk=${itk}&space=${space}&email=${email}`;
+  //   const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
+  //   router.push(
+  //     `/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
+  //   );
+  // };
 
   // sigh out if logged in with different email address
-  const handleSingOut = async () => {
+  const handleSingOut = async (redirectCallBack: () => void = () => {}) => {
+    if (!email || !token)
+      return notification("error", "Doesn't have sufficient credentials");
     try {
       await authMethods.signOut();
       await client.clearStore();
-      // await signOut();
+      redirectCallBack();
 
-      if (space) {
-        tenantLoginWithRedirectLink();
-      } else {
-        window.location.reload();
-      }
+      // if (space) {
+      //   tenantLoginWithRedirectLink();
+      // } else {
+      //   window.location.reload();
+      // }
 
       // else {
       //   router.push(`/${tenant}/signup?signupEmail=${email}`);
@@ -78,10 +73,12 @@ export const useInviteUserUtilityFunction = (
     }
   };
 
-  const renderLoggedInDifferentEmail = () => (
+  const renderLoggedInDifferentEmail = (
+    redirectCallBack: () => void = () => {},
+  ) => (
     <InviteContainer>
       {btnContainer(
-        handleSingOut,
+        () => handleSingOut(redirectCallBack),
         false,
         `You are logged in with a different email. Do you want to log out?`,
         "Logout",
@@ -143,7 +140,9 @@ export const useInviteUserUtilityFunction = (
     loading,
     renderLoggedInDifferentEmail,
     handleSingOut,
-    tenantLoginWithRedirectLink,
+    // isUser,
+    // isCurrentUser,
+    // tenantLoginWithRedirectLink,
   };
 };
 

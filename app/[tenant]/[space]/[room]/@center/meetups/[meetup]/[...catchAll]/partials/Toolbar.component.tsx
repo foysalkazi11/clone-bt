@@ -52,6 +52,7 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { ToolbarPositionType, useMeetupLayout } from "../layout";
 import { AVMeetupModeStatus } from "@av-meetup-core/enums";
 import { useMeetupContext } from "context/Meetup.context";
+import { usePanel } from "context/Panel.context";
 
 const toolBoxMenus: {
   name: string;
@@ -110,7 +111,6 @@ const Toolbar = () => {
   const { state, actions, service } = useMeetup();
   const { state: participantState } = useMeetupParticipant();
   //console.log({ isPushedToolbar: participantState.isPaused });
-
   const pathname = usePathname();
   // const isRoom = room !== "room";
   // const isMeetup = meetup ? meetup !== "meetup" : false;
@@ -118,7 +118,7 @@ const Toolbar = () => {
   const queryParams = useSearchParams();
   // Convert URLSearchParams to a plain object
   const queryParamsObject = Object.fromEntries(queryParams.entries());
-
+  const { right, toggle, closePanel } = usePanel();
   const { toolbarPosition, setToolbarPosition } = useMeetupLayout();
   const { meetupId, currentMeetups } = useMeetupContext();
   // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
@@ -126,10 +126,12 @@ const Toolbar = () => {
     () => currentMeetups?.findMeetup(meetupId),
     [currentMeetups, meetupId],
   );
-  console.log({
-    toolBarPush: participantState.isPaused,
-    toolBarIsPreview: state.isPreviewActive,
-  });
+  //console.log({ userInfo: participantState.userInfo });
+
+  // console.log({
+  //   toolBarPush: participantState.isPaused,
+  //   toolBarIsPreview: state.isPreviewActive,
+  // });
   //console.log({  });
   console.log({ currentMeetup });
   //console.log({ stateMeetup: state });
@@ -175,7 +177,8 @@ const Toolbar = () => {
         },
       }),
     );
-  }, [router, navigation, meetup, queryParamsObject]);
+    toggle("right");
+  }, [router, navigation, meetup, queryParamsObject, toggle]);
 
   const toolbarMenus: {
     name: string;
@@ -229,7 +232,8 @@ const Toolbar = () => {
       {
         name: "Pause",
         icon: faCirclePause,
-        // handler: mirrorRoute,
+        handler: () =>
+          participantState.isPaused ? actions.resume() : actions.pause(true),
         active: participantState.isPaused,
         activeColor: "#E7942D",
       },

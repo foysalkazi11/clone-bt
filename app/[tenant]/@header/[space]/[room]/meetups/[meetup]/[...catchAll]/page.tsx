@@ -47,12 +47,9 @@ const MeetupHeader = ({ params }: HeaderProps) => {
     [currentMeetups, meetupId],
   );
   //console.log("running Meetups", currentMeetup);
+  const timeStamp = currentMeetup?.session?.startedAt;
   const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
-    useTimeTracker(
-      currentMeetup?.session?.startedAt ||
-        currentMeetup?.startTime ||
-        new Date(),
-    );
+    useTimeTracker(new Date(Number(timeStamp) || Date.now()));
 
   const timerMenu: TMenu[] = React.useMemo(() => {
     const menu = [
@@ -134,8 +131,9 @@ const MeetupHeader = ({ params }: HeaderProps) => {
     if (!currentMeetup && isMeetup && meetupId) {
       currentMeetups?.getMeetupById(meetupId);
     }
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMeetup, meetupId]);
+  }, [currentMeetup, isMeetup, meetupId]);
 
   return (
     <header className={`${styles.header} ${styles["header--space"]}`}>

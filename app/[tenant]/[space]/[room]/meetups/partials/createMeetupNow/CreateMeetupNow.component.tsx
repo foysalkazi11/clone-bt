@@ -84,6 +84,7 @@ const CreateMeetupNow = ({
     () => currentMeetups?.findMeetup(editMeetupId),
     [currentMeetups, editMeetupId],
   );
+  console.log({ currentMeetup });
 
   const handleChangePanel = () => {
     updateEditMeetupId("");

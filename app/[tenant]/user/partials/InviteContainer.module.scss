@@ -7,13 +7,14 @@
   padding: 5rem;
   &__content {
     background-color: white;
-    width: 32.2rem;
-    height: 46.5rem;
+    width: 100%;
+    max-width: 35rem;
+    height: auto;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 0 1rem;
+    padding: 2rem;
     border-radius: 1rem;
     > h2 {
       margin-bottom: 4rem;
