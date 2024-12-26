@@ -51,11 +51,11 @@ const Drawer = ({ notifications }: { notifications: INotification[] }) => {
         <div className={styles.drawer__action}>
           <select onChange={() => {}}>
             <option value="all">All</option>
-            <option selected value="all">
+            <option selected value="important">
               Important
             </option>
-            <option value="all">Unread</option>
-            <option value="all">Read</option>
+            <option value="unread">Unread</option>
+            <option value="read">Read</option>
           </select>
           <Menu
             items={[

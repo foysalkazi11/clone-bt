@@ -22,14 +22,27 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
   const [notifications, setNotifications] = useState<INotification[]>([]);
 
   useEffect(() => {
-    notification
-      .get("/notifications", {
-        headers: {
-          Authorization: token,
-          "x-service-tenant": tenant,
-        },
-      })
-      .then((res) => setNotifications(res.data.data.notifications));
+    // Check if the required variables are available
+    if (!token || !tenant) {
+      console.warn("Token or tenant is missing.");
+      return;
+    }
+
+    const fetchNotifications = async () => {
+      try {
+        const res = await notification.get("/notifications", {
+          headers: {
+            Authorization: token,
+            "x-service-tenant": tenant,
+          },
+        });
+        setNotifications(res.data.data.notifications);
+      } catch (error) {
+        console.error("Error fetching notifications:", error);
+      }
+    };
+
+    fetchNotifications();
   }, [tenant, token]);
 
   useEffect(() => {
@@ -46,6 +59,7 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
       setNewCount((prev) => prev + 1);
       const message = JSON.parse(event.data);
       console.log(message);
+      setNotifications((prev) => [message.payload, ...prev]);
     };
   }, [id, tenant, token]);
 
