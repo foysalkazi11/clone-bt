@@ -8,6 +8,9 @@ import {
 } from "@type/graphql";
 import { TNewMediaData } from "./useCreateNewMediaData";
 import { useParams } from "next/navigation";
+import { useMeetupContext } from "context/Meetup.context";
+import { useMemo } from "react";
+import { AVMeetupType } from "@av-meetup-core/enums";
 
 interface AddToShelf {
   files: string[];
@@ -78,7 +81,7 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
             // update shelf item
             client.writeQuery({
               query: GET_ARCHIVES,
-              variables: { spaceId: spaceId || "" },
+              variables: { input: { spaceId: spaceId || "" } },
               data: {
                 //@ts-ignore
                 getAllSpaceArchives:
@@ -119,11 +122,31 @@ const useShelf = (shelves: GetArchivesQuery["getAllSpaceArchives"] | null) => {
 export default useShelf;
 
 export const useShelves = () => {
-  const { space, room, profile } = useParams<Params>();
+  const { space, room, profile, meetup } = useParams<Params>();
+  const isRoom = room !== "room";
+  const isMeetup = meetup ? meetup !== "meetup" : false;
+  const { meetupId, currentMeetups } = useMeetupContext();
+  const { currentMeetup } = currentMeetups;
+  // const currentMeetup = useMemo(
+  //   () => currentMeetups?.findMeetup(meetupId),
+  //   [currentMeetups, meetupId],
+  // );
+
+  const meetId = useMemo(
+    () =>
+      isMeetup && currentMeetup?.type === AVMeetupType.ScheduledMeeting
+        ? meetupId
+        : "",
+    [currentMeetup?.type, isMeetup, meetupId],
+  );
+
   const { data } = useQuery(GET_ARCHIVES, {
     variables: {
-      spaceId: space,
-      roomId: room !== "room" ? room : "",
+      input: {
+        spaceId: space,
+        roomSlug: isRoom ? room : "",
+        meetId,
+      },
     },
     skip: !!profile,
   });

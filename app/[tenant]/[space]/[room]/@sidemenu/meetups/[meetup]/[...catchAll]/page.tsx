@@ -6,13 +6,44 @@ import {
   SETTINGS_MENU_FOR_MEETUP,
   LIBRARY_MENU_FOR_MEET_NOW,
   TLink,
+  LIBRARY_MENU_FOR_MEETING,
 } from "data/menu";
 import { useMeetupContext } from "context/Meetup.context";
+import { AVMeetupType } from "@av-meetup-core/enums";
 
 const SpaceSidemenu = ({ params, searchParams }: PageProps) => {
   const chatId = searchParams["chatId"];
 
-  const { userMeetupStatus } = useMeetupContext();
+  const { userMeetupStatus, meetupId, currentMeetups } = useMeetupContext();
+  const { currentMeetup } = currentMeetups;
+  // const currentMeetup = React.useMemo(
+  //   () => currentMeetups?.findMeetup(meetupId),
+  //   [currentMeetups, meetupId],
+  // );
+
+  //console.log({ currentMeetup });
+
+  const meetUpLibraryMenu = React.useMemo(() => {
+    if (!currentMeetup?.type) return [];
+    let menu: TLink[] = [];
+    switch (currentMeetup?.type) {
+      case AVMeetupType.DMMeet:
+        menu = LIBRARY_MENU_FOR_MEET;
+        break;
+      case AVMeetupType.Meeting:
+        menu = LIBRARY_MENU_FOR_MEET_NOW;
+        break;
+      case AVMeetupType.ScheduledMeeting:
+        menu = LIBRARY_MENU_FOR_MEETING;
+        break;
+
+      default:
+        menu = LIBRARY_MENU_FOR_MEET_NOW;
+        break;
+    }
+
+    return menu;
+  }, [currentMeetup?.type]);
 
   if (!userMeetupStatus?.isJoined) return null;
 
@@ -22,7 +53,7 @@ const SpaceSidemenu = ({ params, searchParams }: PageProps) => {
       isHome={false}
       params={params}
       // spaces={[]}
-      libraries={chatId ? LIBRARY_MENU_FOR_MEET : LIBRARY_MENU_FOR_MEET_NOW}
+      libraries={meetUpLibraryMenu}
       settings={SETTINGS_MENU_FOR_MEETUP}
     />
   );

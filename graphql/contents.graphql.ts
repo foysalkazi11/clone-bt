@@ -32,6 +32,7 @@ export const GET_CONTENTS = gql(`
     $fileType: String
     $userId: String
     $chatId: String
+    $meetId: String
   ) {
     listUserFileBundle(
       input: {
@@ -39,6 +40,7 @@ export const GET_CONTENTS = gql(`
         space: $space
         room: $room
         chatId: $chatId
+        meetId: $meetId
         filter: {
           mediaType: $mediaType
           searchTerm: $searchTerm

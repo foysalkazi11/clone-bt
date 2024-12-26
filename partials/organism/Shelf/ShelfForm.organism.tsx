@@ -5,7 +5,7 @@ import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Modal, { ModalProps } from "@atomic/molecules/Modal/Modal.component";
 import { CREATE_ARCHIVE, EDIT_SHELF } from "@graphql/shelf.graphql";
-import React, { Fragment, useEffect, useState } from "react";
+import React, { Fragment, useEffect, useMemo, useState } from "react";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faTimes } from "@fortawesome/pro-regular-svg-icons";
 
@@ -22,6 +22,8 @@ import { ChatHistoryEnum, SpaceAccessEnum } from "@type/graphql";
 import MentionInput from "../Mention/Mention.component";
 import GroupInput from "../Mention/Group.component";
 import { VIEW_ITEMS_IN_A_USER_GROUP } from "@graphql/collection.graphql";
+import { AVMeetupType } from "@av-meetup-core/enums";
+import { useMeetupContext } from "context/Meetup.context";
 
 const archiveSchema = z.object({
   name: z.string(),
@@ -63,6 +65,17 @@ const ShelfForm = (props: ArchiveFormProps) => {
     resolver: zodResolver(archiveSchema),
     defaultValues: archiveDefault,
   });
+
+  const { meetupId, currentMeetups, isMeetup } = useMeetupContext();
+  const { currentMeetup } = currentMeetups;
+
+  const meetId = useMemo(
+    () =>
+      isMeetup && currentMeetup?.type === AVMeetupType.ScheduledMeeting
+        ? meetupId
+        : "",
+    [currentMeetup?.type, isMeetup, meetupId],
+  );
 
   const [createShelf] = useMutation(CREATE_ARCHIVE, {
     update: (cache, { data }) => {
@@ -134,6 +147,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
               access: shelfType,
               users: participants.map((user) => user._id),
               groupIds: groups.map((group) => group?._id),
+              meetId,
             },
           },
         });

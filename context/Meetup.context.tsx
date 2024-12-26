@@ -26,6 +26,7 @@ interface IMeetupContext {
     updateMeetup: (meetup: AVMeetup) => void;
     createMeetup: (meetup: AVMeetup) => void;
     getMeetupById: (id: string) => void;
+    currentMeetup: AVMeetup | undefined;
   };
 }
 const MeetupContext = createContext<IMeetupContext>({
@@ -41,6 +42,7 @@ const MeetupContext = createContext<IMeetupContext>({
     updateMeetup: () => {},
     createMeetup: () => {},
     getMeetupById: () => {},
+    currentMeetup: undefined,
   },
 });
 
@@ -78,6 +80,11 @@ const MeetupContextProvider: React.FC<{
 
   const pathName = usePathname();
   const isMeetupPath = pathName.includes(`/meetups`);
+
+  const meetupId = useMemo(
+    () => (isMeetup ? (meetup as string) : ""),
+    [isMeetup, meetup],
+  );
 
   const handleGetMeetups = React.useCallback(async () => {
     if (service) {
@@ -189,6 +196,19 @@ const MeetupContextProvider: React.FC<{
     [isRoom, room, space],
   );
 
+  const currentMeetup = useMemo(
+    () => findMeetup(meetupId),
+    [findMeetup, meetupId],
+  );
+
+  // React.useEffect(() => {
+  //   if (!currentMeetup && isMeetup && meetupId) {
+  //     getMeetupById(meetupId);
+  //   }
+
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [currentMeetup, isMeetup, meetupId]);
+
   React.useEffect(() => {
     if (isMeetupPath) {
       handleGetMeetups();
@@ -239,7 +259,7 @@ const MeetupContextProvider: React.FC<{
         userMeetupStatus,
         updateUserMeetupStatus,
         isMeetup,
-        meetupId: isMeetup ? (meetup as string) : "",
+        meetupId,
         currentMeetups: {
           meetups: currentMeetups,
           setMeetups: setCurrentMeetups,
@@ -248,6 +268,7 @@ const MeetupContextProvider: React.FC<{
           updateMeetup,
           createMeetup,
           getMeetupById,
+          currentMeetup,
         },
       }}
     >

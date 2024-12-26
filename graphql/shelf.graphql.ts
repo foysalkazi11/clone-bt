@@ -128,8 +128,8 @@ export const DELETE_SHELF = gql(`
 `);
 
 export const GET_ARCHIVES = gql(`
-  query GetArchives($spaceId: String!, $roomId: String) {
-    getAllSpaceArchives(input: {roomSlug: $roomId, spaceId: $spaceId}) {
+  query GetArchives($input: GetAllSpaceBlogInput!) {
+    getAllSpaceArchives(input: $input) {
       ...Shelf
     }
   }

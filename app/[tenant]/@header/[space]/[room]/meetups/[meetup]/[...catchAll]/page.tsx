@@ -41,11 +41,12 @@ const MeetupHeader = ({ params }: HeaderProps) => {
   );
   const { meetupId, currentMeetups, userMeetupStatus, isMeetup } =
     useMeetupContext();
+  const { currentMeetup } = currentMeetups;
   // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
-  const currentMeetup = React.useMemo(
-    () => currentMeetups?.findMeetup(meetupId),
-    [currentMeetups, meetupId],
-  );
+  // const currentMeetup = React.useMemo(
+  //   () => currentMeetups?.findMeetup(meetupId),
+  //   [currentMeetups, meetupId],
+  // );
   //console.log("running Meetups", currentMeetup);
   const timeStamp = currentMeetup?.session?.startedAt;
   const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
