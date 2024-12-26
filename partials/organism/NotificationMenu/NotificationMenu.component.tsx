@@ -1,45 +1,30 @@
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import {
-  faLocationDot,
-  faStar,
-  faClock,
-  faBell,
-} from "@fortawesome/pro-solid-svg-icons";
+import { faBell } from "@fortawesome/pro-solid-svg-icons";
 import Tippy from "@tippyjs/react";
 import React, { useState } from "react";
 import styles from "./NotificationMenu.module.scss";
-import { useQuery } from "@apollo/client";
-import { GET_ALL_RECENT_SPACES } from "@graphql/space.graphql";
-import { SPACE_ICON } from "data/spaces";
-import { faDoorOpen } from "@fortawesome/pro-light-svg-icons";
-import Link from "next/link";
-import { useTenant } from "context/Tenant.context";
-import routes from "routes";
-import { GET_ALL_FAVOURITES } from "@graphql/component/Favourite.graphql";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
-import { EntityEnum } from "@type/graphql";
-import Combobox from "@atomic/atoms/Forms/combobox/Combobox.component";
 import Menu from "@atomic/atoms/Menu/Menu.component";
-import {
-  faBriefcase,
-  faCircleExclamation,
-  faEllipsisV,
-  faPlayCircle,
-} from "@fortawesome/pro-regular-svg-icons";
-import Alert from "./partials/Alert";
+import { faEllipsisV, faPlayCircle } from "@fortawesome/pro-regular-svg-icons";
 import Notification from "./partials/Meetup";
+import { INotification, useNotifications } from "context/Notifications.Context";
 
 const NotificationMenu = () => {
+  const { notifications, newCount, newCountReset } = useNotifications();
+
   const [opened, setOpened] = useState(false);
   return (
     <Tippy
-      content={opened ? <Drawer /> : <></>}
+      content={opened ? <Drawer notifications={notifications} /> : <></>}
       trigger="click"
       inlinePositioning
       maxWidth={450}
       interactive
-      onShown={() => setOpened(true)}
+      onShown={() => {
+        newCountReset();
+        setOpened(true);
+      }}
       onHide={() => setOpened(false)}
     >
       <IconButton
@@ -54,33 +39,7 @@ const NotificationMenu = () => {
 
 export default NotificationMenu;
 
-const Drawer = () => {
-  const { slug: tenant } = useTenant();
-  const { data: recent, loading: recentsLoading } = useQuery(
-    GET_ALL_RECENT_SPACES,
-    {
-      variables: {
-        input: {
-          limit: 8,
-          page: 1,
-        },
-      },
-      fetchPolicy: "network-only",
-    },
-  );
-  const { data: favourites, loading: favouritesLoading } = useQuery(
-    GET_ALL_FAVOURITES,
-    {
-      variables: {
-        input: {
-          limit: 8,
-          page: 1,
-        },
-      },
-      fetchPolicy: "network-only",
-    },
-  );
-  const loading = recentsLoading || favouritesLoading;
+const Drawer = ({ notifications }: { notifications: INotification[] }) => {
   return (
     <section className={styles.drawer}>
       <header className={styles.drawer__header}>
@@ -90,7 +49,7 @@ const Drawer = () => {
           <span>12 New</span>
         </h2>
         <div className={styles.drawer__action}>
-          <select>
+          <select onChange={() => {}}>
             <option value="all">All</option>
             <option selected value="all">
               Important
@@ -111,7 +70,16 @@ const Drawer = () => {
       </header>
       <h3 className={styles.notifications__title}>Today</h3>
       <ul className={styles.notifications__list}>
-        <Notification
+        {notifications.map((notification) => (
+          <Notification
+            key={notification._id}
+            icon={faPlayCircle}
+            title={notification.title}
+            message={notification.message}
+            // action={notification.action}
+          />
+        ))}
+        {/* <Notification
           alertType="error"
           icon={faCircleExclamation}
           title="Security Alert"
@@ -154,7 +122,7 @@ const Drawer = () => {
               <button>No</button>
             </div>
           }
-        />
+        /> */}
       </ul>
     </section>
   );
