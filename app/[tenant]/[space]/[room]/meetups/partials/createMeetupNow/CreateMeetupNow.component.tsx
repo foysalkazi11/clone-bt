@@ -80,10 +80,11 @@ const CreateMeetupNow = ({
   const handleUpdateMeetupStream = useUpdateMeetStream();
   const handleCreateMeetupForStream = useToCreateNewMeetupForStream();
   const { currentMeetups } = useMeetupContext();
-  const currentMeetup = React.useMemo(
-    () => currentMeetups?.findMeetup(editMeetupId),
-    [currentMeetups, editMeetupId],
-  );
+  const { currentMeetup } = currentMeetups;
+  // const currentMeetup = React.useMemo(
+  //   () => currentMeetups?.findMeetup(editMeetupId),
+  //   [currentMeetups, editMeetupId],
+  // );
   console.log({ currentMeetup });
 
   const handleChangePanel = () => {
@@ -95,7 +96,6 @@ const CreateMeetupNow = ({
     defaultValues: defaultMeetupDetails,
     resolver: zodResolver(meetupDetailsSchema),
   });
-  // console.log({ currentMeetup });
 
   //Update default values based on currentMeetup
   React.useEffect(() => {

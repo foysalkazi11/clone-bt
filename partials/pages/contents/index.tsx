@@ -1,7 +1,7 @@
 "use client";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faChevronDown } from "@fortawesome/pro-light-svg-icons";
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useMemo, useState } from "react";
 import { useQuery } from "@apollo/client";
 
 import styles from "./index.module.scss";
@@ -19,6 +19,8 @@ import { MediaTypeEnum, FileBundleSortEnum } from "@type/graphql";
 import useFilterContent from "hooks/api/useFilterContent";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import { useParams, useSearchParams } from "next/navigation";
+import { AVMeetupType } from "@av-meetup-core/enums";
+import { useMeetupContext } from "context/Meetup.context";
 
 const Contents = () => {
   const { id } = useSpace();
@@ -37,6 +39,17 @@ const Contents = () => {
     useFilterContent();
   const query = useDebounce(searchTerm, 1000);
 
+  const { meetupId, currentMeetups, isMeetup } = useMeetupContext();
+  const { currentMeetup } = currentMeetups;
+
+  const meetId = useMemo(
+    () =>
+      isMeetup && currentMeetup?.type === AVMeetupType.ScheduledMeeting
+        ? meetupId
+        : "",
+    [currentMeetup?.type, isMeetup, meetupId],
+  );
+
   const { data, loading, fetchMore } = useQuery(GET_CONTENTS, {
     variables: {
       limit: 5,
@@ -46,6 +59,7 @@ const Contents = () => {
       mediaType,
       chatId: profile || chatId,
       nextToken: null,
+      meetId,
     },
   });
 

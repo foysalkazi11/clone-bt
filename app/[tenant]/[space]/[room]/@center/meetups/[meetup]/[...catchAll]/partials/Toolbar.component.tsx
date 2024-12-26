@@ -118,14 +118,15 @@ const Toolbar = () => {
   const queryParams = useSearchParams();
   // Convert URLSearchParams to a plain object
   const queryParamsObject = Object.fromEntries(queryParams.entries());
-  const { right, toggle, closePanel } = usePanel();
+  const { toggle } = usePanel();
   const { toolbarPosition, setToolbarPosition } = useMeetupLayout();
-  const { meetupId, currentMeetups } = useMeetupContext();
+  const { currentMeetups } = useMeetupContext();
   // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
-  const currentMeetup = React.useMemo(
-    () => currentMeetups?.findMeetup(meetupId),
-    [currentMeetups, meetupId],
-  );
+  const { currentMeetup } = currentMeetups;
+  // const currentMeetup = React.useMemo(
+  //   () => currentMeetups?.findMeetup(meetupId),
+  //   [currentMeetups, meetupId],
+  // );
   //console.log({ userInfo: participantState.userInfo });
 
   // console.log({

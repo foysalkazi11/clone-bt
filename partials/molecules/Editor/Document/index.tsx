@@ -47,7 +47,9 @@ const DocumentEditor = (props: DocumentEditorProps) => {
   const [archive, setArchive] = archiveState;
 
   const { id: spaceId } = useSpace();
-  const { data } = useQuery(GET_ARCHIVES, { variables: { spaceId } });
+  const { data } = useQuery(GET_ARCHIVES, {
+    variables: { input: { spaceId } },
+  });
 
   return (
     <div className={styles.editor}>
