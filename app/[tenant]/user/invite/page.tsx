@@ -6,7 +6,7 @@ import {
   ACCEPT_SPACE_INVITE,
   ACCEPT_TENANT_INVITE,
 } from "@graphql/tenant.graphql";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { useRouter } from "next/navigation";
 import routes from "routes";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
@@ -226,6 +226,25 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
         `You are invited to join this "${tenant}" tenant.`,
       )}
     </InviteContainer>
+  );
+};
+
+type InviteContainerProps = {
+  children: React.ReactNode;
+};
+
+const InviteContainer = ({ children }: InviteContainerProps) => {
+  return (
+    <div className={styles.tenantInviteContainer}>
+      <div className={styles.tenantInviteContainer__content}>
+        <img
+          className={styles.tenantInviteContainer__logo}
+          src="/logo.png"
+          alt="logo"
+        />
+        {children}
+      </div>
+    </div>
   );
 };
 

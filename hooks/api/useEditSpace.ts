@@ -1,5 +1,5 @@
 import { useMutation } from "@apollo/client";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { EDIT_SPACE } from "@graphql/space.graphql";
 import { EditSpace } from "@type/graphql";
 

@@ -23,7 +23,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useRoom } from "context/Room.context";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import getUserName from "utils/string/userName";
 import SearchParticipantWithCheckbox from "@atomic/organism/Mention/SearchParticipantWithCheckbox.component";
 import useToGetMentionList from "hooks/api/useToGetMentionList";

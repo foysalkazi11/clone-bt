@@ -42,7 +42,7 @@ import {
   SpaceType,
   UserFilterInput,
 } from "@type/graphql";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { FILTER_USER } from "@graphql/tenant.graphql";
 import useDebounce from "hooks/useDebounce";
 import { useParams, useRouter, useSearchParams } from "next/navigation";

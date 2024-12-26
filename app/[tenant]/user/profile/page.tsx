@@ -41,7 +41,7 @@ import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import PhoneNumberWithCountryCodeTextfield from "@atomic/atoms/Forms/textfield/phoneNumber/PhoneNumberWithCountryCodeTextfield.component";
 import IntlTelInputField from "@atomic/atoms/Forms/textfield/phoneNumber/IntlTelInputField.component";
 import { IntlTelInputRef, intlTelInput } from "intl-tel-input/react";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 
 const cities: CityInfoType[] = require("cities.json");
 
@@ -279,7 +279,7 @@ const Summary = (props: UserQuery["getUserInfo"]) => {
   const image =
     picture instanceof File
       ? URL.createObjectURL(picture)
-      : props?.image || "/default-user.jpg";
+      : props?.image || "/assets/images/placeholder/default-user.jpg";
 
   const onImageUpload = (files: FileList) => {
     setValue("image", files[0]);

@@ -12,7 +12,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useParams } from "next/navigation";
 import { useMeetup } from "@av-meetup-react/contexts";
 import { CreateMeetupInput, MeetupUpdateInput } from "@av-meetup-core/types";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
 import { MEETUP_NOW_INVITES, MeetupNowInvitesType } from "data/spaces";

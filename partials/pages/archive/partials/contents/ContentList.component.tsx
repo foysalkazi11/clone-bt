@@ -45,7 +45,7 @@ import MediaRollOverInfo from "./partials/MediaRollOverInfo.component";
 import getUserName from "utils/string/userName";
 import Viewer, { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import { getPlaceholderImage } from "utils/image/getImage";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import getLocaleDateString from "utils/date/getLocaleDateString";
 import { useMutation } from "@apollo/client";
 import { DELETE_MEDIA } from "@graphql/shelf.graphql";

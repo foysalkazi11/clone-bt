@@ -1,4 +1,4 @@
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { useMeetup, usePreview } from "@av-meetup-react/contexts";
 import { MeetStatusEnum } from "@type/graphql";
 import { useUser } from "context/Auth.context";

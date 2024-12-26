@@ -33,7 +33,9 @@ const TenantCard = ({
     <div className={styles.spaceCard}>
       <div className={styles.spaceCard__contentContainer}>
         <img
-          src={logo || "/background/large-product-placeholder.webp"}
+          src={
+            logo || "/assets/images/background/large-product-placeholder.webp"
+          }
           alt="logo"
           className={styles.spaceCard__logo}
         />

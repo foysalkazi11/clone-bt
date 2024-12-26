@@ -10,7 +10,7 @@ import React from "react";
 import styles from "./MediaDetails.module.scss";
 import { useFormContext } from "react-hook-form";
 import Tag from "@atomic/atoms/Tag/Tag.component";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 
 const MediaDetailsForEdit = () => {
   const formContext = useFormContext();

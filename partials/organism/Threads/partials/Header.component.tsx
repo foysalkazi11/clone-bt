@@ -48,7 +48,7 @@ import Mention from "@tiptap/extension-mention";
 import { format, isToday } from "date-fns";
 import { useIsMounted } from "hooks/interface/useIsMounted";
 import { GET_ALL_SPACES } from "@graphql/space.graphql";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { GET_ALL_ROOMS } from "@graphql/room.graphql";

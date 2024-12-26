@@ -58,13 +58,13 @@ const Mirror = ({
           />
         ) : (
           <img
-            src="/placeholder/user_placeholder.webp"
+            src="/assets/images/placeholder/user_placeholder.webp"
             alt="img"
             className={`${styles.mirrorContainer__imageContainer__placeholder}`}
           />
         )}
 
-        {/* <img src="/background/person.png" alt="img" /> */}
+        {/* <img src="/assets/images/background/person.png" alt="img" /> */}
         <div className={styles.mirrorContainer__controlButtons}>
           <IconButton
             size={32}

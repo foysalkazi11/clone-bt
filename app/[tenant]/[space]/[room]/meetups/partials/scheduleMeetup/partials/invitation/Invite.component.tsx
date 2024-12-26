@@ -8,7 +8,7 @@ import MessageForm, {
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import SearchParticipantWithCheckbox from "@atomic/organism/Mention/SearchParticipantWithCheckbox.component";
 import SentInvite from "../sentInvitationList/SentInvite.component";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { CreateEditMeetStreamInput } from "@type/graphql";
 import useUpdateMeetStream from "hooks/api/useUpdateMeetStatus";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";

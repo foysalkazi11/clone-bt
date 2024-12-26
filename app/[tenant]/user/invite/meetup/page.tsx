@@ -200,3 +200,22 @@ const MeetupLanding = ({ searchParams, params }: PageProps) => {
 };
 
 export default MeetupLanding;
+
+type InviteContainerProps = {
+  children: React.ReactNode;
+};
+
+const InviteContainer = ({ children }: InviteContainerProps) => {
+  return (
+    <div className={styles.tenantInviteContainer}>
+      <div className={styles.tenantInviteContainer__content}>
+        <img
+          className={styles.tenantInviteContainer__logo}
+          src="/logo.png"
+          alt="logo"
+        />
+        {children}
+      </div>
+    </div>
+  );
+};
