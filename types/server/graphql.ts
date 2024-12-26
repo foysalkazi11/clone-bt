@@ -1394,8 +1394,9 @@ export type MeetForStreamInput = {
 
 export type MeetInfoGlobalInput = {
   email?: InputMaybe<Scalars["String"]["input"]>;
-  joinStatus?: InputMaybe<MeetingJoinStatusEnum>;
+  joinStatus: MeetingJoinStatusEnum;
   meetId: Scalars["String"]["input"];
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
@@ -1971,6 +1972,11 @@ export type Test = {
   name?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type TurnOnMeetActiveStatusInput = {
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
+  userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
 export type UpdateAnApplicationSettingForAdminInput = {
   applicationId: Scalars["ID"]["input"];
   updateData: ApplicationEditData;
@@ -1989,6 +1995,13 @@ export type UpdateFileInfoInput = {
   /**  1 */
   url: Scalars["String"]["input"];
   videoMetaData?: InputMaybe<VideoMetaDataInput>;
+};
+
+export type UpdateFirstNameLastNameOfMeetGuest = {
+  email: Scalars["String"]["input"];
+  firstName: Scalars["String"]["input"];
+  lastName: Scalars["String"]["input"];
+  meetId: Scalars["String"]["input"];
 };
 
 export type UrlMetaDataInput = {
@@ -5141,7 +5154,7 @@ export type EditAMeetForStreamMutationVariables = Exact<{
 
 export type EditAMeetForStreamMutation = {
   __typename?: "Mutation";
-  editAMeetForStream: {
+  editAMeetForStream?: {
     __typename?: "Message";
     _id?: string | null;
     space?: string | null;
@@ -5272,7 +5285,7 @@ export type EditAMeetForStreamMutation = {
       _id: string;
       name: string;
     } | null;
-  };
+  } | null;
 };
 
 export type RemoveAMeetForStreamMutationVariables = Exact<{
