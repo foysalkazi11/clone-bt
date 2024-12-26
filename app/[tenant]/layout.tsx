@@ -7,6 +7,7 @@ import { Metadata, ResolvingMetadata } from "next";
 import React, { Fragment } from "react";
 import MeetupContextProvider from "context/Meetup.context";
 import PushNotification from "@atomic/atoms/PushNotification.component";
+import NotificationsProvider from "context/Notifications.Context";
 interface TenantLayoutProps {
   params: {
     tenant: string;
@@ -38,12 +39,14 @@ const TenantLayout = async ({
       <TenantProvider slug={tenant} tenant={result}>
         <ThemeProvider>
           <PushNotification />
-          <NotificationProvider>
-            <MeetupContextProvider>
-              {header}
-              {children}
-            </MeetupContextProvider>
-          </NotificationProvider>
+          <NotificationsProvider>
+            <NotificationProvider>
+              <MeetupContextProvider>
+                {header}
+                {children}
+              </MeetupContextProvider>
+            </NotificationProvider>
+          </NotificationsProvider>
         </ThemeProvider>
       </TenantProvider>
     </Fragment>

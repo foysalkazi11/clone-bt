@@ -1,7 +1,7 @@
 "use client";
 import React, { createContext, Fragment, useEffect, useState } from "react";
 import { NotificationsQuery } from "@type/graphql";
-import axios from "library/axios";
+import axios, { notification } from "library/axios";
 import { useUser } from "../../context/Auth.context";
 
 const PushNotification = () => {
@@ -46,7 +46,7 @@ async function registerServiceWorker(tenant: string, token: string) {
     userVisibleOnly: true,
     applicationServerKey: process.env.NEXT_PUBLIC_VAPID_KEY,
   });
-  await axios.post("http://localhost:8080/api/v1/subscribe", subscription, {
+  await notification.post("/subscribe", subscription, {
     headers: {
       "Content-Type": "application/json",
       Authorization: token,

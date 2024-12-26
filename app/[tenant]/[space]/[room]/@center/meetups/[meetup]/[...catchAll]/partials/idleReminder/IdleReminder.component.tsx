@@ -8,7 +8,6 @@ import Button from "@atomic/atoms/Button/Button.component";
 import { useOnActivityStatusChange } from "@av-meetup-react/hooks";
 import useCountdown from "hooks/interface/useCountdown";
 import useJoinMeetup from "../hooks/useJoinMeetup";
-import playSound from "utils/playSound";
 import AudioPlay from "@atomic/atoms/Audio/AudioPlay.component";
 
 const IdleReminder = () => {
