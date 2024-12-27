@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -46,6 +46,8 @@ import Viewer, { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import { getPlaceholderImage } from "utils/image/getImage";
 import notification from "library/notification";
 import getLocaleDateString from "utils/date/getLocaleDateString";
+import { AVMeetupType } from "@av-meetup-core/enums";
+import { useMeetupContext } from "context/Meetup.context";
 
 export type Content = MediaContentFragment;
 //type Content = MediaDataType;
@@ -142,6 +144,7 @@ const ContentList = (props: ContentListProps) => {
             blogId,
             linkMetaData,
           } = media;
+
           const { thumbnail, icon } = getImage(media);
           const timestamp = createdAt && getDateDistance(createdAt);
           const dateDetails =
@@ -253,7 +256,9 @@ const ContentList = (props: ContentListProps) => {
                     <Link
                       href={navigation.toSpace(
                         {
-                          page: routes.library.contents,
+                          page: isMeetup
+                            ? routes.library_meetup.stream
+                            : routes.library.contents,
                           space: spaceInfo?.slug,
                           spaceType: spaceInfo?.spaceType,
                           queryParams: {
@@ -312,13 +317,19 @@ const ContentList = (props: ContentListProps) => {
                               {
                                 icon: faBarsStaggered,
                                 title: "Add To Stream",
-                                url: navigation.toSpace({
-                                  page: routes.library.contents,
-                                  space: spaceInfo?.slug,
-                                  queryParams: {
-                                    [SearchParams.MESSAGE_SHARE_POINTER]: _id,
+                                url: navigation.toSpace(
+                                  {
+                                    page: isMeetup
+                                      ? routes.library_meetup.stream
+                                      : routes.library.contents,
+                                    space: spaceInfo?.slug,
+                                    queryParams: {
+                                      [SearchParams.MESSAGE_SHARE_POINTER]: _id,
+                                    },
                                   },
-                                }),
+                                  isRoom,
+                                  isMeetup,
+                                ),
                               },
                             ]),
                         media.mediaType === MediaTypeEnum.Link
