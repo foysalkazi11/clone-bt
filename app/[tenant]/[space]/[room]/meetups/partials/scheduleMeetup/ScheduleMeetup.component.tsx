@@ -213,11 +213,11 @@ const ScheduleMeetup = ({
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
   const handleUpdateMeetupStream = useUpdateMeetStream();
   const { currentMeetups } = useMeetupContext();
-  const { currentMeetup } = currentMeetups;
-  // const currentMeetup = React.useMemo(
-  //   () => currentMeetups?.findMeetup(editMeetupId),
-  //   [currentMeetups, editMeetupId],
-  // );
+  //const { currentMeetup } = currentMeetups;
+  const currentMeetup = React.useMemo(
+    () => currentMeetups?.findMeetup(editMeetupId),
+    [currentMeetups, editMeetupId],
+  );
   console.log({ currentMeetupEdit: currentMeetup });
   const menu = React.useMemo(
     () => [
