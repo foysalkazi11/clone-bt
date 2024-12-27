@@ -8,7 +8,7 @@ import React, { Fragment, useEffect, useState } from "react";
 import styles from "./page.module.scss";
 import DataTable from "./partials/DataTable.component";
 import { useUser } from "context/Auth.context";
-import axios from "library/axios";
+import { addons } from "library/axios";
 import { useTenant } from "context/Tenant.context";
 import Breadcrumb from "app/[tenant]/[space]/[room]/apps/google-drive/partials/Breadcrumb";
 import useNavigation from "hooks/useNavigation";
@@ -31,7 +31,7 @@ const GoogleDrive = ({ searchParams }: GoogleDriveProps) => {
 
   useEffect(() => {
     if (!folder || !token || !email) return;
-    axios
+    addons
       .get(`google-drive/folders/${folder}?queryType=files&rootName=my-drive`, {
         headers: {
           Authorization: token,

@@ -12,7 +12,7 @@ import "prismjs/themes/prism-tomorrow.css";
 
 // used for rendering equations (optional)
 import "katex/dist/katex.min.css";
-import axios from "library/axios";
+import { addons } from "library/axios";
 import { useUser } from "context/Auth.context";
 import Header from "./partials/Header";
 
@@ -30,7 +30,7 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
   let recordMap = null;
   try {
     if (!workspace || !page) throw new Error("Missing workspace or page");
-    const data = await axios.get("notion/token", {
+    const data = await addons.get("/notion/token", {
       headers: {
         Authorization: token,
         "x-service-account-id": workspace,

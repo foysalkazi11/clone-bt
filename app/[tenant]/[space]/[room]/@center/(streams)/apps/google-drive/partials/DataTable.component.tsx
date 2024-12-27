@@ -21,7 +21,6 @@ import {
 import { MediaTypeEnum } from "@type/graphql";
 import { useShelves } from "hooks/api/useShelf";
 import { useParams, useSearchParams } from "next/navigation";
-import axios from "library/axios";
 import { useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
 import { toastError, toastSuccess } from "library/toast";

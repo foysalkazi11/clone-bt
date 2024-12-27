@@ -1,7 +1,7 @@
 import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
-import axios from "library/axios";
+import { addons } from "library/axios";
 
 interface TreeNode {
   id: string;
@@ -15,7 +15,7 @@ const useFolders = (email: string) => {
   const { slug: tenant } = useTenant();
 
   const fetchChildren = async (nodeId: string): Promise<TreeNode[]> => {
-    return await axios
+    return await addons
       .get(`google-drive/folders/${nodeId}?queryType=folders`, {
         headers: {
           Authorization: token,

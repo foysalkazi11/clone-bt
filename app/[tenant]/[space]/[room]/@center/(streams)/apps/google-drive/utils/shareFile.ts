@@ -1,4 +1,4 @@
-import axios from "library/axios";
+import { addons } from "library/axios";
 
 const shareFile = async (args: {
   fileId: string;
@@ -7,8 +7,8 @@ const shareFile = async (args: {
 }) => {
   const { fileId, context, headers } = args;
   try {
-    axios.post(
-      `google-drive/files/${fileId}/share`,
+    addons.post(
+      `/google-drive/files/${fileId}/share`,
       {
         space: context.space,
         room: context.room,

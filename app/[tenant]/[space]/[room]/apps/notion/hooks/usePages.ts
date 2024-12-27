@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "library/axios";
+import { addons } from "library/axios";
 import { useTenant } from "context/Tenant.context";
 import { useUser } from "context/Auth.context";
 import cookie from "js-cookie";
@@ -14,7 +14,7 @@ const usePages = () => {
   const { slug: tenant } = useTenant();
   const [pages, setPages] = useState<IPages[]>([]);
   useEffect(() => {
-    axios
+    addons
       .get("notion/pages", {
         headers: {
           Authorization: token,

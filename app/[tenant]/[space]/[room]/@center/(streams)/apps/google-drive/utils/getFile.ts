@@ -1,5 +1,5 @@
 import { MediaTypeEnum } from "@type/graphql";
-import axios from "library/axios";
+import { addons } from "library/axios";
 
 export interface MediaFile {
   mediaType: MediaTypeEnum; // or an enum if you have defined one
@@ -15,7 +15,7 @@ const getFile = async (
   fileId: string,
   headers: { token: string; account: string },
 ) => {
-  const { data } = await axios.get(`/google-drive/files/${fileId}`, {
+  const { data } = await addons.get(`/google-drive/files/${fileId}`, {
     headers: {
       Authorization: headers.token,
       "x-service-account-id": headers.account,

@@ -9,7 +9,7 @@ import { useUser } from "context/Auth.context";
 import { useSpace } from "context/Space.context";
 import { useTenant } from "context/Tenant.context";
 import useNavigation from "hooks/useNavigation";
-import axios from "library/axios";
+import { addons } from "library/axios";
 import { useParams, useRouter } from "next/navigation";
 import React, { useCallback, useEffect } from "react";
 import routes from "routes";
@@ -30,7 +30,7 @@ const useInstallApps = (onInstall?: (app: Account) => void) => {
     name: string;
     slug: string;
   }) => {
-    const response = await axios.get(`/${app.slug}/auth/url`, {
+    const response = await addons.get(`/${app.slug}/auth/url`, {
       headers: {
         Authorization: token,
         Tenant: tenant,
