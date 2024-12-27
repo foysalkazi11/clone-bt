@@ -8,6 +8,8 @@ import MessageThread from "@atomic/templates/messages/thread/Thread.template";
 import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
 import TippyTooltip from "library/tippy";
 import SpaceThread from "@atomic/organism/Threads/Space/SpaceThread.component";
+import { useMeetupContext } from "context/Meetup.context";
+import { AVMeetupType } from "@av-meetup-core/enums";
 
 const Stream = (props: PageProps) => {
   // console.log({ params, searchParams });
@@ -15,10 +17,14 @@ const Stream = (props: PageProps) => {
   //console.log({ profile });
   const [showStream, setShowStream] = React.useState(false);
   //<MessageThread />
+  const { currentMeetups } = useMeetupContext();
+  const { currentMeetup } = currentMeetups;
+
   return (
     <>
       <Actionbar title="Stream">
-        {chatId ? null : (
+        {chatId ||
+        currentMeetup?.type === AVMeetupType.ScheduledMeeting ? null : (
           <div className="flex ai-center mr-20">
             <TippyTooltip content="Show Stream">
               <span>

@@ -195,6 +195,16 @@ const SingleMeetup = ({
   const router = useRouter();
   const isRoom = room !== "room";
   const handleRemoveMeetup = useToRemoveMeetupAndStream();
+  const { updateUserMeetupStatus } = useMeetupContext();
+
+  const handleScheduleMeetingSetup = React.useCallback(() => {
+    updateUserMeetupStatus({ isPreviewed: true, isJoined: true });
+    const meetupLink =
+      window.location.origin +
+      window.location.pathname +
+      `/${meetup.id}/stream`;
+    router.push(meetupLink);
+  }, [meetup.id, router, updateUserMeetupStatus]);
 
   const menu: TMenu[] = useMemo(() => {
     let menuArray: TMenu[] = [];
@@ -240,9 +250,7 @@ const SingleMeetup = ({
       menuArray.push({
         title: "Setup",
         icon: faPenRuler,
-        // handler: () => {
-        //   handleRemoveMeetup((meetup?.id as string) || "");
-        // },
+        handler: handleScheduleMeetingSetup,
       });
     }
 
@@ -250,7 +258,8 @@ const SingleMeetup = ({
   }, [
     changePanel,
     handleRemoveMeetup,
-    meetup?.id,
+    handleScheduleMeetingSetup,
+    meetup.id,
     meetup.type,
     updateEditMeetupId,
   ]);

@@ -1,4 +1,8 @@
-import { DirectMessageFragment, MessageFragment } from "@type/graphql";
+import {
+  DirectMessageFragment,
+  MeetupTypeEnum,
+  MessageFragment,
+} from "@type/graphql";
 import { Fragment, useEffect } from "react";
 import Post, {
   PostProps,
@@ -76,7 +80,10 @@ export const Streams = (props: StreamsProps) => {
               // onEdit={methods.onEdit}
               // onDelete={methods.onDelete}
             />
-          ) : stream.meetInfo && !stream?.parentId ? (
+          ) : stream.meetInfo &&
+            //@ts-ignore
+            stream.meetInfo?.meetupType !== MeetupTypeEnum.Meeting &&
+            !stream?.parentId ? (
             <PostForMeet
               {...stream}
               {...methods}
