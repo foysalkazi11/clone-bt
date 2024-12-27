@@ -8,6 +8,7 @@ import React, { Fragment } from "react";
 import MeetupContextProvider from "context/Meetup.context";
 import PushNotification from "@atomic/atoms/PushNotification.component";
 import NotificationsProvider from "context/Notifications.Context";
+import BannerProvider from "context/Banner.context";
 interface TenantLayoutProps {
   params: {
     tenant: string;
