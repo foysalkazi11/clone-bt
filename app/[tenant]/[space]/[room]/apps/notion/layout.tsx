@@ -11,7 +11,7 @@ import Link from "next/link";
 import routes from "routes";
 import useNavigation from "hooks/useNavigation";
 import { useRouter, useSearchParams } from "next/navigation";
-import axios from "library/axios";
+import { addons } from "library/axios";
 import { faCaretDown, faCaretRight } from "@fortawesome/pro-solid-svg-icons";
 
 import styles from "./page.module.scss";
@@ -51,7 +51,7 @@ const NotionDefault = () => {
   const onChangeAccount = async (workspace: string) => {
     setWorkspace(workspace);
 
-    const { data } = await axios.get("notion/pages", {
+    const { data } = await addons.get("/notion/pages", {
       headers: {
         Authorization: token,
         Tenant: tenant,

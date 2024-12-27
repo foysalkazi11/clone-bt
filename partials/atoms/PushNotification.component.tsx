@@ -21,7 +21,7 @@ const PushNotification = () => {
           {
             label: "Allow",
             handler: () => {
-              Notification.requestPermission().then((permission) => {
+              Notification.requestPermission().then(() => {
                 removeBanner("push-notification");
               });
             },

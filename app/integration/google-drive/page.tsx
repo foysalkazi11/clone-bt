@@ -2,7 +2,7 @@
 import { useMutation } from "@apollo/client";
 import { MODIFY_INSTALLED_APP } from "@graphql/apps.graphql";
 import { useUser } from "context/Auth.context";
-import axios from "library/axios";
+import { addons } from "library/axios";
 import { useSearchParams } from "next/navigation";
 import React, { useEffect } from "react";
 
@@ -14,7 +14,7 @@ const GoogleDriveIntegration = () => {
     if (!code) return;
     const exchangeCodeForToken = async (code: string) => {
       try {
-        const response = await axios.post(
+        const response = await addons.post(
           "/google-drive/auth/session",
           {
             code,

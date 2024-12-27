@@ -21,7 +21,7 @@ import { useTenant } from "context/Tenant.context";
 import { NOTION } from "data/apps";
 import { useShelves } from "hooks/api/useShelf";
 import useNavigation from "hooks/useNavigation";
-import axios from "library/axios";
+import { addons } from "library/axios";
 import { toastSuccess, toastError } from "library/toast";
 import React from "react";
 import routes from "routes";
@@ -59,7 +59,7 @@ const Header = ({ pageId, workspace }: HeaderProps) => {
   const [addToShelf] = useMutation(CREATE_NEW_MEDIA_DATA);
 
   const getPage = async () => {
-    const { data } = await axios.get(`/notion/page/${pageId}`, {
+    const { data } = await addons.get(`/notion/page/${pageId}`, {
       headers: {
         Authorization: token,
         "x-service-account-id": workspace,
