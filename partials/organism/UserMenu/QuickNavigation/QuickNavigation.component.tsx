@@ -26,7 +26,7 @@ const QuickNavigation = () => {
       content={opened ? <Drawer /> : <></>}
       trigger="click"
       interactive
-      onShown={() => setOpened(true)}
+      // onShown={() => setOpened(true)}
       onHide={() => setOpened(false)}
     >
       <IconButton
@@ -34,6 +34,7 @@ const QuickNavigation = () => {
         variant="outline"
         className="mr-20"
         active={opened}
+        onClick={() => setOpened((prev) => !prev)}
       />
     </Tippy>
   );

@@ -16,15 +16,11 @@ const NotificationMenu = () => {
   const [opened, setOpened] = useState(false);
   return (
     <Tippy
-      content={opened ? <Drawer notifications={notifications} /> : <></>}
+      content={<Drawer notifications={notifications} />}
       trigger="click"
       inlinePositioning
       maxWidth={450}
       interactive
-      onShown={() => {
-        newCountReset();
-        setOpened(true);
-      }}
       onHide={() => setOpened(false)}
     >
       <IconButton
@@ -32,6 +28,10 @@ const NotificationMenu = () => {
         variant="outline"
         className="mr-20"
         active={opened}
+        onClick={() => {
+          newCountReset();
+          setOpened((prev) => !prev);
+        }}
       />
     </Tippy>
   );
@@ -79,50 +79,6 @@ const Drawer = ({ notifications }: { notifications: INotification[] }) => {
             // action={notification.action}
           />
         ))}
-        {/* <Notification
-          alertType="error"
-          icon={faCircleExclamation}
-          title="Security Alert"
-          message="New login detected from an unknown device"
-        />
-        <Notification
-          icon={faPlayCircle}
-          title="Morning Standup"
-          message="Daily Blending101 Team Meeting.Blending Space, 7:00 AM"
-          action={
-            <Link href="#" className={styles.button}>
-              Join Now
-            </Link>
-          }
-        />
-        <Notification
-          icon={faBriefcase}
-          title="Invitation to Join"
-          message="Blending for weight loss support group virtual collaboration space."
-          action={
-            <div className={styles.options}>
-              <button>Accept</button>
-              <button>Decline</button>
-            </div>
-          }
-        />
-        <Notification
-          icon={faDoorOpen}
-          title="Request Declined"
-          message="Request to join elite blending academy room has been declined."
-        />
-        <Notification
-          icon={faDoorOpen}
-          title="Quarter 1 Planning Meeting"
-          message="First quarter planning and budget for project reconciliation."
-          action={
-            <div className={styles.options}>
-              <button>Yes</button>
-              <button>Maybe</button>
-              <button>No</button>
-            </div>
-          }
-        /> */}
       </ul>
     </section>
   );

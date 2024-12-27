@@ -21,3 +21,33 @@
     bottom: -50px;
   }
 }
+
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  img {
+    height: 25rem;
+    width: 25rem;
+    margin-bottom: 1rem;
+  }
+  h4 {
+    margin: 1rem 0;
+    font-weight: 700;
+    font-size: 2.4rem;
+    color: var(--foreground-dark);
+  }
+  p {
+    font-weight: 500;
+    color: var(--foreground);
+  }
+  a {
+    margin-top: 25px;
+    color: var(--foreground-light);
+    svg {
+      margin-left: 5px;
+    }
+  }
+}

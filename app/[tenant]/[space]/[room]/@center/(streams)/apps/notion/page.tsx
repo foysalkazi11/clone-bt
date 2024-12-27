@@ -15,6 +15,7 @@ import "katex/dist/katex.min.css";
 import { addons } from "library/axios";
 import { useUser } from "context/Auth.context";
 import Header from "./partials/Header";
+import ErrorDoc from "./partials/Error";
 
 interface NotionEmbedProps {
   searchParams: {
@@ -28,6 +29,8 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
   const token = headersList.get("token");
 
   let recordMap = null;
+  let error: string | null = null;
+  let loading = true;
   try {
     if (!workspace || !page) throw new Error("Missing workspace or page");
     const data = await addons.get("/notion/token", {
@@ -40,13 +43,19 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
     console.log({ notionToken, page, workspace });
     const notion = new NotionCompatAPI(new Client({ auth: notionToken }));
     recordMap = await notion.getPage(page);
-  } catch (error) {
-    console.log(error);
+  } catch (err: any) {
+    error = err.message;
+  } finally {
+    loading = false;
   }
   return (
     <Fragment>
       <Header pageId={page} workspace={workspace} />
-      <Preview recordMap={recordMap} />
+      {error ? (
+        <ErrorDoc message={error} url={page} />
+      ) : (
+        <Preview blocks={recordMap} loading={loading} />
+      )}
     </Fragment>
   );
 };

@@ -13,6 +13,7 @@ import { useTenant } from "context/Tenant.context";
 import Breadcrumb from "app/[tenant]/[space]/[room]/apps/google-drive/partials/Breadcrumb";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import { toastError } from "library/toast";
 
 interface GoogleDriveProps {
   searchParams: {
@@ -32,7 +33,7 @@ const GoogleDrive = ({ searchParams }: GoogleDriveProps) => {
   useEffect(() => {
     if (!folder || !token || !email) return;
     addons
-      .get(`google-drive/folders/${folder}?queryType=files&rootName=my-drive`, {
+      .get(`google-drive/folders/${folder}?queryType=files&rootName=home`, {
         headers: {
           Authorization: token,
           Tenant: tenant,
@@ -42,6 +43,11 @@ const GoogleDrive = ({ searchParams }: GoogleDriveProps) => {
       .then((res) => {
         setFiles(res.data.data.file?.items);
         setBreadcrumbs(res.data.data.breadcrumbs);
+      })
+      .catch((err) => {
+        toastError(`Problem with ${email} | ${err.message}`, {
+          autoClose: 5000,
+        });
       });
   }, [email, folder, tenant, token]);
 
