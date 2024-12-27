@@ -1,25 +1,37 @@
 "use client";
-import React, { createContext, Fragment, useEffect, useState } from "react";
-import { NotificationsQuery } from "@type/graphql";
-import axios, { notification } from "library/axios";
+import React, { Fragment, useEffect } from "react";
+import { notification } from "library/axios";
 import { useUser } from "../../context/Auth.context";
+import { useBanner } from "context/Banner.context";
 
 const PushNotification = () => {
   const { token, tenant } = useUser();
-  const [subscription, setSubscription] = useState<PushSubscription | null>(
-    null,
-  );
+  const { addBanner, removeBanner } = useBanner();
 
   // Requesting for push notification permission
-  // useEffect(() => {
-  //   if (
-  //     typeof window !== "undefined" &&
-  //     "Notification" in window &&
-  //     Notification.permission === "default"
-  //   ) {
-  //     Notification.requestPermission();
-  //   }
-  // }, []);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (Notification.permission !== "granted") {
+      addBanner({
+        variant: "warning",
+        id: "push-notification",
+        title: "Push Notification",
+        description: "Please allow push notification to receive notifications",
+        actions: [
+          {
+            label: "Allow",
+            handler: () => {
+              Notification.requestPermission().then((permission) => {
+                removeBanner("push-notification");
+              });
+            },
+          },
+        ],
+      });
+    }
+    // Because we dont want to depend on addBanner change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (
