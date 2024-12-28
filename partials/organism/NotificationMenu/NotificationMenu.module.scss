@@ -60,6 +60,50 @@ $padding: 0 1.6rem;
       color: var(--primary);
     }
   }
+  &__list {
+    max-height: 35rem; /* Adjust based on the desired height */
+    overflow-y: auto; /* Enable vertical scrolling */
+    padding: 10px;
+    gap: 1rem;
+    
+    &::-webkit-scrollbar {
+      width: 8px; /* Increased scrollbar width for better visibility */
+    }
+    
+    &::-webkit-scrollbar-track {
+      background: #f1f1f1; /* Light background for scrollbar track */
+      border-radius: 10px; /* Rounded edges for the track */
+    }
+    
+    &::-webkit-scrollbar-thumb {
+      background-color: var(--primary); /* Make the thumb match the primary color */
+      border-radius: 10px; /* Rounded thumb for a cleaner look */
+      border: 2px solid #f1f1f1; /* Border around the thumb for better contrast */
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+      background-color: var(--primary-dark); /* Darker thumb color on hover */
+    }
+  }
+  
+  .notifications__list > li {
+    padding: 10px; 
+    transition: background-color 0.3s ease, box-shadow 0.3s ease; /* Smooth transition for hover effect */
+    
+    &:hover {
+      background-color: #f1f1f1; /* Light background on hover */
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15); /* Slightly more prominent shadow on hover */
+    }
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  /* Optional: Customize the notification icons */
+  .notifications__list > li svg {
+    color: var(--primary); /* Icon color */
+  }
 }
 
 .skeleton {
