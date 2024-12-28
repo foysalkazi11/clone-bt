@@ -117,7 +117,8 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
     });
 
     const draftKey = draftKeys?.join(":");
-    const storedText = draftKeys?.length
+    const storedText =
+    typeof window !== "undefined" && draftKeys?.length
       ? localStorage.getItem("tiptap:" + draftKey)
       : "";
     const editor = useEditor({

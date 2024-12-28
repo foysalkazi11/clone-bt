@@ -15,45 +15,55 @@ const NotificationMenu = () => {
 
   const [opened, setOpened] = useState(false);
   return (
-    <Tippy
-      content={<Drawer notifications={notifications} />}
-      trigger="click"
-      inlinePositioning
-      maxWidth={450}
-      interactive
-      onHide={() => setOpened(false)}
-    >
-      <IconButton
-        icon={faBell}
-        variant="outline"
-        className="mr-20"
-        active={opened}
-        onClick={() => {
-          newCountReset();
-          setOpened((prev) => !prev);
-        }}
-      />
-    </Tippy>
+    <div>
+      <Tippy
+        content={
+          <Drawer
+            notifications={notifications}
+            newCount={newCount}
+          />
+        }
+        trigger="click"
+        inlinePositioning
+        maxWidth={450}
+        interactive
+        onHide={() => setOpened(false)}
+      >
+        <IconButton
+          icon={faBell}
+          variant="outline"
+          className="mr-20"
+          active={opened}
+          onClick={() => {
+            newCountReset();
+            setOpened((prev) => !prev);
+          }}
+        />
+      </Tippy>
+    </div>
   );
 };
 
 export default NotificationMenu;
 
-const Drawer = ({ notifications }: { notifications: INotification[] }) => {
+const Drawer = ({ notifications, newCount }: { notifications: INotification[], newCount: number }) => {
+  const [filter, setFilter] = React.useState("all"); 
+
   return (
     <section className={styles.drawer}>
       <header className={styles.drawer__header}>
         <h2>
           <Icon icon={faBell} size={21} className="mr-10" />
           Notifications
-          <span>12 New</span>
+          <span>{newCount} New</span>
         </h2>
         <div className={styles.drawer__action}>
-          <select onChange={() => {}}>
+          <select
+            value={filter} 
+            onChange={(e) => setFilter(e.target.value)} 
+          >
             <option value="all">All</option>
-            <option selected value="important">
-              Important
-            </option>
+            <option value="important">Important</option>
             <option value="unread">Unread</option>
             <option value="read">Read</option>
           </select>
@@ -72,11 +82,11 @@ const Drawer = ({ notifications }: { notifications: INotification[] }) => {
       <ul className={styles.notifications__list}>
         {notifications.map((notification) => (
           <Notification
-            key={notification._id}
+            key={notification?._id || Math.random()}
             icon={faPlayCircle}
-            title={notification.title}
-            message={notification.message}
-            // action={notification.action}
+            title={notification?.title ? notification.title : "New Notification"}
+            message={notification?.message ? notification.message : "Please Check Bigtopa for more details"}
+          // action={notification.action}
           />
         ))}
       </ul>
