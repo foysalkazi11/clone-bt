@@ -49,9 +49,16 @@ const PushNotification = () => {
 
 export default PushNotification;
 
-function getDeviceId() {
-  const deviceName = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
-  return deviceName;
+function getDeviceId(): string {
+  const navigatorWithUserAgentData = navigator as Navigator & {
+    userAgentData?: { platform?: string };
+  };
+
+  if (navigatorWithUserAgentData.userAgentData) {
+    return navigatorWithUserAgentData.userAgentData.platform || "Unknown Platform";
+  }
+
+  return navigator.platform || navigator.userAgent || "Unknown Device";
 }
 
 async function registerServiceWorker(tenant: string, token: string) {
