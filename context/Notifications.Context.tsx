@@ -47,6 +47,8 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     let socket: WebSocket;
+    let heartbeatInterval: NodeJS.Timeout;
+
     const connectSocket = () => {
       // Create a new WebSocket connection
       socket = new WebSocket(
@@ -58,6 +60,11 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
         console.info(
           `WebSocket connection established | Connected as Tenant: ${tenant}, User: ${id}`
         );
+        heartbeatInterval = setInterval(() => {
+          if (socket.readyState === WebSocket.OPEN) {
+            socket.send(JSON.stringify({ event: 'heartbeat' }));
+          }
+        }, 30000);
       };
 
       // Handle incoming messages
@@ -74,7 +81,7 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
       socket.onclose = (event) => {
         console.warn('WebSocket connection closed:', event);
         // Try to reconnect after 2 minutes
-        setTimeout(connectSocket, 2 * 60 * 1000); // 2 minutes in milliseconds
+        setTimeout(connectSocket, 2 * 60 * 1000); 
       };
 
       // Handle socket errors

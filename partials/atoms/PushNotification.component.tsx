@@ -49,6 +49,11 @@ const PushNotification = () => {
 
 export default PushNotification;
 
+function getDeviceId() {
+  const deviceName = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
+  return deviceName;
+}
+
 async function registerServiceWorker(tenant: string, token: string) {
   const registration = await navigator.serviceWorker.register("/sw.js", {
     scope: "/",
@@ -58,11 +63,13 @@ async function registerServiceWorker(tenant: string, token: string) {
     userVisibleOnly: true,
     applicationServerKey: process.env.NEXT_PUBLIC_VAPID_KEY,
   });
+  const deviceId = getDeviceId();
   await notification.post("/subscribe", subscription, {
     headers: {
       "Content-Type": "application/json",
       Authorization: token,
       "x-service-tenant": tenant,
+      "x-service-device-id": deviceId,
     },
   });
 }
