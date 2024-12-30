@@ -11,11 +11,11 @@ export function getTenantImage(
   tenant: string,
 ) {
   if (type === "logo") {
-    return `${HOST}/${tenant}/logo`;
+    return `${HOST}/${tenant}/logo?v=${Date.now()}`;
   } else if (type === "banner") {
-    return `${HOST}/${tenant}/banner`;
+    return `${HOST}/${tenant}/banner?v=${Date.now()}`;
   } else if (type === "hub") {
-    return `${HOST}/${tenant}/hub-cover`;
+    return `${HOST}/${tenant}/hub-cover?v=${Date.now()}`;
   }
   return "";
 }
@@ -23,20 +23,20 @@ export function getTenantImage(
 const imagePaths = {
   tenant: {
     logo: (tenant: string, domain?: boolean) =>
-      `${domain ? HOST : ""}/${tenant}/logo`,
+      `${domain ? HOST : ""}/${tenant}/logo?v=${Date.now()}`,
     banner: (tenant: string, domain?: boolean) =>
-      `${domain ? HOST : ""}/${tenant}/banner`,
+      `${domain ? HOST : ""}/${tenant}/banner?v=${Date.now()}`,
     hubCover: (tenant: string, domain?: boolean) =>
-      `${domain ? HOST : ""}/${tenant}/hub-cover`,
+      `${domain ? HOST : ""}/${tenant}/hub-cover?v=${Date.now()}`,
   },
   spaces: {
     discovery: (tenant: string, space: string, domain?: boolean) =>
-      `${domain ? HOST : ""}/${tenant}/${space}/cover`,
+      `${domain ? HOST : ""}/${tenant}/${space}/cover?v=${Date.now()}`,
     banner: (tenant: string, space: string, domain?: boolean) =>
-      `${domain ? HOST : ""}/${tenant}/${space}/banner`,
+      `${domain ? HOST : ""}/${tenant}/${space}/banner?v=${Date.now()}`,
   },
   profile: (tenant: string, userId: string, path?: string, domain?: boolean) =>
-    `${domain ? HOST : ""}/${tenant}/users/${userId}/${path ?? ""}`,
+    `${domain ? HOST : ""}/${tenant}/users/${userId}/${path ?? ""}?v=${Date.now()}`,
 };
 
 export default imagePaths;

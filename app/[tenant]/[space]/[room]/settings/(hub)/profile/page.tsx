@@ -24,6 +24,7 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 import useNavigation from "hooks/useNavigation";
+import { useTenant } from "context/Tenant.context";
 
 const tenantSchema = z.object({
   tenantName: z.string(),
@@ -37,12 +38,13 @@ const tenantDefault: TTenant = {
   tenantName: "",
   description: "",
   replyToEmail: "",
-  primaryColor: "#fe5d1f",
-  secondaryColor: "#28c397",
+  primaryColor: "",
+  secondaryColor: "",
 };
 
 const TenantProfile = ({ params }: PageProps) => {
   const router = useRouter();
+  const {} = useTenant();
   const methods = useForm<TTenant>({
     resolver: zodResolver(tenantSchema),
     defaultValues: tenantDefault,
@@ -50,6 +52,7 @@ const TenantProfile = ({ params }: PageProps) => {
 
   useQuery(GET_TENANT, {
     variables: { tenantId: params.tenant },
+    fetchPolicy: "network-only",
     onCompleted: (data) => {
       const tenant = data.getATenantByTenantId;
       if (!tenant) return;
@@ -69,6 +72,7 @@ const TenantProfile = ({ params }: PageProps) => {
   const [editTenant, { loading }] = useMutation(EDIT_TENANT, {
     onCompleted: () => {
       router.refresh();
+      toastSuccess("Successfully updated the tenant");
     },
   });
 
@@ -120,7 +124,6 @@ const TenantProfile = ({ params }: PageProps) => {
         },
       },
     });
-    toastSuccess("Successfully updated the tenant");
     // document.documentElement.style.setProperty('--primary-color', data.primaryColor);
     // document.documentElement.style.setProperty('--secondary-color', data.secondaryColor);
   };

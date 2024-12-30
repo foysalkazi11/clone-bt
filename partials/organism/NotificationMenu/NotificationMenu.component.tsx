@@ -9,6 +9,8 @@ import Menu from "@atomic/atoms/Menu/Menu.component";
 import { faEllipsisV, faPlayCircle } from "@fortawesome/pro-regular-svg-icons";
 import Notification from "./partials/Meetup";
 import { INotification, useNotifications } from "context/Notifications.Context";
+import getDateAgo from "utils/date/getDateAgo";
+import { parseISO } from "date-fns";
 
 const NotificationMenu = () => {
   const { notifications, newCount, newCountReset } = useNotifications();
@@ -17,12 +19,7 @@ const NotificationMenu = () => {
   return (
     <div>
       <Tippy
-        content={
-          <Drawer
-            notifications={notifications}
-            newCount={newCount}
-          />
-        }
+        content={<Drawer notifications={notifications} newCount={newCount} />}
         trigger="click"
         inlinePositioning
         maxWidth={450}
@@ -46,8 +43,14 @@ const NotificationMenu = () => {
 
 export default NotificationMenu;
 
-const Drawer = ({ notifications, newCount }: { notifications: INotification[], newCount: number }) => {
-  const [filter, setFilter] = React.useState("all"); 
+const Drawer = ({
+  notifications,
+  newCount,
+}: {
+  notifications: INotification[];
+  newCount: number;
+}) => {
+  const [filter, setFilter] = React.useState("all");
 
   return (
     <section className={styles.drawer}>
@@ -58,10 +61,7 @@ const Drawer = ({ notifications, newCount }: { notifications: INotification[], n
           <span>{newCount} New</span>
         </h2>
         <div className={styles.drawer__action}>
-          <select
-            value={filter} 
-            onChange={(e) => setFilter(e.target.value)} 
-          >
+          <select value={filter} onChange={(e) => setFilter(e.target.value)}>
             <option value="all">All</option>
             <option value="important">Important</option>
             <option value="unread">Unread</option>
@@ -84,9 +84,16 @@ const Drawer = ({ notifications, newCount }: { notifications: INotification[], n
           <Notification
             key={notification?._id || Math.random()}
             icon={faPlayCircle}
-            title={notification?.title ? notification.title : "New Notification"}
-            message={notification?.message ? notification.message : "Please Check Bigtopa for more details"}
-          // action={notification.action}
+            title={
+              notification?.title ? notification.title : "New Notification"
+            }
+            message={
+              notification?.message
+                ? notification.message
+                : "Please Check Bigtopa for more details"
+            }
+            time={parseISO(notification.timestamp)}
+            // action={notification.action}
           />
         ))}
       </ul>

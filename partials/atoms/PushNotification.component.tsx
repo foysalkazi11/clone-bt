@@ -55,28 +55,34 @@ function getDeviceId(): string {
   };
 
   if (navigatorWithUserAgentData.userAgentData) {
-    return navigatorWithUserAgentData.userAgentData.platform || "Unknown Platform";
+    return (
+      navigatorWithUserAgentData.userAgentData.platform || "Unknown Platform"
+    );
   }
 
   return navigator.platform || navigator.userAgent || "Unknown Device";
 }
 
 async function registerServiceWorker(tenant: string, token: string) {
-  const registration = await navigator.serviceWorker.register("/sw.js", {
-    scope: "/",
-    updateViaCache: "none",
-  });
-  const subscription = await registration.pushManager.subscribe({
-    userVisibleOnly: true,
-    applicationServerKey: process.env.NEXT_PUBLIC_VAPID_KEY,
-  });
-  const deviceId = getDeviceId();
-  await notification.post("/subscribe", subscription, {
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: token,
-      "x-service-tenant": tenant,
-      "x-service-device-id": deviceId,
-    },
-  });
+  try {
+    const registration = await navigator.serviceWorker.register("/sw.js", {
+      scope: "/",
+      updateViaCache: "none",
+    });
+    const subscription = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: process.env.NEXT_PUBLIC_VAPID_KEY,
+    });
+    const deviceId = getDeviceId();
+    await notification.post("/subscribe", subscription, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: token,
+        "x-service-tenant": tenant,
+        "x-service-device-id": deviceId,
+      },
+    });
+  } catch (error) {
+    console.log(error);
+  }
 }

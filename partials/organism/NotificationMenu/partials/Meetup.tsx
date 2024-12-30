@@ -8,6 +8,7 @@ import {
 } from "@fortawesome/pro-regular-svg-icons";
 import React from "react";
 import styles from "../NotificationMenu.module.scss";
+import getDateAgo from "utils/date/getDateAgo";
 
 interface NotificationProps {
   alertType?: "warning" | "error" | "success";
@@ -20,8 +21,16 @@ interface NotificationProps {
   action?: React.ReactNode;
 }
 const Notification = (props: NotificationProps) => {
-  const { icon, title, subtitle, message, user, time, action, alertType } =
-    props;
+  const {
+    icon,
+    title,
+    subtitle,
+    message,
+    user,
+    time = new Date(),
+    action,
+    alertType,
+  } = props;
   return (
     <li className={styles.notification}>
       <span
@@ -38,7 +47,7 @@ const Notification = (props: NotificationProps) => {
         </header>
         <p>{message}</p>
         <footer className={styles.notification__footer}>
-          <small>1 hour ago</small>
+          <small>{getDateAgo(time)}</small>
           {action}
         </footer>
       </div>

@@ -90,6 +90,9 @@
     background-color: var(--border);
     padding: 0 !important;
   }
+  > div {
+    flex-grow: 1;
+  }
 }
 
 .invitees {
@@ -127,6 +130,7 @@
 
 .suggestions {
   width: 390px;
+  flex-grow: 1;
 }
 
 .user-list {
