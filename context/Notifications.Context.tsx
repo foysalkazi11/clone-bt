@@ -62,7 +62,7 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
         );
         heartbeatInterval = setInterval(() => {
           if (socket.readyState === WebSocket.OPEN) {
-            socket.send(JSON.stringify({ type: 'heartbeat' }));
+            socket.send(JSON.stringify({ event: 'heartbeat' }));
           }
         }, 30000);
       };
