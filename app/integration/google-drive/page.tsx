@@ -1,6 +1,4 @@
 "use client";
-import { useMutation } from "@apollo/client";
-import { MODIFY_INSTALLED_APP } from "@graphql/apps.graphql";
 import { useUser } from "context/Auth.context";
 import { addons } from "library/axios";
 import { useSearchParams } from "next/navigation";
