@@ -223,6 +223,7 @@ const Room = (props: RoomProps & TRoom) => {
     slug,
     name,
     description,
+    roomImage,
     hubSettingInfo,
     spaceId,
     accessStatus,
@@ -249,7 +250,7 @@ const Room = (props: RoomProps & TRoom) => {
     <article className={styles.room} onClick={onRoomEnter}>
       <aside className={styles.room__image}>
         <img
-          src={spaceId?.discoveryImage || "/assets/images/placeholder/blog.png"}
+          src={roomImage?.url || "/assets/images/placeholder/blog.png"}
           alt=""
         />
       </aside>

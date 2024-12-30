@@ -3,41 +3,20 @@ import { gql } from "@type";
 export const ROOM_FRAGMENT = gql(`
   fragment Room on SpaceRoomPopulated {
     _id
-    slug
     name
+    slug
     description
     spaceId {
       slug
       spaceType
-      discoveryImage
     }
-    accessStatus
-    participantCount
-    hubSettingInfo {
-      settings {
-        spaceAccess
-      }
-    }
-  }
-`);
-
-export const ROOM_FRAGMENT_DETAILS = gql(`
-  fragment RoomDetails on SpaceRoomPopulated {
-    _id
-    slug
-    name
-    description
-    isPrivate
+    discoveryImage
     roomImage {
       hash
       url
     }
-    discoveryImage
-    spaceId {
-      slug
-      spaceType
-    }
-    roomAccess
+    participantCount
+    accessStatus
     hubSettingInfo {
       settings {
         spaceAccess
@@ -57,14 +36,14 @@ export const GET_ALL_ROOMS = gql(`
 export const GET_ROOM = gql(`
   query GetSpaceRoomById($input: GetSpaceRoomByIdInput!) {
     getSpaceRoomById(input: $input) {
-      ...RoomDetails
+      ...Room
     }
   }
 `);
 export const EDIT_ROOM = gql(`
  mutation EditASpaceRoom($input: EditSpaceRoom!) {
   editASpaceRoom(input: $input) {
-      ...RoomDetails
+      ...Room
     }
   }
 `);

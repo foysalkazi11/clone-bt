@@ -184,15 +184,13 @@ const documents = {
     types.UserMessagesDocument,
   "\n  query Requests($input: GetInviteInfoInput!) {\n    getInviteInfo(input: $input) {\n      invites {\n        id: _id\n        createdAt\n        userId {\n          firstName\n          lastName\n          displayName\n          _id\n        }\n        role\n        inviteType\n        status\n        seen\n        spaceId {\n          _id\n          name\n          slug\n          spaceType\n        }\n        roomId {\n          _id\n          name\n          slug\n        }\n        mediaVersion {\n          _id\n          mediaInfo {\n            _id\n            name\n          }\n        }\n        shelfVersion {\n          _id\n          archiveInfo {\n            archiveName\n            _id\n          }\n        }\n      }\n      total\n    }\n  }\n":
     types.RequestsDocument,
-  "\n  fragment Room on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    spaceId {\n      slug\n      spaceType\n      discoveryImage\n    }\n    accessStatus\n    participantCount\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n  }\n":
+  "\n  fragment Room on SpaceRoomPopulated {\n    _id\n    name\n    slug\n    description\n    spaceId {\n      slug\n      spaceType\n    }\n    discoveryImage\n    roomImage {\n      hash\n      url\n    }\n    participantCount\n    accessStatus\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n  }\n":
     types.RoomFragmentDoc,
-  "\n  fragment RoomDetails on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    isPrivate\n    roomImage {\n      hash\n      url\n    }\n    discoveryImage\n    spaceId {\n      slug\n      spaceType\n    }\n    roomAccess\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n  }\n":
-    types.RoomDetailsFragmentDoc,
   "\n  query GetAllRooms($input: GetAllSpaceRoomInput!) {\n    getAllSpaceRooms(input: $input) {\n      ...Room\n    }\n  }\n":
     types.GetAllRoomsDocument,
-  "\n  query GetSpaceRoomById($input: GetSpaceRoomByIdInput!) {\n    getSpaceRoomById(input: $input) {\n      ...RoomDetails\n    }\n  }\n":
+  "\n  query GetSpaceRoomById($input: GetSpaceRoomByIdInput!) {\n    getSpaceRoomById(input: $input) {\n      ...Room\n    }\n  }\n":
     types.GetSpaceRoomByIdDocument,
-  "\n mutation EditASpaceRoom($input: EditSpaceRoom!) {\n  editASpaceRoom(input: $input) {\n      ...RoomDetails\n    }\n  }\n":
+  "\n mutation EditASpaceRoom($input: EditSpaceRoom!) {\n  editASpaceRoom(input: $input) {\n      ...Room\n    }\n  }\n":
     types.EditASpaceRoomDocument,
   "\n query GetARoomParticipants($input: GetSpaceRoomByIdInput!) {\n  getSpaceRoomById(input: $input) {\n    members {\n      userId {\n        displayName\n        email\n        firstName\n        image\n        lastName\n        location\n        phoneNumber\n        role\n        timeZone\n      }\n      email\n      roleType\n      timeZone\n    }\n  }\n}\n":
     types.GetARoomParticipantsDocument,
@@ -874,14 +872,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Room on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    spaceId {\n      slug\n      spaceType\n      discoveryImage\n    }\n    accessStatus\n    participantCount\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n  }\n",
-): (typeof documents)["\n  fragment Room on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    spaceId {\n      slug\n      spaceType\n      discoveryImage\n    }\n    accessStatus\n    participantCount\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n  }\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(
-  source: "\n  fragment RoomDetails on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    isPrivate\n    roomImage {\n      hash\n      url\n    }\n    discoveryImage\n    spaceId {\n      slug\n      spaceType\n    }\n    roomAccess\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n  }\n",
-): (typeof documents)["\n  fragment RoomDetails on SpaceRoomPopulated {\n    _id\n    slug\n    name\n    description\n    isPrivate\n    roomImage {\n      hash\n      url\n    }\n    discoveryImage\n    spaceId {\n      slug\n      spaceType\n    }\n    roomAccess\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n  }\n"];
+  source: "\n  fragment Room on SpaceRoomPopulated {\n    _id\n    name\n    slug\n    description\n    spaceId {\n      slug\n      spaceType\n    }\n    discoveryImage\n    roomImage {\n      hash\n      url\n    }\n    participantCount\n    accessStatus\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n  }\n",
+): (typeof documents)["\n  fragment Room on SpaceRoomPopulated {\n    _id\n    name\n    slug\n    description\n    spaceId {\n      slug\n      spaceType\n    }\n    discoveryImage\n    roomImage {\n      hash\n      url\n    }\n    participantCount\n    accessStatus\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -892,14 +884,14 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetSpaceRoomById($input: GetSpaceRoomByIdInput!) {\n    getSpaceRoomById(input: $input) {\n      ...RoomDetails\n    }\n  }\n",
-): (typeof documents)["\n  query GetSpaceRoomById($input: GetSpaceRoomByIdInput!) {\n    getSpaceRoomById(input: $input) {\n      ...RoomDetails\n    }\n  }\n"];
+  source: "\n  query GetSpaceRoomById($input: GetSpaceRoomByIdInput!) {\n    getSpaceRoomById(input: $input) {\n      ...Room\n    }\n  }\n",
+): (typeof documents)["\n  query GetSpaceRoomById($input: GetSpaceRoomByIdInput!) {\n    getSpaceRoomById(input: $input) {\n      ...Room\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n mutation EditASpaceRoom($input: EditSpaceRoom!) {\n  editASpaceRoom(input: $input) {\n      ...RoomDetails\n    }\n  }\n",
-): (typeof documents)["\n mutation EditASpaceRoom($input: EditSpaceRoom!) {\n  editASpaceRoom(input: $input) {\n      ...RoomDetails\n    }\n  }\n"];
+  source: "\n mutation EditASpaceRoom($input: EditSpaceRoom!) {\n  editASpaceRoom(input: $input) {\n      ...Room\n    }\n  }\n",
+): (typeof documents)["\n mutation EditASpaceRoom($input: EditSpaceRoom!) {\n  editASpaceRoom(input: $input) {\n      ...Room\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

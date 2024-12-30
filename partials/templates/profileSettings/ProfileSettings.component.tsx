@@ -11,7 +11,7 @@ import { useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useForm, SubmitHandler, FormProvider } from "react-hook-form";
 import { toast } from "react-toastify";
-import { uploadImage } from "utils/image/uploadImage";
+import { uploadImage, uploadImageByPath } from "utils/image/uploadImage";
 import { z } from "zod";
 import styles from "./ProfileSettings.module.scss";
 import getImage from "utils/image/getImage";
@@ -48,6 +48,7 @@ export type ProfileSettingsProps = {
 
 const ProfileSettings = (props: ProfileSettingsProps) => {
   const params = useParams();
+  const { space, room, tenant } = params;
   const methods = useForm<TSpaceProfile>({
     resolver: zodResolver(spaceProfileSchema),
     defaultValues: spaceProfileDefault,
@@ -75,6 +76,7 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
 
     try {
       let spaceImage: Image;
+      const folder = `${tenant}/${space}${room !== "room" ? `/${room}` : ""}`;
       if (image instanceof File) {
         const result = await uploadImage({
           file: image,
@@ -90,10 +92,7 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
 
       let discoveryImage: string;
       if (banner instanceof File) {
-        const result = await uploadImage({
-          file: banner,
-          folderName: params.tenant as string,
-        });
+        const result = await uploadImageByPath(banner, `${folder}/banner`);
         discoveryImage = result.data.data.file_url;
       } else {
         discoveryImage = banner;

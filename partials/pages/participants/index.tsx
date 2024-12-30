@@ -31,7 +31,7 @@ const ParticipantsPage = ({
 
   const router = useRouter();
   const pathname = usePathname();
-  const { slug: roomId = "", isRoom, isPrivate } = useRoom();
+  const { slug: roomId = "", isPrivate } = useRoom();
   const profile = params?.profile ?? searchParams?.profile;
 
   const updatePanel = (panel: Panels) => {

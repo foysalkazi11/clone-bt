@@ -6154,41 +6154,21 @@ export type RequestsQuery = {
 export type RoomFragment = {
   __typename?: "SpaceRoomPopulated";
   _id: string;
-  slug: string;
   name: string;
+  slug: string;
   description?: string | null;
-  accessStatus?: InviteStatusType | null;
+  discoveryImage?: string | null;
   participantCount?: number | null;
+  accessStatus?: InviteStatusType | null;
   spaceId?: {
     __typename?: "BasicSpace";
     slug: string;
     spaceType: string;
-    discoveryImage?: string | null;
   } | null;
-  hubSettingInfo?: {
-    __typename?: "HubSettingPopulated";
-    settings: { __typename?: "HubSetting"; spaceAccess: SpaceAccessEnum };
-  } | null;
-};
-
-export type RoomDetailsFragment = {
-  __typename?: "SpaceRoomPopulated";
-  _id: string;
-  slug: string;
-  name: string;
-  description?: string | null;
-  isPrivate?: boolean | null;
-  discoveryImage?: string | null;
-  roomAccess?: SpaceAccessEnum | null;
   roomImage?: {
     __typename?: "ImageWithHash";
     hash?: string | null;
     url?: string | null;
-  } | null;
-  spaceId?: {
-    __typename?: "BasicSpace";
-    slug: string;
-    spaceType: string;
   } | null;
   hubSettingInfo?: {
     __typename?: "HubSettingPopulated";
@@ -6205,16 +6185,21 @@ export type GetAllRoomsQuery = {
   getAllSpaceRooms: Array<{
     __typename?: "SpaceRoomPopulated";
     _id: string;
-    slug: string;
     name: string;
+    slug: string;
     description?: string | null;
-    accessStatus?: InviteStatusType | null;
+    discoveryImage?: string | null;
     participantCount?: number | null;
+    accessStatus?: InviteStatusType | null;
     spaceId?: {
       __typename?: "BasicSpace";
       slug: string;
       spaceType: string;
-      discoveryImage?: string | null;
+    } | null;
+    roomImage?: {
+      __typename?: "ImageWithHash";
+      hash?: string | null;
+      url?: string | null;
     } | null;
     hubSettingInfo?: {
       __typename?: "HubSettingPopulated";
@@ -6232,21 +6217,21 @@ export type GetSpaceRoomByIdQuery = {
   getSpaceRoomById: {
     __typename?: "SpaceRoomPopulated";
     _id: string;
-    slug: string;
     name: string;
+    slug: string;
     description?: string | null;
-    isPrivate?: boolean | null;
     discoveryImage?: string | null;
-    roomAccess?: SpaceAccessEnum | null;
-    roomImage?: {
-      __typename?: "ImageWithHash";
-      hash?: string | null;
-      url?: string | null;
-    } | null;
+    participantCount?: number | null;
+    accessStatus?: InviteStatusType | null;
     spaceId?: {
       __typename?: "BasicSpace";
       slug: string;
       spaceType: string;
+    } | null;
+    roomImage?: {
+      __typename?: "ImageWithHash";
+      hash?: string | null;
+      url?: string | null;
     } | null;
     hubSettingInfo?: {
       __typename?: "HubSettingPopulated";
@@ -6264,21 +6249,21 @@ export type EditASpaceRoomMutation = {
   editASpaceRoom: {
     __typename?: "SpaceRoomPopulated";
     _id: string;
-    slug: string;
     name: string;
+    slug: string;
     description?: string | null;
-    isPrivate?: boolean | null;
     discoveryImage?: string | null;
-    roomAccess?: SpaceAccessEnum | null;
-    roomImage?: {
-      __typename?: "ImageWithHash";
-      hash?: string | null;
-      url?: string | null;
-    } | null;
+    participantCount?: number | null;
+    accessStatus?: InviteStatusType | null;
     spaceId?: {
       __typename?: "BasicSpace";
       slug: string;
       spaceType: string;
+    } | null;
+    roomImage?: {
+      __typename?: "ImageWithHash";
+      hash?: string | null;
+      url?: string | null;
     } | null;
     hubSettingInfo?: {
       __typename?: "HubSettingPopulated";
@@ -6325,16 +6310,21 @@ export type CreateRoomMutation = {
   createNewSpaceRoom: {
     __typename?: "SpaceRoomPopulated";
     _id: string;
-    slug: string;
     name: string;
+    slug: string;
     description?: string | null;
-    accessStatus?: InviteStatusType | null;
+    discoveryImage?: string | null;
     participantCount?: number | null;
+    accessStatus?: InviteStatusType | null;
     spaceId?: {
       __typename?: "BasicSpace";
       slug: string;
       spaceType: string;
-      discoveryImage?: string | null;
+    } | null;
+    roomImage?: {
+      __typename?: "ImageWithHash";
+      hash?: string | null;
+      url?: string | null;
     } | null;
     hubSettingInfo?: {
       __typename?: "HubSettingPopulated";
@@ -11692,8 +11682,8 @@ export const RoomFragmentDoc = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           {
             kind: "Field",
@@ -11703,15 +11693,23 @@ export const RoomFragmentDoc = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
                 { kind: "Field", name: { kind: "Name", value: "spaceType" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "discoveryImage" },
-                },
               ],
             },
           },
-          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "discoveryImage" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomImage" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "hash" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "participantCount" } },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "hubSettingInfo" },
@@ -11739,75 +11737,6 @@ export const RoomFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<RoomFragment, unknown>;
-export const RoomDetailsFragmentDoc = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "RoomDetails" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "SpaceRoomPopulated" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "slug" } },
-          { kind: "Field", name: { kind: "Name", value: "name" } },
-          { kind: "Field", name: { kind: "Name", value: "description" } },
-          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "roomImage" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "hash" } },
-                { kind: "Field", name: { kind: "Name", value: "url" } },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "discoveryImage" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "spaceId" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "slug" } },
-                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "roomAccess" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "hubSettingInfo" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "settings" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "spaceAccess" },
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<RoomDetailsFragment, unknown>;
 export const ShelfDetailFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -22262,8 +22191,8 @@ export const GetAllRoomsDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           {
             kind: "Field",
@@ -22273,15 +22202,23 @@ export const GetAllRoomsDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
                 { kind: "Field", name: { kind: "Name", value: "spaceType" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "discoveryImage" },
-                },
               ],
             },
           },
-          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "discoveryImage" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomImage" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "hash" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "participantCount" } },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "hubSettingInfo" },
@@ -22353,7 +22290,7 @@ export const GetSpaceRoomByIdDocument = {
               selections: [
                 {
                   kind: "FragmentSpread",
-                  name: { kind: "Name", value: "RoomDetails" },
+                  name: { kind: "Name", value: "Room" },
                 },
               ],
             },
@@ -22363,7 +22300,7 @@ export const GetSpaceRoomByIdDocument = {
     },
     {
       kind: "FragmentDefinition",
-      name: { kind: "Name", value: "RoomDetails" },
+      name: { kind: "Name", value: "Room" },
       typeCondition: {
         kind: "NamedType",
         name: { kind: "Name", value: "SpaceRoomPopulated" },
@@ -22372,22 +22309,9 @@ export const GetSpaceRoomByIdDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
-          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "roomImage" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "hash" } },
-                { kind: "Field", name: { kind: "Name", value: "url" } },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "discoveryImage" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "spaceId" },
@@ -22399,7 +22323,20 @@ export const GetSpaceRoomByIdDocument = {
               ],
             },
           },
-          { kind: "Field", name: { kind: "Name", value: "roomAccess" } },
+          { kind: "Field", name: { kind: "Name", value: "discoveryImage" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomImage" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "hash" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "participantCount" } },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "hubSettingInfo" },
@@ -22474,7 +22411,7 @@ export const EditASpaceRoomDocument = {
               selections: [
                 {
                   kind: "FragmentSpread",
-                  name: { kind: "Name", value: "RoomDetails" },
+                  name: { kind: "Name", value: "Room" },
                 },
               ],
             },
@@ -22484,7 +22421,7 @@ export const EditASpaceRoomDocument = {
     },
     {
       kind: "FragmentDefinition",
-      name: { kind: "Name", value: "RoomDetails" },
+      name: { kind: "Name", value: "Room" },
       typeCondition: {
         kind: "NamedType",
         name: { kind: "Name", value: "SpaceRoomPopulated" },
@@ -22493,22 +22430,9 @@ export const EditASpaceRoomDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
-          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "roomImage" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "hash" } },
-                { kind: "Field", name: { kind: "Name", value: "url" } },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "discoveryImage" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "spaceId" },
@@ -22520,7 +22444,20 @@ export const EditASpaceRoomDocument = {
               ],
             },
           },
-          { kind: "Field", name: { kind: "Name", value: "roomAccess" } },
+          { kind: "Field", name: { kind: "Name", value: "discoveryImage" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomImage" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "hash" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "participantCount" } },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "hubSettingInfo" },
@@ -22727,8 +22664,8 @@ export const CreateRoomDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           {
             kind: "Field",
@@ -22738,15 +22675,23 @@ export const CreateRoomDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
                 { kind: "Field", name: { kind: "Name", value: "spaceType" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "discoveryImage" },
-                },
               ],
             },
           },
-          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "discoveryImage" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomImage" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "hash" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "participantCount" } },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "hubSettingInfo" },

@@ -3,7 +3,7 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import { useQuery } from "@apollo/client";
 import { GET_ROOM } from "../graphql/room.graphql";
 import { usePathname } from "next/navigation";
-import { GetSpaceRoomByIdQuery } from "@type/graphql";
+import { GetSpaceRoomByIdQuery, SpaceAccessEnum } from "@type/graphql";
 
 const regex = /rooms\/([^\/]+)/;
 type TRoom = GetSpaceRoomByIdQuery["getSpaceRoomById"];
@@ -11,6 +11,7 @@ interface IRoomContext extends TRoom {
   slug: string;
   roomSlug: string;
   isRoom: boolean;
+  isPrivate: boolean;
   exitRoom?: () => void;
 }
 
@@ -54,6 +55,9 @@ const RoomProvider = (props: RoomProviderProps) => {
         ...getSpaceRoomById,
         roomSlug: getSpaceRoomById.slug,
         isRoom: true,
+        isPrivate:
+          getSpaceRoomById.hubSettingInfo?.settings.spaceAccess !==
+          SpaceAccessEnum.Public,
       });
     },
   });
