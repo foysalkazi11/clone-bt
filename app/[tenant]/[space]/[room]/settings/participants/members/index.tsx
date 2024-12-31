@@ -60,7 +60,12 @@ import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.comp
 import Link from "next/link";
 import ToggleMenu from "app/[tenant]/[space]/[room]/settings/(hub)/participants/partials/ToggleMenu";
 import InvitePanel from "app/[tenant]/[space]/[room]/settings/(space)/space-profile/partials/InvitePanel";
-import { TENANT_USER_TYPE } from "data/users";
+import {
+  ROOM_USER_TYPE,
+  SPACE_USER_TYPE,
+  TENANT_USER_TYPE,
+  UserType,
+} from "data/users";
 
 type TCollectionData = {
   items?: string[];
@@ -83,9 +88,10 @@ type ParticipantsProps = {
   moreMenu?: React.ReactNode;
 };
 
-const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
-  const params = useParams();
-  const searchParams = useSearchParams();
+const Participants = ({ moreMenu = "" }: ParticipantsProps) => {
+  const params = useParams<Params>();
+  const spaceSlug = params.space === "home" ? "" : params.space;
+
   const [inviteModal, setInviteModal] = useState(false);
   const [sorting, setSorting] = useState<SortingState>([]);
   const [participantSearchInput, setParticipantSearchInput] =
@@ -261,7 +267,7 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
       page: pageIndex,
       limit: pageSize,
     };
-  }, [allTags, spaceSlug, pageIndex, pageSize]);
+  }, [handleArrangeUserFilterInput, spaceSlug, allTags, pageIndex, pageSize]);
 
   const table = useReactTable({
     data: filteredEntries?.users ?? [],
@@ -339,14 +345,7 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
   //   inviteListRoute = inviteListRoute + `?space=${params.space}`;
   // }
 
-  const participants = toSpace({
-    spaceType: params?.spaceType as string,
-    space: params?.space as string,
-    page: routes.library.participants,
-  });
-
   const isMd = useMediaQuery("md");
-
   return (
     <Fragment>
       <div className={styles.settings}>
@@ -438,12 +437,7 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
           totalCount={filteredEntries?.total}
         />
       </div>
-      <InvitePanel
-        emailOnly
-        usersOnly
-        inviteType={InviteType.Tenant}
-        roles={TENANT_USER_TYPE}
-      />
+      <InvitePanel {...getInvitePanelInfo(params)} />
       <AbsolutePanelPanel
         open={isOpenFilterPanel}
         onToggle={toggleFilterPanel}
@@ -487,6 +481,44 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
       </AbsolutePanelPanel>
     </Fragment>
   );
+};
+
+function getInvitePanelInfo(params: Params): {
+  emailOnly: boolean;
+  usersOnly: boolean;
+  inviteType: InviteType;
+  roles: UserType[];
+} {
+  const { space, room } = params;
+  if (space === "home") {
+    return {
+      emailOnly: true,
+      usersOnly: true,
+      inviteType: InviteType.Tenant,
+      roles: TENANT_USER_TYPE,
+    };
+  } else if (space !== "home" && room === "room") {
+    return {
+      emailOnly: false,
+      usersOnly: false,
+      inviteType: InviteType.Space,
+      roles: SPACE_USER_TYPE,
+    };
+  } else {
+    return {
+      emailOnly: false,
+      usersOnly: false,
+      inviteType: InviteType.Room,
+      roles: ROOM_USER_TYPE,
+    };
+  }
+}
+
+const InvitePanelMeta = {
+  tenant: {
+    type: InviteType.Space,
+    roles: TENANT_USER_TYPE,
+  },
 };
 
 export default Participants;

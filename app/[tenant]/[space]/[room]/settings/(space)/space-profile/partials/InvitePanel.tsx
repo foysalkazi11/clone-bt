@@ -167,6 +167,7 @@ const InvitePanel = (props: InvitePanelProps) => {
             userId: user._id,
             email: user.email,
             message: message,
+            role: user.role,
           },
         },
       });

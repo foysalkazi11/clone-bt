@@ -37,7 +37,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo } from "react";
 import getUserName from "utils/string/userName";
-import { TRequestList } from "../page";
+import { TRequestList } from "..";
 import styles from "../page.module.scss";
 import { format } from "date-fns";
 import useNavigation from "hooks/useNavigation";

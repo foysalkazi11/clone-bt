@@ -1,6 +1,6 @@
 "use client";
-import Participants from "./members/page";
-import Access from "./access/page";
+import Participants from "./members";
+import Access from "./access";
 import React, { Fragment, useState } from "react";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import { useParams, useRouter } from "next/navigation";
@@ -33,7 +33,6 @@ const AdminParticipant = () => {
           {active === "Access" && <Access />}
         </div>
       </div>
-      {/* <Participants spaceSlug="" /> */}
     </Fragment>
   );
 };

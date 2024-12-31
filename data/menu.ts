@@ -72,7 +72,7 @@ const COMMON_SPACE_DETAILS_SETTINGS_MENU = [
     size: 30,
   },
   {
-    link: routes.settings.community.participant,
+    link: routes.settings.community.participants,
     title: "Participant",
     icon: faCircleUser,
   },
