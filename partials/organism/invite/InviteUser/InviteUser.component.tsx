@@ -55,6 +55,7 @@ type InviteProps = {
   inviteLabel: TInviteLabel;
   messageBoxPlacement?: "top" | "bottom";
   spaceId?: string;
+  inviteFrom?: "Client" | "Admin";
 };
 
 const InviteUser = ({
@@ -64,6 +65,7 @@ const InviteUser = ({
   inviteLabel = "space",
   messageBoxPlacement = "top",
   spaceId = "",
+  inviteFrom = "Admin",
 }: InviteProps) => {
   const [selectedUser, setSelectedUser] = React.useState<UseData[]>([]);
   const handleRemoveSelectUser = (value: UseData) => {
@@ -113,41 +115,46 @@ const InviteUser = ({
   };
 
   return (
-    <div>
-      <InviteForm
-        handleInviteSubmit={handleInviteSubmit}
-        role={role}
-        inviteSubmittedLoading={inviteSubmittedLoading}
-        inviteLabel={inviteLabel}
-        messageBoxPlacement={messageBoxPlacement}
-        spaceId={spaceId}
-        selectedUser={selectedUser}
-        setSelectedUser={setSelectedUser}
-        handleRemoveSelectUser={handleRemoveSelectUser}
-      />
-      <div className="d-flex direction-col gap-20">
-        <SearchParticipantWithCheckbox
-          selectedUsers={selectedUser}
-          setSelectedUsers={setSelectedUser}
-          tagAndInputInSameRow
-          users={data?.getUsersForSpaceInviteList}
-          inputValue={inputValue}
-          setInputValue={setInputValue}
-          canEnterUserWithoutLists
+    <>
+      {inviteFrom === "Admin" && (
+        <InviteForm
+          handleInviteSubmit={handleInviteSubmit}
+          role={role}
+          inviteSubmittedLoading={inviteSubmittedLoading}
+          inviteLabel={inviteLabel}
+          messageBoxPlacement={messageBoxPlacement}
+          spaceId={spaceId}
+          selectedUser={selectedUser}
+          setSelectedUser={setSelectedUser}
+          handleRemoveSelectUser={handleRemoveSelectUser}
         />
-        <Textarea
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          name="message"
-          label="Message"
-        />
-      </div>
+      )}
+
+      {inviteFrom === "Client" && (
+        <div className="d-flex direction-col gap-20">
+          <SearchParticipantWithCheckbox
+            selectedUsers={selectedUser}
+            setSelectedUsers={setSelectedUser}
+            tagAndInputInSameRow
+            users={data?.getUsersForSpaceInviteList}
+            inputValue={inputValue}
+            setInputValue={setInputValue}
+            canEnterUserWithoutLists
+          />
+          <Textarea
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            name="message"
+            label="Message"
+          />
+        </div>
+      )}
 
       <SentInviteBut
         handleInvite={handleInvite}
         inviteSubmittedLoading={inviteSubmittedLoading}
       />
-    </div>
+    </>
   );
 };
 
