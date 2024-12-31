@@ -4,7 +4,7 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import FilterWithInput from "@atomic/molecules/Filter/FilterWithInput/FilterWithInput.component";
 import Table from "@atomic/molecules/Table/Table.component";
 import { faCommentLines } from "@fortawesome/pro-light-svg-icons";
-import React, { useEffect, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 
 import styles from "./page.module.scss";
 import {
@@ -34,11 +34,12 @@ import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
 import getColumns from "./partials/Columns";
 import Conversation from "./partials/Conversation";
 import ToggleMenu from "../../(hub)/participants/partials/ToggleMenu";
+import { useParams } from "next/navigation";
 
 export type TRequestList = RequestsQuery["getInviteInfo"]["invites"][number];
 
-const InvitedList = ({ params }: PageProps) => {
-  const { space } = params;
+const InvitedList = () => {
+  const params = useParams<Params>();
 
   const [selected, setSelected] = useState<TSelectedMessage | null>(null);
   const [showMessages, setShowMessages] = useState(false);
@@ -131,14 +132,8 @@ const InvitedList = ({ params }: PageProps) => {
   });
 
   return (
-    <SettingPageWrapper
-      headerProps={{
-        middleIcon: faUsers,
-        middleText: "Participants",
-      }}
-    >
+    <Fragment>
       <div className={styles.settings}>
-        <ToggleMenu />
         <div className={styles.settings__header}>
           <div className={styles.settings__headerLeft}>
             <FilterWithInput
@@ -193,11 +188,11 @@ const InvitedList = ({ params }: PageProps) => {
           onClose={() => setIsOpenFilterPanel(false)}
           isTagExist={isTagExist}
           addTag={addTag}
-          spaceSlug={space}
+          spaceSlug={params.space}
           filterCriteriaOption={criterias}
         />
       </Panel>
-    </SettingPageWrapper>
+    </Fragment>
   );
 };
 

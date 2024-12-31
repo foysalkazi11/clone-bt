@@ -1,5 +1,6 @@
 "use client";
 import Participants from "./members/page";
+import Access from "./access/page";
 import React, { Fragment, useState } from "react";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import { useParams, useRouter } from "next/navigation";
@@ -29,6 +30,7 @@ const AdminParticipant = () => {
         <div className="settings__container">
           <ToggleMenu active={active} setActive={setActive} />
           {active === "Participants" && <Participants spaceSlug={""} />}
+          {active === "Access" && <Access />}
         </div>
       </div>
       {/* <Participants spaceSlug="" /> */}
