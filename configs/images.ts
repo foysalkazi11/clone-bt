@@ -9,13 +9,14 @@ export enum TenantImageType {
 export function getTenantImage(
   type: "logo" | "banner" | "hub",
   tenant: string,
+  version?: number,
 ) {
   if (type === "logo") {
-    return `${HOST}/${tenant}/logo?v=${Date.now()}`;
+    return `${HOST}/${tenant}/logo?v=${version}`;
   } else if (type === "banner") {
-    return `${HOST}/${tenant}/banner?v=${Date.now()}`;
+    return `${HOST}/${tenant}/banner?v=${version}`;
   } else if (type === "hub") {
-    return `${HOST}/${tenant}/hub-cover?v=${Date.now()}`;
+    return `${HOST}/${tenant}/hub-cover?v=${version}`;
   }
   return "";
 }

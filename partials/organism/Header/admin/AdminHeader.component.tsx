@@ -44,7 +44,7 @@ const AdminHeader = ({
   };
 
   return (
-    <div className={styles.headerContainer}>
+    <header id="settings-header" className={styles.headerContainer}>
       <IconButton
         variant="outline"
         icon={leftIcon}
@@ -63,7 +63,7 @@ const AdminHeader = ({
         </p>
       </div>
       {rightSide}
-    </div>
+    </header>
   );
 };
 

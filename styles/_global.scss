@@ -57,3 +57,17 @@
     }
   }
 }
+
+.wrapper.settings {
+  width: 100%;
+  height: auto;
+  min-height: calc(100vh - (var(--header) * 2));
+  background-color: var(--background-light);
+  border: 1px solid var(--border);
+  border-top: none;
+  // overflow: auto;
+  position: relative;
+  @include respond(md) {
+    padding: 2rem;
+  }
+}

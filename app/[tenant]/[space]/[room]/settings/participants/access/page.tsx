@@ -22,7 +22,6 @@ import Panel from "@atomic/molecules/Panel/Panel.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { GET_REQUESTING_PARTICIPANTS } from "@graphql/participant.graphql";
 import { GET_ADMIN_ID } from "@graphql/component/Authorization.graphql";
-import ToggleMenu from "../partials/ToggleMenu";
 import FilteringOptions, {
   TFilterCriteriaOption,
 } from "@atomic/molecules/Filter/FilteringOptions/FilteringOptions";
@@ -34,6 +33,7 @@ import useDebounce from "hooks/useDebounce";
 import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
 import getColumns from "./partials/Columns";
 import Conversation from "./partials/Conversation";
+import ToggleMenu from "../../(hub)/participants/partials/ToggleMenu";
 
 export type TRequestList = RequestsQuery["getInviteInfo"]["invites"][number];
 
