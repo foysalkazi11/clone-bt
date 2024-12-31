@@ -135,6 +135,7 @@ const Invite = ({
         users={data?.getUserMentionList}
         inputValue={inputValue}
         setInputValue={setInputValue}
+        canEnterUserWithoutLists
       />
       {/* <Textarea label="Message" name="message" /> */}
       <MessageForm
