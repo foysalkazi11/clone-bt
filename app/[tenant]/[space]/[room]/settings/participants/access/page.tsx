@@ -88,7 +88,7 @@ const InvitedList = () => {
   }, [debounceValue]);
 
   const requests: TRequestList[] = data?.getInviteInfo.invites || [];
-  const total = 20;
+  const total = data?.getInviteInfo.total || 0;
 
   const toggleFilterPanel = () => {
     if (!isOpenFilterPanel) {
@@ -150,11 +150,7 @@ const InvitedList = () => {
             removeHandler: removeTag,
           }}
         />
-        <Table
-          table={table}
-          pagination={total! < pageSize}
-          totalCount={total}
-        />
+        <Table table={table} pagination={total > pageSize} totalCount={total} />
       </div>
       <Panel
         float
