@@ -59,16 +59,9 @@
 }
 
 .settings {
-  width: 100%;
-  height: auto;
-  min-height: calc(100vh - (var(--header) * 2));
-  background-color: var(--background-light);
-  border: 1px solid var(--border);
-  border-top: none;
+  height: calc(100vh - (var(--header) * 2));
+  overflow: auto;
   @include autoScrollbar(5px);
-  @include respond(md) {
-    padding: 2rem;
-  }
   &__container {
     max-width: var(--container-settings);
     padding-left: 2rem;

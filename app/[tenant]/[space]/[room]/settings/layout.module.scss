@@ -5,9 +5,9 @@
   &__wrapper {
     margin-left: 4.5rem;
     background-color: var(--background-light);
-    border-top: none;
-    overflow: auto;
-    height: 100%;
+    border-left: 1px solid var(--border);
+    overflow: hidden;
+    height: calc(100vh - var(--header));
     width: calc(100% - 4.5rem);
     @include respond(md) {
       margin-left: 0;
