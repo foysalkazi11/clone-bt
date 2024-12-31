@@ -1,0 +1,212 @@
+"use client";
+import { format } from "date-fns";
+import React, { useEffect, useMemo, useState } from "react";
+import styles from "./page.module.scss";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { faCalendarDays } from "@fortawesome/pro-regular-svg-icons";
+import Button from "@atomic/atoms/Button/Button.component";
+import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
+import { useMutation, useQuery } from "@apollo/client";
+import {
+  GET_A_MEETUP_INFO_GLOBAL,
+  UPDATE_FIRSTNAME_AND_LASTNAME_OF_MEET_GUEST,
+  UPDATE_USER_MEETING_JOIN_STATUS,
+} from "@graphql/meetup.graphql";
+import { useUser } from "context/Auth.context";
+import { useRouter } from "next/navigation";
+import { MeetingJoinStatusEnum } from "@type/graphql";
+import { faBadgeCheck } from "@fortawesome/pro-solid-svg-icons";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+
+import notification from "library/notification";
+import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
+import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
+import Mirror from "@atomic/organism/mirror/Mirror.component";
+import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider";
+import { z } from "zod";
+import { FormProvider, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+const meetupEmailAccessSchema = z.object({
+  firstName: z.string().trim().min(1, { message: "First name required" }),
+  lastName: z.string().trim().min(1, { message: "Last name required" }),
+});
+type TMeetupEmailAccess = z.infer<typeof meetupEmailAccessSchema>;
+const defaultMeetupEmailAccessData: TMeetupEmailAccess = {
+  firstName: "",
+  lastName: "",
+};
+
+const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
+  const today = new Date();
+  const formattedDate = format(today, "MMM d, yyyy");
+  const {
+    itk: token,
+    email = "",
+    meetupId = "",
+    space = "",
+    passcode = "",
+  } = searchParams;
+  const tenant = params?.tenant;
+  const user = useUser();
+  const isUser = useMemo(() => user?.id, [user?.id]);
+  const router = useRouter();
+
+  console.log({ searchParams });
+
+  const isCurrentUser = useMemo(
+    () => user?.email === email,
+    [email, user?.email],
+  );
+
+  const { data } = useQuery(GET_A_MEETUP_INFO_GLOBAL, {
+    variables: {
+      input: { meetId: meetupId, email, joinStatus: MeetingJoinStatusEnum.Yes },
+    },
+    skip: !isCurrentUser || !meetupId || !email,
+    fetchPolicy: "cache-and-network",
+  });
+  const [guestUserInfoUpdate] = useMutation(
+    UPDATE_FIRSTNAME_AND_LASTNAME_OF_MEET_GUEST,
+  );
+
+  const methods = useForm({
+    defaultValues: defaultMeetupEmailAccessData,
+    resolver: zodResolver(meetupEmailAccessSchema),
+  });
+
+  // for accept space invite first need to login tenant (if not already)
+  const signupRedirectLink = () => {
+    const redirectUrl = `/${tenant}/user/invite/meetup/guest?meetupId=${meetupId}&itk=${token}&space=${space || params.space}&email=${email}&passcode=${passcode}`;
+    const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
+    router.push(
+      `/${tenant}/signup?signupEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
+    );
+  };
+
+  const onSubmit = async (data: TMeetupEmailAccess) => {
+    if (!meetupId) return notification("error", "Meetup not found");
+    if (!email) return notification("error", "Invite email not found");
+    try {
+      await guestUserInfoUpdate({
+        variables: {
+          input: {
+            meetId: meetupId,
+            email: email,
+            firstName: data.firstName,
+            lastName: data.lastName,
+          },
+        },
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const meetupInviteInfo = data?.getAMeetInfoGlobal;
+  const meetupInviteMemberInfo =
+    data?.getAMeetInfoGlobal.scheduleMeetMembers?.[0];
+
+  return (
+    <div className={styles.meetupLandingContainer}>
+      <span className={styles.meetupLandingContainer__todayDate}>
+        <Icon color="primary" icon={faCalendarDays} className="mr-10" />
+        {formattedDate}
+      </span>
+      <h1 className={styles.meetupLandingContainer__title}>
+        {meetupInviteInfo?.name || "Meeting Name"}
+      </h1>
+      <p className={styles.meetupLandingContainer__description}>
+        {meetupInviteInfo?.description || "Meeting Description"}
+      </p>
+
+      <FormProvider {...methods}>
+        <form
+          className={styles.meetupLandingContainer__responseBox}
+          onSubmit={methods.handleSubmit(onSubmit)}
+        >
+          <Textfield
+            label="First Name"
+            style={{ width: "100%", maxWidth: "20rem" }}
+            name="firstName"
+          />
+          <Textfield
+            label="Last Name"
+            style={{ width: "100%", maxWidth: "20rem" }}
+            name="lastName"
+          />
+          <MeetupButton
+            style={{ width: "100%", maxWidth: "16rem", height: "4.2rem" }}
+            butText="Enter Meetup"
+            type="submit"
+          />
+        </form>
+      </FormProvider>
+
+      <div className={styles.meetupLandingContainer__contentContainer}>
+        <div className={styles.meetupLandingContainer__mirrorContainer}>
+          <PreviewProvider>
+            <Mirror showJoinButton={false} />
+          </PreviewProvider>
+        </div>
+        <div className={styles.meetupLandingContainer__signInContainer}>
+          <div
+            className={
+              styles.meetupLandingContainer__signInContainer__borderTop
+            }
+          ></div>
+          <p className={styles.meetupLandingContainer__signInContainer__title}>
+            Sign in for an enhance you meeting experience
+          </p>
+          <ul
+            className={
+              styles.meetupLandingContainer__signInContainer__bulletPointBox
+            }
+          >
+            <li
+              className={
+                styles.meetupLandingContainer__signInContainer__bulletPoint
+              }
+            >
+              Nam commodo suscipit quam.
+            </li>
+            <li
+              className={
+                styles.meetupLandingContainer__signInContainer__bulletPoint
+              }
+            >
+              Nulla sit amet est. Nam commodo suscipit quam.
+            </li>
+            <li
+              className={
+                styles.meetupLandingContainer__signInContainer__bulletPoint
+              }
+            >
+              Aenean commodo ligula eget dolor.
+            </li>
+            <li
+              className={
+                styles.meetupLandingContainer__signInContainer__bulletPoint
+              }
+            >
+              Aenean commodo ligula eget dolor.
+            </li>
+          </ul>
+          <div
+            className={styles.meetupLandingContainer__signInContainer__button}
+          >
+            <Button
+              variant="outlined"
+              color="primary"
+              onClick={signupRedirectLink}
+            >
+              Sign In
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default MeetupEmailAccessLanding;
