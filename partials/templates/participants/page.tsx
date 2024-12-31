@@ -349,29 +349,13 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
   const isMd = useMediaQuery("md");
 
   return (
-    <SettingPageWrapper
-      headerProps={{ onClose: () => router.push(participants) }}
-    >
-      {/* <AdminHeader
-        onClose={() => router.push(participants)}
-        middleIcon={faUsersGear}
-        middleText="Participants"
-      /> */}
+    <Fragment>
       <div className={styles.participantContainer}>
         <InviteModal
           spaceSlug={spaceSlug}
           show={inviteModal}
           onHide={() => setInviteModal(false)}
         />
-        {/* <div className={styles.close}>
-            <Headline
-              title="Participants"
-              icon={faUserGear}
-              rightSide={
-                <IconButton onClick={() => router.back()} icon={faTimes} size={30} iconSize={20} variant="secondary" />
-              }
-            />
-          </div> */}
         <div className={styles.settings}>
           <ToggleMenu />
           <div className={styles.settings__header}>
@@ -505,7 +489,7 @@ const Participants = ({ spaceSlug = "", moreMenu = "" }: ParticipantsProps) => {
           activeCollectionSlug={singleCollectionData.slug || ""}
         />
       </AbsolutePanelPanel>
-    </SettingPageWrapper>
+    </Fragment>
   );
 };
 
