@@ -64,6 +64,7 @@ const AddParticipant = () => {
         inviteLabel="space"
         handleInviteSubmit={submitInvite}
         inviteSubmittedLoading={loading}
+        inviteFrom="Client"
       />
     </div>
   );
