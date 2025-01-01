@@ -26,6 +26,7 @@ import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider"
 import { z } from "zod";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useMeetupContext } from "context/Meetup.context";
 
 const meetupEmailAccessSchema = z.object({
   firstName: z.string().trim().min(1, { message: "First name required" }),
@@ -45,12 +46,14 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
     email = "",
     meetupId = "",
     space = "",
+    roomId = "",
     passcode = "",
   } = searchParams;
   const tenant = params?.tenant;
   const user = useUser();
   const isUser = useMemo(() => user?.id, [user?.id]);
   const router = useRouter();
+  const { updateUserMeetupStatus } = useMeetupContext();
 
   console.log({ searchParams });
 
@@ -84,6 +87,27 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
     );
   };
 
+  //https://dev.bigtopa.com/blending/home/meetups/675f952ee81dd966d2b0c05f/stream
+  //https://dev.bigtopa.com/blending/kazi's-space/rooms/education-room/meetups/6774cb2c84aee1835f2e5771/stream
+
+  const handleScheduleMeetingSetup = React.useCallback(() => {
+    updateUserMeetupStatus({ isPreviewed: true, isJoined: true });
+    let meetupLink = window.location.origin;
+    if (!space || space === "home") {
+      meetupLink = meetupLink + `/${tenant}/home/meetups/${meetupId}/stream`;
+    }
+    if (space && !roomId) {
+      meetupLink =
+        meetupLink + `/${tenant}/${space}/meetups/${meetupId}/stream`;
+    }
+    if (space && roomId) {
+      meetupLink =
+        meetupLink +
+        `/${tenant}/${space}/rooms/${roomId}/meetups/${meetupId}/stream`;
+    }
+    router.push(meetupLink);
+  }, [meetupId, roomId, router, space, tenant, updateUserMeetupStatus]);
+
   const onSubmit = async (data: TMeetupEmailAccess) => {
     if (!meetupId) return notification("error", "Meetup not found");
     if (!email) return notification("error", "Invite email not found");
@@ -98,6 +122,7 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
           },
         },
       });
+      handleScheduleMeetingSetup();
     } catch (error) {
       console.log(error);
     }
