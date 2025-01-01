@@ -52,10 +52,13 @@ const MeetupGlobalWarper: React.FC<{ children: React.ReactNode }> = ({
   const { idTokenString } = useAuthSession();
   const { slug } = useTenant();
 
-  if (!idTokenString) return children;
+  // if (!idTokenString) return children;
 
   return (
-    <MeetupProvider token={idTokenString} tenantId={(slug as string) || ""}>
+    <MeetupProvider
+      token={idTokenString || ""}
+      tenantId={(slug as string) || ""}
+    >
       <MeetupContextProvider>{children}</MeetupContextProvider>
     </MeetupProvider>
   );
