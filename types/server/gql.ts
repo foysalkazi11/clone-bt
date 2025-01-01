@@ -136,6 +136,8 @@ const documents = {
     types.GetAMeetInfoGlobalDocument,
   "\nmutation UpdateUserMeetingJoinStatus($input: MeetInfoGlobalInput!) {\n  updateUserMeetingJoinStatus(input: $input) {\n    scheduleMeetMembers {\n      meetingJoinStatus\n    }\n  }\n}\n":
     types.UpdateUserMeetingJoinStatusDocument,
+  "\nmutation UpdateFirstNameLastNameOfMeetGuest($input: UpdateFirstNameLastNameOfMeetGuest!) {\n  updateFirstNameLastNameOfMeetGuest(input: $input) {\n    _id\n  }\n}\n":
+    types.UpdateFirstNameLastNameOfMeetGuestDocument,
   "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n    createdAt\n  }\n":
     types.MentionFragmentDoc,
   "\n  query Mentions($input: MentionsQueryInput!) {\n    listMentions(input: $input) {\n      items {\n        ...Mention\n      }\n    }\n  }\n":
@@ -724,6 +726,12 @@ export function gql(
 export function gql(
   source: "\nmutation UpdateUserMeetingJoinStatus($input: MeetInfoGlobalInput!) {\n  updateUserMeetingJoinStatus(input: $input) {\n    scheduleMeetMembers {\n      meetingJoinStatus\n    }\n  }\n}\n",
 ): (typeof documents)["\nmutation UpdateUserMeetingJoinStatus($input: MeetInfoGlobalInput!) {\n  updateUserMeetingJoinStatus(input: $input) {\n    scheduleMeetMembers {\n      meetingJoinStatus\n    }\n  }\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\nmutation UpdateFirstNameLastNameOfMeetGuest($input: UpdateFirstNameLastNameOfMeetGuest!) {\n  updateFirstNameLastNameOfMeetGuest(input: $input) {\n    _id\n  }\n}\n",
+): (typeof documents)["\nmutation UpdateFirstNameLastNameOfMeetGuest($input: UpdateFirstNameLastNameOfMeetGuest!) {\n  updateFirstNameLastNameOfMeetGuest(input: $input) {\n    _id\n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -188,3 +188,10 @@ mutation UpdateUserMeetingJoinStatus($input: MeetInfoGlobalInput!) {
   }
 }
 `);
+export const UPDATE_FIRSTNAME_AND_LASTNAME_OF_MEET_GUEST = gql(`
+mutation UpdateFirstNameLastNameOfMeetGuest($input: UpdateFirstNameLastNameOfMeetGuest!) {
+  updateFirstNameLastNameOfMeetGuest(input: $input) {
+    _id
+  }
+}
+`);

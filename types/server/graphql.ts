@@ -1366,6 +1366,12 @@ export enum MediaTypeEnum {
   Video = "VIDEO",
 }
 
+export enum MeetActiveStatus {
+  Activated = "ACTIVATED",
+  Closed = "CLOSED",
+  Paused = "PAUSED",
+}
+
 export type MeetFilterInput = {
   meetStatus: MeetStatusEnum;
   meetupType: MeetupTypeEnum;
@@ -1973,7 +1979,8 @@ export type Test = {
 };
 
 export type TurnOnMeetActiveStatusInput = {
-  meetId?: InputMaybe<Scalars["String"]["input"]>;
+  meetId: Scalars["String"]["input"];
+  status: MeetActiveStatus;
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
@@ -5410,6 +5417,18 @@ export type UpdateUserMeetingJoinStatusMutation = {
       __typename?: "ScheduleMessageMemberType";
       meetingJoinStatus?: MeetingJoinStatusEnum | null;
     }> | null;
+  };
+};
+
+export type UpdateFirstNameLastNameOfMeetGuestMutationVariables = Exact<{
+  input: UpdateFirstNameLastNameOfMeetGuest;
+}>;
+
+export type UpdateFirstNameLastNameOfMeetGuestMutation = {
+  __typename?: "Mutation";
+  updateFirstNameLastNameOfMeetGuest: {
+    __typename?: "BasicMeetup";
+    _id?: string | null;
   };
 };
 
@@ -19941,6 +19960,63 @@ export const UpdateUserMeetingJoinStatusDocument = {
 } as unknown as DocumentNode<
   UpdateUserMeetingJoinStatusMutation,
   UpdateUserMeetingJoinStatusMutationVariables
+>;
+export const UpdateFirstNameLastNameOfMeetGuestDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "UpdateFirstNameLastNameOfMeetGuest" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: {
+                kind: "Name",
+                value: "UpdateFirstNameLastNameOfMeetGuest",
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "updateFirstNameLastNameOfMeetGuest" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  UpdateFirstNameLastNameOfMeetGuestMutation,
+  UpdateFirstNameLastNameOfMeetGuestMutationVariables
 >;
 export const MentionsDocument = {
   kind: "Document",

@@ -39,7 +39,7 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
     resolver: zodResolver(signUpSchema),
     defaultValues: signUpDefault,
   });
-  const { signupEmail } = searchParams;
+  const { signupEmail, redirectUrl = "" } = searchParams;
 
   const router = useRouter();
 
@@ -49,8 +49,13 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
     fetchPolicy: "no-cache",
   });
   // redirect verification page
-  const redirectVerification = (email: string) =>
-    router.push(`/${tenant}/signup/verification?email=${email}`);
+  const redirectVerification = (email: string) => {
+    let verificationRoute = `/${tenant}/signup/verification?email=${email}`;
+    if (redirectUrl) {
+      verificationRoute = `/${tenant}/signup/verification?email=${email}&redirectUrl=${redirectUrl}`;
+    }
+    router.push(verificationRoute);
+  };
 
   // if user already signed up but not verified
   const userExist = async (email: string) => {

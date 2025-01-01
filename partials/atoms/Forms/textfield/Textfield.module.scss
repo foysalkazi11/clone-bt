@@ -72,7 +72,8 @@
   &__errorMessage {
     font-size: 1.2rem;
     color: var(--color-red);
-    margin-top: 0.5rem;
-    position: relative;
+    // margin-top: 0.5rem;
+    bottom: -1.5rem;
+    position: absolute;
   }
 }
