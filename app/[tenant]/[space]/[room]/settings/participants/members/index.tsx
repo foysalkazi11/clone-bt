@@ -18,7 +18,7 @@ import {
   faTrash,
 } from "@fortawesome/pro-light-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import styles from "./page.module.scss";
+import styles from "./index.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faPlus } from "@fortawesome/pro-regular-svg-icons";
 import {
@@ -33,33 +33,20 @@ import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/
 import AbsolutePanelPanel from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePanel.component";
 import Collections from "@atomic/molecules/Collections/Collections.component";
 import { VIEW_ITEMS_IN_A_USER_GROUP } from "@graphql/collection.graphql";
-import {
-  Exact,
-  InviteType,
-  JoinDateFilterObject,
-  RoleType,
-  SpaceType,
-  UserFilterInput,
-} from "@type/graphql";
+import { Exact, InviteType, UserFilterInput } from "@type/graphql";
 import notification from "library/notification";
 import { FILTER_USER } from "@graphql/tenant.graphql";
 import useDebounce from "hooks/useDebounce";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import routes from "routes";
 import FilteringOptions from "@atomic/molecules/Filter/FilteringOptions/FilteringOptions";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import useNavigation from "hooks/useNavigation";
-import { faUsersGear } from "@fortawesome/pro-solid-svg-icons";
-import { REMOVE_USERS } from "@graphql/user.graphql";
 import useRemoveUser from "./partials/useReomveUser";
 import { faThinTagCirclePlus } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import useFilter from "./partials/useFilter";
-import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
-import Link from "next/link";
-import ToggleMenu from "app/[tenant]/[space]/[room]/settings/(hub)/participants/partials/ToggleMenu";
-import InvitePanel from "app/[tenant]/[space]/[room]/settings/(space)/space-profile/partials/InvitePanel";
+import InvitePanel from "app/[tenant]/[space]/[room]/settings/participants/members/partials/invite/InvitePanel";
 import {
   ROOM_USER_TYPE,
   SPACE_USER_TYPE,
@@ -92,7 +79,7 @@ const Participants = ({ moreMenu = "" }: ParticipantsProps) => {
   const params = useParams<Params>();
   const spaceSlug = params.space === "home" ? "" : params.space;
 
-  const [inviteModal, setInviteModal] = useState(false);
+  const [showInvitePanel, setShowInvitePanel] = useState(false);
   const [sorting, setSorting] = useState<SortingState>([]);
   const [participantSearchInput, setParticipantSearchInput] =
     useState<string>("");
@@ -112,10 +99,10 @@ const Participants = ({ moreMenu = "" }: ParticipantsProps) => {
     pageIndex: 1,
     pageSize: 8,
   });
-  const [rowSelection, setRowSelection] = React.useState({});
-  const [singleCollectionItems, setSingleCollectionItems] = React.useState<
-    string[]
-  >([]);
+  const [rowSelection, setRowSelection] = useState({});
+  const [singleCollectionItems, setSingleCollectionItems] = useState<string[]>(
+    [],
+  );
   const [isShowSingleCollectionData, setIsShowSingleCollectionData] =
     useState(false);
   const [singleCollectionData, setSingleCollectionData] =
@@ -264,10 +251,18 @@ const Participants = ({ moreMenu = "" }: ParticipantsProps) => {
   const filterInput = useMemo(() => {
     return {
       ...handleArrangeUserFilterInput(spaceSlug, allTags),
+      individualRoom: roomId,
       page: pageIndex,
       limit: pageSize,
     };
-  }, [handleArrangeUserFilterInput, spaceSlug, allTags, pageIndex, pageSize]);
+  }, [
+    handleArrangeUserFilterInput,
+    spaceSlug,
+    allTags,
+    roomId,
+    pageIndex,
+    pageSize,
+  ]);
 
   const table = useReactTable({
     data: filteredEntries?.users ?? [],
@@ -344,6 +339,7 @@ const Participants = ({ moreMenu = "" }: ParticipantsProps) => {
   // if (params?.space !== "home") {
   //   inviteListRoute = inviteListRoute + `?space=${params.space}`;
   // }
+  console.log(showInvitePanel);
 
   const isMd = useMediaQuery("md");
   return (
@@ -360,7 +356,7 @@ const Participants = ({ moreMenu = "" }: ParticipantsProps) => {
           </div>
           <button
             className={styles.settings__button}
-            onClick={() => setInviteModal(true)}
+            onClick={() => setShowInvitePanel(true)}
           >
             <Icon icon={faPlus} />
             <p className={styles.settings__button__text}>Add Participant</p>
@@ -437,7 +433,10 @@ const Participants = ({ moreMenu = "" }: ParticipantsProps) => {
           totalCount={filteredEntries?.total}
         />
       </div>
-      <InvitePanel {...getInvitePanelInfo(params)} />
+      <InvitePanel
+        showState={[showInvitePanel, setShowInvitePanel]}
+        {...getInvitePanelInfo(params)}
+      />
       <AbsolutePanelPanel
         open={isOpenFilterPanel}
         onToggle={toggleFilterPanel}

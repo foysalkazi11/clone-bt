@@ -60,7 +60,7 @@ import useFilter from "./partials/useFilter";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 import Link from "next/link";
 import ToggleMenu from "app/[tenant]/[space]/[room]/settings/(hub)/participants/partials/ToggleMenu";
-import InvitePanel from "app/[tenant]/[space]/[room]/settings/(space)/space-profile/partials/InvitePanel";
+import InvitePanel from "app/[tenant]/[space]/[room]/settings/participants/members/partials/invite/InvitePanel";
 import { TENANT_USER_TYPE } from "data/users";
 
 type TCollectionData = {

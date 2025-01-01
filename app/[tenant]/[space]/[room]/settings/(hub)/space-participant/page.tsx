@@ -3,7 +3,7 @@ import Participants from "@atomic/templates/participants/page";
 import React, { Fragment, useState } from "react";
 import { SPACE_USER_TYPE } from "data/users";
 import { InviteType } from "@type/graphql";
-import InvitePanel from "../../(space)/space-profile/partials/InvitePanel";
+import InvitePanel from "../../participants/members/partials/invite/InvitePanel";
 
 const SpaceParticipant = ({ params }: PageProps) => {
   return (

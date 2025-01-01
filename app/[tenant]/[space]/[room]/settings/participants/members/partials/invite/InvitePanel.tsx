@@ -30,6 +30,8 @@ import {
 } from "@graphql/collection.graphql";
 
 interface InvitePanelProps {
+  // Default panel open
+  showState: [boolean, Dispatch<boolean>];
   // Users will not be searched
   emailOnly?: boolean;
   // Groups will be hidden
@@ -38,11 +40,17 @@ interface InvitePanelProps {
   roles: UserType[];
 }
 const InvitePanel = (props: InvitePanelProps) => {
-  const { emailOnly = false, usersOnly = false, inviteType, roles } = props;
-  const { tenant, space } = useParams<Params>();
+  const {
+    showState,
+    inviteType,
+    roles,
+    emailOnly = false,
+    usersOnly = false,
+  } = props;
+  const { tenant, space, room } = useParams<Params>();
 
   const [type, setType] = useState<"People" | "Groups">("People");
-  const [show, setShow] = useState(false);
+  const [show, setShow] = showState;
   const [showSuggestion, setShowSuggestion] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -164,6 +172,7 @@ const InvitePanel = (props: InvitePanelProps) => {
             inviteType,
             spaceId: space,
             tenantId: tenant,
+            roomId: room === "room" ? "" : room,
             userId: user._id,
             email: user.email,
             message: message,
@@ -294,7 +303,6 @@ const InvitePanel = (props: InvitePanelProps) => {
                   id="role"
                   value={userForm.role}
                   onChange={(e) => {
-                    console.log(e.target.value);
                     setUserForm({
                       ...userForm,
                       role: e.target.value as RoleType,

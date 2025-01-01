@@ -20,7 +20,7 @@ import {
   MessageOrderType,
 } from "@type/graphql";
 
-import styles from "../page.module.scss";
+import styles from "../index.module.scss";
 
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";

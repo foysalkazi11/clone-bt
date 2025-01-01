@@ -1,12 +1,11 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 "use client";
-import Icon from "@atomic/atoms/Icon/Icon.component";
 import FilterWithInput from "@atomic/molecules/Filter/FilterWithInput/FilterWithInput.component";
 import Table from "@atomic/molecules/Table/Table.component";
 import { faCommentLines } from "@fortawesome/pro-light-svg-icons";
 import React, { Fragment, useEffect, useState } from "react";
 
-import styles from "./page.module.scss";
+import styles from "./index.module.scss";
 import {
   useReactTable,
   getSortedRowModel,
@@ -14,14 +13,11 @@ import {
   PaginationState,
   SortingState,
 } from "@tanstack/react-table";
-import { useLazyQuery, useQuery } from "@apollo/client";
+import { useLazyQuery } from "@apollo/client";
 import { AdminMessageFilter, RequestsQuery } from "@type/graphql";
-import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
-import { faUsers } from "@fortawesome/pro-regular-svg-icons";
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { GET_REQUESTING_PARTICIPANTS } from "@graphql/participant.graphql";
-import { GET_ADMIN_ID } from "@graphql/component/Authorization.graphql";
 import FilteringOptions, {
   TFilterCriteriaOption,
 } from "@atomic/molecules/Filter/FilteringOptions/FilteringOptions";
@@ -33,7 +29,6 @@ import useDebounce from "hooks/useDebounce";
 import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
 import getColumns from "./partials/Columns";
 import Conversation from "./partials/Conversation";
-import ToggleMenu from "../../(hub)/participants/partials/ToggleMenu";
 import { useParams } from "next/navigation";
 
 export type TRequestList = RequestsQuery["getInviteInfo"]["invites"][number];
@@ -69,18 +64,18 @@ const InvitedList = () => {
 
   useEffect(() => {
     const filters = arrangeUserInput(allTags);
-    console.log(filters);
     getRequests({
       variables: {
         input: {
           limit: pageSize,
           page: pageIndex,
           spaceId: params?.space,
+          roomId: params?.room === "room" ? "" : params?.room,
           filterInvite: filters,
         },
       },
     });
-  }, [allTags, getRequests, pageIndex, pageSize, params?.space]);
+  }, [allTags, getRequests, pageIndex, pageSize, params]);
 
   useEffect(() => {
     addTag({ filterCriteria: "Search Text", value: debounceValue });

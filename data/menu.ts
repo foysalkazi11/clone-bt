@@ -140,7 +140,7 @@ export const ROOM_SETTINGS_MENU = [
   },
 
   {
-    link: routes.settings.room.participant,
+    link: routes.settings.room.participants,
     title: "Participant",
     icon: faCircleUser,
   },
