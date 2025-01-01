@@ -52,7 +52,7 @@ const MeetupGlobalWarper: React.FC<{ children: React.ReactNode }> = ({
   const { idTokenString } = useAuthSession();
   const { slug } = useTenant();
 
-  // if (!idTokenString) return children;
+  if (!idTokenString) return children;
 
   return (
     <MeetupProvider
