@@ -32,7 +32,7 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
   let error: string | null = null;
   let loading = true;
   try {
-    if (!workspace || !page) throw new Error("Missing workspace or page");
+    if (!workspace || !page) return;
     const data = await addons.get("/notion/token", {
       headers: {
         Authorization: token,
@@ -40,7 +40,6 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
       },
     });
     const notionToken = data.data.data.token;
-    console.log({ notionToken, page, workspace });
     const notion = new NotionCompatAPI(new Client({ auth: notionToken }));
     recordMap = await notion.getPage(page);
   } catch (err: any) {
