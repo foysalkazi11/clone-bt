@@ -66,7 +66,7 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
     variables: {
       input: { meetId: meetupId, email, joinStatus: MeetingJoinStatusEnum.Yes },
     },
-    skip: !isCurrentUser || !meetupId || !email,
+    skip: !meetupId || !email,
     fetchPolicy: "cache-and-network",
   });
   const [guestUserInfoUpdate] = useMutation(
