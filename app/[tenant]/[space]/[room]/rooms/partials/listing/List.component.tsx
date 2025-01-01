@@ -258,16 +258,16 @@ const Room = (props: RoomProps & TRoom) => {
         <header className={styles.room__header}>
           <h3>
             {name}
-            {hubSettingInfo?.settings.spaceAccess ===
-              SpaceAccessEnum.Private && (
-              <Icon
-                icon={faLock}
-                size={12}
-                color={theme.status[accessStatus || "default"]}
-                className="ml-5"
-                style={{ transform: "translateY(-2px)" }}
-              />
-            )}
+            {hubSettingInfo?.settings.spaceAccess === SpaceAccessEnum.Private &&
+              accessStatus !== InviteStatusType.Accepted && (
+                <Icon
+                  icon={faLock}
+                  size={12}
+                  color={theme.status[accessStatus || "default"]}
+                  className="ml-5"
+                  style={{ transform: "translateY(-2px)" }}
+                />
+              )}
           </h3>
           <span className={styles.room__count}>{participantCount}</span>
           <span className={styles.room__action}>

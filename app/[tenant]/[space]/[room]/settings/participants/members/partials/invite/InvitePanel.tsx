@@ -287,6 +287,7 @@ const InvitePanel = (props: InvitePanelProps) => {
                           input: {
                             searchTerm: query,
                             spaceId: space,
+                            roomId: room === "room" ? "" : room,
                           },
                         },
                       });

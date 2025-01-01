@@ -7319,6 +7319,7 @@ export type SpaceQuery = {
   getSpaceById: {
     __typename?: "Space";
     description?: string | null;
+    accessStatus?: InviteStatusType | null;
     _id: string;
     name: string;
     slug: string;
@@ -25303,6 +25304,10 @@ export const SpaceDocument = {
                   name: { kind: "Name", value: "Space" },
                 },
                 { kind: "Field", name: { kind: "Name", value: "description" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "accessStatus" },
+                },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "hubSettingInfo" },

@@ -207,18 +207,6 @@ export const SpaceMenu = () => {
       {globalSpaces?.getAllSpaces?.spaces?.map((space) => {
         const access = space.hubSettingInfo?.settings.spaceAccess;
         const isPrivate = access === "PRIVATE";
-        let statusColor: string;
-        switch (space.accessStatus) {
-          case InviteStatusType.Pending:
-            statusColor = "#FFCA1D";
-            break;
-          case InviteStatusType.Rejected:
-            statusColor = "#EC5E5E";
-            break;
-          default:
-            statusColor = "#707070";
-            break;
-        }
         return (
           <button
             key={space.slug}
@@ -242,7 +230,7 @@ export const SpaceMenu = () => {
                         icon={faLock}
                         size={12}
                         className="ml-5"
-                        color={statusColor}
+                        color={theme.status[space.accessStatus || "default"]}
                       />
                     </i>
                   </TippyTooltip>
@@ -362,14 +350,15 @@ const LibraryMenu = (props: LibraryMenuProps) => {
               <Icon className={styles.link__icon} icon={faFolders} size={20} />
               <h4>
                 {archive.archiveInfo.archiveName}
-                {archive.settings.archiveAccess === SpaceAccessEnum.Private && (
-                  <Icon
-                    icon={faLock}
-                    size={12}
-                    className="ml-5"
-                    color={theme.status[archive.accessStatus || "default"]}
-                  />
-                )}
+                {archive.settings.archiveAccess === SpaceAccessEnum.Private &&
+                  archive.accessStatus !== InviteStatusType.Accepted && (
+                    <Icon
+                      icon={faLock}
+                      size={12}
+                      className="ml-5"
+                      color={theme.status[archive.accessStatus || "default"]}
+                    />
+                  )}
               </h4>
             </a>
           </button>
