@@ -15,6 +15,8 @@ import { SPACE_USER_TYPE } from "data/users";
 
 const SpaceProfile = ({ params }: PageProps) => {
   const { space } = useSpace();
+  const [show, setShow] = React.useState(false);
+
   const [changeSettings, { loading: editSpaceLoading }] =
     useMutation(EDIT_SPACE);
 
@@ -60,7 +62,11 @@ const SpaceProfile = ({ params }: PageProps) => {
         middleText: updateProfileProps.headerTitle,
       }}
     >
-      <InvitePanel inviteType={InviteType.Space} roles={SPACE_USER_TYPE} />
+      <InvitePanel
+        showState={[show, setShow]}
+        inviteType={InviteType.Space}
+        roles={SPACE_USER_TYPE}
+      />
       <ProfileSettings {...updateProfileProps} />
     </SettingPageWrapper>
   );

@@ -29,8 +29,8 @@ import { GetSpaceInput } from "@type/graphql";
 import notification from "library/notification";
 import FilteringOptions from "@atomic/molecules/Filter/FilteringOptions/FilteringOptions";
 import AbsolutePanelPanel from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePanel.component";
-import useFilter from "@atomic/templates/participants/partials/useFilter";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
+import useFilter from "./partials/useFilter";
 
 const AdminParticipant = ({ params }: PageProps) => {
   const router = useRouter();
