@@ -15,6 +15,7 @@ import {
 import {
   faLock,
   faThumbTack as faThumbTackSolid,
+  faHeadphones,
 } from "@fortawesome/pro-solid-svg-icons";
 import useEditorContent from "hooks/utils/useEditorContent";
 import LinkPreview from "./partials/Link";
@@ -192,6 +193,9 @@ const Post = (props: PostProps) => {
                   />
                 )}
               </h4>
+              {senderInfo?.isInMeet && (
+                <Icon icon={faHeadphones} size={14} color="var(--foreground)" />
+              )}
               <a></a>
               {createdAt ? (
                 <TippyTooltip content={getDateAgo(date)}>
