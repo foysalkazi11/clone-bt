@@ -1,6 +1,5 @@
 "use client";
-
-import { useQuery } from "@apollo/client";
+import { useLazyQuery, useMutation, useQuery } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
 import RecentSpaces from "@atomic/organism/Cards/RecentSpace/Community.component";
@@ -32,17 +31,19 @@ import {
   CarouselContainer,
   CarouselItem,
 } from "@atomic/molecules/carousel/Carousel.component";
-
 import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import Hero from "@atomic/organism/Hero/Hero.component";
 import { useTheme } from "context/Theme.context";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Button from "@atomic/atoms/Button/Button.component";
+import { GET_A_MEET_INFO_BY_CODE } from "@graphql/meetup.graphql";
+import { useRouter } from "next/navigation";
+import notification from "library/notification";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 const Space = ({ params }: PageProps) => {
   const { id: user, existInTenant } = useUser();
-
   const { theme, toggleTheme } = useTheme();
 
   const { data: globalSpaces, loading: globalSpacesLoading } = useQuery(
@@ -186,10 +187,32 @@ export default Space;
 
 const LinkButtons = () => {
   const { existInTenant } = useUser();
+  const router = useRouter();
 
-  const { data: mySpaceCount } = useQuery(GET_MY_SPACE_COUNT, {
-    skip: !existInTenant,
-  });
+  // const { data: mySpaceCount } = useQuery(GET_MY_SPACE_COUNT, {
+  //   skip: !existInTenant,
+  // });
+  const [meetCode, setMeetCode] = React.useState("");
+  const [getAMeetInfoByCode, { loading }] = useLazyQuery(
+    GET_A_MEET_INFO_BY_CODE,
+  );
+
+  const handleVerifyCodeAndRedirect = async () => {
+    if (!meetCode) return;
+    try {
+      const { data } = await getAMeetInfoByCode({
+        variables: { code: meetCode },
+      });
+      setMeetCode("");
+      console.log({ data });
+      if (data?.getAMeetInfoByCode.url) {
+        router.push(data?.getAMeetInfoByCode.url);
+      }
+    } catch (error: any) {
+      console.log(error);
+      notification("error", error?.message || "Not meetup found!!!");
+    }
+  };
   const navigation = useNavigation();
   const isMd = useMediaQuery("md");
   const [showBtn, setShowBtn] = React.useState(false);
@@ -208,12 +231,14 @@ const LinkButtons = () => {
             style={{
               width: "18rem",
               maxWidth: "18rem",
-              ...(showBtn ? btnStyle : {}),
+              ...(showBtn || meetCode ? btnStyle : {}),
             }}
             onFocus={() => setShowBtn(true)}
             onBlur={() => setShowBtn(false)}
+            value={meetCode}
+            onChange={(e) => setMeetCode(e.target.value)}
           />
-          {showBtn && (
+          {(showBtn || meetCode) && (
             <Button
               type="button"
               align="center"
@@ -227,10 +252,11 @@ const LinkButtons = () => {
               }}
               // width={42}
               // height={42}
-              // onClick={methods.handleSubmit(onSubmit)}
+              onClick={handleVerifyCodeAndRedirect}
               // className={styles.suggestionInputContainer__submitBtn}
+              disabled={loading}
             >
-              Go
+              {loading ? <Spinner variant="white" size={16} /> : "Go"}
             </Button>
           )}
         </div>
@@ -246,12 +272,14 @@ const LinkButtons = () => {
           style={{
             width: "18rem",
             maxWidth: "18rem",
-            ...(showBtn ? btnStyle : {}),
+            ...(showBtn || meetCode ? btnStyle : {}),
           }}
           onFocus={() => setShowBtn(true)}
           onBlur={() => setShowBtn(false)}
+          value={meetCode}
+          onChange={(e) => setMeetCode(e.target.value)}
         />
-        {showBtn && (
+        {(showBtn || meetCode) && (
           <Button
             type="button"
             align="center"
@@ -265,10 +293,11 @@ const LinkButtons = () => {
             }}
             // width={42}
             // height={42}
-            // onClick={methods.handleSubmit(onSubmit)}
+            onClick={handleVerifyCodeAndRedirect}
             // className={styles.suggestionInputContainer__submitBtn}
+            disabled={loading}
           >
-            Go
+            {loading ? <Spinner variant="white" size={16} /> : "Go"}
           </Button>
         )}
       </div>
