@@ -92,7 +92,10 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
 
       let discoveryImage: string;
       if (banner instanceof File) {
-        const result = await uploadImageByPath(banner, `${folder}/banner`);
+        const result = await uploadImage({
+          file: banner,
+          folderName: params.tenant as string,
+        });
         discoveryImage = result.data.data.file_url;
       } else {
         discoveryImage = banner;

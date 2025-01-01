@@ -17,7 +17,7 @@ import { GET_USER, UPDATE_USER } from "@graphql/user.graphql";
 import { UserQuery } from "@type/graphql";
 import styles from "./page.module.scss";
 import { uploadImageByPath } from "utils/image/uploadImage";
-import imagePaths from "configs/images";
+import imagePaths, { getAvatarPath } from "configs/images";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { toastSuccess } from "library/toast";
 import timeZones from "../../../../data/time-zones-names.json";
@@ -190,20 +190,15 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
   const onUserUpdate: SubmitHandler<TUser> = async (data) => {
     let image = data.image;
     if (image instanceof File) {
-      await uploadImageByPath(
-        image,
-        imagePaths.profile(params.tenant, user?.getUserInfo?._id!, "avatar"),
-        {
-          maxWidthOrHeight: 50,
-        },
-      );
-      const response = await uploadImageByPath(
-        image,
-        imagePaths.profile(params.tenant, user?.getUserInfo?._id!),
-        {
-          maxWidthOrHeight: 600,
-        },
-      );
+      const path = getAvatarPath(params.tenant, user?.getUserInfo?._id!, false);
+      console.log(path);
+      //Storing small version
+      await uploadImageByPath(image, path, {
+        maxWidthOrHeight: 50,
+      });
+      const response = await uploadImageByPath(image, path, {
+        maxWidthOrHeight: 600,
+      });
       image = response?.data?.data?.image;
     }
 

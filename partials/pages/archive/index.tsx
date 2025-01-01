@@ -31,6 +31,8 @@ import FilterByTags from "./partials/filterByTags/FilterByTags.component";
 import { SpaceAccessEnum } from "@type/graphql";
 import useShelf from "./hooks/useShelf";
 import ContentList from "./partials/contents/ContentList.component";
+import { faLock } from "@fortawesome/pro-solid-svg-icons";
+import { theme } from "configs/themes";
 
 const ArchiveList = (
   props: PageProps & { contentFrom?: "archive" | "pageContent" },
@@ -101,12 +103,23 @@ const ArchiveList = (
   return (
     <Fragment>
       <Actionbar
-        title={shelf?.archiveName}
         onCustomBack={isEdit ? () => setIsEdit(false) : null}
         hasSearch={true}
-        isPrivate={
+        title={shelf?.archiveName}
+        titleSuffix={
           shelfdata?.getASpaceArchiveById.settings.archiveAccess ===
-          SpaceAccessEnum.Private
+          SpaceAccessEnum.Private ? (
+            <Icon
+              icon={faLock}
+              size={12}
+              className="ml-10"
+              color={
+                theme.status[
+                  shelfdata?.getASpaceArchiveById.accessStatus || "default"
+                ]
+              }
+            />
+          ) : null
         }
         searchboxProps={{
           value: searchTerm,
