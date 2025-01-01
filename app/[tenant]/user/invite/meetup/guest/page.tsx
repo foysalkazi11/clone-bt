@@ -10,7 +10,6 @@ import { useMutation, useQuery } from "@apollo/client";
 import {
   GET_A_MEETUP_INFO_GLOBAL,
   UPDATE_FIRSTNAME_AND_LASTNAME_OF_MEET_GUEST,
-  UPDATE_USER_MEETING_JOIN_STATUS,
 } from "@graphql/meetup.graphql";
 import { useUser } from "context/Auth.context";
 import { useRouter } from "next/navigation";
