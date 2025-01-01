@@ -105,7 +105,7 @@ const Invite = ({
             meetId: editMeetupId,
             scheduleMeetMembers: selectedUsers?.map((user) => ({
               email: user?.email || "",
-              userId: user?._id,
+              userId: user?._id || null,
               message: content.plainContent || "",
             })),
           },

@@ -37,6 +37,7 @@ import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import Hero from "@atomic/organism/Hero/Hero.component";
 import { useTheme } from "context/Theme.context";
+import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 
 const Space = ({ params }: PageProps) => {
   const { id: user, existInTenant } = useUser();
@@ -197,6 +198,10 @@ const LinkButtons = () => {
 
   return (
     <div className={styles.mobileActionButtonContainer}>
+      <Textfield
+        placeholder="Enter meetup code"
+        style={{ width: "18rem", maxWidth: "18rem" }}
+      />
       <LinkBtn
         href={navigation.toTenant(routes.hub)}
         btnText="Spaces Hub"
