@@ -6,6 +6,7 @@ export async function middleware(request: NextRequest) {
   const response = NextResponse.next();
 
   const { pathname } = request.nextUrl;
+
   response.headers.set("Pathname", pathname);
 
   // Filtering only document type network request
@@ -128,6 +129,7 @@ function isPublicPath(path: string, tenant: string) {
     `/${tenant}/user/invite/meetup`,
     `/${tenant}/user/invite/meetup/space`,
     `/${tenant}/user/invite/meetup/room`,
+    `/${tenant}/user/invite/meetup/guest`,
   ];
   return (
     GLOBAL_AUTH_PAGES.includes(path) ||
