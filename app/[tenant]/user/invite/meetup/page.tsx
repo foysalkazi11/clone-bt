@@ -67,7 +67,7 @@ const MeetupLanding = ({ searchParams, params }: PageProps) => {
       return notification("error", "Not Found Meetup for update status");
     try {
       await updateScheduleMeetingStatus({
-        variables: { input: { meetId, joinStatus, tenantId: tenant } },
+        variables: { input: { meetId, joinStatus, tenantId: tenant, email } },
       });
       setIsMeetupStatusUpdated(true);
     } catch (error) {

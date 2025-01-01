@@ -38,6 +38,7 @@ import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import Hero from "@atomic/organism/Hero/Hero.component";
 import { useTheme } from "context/Theme.context";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
+import Button from "@atomic/atoms/Button/Button.component";
 
 const Space = ({ params }: PageProps) => {
   const { id: user, existInTenant } = useUser();
@@ -191,17 +192,86 @@ const LinkButtons = () => {
   });
   const navigation = useNavigation();
   const isMd = useMediaQuery("md");
+  const [showBtn, setShowBtn] = React.useState(false);
+  const btnStyle: React.CSSProperties = {
+    borderRight: "none",
+    borderTopRightRadius: "0px",
+    borderBottomRightRadius: "0px",
+  };
 
   if (!existInTenant) {
-    return null;
+    return (
+      <div className={styles.mobileActionButtonContainer}>
+        <div className="d-flex ai-center">
+          <Textfield
+            placeholder="Enter meetup code"
+            style={{
+              width: "18rem",
+              maxWidth: "18rem",
+              ...(showBtn ? btnStyle : {}),
+            }}
+            onFocus={() => setShowBtn(true)}
+            onBlur={() => setShowBtn(false)}
+          />
+          {showBtn && (
+            <Button
+              type="button"
+              align="center"
+              variant="contained"
+              color="primary"
+              style={{
+                width: "4.2rem",
+                height: "4.2rem",
+                borderTopLeftRadius: "0px",
+                borderBottomLeftRadius: "0px",
+              }}
+              // width={42}
+              // height={42}
+              // onClick={methods.handleSubmit(onSubmit)}
+              // className={styles.suggestionInputContainer__submitBtn}
+            >
+              Go
+            </Button>
+          )}
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className={styles.mobileActionButtonContainer}>
-      <Textfield
-        placeholder="Enter meetup code"
-        style={{ width: "18rem", maxWidth: "18rem" }}
-      />
+      <div className="d-flex ai-center">
+        <Textfield
+          placeholder="Enter meetup code"
+          style={{
+            width: "18rem",
+            maxWidth: "18rem",
+            ...(showBtn ? btnStyle : {}),
+          }}
+          onFocus={() => setShowBtn(true)}
+          onBlur={() => setShowBtn(false)}
+        />
+        {showBtn && (
+          <Button
+            type="button"
+            align="center"
+            variant="contained"
+            color="primary"
+            style={{
+              width: "4.2rem",
+              height: "4.2rem",
+              borderTopLeftRadius: "0px",
+              borderBottomLeftRadius: "0px",
+            }}
+            // width={42}
+            // height={42}
+            // onClick={methods.handleSubmit(onSubmit)}
+            // className={styles.suggestionInputContainer__submitBtn}
+          >
+            Go
+          </Button>
+        )}
+      </div>
       <LinkBtn
         href={navigation.toTenant(routes.hub)}
         btnText="Spaces Hub"
