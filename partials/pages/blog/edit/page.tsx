@@ -32,6 +32,7 @@ import parseImage from "@atomic/molecules/Editor/utils/parseImage";
 import getUserName from "utils/string/userName";
 import { getAvatarPath } from "configs/images";
 import { convertToRelativeTime } from "utils/date/converToRelativeTime";
+import ResizableImageExtension from "@atomic/molecules/Editor/Document/partials/ImageResize";
 
 interface BlogDetailsProps {
   params: {

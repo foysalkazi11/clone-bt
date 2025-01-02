@@ -38,11 +38,13 @@ import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import useDebounce from "hooks/useDebounce";
 import ToggleGridAndList from "@atomic/atoms/ToggleGridAndList/ToggleGridAndList.component";
-import { ImageSkeleton } from "../contents/ContentList.component";
+import { getImage, ImageSkeleton } from "../contents/ContentList.component";
 import { useParams, useRouter } from "next/navigation";
 import { useMeetupContext } from "context/Meetup.context";
 import BlogDetails from "@atomic/pages/blog/details/page";
 import Modal from "@atomic/molecules/Modal/Modal.component";
+import { getAvatarPath } from "configs/images";
+import { useTenant } from "context/Tenant.context";
 const numberArray = createNumArray(6);
 type TBlogView = "pageView" | "modalView";
 
@@ -309,18 +311,14 @@ const BlogView = (
   },
 ) => {
   const {
-    __typename,
-    _id,
-    slug,
     title,
-    description,
     author,
-    spaceId,
     createdAt,
     coverImage,
     blogView = "blogGridViewContainer",
     handleShowModal,
   } = props;
+  const { slug: tenantSlug } = useTenant();
   const { navigate } = usePanel();
   const { menuItems, blogRoute, blogCommentsRoute } =
     useBlogFunctionality(props);
@@ -358,7 +356,10 @@ const BlogView = (
         {/* <p>{description}</p> */}
         <div className={`${styles[`${blogView}__footer`]}`}>
           <div className="flex ai-center gap-10">
-            <Avatar src={author.image!} size="2.4rem" />
+            <Avatar
+              src={getAvatarPath(tenantSlug, author._id, { domain: true })}
+              size="2.4rem"
+            />
             <span>{convertToRelativeTime(createdAt)}</span>
           </div>
           <div className="flex ai-center gap-20">

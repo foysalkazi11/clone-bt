@@ -190,7 +190,9 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
   const onUserUpdate: SubmitHandler<TUser> = async (data) => {
     let image = data.image;
     if (image instanceof File) {
-      const path = getAvatarPath(params.tenant, user?.getUserInfo?._id!, false);
+      const path = getAvatarPath(params.tenant, user?.getUserInfo?._id!, {
+        version: false,
+      });
       console.log(path);
       //Storing small version
       await uploadImageByPath(image, path, {
