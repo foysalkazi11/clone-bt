@@ -32,10 +32,13 @@ export function getTenantImage(
 export function getAvatarPath(
   tenant: string,
   userId: string,
-  version = true,
-  domain = false,
-  path = "avatar",
+  options?: {
+    version?: boolean;
+    domain?: boolean;
+    path?: string;
+  },
 ) {
+  const { version = true, domain = false, path = "avatar" } = options || {};
   const extension = version ? `?v=${version}` : "";
   return `${domain ? HOST : ""}/${tenant}/users/${userId}/${path ?? ""}${extension}`;
 }

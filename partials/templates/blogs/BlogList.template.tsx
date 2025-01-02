@@ -337,7 +337,10 @@ const BlogView = (
   };
 
   return (
-    <article className={`${styles[`${blogView}__contentContainer`]}`}>
+    <article
+      className={`${styles[`${blogView}__contentContainer`]}`}
+      onClick={() => handleNavigateBlogDetails(props)}
+    >
       <img
         className={`${styles[`${blogView}__coverImage`]}`}
         src={coverImage || `/assets/images/placeholder/blog.png`}
@@ -345,12 +348,8 @@ const BlogView = (
       />
 
       <div className={`${styles[`${blogView}__content`]}`}>
-        <button
-          className={`${styles[`${blogView}__title`]}`}
-          onClick={() => handleNavigateBlogDetails(props)}
-        >
+        <button className={`${styles[`${blogView}__title`]}`}>
           <h2
-            // href={blogRoute}
             className={`truncate ${blogView === "blogGridViewContainer" ? "line-clamp-two" : "line-clamp-one"}`}
           >
             {title}
