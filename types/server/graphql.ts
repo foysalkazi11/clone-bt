@@ -1047,6 +1047,14 @@ export type GetMeetInfoByCode = {
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type GetMeetUpsInput = {
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  meetFilter?: InputMaybe<MeetFilterInput>;
+  page?: InputMaybe<Scalars["Int"]["input"]>;
+  room?: InputMaybe<Scalars["String"]["input"]>;
+  space: Scalars["String"]["input"];
+};
+
 export type GetSpaceInput = {
   /**  done */
   joinDate?: InputMaybe<JoinDateFilterObject>;
@@ -1833,8 +1841,12 @@ export type RoomMessageInput = {
 };
 
 export type ScheduleMessageMemberInput = {
+  content?: InputMaybe<Scalars["String"]["input"]>;
   email?: InputMaybe<Scalars["String"]["input"]>;
+  files?: InputMaybe<Array<MediaFileInput>>;
+  linkUrls?: InputMaybe<Array<Scalars["String"]["input"]>>;
   message?: InputMaybe<Scalars["String"]["input"]>;
+  plainContent?: InputMaybe<Scalars["String"]["input"]>;
   userId?: InputMaybe<Scalars["ID"]["input"]>;
 };
 

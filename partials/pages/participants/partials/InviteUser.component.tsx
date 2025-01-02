@@ -37,7 +37,7 @@ const AddParticipant = () => {
       if (Array.isArray(input)) {
         const arrangedUsers: InviteInput = {
           email,
-          role: role as RoleType,
+          role: (role as RoleType) || RoleType.Participant,
           message,
           userId: _id,
           inviteType: roomId ? InviteType.Room : InviteType.Space,
@@ -59,14 +59,12 @@ const AddParticipant = () => {
   };
 
   return (
-    <div>
-      <InviteUser
-        inviteLabel="space"
-        handleInviteSubmit={submitInvite}
-        inviteSubmittedLoading={loading}
-        inviteFrom="Client"
-      />
-    </div>
+    <InviteUser
+      inviteLabel="space"
+      handleInviteSubmit={submitInvite}
+      inviteSubmittedLoading={loading}
+      inviteFrom="Client"
+    />
   );
 };
 

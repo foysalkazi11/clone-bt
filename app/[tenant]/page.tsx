@@ -204,7 +204,7 @@ const LinkButtons = () => {
         variables: { code: meetCode },
       });
       setMeetCode("");
-      console.log({ data });
+      // console.log({ data });
       if (data?.getAMeetInfoByCode.url) {
         router.push(data?.getAMeetInfoByCode.url);
       }

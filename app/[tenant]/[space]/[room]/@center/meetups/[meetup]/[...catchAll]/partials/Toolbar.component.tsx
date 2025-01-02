@@ -53,6 +53,7 @@ import { ToolbarPositionType, useMeetupLayout } from "../layout";
 import { AVMeetupModeStatus } from "@av-meetup-core/enums";
 import { useMeetupContext } from "context/Meetup.context";
 import { usePanel } from "context/Panel.context";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 const toolBoxMenus: {
   name: string;
@@ -310,6 +311,9 @@ const Toolbar = () => {
     }
   }, [currentMeetup?.status, leaveMeetup]);
 
+  const isMd = useMediaQuery("md");
+  //const isMd = false;
+
   return (
     <div className={styles[`${toolbarClassName}`]}>
       {toolbarMenus?.map((menu) => (
@@ -326,7 +330,7 @@ const Toolbar = () => {
                   : "var(--foreground)"
               }
               icon={menu.icon}
-              size={24}
+              size={isMd ? 20 : 24}
               onClick={() => (menu?.handler ? menu.handler() : null)}
               className="pointer"
             />
@@ -352,7 +356,7 @@ const Toolbar = () => {
             <Icon
               color={"var(--primary)"}
               icon={faRectangleXmark}
-              size={24}
+              size={isMd ? 20 : 24}
               className="pointer"
               onClick={
                 participantState.userInfo?.permissions?.canCloseMeetForAll &&
@@ -368,7 +372,7 @@ const Toolbar = () => {
         </TippyTooltip>
       </TippyPopover>
       <Menu items={toolbarDotMenus}>
-        <IconButton size={32} icon={faEllipsisV} />
+        <IconButton size={isMd ? 24 : 32} icon={faEllipsisV} />
       </Menu>
 
       {/* <TippyPopover content={<ToolBox />}>
@@ -436,7 +440,7 @@ const ToolBox = () => {
     <div className={styles.toolboxContainer}>
       <div className={styles.toolboxContainer__header}>
         <h3 className={styles.toolboxContainer__headerTitle}>Toolbox</h3>
-        {/* <IconButton icon={faEllipsisVertical} variant="fade"  iconSize={18} /> */}
+        {/* <IconButton icon={faEllipsisVertical} variant="fade"  iconSize={20} /> */}
         {/* <IconButton icon={faTimes} variant="fade" /> */}
       </div>
       <div className={styles.toolboxContainer__toolbox}>
