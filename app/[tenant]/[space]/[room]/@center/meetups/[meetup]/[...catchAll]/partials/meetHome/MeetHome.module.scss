@@ -284,20 +284,20 @@
 
   // Screen share layout: one large participant on the left, others in a column
   &--screenShare {
-    grid-template-columns: 6fr 1fr;
+    grid-template-columns: auto minmax(15rem, 20rem);
     grid-auto-rows: 100%; // Ensure full height
 
-    @include respond(xl) {
-      grid-template-columns: 5fr 1fr;
-      overflow: auto;
-    }
-    @include respond(lg) {
-      grid-template-columns: 4fr 1fr;
-      overflow: auto;
-    }
+    // @include respond(xl) {
+    //   grid-template-columns: auto minmax(15rem, 20rem);
+    //   overflow: auto;
+    // }
+    // @include respond(lg) {
+    //   grid-template-columns: auto minmax(15rem, 20rem);
+    //   overflow: auto;
+    // }
 
     @include respond(md) {
-      // grid-template-columns: 1fr;
+      grid-template-columns: 1fr;
       overflow: auto;
     }
   }

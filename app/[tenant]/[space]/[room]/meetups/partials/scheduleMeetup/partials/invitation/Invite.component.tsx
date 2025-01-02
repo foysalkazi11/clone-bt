@@ -38,11 +38,7 @@ const Invite = ({
   setSelectedUsers = () => {},
   editMeetupId = "",
 }: InviteProps) => {
-  const [toggler, setToggler] = React.useState(true);
   const editorRef = useRef<EditorRef>(null);
-  const handleUpdateMeetupStream = useUpdateMeetStream();
-  const handleToUpdateCacheMessage = useUpdateCacheMessage();
-  const handleUpdateMeetup = useToUpdateMeetup();
   const [loading, setLoading] = React.useState(false);
   const [inputValue, setInputValue] = useState<string>(""); // Input value
   const debounceValue = useDebounce(inputValue, 300);
@@ -66,7 +62,7 @@ const Invite = ({
     editId: string,
   ) => {
     //  handlePost(content, editId);
-    //console.log(content, editId);
+    //console.log({ content, editId });
     if (!selectedUsers.length)
       return notification("error", "No users selected");
     if (!editMeetupId)
@@ -107,6 +103,10 @@ const Invite = ({
               email: user?.email || "",
               userId: user?._id || null,
               message: content.plainContent || "",
+              plainContent: content.plainContent || "",
+              content: content.content || "",
+              files: content.files || "",
+              linkUrls: content.linkUrls || "",
             })),
           },
         },

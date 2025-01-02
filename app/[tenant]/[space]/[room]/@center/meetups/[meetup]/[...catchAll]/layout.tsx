@@ -1,4 +1,5 @@
 "use client";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useLocalStorage from "hooks/utils/useLocalStorage";
 import React, { PropsWithChildren, useEffect } from "react";
 export type ToolbarPositionType = "Show - Hide" | "Dock Top" | "Dock Bottom";
@@ -16,10 +17,13 @@ const MeetupLayoutContainer = (props: PropsWithChildren<{ params: any }>) => {
   const { children } = props;
   const [toolbarPosition, setToolbarPosition] =
     useLocalStorage<ToolbarPositionType>("toolbarPosition", "Show - Hide");
-
+  const isMd = useMediaQuery("md");
   return (
     <MeetupLayoutContext.Provider
-      value={{ setToolbarPosition, toolbarPosition }}
+      value={{
+        setToolbarPosition: isMd ? () => {} : setToolbarPosition,
+        toolbarPosition: isMd ? "Dock Bottom" : toolbarPosition,
+      }}
     >
       {children}
     </MeetupLayoutContext.Provider>

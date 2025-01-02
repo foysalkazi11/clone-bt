@@ -1841,8 +1841,12 @@ export type RoomMessageInput = {
 };
 
 export type ScheduleMessageMemberInput = {
+  content?: InputMaybe<Scalars["String"]["input"]>;
   email?: InputMaybe<Scalars["String"]["input"]>;
+  files?: InputMaybe<Array<MediaFileInput>>;
+  linkUrls?: InputMaybe<Array<Scalars["String"]["input"]>>;
   message?: InputMaybe<Scalars["String"]["input"]>;
+  plainContent?: InputMaybe<Scalars["String"]["input"]>;
   userId?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
