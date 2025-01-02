@@ -1041,6 +1041,12 @@ export type GetInviteInfoInput = {
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type GetMeetInfoByCode = {
+  code: Scalars["String"]["input"];
+  email?: InputMaybe<Scalars["String"]["input"]>;
+  userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
 export type GetSpaceInput = {
   /**  done */
   joinDate?: InputMaybe<JoinDateFilterObject>;
@@ -5432,6 +5438,22 @@ export type UpdateFirstNameLastNameOfMeetGuestMutation = {
   };
 };
 
+export type GetAMeetInfoByCodeQueryVariables = Exact<{
+  code: Scalars["String"]["input"];
+}>;
+
+export type GetAMeetInfoByCodeQuery = {
+  __typename?: "Query";
+  getAMeetInfoByCode: {
+    __typename?: "BasicMeetup";
+    url?: string | null;
+    meetId?: string | null;
+    description?: string | null;
+    _id?: string | null;
+    name?: string | null;
+  };
+};
+
 export type MentionFragment = {
   __typename?: "MentionedMessages";
   _id?: string | null;
@@ -5830,6 +5852,7 @@ export type UserMessagesQuery = {
           displayName: string;
           firstName?: string | null;
           lastName?: string | null;
+          isInMeet?: boolean | null;
         } | null;
         receiverInfo?: {
           __typename?: "UserProfile";
@@ -5917,6 +5940,7 @@ export type UserMessagesQuery = {
             displayName: string;
             firstName?: string | null;
             lastName?: string | null;
+            isInMeet?: boolean | null;
           } | null;
         } | null;
         emojis?: Array<{
@@ -5974,6 +5998,7 @@ export type UserMessagesQuery = {
         displayName: string;
         firstName?: string | null;
         lastName?: string | null;
+        isInMeet?: boolean | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
@@ -6061,6 +6086,7 @@ export type UserMessagesQuery = {
           displayName: string;
           firstName?: string | null;
           lastName?: string | null;
+          isInMeet?: boolean | null;
         } | null;
       } | null;
       emojis?: Array<{
@@ -7985,6 +8011,7 @@ export type SpaceMessageQuery = {
           displayName: string;
           firstName?: string | null;
           lastName?: string | null;
+          isInMeet?: boolean | null;
         } | null;
         receiverInfo?: {
           __typename?: "UserProfile";
@@ -8072,6 +8099,7 @@ export type SpaceMessageQuery = {
             displayName: string;
             firstName?: string | null;
             lastName?: string | null;
+            isInMeet?: boolean | null;
           } | null;
         } | null;
         emojis?: Array<{
@@ -8129,6 +8157,7 @@ export type SpaceMessageQuery = {
         displayName: string;
         firstName?: string | null;
         lastName?: string | null;
+        isInMeet?: boolean | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
@@ -8216,6 +8245,7 @@ export type SpaceMessageQuery = {
           displayName: string;
           firstName?: string | null;
           lastName?: string | null;
+          isInMeet?: boolean | null;
         } | null;
       } | null;
       emojis?: Array<{
@@ -8315,6 +8345,7 @@ export type OnSpaceMessageSubscription = {
         displayName: string;
         firstName?: string | null;
         lastName?: string | null;
+        isInMeet?: boolean | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
@@ -8402,6 +8433,7 @@ export type OnSpaceMessageSubscription = {
           displayName: string;
           firstName?: string | null;
           lastName?: string | null;
+          isInMeet?: boolean | null;
         } | null;
       } | null;
       emojis?: Array<{
@@ -8459,6 +8491,7 @@ export type OnSpaceMessageSubscription = {
       displayName: string;
       firstName?: string | null;
       lastName?: string | null;
+      isInMeet?: boolean | null;
     } | null;
     receiverInfo?: {
       __typename?: "UserProfile";
@@ -8542,6 +8575,7 @@ export type OnSpaceMessageSubscription = {
         displayName: string;
         firstName?: string | null;
         lastName?: string | null;
+        isInMeet?: boolean | null;
       } | null;
     } | null;
     emojis?: Array<{
@@ -8640,6 +8674,7 @@ export type OnHubMessageSubscription = {
         displayName: string;
         firstName?: string | null;
         lastName?: string | null;
+        isInMeet?: boolean | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
@@ -8727,6 +8762,7 @@ export type OnHubMessageSubscription = {
           displayName: string;
           firstName?: string | null;
           lastName?: string | null;
+          isInMeet?: boolean | null;
         } | null;
       } | null;
       emojis?: Array<{
@@ -8784,6 +8820,7 @@ export type OnHubMessageSubscription = {
       displayName: string;
       firstName?: string | null;
       lastName?: string | null;
+      isInMeet?: boolean | null;
     } | null;
     receiverInfo?: {
       __typename?: "UserProfile";
@@ -8867,6 +8904,7 @@ export type OnHubMessageSubscription = {
         displayName: string;
         firstName?: string | null;
         lastName?: string | null;
+        isInMeet?: boolean | null;
       } | null;
     } | null;
     emojis?: Array<{
@@ -8964,6 +9002,7 @@ export type CreatePostMutation = {
         displayName: string;
         firstName?: string | null;
         lastName?: string | null;
+        isInMeet?: boolean | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
@@ -9051,6 +9090,7 @@ export type CreatePostMutation = {
           displayName: string;
           firstName?: string | null;
           lastName?: string | null;
+          isInMeet?: boolean | null;
         } | null;
       } | null;
       emojis?: Array<{
@@ -9108,6 +9148,7 @@ export type CreatePostMutation = {
       displayName: string;
       firstName?: string | null;
       lastName?: string | null;
+      isInMeet?: boolean | null;
     } | null;
     receiverInfo?: {
       __typename?: "UserProfile";
@@ -9191,6 +9232,7 @@ export type CreatePostMutation = {
         displayName: string;
         firstName?: string | null;
         lastName?: string | null;
+        isInMeet?: boolean | null;
       } | null;
     } | null;
     emojis?: Array<{
@@ -9288,6 +9330,7 @@ export type EditPostMutation = {
         displayName: string;
         firstName?: string | null;
         lastName?: string | null;
+        isInMeet?: boolean | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
@@ -9375,6 +9418,7 @@ export type EditPostMutation = {
           displayName: string;
           firstName?: string | null;
           lastName?: string | null;
+          isInMeet?: boolean | null;
         } | null;
       } | null;
       emojis?: Array<{
@@ -9432,6 +9476,7 @@ export type EditPostMutation = {
       displayName: string;
       firstName?: string | null;
       lastName?: string | null;
+      isInMeet?: boolean | null;
     } | null;
     receiverInfo?: {
       __typename?: "UserProfile";
@@ -9515,6 +9560,7 @@ export type EditPostMutation = {
         displayName: string;
         firstName?: string | null;
         lastName?: string | null;
+        isInMeet?: boolean | null;
       } | null;
     } | null;
     emojis?: Array<{
@@ -9644,6 +9690,7 @@ export type MessageFragmentFragment = {
     displayName: string;
     firstName?: string | null;
     lastName?: string | null;
+    isInMeet?: boolean | null;
   } | null;
   receiverInfo?: {
     __typename?: "UserProfile";
@@ -9727,6 +9774,7 @@ export type MessageFragmentFragment = {
       displayName: string;
       firstName?: string | null;
       lastName?: string | null;
+      isInMeet?: boolean | null;
     } | null;
   } | null;
   emojis?: Array<{
@@ -9817,6 +9865,7 @@ export type MessageFragment = {
       displayName: string;
       firstName?: string | null;
       lastName?: string | null;
+      isInMeet?: boolean | null;
     } | null;
     receiverInfo?: {
       __typename?: "UserProfile";
@@ -9900,6 +9949,7 @@ export type MessageFragment = {
         displayName: string;
         firstName?: string | null;
         lastName?: string | null;
+        isInMeet?: boolean | null;
       } | null;
     } | null;
     emojis?: Array<{
@@ -9957,6 +10007,7 @@ export type MessageFragment = {
     displayName: string;
     firstName?: string | null;
     lastName?: string | null;
+    isInMeet?: boolean | null;
   } | null;
   receiverInfo?: {
     __typename?: "UserProfile";
@@ -10040,6 +10091,7 @@ export type MessageFragment = {
       displayName: string;
       firstName?: string | null;
       lastName?: string | null;
+      isInMeet?: boolean | null;
     } | null;
   } | null;
   emojis?: Array<{
@@ -12355,6 +12407,7 @@ export const MessageFragmentFragmentDoc = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
               ],
             },
           },
@@ -12460,6 +12513,10 @@ export const MessageFragmentFragmentDoc = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "lastName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "isInMeet" },
                       },
                     ],
                   },
@@ -12882,6 +12939,7 @@ export const MessageFragmentDoc = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
               ],
             },
           },
@@ -12987,6 +13045,10 @@ export const MessageFragmentDoc = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "lastName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "isInMeet" },
                       },
                     ],
                   },
@@ -20019,6 +20081,61 @@ export const UpdateFirstNameLastNameOfMeetGuestDocument = {
   UpdateFirstNameLastNameOfMeetGuestMutation,
   UpdateFirstNameLastNameOfMeetGuestMutationVariables
 >;
+export const GetAMeetInfoByCodeDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAMeetInfoByCode" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "code" } },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAMeetInfoByCode" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "code" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "code" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+                { kind: "Field", name: { kind: "Name", value: "meetId" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetAMeetInfoByCodeQuery,
+  GetAMeetInfoByCodeQueryVariables
+>;
 export const MentionsDocument = {
   kind: "Document",
   definitions: [
@@ -21769,6 +21886,7 @@ export const UserMessagesDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
               ],
             },
           },
@@ -21874,6 +21992,10 @@ export const UserMessagesDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "lastName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "isInMeet" },
                       },
                     ],
                   },
@@ -28151,6 +28273,7 @@ export const SpaceMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
               ],
             },
           },
@@ -28256,6 +28379,10 @@ export const SpaceMessageDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "lastName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "isInMeet" },
                       },
                     ],
                   },
@@ -28612,6 +28739,7 @@ export const OnSpaceMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
               ],
             },
           },
@@ -28717,6 +28845,10 @@ export const OnSpaceMessageDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "lastName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "isInMeet" },
                       },
                     ],
                   },
@@ -29082,6 +29214,7 @@ export const OnHubMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
               ],
             },
           },
@@ -29187,6 +29320,10 @@ export const OnHubMessageDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "lastName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "isInMeet" },
                       },
                     ],
                   },
@@ -29527,6 +29664,7 @@ export const CreatePostDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
               ],
             },
           },
@@ -29632,6 +29770,10 @@ export const CreatePostDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "lastName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "isInMeet" },
                       },
                     ],
                   },
@@ -29972,6 +30114,7 @@ export const EditPostDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
               ],
             },
           },
@@ -30077,6 +30220,10 @@ export const EditPostDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "lastName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "isInMeet" },
                       },
                     ],
                   },
