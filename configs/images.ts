@@ -11,15 +11,20 @@ const version = typeof window !== "undefined" ? Date.now() : 0;
 export function getTenantImage(
   type: "logo" | "banner" | "hub",
   tenant: string,
-  version = true,
+  options?: {
+    version?: boolean;
+    domain?: boolean;
+  },
 ) {
+  const { version = true, domain = false } = options || {};
   const extension = version ? `?v=${version}` : "";
+  const host = domain ? HOST : "";
   if (type === "logo") {
-    return `${HOST}/${tenant}/logo${extension}`;
+    return `${host}/${tenant}/logo${extension}`;
   } else if (type === "banner") {
-    return `${HOST}/${tenant}/banner${extension}`;
+    return `${host}/${tenant}/banner${extension}`;
   } else if (type === "hub") {
-    return `${HOST}/${tenant}/hub-cover${extension}`;
+    return `${host}/${tenant}/hub-cover${extension}`;
   }
   return "";
 }
