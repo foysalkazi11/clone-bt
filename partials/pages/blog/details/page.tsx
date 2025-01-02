@@ -8,6 +8,9 @@ import { Metadata, ResolvingMetadata } from "next";
 import { useQuery } from "@apollo/client";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import Markup from "./partials/Markup.partial";
+import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import { getAvatarPath } from "configs/images";
+import getUserName from "utils/string/userName";
 
 interface BlogDetailsProps {
   params: Params & {
@@ -29,19 +32,30 @@ const BlogDetails = (props: BlogDetailsProps) => {
 
   const blog = data?.getASpaceBlogById ?? null;
 
-  return loading ? (
-    <BlogSkeleton />
-  ) : (
-    <div className={styles.blog__details}>
-      <header>
-        <h3 className={styles.blog__title}>{blog?.title}</h3>
-        <div className={styles.blog__info}>
-          <img src={blog?.author?.image!} alt="Author" />
-          <span>{convertToRelativeTime(blog?.createdAt)}</span>
+  return (
+    <section className={styles.blog}>
+      {loading ? (
+        <BlogSkeleton />
+      ) : (
+        <div className={styles.blog__details}>
+          <header>
+            <h3 className={styles.blog__title}>{blog?.title}</h3>
+            <div className={styles.blog__info}>
+              <Avatar
+                src={getAvatarPath("blending", blog?.author._id!, {
+                  domain: true,
+                })}
+                size="3rem"
+                className="mr-10"
+              />
+              <h4>{getUserName(blog?.author)}</h4>
+              <span>{convertToRelativeTime(blog?.createdAt)}</span>
+            </div>
+          </header>
+          <Markup blog={blog!} />
         </div>
-      </header>
-      <Markup blog={blog!} />
-    </div>
+      )}
+    </section>
   );
 };
 

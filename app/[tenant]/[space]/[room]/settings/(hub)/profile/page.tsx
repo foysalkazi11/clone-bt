@@ -11,7 +11,7 @@ import getImage from "utils/image/getImage";
 import { useMutation, useQuery } from "@apollo/client";
 import { EDIT_TENANT, GET_TENANT } from "@graphql/tenant.graphql";
 import { uploadImageByPath } from "utils/image/uploadImage";
-import imagePaths from "configs/images";
+import imagePaths, { getTenantImage } from "configs/images";
 import { toastSuccess } from "library/toast";
 import SaveButton from "@atomic/atoms/Button/Save.component";
 import { HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
@@ -43,8 +43,8 @@ const tenantDefault: TTenant = {
 };
 
 const TenantProfile = ({ params }: PageProps) => {
+  const { tenant } = params;
   const router = useRouter();
-  const {} = useTenant();
   const methods = useForm<TTenant>({
     resolver: zodResolver(tenantSchema),
     defaultValues: tenantDefault,
@@ -71,7 +71,7 @@ const TenantProfile = ({ params }: PageProps) => {
 
   const [editTenant, { loading }] = useMutation(EDIT_TENANT, {
     onCompleted: () => {
-      router.refresh();
+      window.location.reload();
       toastSuccess("Successfully updated the tenant");
     },
   });
@@ -85,7 +85,7 @@ const TenantProfile = ({ params }: PageProps) => {
     if (logo instanceof File) {
       const { data } = await uploadImageByPath(
         logo,
-        imagePaths.tenant.logo(params.tenant),
+        getTenantImage("logo", tenant, { version: false }),
         { maxWidthOrHeight: 200 },
       );
       logoUrl = data?.data?.image;
@@ -94,7 +94,7 @@ const TenantProfile = ({ params }: PageProps) => {
     if (banner instanceof File) {
       const { data } = await uploadImageByPath(
         banner,
-        imagePaths.tenant.banner(params.tenant),
+        getTenantImage("banner", tenant, { version: false }),
         { maxSizeMB: 1 },
       );
       bannerUrl = data?.data?.image;
@@ -103,7 +103,7 @@ const TenantProfile = ({ params }: PageProps) => {
     if (hubCover instanceof File) {
       const { data } = await uploadImageByPath(
         hubCover,
-        imagePaths.tenant.hubCover(params.tenant),
+        getTenantImage("hub", tenant, { version: false }),
         { maxSizeMB: 1 },
       );
       hubCoverUrl = data?.data?.image;

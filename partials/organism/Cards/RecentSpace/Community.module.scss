@@ -32,14 +32,14 @@
     gap: 0.7rem;
     padding: 2.7rem 1.8rem 4rem;
     color: var(--foreground);
-    // span {
-    //   font-size: 1.4rem;
-    // }
-    // h5 {
-    //   font-weight: 500;
-    //   font-size: 1.7rem;
-    //   margin-top: 0.7rem;
-    // }
+    span {
+      font-size: 1.4rem;
+    }
+    h5 {
+      font-weight: 500;
+      font-size: 1.6rem;
+      text-transform: capitalize;
+    }
   }
 }
 

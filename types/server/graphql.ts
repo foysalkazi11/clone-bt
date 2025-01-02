@@ -2383,8 +2383,10 @@ export type BlogFragment = {
   type?: string | null;
   author: {
     __typename?: "Member";
+    _id: string;
+    firstName?: string | null;
+    lastName?: string | null;
     displayName?: string | null;
-    image?: string | null;
   };
   spaceId: { __typename?: "BasicSpace"; slug: string; spaceType: string };
 };
@@ -2417,8 +2419,10 @@ export type CreateBlogMutation = {
     type?: string | null;
     author: {
       __typename?: "Member";
+      _id: string;
+      firstName?: string | null;
+      lastName?: string | null;
       displayName?: string | null;
-      image?: string | null;
     };
     spaceId: { __typename?: "BasicSpace"; slug: string; spaceType: string };
   };
@@ -2448,8 +2452,10 @@ export type EditBlogMutation = {
     type?: string | null;
     author: {
       __typename?: "Member";
+      _id: string;
+      firstName?: string | null;
+      lastName?: string | null;
       displayName?: string | null;
-      image?: string | null;
     };
     spaceId: { __typename?: "BasicSpace"; slug: string; spaceType: string };
   };
@@ -2491,8 +2497,10 @@ export type BlogsQuery = {
       type?: string | null;
       author: {
         __typename?: "Member";
+        _id: string;
+        firstName?: string | null;
+        lastName?: string | null;
         displayName?: string | null;
-        image?: string | null;
       };
       spaceId: { __typename?: "BasicSpace"; slug: string; spaceType: string };
     }>;
@@ -2523,8 +2531,10 @@ export type GetASpaceBlogByIdQuery = {
     type?: string | null;
     author: {
       __typename?: "Member";
+      _id: string;
+      firstName?: string | null;
+      lastName?: string | null;
       displayName?: string | null;
-      image?: string | null;
     };
     spaceId: { __typename?: "BasicSpace"; slug: string; spaceType: string };
   };
@@ -10392,8 +10402,10 @@ export const BlogFragmentDoc = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -13953,8 +13965,10 @@ export const CreateBlogDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -14056,8 +14070,10 @@ export const EditBlogDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -14214,8 +14230,10 @@ export const BlogsDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -14317,8 +14335,10 @@ export const GetASpaceBlogByIdDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
-                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },

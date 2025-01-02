@@ -9,16 +9,18 @@ export const SPACE_BLOG = gql(`
     description
     createdAt
     updatedAt
-     coverImage
-      images
-      averageRatings
+    coverImage
+    images
+    averageRatings
     ratingsCount
     totalRatings
     myRating
     type
     author {
+      _id
+      firstName
+      lastName
       displayName
-      image
     }
     spaceId {
       slug

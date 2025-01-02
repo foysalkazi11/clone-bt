@@ -77,9 +77,13 @@
       border-radius: 50%;
       margin-right: 2rem;
     }
-    > span {
+    > div {
       font-size: 1.4rem;
       color: #666;
+      h4 {
+        font-weight: 500;
+        margin-bottom: 5px;
+      }
     }
   }
   &__button {
