@@ -9,6 +9,7 @@ import { useSubscription } from "@apollo/client";
 import { SUBSCRIBE_CONTENT_UPLOAD } from "@graphql/contents.graphql";
 import { ContentFragment, MediaTypeEnum } from "@type/graphql";
 import { EModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
+import { getImage } from "@atomic/templates/contents/ContentList.component";
 
 interface ContentPreviewProps {
   content: ContentFragment;
@@ -30,19 +31,21 @@ const ContentPreview = (props: ContentPreviewProps) => {
         );
     },
   });
+  const { icon } = getImage(content);
   return (
     <figure
       className={styles.files}
       onClick={() => onModal && onModal(content)}
     >
       <Icon>
-        {
+        {/* {
           FILE_TYPE_ICONS[
             content.mediaType === MediaTypeEnum.File
-              ? content.type ?? "unknown"
+              ? (content.type ?? "unknown")
               : content.mediaType
           ]
-        }
+        } */}
+        {icon}
       </Icon>
       <div>
         <h4>{content.name} </h4>

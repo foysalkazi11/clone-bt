@@ -159,21 +159,21 @@ const Space = ({ params }: PageProps) => {
               </CarouselContainer>
             </div>
 
-            <div>
+            {/* <div>
               <div className={styles.headline}>
                 <h3>Upcoming Events</h3>
                 <button className={styles.headline__link}>View All</button>
               </div>
               <div className={styles.headlineBottomBorder}> </div>
 
-              {/* <CarouselContainer>
+              <CarouselContainer>
                 {events?.getAllSpaceEventSuggestions?.map((event) => (
                   <div key={event._id} className={styles.discovery__card}>
                     <EventCard {...event} />
                   </div>
                 ))}
-              </CarouselContainer> */}
-            </div>
+              </CarouselContainer>
+            </div> */}
           </div>
         </div>
       </div>
@@ -225,6 +225,7 @@ type LinkButProps = {
   icon?: React.ReactNode;
   counter?: number | string;
   isMobile?: boolean;
+  prefetch?: boolean;
 };
 
 const LinkBtn = ({
@@ -238,6 +239,7 @@ const LinkBtn = ({
   <Link
     href={href}
     className={`${styles.menu__mybutton} ${isMobile ? styles.menu__mybutton__mobile : ""}`}
+    prefetch={process.env.NEXT_PREFETCH === "true"}
   >
     {counter ? <span>{counter}</span> : null}
     {icon}

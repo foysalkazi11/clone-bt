@@ -7,6 +7,7 @@ import getFileExtension from "utils/string/getFileExtension";
 import styles from "./Content.module.scss";
 import { FILE_TYPE_ICONS } from "data/icons";
 import Clamp from "@atomic/atoms/Clamp/Clamp.component";
+import { getImage } from "@atomic/templates/contents/ContentList.component";
 
 interface ContentProps {
   content: ContentFragment;
@@ -15,6 +16,7 @@ interface ContentProps {
 const Content = (props: ContentProps) => {
   const { content, onViewContent } = props;
   const { _id, name, image, type, mediaType } = content;
+  const { icon } = getImage(content);
   const isLink = mediaType === MediaTypeEnum.Link;
   return (
     <li className={styles.content}>
@@ -28,13 +30,7 @@ const Content = (props: ContentProps) => {
             />
           ) : (
             <Icon size={18} className="mr-5">
-              {
-                FILE_TYPE_ICONS[
-                  mediaType === MediaTypeEnum.File
-                    ? (type ?? "unknown")
-                    : mediaType
-                ]
-              }
+              {icon}
             </Icon>
           )}
           {isLink

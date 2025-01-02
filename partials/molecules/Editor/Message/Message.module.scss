@@ -120,7 +120,7 @@
     // When the editor hook has not run yet
     min-height: 6rem;
     background-color: var(--background-light);
-    padding: 3rem 2rem;
+    padding: 1.5rem 1rem;
 
     overflow: auto;
     @include EditorContent();
@@ -135,7 +135,9 @@
   background-color: var(--background-light);
   display: flex;
   gap: 15px;
-  overflow: auto;
+  // overflow: auto;
+  padding-left: 10px;
+  padding-bottom: 1.5rem;
   &__figure {
     position: relative;
     height: 5rem;

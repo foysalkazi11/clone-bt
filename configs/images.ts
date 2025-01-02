@@ -28,7 +28,7 @@ export function getAvatarPath(
   tenant: string,
   userId: string,
   version = true,
-  domain = true,
+  domain = false,
   path = "avatar",
 ) {
   const extension = version ? `?v=${version}` : "";
