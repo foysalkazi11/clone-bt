@@ -2,7 +2,6 @@
 import React, { useEffect, useState } from "react";
 import styles from "../layout.module.scss";
 import Link from "next/link";
-
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -40,9 +39,7 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
     defaultValues: signUpDefault,
   });
   const { signupEmail, redirectUrl = "" } = searchParams;
-
   const router = useRouter();
-
   const [loading, setLoading] = useState(false);
 
   const [checkUser] = useLazyQuery(CHECK_USER_EXISTENCE, {
@@ -52,7 +49,7 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
   const redirectVerification = (email: string) => {
     let verificationRoute = `/${tenant}/signup/verification?email=${email}`;
     if (redirectUrl) {
-      verificationRoute = `/${tenant}/signup/verification?email=${email}&redirectUrl=${redirectUrl}`;
+      verificationRoute = `/${tenant}/signup/verification?verifyEmail=${email}&redirectUrl=${redirectUrl}`;
     }
     router.push(verificationRoute);
   };
