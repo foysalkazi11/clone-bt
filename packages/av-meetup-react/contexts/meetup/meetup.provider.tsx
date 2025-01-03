@@ -161,7 +161,10 @@ export class MeetupProvider extends Component<
         participantSession.isMicrophoneEnabled;
     }
 
-    this.meetupService = new MeetupService(props.token, props.tenantId);
+    this.meetupService = new MeetupService();
+    if (props.token && props.tenantId) {
+      this.meetupService.update(props.token, props.tenantId);
+    }
 
     this.actions = {
       changeLayout: this.changeLayout.bind(this),
@@ -1482,7 +1485,7 @@ export class MeetupProvider extends Component<
           service: this.meetupService,
         }}
       >
-        {!!this.props.tenantId && !!this.props.token && <>{children}</>}
+        {children}
       </MeetupContext.Provider>
     );
   }

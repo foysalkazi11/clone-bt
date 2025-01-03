@@ -107,6 +107,8 @@ const wsServiceURL = new URL(
 );
 
 export class MeetupService {
+  private token?: string;
+  private tenantId?: string;
   private readonly httpLink = createHttpLink({ uri: serviceURL.href });
   private readonly authLink = setContext((_, con) => {
     return {
@@ -146,10 +148,7 @@ export class MeetupService {
     credentials: "include",
   });
 
-  constructor(
-    private token: string,
-    private tenantId: string,
-  ) {}
+  constructor() {}
 
   update(token: string, tenantId: string) {
     this.token = token;
@@ -251,53 +250,6 @@ export class MeetupService {
         variables: { data },
       });
       return response.data!.addParticipant;
-    } catch (error) {
-      throw new ApolloError(error as ApolloError);
-    }
-  }
-
-  async removeParticipant(
-    data: ParticipantInput,
-  ): Promise<RemoveParticipantResponse["removeParticipant"]> {
-    try {
-      const response = await this.client.mutate<
-        RemoveParticipantResponse,
-        RemoveParticipantVariables
-      >({
-        mutation: REMOVE_PARTICIPANT,
-        variables: { data },
-      });
-      return response.data!.removeParticipant;
-    } catch (error) {
-      throw new ApolloError(error as ApolloError);
-    }
-  }
-
-  async listParticipants(meetupId: string): Promise<AVParticipant[]> {
-    try {
-      const response = await this.client.query<
-        ListParticipantResponse,
-        ListParticipantVariables
-      >({
-        query: LIST_PARTICIPANTS,
-        variables: { meetupId },
-      });
-      return response.data.listParticipants;
-    } catch (error) {
-      throw new ApolloError(error as ApolloError);
-    }
-  }
-
-  async getParticipant(find: ParticipantInput): Promise<AVParticipant> {
-    try {
-      const response = await this.client.query<
-        GetParticipantResponse,
-        GetParticipantVariables
-      >({
-        query: GET_PARTICIPANT,
-        variables: { find },
-      });
-      return response.data!.getParticipant;
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }
