@@ -6,7 +6,7 @@
     margin-left: 4.5rem;
     background-color: var(--background-light);
     border-left: 1px solid var(--border);
-    overflow: hidden;
+    // overflow: hidden; // makes container scrollable if overflow (smaller devices content doesn't show)
     height: calc(100vh - var(--header));
     width: calc(100% - 4.5rem);
     @include respond(md) {
