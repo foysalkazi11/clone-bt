@@ -140,6 +140,8 @@ const documents = {
     types.UpdateFirstNameLastNameOfMeetGuestDocument,
   "\nquery GetAMeetInfoByCode($code: String!) {\n  getAMeetInfoByCode(code: $code) {\n    url\n    meetId\n    description\n    _id\n    name\n  }\n}\n":
     types.GetAMeetInfoByCodeDocument,
+  "\nquery GetMeetUpList($input: GetMeetUpsInput!) {\n  getMeetUpList(input: $input) {\n    _id\n      meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      messageId\n  }\n}\n":
+    types.GetMeetUpListDocument,
   "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n    createdAt\n  }\n":
     types.MentionFragmentDoc,
   "\n  query Mentions($input: MentionsQueryInput!) {\n    listMentions(input: $input) {\n      items {\n        ...Mention\n      }\n    }\n  }\n":
@@ -740,6 +742,12 @@ export function gql(
 export function gql(
   source: "\nquery GetAMeetInfoByCode($code: String!) {\n  getAMeetInfoByCode(code: $code) {\n    url\n    meetId\n    description\n    _id\n    name\n  }\n}\n",
 ): (typeof documents)["\nquery GetAMeetInfoByCode($code: String!) {\n  getAMeetInfoByCode(code: $code) {\n    url\n    meetId\n    description\n    _id\n    name\n  }\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\nquery GetMeetUpList($input: GetMeetUpsInput!) {\n  getMeetUpList(input: $input) {\n    _id\n      meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      messageId\n  }\n}\n",
+): (typeof documents)["\nquery GetMeetUpList($input: GetMeetUpsInput!) {\n  getMeetUpList(input: $input) {\n    _id\n      meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      messageId\n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
