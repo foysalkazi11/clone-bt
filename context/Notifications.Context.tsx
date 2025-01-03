@@ -3,6 +3,7 @@ import React, { createContext, useEffect, useState } from "react";
 import { useUser } from "./Auth.context";
 import { notification } from "library/axios";
 import playNotification from "utils/ui/playNotification";
+import { io, Socket } from "socket.io-client";
 
 interface INotificationsContext {
   newCount: number;
@@ -46,49 +47,52 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
   }, [tenant, token]);
 
   useEffect(() => {
-    let socket: WebSocket;
+    let socket: Socket;
     let heartbeatInterval: NodeJS.Timeout;
 
     const connectSocket = () => {
-      // Create a new WebSocket connection
-      socket = new WebSocket(
-        `${process.env.NEXT_PUBLIC_NOTIFICATION_SOCKET}/?tenantId=${tenant}&userId=${id}&type=in-app&authToken=${token}`,
-      );
+      // Create a new Socket.IO connection
+      socket = io(process.env.NEXT_PUBLIC_NOTIFICATION_SOCKET, {
+        query: {
+          tenantId: tenant,
+          userId: id,
+          type: "in-app",
+          authToken: token,
+        },
+      });
 
-      // WebSocket connection established
-      socket.onopen = () => {
+      // Socket.IO connection established
+      socket.on("connect", () => {
         console.info(
-          `WebSocket connection established | Connected as Tenant: ${tenant}, User: ${id}`
+          `Socket.IO connection established | Connected as Tenant: ${tenant}, User: ${id}`
         );
         heartbeatInterval = setInterval(() => {
-          if (socket.readyState === WebSocket.OPEN) {
-            socket.send(JSON.stringify({ event: 'heartbeat' }));
-          }
+          socket.emit("heartbeat");
         }, 30000);
-      };
+      });
 
       // Handle incoming messages
-      socket.onmessage = (event) => {
-        const message = JSON.parse(event.data);
+      socket.on("message", (message) => {
         if (message?.payload?.priority === "High") {
           playNotification(); // Play sound only for high priority messages
         }
         setNewCount((prev) => prev + 1);
         setNotifications((prev) => [message.payload, ...prev]);
-      };
+      });
 
-      // Handle socket closure (attempt reconnection after 2 minutes)
-      socket.onclose = (event) => {
-        console.warn('WebSocket connection closed:', event);
-        // Try to reconnect after 2 minutes
-        setTimeout(connectSocket, 2 * 60 * 1000); 
-      };
+      // Handle socket disconnection (attempt reconnection after 2 minutes)
+      socket.on("disconnect", (reason) => {
+        console.warn('Socket.IO connection disconnected:', reason);
+        clearInterval(heartbeatInterval); // Clear the heartbeat interval
+        // Try to reconnect after 30 seconds
+        setTimeout(connectSocket, 30 * 1000); 
+      });
 
       // Handle socket errors
-      socket.onerror = (error) => {
-        console.error('WebSocket error:', error);
-        socket.close(); // Close the socket on error to trigger the onclose event
-      };
+      socket.on("error", (error) => {
+        console.error('Socket.IO error:', error);
+        socket.disconnect(); // Disconnect the socket on error to trigger the disconnect event
+      });
     };
 
     // Initial connection
@@ -97,9 +101,10 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
     // Cleanup function to close the socket when the component is unmounted
     return () => {
       if (socket) {
-        console.info('Closing WebSocket connection...');
-        socket.close();
+        console.info('Closing Socket.IO connection...');
+        socket.disconnect();
       }
+      clearInterval(heartbeatInterval);
     };
   }, [id, tenant, token]);
 
