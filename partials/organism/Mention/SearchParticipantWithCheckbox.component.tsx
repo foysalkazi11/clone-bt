@@ -61,12 +61,12 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
     setShowUserList(true);
   };
 
-  const handleInputBlur = () => {
-    // Small delay to allow checkbox clicks to register
-    setTimeout(() => {
-      setShowUserList(false);
-    }, 200);
-  };
+  // const handleInputBlur = () => {
+  //   // Small delay to allow checkbox clicks to register
+  //   setTimeout(() => {
+  //     setShowUserList(false);
+  //   }, 200);
+  // };
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -104,7 +104,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
     } else {
       setSelectedUsers([...selectedUsers, user]); // Add selected user to the list
       setInputValue(""); // Clear input after selection
-      setShowUserList(false); // Hide popover after user selection
+      //setShowUserList(false); // Hide popover after user selection
     }
   };
 
@@ -154,6 +154,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
           visible={showUserList && users.length > 0} // Show when user list is available
           interactive={true}
           placement="bottom-start"
+          hideOnClick={false}
           content={
             <ul className={styles["user-list"]}>
               {users.length > 0 ? (
@@ -229,7 +230,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                 //   className={styles["input-field"]}
                 onKeyDown={handleKeyPress}
                 onFocus={handleInputFocus}
-                onBlur={handleInputBlur}
+                // onBlur={handleInputBlur}
                 value={inputValue}
                 onChange={handleInputChange}
                 placeholder="Enter name and email"

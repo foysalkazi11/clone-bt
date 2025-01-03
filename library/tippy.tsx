@@ -64,6 +64,7 @@ export const TippyPopover = ({
       onMount={() => setAriaExpanded(true)}
       onHide={() => setAriaExpanded(false)}
       content={content}
+      disabled={!content}
       {...props}
     >
       {/* Do not remove div , then children doesn't show as popover, many place's implemented for that */}
