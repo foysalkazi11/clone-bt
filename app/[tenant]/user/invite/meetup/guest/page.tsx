@@ -26,6 +26,7 @@ import { z } from "zod";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMeetupContext } from "context/Meetup.context";
+import { useInviteUserUtilityFunction } from "app/[tenant]/user/partials/InviteContainer.component";
 
 const meetupEmailAccessSchema = z.object({
   firstName: z.string().trim().min(1, { message: "First name required" }),
@@ -53,6 +54,12 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
   const isUser = useMemo(() => user?.id, [user?.id]);
   const router = useRouter();
   const { updateUserMeetupStatus } = useMeetupContext();
+  const {
+    renderLoggedInDifferentEmail,
+    // handleDecline,
+    // btnContainer,
+    // acceptBtn,
+  } = useInviteUserUtilityFunction(email, token);
 
   console.log({ searchParams });
 
@@ -130,6 +137,9 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
   const meetupInviteInfo = data?.getAMeetInfoGlobal;
   const meetupInviteMemberInfo =
     data?.getAMeetInfoGlobal.scheduleMeetMembers?.[0];
+  if (user?.email && !isCurrentUser) {
+    return renderLoggedInDifferentEmail(() => window.location.reload());
+  }
 
   return (
     <div className={styles.meetupLandingContainer}>

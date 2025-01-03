@@ -28,7 +28,8 @@ const tokenDefault: TToken = {
 const VerificationPage = ({ params, searchParams }: PageProps) => {
   const { description } = useTenant();
   // const searchParams = useSearchParams();
-  const { email, redirectUrl = "" } = searchParams;
+  const { redirectUrl = "" } = searchParams;
+  const email = searchParams?.email || searchParams?.verifyEmail;
   const router = useRouter();
 
   const { register, handleSubmit } = useForm<TToken>({
