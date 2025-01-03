@@ -1,6 +1,6 @@
 "use client";
 import notification from "library/notification";
-import { AVMeetupType } from "@av-meetup-core/enums";
+import { AVMeetupModeStatus, AVMeetupType } from "@av-meetup-core/enums";
 import { MeetupSubscriptionInput } from "@av-meetup-core/schemas";
 import { AVMeetup } from "@av-meetup-core/types";
 import { MeetupProvider, useMeetup } from "@av-meetup-react/contexts";
@@ -28,6 +28,16 @@ interface IMeetupContext {
     getMeetupById: (id: string) => void;
     currentMeetup: AVMeetup | undefined;
   };
+  pastMeetups: {
+    meetups: AVMeetup[];
+    setMeetups: React.Dispatch<React.SetStateAction<AVMeetup[]>>;
+    // findMeetup: (meetupId: string) => AVMeetup | undefined | null;
+    // handleGetMeetups: () => void;
+    // updateMeetup: (meetup: AVMeetup) => void;
+    // createMeetup: (meetup: AVMeetup) => void;
+    // getMeetupById: (id: string) => void;
+    // currentMeetup: AVMeetup | undefined;
+  };
 }
 const MeetupContext = createContext<IMeetupContext>({
   userMeetupStatus: { isPreviewed: false, isJoined: false },
@@ -43,6 +53,16 @@ const MeetupContext = createContext<IMeetupContext>({
     createMeetup: () => {},
     getMeetupById: () => {},
     currentMeetup: undefined,
+  },
+  pastMeetups: {
+    meetups: [],
+    setMeetups: () => {},
+    // findMeetup: () => null,
+    // handleGetMeetups: () => {},
+    // updateMeetup: () => {},
+    // createMeetup: () => {},
+    // getMeetupById: () => {},
+    // currentMeetup: undefined,
   },
 });
 
@@ -74,6 +94,7 @@ const MeetupContextProvider: React.FC<{
     isJoined: false,
   });
   const [currentMeetups, setCurrentMeetups] = React.useState<AVMeetup[]>([]);
+  const [pastMeetups, setPastMeetups] = React.useState<AVMeetup[]>([]);
 
   const { tenant, meetup, space, room } = useParams();
   const isMeetup = meetup ? meetup !== "meetup" : false;
@@ -96,9 +117,18 @@ const MeetupContextProvider: React.FC<{
           spaceId: space as string,
           type: [AVMeetupType.Meeting, AVMeetupType.ScheduledMeeting],
           roomId: isRoom ? (room as string) : "",
+          status: [AVMeetupModeStatus.Created, AVMeetupModeStatus.Started],
         });
         //AVMeetupType.DMMeet
         setCurrentMeetups(response);
+        // const endMeetupStatus = await service.getMeetups({
+        //   spaceId: space as string,
+        //   type: [AVMeetupType.Meeting, AVMeetupType.ScheduledMeeting],
+        //   roomId: isRoom ? (room as string) : "",
+        //   status: [AVMeetupModeStatus.Closed],
+        // });
+        // setPastMeetups(endMeetupStatus);
+        //console.log({ endMeetupStatus });
       } catch (error: any) {
         notification(
           "error",
@@ -113,7 +143,7 @@ const MeetupContextProvider: React.FC<{
       if (service && id) {
         try {
           const data = await service?.getMeetup(id);
-          console.log("getMeetupById", data);
+          //console.log("getMeetupById", data);
 
           if (data?.id) {
             createMeetup(data);
@@ -144,6 +174,13 @@ const MeetupContextProvider: React.FC<{
         ? preMeetups
         : [meetup, ...preMeetups],
     );
+    if (meetup.status === AVMeetupModeStatus.Closed) {
+      setPastMeetups((preMeetups) =>
+        preMeetups.find((meet) => meet?.id === meetup?.id)
+          ? preMeetups
+          : [meetup, ...preMeetups],
+      );
+    }
     console.log({ createMeetup: meetup });
   };
 
@@ -151,6 +188,11 @@ const MeetupContextProvider: React.FC<{
     setCurrentMeetups((preMeetups) =>
       preMeetups?.filter((meet) => meet?.id !== meetup?.id),
     );
+    if (meetup.status === AVMeetupModeStatus.Closed) {
+      setPastMeetups((preMeetups) =>
+        preMeetups?.filter((meet) => meet?.id !== meetup?.id),
+      );
+    }
     console.log({ removeMeetup: meetup });
   }, []);
 
@@ -160,6 +202,13 @@ const MeetupContextProvider: React.FC<{
         meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
       ),
     );
+    if (meetup.status === AVMeetupModeStatus.Closed) {
+      setPastMeetups((preMeetups) =>
+        preMeetups?.map((meet) =>
+          meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
+        ),
+      );
+    }
     console.log({ updateMeetup: meetup });
 
     // if (meetup?.status === AVMeetupModeStatus.Closed) {
@@ -179,6 +228,13 @@ const MeetupContextProvider: React.FC<{
         meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
       ),
     );
+    if (meetup.status === AVMeetupModeStatus.Closed) {
+      setPastMeetups((preMeetups) =>
+        preMeetups?.map((meet) =>
+          meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
+        ),
+      );
+    }
     console.log({ reminderMeetup: meetup });
   };
 
@@ -272,6 +328,10 @@ const MeetupContextProvider: React.FC<{
           createMeetup,
           getMeetupById,
           currentMeetup,
+        },
+        pastMeetups: {
+          meetups: pastMeetups,
+          setMeetups: setPastMeetups,
         },
       }}
     >

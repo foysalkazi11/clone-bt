@@ -1389,6 +1389,7 @@ export enum MeetActiveStatus {
 export type MeetFilterInput = {
   meetStatus: MeetStatusEnum;
   meetupType: MeetupTypeEnum;
+  userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type MeetForStreamInput = {
@@ -5474,6 +5475,36 @@ export type GetAMeetInfoByCodeQuery = {
     _id?: string | null;
     name?: string | null;
   };
+};
+
+export type GetMeetUpListQueryVariables = Exact<{
+  input: GetMeetUpsInput;
+}>;
+
+export type GetMeetUpListQuery = {
+  __typename?: "Query";
+  getMeetUpList: Array<{
+    __typename?: "BasicMeetup";
+    _id?: string | null;
+    meetId?: string | null;
+    startedTime?: any | null;
+    description?: string | null;
+    name?: string | null;
+    meetupType?: MeetupTypeEnum | null;
+    meetStatus?: MeetStatusEnum | null;
+    meetNowEndTime?: any | null;
+    slug?: string | null;
+    createdAt?: any | null;
+    messageId?: string | null;
+    participants?: Array<{
+      __typename?: "Member";
+      _id: string;
+      displayName?: string | null;
+      firstName?: string | null;
+      image?: string | null;
+      lastName?: string | null;
+    }> | null;
+  }>;
 };
 
 export type MentionFragment = {
@@ -20168,6 +20199,93 @@ export const GetAMeetInfoByCodeDocument = {
   GetAMeetInfoByCodeQuery,
   GetAMeetInfoByCodeQueryVariables
 >;
+export const GetMeetUpListDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetMeetUpList" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetMeetUpsInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getMeetUpList" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "meetId" } },
+                { kind: "Field", name: { kind: "Name", value: "startedTime" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "participants" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "meetupType" } },
+                { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetNowEndTime" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+                { kind: "Field", name: { kind: "Name", value: "messageId" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetMeetUpListQuery, GetMeetUpListQueryVariables>;
 export const MentionsDocument = {
   kind: "Document",
   definitions: [
