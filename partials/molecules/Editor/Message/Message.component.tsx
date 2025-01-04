@@ -225,7 +225,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       },
       autofocus: false,
       onUpdate: ({ editor }) => {
-        console.log(editor.getJSON());
+        //console.log(editor.getJSON());
         onSaveText(editor);
       },
     });
@@ -248,13 +248,13 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
     });
 
     const submitBtnRef = useRef<HTMLButtonElement>(null);
-    useEffect(() => {
-      if (!editor?.isFocused && editor?.isEmpty && submitBtnRef.current) {
-        submitBtnRef.current.style.top = `${10}px`;
-      } else if (editor?.isFocused && submitBtnRef.current) {
-        submitBtnRef.current.style.top = `${height + 10}px`;
-      }
-    }, [editor?.isEmpty, editor?.isFocused, height]);
+    // useEffect(() => {
+    //   if (!editor?.isFocused && editor?.isEmpty && submitBtnRef.current) {
+    //     submitBtnRef.current.style.top = `${10}px`;
+    //   } else if (editor?.isFocused && submitBtnRef.current) {
+    //     submitBtnRef.current.style.top = `${height + 10}px`;
+    //   }
+    // }, [editor?.isEmpty, editor?.isFocused, height]);
 
     const onEnterPress = (e: React.KeyboardEvent<HTMLDivElement>) => {
       /**
@@ -321,7 +321,6 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
           >
             <FontAwesomeIcon icon={faDash} size="xl" />
           </div>
-
           <EditorContent
             id={id}
             data-testid={id}
@@ -350,10 +349,14 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
               />
             ))}
           </section>
+
           <div
-            className={`${styles.toolbar} ${isMd && styles.toolbar__hideToolbar} ${
-              isMd && editor.isFocused && styles.toolbar__isFocused
-            }`}
+            // className={`${styles.toolbar} ${isMd && styles.toolbar__hideToolbar} ${
+            //   isMd && editor.isFocused && styles.toolbar__isFocused
+            // }`}
+            className={`${styles.toolbar} 
+          
+            `}
           >
             <div className={styles.toolbar__btns}>
               <Tippy content="Enter">
@@ -429,29 +432,31 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
               <LinkTool editor={editor} />
               <FileTool onContentsUpload={onContentsUpload} />
             </div>
-            {!isMd && (
-              <SubmitButton
-                className={`${styles.toolbar__send}`}
-                onClick={onSubmit}
-                ref={null}
-                loading={loading}
-              />
-            )}
+
+            <SubmitButton
+              className={`${styles.toolbar__send}`}
+              onClick={onSubmit}
+              ref={null}
+              loading={loading}
+            />
           </div>
-          {isMd && (
+          {/* {isMd && (
             <SubmitButton
               className={`${styles.fakeSentBut}`}
               onClick={onSubmit}
               ref={submitBtnRef}
               loading={loading}
             />
-          )}
+          )} */}
         </div>
         <div
+          // className={`${styles.editorPaddingBoxWhenFixed} ${isMd && styles.editorPaddingBoxWhenFixed__isMobile} ${
+          //   isMd &&
+          //   editor.isFocused &&
+          //   styles.editorPaddingBoxWhenFixed__isFocused
+          // }`}
           className={`${styles.editorPaddingBoxWhenFixed} ${isMd && styles.editorPaddingBoxWhenFixed__isMobile} ${
-            isMd &&
-            editor.isFocused &&
-            styles.editorPaddingBoxWhenFixed__isFocused
+            isMd && styles.editorPaddingBoxWhenFixed__isFocused
           }`}
         />
       </Fragment>
