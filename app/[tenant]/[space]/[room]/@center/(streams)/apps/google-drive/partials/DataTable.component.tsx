@@ -75,7 +75,7 @@ const DataTable = ({ files }: DataTableProps) => {
       const account = searchParams.get("email");
       if (!account) return;
       try {
-        const file = await getFile(fileId, { token, account });
+        const file = await getFile(fileId, { token, account, tenant });
 
         await addToShelf({
           variables: {
@@ -113,7 +113,7 @@ const DataTable = ({ files }: DataTableProps) => {
       if (!account) return;
 
       try {
-        const file = await getFile(fileId, { token, account });
+        const file = await getFile(fileId, { token, account, tenant });
         const content = generateMessageOfLink(file.url);
 
         await addToStream({
