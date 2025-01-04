@@ -10,7 +10,7 @@ const Hero = () => {
     <div
       className={styles.hero}
       style={{
-        backgroundImage: `url(${getTenantImage("banner", id)})`,
+        backgroundImage: `url(${getTenantImage("banner", id, { domain: true })})`,
       }}
     ></div>
   );

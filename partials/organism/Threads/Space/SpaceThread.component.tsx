@@ -239,7 +239,7 @@ const SpaceThread = ({
   const banner = React.useMemo(() => {
     let url = "";
     if (isHome) {
-      url = getTenantImage("hub", tenant);
+      url = getTenantImage("hub", tenant, { domain: true });
     } else if (!isHome && id && !isRoom) {
       url = space.banner || "";
     } else if (isRoom) {

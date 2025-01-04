@@ -49,8 +49,8 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
   } catch (err: any) {
     error = err.message;
   } finally {
-    // if (!workspace || !page) loading = true;
-    // else loading = false;
+    if (!workspace || !page) loading = true;
+    else loading = false;
   }
   return (
     <Fragment>
