@@ -208,3 +208,27 @@ query GetAMeetInfoByCode($code: String!) {
   }
 }
 `);
+export const GET_MEETUP_LIST = gql(`
+query GetMeetUpList($input: GetMeetUpsInput!) {
+  getMeetUpList(input: $input) {
+    _id
+      meetId
+     startedTime
+      participants {
+        _id
+        displayName
+        firstName
+        image
+        lastName
+      }
+      description
+      name
+      meetupType
+      meetStatus
+      meetNowEndTime
+      slug
+      createdAt
+      messageId
+  }
+}
+`);

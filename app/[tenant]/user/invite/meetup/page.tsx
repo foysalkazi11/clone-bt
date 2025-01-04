@@ -47,7 +47,7 @@ const MeetupLanding = ({ searchParams, params }: PageProps) => {
         joinStatus: MeetingJoinStatusEnum.Yes,
       },
     },
-    skip: !isCurrentUser || !meetupId || !email,
+    skip: !meetupId || !email,
     fetchPolicy: "cache-and-network",
   });
   const [updateScheduleMeetingStatus, { loading: updateStatusLoading }] =
@@ -98,18 +98,18 @@ const MeetupLanding = ({ searchParams, params }: PageProps) => {
     }
   }, [data?.getAMeetInfoGlobal.scheduleMeetMembers]);
 
-  if (!isUser) {
-    return (
-      <InviteContainer>
-        {btnContainer(
-          tenantLoginWithRedirectLink,
-          false,
-          `You are not logged in. Do you want to log in?`,
-          "Login",
-        )}
-      </InviteContainer>
-    );
-  }
+  // if (!isUser) {
+  //   return (
+  //     <InviteContainer>
+  //       {btnContainer(
+  //         tenantLoginWithRedirectLink,
+  //         false,
+  //         `You are not logged in. Do you want to log in?`,
+  //         "Login",
+  //       )}
+  //     </InviteContainer>
+  //   );
+  // }
 
   if (user?.email && !isCurrentUser) {
     return renderLoggedInDifferentEmail(() => window.location.reload());
