@@ -53,7 +53,7 @@ const FileTool = (props: FileToolProps) => {
 
 export default FileTool;
 
-function getMediaType(fileType: string) {
+export function getMediaType(fileType: string) {
   if (fileType.startsWith("image")) {
     return MediaTypeEnum.Image;
   }
@@ -66,8 +66,9 @@ function getMediaType(fileType: string) {
   return MediaTypeEnum.File;
 }
 
-export const useContents = () => {
+export const useContents = (id?: string) => {
   const [contents, setContents] = useState<ContentFragment[]>([]);
+  console.log("Hello COntents from Editor: " + id);
   const onContentsUpload = async (files: FileList | null) => {
     if (!files) return;
     for (let i = 0; i < files.length; i++) {

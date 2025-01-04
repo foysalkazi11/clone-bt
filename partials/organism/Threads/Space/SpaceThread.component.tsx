@@ -324,6 +324,8 @@ const SpaceThread = ({
 
       <div className={`${styles.feed__editor}`}>
         <MessageForm
+          id="Editor"
+          key="Thread"
           ref={editorRef}
           draftKeys={[tenant, space.slug, roomSlug]}
           placeholder={`Message ${roomName || space.name} `}

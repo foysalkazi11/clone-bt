@@ -113,7 +113,7 @@ const Settings = (
   const { users, setUsers, _id, name, slug } = props;
 
   const { space, room, profile } = useParams<Params>();
-  const { id, token } = useUser();
+  const { id, token, tenant } = useUser();
   const onInstallApp = useInstallApps((account) => {
     setUsers((prev) => [...prev, account]);
   });
@@ -124,6 +124,7 @@ const Settings = (
     await addons.delete("/app/account", {
       headers: {
         Authorization: token,
+        Tenant: tenant,
       },
       data: {
         userId: id,

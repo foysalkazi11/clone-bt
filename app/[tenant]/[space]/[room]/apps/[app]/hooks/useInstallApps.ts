@@ -49,7 +49,10 @@ const useInstallApps = (onInstall?: (app: Account) => void) => {
       // Construct the window features string
       const features = `width=${width},height=${height},top=${top},left=${left}`;
 
-      if (app.id) sessionStorage.setItem("appSettingId", app.id);
+      if (app.id) {
+        sessionStorage.setItem("appTenantId", tenant);
+        sessionStorage.setItem("appSettingId", app.id);
+      }
 
       const title = app.name;
       const popupWindow = window.open(url, title, features);

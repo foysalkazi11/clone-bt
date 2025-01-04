@@ -13,11 +13,12 @@ export interface MediaFile {
 
 const getFile = async (
   fileId: string,
-  headers: { token: string; account: string },
+  headers: { token: string; tenant: string; account: string },
 ) => {
   const { data } = await addons.get(`/google-drive/files/${fileId}`, {
     headers: {
       Authorization: headers.token,
+      Tenant: headers.tenant,
       "x-service-account-id": headers.account,
     },
   });

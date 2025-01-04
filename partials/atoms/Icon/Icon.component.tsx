@@ -42,7 +42,7 @@ interface IconProps
   /** If the Icon is an image element, then we need to pass it as children */
   children?: React.ReactNode;
   // handle onClick function
-  onClick?: () => void;
+  onClick?: (e: React.MouseEvent) => void;
 }
 
 function Icon(props: IconProps): JSX.Element {

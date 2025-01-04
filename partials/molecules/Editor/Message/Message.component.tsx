@@ -25,6 +25,7 @@ import React, {
   forwardRef,
   useEffect,
   useRef,
+  useState,
 } from "react";
 import { Plugin, PluginKey } from "prosemirror-state";
 
@@ -41,7 +42,7 @@ import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
 import { useSpace } from "context/Space.context";
 import parseLink from "./utils/parseLink";
 import parseMentions from "./utils/parseMentions";
-import FileTool, { useContents } from "./partials/File";
+import FileTool, { getMediaType, useContents } from "./partials/File";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useEditorHandler, { EditorRef } from "./hooks/useEditor";
@@ -56,6 +57,7 @@ import { GET_CONTENT_BY_ID } from "@graphql/contents.graphql";
 import useMessageDraft from "./hooks/useMessageDraft";
 import parsePrivateMessages from "./utils/parsePrivateMessages";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import { uploadFile } from "utils/image/uploadFile";
 
 export interface MessageContent {
   content: string;
@@ -67,6 +69,7 @@ export interface MessageContent {
   plainContent: string;
 }
 interface DocumentEditorProps {
+  id?: string;
   draftKeys?: string[];
   placeholder?: string;
   onClick: (content: MessageContent, editId: string) => void;
@@ -79,14 +82,37 @@ const PrivateMention = Mention.extend({ name: "PrivateMessage" });
 
 const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
   (props, ref) => {
-    const { draftKeys, onClick, placeholder, loading = false } = props;
+    const { id, draftKeys, onClick, placeholder, loading = false } = props;
     const searchParams = useSearchParams();
     const contentId =
       searchParams.get(SearchParams.MESSAGE_SHARE_POINTER) ?? "";
 
     const { id: space } = useSpace();
 
-    const { contents, setContents, onContentsUpload } = useContents();
+    // const { contents, setContents, onContentsUpload } = useContents(id);
+    const [contents, setContents] = useState<ContentFragment[]>([]);
+    const onContentsUpload = async (files: FileList | null) => {
+      if (!files) return;
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const [name, ...extension] = file.name.split(".");
+        const data = await uploadFile({ file: files[i] });
+        setContents((prev) => [
+          ...prev,
+          {
+            _id: data.fileId,
+            name,
+            image: data.thumbnail,
+            url: data.url,
+            loading: true,
+            type: extension.pop(),
+            mediaType: getMediaType(file.type),
+            // size: `` + file.size,
+          },
+        ]);
+      }
+    };
+
     useQuery(GET_CONTENT_BY_ID, {
       variables: {
         mediaId: contentId,
@@ -118,9 +144,9 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
 
     const draftKey = draftKeys?.join(":");
     const storedText =
-    typeof window !== "undefined" && draftKeys?.length
-      ? localStorage.getItem("tiptap:" + draftKey)
-      : "";
+      typeof window !== "undefined" && draftKeys?.length
+        ? localStorage.getItem("tiptap:" + draftKey)
+        : "";
     const editor = useEditor({
       content: storedText ? JSON.parse(storedText) : "",
       extensions: [
@@ -297,7 +323,8 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
           </div>
 
           <EditorContent
-            data-testid="editor"
+            id={id}
+            data-testid={id}
             editor={editor}
             // Adjusting the height based on the availability of images
             style={{

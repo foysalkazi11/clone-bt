@@ -62,6 +62,7 @@ const Header = ({ pageId, workspace }: HeaderProps) => {
     const { data } = await addons.get(`/notion/page/${pageId}`, {
       headers: {
         Authorization: token,
+        Tenant: tenant,
         "x-service-account-id": workspace,
       },
     });

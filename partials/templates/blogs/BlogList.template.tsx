@@ -354,7 +354,7 @@ const BlogView = (
           </h2>
         </button>
         {/* <p>{description}</p> */}
-        <div className={`${styles[`${blogView}__footer`]}`}>
+        <footer className={`${styles[`${blogView}__footer`]}`}>
           <div className="flex ai-center gap-10">
             <Avatar
               src={getAvatarPath(tenantSlug, author._id, { domain: true })}
@@ -366,14 +366,17 @@ const BlogView = (
             <Icon
               className="pointer"
               icon={faCommentLines}
-              onClick={() => router.push(blogCommentsRoute)}
+              onClick={(e) => {
+                router.push(blogCommentsRoute);
+                e.stopPropagation();
+              }}
             />
 
             <Menu items={menuItems}>
               <Icon icon={faEllipsisV} />
             </Menu>
           </div>
-        </div>
+        </footer>
       </div>
     </article>
   );

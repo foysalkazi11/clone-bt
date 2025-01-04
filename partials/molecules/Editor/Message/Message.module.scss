@@ -176,27 +176,27 @@
 }
 
 .link {
-  position: relative;
+  // position: relative;
+
   &__options {
-    position: absolute;
     display: flex;
-    background-color: var(--background, #f8f8f8);
-    box-shadow: 0 2px 6px 2px rgba(60, 64, 67, 0.15);
-    bottom: 110%;
-    left: 0%;
-    padding: 5px;
-    z-index: 1;
+    padding: 5px 0;
+    // background-color: var(--background, #f8f8f8);
+    // box-shadow: 0 2px 6px 2px rgba(60, 64, 67, 0.15);
+    // bottom: 110%;
+    // left: 0%;
+    // padding: 5px;
+    // z-index: 1;
     & > *:not(:last-child) {
       margin-right: 5px;
     }
     > button {
-      background-color: #e5e5e5;
+      background-color: var(--primary-light-10);
     }
   }
   &__field {
-    background-color: #f7f7f7;
-    border: 1px solid #c5c4c4;
-    padding: 5px;
+    background-color: var(--background);
+    border: 1px solid var(--border);
     width: 25rem;
     &:focus {
       outline: none;

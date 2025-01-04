@@ -36,6 +36,7 @@ import ResizableImageExtension from "@atomic/molecules/Editor/Document/partials/
 
 interface BlogDetailsProps {
   params: {
+    tenant: string;
     blogId: string;
     actionType: "edit" | "create";
   };
@@ -50,7 +51,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
 
   const { id: space } = useSpace();
   const { slug: roomId } = useRoom();
-  const { name, image } = useUser();
+  const { name, id } = useUser();
   const navigator = useNavigation();
 
   const [title, setTitle] = useState("");
@@ -214,15 +215,19 @@ const BlogEditor = (props: BlogDetailsProps) => {
           />
           <div className={styles.editor__info}>
             <Avatar
-              src={getAvatarPath("blending", blog?.author._id!, {
-                domain: true,
-              })}
+              src={getAvatarPath(
+                params.tenant,
+                isEdit ? blog?.author._id! : id,
+                {
+                  domain: true,
+                },
+              )}
               size="3.5rem"
               className="mr-10"
             />
             <div>
               <h4>{isEdit ? getUserName(blog?.author) : name}</h4>
-              <p>{convertToRelativeTime(blog?.createdAt)}</p>
+              {isEdit && <p>{convertToRelativeTime(blog?.createdAt)}</p>}
             </div>
           </div>
         </div>

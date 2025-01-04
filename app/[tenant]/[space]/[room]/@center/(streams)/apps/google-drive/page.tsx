@@ -31,7 +31,7 @@ const GoogleDrive = ({ searchParams }: GoogleDriveProps) => {
   const [breadcrumbs, setBreadcrumbs] = useState([]);
 
   useEffect(() => {
-    if (!folder || !token || !email) return;
+    if (!folder || !token || !email || !tenant) return;
     addons
       .get(`google-drive/folders/${folder}?queryType=files&rootName=home`, {
         headers: {

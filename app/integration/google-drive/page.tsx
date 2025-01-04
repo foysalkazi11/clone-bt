@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import React, { useEffect } from "react";
 
 const GoogleDriveIntegration = () => {
-  const { token } = useUser();
+  const { token, tenant } = useUser();
   const searchParams = useSearchParams();
   const code = searchParams.get("code");
   useEffect(() => {
@@ -21,6 +21,7 @@ const GoogleDriveIntegration = () => {
           {
             headers: {
               Authorization: token,
+              Tenant: sessionStorage.getItem("appTenantId"),
             },
           },
         );

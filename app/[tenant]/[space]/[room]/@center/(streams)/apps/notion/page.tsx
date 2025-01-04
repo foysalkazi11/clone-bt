@@ -16,6 +16,7 @@ import { addons } from "library/axios";
 import { useUser } from "context/Auth.context";
 import Header from "./partials/Header";
 import ErrorDoc from "./partials/Error";
+import getUser from "utils/server/getUser";
 
 interface NotionEmbedProps {
   searchParams: {
@@ -25,8 +26,10 @@ interface NotionEmbedProps {
 }
 const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
   const { workspace, page } = searchParams;
-  const headersList = headers();
-  const token = headersList.get("token");
+  const { tenant, token } = getUser();
+  // const headersList = headers();
+  // const token = headersList.get("token");
+  // const tenant = headersList.get("x-tenant-id");
 
   let recordMap = null;
   let error: string | null = null;
@@ -36,6 +39,7 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
     const data = await addons.get("/notion/token", {
       headers: {
         Authorization: token,
+        Tenant: tenant,
         "x-service-account-id": workspace,
       },
     });
@@ -45,7 +49,8 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
   } catch (err: any) {
     error = err.message;
   } finally {
-    loading = false;
+    // if (!workspace || !page) loading = true;
+    // else loading = false;
   }
   return (
     <Fragment>
