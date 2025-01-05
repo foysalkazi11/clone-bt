@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useCallback, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 
 import { JoinPeekResponse } from "@av-meetup-core/schemas/mutations/join-peek.graphql";
 import { MeetupService } from "@av-meetup-core/services";
@@ -15,7 +15,14 @@ interface Props {
 }
 
 function PeekProvider({ children, token, tenantId }: Props) {
-  const meetupService = new MeetupService(token, tenantId);
+  const meetupService = useMemo(() => {
+    return new MeetupService();
+  }, []);
+
+  useEffect(() => {
+    meetupService.update(token, tenantId);
+  }, [meetupService, tenantId, token]);
+
   const [room, setRoom] = useState<Room | null>(null);
   const [remoteParticipants, setRemoteParticipants] = useState<
     RemoteParticipant[]

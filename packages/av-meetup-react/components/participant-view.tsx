@@ -28,6 +28,7 @@ interface Props
   containerStyle?: CSSProperties;
   containerClassName?: string;
   noVideoOverlay?: ReactNode;
+  peek?: boolean;
 }
 
 export function ParticipantView(props: PropsWithChildren<Props>) {
@@ -48,7 +49,7 @@ export function ParticipantView(props: PropsWithChildren<Props>) {
             audioTrack={state.audioTrack}
             id={props.id}
             style={{ display: "none" }}
-            muted={props.muted}
+            muted={props.muted ?? props.peek ?? false}
             autoPlay={props.autoPlay}
             playsInline={props.playsInline}
           />
@@ -66,7 +67,7 @@ export function ParticipantView(props: PropsWithChildren<Props>) {
           playsInline={props.playsInline}
           width={props.width}
           height={props.height}
-          muted={props.muted || state.isLocal}
+          muted={props.peek ?? (props.muted || state.isLocal)}
         />
       )}
 
