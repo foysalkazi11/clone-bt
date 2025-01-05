@@ -50,10 +50,18 @@ import {
   GetMeetupVariables,
   GetParticipantResponse,
   GetParticipantVariables,
+  GuestJoinMeetupInput,
+  GuestJoinPeekInput,
   JOIN_MEETUP,
+  JOIN_MEETUP_AS_GUEST,
   JOIN_PEEK,
+  JOIN_PEEK_AS_GUEST,
+  JoinMeetupGuestResponse,
+  JoinMeetupGuestVariables,
   JoinMeetupResponse,
   JoinMeetupVariables,
+  JoinPeekGuestResponse,
+  JoinPeekGuestVariables,
   JoinPeekResponse,
   JoinPeekVariables,
   KICK_PARTICIPANT,
@@ -188,6 +196,47 @@ export class MeetupService {
 
       if (response.data) {
         return response.data.joinPeek;
+      }
+      throw response.errors;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async joinMeetupAsGuest(
+    data: GuestJoinMeetupInput,
+  ): Promise<JoinMeetupGuestResponse["joinMeetupAsGuest"]> {
+    try {
+      const response = await this.client.mutate<
+        JoinMeetupGuestResponse,
+        JoinMeetupGuestVariables
+      >({
+        mutation: JOIN_MEETUP_AS_GUEST,
+        variables: { data },
+      });
+      if (response.data) {
+        return response.data.joinMeetupAsGuest;
+      }
+      throw response.errors;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async joinPeekAsGuest(
+    data: GuestJoinPeekInput,
+  ): Promise<JoinPeekGuestResponse["joinPeekAsGuest"]> {
+    try {
+      const response = await this.client.mutate<
+        JoinPeekGuestResponse,
+        JoinPeekGuestVariables
+      >({
+        mutation: JOIN_PEEK_AS_GUEST,
+        variables: { data },
+      });
+
+      if (response.data) {
+        return response.data.joinPeekAsGuest;
       }
       throw response.errors;
     } catch (error) {
