@@ -104,6 +104,11 @@ import {
 } from "../schemas";
 import { WebSocketLink } from "@apollo/client/link/ws";
 import { getMainDefinition } from "@apollo/client/utilities";
+import {
+  RE_SCHEDULE_MEETUP,
+  ReScheduleMeetupResponse,
+  ReScheduleMeetupVariables,
+} from "@av-meetup-core/schemas/mutations/re-schedule-meetup.graphql";
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
@@ -269,6 +274,24 @@ export class MeetupService {
         variables: { id },
       });
       return response.data!.deleteMeetup;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async reScheduleMeetup(
+    id: string,
+    data: MeetupUpdateInput,
+  ): Promise<AVMeetup> {
+    try {
+      const response = await this.client.mutate<
+        ReScheduleMeetupResponse,
+        ReScheduleMeetupVariables
+      >({
+        mutation: RE_SCHEDULE_MEETUP,
+        variables: { id, data },
+      });
+      return response.data!.reScheduleMeetup;
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }
