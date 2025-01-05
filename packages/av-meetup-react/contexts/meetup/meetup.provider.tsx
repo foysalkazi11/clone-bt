@@ -142,6 +142,13 @@ export class MeetupProvider extends Component<
     meetupEndObserver: this.meetupEndStatus$.asObservable(),
   };
 
+  get isPaused() {
+    return (
+      this.state.externalState.isPreviewActive ||
+      !this.state.externalState.isActive
+    );
+  }
+
   get room() {
     return this.state.externalState.room;
   }
@@ -1193,6 +1200,9 @@ export class MeetupProvider extends Component<
 
   async enableCamera() {
     return navigator.locks.request(this.lockKey, async () => {
+      if (this.isPaused) {
+        return;
+      }
       const participantSession = this.storage.getItem("session-state");
       const videoInputDevices = await Room.getLocalDevices("videoinput", true);
       const videoDevice = videoInputDevices[0];
@@ -1236,6 +1246,9 @@ export class MeetupProvider extends Component<
 
   async disableCamera() {
     return navigator.locks.request(this.lockKey, async () => {
+      if (this.isPaused) {
+        return;
+      }
       const { room, localTracks } = this.state.externalState;
       if (!room) return;
       for (const track of localTracks) {
@@ -1262,6 +1275,9 @@ export class MeetupProvider extends Component<
 
   async enableMicrophone() {
     return navigator.locks.request(this.lockKey, async () => {
+      if (this.isPaused) {
+        return;
+      }
       const participantSession = this.storage.getItem("session-state");
 
       const { room, localTracks } = this.state.externalState;
@@ -1304,6 +1320,9 @@ export class MeetupProvider extends Component<
 
   async disableMicrophone() {
     return navigator.locks.request(this.lockKey, async () => {
+      if (this.isPaused) {
+        return;
+      }
       const { room, localTracks } = this.state.externalState;
       if (!room) return;
       for (const track of localTracks) {
