@@ -11,7 +11,7 @@ import getImage from "utils/image/getImage";
 import { useMutation, useQuery } from "@apollo/client";
 import { EDIT_TENANT, GET_TENANT } from "@graphql/tenant.graphql";
 import { uploadImageByPath } from "utils/image/uploadImage";
-import imagePaths from "configs/images";
+import imagePaths, { getTenantImage } from "configs/images";
 import { toastSuccess } from "library/toast";
 import SaveButton from "@atomic/atoms/Button/Save.component";
 import { HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
@@ -24,6 +24,7 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 import useNavigation from "hooks/useNavigation";
+import { useTenant } from "context/Tenant.context";
 
 const tenantSchema = z.object({
   tenantName: z.string(),
@@ -37,11 +38,12 @@ const tenantDefault: TTenant = {
   tenantName: "",
   description: "",
   replyToEmail: "",
-  primaryColor: "#fe5d1f",
-  secondaryColor: "#28c397",
+  primaryColor: "",
+  secondaryColor: "",
 };
 
 const TenantProfile = ({ params }: PageProps) => {
+  const { tenant } = params;
   const router = useRouter();
   const methods = useForm<TTenant>({
     resolver: zodResolver(tenantSchema),
@@ -50,6 +52,7 @@ const TenantProfile = ({ params }: PageProps) => {
 
   useQuery(GET_TENANT, {
     variables: { tenantId: params.tenant },
+    fetchPolicy: "network-only",
     onCompleted: (data) => {
       const tenant = data.getATenantByTenantId;
       if (!tenant) return;
@@ -68,7 +71,8 @@ const TenantProfile = ({ params }: PageProps) => {
 
   const [editTenant, { loading }] = useMutation(EDIT_TENANT, {
     onCompleted: () => {
-      router.refresh();
+      window.location.reload();
+      toastSuccess("Successfully updated the tenant");
     },
   });
 
@@ -81,7 +85,7 @@ const TenantProfile = ({ params }: PageProps) => {
     if (logo instanceof File) {
       const { data } = await uploadImageByPath(
         logo,
-        imagePaths.tenant.logo(params.tenant),
+        getTenantImage("logo", tenant, { version: false }),
         { maxWidthOrHeight: 200 },
       );
       logoUrl = data?.data?.image;
@@ -90,7 +94,7 @@ const TenantProfile = ({ params }: PageProps) => {
     if (banner instanceof File) {
       const { data } = await uploadImageByPath(
         banner,
-        imagePaths.tenant.banner(params.tenant),
+        getTenantImage("banner", tenant, { version: false }),
         { maxSizeMB: 1 },
       );
       bannerUrl = data?.data?.image;
@@ -99,7 +103,7 @@ const TenantProfile = ({ params }: PageProps) => {
     if (hubCover instanceof File) {
       const { data } = await uploadImageByPath(
         hubCover,
-        imagePaths.tenant.hubCover(params.tenant),
+        getTenantImage("hub", tenant, { version: false }),
         { maxSizeMB: 1 },
       );
       hubCoverUrl = data?.data?.image;
@@ -120,7 +124,6 @@ const TenantProfile = ({ params }: PageProps) => {
         },
       },
     });
-    toastSuccess("Successfully updated the tenant");
     // document.documentElement.style.setProperty('--primary-color', data.primaryColor);
     // document.documentElement.style.setProperty('--secondary-color', data.secondaryColor);
   };

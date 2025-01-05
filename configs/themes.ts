@@ -14,7 +14,7 @@ export const theme = {
     dark: "var(--foreground-dark)",
   },
   status: {
-    [InviteStatusType.Accepted]: "var(--color-default)",
+    [InviteStatusType.Accepted]: "var(--color-accepted)",
     [InviteStatusType.Pending]: "var(--color-pending)",
     [InviteStatusType.Rejected]: "var(--color-rejected)",
     default: "var(--color-default)",

@@ -12,7 +12,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useParams } from "next/navigation";
 import { useMeetup } from "@av-meetup-react/contexts";
 import { CreateMeetupInput, MeetupUpdateInput } from "@av-meetup-core/types";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
 import { MEETUP_NOW_INVITES, MeetupNowInvitesType } from "data/spaces";
@@ -80,10 +80,12 @@ const CreateMeetupNow = ({
   const handleUpdateMeetupStream = useUpdateMeetStream();
   const handleCreateMeetupForStream = useToCreateNewMeetupForStream();
   const { currentMeetups } = useMeetupContext();
+  // const { currentMeetup } = currentMeetups;
   const currentMeetup = React.useMemo(
     () => currentMeetups?.findMeetup(editMeetupId),
     [currentMeetups, editMeetupId],
   );
+  console.log({ currentMeetup });
 
   const handleChangePanel = () => {
     updateEditMeetupId("");
@@ -94,7 +96,6 @@ const CreateMeetupNow = ({
     defaultValues: defaultMeetupDetails,
     resolver: zodResolver(meetupDetailsSchema),
   });
-  // console.log({ currentMeetup });
 
   //Update default values based on currentMeetup
   React.useEffect(() => {

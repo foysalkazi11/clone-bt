@@ -8,7 +8,6 @@ import Button from "@atomic/atoms/Button/Button.component";
 import { useOnActivityStatusChange } from "@av-meetup-react/hooks";
 import useCountdown from "hooks/interface/useCountdown";
 import useJoinMeetup from "../hooks/useJoinMeetup";
-import playSound from "utils/playSound";
 import AudioPlay from "@atomic/atoms/Audio/AudioPlay.component";
 
 const IdleReminder = () => {
@@ -100,7 +99,12 @@ const IdleReminder = () => {
           </div>
 
           <div className="d-flex ai-center jc-center gap-40">
-            <Button variant="outlined" butSize="sm" onClick={handleRedirect}>
+            <Button
+              variant="text"
+              butSize="sm"
+              onClick={handleRedirect}
+              color="default"
+            >
               Leave
             </Button>
             <Button variant="contained" butSize="sm" onClick={hideModal}>

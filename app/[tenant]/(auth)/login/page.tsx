@@ -45,6 +45,7 @@ const LoginPage = ({ params }: PageProps) => {
   const searchParams = useSearchParams();
   const loginEmail = searchParams.get("loginEmail");
   const redirectUrl = searchParams.get("redirectUrl");
+  // const { signupEmail, redirectUrl = "" } = searchParams;
 
   const { register, handleSubmit, setValue, getValues } = useForm<TLogin>({
     resolver: zodResolver(loginSchema),
@@ -102,6 +103,7 @@ const LoginPage = ({ params }: PageProps) => {
       await signOut();
       await signIn(data.email, data.password, onSuccess, onError);
     } catch (error: any) {
+      console.log("sing in error", error);
       toastError(error.message, {
         autoClose: 10000,
       });
@@ -109,6 +111,26 @@ const LoginPage = ({ params }: PageProps) => {
       setSigningIn(false);
     }
   };
+
+  const addQueryParam = (url: string, key: string, value: string) => {
+    const separator = url.includes("?") ? "&" : "?";
+    return `${url}${separator}${key}=${value}`;
+  };
+
+  const signUpRedirect = React.useMemo(() => {
+    let redirectLink = `/${params.tenant}/signup`;
+    if (redirectUrl) {
+      redirectLink = addQueryParam(
+        redirectLink,
+        "redirectUrl",
+        encodeURIComponent(redirectUrl),
+      );
+    }
+    if (loginEmail) {
+      redirectLink = addQueryParam(redirectLink, "signupEmail", loginEmail);
+    }
+    return redirectLink;
+  }, [loginEmail, params.tenant, redirectUrl]);
 
   useEffect(() => {
     if (loginEmail) {
@@ -149,21 +171,37 @@ const LoginPage = ({ params }: PageProps) => {
         <p className={styles.auth__divider}>or</p>
         <div className={styles.auth__social}>
           <IconButton variant="white" onClick={() => oAuthLogin("Google")}>
-            <img src="/social/google.svg" alt="Icons" height="25px" />
+            <img
+              src="/assets/images/social/google.svg"
+              alt="Icons"
+              height="25px"
+            />
           </IconButton>
           <IconButton variant="white" onClick={() => oAuthLogin("Facebook")}>
-            <img src="/social/facebook.svg" alt="Icons" height="25px" />
+            <img
+              src="/assets/images/social/facebook.svg"
+              alt="Icons"
+              height="25px"
+            />
           </IconButton>
           <IconButton variant="white">
-            <img src="/social/twitter.svg" alt="Icons" height="25px" />
+            <img
+              src="/assets/images/social/twitter.svg"
+              alt="Icons"
+              height="25px"
+            />
           </IconButton>
           <IconButton variant="white" onClick={() => oAuthLogin("Apple")}>
-            <img src="/social/apple.svg" alt="Icons" height="25px" />
+            <img
+              src="/assets/images/social/apple.svg"
+              alt="Icons"
+              height="25px"
+            />
           </IconButton>
         </div>
         <p className={styles.auth__suggestion}>
           Don&apos;t already have an account?{" "}
-          <Link href={`/${params.tenant}/signup`}>Sign Up</Link>
+          <Link href={signUpRedirect}>Sign Up</Link>
         </p>
       </main>
     </section>

@@ -1,27 +1,35 @@
-import notification from "@atomic/atoms/Notification.component";
-import Invite from "@atomic/organism/invite/Invite.component";
-import { UseData } from "@atomic/organism/invite/InviteUser/InviteUser.component";
+import notification from "library/notification";
+import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
+import InviteUser, {
+  UseData,
+} from "@atomic/organism/invite/InviteUser/InviteUser.component";
 import {
-  InviteInputData,
   InviteInput,
-  InputMaybe,
-  RoleType,
   InviteType,
   NewInviteInput,
+  RoleType,
 } from "@type/graphql";
 import { useRoom } from "context/Room.context";
-import { SPACE_USER_TYPE } from "data/users";
 import useInviteUser from "hooks/api/useInviteUser";
 import { useParams } from "next/navigation";
-import React from "react";
+import React, { useEffect, useRef } from "react";
 
-const InviteUser = () => {
+const AddParticipant = () => {
   const params = useParams();
+  const editorRef = useRef<EditorRef>(null);
+
   const { tenant = "", space = "" } = params;
   const { slug: roomId = "" } = useRoom();
   const { handleInviteUser, loading } = useInviteUser();
 
-  const funcInviteUser = async ({ users }: { users: UseData[] }) => {
+  useEffect(() => {
+    if (editorRef.current) {
+      editorRef.current?.setPlaceholder("Optional message");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editorRef.current]);
+
+  const submitInvite = async ({ users }: { users: UseData[] }) => {
     let input: NewInviteInput[] = [];
     if (!users.length) return;
     users.forEach((user) => {
@@ -29,7 +37,7 @@ const InviteUser = () => {
       if (Array.isArray(input)) {
         const arrangedUsers: InviteInput = {
           email,
-          role: role as RoleType,
+          role: RoleType.Participant,
           message,
           userId: _id,
           inviteType: roomId ? InviteType.Room : InviteType.Space,
@@ -49,13 +57,15 @@ const InviteUser = () => {
       notification("error", "Failed to sent invitation");
     }
   };
+
   return (
-    <Invite
-      handleInviteSubmit={funcInviteUser}
-      // role={roomId ? [] : SPACE_USER_TYPE}
+    <InviteUser
+      inviteLabel="space"
+      handleInviteSubmit={submitInvite}
       inviteSubmittedLoading={loading}
+      inviteFrom="Client"
     />
   );
 };
 
-export default InviteUser;
+export default AddParticipant;

@@ -46,7 +46,7 @@ import getDateAgo from "utils/date/getDateAgo";
 import EmojiKeyboard, { Emojis } from "../partials/Emoji";
 import Content from "../../Content/Content.component";
 import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { useRoom } from "context/Room.context";
 import getUserName from "utils/string/userName";
 import { calculateTimeDuration } from "utils/date/calculateTimeDuration";

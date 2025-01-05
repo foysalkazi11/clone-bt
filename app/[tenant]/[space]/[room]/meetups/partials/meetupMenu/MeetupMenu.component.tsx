@@ -5,9 +5,6 @@ import {
   faCircleArrowDown,
   faCircleArrowUp,
 } from "@fortawesome/pro-solid-svg-icons";
-import LibraryMenu, {
-  SettingsMenu,
-} from "app/[tenant]/[space]/[room]/@sidemenu/partials/partials/Navbar";
 import Link from "next/link";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { IconDefinition, faPlus } from "@fortawesome/pro-regular-svg-icons";

@@ -34,6 +34,8 @@ import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { useToRemoveMeetupAndStream } from "hooks/api/meetup/useToCreateNewMeetup";
 import getLocaleDateString from "utils/date/getLocaleDateString";
+import { useQuery } from "@apollo/client";
+import { GET_MEETUP_LIST } from "@graphql/meetup.graphql";
 
 const PastMeetups = () => {
   const { space, room } = useParams();
@@ -46,40 +48,56 @@ const PastMeetups = () => {
   const isRoom = room !== "room";
   const handleRemoveMeetup = useToRemoveMeetupAndStream();
 
-  const { data, loading, fetchMore, subscribeToMore } = useSpaceMessage(
-    {
-      meetFilter: {
-        meetStatus: MeetStatusEnum.Closed,
-        meetupType: MeetupTypeEnum.All,
+  const { data, loading } = useQuery(GET_MEETUP_LIST, {
+    variables: {
+      input: {
+        meetFilter: {
+          meetStatus: MeetStatusEnum.Closed,
+          meetupType: MeetupTypeEnum.All,
+        },
+        space: space as string,
+        room: isRoom ? (room as string) : "",
       },
-      space: space as string,
-      room: isRoom ? (room as string) : "",
     },
-    true,
-    () => {
-      /**
-       * When we fetch message list by messagePointer, while fetching prevPage by prevToken then problem occurs
-       * It keeps fetching until to the last position of the list
-       * We want to restrict that, It should fetch one page at a time unless we reach the last position
-       */
-      if (prevPosition.current) {
-        postsRef.current?.scrollIntoView({
-          behavior: "instant",
-          block: "end",
-        });
-      }
-    },
-    "cache-and-network",
-  );
+    fetchPolicy: "cache-and-network",
+  });
 
-  const { topRef, bottomRef } = usePagination(
-    data,
-    loading,
-    fetchMore,
-    prevPosition,
-  );
+  //console.log(data);
 
-  const meetups = data?.listMessagesForSpace?.items || [];
+  // const { data, loading, fetchMore, subscribeToMore } = useSpaceMessage(
+  //   {
+  //     meetFilter: {
+  //       meetStatus: MeetStatusEnum.Closed,
+  //       meetupType: MeetupTypeEnum.All,
+  //     },
+  //     space: space as string,
+  //     room: isRoom ? (room as string) : "",
+  //   },
+  //   true,
+  //   () => {
+  //     /**
+  //      * When we fetch message list by messagePointer, while fetching prevPage by prevToken then problem occurs
+  //      * It keeps fetching until to the last position of the list
+  //      * We want to restrict that, It should fetch one page at a time unless we reach the last position
+  //      */
+  //     if (prevPosition.current) {
+  //       postsRef.current?.scrollIntoView({
+  //         behavior: "instant",
+  //         block: "end",
+  //       });
+  //     }
+  //   },
+  //   "cache-and-network",
+  // );
+
+  // const { topRef, bottomRef } = usePagination(
+  //   data,
+  //   loading,
+  //   fetchMore,
+  //   prevPosition,
+  // );
+
+  const meetups = data?.getMeetUpList || [];
 
   const meetIcon = (meetupType: MeetupTypeEnum) => {
     let icon = faCirclePlay;
@@ -98,36 +116,37 @@ const PastMeetups = () => {
     return icon;
   };
 
-  const navigateToStream = (message: Message) => {
-    const { meetInfo, senderInfo } = message;
+  const navigateToStream = (meetInfo: BasicMeetup) => {
+    // const { meetInfo, senderInfo } = message;
     if (meetInfo?.meetupType === MeetupTypeEnum.MeetNow) {
       router.push(
-        `${pathName}?${SearchParams.MESSAGE_POINTER}=${message?._id}`,
+        //`${pathName}?${SearchParams.MESSAGE_POINTER}=${message?._id}`,
+        `${pathName}?${SearchParams.MESSAGE_POINTER}=${meetInfo?.messageId}`,
       );
     }
-    if (meetInfo?.meetupType === MeetupTypeEnum.Meet) {
-      router.push(
-        navigation.toSpace({
-          page: routes.library.participants,
-          extension: [senderInfo?._id!, "message"],
-          queryParams: {
-            [SearchParams.MEMBER_NAME]: senderInfo?.displayName!,
-            [SearchParams.MESSAGE_POINTER]: message?._id!,
-          },
-        }),
-      );
-    }
+    // if (meetInfo?.meetupType === MeetupTypeEnum.Meet) {
+    //   router.push(
+    //     navigation.toSpace({
+    //       page: routes.library.participants,
+    //       extension: [senderInfo?._id!, "message"],
+    //       queryParams: {
+    //         [SearchParams.MEMBER_NAME]: senderInfo?.displayName!,
+    //         [SearchParams.MESSAGE_POINTER]: message?._id!,
+    //       },
+    //     }),
+    //   );
+    // }
   };
 
-  const renderMenu = (message: Message) => {
-    const { meetInfo, senderInfo } = message;
+  const renderMenu = (meetInfo: BasicMeetup) => {
+    // const { meetInfo, senderInfo } = message;
 
     let menuArray: TMenu[] = [];
     menuArray = [
       {
         title: "View",
         icon: faEye,
-        handler: () => navigateToStream(message),
+        handler: () => navigateToStream(meetInfo),
       },
       {
         title: "Reschedule",
@@ -137,7 +156,8 @@ const PastMeetups = () => {
         title: "Delete",
         icon: faCalendarCircleMinus,
         handler: () => {
-          handleRemoveMeetup((meetInfo?.meetId as string) || "");
+          // handleRemoveMeetup(meetInfo?.meetId || "", message?._id || "");
+          handleRemoveMeetup(meetInfo?.meetId || "");
         },
       },
     ];
@@ -155,45 +175,19 @@ const PastMeetups = () => {
     );
   };
 
-  const menu: TMenu[] = useMemo(() => {
-    let menuArray: TMenu[] = [];
-    menuArray = [
-      {
-        title: "View",
-        icon: faEye,
-        handler: () => {},
-      },
-
-      {
-        title: "Reschedule",
-        icon: faCalendarClock,
-        // handler: () => {
-        //   handleRemoveMeetup((meetup?.id as string) || "");
-        // },
-      },
-      {
-        title: "Delete",
-        icon: faCalendarCircleMinus,
-        // handler: () => {
-        //   handleRemoveMeetup((meetup?.id as string) || "");
-        // },
-      },
-    ];
-
-    return menuArray;
-  }, []);
-
   return (
     <>
-      <div id="bottom" ref={bottomRef} />
+      <div
+        id="bottom"
+        // ref={bottomRef}
+      />
       <div
         // style={{ display: "flex", flexDirection: "column-reverse" }}
         ref={postsRef}
       >
-        {meetups?.map((meet) => {
-          const { meetInfo } = meet;
+        {meetups?.map((meetInfo) => {
           return (
-            <div key={meet?._id} className={styles.meetup}>
+            <div key={meetInfo?._id} className={styles.meetup}>
               <div className="d-flex ai-center jc-between">
                 <div className="d-flex ai-center gap-5 pb-10">
                   <Icon
@@ -201,13 +195,13 @@ const PastMeetups = () => {
                     color="primary"
                   />
                   <h3
-                    onClick={() => navigateToStream(meet)}
+                    onClick={() => navigateToStream(meetInfo)}
                     className={styles.meetup__title}
                   >
                     {meetInfo?.name}
                   </h3>{" "}
                 </div>
-                {renderMenu(meet)}
+                {renderMenu(meetInfo)}
               </div>
 
               <p>{meetInfo?.description}</p>
@@ -245,8 +239,11 @@ const PastMeetups = () => {
           );
         })}
       </div>
-      <div id="top" ref={topRef} />
-      {loading && data?.listMessagesForSpace.nextToken && <PostSkeleton />}
+      <div
+        id="top"
+        // ref={topRef}
+      />
+      {/* {loading && data?.listMessagesForSpace.nextToken && <PostSkeleton />} */}
     </>
   );
 };

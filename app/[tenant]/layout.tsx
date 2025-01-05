@@ -6,6 +6,9 @@ import { getClient } from "library/apollo/server";
 import { Metadata, ResolvingMetadata } from "next";
 import React, { Fragment } from "react";
 import MeetupContextProvider from "context/Meetup.context";
+import PushNotification from "@atomic/atoms/PushNotification.component";
+import NotificationsProvider from "context/Notifications.Context";
+import BannerProvider from "context/Banner.context";
 interface TenantLayoutProps {
   params: {
     tenant: string;
@@ -36,12 +39,15 @@ const TenantLayout = async ({
     <Fragment>
       <TenantProvider slug={tenant} tenant={result}>
         <ThemeProvider>
-          <NotificationProvider>
-            <MeetupContextProvider>
-              {header}
-              {children}
-            </MeetupContextProvider>
-          </NotificationProvider>
+          <PushNotification />
+          <NotificationsProvider>
+            <NotificationProvider>
+              <MeetupContextProvider>
+                {header}
+                {children}
+              </MeetupContextProvider>
+            </NotificationProvider>
+          </NotificationsProvider>
         </ThemeProvider>
       </TenantProvider>
     </Fragment>

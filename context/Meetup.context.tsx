@@ -1,6 +1,6 @@
 "use client";
-import notification from "@atomic/atoms/Notification.component";
-import { AVMeetupType } from "@av-meetup-core/enums";
+import notification from "library/notification";
+import { AVMeetupModeStatus, AVMeetupType } from "@av-meetup-core/enums";
 import { MeetupSubscriptionInput } from "@av-meetup-core/schemas";
 import { AVMeetup } from "@av-meetup-core/types";
 import { MeetupProvider, useMeetup } from "@av-meetup-react/contexts";
@@ -26,6 +26,17 @@ interface IMeetupContext {
     updateMeetup: (meetup: AVMeetup) => void;
     createMeetup: (meetup: AVMeetup) => void;
     getMeetupById: (id: string) => void;
+    currentMeetup: AVMeetup | undefined;
+  };
+  pastMeetups: {
+    meetups: AVMeetup[];
+    setMeetups: React.Dispatch<React.SetStateAction<AVMeetup[]>>;
+    // findMeetup: (meetupId: string) => AVMeetup | undefined | null;
+    // handleGetMeetups: () => void;
+    // updateMeetup: (meetup: AVMeetup) => void;
+    // createMeetup: (meetup: AVMeetup) => void;
+    // getMeetupById: (id: string) => void;
+    // currentMeetup: AVMeetup | undefined;
   };
 }
 const MeetupContext = createContext<IMeetupContext>({
@@ -41,6 +52,17 @@ const MeetupContext = createContext<IMeetupContext>({
     updateMeetup: () => {},
     createMeetup: () => {},
     getMeetupById: () => {},
+    currentMeetup: undefined,
+  },
+  pastMeetups: {
+    meetups: [],
+    setMeetups: () => {},
+    // findMeetup: () => null,
+    // handleGetMeetups: () => {},
+    // updateMeetup: () => {},
+    // createMeetup: () => {},
+    // getMeetupById: () => {},
+    // currentMeetup: undefined,
   },
 });
 
@@ -53,7 +75,10 @@ const MeetupGlobalWarper: React.FC<{ children: React.ReactNode }> = ({
   if (!idTokenString) return children;
 
   return (
-    <MeetupProvider token={idTokenString} tenantId={(slug as string) || ""}>
+    <MeetupProvider
+      token={idTokenString || ""}
+      tenantId={(slug as string) || ""}
+    >
       <MeetupContextProvider>{children}</MeetupContextProvider>
     </MeetupProvider>
   );
@@ -69,6 +94,7 @@ const MeetupContextProvider: React.FC<{
     isJoined: false,
   });
   const [currentMeetups, setCurrentMeetups] = React.useState<AVMeetup[]>([]);
+  const [pastMeetups, setPastMeetups] = React.useState<AVMeetup[]>([]);
 
   const { tenant, meetup, space, room } = useParams();
   const isMeetup = meetup ? meetup !== "meetup" : false;
@@ -79,6 +105,11 @@ const MeetupContextProvider: React.FC<{
   const pathName = usePathname();
   const isMeetupPath = pathName.includes(`/meetups`);
 
+  const meetupId = useMemo(
+    () => (isMeetup ? (meetup as string) : ""),
+    [isMeetup, meetup],
+  );
+
   const handleGetMeetups = React.useCallback(async () => {
     if (service) {
       try {
@@ -86,9 +117,18 @@ const MeetupContextProvider: React.FC<{
           spaceId: space as string,
           type: [AVMeetupType.Meeting, AVMeetupType.ScheduledMeeting],
           roomId: isRoom ? (room as string) : "",
+          status: [AVMeetupModeStatus.Created, AVMeetupModeStatus.Started],
         });
         //AVMeetupType.DMMeet
         setCurrentMeetups(response);
+        // const endMeetupStatus = await service.getMeetups({
+        //   spaceId: space as string,
+        //   type: [AVMeetupType.Meeting, AVMeetupType.ScheduledMeeting],
+        //   roomId: isRoom ? (room as string) : "",
+        //   status: [AVMeetupModeStatus.Closed],
+        // });
+        // setPastMeetups(endMeetupStatus);
+        //console.log({ endMeetupStatus });
       } catch (error: any) {
         notification(
           "error",
@@ -100,16 +140,20 @@ const MeetupContextProvider: React.FC<{
 
   const getMeetupById = React.useCallback(
     async (id: string) => {
-      try {
-        const data = await service?.getMeetup(id);
-        if (data) {
-          createMeetup(data);
+      if (service && id) {
+        try {
+          const data = await service?.getMeetup(id);
+          //console.log("getMeetupById", data);
+
+          if (data?.id) {
+            createMeetup(data);
+          }
+        } catch (error) {
+          // Handle error
         }
-      } catch (error) {
-        // Handle error
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
     [service],
   );
 
@@ -130,6 +174,13 @@ const MeetupContextProvider: React.FC<{
         ? preMeetups
         : [meetup, ...preMeetups],
     );
+    if (meetup.status === AVMeetupModeStatus.Closed) {
+      setPastMeetups((preMeetups) =>
+        preMeetups.find((meet) => meet?.id === meetup?.id)
+          ? preMeetups
+          : [meetup, ...preMeetups],
+      );
+    }
     console.log({ createMeetup: meetup });
   };
 
@@ -137,6 +188,11 @@ const MeetupContextProvider: React.FC<{
     setCurrentMeetups((preMeetups) =>
       preMeetups?.filter((meet) => meet?.id !== meetup?.id),
     );
+    if (meetup.status === AVMeetupModeStatus.Closed) {
+      setPastMeetups((preMeetups) =>
+        preMeetups?.filter((meet) => meet?.id !== meetup?.id),
+      );
+    }
     console.log({ removeMeetup: meetup });
   }, []);
 
@@ -146,6 +202,13 @@ const MeetupContextProvider: React.FC<{
         meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
       ),
     );
+    if (meetup.status === AVMeetupModeStatus.Closed) {
+      setPastMeetups((preMeetups) =>
+        preMeetups?.map((meet) =>
+          meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
+        ),
+      );
+    }
     console.log({ updateMeetup: meetup });
 
     // if (meetup?.status === AVMeetupModeStatus.Closed) {
@@ -165,6 +228,13 @@ const MeetupContextProvider: React.FC<{
         meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
       ),
     );
+    if (meetup.status === AVMeetupModeStatus.Closed) {
+      setPastMeetups((preMeetups) =>
+        preMeetups?.map((meet) =>
+          meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
+        ),
+      );
+    }
     console.log({ reminderMeetup: meetup });
   };
 
@@ -184,6 +254,19 @@ const MeetupContextProvider: React.FC<{
     }),
     [isRoom, room, space],
   );
+
+  const currentMeetup = useMemo(
+    () => findMeetup(meetupId),
+    [findMeetup, meetupId],
+  );
+
+  // React.useEffect(() => {
+  //   if (!currentMeetup && isMeetup && meetupId) {
+  //     getMeetupById(meetupId);
+  //   }
+
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [currentMeetup, isMeetup, meetupId]);
 
   React.useEffect(() => {
     if (isMeetupPath) {
@@ -235,7 +318,7 @@ const MeetupContextProvider: React.FC<{
         userMeetupStatus,
         updateUserMeetupStatus,
         isMeetup,
-        meetupId: isMeetup ? (meetup as string) : "",
+        meetupId,
         currentMeetups: {
           meetups: currentMeetups,
           setMeetups: setCurrentMeetups,
@@ -244,6 +327,11 @@ const MeetupContextProvider: React.FC<{
           updateMeetup,
           createMeetup,
           getMeetupById,
+          currentMeetup,
+        },
+        pastMeetups: {
+          meetups: pastMeetups,
+          setMeetups: setPastMeetups,
         },
       }}
     >

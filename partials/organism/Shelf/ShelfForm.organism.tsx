@@ -5,7 +5,7 @@ import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Modal, { ModalProps } from "@atomic/molecules/Modal/Modal.component";
 import { CREATE_ARCHIVE, EDIT_SHELF } from "@graphql/shelf.graphql";
-import React, { Fragment, useEffect, useState } from "react";
+import React, { Fragment, useEffect, useMemo, useState } from "react";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faTimes } from "@fortawesome/pro-regular-svg-icons";
 
@@ -22,6 +22,8 @@ import { ChatHistoryEnum, SpaceAccessEnum } from "@type/graphql";
 import MentionInput from "../Mention/Mention.component";
 import GroupInput from "../Mention/Group.component";
 import { VIEW_ITEMS_IN_A_USER_GROUP } from "@graphql/collection.graphql";
+import { AVMeetupType } from "@av-meetup-core/enums";
+import { useMeetupContext } from "context/Meetup.context";
 
 const archiveSchema = z.object({
   name: z.string(),
@@ -63,6 +65,17 @@ const ShelfForm = (props: ArchiveFormProps) => {
     resolver: zodResolver(archiveSchema),
     defaultValues: archiveDefault,
   });
+
+  const { meetupId, currentMeetups, isMeetup } = useMeetupContext();
+  const { currentMeetup } = currentMeetups;
+
+  const meetId = useMemo(
+    () =>
+      isMeetup && currentMeetup?.type === AVMeetupType.ScheduledMeeting
+        ? meetupId
+        : "",
+    [currentMeetup?.type, isMeetup, meetupId],
+  );
 
   const [createShelf] = useMutation(CREATE_ARCHIVE, {
     update: (cache, { data }) => {
@@ -134,6 +147,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
               access: shelfType,
               users: participants.map((user) => user._id),
               groupIds: groups.map((group) => group?._id),
+              meetId,
             },
           },
         });
@@ -148,19 +162,23 @@ const ShelfForm = (props: ArchiveFormProps) => {
 
   return (
     <div className={styles.shelf}>
-      {hideModal && (
-        <IconButton
-          size={24}
-          iconSize={16}
-          variant="fade"
-          className={styles.shelf__close}
-          icon={faTimes}
-          onClick={hideModal}
-        />
-      )}
-      <h3 className={styles.shelf__title}>
-        {isEdit ? "Edit" : "Create"} Shelf
-      </h3>
+      <div className="d-flex ai-center jc-between mb-30">
+        <h3 className={styles.shelf__title}>
+          {isEdit ? "Edit" : "Create"} Shelf
+        </h3>
+
+        {hideModal && (
+          <IconButton
+            size={24}
+            iconSize={16}
+            variant="secondaryLight"
+            //className={styles.shelf__close}
+            icon={faTimes}
+            onClick={hideModal}
+          />
+        )}
+      </div>
+
       <FormProvider {...methods}>
         <Textfield label="Name" name="name" className="mb-20" />
         <Textarea label="Description" name="description" />
@@ -177,10 +195,10 @@ const ShelfForm = (props: ArchiveFormProps) => {
           />
           {shelfType !== SpaceAccessEnum.Public && (
             <Fragment>
-              <MentionInput
+              {/* <MentionInput
                 selectedUsers={participants}
                 setSelectedUsers={setParticipants}
-              />
+              /> */}
               <GroupInput groups={groups} setGroups={setGroups} />
             </Fragment>
           )}
@@ -190,7 +208,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
           className={styles.shelf__btn}
           onClick={methods.handleSubmit(onCreate)}
         >
-          Save Shelf
+          Save
         </button>
       </FormProvider>
     </div>

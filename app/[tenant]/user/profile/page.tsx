@@ -17,7 +17,7 @@ import { GET_USER, UPDATE_USER } from "@graphql/user.graphql";
 import { UserQuery } from "@type/graphql";
 import styles from "./page.module.scss";
 import { uploadImageByPath } from "utils/image/uploadImage";
-import imagePaths from "configs/images";
+import imagePaths, { getAvatarPath } from "configs/images";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { toastSuccess } from "library/toast";
 import timeZones from "../../../../data/time-zones-names.json";
@@ -41,7 +41,7 @@ import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import PhoneNumberWithCountryCodeTextfield from "@atomic/atoms/Forms/textfield/phoneNumber/PhoneNumberWithCountryCodeTextfield.component";
 import IntlTelInputField from "@atomic/atoms/Forms/textfield/phoneNumber/IntlTelInputField.component";
 import { IntlTelInputRef, intlTelInput } from "intl-tel-input/react";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 
 const cities: CityInfoType[] = require("cities.json");
 
@@ -190,20 +190,17 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
   const onUserUpdate: SubmitHandler<TUser> = async (data) => {
     let image = data.image;
     if (image instanceof File) {
-      await uploadImageByPath(
-        image,
-        imagePaths.profile(params.tenant, user?.getUserInfo?._id!, "avatar"),
-        {
-          maxWidthOrHeight: 50,
-        },
-      );
-      const response = await uploadImageByPath(
-        image,
-        imagePaths.profile(params.tenant, user?.getUserInfo?._id!),
-        {
-          maxWidthOrHeight: 600,
-        },
-      );
+      const path = getAvatarPath(params.tenant, user?.getUserInfo?._id!, {
+        version: false,
+      });
+      console.log(path);
+      //Storing small version
+      await uploadImageByPath(image, path, {
+        maxWidthOrHeight: 50,
+      });
+      const response = await uploadImageByPath(image, path, {
+        maxWidthOrHeight: 600,
+      });
       image = response?.data?.data?.image;
     }
 
@@ -241,7 +238,7 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
       <AdminHeader
         onClose={() => router.back()}
         middleIcon={faUserGear}
-        middleText="Pofile"
+        middleText="Profile"
       />
       <Hero />
       <div className="container">
@@ -279,7 +276,7 @@ const Summary = (props: UserQuery["getUserInfo"]) => {
   const image =
     picture instanceof File
       ? URL.createObjectURL(picture)
-      : props?.image || "/default-user.jpg";
+      : props?.image || "/assets/images/placeholder/default-user.jpg";
 
   const onImageUpload = (files: FileList) => {
     setValue("image", files[0]);

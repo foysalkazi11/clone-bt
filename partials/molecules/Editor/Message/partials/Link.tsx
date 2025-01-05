@@ -11,11 +11,11 @@ const LinkTool = ({ editor }: { editor: Editor }) => {
   const [open, setOpen] = useState(false);
   const [link, setLink] = useState("");
 
-  useEffect(() => {
-    if (editor?.isFocused) {
-      setOpen(false);
-    }
-  }, [editor?.isFocused]);
+  // useEffect(() => {
+  //   if (editor?.isFocused) {
+  //     setOpen(false);
+  //   }
+  // }, [editor?.isFocused]);
 
   const onLinkOpen = () => {
     const previousUrl = editor.getAttributes("link").href;
@@ -36,24 +36,42 @@ const LinkTool = ({ editor }: { editor: Editor }) => {
       return setOpen(false);
     }
 
-    editor.chain().focus().extendMarkRange("link").setLink({ href: link }).run();
+    editor
+      .chain()
+      .focus()
+      .extendMarkRange("link")
+      .setLink({ href: link })
+      .run();
     setOpen(false);
   };
 
   return (
     <Tippy content="Link">
       <div className={styles.link}>
-        <button className={getBtnClass(editor?.isActive("link"), styles.align__active)} onClick={onLinkOpen}>
-          <Icon icon={faLink} size={13} />
-        </button>
-        {open && (
-          <div className={styles.link__options}>
-            <input type="text" value={link} onChange={(e) => setLink(e.target.value)} className={styles.link__field} />
-            <button className={getBtnClass(true)} onClick={onLinkSave}>
-              <Icon icon={faCheck} size={13} />
-            </button>
-          </div>
-        )}
+        <Tippy
+          content={
+            <div className={styles.link__options}>
+              <input
+                type="text"
+                value={link}
+                onChange={(e) => setLink(e.target.value)}
+                className={styles.link__field}
+              />
+              <button className={getBtnClass(true)} onClick={onLinkSave}>
+                <Icon icon={faCheck} size={13} />
+              </button>
+            </div>
+          }
+          trigger="click"
+          inlinePositioning
+          maxWidth={450}
+          interactive
+          onHide={() => setOpen(false)}
+        >
+          <button className={getBtnClass(open)} onClick={onLinkOpen}>
+            <Icon icon={faLink} size={13} />
+          </button>
+        </Tippy>
       </div>
     </Tippy>
   );

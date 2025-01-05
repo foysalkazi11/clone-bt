@@ -52,6 +52,8 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { ToolbarPositionType, useMeetupLayout } from "../layout";
 import { AVMeetupModeStatus } from "@av-meetup-core/enums";
 import { useMeetupContext } from "context/Meetup.context";
+import { usePanel } from "context/Panel.context";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 const toolBoxMenus: {
   name: string;
@@ -110,7 +112,6 @@ const Toolbar = () => {
   const { state, actions, service } = useMeetup();
   const { state: participantState } = useMeetupParticipant();
   //console.log({ isPushedToolbar: participantState.isPaused });
-
   const pathname = usePathname();
   // const isRoom = room !== "room";
   // const isMeetup = meetup ? meetup !== "meetup" : false;
@@ -118,26 +119,24 @@ const Toolbar = () => {
   const queryParams = useSearchParams();
   // Convert URLSearchParams to a plain object
   const queryParamsObject = Object.fromEntries(queryParams.entries());
-
+  const { toggle } = usePanel();
   const { toolbarPosition, setToolbarPosition } = useMeetupLayout();
-  const { meetupId, currentMeetups } = useMeetupContext();
+  const { currentMeetups } = useMeetupContext();
   // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
-  const currentMeetup = React.useMemo(
-    () => currentMeetups?.findMeetup(meetupId),
-    [currentMeetups, meetupId],
-  );
-  //console.log({ toolBarUserInfo: participantState.userInfo });
+  const { currentMeetup } = currentMeetups;
+  // const currentMeetup = React.useMemo(
+  //   () => currentMeetups?.findMeetup(meetupId),
+  //   [currentMeetups, meetupId],
+  // );
+  //console.log({ userInfo: participantState.userInfo });
+
+  // console.log({
+  //   toolBarPush: participantState.isPaused,
+  //   toolBarIsPreview: state.isPreviewActive,
+  // });
   //console.log({  });
   console.log({ currentMeetup });
   //console.log({ stateMeetup: state });
-
-  // console.log({
-  //   isMicrophoneEnabled: state.isMicrophoneEnabled,
-  //   isCameraEnabled: state.isCameraEnabled,
-  //   isScreenShareEnabled: state.isScreenShared,
-  //   localParticipant: state.localParticipant,
-  //   remoteParticipant: state.remoteParticipant,
-  // });
 
   const leaveMeetup = React.useCallback(async () => {
     try {
@@ -180,7 +179,8 @@ const Toolbar = () => {
         },
       }),
     );
-  }, [router, navigation, meetup, queryParamsObject]);
+    toggle("right");
+  }, [router, navigation, meetup, queryParamsObject, toggle]);
 
   const toolbarMenus: {
     name: string;
@@ -234,7 +234,8 @@ const Toolbar = () => {
       {
         name: "Pause",
         icon: faCirclePause,
-        // handler: mirrorRoute,
+        handler: () =>
+          participantState.isPaused ? actions.resume() : actions.pause(true),
         active: participantState.isPaused,
         activeColor: "#E7942D",
       },
@@ -310,6 +311,9 @@ const Toolbar = () => {
     }
   }, [currentMeetup?.status, leaveMeetup]);
 
+  const isMd = useMediaQuery("md");
+  //const isMd = false;
+
   return (
     <div className={styles[`${toolbarClassName}`]}>
       {toolbarMenus?.map((menu) => (
@@ -326,7 +330,7 @@ const Toolbar = () => {
                   : "var(--foreground)"
               }
               icon={menu.icon}
-              size={24}
+              size={isMd ? 20 : 24}
               onClick={() => (menu?.handler ? menu.handler() : null)}
               className="pointer"
             />
@@ -352,7 +356,7 @@ const Toolbar = () => {
             <Icon
               color={"var(--primary)"}
               icon={faRectangleXmark}
-              size={24}
+              size={isMd ? 20 : 24}
               className="pointer"
               onClick={
                 participantState.userInfo?.permissions?.canCloseMeetForAll &&
@@ -368,7 +372,7 @@ const Toolbar = () => {
         </TippyTooltip>
       </TippyPopover>
       <Menu items={toolbarDotMenus}>
-        <IconButton size={32} icon={faEllipsisV} />
+        <IconButton size={isMd ? 24 : 32} icon={faEllipsisV} />
       </Menu>
 
       {/* <TippyPopover content={<ToolBox />}>
@@ -436,7 +440,7 @@ const ToolBox = () => {
     <div className={styles.toolboxContainer}>
       <div className={styles.toolboxContainer__header}>
         <h3 className={styles.toolboxContainer__headerTitle}>Toolbox</h3>
-        {/* <IconButton icon={faEllipsisVertical} variant="fade"  iconSize={18} /> */}
+        {/* <IconButton icon={faEllipsisVertical} variant="fade"  iconSize={20} /> */}
         {/* <IconButton icon={faTimes} variant="fade" /> */}
       </div>
       <div className={styles.toolboxContainer__toolbox}>

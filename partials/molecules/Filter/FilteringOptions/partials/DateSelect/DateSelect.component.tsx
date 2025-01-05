@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { isEmptyObj } from "utils/object";
 import Button from "@atomic/atoms/Button/Button.component";
 
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { formatDateForJoinDate, isGreaterThanValid } from "../utils";
 const dataSelectOptions: Array<keyof typeof defaultValues> = [
   "Greater Than",

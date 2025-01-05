@@ -10,10 +10,7 @@ import Menu from "@atomic/atoms/Menu/Menu.component";
 import { faPaperPlane, faTrash } from "@fortawesome/pro-light-svg-icons";
 import { InviteInput, InviteType, RoleType } from "@type/graphql";
 import useInviteUser from "hooks/api/useInviteUser";
-import {
-  notificationLoading,
-  notificationUpdate,
-} from "@atomic/atoms/Notification.component";
+import { notificationLoading, notificationUpdate } from "library/notification";
 import { useMutation } from "@apollo/client";
 import { WITHDRAW_INVITE } from "@graphql/invited.graphql";
 import { updateSpaceInviteList, updateTenantInviteList } from "../utils";

@@ -1,16 +1,8 @@
 import React, { useMemo, useState } from "react";
 import styles from "./SentInvite.module.scss";
-import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import {
-  faCircleUser,
-  faEllipsisVertical,
-  faPaperPlane,
-  faTrash,
-  IconDefinition,
-} from "@fortawesome/pro-light-svg-icons";
+import { IconDefinition } from "@fortawesome/pro-light-svg-icons";
 import { useQuery } from "@apollo/client";
-import { GET_SPACE_INVITE_INFO } from "@graphql/invited.graphql";
 import { useParams } from "next/navigation";
 import { useRoom } from "context/Room.context";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
@@ -26,10 +18,7 @@ import {
   RequestsQuery,
   RoleType,
 } from "@type/graphql";
-import {
-  notificationLoading,
-  notificationUpdate,
-} from "@atomic/atoms/Notification.component";
+import { notificationLoading, notificationUpdate } from "library/notification";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import useWithdrawInvite from "hooks/api/useWithdrawInvite";
 import { updateSpaceInviteList } from "app/[tenant]/[space]/[room]/settings/(hub)/invited/partials/utils";
@@ -158,8 +147,13 @@ const SentInvite = ({ editMeetupId = "" }: { editMeetupId?: string }) => {
     return {
       spaceInvites: data?.getAMeetInfo.scheduleMeetMembers,
       total: data?.getAMeetInfo.scheduleMeetMembers?.length,
+      scheduleMemberAcceptanceChart:
+        data?.getAMeetInfo.scheduleMemberAcceptanceChart,
     };
-  }, [data?.getAMeetInfo.scheduleMeetMembers]);
+  }, [
+    data?.getAMeetInfo.scheduleMeetMembers,
+    data?.getAMeetInfo.scheduleMemberAcceptanceChart,
+  ]);
 
   const table = useReactTable({
     data: invitees.spaceInvites || [],
@@ -184,30 +178,33 @@ const SentInvite = ({ editMeetupId = "" }: { editMeetupId?: string }) => {
   return (
     <div>
       <div className={styles.inviteInfoBar}>
-        <SmallInfoBox text="Invited" amount={10} />
+        <SmallInfoBox
+          text="Invited"
+          amount={invitees.scheduleMemberAcceptanceChart?.invited || 0}
+        />
         <div className="d-flex ai-center gap-20">
           <SmallInfoBox
             icon={faCircleCheck}
             text="Yes"
-            amount={7}
+            amount={invitees.scheduleMemberAcceptanceChart?.YES || 0}
             color="#22C55E"
           />
           <SmallInfoBox
             icon={faCircleQuestion}
             text="Maybe"
-            amount={0}
+            amount={invitees.scheduleMemberAcceptanceChart?.MAYBE || 0}
             color="#EBB611"
           />
           <SmallInfoBox
             icon={faCircleMinus}
             text="No"
-            amount={1}
+            amount={invitees.scheduleMemberAcceptanceChart?.NO || 0}
             color="#EF4444"
           />
           <SmallInfoBox
             icon={faHourglassStart}
             text="Waiting"
-            amount={2}
+            amount={invitees.scheduleMemberAcceptanceChart?.WAITING || 0}
             color="#707070"
           />
         </div>

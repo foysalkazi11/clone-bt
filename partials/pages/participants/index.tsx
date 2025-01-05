@@ -1,5 +1,4 @@
 "use client";
-import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
 import React, { Fragment, useState } from "react";
 import styles from "./index.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -12,25 +11,9 @@ import {
 import ParticipantList from "./partials/ParticipantList.component";
 import InviteUser from "./partials/InviteUser.component";
 import { useRoom } from "context/Room.context";
-import { useParams, usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import routes from "routes";
-import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import useDebounce from "hooks/useDebounce";
-import Link from "next/link";
-import Icon from "@atomic/atoms/Icon/Icon.component";
-import Modal, { ModalProps } from "@atomic/molecules/Modal/Modal.component";
-import MentionInput from "@atomic/organism/Mention/Mention.component";
-import { useLazyQuery, useQuery } from "@apollo/client";
-import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
-import {
-  CHECK_CONVERSATION_EXISTENCE,
-  GET_CHAT_USERS,
-} from "@graphql/direct-message.graphql";
-import useStartConversation from "hooks/api/direct-message/useStartConversation";
-import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
-import { set } from "lodash";
-import { ChatHistoryEnum } from "@type/graphql";
-import useNavigation from "hooks/useNavigation";
 import AddGroup from "@atomic/organism/AddGroup/AddGroup.component";
 
 type Panels = "ParticipantList" | "InviteParticipant";
@@ -48,7 +31,7 @@ const ParticipantsPage = ({
 
   const router = useRouter();
   const pathname = usePathname();
-  const { slug: roomId = "", isRoom, isPrivate } = useRoom();
+  const { slug: roomId = "", isPrivate } = useRoom();
   const profile = params?.profile ?? searchParams?.profile;
 
   const updatePanel = (panel: Panels) => {
@@ -85,7 +68,11 @@ const ParticipantsPage = ({
         show={showAddParticipant}
         hideModal={() => setShowAddParticipant(false)}
       />
-      <Actionbar title="Participants">
+      <Actionbar
+        title={
+          panel === "InviteParticipant" ? "Invite Participants" : "Participants"
+        }
+      >
         {/* {panel === "ParticipantList" && inviteUserBtn} */}
         {!profile &&
           panel === "ParticipantList" &&

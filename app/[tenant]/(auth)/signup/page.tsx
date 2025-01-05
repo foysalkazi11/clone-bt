@@ -2,7 +2,6 @@
 import React, { useEffect, useState } from "react";
 import styles from "../layout.module.scss";
 import Link from "next/link";
-
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -39,18 +38,21 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
     resolver: zodResolver(signUpSchema),
     defaultValues: signUpDefault,
   });
-  const { signupEmail } = searchParams;
-
+  const { signupEmail, redirectUrl = "" } = searchParams;
   const router = useRouter();
-
   const [loading, setLoading] = useState(false);
 
   const [checkUser] = useLazyQuery(CHECK_USER_EXISTENCE, {
     fetchPolicy: "no-cache",
   });
   // redirect verification page
-  const redirectVerification = (email: string) =>
-    router.push(`/${tenant}/signup/verification?email=${email}`);
+  const redirectVerification = (email: string) => {
+    let verificationRoute = `/${tenant}/signup/verification?email=${email}`;
+    if (redirectUrl) {
+      verificationRoute = `/${tenant}/signup/verification?verifyEmail=${email}&redirectUrl=${redirectUrl}`;
+    }
+    router.push(verificationRoute);
+  };
 
   // if user already signed up but not verified
   const userExist = async (email: string) => {
@@ -146,16 +148,32 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
         <p className={styles.auth__divider}>or</p>
         <div className={styles.auth__social}>
           <IconButton variant="white">
-            <img src="/social/google.svg" alt="Icons" height="25px" />
+            <img
+              src="/assets/images/social/google.svg"
+              alt="Icons"
+              height="25px"
+            />
           </IconButton>
           <IconButton variant="white">
-            <img src="/social/facebook.svg" alt="Icons" height="25px" />
+            <img
+              src="/assets/images/social/facebook.svg"
+              alt="Icons"
+              height="25px"
+            />
           </IconButton>
           <IconButton variant="white">
-            <img src="/social/twitter.svg" alt="Icons" height="25px" />
+            <img
+              src="/assets/images/social/twitter.svg"
+              alt="Icons"
+              height="25px"
+            />
           </IconButton>
           <IconButton variant="white">
-            <img src="/social/apple.svg" alt="Icons" height="25px" />
+            <img
+              src="/assets/images/social/apple.svg"
+              alt="Icons"
+              height="25px"
+            />
           </IconButton>
         </div>
         <p className={styles.auth__suggestion}>

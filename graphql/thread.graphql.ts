@@ -186,6 +186,7 @@ gql(`
       displayName
       firstName
       lastName
+      isInMeet
     }
     receiverId
     receiverInfo {
@@ -219,7 +220,8 @@ gql(`
       senderInfo {
         displayName
         firstName
-      lastName
+        lastName
+        isInMeet
       }
     }
     emojis {

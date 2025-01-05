@@ -6,37 +6,54 @@ export enum TenantImageType {
   HubCover = "hub-cover",
 }
 
+const version = typeof window !== "undefined" ? Date.now() : 0;
+
 export function getTenantImage(
   type: "logo" | "banner" | "hub",
   tenant: string,
+  options?: {
+    version?: boolean;
+    domain?: boolean;
+  },
 ) {
+  const { version = true, domain = false } = options || {};
+  const extension = version ? `?v=${version}` : "";
+  const host = domain ? HOST : "";
   if (type === "logo") {
-    return `${HOST}/${tenant}/logo`;
+    return `${host}/${tenant}/logo${extension}`;
   } else if (type === "banner") {
-    return `${HOST}/${tenant}/banner`;
+    return `${host}/${tenant}/banner${extension}`;
   } else if (type === "hub") {
-    return `${HOST}/${tenant}/hub-cover`;
+    return `${host}/${tenant}/hub-cover${extension}`;
   }
   return "";
+}
+
+export function getAvatarPath(
+  tenant: string,
+  userId: string,
+  options?: {
+    version?: boolean;
+    domain?: boolean;
+    path?: string;
+  },
+) {
+  const { version = true, domain = false, path = "avatar" } = options || {};
+  const extension = version ? `?v=${version}` : "";
+  return `${domain ? HOST : ""}/${tenant}/users/${userId}/${path ?? ""}${extension}`;
 }
 
 const imagePaths = {
   tenant: {
     logo: (tenant: string, domain?: boolean) =>
-      `${domain ? HOST : ""}/${tenant}/logo`,
+      `${domain ? HOST : ""}/${tenant}/logo?v=${version}`,
     banner: (tenant: string, domain?: boolean) =>
-      `${domain ? HOST : ""}/${tenant}/banner`,
+      `${domain ? HOST : ""}/${tenant}/banner?v=${version}`,
     hubCover: (tenant: string, domain?: boolean) =>
-      `${domain ? HOST : ""}/${tenant}/hub-cover`,
-  },
-  spaces: {
-    discovery: (tenant: string, space: string, domain?: boolean) =>
-      `${domain ? HOST : ""}/${tenant}/${space}/cover`,
-    banner: (tenant: string, space: string, domain?: boolean) =>
-      `${domain ? HOST : ""}/${tenant}/${space}/banner`,
+      `${domain ? HOST : ""}/${tenant}/hub-cover?v=${version}`,
   },
   profile: (tenant: string, userId: string, path?: string, domain?: boolean) =>
-    `${domain ? HOST : ""}/${tenant}/users/${userId}/${path ?? ""}`,
+    `${domain ? HOST : ""}/${tenant}/users/${userId}/${path ?? ""}?v=${version}`,
 };
 
 export default imagePaths;

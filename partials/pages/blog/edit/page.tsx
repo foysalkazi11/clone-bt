@@ -29,9 +29,14 @@ import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { toastSuccess } from "library/toast";
 import { useRoom } from "context/Room.context";
 import parseImage from "@atomic/molecules/Editor/utils/parseImage";
+import getUserName from "utils/string/userName";
+import { getAvatarPath } from "configs/images";
+import { convertToRelativeTime } from "utils/date/converToRelativeTime";
+import ResizableImageExtension from "@atomic/molecules/Editor/Document/partials/ImageResize";
 
 interface BlogDetailsProps {
   params: {
+    tenant: string;
     blogId: string;
     actionType: "edit" | "create";
   };
@@ -46,7 +51,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
 
   const { id: space } = useSpace();
   const { slug: roomId } = useRoom();
-  const { name, image } = useUser();
+  const { name, id } = useUser();
   const navigator = useNavigation();
 
   const [title, setTitle] = useState("");
@@ -140,7 +145,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
 
   useEffect(() => {
     if (textareaRef.current) {
-      textareaRef.current.style.height = "auto";
+      // textareaRef.current.style.height = "auto";
       textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
     }
   }, [title]);
@@ -201,6 +206,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
         <div>
           <textarea
             ref={textareaRef}
+            style={{ height: 32 }}
             className={styles.editor__title}
             placeholder="Title"
             autoComplete="false"
@@ -209,11 +215,20 @@ const BlogEditor = (props: BlogDetailsProps) => {
           />
           <div className={styles.editor__info}>
             <Avatar
-              src={blog?.author?.image || image}
-              size="2.5rem"
-              className="mr-20"
+              src={getAvatarPath(
+                params.tenant,
+                isEdit ? blog?.author._id! : id,
+                {
+                  domain: true,
+                },
+              )}
+              size="3.5rem"
+              className="mr-10"
             />
-            <span>{isEdit ? blog?.author?.displayName : name}</span>
+            <div>
+              <h4>{isEdit ? getUserName(blog?.author) : name}</h4>
+              {isEdit && <p>{convertToRelativeTime(blog?.createdAt)}</p>}
+            </div>
           </div>
         </div>
         <button

@@ -18,7 +18,7 @@ import { GET_APP_INFO, GET_APP_SETTINGS_ID } from "@graphql/apps.graphql";
 import { ApplicationFragment } from "@type/graphql";
 import useAccounts from "../hooks/useAccounts";
 import Menu from "@atomic/atoms/Menu/Menu.component";
-import axios from "library/axios";
+import { addons } from "library/axios";
 import { useUser } from "context/Auth.context";
 import { useParams } from "next/navigation";
 
@@ -113,7 +113,7 @@ const Settings = (
   const { users, setUsers, _id, name, slug } = props;
 
   const { space, room, profile } = useParams<Params>();
-  const { id, token } = useUser();
+  const { id, token, tenant } = useUser();
   const onInstallApp = useInstallApps((account) => {
     setUsers((prev) => [...prev, account]);
   });
@@ -121,9 +121,10 @@ const Settings = (
   const [getAppSettingsId] = useLazyQuery(GET_APP_SETTINGS_ID);
 
   const deleteAccount = async (accountId: string) => {
-    await axios.delete("app/account", {
+    await addons.delete("/app/account", {
       headers: {
         Authorization: token,
+        Tenant: tenant,
       },
       data: {
         userId: id,

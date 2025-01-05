@@ -38,11 +38,13 @@ import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import useDebounce from "hooks/useDebounce";
 import ToggleGridAndList from "@atomic/atoms/ToggleGridAndList/ToggleGridAndList.component";
-import { ImageSkeleton } from "../contents/ContentList.component";
+import { getImage, ImageSkeleton } from "../contents/ContentList.component";
 import { useParams, useRouter } from "next/navigation";
 import { useMeetupContext } from "context/Meetup.context";
 import BlogDetails from "@atomic/pages/blog/details/page";
 import Modal from "@atomic/molecules/Modal/Modal.component";
+import { getAvatarPath } from "configs/images";
+import { useTenant } from "context/Tenant.context";
 const numberArray = createNumArray(6);
 type TBlogView = "pageView" | "modalView";
 
@@ -249,7 +251,7 @@ const useBlogFunctionality = (props: TSingleBlog) => {
                     //     url: "",
                     //     name: props.title || "",
                     //     title: props.title || "",
-                    //     image: props.coverImage || `/placeholder/blog.png`,
+                    //     image: props.coverImage || `/assets/images/placeholder/blog.png`,
                     //   },
                     // ],
                   }),
@@ -309,18 +311,14 @@ const BlogView = (
   },
 ) => {
   const {
-    __typename,
-    _id,
-    slug,
     title,
-    description,
     author,
-    spaceId,
     createdAt,
     coverImage,
     blogView = "blogGridViewContainer",
     handleShowModal,
   } = props;
+  const { slug: tenantSlug } = useTenant();
   const { navigate } = usePanel();
   const { menuItems, blogRoute, blogCommentsRoute } =
     useBlogFunctionality(props);
@@ -337,43 +335,48 @@ const BlogView = (
   };
 
   return (
-    <article className={`${styles[`${blogView}__contentContainer`]}`}>
+    <article
+      className={`${styles[`${blogView}__contentContainer`]}`}
+      onClick={() => handleNavigateBlogDetails(props)}
+    >
       <img
         className={`${styles[`${blogView}__coverImage`]}`}
-        src={coverImage || `/placeholder/blog.png`}
+        src={coverImage || `/assets/images/placeholder/blog.png`}
         alt={title}
       />
 
       <div className={`${styles[`${blogView}__content`]}`}>
-        <button
-          className={`${styles[`${blogView}__title`]}`}
-          onClick={() => handleNavigateBlogDetails(props)}
-        >
+        <button className={`${styles[`${blogView}__title`]}`}>
           <h2
-            // href={blogRoute}
             className={`truncate ${blogView === "blogGridViewContainer" ? "line-clamp-two" : "line-clamp-one"}`}
           >
             {title}
           </h2>
         </button>
         {/* <p>{description}</p> */}
-        <div className={`${styles[`${blogView}__footer`]}`}>
+        <footer className={`${styles[`${blogView}__footer`]}`}>
           <div className="flex ai-center gap-10">
-            <Avatar src={author.image!} size="2.4rem" />
+            <Avatar
+              src={getAvatarPath(tenantSlug, author._id, { domain: true })}
+              size="2.4rem"
+            />
             <span>{convertToRelativeTime(createdAt)}</span>
           </div>
           <div className="flex ai-center gap-20">
             <Icon
               className="pointer"
               icon={faCommentLines}
-              onClick={() => router.push(blogCommentsRoute)}
+              onClick={(e) => {
+                router.push(blogCommentsRoute);
+                e.stopPropagation();
+              }}
             />
 
             <Menu items={menuItems}>
               <Icon icon={faEllipsisV} />
             </Menu>
           </div>
-        </div>
+        </footer>
       </div>
     </article>
   );

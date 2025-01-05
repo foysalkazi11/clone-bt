@@ -45,7 +45,7 @@ const CommunityCard = (props: CommunityProps) => {
       <Tippy
         content={`${name} (${capitalizeFirstLetter(entityType?.toLowerCase() || "")})`}
       >
-        <div className={styles.community__hero}>
+        <article className={styles.community__hero}>
           <img
             src={image?.url || getSpaceImage(SpaceType.Community)}
             alt="Card"
@@ -56,12 +56,12 @@ const CommunityCard = (props: CommunityProps) => {
             variant="white"
             size={30}
           />
-        </div>
+        </article>
       </Tippy>
-      <div className={styles.community__content}>
-        <span className="text-small">{memberCount} Members</span>
-        <h5 className="headingFive">{name}</h5>
-      </div>
+      <footer className={styles.community__content}>
+        <span>{memberCount} Members</span>
+        <h5>{name}</h5>
+      </footer>
     </Link>
   );
 };

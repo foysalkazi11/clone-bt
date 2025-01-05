@@ -21,7 +21,6 @@ import {
 import { MediaTypeEnum } from "@type/graphql";
 import { useShelves } from "hooks/api/useShelf";
 import { useParams, useSearchParams } from "next/navigation";
-import axios from "library/axios";
 import { useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
 import { toastError, toastSuccess } from "library/toast";
@@ -76,7 +75,7 @@ const DataTable = ({ files }: DataTableProps) => {
       const account = searchParams.get("email");
       if (!account) return;
       try {
-        const file = await getFile(fileId, { token, account });
+        const file = await getFile(fileId, { token, account, tenant });
 
         await addToShelf({
           variables: {
@@ -114,7 +113,7 @@ const DataTable = ({ files }: DataTableProps) => {
       if (!account) return;
 
       try {
-        const file = await getFile(fileId, { token, account });
+        const file = await getFile(fileId, { token, account, tenant });
         const content = generateMessageOfLink(file.url);
 
         await addToStream({
@@ -268,7 +267,7 @@ const getColumns = (
               title: "Add to Shelf",
               icon: faFolders,
               submenu: shelves.map((folder) => ({
-                title: folder.archiveName,
+                title: folder.archiveInfo.archiveName,
                 icon: faFolders,
                 isSelected: false,
                 handler: () => addFileToShelf(folder._id, info.row.original.id),
@@ -304,19 +303,16 @@ function formatBytes(bytes: number) {
 
   return `${formattedBytes} ${sizes[i]}`;
 }
-
+const types = [
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+];
 function getType(mimeType: string) {
   if (mimeType.includes("application/vnd.google-apps.")) {
     return mimeType.replace("application/vnd.google-apps.", "");
-  } else if (
-    mimeType.includes(
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.",
-    )
-  ) {
-    return mimeType.replace(
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.",
-      "",
-    );
+  } else if (types.includes(mimeType)) {
+    const mimeTypeSplit = mimeType.split(".");
+    return mimeTypeSplit[mimeTypeSplit.length - 1];
   } else {
     return mimeType;
   }

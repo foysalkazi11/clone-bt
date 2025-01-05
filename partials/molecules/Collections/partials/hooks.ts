@@ -1,8 +1,5 @@
 import { ApolloCache, useMutation } from "@apollo/client";
-import {
-  notificationLoading,
-  notificationUpdate,
-} from "@atomic/atoms/Notification.component";
+import { notificationLoading, notificationUpdate } from "library/notification";
 import {
   GET_ALL_GROUPS_FOR_A_TENANT,
   GET_ALL_GROUPS_FOR_A_SPACE,

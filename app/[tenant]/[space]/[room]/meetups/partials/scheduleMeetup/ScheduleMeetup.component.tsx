@@ -13,7 +13,7 @@ import {
   AVMeetupType,
 } from "@av-meetup-core/enums";
 import { z } from "zod";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
 import {
   CreateMeetupInput,
@@ -186,7 +186,6 @@ const defaultMeetupDetails: TMeetupDetails = {
   yearsInterval: "",
 };
 
-const menu = ["Details", "Invites"] as const;
 type ScheduleMeetupProps = {
   changePanel?: (panel: MeetupPanel) => void;
   editMeetupId?: string;
@@ -199,8 +198,7 @@ const ScheduleMeetup = ({
   updateEditMeetupId = () => {},
 }: ScheduleMeetupProps) => {
   // const [toggler, setToggler] = React.useState(true);
-  const [tabValue, setTabValue] =
-    React.useState<(typeof menu)[number]>("Details");
+  const [tabValue, setTabValue] = React.useState("Details");
   const { space, room } = useParams();
   const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
   const { email, id } = useUser();
@@ -215,12 +213,19 @@ const ScheduleMeetup = ({
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
   const handleUpdateMeetupStream = useUpdateMeetStream();
   const { currentMeetups } = useMeetupContext();
+  //const { currentMeetup } = currentMeetups;
   const currentMeetup = React.useMemo(
     () => currentMeetups?.findMeetup(editMeetupId),
     [currentMeetups, editMeetupId],
   );
   console.log({ currentMeetupEdit: currentMeetup });
-
+  const menu = React.useMemo(
+    () => [
+      { menu: "Details", disable: false },
+      { menu: "Invites", disable: editMeetupId ? false : true },
+    ],
+    [editMeetupId],
+  );
   const handleChangePanel = () => {
     updateEditMeetupId("");
     changePanel("meetup");
@@ -323,7 +328,7 @@ const ScheduleMeetup = ({
       description: value.description || "",
       type: AVMeetupType.ScheduledMeeting,
       //everyone: participants?.length ? false : true,
-      participants,
+      participants: [],
       duration: parseInt(value.duration || "0"),
       //@ts-ignore
       startTime: new Date(
@@ -400,12 +405,13 @@ const ScheduleMeetup = ({
 
     const dataToSendForEdit: MeetupUpdateInput = {
       ...dataToSend,
-      participants: selectedUsers?.map((user) => ({
-        email: user?.email || "",
-        // _id: user?._id,
-        displayName: user?.displayName || [],
-        image: user?.image || "",
-      })),
+      // participants: selectedUsers?.map((user) => ({
+      //   email: user?.email || "",
+      //   // _id: user?._id,
+      //   displayName: user?.displayName || [],
+      //   image: user?.image || "",
+      // })),
+      participants: [],
       id: editMeetupId,
     };
 
@@ -418,7 +424,8 @@ const ScheduleMeetup = ({
             ...dataToSend,
             roomId: isRoom ? (room as string) : "",
             spaceId: (space as string) || "",
-            everyone: participants?.length ? false : true,
+            // everyone: participants?.length ? false : true,
+            everyone: false,
           });
       const input = {
         //meetId: response.id || "",
@@ -430,11 +437,11 @@ const ScheduleMeetup = ({
           ? MeetUsersTypeEnum.SelectFromEntity
           : MeetUsersTypeEnum.EntityType,
         meetupType: MeetupTypeEnum.Meeting,
-        scheduleMeetMembers: participants?.map((user) => ({
-          userId: user?.id,
-          email: user?.email,
-          message: "",
-        })),
+        // scheduleMeetMembers: participants?.map((user) => ({
+        //   userId: user?.id,
+        //   email: user?.email,
+        //   message: "",
+        // })),
         meetStatus: MeetStatusEnum.Scheduled,
         isScheduleMeetup: true,
         scheduleMessageSetting:
@@ -477,7 +484,8 @@ const ScheduleMeetup = ({
         `Meetup ${editMeetupId ? "updated" : "created"} successfully`,
       );
       setCreateMeetupLoading(false);
-      handleChangePanel();
+      //handleChangePanel();
+      updateEditMeetupId(response.id || "");
     } catch (error: any) {
       notification(
         "error",

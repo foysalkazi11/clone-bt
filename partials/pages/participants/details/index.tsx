@@ -35,7 +35,7 @@ import Tabs from "@atomic/atoms/Tabs/Tabs.component";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { GET_USER_MUTE_STATUS, MUTE_A_USER } from "@graphql/mute.graphql";
 import { useMuteStatus } from "context/Mute.context";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useToCreateOneToOneMeetup } from "hooks/api/meetup/useToCreateNewMeetup";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";

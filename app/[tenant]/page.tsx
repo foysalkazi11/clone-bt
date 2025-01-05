@@ -1,6 +1,5 @@
 "use client";
-
-import { useQuery } from "@apollo/client";
+import { useLazyQuery, useMutation, useQuery } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
 import RecentSpaces from "@atomic/organism/Cards/RecentSpace/Community.component";
@@ -32,15 +31,19 @@ import {
   CarouselContainer,
   CarouselItem,
 } from "@atomic/molecules/carousel/Carousel.component";
-
 import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import Hero from "@atomic/organism/Hero/Hero.component";
 import { useTheme } from "context/Theme.context";
+import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
+import Button from "@atomic/atoms/Button/Button.component";
+import { GET_A_MEET_INFO_BY_CODE } from "@graphql/meetup.graphql";
+import { useRouter } from "next/navigation";
+import notification from "library/notification";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 const Space = ({ params }: PageProps) => {
   const { id: user, existInTenant } = useUser();
-
   const { theme, toggleTheme } = useTheme();
 
   const { data: globalSpaces, loading: globalSpacesLoading } = useQuery(
@@ -158,21 +161,21 @@ const Space = ({ params }: PageProps) => {
               </CarouselContainer>
             </div>
 
-            <div>
+            {/* <div>
               <div className={styles.headline}>
                 <h3>Upcoming Events</h3>
                 <button className={styles.headline__link}>View All</button>
               </div>
               <div className={styles.headlineBottomBorder}> </div>
 
-              {/* <CarouselContainer>
+              <CarouselContainer>
                 {events?.getAllSpaceEventSuggestions?.map((event) => (
                   <div key={event._id} className={styles.discovery__card}>
                     <EventCard {...event} />
                   </div>
                 ))}
-              </CarouselContainer> */}
-            </div>
+              </CarouselContainer>
+            </div> */}
           </div>
         </div>
       </div>
@@ -184,19 +187,120 @@ export default Space;
 
 const LinkButtons = () => {
   const { existInTenant } = useUser();
+  const router = useRouter();
 
-  const { data: mySpaceCount } = useQuery(GET_MY_SPACE_COUNT, {
-    skip: !existInTenant,
-  });
+  // const { data: mySpaceCount } = useQuery(GET_MY_SPACE_COUNT, {
+  //   skip: !existInTenant,
+  // });
+  const [meetCode, setMeetCode] = React.useState("");
+  const [getAMeetInfoByCode, { loading }] = useLazyQuery(
+    GET_A_MEET_INFO_BY_CODE,
+  );
+
+  const handleVerifyCodeAndRedirect = async () => {
+    if (!meetCode) return;
+    try {
+      const { data } = await getAMeetInfoByCode({
+        variables: { code: meetCode },
+      });
+      setMeetCode("");
+      // console.log({ data });
+      if (data?.getAMeetInfoByCode.url) {
+        router.push(data?.getAMeetInfoByCode.url);
+      }
+    } catch (error: any) {
+      console.log(error);
+      notification("error", error?.message || "Not meetup found!!!");
+    }
+  };
   const navigation = useNavigation();
   const isMd = useMediaQuery("md");
+  const [showBtn, setShowBtn] = React.useState(false);
+  const btnStyle: React.CSSProperties = {
+    borderRight: "none",
+    borderTopRightRadius: "0px",
+    borderBottomRightRadius: "0px",
+  };
 
   if (!existInTenant) {
-    return null;
+    return (
+      <div className={styles.mobileActionButtonContainer}>
+        <div className="d-flex ai-center">
+          <Textfield
+            placeholder="Enter meetup code"
+            style={{
+              width: "18rem",
+              maxWidth: "18rem",
+              ...(showBtn || meetCode ? btnStyle : {}),
+            }}
+            onFocus={() => setShowBtn(true)}
+            onBlur={() => setShowBtn(false)}
+            value={meetCode}
+            onChange={(e) => setMeetCode(e.target.value)}
+          />
+          {(showBtn || meetCode) && (
+            <Button
+              type="button"
+              align="center"
+              variant="contained"
+              color="primary"
+              style={{
+                width: "4.2rem",
+                height: "4.2rem",
+                borderTopLeftRadius: "0px",
+                borderBottomLeftRadius: "0px",
+              }}
+              // width={42}
+              // height={42}
+              onClick={handleVerifyCodeAndRedirect}
+              // className={styles.suggestionInputContainer__submitBtn}
+              disabled={loading}
+            >
+              {loading ? <Spinner variant="white" size={16} /> : "Go"}
+            </Button>
+          )}
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className={styles.mobileActionButtonContainer}>
+      <div className="d-flex ai-center">
+        <Textfield
+          placeholder="Enter meetup code"
+          style={{
+            width: "18rem",
+            maxWidth: "18rem",
+            ...(showBtn || meetCode ? btnStyle : {}),
+          }}
+          onFocus={() => setShowBtn(true)}
+          onBlur={() => setShowBtn(false)}
+          value={meetCode}
+          onChange={(e) => setMeetCode(e.target.value)}
+        />
+        {(showBtn || meetCode) && (
+          <Button
+            type="button"
+            align="center"
+            variant="contained"
+            color="primary"
+            style={{
+              width: "4.2rem",
+              height: "4.2rem",
+              borderTopLeftRadius: "0px",
+              borderBottomLeftRadius: "0px",
+            }}
+            // width={42}
+            // height={42}
+            onClick={handleVerifyCodeAndRedirect}
+            // className={styles.suggestionInputContainer__submitBtn}
+            disabled={loading}
+          >
+            {loading ? <Spinner variant="white" size={16} /> : "Go"}
+          </Button>
+        )}
+      </div>
       <LinkBtn
         href={navigation.toTenant(routes.hub)}
         btnText="Spaces Hub"
@@ -220,6 +324,7 @@ type LinkButProps = {
   icon?: React.ReactNode;
   counter?: number | string;
   isMobile?: boolean;
+  prefetch?: boolean;
 };
 
 const LinkBtn = ({
@@ -233,6 +338,7 @@ const LinkBtn = ({
   <Link
     href={href}
     className={`${styles.menu__mybutton} ${isMobile ? styles.menu__mybutton__mobile : ""}`}
+    prefetch={process.env.NEXT_PREFETCH === "true"}
   >
     {counter ? <span>{counter}</span> : null}
     {icon}

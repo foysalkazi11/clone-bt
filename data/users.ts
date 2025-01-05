@@ -1,4 +1,9 @@
-import { RoleType } from "@type/graphql";
+import {
+  RoleType,
+  TenantRoleType,
+  SpaceRoleType,
+  SpaceRoomRoleType,
+} from "@type/graphql";
 import { ITenantUser } from "utils/server/getUser";
 
 export const DEFAULT_USER: ITenantUser = {
@@ -12,45 +17,58 @@ export const DEFAULT_USER: ITenantUser = {
   tenant: "",
 };
 
-export const TENANT_USER_TYPE = [
+export type UserType = {
+  id: string;
+  value: string;
+};
+
+export const TENANT_USER_TYPE: UserType[] = [
+  {
+    id: "Owner",
+    value: TenantRoleType.Owner,
+  },
   {
     id: "Admin",
-    value: RoleType.Admin,
+    value: TenantRoleType.Admin,
   },
   {
     id: "Organizer",
-    value: RoleType.Organizer,
+    value: TenantRoleType.Organizer,
   },
   {
     id: "User",
-    value: RoleType.User,
+    value: TenantRoleType.User,
   },
   {
     id: "Member",
-    value: RoleType.Member,
+    value: TenantRoleType.Member,
   },
 ];
 
-export const SPACE_USER_TYPE = [
+export const SPACE_USER_TYPE: UserType[] = [
   {
     id: "Participant",
-    value: RoleType.Participant,
+    value: SpaceRoleType.Participant,
   },
   {
     id: "Guest",
-    value: RoleType.Guest,
+    value: SpaceRoleType.Guest,
   },
-
   {
     id: "Moderator",
-    value: RoleType.Moderator,
+    value: SpaceRoleType.Moderator,
   },
   {
     id: "Facilitator",
-    value: RoleType.Facilitator,
+    value: SpaceRoleType.Facilitator,
+  },
+  {
+    id: "Facilitator",
+    value: SpaceRoleType.Restricted,
   },
 ];
-export const ROOM_USER_TYPE = [
+
+export const ROOM_USER_TYPE: UserType[] = [
   {
     id: "Participant",
     value: RoleType.Participant,

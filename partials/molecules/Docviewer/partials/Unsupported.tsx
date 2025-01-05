@@ -11,7 +11,10 @@ const Unsupported = (props: UnsupportedProps) => {
   const { url, placeholder } = props;
   return (
     <div className={styles.link__error}>
-      <img src="/background/errorWebsite.png" alt="Error Loading Website" />
+      <img
+        src="/assets/images/background/errorWebsite.png"
+        alt="Error Loading Website"
+      />
       <h4>SORRY</h4>
       <p>The {placeholder} could not be load.</p>
       <a target="_blank" href={url}>

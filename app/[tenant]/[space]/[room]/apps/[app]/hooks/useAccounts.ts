@@ -1,5 +1,5 @@
 import { useUser } from "context/Auth.context";
-import axios from "library/axios";
+import { addons } from "library/axios";
 import React, { useCallback, useEffect, useState } from "react";
 
 interface IUseAccount {
@@ -8,15 +8,16 @@ interface IUseAccount {
 }
 const useAccounts = (props?: IUseAccount) => {
   const { slug, onCompleted } = props || {};
-  const { token } = useUser();
+  const { token, tenant } = useUser();
   const [users, setUsers] = useState<Account[]>([]);
 
   useEffect(() => {
     if (!token) return;
-    axios
+    addons
       .get(`${slug}/accounts`, {
         headers: {
           Authorization: token,
+          Tenant: tenant,
         },
       })
       .then((res) => {

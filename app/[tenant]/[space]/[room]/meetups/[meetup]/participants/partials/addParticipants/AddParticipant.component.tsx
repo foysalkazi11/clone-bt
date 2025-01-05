@@ -11,7 +11,7 @@ import { useMeetupContext } from "context/Meetup.context";
 import useUpdateMeetStream from "hooks/api/useUpdateMeetStatus";
 import { CreateEditMeetStreamInput } from "@type/graphql";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import useDebounce from "hooks/useDebounce";
 import useToGetMentionList from "hooks/api/useToGetMentionList";

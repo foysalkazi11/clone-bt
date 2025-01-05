@@ -48,7 +48,7 @@ import Mention from "@tiptap/extension-mention";
 import { format, isToday } from "date-fns";
 import { useIsMounted } from "hooks/interface/useIsMounted";
 import { GET_ALL_SPACES } from "@graphql/space.graphql";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { GET_ALL_ROOMS } from "@graphql/room.graphql";
@@ -75,6 +75,7 @@ import { CreateMeetupParticipantInput } from "@av-meetup-core/types";
 import { faLock } from "@fortawesome/pro-solid-svg-icons";
 import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
+import { theme } from "configs/themes";
 
 type TList = SearchMessageQuery["listMessagesForSpace"]["items"][number];
 interface ThreadHeaderProps {
@@ -92,7 +93,8 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   const { id: userId } = useUser();
   const pathName = usePathname();
   const { isHome, space, id: spaceId } = useSpace();
-  const { name, roomSlug, isRoom, hubSettingInfo } = useRoom();
+  const { name, roomSlug, isRoom, hubSettingInfo, accessStatus } = useRoom();
+  console.log({ hubSettingInfo, accessStatus });
   const [searchTerm, setSearchTerm] = useState("");
   const [showSuggestionBox, setShowSuggestionBox] = useState(false);
   const debounceValue = useDebounce(searchTerm, 300);
@@ -273,12 +275,13 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     }
   }, [debounceValue, handleSearchMessage, isMount]);
 
-  const { headline, icon, isPrivate, onGoBack } = useMemo(() => {
+  const { headline, icon, isPrivate, iconColor, onGoBack } = useMemo(() => {
     // Direct Message
     if (profile && memberName) {
       return {
         headline: memberName,
         icon: faUser,
+        iconColor: "transparent",
         isPrivate: false,
         onGoBack: () =>
           router.push(
@@ -296,6 +299,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
       return {
         headline: name,
         icon: faDoorOpen,
+        iconColor: theme.status[accessStatus || "default"],
         isPrivate:
           hubSettingInfo?.settings.spaceAccess === SpaceAccessEnum.Private,
         onGoBack: () =>
@@ -317,6 +321,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
           space.hubSettingInfo?.settings.spaceAccess ===
           SpaceAccessEnum.Private,
         icon: SPACE_ICON[space.spaceType.toLocaleUpperCase()],
+        iconColor: theme.status[space.accessStatus || "default"],
         onGoBack: null,
       };
     }
@@ -491,6 +496,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     );
   };
 
+  console.log(iconColor);
   return (
     <>
       <header className={styles.header}>
@@ -516,7 +522,12 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
             )}
             {headline || <Skeleton width={300} />}
             {isPrivate && (
-              <Icon icon={faLock} size={12} className="ml-10" color="gray" />
+              <Icon
+                icon={faLock}
+                size={12}
+                className="ml-10"
+                color={iconColor}
+              />
             )}
           </h3>
 

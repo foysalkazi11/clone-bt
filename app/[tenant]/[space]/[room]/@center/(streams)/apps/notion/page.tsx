@@ -12,9 +12,11 @@ import "prismjs/themes/prism-tomorrow.css";
 
 // used for rendering equations (optional)
 import "katex/dist/katex.min.css";
-import axios from "library/axios";
+import { addons } from "library/axios";
 import { useUser } from "context/Auth.context";
 import Header from "./partials/Header";
+import ErrorDoc from "./partials/Error";
+import getUser from "utils/server/getUser";
 
 interface NotionEmbedProps {
   searchParams: {
@@ -24,29 +26,40 @@ interface NotionEmbedProps {
 }
 const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
   const { workspace, page } = searchParams;
-  const headersList = headers();
-  const token = headersList.get("token");
+  const { tenant, token } = getUser();
+  // const headersList = headers();
+  // const token = headersList.get("token");
+  // const tenant = headersList.get("x-tenant-id");
 
   let recordMap = null;
+  let error: string | null = null;
+  let loading = true;
   try {
-    if (!workspace || !page) throw new Error("Missing workspace or page");
-    const data = await axios.get("notion/token", {
+    if (!workspace || !page) return;
+    const data = await addons.get("/notion/token", {
       headers: {
         Authorization: token,
+        Tenant: tenant,
         "x-service-account-id": workspace,
       },
     });
     const notionToken = data.data.data.token;
-    console.log({ notionToken, page, workspace });
     const notion = new NotionCompatAPI(new Client({ auth: notionToken }));
     recordMap = await notion.getPage(page);
-  } catch (error) {
-    console.log(error);
+  } catch (err: any) {
+    error = err.message;
+  } finally {
+    if (!workspace || !page) loading = true;
+    else loading = false;
   }
   return (
     <Fragment>
       <Header pageId={page} workspace={workspace} />
-      <Preview recordMap={recordMap} />
+      {error ? (
+        <ErrorDoc message={error} url={page} />
+      ) : (
+        <Preview blocks={recordMap} loading={loading} />
+      )}
     </Fragment>
   );
 };

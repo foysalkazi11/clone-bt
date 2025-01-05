@@ -14,7 +14,7 @@ import {
   faHexagonXmark,
 } from "@fortawesome/pro-light-svg-icons";
 import { useQuery, useMutation } from "@apollo/client";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import {
   GET_MEDIA_MUTE_STATUS,

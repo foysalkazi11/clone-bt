@@ -223,6 +223,7 @@ const Room = (props: RoomProps & TRoom) => {
     slug,
     name,
     description,
+    roomImage,
     hubSettingInfo,
     spaceId,
     accessStatus,
@@ -248,22 +249,25 @@ const Room = (props: RoomProps & TRoom) => {
   return (
     <article className={styles.room} onClick={onRoomEnter}>
       <aside className={styles.room__image}>
-        <img src={spaceId?.discoveryImage || "/placeholder/blog.png"} alt="" />
+        <img
+          src={roomImage?.url || "/assets/images/placeholder/blog.png"}
+          alt=""
+        />
       </aside>
       <div className={styles.room__content}>
         <header className={styles.room__header}>
           <h3>
             {name}
-            {hubSettingInfo?.settings.spaceAccess ===
-              SpaceAccessEnum.Private && (
-              <Icon
-                icon={faLock}
-                size={12}
-                color={theme.status[accessStatus || "default"]}
-                className="ml-5"
-                style={{ transform: "translateY(-2px)" }}
-              />
-            )}
+            {hubSettingInfo?.settings.spaceAccess === SpaceAccessEnum.Private &&
+              accessStatus !== InviteStatusType.Accepted && (
+                <Icon
+                  icon={faLock}
+                  size={12}
+                  color={theme.status[accessStatus || "default"]}
+                  className="ml-5"
+                  style={{ transform: "translateY(-2px)" }}
+                />
+              )}
           </h3>
           <span className={styles.room__count}>{participantCount}</span>
           <span className={styles.room__action}>

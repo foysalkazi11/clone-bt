@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import styles from "./SearchParticipantWithCheckbox.module.scss";
 
 import getUserName from "utils/string/userName";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { useParams } from "next/navigation";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
@@ -61,12 +61,12 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
     setShowUserList(true);
   };
 
-  const handleInputBlur = () => {
-    // Small delay to allow checkbox clicks to register
-    setTimeout(() => {
-      setShowUserList(false);
-    }, 200);
-  };
+  // const handleInputBlur = () => {
+  //   // Small delay to allow checkbox clicks to register
+  //   setTimeout(() => {
+  //     setShowUserList(false);
+  //   }, 200);
+  // };
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -89,8 +89,8 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
 
   // remove form selected user
   const handleRemoveSelectedUsers = (userInfo: UserProfile) => {
-    const updatedUsers = selectedUsers.filter(
-      (user) => user._id !== userInfo?._id,
+    const updatedUsers = selectedUsers.filter((user) =>
+      user._id ? user._id !== userInfo?._id : user.email !== userInfo?.email,
     );
     setSelectedUsers(updatedUsers);
   };
@@ -104,7 +104,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
     } else {
       setSelectedUsers([...selectedUsers, user]); // Add selected user to the list
       setInputValue(""); // Clear input after selection
-      setShowUserList(false); // Hide popover after user selection
+      //setShowUserList(false); // Hide popover after user selection
     }
   };
 
@@ -154,18 +154,16 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
           visible={showUserList && users.length > 0} // Show when user list is available
           interactive={true}
           placement="bottom-start"
+          hideOnClick={false}
           content={
             <ul className={styles["user-list"]}>
               {users.length > 0 ? (
                 users.map((user, index) => (
-                  <li
-                    key={index}
-                    className={styles["user-item"]}
-                    // onClick={() => handleUserSelect(user)}
-                  >
+                  <li key={index} className={styles["user-item"]}>
                     <Checkbox
                       checked={isUserExist(user)}
                       value={user?._id}
+                      className={styles.checkbox}
                       onChange={(e) => handleChange(e, user)}
                     />
                     <Avatar
@@ -176,7 +174,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                         "avatar",
                         true,
                       )}
-                    />{" "}
+                    />
                     <span className={styles["user-list__displayName"]}>
                       {user.displayName}
                     </span>
@@ -216,7 +214,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                           size={25}
                           iconSize={14}
                           icon={faPaperPlane}
-                          variant="gray"
+                          variant="secondaryLight"
                         />
                       )}
 
@@ -232,13 +230,18 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                 //   className={styles["input-field"]}
                 onKeyDown={handleKeyPress}
                 onFocus={handleInputFocus}
-                onBlur={handleInputBlur}
+                // onBlur={handleInputBlur}
                 value={inputValue}
                 onChange={handleInputChange}
                 placeholder="Enter name and email"
                 // label={inputLabel || "Select User"}
                 className={styles["tagsAndInputContainer__inputField"]}
-                style={{ width: "20rem", border: "none", padding: 0 }}
+                style={{
+                  width: "20rem",
+                  border: "none",
+                  padding: 0,
+                  background: "transparent",
+                }}
               />
             </div>
           </fieldset>

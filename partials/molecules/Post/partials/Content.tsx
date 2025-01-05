@@ -8,6 +8,7 @@ import React from "react";
 import { useSubscription } from "@apollo/client";
 import { SUBSCRIBE_CONTENT_UPLOAD } from "@graphql/contents.graphql";
 import { ContentFragment, MediaTypeEnum } from "@type/graphql";
+import { getImage } from "@atomic/templates/contents/ContentList.component";
 
 interface ContentPreviewProps {
   content: ContentFragment;
@@ -16,6 +17,7 @@ interface ContentPreviewProps {
 }
 const ContentPreview = (props: ContentPreviewProps) => {
   const { content, setContents, onRemoveFile } = props;
+  const { icon } = getImage(content);
   // @ts-ignore
   useSubscription(SUBSCRIBE_CONTENT_UPLOAD, {
     variables: { id: content._id },
@@ -28,17 +30,10 @@ const ContentPreview = (props: ContentPreviewProps) => {
         );
     },
   });
+  console.log(icon);
   return (
     <figure className={styles.files}>
-      <Icon>
-        {
-          FILE_TYPE_ICONS[
-            content.mediaType === MediaTypeEnum.File
-              ? (content.type ?? "unknown")
-              : content.mediaType
-          ]
-        }
-      </Icon>
+      <Icon>{icon}</Icon>
       <div>
         {/* <h4>{getContentName(content.name, content.url)}</h4> */}
         <h4>{content.name}</h4>?<p>{content.type?.toUpperCase()}</p>

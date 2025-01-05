@@ -11,6 +11,7 @@ import type { Metadata } from "next";
 import { ToastContainer } from "react-toastify";
 import getUser from "utils/server/getUser";
 import { config } from "@fortawesome/fontawesome-svg-core";
+import BannerProvider from "context/Banner.context";
 config.autoAddCss = false;
 
 const inter = Inter({
@@ -39,18 +40,21 @@ async function RootLayout({ children }: { children: React.ReactNode }) {
       <head>
         <link
           rel="stylesheet"
-          href={`${process.env.NEXT_PUBLIC_IMAGE_DOMAIN}/${params}/variable.css`}
+          href={`${process.env.NEXT_PUBLIC_IMAGE_DOMAIN}/${params}/variable.css?v=${Date.now()}`}
         />
       </head>
       <body>
-        <ApolloProvider token={user.token}>
-          <AuthProvider user={user}>{children}</AuthProvider>
-        </ApolloProvider>
-        <ToastContainer />
         <div id="modal-portal" />
+        <div id="banner-portal" />
         <div id="tooltip-portal" />
         <div id="bottom-menu-portal" />
         <div id="emoji-drawer" />
+        <ApolloProvider token={user.token}>
+          <AuthProvider user={user}>
+            <BannerProvider>{children}</BannerProvider>
+          </AuthProvider>
+        </ApolloProvider>
+        <ToastContainer />
       </body>
     </html>
   );

@@ -2,13 +2,14 @@
 import React, { useMemo } from "react";
 import styles from "./page.module.scss";
 import { useApolloClient, useMutation } from "@apollo/client";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { useRouter } from "next/navigation";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useAuthMethod, useUser } from "context/Auth.context";
 import { signOut } from "aws-amplify/auth";
 import Loader from "@atomic/atoms/Loader/Loader.component";
 import { ACCEPT_ROOM_INVITE } from "@graphql/invited.graphql";
+import { useInviteUserUtilityFunction } from "../../partials/InviteContainer.component";
 
 interface PageProps {
   params?: any;
@@ -36,13 +37,19 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
   );
   const router = useRouter();
   const client = useApolloClient();
+  const {
+    renderLoggedInDifferentEmail,
+    handleDecline,
+    btnContainer,
+    acceptBtn,
+  } = useInviteUserUtilityFunction(email, token);
 
   // for accept space invite first need to login tenant (if not already)
   const tenantLoginWithRedirectLink = () => {
-    notification(
-      "warning",
-      `You first need to login in ${tenant} tenant to accept the invite.`,
-    );
+    // notification(
+    //   "warning",
+    //   `You first need to login in ${tenant} tenant to accept the invite.`,
+    // );
     const redirectUrl = `/${tenant}/user/invite/room?itk=${token}&space=${space}&roomId=${roomId}&email=${email}`;
     const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
     router.push(
@@ -71,11 +78,12 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
       await authMethods.signOut();
       await client.clearStore();
       // await signOut();
-      if (space) {
-        tenantLoginWithRedirectLink();
-      } else {
-        window.location.reload();
-      }
+      window.location.reload();
+      // if (space) {
+      //   tenantLoginWithRedirectLink();
+      // } else {
+      //   window.location.reload();
+      // }
       // else {
       //   router.push(`/${tenant}/signup?signupEmail=${email}`);
       // }
@@ -84,24 +92,24 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
     }
   };
 
-  const handleDecline = () => {
-    router.push(`/${tenant}`);
-  };
+  // const handleDecline = () => {
+  //   router.push(`/${tenant}`);
+  // };
 
   const message = (text: string) => <strong>{text}</strong>;
 
-  const acceptBtn = (
-    handleAccept = () => {},
-    loading = false,
-    btnText = "Accept",
-  ) => (
-    <button
-      onClick={handleAccept}
-      className={styles.tenantInviteContainer__button}
-    >
-      {loading ? <Spinner /> : btnText}
-    </button>
-  );
+  // const acceptBtn = (
+  //   handleAccept = () => {},
+  //   loading = false,
+  //   btnText = "Accept",
+  // ) => (
+  //   <button
+  //     onClick={handleAccept}
+  //     className={styles.tenantInviteContainer__button}
+  //   >
+  //     {loading ? <Spinner /> : btnText}
+  //   </button>
+  // );
 
   const declineBtn = () => (
     <button
@@ -112,40 +120,47 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
     </button>
   );
 
-  const btnContainer = (
-    handleAccept = () => {},
-    loading = false,
-    messageText = "",
-    btnText = "Accept",
-  ) => (
-    <>
-      {message(messageText)}
-      <div className={styles.tenantInviteContainer__buttonContainer}>
-        {acceptBtn(handleAccept, loading, btnText)}
-        {declineBtn()}
-      </div>
-    </>
-  );
+  // const btnContainer = (
+  //   handleAccept = () => {},
+  //   loading = false,
+  //   messageText = "",
+  //   btnText = "Accept",
+  // ) => (
+  //   <>
+  //     {message(messageText)}
+  //     <div className={styles.tenantInviteContainer__buttonContainer}>
+  //       {acceptBtn(handleAccept, loading, btnText)}
+  //       {declineBtn()}
+  //     </div>
+  //   </>
+  // );
 
-  const renderLoggedInDifferentEmail = () => (
-    <InviteContainer>
-      {btnContainer(
-        handleSingOut,
-        false,
-        `You are logged in with a different email. Do you want to log out?`,
-        "Logout",
-      )}
-    </InviteContainer>
-  );
+  // const renderLoggedInDifferentEmail = () => (
+  //   <InviteContainer>
+  //     {btnContainer(
+  //       handleSingOut,
+  //       false,
+  //       `You are logged in with a different email. Do you want to log out?`,
+  //       "Logout",
+  //     )}
+  //   </InviteContainer>
+  // );
 
   const loading = () => <Loader />;
 
   if (!isUser) {
-    loading();
+    <InviteContainer>
+      {btnContainer(
+        tenantLoginWithRedirectLink,
+        false,
+        `You are not logged in. Do you want to log in?`,
+        "Login",
+      )}
+    </InviteContainer>;
   }
 
   if (user?.email && !isCurrentUser) {
-    return renderLoggedInDifferentEmail();
+    return renderLoggedInDifferentEmail(() => window.location.reload());
   }
 
   return (
@@ -169,7 +184,7 @@ const InviteContainer = ({ children }: InviteContainerProps) => {
       <div className={styles.tenantInviteContainer__content}>
         <img
           className={styles.tenantInviteContainer__logo}
-          src="/BigTopa_logo_with_name.svg"
+          src="/logo.png"
           alt="logo"
         />
         {children}

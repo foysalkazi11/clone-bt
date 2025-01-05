@@ -8,19 +8,20 @@ import routes from "routes";
 import Link from "next/link";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 interface PreviewProps {
-  recordMap: any;
+  blocks: any;
+  loading: boolean;
 }
 const Preview = (props: PreviewProps) => {
-  const { recordMap } = props;
+  const { blocks, loading } = props;
   const navigation = useNavigation();
   const searchParams = useSearchParams();
   const workspace = searchParams.get("workspace")!;
 
-  if (!recordMap) return <PreviewSkeleton />;
+  if (loading) return <PreviewSkeleton />;
   return (
     <section className={styles.page}>
       <NotionRenderer
-        recordMap={recordMap}
+        recordMap={blocks}
         fullPage={true}
         darkMode={false}
         mapPageUrl={(pageId: string) =>

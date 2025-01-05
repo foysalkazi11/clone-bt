@@ -44,26 +44,28 @@ const AdminHeader = ({
   };
 
   return (
-    <div className={styles.headerContainer}>
-      <IconButton
-        variant="outline"
-        icon={leftIcon}
-        onClick={onClose || defaultBackRoute}
-      />
-      <div className={styles.headerContainer__middleContainer}>
+    <header className={styles.headerContainer}>
+      <div className={styles.headerContainer__wrapper}>
         <IconButton
-          style={{ cursor: "default" }}
-          variant="primary"
-          icon={middleIcon}
-          // iconColor="#fff"
-          // iconSize={24}
+          variant="outline"
+          icon={leftIcon}
+          onClick={onClose || defaultBackRoute}
         />
-        <p className={styles.headerContainer__middleContainer__text}>
-          {middleText}
-        </p>
+        <div className={styles.headerContainer__middleContainer}>
+          <IconButton
+            style={{ cursor: "default" }}
+            variant="primary"
+            icon={middleIcon}
+            // iconColor="#fff"
+            // iconSize={24}
+          />
+          <p className={styles.headerContainer__middleContainer__text}>
+            {middleText}
+          </p>
+        </div>
+        {rightSide}
       </div>
-      {rightSide}
-    </div>
+    </header>
   );
 };
 

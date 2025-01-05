@@ -1,0 +1,489 @@
+"use client";
+import { faPaperPlane, faPlus } from "@fortawesome/pro-regular-svg-icons";
+import React, { useState } from "react";
+import styles from "./InvitePanel.module.scss";
+import Panel from "@atomic/molecules/Panel/Panel.component";
+import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
+import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { TippyPopover } from "library/tippy";
+import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
+import getUserName from "utils/string/userName";
+import imagePaths from "configs/images";
+import { useParams } from "next/navigation";
+import { useLazyQuery, useMutation } from "@apollo/client";
+import { GET_USERS_FOR_SPACE_INVITE_LIST } from "@graphql/tenant.graphql";
+import { INVITE_USER } from "@graphql/user.graphql";
+import {
+  GetAllGroupsForASpaceQuery,
+  GetUsersForSpaceInviteListQuery,
+  InviteType,
+  RoleType,
+  ViewItemsInAUserGroupQuery,
+} from "@type/graphql";
+import { UserType } from "data/users";
+import generateTextMessage from "@atomic/molecules/Editor/Message/utils/generateTextMessage";
+import {
+  GET_ALL_GROUPS_FOR_A_SPACE,
+  VIEW_ITEMS_IN_A_USER_GROUP,
+} from "@graphql/collection.graphql";
+
+interface InvitePanelProps {
+  // Default panel open
+  showState: [boolean, Dispatch<boolean>];
+  // Users will not be searched
+  emailOnly?: boolean;
+  // Groups will be hidden
+  usersOnly?: boolean;
+  inviteType: InviteType;
+  roles: UserType[];
+}
+const InvitePanel = (props: InvitePanelProps) => {
+  const {
+    showState,
+    inviteType,
+    roles,
+    emailOnly = false,
+    usersOnly = false,
+  } = props;
+  const { tenant, space, room } = useParams<Params>();
+
+  const [type, setType] = useState<"People" | "Groups">("People");
+  const [show, setShow] = showState;
+  const [showSuggestion, setShowSuggestion] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const [selectedUsers, setSelectedUsers] = useState<User[]>([]);
+  const [userForm, setUserForm] = useState<UserForm>({
+    query: "",
+    data: null,
+    role: roles[0].value as RoleType,
+  });
+
+  const [selectedGroups, setSelectedGroups] = useState<Group[]>([]);
+  const [groupForm, setGroupForm] = useState<GroupForm>({
+    query: "",
+    data: null,
+    role: roles[0].value as RoleType,
+  });
+
+  const [getUsers, { data: userlist }] = useLazyQuery(
+    GET_USERS_FOR_SPACE_INVITE_LIST,
+  );
+  const [getGroups, { data: groupList }] = useLazyQuery(
+    GET_ALL_GROUPS_FOR_A_SPACE,
+  );
+  const [viewGroupMembers] = useLazyQuery(VIEW_ITEMS_IN_A_USER_GROUP);
+  const [inviteUsers] = useMutation(INVITE_USER);
+
+  const onSelectUser = (e: any) => {
+    e.preventDefault();
+
+    // If user name is empty
+    if (userForm.query === "") return;
+
+    // If user input contains non-email string
+    if (
+      !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(userForm.query)
+    )
+      return;
+
+    //Checking existing selected
+    const isUserExist = selectedUsers.find(
+      (user) => user.email === userForm.query,
+    );
+    if (isUserExist) return;
+
+    let user: User;
+    if (userForm.data === null) {
+      user = {
+        _id: "",
+        displayName: userForm.query,
+        email: userForm.query,
+        firstName: "",
+        lastName: "",
+        image: "",
+        role: userForm.role,
+      };
+    } else {
+      user = { ...userForm.data!, role: userForm.role };
+    }
+    setSelectedUsers((prev) => [...prev, user]);
+    setUserForm({
+      query: "",
+      data: null,
+      role: roles[0].value as RoleType,
+    });
+  };
+
+  const onSelectGroup = async (e: any) => {
+    e.preventDefault();
+    if (groupForm.data === null && !groupForm.data) return;
+
+    //Checking existing selected
+    const isGroupExist = selectedGroups.find(
+      (group) => group.slug === groupForm.data?.slug,
+    );
+    if (isGroupExist) return;
+
+    setSelectedGroups((prev) => [
+      ...prev,
+      { ...groupForm.data!, role: groupForm.role },
+    ]);
+
+    //Adding member from the group to the userlist
+    const response = await viewGroupMembers({
+      variables: {
+        input: {
+          slug: groupForm.data?.slug,
+          limit: 100,
+          page: 1,
+        },
+      },
+    });
+
+    if (!response || !response.data || !response.data.viewItemsInAUserGroup)
+      return;
+    setSelectedUsers((prev) => [
+      ...prev,
+      ...response.data!.viewItemsInAUserGroup.users.map((data) => ({
+        _id: data._id,
+        displayName: data.displayName,
+        email: data.email || "",
+        firstName: data.firstName,
+        lastName: data.lastName,
+        image: data.image,
+        role: groupForm.role,
+      })),
+    ]);
+    setGroupForm({
+      query: "",
+      data: null,
+      role: roles[0].value as RoleType,
+    });
+  };
+
+  const onInviteSubmit = async () => {
+    const inviteUserPromises = selectedUsers.map((user) => {
+      return inviteUsers({
+        variables: {
+          input: {
+            inviteType,
+            spaceId: space,
+            tenantId: tenant,
+            roomId: room === "room" ? "" : room,
+            userId: user._id,
+            email: user.email,
+            message: message,
+            role: user.role,
+          },
+        },
+      });
+    });
+    await Promise.all(inviteUserPromises);
+    setSelectedGroups([]);
+    setSelectedUsers([]);
+    setMessage("");
+  };
+
+  return (
+    <Panel
+      float
+      always
+      width="200px"
+      className={styles.invite}
+      icon={faPaperPlane}
+      direction="right"
+      open={show}
+      onToggle={() => {
+        setShow((prev) => !prev);
+      }}
+    >
+      <section className={styles.invite__wrapper}>
+        <h2 className={styles.invite__title}>Invite Participants</h2>
+        {usersOnly ? null : (
+          <RadioButton
+            options={["People", "Groups"]}
+            selected={type}
+            onChange={(e) => setType(e.target.value as "People" | "Groups")}
+            className={styles.invite__options}
+          />
+        )}
+        {type === "People" && (
+          <div className={styles.invite__form}>
+            <form className={styles.form} onSubmit={onSelectUser}>
+              <TippyPopover
+                maxWidth={600}
+                className={styles.suggestions}
+                visible={
+                  !emailOnly &&
+                  showSuggestion &&
+                  userlist &&
+                  userlist?.getUsersForSpaceInviteList.length > 0
+                }
+                interactive
+                placement="bottom-start"
+                content={
+                  <fieldset className={styles["user-list"]}>
+                    {userForm.query !== "" &&
+                    userlist &&
+                    userlist?.getUsersForSpaceInviteList.length > 0 ? (
+                      userlist.getUsersForSpaceInviteList.map((user, index) => (
+                        <label
+                          key={index}
+                          htmlFor={user._id}
+                          className={styles["user-item"]}
+                        >
+                          <Checkbox
+                            id={user._id}
+                            // checked={isUserExist(user)}
+                            value={user?._id}
+                            className={styles.checkbox}
+                            onChange={(e) =>
+                              setUserForm({
+                                ...userForm,
+                                query: user.email,
+                                data: user,
+                              })
+                            }
+                          />
+                          <Avatar
+                            size="2.5rem"
+                            src={imagePaths.profile(
+                              tenant,
+                              user?._id,
+                              "avatar",
+                              true,
+                            )}
+                          />
+                          <span className={styles["user-list__displayName"]}>
+                            {user.displayName}
+                          </span>
+                          <span>-</span>
+                          <span>{getUserName(user)}</span>
+                        </label>
+                      ))
+                    ) : (
+                      <li className={styles["no-user"]}>No users found</li>
+                    )}
+                  </fieldset>
+                }
+              >
+                <fieldset className={styles.form__input}>
+                  <label htmlFor="search">Enter name or Email</label>
+                  <input
+                    id="search"
+                    type="text"
+                    autoComplete="off"
+                    autoCorrect="off"
+                    value={userForm.query}
+                    onChange={(e) => {
+                      const query = e.target.value;
+                      setUserForm({ ...userForm, query });
+                      if (query === "" || emailOnly) return;
+                      getUsers({
+                        variables: {
+                          input: {
+                            searchTerm: query,
+                            spaceId: space,
+                            roomId: room === "room" ? "" : room,
+                          },
+                        },
+                      });
+                    }}
+                    onFocus={() => setShowSuggestion(true)}
+                    onBlur={() => setShowSuggestion(false)}
+                  />
+                </fieldset>
+              </TippyPopover>
+              <hr />
+              <fieldset className={styles.form__select}>
+                <label htmlFor="role">Role</label>
+                <select
+                  id="role"
+                  value={userForm.role}
+                  onChange={(e) => {
+                    setUserForm({
+                      ...userForm,
+                      role: e.target.value as RoleType,
+                    });
+                  }}
+                >
+                  {roles.map((role) => (
+                    <option key={role.id} value={role.value}>
+                      {role.id}
+                    </option>
+                  ))}
+                </select>
+              </fieldset>
+              <button type="submit">
+                <Icon icon={faPlus} size={20} />
+              </button>
+            </form>
+            <fieldset className={styles.invitees}>
+              <legend>Invitees</legend>
+              <ul>
+                {selectedUsers.map((user) => (
+                  <li key={user._id + user.email}>
+                    <h6>
+                      <Avatar size={25} src={""} className="mr-10" />{" "}
+                      {getUserName(user)}
+                    </h6>
+                    <span>{user.role?.toLowerCase()}</span>
+                  </li>
+                ))}
+              </ul>
+            </fieldset>
+          </div>
+        )}
+        {!usersOnly && type === "Groups" && (
+          <div className={styles.invite__form}>
+            <form className={styles.form} onSubmit={onSelectGroup}>
+              <TippyPopover
+                maxWidth={600}
+                className={styles.suggestions}
+                visible={
+                  groupForm.query !== "" &&
+                  showSuggestion &&
+                  groupList &&
+                  groupList?.getAllGroupsForASpace.length > 0
+                }
+                interactive
+                placement="bottom-start"
+                content={
+                  <fieldset className={styles["user-list"]}>
+                    {groupList &&
+                    groupList?.getAllGroupsForASpace.length > 0 ? (
+                      groupList.getAllGroupsForASpace.map((group, index) => (
+                        <label
+                          key={index}
+                          htmlFor={group._id}
+                          className={styles["user-item"]}
+                        >
+                          <Checkbox
+                            id={group._id}
+                            // checked={isUserExist(user)}
+                            value={group?._id}
+                            className={styles.checkbox}
+                            onChange={(e) =>
+                              setGroupForm({
+                                ...groupForm,
+                                query: group.groupName,
+                                data: group,
+                              })
+                            }
+                          />
+                          <Avatar size="2.5rem" src={""} />
+                          <span className={styles["user-list__displayName"]}>
+                            {group.groupName}
+                          </span>
+                        </label>
+                      ))
+                    ) : (
+                      <li className={styles["no-user"]}>No group found</li>
+                    )}
+                  </fieldset>
+                }
+              >
+                <fieldset className={styles.form__input}>
+                  <label htmlFor="search">Group Name</label>
+                  <input
+                    id="search"
+                    type="text"
+                    autoComplete="off"
+                    autoCorrect="off"
+                    value={groupForm.query}
+                    onChange={(e) => {
+                      const query = e.target.value;
+                      setGroupForm({ ...groupForm, query });
+
+                      if (query === "") return;
+                      getGroups({
+                        variables: {
+                          input: {
+                            searchTerm: query,
+                            spaceId: space,
+                          },
+                        },
+                      });
+                    }}
+                    onFocus={() => setShowSuggestion(true)}
+                    onBlur={() => setShowSuggestion(false)}
+                  />
+                </fieldset>
+              </TippyPopover>
+              <hr />
+              <fieldset className={styles.form__select}>
+                <label htmlFor="role">Role</label>
+                <select
+                  id="role"
+                  value={groupForm.role}
+                  onChange={(e) => {
+                    console.log(e.target.value);
+                    setGroupForm({
+                      ...groupForm,
+                      role: e.target.value as RoleType,
+                    });
+                  }}
+                >
+                  {roles.map((role) => (
+                    <option key={role.id} value={role.value}>
+                      {role.id}
+                    </option>
+                  ))}
+                </select>
+              </fieldset>
+              <button type="submit">
+                <Icon icon={faPlus} size={20} />
+              </button>
+            </form>
+            <fieldset className={styles.invitees}>
+              <legend>Invitees</legend>
+              <ul>
+                {selectedGroups.map((group) => (
+                  <li key={group._id}>
+                    <h6>
+                      <Avatar size={25} src={""} className="mr-10" />{" "}
+                      {group.groupName}
+                    </h6>
+                    <span>{group.role?.toLowerCase()}</span>
+                  </li>
+                ))}
+              </ul>
+            </fieldset>
+          </div>
+        )}
+        <Textarea
+          label="Message"
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+        />
+        <button className={styles.invite__submit} onClick={onInviteSubmit}>
+          Send Invitation
+        </button>
+      </section>
+    </Panel>
+  );
+};
+
+type User =
+  GetUsersForSpaceInviteListQuery["getUsersForSpaceInviteList"][number];
+
+type Group = GetAllGroupsForASpaceQuery["getAllGroupsForASpace"][number] & {
+  role?: RoleType;
+};
+
+type UserForm = {
+  query: string;
+  data: User | null;
+  role: RoleType;
+};
+
+type GroupForm = {
+  query: string;
+  data: Group | null;
+  role: RoleType;
+};
+
+export default InvitePanel;

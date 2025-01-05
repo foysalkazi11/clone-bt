@@ -1,4 +1,8 @@
 :root {
+  --color-warning: #ef4444;
+  --color-warning-light: #fef2f2;
+  --color-warning-dark: #dc2626;
+
   --color-default: #707070;
   --color-accepted: #22c55e;
   --color-pending: #ffca1d;
@@ -22,7 +26,8 @@
   // --background-dark-dark: #dbdbdb;
 
   --container: 120rem;
-  // Space Header height
+  --container-settings: 125rem; //Settings page width
+
   --header: 6rem;
   //Thread Header Height
   --center-panel-header: 6rem;

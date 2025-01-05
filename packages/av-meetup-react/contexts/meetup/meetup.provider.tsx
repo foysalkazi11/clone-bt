@@ -75,6 +75,7 @@ export class MeetupProvider extends Component<
     externalState: {
       room: undefined,
       isCameraEnabled: false,
+      isSpeakerEnabled: true,
       isMicrophoneEnabled: false,
       isScreenShared: false,
       isCanvasStarted: false,
@@ -179,8 +180,8 @@ export class MeetupProvider extends Component<
       switchCameraDevice: this.switchCameraDevice.bind(this),
       switchMicrophoneDevice: this.switchMicrophoneDevice.bind(this),
       switchSpeakerDevice: this.switchSpeakerDevice.bind(this),
-      pauseMediaStream: this.pauseMediaStream.bind(this),
-      resumeMediaStream: this.resumeMediaStream.bind(this),
+      pause: this.pauseMediaStream.bind(this),
+      resume: this.resumeMediaStream.bind(this),
       applyPreviewChanges: this.applyPreviewChanges.bind(this),
       stay: this.stay.bind(this),
       leave: this.leave.bind(this),
@@ -245,7 +246,7 @@ export class MeetupProvider extends Component<
     }
   }
 
-  pauseMediaStream = () => {
+  pauseMediaStream = (disableSpeaker: boolean) => {
     console.log("pause triggered");
     const { room, localTracks } = this.state.externalState;
     if (room) {
@@ -263,6 +264,7 @@ export class MeetupProvider extends Component<
         externalState: {
           ...prevState.externalState,
           isCameraEnabled: false,
+          isSpeakerEnabled: !disableSpeaker,
           isMicrophoneEnabled: false,
           isPreviewActive: true,
         },
@@ -289,6 +291,7 @@ export class MeetupProvider extends Component<
       this.setState((prevState) => ({
         externalState: {
           ...prevState.externalState,
+          isSpeakerEnabled: true,
           isCameraEnabled: room.localParticipant?.isCameraEnabled ?? false,
           isMicrophoneEnabled:
             room.localParticipant?.isMicrophoneEnabled ?? false,

@@ -229,8 +229,11 @@ const Comments = ({
     return { mediaInfoProps, userRatingProps };
   }, [
     loading,
+    user.name,
+    isBlog,
     data?.listMessagesForSpace.blogInfo,
     data?.listMessagesForSpace.mediaInfo,
+    updateUserRating,
     variables,
   ]);
 
@@ -293,6 +296,8 @@ const Comments = ({
         </div>
         <div className={styles.messagePanelContainer__editor}>
           <MessageForm
+            id="Blog"
+            key={"Blog"}
             ref={editorRef}
             placeholder={`Comment on ${info.mediaInfoProps.name}`}
             onClick={handlePost}

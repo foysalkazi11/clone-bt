@@ -15,8 +15,6 @@ import {
 } from "@fortawesome/pro-solid-svg-icons";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import axios from "library/axios";
-import { useTenant } from "context/Tenant.context";
 import useFolders from "../hooks/useFolders";
 
 interface TreeNode {

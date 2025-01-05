@@ -1,0 +1,70 @@
+.banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 99999;
+  width: 100%;
+  height: var(--header);
+  background-color: var(--color-warning-light);
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 8px;
+    height: 100%;
+    z-index: 10000;
+    background-color: var(--color-warning);
+  }
+  &__main {
+    margin: auto;
+    max-width: 120rem;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  &__icon {
+    color: var(--color-warning);
+  }
+  &__content {
+    margin: 0 2rem;
+    flex-grow: 1;
+    h3 {
+      font-size: 1.4rem;
+      color: var(--foreground-dark);
+    }
+    p {
+      font-size: 1.2rem;
+      margin-top: 5px;
+    }
+  }
+  &__actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  &__action {
+    padding: 7px 20px;
+    background-color: var(--background-light);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-weight: 500;
+    color: var(--foreground-dark);
+    transition: all 0.3s;
+    &:hover {
+      border: 1px solid var(--foreground-light);
+    }
+  }
+}
+
+.settings {
+  height: calc(100vh - (var(--header) * 2));
+  overflow: auto;
+  @include autoScrollbar(5px);
+  &__container {
+    max-width: var(--container-settings);
+    padding-left: 2rem;
+    padding-bottom: 2rem;
+  }
+}

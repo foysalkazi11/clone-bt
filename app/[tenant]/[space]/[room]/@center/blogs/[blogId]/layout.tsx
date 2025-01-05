@@ -30,7 +30,7 @@ import useNavigation from "hooks/useNavigation";
 import { useParams } from "next/navigation";
 import { toastSuccess } from "library/toast";
 import { useRoom } from "context/Room.context";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 
 const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
   const { children } = props;

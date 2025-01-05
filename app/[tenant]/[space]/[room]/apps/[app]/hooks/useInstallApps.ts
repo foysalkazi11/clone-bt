@@ -9,7 +9,7 @@ import { useUser } from "context/Auth.context";
 import { useSpace } from "context/Space.context";
 import { useTenant } from "context/Tenant.context";
 import useNavigation from "hooks/useNavigation";
-import axios from "library/axios";
+import { addons } from "library/axios";
 import { useParams, useRouter } from "next/navigation";
 import React, { useCallback, useEffect } from "react";
 import routes from "routes";
@@ -30,7 +30,7 @@ const useInstallApps = (onInstall?: (app: Account) => void) => {
     name: string;
     slug: string;
   }) => {
-    const response = await axios.get(`/${app.slug}/auth/url`, {
+    const response = await addons.get(`/${app.slug}/auth/url`, {
       headers: {
         Authorization: token,
         Tenant: tenant,
@@ -49,7 +49,10 @@ const useInstallApps = (onInstall?: (app: Account) => void) => {
       // Construct the window features string
       const features = `width=${width},height=${height},top=${top},left=${left}`;
 
-      if (app.id) sessionStorage.setItem("appSettingId", app.id);
+      if (app.id) {
+        sessionStorage.setItem("appTenantId", tenant);
+        sessionStorage.setItem("appSettingId", app.id);
+      }
 
       const title = app.name;
       const popupWindow = window.open(url, title, features);

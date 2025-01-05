@@ -40,6 +40,7 @@ export const GET_SPACE_BY_ID = gql(`
     getSpaceById(spaceId: $spaceId) {
       ...Space
       description
+      accessStatus
       hubSettingInfo {
         settings {
           spaceAccess

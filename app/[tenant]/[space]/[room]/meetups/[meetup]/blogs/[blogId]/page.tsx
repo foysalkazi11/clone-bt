@@ -16,7 +16,7 @@ import { useRoom } from "context/Room.context";
 import { useMeetupContext } from "context/Meetup.context";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import { useMutation, useQuery } from "@apollo/client";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import {
   DELETE_SPACE_BLOG,
   GET_BLOG,

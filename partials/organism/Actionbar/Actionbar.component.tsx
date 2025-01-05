@@ -19,7 +19,10 @@ type ActionbarProps = React.ComponentPropsWithRef<"header"> & {
   isForm?: boolean;
   /** To show the private indicator */
   isPrivate?: boolean;
+  /** To show the private color */
+
   title?: string;
+  titleSuffix?: React.ReactNode;
   image?: string;
   hasSearch?: boolean;
   onAdd?: () => void;
@@ -42,7 +45,7 @@ const Actionbar = (props: ActionbarProps) => {
     onCustomBack,
     hasSearch,
     isForm,
-    isPrivate,
+    titleSuffix,
     className,
     ...rest
   } = props;
@@ -97,9 +100,7 @@ const Actionbar = (props: ActionbarProps) => {
             ))}
           {image && <img src={image} alt="logo" width={32} className="mr-10" />}
           {title}
-          {isPrivate && (
-            <Icon icon={faLock} size={12} className="ml-10" color="gray" />
-          )}
+          {titleSuffix}
         </h2>
         {hasSearch && <Searchbox {...props?.searchboxProps} />}
       </div>

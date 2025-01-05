@@ -1,19 +1,23 @@
 "use client";
+import Loader from "@atomic/atoms/Loader/Loader.component";
+import Unsupported from "@atomic/molecules/Docviewer/partials/Unsupported";
 import { useUser } from "context/Auth.context";
-import axios from "library/axios";
+import { addons } from "library/axios";
 import { useSearchParams } from "next/navigation";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 
 const NotionIntegration = () => {
-  const { token } = useUser();
+  const { token, tenant } = useUser();
   const searchParams = useSearchParams();
   const code = searchParams.get("code");
+
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     if (!code) return;
     const exchangeCodeForToken = async (code: string) => {
       try {
-        const response = await axios.post(
+        const response = await addons.post(
           "/notion/auth/session",
           {
             code,
@@ -22,6 +26,7 @@ const NotionIntegration = () => {
           {
             headers: {
               Authorization: token,
+              Tenant: sessionStorage.getItem("appTenantId"),
             },
           },
         );
@@ -33,6 +38,7 @@ const NotionIntegration = () => {
         };
         window.opener.postMessage(message, window.location.origin);
       } catch (error) {
+        setError(true);
         const message: FrameMessage = {
           type: "Notion",
           success: false,
@@ -48,7 +54,7 @@ const NotionIntegration = () => {
     }
   }, [code, token]);
 
-  return <div>Connecting with the Notion...</div>;
+  return error ? <Unsupported placeholder="Notion" url="" /> : <Loader />;
 };
 
 export default NotionIntegration;

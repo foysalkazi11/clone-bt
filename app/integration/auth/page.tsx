@@ -6,7 +6,7 @@ import { CREATE_USER } from "@graphql/user.graphql";
 import { useMutation } from "@apollo/client";
 import Loader from "@atomic/atoms/Loader/Loader.component";
 
-const LandingPage = () => {
+const OAuthPage = () => {
   const [createUser] = useMutation(CREATE_USER);
 
   const sessionHandler = useCallback(async () => {
@@ -48,4 +48,4 @@ const LandingPage = () => {
   return <Loader />;
 };
 
-export default LandingPage;
+export default OAuthPage;

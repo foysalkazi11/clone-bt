@@ -6,7 +6,10 @@ const nextConfig = {
   sassOptions: {
     includePaths: [path.join(__dirname, "styles")],
   },
-  webpack: (config) => {
+  webpack: (config, { dev }) => {
+    if (dev) {
+      config.infrastructureLogging = { level: "none" }; // Log only errors
+    }
     config.resolve.alias.canvas = false;
     return config;
   },

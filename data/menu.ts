@@ -72,7 +72,7 @@ const COMMON_SPACE_DETAILS_SETTINGS_MENU = [
     size: 30,
   },
   {
-    link: routes.settings.community.participant,
+    link: routes.settings.community.participants,
     title: "Participant",
     icon: faCircleUser,
   },
@@ -140,7 +140,7 @@ export const ROOM_SETTINGS_MENU = [
   },
 
   {
-    link: routes.settings.room.participant,
+    link: routes.settings.room.participants,
     title: "Participant",
     icon: faCircleUser,
   },
@@ -189,6 +189,43 @@ export const LIBRARY_MENU_FOR_MEET_NOW: TLink[] = [
   },
   { link: routes.library.blogs, title: "Blogs", icon: faMessagePen },
   { link: routes.library_meetup.layout, title: "Layout", icon: faTableLayout },
+];
+export const LIBRARY_MENU_FOR_MEETING: TLink[] = [
+  // { link: routes.library_meetup.agenda, title: "Agenda", icon: faSquarePen },
+  {
+    link: routes.library_meetup.stream,
+    title: "Stream",
+    icon: faCommentDots,
+  },
+  {
+    link: routes.library_meetup.participants,
+    title: "Participants",
+    icon: faCircleUser,
+  },
+  {
+    link: routes.library_meetup.saved,
+    title: "Saved Items",
+    icon: faThumbTack,
+  },
+  // { link: routes.library.mentions, title: "Mentions", icon: faAt },
+  // {
+  //   link: routes.library.messages,
+  //   title: "Direct Messages",
+  //   icon: faMessageDots,
+  // },
+  { link: routes.library_meetup.apps, title: "Apps", icon: faRocket },
+  {
+    link: routes.library_meetup.rooms,
+    title: "Breakout Rooms",
+    icon: faDoorClosed,
+  },
+  // { link: routes.library.blogs, title: "Blogs", icon: faMessagePen },
+  { link: routes.library_meetup.layout, title: "Layout", icon: faTableLayout },
+  {
+    link: routes.library_meetup.contents,
+    title: "Contents",
+    icon: faLayerGroup,
+  },
 ];
 // meetup menus
 export const LIBRARY_MENU_FOR_MEET: TLink[] = [

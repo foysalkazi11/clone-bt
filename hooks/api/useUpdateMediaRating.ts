@@ -1,5 +1,5 @@
 import { useMutation } from "@apollo/client";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { ADD_MEDIA_RATING, GET_A_MEDIA_DATA } from "@graphql/shelf.graphql";
 import { AddMediaRatingInput } from "@type/graphql";
 import { TSpaceMessageQuery } from "./useSpaceMessage";

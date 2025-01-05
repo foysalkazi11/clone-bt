@@ -7,7 +7,7 @@ import styles from "./LinkUpload.module.scss";
 import { useLazyQuery } from "@apollo/client";
 import { FormProvider, useForm } from "react-hook-form";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import notification from "@atomic/atoms/Notification.component";
+import notification from "library/notification";
 import { LINK_PREVIEW } from "@graphql/shelf.graphql";
 import { LinkPreviewQuery } from "@type/graphql";
 

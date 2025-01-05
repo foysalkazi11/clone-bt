@@ -24,11 +24,13 @@ type TToken = z.infer<typeof tokenSchema>;
 const tokenDefault: TToken = {
   token: "",
 };
-
-const VerificationPage = ({ params }: { params: { tenant: string } }) => {
+//redirectUrl
+const VerificationPage = ({ params, searchParams }: PageProps) => {
   const { description } = useTenant();
-  const searchParams = useSearchParams();
-  const email = searchParams.get("email");
+  // const searchParams = useSearchParams();
+  const { redirectUrl = "" } = searchParams;
+  const email = searchParams?.email || searchParams?.verifyEmail;
+  const router = useRouter();
 
   const { register, handleSubmit } = useForm<TToken>({
     resolver: zodResolver(tokenSchema),
@@ -62,6 +64,9 @@ const VerificationPage = ({ params }: { params: { tenant: string } }) => {
       });
       const { isSignedIn, nextStep } = await autoSignIn();
       if (isSignedIn && nextStep.signInStep === "DONE") {
+        if (redirectUrl) {
+          return router.push(redirectUrl + "&verification=true");
+        }
         return window.location.reload();
       } else throw new Error("Could not confirm sign up");
     } catch (error: any) {

@@ -5,6 +5,7 @@ import Link from "next/link";
 import Button from "@atomic/atoms/Button/Button.component";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
+  faArrowLeftToBracket,
   faArrowRight,
   faArrowRightToBracket,
   faPlus,
@@ -20,6 +21,7 @@ import createNumArray from "utils/arrar/createNumArray";
 import { signOut } from "aws-amplify/auth";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faBars, faTimes } from "@fortawesome/pro-light-svg-icons";
+import { ITenantUser } from "utils/server/getUser";
 const numberArray = createNumArray(5);
 
 const dashboardLink = [
@@ -54,13 +56,19 @@ const Dashboard = () => {
     <div className={styles.dashboardContainer}>
       <Header />
       <div className={styles.contentContainer}>
-        <WelcomeText userName={user?.name || user?.email} />
-        <TenantCardContainer
-          loading={loading}
-          userEmail={user?.email}
-          tenants={data?.listUserTenantInfo}
-        />
-        <BottomText />
+        {user?.email ? (
+          <>
+            <WelcomeText userName={user?.name || user?.email} />
+            <TenantCardContainer
+              loading={loading}
+              userEmail={user?.email}
+              tenants={data?.listUserTenantInfo}
+            />
+            <BottomText />
+          </>
+        ) : (
+          <></>
+        )}
       </div>
     </div>
   );
@@ -153,10 +161,16 @@ const Header = () => {
   const [activeLink, setActiveLink] = useState<TActiveLink | null>("Dashboard");
   const [openMobileNav, setOpenMobileNav] = useState<boolean>(false);
   const router = useRouter();
+  const user = useUser();
 
+  const redirectLogin = () => router.push(routes.account.join);
   const handleSignOut = async () => {
-    await signOut();
-    router.push(routes.account.join);
+    try {
+      await signOut();
+      redirectLogin();
+    } catch (error) {
+      console.log(error);
+    }
     // window.location.replace(`/${tenant}`);
   };
   return (
@@ -165,7 +179,7 @@ const Header = () => {
         <div className={styles.header__logoContainer}>
           <img
             className={styles.header__logo}
-            src="/logo_primary.svg"
+            src="/logo_light.svg"
             alt="logo"
           />
           <p className={styles.header__brandName}>BigTopa</p>
@@ -187,20 +201,24 @@ const Header = () => {
           })}
         </div>
         <div className={styles.header__buttonContainer}>
+          {user?.email ? (
+            <Button
+              style={{ width: "15rem", height: "3.2rem", borderRadius: "6px" }}
+              variant="contained"
+              color="primary"
+            >
+              <Link href="/account/complete-profile">
+                <div className={styles.header__signOutBtn}>
+                  <p className={styles.header__signOutBtn__text}>
+                    Create Tenant
+                  </p>
+                  <Icon icon={faPlus} />
+                </div>
+              </Link>
+            </Button>
+          ) : null}
           <Button
-            style={{ width: "15rem", height: "3.2rem", borderRadius: "6px" }}
-            variant="contained"
-            color="primary"
-          >
-            <Link href="/account/complete-profile">
-              <div className={styles.header__signOutBtn}>
-                <p className={styles.header__signOutBtn__text}>Create Tenant</p>
-                <Icon icon={faPlus} />
-              </div>
-            </Link>
-          </Button>
-          <Button
-            onClick={handleSignOut}
+            onClick={user?.email ? handleSignOut : redirectLogin}
             style={{
               width: "11.7rem",
               height: "3.2rem",
@@ -210,8 +228,14 @@ const Header = () => {
             color="primary"
           >
             <div className={styles.header__signOutBtn}>
-              <p className={styles.header__signOutBtn__text}>Sign Out</p>
-              <FontAwesomeIcon icon={faArrowRightToBracket} />
+              <p className={styles.header__signOutBtn__text}>
+                {user?.email ? "Sign Out" : "Login"}
+              </p>
+              <FontAwesomeIcon
+                icon={
+                  user?.email ? faArrowRightToBracket : faArrowLeftToBracket
+                }
+              />
             </div>
           </Button>
         </div>
@@ -228,8 +252,9 @@ const Header = () => {
         <MobileNav
           activeLink={activeLink}
           setActiveLink={setActiveLink}
-          handleSignOut={handleSignOut}
+          handleSignOut={user?.email ? handleSignOut : redirectLogin}
           showMenu={openMobileNav}
+          user={user}
         />
       </div>
     </>
@@ -241,6 +266,7 @@ type MobileNavProps = {
   setActiveLink: React.Dispatch<React.SetStateAction<TActiveLink | null>>;
   handleSignOut: () => void;
   showMenu: boolean;
+  user: ITenantUser;
 };
 
 const MobileNav = ({
@@ -248,6 +274,7 @@ const MobileNav = ({
   setActiveLink,
   handleSignOut,
   showMenu = false,
+  user,
 }: MobileNavProps) => {
   return (
     <div
@@ -267,19 +294,21 @@ const MobileNav = ({
         );
       })}
       <div className={"flex ai-center"}>
-        <Button
-          className="mr-20"
-          style={{ width: "15rem", height: "3.2rem", borderRadius: "6px" }}
-          variant="contained"
-          color="primary"
-        >
-          <Link href="/account/complete-profile">
-            <div className={styles.header__signOutBtn}>
-              <p className={styles.header__signOutBtn__text}>Create Tenant</p>
-              <Icon icon={faPlus} />
-            </div>
-          </Link>
-        </Button>
+        {user?.email ? (
+          <Button
+            className="mr-20"
+            style={{ width: "15rem", height: "3.2rem", borderRadius: "6px" }}
+            variant="contained"
+            color="primary"
+          >
+            <Link href="/account/complete-profile">
+              <div className={styles.header__signOutBtn}>
+                <p className={styles.header__signOutBtn__text}>Create Tenant</p>
+                <Icon icon={faPlus} />
+              </div>
+            </Link>
+          </Button>
+        ) : null}
         <Button
           onClick={handleSignOut}
           style={{
@@ -291,8 +320,12 @@ const MobileNav = ({
           color="primary"
         >
           <div className={styles.header__signOutBtn}>
-            <p className={styles.header__signOutBtn__text}>Sign Out</p>
-            <FontAwesomeIcon icon={faArrowRightToBracket} />
+            <p className={styles.header__signOutBtn__text}>
+              {user?.email ? "Sign Out" : "Login"}
+            </p>
+            <FontAwesomeIcon
+              icon={user?.email ? faArrowRightToBracket : faArrowLeftToBracket}
+            />
           </div>
         </Button>
       </div>

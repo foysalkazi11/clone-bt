@@ -123,6 +123,112 @@ export const GET_A_SCHEDULE_MEETUP_INVITE_LIST = gql(`
 			messageSeen
 			createdAt
 		}
+    scheduleMemberAcceptanceChart {
+      MAYBE
+      NO
+      WAITING
+      YES
+      invited
+    }
+  }
+}
+`);
+export const CREATE_MEET_INVITE = gql(`
+ mutation CreateMeetInvite($input: CreateMeetInviteInput!) {
+  createMeetInvite(input: $input) {
+		_id
+		slug
+		meetId
+		scheduleMeetMembers {
+			userId{
+				_id
+				email
+				description
+				firstName
+				lastName
+				image
+				displayName
+				role
+			}
+			email
+			meetingJoinStatus
+			messageSeen
+			createdAt
+  }
+		scheduleMemberAcceptanceChart {
+			invited
+			YES
+			NO
+			MAYBE
+		}
+	}
+}
+`);
+export const GET_A_MEETUP_INFO_GLOBAL = gql(`
+query GetAMeetInfoGlobal($input: MeetInfoGlobalInput!) {
+  getAMeetInfoGlobal(input: $input) {
+    description
+    name
+    scheduleMeetMembers {
+      meetingJoinStatus
+      userId {
+        _id
+        email
+      }
+    }
+  }
+}
+`);
+export const UPDATE_USER_MEETING_JOIN_STATUS = gql(`
+mutation UpdateUserMeetingJoinStatus($input: MeetInfoGlobalInput!) {
+  updateUserMeetingJoinStatus(input: $input) {
+    scheduleMeetMembers {
+      meetingJoinStatus
+    }
+  }
+}
+`);
+
+export const UPDATE_FIRSTNAME_AND_LASTNAME_OF_MEET_GUEST = gql(`
+mutation UpdateFirstNameLastNameOfMeetGuest($input: UpdateFirstNameLastNameOfMeetGuest!) {
+  updateFirstNameLastNameOfMeetGuest(input: $input) {
+    _id
+  }
+}
+`);
+
+export const GET_A_MEET_INFO_BY_CODE = gql(`
+query GetAMeetInfoByCode($code: String!) {
+  getAMeetInfoByCode(code: $code) {
+    url
+    meetId
+    description
+    _id
+    name
+  }
+}
+`);
+export const GET_MEETUP_LIST = gql(`
+query GetMeetUpList($input: GetMeetUpsInput!) {
+  getMeetUpList(input: $input) {
+    _id
+      meetId
+     startedTime
+      participants {
+        _id
+        displayName
+        firstName
+        image
+        lastName
+      }
+      description
+      name
+      meetupType
+      meetStatus
+      meetNowEndTime
+      slug
+      createdAt
+      messageId
   }
 }
 `);

@@ -57,15 +57,14 @@
     display: flex;
     align-items: center;
     margin-bottom: 3rem;
-    img {
-      height: 2.5rem;
-      width: 2.5rem;
-      border-radius: 50%;
-      margin-right: 1rem;
+    h4 {
+      flex-grow: 1;
+      color: var(--foreground);
     }
     span {
-      font-size: 1.4rem;
-      color: #666;
+      font-size: 1.2rem;
+      font-weight: 500;
+      color: var(--foreground-light);
     }
   }
   &__content {

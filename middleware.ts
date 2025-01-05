@@ -6,6 +6,7 @@ export async function middleware(request: NextRequest) {
   const response = NextResponse.next();
 
   const { pathname } = request.nextUrl;
+
   response.headers.set("Pathname", pathname);
 
   // Filtering only document type network request
@@ -97,6 +98,7 @@ const GLOBAL_AUTH_PAGES = [
   `/account/join`,
   `/account/register`,
   `/account/verification`,
+  `/integration/auth`,
 ];
 
 // To handle only global protected pages here we would only have email and token not tenant specific info
@@ -105,7 +107,6 @@ const GLOBAL_PROTECTED_PAGES = [
   "/account/complete-profile",
   `/integration/notion`,
   `/integration/google-drive`,
-  `/integration/auth`,
 ];
 
 // To handle only tenant specific auth pages
@@ -125,6 +126,10 @@ function isPublicPath(path: string, tenant: string) {
     `/${tenant}`,
     `/${tenant}/user/invite`,
     `/${tenant}/user/invite/room`,
+    `/${tenant}/user/invite/meetup`,
+    `/${tenant}/user/invite/meetup/space`,
+    `/${tenant}/user/invite/meetup/room`,
+    `/${tenant}/user/invite/meetup/guest`,
   ];
   return (
     GLOBAL_AUTH_PAGES.includes(path) ||
