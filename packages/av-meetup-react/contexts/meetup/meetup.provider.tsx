@@ -58,8 +58,8 @@ import {
 import { defaultPermissions } from "@av-meetup-react/contexts/meetup-participant/meetup-participant.context";
 
 interface MeetupProviderProps {
-  token: string;
-  tenantId: string;
+  token?: string;
+  tenantId?: string;
 }
 
 interface State {
@@ -200,8 +200,10 @@ export class MeetupProvider extends Component<
 
   async componentDidUpdate(prevProps: PropsWithChildren<MeetupProviderProps>) {
     if (
-      prevProps.token !== this.props.token ||
-      prevProps.tenantId !== this.props.tenantId
+      (prevProps.token !== this.props.token ||
+        prevProps.tenantId !== this.props.tenantId) &&
+      this.props.token &&
+      this.props.tenantId
     ) {
       this.meetupService.update(this.props.token, this.props.tenantId);
     }
@@ -209,7 +211,9 @@ export class MeetupProvider extends Component<
 
   async componentDidMount() {
     const participantSession = this.storage.getItem("session-state");
-    this.meetupService.update(this.props.token, this.props.tenantId);
+    if (this.props.token && this.props.tenantId) {
+      this.meetupService.update(this.props.token, this.props.tenantId);
+    }
     if (participantSession) {
       this.setState((prevState) => ({
         externalState: {
