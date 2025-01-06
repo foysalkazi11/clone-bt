@@ -38,7 +38,10 @@ import {
 } from "../../types";
 import { encoder } from "../../utility/helpers";
 import { MeetupContext } from "./meetup.context";
-import { MeetupService } from "@av-meetup-core/services";
+import {
+  MeetupService,
+  MeetupServiceCredentials,
+} from "@av-meetup-core/services";
 import { JoinMeetupResponse } from "@av-meetup-core/schemas";
 import { BrowserStorage } from "@av-meetup-core/utility";
 import {
@@ -56,6 +59,7 @@ import {
   AVMeetupParticipantRoleType,
 } from "@av-meetup-core/enums";
 import { defaultPermissions } from "@av-meetup-react/contexts/meetup-participant/meetup-participant.context";
+import { MeetupSocketProvider } from "@av-meetup-react/contexts";
 
 interface MeetupProviderProps {
   token?: string;
@@ -168,7 +172,14 @@ export class MeetupProvider extends Component<
         participantSession.isMicrophoneEnabled;
     }
 
-    this.meetupService = new MeetupService();
+    let credentials: MeetupServiceCredentials | undefined = undefined;
+    if (props.token && props.tenantId) {
+      credentials = {
+        tenantId: props.tenantId,
+        token: props.token,
+      };
+    }
+    this.meetupService = new MeetupService(credentials);
     if (props.token && props.tenantId) {
       this.meetupService.update(props.token, props.tenantId);
     }
@@ -1508,7 +1519,12 @@ export class MeetupProvider extends Component<
           service: this.meetupService,
         }}
       >
-        {children}
+        <MeetupSocketProvider
+          token={this.props.token}
+          tenantId={this.props.tenantId}
+        >
+          {children}
+        </MeetupSocketProvider>
       </MeetupContext.Provider>
     );
   }

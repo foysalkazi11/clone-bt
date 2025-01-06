@@ -119,6 +119,11 @@ const wsServiceURL = new URL(
   ),
 );
 
+export interface MeetupServiceCredentials {
+  token: string;
+  tenantId: string;
+}
+
 export class MeetupService {
   private token?: string;
   private tenantId?: string;
@@ -161,7 +166,12 @@ export class MeetupService {
     credentials: "include",
   });
 
-  constructor() {}
+  constructor(credentials?: MeetupServiceCredentials) {
+    if (credentials) {
+      this.token = credentials.token;
+      this.tenantId = credentials.tenantId;
+    }
+  }
 
   update(token: string, tenantId: string) {
     this.token = token;
