@@ -1,13 +1,12 @@
 "use client";
-
-import React, { Fragment, Validator, useRef, useState } from "react";
+import React, { Fragment, useRef, useState } from "react";
 import {
   FormProvider,
   SubmitHandler,
   useForm,
   useFormContext,
 } from "react-hook-form";
-import { input, z } from "zod";
+import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { faAngleDown, faCamera } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -20,13 +19,11 @@ import { uploadImageByPath } from "utils/image/uploadImage";
 import imagePaths, { getAvatarPath } from "configs/images";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { toastSuccess } from "library/toast";
-import timeZones from "../../../../data/time-zones-names.json";
 import ShowSuggestion from "@atomic/molecules/SuggestionWithInput/ShowSuggestionWithInput.component";
 import GeneralTextFieldComponent from "@atomic/atoms/Forms/textfield/generalTextfield/GeneralTextField.component";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import getGeoTimeZone, { getLocalTime } from "utils/date/geotimezone";
 import admin1 from "../../../../node_modules/cities.json/admin1.json";
-import { useTenant } from "context/Tenant.context";
 import Hero from "@atomic/organism/Hero/Hero.component";
 import { useRouter } from "next/navigation";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
@@ -34,11 +31,9 @@ import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import BottomDrawer from "@atomic/molecules/BottomDrawer/BottomDrawer.component";
 import Upload from "@atomic/organism/Upload/Upload.component";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import { faClose, faUserGear } from "@fortawesome/pro-light-svg-icons";
+import { faUserGear } from "@fortawesome/pro-light-svg-icons";
 import Button from "@atomic/atoms/Button/Button.component";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
-import PhoneNumberWithCountryCodeTextfield from "@atomic/atoms/Forms/textfield/phoneNumber/PhoneNumberWithCountryCodeTextfield.component";
 import IntlTelInputField from "@atomic/atoms/Forms/textfield/phoneNumber/IntlTelInputField.component";
 import { IntlTelInputRef, intlTelInput } from "intl-tel-input/react";
 import notification from "library/notification";
@@ -152,7 +147,7 @@ const userDefault: TUser = {
 const UserProfile = ({ params }: { params: { tenant: string } }) => {
   // const { name } = useTenant();
   const phoneNumberRef = useRef<IntlTelInputRef>(null);
-
+  const [loading, setLoading] = React.useState(false);
   const methods = useForm({
     defaultValues: userDefault,
     resolver: zodResolver(userSchema),
@@ -185,52 +180,59 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
       });
     },
   });
-  const [updateUser, { loading }] = useMutation(UPDATE_USER);
+  const [updateUser] = useMutation(UPDATE_USER);
 
   const onUserUpdate: SubmitHandler<TUser> = async (data) => {
-    let image = data.image;
-    if (image instanceof File) {
-      const path = getAvatarPath(params.tenant, user?.getUserInfo?._id!, {
-        version: false,
-      });
-      console.log(path);
-      //Storing small version
-      await uploadImageByPath(image, path, {
-        maxWidthOrHeight: 50,
-      });
-      const response = await uploadImageByPath(image, path, {
-        maxWidthOrHeight: 600,
-      });
-      image = response?.data?.data?.image;
-    }
+    setLoading(true);
+    try {
+      let image = data.image;
+      if (image instanceof File) {
+        const path = getAvatarPath(params.tenant, user?.getUserInfo?._id!, {
+          version: false,
+        });
+        console.log(path);
+        //Storing small version
+        await uploadImageByPath(image, path, {
+          maxWidthOrHeight: 50,
+        });
+        const response = await uploadImageByPath(image, path, {
+          maxWidthOrHeight: 600,
+        });
+        image = response?.data?.data?.image;
+        methods.setValue("image", response?.data?.data?.image);
+      }
 
-    const phoneNumberInstanceMethods = phoneNumberRef.current?.getInstance();
+      const phoneNumberInstanceMethods = phoneNumberRef.current?.getInstance();
 
-    const isValidPhoneNumber = phoneNumberInstanceMethods?.isValidNumber();
-    if (!isValidPhoneNumber)
-      return notification("warning", "Invalid phone number");
+      const isValidPhoneNumber = phoneNumberInstanceMethods?.isValidNumber();
+      if (!isValidPhoneNumber)
+        return notification("warning", "Invalid phone number");
 
-    // const phoneNumber = `${data.countryCode} ${data.phoneNumber}`;
-    const phoneNumber = phoneNumberInstanceMethods?.getNumber();
+      // const phoneNumber = `${data.countryCode} ${data.phoneNumber}`;
+      const phoneNumber = phoneNumberInstanceMethods?.getNumber();
 
-    await updateUser({
-      variables: {
-        input: {
-          editableObject: {
-            displayName: data.displayName,
-            firstName: data.firstName,
-            image,
-            lastName: data.lastName,
-            location: data.location,
-            description: data.description,
-            timeZone: data.timeZone,
-            phoneNumber,
-            title: data.title,
+      await updateUser({
+        variables: {
+          input: {
+            editableObject: {
+              displayName: data.displayName,
+              firstName: data.firstName,
+              image,
+              lastName: data.lastName,
+              location: data.location,
+              description: data.description,
+              timeZone: data.timeZone,
+              phoneNumber,
+              title: data.title,
+            },
           },
         },
-      },
-    });
-    toastSuccess("Profile updated successfully");
+      });
+      setLoading(false);
+      toastSuccess("Profile updated successfully");
+    } catch (error) {
+      setLoading(false);
+    }
   };
 
   return (

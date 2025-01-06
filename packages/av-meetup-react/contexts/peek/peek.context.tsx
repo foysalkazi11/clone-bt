@@ -1,14 +1,17 @@
-import { createContext } from 'react';
+import { createContext } from "react";
 import { PeekActions, PeekState } from "@av-meetup-react/types";
-
 
 const defaultPeekActions: PeekActions = {
   joinPeek: async () => {
-    console.warn('joinPeek action not implemented');
+    console.warn("joinPeek action not implemented");
     return undefined;
   },
   exitPeek: () => {
-    console.warn('exitPeek action not implemented');
+    console.warn("exitPeek action not implemented");
+  },
+  joinPeekAsGuest: async () => {
+    console.warn("joinPeekAsGuest action not implemented");
+    return undefined;
   },
 };
 
