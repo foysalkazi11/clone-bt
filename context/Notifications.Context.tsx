@@ -4,6 +4,7 @@ import { useUser } from "./Auth.context";
 import { notification } from "library/axios";
 import playNotification from "utils/ui/playNotification";
 import { io, Socket } from "socket.io-client";
+import { v4 as uuidv4 } from 'uuid';
 
 interface INotificationsContext {
   newCount: number;
@@ -48,7 +49,12 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     let socket: Socket;
-    let heartbeatInterval: NodeJS.Timeout;
+    
+    let windowId = sessionStorage.getItem('notifyWindowId');
+    if (!windowId) {
+      windowId = uuidv4();
+      sessionStorage.setItem('notifyWindowId', windowId);
+    }
 
     const connectSocket = () => {
       // Create a new Socket.IO connection
@@ -58,6 +64,7 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
           userId: id,
           type: "in-app",
           authToken: token,
+          windowId: windowId,
         },
       });
 
@@ -66,13 +73,10 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
         console.info(
           `Socket.IO connection established | Connected as Tenant: ${tenant}, User: ${id}`
         );
-        heartbeatInterval = setInterval(() => {
-          socket.emit("heartbeat");
-        }, 30000);
       });
 
       // Handle incoming messages
-      socket.on("message", (message) => {
+      socket.on("notification", (message) => {
         if (message?.payload?.priority === "High") {
           playNotification(); // Play sound only for high priority messages
         }
@@ -83,9 +87,6 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
       // Handle socket disconnection (attempt reconnection after 2 minutes)
       socket.on("disconnect", (reason) => {
         console.warn('Socket.IO connection disconnected:', reason);
-        clearInterval(heartbeatInterval); // Clear the heartbeat interval
-        // Try to reconnect after 30 seconds
-        setTimeout(connectSocket, 30 * 1000); 
       });
 
       // Handle socket errors
@@ -104,7 +105,6 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
         console.info('Closing Socket.IO connection...');
         socket.disconnect();
       }
-      clearInterval(heartbeatInterval);
     };
   }, [id, tenant, token]);
 

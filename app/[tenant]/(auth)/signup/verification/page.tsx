@@ -65,7 +65,10 @@ const VerificationPage = ({ params, searchParams }: PageProps) => {
       const { isSignedIn, nextStep } = await autoSignIn();
       if (isSignedIn && nextStep.signInStep === "DONE") {
         if (redirectUrl) {
-          return router.push(redirectUrl + "&verification=true");
+          return window.location.replace(
+            redirectUrl + `&email=${email}` + "&verification=true",
+          );
+          // return window.location.reload();
         }
         return window.location.reload();
       } else throw new Error("Could not confirm sign up");

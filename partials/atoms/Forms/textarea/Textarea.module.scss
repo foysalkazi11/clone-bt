@@ -25,6 +25,10 @@
     width: 100%;
     min-height: 15rem;
     color: gray;
+    &::placeholder {
+      color: #c8c8c8;
+      font-size: 1.6rem;
+    }
   }
   textarea:focus {
     border-color: var(--primary, #fe5d1f);

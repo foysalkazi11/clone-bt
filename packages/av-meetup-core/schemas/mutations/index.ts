@@ -12,3 +12,5 @@ export * from "./unpin-speaker.graphql";
 export * from "./update-meetup.graphql";
 export * from "./update-participant-role.graphql";
 export * from "./pause-meetup-participant.graphql";
+export * from "./join-meetup-guest.graphql";
+export * from "./join-peek-guest.graphql";

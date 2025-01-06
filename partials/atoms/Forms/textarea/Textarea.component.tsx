@@ -18,7 +18,7 @@ interface TextareaProps extends InputHTMLAttributes<HTMLTextAreaElement> {
  */
 
 const Textarea: React.FC<TextareaProps> = (props) => {
-  const { name = "", label = "Label", className, ...textareaProps } = props;
+  const { name = "", label = "", className, ...textareaProps } = props;
 
   // const {
   //   formState: { errors },
@@ -35,7 +35,8 @@ const Textarea: React.FC<TextareaProps> = (props) => {
   return (
     <div className={`${styles.field} ${className}`}>
       <textarea placeholder="" {...textareaProps} {...register(name || "")} />
-      <label>{label}</label>
+      {label && <label>{label}</label>}
+
       {error && <p className={`${styles.field__error}`}>{error?.message}</p>}
     </div>
   );
