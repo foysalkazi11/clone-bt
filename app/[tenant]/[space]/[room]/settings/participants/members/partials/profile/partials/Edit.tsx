@@ -15,6 +15,7 @@ import { SPACE_USER_TYPE, TENANT_USER_TYPE } from "data/users";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import notification from "library/notification";
 import { FILTER_USER } from "@graphql/tenant.graphql";
+import useUpdateUserProfile from "hooks/api/useUpdateUserProfile";
 
 const userSchema = z.object({
   firstName: z.string().optional().nullable(),
@@ -47,7 +48,8 @@ const Edituser = ({ member, userFilterInput = {} }: EditUserProps) => {
     defaultValues: userDefault,
   });
 
-  const [updateUser, updateState] = useMutation(UPDATE_USER);
+  // const [updateUser, updateState] = useMutation(UPDATE_USER);
+  const { handleUpdateUserProfile, ...updateState } = useUpdateUserProfile();
 
   useEffect(() => {
     if (!member) return;
@@ -76,24 +78,23 @@ const Edituser = ({ member, userFilterInput = {} }: EditUserProps) => {
       inviteType = "TENANT";
     }
     try {
-      await updateUser({
-        variables: {
-          input: {
-            editId: member?._id,
-            spaceId: space as string,
-            //@ts-ignore
-            editUserLevel: inviteType,
-            editableObject: {
-              firstName: data.firstName,
-              lastName: data.lastName,
-              displayName: data.displayName,
-              roleData: data.role,
-              phoneNumber: data.phoneNumber,
-              location: data.location,
-            },
+      await handleUpdateUserProfile(
+        {
+          editId: member?._id,
+          spaceId: space as string,
+          //@ts-ignore
+          editUserLevel: inviteType,
+          editableObject: {
+            firstName: data.firstName,
+            lastName: data.lastName,
+            displayName: data.displayName,
+            roleData: data.role,
+            phoneNumber: data.phoneNumber,
+            location: data.location,
           },
         },
-        update(cache) {
+
+        (cache) => {
           const participantData = cache.readQuery({
             query: FILTER_USER,
             variables: { input: userFilterInput },
@@ -112,7 +113,7 @@ const Edituser = ({ member, userFilterInput = {} }: EditUserProps) => {
             },
           });
         },
-      });
+      );
       notification("success", "Profile updated successfully");
     } catch (error) {
       notification("error", "Error updating");

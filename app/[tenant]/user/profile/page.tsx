@@ -37,6 +37,7 @@ import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import IntlTelInputField from "@atomic/atoms/Forms/textfield/phoneNumber/IntlTelInputField.component";
 import { IntlTelInputRef, intlTelInput } from "intl-tel-input/react";
 import notification from "library/notification";
+import useUpdateUserProfile from "hooks/api/useUpdateUserProfile";
 
 const cities: CityInfoType[] = require("cities.json");
 
@@ -180,7 +181,8 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
       });
     },
   });
-  const [updateUser] = useMutation(UPDATE_USER);
+  // const [updateUser] = useMutation(UPDATE_USER);
+  const { handleUpdateUserProfile } = useUpdateUserProfile();
 
   const onUserUpdate: SubmitHandler<TUser> = async (data) => {
     setLoading(true);
@@ -211,21 +213,17 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
       // const phoneNumber = `${data.countryCode} ${data.phoneNumber}`;
       const phoneNumber = phoneNumberInstanceMethods?.getNumber();
 
-      await updateUser({
-        variables: {
-          input: {
-            editableObject: {
-              displayName: data.displayName,
-              firstName: data.firstName,
-              image,
-              lastName: data.lastName,
-              location: data.location,
-              description: data.description,
-              timeZone: data.timeZone,
-              phoneNumber,
-              title: data.title,
-            },
-          },
+      await handleUpdateUserProfile({
+        editableObject: {
+          displayName: data.displayName,
+          firstName: data.firstName,
+          image,
+          lastName: data.lastName,
+          location: data.location,
+          description: data.description,
+          timeZone: data.timeZone,
+          phoneNumber,
+          title: data.title,
         },
       });
       setLoading(false);
