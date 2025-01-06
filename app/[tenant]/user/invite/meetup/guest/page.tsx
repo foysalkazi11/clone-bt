@@ -28,15 +28,24 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMeetupContext } from "context/Meetup.context";
 import { useInviteUserUtilityFunction } from "app/[tenant]/user/partials/InviteContainer.component";
 import useUpdateUserProfile from "hooks/api/useUpdateUserProfile";
+import UpdateProfile from "./partials/UpdateProfile/UpdateProfile.component";
 
 const meetupEmailAccessSchema = z.object({
   firstName: z.string().trim().min(1, { message: "First name required" }),
   lastName: z.string().trim().min(1, { message: "Last name required" }),
+  // image: z.any(),
+  // location: z.string().nullable(),
+  // description: z.string().nullable(),
+  // timeZone: z.string().nullable(),
 });
-type TMeetupEmailAccess = z.infer<typeof meetupEmailAccessSchema>;
+export type TMeetupEmailAccess = z.infer<typeof meetupEmailAccessSchema>;
 const defaultMeetupEmailAccessData: TMeetupEmailAccess = {
   firstName: "",
   lastName: "",
+  // image: "",
+  // location: "",
+  // description: "",
+  // timeZone: "",
 };
 
 const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
@@ -62,8 +71,7 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
     // btnContainer,
     // acceptBtn,
   } = useInviteUserUtilityFunction(email, token);
-
-  console.log({ searchParams });
+  const [loading, setLoading] = useState(false);
 
   const isCurrentUser = useMemo(
     () => user?.email === email,
@@ -81,7 +89,7 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
     UPDATE_FIRSTNAME_AND_LASTNAME_OF_MEET_GUEST,
   );
 
-  const { handleUpdateUserProfile, ...updateState } = useUpdateUserProfile();
+  const { handleUpdateUserProfile } = useUpdateUserProfile();
 
   const methods = useForm({
     defaultValues: defaultMeetupEmailAccessData,
@@ -127,11 +135,10 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
     try {
       if (verification) {
         if (!user?.id) return notification("error", "User not found");
+        setLoading(true);
         await handleUpdateUserProfile({
           editId: user?.id,
           spaceId: space as string,
-          //@ts-ignore
-          editUserLevel: inviteType,
           editableObject: {
             firstName: data.firstName,
             lastName: data.lastName,
@@ -149,9 +156,10 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
           },
         });
       }
-
+      setLoading(false);
       handleScheduleMeetingSetup();
     } catch (error) {
+      setLoading(false);
       console.log(error);
     }
   };
@@ -206,72 +214,72 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
           </PreviewProvider>
         </div>
         <div className={styles.meetupLandingContainer__signInContainer}>
-          {verification ? null : (
-            <>
-              <div
-                className={
-                  styles.meetupLandingContainer__signInContainer__borderTop
-                }
-              ></div>
-              <p
-                className={
-                  styles.meetupLandingContainer__signInContainer__title
-                }
-              >
-                Sign in for an enhance you meeting experience
-              </p>
-              <ul
-                className={
-                  styles.meetupLandingContainer__signInContainer__bulletPointBox
-                }
-              >
-                <li
-                  className={
-                    styles.meetupLandingContainer__signInContainer__bulletPoint
-                  }
-                >
-                  Nam commodo suscipit quam.
-                </li>
-                <li
-                  className={
-                    styles.meetupLandingContainer__signInContainer__bulletPoint
-                  }
-                >
-                  Nulla sit amet est. Nam commodo suscipit quam.
-                </li>
-                <li
-                  className={
-                    styles.meetupLandingContainer__signInContainer__bulletPoint
-                  }
-                >
-                  Aenean commodo ligula eget dolor.
-                </li>
-                <li
-                  className={
-                    styles.meetupLandingContainer__signInContainer__bulletPoint
-                  }
-                >
-                  Aenean commodo ligula eget dolor.
-                </li>
-              </ul>
-              <div
-                className={
-                  styles.meetupLandingContainer__signInContainer__button
-                }
-              >
-                <Button
-                  variant="outlined"
-                  color="primary"
-                  onClick={signupRedirectLink}
-                >
-                  Sign In
-                </Button>
-              </div>
-            </>
+          {verification ? (
+            <UpdateProfile />
+          ) : (
+            <SignIn signupRedirectLink={signupRedirectLink} />
           )}
         </div>
       </div>
     </div>
+  );
+};
+
+const SignIn = ({
+  signupRedirectLink,
+  loading = false,
+}: {
+  signupRedirectLink: () => void;
+  loading?: boolean;
+}) => {
+  return (
+    <>
+      <div
+        className={styles.meetupLandingContainer__signInContainer__borderTop}
+      ></div>
+      <p className={styles.meetupLandingContainer__signInContainer__title}>
+        Sign in for an enhance you meeting experience
+      </p>
+      <ul
+        className={
+          styles.meetupLandingContainer__signInContainer__bulletPointBox
+        }
+      >
+        <li
+          className={
+            styles.meetupLandingContainer__signInContainer__bulletPoint
+          }
+        >
+          Nam commodo suscipit quam.
+        </li>
+        <li
+          className={
+            styles.meetupLandingContainer__signInContainer__bulletPoint
+          }
+        >
+          Nulla sit amet est. Nam commodo suscipit quam.
+        </li>
+        <li
+          className={
+            styles.meetupLandingContainer__signInContainer__bulletPoint
+          }
+        >
+          Aenean commodo ligula eget dolor.
+        </li>
+        <li
+          className={
+            styles.meetupLandingContainer__signInContainer__bulletPoint
+          }
+        >
+          Aenean commodo ligula eget dolor.
+        </li>
+      </ul>
+      <div className={styles.meetupLandingContainer__signInContainer__button}>
+        <Button variant="outlined" color="primary" onClick={signupRedirectLink}>
+          Sign In
+        </Button>
+      </div>
+    </>
   );
 };
 

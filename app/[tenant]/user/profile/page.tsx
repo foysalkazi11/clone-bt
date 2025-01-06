@@ -38,6 +38,7 @@ import IntlTelInputField from "@atomic/atoms/Forms/textfield/phoneNumber/IntlTel
 import { IntlTelInputRef, intlTelInput } from "intl-tel-input/react";
 import notification from "library/notification";
 import useUpdateUserProfile from "hooks/api/useUpdateUserProfile";
+import LocationSearch from "@atomic/molecules/LocationSearch/LocationSearch.component";
 
 const cities: CityInfoType[] = require("cities.json");
 
@@ -192,7 +193,6 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
         const path = getAvatarPath(params.tenant, user?.getUserInfo?._id!, {
           version: false,
         });
-        console.log(path);
         //Storing small version
         await uploadImageByPath(image, path, {
           maxWidthOrHeight: 50,
@@ -207,8 +207,10 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
       const phoneNumberInstanceMethods = phoneNumberRef.current?.getInstance();
 
       const isValidPhoneNumber = phoneNumberInstanceMethods?.isValidNumber();
-      if (!isValidPhoneNumber)
+      if (!isValidPhoneNumber) {
+        setLoading(false);
         return notification("warning", "Invalid phone number");
+      }
 
       // const phoneNumber = `${data.countryCode} ${data.phoneNumber}`;
       const phoneNumber = phoneNumberInstanceMethods?.getNumber();
@@ -308,75 +310,69 @@ const Summary = (props: UserQuery["getUserInfo"]) => {
 };
 
 const Menu = ["About", "Membership", "Notification"] as const;
-const Profile = React.forwardRef(
-  (
-    {
-      loading,
-      onSubmit,
-    }: {
-      loading: boolean;
-      onSubmit?: SubmitHandler<TUser>;
-    },
-    ref,
-  ) => {
-    const [tabValue, setTabValue] = useState<(typeof Menu)[number]>("About");
-    const [showLocationSuggestionsBox, setShowLocationSuggestionsBox] =
-      useState(false);
-    const { handleSubmit, setValue } = useFormContext<TUser>();
-    const isMd = useMediaQuery("md");
-    const [isValidPhoneNumber, setIsValidPhoneNumber] = useState<
-      null | boolean
-    >(null);
-    const [phoneNumber, setPhoneNumber] = useState<string | null>(null);
+type TProfile = {
+  loading: boolean;
+  onSubmit?: SubmitHandler<TUser>;
+};
+const Profile = React.forwardRef(({ loading, onSubmit }: TProfile, ref) => {
+  const [tabValue, setTabValue] = useState<(typeof Menu)[number]>("About");
+  const [showLocationSuggestionsBox, setShowLocationSuggestionsBox] =
+    useState(false);
+  const { handleSubmit, setValue } = useFormContext<TUser>();
+  const isMd = useMediaQuery("md");
+  const [isValidPhoneNumber, setIsValidPhoneNumber] = useState<null | boolean>(
+    null,
+  );
+  const [phoneNumber, setPhoneNumber] = useState<string | null>(null);
 
-    // const phoneNumberRef = useRef<IntlTelInputRef>(null);
-    // select country code
-    // const handleSelectCounterCode = async (value: {
-    //   label: string;
-    //   value: string;
-    // }) => {
-    //   setValue("countryCode", value.value);
-    // };
+  // const phoneNumberRef = useRef<IntlTelInputRef>(null);
+  // select country code
+  // const handleSelectCounterCode = async (value: {
+  //   label: string;
+  //   value: string;
+  // }) => {
+  //   setValue("countryCode", value.value);
+  // };
 
-    // select location
-    const handleLocationSelect = async (value: TDropdownListObj) => {
-      setValue("location", value.label);
-      setShowLocationSuggestionsBox(false);
+  // select location
+  const handleLocationSelect = async (value: TDropdownListObj) => {
+    setValue("location", value.label);
+    setShowLocationSuggestionsBox(false);
 
-      const city: CityInfoType = JSON.parse(value.value);
-      const longitude = parseFloat(city.lng);
-      const latitude = parseFloat(city.lat);
-      const timeZoneData = await getGeoTimeZone(longitude, latitude);
-      setValue("timeZone", JSON.stringify(timeZoneData));
-    };
+    const city: CityInfoType = JSON.parse(value.value);
+    const longitude = parseFloat(city.lng);
+    const latitude = parseFloat(city.lat);
+    const timeZoneData = await getGeoTimeZone(longitude, latitude);
+    setValue("timeZone", JSON.stringify(timeZoneData));
+  };
 
-    return (
-      <div className={styles.profile}>
-        <TabMenu
-          fluid
-          className="mt-20 ml-20 mr-20"
-          variant="outlined"
-          size="large"
-          menus={Menu}
-          value={tabValue}
-          setTabValue={setTabValue}
-        >
-          <TabContent id="About" value={tabValue} className="mt-50">
-            <div
-              className={styles.userAboutContainer}
-              // onSubmit={handleSubmit(onSubmit)}
-            >
-              <div className="">
-                <Textfield label="First Name" name="firstName" />
-              </div>
-              <div className="">
-                <Textfield label="Last Name" name="lastName" />
-              </div>
-              <div className="">
-                <Textfield label="Display Name" name="displayName" />
-              </div>
-              <div className="">
-                {/* <PhoneNumberWithCountryCodeTextfield
+  return (
+    <div className={styles.profile}>
+      <TabMenu
+        fluid
+        className="mt-20 ml-20 mr-20"
+        variant="outlined"
+        size="large"
+        menus={Menu}
+        value={tabValue}
+        setTabValue={setTabValue}
+      >
+        <TabContent id="About" value={tabValue} className="mt-50">
+          <div
+            className={styles.userAboutContainer}
+            // onSubmit={handleSubmit(onSubmit)}
+          >
+            <div className="">
+              <Textfield label="First Name" name="firstName" />
+            </div>
+            <div className="">
+              <Textfield label="Last Name" name="lastName" />
+            </div>
+            <div className="">
+              <Textfield label="Display Name" name="displayName" />
+            </div>
+            <div className="">
+              {/* <PhoneNumberWithCountryCodeTextfield
                 variant="primary"
                 label="Phone Number"
                 handleSuggestionClick={handleSelectCounterCode}
@@ -384,39 +380,39 @@ const Profile = React.forwardRef(
                 countryCodeInputName="countryCode"
                 isMobile={isMd}
               /> */}
-                <IntlTelInputField
-                  // setNumber={setPhoneNumber}
-                  // setIsValid={setIsValidPhoneNumber}
-                  ref={ref}
-                />
-                {/* <Textfield label="Phone Number" name="phoneNumber" /> */}
-              </div>
-              <div className="">
-                <Textfield label="Email" name="email" type="email" readOnly />
-              </div>
-              <div className="" style={{ position: "relative" }}>
-                <GeneralTextFieldComponent
-                  onClick={() => setShowLocationSuggestionsBox((pre) => !pre)}
-                  type="text"
-                  name="location"
-                  readOnly
-                  icon={<FontAwesomeIcon icon={faAngleDown} size="sm" />}
-                  placeholder="Select location"
-                  // label="Location"
-                />
+              <IntlTelInputField
+                // setNumber={setPhoneNumber}
+                // setIsValid={setIsValidPhoneNumber}
+                ref={ref}
+              />
+              {/* <Textfield label="Phone Number" name="phoneNumber" /> */}
+            </div>
+            <div className="">
+              <Textfield label="Email" name="email" type="email" readOnly />
+            </div>
+            <div className="" style={{ position: "relative" }}>
+              <GeneralTextFieldComponent
+                onClick={() => setShowLocationSuggestionsBox((pre) => !pre)}
+                type="text"
+                name="location"
+                readOnly
+                icon={<FontAwesomeIcon icon={faAngleDown} size="sm" />}
+                placeholder="Select location"
+                // label="Location"
+              />
 
-                <LocationSearch
-                  setShowLocationSuggestionsBox={setShowLocationSuggestionsBox}
-                  showLocationSuggestionsBox={showLocationSuggestionsBox}
-                  handleLocationSelect={handleLocationSelect}
-                />
-              </div>
-              <div className="">
-                <Textfield label="Title" name="title" type="text" />
-              </div>
+              <LocationSearch
+                setShowLocationSuggestionsBox={setShowLocationSuggestionsBox}
+                showLocationSuggestionsBox={showLocationSuggestionsBox}
+                handleLocationSelect={handleLocationSelect}
+              />
+            </div>
+            <div className="">
+              <Textfield label="Title" name="title" type="text" />
+            </div>
 
-              <fieldset className="flex jc-center">
-                {/* <Button
+            <fieldset className="flex jc-center">
+              {/* <Button
                 type="button"
                 className={styles.profile__cancel}
                 onClick={() => router.back()}
@@ -425,69 +421,69 @@ const Profile = React.forwardRef(
               >
                 Close
               </Button> */}
-                <Button
-                  variant="contained"
-                  color="secondary"
-                  type="submit"
-                  className={styles.profile__submit}
-                >
-                  {loading ? <Spinner /> : "Update"}
-                </Button>
-              </fieldset>
-            </div>
-          </TabContent>
-        </TabMenu>
-      </div>
-    );
-  },
-);
+              <Button
+                variant="contained"
+                color="secondary"
+                type="submit"
+                className={styles.profile__submit}
+              >
+                {loading ? <Spinner /> : "Update"}
+              </Button>
+            </fieldset>
+          </div>
+        </TabContent>
+      </TabMenu>
+    </div>
+  );
+});
 
-type LocationSearchProps = {
-  showLocationSuggestionsBox: boolean;
-  setShowLocationSuggestionsBox: (state: boolean) => void;
-  handleLocationSelect: (value: TDropdownListObj) => void;
-};
-const LocationSearch = ({
-  showLocationSuggestionsBox,
-  setShowLocationSuggestionsBox,
-  handleLocationSelect,
-}: LocationSearchProps) => {
-  const isMd = useMediaQuery("md");
-  const onClose = () => setShowLocationSuggestionsBox(false);
-  if (showLocationSuggestionsBox && isMd) {
-    return (
-      <BottomDrawer
-        open={showLocationSuggestionsBox}
-        onClose={onClose}
-        onRelease={onClose}
-      >
-        <ShowSuggestion
-          list={optionsListForCities}
-          handleClickList={handleLocationSelect}
-          placeholder="Search City"
-          closeSuggestionBox={onClose}
-          // ref={timezoneRef}
-          virtualized
-        />
-      </BottomDrawer>
-    );
-  }
-  Profile.displayName = "ProfileInputs";
+Profile.displayName = "ProfileInputs";
 
-  return showLocationSuggestionsBox ? (
-    <ShowSuggestion
-      list={optionsListForCities}
-      handleClickList={handleLocationSelect}
-      style={{
-        position: "absolute",
-        top: "4.5rem",
-      }}
-      placeholder="Search City"
-      closeSuggestionBox={() => setShowLocationSuggestionsBox(false)}
-      // ref={timezoneRef}
-      virtualized
-    />
-  ) : null;
-};
+// type LocationSearchProps = {
+//   showLocationSuggestionsBox: boolean;
+//   setShowLocationSuggestionsBox: (state: boolean) => void;
+//   handleLocationSelect: (value: TDropdownListObj) => void;
+// };
+// const LocationSearch = ({
+//   showLocationSuggestionsBox,
+//   setShowLocationSuggestionsBox,
+//   handleLocationSelect,
+// }: LocationSearchProps) => {
+//   const isMd = useMediaQuery("md");
+//   const onClose = () => setShowLocationSuggestionsBox(false);
+//   if (showLocationSuggestionsBox && isMd) {
+//     return (
+//       <BottomDrawer
+//         open={showLocationSuggestionsBox}
+//         onClose={onClose}
+//         onRelease={onClose}
+//       >
+//         <ShowSuggestion
+//           list={optionsListForCities}
+//           handleClickList={handleLocationSelect}
+//           placeholder="Search City"
+//           closeSuggestionBox={onClose}
+//           // ref={timezoneRef}
+//           virtualized
+//         />
+//       </BottomDrawer>
+//     );
+//   }
+
+//   return showLocationSuggestionsBox ? (
+//     <ShowSuggestion
+//       list={optionsListForCities}
+//       handleClickList={handleLocationSelect}
+//       style={{
+//         position: "absolute",
+//         top: "4.5rem",
+//       }}
+//       placeholder="Search City"
+//       closeSuggestionBox={() => setShowLocationSuggestionsBox(false)}
+//       // ref={timezoneRef}
+//       virtualized
+//     />
+//   ) : null;
+// };
 
 export default UserProfile;
