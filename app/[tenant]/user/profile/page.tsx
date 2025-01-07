@@ -14,7 +14,7 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
 import { useMutation, useQuery } from "@apollo/client";
 import { GET_USER, UPDATE_USER } from "@graphql/user.graphql";
-import { UserQuery } from "@type/graphql";
+import { FlowEnum, UserQuery } from "@type/graphql";
 import styles from "./page.module.scss";
 import { uploadImageByPath } from "utils/image/uploadImage";
 import imagePaths, { getAvatarPath } from "configs/images";
@@ -42,6 +42,9 @@ import PhoneNumberWithCountryCodeTextfield from "@atomic/atoms/Forms/textfield/p
 import IntlTelInputField from "@atomic/atoms/Forms/textfield/phoneNumber/IntlTelInputField.component";
 import { IntlTelInputRef, intlTelInput } from "intl-tel-input/react";
 import notification from "library/notification";
+import Combobox from "@atomic/atoms/Forms/combobox/Combobox.component";
+import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
+import NotificationTab from "./partials/Notification";
 
 const cities: CityInfoType[] = require("cities.json");
 
@@ -60,29 +63,10 @@ type CityInfoType = {
   admin2: string;
 };
 
-type TCountryCode = {
-  name: string;
-  phone: string;
-  emoji: string;
-};
-
 const adminOneObj: any = {};
 admin1.forEach((code) => {
   adminOneObj[code.code] = code.name;
 });
-type TimeZoneInfo = {
-  abbreviation: string;
-  alternativeName: string;
-  continentCode: string;
-  continentName: string;
-  countryCode: string;
-  countryName: string;
-  group: string[];
-  mainCities: string[];
-  name: string;
-  rawFormat: string;
-  rawOffsetInMinutes: number;
-};
 
 const optionsListForCities = cities.map((city) => {
   const label = `${city.name}, ${adminOneObj[`${city.country}.${city.admin1}`] || ""} ${city.country}`;
@@ -91,16 +75,6 @@ const optionsListForCities = cities.map((city) => {
     value: JSON.stringify(city),
   };
 });
-// const optionsListForTimeZone = listForTimeZone.map(([index, timezone]) => {
-//   let name = timezone?.name;
-//   let countryName = timezone?.continentName;
-//   const GMT = `(GMT ${timezone?.rawFormat?.slice(0, 5)})`;
-//   let label = `${name}, ${countryName} ${GMT}`;
-//   return {
-//     label,
-//     value: label?.toLowerCase(),
-//   };
-// });
 
 const userSchema = z.object({
   displayName: z.string().nullable(),
@@ -113,27 +87,8 @@ const userSchema = z.object({
   description: z.string().nullable(),
   timeZone: z.string().nullable(),
   title: z.string().nullable(),
-  // phoneNumber: z
-  //   .string()
-  //   .regex(/^[0-9]{10}$/)
-  //   .or(z.literal("")),
-  // countryCode: z
-  //   .string()
-  //   .regex(/^\+\d+$/)
-  //   .or(z.literal("")),
 });
-// .refine(
-//   (data) => {
-//     // Both fields can be empty, but if one is filled, the other must be filled as well
-//     const { countryCode, phoneNumber } = data;
-//     return (!countryCode && !phoneNumber) || (countryCode && phoneNumber);
-//   },
-//   {
-//     message: "Both country code and phone number must be filled",
-//     path: ["countryCode", "phoneNumber"],
-//   },
-// );
-type TUser = z.infer<typeof userSchema>;
+export type TUser = z.infer<typeof userSchema>;
 const userDefault: TUser = {
   displayName: "",
   firstName: "",
@@ -251,12 +206,6 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
               <Summary {...user?.getUserInfo!} />
             </div>
             <div className={styles.userContentContainer__right}>
-              {/* <IconButton
-                icon={faClose}
-                variant="outline"
-                className={styles.userContentContainer__right__closeBtn}
-              /> */}
-
               <Profile
                 loading={loading}
                 onSubmit={onUserUpdate}
@@ -319,24 +268,11 @@ const Profile = React.forwardRef(
     },
     ref,
   ) => {
-    const [tabValue, setTabValue] = useState<(typeof Menu)[number]>("About");
+    const [tabValue, setTabValue] =
+      useState<(typeof Menu)[number]>("Notification");
     const [showLocationSuggestionsBox, setShowLocationSuggestionsBox] =
       useState(false);
-    const { handleSubmit, setValue } = useFormContext<TUser>();
-    const isMd = useMediaQuery("md");
-    const [isValidPhoneNumber, setIsValidPhoneNumber] = useState<
-      null | boolean
-    >(null);
-    const [phoneNumber, setPhoneNumber] = useState<string | null>(null);
-
-    // const phoneNumberRef = useRef<IntlTelInputRef>(null);
-    // select country code
-    // const handleSelectCounterCode = async (value: {
-    //   label: string;
-    //   value: string;
-    // }) => {
-    //   setValue("countryCode", value.value);
-    // };
+    const { setValue } = useFormContext<TUser>();
 
     // select location
     const handleLocationSelect = async (value: TDropdownListObj) => {
@@ -436,6 +372,7 @@ const Profile = React.forwardRef(
               </fieldset>
             </div>
           </TabContent>
+          <NotificationTab tabValue={tabValue} />
         </TabMenu>
       </div>
     );
