@@ -114,8 +114,12 @@ const Settings = (
 
   const { space, room, profile } = useParams<Params>();
   const { id, token, tenant } = useUser();
+
   const onInstallApp = useInstallApps((account) => {
-    console.log(account, users);
+    const alreadyExist = users.some(
+      (user) => user.accountId === account.accountId,
+    );
+    console.log({ account, users, alreadyExist });
     if (users.find((user) => user.accountId === account.accountId)) return;
     setUsers((prev) => [...prev, account]);
   });
@@ -136,30 +140,29 @@ const Settings = (
     setUsers((prev) => prev.filter((user) => user.accountId !== accountId));
   };
 
+  const addAccount = async () => {
+    const response = await getAppSettingsId({
+      variables: {
+        input: {
+          appId: _id,
+          context: {
+            spaceId: space,
+            roomId: room === "room" ? "" : room,
+            chatId: profile,
+          },
+        },
+      },
+    });
+    onInstallApp({
+      id: response.data?.getApplicationSettingId!,
+      name,
+      slug,
+    });
+  };
+
   return (
     <section className={styles.settings}>
-      <button
-        className={styles.settings__add}
-        onClick={async () => {
-          const response = await getAppSettingsId({
-            variables: {
-              input: {
-                appId: _id,
-                context: {
-                  spaceId: space,
-                  roomId: room,
-                  chatId: profile,
-                },
-              },
-            },
-          });
-          onInstallApp({
-            id: response.data?.getApplicationSettingId!,
-            name,
-            slug,
-          });
-        }}
-      >
+      <button className={styles.settings__add} onClick={addAccount}>
         <Icon icon={faPlus} color="secondary" /> Add a {name}
       </button>
       <ul className={styles.settings__users}>
@@ -167,8 +170,14 @@ const Settings = (
           <li key={user.accountId}>
             <h3>
               <Icon icon={faEnvelope} color="secondary" size={20} />
-              {user.appName}
+              <div>
+                {user.appName}
+                {user?.isExpired && <p>(Session Expired)</p>}
+              </div>
             </h3>
+            {user?.isExpired && (
+              <button onClick={addAccount}>Reactivate</button>
+            )}
             <Menu
               items={[
                 {
