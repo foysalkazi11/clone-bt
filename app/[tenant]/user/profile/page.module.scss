@@ -235,3 +235,35 @@
     }
   }
 }
+
+.notification {
+  width: 100%;
+  border: 1px solid var(--background-dark);
+  &__title {
+    font-weight: 500;
+    margin-bottom: 2rem;
+    svg {
+      color: var(--primary);
+    }
+  }
+  thead {
+    background-color: var(--background);
+    padding: 2rem;
+  }
+  td:first-child,
+  th:first-child {
+    text-align: left;
+  }
+  tr {
+    padding: 0 1rem;
+    border-bottom: 1px solid var(--background-dark);
+  }
+  th,
+  td {
+    padding: 1.5rem;
+    text-align: center;
+  }
+  select {
+    background-color: var(--background-light);
+  }
+}

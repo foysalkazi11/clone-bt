@@ -12,24 +12,12 @@ import Menu from "@atomic/atoms/Menu/Menu.component";
 import {
   faThumbTack,
   faReply,
-  faEdit,
-  faTrash,
-  faEllipsis,
   IconDefinition,
-  faCircleAmpersand,
 } from "@fortawesome/pro-light-svg-icons";
-import emojis from "emoji-picker-react/dist/data/emojis";
 import TippyTooltip from "library/tippy";
 import getDateAgo from "utils/date/getDateAgo";
-import getUserName from "utils/string/userName";
-import { Content } from "vaul";
-import { date } from "zod";
-import EmojiKeyboard, { Emojis } from "../partials/Emoji";
 import { format, parseISO } from "date-fns";
-import {
-  faCircleExclamation,
-  faExclamation,
-} from "@fortawesome/pro-solid-svg-icons";
+import { faCircleExclamation } from "@fortawesome/pro-solid-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 
 interface AccessStatusProps {
