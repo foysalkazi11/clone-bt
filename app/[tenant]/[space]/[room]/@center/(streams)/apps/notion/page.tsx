@@ -17,6 +17,7 @@ import { useUser } from "context/Auth.context";
 import Header from "./partials/Header";
 import ErrorDoc from "./partials/Error";
 import getUser from "utils/server/getUser";
+import PreviewSkeleton from "./partials/Skeleton";
 
 interface NotionEmbedProps {
   searchParams: {
@@ -35,9 +36,9 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
   let error: string | null = null;
   let loading: boolean = true;
 
-  // if (loading) return <div>Loading</div>;
+  if (!workspace || !page) return <PreviewSkeleton />;
+
   try {
-    // if (!workspace || !page) return;
     const data = await addons.get("/notion/token", {
       headers: {
         Authorization: token,
