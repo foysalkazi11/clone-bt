@@ -58,8 +58,8 @@ import {
 import { defaultPermissions } from "@av-meetup-react/contexts/meetup-participant/meetup-participant.context";
 
 interface MeetupProviderProps {
-  token: string;
-  tenantId: string;
+  token?: string;
+  tenantId?: string;
 }
 
 interface State {
@@ -142,6 +142,13 @@ export class MeetupProvider extends Component<
     meetupEndObserver: this.meetupEndStatus$.asObservable(),
   };
 
+  get isPaused() {
+    return (
+      this.state.externalState.isPreviewActive ||
+      !this.state.externalState.isActive
+    );
+  }
+
   get room() {
     return this.state.externalState.room;
   }
@@ -161,7 +168,10 @@ export class MeetupProvider extends Component<
         participantSession.isMicrophoneEnabled;
     }
 
-    this.meetupService = new MeetupService(props.token, props.tenantId);
+    this.meetupService = new MeetupService();
+    if (props.token && props.tenantId) {
+      this.meetupService.update(props.token, props.tenantId);
+    }
 
     this.actions = {
       changeLayout: this.changeLayout.bind(this),
@@ -190,8 +200,10 @@ export class MeetupProvider extends Component<
 
   async componentDidUpdate(prevProps: PropsWithChildren<MeetupProviderProps>) {
     if (
-      prevProps.token !== this.props.token ||
-      prevProps.tenantId !== this.props.tenantId
+      (prevProps.token !== this.props.token ||
+        prevProps.tenantId !== this.props.tenantId) &&
+      this.props.token &&
+      this.props.tenantId
     ) {
       this.meetupService.update(this.props.token, this.props.tenantId);
     }
@@ -199,7 +211,9 @@ export class MeetupProvider extends Component<
 
   async componentDidMount() {
     const participantSession = this.storage.getItem("session-state");
-    this.meetupService.update(this.props.token, this.props.tenantId);
+    if (this.props.token && this.props.tenantId) {
+      this.meetupService.update(this.props.token, this.props.tenantId);
+    }
     if (participantSession) {
       this.setState((prevState) => ({
         externalState: {
@@ -1190,6 +1204,9 @@ export class MeetupProvider extends Component<
 
   async enableCamera() {
     return navigator.locks.request(this.lockKey, async () => {
+      if (this.isPaused) {
+        return;
+      }
       const participantSession = this.storage.getItem("session-state");
       const videoInputDevices = await Room.getLocalDevices("videoinput", true);
       const videoDevice = videoInputDevices[0];
@@ -1233,6 +1250,9 @@ export class MeetupProvider extends Component<
 
   async disableCamera() {
     return navigator.locks.request(this.lockKey, async () => {
+      if (this.isPaused) {
+        return;
+      }
       const { room, localTracks } = this.state.externalState;
       if (!room) return;
       for (const track of localTracks) {
@@ -1259,6 +1279,9 @@ export class MeetupProvider extends Component<
 
   async enableMicrophone() {
     return navigator.locks.request(this.lockKey, async () => {
+      if (this.isPaused) {
+        return;
+      }
       const participantSession = this.storage.getItem("session-state");
 
       const { room, localTracks } = this.state.externalState;
@@ -1301,6 +1324,9 @@ export class MeetupProvider extends Component<
 
   async disableMicrophone() {
     return navigator.locks.request(this.lockKey, async () => {
+      if (this.isPaused) {
+        return;
+      }
       const { room, localTracks } = this.state.externalState;
       if (!room) return;
       for (const track of localTracks) {
@@ -1482,7 +1508,7 @@ export class MeetupProvider extends Component<
           service: this.meetupService,
         }}
       >
-        {!!this.props.tenantId && !!this.props.token && <>{children}</>}
+        {children}
       </MeetupContext.Provider>
     );
   }

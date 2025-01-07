@@ -4,6 +4,7 @@ import { useUser } from "./Auth.context";
 import { notification } from "library/axios";
 import playNotification from "utils/ui/playNotification";
 import { io, Socket } from "socket.io-client";
+import { v4 as uuidv4 } from "uuid";
 
 interface INotificationsContext {
   newCount: number;
@@ -48,58 +49,55 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     let socket: Socket;
-    let heartbeatInterval: NodeJS.Timeout;
+
+    let windowId = sessionStorage.getItem("notifyWindowId");
+    if (!windowId) {
+      windowId = uuidv4();
+      sessionStorage.setItem("notifyWindowId", windowId);
+    }
 
     const connectSocket = () => {
-      try {
-        // Create a new Socket.IO connection
-        socket = io(process.env.NEXT_PUBLIC_NOTIFICATION_SOCKET, {
-          reconnectionAttempts: 5, // Max number of reconnection attempts
-          reconnectionDelay: 1000, // Delay between attempts (in milliseconds)
-          reconnectionDelayMax: 5000, // Max delay time for reconnections
-          query: {
-            tenantId: tenant,
-            userId: id,
-            type: "in-app",
-            authToken: token,
-          },
-        });
+      // Create a new Socket.IO connection
+      socket = io(process.env.NEXT_PUBLIC_NOTIFICATION_SOCKET, {
+        reconnectionAttempts: 5, // Max number of reconnection attempts
+        reconnectionDelay: 1000, // Delay between attempts (in milliseconds)
+        reconnectionDelayMax: 5000, // Max delay time for reconnections
 
-        // Socket.IO connection established
-        socket.on("connect", () => {
-          console.info(
-            `Socket.IO connection established | Connected as Tenant: ${tenant}, User: ${id}`,
-          );
-          heartbeatInterval = setInterval(() => {
-            socket.emit("heartbeat");
-          }, 30000);
-        });
+        query: {
+          tenantId: tenant,
+          userId: id,
+          type: "in-app",
+          authToken: token,
+          windowId: windowId,
+        },
+      });
 
-        // Handle incoming messages
-        socket.on("message", (message) => {
-          if (message?.payload?.priority === "High") {
-            playNotification(); // Play sound only for high priority messages
-          }
-          setNewCount((prev) => prev + 1);
-          setNotifications((prev) => [message.payload, ...prev]);
-        });
+      // Socket.IO connection established
+      socket.on("connect", () => {
+        console.info(
+          `Socket.IO connection established | Connected as Tenant: ${tenant}, User: ${id}`,
+        );
+      });
 
-        // Handle socket disconnection (attempt reconnection after 2 minutes)
-        socket.on("disconnect", (reason) => {
-          console.warn("Socket.IO connection disconnected:", reason);
-          clearInterval(heartbeatInterval); // Clear the heartbeat interval
-          // Try to reconnect after 30 seconds
-          setTimeout(connectSocket, 30 * 1000);
-        });
+      // Handle incoming messages
+      socket.on("notification", (message) => {
+        if (message?.payload?.priority === "High") {
+          playNotification(); // Play sound only for high priority messages
+        }
+        setNewCount((prev) => prev + 1);
+        setNotifications((prev) => [message.payload, ...prev]);
+      });
 
-        // Handle socket errors
-        socket.on("error", (error) => {
-          console.error("Socket.IO error:", error);
-          socket.disconnect(); // Disconnect the socket on error to trigger the disconnect event
-        });
-      } catch (error) {
-        console.error("Error connecting socket:", error);
-      }
+      // Handle socket disconnection (attempt reconnection after 2 minutes)
+      socket.on("disconnect", (reason) => {
+        console.warn("Socket.IO connection disconnected:", reason);
+      });
+
+      // Handle socket errors
+      socket.on("error", (error) => {
+        console.error("Socket.IO error:", error);
+        socket.disconnect(); // Disconnect the socket on error to trigger the disconnect event
+      });
     };
 
     // Initial connection
@@ -111,7 +109,6 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
         console.info("Closing Socket.IO connection...");
         socket.disconnect();
       }
-      clearInterval(heartbeatInterval);
     };
   }, [id, tenant, token]);
 

@@ -115,6 +115,7 @@ const ParticipantViewContainer = () => {
 
         className={`${styles.pickedContainer__participantsGridContainer__videoPreview} ${state?.isSpeaking && styles["pickedContainer__participantsGridContainer__videoPreview--isSpeaking"]}`}
         noVideoOverlay={<Avatar src={userInfo?.image} size={120} />}
+        peek={true}
       />
       <MeetupUserInfoBar
         className={

@@ -1,21 +1,40 @@
 "use client";
 
-import { ReactNode, useCallback, useState } from "react";
+import {
+  PropsWithChildren,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 import { JoinPeekResponse } from "@av-meetup-core/schemas/mutations/join-peek.graphql";
 import { MeetupService } from "@av-meetup-core/services";
 import { RemoteParticipant, Room } from "livekit-client";
 import { PeekActions, PeekState } from "@av-meetup-react/types";
 import PeekContext from "@av-meetup-react/contexts/peek/peek.context";
+import {
+  GuestJoinPeekInput,
+  JoinPeekGuestResponse,
+} from "@av-meetup-core/schemas";
 
 interface Props {
-  children: ReactNode;
-  token: string;
-  tenantId: string;
+  token?: string;
+  tenantId?: string;
 }
 
-function PeekProvider({ children, token, tenantId }: Props) {
-  const meetupService = new MeetupService(token, tenantId);
+function PeekProvider({ children, token, tenantId }: PropsWithChildren<Props>) {
+  const meetupService = useMemo(() => {
+    return new MeetupService();
+  }, []);
+
+  useEffect(() => {
+    if (token && tenantId) {
+      meetupService.update(token, tenantId);
+    }
+  }, [meetupService, tenantId, token]);
+
   const [room, setRoom] = useState<Room | null>(null);
   const [remoteParticipants, setRemoteParticipants] = useState<
     RemoteParticipant[]
@@ -26,6 +45,29 @@ function PeekProvider({ children, token, tenantId }: Props) {
   ): Promise<JoinPeekResponse["joinPeek"] | undefined> => {
     try {
       const response = await meetupService.joinPeek(id);
+
+      if (response) {
+        const {
+          tokenResponse: { token, serverUri },
+        } = response;
+
+        await connectRoom(serverUri, token);
+
+        return response;
+      }
+
+      return undefined;
+    } catch (error) {
+      console.error("Failed to join meetup:", error);
+      throw error;
+    }
+  };
+
+  const joinPeekAsGuest = async (
+    data: GuestJoinPeekInput,
+  ): Promise<JoinPeekGuestResponse["joinPeekAsGuest"] | undefined> => {
+    try {
+      const response = await meetupService.joinPeekAsGuest(data);
 
       if (response) {
         const {
@@ -85,6 +127,7 @@ function PeekProvider({ children, token, tenantId }: Props) {
 
   const actions: PeekActions = {
     joinPeek,
+    joinPeekAsGuest,
     exitPeek,
   };
 

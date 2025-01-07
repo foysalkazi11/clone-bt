@@ -50,10 +50,18 @@ import {
   GetMeetupVariables,
   GetParticipantResponse,
   GetParticipantVariables,
+  GuestJoinMeetupInput,
+  GuestJoinPeekInput,
   JOIN_MEETUP,
+  JOIN_MEETUP_AS_GUEST,
   JOIN_PEEK,
+  JOIN_PEEK_AS_GUEST,
+  JoinMeetupGuestResponse,
+  JoinMeetupGuestVariables,
   JoinMeetupResponse,
   JoinMeetupVariables,
+  JoinPeekGuestResponse,
+  JoinPeekGuestVariables,
   JoinPeekResponse,
   JoinPeekVariables,
   KICK_PARTICIPANT,
@@ -96,6 +104,11 @@ import {
 } from "../schemas";
 import { WebSocketLink } from "@apollo/client/link/ws";
 import { getMainDefinition } from "@apollo/client/utilities";
+import {
+  RE_SCHEDULE_MEETUP,
+  ReScheduleMeetupResponse,
+  ReScheduleMeetupVariables,
+} from "@av-meetup-core/schemas/mutations/re-schedule-meetup.graphql";
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
@@ -107,6 +120,8 @@ const wsServiceURL = new URL(
 );
 
 export class MeetupService {
+  private token?: string;
+  private tenantId?: string;
   private readonly httpLink = createHttpLink({ uri: serviceURL.href });
   private readonly authLink = setContext((_, con) => {
     return {
@@ -146,10 +161,7 @@ export class MeetupService {
     credentials: "include",
   });
 
-  constructor(
-    private token: string,
-    private tenantId: string,
-  ) {}
+  constructor() {}
 
   update(token: string, tenantId: string) {
     this.token = token;
@@ -196,6 +208,47 @@ export class MeetupService {
     }
   }
 
+  async joinMeetupAsGuest(
+    data: GuestJoinMeetupInput,
+  ): Promise<JoinMeetupGuestResponse["joinMeetupAsGuest"]> {
+    try {
+      const response = await this.client.mutate<
+        JoinMeetupGuestResponse,
+        JoinMeetupGuestVariables
+      >({
+        mutation: JOIN_MEETUP_AS_GUEST,
+        variables: { data },
+      });
+      if (response.data) {
+        return response.data.joinMeetupAsGuest;
+      }
+      throw response.errors;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async joinPeekAsGuest(
+    data: GuestJoinPeekInput,
+  ): Promise<JoinPeekGuestResponse["joinPeekAsGuest"]> {
+    try {
+      const response = await this.client.mutate<
+        JoinPeekGuestResponse,
+        JoinPeekGuestVariables
+      >({
+        mutation: JOIN_PEEK_AS_GUEST,
+        variables: { data },
+      });
+
+      if (response.data) {
+        return response.data.joinPeekAsGuest;
+      }
+      throw response.errors;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
   async createMeetup(data: CreateMeetupInput): Promise<AVMeetup> {
     try {
       const response = await this.client.mutate<
@@ -226,6 +279,24 @@ export class MeetupService {
     }
   }
 
+  async reScheduleMeetup(
+    id: string,
+    data: MeetupUpdateInput,
+  ): Promise<AVMeetup> {
+    try {
+      const response = await this.client.mutate<
+        ReScheduleMeetupResponse,
+        ReScheduleMeetupVariables
+      >({
+        mutation: RE_SCHEDULE_MEETUP,
+        variables: { id, data },
+      });
+      return response.data!.reScheduleMeetup;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
   async updateMeetup(data: MeetupUpdateInput): Promise<AVMeetup> {
     try {
       const response = await this.client.mutate<
@@ -251,53 +322,6 @@ export class MeetupService {
         variables: { data },
       });
       return response.data!.addParticipant;
-    } catch (error) {
-      throw new ApolloError(error as ApolloError);
-    }
-  }
-
-  async removeParticipant(
-    data: ParticipantInput,
-  ): Promise<RemoveParticipantResponse["removeParticipant"]> {
-    try {
-      const response = await this.client.mutate<
-        RemoveParticipantResponse,
-        RemoveParticipantVariables
-      >({
-        mutation: REMOVE_PARTICIPANT,
-        variables: { data },
-      });
-      return response.data!.removeParticipant;
-    } catch (error) {
-      throw new ApolloError(error as ApolloError);
-    }
-  }
-
-  async listParticipants(meetupId: string): Promise<AVParticipant[]> {
-    try {
-      const response = await this.client.query<
-        ListParticipantResponse,
-        ListParticipantVariables
-      >({
-        query: LIST_PARTICIPANTS,
-        variables: { meetupId },
-      });
-      return response.data.listParticipants;
-    } catch (error) {
-      throw new ApolloError(error as ApolloError);
-    }
-  }
-
-  async getParticipant(find: ParticipantInput): Promise<AVParticipant> {
-    try {
-      const response = await this.client.query<
-        GetParticipantResponse,
-        GetParticipantVariables
-      >({
-        query: GET_PARTICIPANT,
-        variables: { find },
-      });
-      return response.data!.getParticipant;
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }
