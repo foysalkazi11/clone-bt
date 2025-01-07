@@ -10,6 +10,7 @@ import { SPACE_USER_TYPE } from "data/users";
 import {
   AVMeetupDaysEnum,
   AVMeetupIntervalEnum,
+  AVMeetupModeStatus,
   AVMeetupType,
 } from "@av-meetup-core/enums";
 import { z } from "zod";
@@ -23,6 +24,7 @@ import {
 } from "@av-meetup-core/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  useReschedulePastMeetup,
   useToCreateNewMeetup,
   useToCreateNewMeetupForStream,
   useToUpdateMeetup,
@@ -40,6 +42,7 @@ import {
 import { useUser } from "context/Auth.context";
 import { useMeetupContext } from "context/Meetup.context";
 import useUpdateMeetStream from "hooks/api/useUpdateMeetStatus";
+import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
 
 export enum MonthlyWeekEnum {
   First = "First",
@@ -209,6 +212,7 @@ const ScheduleMeetup = ({
   const [createMeetupLoading, setCreateMeetupLoading] = React.useState(false);
   const handleCreateNewMeetup = useToCreateNewMeetup();
   const handleUpdateMeetup = useToUpdateMeetup();
+  const handleReschedulePastMeetup = useReschedulePastMeetup();
   const handleCreateMeetupForStream = useToCreateNewMeetupForStream();
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
   const handleUpdateMeetupStream = useUpdateMeetStream();
@@ -419,7 +423,9 @@ const ScheduleMeetup = ({
     try {
       setCreateMeetupLoading(true);
       const response = editMeetupId
-        ? await handleUpdateMeetup(dataToSendForEdit)
+        ? currentMeetup?.status === AVMeetupModeStatus.Closed
+          ? await handleReschedulePastMeetup(editMeetupId, dataToSendForEdit)
+          : await handleUpdateMeetup(dataToSendForEdit)
         : await handleCreateNewMeetup({
             ...dataToSend,
             roomId: isRoom ? (room as string) : "",
@@ -498,6 +504,13 @@ const ScheduleMeetup = ({
   const handleInviteUser = (value: any) => {
     console.log(value);
   };
+
+  useEffect(() => {
+    if (editMeetupId) {
+      currentMeetups.getMeetupById(editMeetupId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editMeetupId]);
 
   return (
     <div className={styles.meetups}>

@@ -21,8 +21,6 @@ import {
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { MeetupPanel } from "../../page";
 import { useParams, useRouter } from "next/navigation";
-import notification from "library/notification";
-import { useMeetup } from "@av-meetup-react/contexts";
 import { AVMeetup, AVMeetup as MeetupType } from "@av-meetup-core/types";
 import useNavigation from "hooks/useNavigation";
 import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
@@ -31,6 +29,7 @@ import { AVMeetupModeStatus, AVMeetupType } from "@av-meetup-core/enums";
 import { useMeetupContext } from "context/Meetup.context";
 import { addMinutes, format } from "date-fns";
 import { useToRemoveMeetupAndStream } from "hooks/api/meetup/useToCreateNewMeetup";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -86,21 +85,27 @@ const Meetups = ({
       <div className={styles.meetups__items}>
         <div className={styles.meetups__items__messagesContainer}>
           {toggler ? (
-            currentMeetups?.meetups?.map((meetup) => {
-              return (
-                meetup?.status !== AVMeetupModeStatus.Closed &&
-                meetup.type !== AVMeetupType.DMMeet && (
-                  <SingleMeetup
-                    key={meetup.id}
-                    meetup={meetup}
-                    changePanel={changePanel}
-                    updateEditMeetupId={updateEditMeetupId}
-                  />
-                )
-              );
-            })
+            <>
+              {currentMeetups?.loading ? (
+                <MeetupSkeleton />
+              ) : (
+                currentMeetups?.meetups?.map((meetup) => {
+                  return (
+                    meetup?.status !== AVMeetupModeStatus.Closed &&
+                    meetup.type !== AVMeetupType.DMMeet && (
+                      <SingleMeetup
+                        key={meetup.id}
+                        meetup={meetup}
+                        changePanel={changePanel}
+                        updateEditMeetupId={updateEditMeetupId}
+                      />
+                    )
+                  );
+                })
+              )}
+            </>
           ) : (
-            <PastMeetups />
+            <PastMeetups changePanel={changePanel} />
           )}
         </div>
       </div>
@@ -343,5 +348,17 @@ function formatEventTime(
   // Combine into the desired output format
   return `${formattedStartTime} - ${formattedEndTime}, ${formattedDate}`;
 }
+
+export const MeetupSkeleton = () => {
+  return [...new Array(3)].map((_, index) => (
+    <div key={index} className={styles.postSkeleton}>
+      <div className={styles.postSkeleton__content}>
+        <Skeleton line={1} width={"50%"} />
+        <Skeleton line={1} width={"100%"} />
+        <Skeleton line={1} width={"75%"} />
+      </div>
+    </div>
+  ));
+};
 
 export default Meetups;
