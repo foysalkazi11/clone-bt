@@ -55,6 +55,23 @@ export const useToUpdateMeetup = () => {
   };
   return handleUpdateMeetup;
 };
+export const useReschedulePastMeetup = () => {
+  const { service } = useMeetup();
+  const handleReschedulePastMeetup = async (
+    meetupId: string,
+    value: MeetupUpdateInput,
+  ) => {
+    if (!service) throw new Error("Not able to reschedule meetup ");
+    try {
+      const response = await service.reScheduleMeetup(meetupId, value);
+
+      return response;
+    } catch (error: any) {
+      throw new Error(error);
+    }
+  };
+  return handleReschedulePastMeetup;
+};
 
 export const useToRemoveMeetupAndStream = () => {
   const [removeAMeetForStream] = useMutation(REMOVE_A_MEET_FOR_STREAM);
