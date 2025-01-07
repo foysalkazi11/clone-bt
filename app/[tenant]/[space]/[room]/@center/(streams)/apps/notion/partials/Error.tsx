@@ -16,7 +16,7 @@ const ErrorDoc = (props: UnsupportedProps) => {
         alt="Error Loading Docs"
       />
       <h4>SORRY</h4>
-      <p>The page could not be load. {message}</p>
+      <p>{message}</p>
       {/* <a target="_blank" href={url}>
         Try opening in browser <Icon icon={faArrowUpRightFromSquare} />
       </a> */}

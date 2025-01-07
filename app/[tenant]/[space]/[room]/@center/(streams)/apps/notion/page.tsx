@@ -1,4 +1,4 @@
-import React, { Fragment } from "react";
+import React, { Fragment, Suspense } from "react";
 import { Client } from "@notionhq/client";
 import { NotionCompatAPI } from "notion-compat";
 import { headers } from "next/headers";
@@ -33,9 +33,11 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
 
   let recordMap = null;
   let error: string | null = null;
-  let loading = true;
+  let loading: boolean = true;
+
+  // if (loading) return <div>Loading</div>;
   try {
-    if (!workspace || !page) return;
+    // if (!workspace || !page) return;
     const data = await addons.get("/notion/token", {
       headers: {
         Authorization: token,
@@ -49,8 +51,8 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
   } catch (err: any) {
     error = err.message;
   } finally {
-    if (!workspace || !page) loading = true;
-    else loading = false;
+    // if (!workspace || !page) loading = true;
+    // else loading = false;
   }
   return (
     <Fragment>

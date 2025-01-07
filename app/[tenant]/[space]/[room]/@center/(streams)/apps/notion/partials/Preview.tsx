@@ -17,7 +17,7 @@ const Preview = (props: PreviewProps) => {
   const searchParams = useSearchParams();
   const workspace = searchParams.get("workspace")!;
 
-  if (loading) return <PreviewSkeleton />;
+  if (!workspace) return <PreviewSkeleton />;
   return (
     <section className={styles.page}>
       <NotionRenderer

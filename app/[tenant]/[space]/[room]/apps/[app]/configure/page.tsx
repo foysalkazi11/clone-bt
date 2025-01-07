@@ -115,6 +115,8 @@ const Settings = (
   const { space, room, profile } = useParams<Params>();
   const { id, token, tenant } = useUser();
   const onInstallApp = useInstallApps((account) => {
+    console.log(account, users);
+    if (users.find((user) => user.accountId === account.accountId)) return;
     setUsers((prev) => [...prev, account]);
   });
 

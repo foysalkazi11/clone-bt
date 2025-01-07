@@ -33,7 +33,7 @@ interface PageProps {
 
 const SignupPage = ({ params, searchParams }: PageProps) => {
   const tenant = params.tenant;
-  const { description } = useTenant();
+  const { slug, description } = useTenant();
   const { register, handleSubmit, formState, setValue } = useForm<TSignup>({
     resolver: zodResolver(signUpSchema),
     defaultValues: signUpDefault,
@@ -124,7 +124,10 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
   return (
     <section className={styles.auth}>
       <aside className={styles.auth__aside}>
-        <img src={getTenantImage("logo", params.tenant)} alt="Tenant Logo" />
+        <img
+          src={getTenantImage("logo", slug, { domain: true })}
+          alt="Tenant Logo"
+        />
         <p>{description}</p>
       </aside>
       <main className={styles.auth__main}>

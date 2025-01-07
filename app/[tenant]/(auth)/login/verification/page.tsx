@@ -28,7 +28,7 @@ const VerificationPage = ({
 }: {
   params: { tenant: string };
 }) => {
-  const { description } = useTenant();
+  const { slug, description } = useTenant();
   const { register, handleSubmit } = useForm<TToken>({
     resolver: zodResolver(tokenSchema),
     defaultValues: tokenDefault,
@@ -69,7 +69,10 @@ const VerificationPage = ({
   return (
     <section className={styles.auth}>
       <aside className={styles.auth__aside}>
-        <img src={getTenantImage("logo", tenant)} alt="Tenant Logo" />
+        <img
+          src={getTenantImage("logo", slug, { domain: true })}
+          alt="Tenant Logo"
+        />
         <p>{description}</p>
       </aside>
       <main className={styles.auth__main}>

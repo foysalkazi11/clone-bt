@@ -1,0 +1,15 @@
+.pageSkeleton {
+  padding: 2rem;
+  &__hero {
+    margin-bottom: 5rem;
+    position: relative;
+  }
+  &__logo {
+    display: block !important;
+    margin: auto;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: -50px;
+  }
+}
