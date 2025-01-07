@@ -14,9 +14,11 @@ const MeetupsPage = () => {
   const [editMeetupId, setEditMeetupId] = React.useState("");
 
   const changePanel = React.useCallback(
-    (panel: MeetupPanel, meetupId: string = "") => {
+    (panel: MeetupPanel, editMeetupId: string = "") => {
       setActiveSchedulePanel(panel);
-      // setCurrentMeetupId(meetupId);
+      if (editMeetupId) {
+        updateEditMeetupId(editMeetupId);
+      }
     },
     [],
   );
