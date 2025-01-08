@@ -3827,12 +3827,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@livekit/protocol@npm:1.24.0":
-  version: 1.24.0
-  resolution: "@livekit/protocol@npm:1.24.0"
+"@livekit/mutex@npm:1.0.0":
+  version: 1.0.0
+  resolution: "@livekit/mutex@npm:1.0.0"
+  checksum: 9085325d7fc988d4bb595a51f5672ed92867a3c58ae6a6e06ebf0a967c038f64b665dae88d2d46e445792cd27f117796e7bdc69bef29e08c34c00f1682065e34
+  languageName: node
+  linkType: hard
+
+"@livekit/protocol@npm:1.29.4":
+  version: 1.29.4
+  resolution: "@livekit/protocol@npm:1.29.4"
   dependencies:
     "@bufbuild/protobuf": ^1.10.0
-  checksum: 2c993ba779f0fc08b7f5e7305ba8dac3ddd5895520371203cfaecab1d1787c389a195e37c5c09cf667481a38b2548f77e21949571cffc5b592fdb086d557e3e7
+  checksum: f9113aafb559d0a924593dc95d7d71819ed06c6ac7da622073a3a78ad2cec8f7a6a3df9f53352308b515ed6eb3617aa0a217e58f54cb4ca2f65f525b7f5b6e5b
   languageName: node
   linkType: hard
 
@@ -14853,11 +14860,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"livekit-client@npm:^2.5.9":
-  version: 2.5.9
-  resolution: "livekit-client@npm:2.5.9"
+"livekit-client@npm:^2.7.5":
+  version: 2.7.5
+  resolution: "livekit-client@npm:2.7.5"
   dependencies:
-    "@livekit/protocol": 1.24.0
+    "@livekit/mutex": 1.0.0
+    "@livekit/protocol": 1.29.4
     events: ^3.3.0
     loglevel: ^1.8.0
     sdp-transform: ^2.14.1
@@ -14865,7 +14873,7 @@ __metadata:
     tslib: 2.7.0
     typed-emitter: ^2.1.0
     webrtc-adapter: ^9.0.0
-  checksum: d143fc9e1b3af9d84306d84eb702132eb6cd501ac875934e6d07d6e73b92431e022e2e41821850b8e3cebb84f4a043484bcfd4a11951d98b9c8056d2c33f6ced
+  checksum: 8586862fae8545971fb106438e7de14452da6bd6bfc87da0ee7dab29005971e0bac72e13ca05619f48034cf727907583e5998fd481f04cb5ad498a2a3f227e14
   languageName: node
   linkType: hard
 
@@ -19281,7 +19289,7 @@ __metadata:
     husky: ^9.0.11
     intl-tel-input: ^23.8.1
     jsdom: ^23.0.1
-    livekit-client: ^2.5.9
+    livekit-client: ^2.7.5
     lodash: ^4.17.21
     next: ^14.2.5
     next-nprogress-bar: ^2.3.5
