@@ -26,6 +26,7 @@ interface IMeetupContext {
     createMeetup: (meetup: AVMeetup) => void;
     getMeetupById: (id: string) => void;
     currentMeetup: AVMeetup | undefined;
+    loading?: boolean;
   };
   pastMeetups: {
     meetups: AVMeetup[];
@@ -52,6 +53,7 @@ const MeetupContext = createContext<IMeetupContext>({
     createMeetup: () => {},
     getMeetupById: () => {},
     currentMeetup: undefined,
+    loading: false,
   },
   pastMeetups: {
     meetups: [],
@@ -69,7 +71,6 @@ const MeetupGlobalWarper: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const { slug } = useTenant();
-
   return (
     <MeetupProvider tenantId={(slug as string) || ""}>
       <MeetupContextProvider>{children}</MeetupContextProvider>
@@ -88,6 +89,8 @@ const MeetupContextProvider: React.FC<{
   });
   const [currentMeetups, setCurrentMeetups] = React.useState<AVMeetup[]>([]);
   const [pastMeetups, setPastMeetups] = React.useState<AVMeetup[]>([]);
+  const [currentMeetupsLoading, setCurrentMeetupsLoading] =
+    React.useState(false);
 
   const { tenant, meetup, space, room } = useParams();
   const isMeetup = meetup ? meetup !== "meetup" : false;
@@ -106,6 +109,7 @@ const MeetupContextProvider: React.FC<{
   const handleGetMeetups = React.useCallback(async () => {
     if (service) {
       try {
+        setCurrentMeetupsLoading(true);
         const response = await service.getMeetups({
           spaceId: space as string,
           type: [AVMeetupType.Meeting, AVMeetupType.ScheduledMeeting],
@@ -122,7 +126,9 @@ const MeetupContextProvider: React.FC<{
         // });
         // setPastMeetups(endMeetupStatus);
         //console.log({ endMeetupStatus });
+        setCurrentMeetupsLoading(false);
       } catch (error: any) {
+        setCurrentMeetupsLoading(false);
         notification(
           "error",
           error?.response?.data?.message || "Error getting  meetups",
@@ -321,6 +327,7 @@ const MeetupContextProvider: React.FC<{
           createMeetup,
           getMeetupById,
           currentMeetup,
+          loading: currentMeetupsLoading,
         },
         pastMeetups: {
           meetups: pastMeetups,

@@ -51,7 +51,7 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
         space,
       },
     },
-    skip: !space,
+    skip: !space || !id,
     onCompleted(data) {
       setNotification(data.listNotification!);
     },
@@ -73,6 +73,7 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
       space,
       targetUserId: id,
     },
+    skip: !space || !id,
     onData({ client: { cache }, data }) {
       const mention = data.data?.onCreateMessageMentioned;
       if (!mention) return;

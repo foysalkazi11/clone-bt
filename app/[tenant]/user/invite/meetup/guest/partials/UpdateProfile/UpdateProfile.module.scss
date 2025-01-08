@@ -1,0 +1,129 @@
+@import "mixins";
+.updateProfileContainer {
+  padding: 2rem;
+  // display: flex;
+  // align-items: center;
+  width: 100%;
+  max-width: 50rem;
+
+  &__signInContainer {
+    padding: 2rem;
+    // display: flex;
+    // align-items: center;
+    width: 100%;
+    max-width: 50rem;
+
+    &__borderTop {
+      width: 100%;
+      max-width: 40rem;
+      margin-top: 6rem;
+      border-top: 1px solid var(--border);
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    &__title {
+      margin-top: 2rem;
+      color: var(--foreground-light);
+      text-align: center;
+      font-size: 1.2rem;
+      font-style: italic;
+      font-weight: 300;
+      line-height: normal;
+    }
+    &__bulletPointBox {
+      width: 100%;
+      margin-top: 8rem;
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      gap: 2rem;
+    }
+    &__bulletPoint {
+      color: var(--foreground-dark);
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: normal;
+      list-style: circle;
+      margin-bottom: 1rem;
+    }
+
+    &__button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 6rem;
+    }
+  }
+}
+
+.summary {
+  @include flex(center);
+  flex-direction: column;
+  padding: 4rem 0;
+  @include respond(md) {
+    padding: 6.25rem 0;
+    padding-bottom: 3rem;
+  }
+  &__image {
+    position: relative;
+    display: inline-block;
+    img {
+      height: 10rem;
+      width: 10rem;
+      border-radius: 50%;
+      border: 5px double var(--secondary);
+      object-fit: cover;
+    }
+  }
+  &__upload {
+    position: absolute;
+    bottom: 12px;
+    right: -4px;
+    cursor: pointer;
+    display: block;
+    @include flex(center);
+    background-color: var(--secondary);
+    height: 26px;
+    width: 26px;
+    border-radius: 50%;
+    svg {
+      color: #fff;
+    }
+  }
+
+  &__info {
+    margin: 2rem 0 5rem;
+    text-align: center;
+    h2 {
+      font-weight: 700;
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+    p {
+      font-size: 1.6rem;
+      color: #777;
+    }
+  }
+  &__about {
+    width: 100%;
+    text-align: center;
+    h3 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-bottom: 2rem;
+    }
+    textarea {
+      width: 90%;
+      min-height: 12rem;
+      border-radius: 1rem;
+      border: 1px solid #ddd;
+      font-size: 1.4rem;
+      padding: 1rem;
+      &:focus {
+        outline: 1px solid var(--secondaryColor);
+      }
+    }
+  }
+}

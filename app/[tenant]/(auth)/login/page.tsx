@@ -40,7 +40,7 @@ interface PageProps {
 }
 
 const LoginPage = ({ params }: PageProps) => {
-  const { description } = useTenant();
+  const { slug, description } = useTenant();
   const { signIn } = useAuthMethod();
   const searchParams = useSearchParams();
   const loginEmail = searchParams.get("loginEmail");
@@ -147,11 +147,18 @@ const LoginPage = ({ params }: PageProps) => {
   return (
     <section className={styles.auth}>
       <aside className={styles.auth__aside}>
-        <img src={getTenantImage("logo", params.tenant)} alt="Tenant Logo" />
+        <img
+          src={getTenantImage("logo", slug, { domain: true })}
+          alt="Tenant Logo"
+        />
         <p>{description}</p>
       </aside>
       <main className={styles.auth__main}>
-        <img className={styles.auth__logo} src="/logo.png" alt="Tenant Logo" />
+        <img
+          className={styles.auth__logo}
+          src={getTenantImage("logo", slug, { domain: true })}
+          alt="Tenant Logo"
+        />
         <h1 className={styles.auth__title}>Log In</h1>
         <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
           <input

@@ -65,6 +65,7 @@ declare global {
   interface Account {
     accountId: string;
     appName: string;
+    isExpired?: boolean;
   }
   type FrameMessage = {
     type: "Notion" | "Google_Drive";

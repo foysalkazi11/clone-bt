@@ -1947,9 +1947,9 @@ export enum StatusType {
 }
 
 export type StreamControlSettingInput = {
-  email: FlowEnum;
-  feedFlow: FlowEnum;
-  notification: FlowEnum;
+  comments: ThreadSettingInput;
+  meetups: ThreadSettingInput;
+  streams: ThreadSettingInput;
 };
 
 export type StreamSettingsInput = {
@@ -1995,6 +1995,12 @@ export enum TenantRoleType {
 export type Test = {
   age?: InputMaybe<Scalars["Int"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type ThreadSettingInput = {
+  email: FlowEnum;
+  feedFlow: FlowEnum;
+  notification: FlowEnum;
 };
 
 export type TurnOnMeetActiveStatusInput = {
