@@ -4,7 +4,6 @@ import { AVMeetupModeStatus, AVMeetupType } from "@av-meetup-core/enums";
 import { MeetupSubscriptionInput } from "@av-meetup-core/schemas";
 import { AVMeetup } from "@av-meetup-core/types";
 import { MeetupProvider, useMeetup } from "@av-meetup-react/contexts";
-import { useAuthSession } from "hooks/api/useAuthSession";
 import { useParams, usePathname } from "next/navigation";
 import React, { useMemo } from "react";
 import { createContext, useContext } from "react";
@@ -69,16 +68,10 @@ const MeetupContext = createContext<IMeetupContext>({
 const MeetupGlobalWarper: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const { idTokenString } = useAuthSession();
   const { slug } = useTenant();
 
-  if (!idTokenString) return children;
-
   return (
-    <MeetupProvider
-      token={idTokenString || ""}
-      tenantId={(slug as string) || ""}
-    >
+    <MeetupProvider tenantId={(slug as string) || ""}>
       <MeetupContextProvider>{children}</MeetupContextProvider>
     </MeetupProvider>
   );

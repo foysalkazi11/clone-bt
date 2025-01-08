@@ -18,9 +18,9 @@ export function useSocketListener<
 >(event: Ev, listener: MeetupSocketListener[Ev]) {
   const context = useMeetupSocket();
   useEffect(() => {
-    context?.socket?.on(event, listener as never);
+    context.socket.on(event, listener as never);
     return () => {
-      context?.socket?.off(event, listener as never);
+      context.socket.off(event, listener as never);
     };
-  }, [event, listener, context?.socket]);
+  }, [event, listener, context.socket]);
 }

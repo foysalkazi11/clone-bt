@@ -38,10 +38,7 @@ import {
 } from "../../types";
 import { encoder } from "../../utility/helpers";
 import { MeetupContext } from "./meetup.context";
-import {
-  MeetupService,
-  MeetupServiceCredentials,
-} from "@av-meetup-core/services";
+import { MeetupService } from "@av-meetup-core/services";
 import { JoinMeetupResponse } from "@av-meetup-core/schemas";
 import { BrowserStorage } from "@av-meetup-core/utility";
 import {
@@ -62,7 +59,6 @@ import { defaultPermissions } from "@av-meetup-react/contexts/meetup-participant
 import { MeetupSocketProvider } from "@av-meetup-react/contexts";
 
 interface MeetupProviderProps {
-  token?: string;
   tenantId?: string;
 }
 
@@ -172,16 +168,9 @@ export class MeetupProvider extends Component<
         participantSession.isMicrophoneEnabled;
     }
 
-    let credentials: MeetupServiceCredentials | undefined = undefined;
-    if (props.token && props.tenantId) {
-      credentials = {
-        tenantId: props.tenantId,
-        token: props.token,
-      };
-    }
-    this.meetupService = new MeetupService(credentials);
-    if (props.token && props.tenantId) {
-      this.meetupService.update(props.token, props.tenantId);
+    this.meetupService = new MeetupService(props.tenantId);
+    if (props.tenantId) {
+      this.meetupService.update(props.tenantId);
     }
 
     this.actions = {
@@ -210,20 +199,15 @@ export class MeetupProvider extends Component<
   }
 
   async componentDidUpdate(prevProps: PropsWithChildren<MeetupProviderProps>) {
-    if (
-      (prevProps.token !== this.props.token ||
-        prevProps.tenantId !== this.props.tenantId) &&
-      this.props.token &&
-      this.props.tenantId
-    ) {
-      this.meetupService.update(this.props.token, this.props.tenantId);
+    if (prevProps.tenantId !== this.props.tenantId && this.props.tenantId) {
+      this.meetupService.update(this.props.tenantId);
     }
   }
 
   async componentDidMount() {
     const participantSession = this.storage.getItem("session-state");
-    if (this.props.token && this.props.tenantId) {
-      this.meetupService.update(this.props.token, this.props.tenantId);
+    if (this.props.tenantId) {
+      this.meetupService.update(this.props.tenantId);
     }
     if (participantSession) {
       this.setState((prevState) => ({
@@ -1519,12 +1503,7 @@ export class MeetupProvider extends Component<
           service: this.meetupService,
         }}
       >
-        <MeetupSocketProvider
-          token={this.props.token}
-          tenantId={this.props.tenantId}
-        >
-          {children}
-        </MeetupSocketProvider>
+        {children}
       </MeetupContext.Provider>
     );
   }
