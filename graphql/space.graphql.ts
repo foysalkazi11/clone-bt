@@ -68,6 +68,39 @@ export const GET_SPACE_BY_ID = gql(`
     }
   }
 `);
+export const GET_A_SPACE_GLOBAL = gql(`
+  query GetASpaceGlobal($input: GetASpaceByIdGlobalInput!) {
+  getASpaceGlobal(input: $input) {
+      ...Space
+      description
+      accessStatus
+      hubSettingInfo {
+        settings {
+          spaceAccess
+          profileVisibility {
+            directMessage
+            directMeet
+            location
+            isTurnedOn
+            latestPostAndContent
+          }
+          participantAccess {
+            creatingRoom
+            invitingParticipants
+            publishingPosts
+            libraryCollection
+          }
+        }
+      }
+      meetupSolutions {
+        broadCast
+        meet
+        meetings
+        webinars
+      }
+    }
+  }
+`);
 
 export const GET_GLOBAL_SPACES = gql(`
   query GlobalSpaces($input: GetSpaceInput!) {

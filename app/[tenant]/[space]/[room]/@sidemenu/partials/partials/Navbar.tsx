@@ -16,10 +16,8 @@ import {
   SpaceAccessEnum,
 } from "@type/graphql";
 import { SPACE_ICON } from "data/spaces";
-import { TLink, TSpaceType } from "data/menu";
-
+import { TLink } from "data/menu";
 import Link from "./Link";
-import LinkHref from "next/link";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { useParams, useSearchParams } from "next/navigation";
@@ -37,7 +35,6 @@ import PublicJoin from "@atomic/organism/Alert/PublicJoin.component";
 import { useRouter } from "next/navigation";
 import TippyTooltip from "library/tippy";
 import { SEND_JOIN_REQUEST } from "@graphql/component/Authorization.graphql";
-import { access } from "fs";
 import RequestStatus from "@atomic/organism/Alert/RequestStatus.component";
 import { theme } from "configs/themes";
 
