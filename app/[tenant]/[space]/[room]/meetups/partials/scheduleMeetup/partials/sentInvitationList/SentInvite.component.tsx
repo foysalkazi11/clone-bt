@@ -67,7 +67,19 @@ export type TRequestList = NonNullable<
   GetAScheduleMeetupInviteListQuery["getAMeetInfo"]["scheduleMeetMembers"]
 >[number];
 //GetAScheduleMeetupInviteListQuery
-const SentInvite = ({ editMeetupId = "" }: { editMeetupId?: string }) => {
+
+type TSentInvite = {
+  editMeetupId?: string;
+  rowSelection?: {};
+  setRowSelection?: React.Dispatch<React.SetStateAction<{}>>;
+  getAMeetInfo?: GetAScheduleMeetupInviteListQuery["getAMeetInfo"];
+};
+const SentInvite = ({
+  editMeetupId = "",
+  rowSelection = {},
+  setRowSelection = () => {},
+  getAMeetInfo = {},
+}: TSentInvite) => {
   const params = useParams();
   const { tenant = "", spaceType = "", space = "" } = params;
   const { slug: roomId = "", isRoom } = useRoom();
@@ -77,7 +89,7 @@ const SentInvite = ({ editMeetupId = "" }: { editMeetupId?: string }) => {
     pageIndex: 1,
     pageSize: 8,
   });
-  const [rowSelection, setRowSelection] = React.useState({});
+  // const [rowSelection, setRowSelection] = React.useState({});
   const [sorting, setSorting] = useState<SortingState>([]);
 
   const funWithdrawInvite = async (inviteId: string) => {
@@ -123,13 +135,11 @@ const SentInvite = ({ editMeetupId = "" }: { editMeetupId?: string }) => {
       notificationUpdate(toastId, "Invite resend Error", "error");
     }
   };
-  const { data } = useQuery(GET_A_SCHEDULE_MEETUP_INVITE_LIST, {
-    variables: { meetId: editMeetupId },
-    skip: !editMeetupId,
-    fetchPolicy: "cache-and-network",
-  });
-
-  console.log({ scheduleMeetupInviteList: data?.getAMeetInfo });
+  // const { data } = useQuery(GET_A_SCHEDULE_MEETUP_INVITE_LIST, {
+  //   variables: { meetId: editMeetupId },
+  //   skip: !editMeetupId,
+  //   fetchPolicy: "cache-and-network",
+  // });
 
   // const { data, loading } = useQuery(GET_SPACE_INVITE_INFO, {
   //   variables: {
@@ -145,14 +155,13 @@ const SentInvite = ({ editMeetupId = "" }: { editMeetupId?: string }) => {
 
   const invitees = useMemo(() => {
     return {
-      spaceInvites: data?.getAMeetInfo.scheduleMeetMembers,
-      total: data?.getAMeetInfo.scheduleMeetMembers?.length,
-      scheduleMemberAcceptanceChart:
-        data?.getAMeetInfo.scheduleMemberAcceptanceChart,
+      spaceInvites: getAMeetInfo.scheduleMeetMembers,
+      total: getAMeetInfo.scheduleMeetMembers?.length,
+      scheduleMemberAcceptanceChart: getAMeetInfo.scheduleMemberAcceptanceChart,
     };
   }, [
-    data?.getAMeetInfo.scheduleMeetMembers,
-    data?.getAMeetInfo.scheduleMemberAcceptanceChart,
+    getAMeetInfo.scheduleMeetMembers,
+    getAMeetInfo.scheduleMemberAcceptanceChart,
   ]);
 
   const table = useReactTable({

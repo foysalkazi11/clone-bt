@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./Invite.module.scss";
 import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
@@ -14,12 +14,16 @@ import useUpdateMeetStream from "hooks/api/useUpdateMeetStatus";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
 import { MeetupUpdateInput } from "@av-meetup-core/types/meetup-input.types";
 import { useToUpdateMeetup } from "hooks/api/meetup/useToCreateNewMeetup";
-import { useMutation } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
 import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
 import { useParams } from "next/navigation";
 import useDebounce from "hooks/useDebounce";
 import useToGetMentionList from "hooks/api/useToGetMentionList";
-import { CREATE_MEET_INVITE } from "@graphql/meetup.graphql";
+import {
+  CREATE_MEET_INVITE,
+  GET_A_SCHEDULE_MEETUP_INVITE_LIST,
+  SEND_MESSAGES_TO_MEET_PARTICIPANTS,
+} from "@graphql/meetup.graphql";
 
 type InviteProps = {
   handleInviteSubmit: (value: any) => void;
@@ -44,6 +48,40 @@ const Invite = ({
   const debounceValue = useDebounce(inputValue, 300);
   const { data } = useToGetMentionList(debounceValue, true, "home");
   const [handleMeetupInvite] = useMutation(CREATE_MEET_INVITE);
+  const [handleResendMessageToMeetupInvite] = useMutation(
+    SEND_MESSAGES_TO_MEET_PARTICIPANTS,
+  );
+
+  const [rowSelection, setRowSelection] = React.useState({});
+
+  const { data: scheduleMeetingInviteListData } = useQuery(
+    GET_A_SCHEDULE_MEETUP_INVITE_LIST,
+    {
+      variables: { meetId: editMeetupId },
+      skip: !editMeetupId,
+      fetchPolicy: "cache-and-network",
+    },
+  );
+
+  // selected user
+  const [selectedEntry] = useMemo(() => {
+    // Get keys from myObj
+    const keysToSelect = Object.keys(rowSelection);
+    // Filter myArr based on keys from myObj
+    const selected =
+      scheduleMeetingInviteListData?.getAMeetInfo?.scheduleMeetMembers?.filter(
+        (item, index) => keysToSelect.includes(index.toString()),
+      );
+    // Filter out unselected entries
+    // const unSelected =
+    //   scheduleMeetingInviteListData?.getAMeetInfo?.scheduleMeetMembers?.filter(
+    //     (item, index) => !keysToSelect.includes(index.toString()),
+    //   );
+    return [selected];
+  }, [
+    rowSelection,
+    scheduleMeetingInviteListData?.getAMeetInfo?.scheduleMeetMembers,
+  ]);
 
   useEffect(() => {
     if (editorRef.current) {
@@ -63,7 +101,7 @@ const Invite = ({
   ) => {
     //  handlePost(content, editId);
     //console.log({ content, editId });
-    if (!selectedUsers.length)
+    if (!selectedUsers.length && !selectedEntry?.length)
       return notification("error", "No users selected");
     if (!editMeetupId)
       return notification("error", "No meetup found for send invite");
@@ -95,22 +133,44 @@ const Invite = ({
       //   },
       //   handleToUpdateCacheMessage,
       // );
-      await handleMeetupInvite({
-        variables: {
-          input: {
-            meetId: editMeetupId,
-            scheduleMeetMembers: selectedUsers?.map((user) => ({
-              email: user?.email || "",
-              userId: user?._id || null,
-              message: content.plainContent || "",
-              plainContent: content.plainContent || "",
-              content: content.content || "",
-              files: content.files || "",
-              linkUrls: content.linkUrls || "",
-            })),
+      if (selectedUsers.length) {
+        await handleMeetupInvite({
+          variables: {
+            input: {
+              meetId: editMeetupId,
+              scheduleMeetMembers: selectedUsers?.map((user) => ({
+                email: user?.email || "",
+                userId: user?._id || null,
+                message: content.plainContent || "",
+                plainContent: content.plainContent || "",
+                content: content.content || "",
+                files: content.files || "",
+                linkUrls: content.linkUrls || "",
+              })),
+            },
           },
-        },
-      });
+        });
+      }
+      if (selectedEntry?.length) {
+        await handleResendMessageToMeetupInvite({
+          variables: {
+            input: {
+              meetId: editMeetupId,
+              scheduleMeetMembers: selectedEntry?.map((user) => ({
+                email: user?.email || "",
+                userId: user?.userId?._id || null,
+                message: content.plainContent || "",
+                plainContent: content.plainContent || "",
+                content: content.content || "",
+                files: content.files || "",
+                linkUrls: content.linkUrls || "",
+              })),
+            },
+          },
+        });
+        setRowSelection({});
+      }
+
       setLoading(false);
       handleReset();
       setSelectedUsers([]);
@@ -144,7 +204,12 @@ const Invite = ({
         loading={loading}
       />
 
-      <SentInvite editMeetupId={editMeetupId} />
+      <SentInvite
+        editMeetupId={editMeetupId}
+        rowSelection={rowSelection}
+        setRowSelection={setRowSelection}
+        getAMeetInfo={scheduleMeetingInviteListData?.getAMeetInfo}
+      />
     </div>
   );
 };
