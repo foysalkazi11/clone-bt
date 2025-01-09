@@ -1,7 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./Invite.module.scss";
-import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
-import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import MessageForm, {
   MessageContent,
 } from "@atomic/molecules/Editor/Message/Message.component";
@@ -9,14 +7,7 @@ import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import SearchParticipantWithCheckbox from "@atomic/organism/Mention/SearchParticipantWithCheckbox.component";
 import SentInvite from "../sentInvitationList/SentInvite.component";
 import notification from "library/notification";
-import { CreateEditMeetStreamInput } from "@type/graphql";
-import useUpdateMeetStream from "hooks/api/useUpdateMeetStatus";
-import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
-import { MeetupUpdateInput } from "@av-meetup-core/types/meetup-input.types";
-import { useToUpdateMeetup } from "hooks/api/meetup/useToCreateNewMeetup";
 import { useMutation, useQuery } from "@apollo/client";
-import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
-import { useParams } from "next/navigation";
 import useDebounce from "hooks/useDebounce";
 import useToGetMentionList from "hooks/api/useToGetMentionList";
 import {
@@ -186,18 +177,35 @@ const Invite = ({
 
   return (
     <div className={styles.inviteTabContainer}>
-      <SearchParticipantWithCheckbox
-        selectedUsers={selectedUsers}
-        setSelectedUsers={setSelectedUsers}
-        // showIncludeMe
-        // spaceId="home"
-        tagAndInputInSameRow
-        users={data?.getUserMentionList}
-        inputValue={inputValue}
-        setInputValue={setInputValue}
-        canEnterUserWithoutLists
-      />
+      <div className="d-flex ai-center gap-20">
+        <SearchParticipantWithCheckbox
+          selectedUsers={selectedUsers}
+          setSelectedUsers={setSelectedUsers}
+          // showIncludeMe
+          // spaceId="home"
+          tagAndInputInSameRow
+          users={data?.getUserMentionList}
+          inputValue={inputValue}
+          setInputValue={setInputValue}
+          canEnterUserWithoutLists
+        />
+        {/* <Button
+          type="button"
+          align="center"
+          variant="contained"
+          color="secondary"
+          // width={42}
+          // height={42}
+          // onClick={methods.handleSubmit(onSubmit)}
+          className={styles.suggestionInputContainer__submitBtn}
+          
+        >
+          <Icon icon={faPlus} size={24} />
+        </Button> */}
+      </div>
+
       {/* <Textarea label="Message" name="message" /> */}
+
       <MessageForm
         ref={editorRef}
         onClick={messagePostHandler}
