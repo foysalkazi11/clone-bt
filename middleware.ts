@@ -6,8 +6,6 @@ export async function middleware(request: NextRequest) {
   const response = NextResponse.next();
 
   const { pathname, searchParams } = request.nextUrl;
-  //console.log({ nextUrl: request.nextUrl });
-
   response.headers.set("Pathname", pathname);
 
   // Filtering only document type network request
@@ -15,14 +13,12 @@ export async function middleware(request: NextRequest) {
 
   // If the tenant is not found or tenant name is corrupted
   if (!match) return response;
-  //'/blending101/kazi-testing/meetups/677f54ac4f3ab2d5ca735eb8/stream'
-  const space = searchParams.get("space") || match[2];
+  const pathnameSplit = pathname.split("/");
+  const space = searchParams.get("space") || pathnameSplit[2];
   // Extract meetupId from path if it follows after "meetups/"
   const meetupIdMatch = pathname.match(/\/meetups\/([^\/]+)/);
   const meetupId =
     searchParams.get("meetupId") || (meetupIdMatch ? meetupIdMatch[1] : "");
-  console.log({ space, meetupId });
-
   const tenant = match[1];
   response.headers.set("Tenant", tenant);
   const tenantRedirect = NextResponse.redirect(
