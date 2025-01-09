@@ -64,6 +64,7 @@ const useJoinMeetup = () => {
       // service?.updateMeetup({ startTime: new Date() });
       setLoading(false);
     } catch (error: any) {
+      updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
       setLoading(false);
       notification(
         "error",
