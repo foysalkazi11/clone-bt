@@ -1,7 +1,6 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import styles from "./CreateMeetupNow.module.scss";
-import MeetupHeader from "../meetupHeader/MeetupHeader.component";
 import { MeetupPanel } from "../../page";
 import { z } from "zod";
 import { FormProvider, useForm } from "react-hook-form";
@@ -10,14 +9,12 @@ import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useParams } from "next/navigation";
-import { useMeetup } from "@av-meetup-react/contexts";
 import { CreateMeetupInput, MeetupUpdateInput } from "@av-meetup-core/types";
 import notification from "library/notification";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
 import { MEETUP_NOW_INVITES, MeetupNowInvitesType } from "data/spaces";
-import { useMutation } from "@apollo/client";
-import { CREATE_NEW_MEET_FOR_STREAM } from "@graphql/meetup.graphql";
+
 import {
   CreateEditMeetStreamInput,
   MeetForStreamInput,
@@ -27,10 +24,8 @@ import {
   // UserProfile,
 } from "@type/graphql";
 //import { handleToUpdateCacheMessage } from "@graphql/cache/_thread";
-import { useUser } from "context/Auth.context";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
 import { AVMeetupType } from "@av-meetup-core/enums";
-import MentionInput from "@atomic/organism/Mention/Mention.component";
 import {
   useToCreateNewMeetup,
   useToCreateNewMeetupForStream,
@@ -38,6 +33,10 @@ import {
 } from "hooks/api/meetup/useToCreateNewMeetup";
 import { useMeetupContext } from "context/Meetup.context";
 import useUpdateMeetStream from "hooks/api/useUpdateMeetStatus";
+import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
+import SearchParticipantWithCheckbox from "@atomic/organism/Mention/SearchParticipantWithCheckbox.component";
+import useToGetMentionList from "hooks/api/useToGetMentionList";
+import useDebounce from "hooks/useDebounce";
 
 type TMeetupInfo = {
   name: string;
@@ -69,9 +68,7 @@ const CreateMeetupNow = ({
   editMeetupId = "",
   updateEditMeetupId = () => {},
 }: ScheduleMeetupProps) => {
-  const { space, room, tenant } = useParams();
-  const { id: userId } = useUser();
-  const { actions, service } = useMeetup();
+  const { space, room } = useParams();
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
   const [crateMeetupLoading, setCreateMeetupLoading] = React.useState(false);
   const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]); // Selected users
@@ -80,6 +77,9 @@ const CreateMeetupNow = ({
   const handleUpdateMeetupStream = useUpdateMeetStream();
   const handleCreateMeetupForStream = useToCreateNewMeetupForStream();
   const { currentMeetups } = useMeetupContext();
+  const [inputValue, setInputValue] = useState<string>(""); // Input value
+  const debounceValue = useDebounce(inputValue, 300);
+  const { data } = useToGetMentionList(debounceValue, true, "home");
   // const { currentMeetup } = currentMeetups;
   const currentMeetup = React.useMemo(
     () => currentMeetups?.findMeetup(editMeetupId),
@@ -206,12 +206,29 @@ const CreateMeetupNow = ({
 
   return (
     <div className={styles.meetups}>
-      <MeetupHeader title="Meet Now" onBack={handleChangePanel} />
+      <Actionbar title="Meet Now" onCustomBack={handleChangePanel}>
+        <Button
+          type="button"
+          align="center"
+          variant="contained"
+          color="secondary"
+          butSize="sm"
+          disabled={crateMeetupLoading}
+          onClick={methods.handleSubmit(handleCreateMeetup)}
+        >
+          {crateMeetupLoading ? <Spinner variant="white" /> : "Save"}
+        </Button>
+        {/* <div className={styles.meetupActionButtons}>
+          <IconButton variant="outline" icon={faCalendarDays} />
+        </div> */}
+      </Actionbar>
+
+      {/* <MeetupHeader title="Meet Now" onBack={handleChangePanel} /> */}
       <div className={styles.meetups__content}>
         <FormProvider {...methods}>
-          <form
+          <div
             className={styles.meetups__formContainer}
-            onSubmit={methods.handleSubmit(handleCreateMeetup)}
+            // onSubmit={methods.handleSubmit(handleCreateMeetup)}
           >
             <fieldset className={styles.meetups__invites}>
               <label>Invites </label>
@@ -222,15 +239,27 @@ const CreateMeetupNow = ({
               />
             </fieldset>
             {inviteWatch === MeetupNowInvitesType.Users && (
-              <MentionInput
-                selectedUsers={selectedUsers}
-                setSelectedUsers={setSelectedUsers}
-              />
+              <>
+                <SearchParticipantWithCheckbox
+                  selectedUsers={selectedUsers}
+                  setSelectedUsers={setSelectedUsers}
+                  // showIncludeMe
+                  // spaceId="home"
+                  tagAndInputInSameRow
+                  users={data?.getUserMentionList}
+                  inputValue={inputValue}
+                  setInputValue={setInputValue}
+                />
+                {/* <MentionInput
+                  selectedUsers={selectedUsers}
+                  setSelectedUsers={setSelectedUsers}
+                /> */}
+              </>
             )}
             <Textfield label="Meetup Name" name="meetupName" />
             <Textarea label="Description" name="description" />
 
-            <fieldset className=" flex jc-center">
+            {/* <fieldset className=" flex jc-center">
               <Button
                 type="submit"
                 align="center"
@@ -245,8 +274,8 @@ const CreateMeetupNow = ({
                   "Save Meetup"
                 )}
               </Button>
-            </fieldset>
-          </form>
+            </fieldset> */}
+          </div>
         </FormProvider>
       </div>
     </div>
