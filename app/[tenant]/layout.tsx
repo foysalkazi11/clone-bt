@@ -64,6 +64,7 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   // read route params
   const { tenant } = params;
+  if (!tenant) return {};
 
   // fetch data
   const client = getClient();

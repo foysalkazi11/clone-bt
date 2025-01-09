@@ -514,7 +514,14 @@ const ScheduleMeetup = ({
 
   return (
     <div className={styles.meetups}>
-      <MeetupHeader title="Schedule Meetup" onBack={handleChangePanel} />
+      <MeetupHeader
+        title={
+          currentMeetup?.status === AVMeetupModeStatus.Closed
+            ? "Reschedule Meetup"
+            : "Schedule Meetup"
+        }
+        onBack={handleChangePanel}
+      />
       <div className={styles.meetups__content}>
         <TabMenu
           menus={menu}

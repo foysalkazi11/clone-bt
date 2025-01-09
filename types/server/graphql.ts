@@ -964,6 +964,11 @@ export type GetASpaceBlogById = {
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type GetASpaceByIdGlobalInput = {
+  spaceId: Scalars["String"]["input"];
+  tenantId: Scalars["String"]["input"];
+};
+
 export type GetAllGroupsForASpaceInput = {
   searchTerm?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["ID"]["input"];
@@ -1947,9 +1952,9 @@ export enum StatusType {
 }
 
 export type StreamControlSettingInput = {
-  email: FlowEnum;
-  feedFlow: FlowEnum;
-  notification: FlowEnum;
+  comments: ThreadSettingInput;
+  meetups: ThreadSettingInput;
+  streams: ThreadSettingInput;
 };
 
 export type StreamSettingsInput = {
@@ -1995,6 +2000,12 @@ export enum TenantRoleType {
 export type Test = {
   age?: InputMaybe<Scalars["Int"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type ThreadSettingInput = {
+  email: FlowEnum;
+  feedFlow: FlowEnum;
+  notification: FlowEnum;
 };
 
 export type TurnOnMeetActiveStatusInput = {
@@ -5507,6 +5518,15 @@ export type GetMeetUpListQuery = {
   }>;
 };
 
+export type SendMessagesToMeetParticipantsMutationVariables = Exact<{
+  input: CreateMeetInviteInput;
+}>;
+
+export type SendMessagesToMeetParticipantsMutation = {
+  __typename?: "Mutation";
+  sendMessagesToMeetParticipants: string;
+};
+
 export type MentionFragment = {
   __typename?: "MentionedMessages";
   _id?: string | null;
@@ -7396,6 +7416,58 @@ export type SpaceQueryVariables = Exact<{
 export type SpaceQuery = {
   __typename?: "Query";
   getSpaceById: {
+    __typename?: "Space";
+    description?: string | null;
+    accessStatus?: InviteStatusType | null;
+    _id: string;
+    name: string;
+    slug: string;
+    spaceType: SpaceType;
+    banner?: string | null;
+    hubSettingInfo?: {
+      __typename?: "HubSettingPopulated";
+      settings: {
+        __typename?: "HubSetting";
+        spaceAccess: SpaceAccessEnum;
+        profileVisibility: {
+          __typename?: "ProfileVisibility";
+          directMessage: boolean;
+          directMeet: boolean;
+          location: boolean;
+          isTurnedOn: boolean;
+          latestPostAndContent: boolean;
+        };
+        participantAccess: {
+          __typename?: "ParticipantAccess";
+          creatingRoom: TenantRoleType;
+          invitingParticipants: TenantRoleType;
+          publishingPosts: TenantRoleType;
+          libraryCollection: TenantRoleType;
+        };
+      };
+    } | null;
+    meetupSolutions?: {
+      __typename?: "MeetupSolutions";
+      broadCast: boolean;
+      meet: boolean;
+      meetings: boolean;
+      webinars: boolean;
+    } | null;
+    image?: {
+      __typename?: "ImageWithHash";
+      hash?: string | null;
+      url?: string | null;
+    } | null;
+  };
+};
+
+export type GetASpaceGlobalQueryVariables = Exact<{
+  input: GetASpaceByIdGlobalInput;
+}>;
+
+export type GetASpaceGlobalQuery = {
+  __typename?: "Query";
+  getASpaceGlobal: {
     __typename?: "Space";
     description?: string | null;
     accessStatus?: InviteStatusType | null;
@@ -20286,6 +20358,54 @@ export const GetMeetUpListDocument = {
     },
   ],
 } as unknown as DocumentNode<GetMeetUpListQuery, GetMeetUpListQueryVariables>;
+export const SendMessagesToMeetParticipantsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SendMessagesToMeetParticipants" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "CreateMeetInviteInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "sendMessagesToMeetParticipants" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  SendMessagesToMeetParticipantsMutation,
+  SendMessagesToMeetParticipantsMutationVariables
+>;
 export const MentionsDocument = {
   kind: "Document",
   definitions: [
@@ -25744,6 +25864,224 @@ export const SpaceDocument = {
     },
   ],
 } as unknown as DocumentNode<SpaceQuery, SpaceQueryVariables>;
+export const GetASpaceGlobalDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetASpaceGlobal" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetASpaceByIdGlobalInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getASpaceGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Space" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "accessStatus" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "hubSettingInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "settings" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "spaceAccess" },
+                            },
+                            {
+                              kind: "Field",
+                              name: {
+                                kind: "Name",
+                                value: "profileVisibility",
+                              },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "directMessage",
+                                    },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "directMeet" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "location" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "isTurnedOn" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "latestPostAndContent",
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: {
+                                kind: "Name",
+                                value: "participantAccess",
+                              },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "creatingRoom",
+                                    },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "invitingParticipants",
+                                    },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "publishingPosts",
+                                    },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "libraryCollection",
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetupSolutions" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "broadCast" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "meet" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "meetings" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "webinars" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Space" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Space" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "banner" },
+            name: { kind: "Name", value: "discoveryImage" },
+          },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "image" },
+            name: { kind: "Name", value: "spaceImage" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "hash" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetASpaceGlobalQuery,
+  GetASpaceGlobalQueryVariables
+>;
 export const GlobalSpacesDocument = {
   kind: "Document",
   definitions: [

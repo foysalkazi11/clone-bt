@@ -16,7 +16,6 @@ import { useMeetupContext } from "context/Meetup.context";
 import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider";
 import Picked from "@atomic/organism/peek/Peek.component";
 import PeekProvider from "@av-meetup-react/contexts/peek/peek.provider";
-import { useAuthSession } from "hooks/api/useAuthSession";
 
 const menu = ["Mirror", "Peek"] as const;
 
@@ -51,7 +50,6 @@ const MeetupMirror = ({ params }: PageProps) => {
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const router = useRouter();
   const { updateUserMeetupStatus } = useMeetupContext();
-  const { idTokenString } = useAuthSession();
 
   const methods = useForm({
     defaultValues: defaultMeetupDetails,
@@ -121,8 +119,8 @@ const MeetupMirror = ({ params }: PageProps) => {
           </TabContent>
 
           <TabContent id="Peek" value={tabValue}>
-            {idTokenString && mirrorId ? (
-              <PeekProvider token={idTokenString} tenantId={tenantId}>
+            {mirrorId ? (
+              <PeekProvider tenantId={tenantId}>
                 <Picked meetupId={mirrorId} />
               </PeekProvider>
             ) : null}

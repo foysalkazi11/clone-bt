@@ -1,25 +1,11 @@
 import React from "react";
 import {
-  faCameraWeb,
   faCircleUser,
-  faDoorClosed,
   faThumbTack,
-  faAt,
-  faMessageDots,
   faRocket,
   faLayerGroup,
-  faMessagePen,
-  faBarsStaggered,
-  faChartColumn,
-  faGrid2,
-  faMegaphone,
-  faSackDollar,
-  faUser,
 } from "@fortawesome/pro-light-svg-icons";
 import routes from "routes";
-import { MySpacesQuery, SpaceType } from "@type/graphql";
-import { getClient } from "library/apollo/server";
-import { GET_MY_SPACES } from "@graphql/space.graphql";
 import Sidemenu from "../../../../partials/Sidemenu";
 
 interface SpaceSidemenuProps {

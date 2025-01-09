@@ -19,7 +19,6 @@ import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider"
 import Picked from "@atomic/organism/peek/Peek.component";
 import PeekProvider from "@av-meetup-react/contexts/peek/peek.provider";
 import { useTenant } from "context/Tenant.context";
-import { useAuthSession } from "hooks/api/useAuthSession";
 
 const MeetupLanding = () => {
   const today = new Date();
@@ -32,7 +31,6 @@ const MeetupLanding = () => {
   );
 
   const { handleJoinMeet, loading } = useJoinMeetup();
-  const { idTokenString } = useAuthSession();
   const { slug: tenantId } = useTenant();
 
   return (
@@ -79,8 +77,8 @@ const MeetupLanding = () => {
             <Mirror showJoinButton={false} />
           </PreviewProvider>
         </div>
-        {idTokenString && meetupId ? (
-          <PeekProvider token={idTokenString} tenantId={tenantId}>
+        {meetupId ? (
+          <PeekProvider tenantId={tenantId}>
             <Picked meetupId={meetupId} />
           </PeekProvider>
         ) : null}

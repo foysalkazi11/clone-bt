@@ -208,6 +208,7 @@ query GetAMeetInfoByCode($code: String!) {
   }
 }
 `);
+
 export const GET_MEETUP_LIST = gql(`
 query GetMeetUpList($input: GetMeetUpsInput!) {
   getMeetUpList(input: $input) {
@@ -230,5 +231,11 @@ query GetMeetUpList($input: GetMeetUpsInput!) {
       createdAt
       messageId
   }
+}
+`);
+
+export const SEND_MESSAGES_TO_MEET_PARTICIPANTS = gql(`
+mutation SendMessagesToMeetParticipants($input: CreateMeetInviteInput!) {
+  sendMessagesToMeetParticipants(input: $input)
 }
 `);

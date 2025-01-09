@@ -7,6 +7,7 @@ import {
   split,
 } from "@apollo/client";
 import { setContext } from "@apollo/client/link/context";
+import { fetchAuthSession } from "aws-amplify/auth";
 
 import {
   AddParticipantInput,
@@ -123,7 +124,15 @@ export class MeetupService {
   private token?: string;
   private tenantId?: string;
   private readonly httpLink = createHttpLink({ uri: serviceURL.href });
-  private readonly authLink = setContext((_, con) => {
+  private readonly authLink = setContext(async (_, con) => {
+    if (!this.token) {
+      const authSession = await fetchAuthSession();
+      if (authSession.tokens) {
+        if (authSession.tokens.idToken) {
+          this.token = authSession.tokens.idToken.toString();
+        }
+      }
+    }
     return {
       headers: {
         ...con.headers,
@@ -161,10 +170,13 @@ export class MeetupService {
     credentials: "include",
   });
 
-  constructor() {}
+  constructor(tenantId?: string) {
+    if (tenantId) {
+      this.tenantId = tenantId;
+    }
+  }
 
-  update(token: string, tenantId: string) {
-    this.token = token;
+  update(tenantId: string) {
     this.tenantId = tenantId;
   }
 

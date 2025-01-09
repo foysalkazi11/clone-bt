@@ -5,8 +5,7 @@ import { NextResponse, NextRequest } from "next/server";
 export async function middleware(request: NextRequest) {
   const response = NextResponse.next();
 
-  const { pathname } = request.nextUrl;
-
+  const { pathname, searchParams } = request.nextUrl;
   response.headers.set("Pathname", pathname);
 
   // Filtering only document type network request
@@ -14,7 +13,12 @@ export async function middleware(request: NextRequest) {
 
   // If the tenant is not found or tenant name is corrupted
   if (!match) return response;
-
+  const pathnameSplit = pathname.split("/");
+  const space = searchParams.get("space") || pathnameSplit[2];
+  // Extract meetupId from path if it follows after "meetups/"
+  const meetupIdMatch = pathname.match(/\/meetups\/([^\/]+)/);
+  const meetupId =
+    searchParams.get("meetupId") || (meetupIdMatch ? meetupIdMatch[1] : "");
   const tenant = match[1];
   response.headers.set("Tenant", tenant);
   const tenantRedirect = NextResponse.redirect(
@@ -63,13 +67,15 @@ export async function middleware(request: NextRequest) {
 
       return response;
     } else {
-      if (isPublicPath(pathname, tenant)) return response;
+      if (isPublicPath(pathname, tenant, space as string, meetupId as string))
+        return response;
       else return tenantRedirect;
     }
   } else {
     if (process.env.NODE_ENV === "development") return;
     // If the user is accessing non-tenant specific public pages
-    if (isPublicPath(pathname, tenant)) return response;
+    if (isPublicPath(pathname, tenant, space as string, meetupId as string))
+      return response;
     // If the user is accessing non-tenant specific restricted pages
     else if (GLOBAL_PROTECTED_PAGES.includes(pathname))
       return NextResponse.redirect(new URL(`/account/join`, request.url));
@@ -121,7 +127,12 @@ const isAuthPath = (path: string, tenant: string) => {
 };
 
 // Superset of everything, Its checking if the page is public or not including global pages
-function isPublicPath(path: string, tenant: string) {
+function isPublicPath(
+  path: string,
+  tenant: string,
+  space: string = "",
+  meetupId: string = "",
+) {
   const publicPaths = [
     `/${tenant}`,
     `/${tenant}/user/invite`,
@@ -130,6 +141,7 @@ function isPublicPath(path: string, tenant: string) {
     `/${tenant}/user/invite/meetup/space`,
     `/${tenant}/user/invite/meetup/room`,
     `/${tenant}/user/invite/meetup/guest`,
+    `/${tenant}/${space}/meetups/${meetupId}/stream`,
   ];
   return (
     GLOBAL_AUTH_PAGES.includes(path) ||

@@ -64,12 +64,13 @@ const useJoinMeetup = () => {
       // service?.updateMeetup({ startTime: new Date() });
       setLoading(false);
     } catch (error: any) {
+      updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
       setLoading(false);
       notification(
         "error",
         error?.response?.data?.message || "Not able to join meeting",
       );
-      handleRedirect();
+      // handleRedirect();
     }
   }, [
     previewActions,
@@ -80,7 +81,7 @@ const useJoinMeetup = () => {
     handleUpdateMeetStatus,
     id,
     // service,
-    handleRedirect,
+    //handleRedirect,
   ]);
 
   return { loading, handleJoinMeet, handleRedirect };

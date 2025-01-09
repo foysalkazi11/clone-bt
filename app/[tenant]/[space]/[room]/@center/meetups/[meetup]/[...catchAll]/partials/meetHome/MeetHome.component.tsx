@@ -25,6 +25,7 @@ type TParticipantLayout = "normal" | "screenShare" | "presenter" | "focus";
 const MeetHome = () => {
   const { userMeetupStatus } = useMeetupContext();
   const { handleJoinMeet, loading } = useJoinMeetup();
+  const { state } = useMeetup();
 
   // console.log({
   //   localParticipant: state.localParticipant,
@@ -48,6 +49,9 @@ const MeetHome = () => {
         <Spinner variant="primary" size={50} />
       </div>
     );
+  }
+  if (userMeetupStatus?.isJoined && !state.localParticipant) {
+    return <></>;
   }
 
   return <Layout />;

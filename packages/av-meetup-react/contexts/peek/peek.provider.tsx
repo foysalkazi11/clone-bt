@@ -20,20 +20,19 @@ import {
 } from "@av-meetup-core/schemas";
 
 interface Props {
-  token?: string;
   tenantId?: string;
 }
 
-function PeekProvider({ children, token, tenantId }: PropsWithChildren<Props>) {
+function PeekProvider({ children, tenantId }: PropsWithChildren<Props>) {
   const meetupService = useMemo(() => {
-    return new MeetupService();
+    return new MeetupService(tenantId);
   }, []);
 
   useEffect(() => {
-    if (token && tenantId) {
-      meetupService.update(token, tenantId);
+    if (tenantId) {
+      meetupService.update(tenantId);
     }
-  }, [meetupService, tenantId, token]);
+  }, [meetupService, tenantId]);
 
   const [room, setRoom] = useState<Room | null>(null);
   const [remoteParticipants, setRemoteParticipants] = useState<
