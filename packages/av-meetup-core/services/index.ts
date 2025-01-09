@@ -1,2 +1,2 @@
 export * from "./meetup-service";
-export * from "./meetup-socket-service";
+export * from "./meetup-guest-socket-service";
