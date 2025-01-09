@@ -108,23 +108,26 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
   //https://dev.bigtopa.com/blending/home/meetups/675f952ee81dd966d2b0c05f/stream
   //https://dev.bigtopa.com/blending/kazi's-space/rooms/education-room/meetups/6774cb2c84aee1835f2e5771/stream
 
-  const handleScheduleMeetingSetup = React.useCallback(() => {
-    updateUserMeetupStatus({ isPreviewed: true, isJoined: false });
-    let meetupLink = window.location.origin;
-    if (!space || space === "home") {
-      meetupLink = meetupLink + `/${tenant}/home/meetups/${meetupId}/stream`;
-    }
-    if (space && !roomId) {
-      meetupLink =
-        meetupLink + `/${tenant}/${space}/meetups/${meetupId}/stream`;
-    }
-    if (space && roomId) {
-      meetupLink =
-        meetupLink +
-        `/${tenant}/${space}/rooms/${roomId}/meetups/${meetupId}/stream`;
-    }
-    router.push(meetupLink);
-  }, [meetupId, roomId, router, space, tenant, updateUserMeetupStatus]);
+  const handleScheduleMeetingSetup = React.useCallback(
+    (value: { isPreviewed: boolean; isJoined: boolean }) => {
+      updateUserMeetupStatus(value);
+      // let meetupLink = window.location.origin;
+      let meetupLink = "";
+
+      if (!space || space === "home") {
+        meetupLink = `/${tenant}/home/meetups/${meetupId}/stream`;
+      }
+      if (space && !roomId) {
+        meetupLink = `/${tenant}/${space}/meetups/${meetupId}/stream`;
+      }
+      if (space && roomId) {
+        meetupLink = `/${tenant}/${space}/rooms/${roomId}/meetups/${meetupId}/stream`;
+      }
+
+      router.push(meetupLink);
+    },
+    [meetupId, roomId, router, space, tenant, updateUserMeetupStatus],
+  );
 
   const onSubmit = async (data: TMeetupEmailAccess) => {
     if (!meetupId) return notification("error", "Meetup not found");
@@ -157,7 +160,7 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
         });
       }
       setLoading(false);
-      handleScheduleMeetingSetup();
+      handleScheduleMeetingSetup({ isPreviewed: true, isJoined: false });
     } catch (error) {
       setLoading(false);
       console.log(error);
@@ -167,6 +170,9 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
   const meetupInviteInfo = data?.getAMeetInfoGlobal;
   const meetupInviteMemberInfo =
     data?.getAMeetInfoGlobal.scheduleMeetMembers?.[0];
+  if (isCurrentUser) {
+    return handleScheduleMeetingSetup({ isPreviewed: false, isJoined: false });
+  }
   if (user?.email && !isCurrentUser) {
     return renderLoggedInDifferentEmail(() => window.location.reload());
   }
