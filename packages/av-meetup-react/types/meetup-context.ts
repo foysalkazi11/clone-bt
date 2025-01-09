@@ -8,7 +8,11 @@ import {
 } from "livekit-client";
 import { Observable, Subject } from "rxjs";
 
-import { JoinMeetupResponse } from "@av-meetup-core/schemas";
+import {
+  GuestJoinMeetupInput,
+  JoinMeetupGuestResponse,
+  JoinMeetupResponse,
+} from "@av-meetup-core/schemas";
 import {
   AVMeetup,
   AVMeetupSession,
@@ -17,7 +21,6 @@ import {
   MeetupEndReminder,
 } from "@av-meetup-core/types";
 import {
-  AVMeetupEndStatus,
   AVMeetupModeStatus,
   AVMeetupParticipantRoleType,
   AVMeetupType,
@@ -78,6 +81,9 @@ export interface MeetupActions {
     meetupId: string,
     spaceId: string,
   ) => Promise<JoinMeetupResponse["joinMeetup"]>;
+  joinMeetupAsGuest: (
+    data: GuestJoinMeetupInput,
+  ) => Promise<JoinMeetupGuestResponse["joinMeetupAsGuest"]>;
   leaveMeetup: () => Promise<LeaveMeetupResponse>;
   exitForAll: (meetupId: string) => Promise<void>;
   changeLayout(data: ChangeLayoutInput): Promise<AVMeetup>;

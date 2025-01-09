@@ -41,6 +41,17 @@ export interface AVMeetup {
   session?: AVMeetupSession;
 }
 
+export interface AVSessionRequests {
+  uuid?: string;
+  clientId: string;
+  firstName?: string;
+  lastName?: string;
+  image?: string;
+  displayName?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface AVMeetupSession {
   _id?: string;
   sid: string;
@@ -50,6 +61,7 @@ export interface AVMeetupSession {
   startedAt?: Date;
   closedAt?: Date;
   participants?: AVParticipant[];
+  requests?: AVSessionRequests[];
   activeParticipants?: AVParticipant[];
 }
 
