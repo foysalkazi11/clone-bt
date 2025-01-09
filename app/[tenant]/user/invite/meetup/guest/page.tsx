@@ -109,7 +109,7 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
   //https://dev.bigtopa.com/blending/kazi's-space/rooms/education-room/meetups/6774cb2c84aee1835f2e5771/stream
 
   const handleScheduleMeetingSetup = React.useCallback(() => {
-    updateUserMeetupStatus({ isPreviewed: true, isJoined: true });
+    updateUserMeetupStatus({ isPreviewed: true, isJoined: false });
     let meetupLink = window.location.origin;
     if (!space || space === "home") {
       meetupLink = meetupLink + `/${tenant}/home/meetups/${meetupId}/stream`;
