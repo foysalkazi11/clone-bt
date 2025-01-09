@@ -128,11 +128,12 @@ const MeetupContextProvider: React.FC<{
         //console.log({ endMeetupStatus });
         setCurrentMeetupsLoading(false);
       } catch (error: any) {
+        console.log(error);
         setCurrentMeetupsLoading(false);
-        notification(
-          "error",
-          error?.response?.data?.message || "Error getting  meetups",
-        );
+        // notification(
+        //   "error",
+        //   error?.response?.data?.message || "Error getting  meetups",
+        // );
       }
     }
   }, [space, service, isRoom, room]);
