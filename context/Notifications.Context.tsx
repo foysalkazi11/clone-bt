@@ -10,18 +10,21 @@ interface INotificationsContext {
   newCount: number;
   newCountReset: () => void;
   notifications: INotification[];
+  calling: boolean;
 }
 
 const NotificationsContext = createContext<INotificationsContext>({
   newCount: 0,
   newCountReset: () => {},
   notifications: [],
+  calling: false,
 });
 
 const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
   const { id, token, tenant } = useUser();
   const [newCount, setNewCount] = useState(0);
   const [notifications, setNotifications] = useState<INotification[]>([]);
+  const [calling, setCalling] = useState(true);
 
   useEffect(() => {
     // Check if the required variables are available
@@ -83,6 +86,7 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
       socket.on("notification", (message) => {
         if (message?.payload?.priority === "High") {
           playNotification(); // Play sound only for high priority messages
+          setCalling(true);
         }
         setNewCount((prev) => prev + 1);
         setNotifications((prev) => [message.payload, ...prev]);
@@ -118,7 +122,7 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <NotificationsContext.Provider
-      value={{ notifications, newCount, newCountReset }}
+      value={{ notifications, newCount, newCountReset, calling }}
     >
       {children}
     </NotificationsContext.Provider>

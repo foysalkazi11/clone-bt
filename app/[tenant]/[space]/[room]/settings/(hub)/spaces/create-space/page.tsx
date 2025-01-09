@@ -12,6 +12,7 @@ import { useMutation, useQuery } from "@apollo/client";
 import {
   CREATE_SPACE,
   EDIT_SPACE,
+  GET_MY_SPACE_LIST,
   GET_SPACE_BY_ID,
 } from "@graphql/space.graphql";
 import {
@@ -122,8 +123,19 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
   });
 
   const [createSpace, { loading }] = useMutation(CREATE_SPACE, {
-    onCompleted: () => {
-      router.refresh();
+    update: (cache, { data }) => {
+      cache.updateQuery(
+        {
+          query: GET_MY_SPACE_LIST,
+        },
+        (prevSpaces) => {
+          if (!prevSpaces || !data) return prevSpaces;
+
+          return {
+            getMySpaces: [...prevSpaces?.getMySpaces, data?.createNewSpace],
+          };
+        },
+      );
     },
   });
 

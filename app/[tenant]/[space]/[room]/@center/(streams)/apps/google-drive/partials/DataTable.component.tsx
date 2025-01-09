@@ -266,6 +266,7 @@ const getColumns = (
             {
               title: "Add to Shelf",
               icon: faFolders,
+              hide: shelves.length === 0,
               submenu: shelves.map((folder) => ({
                 title: folder.archiveInfo.archiveName,
                 icon: faFolders,

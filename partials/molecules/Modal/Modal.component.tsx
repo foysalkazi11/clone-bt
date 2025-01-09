@@ -1,3 +1,4 @@
+"use client";
 import { faTimes } from "@fortawesome/pro-solid-svg-icons";
 import React, { Fragment } from "react";
 import ReactDOM from "react-dom";
@@ -32,6 +33,7 @@ const Modal: React.FC<ModalProps> = (props) => {
   const { show, children, ...modalProps } = props;
   if (!show || typeof window === "undefined") return null;
   const modalEl = window.document?.getElementById("modal-portal");
+  if (!modalEl) return null;
   return ReactDOM.createPortal(
     <ModalBody {...modalProps}>{children}</ModalBody>,
     modalEl!,

@@ -191,14 +191,14 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
   };
 
   return (
-    <div className={styles.useProfileContainer}>
+    <Fragment>
       <AdminHeader
         onClose={() => router.back()}
         middleIcon={faUserGear}
         middleText="Profile"
       />
       <Hero />
-      <div className="container">
+      <div className="container-settings">
         <FormProvider {...methods}>
           <form
             className={styles.userContentContainer}
@@ -217,7 +217,7 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
           </form>
         </FormProvider>
       </div>
-    </div>
+    </Fragment>
   );
 };
 
@@ -264,7 +264,8 @@ type TProfile = {
   onSubmit?: SubmitHandler<TUser>;
 };
 const Profile = React.forwardRef(({ loading, onSubmit }: TProfile, ref) => {
-  const [tabValue, setTabValue] = useState<(typeof Menu)[number]>("About");
+  const [tabValue, setTabValue] =
+    useState<(typeof Menu)[number]>("Notification");
   const [showLocationSuggestionsBox, setShowLocationSuggestionsBox] =
     useState(false);
   const { handleSubmit, setValue } = useFormContext<TUser>();
