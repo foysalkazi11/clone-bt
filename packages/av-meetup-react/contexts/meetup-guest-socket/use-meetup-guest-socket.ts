@@ -1,9 +1,9 @@
-import { MeetupSocketContext } from "./meetup-socket.context";
+import { MeetupGuestSocketContext } from "@av-meetup-react/contexts";
 import { useContext, useEffect } from "react";
 import { MeetupSocketListener } from "@av-meetup-core/types";
 
-export function useMeetupSocket() {
-  const context = useContext(MeetupSocketContext);
+export function useMeetupGuestSocket() {
+  const context = useContext(MeetupGuestSocketContext);
   if (!context) {
     throw new Error(
       "useMeetupSocket must be used within a MeetupSocketProvider. Context is undefined.",
@@ -13,14 +13,14 @@ export function useMeetupSocket() {
   return context;
 }
 
-export function useSocketListener<
+export function useMeetupGuestSocketListener<
   Ev extends keyof MeetupSocketListener = keyof MeetupSocketListener,
 >(event: Ev, listener: MeetupSocketListener[Ev]) {
-  const context = useMeetupSocket();
+  const context = useMeetupGuestSocket();
   useEffect(() => {
-    context.socket.on(event, listener as never);
+    context.client.on(event, listener as never);
     return () => {
-      context.socket.off(event, listener as never);
+      context.client.off(event, listener as never);
     };
-  }, [event, listener, context.socket]);
+  }, [event, listener, context.client]);
 }

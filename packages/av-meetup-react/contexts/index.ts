@@ -2,4 +2,4 @@ export * from "./meetup-participant";
 export * from "./meetup";
 export * from "./preview";
 export * from "./peek";
-export * from "./meetup-socket";
+export * from "./meetup-guest-socket";
