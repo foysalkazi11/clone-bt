@@ -17,6 +17,7 @@ export type TMenu = {
   title: string;
   value?: string;
   isSelected?: boolean;
+  hide?: boolean;
   icon?: string | IconDefinition;
   url?: string;
   handler?: (value?: TMenu) => void;
@@ -51,25 +52,28 @@ const Menu = (props: MenuProps) => {
               className={`${styles.menu__list} ${styles["menu__list--show"]}`}
             >
               <ul>
-                {items?.map((menu) => (
-                  <li key={menu.title}>
-                    {menu?.submenu?.length ? (
-                      <Menu placement="right" items={menu?.submenu}>
-                        <MenuItem
-                          menu={menu}
-                          tippyInstanceRef={tippyInstanceRef}
-                          closeMenu={false}
-                        />
-                      </Menu>
-                    ) : (
-                      <MenuItem
-                        menu={menu}
-                        tippyInstanceRef={tippyInstanceRef}
-                        closeMenu={true}
-                      />
-                    )}
-                  </li>
-                ))}
+                {items?.map(
+                  (menu) =>
+                    !menu.hide && (
+                      <li key={menu.title}>
+                        {menu?.submenu?.length ? (
+                          <Menu placement="right" items={menu?.submenu}>
+                            <MenuItem
+                              menu={menu}
+                              tippyInstanceRef={tippyInstanceRef}
+                              closeMenu={false}
+                            />
+                          </Menu>
+                        ) : (
+                          <MenuItem
+                            menu={menu}
+                            tippyInstanceRef={tippyInstanceRef}
+                            closeMenu={true}
+                          />
+                        )}
+                      </li>
+                    ),
+                )}
               </ul>
             </div>
           ) : null}

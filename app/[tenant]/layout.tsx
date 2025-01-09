@@ -9,6 +9,7 @@ import MeetupContextProvider from "context/Meetup.context";
 import PushNotification from "@atomic/atoms/PushNotification.component";
 import NotificationsProvider from "context/Notifications.Context";
 import BannerProvider from "context/Banner.context";
+import Call from "@atomic/organism/Alert/Call.component";
 interface TenantLayoutProps {
   params: {
     tenant: string;
@@ -42,6 +43,7 @@ const TenantLayout = async ({
           <PushNotification />
           <NotificationsProvider>
             <NotificationProvider>
+              {/* <Call /> */}
               <MeetupContextProvider>
                 {header}
                 {children}
