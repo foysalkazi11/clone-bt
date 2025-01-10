@@ -18,6 +18,7 @@ import {
   CreateMeetupInput,
   DenyGuestRequestTypes,
   FilterOptionsInput,
+  GetGuestMeetupInput,
   KickParticipantInput,
   MeetupUpdateInput,
   PauseMeetupParticipantInput,
@@ -47,8 +48,11 @@ import {
   EXIT_FOR_ALL,
   ExitForAllResponse,
   ExitForAllVariables,
+  GET_GUEST_MEETUP,
   GET_MEETUP,
   GET_MEETUPS,
+  GetGuestMeetupResponse,
+  GetGuestMeetupVariables,
   GetMeetupResponse,
   GetMeetupsResponse,
   GetMeetupsVariables,
@@ -385,6 +389,21 @@ export class MeetupService {
         variables: { filter },
       });
       return response.data.getMeetups;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async getGuestMeetup(data: GetGuestMeetupInput) {
+    try {
+      const response = await this.client.query<
+        GetGuestMeetupResponse,
+        GetGuestMeetupVariables
+      >({
+        query: GET_GUEST_MEETUP,
+        variables: { data },
+      });
+      return response.data.getGuestMeetup;
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }
