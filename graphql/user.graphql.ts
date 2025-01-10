@@ -65,3 +65,79 @@ export const GET_USER_NAME = gql(`
     }
   }
 `);
+gql(`
+  fragment ThreadFlow on ThreadSetting {
+    email
+    feedFlow
+    notification
+  }
+
+  fragment SoundSettings on soundSetting {
+    sound {
+      _id
+      soundName
+      url
+      soundType
+    }
+    isTurnedOn
+    soundPercentage
+  }
+`);
+export const GET_USER_NOTIFICATION_SETTINGS = gql(`
+  query UserNotificationSetting {
+    getControlSetting(spaceId: "home") {
+      streamControlSetting {
+        streams {
+          ...ThreadFlow
+        }
+        comments {
+          ...ThreadFlow
+        }
+        meetups {
+          ...ThreadFlow
+        }
+      }
+      soundControlSettings {
+        direct_message {
+          ...SoundSettings
+        }
+        direct_meet {
+          ...SoundSettings
+        }
+        meet_now {
+          ...SoundSettings
+        }
+        meetings {
+          ...SoundSettings
+        }
+      }
+    }
+  }
+`);
+
+export const GET_RINGTONES = gql(`
+  query Ringtones {
+    getAllNotificationsSounds {
+      _id
+      soundName
+      url
+      soundType
+    }
+  }
+`);
+
+export const SET_STREAM_FLOW = gql(`
+  mutation SetStreamFlow($input: EditAStreamControlSetting!) {
+    editAStreamControlSetting(input: $input) {
+      __typename
+    }
+  }
+`);
+
+export const SET_SOUND_SETTINGS = gql(`
+  mutation SetSoundSettings($input: EditASoundControlSetting) {
+    editASoundControlSetting(input: $input) {
+      __typename
+    }
+  }
+`);

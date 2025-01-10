@@ -739,9 +739,15 @@ export type EditAHubSettingInput = {
   editId: Scalars["ID"]["input"];
 };
 
+export type EditASoundControlSetting = {
+  settings: SoundControlSettingType;
+  soundControlType: SoundTypeEnum;
+};
+
 export type EditAStreamControlSetting = {
   settings: StreamControlSettingInput;
   spaceId: Scalars["String"]["input"];
+  streamControlType: StreamControlTypeEnum;
 };
 
 export type EditApplicationSetting = {
@@ -1644,6 +1650,12 @@ export type NotificationInput = {
   space: Scalars["String"]["input"];
 };
 
+export type NotificationSoundInput = {
+  soundName: Scalars["String"]["input"];
+  soundType?: InputMaybe<SoundTypeEnum>;
+  url: Scalars["String"]["input"];
+};
+
 export enum NotificationType {
   DirectMessage = "DIRECT_MESSAGE",
   Mention = "MENTION",
@@ -1885,6 +1897,20 @@ export type SingleUserMessagesInput = {
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type SoundControlSettingType = {
+  direct_meet?: InputMaybe<SoundSettingType>;
+  direct_message?: InputMaybe<SoundSettingType>;
+  meet_now?: InputMaybe<SoundSettingType>;
+  meetings?: InputMaybe<SoundSettingType>;
+};
+
+export enum SoundTypeEnum {
+  DirectMeet = "DIRECT_MEET",
+  DirectMessage = "DIRECT_MESSAGE",
+  Meetings = "MEETINGS",
+  MeetNow = "MEET_NOW",
+}
+
 export enum SpaceAccessEnum {
   Private = "PRIVATE",
   Public = "PUBLIC",
@@ -1952,10 +1978,16 @@ export enum StatusType {
 }
 
 export type StreamControlSettingInput = {
-  comments: ThreadSettingInput;
-  meetups: ThreadSettingInput;
-  streams: ThreadSettingInput;
+  comments?: InputMaybe<ThreadSettingInput>;
+  meetups?: InputMaybe<ThreadSettingInput>;
+  streams?: InputMaybe<ThreadSettingInput>;
 };
+
+export enum StreamControlTypeEnum {
+  Comments = "COMMENTS",
+  Meetups = "MEETUPS",
+  Streams = "STREAMS",
+}
 
 export type StreamSettingsInput = {
   createPosts: Scalars["Boolean"]["input"];
@@ -2222,6 +2254,12 @@ export enum InviteCategoryEnum {
 export type InviteInputData = {
   invites?: InputMaybe<Array<InviteInput>>;
   notRegisteredEmails?: InputMaybe<Array<Scalars["String"]["input"]>>;
+};
+
+export type SoundSettingType = {
+  isTurnedOn: Scalars["Boolean"]["input"];
+  sound: Scalars["ID"]["input"];
+  soundPercentage: Scalars["Int"]["input"];
 };
 
 export type BreadcrumbQueryVariables = Exact<{
@@ -10397,6 +10435,140 @@ export type UserNameQuery = {
   };
 };
 
+export type ThreadFlowFragment = {
+  __typename?: "ThreadSetting";
+  email: FlowEnum;
+  feedFlow: FlowEnum;
+  notification: FlowEnum;
+};
+
+export type SoundSettingsFragment = {
+  __typename?: "soundSetting";
+  isTurnedOn?: boolean | null;
+  soundPercentage?: number | null;
+  sound?: {
+    __typename?: "NotificationSound";
+    _id: string;
+    soundName: string;
+    url: string;
+    soundType?: SoundTypeEnum | null;
+  } | null;
+};
+
+export type UserNotificationSettingQueryVariables = Exact<{
+  [key: string]: never;
+}>;
+
+export type UserNotificationSettingQuery = {
+  __typename?: "Query";
+  getControlSetting: {
+    __typename?: "ControlSetting";
+    streamControlSetting: {
+      __typename?: "StreamControlSetting";
+      streams: {
+        __typename?: "ThreadSetting";
+        email: FlowEnum;
+        feedFlow: FlowEnum;
+        notification: FlowEnum;
+      };
+      comments: {
+        __typename?: "ThreadSetting";
+        email: FlowEnum;
+        feedFlow: FlowEnum;
+        notification: FlowEnum;
+      };
+      meetups: {
+        __typename?: "ThreadSetting";
+        email: FlowEnum;
+        feedFlow: FlowEnum;
+        notification: FlowEnum;
+      };
+    };
+    soundControlSettings: {
+      __typename?: "SoundControlSetting";
+      direct_message?: {
+        __typename?: "soundSetting";
+        isTurnedOn?: boolean | null;
+        soundPercentage?: number | null;
+        sound?: {
+          __typename?: "NotificationSound";
+          _id: string;
+          soundName: string;
+          url: string;
+          soundType?: SoundTypeEnum | null;
+        } | null;
+      } | null;
+      direct_meet?: {
+        __typename?: "soundSetting";
+        isTurnedOn?: boolean | null;
+        soundPercentage?: number | null;
+        sound?: {
+          __typename?: "NotificationSound";
+          _id: string;
+          soundName: string;
+          url: string;
+          soundType?: SoundTypeEnum | null;
+        } | null;
+      } | null;
+      meet_now?: {
+        __typename?: "soundSetting";
+        isTurnedOn?: boolean | null;
+        soundPercentage?: number | null;
+        sound?: {
+          __typename?: "NotificationSound";
+          _id: string;
+          soundName: string;
+          url: string;
+          soundType?: SoundTypeEnum | null;
+        } | null;
+      } | null;
+      meetings?: {
+        __typename?: "soundSetting";
+        isTurnedOn?: boolean | null;
+        soundPercentage?: number | null;
+        sound?: {
+          __typename?: "NotificationSound";
+          _id: string;
+          soundName: string;
+          url: string;
+          soundType?: SoundTypeEnum | null;
+        } | null;
+      } | null;
+    };
+  };
+};
+
+export type RingtonesQueryVariables = Exact<{ [key: string]: never }>;
+
+export type RingtonesQuery = {
+  __typename?: "Query";
+  getAllNotificationsSounds: Array<{
+    __typename?: "NotificationSound";
+    _id: string;
+    soundName: string;
+    url: string;
+    soundType?: SoundTypeEnum | null;
+  }>;
+};
+
+export type SetStreamFlowMutationVariables = Exact<{
+  input: EditAStreamControlSetting;
+}>;
+
+export type SetStreamFlowMutation = {
+  __typename?: "Mutation";
+  editAStreamControlSetting: { __typename: "ControlSetting" };
+};
+
+export type SetSoundSettingsMutationVariables = Exact<{
+  input?: InputMaybe<EditASoundControlSetting>;
+}>;
+
+export type SetSoundSettingsMutation = {
+  __typename?: "Mutation";
+  editASoundControlSetting: { __typename: "ControlSetting" };
+};
+
 export const ApplicationFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -13264,6 +13436,60 @@ export const MessageFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<MessageFragment, unknown>;
+export const ThreadFlowFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "ThreadFlow" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "ThreadSetting" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "email" } },
+          { kind: "Field", name: { kind: "Name", value: "feedFlow" } },
+          { kind: "Field", name: { kind: "Name", value: "notification" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<ThreadFlowFragment, unknown>;
+export const SoundSettingsFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SoundSettings" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "soundSetting" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "sound" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "soundName" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+                { kind: "Field", name: { kind: "Name", value: "soundType" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "isTurnedOn" } },
+          { kind: "Field", name: { kind: "Name", value: "soundPercentage" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SoundSettingsFragment, unknown>;
 export const BreadcrumbDocument = {
   kind: "Document",
   definitions: [
@@ -31608,3 +31834,323 @@ export const UserNameDocument = {
     },
   ],
 } as unknown as DocumentNode<UserNameQuery, UserNameQueryVariables>;
+export const UserNotificationSettingDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "UserNotificationSetting" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getControlSetting" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceId" },
+                value: { kind: "StringValue", value: "home", block: false },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "streamControlSetting" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "streams" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "FragmentSpread",
+                              name: { kind: "Name", value: "ThreadFlow" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "comments" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "FragmentSpread",
+                              name: { kind: "Name", value: "ThreadFlow" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "meetups" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "FragmentSpread",
+                              name: { kind: "Name", value: "ThreadFlow" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "soundControlSettings" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "direct_message" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "FragmentSpread",
+                              name: { kind: "Name", value: "SoundSettings" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "direct_meet" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "FragmentSpread",
+                              name: { kind: "Name", value: "SoundSettings" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "meet_now" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "FragmentSpread",
+                              name: { kind: "Name", value: "SoundSettings" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "meetings" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "FragmentSpread",
+                              name: { kind: "Name", value: "SoundSettings" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "ThreadFlow" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "ThreadSetting" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "email" } },
+          { kind: "Field", name: { kind: "Name", value: "feedFlow" } },
+          { kind: "Field", name: { kind: "Name", value: "notification" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SoundSettings" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "soundSetting" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "sound" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "soundName" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+                { kind: "Field", name: { kind: "Name", value: "soundType" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "isTurnedOn" } },
+          { kind: "Field", name: { kind: "Name", value: "soundPercentage" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  UserNotificationSettingQuery,
+  UserNotificationSettingQueryVariables
+>;
+export const RingtonesDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "Ringtones" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllNotificationsSounds" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "soundName" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+                { kind: "Field", name: { kind: "Name", value: "soundType" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<RingtonesQuery, RingtonesQueryVariables>;
+export const SetStreamFlowDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SetStreamFlow" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "EditAStreamControlSetting" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "editAStreamControlSetting" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  SetStreamFlowMutation,
+  SetStreamFlowMutationVariables
+>;
+export const SetSoundSettingsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SetSoundSettings" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NamedType",
+            name: { kind: "Name", value: "EditASoundControlSetting" },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "editASoundControlSetting" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  SetSoundSettingsMutation,
+  SetSoundSettingsMutationVariables
+>;

@@ -1,7 +1,16 @@
 import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
 import { TabContent } from "@atomic/molecules/Tab/Tabmenu.component";
-import { FlowEnum } from "@type/graphql";
-import React, { useState } from "react";
+import {
+  FlowEnum,
+  RingtonesQuery,
+  SoundSettingsFragment,
+  SoundTypeEnum,
+  StreamControlSettingInput,
+  StreamControlTypeEnum,
+  ThreadFlowFragment,
+  UserNotificationSettingQuery,
+} from "@type/graphql";
+import React, { useEffect, useState } from "react";
 
 import styles from "../page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -18,15 +27,28 @@ import {
   faSpeakers,
 } from "@fortawesome/pro-light-svg-icons";
 import Timepicker from "@atomic/atoms/Forms/datepicker/Timepicker.component";
+import { useMutation, useQuery } from "@apollo/client";
+import {
+  GET_RINGTONES,
+  GET_USER_NOTIFICATION_SETTINGS,
+  SET_SOUND_SETTINGS,
+  SET_STREAM_FLOW,
+} from "@graphql/user.graphql";
+import { useSpace } from "context/Space.context";
 
 interface NotificationProps {
   tabValue: string;
 }
 const NotificationTab = (props: NotificationProps) => {
   const { tabValue } = props;
-  const [currentValue, setCurrentValue] = useState(0);
-  const [startTime, setStartTime] = useState(new Date());
-  const [endTime, setEndTime] = useState(new Date());
+  const { data } = useQuery(GET_USER_NOTIFICATION_SETTINGS);
+  const { data: ringtoneData } = useQuery(GET_RINGTONES);
+
+  if (!data?.getControlSetting) return null;
+  const { streamControlSetting: flow, soundControlSettings: sound } =
+    data.getControlSetting;
+
+  const ringtones = ringtoneData?.getAllNotificationsSounds!;
   return (
     <TabContent id="Notification" value={tabValue} className="mt-50">
       <section>
@@ -41,42 +63,21 @@ const NotificationTab = (props: NotificationProps) => {
             <th>Email</th>
           </thead>
           <tbody>
-            <tr>
-              <td>Streams</td>
-              <td>
-                <Dropdown name="streams-flow" options={FLOW_OPTIONS} />
-              </td>
-              <td>
-                <Dropdown name="streams-flow" options={FLOW_OPTIONS} />
-              </td>
-              <td>
-                <Dropdown name="streams-flow" options={FLOW_OPTIONS} />
-              </td>
-            </tr>
-            <tr>
-              <td>Comments</td>
-              <td>
-                <Dropdown name="streams-flow" options={FLOW_OPTIONS} />
-              </td>
-              <td>
-                <Dropdown name="streams-flow" options={FLOW_OPTIONS} />
-              </td>
-              <td>
-                <Dropdown name="streams-flow" options={FLOW_OPTIONS} />
-              </td>
-            </tr>
-            <tr>
-              <td>Meetups</td>
-              <td>
-                <Dropdown name="streams-flow" options={FLOW_OPTIONS} />
-              </td>
-              <td>
-                <Dropdown name="streams-flow" options={FLOW_OPTIONS} />
-              </td>
-              <td>
-                <Dropdown name="streams-flow" options={FLOW_OPTIONS} />
-              </td>
-            </tr>
+            <PostSetting
+              title="Streams"
+              type={StreamControlTypeEnum.Streams}
+              values={flow.streams}
+            />
+            <PostSetting
+              title="Comments"
+              type={StreamControlTypeEnum.Comments}
+              values={flow.comments}
+            />
+            <PostSetting
+              title="Meetups"
+              type={StreamControlTypeEnum.Meetups}
+              values={flow.meetups}
+            />
           </tbody>
         </table>
       </section>
@@ -85,151 +86,190 @@ const NotificationTab = (props: NotificationProps) => {
           <Icon icon={faMusic} size={20} /> Sound Settings
         </h3>
         <ul className={styles.volumes}>
-          <li className={styles.volumes__item}>
-            <div className={styles.volumes__sound}>
-              <header>
-                <h6>
-                  <Icon icon={faVolume} size={16} className="mr-10" />
-                  Direct Messages
-                </h6>
-                <Togglebutton size={36} />
-              </header>
-              <input
-                type="range"
-                min={0}
-                className={styles.volumes__amount}
-                max={100}
-                step="1"
-                value={currentValue}
-                onChange={(e) => {
-                  // if (!audioRef.current) return;
-                  setCurrentValue(e.target.valueAsNumber);
-                  // audioRef.current.currentTime = e.target.valueAsNumber;
-                }}
-              />
-            </div>
-            <div>
-              <Dropdown name="streams-flow" options={FLOW_OPTIONS} />
-            </div>
-          </li>
-          <li className={styles.volumes__item}>
-            <div className={styles.volumes__sound}>
-              <header>
-                <h6>
-                  <Icon icon={faVolume} size={16} className="mr-10" />
-                  Direct Meets
-                </h6>
-                <Togglebutton size={36} />
-              </header>
-              <input
-                type="range"
-                min={0}
-                className={styles.volumes__amount}
-                max={100}
-                step="1"
-                value={currentValue}
-                onChange={(e) => {
-                  // if (!audioRef.current) return;
-                  setCurrentValue(e.target.valueAsNumber);
-                  // audioRef.current.currentTime = e.target.valueAsNumber;
-                }}
-              />
-            </div>
-            <div>
-              <Dropdown name="streams-flow" options={RINGTONES} />
-            </div>
-          </li>
-          <li className={styles.volumes__item}>
-            <div className={styles.volumes__sound}>
-              <header>
-                <h6>
-                  <Icon icon={faVolume} size={16} className="mr-10" />
-                  MeetNow
-                </h6>
-                <Togglebutton size={36} />
-              </header>
-              <input
-                type="range"
-                min={0}
-                className={styles.volumes__amount}
-                max={100}
-                step="1"
-                value={currentValue}
-                onChange={(e) => {
-                  // if (!audioRef.current) return;
-                  setCurrentValue(e.target.valueAsNumber);
-                  // audioRef.current.currentTime = e.target.valueAsNumber;
-                }}
-              />
-            </div>
-            <div>
-              <Dropdown name="streams-flow" options={RINGTONES} />
-            </div>
-          </li>
-          <li className={styles.volumes__item}>
-            <div className={styles.volumes__sound}>
-              <header>
-                <h6>
-                  <Icon icon={faVolume} size={16} className="mr-10" />
-                  Meetings
-                </h6>
-                <Togglebutton size={36} />
-              </header>
-              <input
-                type="range"
-                min={0}
-                className={styles.volumes__amount}
-                max={100}
-                step="1"
-                value={currentValue}
-                onChange={(e) => {
-                  // if (!audioRef.current) return;
-                  setCurrentValue(e.target.valueAsNumber);
-                  // audioRef.current.currentTime = e.target.valueAsNumber;
-                }}
-              />
-            </div>
-            <div>
-              <Dropdown name="streams-flow" options={RINGTONES} />
-            </div>
-          </li>
-          <li
-            className={[styles.volumes__item, styles.notification__quiet].join(
-              " ",
-            )}
-          >
-            <div className={styles.volumes__sound}>
-              <header>
-                <h6>
-                  <Icon icon={faClock} size={16} className="mr-10" />
-                  Quiet Hours
-                </h6>
-                <Togglebutton size={36} />
-              </header>
-              <div className={styles.notification__time}>
-                <Timepicker
-                  id="start-time"
-                  label="Start Time"
-                  selectedTime={startTime}
-                  onChange={setStartTime}
-                />
-                <Timepicker
-                  id="start-time"
-                  label="End Time"
-                  selectedTime={startTime}
-                  onChange={setStartTime}
-                />
-              </div>
-            </div>
-            <div style={{ width: 129 }}></div>
-          </li>
+          <SoundControl
+            title="Direct Messages"
+            type={SoundTypeEnum.DirectMessage}
+            ringtones={ringtones}
+            values={sound.direct_message!}
+          />
+          <SoundControl
+            title="Direct Meets"
+            type={SoundTypeEnum.DirectMeet}
+            ringtones={ringtones}
+            values={sound.direct_meet!}
+          />
+          <SoundControl
+            title="MeetNow"
+            type={SoundTypeEnum.MeetNow}
+            ringtones={ringtones}
+            values={sound.meet_now!}
+          />
+          <SoundControl
+            title="Meetings"
+            type={SoundTypeEnum.Meetings}
+            ringtones={ringtones}
+            values={sound.meetings!}
+          />
         </ul>
       </section>
     </TabContent>
   );
 };
-
 export default NotificationTab;
+
+interface PostSettingProps {
+  title: string;
+  type: StreamControlTypeEnum;
+  values: ThreadFlowFragment;
+}
+const PostSetting = (props: PostSettingProps) => {
+  const { title, type, values } = props;
+
+  const { id } = useSpace();
+  const [setPostSettings] = useMutation(SET_STREAM_FLOW);
+  const onChangeSettings = (
+    key: "feedFlow" | "email" | "notification",
+    value: FlowEnum,
+  ) => {
+    setPostSettings({
+      variables: {
+        input: {
+          spaceId: id,
+          streamControlType: type,
+          settings: {
+            [type.toLowerCase()]: {
+              email: values.email,
+              feedFlow: values.feedFlow,
+              notification: values.notification,
+              [key]: value,
+            },
+          },
+        },
+      },
+    });
+  };
+  return (
+    <tr>
+      <td>{title}</td>
+      <td>
+        <Dropdown
+          options={FLOW_OPTIONS}
+          defaultValue={values.feedFlow}
+          onChange={(e) =>
+            onChangeSettings("feedFlow", e.target.value as FlowEnum)
+          }
+        />
+      </td>
+      <td>
+        <Dropdown
+          options={FLOW_OPTIONS}
+          defaultValue={values.notification}
+          onChange={(e) =>
+            onChangeSettings("notification", e.target.value as FlowEnum)
+          }
+        />
+      </td>
+      <td>
+        <Dropdown
+          options={FLOW_OPTIONS}
+          defaultValue={values.email}
+          onChange={(e) =>
+            onChangeSettings("email", e.target.value as FlowEnum)
+          }
+        />
+      </td>
+    </tr>
+  );
+};
+
+interface SoundControlProps {
+  title: string;
+  type: SoundTypeEnum;
+  values: SoundSettingsFragment;
+  ringtones: RingtonesQuery["getAllNotificationsSounds"];
+}
+const SoundControl = (props: SoundControlProps) => {
+  const { title, type, ringtones, values } = props;
+  const [volume, setVolume] = useState(0);
+  const [isMute, setIsMute] = useState(false);
+  const [ringtone, setRingtone] = useState("");
+
+  const [setSoundSettings] = useMutation(SET_SOUND_SETTINGS);
+
+  useEffect(() => {
+    setVolume(values.soundPercentage!);
+    setIsMute(values.isTurnedOn!);
+    setRingtone(values.sound?._id!);
+  }, [values]);
+
+  const onVolumeChange = (e: any) => {
+    setVolume(e.target.valueAsNumber);
+    onChange("soundPercentage", e.target.valueAsNumber);
+  };
+
+  const onChange = (
+    key: "sound" | "soundPercentage" | "isTurnedOn",
+    value: any,
+  ) => {
+    setSoundSettings({
+      variables: {
+        input: {
+          soundControlType: type,
+          settings: {
+            [type.toLowerCase()]: {
+              sound: values.sound?._id,
+              soundPercentage: values.soundPercentage,
+              isTurnedOn: values.isTurnedOn,
+              [key]: value,
+            },
+          },
+        },
+      },
+    });
+  };
+  return (
+    <li className={styles.volumes__item}>
+      <div className={styles.volumes__sound}>
+        <header>
+          <h6>
+            <Icon icon={faVolume} size={16} className="mr-10" />
+            {title}
+          </h6>
+          <Togglebutton
+            size={36}
+            label="Mute"
+            checked={isMute}
+            onChange={(e) => {
+              setIsMute(e.target.checked);
+              onChange("isTurnedOn", e.target.checked);
+            }}
+          />
+        </header>
+        <input
+          type="range"
+          min={0}
+          className={styles.volumes__amount}
+          max={100}
+          step="1"
+          value={volume}
+          onChange={onVolumeChange}
+        />
+      </div>
+      <div>
+        <Dropdown
+          options={
+            ringtones?.map((r) => ({ id: r.soundName, value: r._id })) || []
+          }
+          value={ringtone}
+          onChange={(e) => {
+            onChange("sound", e.target.value);
+            setRingtone(e.target.value);
+          }}
+        />
+      </div>
+    </li>
+  );
+};
 
 const RINGTONES = [
   { id: "Ringtone 1", value: "Ringtone 1" },

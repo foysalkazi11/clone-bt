@@ -352,6 +352,16 @@ const documents = {
     types.RemoveUsersDocument,
   "\n  query UserName($userId: String) {\n    getUserInfo(userId: $userId) {\n      firstName\n      lastName\n    }\n  }\n":
     types.UserNameDocument,
+  "\n  fragment ThreadFlow on ThreadSetting {\n    email\n    feedFlow\n    notification\n  }\n\n  fragment SoundSettings on soundSetting {\n    sound {\n      _id\n      soundName\n      url\n      soundType\n    }\n    isTurnedOn\n    soundPercentage\n  }\n":
+    types.ThreadFlowFragmentDoc,
+  '\n  query UserNotificationSetting {\n    getControlSetting(spaceId: "home") {\n      streamControlSetting {\n        streams {\n          ...ThreadFlow\n        }\n        comments {\n          ...ThreadFlow\n        }\n        meetups {\n          ...ThreadFlow\n        }\n      }\n      soundControlSettings {\n        direct_message {\n          ...SoundSettings\n        }\n        direct_meet {\n          ...SoundSettings\n        }\n        meet_now {\n          ...SoundSettings\n        }\n        meetings {\n          ...SoundSettings\n        }\n      }\n    }\n  }\n':
+    types.UserNotificationSettingDocument,
+  "\n  query Ringtones {\n    getAllNotificationsSounds {\n      _id\n      soundName\n      url\n      soundType\n    }\n  }\n":
+    types.RingtonesDocument,
+  "\n  mutation SetStreamFlow($input: EditAStreamControlSetting!) {\n    editAStreamControlSetting(input: $input) {\n      __typename\n    }\n  }\n":
+    types.SetStreamFlowDocument,
+  "\n  mutation SetSoundSettings($input: EditASoundControlSetting) {\n    editASoundControlSetting(input: $input) {\n      __typename\n    }\n  }\n":
+    types.SetSoundSettingsDocument,
 };
 
 /**
@@ -1382,6 +1392,36 @@ export function gql(
 export function gql(
   source: "\n  query UserName($userId: String) {\n    getUserInfo(userId: $userId) {\n      firstName\n      lastName\n    }\n  }\n",
 ): (typeof documents)["\n  query UserName($userId: String) {\n    getUserInfo(userId: $userId) {\n      firstName\n      lastName\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  fragment ThreadFlow on ThreadSetting {\n    email\n    feedFlow\n    notification\n  }\n\n  fragment SoundSettings on soundSetting {\n    sound {\n      _id\n      soundName\n      url\n      soundType\n    }\n    isTurnedOn\n    soundPercentage\n  }\n",
+): (typeof documents)["\n  fragment ThreadFlow on ThreadSetting {\n    email\n    feedFlow\n    notification\n  }\n\n  fragment SoundSettings on soundSetting {\n    sound {\n      _id\n      soundName\n      url\n      soundType\n    }\n    isTurnedOn\n    soundPercentage\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: '\n  query UserNotificationSetting {\n    getControlSetting(spaceId: "home") {\n      streamControlSetting {\n        streams {\n          ...ThreadFlow\n        }\n        comments {\n          ...ThreadFlow\n        }\n        meetups {\n          ...ThreadFlow\n        }\n      }\n      soundControlSettings {\n        direct_message {\n          ...SoundSettings\n        }\n        direct_meet {\n          ...SoundSettings\n        }\n        meet_now {\n          ...SoundSettings\n        }\n        meetings {\n          ...SoundSettings\n        }\n      }\n    }\n  }\n',
+): (typeof documents)['\n  query UserNotificationSetting {\n    getControlSetting(spaceId: "home") {\n      streamControlSetting {\n        streams {\n          ...ThreadFlow\n        }\n        comments {\n          ...ThreadFlow\n        }\n        meetups {\n          ...ThreadFlow\n        }\n      }\n      soundControlSettings {\n        direct_message {\n          ...SoundSettings\n        }\n        direct_meet {\n          ...SoundSettings\n        }\n        meet_now {\n          ...SoundSettings\n        }\n        meetings {\n          ...SoundSettings\n        }\n      }\n    }\n  }\n'];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query Ringtones {\n    getAllNotificationsSounds {\n      _id\n      soundName\n      url\n      soundType\n    }\n  }\n",
+): (typeof documents)["\n  query Ringtones {\n    getAllNotificationsSounds {\n      _id\n      soundName\n      url\n      soundType\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation SetStreamFlow($input: EditAStreamControlSetting!) {\n    editAStreamControlSetting(input: $input) {\n      __typename\n    }\n  }\n",
+): (typeof documents)["\n  mutation SetStreamFlow($input: EditAStreamControlSetting!) {\n    editAStreamControlSetting(input: $input) {\n      __typename\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation SetSoundSettings($input: EditASoundControlSetting) {\n    editASoundControlSetting(input: $input) {\n      __typename\n    }\n  }\n",
+): (typeof documents)["\n  mutation SetSoundSettings($input: EditASoundControlSetting) {\n    editASoundControlSetting(input: $input) {\n      __typename\n    }\n  }\n"];
 
 export function gql(source: string) {
   return (documents as any)[source] ?? {};

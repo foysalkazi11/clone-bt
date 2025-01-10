@@ -45,3 +45,5 @@ const Summary = (props: UserQuery["getUserInfo"]) => {
     </div>
   );
 };
+
+export default Summary;

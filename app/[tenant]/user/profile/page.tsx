@@ -34,7 +34,6 @@ import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import { faUserGear } from "@fortawesome/pro-light-svg-icons";
 import Button from "@atomic/atoms/Button/Button.component";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
-import IntlTelInputField from "@atomic/atoms/Forms/textfield/phoneNumber/IntlTelInputField.component";
 import { IntlTelInputRef, intlTelInput } from "intl-tel-input/react";
 import notification from "library/notification";
 import Combobox from "@atomic/atoms/Forms/combobox/Combobox.component";
@@ -42,6 +41,8 @@ import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
 import NotificationTab from "./partials/Notification";
 import LocationSearch from "@atomic/molecules/LocationSearch/LocationSearch.component";
 import useUpdateUserProfile from "hooks/api/useUpdateUserProfile";
+import Summary from "./partials/Summary";
+import AboutTab from "./partials/About";
 
 const cities: CityInfoType[] = require("cities.json");
 
@@ -221,220 +222,35 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
   );
 };
 
-const Summary = (props: UserQuery["getUserInfo"]) => {
-  const { register, watch, setValue } = useFormContext<TUser>();
-  const picture = watch("image");
-  const image =
-    picture instanceof File
-      ? URL.createObjectURL(picture)
-      : props?.image || "/assets/images/placeholder/default-user.jpg";
-
-  const onImageUpload = (files: FileList) => {
-    setValue("image", files[0]);
-  };
-
-  return (
-    <div className={styles.summary}>
-      <Upload className={styles.summary__image} onUpload={onImageUpload}>
-        {() => (
-          <Fragment>
-            <img src={image} alt="Profile Image" />
-            <span className={styles.summary__upload}>
-              <Icon icon={faCamera} size={16} />
-            </span>
-          </Fragment>
-        )}
-      </Upload>
-      <div className={styles.summary__info}>
-        <h2>{`${props?.firstName} ${props?.lastName}`} </h2>
-        <p>{capitalizeFirstLetter(props?.role?.toLowerCase() || "")}</p>
-        <p>{props?.email}</p>
-      </div>
-      <div className={styles.summary__about}>
-        <h3>About Me</h3>
-        <textarea {...register("description")} />
-      </div>
-    </div>
-  );
-};
-
 const Menu = ["About", "Membership", "Notification"] as const;
 type TProfile = {
   loading: boolean;
   onSubmit?: SubmitHandler<TUser>;
 };
-const Profile = React.forwardRef(({ loading, onSubmit }: TProfile, ref) => {
-  const [tabValue, setTabValue] =
-    useState<(typeof Menu)[number]>("Notification");
-  const [showLocationSuggestionsBox, setShowLocationSuggestionsBox] =
-    useState(false);
-  const { handleSubmit, setValue } = useFormContext<TUser>();
-  const isMd = useMediaQuery("md");
-  const [isValidPhoneNumber, setIsValidPhoneNumber] = useState<null | boolean>(
-    null,
-  );
-  const [phoneNumber, setPhoneNumber] = useState<string | null>(null);
+const Profile = React.forwardRef(
+  ({ loading, onSubmit }: TProfile, ref: any) => {
+    const [tabValue, setTabValue] =
+      useState<(typeof Menu)[number]>("Notification");
 
-  // const phoneNumberRef = useRef<IntlTelInputRef>(null);
-  // select country code
-  // const handleSelectCounterCode = async (value: {
-  //   label: string;
-  //   value: string;
-  // }) => {
-  //   setValue("countryCode", value.value);
-  // };
-
-  // select location
-  const handleLocationSelect = async (value: TDropdownListObj) => {
-    setValue("location", value.label);
-    setShowLocationSuggestionsBox(false);
-
-    const city: CityInfoType = JSON.parse(value.value);
-    const longitude = parseFloat(city.lng);
-    const latitude = parseFloat(city.lat);
-    const timeZoneData = await getGeoTimeZone(longitude, latitude);
-    setValue("timeZone", JSON.stringify(timeZoneData));
-  };
-
-  return (
-    <div className={styles.profile}>
-      <TabMenu
-        fluid
-        className="mt-20 ml-20 mr-20"
-        variant="outlined"
-        size="large"
-        menus={Menu}
-        value={tabValue}
-        setTabValue={setTabValue}
-      >
-        <TabContent id="About" value={tabValue} className="mt-50">
-          <div
-            className={styles.userAboutContainer}
-            // onSubmit={handleSubmit(onSubmit)}
-          >
-            <div className="">
-              <Textfield label="First Name" name="firstName" />
-            </div>
-            <div className="">
-              <Textfield label="Last Name" name="lastName" />
-            </div>
-            <div className="">
-              <Textfield label="Display Name" name="displayName" />
-            </div>
-            <div className="">
-              {/* <PhoneNumberWithCountryCodeTextfield
-                variant="primary"
-                label="Phone Number"
-                handleSuggestionClick={handleSelectCounterCode}
-                phoneNumberInputName="phoneNumber"
-                countryCodeInputName="countryCode"
-                isMobile={isMd}
-              /> */}
-              <IntlTelInputField
-                // setNumber={setPhoneNumber}
-                // setIsValid={setIsValidPhoneNumber}
-                ref={ref}
-              />
-              {/* <Textfield label="Phone Number" name="phoneNumber" /> */}
-            </div>
-            <div className="">
-              <Textfield label="Email" name="email" type="email" readOnly />
-            </div>
-            <div className="" style={{ position: "relative" }}>
-              <GeneralTextFieldComponent
-                onClick={() => setShowLocationSuggestionsBox((pre) => !pre)}
-                type="text"
-                name="location"
-                readOnly
-                icon={<FontAwesomeIcon icon={faAngleDown} size="sm" />}
-                placeholder="Select location"
-                // label="Location"
-              />
-
-              <LocationSearch
-                setShowLocationSuggestionsBox={setShowLocationSuggestionsBox}
-                showLocationSuggestionsBox={showLocationSuggestionsBox}
-                handleLocationSelect={handleLocationSelect}
-              />
-            </div>
-            <div className="">
-              <Textfield label="Title" name="title" type="text" />
-            </div>
-
-            <fieldset className="flex jc-center">
-              {/* <Button
-                type="button"
-                className={styles.profile__cancel}
-                onClick={() => router.back()}
-                variant="outlined"
-                color="secondary"
-              >
-                Close
-              </Button> */}
-              <Button
-                variant="contained"
-                color="secondary"
-                type="submit"
-                className={styles.profile__submit}
-              >
-                {loading ? <Spinner /> : "Update"}
-              </Button>
-            </fieldset>
-          </div>
-        </TabContent>
-        <NotificationTab tabValue={tabValue} />
-      </TabMenu>
-    </div>
-  );
-});
+    return (
+      <div className={styles.profile}>
+        <TabMenu
+          fluid
+          className="mt-20 ml-20 mr-20"
+          variant="outlined"
+          size="large"
+          menus={Menu}
+          value={tabValue}
+          setTabValue={setTabValue}
+        >
+          <AboutTab tabValue={tabValue} loading={loading} aboutRef={ref} />
+          <NotificationTab tabValue={tabValue} />
+        </TabMenu>
+      </div>
+    );
+  },
+);
 
 Profile.displayName = "ProfileInputs";
-
-// type LocationSearchProps = {
-//   showLocationSuggestionsBox: boolean;
-//   setShowLocationSuggestionsBox: (state: boolean) => void;
-//   handleLocationSelect: (value: TDropdownListObj) => void;
-// };
-// const LocationSearch = ({
-//   showLocationSuggestionsBox,
-//   setShowLocationSuggestionsBox,
-//   handleLocationSelect,
-// }: LocationSearchProps) => {
-//   const isMd = useMediaQuery("md");
-//   const onClose = () => setShowLocationSuggestionsBox(false);
-//   if (showLocationSuggestionsBox && isMd) {
-//     return (
-//       <BottomDrawer
-//         open={showLocationSuggestionsBox}
-//         onClose={onClose}
-//         onRelease={onClose}
-//       >
-//         <ShowSuggestion
-//           list={optionsListForCities}
-//           handleClickList={handleLocationSelect}
-//           placeholder="Search City"
-//           closeSuggestionBox={onClose}
-//           // ref={timezoneRef}
-//           virtualized
-//         />
-//       </BottomDrawer>
-//     );
-//   }
-
-//   return showLocationSuggestionsBox ? (
-//     <ShowSuggestion
-//       list={optionsListForCities}
-//       handleClickList={handleLocationSelect}
-//       style={{
-//         position: "absolute",
-//         top: "4.5rem",
-//       }}
-//       placeholder="Search City"
-//       closeSuggestionBox={() => setShowLocationSuggestionsBox(false)}
-//       // ref={timezoneRef}
-//       virtualized
-//     />
-//   ) : null;
-// };
 
 export default UserProfile;
