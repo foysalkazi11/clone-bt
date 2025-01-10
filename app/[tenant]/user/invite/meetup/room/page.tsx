@@ -149,6 +149,7 @@ const MeetupLanding = ({ searchParams, params }: PageProps) => {
       <p className={styles.meetupLandingContainer__description}>
         {meetupInviteInfo?.description || "Meeting Description"}
       </p>
+      <strong className="mt-10">{email || "user email"}</strong>
       <div className={styles.meetupLandingContainer__responseBox}>
         <span className={styles.meetupLandingContainer__responseBox__title}>
           Attending?

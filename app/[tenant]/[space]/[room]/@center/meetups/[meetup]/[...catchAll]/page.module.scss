@@ -1,3 +1,4 @@
+@import "mixins";
 .meetup {
   position: relative;
   height: 100vh;
@@ -8,4 +9,57 @@
   //   width: 100%;
   //   object-fit: contain;
   // }
+}
+
+.thread {
+  min-width: 50%;
+  margin: 0 5rem;
+  height: 100%;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  @include respond(md) {
+    margin: 0;
+  }
+  &__container {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    background-color: var(--background-light);
+    width: 100%;
+    height: calc(100vh - var(--header));
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    @include respond(md) {
+      height: 100%;
+    }
+  }
+}
+
+.messagePanelContainer {
+  height: calc(100vh - (var(--header)));
+  display: flex;
+  flex-direction: column;
+  @include respond(md) {
+    height: 100%;
+  }
+
+  &__messagesContainer {
+    flex-grow: 1;
+    overflow: auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column-reverse;
+    // gap: 3.5rem;
+    // @include sidePanelPaddingWrapper;
+    @include autoScrollbar(5px);
+  }
+
+  &__editor {
+    width: 100%;
+    padding: 1.5rem;
+    // box-shadow: 0 -7px 7px -1px rgba(0, 0, 0, 0.04);
+    border-top: 1px solid var(--border);
+  }
 }
