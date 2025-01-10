@@ -15,6 +15,8 @@ import {
   GET_A_SCHEDULE_MEETUP_INVITE_LIST,
   SEND_MESSAGES_TO_MEET_PARTICIPANTS,
 } from "@graphql/meetup.graphql";
+import Button from "@atomic/atoms/Button/Button.component";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 type InviteProps = {
   handleInviteSubmit: (value: any) => void;
@@ -23,6 +25,7 @@ type InviteProps = {
   selectedUsers?: any[];
   setSelectedUsers?: React.Dispatch<React.SetStateAction<any[]>>;
   editMeetupId?: string;
+  message?: string;
 };
 
 const Invite = ({
@@ -32,9 +35,11 @@ const Invite = ({
   selectedUsers = [],
   setSelectedUsers = () => {},
   editMeetupId = "",
+  message = "",
 }: InviteProps) => {
   const editorRef = useRef<EditorRef>(null);
-  const [loading, setLoading] = React.useState(false);
+  const [inviteLoading, setInviteLoading] = React.useState(false);
+  const [resendMessageLoading, setResendMessageLoading] = React.useState(false);
   const [inputValue, setInputValue] = useState<string>(""); // Input value
   const debounceValue = useDebounce(inputValue, 300);
   const { data } = useToGetMentionList(debounceValue, true, "home");
@@ -76,7 +81,7 @@ const Invite = ({
 
   useEffect(() => {
     if (editorRef.current) {
-      editorRef.current?.setPlaceholder("Optional message");
+      editorRef.current?.setPlaceholder("Write a message...");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editorRef.current]);
@@ -86,19 +91,56 @@ const Invite = ({
     //  setSelected(DEFAULT_SELECTED);
   };
 
-  const messagePostHandler = async (
-    content: MessageContent,
-    editId: string,
-  ) => {
-    //  handlePost(content, editId);
-    //console.log({ content, editId });
-    if (!selectedUsers.length && !selectedEntry?.length)
+  const inviteSubmit = async () => {
+    if (!selectedUsers.length)
       return notification("error", "No users selected");
     if (!editMeetupId)
       return notification("error", "No meetup found for send invite");
 
     try {
-      setLoading(true);
+      setInviteLoading(true);
+
+      await handleMeetupInvite({
+        variables: {
+          input: {
+            meetId: editMeetupId,
+            scheduleMeetMembers: selectedUsers?.map((user) => ({
+              email: user?.email || "",
+              userId: user?._id || null,
+              message,
+              // plainContent: content.plainContent || "",
+              // content: content.content || "",
+              // files: content.files || "",
+              // linkUrls: content.linkUrls || "",
+            })),
+          },
+        },
+      });
+
+      setInviteLoading(false);
+      // handleReset();
+      setSelectedUsers([]);
+      notification("success", "Initiated successfully");
+    } catch (error) {
+      setInviteLoading(false);
+      notification("error", "Failed to invite");
+      console.error(error);
+    } finally {
+      setInviteLoading(false);
+    }
+  };
+
+  const messagePostHandler = async (
+    content: MessageContent,
+    editId: string,
+  ) => {
+    if (!selectedEntry?.length)
+      return notification("error", "No users selected");
+    if (!editMeetupId)
+      return notification("error", "No meetup found for send invite");
+
+    try {
+      setResendMessageLoading(true);
       // const dataToSendForEdit: MeetupUpdateInput = {
       //   participants: selectedUsers?.map((user) => ({
       //     email: user?.email || "",
@@ -124,60 +166,54 @@ const Invite = ({
       //   },
       //   handleToUpdateCacheMessage,
       // );
-      if (selectedUsers.length) {
-        await handleMeetupInvite({
-          variables: {
-            input: {
-              meetId: editMeetupId,
-              scheduleMeetMembers: selectedUsers?.map((user) => ({
-                email: user?.email || "",
-                userId: user?._id || null,
-                message: content.plainContent || "",
-                plainContent: content.plainContent || "",
-                content: content.content || "",
-                files: content.files || "",
-                linkUrls: content.linkUrls || "",
-              })),
-            },
-          },
-        });
-      }
-      if (selectedEntry?.length) {
-        await handleResendMessageToMeetupInvite({
-          variables: {
-            input: {
-              meetId: editMeetupId,
-              scheduleMeetMembers: selectedEntry?.map((user) => ({
-                email: user?.email || "",
-                userId: user?.userId?._id || null,
-                message: content.plainContent || "",
-                plainContent: content.plainContent || "",
-                content: content.content || "",
-                files: content.files || "",
-                linkUrls: content.linkUrls || "",
-              })),
-            },
-          },
-        });
-        setRowSelection({});
-      }
 
-      setLoading(false);
+      await handleResendMessageToMeetupInvite({
+        variables: {
+          input: {
+            meetId: editMeetupId,
+            scheduleMeetMembers: selectedEntry?.map((user) => ({
+              email: user?.email || "",
+              userId: user?.userId?._id || null,
+              message: content.plainContent || "",
+              plainContent: content.plainContent || "",
+              content: content.content || "",
+              files: content.files || "",
+              linkUrls: content.linkUrls || "",
+            })),
+          },
+        },
+      });
+      setRowSelection({});
+
+      setResendMessageLoading(false);
       handleReset();
-      setSelectedUsers([]);
+      // setSelectedUsers([]);
       notification("success", "Initiated successfully");
     } catch (error) {
-      setLoading(false);
+      setResendMessageLoading(false);
       notification("error", "Failed to invite");
       console.error(error);
     } finally {
-      setLoading(false);
+      setResendMessageLoading(false);
     }
   };
 
   return (
     <div className={styles.inviteTabContainer}>
-      <div className="d-flex ai-center gap-20">
+      <div>
+        <div className="d-flex ai-center jc-between ">
+          <div></div>
+          <Button
+            type="button"
+            align="center"
+            variant="contained"
+            color="secondary"
+            butSize="sm"
+            onClick={inviteSubmit}
+          >
+            {inviteLoading ? <Spinner variant="white" /> : "Invite"}
+          </Button>
+        </div>
         <SearchParticipantWithCheckbox
           selectedUsers={selectedUsers}
           setSelectedUsers={setSelectedUsers}
@@ -206,11 +242,13 @@ const Invite = ({
 
       {/* <Textarea label="Message" name="message" /> */}
 
-      <MessageForm
-        ref={editorRef}
-        onClick={messagePostHandler}
-        loading={loading}
-      />
+      {selectedEntry?.length ? (
+        <MessageForm
+          ref={editorRef}
+          onClick={messagePostHandler}
+          loading={resendMessageLoading}
+        />
+      ) : null}
 
       <SentInvite
         editMeetupId={editMeetupId}
