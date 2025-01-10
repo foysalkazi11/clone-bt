@@ -518,34 +518,38 @@ const ScheduleMeetup = ({
   return (
     <div className={styles.meetups}>
       <Actionbar
-        title={
-          currentMeetup?.status === AVMeetupModeStatus.Closed
-            ? "Reschedule Meetup"
-            : editMeetupId
-              ? "Update Meetup"
-              : "Schedule Meetup"
-        }
+        title={"Schedule Meetup"}
+        // title={
+        //   currentMeetup?.status === AVMeetupModeStatus.Closed
+        //     ? "Reschedule Meetup"
+        //     : editMeetupId
+        //       ? "Update Meetup"
+        //       : "Schedule Meetup"
+        // }
         onCustomBack={handleChangePanel}
       >
-        <Button
-          type="button"
-          align="center"
-          variant="contained"
-          color="secondary"
-          butSize="sm"
-          disabled={createMeetupLoading}
-          onClick={methods.handleSubmit(handleCreateMeetup)}
-        >
-          {createMeetupLoading ? (
-            <Spinner variant="white" />
-          ) : currentMeetup?.status === AVMeetupModeStatus.Closed ? (
-            "Reschedule"
-          ) : editMeetupId ? (
-            "Update"
-          ) : (
-            "Save"
-          )}
-        </Button>
+        {tabValue === "Details" && (
+          <Button
+            type="button"
+            align="center"
+            variant="contained"
+            color="secondary"
+            butSize="sm"
+            disabled={createMeetupLoading}
+            onClick={methods.handleSubmit(handleCreateMeetup)}
+          >
+            {createMeetupLoading ? (
+              <Spinner variant="white" />
+            ) : currentMeetup?.status === AVMeetupModeStatus.Closed ? (
+              "Reschedule"
+            ) : editMeetupId ? (
+              "Update"
+            ) : (
+              "Save"
+            )}
+          </Button>
+        )}
+
         {/* <div className={styles.meetupActionButtons}>
           <IconButton variant="outline" icon={faCalendarDays} />
         </div> */}
@@ -585,6 +589,7 @@ const ScheduleMeetup = ({
               selectedUsers={selectedUsers}
               setSelectedUsers={setSelectedUsers}
               editMeetupId={editMeetupId}
+              message={methods.watch("description") || ""}
               // role={SPACE_USER_TYPE}
             />
           </TabContent>
