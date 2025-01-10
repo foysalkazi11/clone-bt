@@ -141,13 +141,24 @@ export class MeetupService {
       },
     };
   });
+
   private readonly wsLink = new WebSocketLink({
     uri: wsServiceURL.href,
     options: {
       reconnect: true,
-      connectionParams: {
-        cognito: this.token,
-        tenant_id: this.tenantId,
+      connectionParams: async () => {
+        if (!this.token) {
+          const authSession = await fetchAuthSession();
+          if (authSession.tokens) {
+            if (authSession.tokens.idToken) {
+              this.token = authSession.tokens.idToken.toString();
+            }
+          }
+        }
+        return {
+          cognito: this.token,
+          tenant_id: this.tenantId,
+        };
       },
     },
   });
