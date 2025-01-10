@@ -16,6 +16,7 @@ const SpaceSidemenu = ({ params, searchParams }: PageProps) => {
 
   const { userMeetupStatus, meetupId, currentMeetups } = useMeetupContext();
   const { currentMeetup } = currentMeetups;
+  const viewStatus = searchParams["viewStatus"];
   // const currentMeetup = React.useMemo(
   //   () => currentMeetups?.findMeetup(meetupId),
   //   [currentMeetups, meetupId],
@@ -34,7 +35,10 @@ const SpaceSidemenu = ({ params, searchParams }: PageProps) => {
         menu = LIBRARY_MENU_FOR_MEET_NOW;
         break;
       case AVMeetupType.ScheduledMeeting:
-        menu = LIBRARY_MENU_FOR_MEETING;
+        menu =
+          viewStatus === "past"
+            ? LIBRARY_MENU_FOR_MEETING.filter((menu) => menu.title !== "Stream")
+            : LIBRARY_MENU_FOR_MEETING;
         break;
 
       default:
@@ -43,14 +47,14 @@ const SpaceSidemenu = ({ params, searchParams }: PageProps) => {
     }
 
     return menu;
-  }, [currentMeetup?.type]);
+  }, [currentMeetup?.type, viewStatus]);
 
   if (!userMeetupStatus?.isJoined) return null;
 
   return (
     <Sidemenu
-      float
-      isHome={false}
+      float={viewStatus !== "past"}
+      isHome={params?.space === "home"}
       params={params}
       // spaces={[]}
       libraries={meetUpLibraryMenu}

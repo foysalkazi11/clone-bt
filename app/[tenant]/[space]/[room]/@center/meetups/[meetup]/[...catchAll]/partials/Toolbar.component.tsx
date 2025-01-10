@@ -340,8 +340,7 @@ const Toolbar = () => {
       <TippyPopover
         placement="bottom"
         content={
-          participantState.userInfo?.permissions?.canCloseMeetForAll &&
-          state.remoteParticipant.length ? (
+          participantState.userInfo?.permissions?.canCloseMeetForAll ? (
             <LeaveMeetingPopover
               leaveMeetup={leaveMeetup}
               leaveMeetupForAll={leaveMeetupForAll}
@@ -359,13 +358,9 @@ const Toolbar = () => {
               size={isMd ? 20 : 24}
               className="pointer"
               onClick={
-                participantState.userInfo?.permissions?.canCloseMeetForAll &&
-                state.remoteParticipant.length
+                participantState.userInfo?.permissions?.canCloseMeetForAll
                   ? () => {}
-                  : participantState.userInfo?.permissions
-                        ?.canCloseMeetForAll && !state.remoteParticipant.length
-                    ? leaveMeetupForAll
-                    : leaveMeetup
+                  : leaveMeetup
               }
             />
           </i>

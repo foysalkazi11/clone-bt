@@ -37,6 +37,8 @@ import getLocaleDateString from "utils/date/getLocaleDateString";
 import { useQuery } from "@apollo/client";
 import { GET_MEETUP_LIST } from "@graphql/meetup.graphql";
 import { MeetupPanel } from "../../../../page";
+import notification from "library/notification";
+import { useMeetupContext } from "context/Meetup.context";
 
 type TPastMeetups = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -48,9 +50,10 @@ const PastMeetups = ({ changePanel = () => {} }: TPastMeetups) => {
   const prevPosition = React.useRef("");
   const router = useRouter();
   const pathName = usePathname();
-  const navigation = useNavigation();
+  const navigate = useNavigation();
   const isRoom = room !== "room";
   const handleRemoveMeetup = useToRemoveMeetupAndStream();
+  const { updateUserMeetupStatus } = useMeetupContext();
 
   const { data, loading } = useQuery(GET_MEETUP_LIST, {
     variables: {
@@ -122,12 +125,30 @@ const PastMeetups = ({ changePanel = () => {} }: TPastMeetups) => {
 
   const navigateToStream = (meetInfo: BasicMeetup) => {
     // const { meetInfo, senderInfo } = message;
+    if (!meetInfo.meetId) return notification("error", "No meetup found !!!");
     if (meetInfo?.meetupType === MeetupTypeEnum.MeetNow) {
       router.push(
         //`${pathName}?${SearchParams.MESSAGE_POINTER}=${message?._id}`,
         `${pathName}?${SearchParams.MESSAGE_POINTER}=${meetInfo?.messageId}`,
       );
     }
+    if (meetInfo?.meetupType === MeetupTypeEnum.Meeting) {
+      updateUserMeetupStatus({ isPreviewed: true, isJoined: true });
+      router.push(
+        navigate.toSpace(
+          {
+            page: routes.library.meetups,
+            extension: [meetInfo.meetId, "participants"],
+            queryParams: {
+              ["viewStatus"]: "past",
+            },
+          },
+          isRoom,
+          true,
+        ),
+      );
+    }
+
     // if (meetInfo?.meetupType === MeetupTypeEnum.Meet) {
     //   router.push(
     //     navigation.toSpace({
