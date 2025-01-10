@@ -43,6 +43,9 @@ import { useUser } from "context/Auth.context";
 import { useMeetupContext } from "context/Meetup.context";
 import useUpdateMeetStream from "hooks/api/useUpdateMeetStatus";
 import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
+import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import Button from "@atomic/atoms/Button/Button.component";
 
 export enum MonthlyWeekEnum {
   First = "First",
@@ -514,14 +517,47 @@ const ScheduleMeetup = ({
 
   return (
     <div className={styles.meetups}>
-      <MeetupHeader
+      <Actionbar
+        title={
+          currentMeetup?.status === AVMeetupModeStatus.Closed
+            ? "Reschedule Meetup"
+            : editMeetupId
+              ? "Update Meetup"
+              : "Schedule Meetup"
+        }
+        onCustomBack={handleChangePanel}
+      >
+        <Button
+          type="button"
+          align="center"
+          variant="contained"
+          color="secondary"
+          butSize="sm"
+          disabled={createMeetupLoading}
+          onClick={methods.handleSubmit(handleCreateMeetup)}
+        >
+          {createMeetupLoading ? (
+            <Spinner variant="white" />
+          ) : currentMeetup?.status === AVMeetupModeStatus.Closed ? (
+            "Reschedule"
+          ) : editMeetupId ? (
+            "Update"
+          ) : (
+            "Save"
+          )}
+        </Button>
+        {/* <div className={styles.meetupActionButtons}>
+          <IconButton variant="outline" icon={faCalendarDays} />
+        </div> */}
+      </Actionbar>
+      {/* <MeetupHeader
         title={
           currentMeetup?.status === AVMeetupModeStatus.Closed
             ? "Reschedule Meetup"
             : "Schedule Meetup"
         }
         onBack={handleChangePanel}
-      />
+      /> */}
       <div className={styles.meetups__content}>
         <TabMenu
           menus={menu}
@@ -533,14 +569,14 @@ const ScheduleMeetup = ({
         >
           <TabContent id="Details" value={tabValue}>
             <FormProvider {...methods}>
-              <form onSubmit={methods.handleSubmit(handleCreateMeetup)}>
-                <Schedule
-                  changePanel={handleChangePanel}
-                  // selectedUsers={selectedUsers}
-                  // setSelectedUsers={setSelectedUsers}
-                  createMeetupLoading={createMeetupLoading}
-                />
-              </form>
+              {/* <form onSubmit={methods.handleSubmit(handleCreateMeetup)}> */}
+              <Schedule
+                changePanel={handleChangePanel}
+                // selectedUsers={selectedUsers}
+                // setSelectedUsers={setSelectedUsers}
+                createMeetupLoading={createMeetupLoading}
+              />
+              {/* </form> */}
             </FormProvider>
           </TabContent>
           <TabContent id="Invites" value={tabValue}>
