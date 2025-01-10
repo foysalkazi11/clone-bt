@@ -10,16 +10,16 @@ import { setContext } from "@apollo/client/link/context";
 import { fetchAuthSession } from "aws-amplify/auth";
 
 import {
+  AcceptGuestRequestTypes,
   AddParticipantInput,
   AVMeetup,
   AVMeetupWithSession,
-  AVParticipant,
   ChangeLayoutInput,
   CreateMeetupInput,
+  DenyGuestRequestTypes,
   FilterOptionsInput,
   KickParticipantInput,
   MeetupUpdateInput,
-  ParticipantInput,
   PauseMeetupParticipantInput,
   PinSpeakerInput,
   UnpinSpeakerInput,
@@ -27,6 +27,8 @@ import {
 } from "../types";
 
 import {
+  AcceptGuestJoinRequestResponse,
+  AcceptGuestJoinRequestVariables,
   ADD_PARTICIPANT,
   AddParticipantResponse,
   AddParticipantVariables,
@@ -39,18 +41,18 @@ import {
   DELETE_MEETUP,
   DeleteMeetupResponse,
   DeleteMeetupVariables,
+  DENY_GUEST_JOIN_REQUEST,
+  DenyGuestJoinRequestResponse,
+  DenyGuestJoinRequestVariables,
   EXIT_FOR_ALL,
   ExitForAllResponse,
   ExitForAllVariables,
   GET_MEETUP,
   GET_MEETUPS,
-  GET_PARTICIPANT,
   GetMeetupResponse,
   GetMeetupsResponse,
   GetMeetupsVariables,
   GetMeetupVariables,
-  GetParticipantResponse,
-  GetParticipantVariables,
   GuestJoinMeetupInput,
   GuestJoinPeekInput,
   JOIN_MEETUP,
@@ -68,9 +70,6 @@ import {
   KICK_PARTICIPANT,
   KickParticipantResponse,
   KickParticipantVariables,
-  LIST_PARTICIPANTS,
-  ListParticipantResponse,
-  ListParticipantVariables,
   MEETUP_CREATED_SUBSCRIPTION,
   MEETUP_DELETED_SUBSCRIPTION,
   MEETUP_REMINDER_SUBSCRIPTION,
@@ -86,9 +85,6 @@ import {
   PIN_SPEAKER,
   PinSpeakerResponse,
   PinSpeakerVariables,
-  REMOVE_PARTICIPANT,
-  RemoveParticipantResponse,
-  RemoveParticipantVariables,
   SESSION_ENDED_SUBSCRIPTION,
   SESSION_STARTED_SUBSCRIPTION,
   SessionEndedResponse,
@@ -194,6 +190,46 @@ export class MeetupService {
       });
       if (response.data) {
         return response.data.joinMeetup;
+      }
+      throw response.errors;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async acceptGuestJoinRequest(
+    data: AcceptGuestRequestTypes,
+  ): Promise<AcceptGuestJoinRequestResponse["acceptGuestRequest"]> {
+    try {
+      const response = await this.client.mutate<
+        AcceptGuestJoinRequestResponse,
+        AcceptGuestJoinRequestVariables
+      >({
+        mutation: DENY_GUEST_JOIN_REQUEST,
+        variables: { data },
+      });
+      if (response.data) {
+        return response.data.acceptGuestRequest;
+      }
+      throw response.errors;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async denyGuestJoinRequest(
+    data: DenyGuestRequestTypes,
+  ): Promise<DenyGuestJoinRequestResponse["denyGuestRequest"]> {
+    try {
+      const response = await this.client.mutate<
+        DenyGuestJoinRequestResponse,
+        DenyGuestJoinRequestVariables
+      >({
+        mutation: DENY_GUEST_JOIN_REQUEST,
+        variables: { data },
+      });
+      if (response.data) {
+        return response.data.denyGuestRequest;
       }
       throw response.errors;
     } catch (error) {
