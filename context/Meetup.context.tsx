@@ -17,6 +17,7 @@ interface IMeetupContext {
   updateUserMeetupStatus: (value: IMeetupContext["userMeetupStatus"]) => void;
   isMeetup: boolean;
   meetupId: string;
+  scheduleMeetId: string;
   currentMeetups: {
     meetups: AVMeetup[];
     setMeetups: React.Dispatch<React.SetStateAction<AVMeetup[]>>;
@@ -44,6 +45,7 @@ const MeetupContext = createContext<IMeetupContext>({
   updateUserMeetupStatus: () => {},
   isMeetup: false,
   meetupId: "",
+  scheduleMeetId: "",
   currentMeetups: {
     meetups: [],
     setMeetups: () => {},
@@ -312,6 +314,14 @@ const MeetupContextProvider: React.FC<{
     setUserMeetupStatus(value);
   };
 
+  const scheduleMeetId = useMemo(
+    () =>
+      isMeetup && currentMeetup?.type === AVMeetupType.ScheduledMeeting
+        ? meetupId
+        : "",
+    [currentMeetup?.type, isMeetup, meetupId],
+  );
+
   return (
     <MeetupContext.Provider
       value={{
@@ -319,6 +329,7 @@ const MeetupContextProvider: React.FC<{
         updateUserMeetupStatus,
         isMeetup,
         meetupId,
+        scheduleMeetId,
         currentMeetups: {
           meetups: currentMeetups,
           setMeetups: setCurrentMeetups,
