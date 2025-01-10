@@ -30,6 +30,7 @@ import { useMeetupContext } from "context/Meetup.context";
 import { addMinutes, format } from "date-fns";
 import { useToRemoveMeetupAndStream } from "hooks/api/meetup/useToCreateNewMeetup";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
+import { formatEventTime } from "utils/date/calculateTimeDuration";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -331,23 +332,6 @@ const SingleMeetup = ({
 type MeetupButtonProps = React.ComponentPropsWithoutRef<"button"> & {
   butText?: string;
 };
-
-function formatEventTime(
-  startTime: string,
-  endTime: string = "",
-  duration = 0,
-) {
-  const startDate = new Date(startTime);
-  const endDate = new Date(endTime);
-
-  // Format the time range and date
-  const formattedStartTime = format(startDate, "h:mma");
-  const formattedEndTime = format(addMinutes(startDate, duration), "h:mma");
-  const formattedDate = format(startDate, "EEEE, MMM d, yyyy");
-
-  // Combine into the desired output format
-  return `${formattedStartTime} - ${formattedEndTime}, ${formattedDate}`;
-}
 
 export const MeetupSkeleton = () => {
   return [...new Array(3)].map((_, index) => (
