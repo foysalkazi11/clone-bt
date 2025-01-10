@@ -1,3 +1,5 @@
+import { addMinutes, format } from "date-fns";
+
 export function calculateTimeDuration(
   startTime: string,
   endTime: string,
@@ -22,4 +24,21 @@ export function calculateTimeDuration(
   const minutes = diffInMinutes % 60;
 
   return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
+}
+
+export function formatEventTime(
+  startTime: string,
+  endTime: string = "",
+  duration = 0,
+) {
+  const startDate = new Date(startTime);
+  const endDate = new Date(endTime);
+
+  // Format the time range and date
+  const formattedStartTime = format(startDate, "h:mma");
+  const formattedEndTime = format(addMinutes(startDate, duration), "h:mma");
+  const formattedDate = format(startDate, "EEEE, MMM d, yyyy");
+
+  // Combine into the desired output format
+  return `${formattedStartTime} - ${formattedEndTime}, ${formattedDate}`;
 }

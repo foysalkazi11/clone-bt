@@ -5480,6 +5480,12 @@ export type GetAMeetInfoGlobalQuery = {
         email?: string | null;
       } | null;
     }> | null;
+    scheduleMessageSetting?: {
+      __typename?: "ScheduleMessageSetting";
+      date?: string | null;
+      time?: string | null;
+      duration?: string | null;
+    } | null;
   };
 };
 
@@ -20305,6 +20311,21 @@ export const GetAMeetInfoGlobalDocument = {
                             },
                           ],
                         },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "scheduleMessageSetting" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "date" } },
+                      { kind: "Field", name: { kind: "Name", value: "time" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "duration" },
                       },
                     ],
                   },

@@ -176,6 +176,11 @@ query GetAMeetInfoGlobal($input: MeetInfoGlobalInput!) {
         email
       }
     }
+     scheduleMessageSetting {
+      date
+      time
+      duration
+    }
   }
 }
 `);
