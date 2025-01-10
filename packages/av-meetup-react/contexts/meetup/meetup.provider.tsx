@@ -39,7 +39,10 @@ import {
 import { encoder } from "../../utility/helpers";
 import { MeetupContext } from "./meetup.context";
 import { MeetupService } from "@av-meetup-core/services";
-import { JoinMeetupResponse } from "@av-meetup-core/schemas";
+import {
+  GuestJoinMeetupInput,
+  JoinMeetupResponse,
+} from "@av-meetup-core/schemas";
 import { BrowserStorage } from "@av-meetup-core/utility";
 import {
   AVMeetup,
@@ -160,6 +163,7 @@ export class MeetupProvider extends Component<
       changeLayout: this.changeLayout.bind(this),
       getLocalTracks: this.getLocalTracks.bind(this),
       joinMeetup: this.joinMeetup.bind(this),
+      joinMeetupAsGuest: this.joinMeetupAsGuest.bind(this),
       exitForAll: this.exitForAll.bind(this),
       leaveMeetup: this.leaveMeetup.bind(this),
       enableCamera: this.enableCamera.bind(this),
@@ -1166,6 +1170,103 @@ export class MeetupProvider extends Component<
     }
   }
 
+  private async joinMeetupAsGuest(data: GuestJoinMeetupInput) {
+    try {
+      const participantSession = this.storage.getItem("session-state");
+
+      this.setState((prevState) => ({
+        externalState: {
+          ...prevState.externalState,
+          isCameraEnabled: participantSession?.isCameraEnabled ?? false,
+          isMicrophoneEnabled: participantSession?.isMicrophoneEnabled ?? false,
+          activeDeviceMap: {
+            ...prevState.externalState.activeDeviceMap,
+            camera: participantSession?.defaultCamera,
+            microphone: participantSession?.defaultMicrophone,
+            speaker: participantSession?.defaultSpeaker,
+          },
+        },
+      }));
+
+      // Update session state with camera and microphone availability
+      this.updateSessionState({
+        isCameraEnabled: participantSession?.isCameraEnabled ?? false,
+        isMicrophoneEnabled: participantSession?.isMicrophoneEnabled ?? false,
+        defaultCamera: participantSession?.defaultCamera,
+        defaultMicrophone: participantSession?.defaultMicrophone,
+        defaultSpeaker: participantSession?.defaultSpeaker,
+      });
+
+      const response = await this.meetupService.joinMeetupAsGuest(data);
+      console.log("checking response", response);
+      if (response) {
+        const {
+          permissions,
+          tokenResponse: { token, serverUri },
+        } = response;
+
+        const { time } = response;
+
+        console.log("checking time", time);
+        if (time?.endTime) {
+          const currentTime = Date.now();
+          const endTime = new Date(time?.endTime).getTime();
+
+          const tenMinutesBefore = calculateTenMinutesBeforeEnd(time?.endTime);
+          const oneMinuteBefore = calculateOneMinuteBeforeEnd(time?.endTime);
+
+          if (tenMinutesBefore > currentTime) {
+            setTimeout(() => {
+              const newCurrentTime = Date.now();
+              const remainingTime = endTime - newCurrentTime;
+              console.log("10 minutes before meetup ends");
+              this.meetupEndStatus$.next({
+                type: AVMeetupEndStatus.TenMinutesBefore,
+                remainingTime: remainingTime,
+              });
+            }, tenMinutesBefore - currentTime);
+          }
+
+          if (oneMinuteBefore > currentTime) {
+            setTimeout(() => {
+              const newCurrentTime = Date.now();
+              const remainingTime = endTime - newCurrentTime;
+              console.log("1 minute before meetup ends");
+              this.meetupEndStatus$.next({
+                type: AVMeetupEndStatus.OneMinuteBefore,
+                remainingTime: remainingTime,
+              });
+            }, oneMinuteBefore - currentTime);
+          }
+        }
+
+        await this.connectRoom(serverUri, token);
+
+        // Update state with connection information and permissions
+        this.setState((prevState) => ({
+          externalState: {
+            ...prevState.externalState,
+            isConnected: true,
+            isActive: true,
+            session: response.session,
+          },
+          permissions: {
+            ...prevState.permissions,
+            ...permissions,
+          },
+        }));
+
+        return response;
+      }
+
+      return response;
+    } catch (error) {
+      console.log("Failed to join meetup:", error);
+
+      console.error("Failed to join meetup:", error);
+      throw error;
+    }
+  }
   private async joinMeetup(
     id: string,
     spaceId: string,
