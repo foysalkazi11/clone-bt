@@ -7,11 +7,17 @@ export interface RequestToJoinMeetup {
 }
 
 export interface MeetupJoinRequestAccepted {
-  uuid: string;
+  meetup: string;
+  session: string;
+  pid: string;
+  email: string;
+  token: string;
+  message: string;
 }
 
 export interface MeetupJoinRequestDenied {
-  uuid: string;
+  meetup: string;
+  message: string;
 }
 
 export interface RequestToJoinMeetupResponse {

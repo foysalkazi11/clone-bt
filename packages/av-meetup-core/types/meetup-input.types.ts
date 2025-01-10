@@ -120,3 +120,8 @@ export interface KickParticipantInput {
   roomName: string;
   identity: string;
 }
+
+export interface GetGuestMeetupInput {
+  id: string;
+  passcode: string;
+}
