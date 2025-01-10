@@ -39,16 +39,7 @@ const Contents = () => {
     useFilterContent();
   const query = useDebounce(searchTerm, 1000);
 
-  const { meetupId, currentMeetups, isMeetup } = useMeetupContext();
-  const { currentMeetup } = currentMeetups;
-
-  const meetId = useMemo(
-    () =>
-      isMeetup && currentMeetup?.type === AVMeetupType.ScheduledMeeting
-        ? meetupId
-        : "",
-    [currentMeetup?.type, isMeetup, meetupId],
-  );
+  const { scheduleMeetId } = useMeetupContext();
 
   const { data, loading, fetchMore } = useQuery(GET_CONTENTS, {
     variables: {
@@ -59,7 +50,7 @@ const Contents = () => {
       mediaType,
       chatId: profile || chatId,
       nextToken: null,
-      meetId,
+      meetId: scheduleMeetId,
     },
   });
 

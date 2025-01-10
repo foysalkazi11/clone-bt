@@ -1,3 +1,9 @@
+@import "mixins";
+
+.wrapper {
+  // overflow: auto;
+  @include sidePanelPaddingWrapper;
+}
 .participantContainer {
   width: 100%;
   padding: 2rem;
