@@ -3,13 +3,21 @@
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { TLink } from "data/menu";
 import { useSpace } from "context/Space.context";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import styles from "../Sidemenu.module.scss";
 import Anchor from "@atomic/atoms/Anchor/Anchor.component";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { faInfoCircle, faLock } from "@fortawesome/pro-solid-svg-icons";
 import TippyTooltip from "library/tippy";
+import {
+  differenceInMinutes,
+  differenceInSeconds,
+  formatDistanceToNow,
+  isPast,
+  parseISO,
+} from "date-fns";
+import { difference } from "lodash";
 
 interface LinkProps extends TLink {
   /** If the menu is active */
@@ -58,6 +66,7 @@ const Link = (props: LinkProps) => {
       {notification && +notification !== 0 ? (
         <span className={styles.link__notification}>{notification}</span>
       ) : null}
+      {title === "Meetups" && <Countdown />}
     </Anchor>
   );
 };
@@ -72,6 +81,41 @@ const LinkSkeleton = () => {
         <Skeleton height={25} width={"100%"} />
       </div>
     </div>
+  );
+};
+
+const scheduleTime = "2025-01-11T18:30:00.000Z";
+const Countdown = () => {
+  const [minutes, setMinutes] = useState(0);
+  const [seconds, setSeconds] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const meetingTime = parseISO(scheduleTime);
+      const currentTime = new Date();
+
+      // Calculate the total difference in seconds
+      const totalSeconds = differenceInSeconds(meetingTime, currentTime);
+
+      // Calculate the difference in minutes
+      const totalMinutes = differenceInMinutes(meetingTime, currentTime);
+
+      // Calculate the remaining seconds after accounting for full minutes
+      const remainingSeconds = totalSeconds - totalMinutes * 60;
+
+      setMinutes(totalMinutes);
+      setSeconds(remainingSeconds);
+    }, 1000);
+    return () => {
+      clearInterval(interval);
+    };
+  }, []);
+
+  if (isPast(parseISO(scheduleTime))) return;
+  return (
+    <span className={styles.countdown}>
+      {minutes}:{seconds > 9 ? seconds : `0${seconds}`}
+    </span>
   );
 };
 

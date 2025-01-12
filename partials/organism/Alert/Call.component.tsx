@@ -12,8 +12,14 @@ import styles from "./Call.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 
-const Call = () => {
-  const { calling } = useNotifications();
+interface CallProps {
+  calling: boolean;
+  onJoin: () => void;
+  onJoining: () => void;
+  onReject: () => void;
+}
+const Call = (props: CallProps) => {
+  const { calling, onJoin, onJoining, onReject } = props;
   const { id } = useUser();
   const remainingUsers = USERS!.filter((user) => user._id !== id);
   return (
@@ -23,7 +29,12 @@ const Call = () => {
           <Icon icon={faTimer} />
           Invited to Meet
         </h3>
-        <IconButton variant="primary" icon={faTimes} size={24} />
+        <IconButton
+          variant="primary"
+          icon={faTimes}
+          size={24}
+          onClick={onReject}
+        />
       </header>
       <section className={styles.call__users}>
         <span>
@@ -32,9 +43,9 @@ const Call = () => {
         <p>{remainingUsers.map((user) => user.displayName).join(", ")}</p>
       </section>
       <footer className={styles.call__actions}>
-        <button>Can&apos;t Join</button>
-        <button>Joining Soon</button>
-        <button>Join Now</button>
+        <button onClick={onReject}>Can&apos;t Join</button>
+        <button onClick={onJoining}>Joining Soon</button>
+        <button onClick={onJoin}>Join Now</button>
       </footer>
     </Modal>
   );

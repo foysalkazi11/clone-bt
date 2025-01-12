@@ -257,8 +257,9 @@ interface LibraryMenuProps {
 }
 const LibraryMenu = (props: LibraryMenuProps) => {
   const { libraries, activeMenu, basePath = "" } = props;
-  const queryParams = useSearchParams();
+
   // Convert URLSearchParams to a plain object
+  const queryParams = useSearchParams();
   const queryParamsObject = Object.fromEntries(queryParams.entries());
 
   const [requestingShelf, setRequestingShelf] = useState<TShelf | null>(null);
@@ -268,6 +269,7 @@ const LibraryMenu = (props: LibraryMenuProps) => {
   const { space, room, meetup } = useParams<
     Params & { archiveId: string; profile: string }
   >();
+
   const router = useRouter();
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;

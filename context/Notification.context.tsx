@@ -14,6 +14,7 @@ import { addConversation } from "@graphql/cache/_message";
 import routes from "routes";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { getTenantImage } from "configs/images";
+import { io, Socket } from "socket.io-client";
 
 type Notification = Partial<NotificationsQuery["listNotification"]>;
 const DEFAULT_NOTIFICATION: Notification = {
@@ -38,11 +39,10 @@ const NotificationContext = createContext<INotificationContext>({
 });
 
 const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
-  const { id } = useUser();
+  const { id, token, tenant } = useUser();
   const { id: tenantId } = useTenant();
   const { space, room } = useParams<Params>();
 
-  const router = useRouter();
   const [notification, setNotification] = useState(DEFAULT_NOTIFICATION);
 
   useQuery(NOTIFICATIONS, {
@@ -95,50 +95,30 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
         ...prev,
         mentions: (prev.mentions || 0) + 1,
       }));
-
-      // Pushing Notification
-      pushNotification({
-        title: `${mention.spaceInfo?.name!} : ${mention.senderInfo?.displayName}`,
-        body: `You have a new mention`,
-        icon: getTenantImage("logo", tenantId),
-        tag: "mention",
-        data: `/${tenantId}/${space}/${routes.library.mentions}?${SearchParams.MESSAGE_POINTER}=${mention._id}`,
-        onClick: (link) => router.push(link),
-      });
     },
   });
 
-  // useSubscription(SUBSCRIBE_CONVERSATION, {
-  //   variables: {
-  //     tenantId,
-  //     receiverId: id,
-  //   },
-  //   onData({ client: { cache }, data }) {
-  //     const conversation = data.data?.onCreateDirectMessages;
-  //     if (!conversation) return;
+  useSubscription(SUBSCRIBE_CONVERSATION, {
+    variables: {
+      tenantId,
+      receiverId: id,
+    },
+    onData({ client: { cache }, data }) {
+      const conversation = data.data?.onCreateDirectMessages;
+      if (!conversation) return;
 
-  //     addConversation(cache, conversation, {
-  //       space,
-  //       room: room !== "room" ? room : "",
-  //     });
+      addConversation(cache, conversation, {
+        space,
+        room: room !== "room" ? room : "",
+      });
 
-  //     // Sidemenu count update
-  //     setNotification((prev) => ({
-  //       ...prev,
-  //       messages: (prev.messages || 0) + 1,
-  //     }));
-
-  //     // Pushing Notification
-  //     pushNotification({
-  //       title: `${conversation.chatInfo?.chatUserName}`,
-  //       body: conversation.plainContent!,
-  //       icon: getTenantImage("logo", tenantId),
-  //       tag: "message",
-  //       data: `/${tenantId}/${space}/${routes.library.messages}/${conversation?.chatId}`,
-  //       onClick: (link) => router.push(link),
-  //     });
-  //   },
-  // });
+      // Sidemenu count update
+      setNotification((prev) => ({
+        ...prev,
+        messages: (prev.messages || 0) + 1,
+      }));
+    },
+  });
 
   const onResetNotification = (key: keyof Notification) => {
     setNotification((prev) => ({

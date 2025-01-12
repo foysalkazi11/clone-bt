@@ -5,26 +5,25 @@ import { notification } from "library/axios";
 import playNotification from "utils/ui/playNotification";
 import { io, Socket } from "socket.io-client";
 import { v4 as uuidv4 } from "uuid";
+import useCallNotification from "./Notification/useCallNotification";
+import Call from "@atomic/organism/Alert/Call.component";
 
 interface INotificationsContext {
   newCount: number;
   newCountReset: () => void;
   notifications: INotification[];
-  calling: boolean;
 }
 
 const NotificationsContext = createContext<INotificationsContext>({
   newCount: 0,
   newCountReset: () => {},
   notifications: [],
-  calling: false,
 });
 
 const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
   const { id, token, tenant } = useUser();
   const [newCount, setNewCount] = useState(0);
   const [notifications, setNotifications] = useState<INotification[]>([]);
-  const [calling, setCalling] = useState(true);
 
   useEffect(() => {
     // Check if the required variables are available
@@ -84,9 +83,9 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
 
       // Handle incoming messages
       socket.on("notification", (message) => {
+        console.log(message);
         if (message?.payload?.priority === "High") {
           playNotification(); // Play sound only for high priority messages
-          setCalling(true);
         }
         setNewCount((prev) => prev + 1);
         setNotifications((prev) => [message.payload, ...prev]);
@@ -116,14 +115,17 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
     };
   }, [id, tenant, token]);
 
+  const call = useCallNotification();
+
   const newCountReset = () => {
     setNewCount(0);
   };
 
   return (
     <NotificationsContext.Provider
-      value={{ notifications, newCount, newCountReset, calling }}
+      value={{ notifications, newCount, newCountReset }}
     >
+      <Call {...call} />
       {children}
     </NotificationsContext.Provider>
   );

@@ -43,7 +43,6 @@ const TenantLayout = async ({
           <PushNotification />
           <NotificationsProvider>
             <NotificationProvider>
-              {/* <Call /> */}
               <MeetupContextProvider>
                 {header}
                 {children}
