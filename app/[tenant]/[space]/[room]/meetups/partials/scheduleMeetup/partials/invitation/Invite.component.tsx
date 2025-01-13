@@ -47,8 +47,8 @@ const Invite = ({
   const [handleResendMessageToMeetupInvite] = useMutation(
     SEND_MESSAGES_TO_MEET_PARTICIPANTS,
   );
-
   const [rowSelection, setRowSelection] = React.useState({});
+  //console.log({ message });
 
   const { data: scheduleMeetingInviteListData } = useQuery(
     GET_A_SCHEDULE_MEETUP_INVITE_LIST,

@@ -72,6 +72,9 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
     // acceptBtn,
   } = useInviteUserUtilityFunction(email, token);
   const [loading, setLoading] = useState(false);
+  const { currentMeetups, isMeetup } = useMeetupContext();
+  const { currentMeetup } = currentMeetups;
+  //console.log({ currentMeetup });
 
   const isCurrentUser = useMemo(
     () => user?.email === email,
@@ -115,18 +118,27 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
       let meetupLink = "";
 
       if (!space || space === "home") {
-        meetupLink = `/${tenant}/home/meetups/${meetupId}/stream`;
+        meetupLink = `/${tenant}/home/meetups/${meetupId}/stream?email=${email}&passcode=${passcode}`;
       }
       if (space && !roomId) {
-        meetupLink = `/${tenant}/${space}/meetups/${meetupId}/stream`;
+        meetupLink = `/${tenant}/${space}/meetups/${meetupId}/stream?email=${email}&passcode=${passcode}`;
       }
       if (space && roomId) {
-        meetupLink = `/${tenant}/${space}/rooms/${roomId}/meetups/${meetupId}/stream`;
+        meetupLink = `/${tenant}/${space}/rooms/${roomId}/meetups/${meetupId}/stream?email=${email}&passcode=${passcode}`;
       }
 
       router.push(meetupLink);
     },
-    [meetupId, roomId, router, space, tenant, updateUserMeetupStatus],
+    [
+      email,
+      meetupId,
+      passcode,
+      roomId,
+      router,
+      space,
+      tenant,
+      updateUserMeetupStatus,
+    ],
   );
 
   const onSubmit = async (data: TMeetupEmailAccess) => {
@@ -166,6 +178,15 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
       console.log(error);
     }
   };
+
+  React.useEffect(() => {
+    //console.log("not call getMeetupById", currentMeetup, isMeetup, meetupId);
+    if (!currentMeetup && meetupId) {
+      //console.log("call getMeetupById");
+
+      currentMeetups?.getMeetupById(meetupId);
+    }
+  }, [currentMeetup, currentMeetups, isMeetup, meetupId]);
 
   const meetupInviteInfo = data?.getAMeetInfoGlobal;
   const meetupInviteMemberInfo =
