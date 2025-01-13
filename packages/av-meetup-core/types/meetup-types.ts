@@ -7,6 +7,10 @@ import {
   AVMeetupType,
   MeetupSessionStateEnum,
 } from "../enums";
+import {
+  MeetingAccessDto,
+  WaitingRoomDto,
+} from "@av-meetup-core/types/meetup-input.types";
 
 export interface MeetupRecurrence {
   interval: AVMeetupIntervalEnum;
@@ -37,6 +41,8 @@ export interface AVMeetup {
   roomId: string;
   recurring: boolean;
   recurrence?: MeetupRecurrence;
+  waitingRoom?: WaitingRoomDto;
+  meetingAccess?: MeetingAccessDto;
   metadata?: Record<string, string>;
   session?: AVMeetupSession;
 }
