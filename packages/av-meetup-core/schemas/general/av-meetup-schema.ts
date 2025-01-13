@@ -68,6 +68,14 @@ export const AV_MEETUP_GQL_SCHEMA = `
     monthlyWeek
     monthlyDay
   }
+  meetingAccess {
+    level
+  }
+  waitingRoom {
+    enabled
+    participantsType
+    waitForHost
+  }
   session {
   ${AV_MEETUP_SESSION_GQL_SCHEMA}
   }
